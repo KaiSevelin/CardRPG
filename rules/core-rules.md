@@ -3561,10 +3561,22 @@ Two limits on it:
 
 > **The GM marks cover; the grid does not compute it.** Tracing the line past every figure on the
 > board would put a disadvantage on most shots in a crowded fight — which is a defensible rule, but
-> not one that can be switched on quietly: **every win rate this project has published was measured
-> without it** ([analysis](../sim/analysis-2026-10-30.md)). So cover is **declared**, the way Prone
-> is visible, and a fight where nobody declares it plays exactly as it did before. The list above is
-> what the GM is deciding *about*; it is not an instruction to the grid.
+> not one to switch on quietly. So cover is **declared**, the way Prone is visible, and a fight
+> where nobody declares it plays exactly as it did before. The list above is what the GM is
+> deciding *about*; it is not an instruction to the grid.
+>
+> **[CORRECTED 2026-11-28] This used to end *every win rate this project has published was
+> measured without it*, and that was false when it was written.** `has_cover` has been in
+> [combat_sim.py](../sim/combat_sim.py) since its first commit, and it is asked on one side: a
+> goblin archer whose line crosses another goblin shoots at disadvantage. So cover from figures
+> is in **every published figure**, for the monsters' shots — and it is not small.
+> Switching it off costs the hero **5.2 points** of win rate against 2 spears and 2 bows and
+> **2.9** against four bows, because the bodies in the way are the archers' own allies
+> ([analysis](../sim/analysis-2026-11-28.md) §8).
+>
+> **The hero's side was the half that was missing**, and it is built now behind
+> `cover_both_ways`, off by default. It costs a hero with a **bow** about a point, and it moves
+> **no published scenario at all**, because the hero swings a sword in every one of them.
 
 ### Ground
 
@@ -3638,11 +3650,15 @@ was.
 If you make a **Ranged** Strike or an **Area** Cast while an enemy is **adjacent** to you, you have **disadvantage**.
 This is the one generic rule. Items or features can make exceptions (e.g. a feature "Point Blank: ignore the ranged-in-melee rule").
 
-### [OPEN] Ground is written down at every layer and read at none  **[SCOPED 2026-11-16]**
+### Ground, from a vocabulary nothing read to five phases built  **[CLOSED 2026-11-28]**
 
-This section is named *Grid, **ground** and movement* and the ground half of it reaches the table
-only by being read aloud. The vocabulary exists, the schema validates it, content uses it, and
-nothing in the engine has ever asked a square what it is:
+**This section was titled *[OPEN] Ground is written down at every layer and read at none*, while
+its own order-of-work table below marked all five phases built.** The heading and the state
+table outlived what they described, which is the failure this document warns about everywhere
+else: a plan left standing where a result belongs reads as the result.
+
+The scope is kept below as the record of the reasoning, because the reasoning still holds.
+**What changed is the state column.** When it was written:
 
 | Layer | State |
 |---|---|
@@ -3650,7 +3666,7 @@ nothing in the engine has ever asked a square what it is:
 | `CARDRPG.groundEffects` | six: **cover, difficult, shadowed, high, impassable, trap** |
 | The card schema | a `ground` field with validated choices, plus `damage` |
 | Content | **eight** steps make ground; **twelve** entries read a shadowed square |
-| The engine | **nothing** |
+| The engine | **nothing** — and now `groundAt`, `groundFor`, `layGround` and `groundChips`, all five phases |
 
 *Longer Shadow* and *The Borrowed Dark* are the only steps in the game whose whole content is a
 `ground` block, so they are the only two that announce literally nothing when played.
@@ -3726,8 +3742,8 @@ The rest are still waiting, and on three things rather than on ground:
 
 | What they want | Who | State |
 |---|---|---|
-| **forced movement** | *Immovable*, *The Line*, *The Door*, *Nobody Falls Beside You* and four more | no representation at all |
-| **cover from figures** | *Furthest Forward*, *No Shelter for the Guilty*, *The Line of Vax* | deliberately absent, and every published win rate was measured without it |
+| **forced movement** | *The Line*, *The Door*, *Nobody Falls Beside You* and four more | **built 2026-11-16** — `forceMove` and the `shove` field, and `immovable` refuses it, which is the Ironclad's half. This row read *no representation at all* two screens below the note that built it |
+| **cover from figures** | *Furthest Forward*, *No Shelter for the Guilty*, *The Line of Vax* | deliberately absent **from the engine**, which declares cover rather than tracing it. The simulator has traced it for the monsters' shots since its first commit — see the correction under *Cover* above |
 | **a zone that is difficult for its maker's enemies only** | *The Ground You Chose*, *The Dead Are Furniture*, *Roots* | the zone has no owner, and giving it one is a day's work rather than a phase |
 
 Phases 0 to 2 needed no movement machinery at all, which is what made them the sweet spot: they

@@ -567,11 +567,16 @@ the Goblin Shortbow is a bow, because an enemy archer's quiver is a thing a part
 reach to carry — and *both* are spent on the shot, which is 30 gold on top of whatever the potion
 cost for the privilege of throwing it ten squares.
 
-**The Silvered Head does nothing yet, and that is not this list's fault.** It buys permission to
-target an enemy that **Invisible** would otherwise protect; Invisible currently hands out advantage
-instead of stopping a target, so the permission is permission to do what anyone can already do.
-That is an open question ([conditions.md](conditions.md) §10), and 90 gold is now waiting on the
-answer.
+**The Silvered Head works, and it is the only thing in the game that does what it does.**
+**[BUILT 2026-11-28]** It buys permission to target an enemy that **Invisible** protects, and
+as of the ruling in [conditions.md](conditions.md) §1.1 Invisible really does stop a single
+target — so the permission permits something. `resolveAttack` reads `seesInvisible` at
+the line that makes the refusal, which means **no shot effect in the game is inert any more**.
+
+> This paragraph used to read *The Silvered Head does nothing yet, and that is not this list's
+> fault*, because Invisible handed out advantage instead of stopping a target and 90 gold was
+> waiting on an open question. The alternative to answering it was repricing a piece whose text
+> was already right; the question is answered and the text stands.
 
 ---
 

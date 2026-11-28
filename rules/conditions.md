@@ -54,12 +54,31 @@ These take something away. They are the fighter's vocabulary.
 | **Exposed** | `exposed` | drop-weapon | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. No value: there is no depth to write, only a duration. |
 | **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
-| **Invisible** | `invisible` | invisible | Enemies can't target you. Ends early if you Strike or Cast at an enemy. |
+| **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. No turns, no reactions, Prone. Dying until treated (§8). |
 
 **Invisible is the odd one** — it subtracts from everybody *else*, which is why it is the only
 condition on this list anyone wants.
+
+> **[RULED 2026-11-28] It stops targeting, and it stopped handing out advantage.** For as long
+> as there have been conditions this row read *Enemies can't target you*, and the engine did
+> something else entirely: it gave the invisible figure **advantage on its own attacks**, and
+> nothing anywhere prevented one being targeted. It was the only condition in the game whose
+> written effect and implemented effect were different things.
+>
+> **The clause beside it settled which was right.** *Ends early if you Strike or Cast* only
+> makes sense for a condition you are hiding behind: an Invisible that is purely an attack
+> bonus and expires the moment you attack spends itself on the very attack it was buying. So
+> the written effect won, and the advantage went with the ruling rather than being kept beside
+> it — nothing has ever printed *and you swing better while unseen*.
+>
+> **The area is the exception, and it is this document's own**: *Invisible needs an area, not a
+> target, because there is no other way to reach it.* A Blast still finds whoever is standing
+> in it, which is what keeps the condition answerable.
+>
+> It still helps a **Shadow** check, which is a sentence about sneaking past a guard rather
+> than about swinging, and `advantageOn` is what narrows it to that one approach.
 
 **Poisoned is the scale that starts at 0**, and the only one. *Poisoned 0* is Dazed and nothing else;
 each rung above adds that much damage a turn on top of it. **Poisoned N is Burning N plus Dazed** —
@@ -516,7 +535,7 @@ the tray: the price and the effect are two separate steps.
 | **Burning**, **Poisoned** | **yes** | their value in damage at the start of the victim's turn, off the `damagePerTurn` flag, and they add |
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
 | **Prone** | **yes** | melee advantage; *"standing up costs Move 1"* is not modelled, because Move is not |
-| **Invisible** | partial | gives the **attacker** advantage while invisible; nothing prevents being targeted. On a **check** it reaches **Shadow only** (`advantageOn`): reading `grantsAdvantage` on the check side made being unseen an advantage on all six approaches, which would have made it the strongest condition in the game by a distance &mdash; it does nothing for recalling a genealogy or forcing a door. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
+| **Invisible** | **yes** | `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
 | **Compelled** | **no, by design** | targets are chosen by whoever plays the figure, so it is a reminder — as *Taunt* always was |
 | **Blessed** / **Cursed** | **yes** | applying one shuffles a temporary Critical or Miss into the target's fate deck, off the `temporaryFate` flag; `drawFate` has always removed it when drawn |
 | **Burdened** / **Overloaded** | **yes** | derived from weight every time the sheet recomputes |
@@ -723,7 +742,9 @@ condition is.
 - **[OPEN]** Whether a **consumable** should ever shake off. A potion that does it makes **gold** the
   counter to half the content, which is why none exists; the counter-argument is that a party with no
   Ward mage and no priest has no answer at all.
-- **[OPEN]** Whether **Invisible** should stop targeting rather than hand out advantage. It is the one
-  condition whose written effect and implemented effect are different things — and it now has
-  something waiting on it: the **Silvered Head** ([equipment.md](equipment.md) §8.3) is 90 gold for
-  permission to target an Invisible enemy, which is permission to do what anyone can already do.
+- **[CLOSED 2026-11-28]** Whether **Invisible** should stop targeting rather than hand out
+  advantage. **It stops targeting**, which is what §1.1 had always printed; the advantage went
+  with it, and an **area** is the exception. That also collected the thing waiting on it: the
+  **Silvered Head** ([equipment.md](equipment.md) §8.3) is 90 gold for permission to target an
+  Invisible enemy, and `seesInvisible` is read at the line that makes the refusal — so no
+  shot effect in the game is inert any more.

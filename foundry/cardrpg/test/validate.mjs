@@ -1760,6 +1760,26 @@ check("and the Daze price asks the creature it is going on",
  * and the eighth flat. 0.0 is what the measurement leaves, and it is a statement about a model
  * with one hero rather than about the condition, which is why the term stays and the dial exists.
  */
+/*
+ * **Cover from figures, and the claim about it that was false.**  **[CORRECTED 2026-11-28]**
+ *
+ * core-rules said twice -- and resolve.mjs said once -- that *every win rate this project has
+ * published was measured without it*. `has_cover` is in `combat_sim.py`'s first commit and is
+ * asked on one side: a goblin archer whose line crosses another goblin. So it was in every archer
+ * figure all along, worth **5.2 points** in the published Deadly encounter, and the sentence was
+ * wrong on the day it was written.
+ *
+ * What was genuinely missing is the hero's end of the same rule, and that is a dial rather than a
+ * fix because core-rules 11 does not take sides but the corpus does: off, it moves nothing; on, it
+ * moves every ranged-weapon comparison in equipment.md and no encounter figure at all.
+ */
+check("the hero's end of the cover rule exists",
+  /cover_both_ways: bool = False/.test(simSource) ? "yes" : "no", "yes");
+check("and it asks the same helper the goblins' end asks",
+  /return has_cover\(self\.wpos, g\[0\],/.test(simSource) ? "yes" : "no", "yes");
+/* Melee is never blocked by a body: you are both behind the same crate (core-rules 11). */
+check("and a melee swing is never blocked",
+  /if not cfg\.cover_both_ways or prof\['rng'\] <= 1:/.test(simSource) ? "yes" : "no", "yes");
 check("and what a Daze is worth is a dial a measurement set",
   /daze_worth_scale: float = 0\.0/.test(simSource) ? "yes" : "no", "yes");
 check("which the derivation multiplies rather than ignores",
@@ -2105,12 +2125,12 @@ check("pieces whose armor promise and field disagree",
   shotDrift.length ? shotDrift.join(", ") : "none", "none");
 
 /*
- * The hooks, against the resolver that has to act on them -- and the one that deliberately does
- * not. Silvered Head permits a target Invisible would otherwise protect, and Invisible currently
- * hands out advantage instead of stopping a target, so there is nothing to permit yet. That is an
- * open question in conditions.md, not an oversight, and this is what keeps the two in step: if the
- * question is ever answered the resolver must grow the case, and if the field is ever quietly
- * dropped from the enum this fails too.
+ * The hooks, against the resolver that has to act on them -- **all four of them, since
+ * 2026-11-28**. This block used to carry an exception and the reason for it: Silvered Head permits
+ * a target Invisible would otherwise protect, Invisible handed out advantage instead of stopping a
+ * target, so there was nothing to permit. The pin's own promise was that *if the question is ever
+ * answered the resolver must grow the case* -- it was answered, the resolver grew it, and this is
+ * the pin collecting on itself.
  */
 const declaredEffects = [...configSource
   .slice(configSource.indexOf("CARDRPG.shotEffects = {"))
@@ -2123,10 +2143,53 @@ check("shot effects no piece uses", unused.length ? unused.join(", ") : "none", 
 const acted = declaredEffects.filter(k =>
   resolveSource.includes(`case "${k}":`) || resolveSource.includes(`=== "${k}"`));
 check("shot effects the resolver acts on", acted.join(", "),
-  "ignoresCover, pullsShooter, carriesPotion");
+  "ignoresCover, pullsShooter, seesInvisible, carriesPotion");
+/* **Written as a named positive and not as a `!==`**, which is not only taste: the detector above
+ * looks for `case "k":` or `=== "k"`, so a guard spelled `effect !== "seesInvisible"` would have
+ * acted on the field while this pin went on reporting it inert -- passing, and wrong. */
+check("and the permission is named where the refusal is made",
+  /const seesInvisible = effect === "seesInvisible";/.test(resolveSource) ? "yes" : "no", "yes");
 const conditionsDoc = fs.readFileSync(path.join(root, "../../rules/conditions.md"), "utf8");
-check("the question that holds Silvered Head still open",
-  conditionsDoc.includes("Whether **Invisible** should stop targeting") ? "yes" : "no", "yes");
+/*
+ * **And the question that held it is closed.**  **[RULED 2026-11-28]** It was the one condition
+ * whose written effect and implemented effect were different things; the written one won, because
+ * the clause beside it -- *ends early if you Strike or Cast* -- only makes sense for a condition
+ * you are hiding behind.
+ */
+check("the question that held Silvered Head is answered",
+  /\*\*\[CLOSED [\d-]+\]\*\* Whether \*\*Invisible\*\* should stop targeting/
+    .test(conditionsDoc) ? "closed" : "still open", "closed");
+/* And not merely retitled: the bullet has to say which way it went. */
+check("and says which way it went",
+  /\*\*It stops targeting\*\*/.test(conditionsDoc) ? "yes" : "no", "yes");
+/*
+ * **And the claim that was false is gone from both places that made it.**
+ * **[CORRECTED 2026-11-28]**
+ *
+ * core-rules said it twice and resolve.mjs said it once: *every win rate this project has published
+ * was measured without it*, of cover from figures. `has_cover` is in `combat_sim.py`'s first commit
+ * and is asked on one side -- a goblin archer whose line crosses another goblin -- so it was in
+ * every archer figure all along, worth **5.2 points** in the published Deadly encounter. The
+ * sentence was wrong on the day it was written.
+ *
+ * Pinned as a negative in both files rather than as the new wording, because what must not come
+ * back is the claim, and there are several true ways to say what replaced it.
+ */
+/* core-rules read right here and not through `coreRules`, which is declared several hundred lines
+ * below this block: reaching for it threw `Cannot access 'coreRules' before initialization`, which
+ * is the TDZ trap this file documents and has now been caught by three times. A second read of a
+ * file is cheaper than a pin in the wrong place. */
+for (const [where, src] of [
+  ["core-rules", fs.readFileSync(path.join(root, "../../rules/core-rules.md"), "utf8")],
+  ["the resolver", resolveSource]
+]) {
+  check(`the false claim about cover is gone from ${where}`,
+    /every (win rate this project has published|published win rate) was measured[\s\S]{0,20}?without it/
+      .test(src) ? "still there" : "gone", "gone");
+}
+
+check("and the ruling is written where the condition is",
+  /\*\*Enemies cannot target you\.\*\*/.test(conditionsDoc) ? "yes" : "no", "yes");
 
 /*
  * And the engine, because a field nothing reads is the prose again with extra steps.
@@ -6329,9 +6392,40 @@ check("Invisible says which approach its advantage reaches",
   (CARDRPG.conditions.invisible?.advantageOn ?? []).join(","), "shadow");
 check("and the reader narrows by it",
   /cfg\.advantageOn\.includes\(approach\)/.test(resolveSource) ? "yes" : "no", "yes");
-/* An attack asks about no approach, which is how combat is left exactly as it was. */
-check("and an attack, which names no approach, is not narrowed",
-  /!cfg\.advantageOn\?\.length \|\| !approach/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And an attack is not one of the approaches it reaches.**  **[RULED 2026-11-28]**
+ *
+ * This pin used to read the other way round -- *an attack asks about no approach, which is how
+ * combat is left exactly as it was* -- and it was true of the only list there was. Invisible's
+ * `advantageOn: ["shadow"]` is a sentence about sneaking past a guard, and under `|| !approach`
+ * it also meant *and you swing better while unseen*, which nothing has ever printed.
+ *
+ * It went when Invisible stopped being an attack bonus and started doing what conditions.md has
+ * always said it does: **stop enemies targeting you**. A condition that names where it helps now
+ * helps there and nowhere else, and an attack names nothing.
+ */
+check("a condition that names where it helps does not help on an attack",
+  /!cfg\.advantageOn\?\.length\s*\n?\s*\|\| \(!!approach && cfg\.advantageOn\.includes\(approach\)\)/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **The refusal itself, in the one door every attack goes through.** conditions.md printed
+ * *Enemies can't target you* for as long as there have been conditions and nothing anywhere
+ * enforced it -- the one condition whose written and implemented effects were different things.
+ * The clause beside it is what settled which was right: *ends early if you Strike or Cast* only
+ * makes sense for a condition you are hiding behind.
+ */
+check("Invisible refuses a single target",
+  /const unseen = targets\.find\(t => carries\(t, "invisible"\)\);/.test(resolveSource)
+    ? "yes" : "no", "yes");
+/* And an area still reaches them, which is the rule's own exception (core-rules 7): *Invisible
+ * needs an area, not a target, because there is no other way to reach it.* */
+check("and an area still reaches them",
+  /if \(!area && !seesInvisible\) \{[\s\S]{0,400}?const unseen = targets\.find/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* Before the draw and before anything is paid, which is where every refusal in this file sits. */
+check("and it refuses before the fate draw",
+  resolveSource.indexOf('is Invisible and cannot be targeted')
+    < resolveSource.indexOf("const caught = areaTargets(aim, areaSize") ? "yes" : "no", "yes");
 /*
  * **Disadvantage is never narrowed.** Heckled says *you draw fate with disadvantage* and names no
  * place it does not reach, so the asymmetry belongs to the conditions rather than to the reader.

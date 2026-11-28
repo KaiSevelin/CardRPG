@@ -644,6 +644,20 @@ class Config:
     # **And it is a statement about this model, not about the condition.** A Daze buys a turn
     # somebody else spends, and this simulator has one hero (core-rules 7 is explicit that the
     # game's answer to conditions is your allies). A party model turns this back to 1.0 and should.
+    # **Whether a figure in the way gives the HERO's shots cover too** (core-rules 11).
+    # **[BUILT 2026-11-28]**
+    #
+    # `has_cover` has been in this file since its first commit and has only ever been asked on one
+    # side: a goblin archer whose line crosses another goblin shoots at disadvantage, and the hero
+    # shooting past a goblin at the one behind it never did. core-rules 11 does not take sides --
+    # *anyone standing in the way, an ally as readily as an enemy* -- so the asymmetry was a gap
+    # rather than a rule, and it flattered the hero in every archer scenario.
+    #
+    # **False keeps every published figure exactly where it is**, which is the whole reason this is
+    # a dial: cover from figures is worth about five points of win rate in scenario D, so turning
+    # it on symmetrically is a decision about a corpus of measurements and not a bug fix. True is
+    # the rule as written, and `analysis-2026-11-28.md` carries what it costs.
+    cover_both_ways: bool = False
     daze_worth_scale: float = 0.0
     goblin_condition: str = 'dazed'
     goblin_cond_value: int = 0     # intensity, for a `valued` condition
@@ -817,6 +831,16 @@ class Sim:
                 ranged_pen = prof['rng'] > 1 and any(
                     cheb(self.wpos, g[0]) == 1 for g in self.alive())
 
+                # **And a figure in the way, which only the goblins ever suffered.** Same rule and
+                # the same helper, asked from the hero's end: core-rules 11 says *anyone standing
+                # in the way*, so a shot that crosses another goblin is a shot at disadvantage.
+                # Off by default because it moves published numbers -- see the Config note.
+                def blocked(g):
+                    if not cfg.cover_both_ways or prof['rng'] <= 1:
+                        return False
+                    return has_cover(self.wpos, g[0],
+                                     {o[0] for o in self.alive() if o is not g})
+
                 # Armour comes off every hit, and `ignores N` is what a crossbow or a firearm
                 # buys with its reload (equipment.md 1.3) -- and what a card can buy on its own,
                 # which is the half this file was missing. The two add: a Heavy Swing with a Mace
@@ -827,14 +851,24 @@ class Sim:
 
                 def est(g):
                     e = pk = 0.0
-                    for c, p in FATE_DIST[0].items():
+                    # **`blocked` and deliberately not `ranged_pen`.** A target behind a body is
+                    # worth less than one in the clear, so the AI shoots the one it can see. The
+                    # melee penalty is left out because it is the same for every candidate -- and
+                    # because putting it in would move the published figures with the dial OFF,
+                    # which is the float-ordering lesson of 2026-11-26 in another costume.
+                    for c, p in FATE_DIST[-1 if blocked(g) else 0].items():
                         d = max(0, fate_apply(value, c) - soak(g))
                         e += p * min(d, g[1])
                         pk += p * (d >= g[1])
                     return e, pk
                 target = max(adj, key=lambda g: (est(g)[1], -g[1]))
                 if real:
-                    card = self.game.fate_w.draw(-1 if ranged_pen else 0)
+                    shaded = blocked(target)
+                    if shaded:
+                        self.game.s['hero_cover_disadv'] += 1
+                    # Disadvantage does not stack: one body in the way and an enemy at your elbow
+                    # are the same -1 (core-rules 6).
+                    card = self.game.fate_w.draw(-1 if (ranged_pen or shaded) else 0)
                     landed = fate_apply(value, card)
                     # **The hero draws from the same deck** (core-rules 5), which this file did not
                     # model at all until 2026-11-09: a hero's Critical always doubled here while a
@@ -2465,6 +2499,8 @@ def run_scenario(cfg, fights, seed):
                   'prevented_armor', 'prevented_shieldup', 'dmg_taken', 'heavy_hit_discards', 'wounds_taken',
                   'fears_taken', 'fears_cornered', 'fear_squares', 'confused_rounds',
                   'goblin_disadv', 'goblin_adv', 'goblins_fled', 'fate_miss', 'fate_crit',
+                  # The hero's own side of the cover rule, 0 unless cover_both_ways is on.
+                  'hero_cover_disadv',
                   # The two faces of the critical deck whose loss outlives the fight.
                   'gear_corrode', 'gear_blunt'):
             agg[k].append(g.s[k])

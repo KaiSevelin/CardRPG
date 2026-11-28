@@ -853,10 +853,23 @@ export function conditionSway(actor, { approach = "" } = {}) {
   for (const key of (actor?.system.activeConditions ?? []).map(c => c.key)) {
     const cfg = CARDRPG.conditions[key];
     if (!cfg?.grantsAdvantage && !cfg?.drawsWithDisadvantage) continue;
-    /* Narrowed only when an approach was named AND the condition names a list: no list reaches
-     * everything, and no approach is an attack, which no list has ever applied to. */
-    const reaches = !cfg.advantageOn?.length || !approach
-      || cfg.advantageOn.includes(approach);
+    /*
+     * **A condition that names where it helps does not help anywhere else, and an attack is
+     * anywhere else.**  **[CHANGED 2026-11-28]**
+     *
+     * This used to read `|| !approach`, so a list narrowed a **check** and reached every attack in
+     * the game -- and the comment said why: *no approach is an attack, which no list has ever
+     * applied to.* That was true of the only list there was until Invisible stopped being an
+     * attack bonus. Invisible is `advantageOn: ["shadow"]`, which is a sentence about sneaking
+     * past a guard, and under the old reading it also meant *and you swing better while unseen*,
+     * which nothing has ever printed.
+     *
+     * No list still reaches everything, so Heckled's disadvantage is untouched: it is declared
+     * with `drawsWithDisadvantage` and names no approaches, because a heckle does not say where
+     * it hurts.
+     */
+    const reaches = !cfg.advantageOn?.length
+      || (!!approach && cfg.advantageOn.includes(approach));
     const helps = !!cfg.grantsAdvantage && reaches;
     if (helps) out.advantage = true;
     if (cfg.drawsWithDisadvantage) out.disadvantage = true;
@@ -934,9 +947,20 @@ export function advantageFor(actor, target, {
    * it, which is why Moth-wing Fletching could promise to ignore something that did not exist.
    *
    * It is a DECLARED state, not a line traced across the canvas: cover from figures would change
-   * the disadvantage on every ranged attack in the game, and every win rate this project has
-   * published was measured without it (../../sim/analysis-2026-10-30.md). So the GM marks it, the
-   * way they mark Prone, and `false` by default moves no measured number.
+   * the disadvantage on every ranged attack in the game. So the GM marks it, the way they mark
+   * Prone, and `false` by default moves no measured number.
+   *
+   * **[CORRECTED 2026-11-28] This used to add *and every win rate this project has published was
+   * measured without it*, which was false when it was written.** `has_cover` has been in
+   * `sim/combat_sim.py` since its first commit, asked on one side: a goblin archer whose line
+   * crosses another goblin shoots at disadvantage. Cover from figures is therefore in **every
+   * published figure** for the monsters' shots, and switching it off costs the hero 5.2 points
+   * against 2 spears and 2 bows. What was genuinely absent is the HERO's half, and that is what
+   * the simulator's `cover_both_ways` now holds -- off by default, and worth nothing to any
+   * published scenario, because the hero swings a sword in all of them.
+   *
+   * None of that changes what this engine does. The sentence was wrong about the measurements,
+   * not about the rule.
    *
    * **[2026-11-16] And a square can declare it now, which is the same kind of statement.** Ground
    * phase 1: a zone whose properties include `cover` covers whoever is standing in it, and *Wall
@@ -3997,6 +4021,44 @@ export async function resolveAttack(actor, {
    * survive being widened.
    */
   const aim = targets[0] ?? null;
+  /*
+   * **Invisible stops a single target being picked.**  **[RULED 2026-11-28]**
+   *
+   * conditions.md has printed *Enemies can't target you* since there were conditions, and for all
+   * that time the engine did something else instead: `grantsAdvantage` handed the invisible figure
+   * advantage on its own attacks and nothing anywhere stopped one being targeted. It was the one
+   * condition whose written effect and implemented effect were different things, and the clause
+   * beside it is what settles which of the two is right -- *ends early if you Strike or Cast*
+   * only makes sense for a condition you are hiding behind. A purely offensive Invisible that
+   * expires the moment you attack spends itself on the attack it was buying.
+   *
+   * **The area is the exception and it is the rule's own** (core-rules 7): *Invisible needs an
+   * area, not a target, because there is no other way to reach it.* So this guard asks `area`
+   * rather than refusing outright, and a Blast still finds whoever is standing in it.
+   *
+   * **Before the fate draw and before anything is paid**, which is the same reason `refusesAction`
+   * sits where it does: a refused attack must cost nothing.
+   */
+  /*
+   * **And `seesInvisible` is the permission that buys past it.** The *Silvered Head* is 90 gold
+   * for *you may target an Invisible enemy you have seen this fight*, and until this guard existed
+   * there was nothing for it to permit -- the note on the shot-effect switch below said so in as
+   * many words, and said the field was data rather than prose *the day that question is answered*.
+   * Refusing the target without reading it would have made the item worse than useless: a piece
+   * the engine actively blocked.
+   */
+  const seesInvisible = effect === "seesInvisible";
+  if (!area && !seesInvisible) {
+    /* `carries` and not a local reader: `conditionsOf` is scoped inside `advantageFor`, and
+     * reaching for it here would have been a ReferenceError that only fires on a real attack --
+     * which `node --check` cannot see and a live probe can. */
+    const unseen = targets.find(t => carries(t, "invisible"));
+    if (unseen) {
+      ui.notifications?.warn(`${unseen.name} is Invisible and cannot be targeted. `
+        + "An area reaches them; a single target does not.");
+      return null;
+    }
+  }
   if (areaSize) {
     const caught = areaTargets(aim, areaSize, { aimed, actor });
     if (caught) targets = caught;
@@ -4284,13 +4346,14 @@ export async function resolveAttack(actor, {
         await pullShooterTo(actor, first);
         break;
       /*
-       * `ignoresCover` was settled before the draw, in advantageFor.
+       * `ignoresCover` was settled before the draw, in advantageFor -- and so is `seesInvisible`,
+       * which is settled before the target list is even read.  **[CLOSED 2026-11-28]**
        *
-       * `seesInvisible` does nothing here on purpose. Invisible currently hands the attacker
-       * advantage rather than stopping a target (conditions.md 10 holds that open question), so
-       * there is nothing yet for a permission to permit. The field exists so the promise is data
-       * rather than prose the day that question is answered, and the validator holds it to being
-       * the ONLY inert piece.
+       * This note used to say `seesInvisible` does nothing on purpose, because Invisible handed
+       * the attacker advantage rather than stopping a target and there was nothing for a
+       * permission to permit. That open question is answered: Invisible refuses a single target
+       * now, and the one piece that says otherwise is read where the refusal is made. **No shot
+       * effect is inert any more.**
        */
       default:
         break;

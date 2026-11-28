@@ -2521,6 +2521,102 @@ async function probes(page) {
   });
 
   /*
+   * **Invisible stops a single target, and an area still finds them.**  [RULED 2026-11-28]
+   *
+   * conditions.md printed *Enemies can't target you* for as long as there have been conditions and
+   * the engine did something else entirely: `grantsAdvantage` handed the invisible figure
+   * advantage on its own attacks, and nothing anywhere stopped one being targeted. It was the only
+   * condition in the game whose written effect and implemented effect were different things.
+   *
+   * The clause beside it is what settled it: *ends early if you Strike or Cast* only makes sense
+   * for a condition you are hiding behind, so an Invisible that is purely an attack bonus spends
+   * itself on the attack it was buying.
+   *
+   * Four legs, because the ruling has four halves: the refusal, the area that is exempt, the
+   * advantage that went with it, and the Shadow check that keeps it. **The ammunition leg is not
+   * here** -- the *Silvered Head*'s `seesInvisible` is the one thing that buys past the refusal,
+   * and this suite has no ammunition coverage at all (`grep -n ammo test/live.mjs` finds nothing),
+   * so it is held by an offline pin on the line that reads it and is named here as the gap.
+   */
+  await probe("Invisible stops a single target and an area still finds them", async () => {
+    await settle(page);
+    return page.evaluate(async () => {
+      const { hero } = LIVE;
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature to hide", false, true]];
+
+      const weapon = hero.items.find(i => i.system?.verbs?.strike && i.system.equipped)
+        ?? hero.items.find(i => i.system?.verbs?.strike);
+      if (!weapon) return [["the hero holds something to swing", false, true]];
+
+      const wasNpc = foundry.utils.duplicate(npc.system.conditions ?? []);
+      const wasHero = foundry.utils.duplicate(hero.system.conditions ?? []);
+      const saidBefore = [...game.messages].map(m => m.id);
+      /*
+       * **And their Health, because two of the legs below land a real blow.**
+       * **[FIXED 2026-11-28]**
+       *
+       * The control leg and the area leg both have to actually resolve -- that is what makes
+       * *struck* different from *refused* -- so this probe hits a real creature with a real weapon
+       * twice. The first version did not put the Health back, and three probes four hundred lines
+       * later failed: they build **unlinked** tokens from this same creature, an unlinked token's
+       * synthetic actor copies whatever the base actor is carrying, and a creature that arrives in
+       * a damage test already half dead reads 0 for damage it cannot take.
+       *
+       * Same rule as the equipped slots and the chat log before it: a probe leaves the world the
+       * way it found it.
+       */
+      const hpNpc = npc.system.health.value;
+      const hpHero = hero.system.health.value;
+
+      /* Clear, so what the legs below read is what this probe set. */
+      await npc.update({ "system.conditions": [] });
+      await hero.update({ "system.conditions": [] });
+
+      const plain = await LIVE.resolveAttack(hero,
+        { verb: "strike", item: weapon, targets: [npc] });
+
+      await LIVE.resolveCondition(npc, {
+        step: { condition: "invisible", duration: 2 }, target: npc
+      });
+      const unseen = LIVE.carries(npc, "invisible");
+
+      const refused = await LIVE.resolveAttack(hero,
+        { verb: "strike", item: weapon, targets: [npc] });
+      /* The same attack, widened to an area by the step -- the rule's own exception. */
+      const byArea = await LIVE.resolveAttack(hero,
+        { verb: "strike", item: weapon, targets: [npc], step: { area: 1 } });
+
+      /* And the advantage half, read off the attacker rather than the target. */
+      await npc.update({ "system.conditions": [] });
+      await LIVE.resolveCondition(hero, {
+        step: { condition: "invisible", duration: 2 }, target: hero
+      });
+      const swings = LIVE.advantageFor(hero, npc, {});
+      const sneaks = LIVE.conditionSway(hero, { approach: "shadow" });
+      const recalls = LIVE.conditionSway(hero, { approach: "lore" });
+      const attacks = LIVE.conditionSway(hero, {});
+
+      await npc.update({ "system.conditions": wasNpc, "system.health.value": hpNpc });
+      await hero.update({ "system.conditions": wasHero, "system.health.value": hpHero });
+      const mine = [...game.messages].filter(m => !saidBefore.includes(m.id)).map(m => m.id);
+      if (mine.length) await ChatMessage.deleteDocuments(mine);
+
+      return [
+        ["a creature with nothing on it can be struck", plain === null ? "refused" : "struck",
+          "struck"],
+        ["Invisible lands on it", unseen, true],
+        ["and then a single target is refused", refused, null],
+        ["while an area still finds them", byArea === null ? "refused" : "struck", "struck"],
+        ["being unseen no longer sharpens your own swing", swings.mode, 0],
+        ["it still helps you sneak", sneaks.advantage, true],
+        ["and still does nothing for recalling a genealogy", recalls.advantage, false],
+        ["and an attack is not one of the approaches it reaches", attacks.advantage, false]
+      ];
+    });
+  });
+
+  /*
    * **A Dazed creature loses the second step of its intent.**  [BUILT 2026-11-28]
    *
    * **Nothing in this suite had ever played an intent card**, which is how the defect under it
