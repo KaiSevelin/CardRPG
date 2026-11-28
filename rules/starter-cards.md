@@ -257,6 +257,12 @@ and compared in the validator.
 > pool a menu can offer, **14 of 157 became 26**, and the schools with something castable went
 > from **11 to 14 of 29**.
 >
+> **Resolvable is not the same as worth preparing**, and the simulator says so rather than
+> rounding it up: of the 12 that joined, 7 are a burn or a poison and the AI spends a slot on
+> them, while 4 pure Dazes and *Frost* land correctly and are never chosen — a Daze buys a
+> turn somebody else spends and a solo measurement has nobody else. **21 of the 26 are worth a
+> slot to one hero**; the other five wait on a party, not on the engine.
+>
 > **Five granted formulas are still inert, and all five want the same thing.** *Lightning*
 > (Stunned), *Not Here* (Invisible), *Rain* (Wet), *The Outcast's Due* and *The True Name*
 > (both Compelled) hang a condition that does nothing by itself: each needs a reader on the

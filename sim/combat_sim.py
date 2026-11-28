@@ -619,6 +619,32 @@ class Config:
     # None derives Heavy Armor from the rung, which is the rule. Setting it False keeps armor 4 and
     # hands the reaction back, which is the only way to charge Plate's two prices separately.
     heavy_armor: object = None
+    # **What a Daze on a creature is worth to a hero with no allies, as a multiplier on the
+    # derived figure.**  **[MEASURED 2026-11-28]**
+    #
+    # A DIAL and not a constant, for the reason `blast_armour` is one: the derivation in
+    # `daze_worth` is defensible and what it derives is *damage prevented*, which `score` prices at
+    # exactly what *damage dealt* is worth -- and those are not the same good. A point dealt
+    # advances a kill and a kill stops everything that creature would have done; a point prevented
+    # leaves it standing.
+    #
+    # **0.0 because 1.0 was measured and lost.** At the symmetric price the AI casts a pure Daze
+    # and the result is **never better and sometimes worse**: across the three formulas whose whole
+    # effect is a Daze and four encounters, the AI reached for it in **eight of the twelve cells**:
+    # seven came out negative, the eighth flat, and **not one came out positive** (-0.45 against
+    # two guards, -0.40 against an ogre, 2000 fights a cell). Any one of those is inside the noise
+    # floor; seven of seven the same way is not. At 0.0 the formula is held and every cell returns
+    # to the baseline exactly.
+    #
+    # **What that does NOT establish**, and the reason this is a dial rather than a deleted term:
+    # the runs cannot tell 0.0 from 0.5 -- at both the formula is barely cast -- so the true price
+    # is *low*, not demonstrably nothing. Nor do they say where the error is. It may be that
+    # `daze_worth` is too high, or that the halves it is weighed against are undervalued.
+    #
+    # **And it is a statement about this model, not about the condition.** A Daze buys a turn
+    # somebody else spends, and this simulator has one hero (core-rules 7 is explicit that the
+    # game's answer to conditions is your allies). A party model turns this back to 1.0 and should.
+    daze_worth_scale: float = 0.0
     goblin_condition: str = 'dazed'
     goblin_cond_value: int = 0     # intensity, for a `valued` condition
     goblin_cond_dur: int = 1
@@ -2257,7 +2283,8 @@ class Game:
         """
         share = sum(1 for ops in GOBLIN_CARDS.values()
                     if len(ops) > 1 and ops[1][0] in ('strike', 'rock')) / len(GOBLIN_CARDS)
-        return share * max(0, foe_damage(gd, self.cfg.goblin_dmg) - self.armour_now())
+        return (self.cfg.daze_worth_scale
+                * share * max(0, foe_damage(gd, self.cfg.goblin_dmg) - self.armour_now()))
 
     # --- goblins
     def routs(self, g):

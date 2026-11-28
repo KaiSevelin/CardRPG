@@ -1754,6 +1754,18 @@ check("what a creature hits for has one reader too",
 check("and the Daze price asks the creature it is going on",
   /def daze_worth\(self, gd\):/.test(simSource) ? "yes" : "no", "yes");
 /*
+ * **And what it comes to is a dial set by a measurement.** At the symmetric price -- damage
+ * prevented worth exactly what damage dealt is worth -- the AI casts a pure Daze and the run is
+ * never better and sometimes worse: eight of twelve cells reached for it, seven came back negative
+ * and the eighth flat. 0.0 is what the measurement leaves, and it is a statement about a model
+ * with one hero rather than about the condition, which is why the term stays and the dial exists.
+ */
+check("and what a Daze is worth is a dial a measurement set",
+  /daze_worth_scale: float = 0\.0/.test(simSource) ? "yes" : "no", "yes");
+check("which the derivation multiplies rather than ignores",
+  /self\.cfg\.daze_worth_scale\s*\n?\s*\* share \* max\(0, foe_damage/.test(simSource)
+    ? "yes" : "no", "yes");
+/*
  * **And the kill bonus is timed**, which a run caught: priced flat, a Burning 2 (2) outbid the
  * wand and cost the Caster 4.5 points of win rate, because the AI valued a kill two ticks away
  * exactly as it valued a kill now and the goblins went on hitting while they burned.
