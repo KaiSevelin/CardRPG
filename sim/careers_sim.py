@@ -85,17 +85,33 @@ def step(st):
 #   - **no printed timing.** A reaction fires on a trigger and costs no half, a ritual is the work
 #     of a night, and `outOfCombat` and `beforeFight` are not a turn. None of the four is ever on
 #     the menu a Cast half offers, so none of them is prepared into a slot here.
-#   - **an effect this file can resolve**: damage, a heal, a Shake Off or a Block. A formula whose
-#     whole effect is a **condition on an enemy** is real content and is not resolvable here --
-#     nothing in `combat_sim.py` reads a condition on a goblin -- so it is counted and reported
-#     rather than scored at a floor.
+#   - **an effect this file can resolve**: damage, a heal, a Shake Off, a Block -- or **a condition
+#     on an enemy**, which is the fifth and was the gap. This note used to read *nothing in
+#     `combat_sim.py` reads a condition on a goblin*, and said that the nine formulas behind it were
+#     the next thing the engine asked for. They were; it does now (2026-11-28).
 #
-# **Of the 36 formulas the graph grants: 3 castable, 9 a condition on an enemy, 5 a timing that is
-# never on a Cast menu, and 19 prose a simulator cannot resolve at all.** The three are *Blood
-# Price*, *Open the Vein* and *The Long Night*, and all three are damage. That is the honest state
-# of the engine and the next thing it asks for, in that order: enemy conditions first, because
-# nine formulas and a third of the card content are waiting behind the same one gap.
-SPELL_VERBS = ('power', 'heal', 'shake', 'block')
+# **A condition still counts only if the engine can act on it.** `combat_sim.FOE_READABLE` is the
+# list, and it is read from there rather than repeated: damage over time, Exposed, and the three
+# that touch a creature's Move or its second step. The four **openings** and Prone's melee
+# advantage need a reader on the hero's side of an attack and have none, so a formula whose whole
+# effect is one of those is still counted in the `condition` pile -- which is the size of what is
+# left rather than the size of the problem.
+#
+# **Of the 36 formulas the graph grants, the count moved from 3 castable and 9 a condition.** The
+# three were *Blood Price*, *Open the Vein* and *The Long Night*, all damage; the report prints
+# the new split, because a number typed into a comment is a number that goes stale -- this file
+# has been wrong in this exact paragraph once already.
+SPELL_VERBS = ('power', 'heal', 'shake', 'block', 'condition')
+
+
+def readable_condition(key):
+    """Whether `combat_sim` can act on this condition when it lands on a creature.
+
+    One list, in the file that does the acting. A copy here would be the two-prices defect wearing
+    the costume of a constant.
+    """
+    flags = cs.CONDITIONS.get(key) or {}
+    return any(flags.get(f) for f in cs.FOE_READABLE)
 
 
 def spell_record(spell):
@@ -120,8 +136,17 @@ def spell_record(spell):
         rec['ignores_armour'] = True
     if e.get('ignoresBlock'):
         rec['ignores_block'] = True
-    if e.get('condition'):
+    if e.get('condition') and readable_condition(e['condition']):
         rec['condition'] = e['condition']
+        # **Both of the condition's own numbers**, which were not crossing at all: a formula
+        # printing *Burning 3 (2)* arrived as a bare `burning` and would have been priced as the
+        # candle. core-rules 7 -- duration says how long, intensity says how hard.
+        if e.get('duration'):
+            rec['duration'] = e['duration']
+        # Tested against None rather than for truth, because **Poisoned 0 is a value**: the one
+        # rung on the one scale that starts at zero (conditions.md 2).
+        if e.get('intensity') is not None:
+            rec['intensity'] = e['intensity']
     verb, param, mod = e.get('verb'), e.get('param'), e.get('mod')
     if verb == 'cast' and mod:
         rec['power'] = mod
@@ -149,6 +174,7 @@ def spell_coverage(career, defs):
         elif spell_record(spell):
             castable.append(name)
         elif e.get('condition'):
+            # Still a condition this file cannot act on -- an opening, or Prone's advantage.
             condition.append(name)
         else:
             prose.append(name)
@@ -187,12 +213,27 @@ def prepare(career, defs, sources=None):
     """Fill the slots with what this career can cast (core-rules 4).
 
     Preparation happens between fights, so this is a loadout and never a decision in the fight.
-    **Strongest first**, greedily, then whatever still fits: strength is the power band, and with a
-    menu pick in hand it is the first time the order can matter at all. Every career's granted set
-    fits whole either way -- 3 of 5 slots is the fullest the graph reaches -- so this changes no
-    figure measured without `sources`.
+    **Strongest first**, greedily, then whatever still fits: strength is the power band.
 
     With `sources`, the career has spent one more level on its own menu (see `menu_pick`).
+
+    **The order is load-bearing now, and it was decorative when it was written.**
+    **[CHANGED 2026-11-28]**
+
+    This docstring used to say *every career's granted set fits whole either way -- 3 of 5 slots is
+    the fullest the graph reaches*. Both halves went stale the moment a condition became something
+    the engine could cast: the fullest is **5 of 5** (Asceticism, and Poison with its menu pick),
+    and with a pick in hand **three careers overflow** -- Asceticism and Necromancy each leave
+    *Open the Vein* behind, Poison leaves *Blood Price* and *Wither*. Without a pick they still all
+    fit, so the figures measured without `sources` are unmoved; with one, what gets left out is now
+    decided here.
+
+    **[OPEN] And strongest-first is the wrong greedy for filling a knapsack.** Strength IS the slot
+    cost, so taking the dearest first fits the fewest formulas: cheapest-first would prepare more
+    magic of a weaker kind. Which a player would rather have is a question about play and not about
+    code, and changing it would move every Table D figure for a career that overflows -- so it is
+    written down rather than quietly swapped. What makes it answerable is that the overflow exists
+    at all, which it did not a day ago.
     """
     slots = career.get('spellSlots') or 0
     names = list(career['spells'])
@@ -371,7 +412,7 @@ UNPRICED_FEATURES = {
     # narrower and more interesting: the Half-mage may prepare from **any** school, and the three
     # formulas this engine can cast are all damage from one school -- so the feature's whole value
     # is a choice among 36 formulas of which 33 are unresolvable here.
-    'One Trick': 'prepare from any school; 33 of the 36 formulas are unresolvable here',
+    'One Trick': 'prepare from any school; 29 of the 36 granted formulas are unresolvable here',
 }
 
 
@@ -643,11 +684,19 @@ def main():
             tally['known'] += len(r['career']['spells'])
             tally['picked'] += 1 if (r['castable'] or r['pick']) else 0
         print('\n  %d formulas granted across the %d magical careers here: %d castable, '
-              '%d a condition on an enemy,\n  %d a timing that is not on a Cast menu, %d prose. '
-              'The condition pile is the one worth\n  closing, and it is one job: nothing in '
-              'combat_sim.py reads a condition on a goblin.'
+              '%d a condition the engine\n  cannot act on, %d a timing that is not on a Cast '
+              'menu, %d prose.'
               % (tally['known'], len(magical), tally['castable'], tally['condition'],
                  tally['timed'], tally['prose']))
+        # **The condition pile used to be the whole of the condition content and is now the
+        # remainder.** Before 2026-11-28 nothing in combat_sim.py read a condition on a goblin, so
+        # every formula whose effect was one landed here; a burn, an Exposed and a Daze are
+        # castable now, and what is left needs a reader on the hero's side of an attack rather
+        # than on the creature.
+        print('  What is left in that pile is the four openings and Prone: a condition that does '
+              'nothing\n  by itself and waits on a card that reads one on a target '
+              '(conditions.md 1.1). The rest\n  resolve -- the bite, the step a Daze takes, and '
+              'the armour Exposed counts as 0.')
         print('  %d of the %d have something castable once ONE level goes on their own list, '
               'against %d\n  on the cheapest route -- which is what a route cannot see rather '
               'than what the content\n  withholds (leveling.md 4a).'

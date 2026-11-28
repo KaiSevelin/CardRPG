@@ -211,7 +211,7 @@ WEAPONS = {
 #   rng              squares it reaches
 #   area             radius in squares; 0 is a single target
 #   heal/shake/block what it does instead of damage, in currencies this file already had
-#   condition        what it hangs on the target -- **inert here**, see below
+#   condition        what it hangs on the target, with its `duration` and `intensity`
 #   aimed            an area that spares your side; without it an area is a **Blast**
 #   ignores_armour   armour counts 0 against it
 #   ignores_block    round a shield rather than through it -- inert against a goblin, which
@@ -234,15 +234,28 @@ WEAPONS = {
 # Neither half is reduced by Block either, and that one is not a ruling: a Block is a reaction to
 # somebody else's attack, and this is the hero's own.
 #
-# **A condition cast on a goblin does nothing in this file, and it is counted rather than hidden.**
-# `apply_cond` writes the hero's own record and nothing here reads a condition on a goblin -- the
-# same gap the critical deck's riders have had since 2026-11-09. So a formula whose whole effect is
-# a condition estimates at zero, the AI leaves it in the slot, and `casts_held` says how often.
-# **23 of the 138 formulas in the two pools are that shape** -- against 12 this file can cast, 30
-# whose timing keeps them off a Cast menu entirely and 73 that are prose. So the condition pile is
-# nearly twice the castable one, which makes it the next piece of work the spell engine asks for
-# rather than a rounding error. (The first version of this comment said 30, which is the count of
-# formulas printing a `timing`: the right column, read off the wrong row.)
+# **A condition cast on a goblin does something now.**  **[BUILT 2026-11-28]**
+#
+# This paragraph used to say the opposite, and it was the largest thing the spell engine was
+# missing: `apply_cond` wrote the hero's record, nothing anywhere read a condition on a goblin, so
+# a formula whose whole effect was a condition estimated at zero and sat in its slot for ever. A
+# creature carries a list of its own now, and three kinds of condition reach it -- a burn or a
+# poison **bites** at the start of its turn and can finish it, **Dazed** costs it the second step
+# of its intent (core-rules 9), and **Exposed** makes its armour count 0 where armour is read.
+# Movement conditions reach it too, though the AI does not price them: the world is right and the
+# estimate is conservative, which is the direction every gap in this file leans.
+#
+# **What it bought, counted rather than claimed: of the 36 formulas the graph grants, the engine
+# could cast 3 and casts 7; of the 157 a menu can offer, 14 became 26; and the schools with
+# something castable went from 11 to 14 of 29.** The four that joined the granted list are
+# *Scorch*, *Wither*, *Boil* and *Frost*.
+#
+# **What is left is a different job.** `FOE_READABLE` names the flags this file can act on, and the
+# conditions outside it -- the four openings, Prone's melee advantage, Compelled, Invisible,
+# Silenced, Stunned, and the Blessed/Cursed pair that shuffle a card into a fate deck -- do not
+# want anything more on the creature. They want a reader on the **hero's** side of an attack, or a
+# fate deck that is per creature rather than per type (core-rules 6). 18 formulas wait on that, and
+# `casts_condition_lost` counts them when one is cast.
 IMPLEMENTS = {
     # **The whole of it: content/gear.mjs holds exactly two items with a Cast line**, and the
     # validator pins that count. A third here would be a weapon the game does not sell.
@@ -322,6 +335,38 @@ def foe(name):
     return FOES[name]
 
 
+def foe_damage(gd, fallback):
+    """**What a creature hits for right now**, which is not always what its profile prints.
+
+    The profile's own `dmg` if it has one and the scenario's goblin damage if it does not -- a
+    spear and a bow are *the* goblin and carry no number of their own -- less whatever Turn the
+    Edge has taken off it. `fallback` is `cfg.goblin_dmg` and is passed rather than reached for,
+    because this is read from the planner as well as from the creature's turn.
+
+    It exists because `daze_worth` read `cfg.goblin_dmg` for every creature on the board, so an
+    ogre swinging for 12 was priced at a spear's 3 and **no Daze was ever worth casting on
+    anything**. A number that is right for the commonest case and silently wrong for the rest is
+    the shape this file has caught under several names.
+    """
+    return max(0, (foe(gd['weapon']).get('dmg') or fallback) - gd.get('blunted', 0))
+
+
+def foe_armour(gd):
+    """**What a creature's armour counts right now**, which is not always what it is wearing.
+
+    `Exposed` zeroes it (core-rules 7), and until 2026-11-28 nothing in this file could say so,
+    because nothing in this file read a condition on a goblin at all. Two places asked a creature
+    for its armour -- the hero's Strike and the hero's Cast -- and both asked the profile, so the
+    one condition in the game whose whole point is to beat armour beat nothing.
+
+    It takes the creature's **dict** rather than a Sim triple, because both shapes have one: the
+    planner's `[pos, hp, g]` hands over `g[2]` and the Game's own loop hands over `g`.
+    """
+    if any(CONDITIONS[c['key']].get('zeroes_armour') for c in gd.get('conds', ())):
+        return 0
+    return max(0, foe(gd['weapon']).get('armor', 0) - gd.get('corroded', 0))
+
+
 # ---------------------------------------------------------------- conditions
 # A mirror of CARDRPG.conditions in the system (module/config.mjs), carrying only the flags the
 # simulator can act on. Keeping it a table rather than a pile of ifs is the same decision the
@@ -381,6 +426,32 @@ OVERLOADED_STAMINA = 2
 # 1.2/2.0 in the candidate choice and a flat 1.5 in the aim-point choice, which is two prices for
 # one thing -- the defect this file has caught three times under other names.
 BLOOD_HURT, BLOOD_WHOLE = 2.0, 1.2
+
+# **What a condition on a creature can actually do in this file.** A condition whose every flag is
+# outside this tuple is applied, counted and inert -- `casts_condition_lost` is that count, and it
+# used to be the count of EVERY condition cast, because none of them did anything to a goblin.
+#
+# What is missing and why: the four **openings** need a card that reads one on a target, and the
+# hero's side of the critical deck is the only thing in the game that would; **prone**'s melee
+# advantage needs the hero's Strike to ask the target what it is carrying; **blessed** and
+# **cursed** shuffle a card into a fate deck that is per TYPE on this side (core-rules 6), so one
+# curse would fall on every goblin at once and that is a modelling decision rather than a line.
+FOE_READABLE = ('damage', 'zeroes_armour', 'blocks_secondary',
+                'blocks_move', 'halves_move', 'reduces_move')
+
+
+def cond_pain(key, value, turns):
+    """**What carrying a condition for `turns` costs the character**, in HP.
+
+    One formula read from both ends: `cond_relief` subtracts it when a Shake takes one off, and the
+    cast estimate adds it when the hero's own Blast puts one on. Two numbers for one condition is
+    the defect this file has caught under four names.
+
+    A condition that costs the secondary is worth about a Move 1 plus the half itself, which is the
+    1.5 -- the one invented figure here, and it has been in `cond_relief` since Shake Off was
+    modelled rather than being new.
+    """
+    return value * turns + (1.5 * turns if CONDITIONS[key].get('blocks_secondary') else 0)
 
 
 @dataclass
@@ -726,8 +797,7 @@ class Sim:
                 # goes through three points, and core-rules 5 says armour only.
                 step_ignores = op[2] if len(op) > 2 else 0
                 def soak(g):
-                    return max(0, foe(g[2]['weapon']).get('armor', 0)
-                               - prof.get('ignores', 0) - step_ignores)
+                    return max(0, foe_armour(g[2]) - prof.get('ignores', 0) - step_ignores)
 
                 def est(g):
                     e = pk = 0.0
@@ -756,6 +826,21 @@ class Sim:
                             landed = value
                         if rider == 'blunt':
                             target[2]['blunted'] = target[2].get('blunted', 0) + 1
+                        # **The other two faces that beat armour, which landed on nothing until
+                        # 2026-11-28.** *Find the Gap* is 2 cards in 12 and *Stove In* is 1, and
+                        # the comment above has said since 2026-11-09 that a goblin has *no armour
+                        # to Stove In, no Block to take, and nothing here reads a condition on a
+                        # goblin*. Two of those three have stopped being true: a goblin carries
+                        # armour in three of the six profiles, and carries conditions now. Exposed
+                        # goes on after the blow it arrived with, on the hero's clock, like every
+                        # other rider.
+                        elif rider in ('exposed', 'both'):
+                            self.game.apply_cond('exposed', 1, by='w', on=target[2])
+                        if rider in ('corrode', 'both'):
+                            target[2]['corroded'] = min(
+                                foe(target[2]['weapon']).get('armor', 0),
+                                target[2].get('corroded', 0) + 1)
+                            self.game.s['foe_corrode'] += 1
                     d = max(0, landed - soak(target))
                     self.game.stat_fate(card)
                     if prof.get('reload'):
@@ -844,7 +929,79 @@ class Sim:
         """Armour against this formula. `ignores_block` is not here: a goblin has no Block."""
         if spell.get('ignores_armour'):
             return 0
-        return max(0, foe(g[2]['weapon']).get('armor', 0))
+        return foe_armour(g[2])
+
+    def turns_left(self):
+        """**How many turns the hero can expect to still be standing.**
+
+        Health over what the living are dealing, at least one. Nothing invented: `foe_damage` and
+        `armour_now` are the same two readers the creature's own turn uses, and the sum is the
+        thing the hero is actually racing.
+
+        It exists for one job -- **a condition pays over time and the hero may not be there to
+        collect.** `foe_cond_worth` credits only the ticks inside this horizon, which is why a
+        *Boil* is worth six points against four goblins in rags and two against two brutes: the
+        same formula, a different number of turns to spend it in.
+
+        **A measured correction, not a guessed one.** Credited in full, a long burn outbid the wand
+        and cost the Caster **6.4 points of win rate** against two brutes -- the AI set a fire that
+        would finish in three turns during a fight it was going to lose in one. The alternative was
+        a discount rate, which would have been a third invented number in this file; the hero's own
+        Health divided by the damage coming at them is a quantity the fight already has.
+        """
+        incoming = sum(max(0, foe_damage(o[2], self.game.cfg.goblin_dmg)
+                           - self.game.armour_now()) for o in self.alive())
+        return max(1, math.ceil(self.whp / max(1, incoming)))
+
+    def foe_cond_worth(self, spell, g):
+        """**What hanging this formula's condition on that goblin is worth**, in `score`'s currency.
+
+        The three things this file can read, each priced in what it actually changes:
+
+        - **damage** is damage, capped by what is left of the creature and carrying the same kill
+          bonus the damage path uses, because a burn that finishes something finishes it;
+        - **Exposed** is worth the armour it takes off, once for each turn it lasts -- the hero
+          lands about one blow a turn -- so it is worth 4 against Plate and **nothing** against a
+          goblin in rags, which is the proportionality conditions.md 8 argues for;
+        - **Dazed** is worth a share of a hit, off `daze_worth`.
+
+        Everything else returns 0 and is applied anyway. That is deliberate: the world is right and
+        the AI is conservative, so a formula is never chosen for something this file cannot see --
+        the error can only ever be a spell held that was worth casting, and `casts_held` counts it.
+        """
+        key = spell.get('condition')
+        if not key:
+            return 0.0
+        f = CONDITIONS[key]
+        # The duration it prints, cut to the turns the hero has left to collect it in. The first
+        # tick is never cut: `turns_left` has a floor of one, and a burn bites at the START of the
+        # victim's turn (core-rules 7), so one tick always lands before the creature swings again.
+        turns = min(max(1, spell.get('duration', 1)), self.turns_left())
+        value = max(0, spell.get('intensity', 1)) if f.get('valued') else 0
+        worth = 0.0
+        if f.get('damage') and value:
+            total = value * turns
+            # **The kill bonus is divided by how long the kill takes**, which is the one piece of
+            # this the first draft got wrong and a run caught.
+            #
+            # `+4` is what removing a body is worth beyond its last point of Health -- every turn
+            # it does not act. A burn that finishes something on its second tick buys none of
+            # those: the creature takes its turn and *then* dies of it. Priced flat, a Burning 2
+            # (2) outbid the wand and **cost the Caster 4.5 points of win rate** against four
+            # spears -- the AI spent Cast halves setting fires instead of firing, and the goblins
+            # went on hitting while they burned.
+            #
+            # Immediate damage is one turn and divides by one, so nothing already published moves:
+            # this term exists only for a condition.
+            if total >= g[1]:
+                worth += min(total, g[1]) + 4.0 / math.ceil(g[1] / value)
+            else:
+                worth += total
+        if f.get('zeroes_armour'):
+            worth += foe_armour(g[2]) * turns
+        if f.get('blocks_secondary'):
+            worth += self.game.daze_worth(g[2]) * turns
+        return worth
 
     def cast_targets(self, spell, rng, power=0):
         """(who it lands on, whether it also lands on the caster).
@@ -864,6 +1021,18 @@ class Sim:
             return [], False
         area = spell.get('area', 0)
         if not area:
+            # **A formula that deals no damage picks by what its condition is worth**, because
+            # *most likely to die* is the same answer for everybody when nothing dies: the old key
+            # ranked a condition-only formula by the lowest Health in reach, which is why an
+            # Exposed would have gone on the goblin it mattered least against.
+            #
+            # A formula that DOES deal damage keeps the old key exactly, so no figure already
+            # published moves. That is the same care the float-ordering regression of 2026-11-26
+            # earned: the AI picks on a strict `>`, so a sum folded differently is a different
+            # choice. The condition still reaches the estimate -- it is the aim that is unchanged.
+            if not power and spell.get('condition'):
+                return [max(reach, key=lambda g: (self.foe_cond_worth(spell, g), -g[1]))], False
+
             def killp(g):
                 soak = self.cast_soak(spell, g)
                 return sum(p for c, p in FATE_EVEN
@@ -880,6 +1049,9 @@ class Sim:
             # Expected HP off them against expected HP off us, at the same fate distribution.
             them = sum(min(max(0, fate_apply(power, c) - self.cast_soak(spell, o)), o[1]) * p
                        for o in caught for c, p in FATE_EVEN)
+            # And what it hangs on every one of them, which is the whole of an area whose effect is
+            # a condition: an aim point that catches three is worth three Dazes.
+            them += sum(self.foe_cond_worth(spell, o) for o in caught)
             return them - self.own_blood() * (mine if self_hit else 0.0)
 
         pick = max(reach, key=worth)
@@ -892,23 +1064,43 @@ class Sim:
         rng = max(spell.get('rng', 1), floor)
         v = 0.0
         power = spell.get('power', 0)
-        if power:
-            # A printed modifier adds to the formula's own, and **nothing at all to a formula that
-            # deals no damage** (core-rules 4) -- which is why it is inside this branch.
-            power += mod
+        cond = spell.get('condition')
+        # **A formula with nothing but a condition has targets too**, which is the whole of what
+        # was missing: this branch was `if power`, so a Grave Chill never reached `cast_targets`,
+        # estimated at 0 and was held every time it came up. 23 of the 138 formulas in the two
+        # pools are that shape.
+        if power or cond:
+            if power:
+                # A printed modifier adds to the formula's own, and **nothing at all to a formula
+                # that deals no damage** (core-rules 4) -- which is why it is inside this branch.
+                power += mod
             targets, self_hit = self.cast_targets(spell, rng, power)
             for g in targets:
-                soak = self.cast_soak(spell, g)
-                for c, p in FATE_EVEN:
-                    d = max(0, fate_apply(power, c) - soak)
-                    v += p * (min(d, g[1]) + 4 * (d >= g[1]))
+                if power:
+                    soak = self.cast_soak(spell, g)
+                    for c, p in FATE_EVEN:
+                        d = max(0, fate_apply(power, c) - soak)
+                        v += p * (min(d, g[1]) + 4 * (d >= g[1]))
+                # Added after the inner loop and 0.0 for a formula with no condition, so the
+                # arithmetic of every figure already published is untouched -- the lesson the
+                # float-ordering regression of 2026-11-26 cost two days of measurements.
+                v += self.foe_cond_worth(spell, g)
             if self_hit:
-                # Priced where healing is priced, and at a premium when we are already hurt: the
-                # hero's own HP is the only resource in this file they cannot buy back. And no
-                # armour comes off it (core-rules 11).
-                own = self.game.armour_now() if self.game.cfg.blast_armour else 0
-                mine = sum(max(0, fate_apply(power, c) - own) * p for c, p in FATE_EVEN)
-                v -= mine * self.own_blood()
+                if power:
+                    # Priced where healing is priced, and at a premium when we are already hurt:
+                    # the hero's own HP is the only resource in this file they cannot buy back.
+                    # And no armour comes off it (core-rules 11).
+                    own = self.game.armour_now() if self.game.cfg.blast_armour else 0
+                    mine = sum(max(0, fate_apply(power, c) - own) * p for c, p in FATE_EVEN)
+                    v -= mine * self.own_blood()
+                # **A Blast's condition catches the caster as well as its damage does.**
+                # core-rules 11 says *enemies, allies and you*, and it does not say *the damage
+                # only*. Priced through `cond_pain`, which is what a Shake taking the same
+                # condition off is worth -- one price for one thing, read from both ends.
+                if cond:
+                    v -= cond_pain(cond, max(0, spell.get('intensity', 1))
+                                   if CONDITIONS[cond].get('valued') else 0,
+                                   max(1, spell.get('duration', 1)))
         if spell.get('heal'):
             gain = min(spell['heal'], cfg.hp - self.whp)
             v += gain * (1.2 if self.whp <= cfg.hp / 2 else 0.3)
@@ -964,8 +1156,6 @@ class Sim:
         if real:
             self.game.s['casts'] += 1
             self.game.s['casts_prepared' if slot is not None else 'casts_implement'] += 1
-            if spell.get('condition'):
-                self.game.s['casts_condition_lost'] += 1
         if spell.get('heal'):
             amount = spell['heal']
             if real:
@@ -986,10 +1176,53 @@ class Sim:
             else:
                 self.healed += self.game.cond_relief(spell['shake'])
         power = spell.get('power', 0)
+        cond = spell.get('condition')
+        if not power and not cond:
+            return
+        if power:
+            power += mod
+        targets, self_hit = self.cast_targets(spell, rng, power)
+        # **The condition lands on everything the formula reached**, before the damage is dealt --
+        # which matters for exactly one of them: an Exposed applied first is armour the same cast
+        # then goes through, and that is the order resolve.mjs resolves a step in.
+        if cond:
+            flags = CONDITIONS[cond]
+            # **The printed duration, and not the one the estimate used.** `foe_cond_worth` cuts
+            # it to the turns the hero expects to live, which is a judgement about what a cast is
+            # WORTH; what actually lands is what the card says. Confusing the two would make a
+            # formula weaker for being cast in a losing fight.
+            turns = max(1, spell.get('duration', 1))
+            value = max(0, spell.get('intensity', 1)) if flags.get('valued') else 0
+            if real:
+                for g in targets:
+                    self.game.apply_cond(cond, turns, value, by='w', on=g[2])
+                # **A condition-only cast said nothing in a narrated fight**, which is how a
+                # feature becomes unreadable: the damage and heal paths both log and this one did
+                # not, so a verbose run of a burn showed the preparation vanishing and no reason.
+                self.game.log(
+                    f"  Warrior casts {spell.get('name', 'a formula')} -> {cond}"
+                    + (f' {value}' if value else '')
+                    + f" ({turns}) on {', '.join('goblin ' + str(g[2]['id']) for g in targets)}")
+                # And on the caster, if the caster is standing in their own Blast.
+                if self_hit:
+                    self.game.apply_cond(cond, turns, value, by='w')
+                    self.game.s['blast_self_cond'] += 1
+                # **The counter is the remaining gap now, not the whole of it.** It used to tick
+                # for every condition cast, because none of them did anything; it ticks for the
+                # ones whose every flag this file still has no reader for.
+                if not any(flags.get(f) for f in FOE_READABLE):
+                    self.game.s['casts_condition_lost'] += 1
+            # **And nothing at all when this is the lookahead**, which is not an omission: the
+            # planner's `[pos, hp, g]` triple holds the Game's own goblin dict, so an `apply_cond`
+            # from here would write the real board from inside a projection -- a turn merely
+            # CONSIDERED would leave a creature burning. Health is Sim-local and commits at the
+            # end; a condition list is not, and the estimate has already priced it.
+            #
+            # What that costs is one refinement: a turn that casts an Exposed and then strikes does
+            # not see the armour it just took off, so it undervalues the pair. That is the safe
+            # direction, and the direction every other gap in this file leans.
         if not power:
             return
-        power += mod
-        targets, self_hit = self.cast_targets(spell, rng, power)
         if not real:
             for g in targets:
                 soak = self.cast_soak(spell, g)
@@ -1079,8 +1312,11 @@ class Game:
                       prepared=[dict(spell=sp, spent=False) for sp in cfg.spells])
         n = len(cfg.goblins)
         ys = [round(1 + i * (GRID_H - 3) / max(1, n - 1)) for i in range(n)] if n > 1 else [4]
+        # **`conds` on a goblin, which it did not have.** One list per figure and one set of
+        # helpers that read either, because the alternative is a second `apply_cond` for the other
+        # side -- two prices for one thing, the defect this file has caught under four names.
         self.gobs = [dict(id=i + 1, pos=(8, ys[i]), hp=foe(wpn).get('hp') or cfg.goblin_hp,
-                          weapon=wpn) for i, wpn in enumerate(cfg.goblins)]
+                          weapon=wpn, conds=[]) for i, wpn in enumerate(cfg.goblins)]
         # What is on the hero's back, in kilograms, and what that costs (core-rules 4). Armour is
         # the only rung on the ladder that is paid for in weight, so this is where its price lands.
         # **What the critical deck has taken off the hero's gear, for good** (core-rules 8). Both
@@ -1137,9 +1373,17 @@ class Game:
 
     # --- helpers
     # ------------------------------------------------------------ conditions
-    def cond(self, key):
-        """The warrior's record for a condition, or None."""
-        return next((c for c in self.w['conds'] if c['key'] == key), None)
+    def figures(self):
+        """Everything on the board that can carry a condition, the hero first.
+
+        The clock is the **creator's** (core-rules 7), and the hero creates conditions on goblins,
+        so a tick has to sweep both sides. One list is what makes that one loop.
+        """
+        return [self.w] + self.gobs
+
+    def cond(self, key, on=None):
+        """A figure's record for a condition, or None. The hero unless told otherwise."""
+        return next((c for c in (on or self.w)['conds'] if c['key'] == key), None)
 
     def dazed(self):
         """Any condition that costs the secondary (core-rules 7). Dazed and Poisoned both do."""
@@ -1164,27 +1408,36 @@ class Game:
                      if CONDITIONS[c['key']].get('reduces_move')] or [0])
         return max(0, n - worst)
 
-    def apply_cond(self, key, duration=1, value=0, by=None):
-        """Apply a condition, honouring cancels and the refresh rule (core-rules 7)."""
+    def apply_cond(self, key, duration=1, value=0, by=None, on=None):
+        """Apply a condition, honouring cancels and the refresh rule (core-rules 7).
+
+        **`on` is the victim and the hero is the default**, which is what let this grow a second
+        side without touching twenty call sites: every rule below -- cancels, the max-of-each
+        refresh, the clock restarting -- is the same rule whoever is carrying it, because
+        core-rules 7 does not have a creature's version of it.
+        """
+        who = on or self.w
         cancels = CONDITIONS[key].get('cancels', ())
-        hit = [c for c in self.w['conds'] if c['key'] in cancels]
+        hit = [c for c in who['conds'] if c['key'] in cancels]
         if hit:
             # Water and fire annihilate: the newer ends the older and does not itself land.
             for c in hit:
-                self.w['conds'].remove(c)
+                who['conds'].remove(c)
             self.s['cancelled'] += 1
             self.log(f"  {key} and {hit[0]['key']} cancel -- neither lands")
             return False
-        have = self.cond(key)
+        have = self.cond(key, who)
         if have:
             have['duration'] = max(have['duration'], duration)
             have['value'] = max(have['value'], value)
             # A refresh restarts the clock as well as the count (resolve.mjs says the same).
             have['by'], have['round'] = by, self.round
         else:
-            self.w['conds'].append(
+            who['conds'].append(
                 dict(key=key, duration=duration, value=value, by=by, round=self.round))
         self.s[f'applied_{key}'] += 1
+        if who is not self.w:
+            self.s['foe_conds'] += 1
         return True
 
     def tick_conds(self, creator_id):
@@ -1194,14 +1447,15 @@ class Game:
         turn a condition lands on is a turn that ends, so without the guard a duration-1 condition
         would tick the instant it landed and nobody -- creator or ally -- would see it in play.
         """
-        for c in list(self.w['conds']):
-            if CONDITIONS[c['key']].get('no_duration') or c['by'] != creator_id:
-                continue
-            if c.get('round') == self.round:
-                continue
-            c['duration'] -= 1
-            if c['duration'] <= 0:
-                self.w['conds'].remove(c)
+        for who in self.figures():
+            for c in list(who['conds']):
+                if CONDITIONS[c['key']].get('no_duration') or c['by'] != creator_id:
+                    continue
+                if c.get('round') == self.round:
+                    continue
+                c['duration'] -= 1
+                if c['duration'] <= 0:
+                    who['conds'].remove(c)
 
     def cond_relief(self, n, lift=False):
         """What taking n off the worst condition is worth, in HP.
@@ -1215,9 +1469,8 @@ class Game:
         if not pool:
             return 0.0
         def relief(c):
-            f = CONDITIONS[c['key']]
-            turns = 99 if f.get('no_duration') else min(c['duration'], n)
-            return c['value'] * turns + (1.5 * turns if f.get('blocks_secondary') else 0)
+            turns = 99 if CONDITIONS[c['key']].get('no_duration') else min(c['duration'], n)
+            return cond_pain(c['key'], c['value'], turns)
         return max(relief(c) for c in pool)
 
     def can_react(self):
@@ -1857,6 +2110,11 @@ class Game:
             for _ in range(w['hand'].count(name)):
                 w['hand'].remove(name)
                 w['discard'].append(name)
+        # **The hero's turn ends, so the hero's conditions tick** (core-rules 7), and this line did
+        # not exist. It had nothing to do: every condition in the file was one a goblin had put on
+        # the hero, ticking on that goblin's clock, and the hero created none. Now the hero does --
+        # a Scorch burns a goblin for two turns and the two turns are counted here.
+        self.tick_conds('w')
 
     def take_hit(self, raw, melee, src, crit=False, plus2=False, pierce=0):
         w, cfg = self.w, self.cfg
@@ -1980,6 +2238,27 @@ class Game:
             else:
                 self.apply_cond(key, 1, by=src)
 
+    def daze_worth(self, gd):
+        """**What a Daze on a creature is worth for one of its turns**, in HP the hero does not take.
+
+        Read off the deck rather than chosen. A Daze takes the second step of an intent and nothing
+        else (core-rules 9), so what it is worth is the chance that the second step was the Strike,
+        times what that Strike would have got through the hero's armour. Of this deck's eight cards
+        three have a second step and two of those are the Strike, so it is a quarter of a hit.
+
+        **It is not `cond_pain` with the sign flipped**, and that is the point: what a condition
+        costs the hero and what it is worth against a goblin are two questions. A Daze on the hero
+        costs them a card they wanted to play; a Daze on a goblin costs the hero nothing and buys
+        them a blow that never lands.
+
+        This understates it against the built roster, where **49% of intent cards are two-step**
+        against this deck's 37.5%, and overstates nothing: an armoured hero prices it lower, which
+        is right -- a blow that was going to be soaked anyway is not worth preventing.
+        """
+        share = sum(1 for ops in GOBLIN_CARDS.values()
+                    if len(ops) > 1 and ops[1][0] in ('strike', 'rock')) / len(GOBLIN_CARDS)
+        return share * max(0, foe_damage(gd, self.cfg.goblin_dmg) - self.armour_now())
+
     # --- goblins
     def routs(self, g):
         """Has this goblin's nerve broken?"""
@@ -1987,13 +2266,58 @@ class Game:
             return 2 * len(self.alive()) <= len(self.gobs)
         return g['hp'] < self.cfg.goblin_hp / 2
 
+    def foe_move(self, g, n):
+        """A creature's printed Move as it plays, under whatever is on it (core-rules 7).
+
+        The hero's `move_mod` is these same three rules and cannot be shared: it also carries a
+        bad leg and a burdened back, which are a character's and not a creature's. What IS shared
+        is the table -- `blocks_move`, `halves_move`, `reduces_move` -- so a new condition is a row
+        on this side too rather than a second code path.
+        """
+        conds = g.get('conds', ())
+        if any(CONDITIONS[c['key']].get('blocks_move') for c in conds):
+            return 0
+        if any(CONDITIONS[c['key']].get('halves_move') for c in conds):
+            n //= 2
+        worst = max([c['value'] for c in conds
+                     if CONDITIONS[c['key']].get('reduces_move')] or [0])
+        return max(0, n - worst)
+
     def goblin_act(self, g, card):
         """One goblin takes its turn, on its type's intent card for this round."""
         wp = lambda: self.w['pos']
+        # **Burning and Poisoned bite at the start of the victim's turn** (core-rules 7), and a
+        # creature is a victim. This is the first damage in this file a goblin has ever taken from
+        # anything but a blow, and it can finish one: a goblin that burns to death on its own turn
+        # is a kill the hero spent no card on, which is most of what a damaging condition buys.
+        bite = sum(c['value'] for c in g['conds'] if CONDITIONS[c['key']].get('damage'))
+        if bite:
+            g['hp'] = max(0, g['hp'] - bite)
+            self.s['foe_tick_damage'] += bite
+            self.log(f"  conditions bite goblin {g['id']} for {bite} -> {g['hp']} HP")
+            if g['hp'] <= 0:
+                self.s['foe_burned_down'] += 1
+                self.log(f"  Goblin {g['id']} dies of it")
+                return
         # routing is not the same as playing Cower: a Cower goblin retreats and comes back,
         # a routed one leaves the fight for good
         routing = self.cfg.cowardly and self.routs(g)
         ops = [('away', 3)] if routing else GOBLIN_CARDS[card]
+        # **Dazed costs a creature the second step of its intent** (core-rules 9, ruled
+        # 2026-11-28). A creature holds no hand of halves -- it has one card, and a card is a
+        # sequence -- and no intent in the pool is longer than two steps, so the first step is the
+        # primary and anything after it is the secondary. The character's rule in the creature's
+        # vocabulary rather than a second rule.
+        #
+        # **What it takes depends on the card**, which is the whole texture of it: of this deck's
+        # eight, *Rush* and *Swarm* lose their Strike, *Stab & Scurry* loses the step away, and the
+        # other five lose nothing. The intent is face down when you daze it, so it is a gamble --
+        # 3 of 8 here against 49% of the built roster's intent cards, so this deck understates it.
+        if ops and any(CONDITIONS[c['key']].get('blocks_secondary') for c in g['conds']):
+            self.s['foe_dazed_turns'] += 1
+            if len(ops) > 1:
+                self.s['foe_dazed_steps'] += 1
+            ops = ops[:1]
         for op in ops:
             if self.w['hp'] <= 0:
                 return
@@ -2006,7 +2330,7 @@ class Game:
                 flee = kind == 'away' or (prof['ranged'] and dist == 1)
                 if prof['ranged'] and not flee and dist <= prof['rng']:
                     continue
-                for _ in range(op[1]):
+                for _ in range(self.foe_move(g, op[1])):
                     if not flee and cheb(g['pos'], wp()) <= 1:
                         break
                     nxt = step_away(g['pos'], wp(), blocked) if flee else step_toward(g['pos'], wp(), blocked)
@@ -2032,17 +2356,19 @@ class Game:
             elif kind in ('strike', 'rock'):
                 dist = cheb(g['pos'], wp())
                 others = {o['pos'] for o in self.alive() if o is not g}
+                # Turn the Edge is subtracted in both branches, by `foe_damage` for a Strike and
+                # by hand for a rock -- a blunted goblin throws the same rock, and the rock's 1 is
+                # the card's number rather than the creature's, so it does not come through the
+                # profile. This used to be one shared line below; it moved up here when
+                # `foe_damage` took the subtraction over, so that there is one place a creature's
+                # damage is worked out and not one and a half.
                 if kind == 'rock':
-                    rng_, value, ranged = 4, 1, True
+                    rng_, value, ranged = 4, max(0, 1 - g.get('blunted', 0)), True
                 else:
                     prof = foe(g['weapon'])
                     rng_ = prof['rng']
-                    value = prof.get('dmg') or self.cfg.goblin_dmg
+                    value = foe_damage(g, self.cfg.goblin_dmg)
                     ranged = prof['ranged']
-                # Turn the Edge, from the hero's side of the same deck. Thrown rocks included:
-                # a blunted goblin throws the same rock, so this sits outside the branch on
-                # purpose -- it is the creature's damage, not the weapon's profile.
-                value = max(0, value - g.get('blunted', 0))
                 if dist > rng_:
                     continue
                 if kind == 'strike' and op[1] == 'swarm' and any(cheb(o, wp()) == 1 for o in others):
@@ -2101,6 +2427,10 @@ def run_scenario(cfg, fights, seed):
                   # nothing left to cast at all, and held because nothing it does is visible here.
                   'casts', 'casts_prepared', 'casts_implement', 'casts_dry', 'casts_held',
                   'casts_condition_lost', 'blast_self', 'strained', 'casts_unarmed',
+                  # The other side of the condition rules, which had no numbers at all before
+                  # 2026-11-28 because nothing read a condition on a goblin.
+                  'foe_conds', 'foe_tick_damage', 'foe_burned_down', 'foe_dazed_turns',
+                  'foe_dazed_steps', 'foe_corrode', 'blast_self_cond',
                   'no_legal_play',
                   # The stamina rule's own two: what the budget actually bought, and the dump
                   # that is the wall. Both are 0 when the rule is off, which is how a run says so.
@@ -2201,6 +2531,25 @@ def report(res):
           + (f"   heavy-hit discards {mean(a['heavy_hit_discards']):.2f}" if res['cfg'].heavy_hits else ''))
 
 
+def foe_cond_report(res):
+    """**What the hero's conditions did to the other side**, which had no line until 2026-11-28.
+
+    `casts_condition_lost` is the one to read against the others: it was the count of every
+    condition cast, because a condition on a goblin did nothing. It is the count of the ones this
+    file still cannot read now, so it is the size of the remaining gap rather than the whole of it.
+    """
+    a = res['agg']
+    if not any(mean(a[k]) for k in ('foe_conds', 'foe_tick_damage', 'foe_dazed_turns')):
+        return
+    print(f"conditions on the goblins {mean(a['foe_conds']):.2f} applied, "
+          f"{mean(a['foe_tick_damage']):.2f} HP ticked off them, "
+          f"{mean(a['foe_burned_down']):.2f} died of it")
+    print(f"  dazed turns {mean(a['foe_dazed_turns']):.2f}, "
+          f"of which a step was actually lost {mean(a['foe_dazed_steps']):.2f}; "
+          f"armour corroded {mean(a['foe_corrode']):.2f}; "
+          f"still inert {mean(a['casts_condition_lost']):.2f}")
+
+
 def card_report(res):
     plays, f = res['plays'], res['fights']
     print(f"\n### Card use per fight ({res['cfg'].name})")
@@ -2227,6 +2576,7 @@ def main():
     results = [run_scenario(cfg, args.fights, args.seed) for cfg in chosen]
     for r in results:
         report(r)
+    foe_cond_report(results[0])
     card_report(results[0])
 
 

@@ -1415,6 +1415,11 @@ check("section 4 sends firearms to 10.7", /Nobody sells one/.test(equipDoc) ? "y
 section("the simulator's copy of the catalogue");
 
 const simSource = fs.readFileSync(path.join(root, "../../sim/combat_sim.py"), "utf8");
+/* The career side, read here as well as below: one pin in the condition block needs it and that
+ * block sits above the other handle. Reading a file twice is cheaper than a pin in the wrong
+ * place -- a check above the `const` it uses is the TDZ trap this file has been caught by twice. */
+const careersSimSourceEarly = fs.readFileSync(
+  path.join(root, "../../sim/careers_sim.py"), "utf8");
 
 // How the simulator's keys map onto the names in the document.
 const SIM_WEAPONS = {
@@ -1707,6 +1712,67 @@ check("a dry Cast half is counted",
   /self\.game\.s\['casts_dry'\] \+= 1/.test(simSource) ? "yes" : "no", "yes");
 check("the lookahead spends the preparation",
   /self\.prepared\[slot\] = True/.test(simSource) ? "yes" : "no", "yes");
+
+/*
+ * **A condition on a creature does something there now.**  **[BUILT 2026-11-28]**
+ *
+ * For as long as the simulator had conditions, it had them on **one figure**: `apply_cond` wrote
+ * the hero's record and nothing anywhere read a condition on a goblin. The file said so in four
+ * places and counted what it was missing, which is the honest form -- and what it was missing was
+ * most of the magic. Of the 157 formulas the graph can offer, **14 were castable and 26 are**, and
+ * of the 49 it grants outright, 6 were and 10 are.
+ *
+ * Two of these are the discipline rather than the feature. **One list per figure**, so the hero's
+ * record and a creature's are the same shape and one set of helpers reads either; and **one reader
+ * for what a creature has**, armour and damage both, because `daze_worth` reading `cfg.goblin_dmg`
+ * for every creature on the board priced an ogre's twelve at a spear's three -- and no Daze was
+ * ever worth casting on anything.
+ */
+check("a creature carries a condition list",
+  /weapon=wpn, conds=\[\]\) for i, wpn in enumerate\(cfg\.goblins\)/.test(simSource)
+    ? "yes" : "no", "yes");
+check("and one apply takes the victim rather than assuming the hero",
+  /def apply_cond\(self, key, duration=1, value=0, by=None, on=None\):/.test(simSource)
+    ? "yes" : "no", "yes");
+/* The clock is the creator's (core-rules 7) and the hero creates them, so a tick has to sweep
+ * both sides. One list is what makes that one loop. */
+check("and the clock ticks over everyone the creator marked",
+  /for who in self\.figures\(\):/.test(simSource) ? "yes" : "no", "yes");
+check("and the hero's turn ending ticks what the hero applied",
+  /self\.tick_conds\('w'\)/.test(simSource) ? "yes" : "no", "yes");
+/* The three effects, each at the place it changes something. */
+check("a burn bites a creature at the start of its turn",
+  /self\.s\['foe_tick_damage'\] \+= bite/.test(simSource) ? "yes" : "no", "yes");
+check("Dazed costs it the rest of its intent",
+  /ops = ops\[:1\]/.test(simSource) ? "yes" : "no", "yes");
+check("and Exposed is read where armour is",
+  /def foe_armour\(gd\):/.test(simSource)
+  && /return max\(0, foe_armour\(g\[2\]\) - prof\.get\('ignores', 0\) - step_ignores\)/
+    .test(simSource) ? "yes" : "no", "yes");
+check("what a creature hits for has one reader too",
+  /def foe_damage\(gd, fallback\):/.test(simSource) ? "yes" : "no", "yes");
+check("and the Daze price asks the creature it is going on",
+  /def daze_worth\(self, gd\):/.test(simSource) ? "yes" : "no", "yes");
+/*
+ * **And the kill bonus is timed**, which a run caught: priced flat, a Burning 2 (2) outbid the
+ * wand and cost the Caster 4.5 points of win rate, because the AI valued a kill two ticks away
+ * exactly as it valued a kill now and the goblins went on hitting while they burned.
+ */
+check("a kill that takes two ticks is worth less than one that takes none",
+  /4\.0 \/ math\.ceil\(g\[1\] \/ value\)/.test(simSource) ? "yes" : "no", "yes");
+/*
+ * **What is still inert is named in one place and counted**, rather than left for a reader to
+ * work out from four comments. `FOE_READABLE` is the list, `casts_condition_lost` is the count of
+ * what falls outside it -- and that counter used to tick for EVERY condition cast, because none
+ * of them did anything. 18 formulas are still waiting, and every one of them needs a reader on
+ * the hero's side of an attack rather than on the creature.
+ */
+check("the remaining gap is a list and not a comment",
+  /^FOE_READABLE = \('damage', 'zeroes_armour', 'blocks_secondary',/m.test(simSource)
+    ? "yes" : "no", "yes");
+check("and the career side reads that list rather than copying it",
+  /any\(flags\.get\(f\) for f in cs\.FOE_READABLE\)/.test(careersSimSourceEarly)
+    ? "yes" : "no", "yes");
 
 /*
  * `sim/careers_sim.py` and the export that feeds it. The export used to hold back the two magical

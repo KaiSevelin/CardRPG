@@ -248,9 +248,20 @@ and compared in the validator.
 >
 > **What is still not measured** is a prepared formula that matters. At level 1 a caster has two
 > slots and **no formulas**: *Scholar* and *Sworn* grant the slots and the first school is tier 1.
-> And of the 36 formulas the graph grants at any level, the engine can cast **three** — the rest
-> are conditions on an enemy, which nothing in the simulator reads, or prose. So every figure above
-> is a floor, and the next piece of work is a condition on a goblin.
+> So every figure above is still a floor.
+>
+> **[CLOSED 2026-11-28] A condition on a goblin was the next piece of work, and it is done.**
+> Of the 36 formulas the graph grants at any level the engine could cast **three**, all of them
+> damage, and it can cast **seven**: *Scorch*, *Wither*, *Boil* and *Frost* joined them, which
+> is every granted formula whose whole effect is a burn, a poison or a slow. Across the wider
+> pool a menu can offer, **14 of 157 became 26**, and the schools with something castable went
+> from **11 to 14 of 29**.
+>
+> **Five granted formulas are still inert, and all five want the same thing.** *Lightning*
+> (Stunned), *Not Here* (Invisible), *Rain* (Wet), *The Outcast's Due* and *The True Name*
+> (both Compelled) hang a condition that does nothing by itself: each needs a reader on the
+> **hero's** side of an attack — a card that asks what the target is carrying — rather than
+> anything further on the creature. That is the next piece of work and it is a different one.
 
 > **And no routine deals it**, exactly as with the Shade deck: choosing a chassis is character
 > creation, which core-rules §12 defers until after the first playtest. The deck is content, this

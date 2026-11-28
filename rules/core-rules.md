@@ -1389,10 +1389,18 @@ what the measurement below is about.
 > > a heading that said *both sides draw from it*. Modelling the hero's own draw is what took the
 > > archer cell from +1.9 to +0.4.
 > >
-> > What is still not modelled is the **rider** on the hero's own draw: a goblin has no armour to
-> > Stove In, no Block to take and nothing in the simulator reads a condition on a goblin. So these
-> > figures understate what the deck **gives** the hero and are honest about what it **costs** them,
-> > which is the safe direction for a number used to settle a weighting.
+> > What was still not modelled was the **rider** on the hero's own draw: a goblin had no armour
+> > to Stove In, no Block to take and nothing in the simulator read a condition on a goblin. So
+> > these figures understate what the deck **gives** the hero and are honest about what it
+> > **costs** them, which is the safe direction for a number used to settle a weighting.
+> >
+> > **[CLOSED 2026-11-28] Two of those three have stopped being true.** A creature carries
+> > armour in three of the simulator's six profiles and carries conditions now, so the hero's
+> > *Find the Gap* lands an Exposed and *Stove In* corrodes — 3 of the 12 faces, where before
+> > only *Turn the Edge* did anything. The Block half stays unmodelled because it is not a gap:
+> > a goblin has no Block to take. The figures above are **unchanged**, because the rows that
+> > carry them are measured against goblins in rags and an Exposed on armour 0 is worth
+> > nothing — which is the proportionality the condition was chosen for.
 >
 > **Rung 4 moves for the first time**, which no version of this deck managed while Exposed took
 > only 2 off. Back then the Critical floor already let a spear through for 1 and *Exposed 2* against
