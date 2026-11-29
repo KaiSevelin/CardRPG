@@ -573,9 +573,7 @@
           {
             "condition": "offBalance",
             "duration": 1,
-            "range": 3,
-            "resist": "agility",
-            "dc": 5
+            "range": 3
           }
         ],
         "secondary": [

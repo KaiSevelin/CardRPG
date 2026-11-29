@@ -458,9 +458,22 @@ export const CASTER_DECK = [
      * enemy but a turn made better for everybody else -- the support shape a caster has and a
      * knife does not. Its secondary is Ready rather than Move, which is where this deck finds its
      * fourth card carrying one.
+     *
+     * **And an opening is never resisted, so this printed no saving throw.**  **[FIXED 2026-11-29]**
+     *
+     * It carried `resist: "agility", dc: 5`, which core-rules 7 forbids in as many words: *there is
+     * nothing to save against -- it does nothing. The saving throw happens on the payoff, where the
+     * real effect is.* The comment directly above knew Off-Balance was an opening and the data
+     * disagreed with it, which is the shape this project keeps finding -- a rule stated beside a
+     * field that contradicts it.
+     *
+     * **So the setup always works now, and that is the rule's own intent** rather than a buff:
+     * *the uncertainty sits where uncertainty belongs ... it is also why a setup is allowed to be
+     * cheap.* The card is a guaranteed opening at three squares, and the save it was asking for
+     * belongs to whoever reads it.
      */
     name: "The Crooked Word", copies: 1,
-    primary: [{ condition: "offBalance", duration: 1, range: 3, resist: "agility", dc: 5 }],
+    primary: [{ condition: "offBalance", duration: 1, range: 3 }],
     secondary: [{ verb: "ready" }]
   },
   {

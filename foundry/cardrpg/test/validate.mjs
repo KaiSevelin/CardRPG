@@ -13010,8 +13010,20 @@ check("and the retired one is gone from the step choices",
  * entries are deduplicated by identity, because the same object seen through two tables is one
  * piece of content and not two.
  */
-const everyEntry = new Set([content.WARRIOR_DECK, content.SHADE_DECK, content.COMMON_POOL,
-  content.WAY_CARDS,
+/*
+ * **And the Caster deck, which this list has never contained.**  **[FIXED 2026-11-29]**
+ *
+ * `CASTER_DECK` is ten entries and sixteen cards, built when the third starter chassis arrived,
+ * and it was never added here -- so the timing audit below and the combo-clause sweep after it
+ * have read the Warrior's deck and the Shade's and skipped the caster's entirely. Found by a
+ * **break test that failed to break**: reverting a defect in *The Crooked Word* did not trip the
+ * pin written to catch it, because the card was invisible to the collection the pin reads.
+ *
+ * The lesson is the one this file keeps relearning in a new costume: a sweep is only as wide as
+ * its list, and a list of content tables grows every time the game does.
+ */
+const everyEntry = new Set([content.WARRIOR_DECK, content.SHADE_DECK, content.CASTER_DECK,
+  content.COMMON_POOL, content.WAY_CARDS,
   content.SHADE_POOL, content.STRENGTH_POOL, content.WILD_MAGIC, content.INTENTS,
   graph.SIGNATURES, graph.TEACHINGS].flatMap(l => l ?? []));
 const everyStep = [];
@@ -13021,7 +13033,33 @@ for (const entry of everyEntry) {
     for (const st of arr ?? []) everyStep.push({ card: entry.name, st });
   }
 }
-check("steps the timing audit read", everyStep.length, 411);
+/* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
+check("steps the timing audit read", everyStep.length, 432);
+
+/*
+ * **An opening is never resisted, and one card asked for a save against one.**
+ * **[FIXED 2026-11-29]**
+ *
+ * core-rules 7 could not be plainer: *there is nothing to save against -- it does nothing. The
+ * saving throw happens on the **payoff**, where the real effect is.* *The Crooked Word* printed
+ * `resist: "agility", dc: 5` on an **Off-Balance**, and the comment directly above it in the
+ * content already said *Off-Balance is an opening* -- a rule stated beside a field contradicting
+ * it, which is this project's commonest shape.
+ *
+ * **Pinned across the whole content rather than against that card**, because the next one would be
+ * written the same way: an author reaches for `resist` because every other condition step has one,
+ * and the four openings are the exception. Taking it off makes the setup land every time, which
+ * the rule pre-justifies -- *it is also why a setup is allowed to be cheap.*
+ *
+ * It reads `CARDRPG.openings` rather than naming the four, so a fifth is covered the day it is
+ * declared; and it sits beside `everyStep` rather than up with the other condition pins, because
+ * reaching for that collection from above its `const` is the TDZ trap this file documents.
+ */
+const resistedOpenings = everyStep
+  .filter(({ st }) => st.condition && CARDRPG.openings.includes(st.condition) && st.resist)
+  .map(({ card, st }) => `${card}: ${st.condition} vs ${st.resist}`);
+check("no step makes a saving throw against an opening",
+  resistedOpenings.length ? resistedOpenings.join("; ") : "none", "none");
 
 /*
  * **Every key a combo clause uses is a key the clause's schema declares.**
@@ -13656,7 +13694,10 @@ const proseLeft = everyStep.filter(s => s.st.text);
  */
 /* 116 to 115: *The Mark of Things to Come* carried `and Read 1` beside a `readDeck` that nothing
  * read, and the amount is a field now. [2026-11-22] */
-check("steps still carrying prose", proseLeft.length, 125);
+/* 125 to 126 the same day and for the same reason, and the one it gained is benign: *Hand and
+ * Word*'s Ready carries *the wand out, or away so both hands are free* BESIDE its verb, which
+ * is the category this block calls fine -- a step the engine resolves and the table reads. */
+check("steps still carrying prose", proseLeft.length, 126);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",

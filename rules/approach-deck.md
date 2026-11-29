@@ -213,10 +213,17 @@ content arrives (§6), where traps and areas are its natural home.
 
 ### Two content defects found while writing this
 
-**1. *The Crooked Word* makes a save against an opening.** It applies **Off-Balance** with
-`resist: agility, dc 5`, and core-rules §7 is explicit: *"**An opening is never resisted.** There is
-nothing to save against — it does nothing. The saving throw happens on the **payoff**."* So either
-the resist comes off the card, or Off-Balance stops being an opening. The first, surely.
+**1. *The Crooked Word* made a save against an opening.**  **[FIXED 2026-11-29]** It applied
+**Off-Balance** with `resist: agility, dc 5`, and core-rules §7 is explicit: *"**An opening is never
+resisted.** There is nothing to save against — it does nothing. The saving throw happens on the
+**payoff**."* The resist came off the card, which makes the setup land every time — and that is the
+rule's own intent rather than a buff: *"the uncertainty sits where uncertainty belongs ... it is
+also why a setup is allowed to be cheap."*
+
+It was the only one of its kind in the content, and a pin now holds that: **no step that applies an
+opening may carry a resist.** The comment directly above the card already said *Off-Balance is an
+opening* while the data disagreed, which is why the pin reads the whole content rather than the one
+card.
 
 **2. A save already guards more than conditions.** *The Grey Sickness* prints `verb: "tainting",
 resist: "might", dc: 7` and lands no condition at all. That is a useful precedent: the saving-throw

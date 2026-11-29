@@ -63,7 +63,7 @@ schema too, so a face can render without a second convention.
 > card half all follow, because they are the timing's flags. A `nights` on a step would have been
 > a fourth place to say *this is a ritual*.
 
-**Of 411 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
+**Of 432 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
 when played. `case ""` in the tray broke out of a switch that
 is the end of the method: no effect, no prompt, not a line in chat. The branch below it already
 announced any verb the engine did not recognise, so the arrangement was exactly backwards `-` **a
@@ -200,7 +200,7 @@ varied half stays prose.**
 > condition. Seven of the nine carry prose, because what Demonology spends is a debt that
 > compounds and no `cost` field holds an obligation with an opinion.
 
-**125 steps still carry prose, 30 of them prose alone** `-` ten more than before, and every one of
+**126 steps still carry prose, 30 of them prose alone** `-` ten more than before, and every one of
 the ten is a **ritual**: the ten schools and gods that gained one on 2026-11-27 each gained a step
 whose whole content is a timing and a sentence, because what a ritual does is the GM's and what the
 engine holds is *the work of a night*. The first number was flat for a fortnight before that, which

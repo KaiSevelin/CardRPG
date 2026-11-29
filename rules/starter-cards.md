@@ -169,7 +169,7 @@ hundred; a caster could draw a hand of five with no way to cast at all.
 | 6 | Hand and Word | Cast | Ready | – | 2 |
 | 7 | Wand Work | Use | Ready | Use | 1 |
 | 8 | The Second Breath | Heal yourself 2 — **Spent** | Use | – | 1 |
-| 9 | The Crooked Word | Target enemy at ◎3 is **Off-Balance (1)**, resist 🌀 Agility 5 | Ready | – | 1 |
+| 9 | The Crooked Word | Target enemy at ◎3 is **Off-Balance (1)** | Ready | – | 1 |
 | 10 | The Long Word | Cast +2 — ⤵ **Strain 1** | Move 1 | – | 1 |
 
 **Built to the Warrior's budget, field by field, which is the method the Shade deck set.** Sixteen
