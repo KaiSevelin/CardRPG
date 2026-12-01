@@ -32,6 +32,7 @@ import {
 } from "./decks.mjs";
 import {
   resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake,
+  signatureStep,
   applyRage,
   reachableAmmo, isUsable,
   resolveTaint, resolveGearEffect, resolveRepair, resolveRepairCheck,
@@ -985,7 +986,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * **Which half of its turn a creature's step is.**  **[FIXED 2026-11-28]**
    *
    * The first step of an intent is the primary and anything after it is the secondary. That is not
-   * an analogy: **no intent in the pool is longer than two steps** -- 24 of the 43 are one step and
+   * an analogy: **no intent in the pool is longer than two steps** -- 26 of the 45 are one step and
    * 14 are two, and the other five do their work in prose -- so a creature's turn already has the
    * shape a character's card has, and this names it rather than inventing a parallel rule.
    *
@@ -1002,9 +1003,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * by the same routine, enforced.
    *
    * **What it costs the creature is what the intent happens to be**, and that is the rule rather
-   * than a shortcoming of it: measured across the 112 creatures the roster builds, **49.0% of all
+   * than a shortcoming of it: measured across the 112 creatures the roster builds, **48.8% of all
    * intent cards are two-step** -- median 50.0% per deck, 28.6% at the Queen's end and 69.2% at the
-   * Scrip Watcher's, and no deck in the game is without one. So Dazing a creature costs it a step
+   * Scrip Watcher's, and no deck in the game is without one. (49.0% when this was ruled on
+   * 2026-11-28; the two save-forcing cards of 2026-12-01 are one step each, and the ruling does not
+   * turn on the second decimal.) So Dazing a creature costs it a step
    * about half the time and you do not know which when you daze it, the intent being face down
    * (core-rules 3). Against a character Dazed costs a half every turn it is up, and a creature's
    * whole turn is about a character's half -- it holds no hand, pays no Ready and takes no
@@ -4044,6 +4047,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /* The backstop. Every verb funnels through here, so a step reached by any route this class
      * grows later is covered without the new route having to remember. */
     if (refusesAction(actor, { half, what: `a ${step.verb}` })) return;
+
+    /*
+     * **A step that says *my own* becomes an ordinary condition step, once, here.**
+     * **[BUILT 2026-12-01]**
+     *
+     * Two branches below read `step.condition` -- the verbless one where the condition IS the
+     * action and saves, and the rider that comes in behind a Strike -- so substituting once at the
+     * top is what keeps them from disagreeing. `signatureStep` returns the step untouched when
+     * there is nothing to substitute.
+     */
+    step = signatureStep(step, actor);
 
     /*
      * **A step that happens later is booked and not resolved, and that is the whole step.**

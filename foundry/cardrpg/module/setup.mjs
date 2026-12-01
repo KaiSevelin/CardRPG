@@ -734,7 +734,9 @@ export async function creatureDecks(name, system = {}, fallbackKey = "") {
 
   const npcBack = backOf(`npc.${kind}`) || backOf("npc");
   const art = backOf(`npc.${kind}`) ? `npc.${kind}` : "npc";
-  const cards = deckFor(system.capabilities ?? [], INTENTS, kind)
+  /* The signature rides along so `capsOf` can derive the capability from it (monsters.mjs). */
+  const cards = deckFor(system.capabilities ?? [], INTENTS, kind,
+    { signature: system.signature?.condition ?? "" })
     .map(card => npcCardData(card, { kind, creature: name, back: npcBack }));
 
   const plan = [

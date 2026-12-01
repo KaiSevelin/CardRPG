@@ -269,6 +269,36 @@ export function collectSkillBonuses(actor, approach) {
 /*  Advantage                                   */
 /* -------------------------------------------- */
 
+/**
+ * **A step that applies the acting creature's OWN condition, resolved into an ordinary step.**
+ * **[BUILT 2026-12-01]**
+ *
+ * `signature: { condition, intensity, duration }` has been in the NPC schema and authored on eight
+ * creatures since the bestiary was built, and **nothing anywhere read it**: `applyVariant` copied
+ * it from a base to a variant and that was the end of the chain. So *Envenom* -- *Strike; on a hit
+ * it carries whatever you carry* -- resolved to a plain Strike, and the one field in the game named
+ * `signature` was this project's signature defect.
+ *
+ * **The card says what, the creature says how hard**, which is core-rules 9's own split: a card is
+ * a shape and the creature supplies the numbers. So the condition, its intensity and its duration
+ * all come off the creature, and what the card keeps is the part that is the card's -- `resist`,
+ * `dc`, and whether the condition rides on a verb or IS the action.
+ *
+ * Returns the step unchanged when there is nothing to substitute, so every caller can run it
+ * blind.
+ */
+export function signatureStep(step, actor) {
+  if (!step?.signature) return step;
+  const sig = actor?.system?.signature;
+  if (!sig?.condition) return step;
+  return {
+    ...step,
+    condition: sig.condition,
+    ...(sig.intensity === null || sig.intensity === undefined ? {} : { intensity: sig.intensity }),
+    duration: sig.duration ?? 1
+  };
+}
+
 /** Does this actor carry that condition right now? The one test every combo clause runs. */
 export function carries(actor, key) {
   if (!key || !actor) return false;

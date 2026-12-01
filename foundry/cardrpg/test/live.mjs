@@ -2521,6 +2521,80 @@ async function probes(page) {
   });
 
   /*
+   * **A creature's own condition, and the first saving throw a creature has ever forced.**
+   * **[BUILT 2026-12-01]**
+   *
+   * Two things that were measured as absent a day ago. `signature: { condition, intensity,
+   * duration }` was in the NPC schema, authored on eight creatures, copied by `applyVariant` --
+   * and **read by nothing**, so *Envenom*'s *it carries whatever you carry* resolved to a plain
+   * Strike. And of the steps in the whole content that force a save, **26 were the players' and 0
+   * were the creatures'**: every creature condition rode on an attack that connected or was an
+   * opening, which is never resisted.
+   *
+   * So a player could not make a saving throw unless a GM improvised one, which is what made this
+   * the gate on the approach-deck scope rather than one item in it.
+   *
+   * It sets the signature on a creature rather than hunting for one that has it: which creatures
+   * carry one is content, pinned offline, and what this probe is for is the engine -- the
+   * substitution, the save, and the line the table reads.
+   */
+  await probe("a creature's own condition, and a creature forcing a save", async () => {
+    await settle(page);
+    return page.evaluate(async () => {
+      const { hero } = LIVE;
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+
+      const wasSig = foundry.utils.duplicate(npc.system.signature ?? {});
+      const wasHero = foundry.utils.duplicate(hero.system.conditions ?? []);
+      const said = [...game.messages].map(m => m.id);
+
+      await npc.update({ "system.signature": { condition: "poisoned", intensity: 2, duration: 3 } });
+      await hero.update({ "system.conditions": [] });
+
+      /* 1. The substitution: a step that says *my own* becomes an ordinary condition step, with the
+       *    creature supplying all three numbers and the card keeping the resist. */
+      const bare = { signature: true, resist: "might", dc: 5 };
+      const filled = LIVE.signatureStep(bare, npc);
+      /* And it leaves a step alone that does not ask, which is what lets every caller run it. */
+      const untouched = LIVE.signatureStep({ verb: "strike" }, npc);
+
+      /* 2. The save. The outcome is a fate draw and is NOT asserted -- what is asserted is that a
+       *    saving throw happened and said so, which is the thing that did not exist. */
+      await LIVE.resolveCondition(npc, { step: filled, target: hero });
+      const card = [...game.messages].reverse()
+        .find(m => !said.includes(m.id))?.content ?? "";
+      const landed = (hero.system.conditions ?? []).find(c => c.key === "poisoned") ?? null;
+
+      await npc.update({ "system.signature": wasSig });
+      await hero.update({ "system.conditions": wasHero });
+      const mine = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mine.length) await ChatMessage.deleteDocuments(mine);
+
+      return [
+        ["a step that says 'my own' gets the creature's condition", filled.condition, "poisoned"],
+        ["and the creature's intensity", filled.intensity, 2],
+        ["and the creature's duration", filled.duration, 3],
+        ["while the card keeps the resist it printed", filled.resist, "might"],
+        ["a step that does not ask is returned untouched", untouched.condition ?? "none", "none"],
+        ["the creature forced a saving throw", /resists with/.test(card) ? "yes" : card || "nothing",
+          "yes"],
+        ["and it was resisted with the printed approach",
+          /resists with Might/i.test(card) ? "yes" : "no", "yes"],
+        ["and against the printed difficulty",
+          /against 5/.test(card) ? "yes" : "no", "yes"],
+        /* Saved and landed are both correct outcomes -- it is a fate draw -- so this asserts the
+         * one thing that must hold either way: nothing lands that the creature did not print. An
+         * expectation computed from the result would be a check that cannot fail, which is how a
+         * probe comes to pass for ever while testing nothing. A Partial halves the DURATION, so
+         * the key and the intensity are what to hold. */
+        ["nothing lands that the creature did not print",
+          !landed || (landed.key === "poisoned" && landed.value === 2), true]
+      ];
+    });
+  });
+
+  /*
    * **Invisible stops a single target, and an area still finds them.**  [RULED 2026-11-28]
    *
    * conditions.md printed *Enemies can't target you* for as long as there have been conditions and

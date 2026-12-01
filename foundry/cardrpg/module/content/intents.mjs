@@ -33,6 +33,21 @@
  *
  * Nothing here carries a condition except through the creature: *Envenom* applies **your own**, so
  * one card is a goblin's dirty trick, a slitherer's venom, a Keres' disease and a Strigoi's bite.
+ *
+ * **`signature: true` is how a step says *my own*, and it did not exist until 2026-12-01.** The
+ * field it reads has been in the NPC schema and authored on eight creatures since the bestiary was
+ * built, and nothing resolved it -- so *Envenom* was a plain Strike with a promise on it, which the
+ * note on *Rattle* below says in as many words: *the engine has no verb for it*. It has one now,
+ * and `signature` is also a **derived capability** (monsters.mjs), so a card that applies the
+ * creature's own condition reaches exactly the creatures that have one to apply.
+ *
+ * **Two cards here force a saving throw**, which until now nothing on this side of the board did:
+ * every creature condition rode on an attack that connected or was an opening, and openings are
+ * never resisted. Both are gated on capabilities that **no `pack` creature has**, because an intent
+ * is drawn once per TYPE -- five goblins on one card is five saves in a round, and that multiplier
+ * is measured at 99.9% to 94.4% for `ignoresArmour` in conditions.md. `venom`, `caster` and
+ * `terrify` are the obvious next homes and all three include pack creatures, so they wait for a
+ * way to say *not a swarm*.
  */
 export const INTENTS = [
   /* --- the five anything can draw -------------------------------------------------------------
@@ -322,9 +337,61 @@ export const INTENTS = [
 
   /* --- what it leaves behind ------------------------------------------------------------------- */
   {
-    name: "Envenom", needs: ["venom"],
+    /*
+     * **It carries what it carries now.**  **[FIXED 2026-12-01]**
+     *
+     * The text has always promised the creature's own condition and the sequence was a bare Strike,
+     * because nothing read `system.signature`. `signature: true` is that read, and the `signature`
+     * requirement is what stops the card reaching creatures with nothing to carry: **nine creatures
+     * have `venom` and four have a signature condition**, so for five of them this was a Strike
+     * wearing a promise.
+     *
+     * It rides on the hit, so there is no saving throw -- core-rules 7: *if the condition rides on
+     * an attack that connected, it lands with it.* The resisted shape is *Foul the Air* below.
+     */
+    name: "Envenom", needs: ["venom", "signature"],
     text: "Strike; on a hit it carries whatever you carry.",
-    sequence: [{ verb: "strike" }]
+    sequence: [{ verb: "strike", signature: true }]
+  },
+  {
+    /*
+     * **The first creature card in the game that forces a saving throw.**  **[BUILT 2026-12-01]**
+     *
+     * The condition IS the action here, which is the whole of why it saves (core-rules 7): there is
+     * no Strike to hide behind, so the target's own passive and a fate card decide it. A Partial
+     * halves the duration, which for a one-round cloud means it does not land at all -- so this is
+     * a real question at the table rather than a formality.
+     *
+     * **Agility, because a cloud is the thing you get out of the way of**, and because the 26
+     * player-side saves lean on Might and Presence and leave Agility nearly idle. `spray` is the
+     * one area capability no `pack` creature has -- eleven creatures, none of them a swarm -- which
+     * is what makes it the safe first home for a shape that could otherwise drain a day.
+     *
+     * It reaches the three spray creatures that have something to breathe: the Stinger Drone's
+     * poison and both Terror Flies' fire.
+     */
+    name: "Foul the Air", needs: ["spray", "signature"],
+    text: "No blow. Everything you can reach breathes what you breathe, and resists it or carries it.",
+    sequence: [{ signature: true, resist: "agility", dc: 5 }]
+  },
+  {
+    /*
+     * **The same shape where the condition is the card's rather than the creature's.**
+     * **[BUILT 2026-12-01]**
+     *
+     * *Drag Down* above is Grappled riding on a hit; this is Grappled as the action, so it saves.
+     * Two ways to hold somebody is what the player side already has -- *Get a Grip* rides and
+     * *Overbear* saves -- and the pair is the point: one is cheap and certain, the other is
+     * stronger and answerable.
+     *
+     * **One round and not two**, where *Overbear* prints Grappled (2). A Way card bought with a
+     * level may be the strongest thing in the document; a card in the common pool reaches **eight
+     * creatures** and should not be. conditions.md measures Grappled (2) at 18.3 points of win
+     * rate against a mixed group, which is the number that argued this down to one.
+     */
+    name: "Bear It Down", needs: ["grapple"],
+    text: "No blow: it simply has you. Resist or be Grappled.",
+    sequence: [{ condition: "grappled", duration: 1, resist: "might", dc: 5 }]
   },
   {
     /*

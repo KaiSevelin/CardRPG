@@ -1078,14 +1078,94 @@
         "kind": "",
         "sequence": [
           {
-            "verb": "strike"
+            "verb": "strike",
+            "signature": true
           }
         ],
         "needs": [
-          "venom"
+          "venom",
+          "signature"
         ],
         "only": [],
         "text": "Strike; on a hit it carries whatever you carry."
+      }
+    },
+    {
+      "_id": "ObB1iOLkvO5rgc0y",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.ObB1iOLkvO5rgc0y",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 2900,
+      "name": "Foul the Air",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Foul the Air",
+          "img": "systems/cardrpg/art/cards/npc/foul-the-air.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "signature": true,
+            "resist": "agility",
+            "dc": 5
+          }
+        ],
+        "needs": [
+          "spray",
+          "signature"
+        ],
+        "only": [],
+        "text": "No blow. Everything you can reach breathes what you breathe, and resists it or carries it."
+      }
+    },
+    {
+      "_id": "S3Qov6SaZjH03DKV",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.S3Qov6SaZjH03DKV",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 3000,
+      "name": "Bear It Down",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Bear It Down",
+          "img": "systems/cardrpg/art/cards/npc/bear-it-down.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "condition": "grappled",
+            "duration": 1,
+            "resist": "might",
+            "dc": 5
+          }
+        ],
+        "needs": [
+          "grapple"
+        ],
+        "only": [],
+        "text": "No blow: it simply has you. Resist or be Grappled."
       }
     },
     {
@@ -1096,7 +1176,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2900,
+      "sort": 3100,
       "name": "Rattle",
       "type": "npc",
       "face": 0,
@@ -1132,7 +1212,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3000,
+      "sort": 3200,
       "name": "Feed",
       "type": "npc",
       "face": 0,
@@ -1171,7 +1251,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3100,
+      "sort": 3300,
       "name": "Go Under",
       "type": "npc",
       "face": 0,
@@ -1207,7 +1287,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3200,
+      "sort": 3400,
       "name": "Submerge",
       "type": "npc",
       "face": 0,
@@ -1243,7 +1323,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3300,
+      "sort": 3500,
       "name": "Stoop",
       "type": "npc",
       "face": 0,
@@ -1282,7 +1362,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3400,
+      "sort": 3600,
       "name": "Fade",
       "type": "npc",
       "face": 0,
@@ -1324,7 +1404,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3500,
+      "sort": 3700,
       "name": "Lie Still",
       "type": "npc",
       "face": 0,
@@ -1356,7 +1436,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3600,
+      "sort": 3800,
       "name": "Order",
       "type": "npc",
       "face": 0,
@@ -1388,7 +1468,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3700,
+      "sort": 3900,
       "name": "Call More",
       "type": "npc",
       "face": 0,
@@ -1420,7 +1500,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3800,
+      "sort": 4000,
       "name": "Work the Weave",
       "type": "npc",
       "face": 0,
@@ -1456,7 +1536,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3900,
+      "sort": 4100,
       "name": "Carry",
       "type": "npc",
       "face": 0,
@@ -1493,7 +1573,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4000,
+      "sort": 4200,
       "name": "Shelter",
       "type": "npc",
       "face": 0,
@@ -1529,7 +1609,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4100,
+      "sort": 4300,
       "name": "The Hive Obeys",
       "type": "npc",
       "face": 0,
@@ -1563,7 +1643,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4200,
+      "sort": 4400,
       "name": "Open the Hold",
       "type": "npc",
       "face": 0,
@@ -1598,7 +1678,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4300,
+      "sort": 4500,
       "name": "Carry It Off",
       "type": "npc",
       "face": 0,

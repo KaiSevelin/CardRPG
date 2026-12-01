@@ -3042,6 +3042,32 @@ NPCs don't have hands. Each NPC **type** has a small deck of 5–8 cards, and ea
 - **Elite / boss** NPCs may keep 1–2 cards face-up as reactions, shown to the players.
 - NPCs still use items for their Strike and Cast values, so the same goblin deck works for a spear goblin and a bow goblin.
 
+#### What a creature can make you resist  **[BUILT 2026-12-01]**
+
+**Until now, nothing a creature did ever asked a player for a saving throw.** Every condition on
+this side of the board rode on an attack that connected — *Dirty Trick*'s Daze, *Envenom*'s venom
+— or was an **opening**, which is never resisted. Twenty-six player cards could force a save on a
+creature and no card could force one back.
+
+Two cards in the pool do now, and they are the shape section 7 describes: **the condition IS the
+action**, so there is no Strike to hide behind and the target's own passive decides it.
+
+| | | resists |
+|---|---|---|
+| *Foul the Air* | everything in reach breathes what the creature breathes | 🌀 **Agility 5** |
+| *Bear It Down* | no blow: it simply has you, Grappled (1) | ✊ **Might 5** |
+
+**Both are gated so that no swarm can draw them.** An intent is drawn once per *type*, so a
+save-forcing card on five goblins is five saving throws in one round; `spray` and `grapple` are
+capabilities no `pack` creature has. `venom`, `caster` and `terrify` are the obvious next homes and
+all three include pack creatures, so they wait for a way to say *not a swarm*.
+
+**And *Envenom* finally carries what it carries.** A creature's `signature` condition — the
+slitherer's poison, the Terror Fly's fire — is a real field that the engine reads now, so one card
+serves every creature that has one. A step that says *the creature's own* takes the condition, its
+intensity and its duration off the statblock and keeps only the resist it printed, which is this
+section's own split: *a card says what a creature does; the creature says how far and how hard.*
+
 #### What a condition does to a creature  **[RULED 2026-11-28]**
 
 **The same thing it does to you**, read against the turn the creature actually has. Armour counts 0
@@ -3059,7 +3085,7 @@ not a rule for a different shape -- the first step is the primary, the second is
 *Poisoned* carries a Dazed and costs the same step.
 
 **What it is worth depends on the intent, and the intent is face down when you daze it** (section
-3). Across the 112 creatures the roster builds, **49% of all intent cards are two-step** -- median
+3). Across the 112 creatures the roster builds, **48.8% of all intent cards are two-step** -- median
 50% per deck, from 2 of 7 for the Horde's Queen to 9 of 13 for a Scrip Watcher, and no deck in the
 game is without one. So Dazing a creature costs it half a turn about half the time. Against a
 character Dazed costs a half every turn it is up, and a creature's whole turn is about a character's
@@ -3118,7 +3144,7 @@ capabilities allow. So **declaring a monster is declaring what it can do**, and 
 pool joins every creature that already qualifies without anybody revisiting them.
 
 **Two shapes need nothing at all, and three need only that the creature can move** &mdash; five
-cards for anything with legs. The decks run from **7 to 12**, which overshoots the *5 to 8* above on
+cards for anything with legs. The decks run from **7 to 17**, which overshoots the *5 to 8* above on
 purpose: a deck that repeats inside one fight is a deck the players have read by round three.
 
 That universal floor used to be eight, and eight was too many. Measured across the world's

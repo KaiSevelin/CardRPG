@@ -26,9 +26,24 @@ const MOVERS = ["legs", "flight", "swim", "burrow"];
  * rooted, *the one who rules it all* -- is the creature that proves it is worth deriving rather than
  * typing, because she is the only one in the roster without it.
  */
-export function capsOf(caps = []) {
+export function capsOf(caps = [], { signature = "" } = {}) {
   const set = new Set(caps);
   if (caps.some(c => MOVERS.includes(c))) set.add("move");
+  /*
+   * **`signature` is the second derived capability, and for the same reason as the first.**
+   * **[BUILT 2026-12-01]**
+   *
+   * A creature "can apply its own condition" exactly when it has one to apply, which is a fact
+   * about its statblock rather than a line in its capability list -- the same shape as `move`,
+   * derived from having legs, wings, fins or a tunnel rather than declared.
+   *
+   * It exists because the cards that promise it were reaching the wrong creatures. *Envenom* is
+   * *Strike; on a hit it carries whatever you carry*, it asks for `venom`, and **nine creatures
+   * have venom while only four have a signature condition** -- so for five of its holders it was a
+   * plain Strike wearing a promise. Asking for `signature` as well is what makes a card's
+   * requirement match what the card does.
+   */
+  if (signature) set.add("signature");
   return set;
 }
 
@@ -69,8 +84,8 @@ export function isSole(card) {
   return (card?.only?.length ?? 0) > 0;
 }
 
-export function deckFor(caps, pool, kind = "") {
-  const have = capsOf(caps);
+export function deckFor(caps, pool, kind = "", { signature = "" } = {}) {
+  const have = capsOf(caps, { signature });
   return pool.filter(card =>
     (!card.only?.length || card.only.includes(kind))
     && (card.needs ?? []).every(need => have.has(need)));

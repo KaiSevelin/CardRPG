@@ -52,6 +52,20 @@ export function stepField() {
      * **push 2 and step into the square it left**, and that has exactly one reading.
      */
     shove: new fields.NumberField({ integer: true, nullable: true, initial: null }),
+    /*
+     * **`signature` means *the creature's own condition*, filled in at resolve time.**
+     * **[BUILT 2026-12-01]**
+     *
+     * A step that sets it carries no `condition` of its own: `signatureStep` reads the acting
+     * creature's `system.signature` and substitutes the condition, its intensity and its duration,
+     * which is core-rules 9's split -- *a card is a shape and the creature supplies the numbers*.
+     * What the step keeps is the part that is the card's: `resist`, `dc`, and whether the condition
+     * rides on a verb or IS the action.
+     *
+     * Declared here because a content field this schema does not have is **dropped, not rejected**,
+     * which is the silence the step-key sweep in the validator exists to break.
+     */
+    signature: new fields.BooleanField({ required: false, initial: false }),
     areaKind: new fields.StringField({
       required: false, blank: true, initial: "", choices: ["", "blast", "aimed"]
     }),

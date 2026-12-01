@@ -1471,7 +1471,15 @@ CARDRPG.drilledTactics = ["shieldWall", "bodyguard", "commander"];
  * Swarm, Fade and Carry were absent from every NPC deck in play, which is every way a monster has
  * of closing distance. Offline the content read back exactly as written.
  */
-CARDRPG.intentNeeds = [...Object.keys(CARDRPG.capabilities), "move"];
+/*
+ * **Two of these are derived rather than declared**, and they are the only two: `move`, from
+ * having legs, wings, fins or a tunnel, and `signature` (2026-12-01), from having a signature
+ * condition to apply. Both are facts about a statblock rather than lines in its capability list,
+ * and both are added here because `needs` is validated against this enumeration -- a Card whose
+ * `needs` is refused does not load, so a card asking for an undeclared capability takes a
+ * creature's whole deck with it.
+ */
+CARDRPG.intentNeeds = [...Object.keys(CARDRPG.capabilities), "move", "signature"];
 
 CARDRPG.targetPriorities = {
   nearest: "CARDRPG.Priority.Nearest",

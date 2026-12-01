@@ -95,6 +95,15 @@
       <input type="checkbox" name="{{path}}.ignoresCover" {{#if step.ignoresCover}}checked{{/if}}>
       Ignores cover
     </label>
+    {{!-- A creature's OWN condition, filled in when the step resolves (resolve.mjs,
+          `signatureStep`). Ticking it means this step carries whatever the creature carries, so
+          the condition, its intensity and its duration all come off the statblock and the card
+          keeps only the resist and the difficulty. It does nothing on a character, who has no
+          signature to read. --}}
+    <label class="cr-step__tick">
+      <input type="checkbox" name="{{path}}.signature" {{#if step.signature}}checked{{/if}}>
+      Carries the creature's own condition
+    </label>
     <label>Reads
       <input type="number" name="{{path}}.read" value="{{step.read}}" min="1" step="1">
       <select name="{{path}}.readDeck">

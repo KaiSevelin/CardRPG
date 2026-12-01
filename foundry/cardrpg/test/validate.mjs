@@ -1115,7 +1115,8 @@ const stepKeys = new Set(
  * ever read. A spell's limit is the long rest that re-enables it and a ritual's is the GM's,
  * because nothing in the engine resolves a ritual at all -- so the field could not be read for two
  * of its three users and contradicted the engine on the third. See data/cards.mjs. */
-check("stepField keys read from source", stepKeys.size, 31);
+/* 31 to 32 on 2026-12-01: `signature`, which means *the creature's own condition*. */
+check("stepField keys read from source", stepKeys.size, 32);
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -5468,7 +5469,9 @@ const needsVocabulary = new Set(CARDRPG.intentNeeds);
 /* One binding, read by the sweep and by its own denominator: a sweep holding its own copy of the
  * list can be emptied while the count beside it goes on reporting 28. */
 const intentsSwept = content.INTENTS;
-check("intents the needs sweep read", intentsSwept.length, 43);
+/* 43 to 45 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
+ * force a saving throw. */
+check("intents the needs sweep read", intentsSwept.length, 45);
 check("needs no vocabulary has",
   [...new Set(intentsSwept.flatMap(i =>
     (i.needs ?? []).filter(n => !needsVocabulary.has(n))))].sort().join(", ") || "none", "none");
@@ -5484,11 +5487,24 @@ const cardSchema = fs.readFileSync(path.join(root, "module/data/cards.mjs"), "ut
 check("the needs field draws from the needs vocabulary",
   /needs: new fields\.ArrayField\(new fields\.StringField\(\{\s*choices: CARDRPG\.intentNeeds/
     .test(cardSchema) ? "yes" : "no -- it is drawing them from somewhere else", "yes");
-/* And the two lists differ by exactly the one derived value, which is the whole claim: `move` is
- * required by cards and granted to nobody. A third name drifting in here would be a capability
- * nothing can earn, wearing the exemption that belongs to `move` alone. */
+/*
+ * And the two lists differ by exactly the **derived** values, which is the whole claim: a name here
+ * is required by cards and granted to nobody, because it is a fact about a statblock instead.
+ *
+ * **`move` was the only one until 2026-12-01**, and `signature` joins it on the same terms: a
+ * creature can apply its own condition exactly when it has one, so the capability is read off
+ * `system.signature` rather than listed. A *third* kind of name drifting in here would be a
+ * capability nothing can earn and nothing derives, which is the failure this pin is for.
+ */
 check("what an intent may require that a creature cannot be given",
-  CARDRPG.intentNeeds.filter(n => !(n in CARDRPG.capabilities)).join(", "), "move");
+  CARDRPG.intentNeeds.filter(n => !(n in CARDRPG.capabilities)).join(", "), "move, signature");
+/* Both of them really are derived, rather than being exemptions somebody wrote down twice. The
+ * source is read here rather than through `monstersSource`, which is declared further down: the
+ * TDZ trap this file documents, and the fourth time it has been walked into. */
+const monstersHere = fs.readFileSync(path.join(root, "module/monsters.mjs"), "utf8");
+check("and both of those are derived in one place",
+  /if \(caps\.some\(c => MOVERS\.includes\(c\)\)\) set\.add\("move"\);/.test(monstersHere)
+  && /if \(signature\) set\.add\("signature"\);/.test(monstersHere) ? "yes" : "no", "yes");
 
 /* The two vocabularies, pinned, so a sweep against an empty set cannot read as clean. */
 check("the tag vocabulary", CARDRPG.itemTags.join(" "),
@@ -9096,7 +9112,9 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * art, because a node wears the art of what it hands over; that is true of what the GRAPH
  * draws and false of what the PANE does, which shows a picture beside three paragraphs of
  * prose about a person. */
-check("pieces of content that take art", artable.length, 817);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
+ * force a saving throw. */
+check("pieces of content that take art", artable.length, 819);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9652,7 +9670,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 828);
+  + backs.filter(([k]) => backOfLive(k)).length, 830);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9671,7 +9689,9 @@ const pathless = [
   ...artable.map(e => [e.name, artInLive(e)]),
   ...backs.map(([k, b]) => [b.label ?? k, backOfLive(k)])
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
-check("art paths the game would hand Foundry", artable.length + backs.length, 828);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
+ * force a saving throw. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 830);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -9992,7 +10012,9 @@ const briefs = faceRows.map(r => r.brief);
 const leaked = briefs.flatMap(text =>
   [...text.matchAll(/\b([a-z]+[A-Z][a-zA-Z]*)\b/g)].map(m => m[1]));
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
-check("briefs the check actually read", briefs.length, 817);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
+ * force a saving throw. */
+check("briefs the check actually read", briefs.length, 819);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12765,7 +12787,9 @@ check("and each one says what is not in the frame",
  * spelling them again. */
 const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf8");
 const rows = faceRows;
-check("file paths in the brief", rows.length, 817);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
+ * force a saving throw. */
+check("file paths in the brief", rows.length, 819);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13034,7 +13058,8 @@ for (const entry of everyEntry) {
   }
 }
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
-check("steps the timing audit read", everyStep.length, 432);
+/* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
+check("steps the timing audit read", everyStep.length, 434);
 
 /*
  * **An opening is never resisted, and one card asked for a save against one.**
@@ -13823,7 +13848,8 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 check("documents the stamp sweep read", everyPackDoc.length, 519);
-check("and children beneath them", everyPackChild.length, 444);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
+check("and children beneath them", everyPackChild.length, 446);
 const unstamped = [...everyPackDoc, ...everyPackChild]
   .filter(d => d._stats?.coreVersion !== manifest.compatibility.verified
     || d._stats?.systemId !== manifest.id
@@ -13938,7 +13964,8 @@ for (const pack of planned) {
 }
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
-check("ids the rule actually read", everyId.size, 963);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
+check("ids the rule actually read", everyId.size, 965);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -22183,10 +22210,22 @@ const everyCreature = monsters.expandRoster(content.ROSTER, content.VARIANTS);
  * than by a capability (`only`, monsters.mjs). A sweep that left it out would report all three as
  * cards nobody can draw -- which is what this suite said the first time it ran against them.
  */
-const deckOfCaps = (caps, kind = "") => monsters.deckFor(caps, content.INTENTS, kind);
-const deckOfCreature = c => deckOfCaps(c.system.capabilities, c.system.kind);
+/*
+ * **And the signature, because one capability is derived from it.**  **[FIXED 2026-12-01]**
+ *
+ * This sweep builds its own decks rather than reading the ones setup built, which is right -- but
+ * it has to hand `deckFor` everything setup hands it or the derivation cannot run. Leaving the
+ * signature out made `capsOf` unable to derive `signature`, so every card asking for it drew for
+ * **nobody**, and the sweep below duly reported *Envenom* and *Foul the Air* as cards no creature
+ * can draw. A sweep that builds its own input has to build all of it.
+ */
+const deckOfCaps = (caps, kind = "", signature = "") =>
+  monsters.deckFor(caps, content.INTENTS, kind, { signature });
+const deckOfCreature = c =>
+  deckOfCaps(c.system.capabilities, c.system.kind, c.system.signature?.condition ?? "");
 
-check("cards in the intent pool", content.INTENTS.length, 43);
+/* 43 to 45 on 2026-12-01: the first two creature cards that force a saving throw. */
+check("cards in the intent pool", content.INTENTS.length, 45);
 check("bases in the roster", content.ROSTER.length, 75);
 check("creatures the variants expand them into", everyCreature.length, 112);
 check("and the rest of the world, tagged but not numbered", content.MONSTER_TAGS.length, 0);
@@ -22327,8 +22366,11 @@ check("and the Queen can draw it", deckOfCaps(["commander", "summon"]).some(c =>
   ? "yes" : "no", "yes");
 check("and the smallest deck in the roster",
   Math.min(...everyCreature.map(c => deckOfCreature(c).length)), 7);
+/* 16 to 17 on 2026-12-01: the Land Jelly picked up *Bear It Down*, which is what a card gated on
+ * a capability does -- it joins every creature that already qualifies, without anybody revisiting
+ * them. That is the pool's whole design and this is the pin that notices. */
 check("the largest",
-  Math.max(...everyCreature.map(c => deckOfCreature(c).length)), 16);
+  Math.max(...everyCreature.map(c => deckOfCreature(c).length)), 17);
 /* The Queen is the only creature in the world that cannot move, so she is the only one who proves
  * the derivation does anything. Without her, `needs: ["move"]` and `needs: []` are the same card. */
 const legless = everyCreature.filter(c => !monsters.capsOf(c.system.capabilities).has("move"));
@@ -22356,11 +22398,24 @@ check("and cards nobody in the world draws at all",
 const asked = new Set(content.INTENTS.flatMap(c => c.needs));
 const held = new Set([...everyCreature.flatMap(c => c.system.capabilities ?? []),
   ...content.MONSTER_TAGS.flatMap(t => t.caps)]);
+/*
+ * **The exclusions are computed, not named.**  **[FIXED 2026-12-01]**
+ *
+ * Both filters said `!== "move"`, because `move` was the only derived capability -- and when
+ * `signature` became the second, both of these reported it as a capability nothing has. It is not:
+ * every creature with a signature condition HAS it, derived rather than listed, which is the whole
+ * point of deriving it.
+ *
+ * A derived name is exactly one that `intentNeeds` carries and `capabilities` does not, which the
+ * pin further up already states -- so this reads that difference instead of keeping a second list.
+ * The third one is covered the day it is declared.
+ */
+const derivedNeeds = new Set(CARDRPG.intentNeeds.filter(n => !(n in CARDRPG.capabilities)));
 check("capabilities a card asks for that nothing has",
-  [...asked].filter(a => a !== "move" && !held.has(a)).join(", ") || "none", "none");
+  [...asked].filter(a => !derivedNeeds.has(a) && !held.has(a)).join(", ") || "none", "none");
 check("and capabilities something has that no card reads",
-  [...held].filter(h => h !== "move" && !asked.has(h) && h !== "legs").join(", ") || "none",
-  "none");
+  [...held].filter(h => !derivedNeeds.has(h) && !asked.has(h) && h !== "legs").join(", ")
+    || "none", "none");
 /* `legs` is the exception and the reason `move` is derived: it earns nothing by itself, it only
  * means the creature is not the Queen. */
 check("legs earns no card by itself",
@@ -22518,8 +22573,12 @@ check("and that a grown weapon cannot be looted",
  * The difference between the two vocabularies *is* the explanation -- `intentNeeds` minus the
  * capabilities -- so it is read rather than repeated. A second derived requirement would then be
  * exempt here the moment it was declared there, instead of silently reading as undrawable.
+ *
+ * **And one arrived: `signature`, 2026-12-01.**  This paragraph predicted it and was right, so the
+ * only thing that changed is that `derivedNeeds` is declared **above** now rather than here -- the
+ * capability sweep further up needed the same value, and two copies of the one expression is the
+ * defect both of these blocks exist to catch.
  */
-const derivedNeeds = new Set(CARDRPG.intentNeeds.filter(n => !(n in CARDRPG.capabilities)));
 const creatureCaps = new Set();
 for (const m of everyCreature) for (const x of m.system.capabilities ?? []) creatureCaps.add(x);
 const earns = n => derivedNeeds.has(n) || creatureCaps.has(n);
@@ -22530,7 +22589,8 @@ check("intent cards no creature can earn",
   undrawable.length ? undrawable.sort().join(", ") : "none",
   "none");
 /* And the sweep had intents to look at, so an empty pool cannot pass it. */
-check("intents the sweep read", content.INTENTS.length, 43);
+/* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
+check("intents the sweep read", content.INTENTS.length, 45);
 /* The three capabilities that strand them, from the other end: nothing in the roster has one. */
 check("capabilities the config offers that no creature has",
   Object.keys(CARDRPG.capabilities).filter(k => !creatureCaps.has(k)).sort().join(", ")
@@ -22795,7 +22855,19 @@ check("the Queen has no variants", content.VARIANTS.queen ?? "none", "none");
 /* `buildCreature`'s own body again: `buildMonster` builds a deck the same way, and it should --
  * but a grep that either can answer is a grep about neither. */
 check("setup builds a deck from the pool",
-  /deckFor\(system\.capabilities \?\? \[\], INTENTS, kind\)/.test(buildCreatureBody)
+  /deckFor\(system\.capabilities \?\? \[\], INTENTS, kind,/.test(buildCreatureBody)
+    ? "yes" : "no", "yes");
+/*
+ * **And it hands over the signature, because a capability is derived from it.**
+ * **[BUILT 2026-12-01]**
+ *
+ * `capsOf` derives `signature` the way it already derives `move`: a creature can apply its own
+ * condition exactly when it has one, which is a fact about the statblock rather than a line in the
+ * capability list. Without this argument the derivation cannot see it and every card asking for
+ * `signature` falls out of every deck -- which is a silence, not an error.
+ */
+check("and hands the signature over so the capability can be derived",
+  /\{ signature: system\.signature\?\.condition \?\? "" \}\)/.test(buildCreatureBody)
     ? "yes" : "no", "yes");
 /* And the on-demand builder does not build one of its own: it asks the same routine.  [2026-11-23] */
 check("and the on-demand builder asks for the same five",
@@ -23181,7 +23253,9 @@ readFiles.set("decksSource", decksSource);
 /* 91 since 2026-11-28: `module/config.mjs` and `module/resolve.mjs` read up here, where the
  * simulator is held to the engine. Both are read further down as well; the names differ because
  * this section sits above where those consts are declared, and a pin above its const throws. */
-check("files this suite greps by name", readFiles.size, 91);
+/* 91 to 92 on 2026-12-01: monsters.mjs is read a second time, locally, because the pin that
+ * needs it sits above the shared handle -- the TDZ trap this file documents. */
+check("files this suite greps by name", readFiles.size, 92);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

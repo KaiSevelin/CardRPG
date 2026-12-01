@@ -248,7 +248,33 @@ wants its own measurement. Recommended: re-rung now, curve later if at all.
 
 ## 6. Creature-side saves — build this first
 
-**Measured: 26 player-side steps force a saving throw, and 0 creature-side ones.**
+**[DONE 2026-12-01] Two creature cards force one now, and the ordering below was wrong.**
+
+The spec said ground and traps were the cheapest surface. They are not: a trap's condition is
+applied by `imposeGround`, whose own note gives a stated reason for having no save — *"the
+condition is the zone's, not an attack's, so there is nobody to resist and nothing to draw against.
+You are either in the water or you are not."* That reasoning is right for standing water and wrong
+for a trap, but changing it means routing ground through the saving throw, and **`resolve.mjs`
+imports `ground.mjs`** — so the save would have to move to a module both can see. A real
+refactor for a surface with no content on it yet.
+
+**Intent cards turned out to cost nothing.** `#resolveStep` already hands a step's condition to
+`resolveCondition`, which already makes the save — so a card printing `condition`, `resist` and
+`dc` forces one with **no engine change at all**. What the engine was missing was something else
+entirely, found on the way: `signature: { condition, intensity, duration }` was in the NPC schema,
+authored on eight creatures, copied by `applyVariant`, and **read by nothing**, so *Envenom*'s
+*"it carries whatever you carry"* resolved to a plain Strike.
+
+So phase 0 shipped as: `signatureStep` reads that field, `signature` becomes a **derived
+capability** on the precedent `move` already set, *Envenom* keeps its promise, and two new pool
+cards force a save — *Foul the Air* (`spray` + `signature`, an Agility save, 3 creatures) and
+*Bear It Down* (`grapple`, a Might save, 8 creatures). Eleven creatures, **none of them `pack`**,
+which is the constraint this document set.
+
+Ground and traps are still worth doing and are no longer the gate. The note below is kept as the
+measurement that made this phase first.
+
+**Measured on 2026-11-29: 26 player-side steps forced a saving throw, and 0 creature-side ones.**
 
 Every creature condition today either rides on an attack that connected (*Dirty Trick*'s Daze,
 *Envenom*) or is an **opening**, which is never resisted. Ground zones carry `condition, intensity,
@@ -343,7 +369,8 @@ written about skills.
 
 | | | unlocks | |
 |---|---|---|---|
-| **0** | Creature-side saves: a `resist`/`dc` on ground and traps | a player can make a save at all | — |
+| **0** | Creature-side saves, as **intent cards** | a player can make a save at all | **done 2026-12-01** |
+| 0b | `resist`/`dc` on ground and traps | the GM's non-creature surface | needs the save moved out of `resolve.mjs` |
 | **1** | Optional spend, two approaches, the GM's approach picker | the save economy | — |
 | **2** | Effort: the counter, the cycling, the 0 sentence, the grant | the clock | — |
 | **3** | Passives off the hand with fate; rewrite §2 and §7 | one reading of the deck | — |
