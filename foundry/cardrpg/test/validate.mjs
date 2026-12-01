@@ -2818,6 +2818,90 @@ const woundBody = bodyOf(resolveSource,
   'export async function resolveWound(target, { reason = "", injuryMode = 0 } = {}) {');
 check("and a creature with no pile to put one in is told so",
   /has no discard pile to put one in/.test(woundBody) ? "yes" : "no", "yes");
+
+/*
+ * **And a creature takes a Wound after all, because the storage changed.**
+ * **[CHANGED 2026-12-01]**
+ *
+ * Everything above is still true and is no longer the end of it. The ruling was never *a creature
+ * cannot be wounded*; it was **a species shares the deck a Wound would have gone in**, which is a
+ * fact about storage -- `deckOf` reads an id, NPC tokens are unlinked, one kind reads one deck.
+ * The live suite measured that an **ActorDelta can override that id**, so the individual that took
+ * the blow can step onto three stacks of its own, and the guard that is left is the one whose
+ * argument still holds: a creature that is not a token is not an individual, and its stacks are
+ * its kind's.
+ *
+ * **The pin that matters most here is the pile.** A character's Wound goes to the DISCARD because
+ * a character's deck launders itself every Catch Breath; a creature's deck comes back only when it
+ * runs out, so the same placement would park the Wound behind every card the creature had not
+ * played yet and cost it nothing. One expression carries both halves, which is why it is pinned
+ * whole rather than as *privateDeck is called*: a refactor that kept the call and moved the Wound
+ * back into the discard would be the rule silently undone.
+ */
+check("a creature steps onto a deck of its own and is wounded in the deck itself",
+  /: \(\(await privateDeck\(target\)\) \? deckOf\(target, "action"\) : null\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and a creature is no longer refused a Wound",
+  /const stack = holdsAHand \? deckOf\(target, "actionDiscard"\) : null;/
+    .test(resolveSource) ? "still there" : "gone", "gone");
+
+/*
+ * **The three stacks move together or not at all**, which is the one invariant `privateDeck` can
+ * break on its own. A private intent fed from a shared action deck is two creatures drawing from
+ * one pile, and `drawIntents` groups on the intent id in the belief that it cannot happen.
+ *
+ * **Fate is deliberately not among them** (core-rules 6: *a hex on the goblins must not touch the
+ * ogre*), so the literal is pinned rather than the length: a fourth slot added here would be a
+ * creature cut off from its kind's luck, and that is a rules change wearing a refactor's clothes.
+ */
+check("the stacks that become one creature's own",
+  /export const TURN_STACKS = \["action", "actionDiscard", "intent"\];/
+    .test(stacksSource) ? "yes" : "no", "yes");
+/*
+ * **And the deck is rebuilt from its content rather than copied card for card.** A deck's cards
+ * are its printed content and the copies out on loan live in the piles, with the home card wearing
+ * `drawn` to say so. `origin` is the pointer that makes a card go home again -- so a clone that
+ * kept one aimed at the SHARED deck would be created in the private deck instead of recalled, and
+ * the private deck would grow by one card and lose one to `drawn` for ever. Invisible, permanent,
+ * and one line to prevent.
+ */
+check("and no copied card keeps a pointer at the deck it came from",
+  /delete data\.origin;/.test(stacksSource) ? "yes" : "no", "yes");
+/* Asked of all three slots, because a half-private creature is the state this must never leave
+ * behind: it is the one shape where two readers disagree about which pile is real. */
+check("and a creature already holding its own is left alone",
+  /TURN_STACKS\.every\(slot => mine\[slot\] && mine\[slot\] !== shared\[slot\]\)/
+    .test(stacksSource) ? "yes" : "no", "yes");
+/* The old guard, kept where its argument is still true -- and said out loud, because this one is
+ * a GM holding the wrong document rather than a rule declining to fire. */
+check("and a creature that is not on the board is refused and told why",
+  /is not a token on the board/.test(stacksSource) ? "yes" : "no", "yes");
+/* One name for the flag, because two places read it: this, to recognise a stack it made, and the
+ * `deleteToken` hook that takes it back when the individual stops existing. */
+check("and a private stack is marked with the token it belongs to",
+  /export const OWN_DECK = "ownDeck";/.test(stacksSource) ? "yes" : "no", "yes");
+
+/*
+ * **A dead card where the plan should be.**  **[BUILT 2026-12-01]**
+ *
+ * A character's Wound costs a card out of a hand of five and the turn goes on around it. A
+ * creature has no hand: it has one intent card, which is the whole of its turn, so a Wound that
+ * comes round as that card costs the turn.
+ *
+ * **In `refusesAction` and not only in the tray**, which is the lesson that function was written
+ * for. A Wound card has no `sequence`, so the window renders no step rows and there is nothing to
+ * grey out -- but the off-card Strike button is built from the creature's GEAR and would have
+ * offered a goblin its spear with a Wound face up in front of it.
+ *
+ * And the question is asked through the INTRUDERS table rather than by testing for a Wound, so a
+ * second kind of dead card in a creature's deck needs no second reader.
+ */
+check("the dead card a creature drew instead of a plan",
+  /export function deadIntent\(actor\) \{/.test(stacksSource) ? "yes" : "no", "yes");
+check("and it is read off the intruder table",
+  /find\(card => isDeadCard\(card\)\)/.test(stacksSource) ? "yes" : "no", "yes");
+check("and the turn is refused where every path passes",
+  /const dead = deadIntent\(actor\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("and so is one with no fate deck to draw an injury from",
   /has no fate deck `\s*\n\s*\+ `to draw an injury from/.test(resolveSource) ? "yes" : "no",
   "yes");
@@ -16541,6 +16625,8 @@ const FOUNDRY_HOOKS = new Set([
   "createActor",
   "updateActor", "createItem", "updateItem", "deleteItem",
   "preUpdateToken", "updateToken", "controlToken",
+  /* `deleteToken` takes back the stacks that belonged to one creature. See `privateDeck`. */
+  "deleteToken",
   "combatStart", "combatTurn", "combatRound", "deleteCombat"
 ]);
 const hookSources = ["cardrpg.mjs", "module/combat.mjs", "module/tray.mjs", "module/sheets.mjs",
@@ -16550,7 +16636,64 @@ const hooksUsed = [...new Set([...hookSources.matchAll(/Hooks\.(?:on|once)\("([a
   .map(m => m[1]))].sort();
 const strayHooks = hooksUsed.filter(h => !FOUNDRY_HOOKS.has(h));
 check("hooks nobody will ever call", strayHooks.length ? strayHooks.join(", ") : "none", "none");
-check("hooks the system listens on", hooksUsed.length, 16);
+/* 16 to 17 on 2026-12-01: a creature can be given a deck of its own, and the deck belongs to the
+ * token -- so deleting the token is what takes it back. */
+check("hooks the system listens on", hooksUsed.length, 17);
+
+/*
+ * **A deck of one's own lasts as long as the individual does.**  **[BUILT 2026-12-01]**
+ *
+ * This is the answer to *does a private deck survive the fight*, and it is answered by what the
+ * deck is attached to rather than by a rule about fights: the override that points at those stacks
+ * is stored on the token, and the token IS the individual. So a wounded goblin left standing is
+ * still wounded next time, and a dead one leaves nothing behind.
+ *
+ * Without the hook the world would collect three orphan Cards documents per wounded creature,
+ * which nothing would ever read and nothing would ever clear.
+ */
+check("a private deck is taken back when the creature stops existing",
+  /c\.getFlag\("cardrpg", decks\.OWN_DECK\) === token\.id/
+    .test(entrySource) ? "yes" : "no", "yes");
+
+/*
+ * **And the table is told, because nobody else can tell them.** `refusesAction` warns the GM who
+ * clicked, and no player ever clicks anything on a goblin -- so the reveal is the only moment a
+ * dead intent is public. `onTurnStart` reveals an NPC's intent on its own turn, which is when the
+ * creature would have acted rather than when something was tried.
+ */
+check("a dead intent is read out as what it does",
+  /isDeadCard\(card\)/.test(combatSource) ? "yes" : "no", "yes");
+
+/*
+ * **The window says which of the two rules took the turn.** Halted is a condition on the creature;
+ * a dead intent is a card in its deck, and a GM told only *nothing here will resolve* would go
+ * looking on the token for a condition that is not there. One sentence per reason, computed where
+ * the reason is known -- so the template prints it rather than carrying one of its own.
+ */
+check("the tray halts a creature whose intent is dead",
+  /halted: !!this\.actor\.system\.noTurn \|\| !!dead,/.test(traySource) ? "yes" : "no", "yes");
+check("and the window prints the reason it was given",
+  /\{\{npc\.haltedWhy\}\}/.test(trayTemplate) ? "yes" : "no", "yes");
+check("and the window no longer prints the reason itself",
+  /Its whole turn is gone/.test(trayTemplate) ? "still there" : "gone", "gone");
+/* The one path a Wound would otherwise have left open in the window: the off-card Strike is built
+ * from the creature's gear rather than from its card, so a halted creature was still offered it. */
+check("and a halted creature is not offered its weapon either",
+  /\{\{#if \.\.\/npc\.halted\}\}disabled\{\{\/if\}\}/
+    .test(trayTemplate) ? "yes" : "no", "yes");
+
+/* And the document says all of it, in both sections that have to agree about it: section 8 owns
+ * what a Wound is and section 9 owns what a creature's deck is. */
+check("core-rules gives a creature a Wound of its own",
+  /A creature takes a Wound too, and it goes in a deck of its own/
+    .test(coreRules) ? "yes" : "no", "yes");
+check("and says it is shuffled into the deck rather than the discard",
+  /\*\*into the deck\*\*, not the discard/.test(coreRules) ? "yes" : "no", "yes");
+check("and that drawing it is the creature's whole turn",
+  /that is the creature's whole turn/.test(coreRules) ? "yes" : "no", "yes");
+check("and section 9 describes the deck it steps onto",
+  /#### A deck of its own {2}\*\*\[BUILT 2026-12-01\]\*\*/
+    .test(coreRules) ? "yes" : "no", "yes");
 
 /* ---- the macro API is the functions it claims ---- */
 
@@ -22248,6 +22391,24 @@ check("core-rules draws per deck",
   /One card is drawn per NPC \*\*deck\*\* per round/.test(coreRules) ? "yes" : "no", "yes");
 check("and says why it is not written on the type",
   /creatures of a type share a deck/.test(coreRules) ? "yes" : "no", "yes");
+/*
+ * **And the line the GM reads says which deck drew.**  **[FIXED 2026-12-01]**
+ *
+ * Written the same morning as *reach for the creature's name when the kind cannot tell two decks
+ * apart*, which does not tell them apart: a kind is `goblin`, its name is `Goblin`, and every
+ * token of it carries that one name -- so two decks of one kind both reported `goblin (Goblin)`.
+ * Two identical lines, which is the thing the clause existed to prevent, and it shipped for the
+ * length of a morning because nothing could draw a second deck yet to show it.
+ *
+ * It asks the question that has an answer instead: does this deck differ from the one the base
+ * creature still reads. That is also the only thing the line is for -- *one of them has stopped
+ * following the pack's plan* -- because which goblin is a question for its own tray.
+ */
+check("a creature drawing off its own deck says so in the round's report",
+  /const alone = !!base && base\.system\.decks\?\.intent !== actor\.system\.decks\?\.intent;/
+    .test(combatSource) ? "yes" : "no", "yes");
+check("and the label that could not tell two decks apart is gone",
+  /kinds\.filter/.test(combatSource) ? "still there" : "gone", "gone");
 
 check("cards in the intent pool", content.INTENTS.length, 45);
 check("bases in the roster", content.ROSTER.length, 75);
@@ -23439,6 +23600,7 @@ check("greps a second printer could answer",
 const absentGreps = [
   String.raw`a pile is never given one :: "pile",[^)\n]*backOf\(`,
   String.raw`and a card name is never markup :: innerHTML`,
+  String.raw`and a creature is no longer refused a Wound :: const stack = holdsAHand \? deckOf\(target, "actionDiscard"\) : null;`,
   String.raw`and breadth-first is gone from the picker :: breadthfirst`,
   String.raw`and core content is never written to :: NODES\.(push|splice|length =)`,
   String.raw`and down is not computed from the updated document :: down: taker\.system\.health\.value - dealt`,
@@ -23501,6 +23663,7 @@ const absentGreps = [
   String.raw`and the handbook's feature table no longer lists it :: \| \*\*Adapted\*\* \|`,
   /* Sift showed a bulleted list of NAMES with a checkbox each, which delivers the rejecting
    * without the seeing -- and the seeing is the whole effect. It draws the cards now. */
+  String.raw`and the label that could not tell two decks apart is gone :: kinds\.filter`,
   String.raw`and the list of names is gone :: <li>\$\{esc\(cardName\(card\)\)\}<\/li>`,
   String.raw`and the literal Fear used to carry is gone :: const which = fast \? "actionHand" : "actionDiscard";`,
   String.raw`and the old disjunction is gone from the hand filter :: c\.type !== "wound" && c\.type !== "taint"`,
@@ -23524,6 +23687,7 @@ const absentGreps = [
    * client had clicked -- and the deal happens on the GM's machine now. It is a flag on the
    * actor, which every client reads. */
   String.raw`and the window keeps no marker of its own :: this\.dealtAt`,
+  String.raw`and the window no longer prints the reason itself :: Its whole turn is gone`,
   String.raw`nor does the pane :: levels\?\.pending`,
   String.raw`nor does the stylesheet still dress them :: cr-options__pile`,
   String.raw`nor does the template offer it :: data-action="grantLevel"`,
@@ -23572,7 +23736,12 @@ const absentGreps = [
 ].join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 98);
+/* 98 to 100 the same day: a creature is no longer refused a Wound, so the one-line guard that
+ * refused it is gone -- and the window no longer carries the sentence it prints, because there
+ * are two reasons a creature's turn can be gone and only the code knows which. */
+/* 100 to 101, same day: the disambiguation written this morning disambiguated nothing, because
+ * every token of a kind carries one name. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 101);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

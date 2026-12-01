@@ -14,7 +14,9 @@
 
 import { CARDRPG } from "./config.mjs";
 import {
-  deckOf, moveRandom, moveTop, move, normalizeDeck, allStacks, available, refill, handShort
+  deckOf, moveRandom, moveTop, move, normalizeDeck, allStacks, available, refill, handShort,
+  /* A creature's intent can be a dead card, and the reveal is where the table learns it. */
+  isDeadCard, intruderLine
 } from "./decks.mjs";
 /* `applyRage` because a Rage card is a Strike and the deck layer does not resolve Strikes: the
  * turn-start deal needs the same handler the deck button has always passed. */
@@ -230,12 +232,27 @@ export async function drawIntents(combat) {
   }
 
   const drawn = [];
-  /* Two decks of the same kind would otherwise report two identical lines to the GM, which is
-   * true and unreadable. The name is only reached for when the kind cannot tell them apart. */
-  const kinds = [...byDeck.values()].map(a => a.system.kind || a.name);
   for (const actor of byDeck.values()) {
     const own = actor.system.kind || actor.name;
-    const kind = kinds.filter(k => k === own).length > 1 ? `${own} (${actor.name})` : own;
+    /*
+     * **A creature on a deck of its own reads as itself rather than as its kind.**
+     * **[FIXED 2026-12-01]**
+     *
+     * Written this morning as *reach for the name when the kind cannot tell two decks apart*, and
+     * that **does not tell them apart**: a creature's `kind` is `goblin` and its name is `Goblin`,
+     * and every token of it carries the same name, so two decks of one kind both reported
+     * `goblin (Goblin)`. Two identical lines, which is what the clause was written to prevent.
+     *
+     * What the GM actually needs from this line is not which goblin -- that is a question for its
+     * tray, which shows its own card -- but **that one of them has stopped following the pack's
+     * plan**, which is exactly what a deck of its own means. So the line says that, and says it by
+     * asking the only question with an answer: does this deck differ from the one the creature
+     * everything was copied from still reads? A number invented here would appear nowhere else in
+     * the game, and Foundry does not make token names unique for us.
+     */
+    const base = actor.isToken ? actor.token?.baseActor ?? null : null;
+    const alone = !!base && base.system.decks?.intent !== actor.system.decks?.intent;
+    const kind = alone ? `${own} (${actor.name}, on a deck of its own)` : own;
     const deck = deckOf(actor, "action");
     const intent = deckOf(actor, "intent");
     const discard = deckOf(actor, "actionDiscard");
@@ -262,7 +279,7 @@ export async function drawIntents(combat) {
   return drawn;
 }
 
-/** Flip a type's intent card. Called automatically when the first NPC of that type acts. */
+/** Flip a deck's intent card. Called automatically when the first NPC sharing it acts. */
 export async function revealIntent(actor) {
   const intent = deckOf(actor, "intent");
   if (!intent || intent.getFlag("cardrpg", "revealed")) return null;
@@ -272,10 +289,25 @@ export async function revealIntent(actor) {
 
   await card.update({ face: 0 });
   await intent.setFlag("cardrpg", "revealed", true);
-  await ChatMessage.create({
-    content: `<p><strong>${actor.system.kind || actor.name}</strong> intent revealed: `
-      + `<em>${card.name}</em></p>`
-  });
+  /*
+   * **A dead card is read out as what it does, not as a plan.**  **[BUILT 2026-12-01]**
+   *
+   * `<strong>Goblin</strong> intent revealed: <em>Wound</em>` is a line that tells a table the
+   * name of a card and nothing about the round. A creature holds no hand, so a Wound that comes
+   * round as its intent is the whole of its turn gone -- which is the one thing everybody at the
+   * table needs to hear, and the only place they can hear it: `refusesAction` warns the GM who
+   * clicked, and a player never clicks anything on a goblin.
+   *
+   * This is also the moment it is heard. `onTurnStart` reveals an NPC's intent on its own turn,
+   * so the line lands when the creature would have acted rather than when something was tried.
+   */
+  const who = actor.system.kind || actor.name;
+  const content = isDeadCard(card)
+    ? `<div class="cardrpg"><p><strong>${who}</strong> drew <em>${card.name}</em> as its intent: `
+      + "it holds no hand, so it does nothing this round.</p>"
+      + `<p class="cr-note">${intruderLine(card)}</p></div>`
+    : `<p><strong>${who}</strong> intent revealed: <em>${card.name}</em></p>`;
+  await ChatMessage.create({ content });
   return card;
 }
 

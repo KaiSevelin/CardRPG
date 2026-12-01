@@ -24,6 +24,8 @@ import {
   conditionArt, portraitOf,
   dealSkillHand, discardSkillCards, pileBack, backOf,
   isReserved, reserveCard, reserveHand, uprightCards, isIntruder, intruderLine,
+  /* A creature's intent can be a dead card, and then there is no turn to offer. */
+  isDeadCard,
   /* One printed line per card, shared with the sheet's deck list: the discard viewer here and
    * the deck list there are the same register of the same question. */
   cardLine,
@@ -1024,6 +1026,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const blocked = this.actor.system.blockedIcons ?? new Set();
     /* Read once for the card rather than per step: it is the creature that is Dazed. */
     const dazed = !!this.actor.system.noSecondary;
+    /*
+     * **A dead card where the plan should be.**  **[BUILT 2026-12-01]**
+     *
+     * Asked of the card in front of the GM rather than through `deadIntent`, which would reach
+     * for the same pile this line already holds. The rule itself lives in `refusesAction`, where
+     * every path passes; this is the window agreeing with it in advance, which is the division
+     * this file's own note asks for -- *the greyed row and the refusal cannot disagree*.
+     */
+    const dead = card && isDeadCard(card) ? card : null;
 
     const row = (step, index) => {
       const face = this.#stepFace(step);
@@ -1076,8 +1087,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         steps: (card.system.sequence ?? []).map(row)
       } : null,
       strikes,
-      /* A monster whose whole turn is gone says so, rather than offering rows that refuse. */
-      halted: !!this.actor.system.noTurn,
+      /*
+       * A monster whose whole turn is gone says so, rather than offering rows that refuse -- and
+       * it says which of the two rules took it. Halted is a condition on the creature; a dead
+       * intent is a card in its deck, and a GM told only *nothing here will resolve* would go
+       * looking on the token for a condition that is not there.
+       */
+      halted: !!this.actor.system.noTurn || !!dead,
+      haltedWhy: dead
+        ? `${cardName(dead)} came round as its intent. A creature holds no hand, so a dead card `
+          + "costs it the whole turn. It is discarded when the next round's intent is drawn."
+        : "Its whole turn is gone. Nothing here will resolve.",
       empty: !card && !strikes.length
     };
   }

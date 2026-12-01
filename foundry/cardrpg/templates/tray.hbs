@@ -345,7 +345,7 @@
     {{#if npc}}
       <div class="cr-npc">
         {{#if npc.halted}}
-          <p class="cr-note">Its whole turn is gone. Nothing here will resolve.</p>
+          <p class="cr-note">{{npc.haltedWhy}}</p>
         {{/if}}
 
         {{#if npc.card}}
@@ -382,6 +382,7 @@
           <div class="cr-npc__strikes" data-group-label="Strike with">
             {{#each npc.strikes}}
               <button type="button" class="cr-npc__strike" data-action="npcStrike"
+                      {{#if ../npc.halted}}disabled{{/if}}
                       data-slate-id="{{this.id}}" data-tooltip="{{this.tip}}">
                 {{this.name}} <strong>{{this.value}}</strong>{{#if this.range}} &middot; range {{this.range}}{{/if}}
               </button>

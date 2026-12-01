@@ -895,25 +895,39 @@ whatever the table has agreed. What changed is that the **GM** is now told, in t
 fact. Before today only the player clicking was warned, and the person who has to adjudicate it saw
 a clean kill.
 
-## 2g.6 One goblin dies and the others are fine  **[2026-11-26]**
+## 2g.6 One goblin dies and the others are fine  **[2026-11-26, CHANGED 2026-12-01]**
 
 **Do.** Put **two goblins of the same kind** on the scene and start a fight. Drop one of them to 0.
-Then let the round turn over and look at what the goblins intend to do next.
+Then let the round turn over and look at what **each** goblin intends to do next.
 
 **Expect.** The dropped goblin **falls and draws for its injury** — a fate reveal and a chat line,
-exactly as before. What must **not** happen is a **Wound** card appearing anywhere: not in the
-goblins' discard, not in their intent deck, and not as a chat line asking for one. Open the
-goblins' **Discard** from the tray and count: no Wound in it. Keep playing for a few rounds and the
-intent that comes up is always a plan — never a dead card.
+exactly as before. It also takes a **Wound**, and the whole of this test is **where that Wound
+goes**: into a deck belonging to **that goblin**, not to goblins.
+
+- Open the **other** goblin's tray and its **Discard**: no Wound, and its intent is a plan, round
+  after round. The kind's deck is untouched.
+- Open the dropped one's and the stacks are its own — named *(its own)* in the sidebar. The Wound
+  is shuffled into its **intent deck**, not its discard, because a creature's deck comes back only
+  when it runs out.
+- Keep playing. Within a few rounds that goblin's intent comes up as the **Wound**: the tray says
+  *a creature holds no hand, so a dead card costs it the whole turn*, every button on it is dead,
+  and the chat says the creature does nothing this round. Try its **Strike** button anyway — it
+  is refused, and the refusal names the card.
+- Next round it is gone from the intent pile and the goblin acts normally again, until the card
+  comes round once more.
 
 **Then do the same to a character.** Drop a hero to 0: they take a **Wound** into their action
-discard, the way they always have, and it comes back into their hand on a Catch Breath. Same call
-in the engine, different answer, and the difference is that a hero has a **hand**.
+**discard**, the way they always have, and it comes back into their hand on a Catch Breath. Same
+call in the engine, two different piles, and the difference is the clock each deck runs on.
+
+**Then delete the wounded goblin's token** and look at the Cards sidebar: the three stacks named
+*(its own)* are gone with it. A private deck lasts exactly as long as the individual does, which is
+also why a wounded goblin still standing at the end of a fight is still wounded in the next one.
 
 **Why.** Reported as *Wound cards should only be added to individual decks, all goblins should not
-be wounded when one dies* — and the rule being asked for is one core-rules decided on 2026-11-07:
-an NPC cannot be wounded. Intent is drawn **one card per type**, *one for all the goblins*, so a
-creature's deck belongs to its species while a Wound belongs to an individual. A Wound in that pile
+be wounded when one dies* — and the rule being asked for is one core-rules decided on 2026-11-07
+(and re-decided on 2026-12-01, below): an NPC cannot be wounded. Intent is drawn **one card per
+type**, *one for all the goblins*, so a creature's deck belongs to its species while a Wound belongs to an individual. A Wound in that pile
 is reshuffled into the deck every goblin of that kind draws its plan from, so hurting one goblin
 would have cost the whole kind a round, over and over, for the rest of the fight.
 
@@ -921,13 +935,23 @@ would have cost the whole kind a round, over and over, for the rest of the fight
 to put a Wound in — and it had none because nothing had ever built one, not because anything
 checked. 2e.4 above is the day that was fixed on purpose, so that a creature off the compendium
 shelf could take a saving throw and an injury draw at all. From that day every creature had a pile,
-and the Wound went into it. The guard now asks whether the figure has a **hand**, which is the
-actual reason and cannot quietly stop being true.
+and the Wound went into it.
 
-**A boss is refused too**, even one with stacks nobody else shares. A dead card in a five-card hand
-costs you a breath; a dead card in an intent deck costs a figure that draws one card a round for
-its whole kind an entire round. **Confusion** is the card for that, and it is deliberately not a
-Wound: what it corrupts is the type's *plan*, which is a thing a species really does share.
+**And on 2026-12-01 the storage changed, so the answer did.** The argument was never *a creature
+cannot be wounded*; it was *a species shares the deck a Wound would have gone in*. An **ActorDelta
+can override** which deck a token reads, measured in the running game, so the creature that took
+the blow steps onto three stacks of its own and holds its own wound while its siblings keep the
+kind's. The cost lands as a round instead of a hand slot, which is the same arithmetic — a wound
+in a seven-card goblin deck bites about one round in seven, a wound in a hand of five about one
+card in five.
+
+**A creature not on the board is still refused**, and that is the old guard kept where its argument
+still holds: a sidebar actor's stacks are its **kind's**, so the only way to wound one would be to
+wound every goblin in the world. The engine says so instead of doing it.
+
+**Confusion is untouched.** What it corrupts is the type's *plan*, which is a thing a species really
+does share — and a boss is no longer exempt from a Wound, because a Wound is now priced on its
+own deck rather than on everybody's.
 
 ## 2g.7 A Followup swings the same weapon  **[2026-11-26]**
 

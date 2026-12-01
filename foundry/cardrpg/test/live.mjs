@@ -8868,6 +8868,13 @@ async function probes(page) {
    * hand: every cost a Wound has is a hand slot and the refill after it, and a creature has no
    * hand -- it has an intent pile holding one card for its whole kind.
    *
+   * **[CHANGED 2026-12-01] What this still measures, now that a creature CAN be wounded.** The
+   * twin above is an Actor in the sidebar and not a token, which is exactly the case that is still
+   * refused: a sidebar creature's stacks are its KIND's, so the only way to wound one would be to
+   * wound every goblin in the world. Every row below holds unchanged and they have stopped meaning
+   * *no creature is ever wounded*; they mean **the species is never wounded by proxy**, which is
+   * the half of the old ruling that survived. The probe after this one is the other half.
+   *
    * **The injury draw is asked for separately**, because it used to sit behind the Wound landing
    * and refusing the Wound would have taken it with it. A figure with nowhere to hold a dead card
    * still fell over.
@@ -8927,6 +8934,134 @@ async function probes(page) {
       ["a figure with a hand still takes one", out.gained, 1],
       ["and the routine says so", out.heroTook, true],
       ["and this probe leaves none behind", out.left, 0]
+    ];
+  });
+
+  /*
+   * **A wounded creature steps onto a deck of its own.**  **[BUILT 2026-12-01]**
+   *
+   * The other half of the probe above, and the one the design rests on. The gate -- *can an
+   * ActorDelta override `system.decks`* -- was measured earlier today on its own; this is the rule
+   * built on top of it, asked end to end in the running game: wound one goblin of two and ask what
+   * each of them is now holding.
+   *
+   * **Six questions, and every one of them is something that could silently not happen:**
+   *
+   *  1. the Wound lands at all, which it did not for nineteen days;
+   *  2. it lands in the wounded creature's **deck**, not its discard -- a creature's deck comes
+   *     back only when it runs out, so the discard would park the card behind every unplayed
+   *     intent and cost it nothing;
+   *  3. the shared deck its **kind** draws from is untouched, which is the whole reported bug;
+   *  4. its **fate** deck is still its kind's (core-rules 6), because only the three turn stacks
+   *     become private;
+   *  5. wounding it twice gives it a second Wound and **not** a second set of stacks;
+   *  6. the dead card refuses the turn, for this creature and not for its sibling.
+   *
+   * And then the token is deleted and the stacks are counted, because *does a private deck survive
+   * the fight* is answered by what it is attached to: the override lives on the token, so the deck
+   * lasts exactly as long as the individual does. Three orphan Cards documents per wounded creature
+   * is what the absence of that hook would look like, and nothing would ever have read them.
+   *
+   * **The creature is not dropped**, so no injury is drawn and nothing is posted: the reason
+   * passed is a plain string rather than `DROPPED`. What is being measured is the Wound.
+   */
+  await probe("a wounded creature steps onto a deck of its own", async () => {
+    await settle(page);
+    const out = await page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc?.system.decks?.action) return { ready: false };
+      const scene = canvas.scene;
+      const woundsIn = stack => [...(stack?.cards ?? [])].filter(c => c.type === "wound").length;
+      const said = [...game.messages].map(m => m.id);
+
+      const sharedDeck = npc.system.decks.action;
+      const sharedFate = npc.system.decks.fate;
+      const sharedHeld = game.cards.get(sharedDeck).cards.size;
+
+      const [one, two] = await scene.createEmbeddedDocuments("Token", [
+        (await npc.getTokenDocument({ x: 1500, y: 1700 })).toObject(),
+        (await npc.getTokenDocument({ x: 1600, y: 1700 })).toObject()
+      ]);
+      const startedSame = one.actor.system.decks.action === sharedDeck
+        && two.actor.system.decks.action === sharedDeck;
+
+      const took = await LIVE.resolveWound(one.actor, { reason: "a probe" });
+      const own = one.actor.system.decks.action;
+      const mine = LIVE.deckOf(one.actor, "action");
+
+      /* Asked twice, because the second ask is the one that could quietly build a second set. */
+      await LIVE.resolveWound(one.actor, { reason: "a probe, again" });
+      const stillOne = one.actor.system.decks.action === own;
+
+      /* The gate. The wound is put where a draw would have put it rather than waiting for the
+       * deck to deal it, because what is being measured is the refusal and not the shuffle. */
+      const pile = LIVE.deckOf(one.actor, "intent");
+      const card = [...LIVE.deckOf(one.actor, "action").cards].find(c => c.type === "wound");
+      await LIVE.move(LIVE.deckOf(one.actor, "action"), pile, [card.id]);
+      const dead = LIVE.deadIntent(one.actor)?.type ?? null;
+      const deadForSibling = LIVE.deadIntent(two.actor)?.type ?? null;
+      const refused = LIVE.refusesAction(one.actor, { what: "a strike" });
+      const siblingRefused = LIVE.refusesAction(two.actor, { what: "a strike" });
+
+      const stacks = [one.actor.system.decks.action, one.actor.system.decks.actionDiscard,
+        one.actor.system.decks.intent];
+      const report = {
+        ready: true, startedSame, took, stillOne, dead, deadForSibling, refused, siblingRefused,
+        privateDeck: own !== sharedDeck,
+        siblingShared: two.actor.system.decks.action === sharedDeck,
+        fateShared: one.actor.system.decks.fate === sharedFate,
+        /*
+         * **Counted as two places and not as a total**, which is the correction this row cost.
+         * It was `woundsIn(deck) + woundsIn(pile)` and expected 2, and the engine said 3 -- and
+         * the engine was right: `Cards#pass` leaves the **home** card in the deck flagged `drawn`
+         * and puts a COPY in the pile, which is the mechanism `available` exists to read and the
+         * one `delete data.origin` in `privateDeck` is about. A total hides that; two numbers
+         * state it, and together they say the same thing more precisely -- both Wounds belong to
+         * this creature's deck, and the one it drew is out on loan to its intent pile.
+         */
+        inOwnDeck: woundsIn(mine),
+        inOwnIntent: woundsIn(pile),
+        inShared: woundsIn(game.cards.get(sharedDeck)),
+        sharedHeld, sharedHeldNow: game.cards.get(sharedDeck).cards.size,
+        baseLeftAlone: npc.system.decks.action === sharedDeck
+      };
+
+      await one.delete();
+      await two.delete();
+      /* The hook deletes documents, so it is awaited by waiting for the world to say so. */
+      for (let i = 0; i < 60 && stacks.some(id => game.cards.get(id)); i++) {
+        await new Promise(r => setTimeout(r, 50));
+      }
+      report.leftBehind = stacks.filter(id => game.cards.get(id)).length;
+
+      const mineMsgs = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mineMsgs.length) await ChatMessage.deleteDocuments(mineMsgs);
+      return report;
+    });
+    if (!out.ready) return [["the world has a creature with an intent deck", false, true]];
+    return [
+      ["two tokens of one creature start on the shared deck", out.startedSame, true],
+      /* 1 and 2: it lands, and it lands in the deck rather than in the discard. */
+      ["the wounded one takes a Wound", out.took, true],
+      ["and it is holding a deck of its own", out.privateDeck, true],
+      ["and both Wounds are in its own deck", out.inOwnDeck, 2],
+      ["with the one it drew out on loan to its intent pile", out.inOwnIntent, 1],
+      /* 3: the reported bug, from the other side. */
+      ["while the deck its kind draws from has none", out.inShared, 0],
+      ["and holds what it held", out.sharedHeldNow, out.sharedHeld],
+      ["and its sibling is still on it", out.siblingShared, true],
+      ["and the creature everything was copied from is untouched", out.baseLeftAlone, true],
+      /* 4: only the three turn stacks go private. */
+      ["its fate deck is still its kind's", out.fateShared, true],
+      /* 5: wounding it twice does not deal it a second deck. */
+      ["wounding it again adds a card, not a deck", out.stillOne, true],
+      /* 6: and the dead card costs the turn -- its own, and nobody else's. */
+      ["the dead card is found where its plan should be", out.dead, "wound"],
+      ["and it is refused its turn", out.refused, true],
+      ["while its sibling has no dead card", out.deadForSibling, null],
+      ["and is refused nothing", out.siblingRefused, false],
+      /* And the deck lasts exactly as long as the creature it belongs to. */
+      ["and its stacks go when the creature does", out.leftBehind, 0]
     ];
   });
 

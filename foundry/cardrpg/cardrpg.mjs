@@ -557,6 +557,31 @@ Hooks.once("ready", async () => {
    * `preUpdateToken` is where the old square still exists, so it is stashed for the pair below.
    * GM-only, so one client fires it rather than one per connected player.
    */
+  /*
+   * **A deck of one's own lasts as long as the individual does.**  **[BUILT 2026-12-01]**
+   *
+   * `privateDeck` gives one creature three stacks of its own so it can hold a wound its siblings
+   * do not share, and the stacks are flagged with the token's id. The token IS the individual:
+   * there is nowhere else for that creature to exist, and the override that points at those stacks
+   * is stored on it. So deleting the token answers *does a private deck survive the fight* -- it
+   * survives exactly as long as the creature does, which is why a wounded goblin left standing at
+   * the end of a fight is still wounded in the next one, and a dead one leaves nothing behind.
+   *
+   * Without this the world would collect three orphan Cards documents per wounded creature, which
+   * nothing would ever read and nothing would ever clear: the sidebar filling up with the card
+   * stacks of the dead.
+   *
+   * **One elected GM**, for the reason every hook in this file gives: `isGM` is every connected
+   * GM, so two of them at one table would race to delete the same three documents.
+   */
+  Hooks.on("deleteToken", async token => {
+    if (!(game.users.activeGM?.isSelf ?? game.user.isGM)) return;
+    const own = (game.cards ?? []).filter(c => c.getFlag("cardrpg", decks.OWN_DECK) === token.id);
+    if (!own.length) return;
+    await Cards.deleteDocuments(own.map(c => c.id));
+    console.log(`Card RPG | took back ${own.length} stacks that belonged to ${token.name}`);
+  });
+
   Hooks.on("preUpdateToken", (token, change, options) => {
     if (change.x === undefined && change.y === undefined) return;
     options.cardrpgFrom = { x: token.x, y: token.y };

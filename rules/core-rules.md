@@ -2120,6 +2120,25 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   - **treatment:** a Lore check (Normal 5) with a Healer's Kit removes 1 Wound. Once per patient per day;
   - healing magic or items that say so.
 
+**A creature takes a Wound too, and it goes in a deck of its own.**  **[CHANGED 2026-12-01]**
+
+- The creature steps onto its **own three stacks** — its intent deck, that deck's discard, and
+  the one card drawn off it — copied from the deck its kind shares, and the Wound is shuffled
+  **into the deck**, not the discard. A creature's deck comes back only when it runs out, so a Wound
+  in its discard would wait out the fight behind every card it had not played yet and cost it
+  nothing.
+- **When it comes round as the creature's intent**, that is the creature's whole turn. It holds no
+  hand, so there is no other card to play instead and nothing to spend the dead card on. The card
+  is discarded when the next round's intent is drawn.
+- Its **fate deck stays its kind's** (section 6: *a hex on the goblins must not touch the ogre*).
+  Only the three stacks a turn runs on become private.
+- **Its siblings are untouched.** The goblin beside it still draws the kind's plan out of the
+  kind's deck, which is what makes a wound belong to the one that took it.
+- A creature **not on the board** cannot be wounded: a creature that is not an individual has no
+  deck but its kind's, and the engine says so rather than wounding the species.
+- A private deck **lasts as long as the creature does**. A wounded goblin still standing at the end
+  of a fight is still wounded in the next one; a dead one takes its stacks with it.
+
 > **[FOUND 2026-11-07, BUILT 2026-11-07] Everything about a Wound was built except the thing that
 > makes one. It makes them now.**
 >
@@ -2142,7 +2161,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > And a single blow that both deals five and drops you gives **one** Wound, because the rule above
 > says *you gain 1 Wound when* and then lists two triggers.
 >
-> ### An NPC cannot be wounded, and the reason is in the rules
+> ### An NPC cannot be wounded, and the reason is in the rules  *(reversed 2026-12-01 — see below)*
 >
 > This was the question that had to be answered before anything could be written, and it is not a
 > balance judgement. A Wound is a dead card in **your action discard pile**. Section 3 draws NPC
@@ -2200,6 +2219,31 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > > tell you the guard still guards anything — the thing it was guarding against had become
 > > reachable somewhere else entirely. The pin is now on the condition, and there is a live probe
 > > that drops a goblin and counts the shared pile.
+>
+> > **[CHANGED 2026-12-01] And the storage changed, so the ruling did.**
+> >
+> > Everything above is still true and is no longer the end of it. The argument was never *a
+> > creature cannot be hurt in a way that lasts* — it was **a species shares the deck a Wound
+> > would have gone in**, and that is a fact about storage rather than about wounds. `deckOf` reads
+> > an **id**, NPC tokens are unlinked, and so every goblin inherits one id and reads one deck.
+> >
+> > **An ActorDelta can override that id**, measured in the running game on 2026-12-01. So the
+> > individual that took the blow can step onto three stacks of its own and hold its own wound,
+> > and decks are **shared by default and individual on demand** rather than one or the other. The
+> > rule above is the result; section 9 states the draw on the deck rather than on the type for the
+> > same reason, so nothing needed a second clause.
+> >
+> > **The boss objection is answered rather than overruled.** *A dead card in an intent deck of ten
+> > costs an entire round* — which is true, and is now the price rather than the reason not to.
+> > A seven-card goblin deck feels a wound about one round in seven and a character's hand of five
+> > feels one about one card in five: that is the same arithmetic, and it is why the price did not
+> > need inventing. What a creature's Wound does **not** do is take Health or make it Afflicted —
+> > the character model counts Wound cards into both and the creature model counts nothing, which
+> > keeps *Wounds are a player-side mechanic* below exactly as true as it was.
+> >
+> > **Confusion is untouched and still the card for the other thing.** What Confusion corrupts is
+> > the **type's plan**, which is a thing a species really does share; a Wound belongs to one
+> > creature, and now there is somewhere to put it.
 >
 > **[DECIDED] Wounds are a player-side mechanic.** *The Long Table* (every Wound shed and every rest
 > token returned) is unaffected and always was — it is about the people at the table.
@@ -2522,11 +2566,15 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 └───────────────────────┘
 ```
 
-- **The only intruder that goes into an enemy's deck**, and it answers the question a Wound could
-  not. Section 3 draws intent **one card per type** — *one for all the goblins* — so a species
-  shares the deck a Wound would have gone in, which is fatal for a wound and exactly right for
-  this. What you are corrupting is the type's **plan**, and a plan is a thing a species really
-  does share.
+- **The intruder that goes into a TYPE's deck**, and it answers the question a Wound could not.
+  Section 3 draws intent **one card per deck** — which is one per type, *one for all the goblins*
+  — so a species shares the deck a Wound would have gone in. What you are corrupting is the
+  type's **plan**, and a plan is a thing a species really does share.
+  - **[CHANGED 2026-12-01]** It is no longer the *only* intruder in an enemy deck: a Wound found its
+    own answer, which is that the wounded creature steps onto a deck of its own (section 8). The
+    distinction this bullet draws is the one that survived and it is sharper than before —
+    Confusion is dealt to a **species** and a Wound to an **individual**, and each now goes in the
+    deck that belongs to its own subject.
 - **When it is drawn as that type's intent:** the type has no plan this round. Every creature of
   it may **Move** and nothing else — no Strike, no reaction, no card.
 - **It is not a lost turn.** They still move, so a confused enemy repositions rather than standing
@@ -3042,6 +3090,28 @@ NPCs don't have hands. Each NPC **type** has a small deck of 5–8 cards, and ea
 - Shuffle when the deck runs out. NPCs don't get exhausted.
 - **Elite / boss** NPCs may keep 1–2 cards face-up as reactions, shown to the players.
 - NPCs still use items for their Strike and Cast values, so the same goblin deck works for a spear goblin and a bow goblin.
+
+#### A deck of its own  **[BUILT 2026-12-01]**
+
+Creatures of a type share their three turn stacks: the intent deck, its discard, and the card drawn
+off it. A creature can be given **its own copy of all three**, and then it draws its own intent and
+the rule above still reads once — one card per deck.
+
+- **One thing does it today**: taking a **Wound** (section 8). Anything that belongs to an
+  individual rather than to a species wants the same door — a curse, a mark, a bargain — and
+  none of those exist yet.
+- **All three or none.** A private intent fed from a shared deck would be two creatures drawing
+  from one pile, so the three move together.
+- **Fate is not one of them** (section 6). The kind keeps it.
+- **The copy is the deck's content, reshuffled.** A creature's deck has no position worth keeping:
+  it reshuffles when it runs out and a creature is never exhausted, so nothing a player could have
+  counted is lost. It inherits the round it is standing in — if the kind's plan is drawn, the
+  creature draws its own, hidden if the kind's is hidden.
+- **It lasts as long as the creature.** The stacks belong to the figure on the board and go when it
+  does.
+- **Forestall still reads a swarm.** Eight goblins on one deck are still spoiled by one card; a
+  creature that has stepped onto its own deck has stepped out of the pack's plan, which is what a
+  wound means.
 
 #### What a creature can make you resist  **[BUILT 2026-12-01]**
 

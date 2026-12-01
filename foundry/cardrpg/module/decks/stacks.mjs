@@ -37,6 +37,157 @@ export function allStacks(actor) {
     .filter(s => s);
 }
 
+/* -------------------------------------------- */
+/*  A deck of one's own                         */
+/* -------------------------------------------- */
+
+/**
+ * **The three stacks a creature's turn runs on, which move together or not at all.**
+ *
+ * The deck, the pile it feeds and the one card drawn off it. A private intent fed from a shared
+ * action deck would be two groups drawing from one pile, so there is no halfway: whatever makes a
+ * creature's deck its own makes all three its own at once. `drawIntents` groups on the intent id
+ * and leans on exactly that.
+ *
+ * **Fate is not among them**, and that is core-rules 6 rather than an omission: a fate deck
+ * belongs to a creature's BASE -- *a hex on the goblins must not touch the ogre, and a Goblin
+ * Archer is not an ogre* -- so a goblin stepping onto its own intents still draws its luck out of
+ * the goblin line's deck. Blessed and Cursed are the cards that would want a private fate deck,
+ * and they are inert for a creature today for this reason and not by accident.
+ */
+export const TURN_STACKS = ["action", "actionDiscard", "intent"];
+
+/**
+ * The flag on a stack that belongs to one creature rather than to its kind: the id of the token
+ * it was made for. One name, because two places read it -- this, to find a stack already made,
+ * and the `deleteToken` hook that takes it away again when the individual stops existing.
+ */
+export const OWN_DECK = "ownDeck";
+
+/**
+ * **Give one creature a deck of its own.**  **[BUILT 2026-12-01]**
+ *
+ * `deckOf` reads `actor.system.decks[which]`, which is an **id**, and NPC tokens are created
+ * `actorLink: false` -- so every goblin token inherits the one id and reads the one deck. A kind
+ * sharing its deck is not a drawing convention laid over the storage, it IS the storage, and that
+ * is right for almost everything a creature's deck holds: a plan is a thing a species shares.
+ *
+ * A wound is not. Nor is a curse. **[MEASURED 2026-12-01]** an ActorDelta can override that id in
+ * the running game, so a creature can step onto a deck of its own while its siblings keep the
+ * shared one -- which is what this does, and why decks are shared by default and individual on
+ * demand rather than one or the other.
+ *
+ * **The deck is rebuilt from its own content rather than copied card for card.** A deck's cards
+ * are its printed content; the copies out on loan live in the piles and the home card wears
+ * `drawn` to say so. Cloning that state would mean remapping every `origin` onto the new stacks,
+ * and an `origin` left pointing at the shared deck is the one failure that is invisible: a card
+ * passed back would be created in the private deck instead of recalled, so the deck would grow by
+ * one and lose one to `drawn` for ever. So the private deck gets the content, shuffled, and the
+ * piles start empty.
+ *
+ * **What that costs is the deck's position, and for a creature that is nothing.** `drawIntents`
+ * reshuffles an NPC deck the moment it runs out and NPCs are never exhausted, so where a creature
+ * is in its cycle carries no information a player could have counted -- unlike a character's
+ * action deck, which launders itself every Catch Breath and is counted all the time.
+ *
+ * **It takes over the round it is standing in.** If the pack had an intent drawn, this creature
+ * draws its own from its own deck and inherits the pack's reveal state: face down if the plan is
+ * still hidden, face up if the table has already seen it. A creature that has stepped out of the
+ * pack's plan mid-round is the fiction as well as the mechanism. If no round is running there is
+ * no plan to take over and the pile starts empty, which is what `drawIntents` expects.
+ *
+ * **A creature with no token is refused and told why.** The override is written through the
+ * token's own actor, because that is the delta; a sidebar actor's `decks` are the KIND's, so
+ * writing them would move every goblin in the world onto the wound.
+ *
+ * @returns {Promise<object|null>} the three ids, or null if it could not be given one.
+ */
+export async function privateDeck(actor) {
+  if (!actor || actor.type !== "npc") return null;
+
+  const token = actor.isToken ? actor.token : null;
+  const base = token ? token.baseActor ?? game.actors?.get(token.actorId) ?? null : null;
+  if (!token || !base) {
+    ui.notifications?.warn(`${actor.name} is not a token on the board, so there is no individual `
+      + "to give a deck to -- its card stacks belong to its kind. Place it and use that token.");
+    return null;
+  }
+
+  /* Already stepped off, which is the test for *is this stack mine*: the slots point somewhere
+   * the creature everything was copied from does not. Asked of all three, because all three move
+   * together and a half-private creature is the state this must never leave behind. */
+  const mine = actor.system.decks ?? {};
+  const shared = base.system.decks ?? {};
+  if (TURN_STACKS.every(slot => mine[slot] && mine[slot] !== shared[slot])) {
+    return Object.fromEntries(TURN_STACKS.map(slot => [slot, mine[slot]]));
+  }
+
+  const deck = deckOf(actor, "action");
+  const intent = deckOf(actor, "intent");
+  if (!deck || !intent) return null;
+
+  const content = deck.cards.map(card => {
+    const data = card.toObject();
+    delete data._id;
+    /* The one field that must not come along: see the note above. A card with no origin is home
+     * wherever it is created, which is what makes the new deck a deck rather than a copy. */
+    delete data.origin;
+    return { ...data, drawn: false };
+  });
+
+  const plan = [
+    { slot: "action", type: "deck", label: "Intents", cards: content, img: deck.img },
+    { slot: "actionDiscard", type: "pile", label: "Discard" },
+    { slot: "intent", type: "pile", label: "Intent" }
+  ];
+  const decks = {};
+  for (const step of plan) {
+    const made = await Cards.create({
+      name: `${actor.name} — ${step.label} (its own)`,
+      type: step.type,
+      cards: step.cards ?? [],
+      ...(step.img ? { img: step.img } : {}),
+      flags: { cardrpg: { [OWN_DECK]: token.id } }
+    });
+    decks[step.slot] = made.id;
+  }
+  /* Through the token's own actor, which for an unlinked token is the delta -- the write the live
+   * suite measured. The other slots merge through untouched, which is how fate stays shared. */
+  await actor.update({ system: { decks } });
+
+  const own = deckOf(actor, "action");
+  if (own?.cards.size) await own.shuffle({ chatNotification: false });
+
+  if (intent.cards.size && own) {
+    const pile = deckOf(actor, "intent");
+    const revealed = !!intent.getFlag("cardrpg", "revealed");
+    const [card] = await moveRandom(own, pile, 1);
+    if (card) {
+      await card.update({ face: revealed ? 0 : null });
+      await pile.setFlag("cardrpg", "revealed", revealed);
+    }
+  }
+  return decks;
+}
+
+/**
+ * **The dead card a creature drew instead of a plan**, or null.  **[BUILT 2026-12-01]**
+ *
+ * A Wound in a creature's deck comes round as its intent, and an intent is the whole of a
+ * creature's turn: there is no hand to hold a dead card in and no second card to play instead.
+ * So this is the question `refusesAction` asks on a creature's behalf, and the tray asks the same
+ * one to say so before the GM clicks.
+ *
+ * Read off the INTRUDERS table through `isDeadCard` rather than testing for a Wound, for the
+ * reason that table exists: a Taint or a Curse that reaches a creature's deck is dead the same
+ * way, and a second kind of dead card should not need a second reader.
+ */
+export function deadIntent(actor) {
+  if (!actor || actor.type !== "npc" || !actor.system.decks?.intent) return null;
+  const intent = deckOf(actor, "intent");
+  return [...(intent?.cards ?? [])].find(card => isDeadCard(card)) ?? null;
+}
+
 /**
  * What a stack can actually deal.
  *

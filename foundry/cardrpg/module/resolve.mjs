@@ -32,6 +32,8 @@ import {
   spendStamina,
   available,
   applyFear, removeCard, intruderStack, allStacks, harmCardData, critStacks,
+  /* A wound belongs to an individual, so an individual needs somewhere of its own to hold one. */
+  privateDeck, deadIntent,
   addFateCards as addFate
 } from "./decks.mjs";
 
@@ -1490,8 +1492,42 @@ export async function resolveWound(target, { reason = "", injuryMode = 0 } = {})
    * because something that should have happened silently did not. Here nothing should happen, so
    * a line would be a rules lecture attached to every goblin death in the campaign.
    */
+  /*
+   * **And a creature takes one in a deck of its own.**  **[CHANGED 2026-12-01]**
+   *
+   * Everything above is still true and is no longer the end of it. The argument was never *a
+   * creature cannot be wounded*; it was *a species shares the deck a Wound would have gone in*,
+   * which is a fact about storage -- and storage is the thing that changed. An ActorDelta can
+   * override `system.decks` (measured in the running game, 2026-12-01), so the individual that
+   * took the blow can step onto three stacks of its own and hold its own wound. `privateDeck` is
+   * that step and this is its first caller, which is the order this project builds in: a helper
+   * with no caller is a field nothing reads.
+   *
+   * **Into the DECK and not the discard, and that is a rule rather than a shortcut.** A
+   * character's Wound goes to the discard because a character's action deck launders itself every
+   * Catch Breath, so the discard is on a fight's clock. A creature's deck comes back only when it
+   * runs out -- `drawIntents` reshuffles then and never otherwise -- so a Wound in a creature's
+   * discard would wait out the whole fight behind seven to seventeen unspent cards and cost it
+   * nothing. Shuffled into the deck it is what core-rules 8 says a Wound is: a card in the pile
+   * you were going to play out of -- and it needs no literal shuffle to be true, because an intent
+   * is drawn with `moveRandom`, so where in the deck the card sits has never meant anything.
+   *
+   * **What it costs is a round, not Health.** The character model counts Wound cards into
+   * `wounds` and `afflicted`; the creature model counts nothing out of its stacks, and it should
+   * not -- a Wound's price is the dead card, and for a figure whose whole turn is one card the
+   * dead card is the whole turn. A seven-card goblin deck feels each wound about one round in
+   * seven, which is the same arithmetic a character's hand does and the reason the price did not
+   * need inventing.
+   *
+   * **A creature with no token is still refused**, and `privateDeck` says so out loud rather than
+   * silently: a sidebar actor's `decks` are its KIND's, so the only way to wound one would be to
+   * wound every goblin in the world. That is the old guard, kept exactly where its argument is
+   * still true.
+   */
   const holdsAHand = Object.hasOwn(target.system.decks ?? {}, "actionHand");
-  const stack = holdsAHand ? deckOf(target, "actionDiscard") : null;
+  const stack = holdsAHand
+    ? deckOf(target, "actionDiscard")
+    : ((await privateDeck(target)) ? deckOf(target, "action") : null);
 
   /*
    * **A figure that has a hand and no pile to put a Wound in says so.**  **[FIXED 2026-11-23]**
@@ -3568,6 +3604,32 @@ export function refusesAction(actor, { half = null, what = "that" } = {}) {
   if (half === "secondary" && system.noSecondary) {
     ui.notifications?.warn(`${actor.name} is ${named(blame("blocksSecondary"))} and loses the `
       + `secondary half, so ${what} cannot be played there.`);
+    return true;
+  }
+
+  /*
+   * **And a creature that drew a dead card instead of a plan.**  **[BUILT 2026-12-01]**
+   *
+   * A character's Wound costs a card out of a hand of five and the turn goes on around it. A
+   * creature has no hand: it has one intent card, which is the whole of its turn, so a Wound that
+   * comes round as that card costs the turn. There is nothing else for it to play.
+   *
+   * **Here, and not only in the tray.** A Wound card has no `sequence`, so the tray renders no
+   * step rows for it and there is nothing to grey out -- but the off-card Strike button is built
+   * from the creature's GEAR and would have offered a goblin its spear with a Wound face up in
+   * front of it. The rule has to live where every path passes, which is this function, for exactly
+   * the reason it was written: *the tray greyed the halves out by testing the config entry
+   * directly, which is the UI being helpful rather than the rule being true*.
+   *
+   * It discards on its own, with no clause anywhere: `drawIntents` sweeps last round's intent into
+   * the discard before this round's is drawn, so the Wound leaves after the round it cost and
+   * comes back when the deck next runs out. *Can't be played. Discard at the end of your turn* is
+   * the Wound's printed line, and for a creature the engine was already saying it.
+   */
+  const dead = deadIntent(actor);
+  if (dead) {
+    ui.notifications?.warn(`${actor.name} drew ${dead.name} as its intent: a creature holds no `
+      + `hand, so a dead card costs it the turn. ${what} cannot be played this round.`);
     return true;
   }
   return false;
