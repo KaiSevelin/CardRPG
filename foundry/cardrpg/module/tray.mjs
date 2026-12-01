@@ -2468,9 +2468,34 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       if (step.resist) {
         const approach = CARDRPG.approaches[step.resist];
+        /*
+         * **And what a Partial is worth, which is sometimes nothing.**  **[BUILT 2026-12-01]**
+         *
+         * The save table has four results and the note described two of them. The middle band is
+         * four wide -- short 1 to 4 -- and what it pays out depends on the card: the lesser
+         * condition if one is printed, half the duration if not, and **nothing at all** when half
+         * of the printed duration rounds to none.
+         *
+         * That last case is fifteen of the twenty-five conditions behind a save in this
+         * catalogue, so the note says it out loud rather than leaving a GM to work out that a
+         * quarter of the result table has been resolving like a clean success all along. A window
+         * that tells you a band is inert is how the content gets fixed; one that prints the rule
+         * and stops is how it stays that way for a month.
+         */
+        const held = Math.max(1, step.duration ?? 1);
+        const half = Math.floor(held / 2);
+        const lesser = step.lesser
+          ? game.i18n.localize(CARDRPG.conditions[step.lesser]?.label ?? step.lesser)
+          : "";
+        const partial = lesser
+          ? `A Partial gives ${lesser} (${Math.max(1, step.lesserDuration ?? held)}) instead.`
+          : half
+            ? `A Partial halves it to ${half}.`
+            : "A Partial lands nothing: half of one round is none, and no lesser condition is "
+              + "printed.";
         notes.push(`${label} is resisted with a `
           + `${game.i18n.localize(approach?.label ?? step.resist)} check against `
-          + `${step.dc ?? CARDRPG.difficulties.normal}.`);
+          + `${step.dc ?? CARDRPG.difficulties.normal}. ${partial}`);
       }
       const mark = CARDRPG.conditions[step.condition]?.icon;
       if (mark) icons.push(mark);

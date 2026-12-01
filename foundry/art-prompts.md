@@ -1127,7 +1127,7 @@ Use the full range, both ends of it:
 File: `cards/npc/bear-it-down.webp`
 
 ```text
-SUBJECT. "Bear It Down" — Grappled (1) · No blow: it simply has you. Resist or be Grappled.
+SUBJECT. "Bear It Down" — Grappled (2) · No blow: it simply has you. Resist or be Grappled.
 
 Draw held, and not letting go.
 ```

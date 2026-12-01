@@ -87,7 +87,8 @@ export function stepField() {
      * - with `resist`, the condition IS the action and the target makes a saving throw;
      * - without it, the condition rides on an attack and lands when the attack does.
      *
-     * `lesser` overrides the default partial result, which is half the duration.
+     * `lesser` overrides the default partial result, which is half the duration, and
+     * `lesserDuration` is the number beside its name.
      */
     condition: new fields.StringField({
       required: false, blank: true, initial: "",
@@ -332,6 +333,19 @@ export function stepField() {
     lesser: new fields.StringField({
       required: false, blank: true, initial: "",
       choices: [...Object.keys(CARDRPG.conditions), ""]
+    }),
+    /*
+     * **How long the lesser condition lasts.**  **[BUILT 2026-12-01]**
+     *
+     * It used to inherit the greater's, which made the rule's own printed example impossible to
+     * express: core-rules 7 offers *Grappled (2), or Slowed (1) on a partial*, and inheriting
+     * gives Slowed (2) -- a partial success costing the target exactly what failing would have.
+     *
+     * `null` means *as long as the greater*, so every step that prints only a name keeps what it
+     * had and nothing in the catalogue moves.
+     */
+    lesserDuration: new fields.NumberField({
+      integer: true, min: 0, nullable: true, initial: null
     }),
 
     /*

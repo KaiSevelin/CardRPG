@@ -1601,6 +1601,19 @@ Halving on a Partial means a short condition is shrugged off and a long one stil
 extra to print. An action may **name a lesser condition instead** if that reads better — *Grappled (2),
 or Slowed (1) on a partial.*
 
+- **The lesser condition keeps its own duration**, which is the *(1)* in that example.
+  **[CHANGED 2026-12-01]** It used to last as long as the one it replaced, so the example could not
+  be written: a Partial would have given Slowed (2), costing the target exactly what failing the
+  save would have. A card that prints only a name, with no number beside it, still gives the lesser
+  condition for as long as the greater one would have lasted.
+- **A one-round condition has no Partial unless it names one.** Half of one round is none, so the
+  middle band of the table — a band four wide — resolves like a clean success. That is worth
+  knowing before authoring: of the 27 saves in the catalogue, 25 carry a condition, and **15 of
+  those 25 last one round** — so the Partial is inert for all fifteen until a lesser condition is
+  printed on them. The tray says so on the step, so a GM reading a card can see which of the four
+  results it really has. *Bear It Down* — Grappled (2), or Slowed (1) — is the first card to
+  print one.
+
 **Which approach resists** is the author's choice and should follow what the thing actually does:
 
 | | Resists |

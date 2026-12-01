@@ -389,9 +389,32 @@ export const INTENTS = [
      * creatures** and should not be. conditions.md measures Grappled (2) at 18.3 points of win
      * rate against a mixed group, which is the number that argued this down to one.
      */
+    /*
+     * **The first card in the game to print a lesser condition.**  **[CHANGED 2026-12-01]**
+     *
+     * It was *Grappled (1)* and nothing else, which made its Partial a dead branch: a Partial
+     * halves the duration, and half of one round is none, so the whole middle band of the save
+     * table -- a band four wide -- resolved exactly like a clean success. **Fifteen of the
+     * twenty-five conditions behind a save in this catalogue have that problem**, and `lesser`,
+     * the override written for it, was authored on nothing.
+     *
+     * core-rules 7 prints the fix as its own example: *Grappled (2), or Slowed (1) on a partial*.
+     * This is that example, as content, and the pair is the right one twice over -- Grappled
+     * blocks movement outright and Slowed halves it, so the lesser result is literally the lesser
+     * of the same thing.
+     *
+     * **Two rounds rather than one, and that is a deliberate nudge.** Grappled (1) from something
+     * that grapples was mine from yesterday and the duration was arbitrary; the five creatures
+     * with `grapple` have 25 to 90 Health -- Pincer, Sea Serpent, Naga, The Land Jelly, Mother
+     * Longhand -- so none of them is a goblin and being held for two rounds by a sea serpent is
+     * the fight the card is describing. It is one number if it reads as too much at a table.
+     */
     name: "Bear It Down", needs: ["grapple"],
     text: "No blow: it simply has you. Resist or be Grappled.",
-    sequence: [{ condition: "grappled", duration: 1, resist: "might", dc: 5 }]
+    sequence: [{
+      condition: "grappled", duration: 2, resist: "might", dc: 5,
+      lesser: "slowed", lesserDuration: 1
+    }]
   },
   {
     /*

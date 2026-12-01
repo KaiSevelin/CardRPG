@@ -1156,9 +1156,11 @@
         "sequence": [
           {
             "condition": "grappled",
-            "duration": 1,
+            "duration": 2,
             "resist": "might",
-            "dc": 5
+            "dc": 5,
+            "lesser": "slowed",
+            "lesserDuration": 1
           }
         ],
         "needs": [

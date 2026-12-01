@@ -157,7 +157,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Bear It Down** | Grappled (1) · No blow: it simply has you. Resist or be Grappled. | `cards/npc/bear-it-down.webp` |
+|   | **Bear It Down** | Grappled (2) · No blow: it simply has you. Resist or be Grappled. | `cards/npc/bear-it-down.webp` |
 | ✓ | **Bring It Down** | Strike ignores armour · Strike a door, a wall or a held position, ignoring its armour entirely. | `cards/npc/bring-it-down.webp` |
 | ✓ | **Bull Through** | Move, Strike · Move your speed through a figure in the way, pushing it aside, then Strike. | `cards/npc/bull-through.webp` |
 | ✓ | **Call More** | Something arrives at the edge of the scene. The GM says what and how much. | `cards/npc/call-more.webp` |

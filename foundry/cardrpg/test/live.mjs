@@ -2657,6 +2657,142 @@ async function probes(page) {
   });
 
   /*
+   * **A saving throw reads what the target is carrying.**  **[BUILT 2026-12-01]**
+   *
+   * `drawFate` was handed a flat `0` on the save path, so a saving throw was the one fate draw in
+   * the game no condition could touch. **Heckled's whole text is *you draw fate with
+   * disadvantage***, and the moment it most obviously means is somebody trying to put something on
+   * you.
+   *
+   * **The outcome is not asserted, the sentence is.** Whether the save lands is a fate draw; what
+   * must hold is that the draw was swayed and that the line says so, because a save that quietly
+   * drew two cards and kept the worse one is a result a table cannot audit. The plain save is
+   * measured in the same breath, because a line that always says *disadvantage* says nothing.
+   */
+  await probe("a saving throw reads what the target is carrying", async () => {
+    await settle(page);
+    const out = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return { ready: false };
+      const was = foundry.utils.duplicate(hero.system.conditions ?? []);
+      const said = [...game.messages].map(m => m.id);
+      const step = { condition: "poisoned", duration: 1, resist: "might", dc: 5 };
+      const latest = () => [...game.messages].reverse()
+        .find(m => !said.includes(m.id))?.content ?? "";
+
+      await hero.update({ "system.conditions": [] });
+      await LIVE.resolveCondition(npc, { step, target: hero });
+      const plain = latest();
+
+      /* Heckled: *you draw fate with disadvantage*, with no approach named -- a heckle does not
+       * say where it hurts, which is why it reaches a save about poison at all. */
+      await hero.update({ "system.conditions": [{ key: "heckled", duration: 3 }] });
+      await LIVE.resolveCondition(npc, { step, target: hero });
+      const heckled = latest();
+      const name = game.i18n.localize(LIVE.CARDRPG.conditions.heckled.label);
+
+      await hero.update({ "system.conditions": was });
+      const mine = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mine.length) await ChatMessage.deleteDocuments(mine);
+      return { ready: true, plain, heckled, name };
+    });
+    if (!out.ready) return [["the world has a creature", false, true]];
+    return [
+      ["a plain save says nothing about advantage either way",
+        /advantage/.test(out.plain) ? out.plain : "nothing", "nothing"],
+      ["a Heckled target draws with disadvantage",
+        /disadvantage/.test(out.heckled) ? "yes" : "no", "yes"],
+      ["and the line names the condition that did it",
+        out.heckled.includes(out.name) ? "yes" : "no", "yes"]
+    ];
+  });
+
+  /*
+   * **A Partial pays out the lesser condition, for its own duration.**  **[BUILT 2026-12-01]**
+   *
+   * The middle band of the save table, measured rather than reasoned about -- and a Partial cannot
+   * be waited for, so the difficulty is fitted to the draw instead of the draw to the difficulty.
+   *
+   * **It asks the deck what it is about to deal.** `topOf` is the engine's own answer to *which
+   * card comes off next* (it exists because a **Read** arranges an order), so the probe reads the
+   * top card, works out what the save will score with it, and prints a difficulty one point above
+   * that -- which is `short = 1`, the first rung of the Partial band. A Critical or a Miss decides
+   * a save by itself, so one on top is dealt into the discard and the next card asked instead.
+   *
+   * **The first version of this planted a card with `reorderTop` and it did not hold.** The deck
+   * reordered, the top two cards came back sharing a sort value, and the save drew a **Miss** --
+   * so the first of the two rows measured a failed save and called it a Partial. Reading the deck
+   * rather than arranging it needs no assumption about sort values at all, and the row that failed
+   * is the reason this probe is written the way it is.
+   *
+   * **Both halves of the new rule**: a step that prints a number beside the lesser condition gives
+   * that number, and a step that prints only a name falls back to the greater's duration -- which
+   * is what every card in the catalogue did before the field existed.
+   *
+   * Every card this probe moves is put back, because a fate deck two cards short is a fate deck
+   * somebody else's probe is counting.
+   */
+  await probe("a Partial gives the lesser condition for its own duration", async () => {
+    await settle(page);
+    const out = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return { ready: false };
+      const fate = LIVE.deckOf(hero, "fate");
+      const discard = LIVE.deckOf(hero, "fateDiscard");
+      if (!fate || !discard) return { ready: false };
+
+      const was = foundry.utils.duplicate(hero.system.conditions ?? []);
+      const said = [...game.messages].map(m => m.id);
+      const score = LIVE.passiveScore(hero, "might");
+      const swing = LIVE.CHECK_SWING ?? 2;
+      const held = LIVE.available(fate).length;
+      const moved = [];
+
+      /* One save forced into the Partial band, returning what landed on the hero as text. */
+      const partial = async step => {
+        /* A Critical or a Miss answers the save on its own, so it is not the card to measure a
+         * band with. Dealt off rather than hunted for, and put back at the end. */
+        let top = LIVE.topOf(fate, 1)[0];
+        while (top?.system.special) {
+          const [gone] = await LIVE.moveTop(fate, discard, 1);
+          if (gone) moved.push(gone.id);
+          top = LIVE.topOf(fate, 1)[0];
+        }
+        if (!top) return "no ordinary fate card";
+        const dc = score + (top.system.value ?? 0) * swing + 1;
+        moved.push(top.id);
+        await hero.update({ "system.conditions": [] });
+        await LIVE.resolveCondition(npc, { step: { ...step, dc }, target: hero });
+        return (hero.system.conditions ?? []).map(c => `${c.key} (${c.duration})`).join(", ");
+      };
+
+      const printed = await partial({
+        condition: "grappled", duration: 2, resist: "might", lesser: "slowed", lesserDuration: 1
+      });
+      const inherited = await partial({
+        condition: "grappled", duration: 2, resist: "might", lesser: "slowed"
+      });
+
+      await hero.update({ "system.conditions": was });
+      const back = [...new Set(moved)].filter(id => discard.cards.get(id));
+      if (back.length) await LIVE.move(discard, fate, back);
+      const mine = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mine.length) await ChatMessage.deleteDocuments(mine);
+      return { ready: true, printed, inherited, held, now: LIVE.available(fate).length };
+    });
+    if (!out.ready) return [["the world has a creature and a fate deck", false, true]];
+    return [
+      ["a lesser condition with a number of its own lands for that number",
+        out.printed, "slowed (1)"],
+      ["and one with no number lands for as long as the greater would have",
+        out.inherited, "slowed (2)"],
+      ["and the fate deck is as long as it was", out.now, out.held]
+    ];
+  });
+
+  /*
    * **Invisible stops a single target, and an area still finds them.**  [RULED 2026-11-28]
    *
    * conditions.md printed *Enemies can't target you* for as long as there have been conditions and

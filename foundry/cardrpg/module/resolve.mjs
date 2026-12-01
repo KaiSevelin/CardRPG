@@ -5174,7 +5174,33 @@ export async function resolveCondition(actor, { step, target }) {
      * drift. (That they are two copies at all is older than this change and still true: the band
      * lives here and in `checkOutcome`.)
      */
-    const { used } = await drawFate(target, score, 0,
+    /*
+     * **And what the target is carrying reaches the save.**  **[BUILT 2026-12-01]**
+     *
+     * `drawFate` was handed a flat `0`, so a saving throw was the one fate draw in the game that
+     * no condition could touch. **Heckled's entire text is *you draw fate with disadvantage***,
+     * and the moment it most obviously means is the moment somebody tries to put something on
+     * you -- it reached attacks (`advantageFor`) and checks (`resolveCheck`) and stopped at the
+     * door of the third draw. `conditionSway` exists precisely so a flag declared in the config
+     * reaches every half of the game or none, and this was the half it did not reach.
+     *
+     * **Narrowed by the approach it resists with**, which is what the `approach` argument is for:
+     * a condition that names where it helps does not help anywhere else. Invisible is
+     * `advantageOn: ["shadow"]`, so being unseen helps you slip a snare and does nothing for
+     * shrugging off a poison -- and the step already names which approach the save is made with,
+     * so the narrowing costs nothing to pass.
+     *
+     * **Two booleans and they cancel**, written the way `resolveCheck` writes it rather than
+     * summed: *advantage does not stack* is the rule, so two of a thing cannot outweigh one of
+     * the other. With one source on each side there is nothing to choose between the spellings
+     * today; there will be the first time a save has three.
+     */
+    const carried = conditionSway(target, { approach: step.resist });
+    let up = carried.advantage;
+    let down = carried.disadvantage;
+    if (up && down) up = down = false;
+    const draw = up ? 1 : down ? -1 : 0;
+    const { used } = await drawFate(target, score, draw,
       { why: `saving throw: ${label(key)}` });
     const miss = used?.system.special === "miss";
     const crit = used?.system.special === "crit";
@@ -5183,9 +5209,26 @@ export async function resolveCondition(actor, { step, target }) {
 
     if (crit || (!miss && short <= 0)) landed = null;
     else if (!miss && short <= -PARTIAL_FLOOR) {
-      // Partial: half the duration, or the lesser condition if one is printed.
+      /*
+       * Partial: half the duration, or the lesser condition if one is printed.
+       *
+       * **And the lesser carries its own duration.**  **[BUILT 2026-12-01]**
+       *
+       * It inherited the greater's, which makes the rule's own printed example impossible to
+       * express: core-rules 7 offers *Grappled (2), or Slowed (1) on a partial*, and this would
+       * have given Slowed (2) -- a partial success handing out a condition that lasts exactly as
+       * long as the failure would have. `lesserDuration` is the number beside the name, and it
+       * falls back to the greater's, so every step that prints only a name keeps what it had.
+       *
+       * Clamped at 1 for the same reason `full` is: a lesser condition exists to make a Partial
+       * bite on a short condition, so one that landed for 0 rounds would be the dead branch this
+       * field was added to kill.
+       */
       landed = step.lesser
-        ? { key: step.lesser, duration: full }
+        ? {
+          key: step.lesser, duration: Math.max(1, step.lesserDuration ?? full),
+          ...(intensity === null ? {} : { value: intensity })
+        }
         : (Math.floor(full / 2)
           ? {
             key, duration: Math.floor(full / 2),
@@ -5198,8 +5241,15 @@ export async function resolveCondition(actor, { step, target }) {
     const why = when
       ? ` (${game.i18n.localize(CARDRPG.conditions[when.needs]?.label ?? when.needs)})`
       : "";
+    /* What moved the draw, named rather than implied: a save that quietly drew two cards and
+     * kept the better one is a result a table stops trusting. The cancel is printed too, because
+     * *nothing happened* and *two things happened and undid each other* are different sentences. */
+    const swayed = carried.labels.length
+      ? ` \u2014 ${draw > 0 ? "advantage" : down ? "disadvantage" : "advantage and disadvantage cancel"}`
+        + ` (${carried.labels.join(", ")})`
+      : "";
     line = `resists with ${approach} ${score}${used ? ` ${used.system.label ?? ""}` : ""} `
-      + `= ${result} against ${dc}${why}: `
+      + `= ${result} against ${dc}${why}${swayed}: `
       + (landed ? `<strong>${named(landed)}</strong>` : "<strong>nothing</strong>");
   } else {
     line = `<strong>${named(landed)}</strong>`;

@@ -1116,7 +1116,10 @@ const stepKeys = new Set(
  * because nothing in the engine resolves a ritual at all -- so the field could not be read for two
  * of its three users and contradicted the engine on the third. See data/cards.mjs. */
 /* 31 to 32 on 2026-12-01: `signature`, which means *the creature's own condition*. */
-check("stepField keys read from source", stepKeys.size, 32);
+/* 32 to 33 the same day: `lesserDuration`, the number beside a lesser condition's name. It used
+ * to inherit the greater's, which makes core-rules 7's own printed example -- *Grappled (2), or
+ * Slowed (1) on a partial* -- impossible to express. */
+check("stepField keys read from source", stepKeys.size, 33);
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -13171,6 +13174,51 @@ check("no step makes a saving throw against an opening",
   resistedOpenings.length ? resistedOpenings.join("; ") : "none", "none");
 
 /*
+ * **How many saves have a Partial that does nothing.**  **[MEASURED 2026-12-01]**
+ *
+ * A Partial halves the duration, and **half of one round is none** -- so for a condition printed
+ * at 1 the middle band of the save table, a band four wide, resolves exactly like a clean success.
+ * core-rules 7 has always offered the fix in the same breath (*an action may name a lesser
+ * condition instead*) and **`lesser` was authored on nothing**: a field the engine read and no card
+ * wrote, which is this project's commonest defect with the arrow pointing the other way.
+ *
+ * So it is counted rather than asserted away. The number is a content fact and it should fall: each
+ * card given a lesser condition takes one off it, and a card rebalanced to last two rounds takes
+ * one off it too. **It is not a failure at 15** -- the conditions behind those saves may be exactly
+ * right as all-or-nothing -- it is a number a design decision has to be made against, and the
+ * names are listed so the decision can be made card by card.
+ *
+ * **And it is counted HERE, off `everyStep`, because my own first count said ten.** That sweep read
+ * the content module's top-level arrays and missed `graph.SIGNATURES` and `graph.TEACHINGS`, which
+ * is where *Grave Chill*, *The Shut Mouth*, *The Second Thought*, *The Driven Out*, *Lightning* and
+ * *Frost* live -- six of the fifteen. The lesson is the one this file already preaches two hundred
+ * lines above, in the note about the Caster deck: **a sweep is only as wide as its list.** The
+ * widest list in the suite is the one to count against.
+ */
+const inertPartials = everyStep
+  .filter(({ st }) => st.condition && st.resist && !st.lesser
+    && Math.floor(Math.max(1, st.duration ?? 1) / 2) === 0)
+  .map(({ card, st }) => `${card}: ${st.condition}`);
+check("saves whose Partial can land nothing", inertPartials.length, 15);
+/* Named as well as counted, so the design decision can be taken card by card rather than
+ * from a total. Sorted, because the list order is the content's and would churn. */
+check("and which they are", inertPartials.sort().join("; "),
+  "Beat the Blade: disarmed; Frost: slowed; Grave Chill: dazed; Heckle: heckled; Jeer: dazed; "
+  + "Lightning: stunned; Mock: dazed; Pin the Shadow: slowed; Play to the Crowd: compelled; "
+  + "Roar: compelled; Sweep the Leg: prone; Taunt: compelled; The Driven Out: compelled; "
+  + "The Second Thought: dazed; The Shut Mouth: silenced");
+/*
+ * And the one card that prints its way out, which is the rule's own example as content: Grappled
+ * blocks movement outright and Slowed halves it, so the lesser result is literally the lesser of
+ * the same thing. The first writer of `lesserDuration`, which is why that field is not a dial
+ * with nobody holding it.
+ */
+check("and the cards that print a lesser condition", everyStep
+  .filter(({ st }) => st.lesser)
+  .map(({ card, st }) => `${card}: ${st.lesser} (${st.lesserDuration})`).join("; "),
+  "Bear It Down: slowed (1)");
+
+/*
  * **Every key a combo clause uses is a key the clause's schema declares.**
  *
  * The same sweep `strayVerbKeys` runs one level down, for the same reason and against the same
@@ -20360,6 +20408,62 @@ check("a save reads the card at the same swing",
   /\(used\?\.system\.value \?\? 0\) \* CHECK_SWING/.test(resolveSource) ? "yes" : "no", "yes");
 check("and uses the same band",
   /short <= -PARTIAL_FLOOR/.test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **And a save reads what the target is carrying.**  **[BUILT 2026-12-01]**
+ *
+ * `drawFate` was handed a flat `0` here, so a saving throw was the one fate draw in the game no
+ * condition could touch. **Heckled's whole text is *you draw fate with disadvantage***, and the
+ * moment it most obviously means is somebody trying to put something on you: it reached attacks
+ * through `advantageFor` and checks through `resolveCheck` and stopped at the third door.
+ * `conditionSway` exists so that a flag declared in the config reaches every half of the game or
+ * none of it, and this was the half it did not reach.
+ *
+ * **Narrowed by the approach the step resists with**, which is what that argument is for: Invisible
+ * is `advantageOn: ["shadow"]`, so being unseen helps you slip a snare and does nothing for
+ * shrugging off a poison. Pinned with the argument in it, because `conditionSway(target)` with no
+ * approach would make every condition that names where it helps help everywhere -- the exact
+ * defect **[CHANGED 2026-11-28]** took out of the check side.
+ */
+check("a save reads the target's own conditions",
+  /const carried = conditionSway\(target, \{ approach: step\.resist \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and the flat zero it used to draw with is gone",
+  /drawFate\(target, score, 0,/.test(resolveSource) ? "still there" : "gone", "gone");
+/* Two booleans and they cancel, the way the check side spells it: *advantage does not stack*, so
+ * two of a thing cannot outweigh one of the other however many of each arrive. */
+check("and advantage and disadvantage cancel on a save",
+  /if \(up && down\) up = down = false;/.test(resolveSource) ? "yes" : "no", "yes");
+/* And the table is told what moved the draw. A save that quietly drew two cards and kept the
+ * better one is a result a table stops trusting. */
+check("and the line names what swayed it",
+  /const swayed = carried\.labels\.length/.test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **A lesser condition keeps its own duration.**  **[BUILT 2026-12-01]**
+ *
+ * It inherited the greater's, which made core-rules 7's own printed example impossible to express:
+ * *Grappled (2), or Slowed (1) on a partial* would have given **Slowed (2)** -- a partial success
+ * costing the target exactly what failing the save would have cost. The fallback is the greater's
+ * duration, so a step that prints only a name keeps what it had and nothing in the catalogue moved.
+ */
+check("a lesser condition carries its own duration",
+  /duration: Math\.max\(1, step\.lesserDuration \?\? full\)/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and the schema declares the number",
+  /lesserDuration: new fields\.NumberField/.test(cardsSource) ? "yes" : "no", "yes");
+check("and core-rules says the lesser keeps it",
+  /The lesser condition keeps its own duration/.test(coreRules) ? "yes" : "no", "yes");
+/*
+ * **And the tray says what a Partial is worth, including when it is worth nothing.** The save table
+ * has four results and the step note described two of them. The middle band is four wide and what
+ * it pays depends on the card -- the lesser condition, half the duration, or nothing at all when
+ * half the printed duration rounds to none. A window that tells a GM a band is inert is how the
+ * content gets fixed; one that prints the rule and stops is how it stays that way.
+ */
+check("the tray says when a Partial lands nothing",
+  /A Partial lands nothing: half of one round is none/
+    .test(traySource) ? "yes" : "no", "yes");
 /* Twice, because the four results are written twice -- which is why they are constants. */
 check("the swing is applied in both places",
   (resolveSource.match(/\* CHECK_SWING/g) ?? []).length, 2);
@@ -23371,6 +23475,24 @@ check("and drives a browser that is already installed",
 check("and waits for a column to settle before measuring it",
   /the column has stopped moving/.test(liveSource) ? "yes" : "no", "yes");
 
+/*
+ * **The caveat on the one invented number in the spell engine.**  **[READ 2026-12-01]**
+ *
+ * `cast_prep_cost` is not measured against anything: it is what a preparation is worth NOT
+ * spending, and the three settings tried scored 82.8, 80.8 and 83.0 -- so the published figure sits
+ * at the **bottom** of a 2.2-point band and the curve is not monotonic. The analysis used to call
+ * that *a floor by up to about two points*, which is two statements fighting: a floor is a lower
+ * bound and has no *up to*. It is a one-sided band now, and this is the one place the suite can
+ * hold a caveat about an unmeasured dial to the shape of the measurement behind it.
+ */
+const prepCaveat = fs.readFileSync(path.join(root, "../../sim/analysis-2026-11-28.md"), "utf8");
+check("the preparation dial's caveat is a band",
+  /\*\*bottom of a 2\.2-point band\*\*/.test(prepCaveat) ? "yes" : "no", "yes");
+check("and says which way it runs",
+  /\*\*\+0 to\n\+2\.2\*\*, one-sided/.test(prepCaveat) ? "yes" : "no", "yes");
+check("and the floor that had an 'up to' is gone",
+  /are a floor\*\* by up to about two points/.test(prepCaveat) ? "still there" : "gone", "gone");
+
 const selfSource = fs.readFileSync(path.join(root, "test/validate.mjs"), "utf8");
 
 /* Which local holds which file: the same declarations this suite opens with. */
@@ -23440,7 +23562,9 @@ readFiles.set("decksSource", decksSource);
  * this section sits above where those consts are declared, and a pin above its const throws. */
 /* 91 to 92 on 2026-12-01: monsters.mjs is read a second time, locally, because the pin that
  * needs it sits above the shared handle -- the TDZ trap this file documents. */
-check("files this suite greps by name", readFiles.size, 92);
+/* 92 to 93 the same day: `prepCaveat` is sim/analysis-2026-11-28.md, held here so that the caveat
+ * on an UNMEASURED dial has to keep the shape of the measurement behind it. */
+check("files this suite greps by name", readFiles.size, 93);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -23659,6 +23783,8 @@ const absentGreps = [
   /* The challenge's one-twist boolean, replaced by a ledger that can name several people. */
   String.raw`and the challenge no longer keeps a boolean of its own :: owed: (!!move\.twist|false|!!live\.owed)`,
   String.raw`and the dependency points one way :: from "\.\/graph\.mjs"`,
+  String.raw`and the flat zero it used to draw with is gone :: drawFate\(target, score, 0,`,
+  String.raw`and the floor that had an 'up to' is gone :: are a floor\*\* by up to about two points`,
   String.raw`and the gate's own table no longer describes the old capsule :: the top quarter is empty`,
   String.raw`and the handbook's feature table no longer lists it :: \| \*\*Adapted\*\* \|`,
   /* Sift showed a bulleted list of NAMES with a checkbox each, which delivers the rejecting
@@ -23741,7 +23867,9 @@ const absentGreps = [
  * are two reasons a creature's turn can be gone and only the code knows which. */
 /* 100 to 101, same day: the disambiguation written this morning disambiguated nothing, because
  * every token of a kind carries one name. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 101);
+/* 101 to 103, same day: a save no longer draws with a flat zero, and the preparation dial's
+ * caveat is a one-sided band rather than a floor with an "up to" in it. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 103);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

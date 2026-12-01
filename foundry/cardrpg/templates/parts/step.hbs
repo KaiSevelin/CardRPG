@@ -250,6 +250,11 @@
         {{/each}}
       </select>
     </label>
+    {{!-- The number beside the lesser condition's name. Blank is "as long as the greater", which
+          is what every step printed before this field existed. --}}
+    <label data-tooltip="How long the lesser condition lasts. Blank: as long as the one it replaces."
+           >Lesser for <input type="number" name="{{path}}.lesserDuration"
+                              value="{{step.lesserDuration}}" min="0"></label>
   </div>
 
   <div class="cr-step__row">
