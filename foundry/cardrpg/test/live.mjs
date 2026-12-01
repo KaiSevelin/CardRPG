@@ -275,6 +275,20 @@ async function arm(page) {
     const hero = game.actors.find(a => a.type === "character");
     if (!hero) throw new Error("The world holds no character to probe.");
     globalThis.LIVE = { ...decks, ...resolve, graph, content, CARDRPG: config.CARDRPG, hero };
+    /*
+     * **What the hero was holding when the run began.**  **[BUILT 2026-12-01]**
+     *
+     * Equipment is the third thing probes leak into each other, after the hand and the numbers on
+     * the sheet, and it is the one that reads least like itself: a Cast refused with *Nothing
+     * equipped can cast* is a focus some other probe took out of the hero's hands four hundred
+     * lines ago. Three of this harness's own notes record a version of it.
+     *
+     * Taken once, here, rather than per probe: *the* known state is the state the world arrived
+     * in, and a snapshot taken later would freeze whatever the last probe happened to leave.
+     */
+    globalThis.LIVE.loadout = hero.items.filter(i => i.type === "item")
+      .map(i => ({ id: i.id, equipped: !!i.system.equipped,
+        slot: i.system.equippedSlot ?? "" }));
 
     /*
      * **Stage a half, because a stack is an action now.**  [2026-11-22]
@@ -325,11 +339,61 @@ async function arm(page) {
       return hand?.cards.size ?? 0;
     };
 
+    /**
+     * **And it fetches one if the deal did not give it one.**  **[FIXED 2026-12-01]**
+     *
+     * A hand is dealt with `moveRandom` -- *drawing n random cards without replacement is
+     * distributionally identical to drawing from a shuffled deck* -- so **whether a Strike is in it
+     * is a coin toss**, and this helper returned `null` when the toss went the other way. Nine rows
+     * across three probes then failed with *a Strike is staged: false*, which reads as a renderer
+     * fault and is a hand.
+     *
+     * That was the last of the flakes: settling before every probe fixed the state a probe
+     * inherits, and could not fix the one thing the deal does not promise. Measured over four full
+     * runs -- three different probe families, always this shape, never the same one twice.
+     *
+     * So it moves a Strike out of the deck into the hand rather than hoping for one. The hand is
+     * one card over size for the rest of the probe and the next `settle` puts it back, which is the
+     * same licence every probe here already takes when it plants a card. A helper that asks for a
+     * Strike and returns *there is no Strike* is a helper that has handed its caller the harness's
+     * own problem.
+     */
+    /**
+     * **A Strike the hero is holding, fetched if the deal did not deal one.**
+     * **[BUILT 2026-12-01]**
+     *
+     * Four places asked this question separately -- `stageStrike` and three probes -- and all four
+     * asked it as `hand.cards.find(...)`, which is a **coin toss**: a hand is dealt with
+     * `moveRandom`, and *drawing n random cards without replacement is distributionally identical
+     * to drawing from a shuffled deck*, so whether a Strike is among five of sixteen is luck. Each
+     * of the four then reported the miss in its own vocabulary -- *a Strike is staged: false*, a
+     * range chip with no reach, a stack box that was never drawn -- and none of them said *the deal
+     * went the other way*.
+     *
+     * So the deck is asked when the hand comes up short. The hand is one card over size until the
+     * next `settle`, which is the same licence every probe here takes when it plants a card, and
+     * cheaper than the alternative: three probes' preconditions, each written out again.
+     *
+     * `skip` is for the one caller that must not stage a card it created itself.
+     */
+    globalThis.LIVE.strikeInHand = async (half = "primary", skip = () => false) => {
+      const L = globalThis.LIVE;
+      const hero = L.hero;
+      const hand = L.deckOf(hero, "actionHand");
+      const strikes = c => !skip(c) && (c.system[half] ?? []).some(st => st.verb === "strike");
+      let card = hand?.cards?.contents?.find(strikes);
+      if (!card && hand) {
+        const deck = L.deckOf(hero, "action");
+        const want = L.available(deck).find(strikes);
+        if (want) [card] = await L.move(deck, hand, [want.id]);
+      }
+      return card ?? null;
+    };
+
     globalThis.LIVE.stageStrike = async (half = "primary") => {
-      const hand = globalThis.LIVE.deckOf(globalThis.LIVE.hero, "actionHand");
-      const card = hand?.cards?.contents
-        ?.find(c => (c.system[half] ?? []).some(st => st.verb === "strike"));
-      const tray = game.cardrpg.openTray(globalThis.LIVE.hero);
+      const hero = globalThis.LIVE.hero;
+      const card = await globalThis.LIVE.strikeInHand(half);
+      const tray = game.cardrpg.openTray(hero);
       tray.side = "action";
       tray.staged = card ? [{ cardId: card.id, half }] : [];
       await tray.render();
@@ -395,9 +459,34 @@ const missing = new Set();
 /** Run one probe in its own try, so a broken probe is one failed row and not a dead run. */
 /* See the usage note at the top: this is for writing a probe, never for trusting a run. */
 const ONLY = (arg("only", null) ?? "").split(",").filter(Boolean);
-async function probe(name, fn) {
+/**
+ * **The page, held for the gate.** `probe` settles before it runs, and settling drives the browser,
+ * so the one thing it needs that it was never given is the page. Set once per run.
+ */
+let PAGE = null;
+
+/**
+ * **Every probe starts from the known state, because the gate does it.**  **[FIXED 2026-12-01]**
+ *
+ * `settle` existed and 84 of the 103 probes called it. The other 19 inherited whatever the probe
+ * before them left -- and the comment inside `settle` already said why that cannot work: *it is
+ * cleared here rather than in each probe's teardown because a probe that forgets is
+ * indistinguishable from one that does not, four hundred lines downstream.* The same argument
+ * applies to the SETUP, and it had not been made there.
+ *
+ * What it cost was three days of flakes that passed in isolation and failed in a full run -- *the
+ * pictures reach the eye* finding no Strike in hand, *a Cast half* refused for stamina it had not
+ * spent, *a monster attacks from its HUD* resolving nothing. Three different rows in four runs,
+ * each one a true statement about a world the probe before it had left behind, and each one
+ * sending a reader to the wrong file.
+ *
+ * `{ settle: false }` is the way out for a probe that is ABOUT the state it inherits. Nothing uses
+ * it yet, and a probe that wants it has to say so, which is the whole point.
+ */
+async function probe(name, fn, { settle: wanted = true } = {}) {
   if (ONLY.length && !ONLY.some(part => name.includes(part))) return;
   try {
+    if (wanted && PAGE) await settle(PAGE);
     const rows = await fn();
     for (const [label, got, want] of rows) check(label, got, want);
   } catch (err) {
@@ -441,6 +530,69 @@ async function settle(page) {
       token.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
     }
     game.user.targets?.clear?.();
+    /*
+     * **And the hero's own numbers, which is where three flakes actually lived.**
+     * **[FIXED 2026-12-01]**
+     *
+     * Everything above this is about CARDS -- the hand, the piles, the window, the markers. None of
+     * it touched the four numbers on the sheet, so a probe that spent a fight's worth of stamina,
+     * took a blow or caught a condition handed all of that to every probe after it:
+     *
+     *  - **stamina**, because a reaction costs one and refuses at nought: *6 card(s) turned
+     *    sideways: a reaction costs 1 stamina* is a Cast half being refused for a fight that
+     *    happened four hundred lines earlier. core-rules 8 is explicit that stamina measures **one
+     *    fight** and is inert outside one, so restoring it between probes is the rule rather than a
+     *    convenience.
+     *  - **conditions**, because several of them stop an action outright. An **Invisible** hero
+     *    cannot be targeted at all (conditions.md, and the engine refuses it), so one left behind
+     *    makes the next probe's attack resolve nothing and say nothing -- which is exactly what *a
+     *    monster attacks from its HUD* reported.
+     *  - **health and block**, because half a dozen probes open with *the hero started at full
+     *    health* and were relying on nothing having hurt them yet rather than on anything putting
+     *    it right.
+     *
+     * A condition a probe WANTS is a condition that probe sets, which is how the two of them that
+     * do it are already written.
+     */
+    /*
+     * **And what they are holding**, which is `LIVE.loadout` -- the loadout the world arrived in.
+     * Only the items that have moved are written, so the common case costs one comparison and no
+     * update at all; and it is up here with the numbers for the same reason they are, because an
+     * item update re-renders the tray too.
+     */
+    const moved = (LIVE.loadout ?? []).filter(was => {
+      const item = hero.items.get(was.id);
+      return item && (!!item.system.equipped !== was.equipped
+        || (item.system.equippedSlot ?? "") !== was.slot);
+    });
+    if (moved.length) {
+      await hero.updateEmbeddedDocuments("Item", moved.map(was => ({
+        _id: was.id, "system.equipped": was.equipped, "system.equippedSlot": was.slot
+      })));
+    }
+
+    const max = hero.system.health?.max ?? hero.system.health?.base ?? 12;
+    await hero.update({
+      "system.health.value": max,
+      "system.stamina.value": hero.system.stamina?.max ?? 14,
+      "system.block": 0,
+      "system.conditions": []
+    });
+
+    /*
+     * **First, and that is not a stylistic choice.**  **[FIXED 2026-12-01]**
+     *
+     * This block sat at the END of `settle` and broke *a turned card is its own switch* reliably:
+     * an actor update re-renders the tray, and the render was still in flight when the probe
+     * clicked a card -- so the click landed on an element the renderer was replacing and the card
+     * did not stand up. Measured by bisection, and it was the update rather than any field in it:
+     * writing Health alone did it too.
+     *
+     * At the head of the function the render is absorbed by what already follows it -- the
+     * quiet-wait for cards to stop moving, the refill, and the tray fix-ups -- all of which this
+     * function does precisely because *a known state has to be checked rather than arranged*.
+     */
+
     /*
      * **Wait for whatever is still moving cards to stop.**  [2026-11-22]
      *
@@ -525,6 +677,21 @@ async function settle(page) {
       tray.playedAt = null;
       tray.spentHalves = { primary: false, secondary: false };
       /*
+       * **And the staged stack, which is the fourth thing probes leak.**  **[FIXED 2026-12-01]**
+       *
+       * A staged half is an action waiting to be played, so a probe that leaves one standing hands
+       * the next probe's Play button **somebody else's turn**. This harness already knew it:
+       * `unstage` exists, with a note saying *a probe that leaves a stack standing is a probe that
+       * edits its neighbours* -- and the remedy was for each probe to remember, which is the
+       * arrangement every other line in this function exists to replace.
+       *
+       * It cost the Cast-half probe about one run in three. That probe empties both hands on
+       * purpose, so a Strike left staged by a neighbour resolved down the item path and warned
+       * *Nothing equipped can cast* -- a true refusal, of an action this probe never asked for,
+       * four hundred lines from the probe that asked for it.
+       */
+      tray.staged = [];
+      /*
        * **And every deck shut.**  [2026-11-23] More than one can be open now, and an open deck
        * puts a row of cards across the middle of the screen -- over whatever the next probe is
        * about to click on. One at a time used to make this self-limiting; a set does not.
@@ -538,10 +705,13 @@ async function settle(page) {
      * state with no memory of a turn in it.
      */
     await hero.unsetFlag("cardrpg", "dealtAt");
+
   });
 }
 
 async function probes(page) {
+  /* The gate settles before every probe, and this is where it is handed the browser to do it. */
+  PAGE = page;
   /*
    * **The whole hand turns through one gate, and it sets rather than toggles.**
    *
@@ -549,7 +719,6 @@ async function probes(page) {
    * call must move nothing. A toggle answers `n` both times.
    */
   await probe("the hand gate", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const hand = LIVE.deckOf(hero, "actionHand");
@@ -575,7 +744,6 @@ async function probes(page) {
    * handler, and nothing short of clicking it can tell the two apart -- so this clicks it.
    */
   await probe("the Hold all button", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -606,7 +774,6 @@ async function probes(page) {
    * bought stamina back and would otherwise hand it straight to the next four hits.
    */
   await probe("a breath disarms the hand", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const { hero } = LIVE;
       await hero.update({ "system.stamina.value": Math.max(1, hero.system.stamina.max - 4) });
@@ -649,7 +816,6 @@ async function probes(page) {
    * and never ask about the three that stayed.
    */
   await probe("a round stands the hand back up", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const hand = LIVE.deckOf(hero, "actionHand");
@@ -676,7 +842,6 @@ async function probes(page) {
    * card body is clicked here rather than the button, because the button was never the problem.
    */
   await probe("a turned card is its own switch", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -737,7 +902,6 @@ async function probes(page) {
    * is dead on the face as well as in the handler.
    */
   await probe("a spent turn leaves only the reaction", async () => {
-    await settle(page);
     /*
      * **In a fight, because outside one there is no turn to spend.**  [FIXED 2026-11-23]
      *
@@ -848,7 +1012,6 @@ async function probes(page) {
    * **Stamina is how many cards you may play, and running out is a wall made of the draw pile.**
    */
   await probe("stamina", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       /*
@@ -930,7 +1093,6 @@ async function probes(page) {
    * of the engine rather than out of the comment above it.
    */
   await probe("catch breath", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const max = hero.system.stamina.max;
@@ -959,7 +1121,6 @@ async function probes(page) {
    * Block, and never a Fear.
    */
   await probe("after the fight", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const hand = LIVE.deckOf(hero, "actionHand");
@@ -1212,7 +1373,6 @@ async function probes(page) {
    * So this asks the browser what it computed, and then asks the server for it.
    */
   await probe("the art is where the page asks for it", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -1306,7 +1466,6 @@ async function probes(page) {
    * actor. The decks had learned to come back in line; the slates had not.
    */
   await probe("the pictures reach the eye", async () => {
-    await settle(page);
     const staged = await page.evaluate(() => LIVE.stageStrike());
     await page.waitForSelector(".cr-hud__play", { timeout: 20000 });
     const rows = await page.evaluate(async () => {
@@ -1360,7 +1519,11 @@ async function probes(page) {
     /* Said rather than assumed: every row below the stack depends on one being there, so a hand
      * with no Strike in it should report that and not three picture faults. */
     await page.evaluate(() => LIVE.unstage());
-    return [["a Strike was staged to look at", staged ?? "nothing in hand", staged ?? "a card"],
+    /* **An expectation computed from the result is a check that cannot fail.**
+     * **[FIXED 2026-12-01]** This read `staged ?? "a card"` on BOTH sides, so it was a tautology
+     * whenever it passed and only said anything when it failed -- and `stageStrike` fetches a
+     * Strike out of the deck now, so there is a fact to assert rather than a hope to report. */
+    return [["a Strike was staged to look at", staged ? "a card" : "nothing in hand", "a card"],
       ...rows];
   });
 
@@ -1382,7 +1545,6 @@ async function probes(page) {
    * the missing set -- are gone with the commission that justified them.
    */
   await probe("a condition wears a picture", async () => {
-    await settle(page);
     const rows = await page.evaluate(async () => {
       const { hero } = LIVE;
       await LIVE.resolveCondition(hero, {
@@ -2054,8 +2216,7 @@ async function probes(page) {
       const held = hero.items.filter(i => i.type === "item" && i.system.equipped
         && (i.system.verbs?.strike?.value ?? null) !== null);
       for (const i of held) await i.update({ "system.equipped": false });
-      const cards = LIVE.deckOf(hero, "actionHand")?.cards?.contents ?? [];
-      const one = cards.find(c => (c.system.primary ?? []).some(st => st.verb === "strike"));
+      const one = await LIVE.strikeInHand("primary");
       const tray = game.cardrpg.openTray(hero);
       tray.staged = one ? [{ cardId: one.id, half: "primary" }] : [];
       await tray.render();
@@ -2444,7 +2605,6 @@ async function probes(page) {
    * The world this runs against is a copy, so a wrong answer costs a scratch directory.
    */
   await probe("the content rebuild", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const menu = game.settings.menus.get("cardrpg.rebuildContent");
       const out = [
@@ -2560,7 +2720,6 @@ async function probes(page) {
    * that survived its own turn would be a permanent buff written in a UI control.
    */
   await probe("a claim is spent", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero, setEdge, readEdge, resolveAttack } = LIVE;
       const weapon = hero.items.find(i => i.type === "item" && i.system.equipped
@@ -2594,7 +2753,6 @@ async function probes(page) {
    * duplicating the Actor and the sidebar fills with Goblin (2), Goblin (3).
    */
   await probe("a creature of a kind can carry a deck of its own", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
       if (!npc) return [["the world has a creature", false, true]];
@@ -2656,7 +2814,6 @@ async function probes(page) {
    * substitution, the save, and the line the table reads.
    */
   await probe("a creature's own condition, and a creature forcing a save", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
@@ -2725,7 +2882,6 @@ async function probes(page) {
    * measured in the same breath, because a line that always says *disadvantage* says nothing.
    */
   await probe("a saving throw reads what the target is carrying", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
@@ -2789,7 +2945,6 @@ async function probes(page) {
    * somebody else's probe is counting.
    */
   await probe("a Partial gives the lesser condition for its own duration", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
@@ -2882,7 +3037,6 @@ async function probes(page) {
    * so it is held by an offline pin on the line that reads it and is named here as the gap.
    */
   await probe("Invisible stops a single target and an area still finds them", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
@@ -2982,7 +3136,6 @@ async function probes(page) {
    * a round draws from, so this is the state before rather than a dirty one.
    */
   await probe("a Dazed creature loses the second step of its intent", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       /* **Named, because *the first NPC* is not a creature** -- the lesson *a monster attacks
@@ -3086,7 +3239,6 @@ async function probes(page) {
    * probe is for -- the next card to carry one would have walked straight into it.
    */
   await probe("a transformation quarantines a card that is in hand", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const resolve = await import("/systems/cardrpg/module/resolve.mjs");
       const { hero, deckOf } = LIVE;
@@ -3186,7 +3338,6 @@ async function probes(page) {
    * a stray token in the footprint would fail a probe about the rule for a reason about the scene.
    */
   await probe("a Blast fills its footprint and burns the caster", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const resolve = await import("/systems/cardrpg/module/resolve.mjs");
       const { hero } = LIVE;
@@ -3443,7 +3594,6 @@ async function probes(page) {
    * it is the string that would be wrong if the floor were applied in the wrong place.
    */
   await probe("a trained hand does not fumble", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero, resolveCheck, SKILL_FLOOR, CARDRPG } = LIVE;
       const stacks = Object.values(hero.system.decks ?? {})
@@ -3531,7 +3681,6 @@ async function probes(page) {
    * the playable one must still say how to play it.
    */
   await probe("a card that cannot go says so on hover", async () => {
-    await settle(page);
     const rows = await page.evaluate(async () => {
       const checks = await import("/systems/cardrpg/module/checks.mjs");
       const decks = await import("/systems/cardrpg/module/decks.mjs");
@@ -3619,7 +3768,6 @@ async function probes(page) {
    * can see which side of the filter a check lands on.
    */
   await probe("Invisible helps you sneak and nothing else", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero, resolveCheck } = LIVE;
       const stacks = Object.values(hero.system.decks ?? {})
@@ -3667,7 +3815,6 @@ async function probes(page) {
    * silently dropped would pass every check in the static suite.
    */
   await probe("a creature's six passive scores", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { passiveScore } = await import("/systems/cardrpg/module/resolve.mjs");
       const made = [];
@@ -3699,7 +3846,6 @@ async function probes(page) {
    * trick or outrun was reachable only from the console.
    */
   await probe("and the NPC sheet offers them", async () => {
-    await settle(page);
     const rows = await page.evaluate(async () => {
       const beast = game.actors.getName("Grey Assassin");
       await beast.sheet.render({ force: true });
@@ -3805,7 +3951,6 @@ async function probes(page) {
    * back the actor the combat is actually about, and that is the one a condition has to go on.
    */
   await probe("the start-of-turn tick, for somebody who is not first in the order", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const combatMod = await import("/systems/cardrpg/module/combat.mjs");
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
@@ -3874,7 +4019,6 @@ async function probes(page) {
    * ending takes even the ones that said *all fight*.
    */
   await probe("ground, which a square could not have been until today", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const { hero } = LIVE;
@@ -3952,7 +4096,6 @@ async function probes(page) {
    * is apply a rule about a square nobody can see.
    */
   await probe("a square that gives cover, and a square you can read", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const resolve = await import("/systems/cardrpg/module/resolve.mjs");
@@ -4015,7 +4158,6 @@ async function probes(page) {
    * the resolver then reads it, and above all **that the end of a fight does not delete it**.
    */
   await probe("ground a GM ticks onto a region they drew", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const resolve = await import("/systems/cardrpg/module/resolve.mjs");
@@ -4091,7 +4233,6 @@ async function probes(page) {
    * and a condition written to the wrong document is a test that accuses the engine of nothing.
    */
   await probe("ground that bites, and ground that soaks", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
@@ -4181,7 +4322,6 @@ async function probes(page) {
   });
 
   await probe("the claim control, measured rather than read", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       const resolve = await import("/systems/cardrpg/module/resolve.mjs");
@@ -4237,7 +4377,6 @@ async function probes(page) {
   });
 
   await probe("the HUD a GM gets when the goblin's turn comes", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       const { hero } = LIVE;
@@ -4305,7 +4444,6 @@ async function probes(page) {
    * sheet lists the cards you have rather than counting them*.
    */
   await probe("a HUD out of a fight, and which deck it offers", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       const { hero } = LIVE;
@@ -4373,7 +4511,6 @@ async function probes(page) {
    * No `prepareData` anywhere below: the hook is half of what is being tested.
    */
   await probe("one Taint is one Taint, wherever it is sitting", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const stacks = ["action", "actionHand", "actionDiscard", "actionSpent"];
@@ -4469,7 +4606,6 @@ async function probes(page) {
    * and a short rest said nothing at all when it had nothing visible to do.
    */
   await probe("a rest brings back everything a rest brings back", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const size = which => LIVE.deckOf(hero, which)?.cards.size ?? 0;
@@ -4570,7 +4706,6 @@ async function probes(page) {
    * what being derived rather than stored buys and the half a source reading cannot see.
    */
   await probe("ticking Elite makes a creature tougher, and unticking it does not", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const beast = game.actors.find(a => a.type === "npc");
       const was = !!beast.system.elite;
@@ -4620,7 +4755,6 @@ async function probes(page) {
    * written with nothing reading it, because the thing it was an exception to did not exist.
    */
   await probe("a cleansing takes Taint out, and leaves what an obligation put there", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const taints = () => [...LIVE.allStacks(hero)].flatMap(st => [...st.cards])
@@ -4669,7 +4803,6 @@ async function probes(page) {
   });
 
   await probe("casting a prepared spell spends it", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const wasBase = hero.system.spellSlots?.base ?? 0;
@@ -4802,7 +4935,6 @@ async function probes(page) {
    * silence.
    */
   await probe("a prepared spell is cast off a Cast half", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       /*
@@ -4822,8 +4954,19 @@ async function probes(page) {
       const notes = [];
       const warn = ui.notifications.warn.bind(ui.notifications);
       const info = ui.notifications.info.bind(ui.notifications);
-      ui.notifications.warn = m => { notes.push(String(m)); return warn(m); };
-      ui.notifications.info = m => { notes.push(String(m)); return info(m); };
+      /*
+       * **Tagged by channel, because a row about a refusal must read the refusals.**
+       * **[FIXED 2026-12-01]**
+       *
+       * These both pushed a bare string, so `said()` was *everything the window told anybody* --
+       * and the rows below ask whether anything **refused** an action. Those are different
+       * questions, and the difference is a whole class of false failure: ending a turn disarms the
+       * leftovers and says so (*6 card(s) turned sideways: a reaction costs 1 stamina*), which is
+       * an **info** about a rule working, collected as though it were a complaint. It passed only
+       * when the hand happened to have no leftovers, which is a property of the deal.
+       */
+      ui.notifications.warn = m => { notes.push(`warn: ${String(m)}`); return warn(m); };
+      ui.notifications.info = m => { notes.push(`info: ${String(m)}`); return info(m); };
       const errs = [];
       const onReject = e => errs.push("REJECT: "
         + String(e.reason?.stack ?? e.reason ?? "").slice(0, 900));
@@ -4837,7 +4980,25 @@ async function probes(page) {
         "#notifications .notification, .notification-pip, #notifications li")]
         .map(el => (el.textContent ?? "").replace(/\s+/g, " ").trim())
         .filter(t => t);
+      /*
+       * **And what is still on the screen, by channel.**  **[FIXED 2026-12-01]**
+       *
+       * `onScreen` reads the toasts, which is what catches a notification posted by something the
+       * stubs above do not route through -- and Foundry marks each one with its own class, so
+       * *which kind* is on the screen is there to be read. The first version of `refused` took all
+       * of them on the grounds that *a toast still up is a complaint*, and the first full run
+       * showed what is wrong with that: the disarm line, an **info** about a rule working, arriving
+       * through the screen rather than the stub and reading as a refusal.
+       */
+      const screenNotes = kinds => [...document.querySelectorAll(
+        "#notifications .notification, .notification-pip, #notifications li")]
+        .filter(el => !kinds || kinds.some(k => el.classList.contains(k)))
+        .map(el => (el.textContent ?? "").replace(/\s+/g, " ").trim())
+        .filter(t => t);
       const said = () => [...new Set([...notes, ...onScreen()])].join(" | ") || "nothing";
+      /* Only what refused something: the warnings, and the warnings on the screen. */
+      const refused = () => [...new Set([...notes.filter(n => n.startsWith("warn:")),
+        ...screenNotes(["warning", "error"])])].join(" | ") || "nothing";
       /*
        * **And cleared before every measured click**, because a notification stays on screen for
        * about five seconds: without this, the refusal the previous step was *supposed* to raise
@@ -5139,16 +5300,48 @@ async function probes(page) {
        * awaits a chat message and a card move before it books the halves, so a fixed wait reads a
        * turn mid-flight -- and the button is as detachable as anything else the tray draws.
        */
+      /*
+       * **And it counts the dialogs it closes.**  **[BUILT 2026-12-01]**
+       *
+       * `closeDialogs` runs at the head of every attempt, and closing a dialog **cancels whatever
+       * raised it** -- a price declined, a spell unchosen -- which from outside is a turn that
+       * played and cast nothing, with nothing said, because declining a price is a choice rather
+       * than a refusal. That is the one shape *and playing it casts the spell: false* could take
+       * without a warning beside it, so the count is returned and asserted instead of discarded.
+       */
+      let closedDuring = 0;
+      /*
+       * **Pressed once, and then only waited for.**  **[FIXED 2026-12-01]**
+       *
+       * The retry existed because the button is detachable -- a render between the query and the
+       * click leaves a dead element -- and it retried the **click**, which is a second turn.
+       *
+       * That is the last flake in the suite and it wore two faces, which is why it took four runs
+       * to see as one thing. A ✦ Cast half with exactly one prepared spell casts it without
+       * asking (`#whatToCast`), and the cast **spends** the spell -- so the second press finds the
+       * book empty, falls through to the implement path and warns *Nothing equipped can cast*. One
+       * run reported that as *nothing refused the turn* failing, with the cast having worked; the
+       * next reported *playing it casts the spell* failing, same cause, one row along. Neither said
+       * *this probe pressed play twice*.
+       *
+       * So the retry now covers only what it was for: a button that was not there to press. Once
+       * the press has landed, the loop waits and never presses again -- and if the turn still has
+       * not resolved, that is a finding to report rather than a thing to try harder at.
+       */
       const playTurn = async landed => {
+        let pressed = false;
         for (let i = 0; i < 8; i++) {
-          closeDialogs();
-          const btn = tray.element?.querySelector('[data-action="play"]');
-          if (!btn?.isConnected) {
-            await tray.render();
-            await new Promise(r => setTimeout(r, 200));
-            continue;
+          closedDuring += closeDialogs();
+          if (!pressed) {
+            const btn = tray.element?.querySelector('[data-action="play"]');
+            if (!btn?.isConnected) {
+              await tray.render();
+              await new Promise(r => setTimeout(r, 200));
+              continue;
+            }
+            btn.click();
+            pressed = true;
           }
-          btn.click();
           for (let j = 0; j < 40 && !landed(); j++) {
             await new Promise(r => setTimeout(r, 100));
           }
@@ -5157,8 +5350,47 @@ async function probes(page) {
         return false;
       };
       clearNotes();
+      /*
+       * **The premise, waited for and then asserted.**  **[FIXED 2026-12-01]**
+       *
+       * A bare Cast half casts **the prepared spell**, and with none prepared it falls through to
+       * the implement path and warns *Nothing equipped can cast* -- which this probe sees, because
+       * it empties both hands on purpose. That is what the last two flakes in the suite were: one
+       * run in three, the half played and cast nothing, and the row that failed was either the
+       * refusal or the drain depending on which one noticed first.
+       *
+       * So the state the rows depend on is waited for rather than assumed, and then **asserted**:
+       * a precondition a probe needs and does not check is a probe that reports the renderer when
+       * the fault is a spell book. `prepared` is read back off the document because the price of
+       * preparing is charged by a hook, which is a second write this probe does not own.
+       */
+      for (let i = 0; i < 40 && !bolt.system.prepared; i++) {
+        await new Promise(r => setTimeout(r, 100));
+      }
+      const halfHadASpell = !!bolt.system.prepared && !bolt.system.drained;
+      const preparedNow = hero.items
+        .filter(i => i.type === "spell" && i.system.prepared && !i.system.drained).length;
       await playTurn(() => !hand.cards.get(card.id));
+      /*
+       * **Two writes, and this row is about the second one.**  **[FIXED 2026-12-01]**
+       *
+       * `playTurn` waits for the card to leave the hand, which is the turn being spent; the spell
+       * being **drained** is a separate write that lands after it, and reading it in the same
+       * breath caught it unwritten about one run in three -- *and playing it casts the spell:
+       * false*, on a turn that had demonstrably played.
+       *
+       * Waited for rather than re-clicked: `playTurn` presses the button again when its condition
+       * is unmet, and pressing play twice is not a thing this probe may do.
+       */
+      for (let i = 0; i < 40 && !bolt.system.drained; i++) {
+        await new Promise(r => setTimeout(r, 100));
+      }
       const halfDrained = !!bolt.system.drained;
+      /* **Read here, not at the return.** The first version captured this with everything else at
+       * the end, so it carried the warnings of the three sections AFTER the play -- a Dazed this
+       * probe applies itself two hundred lines later read as the reason the cast did not happen.
+       * A diagnostic that arrives with the wrong evidence is worse than none. */
+      const playAll = said();
       const cardLeftTheHand = !hand.cards.get(card.id);
       /*
        * **And the turn says why, when it does not happen.** `#onPlay` has four refusals in front
@@ -5166,7 +5398,7 @@ async function probes(page) {
        * refused for a condition -- and every one of them warns. Collected for the same reason the
        * book click's are: *it did not cast* is the state the suite left the hero in, not a finding.
        */
-      const playSaid = said();
+      const playSaid = refused();
       await new Promise(r => setTimeout(r, 400));
       const offersAfter = stageable();
 
@@ -5276,6 +5508,7 @@ async function probes(page) {
         quietReached, quietDrained, quietSaid, quietPrepared, dialogsFound,
         shutReached, shutSaid, shutDrained,
         playable, halfDrained, cardLeftTheHand, offersBefore, offersAfter, playSaid,
+        halfHadASpell, preparedNow, closedDuring, playAll,
         dazedDrained, dazedSaid,
         emptyBlocked: empty.blocked, emptyTip: empty.tip,
         armedBlocked: armed.blocked,
@@ -5303,10 +5536,18 @@ async function probes(page) {
       ["in a fight, the book refuses", out.shutDrained, false],
       ["and says where to go instead", /cast off a .* Cast half/.test(out.shutSaid), true],
       ["and says the book is still the road out of one", /out of a fight/.test(out.shutSaid), true],
-      /* The road itself. */
+      /* The road itself, and the premise under it: a bare Cast half casts the prepared spell, so
+       * with none prepared the half has nowhere to go and the two rows below are about a spell
+       * book rather than about a turn. */
+      ["the half had exactly one spell to cast", `${out.halfHadASpell} and ${out.preparedNow}`,
+        "true and 1"],
       ["a Cast half is playable", out.playable, true],
       ["and nothing refused the turn", out.playSaid, "nothing"],
-      ["and playing it casts the spell", out.halfDrained, true],
+      /* The evidence travels with the failure: *not cast* and nothing else sends a reader to
+       * the engine, and three of the four times this row has failed the fault was in this file. */
+      ["and the play raised no dialog to be closed", out.closedDuring, 0],
+      ["and playing it casts the spell",
+        out.halfDrained ? "cast" : `not cast (${String(out.playAll).slice(0, 160)})`, "cast"],
       ["and costs the card", out.cardLeftTheHand, true],
       ["and the hand had halves to stage before the turn", out.offersBefore > 0, true],
       ["and none after it", out.offersAfter, 0],
@@ -5349,7 +5590,6 @@ async function probes(page) {
    * three-night working is gone for three long rests, and a short rest is not a night.
    */
   await probe("a ritual is cast out of the book, and costs nights", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => { try {
       const { hero } = LIVE;
       const { SPELLS, slateFieldsOf } = await import("/systems/cardrpg/module/graph.mjs");
@@ -5810,7 +6050,6 @@ async function probes(page) {
    * leaves is decided by reading the first of them. None of that exists outside a running world.
    */
   await probe("a recipe puts its own ritual on the board", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const { RITUALS } = await import("/systems/cardrpg/module/content.mjs");
@@ -5906,7 +6145,6 @@ async function probes(page) {
   });
 
   await probe("a caster can see and prepare their spells", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       /*
@@ -6081,7 +6319,6 @@ async function probes(page) {
   });
 
   await probe("the cards an actor has, read off the sheet", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       await hero.sheet.render(true);
@@ -6110,7 +6347,6 @@ async function probes(page) {
    * was cut still explains itself on the card, which is what replaced it.
    */
   await probe("what a Move prints when something is taking squares off it", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       const { hero } = LIVE;
@@ -6133,7 +6369,6 @@ async function probes(page) {
   });
 
   await probe("a tattoo mage casts with both hands full and through Silenced", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const before = [...(hero.system.nodes ?? [])];
@@ -6175,7 +6410,6 @@ async function probes(page) {
   });
 
   await probe("a character is given what their nodes promised", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const graph = await import("/systems/cardrpg/module/graph.mjs");
       const { hero } = LIVE;
@@ -6221,7 +6455,6 @@ async function probes(page) {
   });
 
   await probe("a monster attacks from its HUD", async () => {
-    await settle(page);
     const opened = await page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       for (const t of CardRPGTray.openTrays) await t.close();
@@ -6351,7 +6584,6 @@ async function probes(page) {
    * hold -- a check called in the middle of a fight is the whole reason the override exists.
    */
   await probe("the two decks", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       for (const t of CardRPGTray.openTrays) await t.close();
@@ -6401,7 +6633,6 @@ async function probes(page) {
    * behind its text. A card you can see the tray through has neither.
    */
   await probe("a passive card is opaque", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -6464,7 +6695,6 @@ async function probes(page) {
    * reachable from the thing it explains.
    */
   await probe("a card face stays short", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -6511,7 +6741,6 @@ async function probes(page) {
    * trap that went off first would be a trap that never slowed anybody.
    */
   await probe("what a square costs to cross, and what is waiting in it", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const npc = game.actors.find(a => a.type === "npc");
@@ -6609,7 +6838,6 @@ async function probes(page) {
    * things they talk about.
    */
   await probe("the ground a Burglar does not feel", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const { hero } = LIVE;
@@ -6674,7 +6902,6 @@ async function probes(page) {
    * add is a click, and what it would cost is a probe that fails on a frame of animation.
    */
   await probe("sift, against a real draw pile", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const d = await import("/systems/cardrpg/module/decks.mjs");
       const { hero } = LIVE;
@@ -6737,7 +6964,6 @@ async function probes(page) {
    * case onto the square the last one left is a test that reports the engine's fault as its own.
    */
   await probe("a push, a pull, and the things that stop one", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const r = await import("/systems/cardrpg/module/resolve.mjs");
       const g = await import("/systems/cardrpg/module/ground.mjs");
@@ -6862,7 +7088,6 @@ async function probes(page) {
    * It paints and clears. It never moves a figure, and there is nothing here that could.
    */
   await probe("how far a figure can move, painted on the board", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const b = await import("/systems/cardrpg/module/board.mjs");
       const g = await import("/systems/cardrpg/module/ground.mjs");
@@ -7004,7 +7229,6 @@ async function probes(page) {
    * will make.
    */
   await probe("how far the target is, and whether the staged card reaches it", async () => {
-    await settle(page);
     const prepared = await page.evaluate(async () => {
       const { hero } = LIVE;
       const npc = game.actors.find(a => a.type === "npc");
@@ -7053,8 +7277,9 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       const d = await import("/systems/cardrpg/module/decks.mjs");
       const hand = d.deckOf(hero, "actionHand");
-      const strike = hand?.cards?.contents
-        ?.find(c => (c.system.primary ?? []).some(st => st.verb === "strike"));
+      /* Through the harness's one answer, because the deal does not promise a Strike and three
+       * rows below read the reach of whatever is staged. See `strikeInHand`. */
+      const strike = await LIVE.strikeInHand("primary");
       const tray = game.cardrpg.openTray(hero);
       tray.side = "action";
       tray.staged = [];
@@ -7173,7 +7398,6 @@ async function probes(page) {
    * that refused everything during a fight would pass four of the six rows.
    */
   await probe("when a spell may be cast", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const npc = game.actors.find(a => a.type === "npc");
@@ -7320,7 +7544,6 @@ async function probes(page) {
    * animation. Same bargain the Sift dialog is left out under.
    */
   await probe("a step that happens two turns from now", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       /* A plain Goblin by name: the first npc in this world can be the Shaman, who carries a ward,
@@ -7473,7 +7696,6 @@ async function probes(page) {
    * measured on it. Same precondition the reach probe makes, and put back the same way.
    */
   await probe("a bill paid out of three purses", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const r = await import("/systems/cardrpg/module/resolve.mjs");
@@ -7685,7 +7907,6 @@ async function probes(page) {
    * be empty without asking Foundry to do something it never does.
    */
   await probe("a state of your own, read off the real piles", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const r = await import("/systems/cardrpg/module/resolve.mjs");
@@ -7864,7 +8085,6 @@ async function probes(page) {
    * so the whole path runs, deck choice included.
    */
   await probe("a Read, and the draw it aims", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const r = await import("/systems/cardrpg/module/resolve.mjs");
@@ -8009,7 +8229,6 @@ async function probes(page) {
    * twenty draws.
    */
   await probe("a deck with no order is given one", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const fate = LIVE.deckOf(hero, "fate");
@@ -8077,7 +8296,6 @@ async function probes(page) {
    * is written under, in this file, forty probes up.
    */
   await probe("the round deals, and nobody presses anything", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const hand = LIVE.deckOf(hero, "actionHand");
@@ -8173,7 +8391,6 @@ async function probes(page) {
    * work exactly as a hit does, and that is the path no damage-shaped test would cover.
    */
   await probe("a figure that is down", async () => {
-    await settle(page);
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const full = hero.system.health.max;
@@ -8329,7 +8546,6 @@ async function probes(page) {
    * is measured here is the thing a counter could not be: a place, the size of a card, that opens.
    */
   await probe("where the discard is", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -8395,7 +8611,6 @@ async function probes(page) {
    * claim is a comparison and a number on its own could not make it.
    */
   await probe("a monster's decks are a character's size", async () => {
-    await settle(page);
     /*
      * **With a spell on the hero**, which is the case that was reported second.  [2026-11-23]
      *
@@ -8486,7 +8701,6 @@ async function probes(page) {
    * probe has to play something and then look at the hand.
    */
   await probe("a card played outside a fight spends no turn", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       /* No combat at all, which is the state this is about -- and the hand put back in the same
        * breath, for the reason written where the spent-turn probe ends its fight. */
@@ -8555,7 +8769,6 @@ async function probes(page) {
    * not a rule, it is a removal.
    */
   await probe("and costs neither a card nor a point of stamina", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       for (const c of [...(game.combats ?? [])]) await c.delete();
@@ -8679,7 +8892,6 @@ async function probes(page) {
    * *where did that card go* could be a place, and this is the card going there.
    */
   await probe("the fate card, dealt and parked", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -8749,7 +8961,6 @@ async function probes(page) {
    * not look the same.
    */
   await probe("two fate cards, and the one that was not taken", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -8808,7 +9019,6 @@ async function probes(page) {
    * claim. A row that merely EXISTS proves nothing: the old one existed too, in the wrong place.
    */
   await probe("two decks open, each beside its own deck", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -8871,7 +9081,6 @@ async function probes(page) {
    * still lied.
    */
   await probe("the Items deck says what it holds", async () => {
-    await settle(page);
     const rows = await page.evaluate(async () => {
       const { hero } = LIVE;
       const gear = hero.items.filter(i => i.type === "item");
@@ -8915,7 +9124,6 @@ async function probes(page) {
    * side of the window deals when clicked, so the skill deck looked like a button and was not.
    */
   await probe("the skill deck deals a hand", async () => {
-    await settle(page);
     const before = await page.evaluate(async () => {
       const { hero } = LIVE;
       const hand = LIVE.deckOf(hero, "skillHand");
@@ -8977,7 +9185,6 @@ async function probes(page) {
    * lasted about a second and a half and a single look would have missed it.
    */
   await probe("two draws at once still show one at a time", async () => {
-    await settle(page);
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -9062,7 +9269,6 @@ async function probes(page) {
    * wrong. The goblin is the case that matters -- a creature's draw looked exactly like a hero's.
    */
   await probe("a revealed card says whose draw it is", async () => {
-    await settle(page);
     const seen = await page.evaluate(async () => {
       const beast = game.actors.find(a => a.type === "npc");
       await game.cardrpg.openTray(LIVE.hero);
@@ -9112,7 +9318,6 @@ async function probes(page) {
    * is what has to notice.
    */
   await probe("a creature made with no decks is given them", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const beast = game.actors.find(a => a.type === "npc");
       /* A copy of a real creature minus the one field a pack strips, which is the whole case. */
@@ -9184,7 +9389,6 @@ async function probes(page) {
    * still fell over.
    */
   await probe("one goblin's death does not wound the whole kind", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const woundsIn = stack => [...(stack?.cards ?? [])].filter(c => c.type === "wound").length;
@@ -9270,7 +9474,6 @@ async function probes(page) {
    * passed is a plain string rather than `DROPPED`. What is being measured is the Wound.
    */
   await probe("a wounded creature steps onto a deck of its own", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
       if (!npc?.system.decks?.action) return { ready: false };
@@ -9383,7 +9586,6 @@ async function probes(page) {
    * for a creature with no stacks is the **injury draw**, and that is what it says now.
    */
   await probe("and a creature with no stacks at all says what it could not do", async () => {
-    await settle(page);
     const said = await page.evaluate(async () => {
       const beast = game.actors.find(a => a.type === "npc");
       const data = beast.toObject();
@@ -9430,7 +9632,6 @@ async function probes(page) {
    * pile is a cascade of thirty checks in the probes downstream rather than a failure here.
    */
   await probe("and a character with no discard pile is still told", async () => {
-    await settle(page);
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
       const had = hero.system.decks.actionDiscard;
@@ -9474,7 +9675,6 @@ async function probes(page) {
    * the sword then the sword is what the resolver was handed.
    */
   await probe("a Followup swings the primary's weapon again", async () => {
-    await settle(page);
 
     const setup = await page.evaluate(async () => {
       const { hero } = LIVE;
@@ -9520,9 +9720,8 @@ async function probes(page) {
     const stage = async (id, name, withPrimary = true, half = "secondary") => {
       await page.evaluate(async ({ id, withPrimary, half }) => {
         const { hero } = LIVE;
-        const hand = LIVE.deckOf(hero, "actionHand");
-        const striker = hand.cards.contents.find(c => !c.name.startsWith("Probe ")
-          && (c.system.primary ?? []).some(st => st.verb === "strike"));
+        const striker = await LIVE.strikeInHand("primary",
+          c => c.name.startsWith("Probe "));
         const tray = game.cardrpg.openTray(hero);
         tray.side = "action";
         tray.staged = [

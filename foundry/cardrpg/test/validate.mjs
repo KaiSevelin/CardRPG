@@ -23590,6 +23590,108 @@ check("and waits for a column to settle before measuring it",
   /the column has stopped moving/.test(liveSource) ? "yes" : "no", "yes");
 
 /*
+ * **Every probe starts from the known state, because the gate does it.**  **[FIXED 2026-12-01]**
+ *
+ * `settle` has existed for weeks and **84 of the 103 probes called it**. The other nineteen
+ * inherited whatever the probe before them had left behind, and `settle`'s own note already made
+ * the argument against that -- *it is cleared here rather than in each probe's teardown because a
+ * probe that forgets is indistinguishable from one that does not, four hundred lines downstream*.
+ * The same sentence is true of the setup and had not been said there.
+ *
+ * What it cost was a fortnight of flakes that **passed in isolation and failed in a full run**:
+ * three different rows across four runs, each a true statement about a world somebody else left.
+ * The worst of it is not the failure, it is where it sends a reader -- *the pictures reach the eye*
+ * reporting no Strike in hand points at the renderer, and the fault was a hand two hundred lines
+ * upstream.
+ *
+ * So the count is pinned from both ends: the gate settles, and **no probe body settles for itself**
+ * except the three that settle in the MIDDLE of their own work, which is a different act.
+ */
+check("the probe gate settles before the body",
+  /if \(wanted && PAGE\) await settle\(PAGE\);\n {4}const rows = await fn\(\);/
+    .test(liveSource) ? "yes" : "no", "yes");
+check("and a probe can say it is about the state it inherits",
+  /async function probe\(name, fn, \{ settle: wanted = true \} = \{\}\)/
+    .test(liveSource) ? "yes" : "no", "yes");
+/* Three, and each one settles after driving the browser rather than before: a viewport resize, a
+ * hand turned sideways and read back, a token deleted mid-probe. A fourth is a probe that has
+ * forgotten the gate already did it. */
+check("probes that settle inside their own body", (liveSource.match(/await settle\(page\);/g) ?? [])
+  .length, 3);
+check("and none of them does it as its first statement",
+  /async \(\) => \{\n {4}await settle\(page\);/.test(liveSource) ? "still there" : "gone", "gone");
+
+/*
+ * **And a helper that asks for a Strike finds one.**  **[FIXED 2026-12-01]**
+ *
+ * A hand is dealt with `moveRandom`, so **whether a Strike is in it is a coin toss** -- and
+ * `stageStrike` returned null when the toss went the other way, failing nine rows across three
+ * probes with *a Strike is staged: false*, which reads as a renderer fault and is a hand. Settling
+ * before every probe fixed the state a probe INHERITS and could not fix the one thing the deal does
+ * not promise, so the helper moves a Strike out of the deck when the deal did not deal one.
+ */
+/* **The branch and not just the line inside it.** The first version of this pinned
+ * `const want = ...` alone, and a break test that replaced the condition with `if (false)` left
+ * that line sitting in dead code and the pin passing -- *a pin on the shape of a guard cannot tell
+ * you the guard still guards anything*, which is this file's own sentence about this exact trap. */
+check("the harness fetches a Strike rather than hoping for one",
+  /if \(!card && hand\) \{\n {8}const deck = L\.deckOf\(hero, "action"\);\n {8}const want = L\.available\(deck\)\.find\(strikes\);\n {8}if \(want\) \[card\] = await L\.move\(deck, hand, \[want\.id\]\);/
+    .test(liveSource) ? "yes" : "no", "yes");
+
+/*
+ * **And all four places that need a Strike ask the same question.** It was asked four times as
+ * `hand.cards.find(...)` -- in the staging helper and three probes -- and each one reported the
+ * miss in its own vocabulary: *a Strike is staged: false*, a range chip with no reach, a stack box
+ * that was never drawn. None of them said *the deal went the other way*, which is what it was.
+ */
+check("probes that ask the harness for a Strike",
+  (liveSource.match(/LIVE\.strikeInHand\(/g) ?? []).length, 4);
+
+/*
+ * **And the known state includes what the hero is holding.**  **[FIXED 2026-12-01]**
+ *
+ * Equipment is the third thing probes leak into each other, after the hand and the numbers, and it
+ * is the one that reads least like itself: *Nothing equipped can cast* is a focus some other probe
+ * took out of the hero's hands four hundred lines earlier. The loadout is snapshotted once, when
+ * the harness arms itself, because *the* known state is the state the world arrived in -- a
+ * snapshot taken later freezes whatever the last probe left.
+ */
+check("the harness remembers the loadout the world arrived in",
+  /globalThis\.LIVE\.loadout = hero\.items/.test(liveSource) ? "yes" : "no", "yes");
+check("and the known state puts back anything that moved",
+  /hero\.updateEmbeddedDocuments\("Item", moved\.map/.test(liveSource) ? "yes" : "no", "yes");
+
+/*
+ * **And the known state includes the four numbers on the sheet.**  **[FIXED 2026-12-01]**
+ *
+ * Everything `settle` did was about CARDS -- the hand, the piles, the window, the markers -- and
+ * nothing touched stamina, conditions, Health or Block. So a probe that spent a fight's stamina,
+ * caught a condition or took a blow handed all of it to every probe after it, and three of the
+ * flakes above were exactly that: a Cast half refused for stamina spent four hundred lines
+ * earlier, and an attack that resolved nothing because the hero it targeted was still **Invisible**
+ * from somebody else's probe.
+ *
+ * core-rules 8 is what makes restoring stamina right rather than convenient: it measures **one
+ * fight** and is inert outside one.
+ *
+ * **At the head of the function, and that is not style.** An actor update re-renders the tray, and
+ * with this block at the END the render was still in flight when the next probe clicked a card --
+ * *a turned card is its own switch* failed reliably, in isolation, on nothing but the update being
+ * there. Bisected: writing Health alone did it too. At the head, the renders are absorbed by the
+ * quiet-wait, the refill and the tray fix-ups that follow.
+ */
+check("the known state resets the hero's own numbers",
+  /"system\.stamina\.value": hero\.system\.stamina\?\.max \?\? 14,/
+    .test(liveSource) ? "yes" : "no", "yes");
+check("and clears the conditions a probe left on them",
+  /"system\.conditions": \[\]\n {4}\}\);/.test(liveSource) ? "yes" : "no", "yes");
+/* Before the wait that absorbs the render it causes, which is the whole of why it is up there. */
+check("and does it before the wait that absorbs the render",
+  liveSource.indexOf('"system.conditions": []')
+    < liveSource.indexOf("Wait for whatever is still moving cards to stop")
+    ? "yes" : "no", "yes");
+
+/*
  * **The caveat on the one invented number in the spell engine.**  **[READ 2026-12-01]**
  *
  * `cast_prep_cost` is not measured against anything: it is what a preparation is worth NOT
@@ -23870,6 +23972,10 @@ const absentGreps = [
   String.raw`and no table offers a Swedish column :: \| Swedish \|`,
   /* The range display measures and refuses nothing: there is no line to find, which is the
    * only shape this rule can be checked in. */
+  /* The gate settles before every probe now, so a settle as a probe's FIRST statement is a probe
+   * that has forgotten -- and the nineteen that never settled at all are the fortnight of flakes
+   * this closed. The three that remain settle in the middle of their own work. */
+  String.raw`and none of them does it as its first statement :: async \(\) => \{\n {4}await settle\(page\);`,
   String.raw`and not for the five seconds after it :: setTimeout\(resolve, hold \+ TIMING\.fly \+ TIMING\.parked\)`,
   String.raw`and nothing anywhere refuses an action for being out of range :: out of range[\s\S]{0,40}return|notifications\.warn\([^)]*too far`,
   /* Elite is derived and never stored, which is the whole of *unticking it reverses it*:
@@ -23983,7 +24089,9 @@ const absentGreps = [
  * every token of a kind carries one name. */
 /* 101 to 103, same day: a save no longer draws with a flat zero, and the preparation dial's
  * caveat is a one-sided band rather than a floor with an "up to" in it. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 103);
+/* 103 to 104 on 2026-12-01: the probe gate settles before every probe, so a settle as a
+ * probe's first statement is one that has forgotten the gate does it. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 104);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);
