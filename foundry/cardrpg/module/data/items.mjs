@@ -14,8 +14,7 @@
 
 import { CARDRPG } from "../config.mjs";
 import { stepField } from "./cards.mjs";
-
-const fields = foundry.data.fields;
+import { fields, pick, oneOf, bonusField } from "./fields.mjs";
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -30,18 +29,13 @@ function activeField() {
   return new fields.SchemaField({
     text: new fields.StringField({ required: false, blank: true, initial: "" }),
     turns: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
-    boundary: new fields.StringField({
-      required: false, blank: true, initial: "", choices: [...Object.keys(CARDRPG.recharges), ""]
-    })
+    boundary: pick(CARDRPG.recharges)
   });
 }
 
 /** Bonus group, present only on a slate that grants a numeric bonus (core-rules 5). */
 function groupField() {
-  return new fields.StringField({
-    required: false, blank: true, initial: "",
-    choices: [...Object.keys(CARDRPG.bonusGroups), ""]
-  });
+  return pick(CARDRPG.bonusGroups);
 }
 
 /** State shared by anything with an active ability. */
@@ -158,9 +152,7 @@ export class SpellSlateData extends SlateData {
        * paid for continuously, in obedience. Mechanically the slate is the same, so this field is
        * what lets content and the validator tell them apart.
        */
-      kind: new fields.StringField({
-        required: true, initial: "formula", choices: ["formula", "miracle"]
-      }),
+      kind: oneOf(["formula", "miracle"], { initial: "formula" }),
       /**
        * The school or god it comes from. A plain string rather than an enum: the twelve schools and
        * twelve gods are content, and an add-on's thirteenth must not need a config edit.
@@ -178,10 +170,7 @@ export class SpellSlateData extends SlateData {
        * by **draining the slate** -- which is what Ward Magic's *Spent* means on something that was
        * never in your hand. The drain machinery was already here for item abilities.
        */
-      reaction: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.reactions), ""]
-      }),
+      reaction: pick(CARDRPG.reactions),
 
       /*
        * Which element this one is, for the schools that have them.
@@ -194,10 +183,7 @@ export class SpellSlateData extends SlateData {
        *
        * Blank for every school that does not have elements, which is eleven of the twelve.
        */
-      element: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.elements), ""]
-      }),
+      element: pick(CARDRPG.elements),
 
       /*
        * Wild fate cards that casting this adds to your own deck (core-rules 6).
@@ -271,10 +257,7 @@ export class SpellSlateData extends SlateData {
          * the deck you make skill checks with.
          */
         skillCards: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-        scale: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...Object.keys(CARDRPG.costScales), ""]
-        })
+        scale: pick(CARDRPG.costScales)
       }),
 
       group: groupField(),
@@ -381,9 +364,7 @@ export class ItemSlateData extends SlateData {
       reach: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
       reachMin: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
       area: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
-      areaKind: new fields.StringField({
-        required: false, blank: true, initial: "", choices: ["", "blast", "aimed"]
-      }),
+      areaKind: pick(["blast", "aimed"]),
       /*
        * How much of the target's armour this line goes straight through (equipment.md 1.3).
        *
@@ -402,22 +383,20 @@ export class ItemSlateData extends SlateData {
        * Where this belongs by default, and where it goes if it only goes one place. Plate mail is
        * `body` and nothing else; a dagger is `hands` and also fits a belt.
        */
-      slot: new fields.StringField({
-        required: true, initial: "pack", choices: Object.keys(CARDRPG.slots)
-      }),
+      slot: oneOf(CARDRPG.slots, { initial: "pack" }),
       /**
        * The OTHER slots this will go in. Content, not state: it says what is physically possible,
        * which is why a potion can list `hands` and armor lists nothing. Together with `slot` it is
        * the whole answer to "can this go there" -- there is no separate rule by item type.
        */
-      fits: new fields.SetField(new fields.StringField({ choices: Object.keys(CARDRPG.slots) })),
+      fits: new fields.SetField(oneOf(CARDRPG.slots)),
 
       hands: new fields.NumberField({ required: true, integer: true, min: 1, max: 2, initial: 1 }),
       equipped: new fields.BooleanField({ initial: false }),
       /** Which slot it is in RIGHT NOW. Blank means `slot`, which covers everything inflexible. */
       equippedTo: new fields.StringField({ required: false, blank: true, initial: "" }),
 
-      tags: new fields.SetField(new fields.StringField({ choices: CARDRPG.itemTags })),
+      tags: new fields.SetField(oneOf(CARDRPG.itemTags)),
 
       /*
        * Reactions this slate takes away while it is worn (core-rules 3).
@@ -438,7 +417,7 @@ export class ItemSlateData extends SlateData {
        */
       freehandCast: new fields.BooleanField({ required: false, initial: false }),
       blocksReactions: new fields.SetField(
-        new fields.StringField({ choices: Object.keys(CARDRPG.reactions) })
+        oneOf(CARDRPG.reactions)
       ),
 
       /**
@@ -458,10 +437,7 @@ export class ItemSlateData extends SlateData {
        * nothing stopped a Silvered Head going down a musket. This is the weapon's half of the
        * answer and `ammoFor` below is the piece's.
        */
-      ammo: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.ammoKinds), ""]
-      }),
+      ammo: pick(CARDRPG.ammoKinds),
 
       verbs: new fields.SchemaField({
         strike: verbLine(),
@@ -518,13 +494,10 @@ export class ItemSlateData extends SlateData {
        * half of its own -- a magic arrow that cost an action would never be worth firing.
        */
       ammoFor: new fields.SetField(
-        new fields.StringField({ choices: Object.keys(CARDRPG.ammoKinds) })
+        oneOf(CARDRPG.ammoKinds)
       ),
       shot: stepField(),
-      shotEffect: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.shotEffects), ""]
-      }),
+      shotEffect: pick(CARDRPG.shotEffects),
 
       /*
        * Identified, and what it looks like until it is.
@@ -554,19 +527,12 @@ export class ItemSlateData extends SlateData {
        * The challenge's numbers stay in `CARDRPG.injuryCategories`, where one category names one
        * ritual, so there is still exactly one place that says what a Regrowth costs.
        */
-      ritual: new fields.StringField({
-        required: false, blank: true, initial: "",
-        /*
-         * Both tables: a category of permanent injury, or one of the lesser things a ritual mends.
-         * One field because a recipe is a recipe -- what differs is what it is for, and that is
-         * what the value says.
-         */
-        choices: [
-          ...Object.keys(CARDRPG.injuryCategories),
-          ...Object.keys(CARDRPG.lesserRituals),
-          ""
-        ]
-      }),
+      /*
+       * Both tables: a category of permanent injury, or one of the lesser things a ritual mends.
+       * One field because a recipe is a recipe -- what differs is what it is for, and that is
+       * what the value says.
+       */
+      ritual: pick(CARDRPG.injuryCategories, CARDRPG.lesserRituals),
 
       /*
        * The curse, as the obligation it is. Its PRESENCE is what makes an item cursed, so there is
@@ -582,43 +548,13 @@ export class ItemSlateData extends SlateData {
       ...drainFields(),
 
       /** As on a feature: a numeric bonus to one verb, capped by this slate's group. */
-      bonus: new fields.SchemaField({
-        verb: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...Object.keys(CARDRPG.verbs), ""]
-        }),
-        value: new fields.NumberField({ integer: true, nullable: true, initial: null }),
-        range: new fields.NumberField({ integer: true, nullable: true, initial: null }),
-        requiresTag: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...CARDRPG.itemTags, ""]
-        }),
-        /*
-         * A tool's skill line -- "Shadow +2 on locks and mechanisms" (skill-rules 2). Until this
-         * existed the bonus field was combat-verb shaped only, so the eight tools documented since
-         * the first draft of starter-cards.md could not be expressed at all, which is why none of
-         * them was ever in the system. `situation` is prose because the table adjudicates it.
-         */
-        approach: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...Object.keys(CARDRPG.approaches), ""]
-        }),
-        /*
-         * **The training that unlocks the full bonus**, named by the tool rather than guessed from
-         * its own name.
-         *
-         * skill-rules 2 caps an untrained user at +1 however good the tool is, and the first
-         * implementation matched the tool's last word against the character's trainings: "Healer's
-         * Kit" looked for a training containing "kit". **Eleven of the fourteen tools could never
-         * be trained**, and four could never reach their printed bonus at all -- Healer's Kit,
-         * Repair Kit, Smith's Hammer and *The Kit*, which is the Burglar's Signature.
-         *
-         * Blank means there is nothing to be trained in, which is the honest reading for a tool
-         * whose bonus is +1: the cap exists because the training does.
-         */
-        training: new fields.StringField({ required: false, blank: true, initial: "" }),
-        situation: new fields.StringField({ required: false, blank: true, initial: "" })
-      }),
+      /*
+       * The widest of the four, and the only one that takes all three widenings: a tool has a
+       * skill line ("Shadow +2 on locks and mechanisms"), a weapon can carry a range modifier,
+       * and `training` and `situation` exist for nothing but a tool. What each argument is for,
+       * and what it cost to find out, is written over `bonusField`.
+       */
+      bonus: bonusField({ skill: true, ranged: true, tool: true }),
 
       /** NPC gear is tuned separately from player gear, so it must not leak into player pickers. */
       npcGear: new fields.BooleanField({ initial: false }),
@@ -806,45 +742,16 @@ export class FeatureSlateData extends SlateData {
        * A numeric bonus to one verb. This is what makes Strong computable rather than prose, and
        * it is the thing a bonus group caps: one bonus per group per action.
        */
-      bonus: new fields.SchemaField({
-        /**
-         * **Which approach it helps on a check, which is the half of this field that was missing.**
-         *
-         * `collectSkillBonuses` reads `bonus.approach` **on features only** -- the tool comes in
-         * through its own term, where the untrained cap lives -- and it has read that field since
-         * step 3 of a check was repaired. The field was never here. **Six features** in
-         * `FEATURES` exist for nothing else (*"+1 on Might checks"*), and for every one of them
-         * `bonus.approach` was a key Foundry strips off `system` before anything can read it.
-         * The fourteen other entries that set it are **items**, where the field is real -- which
-         * is exactly why the mistake was invisible.
-         *
-         * So step 3 still returned **0 for every check ever made**, after the repair that was
-         * written to stop it doing that. The note on `collectSkillBonuses` says *a tool's skill
-         * line lives in `bonus.approach` (data/items.mjs), which is the field this reads* -- true
-         * of the item sixty lines up, and that is the whole mistake. The reader was pointed at a
-         * real field on the wrong model.
-         *
-         * It is the same defect as the one in this module's own header, turned around. There it
-         * was *the field existed and the reader did not*; here the reader existed and the field
-         * did not, and both passed every check because a dropped key reads as absent rather than
-         * as wrong.
-         */
-        approach: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...Object.keys(CARDRPG.approaches), ""]
-        }),
-        verb: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...Object.keys(CARDRPG.verbs), ""]
-        }),
-        value: new fields.NumberField({ integer: true, nullable: true, initial: null }),
-        range: new fields.NumberField({ integer: true, nullable: true, initial: null }),
-        // Reads the item in hand, not the feature: Strong wants a Heavy weapon.
-        requiresTag: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...CARDRPG.itemTags, ""]
-        })
-      }),
+      /*
+       * **The copy that was missing `approach` for the life of the project**, which is why there
+       * is a factory at all: it was declared on the item sixty lines up and not here, the reader
+       * was pointed at the item's, and step 3 of every skill check returned 0 twice over. The
+       * whole account is over `bonusField`, where a widening is now an argument rather than an
+       * edition somebody has to remember to make in two places.
+       *
+       * `requiresTag` reads the item in hand and not the feature: Strong wants a Heavy weapon.
+       */
+      bonus: bonusField({ skill: true, ranged: true }),
 
       /**
        * What this feature does to the armour it is worn with, read in `prepareDerivedData`.
@@ -952,10 +859,7 @@ export class InjurySlateData extends FeatureSlateData {
        * Required and not blank, because an injury no ritual can name is the one thing this field
        * exists to prevent -- and `obligation` is a real answer, not the absence of one.
        */
-      category: new fields.StringField({
-        required: true, blank: false, initial: "maiming",
-        choices: Object.keys(CARDRPG.injuryCategories)
-      }),
+      category: oneOf(CARDRPG.injuryCategories, { initial: "maiming", blank: false }),
 
       /**
        * Days of rest that heal it, or **0 for permanent**.
@@ -976,7 +880,7 @@ export class InjurySlateData extends FeatureSlateData {
        * neither temporary nor removable by taking it off.
        */
       blocksReactions: new fields.SetField(
-        new fields.StringField({ choices: Object.keys(CARDRPG.reactions) })
+        oneOf(CARDRPG.reactions)
       ),
 
       /**

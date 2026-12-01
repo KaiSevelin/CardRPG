@@ -7,8 +7,7 @@
  */
 
 import { CARDRPG } from "../config.mjs";
-
-const fields = foundry.data.fields;
+import { fields, pick, oneOf, bonusField } from "./fields.mjs";
 
 /* -------------------------------------------- */
 /*  A step                                      */
@@ -28,10 +27,7 @@ const fields = foundry.data.fields;
  */
 export function stepField() {
   return new fields.SchemaField({
-    verb: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.verbs), ...Object.keys(CARDRPG.effects), ""]
-    }),
+    verb: pick(CARDRPG.verbs, CARDRPG.effects),
     mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
     param: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     range: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
@@ -66,9 +62,7 @@ export function stepField() {
      * which is the silence the step-key sweep in the validator exists to break.
      */
     signature: new fields.BooleanField({ required: false, initial: false }),
-    areaKind: new fields.StringField({
-      required: false, blank: true, initial: "", choices: ["", "blast", "aimed"]
-    }),
+    areaKind: pick(["blast", "aimed"]),
     /*
      * How much of the target's armour this step goes straight through.
      *
@@ -90,10 +84,7 @@ export function stepField() {
      * `lesser` overrides the default partial result, which is half the duration, and
      * `lesserDuration` is the number beside its name.
      */
-    condition: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.conditions), ""]
-    }),
+    condition: pick(CARDRPG.conditions),
     duration: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     /*
      * **How long after this turn the step waits before it happens.** `duration` says how long an
@@ -116,10 +107,7 @@ export function stepField() {
      * *permanent: +1 armor* are not steps at all. They are passive grants wearing a step's
      * clothes, and naming the timing is what makes that visible.
      */
-    timing: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.timings), ""]
-    }),
+    timing: pick(CARDRPG.timings),
     /*
      * **How often it may be played at all.** Three steps say *Once a day* or *Once per pact per
      * fight*, and a limit the engine cannot read is a limit the table forgets at the exact moment
@@ -140,13 +128,8 @@ export function stepField() {
      * one thing worse than no automation is automation that puts a wall through the party.
      */
     ground: new fields.SchemaField({
-      shape: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.groundShapes), ""]
-      }),
-      effects: new fields.ArrayField(new fields.StringField({
-        choices: Object.keys(CARDRPG.groundEffects)
-      })),
+      shape: pick(CARDRPG.groundShapes),
+      effects: new fields.ArrayField(oneOf(CARDRPG.groundEffects)),
       damage: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
       /*
        * **Whether a trap springs once or stays a trap.**  **[BUILT 2026-12-01]**
@@ -173,10 +156,7 @@ export function stepField() {
      * different values between them, which is one per card -- an enum that size is a free-text
      * special in disguise, so the grant stays prose and the targeting does not.
      */
-    targets: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.targets), ""]
-    }),
+    targets: pick(CARDRPG.targets),
     /*
      * **A bonus this step's condition carries**, in the shape an item and a feature already use.
      *
@@ -189,17 +169,7 @@ export function stepField() {
      * each tattoo grants a different one -- +2 Strike with Heavy items is not +2 Strike, and both
      * are Graven.
      */
-    bonus: new fields.SchemaField({
-      verb: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.verbs), ""]
-      }),
-      value: new fields.NumberField({ integer: true, nullable: true, initial: null }),
-      requiresTag: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...CARDRPG.itemTags, ""]
-      })
-    }),
+    bonus: bonusField(),
     /*
      * **`oncePer` was retired here.**  **[RULED 2026-11-24]**
      *
@@ -249,10 +219,7 @@ export function stepField() {
     read: new fields.NumberField({
       required: false, nullable: true, integer: true, min: 1, initial: null
     }),
-    readDeck: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.readDecks), ""]
-    }),
+    readDeck: pick(CARDRPG.readDecks),
     /*
      * **A state of your own this step waits on**: *while your hand is empty*, *while both hands are
      * empty*, *while your hand is exactly one card*. Eleven steps, and whole builds rest on them.
@@ -261,10 +228,7 @@ export function stepField() {
      * the software can read is a condition it can show, and a card whose entire design is an empty
      * hand should say so on its face rather than in a sentence underneath.
      */
-    whileState: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.whileStates), ""]
-    }),
+    whileState: pick(CARDRPG.whileStates),
 
     /*
      * **What a `conjure` step calls up, and what it costs to keep.**
@@ -324,10 +288,8 @@ export function stepField() {
        * everything it would.
        */
       quarantine: new fields.SchemaField({
-        slots: new fields.ArrayField(new fields.StringField({
-          choices: Object.keys(CARDRPG.slots)
-        })),
-        tags: new fields.ArrayField(new fields.StringField({ choices: CARDRPG.itemTags })),
+        slots: new fields.ArrayField(oneOf(CARDRPG.slots)),
+        tags: new fields.ArrayField(oneOf(CARDRPG.itemTags)),
         features: new fields.ArrayField(new fields.StringField()),
         cards: new fields.ArrayField(new fields.StringField())
       })
@@ -337,15 +299,9 @@ export function stepField() {
      * The floor is 0 because Poisoned 0 -- all nausea, no damage -- is the bottom of that scale.
      */
     intensity: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
-    resist: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.approaches), ""]
-    }),
+    resist: pick(CARDRPG.approaches),
     dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
-    lesser: new fields.StringField({
-      required: false, blank: true, initial: "",
-      choices: [...Object.keys(CARDRPG.conditions), ""]
-    }),
+    lesser: pick(CARDRPG.conditions),
     /*
      * **How long the lesser condition lasts.**  **[BUILT 2026-12-01]**
      *
@@ -383,10 +339,7 @@ export function stepField() {
      * payment. The validator enforces the same thing from the content side.
      */
     when: new fields.SchemaField({
-      needs: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...CARDRPG.openings, ""]
-      }),
+      needs: pick(CARDRPG.openings),
       mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
       advantage: new fields.BooleanField({ initial: false }),
       dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
@@ -421,10 +374,7 @@ export function stepField() {
      * dagger: prose is not a rule, for the sixth or seventh time.
      */
     requires: new fields.SchemaField({
-      tag: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...CARDRPG.itemTags, ""]
-      }),
+      tag: pick(CARDRPG.itemTags),
       bothHands: new fields.BooleanField({ initial: false })
     }),
 
@@ -513,10 +463,7 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
         primary: costField(),
         secondary: costField()
       }),
-      reaction: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.reactions), ""]
-      }),
+      reaction: pick(CARDRPG.reactions),
       /*
        * How much, for a reaction that takes a number. Only `sidestep` does -- it is `valued` in
        * config, the same way a condition that carries an intensity is -- and *Roll With It*
@@ -587,9 +534,7 @@ export class WildCardData extends foundry.abstract.TypeDataModel {
        * It is also the only way to hold the deck to its design: a slight edge to the good
        * (specializations.md), which is a claim about the counts and therefore checkable.
        */
-      turn: new fields.StringField({
-        required: true, initial: "good", choices: ["good", "bad", "both"]
-      }),
+      turn: oneOf(["good", "bad", "both"], { initial: "good" }),
       text: new fields.StringField({ required: false, blank: true, initial: "" })
     };
   }
@@ -608,10 +553,7 @@ export class FateCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       value: new fields.NumberField({ integer: true, nullable: true, initial: 0 }),
-      special: new fields.StringField({
-        required: false, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.fateSpecials), ""]
-      }),
+      special: pick(CARDRPG.fateSpecials),
       /**
        * Blessed and Cursed shuffle in TEMPORARY copies which the rules remove when drawn
        * (core-rules 6) -- impossible if they are indistinguishable from the permanent ones, so the
@@ -692,9 +634,7 @@ export class NpcCardData extends foundry.abstract.TypeDataModel {
        * granted, and drawing from the capabilities alone refused it on eight cards -- and a Card
        * whose `needs` is refused does not load at all.
        */
-      needs: new fields.ArrayField(new fields.StringField({
-        choices: CARDRPG.intentNeeds
-      })),
+      needs: new fields.ArrayField(oneOf(CARDRPG.intentNeeds)),
       /**
        * The kinds that alone draw this card, for a card that belongs to a creature instead of to a
        * capability (`deckFor` in monsters.mjs).
@@ -739,10 +679,7 @@ export class NpcCardData extends foundry.abstract.TypeDataModel {
 export class SkillCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
-      approach: new fields.StringField({
-        required: true, blank: true, initial: "",
-        choices: [...Object.keys(CARDRPG.approaches), ""]
-      }),
+      approach: pick(CARDRPG.approaches),
       value: new fields.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 1 }),
       /** Any approach, value 1. The one card in a skill deck that is never the wrong card. */
       wild: new fields.BooleanField({ initial: false }),
@@ -859,9 +796,7 @@ export class WoundCardData extends foundry.abstract.TypeDataModel {
 export class TaintCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
-      flavour: new fields.StringField({
-        required: true, initial: "body", choices: ["body", "mind"]
-      }),
+      flavour: oneOf(["body", "mind"], { initial: "body" }),
       source: new fields.StringField({ required: false, blank: true, initial: "" }),
       /**
        * Bound Taint came from an obligation, not from a sickness: no cure or Cleansing lifts it,

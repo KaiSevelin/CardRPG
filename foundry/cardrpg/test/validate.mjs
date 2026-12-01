@@ -118,8 +118,10 @@ check("modules using CARDRPG without importing it",
  * 18 since 2026-11-16: `ground.mjs` reads `groundEffects` to decide which property keys on a
  * zone are real, so a flag naming one the game retired is ignored rather than believed.
  * 19 since 2026-11-21: `board.mjs` reads `reachColour`, because the two colours the reachable
- * squares are painted in are numbers argued about at a table and belong with every other one. */
-check("modules that use it at all", importers, 19);
+ * squares are painted in are numbers argued about at a table and belong with every other one.
+ * 20 since 2026-12-01: `data/fields.mjs`, which is nothing BUT config reads -- every choice list
+ * in the three models is now built from a table here rather than spelled at the field. */
+check("modules that use it at all", importers, 20);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -1102,6 +1104,12 @@ check("and a fragment that is absent is reported missing",
   inOrder(PLANTED, ["function f()", "nowhere"]).endsWith(",-1") ? "yes" : "no", "yes");
 
 const cardsSource = fs.readFileSync(path.join(root, "module/data/cards.mjs"), "utf8");
+/*
+ * And the field vocabulary the three models share, read up here because the pins that need it are
+ * spread from the condition instance to the tool's training -- and a pin above its const throws
+ * (the TDZ trap this file documents).
+ */
+const fieldsSource = fs.readFileSync(path.join(root, "module/data/fields.mjs"), "utf8");
 const stepBlock = cardsSource.slice(cardsSource.indexOf("export function stepField()"));
 const stepKeys = new Set(
   [...stepBlock.slice(0, stepBlock.indexOf("\n}")).matchAll(/^    ([a-zA-Z]+):/gm)].map(m => m[1])
@@ -3248,7 +3256,7 @@ check("Wild is worth nothing either way",
 
 /* The card may actually be made, which is what five documents were promising. */
 check("the schema allows every special",
-  /choices: \[\.\.\.Object\.keys\(CARDRPG\.fateSpecials\), ""\]/.test(cardsSource) ? "yes" : "no", "yes");
+  /special: pick\(CARDRPG\.fateSpecials\)/.test(cardsSource) ? "yes" : "no", "yes");
 check("a Wild resolves at its plain value",
   /if \(this\.special === "wild"\) return Math\.max\(0, value\);/.test(cardsSource) ? "yes" : "no", "yes");
 check("and so does the live-data-free path",
@@ -3907,7 +3915,7 @@ const strayElementCond = [...elementBlock.matchAll(/condition: "([a-zA-Z]+)"/g)]
 check("elements naming a condition that does not exist",
   strayElementCond.length ? strayElementCond.join(", ") : "none", "none");
 check("the spell slate carries one",
-  /element: new fields\.StringField/.test(itemSource) ? "yes" : "no", "yes");
+  /element: pick\(CARDRPG\.elements\)/.test(itemSource) ? "yes" : "no", "yes");
 
 /* Every elemental formula has an element, and nothing else does. */
 const elemental = content.FORMULAS.filter(f => f.source === "Elemental Magic");
@@ -5572,7 +5580,7 @@ check("needs no vocabulary has",
  */
 const cardSchema = fs.readFileSync(path.join(root, "module/data/cards.mjs"), "utf8");
 check("the needs field draws from the needs vocabulary",
-  /needs: new fields\.ArrayField\(new fields\.StringField\(\{\s*choices: CARDRPG\.intentNeeds/
+  /needs: new fields\.ArrayField\(oneOf\(CARDRPG\.intentNeeds\)\)/
     .test(cardSchema) ? "yes" : "no -- it is drawing them from somewhere else", "yes");
 /*
  * And the two lists differ by exactly the **derived** values, which is the whole claim: a name here
@@ -5762,8 +5770,8 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["art", "board", "checks", "config", "content", "decks", "enrichers",
-  "fateshow", "grants", "graph", "ground", "monsters", "resolve", "setup", "table",
+const LOADS_ANYWHERE = ["art", "board", "checks", "config", "content", "data/fields", "decks",
+  "enrichers", "fateshow", "grants", "graph", "ground", "monsters", "resolve", "setup", "table",
   ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
@@ -5774,6 +5782,22 @@ const LOADS_ANYWHERE = ["art", "board", "checks", "config", "content", "decks", 
  */
 const NEEDS_FOUNDRY = ["combat", "levelup", "sheets", "tray",
   "data/actors", "data/cards", "data/items"];
+/*
+ * **`data/fields` is the fourth file in that folder and it is on the other list.**
+ * **[BUILT 2026-12-01]**
+ *
+ * It declares no subclass -- it is field factories and one plain function -- so the inheritance
+ * reason the three models have does not apply to it. That is not a tidiness point: `carriedBonus`
+ * lives there, so `resolve.mjs` imports it, so `graph.mjs` does, so this suite does. A bare
+ * `foundry.data.fields` at its top threw on load and took the whole run with it, and the guard is
+ * `globalThis.foundry?.data?.fields ?? {}`.
+ *
+ * **What proves the guard is not the import below.** Putting the bare read back does not fail this
+ * check -- it crashes the run thirty pages earlier, at the `import("../module/graph.mjs")` the
+ * Wound pins need, long before the loop under this list gets to try. The break test is what
+ * established that, and it is worth writing down: the loop is the honest statement of the rule,
+ * and the thing that actually enforces it is that half this suite cannot be read without the file.
+ */
 
 check("modules on neither list",
   everyModule.filter(m => !LOADS_ANYWHERE.includes(m) && !NEEDS_FOUNDRY.includes(m))
@@ -6268,7 +6292,7 @@ check("the cost is paid before the ward fires",
 
 /* The field a spell carries to print a reaction at all. */
 check("a spell slate can print a reaction",
-  /reaction: new fields\.StringField\(\{[\s\S]{0,160}Object\.keys\(CARDRPG\.reactions\)/
+  /reaction: pick\(CARDRPG\.reactions\)/
     .test(fs.readFileSync(path.join(root, "module/data/items.mjs"), "utf8"))
     ? "yes" : "no", "yes");
 
@@ -8859,7 +8883,7 @@ check("and the two-handers that satisfy the other one",
 
 /* The schema has to narrow the tag too, or a typo'd one is simply dropped when Foundry loads. */
 check("the schema narrows the tag to an item tag",
-  /requires: new fields\.SchemaField\(\{[\s\S]{0,200}choices: \[\.\.\.CARDRPG\.itemTags, ""\]/
+  /requires: new fields\.SchemaField\(\{\s+tag: pick\(CARDRPG\.itemTags\)/
     .test(cardsSource) ? "yes" : "no", "yes");
 
 /*
@@ -16584,7 +16608,18 @@ check("and removing one goes by index",
 const actionBlock = cardsSource.slice(
   cardsSource.indexOf("export class ActionCardData"),
   cardsSource.indexOf("/*  Wild Magic card"));
-const actionFields = [...new Set([...actionBlock.matchAll(/^      ([a-zA-Z]\w*): new fields\./gm)]
+/*
+ * **It matches the KEY and not what makes the field.**  **[FIXED 2026-12-01]**
+ *
+ * This read `([a-zA-Z]\w*): new fields\.`, which is a sweep that can only see the field makers it
+ * was written knowing about. `reaction` became `pick(CARDRPG.reactions)` and dropped straight out
+ * of it -- the count fell from seven to six and the sheet audit below quietly stopped asking
+ * about the field, which is the blindness this check exists to prevent rather than to have.
+ *
+ * Every entry in a `defineSchema()` return IS a field, so the key at the schema's own indentation
+ * is the whole test. Six spaces is that indentation; a sub-schema's leaves sit at eight.
+ */
+const actionFields = [...new Set([...actionBlock.matchAll(/^      ([a-zA-Z]\w*): /gm)]
   .map(m => m[1]))];
 const cardEditors = cardTemplate + stepPart + stepsPart;
 const unsettable = actionFields.filter(f => {
@@ -16604,7 +16639,8 @@ check("action-card fields checked", actionFields.length, 7);
  */
 const costBlock = cardsSource.slice(cardsSource.indexOf("function costField()"),
   cardsSource.indexOf("/** The icon a step draws"));
-const costLeaves = [...new Set([...costBlock.matchAll(/^    ([a-zA-Z]\w*): new fields\./gm)]
+/* By key, for the reason written over `actionFields`: what makes the field is not the test. */
+const costLeaves = [...new Set([...costBlock.matchAll(/^    ([a-zA-Z]\w*): /gm)]
   .map(m => m[1]))];
 check("cost leaves in the schema", costLeaves.join(", "), "spent, strain");
 /*
@@ -17276,11 +17312,136 @@ check("and no longer reads a spell as a source of bonus",
   "no");
 check("and groups it under the condition, so two tattoos cap each other",
   /group: c\.key,/.test(resolveSource) ? "yes" : "no", "yes");
+/* -------------------------------------------- */
+/*  One shape, and no second printer of it      */
+/* -------------------------------------------- */
+
+/*
+ * **The three models as one body, because the question is about the layer and not about a file.**
+ *
+ * A `bonus` schema written out again in actors.mjs is the same defect as one in items.mjs, so a
+ * negative per file would be three checks that each pass while the other two fail. Named rather
+ * than concatenated inline for one reason: the grep audit at the end of this file discovers
+ * `/pattern/.test(name)` and skips `.test(a + b + c)`, so an inline sum is a negative nothing
+ * watches -- which is the shape of every pattern that quietly stopped matching anything.
+ */
+const dataLayer = actorsSource + cardsSource + itemSource;
+
+/**
+ * **`bonus` was one field in four shapes, and the shapes had already cost twice.**
+ * **[CENTRALISED 2026-12-01]**
+ *
+ * A condition instance carried `{verb, value, requiresTag}` with nothing validating any of the
+ * three; a card step carried the same three validated; an item carried seven; a feature carried
+ * five. `collectBonuses` reads all four through one code path, which is what made the divergence
+ * invisible -- and the bill came in at `bonus.approach`, declared on the item and not on the
+ * feature, so **step 3 of every skill check returned 0 twice over**: once because no reader
+ * existed, and again because the reader that was written got pointed at a real field on the wrong
+ * model.
+ *
+ * These checks are not about the shape being right. They are about there being **one** of it,
+ * because a reading cannot tell four agreeing copies from three agreeing copies and one that
+ * does not.
+ */
+check("the one place the bonus shape is declared",
+  /export function bonusField\(\{ skill = false, ranged = false, tool = false \} = \{\}\)/
+    .test(fieldsSource) ? "yes" : "no", "yes");
+/* Readers, counted -- the arrangement `swingOf` got for the same reason. A fifth site is welcome
+ * and a fifth copy is not, which is the difference this counts. */
+check("and the sites that ask it for one",
+  [["condition instance", actorsSource], ["card step", cardsSource], ["slates", itemSource]]
+    .map(([, src]) => (src.match(/bonusField\(/g) ?? []).length).join(" + "),
+  "1 + 1 + 2");
+/* And each one's widenings, as the table that used to be a diff across two files. */
+check("and what each of them asks for",
+  [/bonus: bonusField\(\)/.test(actorsSource) ? "condition: narrow" : "condition: ?",
+    /bonus: bonusField\(\),/.test(cardsSource) ? "step: narrow" : "step: ?",
+    /bonus: bonusField\(\{ skill: true, ranged: true, tool: true \}\)/.test(itemSource)
+      ? "item: skill+ranged+tool" : "item: ?",
+    /bonus: bonusField\(\{ skill: true, ranged: true \}\)/.test(featureOwnBlock)
+      ? "feature: skill+ranged" : "feature: ?"].join(", "),
+  "condition: narrow, step: narrow, item: skill+ranged+tool, feature: skill+ranged");
+/* The headline negative: nothing in the data layer spells the shape out any more. */
+check("and no model still writes a bonus schema of its own",
+  /bonus: new fields\.SchemaField/.test(dataLayer)
+    ? "still does" : "none", "none");
+
+/**
+ * **And the choice list, which was written out fifty-two times.**
+ *
+ * `required: false, blank: true, initial: "", choices: [...Object.keys(T), ""]` at twenty-seven
+ * sites and `choices: Object.keys(T)` at thirteen more. Nothing was wrong with any of them; what
+ * is wrong is that the next one is a coin toss, and three of the existing ones had already landed
+ * differently -- a `required: true` the initial makes moot, and two literal lists of the same two
+ * area kinds written independently in two files.
+ *
+ * The negative is the load-bearing half. A choice list spelled at a field is copy fifty-three, and
+ * the reason to refuse it is not neatness: `""` has to be in the list as well as being the initial,
+ * or the field fails validation the moment a document is created without it, and that is a rule
+ * nobody should have to remember per field.
+ */
+check("no choice list is spelled out at a field any more",
+  /choices: \[\.\.\.Object\.keys\(/.test(dataLayer)
+    ? "still is" : "none", "none");
+check("nor is one spread out of an array at a field",
+  /choices: \[\.\.\.CARDRPG\./.test(dataLayer)
+    ? "still is" : "none", "none");
+/* And the blank is in the list because the initial is, which is the rule that made them tedious. */
+check("the blank is a choice and not only a default",
+  /choices: \[\.\.\.tables\.flatMap\(valuesOf\), ""\]/.test(fieldsSource) ? "yes" : "no", "yes");
+/* A table is an object keyed by its values or a list of them, because every caller has a
+ * different one in hand -- the same argument `squareOf` makes about positions. */
+check("and a table may be either kind",
+  /return Array\.isArray\(table\) \? \[\.\.\.table\] : Object\.keys\(table\);/
+    .test(fieldsSource) ? "yes" : "no", "yes");
+
+/**
+ * **And a condition instance must still name a condition.**  **[FIXED 2026-12-01]**
+ *
+ * `key` was `{ required: true, choices: Object.keys(CARDRPG.conditions) }` -- required with no
+ * default, because there is no such thing as a generic condition and an instance with no key is a
+ * row the game cannot read. The first draft of `oneOf` tied `required` to naming an `initial`, so
+ * the one field in the system that needs the first without the second quietly lost it: a
+ * centralisation that drops an option is the same defect as a copy that never had it, arriving
+ * from the other direction.
+ *
+ * It was caught by building every schema before and after and diffing them, which is a thing this
+ * suite cannot do (it reads these files as text) and a thing worth doing by hand when a field
+ * factory lands. The pin is what makes the second one cheap.
+ */
+check("a condition instance must name a condition",
+  /key: oneOf\(CARDRPG\.conditions, \{ required: true \}\)/.test(actorsSource) ? "yes" : "no",
+  "yes");
+check("and the factory keeps the two options apart",
+  /const must = required \?\? initial !== null;/.test(fieldsSource) ? "yes" : "no", "yes");
+
+/*
+ * **The payload is one shape in one place now, and the pin follows it.**  **[MOVED 2026-12-01]**
+ *
+ * This used to grep the condition instance's own `bonus: new fields.SchemaField({...})` out of
+ * actors.mjs, verb line and all. There were four of those blocks across two files and they had
+ * four different shapes; the one that mattered -- a feature's -- was missing `approach`, which is
+ * why step 3 of a check returned 0 twice over. All four are `bonusField()` now.
+ *
+ * So the instance and the step both ask for the narrow shape, and they are asserted as the SAME
+ * call rather than as two blocks that happen to agree: a condition's bonus and the step that
+ * grants it are the two ends of one wire, not a coincidence.
+ */
 check("and a condition carries its own bonus rather than the config's",
-  /bonus: new fields\.SchemaField\(\{\n      verb: new fields\.StringField\(\{ required: false, blank: true, initial: "" \}\),/
-    .test(actorsSource) ? "yes" : "no", "yes");
+  /bonus: bonusField\(\)/.test(actorsSource) ? "yes" : "no", "yes");
+check("and the step that grants it asks for the very same shape",
+  /bonus: bonusField\(\),/.test(cardsSource) ? "yes" : "no", "yes");
+/*
+ * And the copy between them is the function that lives beside the shape, rather than a third
+ * hand-written triple -- which is what it was, and the one of the three nothing would have
+ * complained about: a key the destination does not declare is dropped in silence, and a key the
+ * copy does not carry never gets as far as being dropped.
+ */
 check("and what lands copies the step's bonus onto it",
-  /const carried = step\.bonus\?\.value/.test(resolveSource) ? "yes" : "no", "yes");
+  /const bonus = carriedBonus\(step\.bonus\);/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the copy names the three fields the schema does",
+  /verb: bonus\.verb \?\? "",\s+value: bonus\.value,\s+requiresTag: bonus\.requiresTag \?\? ""/
+    .test(fieldsSource) ? "yes" : "no", "yes");
 /*
  * **And the bonus is selective, which is the half nothing watched.**
  *
@@ -18769,8 +18930,11 @@ check("and nothing it uses is missing",
  * guess is the one worth having: **a bonus printed on a tool must be reachable**, which means every
  * tool over +1 names a training and every training it names is taught by a node.
  */
+/* Declared once, behind the argument that says who has one -- and asked for by the tool. */
 check("the training is a field on the tool",
-  /training: new fields\.StringField/.test(
+  /training: new fields\.StringField/.test(fieldsSource) ? "yes" : "no", "yes");
+check("and it is the item that asks for it",
+  /bonus: bonusField\(\{ skill: true, ranged: true, tool: true \}\)/.test(
     fs.readFileSync(path.join(root, "module/data/items.mjs"), "utf8")) ? "yes" : "no", "yes");
 check("and the comparison is exact rather than a substring",
   /String\(t\)\.trim\(\)\.toLowerCase\(\) === want/.test(resolveSource) ? "yes" : "no", "yes");
@@ -19993,8 +20157,21 @@ check("and all of them grouped, so two of an approach cannot stack",
  * anything about one class in it.** This one now reads the feature's own block, which is what it
  * always claimed to do.
  */
+/*
+ * **And it asks for one, which is the whole of what was wrong.**  **[CENTRALISED 2026-12-01]**
+ *
+ * This read `approach: new fields.StringField` out of the feature's own block, which is as close
+ * as a grep can get to the defect: the line was there on the item and not here. It is an argument
+ * now, so the question is no longer *is this block's copy the right copy* but *does this site ask
+ * for the skill line* -- and the field itself cannot differ between the two sites, because there
+ * is no longer a second one to differ from.
+ */
 check("and the feature schema has somewhere to put one",
-  /approach: new fields\.StringField/.test(featureOwnBlock) ? "yes" : "no", "yes");
+  /bonus: bonusField\(\{ skill: true/.test(featureOwnBlock) ? "yes" : "no", "yes");
+/* And the factory it asks is the one that declares the field, not a name that merely reads well. */
+check("and the factory declares it behind that argument",
+  /\.\.\.\(skill \? \{ approach: pick\(CARDRPG\.approaches\) \} : \{\}\)/
+    .test(fieldsSource) ? "yes" : "no", "yes");
 /* The six are useless without the reader, and the reader looks only at features. */
 check("and the reader looks at features for it",
   /slate\.type !== "feature"\) continue;[\s\S]{0,200}bonus\.approach !== approach/
@@ -22393,10 +22570,11 @@ check("features that grant a standing number",
 const featureBlock = itemSource.slice(
   itemSource.indexOf("export class FeatureSlateData"),
   itemSource.indexOf("export class InjurySlateData"));
+/* `bonusField()` joins the alternation: three fields, three ways of being made, one question. */
 for (const name of ["bonus", "grants", "effect"]) {
   check(`the feature schema has a ${name}`,
-    new RegExp(`${name}: (new fields\\.SchemaField|stepField\\(\\))`).test(featureBlock)
-      ? "yes" : "no", "yes");
+    new RegExp(`${name}: (new fields\\.SchemaField|stepField\\(\\)|bonusField\\()`)
+      .test(featureBlock) ? "yes" : "no", "yes");
 }
 /* And the two fields it took from a spell, because a school teaches features too. */
 for (const name of ["source", "strength"]) {
@@ -23827,6 +24005,12 @@ for (const m of selfSource.matchAll(
  */
 readFiles.set("contentSource", contentSource);
 readFiles.set("decksSource", decksSource);
+/*
+ * `dataLayer` is the same arrangement for the three data models: the negatives that keep the
+ * `bonus` shape and the choice lists in one place each ask about the LAYER, and a negative the
+ * audit cannot see is a negative that stops meaning anything the day its pattern goes stale.
+ */
+readFiles.set("dataLayer", dataLayer);
 /* 64 since the art gate's thresholds became checkable: `gateSource` is the one more read, and
  * the grep over it is what keeps its documentation from describing a retired capsule. */
 /* 67 since 2026-11-12, from two reads added the same day: `grantsText` reads grants.mjs where the
@@ -23884,7 +24068,14 @@ readFiles.set("decksSource", decksSource);
 /* 93 to 94, same day: `groundSource` is module/ground.mjs, read where the trap pins are. The
  * resolver sprang traps from that file until springing became a saving throw, and the pin that
  * matters most is the one that says ground does NOT reach back for the resolver. */
-check("files this suite greps by name", readFiles.size, 94);
+/* 94 to 95 the same day: `fieldsSource` is module/data/fields.mjs, the field vocabulary the three
+ * models share. It is the file the `bonus` shape moved INTO, so it is where the pins that used to
+ * read a block out of actors.mjs and items.mjs now point -- and a shape nothing greps is a shape
+ * that can quietly grow a field only one of its four homes used to have. */
+/* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
+ * the same as `contentSource` above it, and here so the three negatives about one shape in one
+ * place are discovered by the audit rather than taken on trust. */
+check("files this suite greps by name", readFiles.size, 96);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -24076,6 +24267,7 @@ const absentGreps = [
   String.raw`and no longer says only some cards have one :: Some cards also have a small \*\*edge\*\*`,
   String.raw`and no longer stops dealing at the first dose :: taint\+\+;\s*\n\s*break;`,
   String.raw`and no longer warns that nothing can grant it :: Skill card[\s\S]{0,80}\*\*\[OPEN\]\*\* The one reward on this list with no key`,
+  String.raw`and no model still writes a bonus schema of its own :: bonus: new fields\.SchemaField`,
   String.raw`and no slate is flagged unusable instead :: quarantined: new fields\.BooleanField`,
   String.raw`and no table offers a Swedish column :: \| Swedish \|`,
   /* The range display measures and refuses nothing: there is no line to find, which is the
@@ -24145,9 +24337,11 @@ const absentGreps = [
    * actor, which every client reads. */
   String.raw`and the window keeps no marker of its own :: this\.dealtAt`,
   String.raw`and the window no longer prints the reason itself :: Its whole turn is gone`,
+  String.raw`no choice list is spelled out at a field any more :: choices: \[\.\.\.Object\.keys\(`,
   String.raw`nor does the pane :: levels\?\.pending`,
   String.raw`nor does the stylesheet still dress them :: cr-options__pile`,
   String.raw`nor does the template offer it :: data-action="grantLevel"`,
+  String.raw`nor is one spread out of an array at a field :: choices: \[\.\.\.CARDRPG\.`,
   /* The Challenge button, retired with the other two: the token is the door now. */
   String.raw`nor starts a challenge :: data-action="startChallenge"`,
   String.raw`nor the macro API :: grantLevel: async`,
@@ -24206,7 +24400,11 @@ const absentGreps = [
  * computed it by hand is gone from both sites that had it. */
 /* 105 to 106 on 2026-12-01: springing a trap moved to the resolver, and the ground layer not
  * reaching back for it is the invariant that made the move safe. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 106);
+/* 106 to 109 the same day, and all three say the same thing about the data layer: no model writes
+ * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
+ * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
+ * any one of the copies. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 109);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

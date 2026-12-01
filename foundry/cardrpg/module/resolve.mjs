@@ -26,6 +26,7 @@ import { expandRoster } from "./monsters.mjs";
 import { groundFor, trapsAt, clearZone } from "./ground.mjs";
 import { squaresBetween, isAdjacent } from "./board.mjs";
 import { slateData } from "./setup.mjs";
+import { carriedBonus } from "./data/fields.mjs";
 import {
   drawFate, deckOf, uprightCards, discardCards, cardName, addFateCards, moveRandom, move,
   /* A Read is an order, so it needs the top of a stack and a way to put cards back in one -- and
@@ -5285,11 +5286,16 @@ export async function resolveCondition(actor, { step, target }) {
    * And the bonus the step grants, carried on the instance rather than read off the config: two
    * tattoos are both Graven and grant different things. `creatorId` is the precedent -- a condition
    * has been able to hold data since Compelled needed to remember who compelled.
+   *
+   * **Through `carriedBonus`, which is the copy itself.**  **[CENTRALISED 2026-12-01]** The three
+   * fields were written out here as well as in both of the schemas they travel between, so this
+   * was the third place a fourth field would have had to be added and the one place nothing would
+   * have complained about: a key the destination schema does not declare is dropped in silence,
+   * and a key this line does not copy never gets as far as being dropped. It lives beside
+   * `bonusField` because what it has to agree with is the shape, not the resolution.
    */
-  const carried = step.bonus?.value
-    ? { bonus: { verb: step.bonus.verb ?? "", value: step.bonus.value,
-      requiresTag: step.bonus.requiresTag ?? "" } }
-    : {};
+  const bonus = carriedBonus(step.bonus);
+  const carried = bonus ? { bonus } : {};
   let landed = {
     key, duration: full, ...(intensity === null ? {} : { value: intensity }), ...carried
   };

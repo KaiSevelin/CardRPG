@@ -14,8 +14,7 @@ import {
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
  * it rather than read it. */
 import { sumGrants, CHARACTER_GRANTS, NPC_GRANTS } from "../grants.mjs";
-
-const fields = foundry.data.fields;
+import { fields, pick, oneOf, bonusField } from "./fields.mjs";
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -33,7 +32,7 @@ const fields = foundry.data.fields;
  */
 function conditionField() {
   return new fields.ArrayField(new fields.SchemaField({
-    key: new fields.StringField({ required: true, choices: Object.keys(CARDRPG.conditions) }),
+    key: oneOf(CARDRPG.conditions, { required: true }),
     duration: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     /*
      * Intensity, for the conditions whose config says `valued`. Null everywhere else, and the tray
@@ -64,11 +63,14 @@ function conditionField() {
      * grants +2 Strike with Heavy items and another grants +2 Strike flat, and both are Graven, so
      * the payload cannot live on the config.
      */
-    bonus: new fields.SchemaField({
-      verb: new fields.StringField({ required: false, blank: true, initial: "" }),
-      value: new fields.NumberField({ integer: true, nullable: true, initial: null }),
-      requiresTag: new fields.StringField({ required: false, blank: true, initial: "" })
-    })
+    /*
+     * The same call a card step's bonus makes, because the two are the ends of one wire rather
+     * than two look-alikes: `carriedBonus` copies the three fields across at resolve time.
+     * **[CENTRALISED 2026-12-01]** Written out here until then -- and written out with nothing
+     * validating any of the three, so this instance could carry `verb: "nonsense"` and the schema
+     * had no opinion. The factory's `pick` has one.
+     */
+    bonus: bonusField()
   }));
 }
 
@@ -438,7 +440,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
        */
       nodes: new fields.ArrayField(new fields.StringField()),
 
-      way: new fields.StringField({ required: false, blank: true, initial: "", choices: [...Object.keys(CARDRPG.ways), ""] }),
+      way: pick(CARDRPG.ways),
       background: new fields.StringField({ required: false, blank: true, initial: "" }),
 
       // Structured, because training changes a number: an untrained user caps a tool bonus at +1.
@@ -1060,26 +1062,19 @@ export class NpcData extends foundry.abstract.TypeDataModel {
        * needs and a creature draws the subset it qualifies for (monsters.mjs), so a Goblin Archer
        * earns *Loose* by being able to shoot and a spearman does not.
        */
-      capabilities: new fields.ArrayField(new fields.StringField({
-        choices: Object.keys(CARDRPG.capabilities)
-      })),
+      capabilities: new fields.ArrayField(oneOf(CARDRPG.capabilities)),
       /*
        * The condition this creature's attacks carry, if any: one card in the pool is *Strike, and
        * it carries whatever you carry*, which is how a goblin's dirty trick, a slitherer's venom, a
        * Keres' disease and a Strigoi's bite are one card.
        */
       signature: new fields.SchemaField({
-        condition: new fields.StringField({
-          required: false, blank: true, initial: "",
-          choices: [...Object.keys(CARDRPG.conditions), ""]
-        }),
+        condition: pick(CARDRPG.conditions),
         intensity: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
         duration: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null })
       }),
-      tactics: new fields.ArrayField(new fields.StringField({ choices: Object.keys(CARDRPG.tactics) })),
-      targetPriority: new fields.StringField({
-        required: true, initial: "nearest", choices: Object.keys(CARDRPG.targetPriorities)
-      }),
+      tactics: new fields.ArrayField(oneOf(CARDRPG.tactics)),
+      targetPriority: oneOf(CARDRPG.targetPriorities, { initial: "nearest" }),
 
       // revealed is mechanical, not cosmetic: the rules give four ways for players to learn one.
       motivations: new fields.ArrayField(new fields.SchemaField({
