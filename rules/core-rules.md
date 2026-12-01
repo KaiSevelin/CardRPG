@@ -103,7 +103,7 @@ NPCs decide what they'll do **before** anyone acts, and they decide it by type.
 
 - At the start of each round, after refill, the GM draws **one card per NPC type** — one for all the goblins, one for all the wolves — and lays each **face down**.
 - Every NPC of that type will act on that card when its own turn comes up. A dozen goblins all do what the goblin card says, but each at its own place in the order.
-- The card is only **drawn** per type. **Initiative is still individual**, so goblins act scattered through the round, some before the party and some after.
+- The card is only **drawn** per deck, which is per type until a creature is given a deck of its own. **Initiative is still individual**, so goblins act scattered through the round, some before the party and some after.
 - A type that joins mid-combat draws its intent card as it arrives. If every NPC of a type dies before acting, its card is discarded unused.
 
 **Why face down.** The intent cards are information worth fighting for. The moment the first goblin acts, the players learn what every other goblin is about to do — so killing it first keeps them guessing, and letting it act buys them foreknowledge. Abilities that **reveal** an intent card (a divination, a tactician's feature, a scout's trick) are strongest when the enemy acts late in the order, and worth nothing when they act first.
@@ -145,7 +145,7 @@ A type that draws again has lost the plan you spoiled and keeps the turn.
 | | |
 |---|---|
 | **When** | Before the first NPC of that type has acted. Once one of them has acted the card is public and already being carried out, and nothing recalls it. |
-| **Once per type per round** | Or it is a rerolling engine: pay a card, see a worse card, pay again. |
+| **Once per deck per round** | Or it is a rerolling engine: pay a card, see a worse card, pay again. Per deck rather than per type for the reason section 9 gives, and it is the same limit while a type shares a deck. |
 | **The new card is face down** | Even to the player who had Foreseen the first one. You spoiled what you knew and you are blind again, which is a cost that needs no number. |
 | **Short deck** | The discarded intent goes to that type's discard and the deck reshuffles when it runs out, exactly as section 9 already says. |
 | **No icon** | A named effect, like *Foresee*, *Read* and *Taunt*. |
@@ -3037,7 +3037,8 @@ NPCs don't have hands. Each NPC **type** has a small deck of 5–8 cards, and ea
 └──────────────────────────┘
 ```
 
-- One card is drawn per NPC **type** per round, at the start of the round, face down (*Intent*, section 3). Every NPC of that type acts on it, each on its own initiative.
+- One card is drawn per NPC **deck** per round, at the start of the round, face down (*Intent*, section 3). Every NPC sharing that deck acts on it, each on its own initiative.
+  - **Which is once per type**, because creatures of a type share a deck. The rule is written on the deck rather than on the type so that a creature which has been given a deck of its own — a curse, a wound, anything that belongs to an individual rather than a species — draws its own card without needing a second rule.  **[CHANGED 2026-12-01]**
 - Shuffle when the deck runs out. NPCs don't get exhausted.
 - **Elite / boss** NPCs may keep 1–2 cards face-up as reactions, shown to the players.
 - NPCs still use items for their Strike and Cast values, so the same goblin deck works for a spear goblin and a bow goblin.

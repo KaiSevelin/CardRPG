@@ -22225,6 +22225,30 @@ const deckOfCreature = c =>
   deckOfCaps(c.system.capabilities, c.system.kind, c.system.signature?.condition ?? "");
 
 /* 43 to 45 on 2026-12-01: the first two creature cards that force a saving throw. */
+/*
+ * **One intent per DECK, not per kind.**  **[CHANGED 2026-12-01]**
+ *
+ * `drawIntents` grouped by `system.kind` and drew into the first actor of each. That is the rule as
+ * core-rules writes it, but it was the rule said twice: `deckOf` reads `system.decks.intent`, an
+ * **id**, and NPC tokens are `actorLink: false` -- so a kind already shares a deck by storage, and
+ * grouping by kind was a second statement of what the ids said.
+ *
+ * Grouping by the deck is behaviour-neutral today (a kind shares an id, so the groups are the
+ * same) and is what lets a creature be given a deck of its own without a second clause anywhere.
+ * The live suite measured that an ActorDelta can override the id, which is the gate this rests on.
+ */
+check("intents are drawn once per deck",
+  /const id = actor\.system\.decks\?\.intent;\s*\n\s*if \(!id \|\| byDeck\.has\(id\)\) continue;/
+    .test(combatSource) ? "yes" : "no", "yes");
+check("and the old grouping by kind is gone",
+  /byKind/.test(combatSource) ? "still there" : "gone", "gone");
+/* And the rule is written on the deck in both places that state it, so the document and the
+ * routine cannot drift into disagreeing about what a type is. */
+check("core-rules draws per deck",
+  /One card is drawn per NPC \*\*deck\*\* per round/.test(coreRules) ? "yes" : "no", "yes");
+check("and says why it is not written on the type",
+  /creatures of a type share a deck/.test(coreRules) ? "yes" : "no", "yes");
+
 check("cards in the intent pool", content.INTENTS.length, 45);
 check("bases in the roster", content.ROSTER.length, 75);
 check("creatures the variants expand them into", everyCreature.length, 112);
@@ -23480,6 +23504,7 @@ const absentGreps = [
   String.raw`and the list of names is gone :: <li>\$\{esc\(cardName\(card\)\)\}<\/li>`,
   String.raw`and the literal Fear used to carry is gone :: const which = fast \? "actionHand" : "actionDiscard";`,
   String.raw`and the old disjunction is gone from the hand filter :: c\.type !== "wound" && c\.type !== "taint"`,
+  String.raw`and the old grouping by kind is gone :: byKind`,
   String.raw`and the old relative anchor is gone :: the dark lives between that strip`,
   String.raw`and the old sentence is gone :: Faith is \*\*wide and shallow\*\*`,
   String.raw`and the pack is no longer what the Items deck shows :: !i\.system\.equipped \|\| CARDRPG\.slots\[i\.system\.equippedSlot\]\?\.stows`,
@@ -23545,7 +23570,9 @@ const absentGreps = [
   String.raw`which a creature's schema has not got :: intent: new fields\.DocumentIdField\(\)[\s\S]{0,40}skill`,
   String.raw`while nothing applies one at grant time :: createItem[\s\S]{0,200}resolveCondition`,
 ].join(" | ");
-check("negatives in the ledger", absentGreps.split(" | ").length, 97);
+/* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
+ * combat.mjs. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 98);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

@@ -2521,6 +2521,68 @@ async function probes(page) {
   });
 
   /*
+   * **A creature of a kind can be given a deck of its own.**  [MEASURED 2026-12-01]
+   *
+   * The gate on per-individual decks, asked of the running game rather than assumed -- the same
+   * way `scene.regions` was asked before the ground scope leaned on it.
+   *
+   * **Why it matters.** `deckOf` reads `actor.system.decks[which]`, which is an **id**, and NPC
+   * tokens are created with `actorLink: false`. So every goblin token inherits the one id and
+   * every goblin shares one deck: that is not a drawing convention laid over the top, it is the
+   * storage, and it is why core-rules draws one intent per **type** and why a Wound in a
+   * creature's deck would be *fatal for a wound* -- one goblin's wound is the species' dead round.
+   *
+   * **What this asks** is whether an ActorDelta can override that id, so a creature can step onto
+   * a deck of its own while its siblings keep the shared one. If it can, decks are shared by
+   * default and individual on demand, the rule generalises to *one intent card per deck*, and
+   * Forestall keeps the swarm design it was given. If it cannot, per-individual decks mean
+   * duplicating the Actor and the sidebar fills with Goblin (2), Goblin (3).
+   */
+  await probe("a creature of a kind can carry a deck of its own", async () => {
+    await settle(page);
+    return page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const scene = canvas.scene;
+
+      const shared = npc.system.decks?.intent ?? null;
+      if (!shared) return [["and it has an intent deck wired", false, true]];
+
+      const [one, two] = await scene.createEmbeddedDocuments("Token", [
+        (await npc.getTokenDocument({ x: 1500, y: 1500 })).toObject(),
+        (await npc.getTokenDocument({ x: 1600, y: 1500 })).toObject()
+      ]);
+      const startedSame = one.actor.system.decks.intent === two.actor.system.decks.intent
+        && one.actor.system.decks.intent === shared;
+
+      /* A stack of its own, and the override written through the token's own actor -- which is
+       * the delta, for an unlinked token. */
+      const mine = await Cards.create({ name: "Private intent (probe)", type: "pile" });
+      const mineId = mine.id;
+      await one.actor.update({ "system.decks.intent": mineId });
+
+      const nowOne = one.actor.system.decks.intent;
+      const nowTwo = two.actor.system.decks.intent;
+      const resolvedOne = LIVE.deckOf(one.actor, "intent")?.id ?? null;
+      const resolvedTwo = LIVE.deckOf(two.actor, "intent")?.id ?? null;
+      const baseLeftAlone = npc.system.decks.intent;
+
+      await one.delete();
+      await two.delete();
+      await mine.delete();
+
+      return [
+        ["two tokens of one creature start on the same deck", startedSame, true],
+        ["one of them can be given a deck of its own", nowOne, mineId],
+        ["and its sibling is left on the shared one", nowTwo, shared],
+        ["what deckOf resolves for it is the private stack", resolvedOne, mineId],
+        ["and the shared stack for the sibling", resolvedTwo, shared],
+        ["and the creature everything was copied from is untouched", baseLeftAlone, shared]
+      ];
+    });
+  });
+
+  /*
    * **A creature's own condition, and the first saving throw a creature has ever forced.**
    * **[BUILT 2026-12-01]**
    *

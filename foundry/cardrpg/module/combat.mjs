@@ -194,16 +194,48 @@ export async function onRoundStart(combat, updateData = null) {
  * intent pile belong to the type and the actors only reference them.
  */
 export async function drawIntents(combat) {
-  const byKind = new Map();
+  /*
+   * **One intent card per DECK, which is one per type for as long as a type shares a deck.**
+   * **[CHANGED 2026-12-01]**
+   *
+   * This grouped by `kind` and drew into the first actor of each. That was the rule as written --
+   * core-rules 3, *one card per type* -- but it was the rule stated twice: `deckOf` reads
+   * `system.decks.intent`, which is an **id**, and NPC tokens are `actorLink: false`, so every
+   * goblin token inherits the one id and shares the one deck. Grouping by kind was a second way of
+   * saying what the ids already said.
+   *
+   * Grouping by the **deck** says it once, and says it in the place where it is true. Nothing moves
+   * today: every creature of a kind shares an id, so the groups are identical. What it buys is the
+   * door -- a creature can be given a deck of its own (an ActorDelta can override that id, measured
+   * in the running game on 2026-12-01), and it then draws its own card without this routine or the
+   * rule needing a second clause for it.
+   *
+   * **Forestall keeps the design it was given.** Its own note says it is *the first enemy-facing
+   * effect in the game worth more against a swarm than against a boss*, which turns on eight
+   * goblins sharing one card -- and eight goblins on one deck still do. A creature that has stepped
+   * onto its own deck has stepped out of the pack's plan, which is what a curse or a wound means.
+   *
+   * **The three stacks move together or not at all.** A private intent fed from a shared action
+   * deck would have two groups drawing from one pile, so whatever makes a deck private must make
+   * the action deck, its discard and the intent private at once. Grouping on the intent id is a
+   * faithful proxy for that and the pin below says so.
+   */
+  const byDeck = new Map();
   for (const combatant of combat.combatants) {
     const actor = combatant.actor;
     if (!actor || actor.type !== "npc") continue;
-    const kind = actor.system.kind || actor.name;
-    if (!byKind.has(kind)) byKind.set(kind, actor);
+    const id = actor.system.decks?.intent;
+    if (!id || byDeck.has(id)) continue;
+    byDeck.set(id, actor);
   }
 
   const drawn = [];
-  for (const [kind, actor] of byKind) {
+  /* Two decks of the same kind would otherwise report two identical lines to the GM, which is
+   * true and unreadable. The name is only reached for when the kind cannot tell them apart. */
+  const kinds = [...byDeck.values()].map(a => a.system.kind || a.name);
+  for (const actor of byDeck.values()) {
+    const own = actor.system.kind || actor.name;
+    const kind = kinds.filter(k => k === own).length > 1 ? `${own} (${actor.name})` : own;
     const deck = deckOf(actor, "action");
     const intent = deckOf(actor, "intent");
     const discard = deckOf(actor, "actionDiscard");
