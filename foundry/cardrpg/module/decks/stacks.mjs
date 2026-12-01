@@ -464,11 +464,53 @@ export function cardLine(card) {
 }
 
 /**
+ * **Give a deck an order if it has not got one.**  **[FIXED 2026-12-01]**
+ *
+ * A deck's order IS its `sort` values: `topOf` sorts by them and `moveTop` deals off the front of
+ * that order. **Measured in the running game: every card in every deck had `sort` 0** -- the
+ * hero's fate deck 1 distinct value of 20, the skill deck 1 of 15, a creature's intents 1 of 11.
+ *
+ * Two shipped rules were quietly not working, and both of them are the same sentence from the
+ * other side:
+ *
+ *  - **Read N did nothing.** `reorderTop` redeals the sort values the cards already hold, which is
+ *    a no-op when they all hold the same one -- so a player who paid a card to arrange the top of
+ *    a fate deck changed nothing at all. Measured directly: a named card moved to the front of the
+ *    order stayed where it was.
+ *  - **A new deck dealt in content order.** With no order to sort by, `topOf` falls back to the
+ *    collection, which is creation order -- so the twenty faces came off in the order the content
+ *    file writes them, every world, until the first reshuffle. `makeCards` shuffles a deck it
+ *    CREATES for exactly this reason and says so; `resync` rebuilds a deck's cards and did not,
+ *    and a resync is what every world gets on every release.
+ *
+ * So: a deck whose available cards do not hold distinct sorts has no order, and is given one. A
+ * shuffle is the right repair rather than numbering them where they lie, because a deck with no
+ * order has no order to preserve -- and the alternative, spreading the ties, would invent an order
+ * out of the sequence the content file happens to be written in.
+ *
+ * **It never touches a deck that has an order**, which is what keeps it clear of a Read: an order
+ * a player arranged is distinct by construction, so this does nothing to it. On a tied deck there
+ * was no arrangement to lose.
+ *
+ * @returns {Promise<boolean>} whether it had to.
+ */
+export async function orderDeck(stack) {
+  if (stack?.type !== "deck") return false;
+  const cards = available(stack);
+  if (cards.length < 2) return false;
+  if (new Set(cards.map(c => c.sort ?? 0)).size === cards.length) return false;
+  await stack.shuffle({ chatNotification: false });
+  console.log(`Card RPG | ${stack.name} had no order; shuffled`);
+  return true;
+}
+
+/**
  * Repair a stack in place. Self-healing, because a world built before these fixes is already in
  * the bad state and should not need rebuilding:
  *
  *  - cards with no face, which Foundry displays as "Unknown (<deck>)";
- *  - a home card whose copy is sitting in another pile but which has lost its `drawn` flag.
+ *  - a home card whose copy is sitting in another pile but which has lost its `drawn` flag;
+ *  - a deck with no order at all, which is `orderDeck` above.
  *
  * That second one is the dangerous state, and this function used to *cause* it. `drawn` on a card
  * in its home deck means "a copy of me is live elsewhere"; it is exactly how Cards#pass refuses to
@@ -507,6 +549,9 @@ export async function normalizeDeck(stack, elsewhere = []) {
     }
     if (needed) fixes.push(update);
   }
+  /* Before the early return below, because a deck with no order needs repairing whether or not
+   * any of its cards also needs a face. It is its own kind of damage. */
+  await orderDeck(stack);
   if (!fixes.length) return 0;
   await stack.updateEmbeddedDocuments("Card", fixes);
   console.log(`Card RPG | repaired ${fixes.length} cards in ${stack.name}`);

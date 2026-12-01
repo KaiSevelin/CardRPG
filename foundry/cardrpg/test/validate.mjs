@@ -21672,6 +21672,66 @@ check("and neither draws fate at random any more",
   [["the fate deck", fateSource], ["initiative", combatSource]]
     .filter(([, src]) => /moveRandom\(deck, discard, need\)/.test(src))
     .map(([what]) => what).join(", ") || "none", "none");
+
+/*
+ * **A deck that draws off the top has to HAVE a top.**  **[FIXED 2026-12-01]**
+ *
+ * A deck's order is its `sort` values, and **every card in every deck in the live world held sort
+ * 0**: the hero's fate deck 1 distinct value across 20 cards, the skill deck 1 of 15, a creature's
+ * intents 1 of 11. Measured, not inferred -- and it made two shipped rules do nothing:
+ *
+ *  - **Read N.** `reorderTop` redeals the sorts the cards already hold, which is a no-op when they
+ *    all hold the same one. A player paying a card to arrange the top of a fate deck changed
+ *    nothing; a named card moved to the front of the order stayed where it was.
+ *  - **The shuffle a new deck gets.** With nothing to sort by, `topOf` falls through to the
+ *    collection, which is creation order -- so the twenty faces came off in the order the content
+ *    file writes them, in every world, until the first reshuffle. `makeCards` shuffles a deck it
+ *    CREATES to prevent exactly that and says so in a note dated 2026-11-22. `resync` rebuilds a
+ *    deck's cards and did not, and **a resync is what every world gets on every release**: the
+ *    door that was covered is the one that opens once, and the door that was not is the one that
+ *    opens every time.
+ *
+ * Found by a probe of something else entirely -- forcing a Partial needed a known fate card, the
+ * plant did not stick, and the reason it did not stick was this.
+ */
+check("a deck with no order is given one",
+  /export async function orderDeck\(stack\) \{/.test(decksSource) ? "yes" : "no", "yes");
+/* The test is *distinct sorts*, not *any sorts*: one tie is one pair of cards whose order is
+ * decided by the collection, which is the creation order this is here to stop mattering. */
+check("and the question it asks is whether the sorts are distinct",
+  /if \(new Set\(cards\.map\(c => c\.sort \?\? 0\)\)\.size === cards\.length\) return false;/
+    .test(decksSource) ? "yes" : "no", "yes");
+/* Through the repair every caller already runs, so a world in the bad state heals itself rather
+ * than needing a rebuild -- which is the argument `normalizeDeck` opens with. */
+check("the stack repair runs it",
+  /await orderDeck\(stack\);\n  if \(!fixes\.length\) return 0;/
+    .test(decksSource) ? "yes" : "no", "yes");
+/* And the two paths that read an order and could not wait for the repair: the fate draw, which is
+ * twenty draws from its first reshuffle, and a Read, which is the rule that did nothing. */
+check("the fate draw asks for an order first",
+  /await orderDeck\(deck\);/.test(fateSource) ? "yes" : "no", "yes");
+check("and so does a Read",
+  /await orderDeck\(stack\);\n  const seen = topOf\(stack, n\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* The root. A rebuilt deck is shuffled for the reason a new one is, which is the sentence
+ * `makeCards` has carried since 2026-11-22. */
+/* And the rules record it, because Read is a rule a player pays a card for and it was doing
+ * nothing. A defect in an engine is a note in the code; a published rule that did not work is a
+ * note in the book. */
+check("core-rules records that Read did nothing",
+  /\*\*\[FOUND 2026-12-01, FIXED 2026-12-01\] Read did nothing/.test(coreRules) ? "yes" : "no",
+  "yes");
+check("and a rebuilt deck is shuffled",
+  /if \(stack\.type === "deck" && stack\.cards\.size\) \{\n {4}await stack\.shuffle/
+    .test(setupSource) ? "yes" : "no", "yes");
+/*
+ * **Both doors, counted.** Two places build a deck's cards -- create and resync -- and a shuffle in
+ * one of them is the defect above. The count is what makes a third door fail this check rather
+ * than quietly join the first one.
+ */
+check("places that put cards in a deck and shuffle it",
+  (setupSource.match(/await (?:made|stack)\.shuffle\(\{ chatNotification: false \}\)/g) ?? [])
+    .length, 2);
 section("The fate card, shown");
 
 /*

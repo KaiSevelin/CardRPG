@@ -7811,7 +7811,20 @@ async function probes(page) {
       /* ---- the top of a deck is the front of its order ---- */
       const top3 = d.topOf(fate, 3).map(c => d.cardName(c));
       const sorted = d.topOf(fate, 3).map(c => c.sort);
-      const inOrder = sorted.every((n, k) => k === 0 || n >= sorted[k - 1]);
+      /*
+       * **`>` and not `>=`, which is the row that hid this for a fortnight.**
+       * **[FIXED 2026-12-01]**
+       *
+       * Three cards all holding `sort` 0 are non-decreasing, so this passed on a deck that had **no
+       * order at all** -- which every deck in a freshly built world had, because `resync` rebuilt a
+       * deck's cards and never shuffled them. The row said *they come back in the deck's own order*
+       * and what it actually asserted was *they are not in reverse order*, which is true of a tie.
+       *
+       * A strict comparison is the whole fix: distinct sorts are what an order IS here, and the
+       * next two rows -- an arrangement that sticks and a draw that takes it -- are the rules that
+       * silently did nothing without one.
+       */
+      const inOrder = sorted.every((n, k) => k === 0 || n > sorted[k - 1]);
       const readsThree = d.topOf(fate, 3).length;
 
       /* ---- an order put back is an order kept ---- */
@@ -7896,6 +7909,90 @@ async function probes(page) {
         ["and with nobody else in the fight, no deck is read", alone.length, 0]
       ];
     });
+  });
+
+  /*
+   * **A deck with no order is given one, and Read did nothing without it.**
+   * **[FIXED 2026-12-01]**
+   *
+   * A deck's order is its `sort` values: `topOf` sorts by them, `moveTop` deals off the front of
+   * that order, and `reorderTop` -- a **Read** -- redeals the values the cards already hold. So a
+   * deck whose cards all hold the same value has no order, and in the live world **every deck did**:
+   * the hero's fate deck 1 distinct value across 20 cards, the skill deck 1 of 15, a creature's
+   * intents 1 of 11.
+   *
+   * Two shipped rules did nothing. **Read N** arranged nothing -- redealing one value over itself.
+   * And the **shuffle a new deck gets** was absent: with no order to sort by, `topOf` falls through
+   * to the collection, which is creation order, so the twenty faces came off in the sequence the
+   * content file writes them. `makeCards` shuffles a deck it CREATES and says why; `resync`
+   * rebuilds a deck's cards and did not -- and a world is created once and **resynced on every
+   * release**.
+   *
+   * **The dead state is planted rather than hoped for**, because by the time this probe runs the
+   * engine has already repaired the deck through an earlier draw -- which is the fix working, and
+   * is exactly why the state has to be rebuilt to measure it. Every sort is put back at the end.
+   *
+   * Four questions: that the state is reachable at all, that a Read does nothing in it, that the
+   * repair fixes it and leaves an ordered deck alone, and that a fate draw repairs it unasked --
+   * the last being the one that matters, because nothing else reaches a fate deck before its first
+   * twenty draws.
+   */
+  await probe("a deck with no order is given one", async () => {
+    await settle(page);
+    const out = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      const fate = LIVE.deckOf(hero, "fate");
+      const discard = LIVE.deckOf(hero, "fateDiscard");
+      if (!fate || !discard || fate.cards.size < 4) return { ready: false };
+
+      const was = [...fate.cards].map(c => ({ _id: c.id, sort: c.sort ?? 0 }));
+      const flatten = () => fate.updateEmbeddedDocuments("Card",
+        was.map(c => ({ _id: c._id, sort: 0 })));
+      const distinct = () => new Set(LIVE.available(fate).map(c => c.sort ?? 0)).size;
+
+      /* 1. the dead state, and what a Read does in it. */
+      await flatten();
+      const dead = distinct();
+      const pool = LIVE.topOf(fate, 3);
+      await LIVE.reorderTop(fate, [pool[2].id, pool[0].id, pool[1].id]);
+      const movedWhileDead = LIVE.topOf(fate, 1)[0]?.id === pool[2].id;
+
+      /* 2. the repair, and that it is a no-op on a deck that has an order. */
+      const repaired = await LIVE.orderDeck(fate);
+      const after = distinct();
+      const places = LIVE.available(fate).length;
+      const again = await LIVE.orderDeck(fate);
+
+      /* 3. and a Read sticks now. */
+      const pool2 = LIVE.topOf(fate, 3);
+      await LIVE.reorderTop(fate, [pool2[2].id, pool2[0].id, pool2[1].id]);
+      const movedNow = LIVE.topOf(fate, 1)[0]?.id === pool2[2].id;
+
+      /* 4. and the draw repairs it without being asked, which is the fate deck's only chance. */
+      await flatten();
+      const beforeDraw = distinct();
+      const drew = await LIVE.drawFate(hero, 0);
+      const afterDraw = distinct();
+      const back = (drew?.drawn ?? []).map(c => c.id).filter(id => discard.cards.get(id));
+      if (back.length) await LIVE.move(discard, fate, back);
+
+      await fate.updateEmbeddedDocuments("Card", was);
+      return { ready: true, dead, movedWhileDead, repaired, after, places, again, movedNow,
+        beforeDraw, afterDraw, held: fate.cards.size, wanted: was.length };
+    });
+    if (!out.ready) return [["the hero has a fate deck to read", false, true]];
+    return [
+      ["a deck can hold one sort value for all of it", out.dead, 1],
+      ["and a Read arranges nothing while it does", out.movedWhileDead, false],
+      ["the repair says it had to act", out.repaired, true],
+      ["and every card comes out with its own place in the order", out.after, out.places],
+      ["and it does nothing to a deck that already has one", out.again, false],
+      ["a Read sticks once the deck has an order", out.movedNow, true],
+      ["a fate draw repairs the order unasked",
+        `${out.beforeDraw} then ${out.afterDraw > 1 ? "an order" : out.afterDraw}`,
+        "1 then an order"],
+      ["and the deck is handed back as it was found", out.held, out.wanted]
+    ];
   });
 
   /*

@@ -131,6 +131,23 @@ async function resync(stack, tag, cards, art = "") {
   const ids = stack.cards.map(c => c.id);
   if (ids.length) await stack.deleteEmbeddedDocuments("Card", ids);
   await stack.createEmbeddedDocuments("Card", cards);
+  /*
+   * **And a rebuilt deck is shuffled, for the reason a new one is.**  **[FIXED 2026-12-01]**
+   *
+   * `makeCards` shuffles a deck it creates and its note says why: *an unshuffled deck would deal
+   * its twenty faces in the order this file wrote them -- the first draw of a new world always the
+   * same card.* This is the other door into the same room and it was missed, which matters more
+   * than the one that was covered: a world is CREATED once and **resynced on every release**, so
+   * every deck in every live world has been sitting in content order since the day this ran.
+   *
+   * Measured rather than argued: the hero's fate deck held 1 distinct `sort` value across 20
+   * cards, the skill deck 1 of 15, a creature's intents 1 of 11. A deck's order is its sorts, so
+   * those decks had no order -- `topOf` fell through to creation order and **Read N had nothing to
+   * arrange**. See `orderDeck`, which is the self-heal for the worlds already in that state.
+   */
+  if (stack.type === "deck" && stack.cards.size) {
+    await stack.shuffle({ chatNotification: false });
+  }
   await stack.setFlag("cardrpg", BUILT, want);
   resynced.rebuilt.push(tag);
   return stack;

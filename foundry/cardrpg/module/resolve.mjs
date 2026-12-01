@@ -26,8 +26,9 @@ import { squaresBetween, isAdjacent } from "./board.mjs";
 import { slateData } from "./setup.mjs";
 import {
   drawFate, deckOf, uprightCards, discardCards, cardName, addFateCards, moveRandom, move,
-  /* A Read is an order, so it needs the top of a stack and a way to put cards back in one. */
-  topOf, reorderTop,
+  /* A Read is an order, so it needs the top of a stack and a way to put cards back in one -- and
+   * a deck that HAS an order, which is what orderDeck repairs. */
+  topOf, reorderTop, orderDeck,
   /* A reaction is a card played, so it costs stamina (core-rules 8). */
   spendStamina,
   available,
@@ -3435,6 +3436,10 @@ async function pickDeck(found) {
  * error. A Read is not allowed to fail because the form was filled in oddly.
  */
 async function readOneDeck(actor, { stack, whose }, n) {
+  /* A Read arranges an order, so there has to BE one: a deck whose cards all share a sort has no
+   * top to look at and `reorderTop` would redeal one value over itself. See `orderDeck`, and the
+   * measurement that found this -- every deck in the live world held a single sort value. */
+  await orderDeck(stack);
   const seen = topOf(stack, n);
   if (!seen.length) {
     ui.notifications?.info(`${whose}'s fate deck has nothing left to read.`);

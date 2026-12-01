@@ -1532,6 +1532,38 @@ Like Foresee, Read is **worth a different amount every round**: worth most when 
 is about to act or an ally is about to spend a Spent card, and worth nothing when nobody with a stake
 in it draws before the deck reshuffles.
 
+> **[FOUND 2026-12-01, FIXED 2026-12-01] Read did nothing, and neither did the shuffle a new deck
+> gets.**
+>
+> A deck's order, in the engine, is the `sort` number on each card: the draw takes the lowest and a
+> Read redeals the numbers the cards it looked at already hold. **Measured in a running game: every
+> card in every deck held the same number.** The hero's fate deck had one distinct value across
+> twenty cards, the skill deck one across fifteen, a creature's intents one across eleven.
+>
+> So a deck had **no order at all**, and two rules were silently nothing:
+>
+> - **Read N arranged nothing.** Redealing one value over itself changes no order, so a player
+>   paying a card to put a good draw on top got the draw they would have got anyway. Measured
+>   directly: a named card moved to the front stayed where it was.
+> - **A deck dealt in the order the content file is written in.** With nothing to sort by, the draw
+>   fell through to the order the cards were created in — so the fate deck dealt its twenty faces
+>   in the same sequence in every world, until the first reshuffle put that right by accident.
+>
+> **One missing line, in the less obvious of two doors.** A deck is shuffled when it is *created*,
+> and the note saying why has been in the engine since 2026-11-22. A deck is also rebuilt whenever
+> the world picks up a content change — and that path never shuffled. A world is created once and
+> rebuilt on **every release**, so the door that was covered is the one that opens once.
+>
+> Both are fixed, and a deck that has somehow lost its order is given one the next time anything
+> draws from it, so a world already in this state repairs itself rather than needing to be rebuilt.
+>
+> **And the check that should have caught it passed the whole time.** A live probe asserted that the
+> three cards a Read looked at *come back in the deck's own order*, and what it actually tested was
+> that their numbers were **not decreasing** — which is true of three cards that all hold the same
+> number. One character, `>=` where it should have been `>`. Of all the lessons this project keeps
+> relearning, that is the oldest: a check that cannot tell the broken case from the working one is
+> not a check.
+
 ---
 
 ## 7. Conditions

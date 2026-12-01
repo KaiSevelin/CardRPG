@@ -7,7 +7,9 @@
 
 import { CARDRPG } from "../config.mjs";
 import {
-  allStacks, available, cardName, deckOf, move, moveRandom, moveTop, normalizeDeck
+  allStacks, available, cardName, deckOf, move, moveRandom, moveTop, normalizeDeck,
+  /* A draw off the top needs there to be a top: see orderDeck. */
+  orderDeck
 } from "./stacks.mjs";
 /* The face and the back a special fate card wears: the three built here used to wear neither. */
 import { backOf, fateArt } from "./art.mjs";
@@ -93,6 +95,19 @@ export async function drawFate(actor, value, mode = 0, { why = "" } = {}) {
   // Refill before drawing if the deck can't cover it, so a draw never comes up short.
   const need = mode === 0 ? 1 : 2;
   if (available(deck).length < need) await reshuffleFate(actor);
+  /*
+   * **And the deck has an order before anything is taken off the top of it.**
+   * **[FIXED 2026-12-01]**
+   *
+   * This draws off the top, and the top is the lowest `sort` -- so a deck whose cards all share
+   * one has no top, and dealt in creation order instead: the same twenty faces in the same
+   * sequence in every world, which is the defect `makeCards` shuffles a new deck to prevent. The
+   * fate deck is the one that reaches this first, because nothing else repairs it before a draw:
+   * `reshuffleFate` only runs when the deck is short, and that is twenty draws away.
+   *
+   * It is a no-op on any deck that has an order, which is every deck after the first repair.
+   */
+  await orderDeck(deck);
 
   /*
    * **Off the top, not at random.**  [FIXED 2026-11-22]
