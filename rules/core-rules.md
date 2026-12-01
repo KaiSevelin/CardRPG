@@ -3937,6 +3937,38 @@ Three properties are therefore enforced outright (`cover`, `trap`, and the zone'
 condition), two are measured and spent by a person (`difficult`, `impassable`), and the HUD's chip
 says which of the three a square is doing to you.
 
+#### Traps  **[BUILT 2026-12-01]**
+
+A square may be a **trap**. Whoever enters it sets it off.
+
+- **A trap is resisted with Agility or Shadow**, whichever the figure is better at: you got out of
+  the way, or you saw the trick. It is a **Normal** save (5), and the chat line names which approach
+  answered it.
+  - *Why those two.* Agility is the obvious one. **Shadow** is there because the Way of Shadow is
+    where traps are made — *Set* is the Trapmaker's card — and the people who set them are the
+    people who spot them. It is also the first saving throw in the game that **two** approaches can
+    answer, and the rule is the better of the two rather than a choice: a choice is a dialog in the
+    middle of somebody else's turn, and a sum would let two mediocre approaches beat one good one.
+- **Partial halves the damage**, rounded down, through the same band every other save uses.
+- **It springs whether or not it catches you**, which is what *the first to enter* means: you set it
+  off and jumped clear. A dodged one-time trap is still spent — otherwise a good save would leave
+  it armed for the next figure, and the card would be worth more against a nimble enemy than a
+  clumsy one.
+- **A trap springs once, unless it says it stays.** *Set* is *an adjacent square; **the first**
+  enemy to enter takes your Strike value*; *Spoil the Ground* is *one square within reach is a trap
+  now, **and stays** one*. A one-time trap clears the square; a persistent one keeps biting. A GM's
+  own region has a tick for it, on by default.
+- **The damage meets no armour**, which is true of every zone's damage and always was. What it meets
+  now is the saving throw.
+
+> **[FOUND 2026-12-01, FIXED 2026-12-01] *Stays* was a word with nothing behind it.** Both cards were
+> read the same way: springing deleted the zone, so *stays one* lasted exactly as long as *the first
+> enemy to enter*. One of the two words had to be wrong and it was the one the engine could not say.
+>
+> And a trap took its damage with **no draw and nothing to resist** — the only harm in the game
+> that could not be answered. Which also means the figures this document publishes for ground were
+> measured against a trap that always hit.
+
 > **[CLOSED 2026-11-16] The arrival hook never worked, and forced movement is what found it.**
 >
 > This note used to say that nothing in the live suite drove an arrival end to end and that a

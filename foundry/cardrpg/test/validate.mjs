@@ -16096,7 +16096,10 @@ check("the drop is a constant rather than a string in four places",
 const droppedSites = ["module/resolve.mjs", "module/combat.mjs"]
   .map(f => fs.readFileSync(path.join(root, f), "utf8"))
   .reduce((n, src) => n + (src.match(/reason: (?:dropped \? )?DROPPED/g) ?? []).length, 0);
-check("call sites that pass it", droppedSites, 3);
+/* 3 to 4 on 2026-12-01: a trap can drop you, and a figure dropped by a trap falls over exactly
+ * as one dropped by a blow, a tick or a dose does -- which is the whole reason this is a constant
+ * rather than a sentence typed at each place that means it. */
+check("call sites that pass it", droppedSites, 4);
 check("and nobody still writes the words",
   ["module/resolve.mjs", "module/combat.mjs"]
     .map(f => fs.readFileSync(path.join(root, f), "utf8"))
@@ -20457,11 +20460,109 @@ check("and what it used to buy",
     return Math.round(steps.reduce((a, b) => a + b, 0) / steps.length);
   })(), 21);
 
-/* The saving throw swings with the check, through the same two constants and not beside them. */
-check("a save reads the card at the same swing",
-  /\(used\?\.system\.value \?\? 0\) \* CHECK_SWING/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **The card's worth is computed once, and three things read it.**  **[CHANGED 2026-12-01]**
+ *
+ * The saving throw has always swung with the check, through the same two constants -- and the
+ * arithmetic was written out at each of the two sites. A trap's save was about to be the **third**,
+ * and this check is what stopped it: the pin below used to look for
+ * `(used?.system.value ?? 0) * CHECK_SWING` and a sister pin counted it at exactly two, which is
+ * the suite saying *two copies are what would drift* out loud.
+ *
+ * So `swingOf` is that line, once, and the count is of its readers. A fourth reader is welcome; a
+ * fourth copy fails here.
+ */
+check("the card's worth is computed in one place",
+  /export function swingOf\(used\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the check, the save and the trap all read it",
+  (resolveSource.match(/swingOf\(used\)/g) ?? []).length, 4);
+check("and nobody computes it by hand any more",
+  /\(used\?\.system\.value \?\? 0\) \* CHECK_SWING/
+    .test(resolveSource) ? "still there" : "gone", "gone");
 check("and uses the same band",
   /short <= -PARTIAL_FLOOR/.test(resolveSource) ? "yes" : "no", "yes");
+/* And the four results are read off `checkOutcome` by the trap rather than spelled a third time:
+ * the band lives in one function and two callers ask it. */
+check("the trap asks which of the four results it was",
+  /const outcome = checkOutcome\(result - dc, used\?\.system\?\.special \?\? ""\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+
+/* The ground layer, read here because this is where the pins that need it are and it had no
+ * shared handle -- the TDZ trap this file documents makes a handle above its use the wrong fix. */
+const groundSource = fs.readFileSync(path.join(root, "module/ground.mjs"), "utf8");
+
+/*
+ * **A trap is resisted, by either of two approaches.**  **[BUILT 2026-12-01]**
+ *
+ * It took the zone's damage with **no draw and nothing to resist** -- the only harm in the game
+ * that could not be answered. Agility is getting out of the way, Shadow is seeing it coming, and
+ * the Way of Shadow is where traps are made, so the people who set them are the people who spot
+ * them.
+ *
+ * **The better of the two, not a choice and not a sum.** A choice is a dialog in the middle of
+ * somebody else's turn; a sum would let two mediocre approaches beat one good one, which is not
+ * what *either of these will do* means. The pair is named once, in the engine, because the chat
+ * line and the rules both have to agree with it.
+ */
+check("the two approaches a trap is answered with",
+  /export const TRAP_RESISTS = \["agility", "shadow"\];/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and the save takes the better of them",
+  /const \{ approach, score \} = bestPassive\(actor, TRAP_RESISTS\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* Ties to the first named, so the order of the pair is the rule and not an accident of iteration. */
+check("and a tie goes to the one named first",
+  /if \(!best \|\| score > best\.score\) best = \{ approach, score \};/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And it springs whether or not it catches you**, which is what *the first to enter* means. A
+ * dodged one-time trap is still spent: the alternative leaves it armed for the next figure and
+ * makes the card worth more against a nimble enemy than a clumsy one.
+ */
+check("a one-time trap is spent even by a figure that dodged it",
+  /if \(ground\.once !== false\) await clearZone\(scene, region\.id\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **And springing moved to this file, because springing is a saving throw now.**
+ * **[SPLIT 2026-12-01]**
+ *
+ * A save needs the passive scores and the fate deck, and the resolver already imports ground
+ * (`groundFor`) -- so the work moved up rather than the dependency turning round. Ground says which
+ * squares are trapped and how to take one off the map; this file says what walking into one costs.
+ *
+ * Pinned from both ends, because a cycle is the thing that would be tempting: the ground layer
+ * must not reach back for the resolver, and it is the only module in the engine that the resolver
+ * imports and that imports nothing of the engine but the config.
+ */
+check("the trap is sprung where the saving throws are",
+  /export async function springTraps\(actor, point\) \{/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and the ground layer only says where they are",
+  /export function trapsAt\(scene, point\) \{/.test(groundSource) ? "yes" : "no", "yes");
+check("and it does not reach back for the resolver",
+  /from "\.\/resolve\.mjs"/.test(groundSource) ? "it does" : "it does not", "it does not");
+
+/*
+ * **A trap either springs once or stays a trap.**  **[BUILT 2026-12-01]** Two cards place one and
+ * they say opposite things: *the **first** enemy to enter* against *a trap now, **and stays** one*.
+ * Springing deleted the zone either way, so one of the two words was a lie.
+ */
+check("the step schema says which kind of trap it is",
+  /once: new fields\.BooleanField\(\{ required: false, initial: true \}\)/
+    .test(cardsSource) ? "yes" : "no", "yes");
+check("and one card in the catalogue is the persistent one", content.INTENTS
+  .filter(c => (c.sequence ?? []).some(st => st.ground?.once === false))
+  .map(c => c.name).join(", "), "Spoil the Ground");
+/* And a GM's own region has the tick, so the one dial has two writers rather than one. */
+check("and a GM's region carries the same dial",
+  /const once = !!box\.querySelector\("input\[data-ground-once\]"\)\?\.checked;/
+    .test(groundSource) ? "yes" : "no", "yes");
+/* The rules carry it, in the section that owns the ground. */
+check("core-rules gives traps a section of their own",
+  /#### Traps {2}\*\*\[BUILT 2026-12-01\]\*\*/.test(coreRules) ? "yes" : "no", "yes");
+check("and says which two approaches answer one",
+  /\*\*A trap is resisted with Agility or Shadow\*\*/.test(coreRules) ? "yes" : "no", "yes");
 
 /*
  * **And a save reads what the target is carrying.**  **[BUILT 2026-12-01]**
@@ -23780,7 +23881,10 @@ readFiles.set("decksSource", decksSource);
  * needs it sits above the shared handle -- the TDZ trap this file documents. */
 /* 92 to 93 the same day: `prepCaveat` is sim/analysis-2026-11-28.md, held here so that the caveat
  * on an UNMEASURED dial has to keep the shape of the measurement behind it. */
-check("files this suite greps by name", readFiles.size, 93);
+/* 93 to 94, same day: `groundSource` is module/ground.mjs, read where the trap pins are. The
+ * resolver sprang traps from that file until springing became a saving throw, and the pin that
+ * matters most is the one that says ground does NOT reach back for the resolver. */
+check("files this suite greps by name", readFiles.size, 94);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -23951,6 +24055,10 @@ const absentGreps = [
   /* One dialog asks for the cards a Strain costs, and the tray's copy went with it: a spell
    * pays the same cards a card half does, and two copies would be two sets of rules. */
   String.raw`and initiative stays out of it :: cardrpgFateDrawn`,
+  /* The resolver imports ground and ground imports nothing of the engine but the config, which is
+   * what let springing move up to where the saving throws are without a cycle. The deck layer has
+   * the same entry under its own name, two screens down. */
+  String.raw`and it does not reach back for the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`and it is no longer measured off the screen :: querySelectorAll\("\.cr-hud__decks--left \.cr-pile"\)\.length`,
   String.raw`and it no longer counts the payable cards itself :: const payable = \(hand\?\.cards\.contents \?\? \[\]\)`,
   String.raw`and it reads the rule rather than naming the timings :: case "(outOfCombat|beforeFight)"`,
@@ -23972,6 +24080,9 @@ const absentGreps = [
   String.raw`and no table offers a Swedish column :: \| Swedish \|`,
   /* The range display measures and refuses nothing: there is no line to find, which is the
    * only shape this rule can be checked in. */
+  /* The card's worth is `swingOf` now, read by the check, the save and a trap. It was written out
+   * at two sites and a third was being added, which is what the count beside this caught. */
+  String.raw`and nobody computes it by hand any more :: \(used\?\.system\.value \?\? 0\) \* CHECK_SWING`,
   /* The gate settles before every probe now, so a settle as a probe's FIRST statement is a probe
    * that has forgotten -- and the nineteen that never settled at all are the fortnight of flakes
    * this closed. The three that remain settle in the middle of their own work. */
@@ -24091,7 +24202,11 @@ const absentGreps = [
  * caveat is a one-sided band rather than a floor with an "up to" in it. */
 /* 103 to 104 on 2026-12-01: the probe gate settles before every probe, so a settle as a
  * probe's first statement is one that has forgotten the gate does it. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 104);
+/* 104 to 105 on 2026-12-01: the card's worth is computed in one place, so the line that
+ * computed it by hand is gone from both sites that had it. */
+/* 105 to 106 on 2026-12-01: springing a trap moved to the resolver, and the ground layer not
+ * reaching back for it is the invariant that made the move safe. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 106);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

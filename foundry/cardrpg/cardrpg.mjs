@@ -17,7 +17,7 @@ import {
 import { endTransformation, payToPrepare, resolveCleansing } from "./module/resolve.mjs";
 import { CardRPGCombat, registerCombatHooks } from "./module/combat.mjs";
 import { CardRPGTray, registerTrayHooks } from "./module/tray.mjs";
-import { registerGroundHooks, imposeGround, springTraps } from "./module/ground.mjs";
+import { registerGroundHooks, imposeGround } from "./module/ground.mjs";
 /* The reachable squares come off the board when the board changes under them; see board.mjs. */
 import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
@@ -26,7 +26,11 @@ import { registerTableBoard } from "./module/table.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
 import * as decks from "./module/decks.mjs";
-import { answerArrival, answerWatch, watches } from "./module/resolve.mjs";
+import {
+  answerArrival, answerWatch, watches,
+  /* Springing a trap is a saving throw, so it lives where the saving throws do. */
+  springTraps
+} from "./module/resolve.mjs";
 /* The graph is assembled at runtime from core content plus whatever the world has added. */
 import {
   rebuildGraph, repairCharacters, repairCharactersMenu

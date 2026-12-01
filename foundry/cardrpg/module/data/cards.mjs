@@ -147,7 +147,19 @@ export function stepField() {
       effects: new fields.ArrayField(new fields.StringField({
         choices: Object.keys(CARDRPG.groundEffects)
       })),
-      damage: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null })
+      damage: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+      /*
+       * **Whether a trap springs once or stays a trap.**  **[BUILT 2026-12-01]**
+       *
+       * The two cards that place one say opposite things and the engine read them the same way.
+       * *Set* is *an adjacent square; **the first** enemy to enter takes your Strike value*, and
+       * *Spoil the Ground* is *one square within reach is a trap now, **and stays** one*. Springing
+       * deleted the zone either way, so *stays* was a word with nothing behind it.
+       *
+       * `true` by default, because that is what a trap usually is and what every zone in the game
+       * already was -- so the only card that moves is the one whose own text asked to.
+       */
+      once: new fields.BooleanField({ required: false, initial: true })
     }),
     /*
      * **Who this step is for**, which twenty-nine steps carried in prose.

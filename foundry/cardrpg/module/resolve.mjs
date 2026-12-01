@@ -20,8 +20,10 @@ import {
   INJURIES
 } from "./content.mjs";
 import { expandRoster } from "./monsters.mjs";
-/* Ground phase 1: a square can declare cover, the way a token already could. */
-import { groundFor } from "./ground.mjs";
+/* Ground phase 1: a square can declare cover, the way a token already could. Phase 4: a trap is
+ * a saving throw, so what walking into one COSTS is this file's business -- ground says which
+ * squares are trapped and how to take one off the map. */
+import { groundFor, trapsAt, clearZone } from "./ground.mjs";
 import { squaresBetween, isAdjacent } from "./board.mjs";
 import { slateData } from "./setup.mjs";
 import {
@@ -4775,6 +4777,23 @@ export const SKILL_FLOOR = 2;
  */
 export const PARTIAL_FLOOR = -4;
 
+/**
+ * **What the drawn card is worth to a check or a save.**  **[BUILT 2026-12-01]**
+ *
+ * `(value ?? 0) * CHECK_SWING`, and nought for a Critical or a Miss because those are decided by
+ * the band rather than by arithmetic. Written out in two places and about to be written in a
+ * third, which is the moment the suite refused it: *the four results are written twice, which is
+ * why they are constants* -- and a constant read in three places by hand is the shape this file
+ * has notes about under four different names.
+ *
+ * It takes the card rather than the two fields, so a caller cannot read the special for one purpose
+ * and the value for another.
+ */
+export function swingOf(used) {
+  const special = used?.system?.special ?? "";
+  return special ? 0 : (used?.system?.value ?? 0) * CHECK_SWING;
+}
+
 export function checkOutcome(margin, special = "") {
   if (special === "crit") return "critical";
   if (special === "miss") return "fail";
@@ -4945,7 +4964,7 @@ export async function resolveCheck(actor, {
   /* Spent by the check it was claimed for, the same way an attack spends it. */
   await clearEdge(actor);
   const special = used?.system?.special ?? "";
-  const swing = special ? 0 : (used?.system?.value ?? 0) * CHECK_SWING;
+  const swing = swingOf(used);
   const result = before + swing;
   const margin = result - dc;
 
@@ -5121,6 +5140,116 @@ export function passiveScore(actor, approach) {
 }
 
 /**
+ * **The better of two approaches, and which one it was.**  **[BUILT 2026-12-01]**
+ *
+ * A saving throw against a trap may be answered with **Agility or Shadow** -- you got out of the
+ * way, or you saw the trick -- and nothing in the engine could ask a question that way: every save
+ * named one approach and read it.
+ *
+ * The better of the two, not a choice and not a sum. A choice is a dialog in the middle of somebody
+ * else's turn, and a sum would make two mediocre approaches beat one good one, which is not what
+ * *either of these will do* means.
+ *
+ * **Ties go to the first named**, so the card's own order decides -- and the line says which
+ * answered, because *resisted with Shadow 5* is the sentence a player wants and *resisted with 5*
+ * is not.
+ */
+export function bestPassive(actor, approaches = []) {
+  let best = null;
+  for (const approach of approaches) {
+    const score = passiveScore(actor, approach);
+    if (!best || score > best.score) best = { approach, score };
+  }
+  return best ?? { approach: "", score: 0 };
+}
+
+/**
+ * **The two approaches a trap is answered with.**  [RULED 2026-12-01]
+ *
+ * Agility is getting out of the way and Shadow is seeing it coming, and the Way of Shadow is where
+ * traps are made -- so the people who set them are the people who spot them. Named once because the
+ * engine, the chat line and the rules all have to agree about it.
+ */
+export const TRAP_RESISTS = ["agility", "shadow"];
+
+/**
+ * **Walking into a trap.**  **[CHANGED 2026-12-01]**
+ *
+ * It used to take the zone's damage off and delete the region, with no draw and nothing to resist.
+ * Two rules were missing from that, and both of them were written on the cards:
+ *
+ * - **A trap is resisted**, with Agility or Shadow, whichever the figure is better at. A Partial
+ *   halves the damage -- the same band and the same constants as every other save, because a
+ *   fourth copy of the four results is what this file has notes about.
+ * - **A trap does not always spring once.** *Set* is *the first enemy to enter* and *Spoil the
+ *   Ground* is *a trap now, **and stays** one*: the zone's `once` says which, and only a one-time
+ *   trap is taken off the map.
+ *
+ * **It springs whether or not it catches you**, which is what *the first to enter* means: you set
+ * it off and jumped clear. So a dodged one-time trap is still spent -- otherwise a good save would
+ * leave the trap armed for the next figure, and the card would be worth more against a nimble enemy
+ * than a clumsy one.
+ *
+ * The damage meets no armour and that is unchanged: a zone's damage never has. What it meets now is
+ * a saving throw, which is the thing it never had.
+ */
+export async function springTraps(actor, point) {
+  const scene = actor?.getActiveTokens?.()[0]?.scene ?? canvas?.scene;
+  if (!scene || !actor) return [];
+  const traps = trapsAt(scene, point ?? actor.getActiveTokens?.()[0]?.center);
+  if (!traps.length) return [];
+
+  const sprung = [];
+  for (const { region, ground } of traps) {
+    const hurt = Math.max(0, ground.damage ?? 0);
+    const dc = CARDRPG.difficulties.normal;
+    const { approach, score } = bestPassive(actor, TRAP_RESISTS);
+    const { used } = await drawFate(actor, score, 0, { why: "a trap" });
+    /*
+     * **Through the two readers every other save goes through**, which is the whole reason they
+     * exist: `swingOf` for what the card is worth and `checkOutcome` for which of the four results
+     * that is. A third copy of either was what this change first tried to write, and the suite
+     * stopped it -- *the four results are written twice, which is why they are constants*.
+     */
+    const result = score + swingOf(used);
+    const outcome = checkOutcome(result - dc, used?.system?.special ?? "");
+    const clear = outcome === "critical" || outcome === "success";
+    const partial = outcome === "partial";
+    const dealt = clear ? 0 : (partial ? Math.floor(hurt / 2) : hurt);
+
+    if (dealt > 0) {
+      /* `was` and not `before`: a pin asks the check-and-save region of this file whether it
+       * clamps a TOTAL at nought, and it has already been tripped once by a local of that name
+       * clamping Health -- which is a different number and must be clamped. */
+      const was = actor.system.health?.value ?? 0;
+      await actor.update({ "system.health.value": Math.max(0, was - dealt) });
+      /* A trap that drops you is still a drop (core-rules 8), the same as a tick or a dose. */
+      if (was - dealt <= 0) await resolveWound(actor, { reason: DROPPED });
+    }
+
+    const named = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
+    const says = clear ? "and is clear of it"
+      : partial ? `and takes <strong>${dealt}</strong>, half of it`
+        : `and takes <strong>${dealt}</strong>`;
+    const stays = ground.once === false
+      ? "The square is still a trap."
+      : "The square is clear now.";
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> walks into `
+        + `${ground.by ? `<strong>${ground.by}</strong>'s trap` : "a trap"}`
+        + `${hurt > 0 ? "" : ", and it springs"}.</p>`
+        + `<p>Resists with ${named} ${score}`
+        + `${used ? ` ${used.system.label ?? ""}` : ""} = ${result} against ${dc}: `
+        + `${says}.</p><p class="cr-note">${stays}</p></div>`
+    });
+    if (ground.once !== false) await clearZone(scene, region.id);
+    sprung.push(region.id);
+  }
+  return sprung;
+}
+
+/**
  * Put a condition on a target (core-rules 7).
  *
  * How it lands depends on whether the condition IS the action or rides on one:
@@ -5209,7 +5338,8 @@ export async function resolveCondition(actor, { step, target }) {
       { why: `saving throw: ${label(key)}` });
     const miss = used?.system.special === "miss";
     const crit = used?.system.special === "crit";
-    const result = score + (miss || crit ? 0 : (used?.system.value ?? 0) * CHECK_SWING);
+    /* Through `swingOf`, which is the one place the card's worth is computed. */
+    const result = score + swingOf(used);
     const short = dc - result;
 
     if (crit || (!miss && short <= 0)) landed = null;

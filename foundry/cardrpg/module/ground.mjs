@@ -183,7 +183,10 @@ export function squaresFor(scene, { shape, origin, radius = 1 }) {
  * which two of the eight ask for, and the fight ending takes those.
  */
 export async function layGround(scene, { shape, effects, damage = null, condition = "",
-  intensity = null, origin = null, radius = 1, until = null, by = "", name = "" } = {}) {
+  intensity = null, origin = null, radius = 1, until = null, by = "", name = "",
+  /* **Whether a trap here springs once.** See the step schema: *Set* says *the first* enemy and
+   * *Spoil the Ground* says it *stays* one, and this is that difference. */
+  once = true } = {}) {
   if (!scene || !shape) return null;
   const { rects, placed } = squaresFor(scene, { shape, origin, radius });
   if (!placed || !rects.length) return null;
@@ -192,7 +195,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
     shapes: rects,
     color: CARDRPG.groundColor ?? "#5a7d9a",
     flags: { cardrpg: { [FLAG]: {
-      effects: [...(effects ?? [])], damage, condition, intensity, until, by,
+      effects: [...(effects ?? [])], damage, condition, intensity, until, by, once: !!once,
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
        *
@@ -216,7 +219,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
  * region config is Foundry's own application and this is a guest in it, so the less of its
  * lifecycle this depends on the better.
  */
-export async function setGround(region, { effects = [], damage = null } = {}) {
+export async function setGround(region, { effects = [], damage = null, once = true } = {}) {
   if (!region) return null;
   const keep = region.getFlag?.("cardrpg", FLAG) ?? {};
   const live = effects.filter(key => key in CARDRPG.groundEffects);
@@ -228,6 +231,8 @@ export async function setGround(region, { effects = [], damage = null } = {}) {
     ...keep,
     effects: live,
     damage: damage || null,
+    /* A GM's trap may stay a trap: a spike pit is not spent on the first man into it. */
+    once: !!once,
     /* A GM's ground is the map's, not the fight's. See `layGround`. */
     fromCard: false,
     until: keep.until ?? null
@@ -316,45 +321,26 @@ async function syncCrossing(region, ground) {
 }
 
 /**
- * **A trap springs once and is gone**, which is the whole of what a trap is.
+ * **The traps at a point**, and nothing about what one costs.  **[SPLIT 2026-12-01]**
  *
- * *Set* is *an adjacent square; the first enemy to enter takes your Strike value* and *Spoil the
- * Ground* is *one square within reach is a trap now, and stays one*. **The first** is the load
- * bearing word in one and **stays** is in the other, so springing is what removes the zone and a
- * zone that is not sprung is still there next round.
- *
- * What it costs is the zone's `damage` when it carries one, and otherwise the table's -- *your
- * Strike value* depends on what the setter had in hand when they set it, which is a question this
- * does not pretend to answer. What it does instead is say loudly that the trap went off and whose
- * it was, which is the part nobody at the table can reconstruct afterwards.
+ * This file used to spring them as well, and springing now means a **saving throw** -- which needs
+ * the passive scores and the fate deck, and those live in the resolver. The resolver already
+ * imports this module (`groundFor`), so the work moved up rather than the dependency turning
+ * round: ground says which squares are trapped and how to clear one, and `springTraps` in
+ * resolve.mjs says what walking into one costs.
  */
-export async function springTraps(actor, point) {
-  const scene = actor?.getActiveTokens?.()[0]?.scene ?? canvas?.scene;
-  if (!scene || !actor) return [];
-  const here = groundAt(scene, point ?? actor.getActiveTokens?.()[0]?.center);
-  const traps = here.zones.filter(({ ground }) => (ground.effects ?? []).includes("trap"));
-  if (!traps.length) return [];
+export function trapsAt(scene, point) {
+  if (!scene || !point) return [];
+  return groundAt(scene, point).zones
+    .filter(({ ground }) => (ground.effects ?? []).includes("trap"));
+}
 
-  const sprung = [];
-  for (const { region, ground } of traps) {
-    const hurt = Math.max(0, ground.damage ?? 0);
-    if (hurt > 0) {
-      const before = actor.system.health?.value ?? 0;
-      await actor.update({ "system.health.value": Math.max(0, before - hurt) });
-    }
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> walks into `
-        + `${ground.by ? `<strong>${ground.by}</strong>'s trap` : "a trap"}`
-        + (hurt > 0 ? `: <strong>${hurt}</strong> damage.` : ", and it springs.")
-        + ` The square is clear now.</p></div>`
-    });
-    if (scene.regions?.has?.(region.id) ?? true) {
-      await scene.deleteEmbeddedDocuments("Region", [region.id]);
-    }
-    sprung.push(region.id);
-  }
-  return sprung;
+/** Take a zone off the map, which is what springing a one-time trap does. */
+export async function clearZone(scene, regionId) {
+  if (!scene || !regionId) return false;
+  if (!(scene.regions?.has?.(regionId) ?? true)) return false;
+  await scene.deleteEmbeddedDocuments("Region", [regionId]);
+  return true;
 }
 
 /**
@@ -452,6 +438,15 @@ export function registerGroundHooks() {
       + `<input type="number" min="0" step="1" data-ground-damage `
       + `value="${Number(current.damage ?? 0) || 0}"> `
       + `${game.i18n.localize("CARDRPG.Ground.Damage")}</label>`
+      /* **A trap may stay a trap.** A spike pit is not spent on the first man into it, and a GM who
+       * draws one should not have to re-draw it every time somebody falls in. Ticked ON by default
+       * because that is what a trap usually is -- and what every zone in the game was until
+       * today. */
+      + `<label class="cr-ground__row" `
+      + `data-tooltip="${game.i18n.localize("CARDRPG.Ground.OnceHint")}">`
+      + `<input type="checkbox" data-ground-once`
+      + `${current.once === false ? "" : " checked"}> `
+      + `${game.i18n.localize("CARDRPG.Ground.Once")}</label>`
       + `<p class="notes">${game.i18n.localize("CARDRPG.Ground.Hint")}</p>`;
 
     const host = root.querySelector('[data-application-part="appearance"]')
@@ -462,7 +457,8 @@ export function registerGroundHooks() {
       const effects = [...box.querySelectorAll("input[data-ground]")]
         .filter(input => input.checked).map(input => input.dataset.ground);
       const damage = Number(box.querySelector("input[data-ground-damage]")?.value ?? 0) || 0;
-      await setGround(region, { effects, damage });
+      const once = !!box.querySelector("input[data-ground-once]")?.checked;
+      await setGround(region, { effects, damage, once });
     });
   });
 }

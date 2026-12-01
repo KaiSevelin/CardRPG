@@ -6789,13 +6789,39 @@ async function probes(page) {
       const armed = g.zonesOn(scene).length;
 
       /* The ground takes hold first, then the trap goes off: *Set* both slows and springs, and
-       * springing is what deletes the zone. */
+       * springing is what deletes the zone.
+       *
+       * **Through the resolver, because springing is a saving throw now.**  [MOVED 2026-12-01]
+       * `g.springTraps` was this file's own entry point into the ground layer; a trap makes a save
+       * with Agility or Shadow, and a save needs the passive scores and the fate deck. */
       await g.imposeGround(victim);
       const slowed = (tok.actor.system.conditions ?? []).some(c => c.key === "slowed");
-      await g.springTraps(victim, centre);
+      const said = [...game.messages].map(m => m.id);
+      await LIVE.springTraps(victim, centre);
       const after = tok.actor.system.health.value;
+      const line = [...game.messages].reverse()
+        .find(m => !said.includes(m.id))?.content ?? "";
       const stillArmed = g.zonesOn(scene).length;
-      const twice = await g.springTraps(victim, centre);
+      const twice = await LIVE.springTraps(victim, centre);
+
+      /*
+       * **And a trap that says it stays.**  [BUILT 2026-12-01] *Spoil the Ground* is *a trap now,
+       * and stays one*, which the engine could not say until `once` existed -- so this lays one and
+       * springs it twice. Both springs are real: what is asserted is that the zone is still there
+       * afterwards, not what either save did.
+       */
+      const [tok2] = await scene.createEmbeddedDocuments("Token",
+        [(await npc.getTokenDocument({ x: 1200, y: 1600 })).toObject()]);
+      const centre2 = tok2.object?.center ?? { x: tok2.x + grid / 2, y: tok2.y + grid / 2 };
+      await g.layGround(scene, {
+        shape: "adjacent", effects: ["trap"], damage: 1, origin: centre2, radius: 0,
+        by: "The Spoiler", once: false
+      });
+      const armedAgain = g.zonesOn(scene).length;
+      await LIVE.springTraps(tok2.actor, centre2);
+      const afterFirst = g.zonesOn(scene).length;
+      const sprungTwice = (await LIVE.springTraps(tok2.actor, centre2)).length;
+      await tok2.delete();
 
       await tok.update({ "system.health.value": was }).catch(() => {});
       await tok.delete();
@@ -6813,9 +6839,24 @@ async function probes(page) {
         ["unticking it takes the cost off again", left, 0],
         ["a trap is armed", armed, 1],
         ["the ground slows them before it springs", slowed, true],
-        ["springing it costs what it carries", was - after, 3],
+        /*
+         * **What it costs is a saving throw, so the row is the band and not the number.**
+         * **[CHANGED 2026-12-01]** This read *springing it costs what it carries: 3*, which was
+         * true of a trap that could not be resisted. A trap is answered with Agility or Shadow
+         * now, so the damage is 3 on a fail, 1 on a Partial (half, rounded down) and 0 on a save
+         * -- and which of those happens is a fate draw. All three are correct outcomes; what must
+         * hold is that it is one of them.
+         */
+        ["springing it costs what it carries, or less", [0, 1, 3].includes(was - after), true],
+        /* And the line says which approach answered, which is the half a player reads. */
+        ["and the line names the approach that answered",
+          /Resists with (Agility|Shadow)/.test(line) ? "yes" : "no", "yes"],
         ["and the square is clear afterwards", stillArmed, 0],
-        ["so there is nothing left to spring twice", twice.length, 0]
+        ["so there is nothing left to spring twice", twice.length, 0],
+        /* The other kind: *Spoil the Ground* says a square stays a trap, and now it can. */
+        ["a trap that says it stays is armed", armedAgain, 1],
+        ["and is still armed after it springs", afterFirst, 1],
+        ["and springs again for the next figure", sprungTwice, 1]
       ];
     });
   });

@@ -128,6 +128,12 @@
     </label>
     <label>Damage a turn <input type="number" name="{{path}}.ground.damage"
                                 value="{{step.ground.damage}}" min="0"></label>
+    {{!-- Whether a trap on this ground springs once. Ticked is the usual trap; unticked is
+          *Spoil the Ground*, which says a square "stays" a trap. --}}
+    <label data-tooltip="Ticked: the square clears after the first figure sets it off. Unticked: it stays a trap.">
+      <input type="checkbox" name="{{path}}.ground.once" {{#if step.ground.once}}checked{{/if}}>
+      springs once
+    </label>
   </div>
 
   <div class="cr-step__row cr-step__row--wrap">

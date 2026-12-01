@@ -144,9 +144,22 @@ export const INTENTS = [
     sequence: [{ verb: "move" }, { verb: "strike", ignoresBlock: true }]
   },
   {
+    /*
+     * **`once: false`, which is the word *stays* finally doing something.**  **[FIXED 2026-12-01]**
+     *
+     * This card and *Set* say opposite things and the engine read them the same way: springing
+     * deleted the zone, so *a trap now, **and stays** one* was a trap that lasted exactly as long
+     * as *the **first** enemy to enter*. One of the two words was a lie and it was this one.
+     *
+     * It is the only persistent trap in the catalogue, which is right: a creature spending a whole
+     * turn on a square that keeps biting is the trade, and *Set* is a player card that buys a
+     * single ambush.
+     */
     name: "Spoil the Ground", needs: ["wits"],
     text: "Nothing at anybody: one square within reach is a trap now, and stays one.",
-    sequence: [{ verb: "ready", ground: { shape: "square", effects: ["trap"] } }]
+    sequence: [{
+      verb: "ready", ground: { shape: "square", effects: ["trap"], once: false }
+    }]
   },
 
   /* --- reach and distance --------------------------------------------------------------------- */

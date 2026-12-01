@@ -504,7 +504,8 @@
               "shape": "square",
               "effects": [
                 "trap"
-              ]
+              ],
+              "once": false
             }
           }
         ],
