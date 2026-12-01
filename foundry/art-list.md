@@ -736,7 +736,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Second Heartbeat** | strength 3 · Spent: play a second primary this turn · costs 4 Health | `spells/mind/the-second-heartbeat.webp` |
 | ✓ | **The Shadow Road** | strength 4 · area 1 you and every ally within 1 teleport to any shadowed square on the map | `spells/mind/the-shadow-road.webp` |
 | ✓ | **The Shared Cup** | strength 4 · Cast aimed 3 Poisoned 1 (3) · costs 4 skill cards set aside | `spells/mind/the-shared-cup.webp` |
-| ✓ | **The Shut Mouth** | strength 2 · Cast range 3 Silenced (1) | `spells/mind/the-shut-mouth.webp` |
+| ✓ | **The Shut Mouth** | strength 2 · Cast range 3 Silenced (2) | `spells/mind/the-shut-mouth.webp` |
 | ✓ | **The Small Pact** | strength 1 · the god grants the favour written on your pact | `spells/mind/the-small-pact.webp` |
 | ✓ | **The Sphere Entire** | strength 4 · range 3 area 5 of your element | `spells/mind/the-sphere-entire.webp` |
 | ✓ | **The Standing Flood** | strength 3 · range 3 area 3 Wet (2) deep water: and its Move is halved | `spells/mind/the-standing-flood.webp` |

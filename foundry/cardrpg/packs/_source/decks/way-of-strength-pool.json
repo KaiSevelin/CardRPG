@@ -195,6 +195,7 @@
             "duration": 1,
             "resist": "agility",
             "dc": 5,
+            "lesser": "offBalance",
             "when": {
               "needs": "offBalance",
               "dc": 9
@@ -602,7 +603,8 @@
             "condition": "disarmed",
             "duration": 1,
             "resist": "might",
-            "dc": 5
+            "dc": 5,
+            "lesser": "offBalance"
           }
         ],
         "secondary": [

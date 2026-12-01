@@ -1639,12 +1639,44 @@ or Slowed (1) on a partial.*
   save would have. A card that prints only a name, with no number beside it, still gives the lesser
   condition for as long as the greater one would have lasted.
 - **A one-round condition has no Partial unless it names one.** Half of one round is none, so the
-  middle band of the table — a band four wide — resolves like a clean success. That is worth
-  knowing before authoring: of the 27 saves in the catalogue, 25 carry a condition, and **15 of
-  those 25 last one round** — so the Partial is inert for all fifteen until a lesser condition is
-  printed on them. The tray says so on the step, so a GM reading a card can see which of the four
-  results it really has. *Bear It Down* — Grappled (2), or Slowed (1) — is the first card to
-  print one.
+  middle band of the table — a band four wide — resolves like a clean success. The tray says so
+  on the step, so a GM reading a card can see which of the four results it really has.
+
+**What a Partial is worth, and how often.**  **[MEASURED 2026-12-01]** Against the real fate spread,
+at a swing of 2:
+
+| | saved | **partial** | fail |
+|---|---|---|---|
+| passive 2 against Normal 5 — a player's card on an ordinary creature | 10% | **60%** | 30% |
+| passive 5 against Hard 7 — a creature's card on a hero | 30% | **60%** | 10% |
+| passive 5 against Normal 5 | 70% | **25%** | 5% |
+
+**The Partial is the most likely single outcome of a saving throw in this game.** So a card whose
+Partial pays nothing is a card that does nothing about six times in ten when it would otherwise have
+done something, which is most of why these were worth fixing rather than noting.
+
+**And which opening a Partial pays.**  **[RULED 2026-12-01]** An opening is the rung below a
+condition: never resisted, nothing on its own, and the payoff card reads it — which is the whole
+reason §7 lets a setup be cheap. Which one is not a free choice:
+
+- **The one the card already reads**, where it reads one, so a half-landed card sets up its own next
+  swing. *Sweep the Leg* and Off Balance, *Pin the Shadow* and Marked, *Frost* and Wet — a frost
+  that did not hold is water, and the next Frost or Lightning reads it.
+- **Otherwise, follow the readers.** **Marked** for the social conditions (Dazed, Compelled), whose
+  three payoff cards are all Shade; **Off Balance** for the physical ones (Prone, Disarmed, Stunned),
+  whose three are all Strength. A setup lands where the deck that caused it can spend it.
+- **Never an opening nothing reads.** An opening with no payoff card is worth exactly nothing, so
+  handing one out as a Partial is a result that only looks like it paid. **Judged** is that opening
+  today: two cards set it and nothing reads it. The suite counts the readers and refuses a Partial
+  that pays into a zero.
+- **It is not free value, and that is measured.** Off Balance zeroes Block and **no creature in the
+  roster has any** (0 of 75), so a lesser opening pays through a payoff card rather than by itself.
+
+Ten cards were given one on 2026-12-01 — nine an opening, and *The Shut Mouth* a second round to
+halve, because nothing is a lesser Silenced. **Five saves still pay nothing on a Partial**: four of
+them (*Roar*, *Play to the Crowd*, *Grave Chill*, *The Driven Out*) are waiting on engine work they
+already name, and **Heckle** is deliberate — Heckled is itself the bottom rung, so there is no
+lesser version of it, and its text says *until your next turn*.
 
 **Which approach resists** is the author's choice and should follow what the thing actually does:
 

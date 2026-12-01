@@ -232,6 +232,10 @@ export const FORMULAS = [
     effect: {
       verb: "cast", range: 4,
       condition: "stunned", duration: 1, resist: "lore", dc: 7,
+      /* The jolt that rocked them without locking them. Off Balance rather than Wet -- the card
+       * READS Wet, and a bolt of lightning does not leave water behind. See Taunt for why a
+       * Partial pays an opening at all. */
+      lesser: "offBalance",
       when: { needs: "wet", mod: 2, dc: 9 }
     }
   },
@@ -242,6 +246,11 @@ export const FORMULAS = [
     effect: {
       range: 3,
       condition: "slowed", duration: 1, resist: "agility", dc: 5,
+      /* **Wet, which is exactly what ice that did not hold is.** The card's own combo clause reads
+       * Wet, so a Frost that half-landed sets up the next Frost -- or the Lightning beside it in
+       * the same school, which reads Wet for +2 and a Heroic save. The one pick in this pass whose
+       * payoff is in the caster's own hand. */
+      lesser: "wet",
       when: { needs: "wet", dc: 9 }
     }
   },

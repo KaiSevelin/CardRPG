@@ -359,7 +359,12 @@ export const FAITH_POOL = [
      * greys the half out. The card described a built mechanic in prose for as long as it existed. */
     needs: [],
     description: "<p>One enemy spends its secondary this round doing nothing.</p>",
-    effect: { range: 3, condition: "dazed", duration: 1, resist: "presence", dc: 7 }
+    /* Marked on a Partial, as the other three Dazed cards take it. Not a longer Dazed: the
+     * description says *this round*, and a duration this card does not print is a rule the player
+     * cannot read off it. */
+    effect: {
+      range: 3, condition: "dazed", duration: 1, resist: "presence", dc: 7, lesser: "marked"
+    }
   },
   {
     /* **The distance is measured now and the repetition is not.**  [FIXED 2026-11-22]

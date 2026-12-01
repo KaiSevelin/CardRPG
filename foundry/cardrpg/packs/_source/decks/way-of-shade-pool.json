@@ -372,6 +372,7 @@
             "duration": 1,
             "resist": "agility",
             "dc": 5,
+            "lesser": "marked",
             "when": {
               "needs": "marked",
               "dc": 7
@@ -621,7 +622,8 @@
             "condition": "dazed",
             "duration": 1,
             "resist": "presence",
-            "dc": 5
+            "dc": 5,
+            "lesser": "marked"
           }
         ],
         "secondary": [

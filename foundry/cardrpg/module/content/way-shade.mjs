@@ -140,10 +140,14 @@ export const SHADE_POOL = [
     secondary: [{ verb: "move", param: 2 }]
   },
   {
+    /* **Marked, which this card already reads.** Its combo clause is *harder to resist when the
+     * target is already Marked*, so a shot that did not pin sets up the one that will -- the same
+     * shape Sweep the Leg has with Off Balance. See Taunt for why a Partial pays an opening. */
     name: "Pin the Shadow", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", requires: { tag: "ranged" },
       condition: "slowed", duration: 1, resist: "agility", dc: 5,
+      lesser: "marked",
       when: { needs: "marked", dc: 7 }
     }],
     secondary: [{ verb: "move", param: 1 }]
@@ -202,7 +206,10 @@ export const SHADE_POOL = [
   },
   {
     name: "Mock", copies: 1, pool: "shade", needs: [],
-    primary: [{ condition: "dazed", duration: 1, resist: "presence", dc: 5 }],
+    /* Marked, as Jeer and Taunt take it: the words landed and the rattle did not. */
+    primary: [{
+      condition: "dazed", duration: 1, resist: "presence", dc: 5, lesser: "marked"
+    }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {

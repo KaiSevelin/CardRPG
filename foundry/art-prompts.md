@@ -7437,7 +7437,7 @@ Draw the shape forming between the hands, one line only, from eye to target; col
 File: `spells/mind/the-shut-mouth.webp`
 
 ```text
-SUBJECT. "The Shut Mouth" — strength 2 · Cast range 3 Silenced (1)
+SUBJECT. "The Shut Mouth" — strength 2 · Cast range 3 Silenced (2)
 
 A caster who cannot speak is a man in a robe. Lore resists it, because the ones who understand the word are the ones who can get out from under it.
 

@@ -568,7 +568,8 @@
             "condition": "compelled",
             "duration": 1,
             "resist": "presence",
-            "dc": 5
+            "dc": 5,
+            "lesser": "marked"
           }
         ],
         "secondary": [

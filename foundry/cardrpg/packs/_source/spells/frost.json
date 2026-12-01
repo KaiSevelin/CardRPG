@@ -20,6 +20,7 @@
       "duration": 1,
       "resist": "agility",
       "dc": 5,
+      "lesser": "wet",
       "when": {
         "needs": "wet",
         "dc": 9

@@ -13199,24 +13199,68 @@ const inertPartials = everyStep
   .filter(({ st }) => st.condition && st.resist && !st.lesser
     && Math.floor(Math.max(1, st.duration ?? 1) / 2) === 0)
   .map(({ card, st }) => `${card}: ${st.condition}`);
-check("saves whose Partial can land nothing", inertPartials.length, 15);
+/* 15 to 5 on 2026-12-01: ten cards were given a Partial that pays. The five left are not an
+ * oversight -- four of them carry a `needs` line and are blocked on areas, a reaction that applies
+ * a condition, and Block that counts what it caught; and **Heckle is deliberate**, because Heckled
+ * IS the lesser tier (one flag, `drawsWithDisadvantage`) so a lesser version of it is nothing, and
+ * its text says *until your next turn*, which a duration of 2 would contradict. */
+check("saves whose Partial can land nothing", inertPartials.length, 5);
 /* Named as well as counted, so the design decision can be taken card by card rather than
  * from a total. Sorted, because the list order is the content's and would churn. */
 check("and which they are", inertPartials.sort().join("; "),
-  "Beat the Blade: disarmed; Frost: slowed; Grave Chill: dazed; Heckle: heckled; Jeer: dazed; "
-  + "Lightning: stunned; Mock: dazed; Pin the Shadow: slowed; Play to the Crowd: compelled; "
-  + "Roar: compelled; Sweep the Leg: prone; Taunt: compelled; The Driven Out: compelled; "
-  + "The Second Thought: dazed; The Shut Mouth: silenced");
+  "Grave Chill: dazed; Heckle: heckled; Play to the Crowd: compelled; Roar: compelled; "
+  + "The Driven Out: compelled");
 /*
- * And the one card that prints its way out, which is the rule's own example as content: Grappled
- * blocks movement outright and Slowed halves it, so the lesser result is literally the lesser of
- * the same thing. The first writer of `lesserDuration`, which is why that field is not a dial
- * with nobody holding it.
+ * **And what the ten were given.**  **[BUILT 2026-12-01]**
+ *
+ * An opening, in nine cases, because that is the rung below a condition: never resisted, nothing
+ * on its own, and the payoff card reads it -- which is the whole reason core-rules lets a setup be
+ * cheap. Which opening is not a free choice. It is the one the card already READS where it reads
+ * one, so a half-landed card sets up its own next swing (*Sweep the Leg* and Off Balance, *Pin the
+ * Shadow* and Marked, *Frost* and Wet); otherwise it follows the readers -- Marked for the social
+ * conditions, whose three payoff cards are all Shade, and Off Balance for the physical ones, whose
+ * three are all Strength.
+ *
+ * `lesserDuration` stays printed on one card, because every lesser here lasts as long as the
+ * condition it replaces and the field's whole purpose is to say when it does not.
  */
 check("and the cards that print a lesser condition", everyStep
   .filter(({ st }) => st.lesser)
-  .map(({ card, st }) => `${card}: ${st.lesser} (${st.lesserDuration})`).join("; "),
-  "Bear It Down: slowed (1)");
+  .map(({ card, st }) => `${card}: ${st.lesser}`
+    + (st.lesserDuration === null || st.lesserDuration === undefined
+      ? "" : ` (${st.lesserDuration})`))
+  .sort().join("; "),
+  "Bear It Down: slowed (1); Beat the Blade: offBalance; Frost: wet; Jeer: marked; "
+  + "Lightning: offBalance; Mock: marked; Pin the Shadow: marked; Sweep the Leg: offBalance; "
+  + "Taunt: marked; The Second Thought: marked");
+
+/*
+ * **A Partial may not pay an opening nothing reads.**  **[BUILT 2026-12-01]**
+ *
+ * An opening does nothing by itself -- that is the point of it, and the reason it is never
+ * resisted -- so its whole value is the payoff card that reads it. An opening with **no** reader
+ * is therefore worth exactly nothing, and handing one out as a Partial would be the defect this
+ * pass was fixing wearing a different coat: a result that looks like it paid.
+ *
+ * `judged` is that opening today. Two cards set it (*The Writ*, *Name the Guilty*) and no step in
+ * the catalogue reads it, so it is on the record below as a 0 -- which is also a decision waiting
+ * to be taken, and the count is what will say when somebody takes it.
+ *
+ * Measured and not assumed: `offBalance` zeroes Block and **no creature in the roster has any**,
+ * so even the opening with a rule of its own pays through a payoff card when it is used on a
+ * creature. The reader count is the whole of an opening's worth.
+ */
+const openingReaders = {};
+for (const { st } of everyStep) {
+  if (st.when?.needs) openingReaders[st.when.needs] = (openingReaders[st.when.needs] ?? 0) + 1;
+}
+check("payoff steps that read each opening",
+  CARDRPG.openings.map(o => `${o} ${openingReaders[o] ?? 0}`).join(", "),
+  "wet 2, offBalance 4, marked 3, judged 0");
+check("no Partial pays an opening nothing reads", everyStep
+  .filter(({ st }) => st.lesser && CARDRPG.openings.includes(st.lesser)
+    && !openingReaders[st.lesser])
+  .map(({ card, st }) => `${card}: ${st.lesser}`).join("; ") || "none", "none");
 
 /*
  * **Every key a combo clause uses is a key the clause's schema declares.**
@@ -16739,6 +16783,16 @@ check("and says it is shuffled into the deck rather than the discard",
   /\*\*into the deck\*\*, not the discard/.test(coreRules) ? "yes" : "no", "yes");
 check("and that drawing it is the creature's whole turn",
   /that is the creature's whole turn/.test(coreRules) ? "yes" : "no", "yes");
+/*
+ * **And the ruling about which opening, with the measurement that forced it.** The band is the most
+ * likely outcome of a save, so what it pays is not a detail -- and an opening with no payoff card
+ * is worth nothing, which is why the choice of opening is a rule and not a preference.
+ */
+check("core-rules says how often a Partial happens",
+  /\*\*The Partial is the most likely single outcome of a saving throw in this game\.\*\*/
+    .test(coreRules) ? "yes" : "no", "yes");
+check("and refuses an opening nothing reads",
+  /\*\*Never an opening nothing reads\.\*\*/.test(coreRules) ? "yes" : "no", "yes");
 check("and section 9 describes the deck it steps onto",
   /#### A deck of its own {2}\*\*\[BUILT 2026-12-01\]\*\*/
     .test(coreRules) ? "yes" : "no", "yes");

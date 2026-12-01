@@ -1075,7 +1075,54 @@ async function probes(page) {
       rows.push(["so the open list is what is left",
         LIVE.openInjuryCategories(hero).sort().join(","), "corruption,curse,maiming"]);
 
-      for (const slate of made) await slate.delete();
+      /*
+       * **Lifted, not deleted.**  **[FIXED 2026-12-01]**
+       *
+       * This deleted the six slates it made, and **an injury is not only a slate**: five of the
+       * fourteen deal an intruder card into the hero's deck, and deleting the Item leaves the card
+       * behind with nothing to explain it. `liftInjury` exists precisely because *one exit for an
+       * injury pulls back the cards it dealt* -- the sentence written above the probe that follows
+       * this one.
+       *
+       * What it cost: *The Debt* deals a **Compulsion** and *Night Fears* a **Fear**, so this probe
+       * left two intruders in the hero's action deck for the rest of the run. The Fear resolves and
+       * removes itself the first time it is drawn; the Compulsion does not, so the deck ran one
+       * card over the number it was built with -- and `resyncPlan` then quite correctly refused to
+       * repair *a game in progress*, which failed the probe at 1196 and two more behind it with no
+       * hint of where the extra card came from. Three probes measuring the wrong thing, one of them
+       * reporting a repair that *cannot* run as a repair that ran and failed.
+       *
+       * **And the probe below passed throughout.** Its row *and so are the cards it dealt* compares
+       * the intruder count against the one it took BEFORE applying its own injury, and that count
+       * was 2 rather than 0, so it held while two leaked cards sat in the deck. A clean-up check
+       * that never asks whether it started clean cannot tell a tidy world from a tidy diff.
+       *
+       * The delete stays as the fallback, because the cap rows deliberately include injuries that
+       * `liftInjury` may refuse: a slate left behind is this probe's own mess either way.
+       */
+      for (const slate of made) {
+        const lifted = await LIVE.liftInjury(hero, slate);
+        /*
+         * **And *The Debt* cannot be lifted, which is a rule and not a failure.** It is a
+         * permanent obligation: `liftInjury` refuses one outright -- *no ritual lifts it, the one
+         * who is owed says what does* -- so the Compulsion it dealt is still in the deck after the
+         * slate goes. The harness takes its own card back by the source that card carries, rather
+         * than pretending the rule is softer than it is.
+         */
+        if (!lifted) {
+          for (const stack of LIVE.allStacks(hero)) {
+            for (const card of [...stack.cards]) {
+              if (card.system?.source === slate.name) await LIVE.removeCard(hero, card);
+            }
+          }
+          if (hero.items.get(slate.id)) await slate.delete();
+        }
+      }
+      rows.push(["and the probe leaves no injury behind",
+        hero.items.filter(i => i.type === "injury").length, 0]);
+      rows.push(["nor a card one of them dealt",
+        LIVE.allStacks(hero).flatMap(st => [...st.cards]).filter(c => LIVE.isIntruder(c))
+          .map(c => c.type).sort().join(", ") || "none", "none"]);
       return rows;
     });
   });
@@ -1097,6 +1144,14 @@ async function probes(page) {
       const dealt = intruders();
       const lifted = await LIVE.liftInjury(hero, slate);
       return [
+        /*
+         * **The premise, said out loud.**  **[FIXED 2026-12-01]** Every row here is a difference
+         * against `before`, and a difference holds just as well at 2 as at 0 -- which is how this
+         * probe passed for as long as the probe above it was leaving two intruders in the deck.
+         * A clean-up check that never asks whether it started clean is measuring its own
+         * arithmetic.
+         */
+        ["the hero starts with no intruder cards", before, 0],
         ["an injury that deals cards deals them", dealt > before, true],
         ["lifting it is allowed", !!lifted, true],
         ["the slate is gone", !hero.items.contents.some(i => i.name === "Compelled Step"), true],
@@ -2775,12 +2830,26 @@ async function probes(page) {
         condition: "grappled", duration: 2, resist: "might", lesser: "slowed"
       });
 
+      /*
+       * **And a real card, not a step this probe wrote.**  **[BUILT 2026-12-01]**
+       *
+       * The two rows above measure the rule; this one measures the **content**, which is the half
+       * a synthetic step cannot reach. *Sweep the Leg* is the card the whole pass turns on: it
+       * prints Prone (1), it already READS Off Balance in its own combo clause, and its Partial
+       * now pays that opening -- so a half-sweep sets up the next sweep. Taken from the pool
+       * rather than retyped, because a probe that retypes a card tests the typing.
+       */
+      const sweep = (LIVE.content.STRENGTH_POOL ?? [])
+        .find(c => c.name === "Sweep the Leg")?.primary?.[0] ?? null;
+      const card = sweep ? await partial(sweep) : "Sweep the Leg is not in the pool";
+
       await hero.update({ "system.conditions": was });
       const back = [...new Set(moved)].filter(id => discard.cards.get(id));
       if (back.length) await LIVE.move(discard, fate, back);
       const mine = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
       if (mine.length) await ChatMessage.deleteDocuments(mine);
-      return { ready: true, printed, inherited, held, now: LIVE.available(fate).length };
+      return { ready: true, printed, inherited, card, held,
+        now: LIVE.available(fate).length };
     });
     if (!out.ready) return [["the world has a creature and a fate deck", false, true]];
     return [
@@ -2788,6 +2857,8 @@ async function probes(page) {
         out.printed, "slowed (1)"],
       ["and one with no number lands for as long as the greater would have",
         out.inherited, "slowed (2)"],
+      /* The content half: a card that prints Prone pays the opening it reads. */
+      ["a real card's Partial pays the opening it prints", out.card, "offBalance (1)"],
       ["and the fate deck is as long as it was", out.now, out.held]
     ];
   });

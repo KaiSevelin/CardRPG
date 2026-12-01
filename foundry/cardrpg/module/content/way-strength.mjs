@@ -62,9 +62,29 @@ export const STRENGTH_POOL = [
     secondary: [{ verb: "move", param: 1 }]
   },
   {
+    /*
+     * **A Partial lands an opening.**  **[BUILT 2026-12-01]**
+     *
+     * A Partial halves the duration and half of one round is none, so the middle band of the save
+     * table -- 60% of outcomes against an ordinary creature at Normal -- resolved exactly like a
+     * clean success. core-rules 7 offers `lesser` for this and nothing in the catalogue used it.
+     *
+     * An opening is the right rung below: it is never resisted, it does nothing on its own, and
+     * the payoff card reads it -- which is the whole reason a setup is allowed to be cheap. What
+     * it is NOT is free value, and that is measured rather than hoped: `offBalance` zeroes Block
+     * and **no creature in the roster has any** (0 of 75), so a lesser opening pays through a
+     * payoff card and not by itself.
+     */
+    /*
+     * **Off Balance, which this card already reads.** Its own combo clause is *harder to resist
+     * when the target is already Off Balance* -- so a half-sweep sets up the next sweep, and the
+     * card's two halves of the same idea finally meet. Mechanically it is the lesser of the same
+     * thing: Off Balance drops the guard, Prone drops the figure.
+     */
     name: "Sweep the Leg", copies: 1, pool: "strength", needs: [],
     primary: [{
       verb: "strike", condition: "prone", duration: 1, resist: "agility", dc: 5,
+      lesser: "offBalance",
       when: { needs: "offBalance", dc: 9 }
     }],
     secondary: [{ verb: "move", param: 1 }]
@@ -228,9 +248,13 @@ export const STRENGTH_POOL = [
     text: "The secondary only against a Prone or Grappled target."
   },
   {
+    /* The blade knocked aside rather than knocked away, and `offBalance`'s three payoff cards
+     * -- Hammerblow, Overbear, Sweep the Leg -- are all in this pool, so the setup lands where
+     * somebody can spend it. */
     name: "Beat the Blade", copies: 1, pool: "strength", needs: [],
     primary: [{
-      verb: "strike", condition: "disarmed", duration: 1, resist: "might", dc: 5
+      verb: "strike", condition: "disarmed", duration: 1, resist: "might", dc: 5,
+      lesser: "offBalance"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },

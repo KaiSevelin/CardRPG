@@ -1216,8 +1216,20 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>A caster who cannot speak is a man in a robe. Lore resists it, because the "
       + "ones who understand the word are the ones who can get out from under it.</p>",
+    /*
+     * **Two rounds, so that halving one of them means something.**  **[CHANGED 2026-12-01]**
+     *
+     * The only card in this pass that takes a duration instead of a lesser condition, and the
+     * reason is that nothing is a lesser *Silenced*: the ladder has no rung between a caster who
+     * cannot speak and one who can. So the rule's own default is restored by giving it something
+     * to halve -- Silenced (2), or Silenced (1) on a Partial.
+     *
+     * It costs nothing printed: the description says what Lore resists and never says how long,
+     * unlike *The Second Thought* and *Frost*, which both say *this round* and would have had to
+     * be rewritten to take the same treatment.
+     */
     effect: {
-      verb: "cast", range: 3, condition: "silenced", duration: 1, resist: "lore", dc: 7
+      verb: "cast", range: 3, condition: "silenced", duration: 2, resist: "lore", dc: 7
     }
   },
   {

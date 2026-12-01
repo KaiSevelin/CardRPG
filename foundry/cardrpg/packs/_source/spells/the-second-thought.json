@@ -18,7 +18,8 @@
       "condition": "dazed",
       "duration": 1,
       "resist": "presence",
-      "dc": 7
+      "dc": 7,
+      "lesser": "marked"
     },
     "kind": "miracle",
     "prepared": false

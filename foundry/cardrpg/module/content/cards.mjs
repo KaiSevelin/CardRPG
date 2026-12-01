@@ -134,7 +134,23 @@ export const WARRIOR_DECK = [
     name: "Taunt", copies: 1,
     // The game's oldest compulsion, and it used to be prose with no save at all. It is Compelled
     // now, which is the condition core-rules 7's resist table named before anything implemented it.
-    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5 }],
+    /*
+     * **Marked on a Partial: you have its attention, not its obedience.**  **[BUILT 2026-12-01]**
+     *
+     * A Partial halves the duration and half of one round is none, so the middle band of the save
+     * table -- 60% of outcomes against an ordinary creature at Normal -- resolved exactly like a
+     * clean success. core-rules 7 offers `lesser` for this and nothing in the catalogue used it.
+     *
+     * An opening is the right rung below: never resisted, nothing on its own, and the payoff card
+     * reads it -- which is why a setup is allowed to be cheap. Marked rather than Off Balance
+     * because Marked's three readers are Shade cards and Off Balance's are Strength, so this one
+     * lands where the deck that taunts can spend it. What it is NOT is free value: `offBalance`
+     * zeroes Block and **no creature in the roster has any** (0 of 75), so a lesser opening pays
+     * through a payoff card and not by itself.
+     */
+    primary: [{
+      condition: "compelled", duration: 1, resist: "presence", dc: 5, lesser: "marked"
+    }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
@@ -295,7 +311,10 @@ export const SHADE_DECK = [
      * have with half of Way of Strength.
      */
     name: "Jeer", copies: 1,
-    primary: [{ condition: "dazed", duration: 1, resist: "presence", dc: 5 }],
+    /* Marked, for the reason Taunt takes it: the jeer landed and the rattle did not. */
+    primary: [{
+      condition: "dazed", duration: 1, resist: "presence", dc: 5, lesser: "marked"
+    }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
