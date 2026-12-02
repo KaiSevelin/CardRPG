@@ -695,9 +695,19 @@ export async function payToCast(actor, slate) {
    * spells it has no business being on.
    */
   const nights = slate.system.nightsOf;
-  const consume = () => slate.update(nights > 1
-    ? { "system.drained": true, "system.nightsLeft": nights }
-    : { "system.drained": true });
+  const consume = async () => {
+    await slate.update(nights > 1
+      ? { "system.drained": true, "system.nightsLeft": nights }
+      : { "system.drained": true });
+    /*
+     * **`cast` fires here, for the reason the note above gives about this being the door every
+     * cast comes through.** Hung off one of the two return paths instead, it would have fired on
+     * some casts and not others -- and the one it would have missed is the free cast, which is the
+     * commonest kind. A warded spell fires it too, on the ward's own argument: *Unmake* stops a
+     * spell resolving, not being cast.
+     */
+    await runMoment(actor, "cast", { targets: [actor] });
+  };
 
   const price = spellPrice(actor, slate);
   /* The early return is about the chat line -- a spell that charges nothing says nothing -- so
@@ -4610,6 +4620,20 @@ export async function resolveAttack(actor, {
   }
 
   /*
+   * **A swing happened, hit or miss**, which is the half `hit` cannot say.
+   *
+   * The weapon's own `hit` goes first because it is the most specific thing in the room -- one
+   * item, one landed blow -- and these two are about everything either side is carrying.
+   *
+   * **`defend` is the only moment that fires on somebody else's gear**, and that is the whole
+   * point of it: a cloak that answers whoever strikes you cannot be written as a `hit` on the
+   * cloak, because the cloak did not hit anybody. Its targets are the attacker, so a step on that
+   * row aims back the way the blow came.
+   */
+  await runMoment(actor, "attack", { targets });
+  for (const target of targets) await runMoment(target, "defend", { targets: [actor] });
+
+  /*
    * **The critical deck's rider, here with every other condition an attack carries.**
    *
    * On the FIRST target, which is the rule the deck was written with: a face that stripped the
@@ -5211,6 +5235,13 @@ export async function resolveCheck(actor, {
       + (reasons.length ? `<p class="cr-note">${reasons.join("; ")}</p>` : "")
       + `</div>`
   });
+
+  /*
+   * **And whatever you are carrying that answers a check**, before the god gets its turn below:
+   * what a `check` moment is for is the thing that happens *because you consulted it*, and a
+   * cursed tome taints you for the reading whether or not the reading went well.
+   */
+  await runMoment(actor, "check", { targets: [actor] });
 
   /*
    * A failed check is an event, and it is the one Spiritualism's *Hold to the Bargain* has been

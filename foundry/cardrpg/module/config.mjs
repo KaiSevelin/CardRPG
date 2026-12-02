@@ -817,11 +817,38 @@ CARDRPG.bonusGroups = {
  * | Word | Fires at |
  * |---|---|
  * | `equip` / `unequip` | the `updateItem` hook, where lending already hung |
+ * | `attack` | `resolveAttack`, after it resolves, hit or miss |
  * | `hit` | `resolveAttack`, after the damage, where the crit deck's riders land |
+ * | `defend` | `resolveAttack`, on each target, aimed back at whoever swung |
  * | `use` | `resolveUse` |
+ * | `cast` | `payToCast`, inside `consume` -- the one door every cast comes through |
+ * | `check` | `resolveCheck`, after the result is posted |
  * | `turnStart` | `onTurnStart`, on the beat the ground and the auras renew |
  * | `fightEnd` | `afterCombat` |
+ * | `shortRest` / `longRest` | the `cardrpgRest` hook, which `rest()` calls |
  * | `down` | `resolveWound` |
+ *
+ * **`attack` and `defend` fire after the swing resolves, not before it.** A trigger that fired
+ * first would change the numbers the draw has already read -- advantage is settled before the
+ * cards come out -- and a rule that mutates the action it is part of is the hardest kind to reason
+ * about at a table. So both of them mean *a swing happened*, hit or miss, and `hit` is the one
+ * that asks whether it landed.
+ *
+ * **`defend` is the only moment that fires on somebody else's gear**, which is the point of it: a
+ * cloak that answers whoever strikes you is the thing `hit` cannot say. Its targets are the
+ * attacker, so a step aims back the way the blow came.
+ *
+ * **Three words are deliberately missing.** `draw` -- drawing happens several times a turn and a
+ * row firing on each of them is noise, which `turnStart` already covers once. `fateDrawn` -- the
+ * hook carries what was drawn and a trigger row has no way to ask about it, so the moment would
+ * fire at random from the table's point of view. And `condition` -- a row that imposed a condition
+ * at that moment would impose one at that moment again, and a re-entrancy guard is machinery for a
+ * want nothing has expressed yet.
+ *
+ * **`cast` and `check` share a word with the reaction table on purpose**, and it is the collision
+ * this vocabulary's name was chosen to survive: `CARDRPG.Trigger.cast` is *somebody is casting,
+ * may I interrupt*, and `CARDRPG.moments.cast` is *this thing I am carrying does something when I
+ * cast*. Two tables, two questions, and neither borrows the other's keys.
  *
  * `hit` lands on **every** target, which is a deliberate difference from the critical deck's riders
  * -- those fire on the first alone, and that was argued on card balance: *a face that stripped the
@@ -830,10 +857,16 @@ CARDRPG.bonusGroups = {
 CARDRPG.moments = {
   equip: "CARDRPG.Moment.Equip",
   unequip: "CARDRPG.Moment.Unequip",
+  attack: "CARDRPG.Moment.Attack",
   hit: "CARDRPG.Moment.Hit",
+  defend: "CARDRPG.Moment.Defend",
   use: "CARDRPG.Moment.Use",
+  cast: "CARDRPG.Moment.Cast",
+  check: "CARDRPG.Moment.Check",
   turnStart: "CARDRPG.Moment.TurnStart",
   fightEnd: "CARDRPG.Moment.FightEnd",
+  shortRest: "CARDRPG.Moment.ShortRest",
+  longRest: "CARDRPG.Moment.LongRest",
   down: "CARDRPG.Moment.Down"
 };
 

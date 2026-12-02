@@ -502,6 +502,33 @@ export function registerTriggerHooks() {
   });
   Hooks.on("preDeleteItem", item => refuse(item, "noDiscard", "CARDRPG.Bound.NoDiscard"));
 
+  /*
+   * **A rest reaches this file through a hook, and that is a dependency decision.**
+   * **[BUILT 2026-12-02]**
+   *
+   * `rest()` is under `decks/` and this file imports the resolver, so a deck module calling
+   * `runMoment` directly would put back the cycle this project dug out. `decks/play.mjs`
+   * announces and this listens.
+   *
+   * **Two words rather than one**, because an hour and a night are different offers: a row that
+   * could not tell them apart is a row the GM has to write twice and then remember not to.
+   *
+   * **And a night fires only `longRest`**, which is the opposite of what the same two words do to
+   * charges one file over, so it is worth saying why. A charge asks *has enough time passed to
+   * have this back*, and a night plainly contains an hour, so `rechargeTriggers` gives back both.
+   * A moment asks *what just happened*, and what happened was a night. A GM who wants a row on
+   * both occasions writes two, and a GM who wants one on the night alone cannot say so at all if
+   * a night fires the hour as well.
+   *
+   * No client guard, unlike the equip hooks below: a Foundry hook is local, so this fires once, on
+   * whichever browser asked for the rest -- which is the same single-writer the `userId` guard is
+   * there to produce.
+   */
+  Hooks.on("cardrpgRest", async ({ actor, long } = {}) => {
+    if (!actor) return;
+    await runMoment(actor, long ? "longRest" : "shortRest", { targets: [actor] });
+  });
+
   Hooks.on("updateItem", async (item, changed, options, userId) => {
     if (userId !== game.user.id) return;
     if (changed?.system?.equipped === undefined) return;

@@ -805,5 +805,18 @@ export async function rest(actor, { long = false } = {}) {
       + `</p><p class="cr-note">${tokens}</p></div>`
   });
 
+  /*
+   * **And the rest is announced rather than acted on.**  **[BUILT 2026-12-02]**
+   *
+   * A slate with a row at `shortRest` or `longRest` has to be run, and the runner lives in
+   * `triggers.mjs`, which imports the resolver. This file is under `decks/`, and the deck module
+   * pointing at the resolver is a cycle this project dug out on purpose -- so the announcement
+   * goes the other way and `triggers.mjs` listens. Five other things in this system are announced
+   * exactly like this; `cardrpgFateDrawn` is the near neighbour.
+   *
+   * After the chat line, so what a rest gave back is already said when a row answers it.
+   */
+  Hooks.callAll("cardrpgRest", { actor, long });
+
   return { heal: healed, long, woken, returned, relearned, wound };
 }

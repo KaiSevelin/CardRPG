@@ -5162,6 +5162,107 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **The six moments that arrived second, each measured where it fires.**  **[BUILT 2026-12-02]**
+   *
+   * Counted by **charges** rather than by what the step did, which is the trick that makes this
+   * readable: every row carries `{ max: 9, per: "" }`, so `spent` is a firing count and the step
+   * is only there to make the row a row. What is under test is the call site.
+   */
+  await probe("a swing, a cast, a check and a night are all moments", async () => {
+    return page.evaluate(async () => {
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { rest } = await import("/systems/cardrpg/module/decks/play.mjs");
+      const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Mover");
+      const foe = await clean("Probe Foe");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const spent = (doc, at) =>
+        (doc.system.triggers ?? []).find(row => row.at === at)?.charges?.spent ?? -1;
+
+      const counted = { step: { verb: "tainting", param: 1 }, charges: { max: 9, per: "" } };
+      const [kit] = await who.createEmbeddedDocuments("Item", [slateData({
+        name: "Probe Kit", slot: "hands", hands: 1, weight: 1,
+        verbs: { strike: { value: 4 } },
+        triggers: [
+          { at: "attack", ...counted }, { at: "cast", ...counted }, { at: "check", ...counted },
+          { at: "shortRest", ...counted }, { at: "longRest", ...counted }
+        ]
+      }, "item")]);
+      await kit.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      /* And the one thing on the other side of the blow, because `defend` is the only moment that
+       * fires on gear its owner did not swing. */
+      const [cloak] = await foe.createEmbeddedDocuments("Item", [slateData({
+        name: "Probe Cloak", slot: "body", weight: 1,
+        triggers: [{ at: "defend", ...counted }]
+      }, "item")]);
+      await cloak.update({ "system.equipped": true, "system.equippedTo": "body" });
+      await wait(500);
+
+      await r.resolveAttack(who, { verb: "strike", item: kit, targets: [foe] });
+      await wait(500);
+      const swung = spent(kit, "attack");
+      const answered = spent(cloak, "defend");
+
+      /* A spell with no price at all, which is the path the argument was about: `cast` hung off a
+       * return instead of `consume` would have missed exactly this one. */
+      const [spell] = await who.createEmbeddedDocuments("Item",
+        [slateData({ name: "Probe Cantrip", strength: 1, kind: "formula" }, "spell")]);
+      await spell.update({ "system.prepared": true });
+      const paid = await r.payToCast(who, spell);
+      await wait(400);
+      const cast = spent(kit, "cast");
+
+      /*
+       * **A check needs a card**, which `resolveCheck` does not draw for you -- and the first
+       * draft of this probe called it without one, got a refusal and a `check` count of nought,
+       * and was right to: a moment fires when the thing happens, and nothing happened. So the
+       * approach comes off the card, which is the idiom the check probes upstream already use.
+       */
+      const skill = [...(deckOf(who, "skill")?.cards ?? [])].find(c => c.type === "skill");
+      const made = skill
+        ? await r.resolveCheck(who, { approach: skill.system.approach, dc: 10, card: skill })
+        : null;
+      await wait(500);
+      const checked = `${made ? "checked" : "no card"}/${spent(kit, "check")}`;
+
+      /* The night first, because it is what puts the rest tokens back that an hour costs. */
+      await rest(who, { long: true });
+      await wait(700);
+      const afterNight = `${spent(kit, "shortRest")}/${spent(kit, "longRest")}`;
+      await rest(who, { long: false });
+      await wait(700);
+      const afterHour = `${spent(kit, "shortRest")}/${spent(kit, "longRest")}`;
+
+      await who.delete();
+      await foe.delete();
+      return [
+        ["a swing is a moment", swung, 1],
+        ["and the one swung at answers with their own", answered, 1],
+        ["a cast with no price to pay is still a cast", `${paid}/${cast}`, "true/1"],
+        ["a check is a moment", checked, "checked/1"],
+        ["a night wakes the night's row and not the hour's", afterNight, "0/1"],
+        ["and then an hour wakes the hour's", afterHour, "1/1"]
+      ];
+    });
+  });
+
   await probe("an unidentified item is what it looks like", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

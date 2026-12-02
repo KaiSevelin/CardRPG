@@ -21729,9 +21729,86 @@ check("the fields it replaced",
  * with `shownName` and a wrong field with `source`.
  */
 check("the moments a slate can act on", Object.keys(CARDRPG.moments).join(" "),
-  "equip unequip hit use turnStart fightEnd down");
+  "equip unequip attack hit defend use cast check turnStart fightEnd shortRest longRest down");
 check("and none of them collides with a reaction's trigger",
   Object.values(CARDRPG.moments).filter(k => /^CARDRPG\.Trigger\./.test(k)).join(", ") || "none",
+  "none");
+
+/*
+ * **The six that arrived second, and what each one is for.**  **[BUILT 2026-12-02]**
+ *
+ * The first seven were the moments the engine already fired for its own reasons. These six are
+ * moments it reaches on purpose, and each one had to earn a call site rather than a word.
+ *
+ * **`attack` and `defend` fire after the swing resolves.** A row that fired first would change
+ * numbers the draw has already read -- advantage is settled before the cards come out -- and a
+ * rule that mutates the action it belongs to is the hardest kind to reason about at a table. The
+ * weapon's own `hit` still goes first, because one item and one landed blow is the most specific
+ * thing in the room.
+ */
+/* `inOrder` and not a span: the two lines are three hundred characters apart with the shot block
+ * between them, and a bounded span there is a pin that fails on the next comment written in the
+ * gap -- which this file has a rule about and a scar from. The claim is the ordering anyway. */
+check("a swing is a moment whether or not it landed",
+  inOrder(resolveSource, ['await runTriggers(actor, item, "hit", { targets });',
+    'await runMoment(actor, "attack", { targets });']),
+  "in order");
+/*
+ * **`defend` is the only moment that fires on somebody else's gear**, which is the point of it: a
+ * cloak that answers whoever strikes you cannot be a `hit` on the cloak, because the cloak hit
+ * nobody. Its targets are the attacker, so a step on that row aims back the way the blow came.
+ */
+check("and the one swung at answers with their own",
+  /for \(const target of targets\) await runMoment\(target, "defend", \{ targets: \[actor\] \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **`cast` fires inside `consume`, which that function's own comment calls the door every cast
+ * comes through.** Hung off a return instead it would have fired on some casts and not others --
+ * and the one it would have missed is the free cast, which is the commonest kind.
+ */
+check("a cast is one moment however it was paid for",
+  /await runMoment\(actor, "cast", \{ targets: \[actor\] \}\);/.test(resolveSource) ? "yes" : "no",
+  "yes");
+check("and both roads out go through that door",
+  (resolveSource.match(/await consume\(\);/g) ?? []).length, 2);
+/* And `check` before the god gets its turn: what the moment is for is the thing that happens
+ * because you consulted the thing, and a cursed tome taints you for the reading. */
+check("a check is a moment before an intervention can change it",
+  /await runMoment\(actor, "check", \{ targets: \[actor\] \}\);\s*if \(outcome === "fail" && !improvise\) \{/
+    .test(noComments(resolveSource)) ? "yes" : "no", "yes");
+
+/*
+ * **A rest reaches the runner through a hook, and that is the dependency rule rather than a style
+ * choice.** `rest()` is under `decks/`, `triggers.mjs` imports the resolver, and the deck module
+ * pointing at the resolver is the cycle this project dug out on purpose. So the deck announces
+ * and the runner listens -- the idiom five other announcements in this system already use.
+ */
+check("a rest is announced rather than acted on",
+  /Hooks\.callAll\("cardrpgRest", \{ actor, long \}\);/.test(playSource) ? "yes" : "no", "yes");
+check("and the runner is what listens",
+  /Hooks\.on\("cardrpgRest", async \(\{ actor, long \} = \{\}\) => \{/.test(triggerSource)
+    ? "yes" : "no", "yes");
+/* Pinned as an absence as well, because the hook buys nothing if somebody adds the import. */
+check("the deck module reaches the runner it must not",
+  /from "\.\.\/triggers\.mjs"/.test(playSource) ? "it does" : "it does not", "it does not");
+/* **Two words and not one**: an hour and a night are different offers, and a row that could not
+ * tell them apart is a row the GM writes twice and then forgets to keep in step. */
+check("and an hour is not a night",
+  /long \? "longRest" : "shortRest"/.test(triggerSource) ? "yes" : "no", "yes");
+
+/*
+ * **Three words were considered and refused**, and they are worth naming because the reason is the
+ * rule: a moment is a place the engine fires AND a question a row can answer.
+ *
+ * `draw` -- drawing happens several times a turn, so a row firing on each is noise, and
+ * `turnStart` already covers the once that matters. `fateDrawn` -- the hook carries what was
+ * drawn and a row has no way to ask about it, so from the table's side it would fire at random.
+ * `condition` -- a row that imposed a condition there would impose one there again, and a
+ * re-entrancy guard is machinery for a want nothing has expressed.
+ */
+check("and none of the three words that were refused",
+  ["draw", "fateDrawn", "condition"].filter(w => w in CARDRPG.moments).join(", ") || "none",
   "none");
 /*
  * **Every moment names a place the engine already fires**, which is the rule this vocabulary obeys
@@ -25789,6 +25866,7 @@ const absentGreps = [
   String.raw`the claim that there are two triggers :: There are two triggers`,
   String.raw`the deck module reaches back into the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`the deck module reaches back into the resolver :: resolve\.mjs"\)`,
+  String.raw`the deck module reaches the runner it must not :: from "\.\.\/triggers\.mjs"`,
   String.raw`the fate bar no longer assumes twenty :: \(counts\.fate \?\? 0\) \/ 20`,
   String.raw`the file the three of them share imports nothing :: ^import `,
   String.raw`the grant accumulator no longer asks a spell about its timing :: slate\.type === "spell"`,
@@ -25832,7 +25910,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 118);
+check("negatives in the ledger", absentGreps.split(" | ").length, 119);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);
