@@ -10,6 +10,9 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/serpents-milk.webp",
   "system": {
+    "ammoFor": [
+      "blade"
+    ],
     "slot": "belt",
     "tags": [
       "consumable"
@@ -18,6 +21,16 @@
     "value": 70,
     "consumed": true,
     "blurb": "Milked, strained and kept cold. No damage in it at all.",
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "poisoned",
+          "intensity": 0,
+          "duration": 3
+        }
+      }
+    ],
     "text": "Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary."
   }
 }

@@ -4053,16 +4053,20 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const pieces = reachableAmmo(this.actor, weapon);
     if (!pieces.length) return { ammo: null, payload: null };
 
+    /* **A swordsman is not nocking a shaft.** The same dialog serves both because the mechanism
+     * is the same one -- a piece readied onto a weapon, spent on the swing either way -- but the
+     * words have to be the table's: you coat a blade and you nock a bow. */
+    const coating = weapon.system.ammo === "blade";
     const chosen = await foundry.applications.api.DialogV2.wait({
-      window: { title: `${weapon.name}: nock a shaft` },
-      content: `<div class="cardrpg"><p>One piece per Strike, and it is gone whether the shot `
-        + `lands or misses.</p></div>`,
+      window: { title: `${weapon.name}: ${coating ? "coat the blade" : "nock a shaft"}` },
+      content: `<div class="cardrpg"><p>One piece per Strike, and it is gone whether the `
+        + `${coating ? "blow" : "shot"} lands or misses.</p></div>`,
       buttons: [
         ...pieces.map(piece => ({
           action: piece.id,
           label: piece.system.shotLine ? `${piece.name} — ${piece.system.shotLine}` : piece.name
         })),
-        { action: "plain", label: "Plain shot", default: true }
+        { action: "plain", label: coating ? "Leave it clean" : "Plain shot", default: true }
       ],
       rejectClose: false
     });

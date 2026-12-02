@@ -10,6 +10,9 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/weeping-resin.webp",
   "system": {
+    "ammoFor": [
+      "blade"
+    ],
     "slot": "belt",
     "tags": [
       "consumable"

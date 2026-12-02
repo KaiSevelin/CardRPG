@@ -2076,19 +2076,49 @@ const slates = [...content.ITEMS, ...content.NPC_GEAR];
 const ammoClasses = [...configSource
   .slice(configSource.indexOf("CARDRPG.ammoKinds = {"), configSource.indexOf("CARDRPG.shotEffects"))
   .matchAll(/^  ([a-zA-Z]+): \{/gm)].map(m => m[1]);
-check("ammunition classes declared", ammoClasses.join(", "), "bow, crossbow, firearm");
+check("ammunition classes declared", ammoClasses.join(", "),
+  "bow, crossbow, firearm, blade");
 
 /* The weapon's half. The `ranged` tag is the independent list to check against: a weapon that
  * shoots and takes nothing is a weapon no piece of ammunition can ever be fired from. */
 const takers = slates.filter(i => i.ammo);
-check("weapons that take ammunition", takers.length, 9);
+check("weapons that take ammunition", takers.length, 19);
 const rangedTagged = slates.filter(i => i.tags?.includes("ranged"));
 const noClass = rangedTagged.filter(i => !i.ammo).map(i => i.name);
 check("ranged weapons that take no class", noClass.length ? noClass.join(", ") : "none", "none");
-// And the other direction: a thrown axe IS the projectile, so it must not take one either.
-const notRanged = takers.filter(i => !i.tags?.includes("ranged")).map(i => i.name);
-check("ammunition classes on something not ranged",
+/*
+ * **And the other direction, which had to be split when `blade` arrived.**  **[FIXED 2026-12-02]**
+ *
+ * This read *a class on anything not ranged is wrong*, on a good argument: **a thrown axe IS the
+ * projectile**, so it cannot also be the thing a projectile is loaded into. That argument is about
+ * the three **shooting** classes and survives untouched. It says nothing about a coating, which
+ * travels *with* the blade -- a poisoned dagger thrown at somebody is poisoned when it arrives.
+ */
+const shootClasses = ammoClasses.filter(k => k !== "blade");
+const notRanged = takers
+  .filter(i => shootClasses.includes(i.ammo) && !i.tags?.includes("ranged")).map(i => i.name);
+check("a shooting class on something that does not shoot",
   notRanged.length ? notRanged.join(", ") : "none", "none");
+/* The coating's half: ten blades and points, every one of them melee. */
+const coatable = takers.filter(i => i.ammo === "blade");
+check("weapons that take a coating", coatable.length, 10);
+check("and a coating on something that is not melee",
+  coatable.filter(i => !i.tags?.includes("melee")).map(i => i.name).join(", ") || "none", "none");
+/*
+ * **And the two that cannot be poisoned, which is the consequence worth naming.** A mace has no
+ * edge to hold a coating and a warhammer has no point, so a party that buys Black Lotus has bought
+ * a reason to carry a sword.
+ *
+ * It lands on the right side of a trade that already existed rather than inventing one. Measured:
+ * a Mace is a Longsword minus the `defend: 1` line plus *ignores 1 armor*, for five gold less; a
+ * Warhammer is a Strike 4 that pierces, for a kilogram and ten gold more. The blunt weapons buy
+ * armour penetration with versatility, and the coating is now the third thing on that side of the
+ * scale -- which is also why **no poison pierces armour**: a vial that did would hand the sword
+ * the blunt weapons' one advantage.
+ */
+check("the melee weapons that take no coating",
+  content.ITEMS.filter(i => i.kind === "Weapon" && i.tags?.includes("melee") && !i.ammo)
+    .map(i => i.name).join(", "), "Mace, Warhammer");
 const strayTakes = takers.filter(i => !ammoClasses.includes(i.ammo)).map(i => `${i.name}: ${i.ammo}`);
 check("weapons taking a class that does not exist",
   strayTakes.length ? strayTakes.join(", ") : "none", "none");
@@ -2102,7 +2132,10 @@ check("pieces naming a class that does not exist",
   strayFor.length ? strayFor.join(", ") : "none", "none");
 const untaken = ammoClasses.filter(k => !takers.some(i => i.ammo === k));
 check("classes no weapon takes", untaken.length ? untaken.join(", ") : "none", "none");
-const unserved = ammoClasses.filter(k => !ammo.some(a => (a.ammoFor ?? []).includes(k)));
+/* Every class the config names has something that fits it -- asked of everything **nockable**
+ * and not of the thirteen alone, because the four poisons that fit a blade are a `Poison`. */
+const nockable = content.ITEMS.filter(i => (i.ammoFor ?? []).length);
+const unserved = ammoClasses.filter(k => !nockable.some(a => (a.ammoFor ?? []).includes(k)));
 check("classes no piece suits", unserved.length ? unserved.join(", ") : "none", "none");
 
 /*
@@ -2181,6 +2214,94 @@ const shotDrift = shotPiercers
   .map(a => a.name);
 check("pieces whose armor promise and field disagree",
   shotDrift.length ? shotDrift.join(", ") : "none", "none");
+
+/* -------------------------------------------- */
+
+/*
+ * **The poisons, which were seven inert entries for want of one word.**  **[BUILT 2026-12-02]**
+ *
+ * equipment.md 11.6 has described the mechanism since they were written: *applying a poison is a
+ * Ready -- the same verb a crossbow reloads with -- and the next Strike that connects delivers it.
+ * One application, whether it lands or not.* With a block quote beside it: *ammunition is how an
+ * archer buys a condition, poison is how everybody else does. The two lists rhyme on purpose.*
+ *
+ * They rhyme exactly. A piece that suits a weapon, is readied onto it, is spent on the swing
+ * either way and lands a condition where it connects is what this engine calls **ammunition** --
+ * so a poison is ammunition whose weapon class is `blade`, and the mechanism is `ammoFor` plus a
+ * trigger row at `hit`. No new engine, and the rule was not invented here: it was read.
+ */
+const poisons = content.ITEMS.filter(i => i.kind === "Poison");
+const dose = p => (p.triggers ?? []).find(t => t.at === "hit")?.step ?? null;
+check("poisons written", poisons.length, 7);
+check("poisons that do not fit a blade",
+  poisons.filter(p => ![...(p.ammoFor ?? [])].includes("blade")).map(p => p.name).join(", ")
+    || "none", "none");
+check("and every one of them is spent in the using",
+  poisons.filter(p => !p.consumed).map(p => p.name).join(", ") || "none", "none");
+check("poisons that land something", poisons.filter(p => dose(p)).length, 6);
+/*
+ * **And the one that cannot be said, named rather than fudged.** *Weeping Resin* stops the target
+ * being healed for two rounds, and there is **no condition in the game for that** -- twenty-seven
+ * conditions and none of them is *unhealable*. So it is readied and spent like the other six and
+ * what it does is the GM's, which is the same line the wards and a relic's obligation are on.
+ * Inventing a condition to carry one 60-gold flask is a rules change, and that is not mine.
+ */
+check("the poison the engine cannot say", poisons.filter(p => !dose(p)).map(p => p.name).join(", "),
+  "Weeping Resin");
+/* Each dose lands a condition the game has. */
+check("poisons landing a condition that does not exist",
+  poisons.filter(p => dose(p) && !configSource.includes("\n  " + dose(p).condition + ": {"))
+    .map(p => p.name).join(", ") || "none", "none");
+/*
+ * **No poison pierces armour**, and that is the trade holding still: the blunt weapons buy
+ * penetration with versatility and cannot be coated at all, so a vial that ignored armour would
+ * hand a sword the one thing a mace is for.
+ */
+check("poisons that pierce armour",
+  poisons.filter(p => dose(p)?.ignores).map(p => p.name).join(", ") || "none", "none");
+/*
+ * **The prose and the dose, held to each other**, which is the pin that would have caught every
+ * one of these being written wrong. The handbook's table and the item's own line both print
+ * *Poisoned 1 (2)*, and the field is where it has to come from.
+ */
+const POISON_WORDS = { poisoned: "Poisoned", dazed: "Dazed" };
+const doseDrift = [];
+for (const p of poisons) {
+  const step = dose(p);
+  if (!step) continue;
+  const word = POISON_WORDS[step.condition];
+  if (!word) { doseDrift.push(`${p.name}: no printed word for ${step.condition}`); continue; }
+  const want = step.intensity === null || step.intensity === undefined
+    ? `${word} (${step.duration})`
+    : `${word} ${step.intensity} (${step.duration})`;
+  if (!(p.text ?? "").includes(want)) doseDrift.push(`${p.name}: field says ${want}`);
+}
+check("poisons whose prose and dose disagree", doseDrift.length ? doseDrift.join("; ") : "none",
+  "none");
+/* And the save, the same way: what it prints is what it rolls against. */
+const saveDrift = [];
+for (const p of poisons) {
+  const step = dose(p);
+  if (!step) continue;
+  const said = /resist Might (\d+)/.exec(p.text ?? "");
+  if (said && (step.resist !== "might" || step.dc !== Number(said[1]))) {
+    saveDrift.push(`${p.name}: prints ${said[0]}, field says ${step.resist}/${step.dc}`);
+  }
+  if (!said && step.resist) saveDrift.push(`${p.name}: has a save it does not print`);
+  if (/No save\./.test(p.text ?? "") && step.resist) {
+    saveDrift.push(`${p.name}: prints no save and has one`);
+  }
+}
+check("poisons whose save and prose disagree", saveDrift.length ? saveDrift.join("; ") : "none",
+  "none");
+/*
+ * **The one that pays for having no save with a delay**, which is the only `delay` in the
+ * catalogue and the reason the field exists on a step at all: *the target gets one clean turn, so
+ * a poisoner who uses it is betting on the fight lasting.*
+ */
+check("the poison that waits a turn",
+  poisons.filter(p => dose(p)?.delay).map(p => `${p.name}:${dose(p).delay}`).join(", "),
+  "Assassin's Tincture:1");
 
 /*
  * The hooks, against the resolver that has to act on them -- **all four of them, since
@@ -22184,7 +22305,8 @@ check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   "Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Rotted Edge, "
   + "Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Blunt Head, "
   + "Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, "
-  + "Frost-dipped Bolt, Sword of the Closed Hand");
+  + "Frost-dipped Bolt, Sword of the Closed Hand, Blade Venom, Drowsing Oil, "
+  + "Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 check("and what each one is", every.map(t =>
   `${t.at}:${t.give?.name ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
@@ -22192,7 +22314,7 @@ check("and what each one is", every.map(t =>
   + "equip:What the Notches Count hit:tainting equip:Scorch "
   + "equip:The Long Formula equip:Light Feet equip:The Long Study "
   + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "
-  + "equip:cursed");
+  + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */

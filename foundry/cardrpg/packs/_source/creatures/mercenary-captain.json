@@ -52,6 +52,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/greatsword.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "hands": 2,
         "tags": [

@@ -5252,6 +5252,103 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **The same mechanism under its second name.**  **[BUILT 2026-12-02]**
+   *
+   * equipment.md 11.6 said poison was *the same verb a crossbow reloads with* before any of it was
+   * wired, so this probe asks the engine to agree: a vial suits a blade, is spent on the swing,
+   * and lands what the handbook's table prints -- and a mace suits nothing, which is the trade.
+   */
+  await probe("a poison is readied onto a blade the way a shaft is nocked", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Poisoner");
+      const foe = await clean("Probe Victim of It");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const make = async name => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+
+      const sword = await make("Longsword");
+      await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const mace = await make("Mace");
+      const vial = await make("Blade Venom");
+      /* On the belt, which is what "within reach" means: equipped into a slot the config calls
+       * `freeEquip`. Belt holds two, so a poisoner carries two doses to hand. */
+      await vial.update({ "system.equipped": true, "system.equippedTo": "belt" });
+      await wait(400);
+
+      /* Both halves of the suitability rule, which is where the trade lives. */
+      const fitsBlade = vial.system.suits(sword);
+      const fitsBlunt = vial.system.suits(mace);
+      /* And the engine offers it: a vial within reach of a coatable weapon is a choice. */
+      const offered = r.reachableAmmo(who, sword).map(p => p.name).join(", ");
+      const offeredOnBlunt = r.reachableAmmo(who, mace).length;
+      const says = vial.system.shotLine;
+
+      /*
+       * Swung until one connects, because a miss carries nothing. A fresh vial each time: one
+       * application, whether it lands or not.
+       *
+       * **Serpent's Milk and not Blade Venom, because the numbers have to be deterministic.** A
+       * save that comes up Partial *halves the duration* (`resolveCondition`), so a poison with a
+       * save lands `(2)` or `(1)` depending on the draw -- which is correct and which made the
+       * first draft of this probe fail against the handbook's own table. The Milk prints no save,
+       * so what lands is what the table says: **Poisoned 0 (3)**, three rounds of no secondary
+       * action and no damage at all.
+       */
+      let landed = false;
+      let kept = 0;
+      let swings = 0;
+      for (let i = 0; i < 14 && !landed; i++) {
+        const dose = await make("Serpent's Milk");
+        swings++;
+        const out = await r.resolveAttack(who,
+          { verb: "strike", item: sword, ammo: dose, targets: [foe] });
+        await wait(350);
+        if (who.items.get(dose.id)) kept++;
+        if (!out) break;
+        if (!out.missed) landed = true;
+      }
+      const sick = (foe.system.conditions ?? []).find(c => c.key === "poisoned");
+
+      await who.delete();
+      await foe.delete();
+      return [
+        ["a vial suits a blade", fitsBlade, true],
+        ["and suits no mace", fitsBlunt, false],
+        ["the blade is offered the vial", offered, "Blade Venom"],
+        ["and the mace is offered nothing", offeredOnBlunt, 0],
+        ["the dialog reads what the vial promises", (says ?? "").slice(0, 21),
+          "Apply with a Ready. N"],
+        ["a blow connects inside fourteen swings", landed, true],
+        ["and it poisons", !!sick, true],
+        ["at the strength the table prints", sick ? `${sick.value}/${sick.duration}` : "none",
+          "0/3"],
+        ["and every vial used is spent", kept, 0]
+      ];
+    });
+  });
+
   await probe("a swing, a cast, a check and a night are all moments", async () => {
     return page.evaluate(async () => {
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");

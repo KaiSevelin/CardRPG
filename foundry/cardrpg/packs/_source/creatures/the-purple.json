@@ -87,6 +87,9 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/blade-venom.webp",
       "system": {
+        "ammoFor": [
+          "blade"
+        ],
         "slot": "belt",
         "tags": [
           "consumable"
@@ -96,6 +99,18 @@
         "kind": "Poison",
         "consumed": true,
         "blurb": "Brewed from something that was already unpleasant.",
+        "triggers": [
+          {
+            "at": "hit",
+            "step": {
+              "condition": "poisoned",
+              "intensity": 1,
+              "duration": 2,
+              "resist": "might",
+              "dc": 5
+            }
+          }
+        ],
         "text": "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5.",
         "equipped": true
       }
@@ -112,6 +127,9 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/serpents-milk.webp",
       "system": {
+        "ammoFor": [
+          "blade"
+        ],
         "slot": "belt",
         "tags": [
           "consumable"
@@ -121,6 +139,16 @@
         "kind": "Poison",
         "consumed": true,
         "blurb": "Milked, strained and kept cold. No damage in it at all.",
+        "triggers": [
+          {
+            "at": "hit",
+            "step": {
+              "condition": "poisoned",
+              "intensity": 0,
+              "duration": 3
+            }
+          }
+        ],
         "text": "Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary.",
         "equipped": true
       }

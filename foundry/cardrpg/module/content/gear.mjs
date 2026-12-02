@@ -10,13 +10,13 @@ import { verb } from "./helpers.mjs";
 /** Player gear. Weight in whole kilograms, value in gold. */
 export const ITEMS = [
   {
-    name: "Longsword", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
+    name: "Longsword", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
     weight: 2, value: 15, kind: "Weapon",
     blurb: "A plain cruciform blade, kept sharp.",
     verbs: { strike: verb(3), defend: verb(1) }
   },
   {
-    name: "Dagger", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "melee", "thrown"],
+    name: "Dagger", ammo: "blade", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "melee", "thrown"],
     weight: 0, value: 2, kind: "Weapon",
     blurb: "Short, quick, and easy to hide.",
     verbs: { strike: verb(2, { range: 3, text: "range 3 thrown" }) }
@@ -69,19 +69,19 @@ export const ITEMS = [
    * the same discipline the magic schools' prices got (rules/equipment.md 2).
    */
   {
-    name: "Arming Sword", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
+    name: "Arming Sword", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
     weight: 1, value: 12, kind: "Weapon",
     blurb: "A plain single-handed blade. Every town has a smith who makes them.",
     verbs: { strike: verb(3), defend: verb(1) }
   },
   {
-    name: "Greatsword", slot: "hands", hands: 2, tags: ["heavy", "melee"],
+    name: "Greatsword", ammo: "blade", slot: "hands", hands: 2, tags: ["heavy", "melee"],
     weight: 3, value: 40, kind: "Weapon",
     blurb: "Four feet of edge. Both hands, and nothing held back.",
     verbs: { strike: verb(5) }
   },
   {
-    name: "Great Axe", slot: "hands", hands: 2, tags: ["heavy", "melee"],
+    name: "Great Axe", ammo: "blade", slot: "hands", hands: 2, tags: ["heavy", "melee"],
     weight: 4, value: 30, kind: "Weapon",
     blurb: "Cheaper than a greatsword and it does not care.",
     verbs: { strike: verb(5) }
@@ -99,19 +99,19 @@ export const ITEMS = [
     verbs: { strike: verb(4, { ignores: 1, text: "ignores 1 armor" }) }
   },
   {
-    name: "Spear", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "thrown"],
+    name: "Spear", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "thrown"],
     weight: 2, value: 8, kind: "Weapon",
     blurb: "The cheapest thing that keeps a man at arm's length.",
     verbs: { strike: verb(3, { range: 3, text: "range 3 thrown" }) }
   },
   {
-    name: "Halberd", slot: "hands", hands: 2, tags: ["heavy", "melee"],
+    name: "Halberd", ammo: "blade", slot: "hands", hands: 2, tags: ["heavy", "melee"],
     weight: 3, value: 35, kind: "Weapon",
     blurb: "Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you.",
     verbs: { strike: verb(4, { reach: 2, text: "reach 2" }) }
   },
   {
-    name: "Pike", slot: "hands", hands: 2, tags: ["heavy", "melee"],
+    name: "Pike", ammo: "blade", slot: "hands", hands: 2, tags: ["heavy", "melee"],
     weight: 4, value: 20, kind: "Weapon",
     // Useless adjacent is the price of reach 3: a pikeman wants somebody in front of them, which
     // is the whole of a formation.
@@ -119,13 +119,13 @@ export const ITEMS = [
     verbs: { strike: verb(3, { reach: 3, reachMin: 2, text: "reach 3; useless adjacent" }) }
   },
   {
-    name: "Lance", slot: "hands", hands: 1, tags: ["heavy", "melee"],
+    name: "Lance", ammo: "blade", slot: "hands", hands: 1, tags: ["heavy", "melee"],
     weight: 3, value: 30, kind: "Weapon",
     blurb: "A couched lance is a horse's weight arriving at one point. Needs the horse.",
     verbs: { strike: verb(5, { text: "needs a mount" }) }
   },
   {
-    name: "Trident", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
+    name: "Trident", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
     weight: 2, value: 18, kind: "Weapon",
     blurb: "Arena work. The crowd likes the shape of it.",
     verbs: { strike: verb(3, { reach: 2, text: "reach 2" }) }
@@ -1289,46 +1289,55 @@ export const ITEMS = [
 
   /* ---- poisons, applied with a Ready ---- */
   {
-    name: "Blade Venom", slot: "belt", tags: ["consumable"],
+    name: "Blade Venom", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 40, kind: "Poison", consumed: true,
     blurb: "Brewed from something that was already unpleasant.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5."
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5.",
+    triggers: [{ at: "hit",
+      step: { condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5 } }]
   },
   {
-    name: "Drowsing Oil", slot: "belt", tags: ["consumable"],
+    name: "Drowsing Oil", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 50, kind: "Poison", consumed: true,
     blurb: "It does not kill. It makes a man slow about objecting.",
-    text: "Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5."
+    text: "Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5.",
+    triggers: [{ at: "hit", step: { condition: "dazed", duration: 2, resist: "might", dc: 5 } }]
   },
   {
-    name: "Weeping Resin", slot: "belt", tags: ["consumable"],
+    name: "Weeping Resin", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 60, kind: "Poison", consumed: true,
     blurb: "The wound will not close while it is in there.",
     text: "Apply with a Ready. Next Strike that hits: the target cannot be healed for 2 rounds. No save."
   },
   {
-    name: "Serpent's Milk", slot: "belt", tags: ["consumable"],
+    name: "Serpent's Milk", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 70, kind: "Poison", consumed: true,
     blurb: "Milked, strained and kept cold. No damage in it at all.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary."
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary.",
+    triggers: [{ at: "hit", step: { condition: "poisoned", intensity: 0, duration: 3 } }]
   },
   {
-    name: "Grave-cap Extract", slot: "belt", tags: ["consumable"],
+    name: "Grave-cap Extract", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 90, kind: "Poison", consumed: true,
     blurb: "The cap grows on what is under the cairn, not on the cairn.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 2 (2), resist Might 7."
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 2 (2), resist Might 7.",
+    triggers: [{ at: "hit",
+      step: { condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7 } }]
   },
   {
-    name: "Assassin's Tincture", slot: "belt", tags: ["consumable"],
+    name: "Assassin's Tincture", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 120, kind: "Poison", consumed: true,
     blurb: "They finish the sentence they were saying.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), beginning at the start of their next turn. No save."
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), beginning at the start of their next turn. No save.",
+    triggers: [{ at: "hit", step: { condition: "poisoned", intensity: 1, duration: 2, delay: 1 } }]
   },
   {
-    name: "Black Lotus", slot: "belt", tags: ["consumable"],
+    name: "Black Lotus", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 250, kind: "Poison", consumed: true,
     blurb: "Illegal in every district, which is how you know the price is right.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9.",
+    triggers: [{ at: "hit",
+      step: { condition: "poisoned", intensity: 3, duration: 2, resist: "might", dc: 9 } }]
   }
 ];
 

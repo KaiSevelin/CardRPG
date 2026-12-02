@@ -10,6 +10,9 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/drowsing-oil.webp",
   "system": {
+    "ammoFor": [
+      "blade"
+    ],
     "slot": "belt",
     "tags": [
       "consumable"
@@ -18,6 +21,17 @@
     "value": 50,
     "consumed": true,
     "blurb": "It does not kill. It makes a man slow about objecting.",
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "dazed",
+          "duration": 2,
+          "resist": "might",
+          "dc": 5
+        }
+      }
+    ],
     "text": "Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5."
   }
 }

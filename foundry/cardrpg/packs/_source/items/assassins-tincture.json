@@ -10,6 +10,9 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/assassins-tincture.webp",
   "system": {
+    "ammoFor": [
+      "blade"
+    ],
     "slot": "belt",
     "tags": [
       "consumable"
@@ -18,6 +21,17 @@
     "value": 120,
     "consumed": true,
     "blurb": "They finish the sentence they were saying.",
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "poisoned",
+          "intensity": 1,
+          "duration": 2,
+          "delay": 1
+        }
+      }
+    ],
     "text": "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), beginning at the start of their next turn. No save."
   }
 }

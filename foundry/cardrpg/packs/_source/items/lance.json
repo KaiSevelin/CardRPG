@@ -10,6 +10,7 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/lance.webp",
   "system": {
+    "ammo": "blade",
     "slot": "hands",
     "hands": 1,
     "tags": [

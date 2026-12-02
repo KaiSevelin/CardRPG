@@ -746,10 +746,30 @@ CARDRPG.itemTags = [
  *
  * A weapon names the one class it takes; a piece of ammunition names every class it suits.
  */
+/*
+ * **`blade` is the fourth class, and it is how a poison is delivered.**  **[BUILT 2026-12-02]**
+ *
+ * equipment.md 11.6 has said this since the poisons were written: *applying a poison is a Ready --
+ * the same verb a crossbow reloads with -- and the next Strike that connects delivers it. One
+ * application, whether it lands or not.* And beside it, in a block quote: *ammunition is how an
+ * archer buys a condition, poison is how everybody else does. The two lists rhyme on purpose.*
+ *
+ * They rhyme so exactly that the seven poisons were inert for want of **one word**. A piece that
+ * suits a weapon, is readied onto it, is spent on the swing either way and lands a condition where
+ * it connects is what this engine already calls ammunition -- so a poison is ammunition whose
+ * weapon class is `blade`, and the whole of the mechanism is `ammoFor: ["blade"]` plus a trigger
+ * row at `hit`.
+ *
+ * **What it is NOT is a requirement.** A weapon's `ammo` is read in exactly two places, both of
+ * them about *offering* a piece: `reachableAmmo` and `suits`. Nothing anywhere refuses a swing for
+ * want of ammunition -- *a quiver is kilograms and a bow simply works* -- so naming a class on ten
+ * swords adds a dialog when you have a vial and changes nothing when you have not.
+ */
 CARDRPG.ammoKinds = {
   bow: { label: "CARDRPG.Ammo.Bow" },
   crossbow: { label: "CARDRPG.Ammo.Crossbow" },
-  firearm: { label: "CARDRPG.Ammo.Firearm" }
+  firearm: { label: "CARDRPG.Ammo.Firearm" },
+  blade: { label: "CARDRPG.Ammo.Blade" }
 };
 
 /*

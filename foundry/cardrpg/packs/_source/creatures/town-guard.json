@@ -52,6 +52,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/spear.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "fits": [
           "back"

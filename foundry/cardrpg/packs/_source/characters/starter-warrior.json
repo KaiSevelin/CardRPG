@@ -36,6 +36,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/longsword.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "fits": [
           "back"
@@ -166,6 +167,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/dagger.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "fits": [
           "belt"

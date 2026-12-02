@@ -10,6 +10,9 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/black-lotus.webp",
   "system": {
+    "ammoFor": [
+      "blade"
+    ],
     "slot": "belt",
     "tags": [
       "consumable"
@@ -18,6 +21,18 @@
     "value": 250,
     "consumed": true,
     "blurb": "Illegal in every district, which is how you know the price is right.",
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "poisoned",
+          "intensity": 3,
+          "duration": 2,
+          "resist": "might",
+          "dc": 9
+        }
+      }
+    ],
     "text": "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."
   }
 }

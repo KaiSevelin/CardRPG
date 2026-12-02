@@ -10,6 +10,7 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/great-axe.webp",
   "system": {
+    "ammo": "blade",
     "slot": "hands",
     "hands": 2,
     "tags": [

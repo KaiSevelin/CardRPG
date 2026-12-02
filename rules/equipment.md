@@ -1143,6 +1143,17 @@ loan, and a loan is a good deal in the fight you were about to lose.
 **Applying a poison is a ⇄ Ready** — the same verb a crossbow reloads with — and the next ⚔ Strike
 that connects delivers it. One application, whether it lands or not.
 
+**The engine takes that literally.** A vial is readied onto a blade exactly as a shaft is nocked
+onto a bow: the same dialog, the same suitability rule, the same spending. *A piece readied onto a
+weapon, spent on the swing whether or not it lands, that delivers a condition where it connects* is
+one mechanism with two names, and this is the second name.
+
+**The Mace and the Warhammer take no coating** — there is no edge or point to hold one. Ten weapons
+do: Longsword, Arming Sword, Greatsword, Dagger, Great Axe, Spear, Halberd, Pike, Lance and
+Trident. That puts the coating on the versatile side of a trade the blunt weapons win elsewhere:
+they pierce armour, and **no poison does**, so a vial never hands a sword the one thing a mace is
+for.
+
 > **Ammunition is how an archer buys a condition. Poison is how everybody else does** (§8.3). The
 > two lists rhyme on purpose, and both cost coin rather than a node, which is the point: *a mechanic
 > can be bought, a Signature cannot* (§9.4).
@@ -1165,6 +1176,11 @@ has to a healing spell, and it is why coin never retires a caster.
 **Weeping Resin is the one with no equal anywhere.** Nothing else in the game stops healing, and
 against a party with a priest that is worth more than damage — which makes it the poison an enemy
 assassin should be carrying, rather than one the players will often want.
+
+It is also **the one the engine cannot keep**: there is no *cannot be healed* in the conditions
+list, so the flask is readied and spent like the other six and the two rounds are the GM's to hold.
+That is the same footing a ward's protection is on (§6), and the alternative — a condition invented
+to carry one 60-gold flask — is a rules change rather than a repair.
 
 **Assassin's Tincture pays for its lack of a save with a delay**, and the delay is the interesting
 part: the target gets one clean turn, so a poisoner who uses it is betting on the fight lasting.

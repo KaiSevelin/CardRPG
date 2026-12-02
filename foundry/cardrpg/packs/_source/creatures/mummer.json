@@ -49,6 +49,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/dagger.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "fits": [
           "belt"

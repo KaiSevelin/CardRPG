@@ -10,6 +10,7 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/longsword.webp",
   "system": {
+    "ammo": "blade",
     "slot": "hands",
     "fits": [
       "back"

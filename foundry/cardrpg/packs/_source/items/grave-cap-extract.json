@@ -10,6 +10,9 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/grave-cap-extract.webp",
   "system": {
+    "ammoFor": [
+      "blade"
+    ],
     "slot": "belt",
     "tags": [
       "consumable"
@@ -18,6 +21,18 @@
     "value": 90,
     "consumed": true,
     "blurb": "The cap grows on what is under the cairn, not on the cairn.",
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "poisoned",
+          "intensity": 2,
+          "duration": 2,
+          "resist": "might",
+          "dc": 7
+        }
+      }
+    ],
     "text": "Apply with a Ready. Next Strike that hits: Poisoned 2 (2), resist Might 7."
   }
 }

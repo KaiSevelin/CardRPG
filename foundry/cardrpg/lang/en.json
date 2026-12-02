@@ -77,6 +77,7 @@
   "CARDRPG.Slot.Pack": "Pack",
   "CARDRPG.Ammo.Bow": "Bow",
   "CARDRPG.Ammo.Crossbow": "Crossbow",
+  "CARDRPG.Ammo.Blade": "An edge or a point, for coating",
   "CARDRPG.Ammo.Firearm": "Firearm",
   "CARDRPG.Shot.IgnoresCover": "Ignores cover",
   "CARDRPG.Shot.PullsShooter": "Pulls you to the target",

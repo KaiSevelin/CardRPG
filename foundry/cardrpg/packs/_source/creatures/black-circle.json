@@ -50,6 +50,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/arming-sword.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "fits": [
           "back"

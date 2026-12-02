@@ -89,6 +89,9 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/blade-venom.webp",
       "system": {
+        "ammoFor": [
+          "blade"
+        ],
         "slot": "belt",
         "tags": [
           "consumable"
@@ -98,6 +101,18 @@
         "kind": "Poison",
         "consumed": true,
         "blurb": "Brewed from something that was already unpleasant.",
+        "triggers": [
+          {
+            "at": "hit",
+            "step": {
+              "condition": "poisoned",
+              "intensity": 1,
+              "duration": 2,
+              "resist": "might",
+              "dc": 5
+            }
+          }
+        ],
         "text": "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5.",
         "equipped": true
       }

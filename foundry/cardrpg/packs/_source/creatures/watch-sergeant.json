@@ -54,6 +54,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/halberd.webp",
       "system": {
+        "ammo": "blade",
         "slot": "hands",
         "hands": 2,
         "tags": [
