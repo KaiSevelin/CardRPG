@@ -800,7 +800,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const slates = actor.items.filter(i => i.type === "item");
     const describeItem = i => ({
       id: i.id,
-      name: i.name,
+      /* An unidentified item reads as what it looks like here too: the Items list is the one a
+       * player scrolls while deciding what to Ready, which is exactly when the name would spoil
+       * it. `shownName` answers for the client it is rendered on. */
+      name: i.system.shownName,
       group: i.system.group || "",
       weight: i.system.weight,
       lines: Object.entries(i.system.verbs ?? {})
@@ -1066,7 +1069,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const reach = this.actor.system.rangeOnLine(line, item);
       return {
         id: item.id,
-        name: item.name,
+        name: item.system.shownName,
         art: artOf(item),
         value: item.system.valueFor?.("strike") ?? line.value,
         range: reach && reach > 1 ? reach : null,
@@ -1723,7 +1726,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       : [];
     return {
       id: i.id,
-      name: i.name,
+      name: i.system.shownName,
       /* The one the assist reaches for, so the panel says which without being asked. */
       isDefault: this.#isDefault(i),
       defaultKind: "weapon",

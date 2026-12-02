@@ -575,9 +575,14 @@ export class ItemSlateData extends SlateData {
        * `slateData` has written `system.text` since there was a `slateData`, the pack sources all
        * carry it -- *Blocks Sidestep reactions*, *Apply with a Ready. Next Strike that hits:
        * Poisoned 3 (2), resist Might 9* -- and **this schema did not declare it**, so Foundry
-       * dropped the key on load and `get face()` below has been falling through to `blurb` for
+       * dropped the key on load and `get shotLine()` below has been falling through to `blurb` for
        * every item in the catalogue that has a rule on it. **Sixty-five documents**, twelve of
        * them a starter character's own gear rather than a catalogue entry.
+       *
+       * That getter has two readers and both of them were showing the wrong register: the chat
+       * card for a shot (`resolve.mjs`) and the label in the nock dialog (`tray.mjs`) printed the
+       * ammunition's **blurb** -- *A dark bottle*, the flavour on the back -- where its rule should
+       * have been.
        *
        * It is the clean form of this project's signature defect: the content was right, the
        * builder was right, the stored document was right, and the model in the middle silently
@@ -624,6 +629,69 @@ export class ItemSlateData extends SlateData {
     return !!this.curse;
   }
 
+  /**
+   * **What this item is called to whoever is looking at it.**  **[BUILT 2026-12-02]**
+   *
+   * `identified` and `unidentifiedName` have been on this schema since the cursed items were
+   * written, **twelve entries set them** -- the six cursed items and the six bad potions -- and
+   * **nothing anywhere called the getter that read them**. A plain silver ring announced itself as
+   * a *Ring of Open Hands* on the sheet of the player about to put it on, which is the one thing
+   * the field exists to stop.
+   *
+   * **There was already a `shownName` here**, forty lines down, and its comment had the whole
+   * intent right: *what to put in front of the player; an unidentified item shows what it LOOKS
+   * like and nothing it does -- including, pointedly, its curse.* It had no callers, so the
+   * contract it chose was never tested by use: `null` when identified, meaning *substitute
+   * nothing*. A second getter of the same name was added here by accident, and because a later
+   * definition in a class body wins, **the sentinel version is the one that ran** while every
+   * source-text pin passed against this one. A live probe is what found it, and the duplicate
+   * sweep in the validator is what makes the next one cheap.
+   *
+   * One getter now, and it always returns a string, because a caller that has to test for `null`
+   * before printing a name is a caller that will forget: `{{slate.system.shownName}}` has to be
+   * the whole of it in a template.
+   *
+   * **The GM always sees through it**, and that is what makes this a switch rather than a secret
+   * the system keeps from everybody: an unidentified item is unidentified *to the table*, and the
+   * person who decided it was is the person who must be able to read it.
+   *
+   * Derived rather than stored, per client, which is the only version that cannot go stale: each
+   * browser answers for the user sitting at it, and identifying the thing is one field change that
+   * every sheet picks up. The same argument `downedConditions` makes about Unconscious.
+   */
+  get shownName() {
+    return game.user?.isGM ? (this.parent?.name ?? "") : this.tableName;
+  }
+
+  /**
+   * **What the table knows it is, whoever is asking.**
+   *
+   * The third of three questions that look like one, and the distinction is forced by chat: a
+   * message is a **string baked by whichever client created it**, so it cannot be one thing to a
+   * player and another to the GM. `shownName` is therefore exactly wrong there -- a GM who strikes
+   * with the party's unidentified sword would bake its real name into everybody's log.
+   *
+   * So chat asks this one, which has no viewer in it: *an old sword, very sharp* until the table
+   * learns otherwise, for the GM's messages as much as a player's. The GM loses nothing by it,
+   * because the GM is the one who knows already.
+   */
+  get tableName() {
+    if (this.identified) return this.parent?.name ?? "";
+    return this.unidentifiedName || "something you cannot place";
+  }
+
+  /**
+   * **Is this item's nature hidden from the person looking right now?**
+   *
+   * The companion to `shownName`, and a separate getter because the name is not the whole tell:
+   * a row reading *a dark bottle* beside *Poisoned 3 (2), resist Might 9* has identified itself,
+   * and so has one reading *an old sword* beside **3000 g**. So the printed rule and the price go
+   * with the name, and weight does not -- you can tell what a thing weighs by picking it up.
+   */
+  get secret() {
+    return !this.identified && !game.user?.isGM;
+  }
+
   /** Is this a ritual recipe? The same shape of question as `cursed`. */
   get isRecipe() {
     return !!this.ritual;
@@ -652,14 +720,6 @@ export class ItemSlateData extends SlateData {
     };
   }
 
-  /**
-   * What to put in front of the player. An unidentified item shows what it LOOKS like and nothing
-   * it does -- including, pointedly, its curse. The GM reads the real fields off the same slate.
-   */
-  get shownName() {
-    if (this.identified) return null;
-    return this.unidentifiedName || "an unfamiliar item";
-  }
 
   /**
    * Armor this slate actually gives, after anything that has eaten it. Printed `armor` stays what

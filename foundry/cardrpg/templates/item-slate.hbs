@@ -157,6 +157,24 @@
           Blurb below are what the item IS, and this is what it does. It had no control here at all
           while the schema was dropping the field, which is why fifty-three items could carry a rule
           the sheet could neither show nor change. --}}
+    {{!-- The switch twelve catalogue entries have been setting since the cursed items were
+          written, with nothing reading it until now. GM-only: a control a player can flick is not
+          a secret, and the one thing this field exists to stop is a player reading the real name
+          off the sheet before they put the thing on. --}}
+    {{#if isGM}}
+      <section class="cr-block">
+        <h3>Identified</h3>
+        <label class="cr-check">
+          <input type="checkbox" name="system.identified" {{#if system.identified}}checked{{/if}}>
+          The table knows what this is
+        </label>
+        <label>Looks like <input type="text" name="system.unidentifiedName"
+               value="{{system.unidentifiedName}}" placeholder="an old sword, very sharp"></label>
+        <p class="cr-note">While it is off, players read the <em>looks like</em> line instead of the
+          name, and the printed rule and the price are withheld. You always read through it.</p>
+      </section>
+    {{/if}}
+
     <section class="cr-block">
       <h3>Printed rule</h3>
       <input type="text" name="system.text" value="{{system.text}}"

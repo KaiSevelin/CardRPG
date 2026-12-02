@@ -413,18 +413,27 @@
             </h4>
             <ul class="cr-slates">
               {{#each slot.items as |slate|}}
-                <li class="cr-slate-row" data-group="{{slate.system.group}}">
-                  <span class="cr-slate-row__name">{{slate.name}}</span>
+                <li class="cr-slate-row{{#if slate.system.secret}} cr-slate-row--secret{{/if}}" data-group="{{slate.system.group}}">
+                  {{!-- `shownName`, not `name`: an unidentified item reads as what it looks like,
+                        and the GM reads through it. --}}
+                  <span class="cr-slate-row__name">{{slate.system.shownName}}</span>
                   {{!-- What it does, on the same line a feature's text is on. Equipped is where it
                         matters: an item in play whose rule is only in the handbook is a rule the
-                        table has to remember. --}}
-                  {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
+                        table has to remember. Withheld while the thing is unidentified, because a
+                        row naming the rule has named the item. --}}
+                  {{#unless slate.system.secret}}
+                    {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
+                  {{/unless}}
                   <span class="cr-note">{{slate.system.weight}} kg</span>
                   <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Unequip</button>
                   <span class="cr-menu">
                     <button type="button" class="cr-menu__dots" data-action="rowMenu"
                             data-tooltip="More" aria-label="More">&#8943;</button>
                     <span class="cr-menu__items">
+                      {{#if isGM}}{{#unless slate.system.identified}}
+                        <button type="button" data-action="identifySlate"
+                                data-slate-id="{{slate.id}}">Identify</button>
+                      {{/unless}}{{/if}}
                       <button type="button" data-action="editSlate" data-slate-id="{{slate.id}}">Edit</button>
                     </span>
                   </span>
@@ -441,15 +450,23 @@
         <h3>Pack</h3>
         <ul class="cr-slates">
           {{#each pack as |slate|}}
-            <li class="cr-slate-row" data-group="{{slate.system.group}}">
-              <span class="cr-slate-row__name">{{slate.name}}</span>
-              {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
-              <span class="cr-note">{{slate.system.weight}} kg &middot; {{slate.system.value}} g</span>
+            <li class="cr-slate-row{{#if slate.system.secret}} cr-slate-row--secret{{/if}}" data-group="{{slate.system.group}}">
+              <span class="cr-slate-row__name">{{slate.system.shownName}}</span>
+              {{#unless slate.system.secret}}
+                {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
+              {{/unless}}
+              {{!-- The price goes with the rule: a dark bottle worth 3000 g has identified itself.
+                    Weight stays, because you can tell that by picking the thing up. --}}
+              <span class="cr-note">{{slate.system.weight}} kg{{#unless slate.system.secret}} &middot; {{slate.system.value}} g{{/unless}}</span>
               <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Equip</button>
               <span class="cr-menu">
                 <button type="button" class="cr-menu__dots" data-action="rowMenu"
                         data-tooltip="More" aria-label="More">&#8943;</button>
                 <span class="cr-menu__items">
+                  {{#if isGM}}{{#unless slate.system.identified}}
+                    <button type="button" data-action="identifySlate"
+                            data-slate-id="{{slate.id}}">Identify</button>
+                  {{/unless}}{{/if}}
                   <button type="button" data-action="editSlate" data-slate-id="{{slate.id}}">Edit</button>
                   <button type="button" class="cr-menu__danger" data-action="deleteSlate"
                           data-slate-id="{{slate.id}}">Delete</button>

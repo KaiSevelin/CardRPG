@@ -2255,7 +2255,9 @@ export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${weapon.name} strikes for `
+    /* `tableName`, not `name`: a chat line is baked by one client and read by everybody, so an
+     * unidentified weapon has to announce itself as what the table can see. See `tableName`. */
+    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${weapon.system.tableName} strikes for `
       + `${before} &rarr; <strong>${before - taken}</strong>, until it is repaired.</p></div>`
   });
   return { item: weapon.name, before, now: before - taken };
@@ -4728,7 +4730,8 @@ export async function resolveDefend(actor, { item, half = "primary" }) {
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> defends with ${item.name}: `
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> defends with `
+      + `${item.system.tableName}: `
       + `Block <strong>${block}</strong>`
       + (persists
         ? ` against every attack until the start of their next turn.`
@@ -4818,7 +4821,8 @@ export async function resolveUse(actor, { item, target = actor }) {
   else {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> uses ${item.name}`
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> uses `
+        + `${item.system.tableName}`
         + (line.text ? `: ${line.text}` : "") + `</p></div>`
     });
   }

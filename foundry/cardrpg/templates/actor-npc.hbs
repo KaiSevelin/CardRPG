@@ -84,7 +84,7 @@
     <ul class="cr-slates">
       {{#each gear as |slate|}}
         <li class="cr-slate-row">
-          <span class="cr-slate-row__name">{{slate.name}}</span>
+          <span class="cr-slate-row__name">{{slate.system.shownName}}</span>
           <span class="cr-note">
             {{#if slate.system.verbs.strike.value}}Strike {{slate.system.verbs.strike.value}}{{/if}}
             {{#if slate.system.verbs.strike.range}} &middot; range {{slate.system.verbs.strike.range}}{{/if}}

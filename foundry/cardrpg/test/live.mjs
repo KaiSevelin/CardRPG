@@ -4356,6 +4356,67 @@ async function probes(page) {
    * document, and the sentences because a count of 52 non-empty strings would be satisfied by 52
    * copies of the word "x".
    */
+  /*
+   * **[FIXED 2026-12-02] An item whose name the table does not know yet.**
+   *
+   * `identified` and `unidentifiedName` were set by twelve catalogue entries and read by nothing.
+   * Three getters answer three different questions now, and **two of the three depend on who is
+   * asking** -- so this is a probe that can only be written in a running world, against a real
+   * `game.user`.
+   *
+   * The suite joins as a GM (asserted further up), which is the half that would otherwise go
+   * untested: a GM reads through the switch, and a check run only as a GM would pass with the
+   * player's half missing entirely. So `isGM` is **shadowed with an own property** for the length
+   * of two reads -- the prototype getter is untouched and `delete` puts it back -- which is the
+   * only way to ask this engine what a player would have seen.
+   */
+  await probe("an unidentified item is what it looks like", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { hero } = LIVE;
+
+      const def = ITEMS.find(i => i.name === "Blade of the Eager Hand");
+      if (!def) return { missing: "Blade of the Eager Hand" };
+      const [blade] = await hero.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+
+      const asPlayer = fn => {
+        Object.defineProperty(game.user, "isGM", { value: false, configurable: true });
+        try { return fn(); } finally { delete game.user.isGM; }
+      };
+
+      /* The GM, who decided it was unidentified and must be able to read it. */
+      const gmSees = blade.system.shownName;
+      const gmSecret = blade.system.secret;
+      /* What the table knows, which has no viewer in it and is what chat bakes. */
+      const table = blade.system.tableName;
+      /* And the player at the other end of the same world. */
+      const playerSees = asPlayer(() => blade.system.shownName);
+      const playerSecret = asPlayer(() => blade.system.secret);
+
+      /* Identifying it is one field, and both ends agree again afterwards. */
+      await blade.update({ "system.identified": true });
+      const afterPlayer = asPlayer(() => blade.system.shownName);
+      const afterSecret = asPlayer(() => blade.system.secret);
+      const afterTable = blade.system.tableName;
+      /* And the GM is a GM again, which is the thing a shadowed property could have broken. */
+      const stillGM = game.user.isGM;
+
+      await blade.delete();
+      return [
+        ["the GM reads through it", gmSees, "Blade of the Eager Hand"],
+        ["and nothing is withheld from them", gmSecret, false],
+        ["what the table knows is what it looks like", table, "an old sword, very sharp"],
+        ["and that is what a player reads", playerSees, "an old sword, very sharp"],
+        ["with the rest of the row withheld", playerSecret, true],
+        ["identified, the player reads the name", afterPlayer, "Blade of the Eager Hand"],
+        ["and nothing is withheld any more", afterSecret, false],
+        ["and the table knows it too", afterTable, "Blade of the Eager Hand"],
+        ["and the GM is still a GM afterwards", stillGM, true]
+      ];
+    });
+  });
+
   await probe("a printed rule survives being loaded", async () => {
     return page.evaluate(async () => {
       const items = await game.packs.get("cardrpg.items").getDocuments();

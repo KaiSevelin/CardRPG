@@ -21130,6 +21130,157 @@ check("and the row says who gets it",
     .test(handbook) ? "yes" : "no", "yes");
 
 
+
+/* -------------------------------------------- */
+
+section("an item whose name the table does not know yet");
+/*
+ * **No data model declares the same member twice.**  **[BUILT 2026-12-02]**
+ *
+ * This cost a live run, and it is the one shape of mistake every other check in this file is blind
+ * to by construction. `ItemSlateData` already had a `get shownName()`; a second one of the same
+ * name was added forty lines above it, and **a later definition in a class body wins** -- so the
+ * engine ran the old one while every source-text pin in this suite matched the new one and passed.
+ *
+ * That is the honest limit of grepping source: a pattern proves a line is **written**, not that it
+ * is the line that **runs**. The suite says so about itself in three places already, and this is
+ * the first case where two lines were both written and only one ran.
+ *
+ * Counted per class, over getters and methods together, because a getter shadowed by a method of
+ * the same name fails the same way round. The class body is brace-matched out, so a member of a
+ * nested helper is not counted as the class's own -- the same reason `schemaKeys` had to stop
+ * reading indentation.
+ */
+const modelSources = { "data/items.mjs": itemSource, "data/cards.mjs": cardsSource,
+  "data/actors.mjs": actorsSource, "data/fields.mjs": fieldsSource };
+const dupMembers = [];
+let classesRead = 0;
+for (const [where, src] of Object.entries(modelSources)) {
+  for (const m of src.matchAll(/^(?:export )?class (\w+)[^{]*\{/gm)) {
+    const rest = src.slice(m.index);
+    const body = noComments(rest.slice(0, rest.indexOf("\n}\n") + 1));
+    classesRead++;
+    const seen = new Map();
+    for (const member of body.matchAll(/^ {2}(?:static )?(?:async )?(?:get |set )?(\w+)\s*\(/gm)) {
+      const name = member[1];
+      /* A getter and its setter are a legitimate pair, so the kind is part of the key. */
+      const kind = /^ {2}(?:static )?(?:async )?set /.test(member[0]) ? "set" : "get-or-method";
+      const key = `${name}/${kind}`;
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+    }
+    for (const [key, n] of seen) {
+      if (n > 1) dupMembers.push(`${where} ${m[1]}.${key.split("/")[0]} x${n}`);
+    }
+  }
+}
+check("data-model classes the sweep read", classesRead > 15 ? "enough" : classesRead, "enough");
+check("members declared twice in one class",
+  dupMembers.sort().join(", ") || "none", "none");
+
+
+/*
+ * **Twelve entries set it and nothing had ever read it.**  **[FIXED 2026-12-02]**
+ *
+ * `identified` and `unidentifiedName` have been on the item schema since the cursed items were
+ * written -- the six cursed items and the six bad potions set them both -- and there was **no
+ * reader anywhere**: not in the engine, not in a template, not on a sheet. A plain silver ring
+ * announced itself as a *Ring of Open Hands* on the sheet of the player about to put it on, which
+ * is the one thing the field exists to stop.
+ *
+ * Its own family: `text` was being dropped by the schema, `aura` did not exist, and this one was
+ * declared, stored, validated and inert.
+ */
+const unident = content.ITEMS.filter(i => i.identified === false);
+check("items the catalogue keeps a secret", unident.length, 12);
+check("and every one of them says what it looks like",
+  unident.filter(i => !i.unidentifiedName).map(i => i.name).join(", ") || "none", "none");
+/* Six cursed and six bad potions, which equipment.md 11 quotes as the pair. */
+check("and which kinds they are",
+  [...new Set(unident.map(i => i.kind))].sort().join(" "), "Potion Power Wonder");
+
+/*
+ * **Three getters, because they answer three different questions.**
+ *
+ * `tableName` is what the table knows, with no viewer in it. `shownName` is what the person
+ * looking sees, which is the real name for a GM. `secret` is whether the rest of the row has to be
+ * withheld -- and the reason it is separate from the name is that a row reading *a dark bottle*
+ * beside *Poisoned 3 (2), resist Might 9* has identified itself, and so has one reading *an old
+ * sword* beside **3000 g**.
+ */
+check("what the table knows, with no viewer in it",
+  /get tableName\(\) \{\n\s+if \(this\.identified\) return this\.parent\?\.name \?\? "";/
+    .test(itemSource) ? "yes" : "no", "yes");
+check("and what the person looking sees",
+  /get shownName\(\) \{\n\s+return game\.user\?\.isGM \? \(this\.parent\?\.name \?\? ""\) : this\.tableName;/
+    .test(itemSource) ? "yes" : "no", "yes");
+check("and whether the rest of the row is withheld",
+  /get secret\(\) \{\n\s+return !this\.identified && !game\.user\?\.isGM;/
+    .test(itemSource) ? "yes" : "no", "yes");
+/*
+ * **And `secret` is pinned as USED, not merely as declared.**
+ *
+ * The first draft of this section asked only that the getter existed, and two break tests walked
+ * straight through it: taking the guard off the printed rule, and putting the price back on an
+ * unidentified row, both passed. A getter nobody reads is the shape of every field this commit and
+ * the two before it exist to dig out -- so the count is of the guards, in the file that has to use
+ * them.
+ *
+ * Three: the rule on the equipped row, the rule on the pack row, and the price on the pack row.
+ * Two row classes, because only the two item lists have one.
+ */
+check("guards that withhold what the name would give away",
+  (charTemplate.match(/\{\{#unless slate\.system\.secret\}\}/g) ?? []).length, 3);
+check("and rows that say so in the markup",
+  (charTemplate.match(/cr-slate-row--secret/g) ?? []).length, 2);
+
+/*
+ * **Every place an item names itself asks one of them.** The sheets and the tray ask `shownName`,
+ * which is per client; chat asks `tableName`, which is not -- a message is a string baked by
+ * whichever client created it, so `shownName` there would let a GM bake the real name into
+ * everybody's log.
+ */
+check("item rows that read the shown name",
+  (charTemplate.match(/\{\{slate\.system\.shownName\}\}/g) ?? []).length, 2);
+/* A local read, because `npcTemplate` is declared three thousand lines below and a pin above its
+ * own variable is a ReferenceError -- the trap this file carries three notes about, and this is the
+ * fourth. */
+check("and the creature sheet's gear row too",
+  /\{\{slate\.system\.shownName\}\}/
+    .test(fs.readFileSync(path.join(root, "templates/actor-npc.hbs"), "utf8")) ? "yes" : "no",
+  "yes");
+check("and the tray's three item lists",
+  (traySource.match(/name: i\.system\.shownName|name: item\.system\.shownName/g) ?? []).length, 3);
+check("and the chat lines that name a piece of gear",
+  (resolveSource.match(/\$\{(?:item|weapon)\.system\.tableName\}/g) ?? []).length, 3);
+
+/*
+ * **The switch is GM-only on both sides**, because a control that is merely hidden is a control a
+ * player can still send -- the same pair of gates `#onDropNode` uses.
+ */
+check("the identify control is withheld from a player",
+  (charTemplate.match(/\{\{#if isGM\}\}\{\{#unless slate\.system\.identified\}\}/g) ?? []).length, 2);
+check("and refused as well as withheld",
+  /#onIdentifySlate\(event, target\) \{\n\s+if \(!game\.user\.isGM\) return;/.test(sheetSource)
+    ? "yes" : "no", "yes");
+/* One direction only. A table that has read what a thing is cannot be made to forget it, and a GM
+ * who wants it back has the checkbox on the item itself. */
+check("and there is no un-identify action",
+  /data-action="unidentifySlate"/.test(charTemplate) ? "there is" : "there is not", "there is not");
+
+/*
+ * **What this does NOT close, stated rather than left to be found.**
+ *
+ * Three chat lines name a piece of gear and now ask `tableName`: a Strike, a Defend and a Use --
+ * which are the paths the twelve actually take, a cursed weapon and a bad potion. **They are not
+ * all of them.** `resolve.mjs` creates 47 chat messages and several more name a slate; those are
+ * spells and features, which have no identified switch and cannot have one, but a future item
+ * reaching a fourth chat line would name itself there.
+ *
+ * Pinned as a count rather than fixed, because the honest form of a partial answer is a number
+ * that moves when somebody adds the next one.
+ */
+check("chat messages the resolver creates", (resolveSource.match(/ChatMessage\.create\(/g) ?? []).length, 47);
+
 /* -------------------------------------------- */
 
 section("wards: a protection that is prose on purpose");
@@ -24806,6 +24957,7 @@ const absentGreps = [
    * actor, which every client reads. */
   String.raw`and the window keeps no marker of its own :: this\.dealtAt`,
   String.raw`and the window no longer prints the reason itself :: Its whole turn is gone`,
+  String.raw`and there is no un-identify action :: data-action="unidentifySlate"`,
   String.raw`no choice list is spelled out at a field any more :: choices: \[\.\.\.Object\.keys\(`,
   String.raw`nor does the pane :: levels\?\.pending`,
   String.raw`nor does the stylesheet still dress them :: cr-options__pile`,
@@ -24873,7 +25025,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 113);
+check("negatives in the ledger", absentGreps.split(" | ").length, 114);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

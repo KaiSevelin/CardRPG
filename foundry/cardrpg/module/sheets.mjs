@@ -116,6 +116,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       openTray: CharacterSheet.#onOpenTray,
       levelUp: CharacterSheet.#onLevelUp,
       dropNode: CharacterSheet.#onDropNode,
+      identifySlate: CharacterSheet.#onIdentifySlate,
       toggleEquipped: CharacterSheet.#onToggleEquipped,
       toggleDrained: CharacterSheet.#onToggleDrained,
       togglePrepared: CharacterSheet.#onTogglePrepared,
@@ -586,6 +587,29 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
      * again. (The field is not named here, for the reason given on the retired grant above.)
      */
     await this.actor.update({ "system.nodes": nodes });
+  }
+
+  /**
+   * **The table learns what it is.**  **[BUILT 2026-12-02]**
+   *
+   * One field, one direction, and GM-only on both sides -- the button is withheld from a player's
+   * sheet by the template and refused here as well, because a control that is only hidden is a
+   * control a player can still send. The same pair of gates `#onDropNode` uses.
+   *
+   * There is deliberately no un-identify. A table that has read what a thing is cannot be made to
+   * forget, and a GM who needs it back has the checkbox on the item itself.
+   */
+  static async #onIdentifySlate(event, target) {
+    if (!game.user.isGM) return;
+    const slate = this.document.items.get(target.dataset.slateId);
+    if (!slate || slate.system.identified) return;
+    await slate.update({ "system.identified": true });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this.document }),
+      content: `<div class="cardrpg"><p><strong>${this.document.name}</strong> identifies `
+        + `${foundry.utils.escapeHTML(slate.system.unidentifiedName || "it")}: `
+        + `<strong>${foundry.utils.escapeHTML(slate.name)}</strong>.</p></div>`
+    });
   }
 
   static async #onToggleEquipped(event, target) {

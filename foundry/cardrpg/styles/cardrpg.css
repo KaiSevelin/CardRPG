@@ -613,6 +613,17 @@
 .cardrpg .cr-slate-row--book .cr-slate-row__name { color: var(--cardrpg-dim); }
 
 /*
+ * **A thing whose name you do not know yet.**  [BUILT 2026-12-02]
+ *
+ * Italic and not dimmed, which is the third state this list has and deliberately not either of the
+ * other two: a drained feature is spent, a spell in the book was never in play, and an unidentified
+ * item is **fully in play and fully usable** -- you can swing an old sword without knowing it is a
+ * Blade of the Eager Hand. Dimming it would say it was less than it is. The italic says the name on
+ * the row is a description rather than a name, which is exactly what `shownName` returns.
+ */
+.cardrpg .cr-slate-row--secret .cr-slate-row__name { font-style: italic; }
+
+/*
  * **A spell that has been cast.**  [BUILT 2026-11-24]
  *
  * Struck through like a drained feature, because it is the same state for the same reason: used
