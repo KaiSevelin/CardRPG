@@ -1,0 +1,33 @@
+{
+  "_id": "rsBRnuRxRUE7VwwE",
+  "_key": "!items!rsBRnuRxRUE7VwwE",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Rotted Edge",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/the-rotted-edge.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 2,
+    "value": 3800,
+    "tags": [
+      "melee"
+    ],
+    "blurb": "The steel is sound. Everything the steel has touched is not.",
+    "verbs": {
+      "strike": {
+        "value": 3
+      }
+    },
+    "rider": {
+      "verb": "tainting",
+      "param": 1
+    },
+    "group": "wonder",
+    "text": "Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at the end of every fight you drew it in."
+  }
+}

@@ -1,6 +1,6 @@
 # Art list
 
-**841 pieces**, of which **790** are drawn and **51** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**842 pieces**, of which **790** are drawn and **52** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 830 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 831 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**156 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**157 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1050,6 +1050,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **The Pale Crown** | Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be. | `items/the-pale-crown.webp` |
 | ✓ | **The Quenched Blade** | Wonder · Quenched in something that is still angry about it. | `items/the-quenched-blade.webp` |
 |   | **The Questioning Sword** | Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a la... | `items/the-questioning-sword.webp` |
+|   | **The Rotted Edge** | Relic · Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at th... | `items/the-rotted-edge.webp` |
 | ✓ | **The Scrivener's Knife** | Wonder · For cutting out what should not have been written. · Prune one card from your action deck for the rest of the day. | `items/the-scriveners-knife.webp` |
 | ✓ | **The Unquiet Quiver** | Relic · Every piece of magical ammunition you fire returns to it when the fight ends. Obligation: it will not hold ordinary arrows, and you may car... | `items/the-unquiet-quiver.webp` |
 | ✓ | **Thunder-shot** | Ammunition · Firearm only. The shot is Blast 1 on the target's square. · A paper cartridge of scrap. Nothing else gives a non-caster an area. | `items/thunder-shot.webp` |

@@ -1249,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 160);
+check("player items written", content.ITEMS.length, 161);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -5569,7 +5569,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 190);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 191);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9278,7 +9278,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 830);
+check("pieces of content that take art", artable.length, 831);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9834,7 +9834,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 841);
+  + backs.filter(([k]) => backOfLive(k)).length, 842);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9855,7 +9855,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 841);
+check("art paths the game would hand Foundry", artable.length + backs.length, 842);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10178,7 +10178,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 830);
+check("briefs the check actually read", briefs.length, 831);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12963,7 +12963,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 830);
+check("file paths in the brief", rows.length, 831);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13870,7 +13870,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:72");
+  "The Borrowed Body:73");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14066,7 +14066,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:197 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:198 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14110,7 +14110,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 529);
+check("documents the stamp sweep read", everyPackDoc.length, 530);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14260,7 +14260,8 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
-  + "armor corroded blunted grants consumed ammoFor shot shotEffect identified unidentifiedName "
+  + "armor corroded blunted grants consumed ammoFor rider shot shotEffect identified "
+  + "unidentifiedName "
   + "ritual curse group bonus lends aura text npcGear kind blurb description "
   + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
@@ -14288,14 +14289,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 975);
+check("documents the text sweep read", storedDocs.length, 976);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:74");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:75");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14383,7 +14384,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 529);
+  planned.reduce((n, p) => n + p.docs.length, 0), 530);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14417,7 +14418,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 975);
+check("ids the rule actually read", everyId.size, 976);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -14565,16 +14566,36 @@ const fieldsOf = (src, from, to) => {
   const body = src.slice(at, to ? src.indexOf(to, at) : undefined);
   return new Set([...body.matchAll(/^      ([a-zA-Z]+): /gm)].map(m => m[1]));
 };
+/*
+ * **This sweep is the one that should have caught `text`, and it had `text` on an allowlist.**
+ * **[FIXED 2026-12-02]**
+ *
+ * It existed to find exactly the defect that cost 129 documents their printed rule -- a key the
+ * builders write, the packs store and the schema drops -- and it passed, because the set it
+ * compares against was *the fields read out of source* **plus seven names added by hand**:
+ * `active`, `drained`, `drainedFor`, `group`, `text`, `description`, `equipped`.
+ *
+ * Why the allowlist was there is easy to see and worth recording: `fieldsOf` read keys by
+ * indentation, so it could not see the three that `...drainFields()` brings, and somebody added
+ * those three. The other four went on beside them, and **`text` was not declared at all** -- so
+ * the one name that needed catching was sitting in the list of names not to catch.
+ *
+ * It is `schemaKeys` now, which brace-matches the returned object and resolves a local
+ * `...helper()` spread, so the three drain fields are **found** rather than forgiven and nothing
+ * needs forgiving. That also fixes a second looseness nobody had noticed: reading a slice between
+ * two class markers by indentation pulled in `verbLine`'s own keys -- `value`, `range`, `reach`,
+ * `ignores` and its `text` -- so an item could carry any of those at the top level and pass.
+ */
+const ownFields = name => {
+  const found = classBody(name);
+  return new Set(found ? schemaKeys(found.body, found.src) : []);
+};
 const SCHEMA_FIELDS = {
-  item: new Set([...fieldsOf(itemSource, "export class ItemSlateData", "export class FeatureSlateData"),
-    "active", "drained", "drainedFor", "group", "text", "description", "equipped"]),
-  feature: new Set([...fieldsOf(itemSource, "export class FeatureSlateData", "export class SpellSlateData"),
-    "active", "drained", "drainedFor", "group", "text", "description", "equipped"]),
-  spell: new Set([...fieldsOf(itemSource, "export class SpellSlateData"),
-    "active", "drained", "drainedFor", "group", "text", "description", "equipped"]),
-  npc: new Set([...fieldsOf(actorSource, "export class NpcData"), "decks"]),
-  character: new Set([...fieldsOf(actorSource, "export class CharacterData", "export class NpcData"),
-    "decks"])
+  item: ownFields("ItemSlateData"),
+  feature: ownFields("FeatureSlateData"),
+  spell: ownFields("SpellSlateData"),
+  npc: new Set([...ownFields("NpcData"), "decks"]),
+  character: new Set([...ownFields("CharacterData"), "decks"])
 };
 /* The sets are read out of source, so an empty one would pass every document silently. */
 check("schema fields the sweep read",
@@ -21370,6 +21391,90 @@ check("and there is no un-identify action",
 check("chat messages the resolver creates", (resolveSource.match(/ChatMessage\.create\(/g) ?? []).length, 47);
 
 
+
+/* -------------------------------------------- */
+
+section("what a weapon carries on the hit");
+
+/*
+ * **An arrow could do what a sword could not.**  **[BUILT 2026-12-02]**
+ *
+ * A verb line is `value, range, reach, reachMin, area, areaKind, ignores, text` -- numbers and one
+ * sentence -- so *a blade that puts Taint in the target's deck* had nowhere to live but the
+ * sentence. The **arrow beside it** has carried a full `stepField` since ammunition was written,
+ * with a condition, a duration, a resist and a DC. That asymmetry was the whole of the gap.
+ *
+ * And the arrow could not quite do it either: the hit path tested `shot.condition` alone, so a
+ * piece of ammunition carrying `verb: "tainting"` was a declared, validated, content-expressible
+ * step that **nothing on the hit path ever looked at**.
+ */
+check("a weapon can carry a step of its own",
+  /rider: stepField\(\),/.test(itemSource) ? "yes" : "no", "yes");
+/* Per item and not per verb, which is `shot`'s own grain: four step fields on one schema to
+ * express something nothing in the catalogue wants is four times the surface for none of the reach. */
+check("and it is one rider rather than one per verb",
+  (itemSource.match(/rider: stepField\(\)/g) ?? []).length, 1);
+
+/*
+ * **Both sources through one loop**, because a sword that taints and an arrow that taints are the
+ * same rule read off two documents.
+ */
+check("the hit applies what the weapon and the ammunition each carry",
+  /for \(const rider of \[item\?\.system\?\.rider, shot\]\.filter\(r => r\?\.condition \|\| r\?\.verb\)\)/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and a rider may be an effect and not only a condition",
+  /if \(rider\.condition\) await resolveCondition\(actor, \{ step: rider, target \}\);\s*\n\s*else await resolveGearEffect\(actor, \{ step: rider, target \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* The old test, gone: it is what made an arrow's tainting step inert. */
+check("and the hit no longer looks only for a condition",
+  /if \(shot\?\.condition && !missed\)/.test(resolveSource) ? "it does" : "it does not",
+  "it does not");
+
+/*
+ * **One mapping for the effects that are not conditions**, and it has three now. The comment over
+ * it has said why since there were two: *the alternative was a `case` list in the tray and an `if`
+ * chain in the resolver -- the same decision written twice, drifting the moment a third effect
+ * arrives.* Tainting was that third, and it was the tray's own branch, which made the tray the
+ * only thing in the game that could put Taint in a deck.
+ */
+check("the effects a step can carry without being a condition",
+  [...noComments(resolveSource)
+    .matchAll(/if \(step\.verb === "(\w+)"\)|if \(step\.verb === "(\w+)"\) \{/g)]
+    .map(m => m[1] ?? m[2]).join(" "), "corrode blunt tainting");
+check("and the tray asks it rather than keeping a branch",
+  /case "tainting":\s*\n\s*for \(const t of targets\.length \? targets : \[actor\]\) \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target: t \}\);/
+    .test(traySource) ? "yes" : "no", "yes");
+check("and no longer calls the taint resolver itself",
+  /resolveTaint\(actor, \{\s*\n?\s*amount: step\.param/.test(noComments(traySource))
+    ? "it does" : "it does not", "it does not");
+/* `fast` travels with the rule rather than staying at the old call site: the two doses are written
+ * in a step's prose, and *fast* means the card lands in the hand rather than the discard. */
+check("and the fast dose is read where the rule now lives",
+  /fast: \/fast\/i\.test\(step\.text \?\? ""\)/.test(resolveSource) ? "yes" : "no", "yes");
+
+/* -------------------------------------------- */
+
+/* The content: one weapon, and the tier is the argument. */
+const riders = content.ITEMS.filter(i => i.rider?.verb);
+check("items that carry something on the hit",
+  riders.map(i => `${i.name} (${i.kind})`).join(", "), "The Rotted Edge (Relic)");
+/*
+ * **A relic, because nothing has simulated a per-hit Taint.** 1 Taint is worth about what a
+ * strength-3 miracle is -- *The Washing of the Dead* is `param: 2` and *The Unnamed Grave* is 3 --
+ * and a weapon does it every turn against whatever it hits. equipment.md 10 puts the things that
+ * are not loot in that tier: a relic is a story, it arrives once, and its price is an obligation
+ * the GM holds rather than a number somebody balanced.
+ */
+check("and what it deals", riders.map(i => `${i.rider.verb} ${i.rider.param}`).join(", "),
+  "tainting 1");
+check("and its price is an obligation, like every relic's",
+  riders.filter(i => !/obligation/i.test(i.text ?? "")).map(i => i.name).join(", ") || "none",
+  "none");
+/* Every rider names an effect the one mapping can actually resolve, which is the check that keeps
+ * a rider from being the next field nothing reads. */
+check("riders naming an effect nothing resolves",
+  riders.filter(i => !["corrode", "blunt", "tainting"].includes(i.rider.verb)
+    && !i.rider.condition).map(i => i.name).join(", ") || "none", "none");
 /* -------------------------------------------- */
 
 section("what a slate lends you while it counts");
@@ -25235,6 +25340,7 @@ const absentGreps = [
   String.raw`and the floor that had an 'up to' is gone :: are a floor\*\* by up to about two points`,
   String.raw`and the gate's own table no longer describes the old capsule :: the top quarter is empty`,
   String.raw`and the handbook's feature table no longer lists it :: \| \*\*Adapted\*\* \|`,
+  String.raw`and the hit no longer looks only for a condition :: if \(shot\?\.condition && !missed\)`,
   /* Sift showed a bulleted list of NAMES with a checkbox each, which delivers the rejecting
    * without the seeing -- and the seeing is the whole effect. It draws the cards now. */
   String.raw`and the label that could not tell two decks apart is gone :: kinds\.filter`,
@@ -25331,7 +25437,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 115);
+check("negatives in the ledger", absentGreps.split(" | ").length, 116);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

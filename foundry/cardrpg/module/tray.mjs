@@ -4276,22 +4276,25 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       }
 
       /*
-       * Poison and acid. Both take a target, and neither is a condition: Tainting deals cards into
-       * a deck and Corrode eats the armour itself (core-rules 8).
+       * Poison and acid. Neither is a condition: Tainting deals cards into a deck and Corrode eats
+       * the armour itself (core-rules 8).
+       *
+       * **All three through the one mapping in resolve.mjs**, which the critical deck's riders and
+       * an attack's own rider go through as well -- so a fourth is added in one place. Tainting
+       * used to be a branch of its own here, which made the tray the only thing in the game that
+       * could put Taint in a deck: an arrow with a tainting step did nothing, because the hit path
+       * looked for a condition and found none.
+       *
+       * Tainting keeps the `targets.length ? targets : [actor]` fallback and the other two do not,
+       * because a dose with nobody named is a dose you took yourself -- *Hold to the Bargain* and
+       * the obediences spend Taint on the caster -- while corroding nobody's armour is nothing.
        */
       case "tainting":
         for (const t of targets.length ? targets : [actor]) {
-          await resolveTaint(actor, {
-            amount: step.param ?? 1,
-            target: t,
-            // `text` carries "fast" for a dose that drops you now rather than later.
-            fast: /fast/i.test(step.text ?? "")
-          });
+          await resolveGearEffect(actor, { step, target: t });
         }
         break;
 
-      /* Both gear effects through the one mapping in resolve.mjs, which the critical deck's
-       * riders go through as well -- so a third of them is added in one place. */
       case "corrode":
       case "blunt":
         for (const t of targets) await resolveGearEffect(actor, { step, target: t });

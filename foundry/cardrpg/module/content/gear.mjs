@@ -361,6 +361,32 @@ export const ITEMS = [
     lends: [{ name: "Crown of the Quiet Mind", kind: "item", equip: true, onFull: "displace" }]
   },
 
+  /* ---- the one weapon that carries something on the hit --------------------
+   * **A relic, and the tier is the argument.** 1 Taint per landed Strike is worth about what a
+   * strength-3 miracle is -- *The Washing of the Dead* is `param: 2`, *The Unnamed Grave* is 3 --
+   * and a weapon does it every turn, against whatever it hits, for as long as the fight runs.
+   * Nothing in this project has simulated that, and pricing it as a greater wonder would be
+   * pretending otherwise.
+   *
+   * So it goes where equipment.md 10 puts the things that are not loot: **a relic is a story**, it
+   * arrives once and the table remembers it, and its price is an **obligation** the GM holds rather
+   * than a number anybody balanced. *The Hungry Blade* is the neighbour that makes the case -- a
+   * blade whose Taint goes into its own wielder, already written, already prose.
+   *
+   * What is new here is only that the rot reaches the **target**, which is the first thing on the
+   * hit path that is neither damage nor a condition.
+   */
+  {
+    name: "The Rotted Edge", slot: "hands", hands: 1, weight: 2, value: 3800,
+    kind: "Relic", group: "wonder", tags: ["melee"],
+    blurb: "The steel is sound. Everything the steel has touched is not.",
+    verbs: { strike: { value: 3 } },
+    rider: { verb: "tainting", param: 1 },
+    text: "Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not "
+      + "tell friend from foe \u2014 1 Taint into your own deck at the end of every fight you drew "
+      + "it in."
+  },
+
   /* ---- and three that lend a card ------------------------------------------
    * The other half of lending, and the half with the awkward mechanics. A feature is a child of
    * the Actor; a card is a child of one of **ten stacks the actor merely points at**, it moves

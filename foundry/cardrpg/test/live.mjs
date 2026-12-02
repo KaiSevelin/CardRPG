@@ -4403,6 +4403,114 @@ async function probes(page) {
    * difference between `removeCard` and `card.delete()`, and no amount of reading either one tells
    * you which you have.
    */
+  /*
+   * **[BUILT 2026-12-02] A blade that puts Taint in what it hits.**
+   *
+   * The rider path, which is the only thing in the game that is neither damage nor a condition
+   * arriving on a hit. Offline it is a field and a loop; whether a Taint card actually lands in
+   * somebody's discard pile when a sword connects is a fact about a running world.
+   *
+   * **Counted against the hits rather than asserted once**, because an attack draws fate and a
+   * Miss is a real outcome: the probe strikes until it has landed a few, counts the misses as
+   * misses, and then asks whether the discard pile grew by exactly the number of hits. That also
+   * catches the two failures a single strike could not tell apart -- a rider that fires on a miss,
+   * and a rider that fires twice.
+   */
+  await probe("a tainted blade taints what it hits", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+
+      /*
+       * **A copy must be given its own decks.**  [FIXED 2026-12-02]
+       *
+       * `hero.toObject()` carries `system.decks`, which is **ten document ids**, so a copy made
+       * from it points at the hero's stacks rather than owning any. This probe tainted what it
+       * thought was its own victim and put six Taint cards in the **hero's** discard pile; three
+       * probes further down counted them and failed. Deleting the block lets the `createActor`
+       * hook wire fresh ones, which is the same repair `repairCharacter` makes for a character
+       * dragged out of a compendium.
+       */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const wielder = await clean("Probe Wielder");
+      const victim = await clean("Probe Victim");
+
+      const def = ITEMS.find(d => d.name === "The Rotted Edge");
+      if (!def) return { missing: "The Rotted Edge" };
+      const [blade] = await wielder.createEmbeddedDocuments("Item",
+        [slateData({ ...def }, "item")]);
+      await blade.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await new Promise(res => setTimeout(res, 400));
+
+      /* The rider is declared on the document, which is the half the schema owns. */
+      const declared = `${blade.system.rider?.verb}/${blade.system.rider?.param}`;
+
+      const taints = () => [...(deckOf(victim, "actionDiscard")?.cards ?? [])]
+        .filter(c => c.type === "taint").length;
+      const before = taints();
+      const healthBefore = victim.system.health.value;
+
+      let hits = 0;
+      let misses = 0;
+      for (let i = 0; i < 6; i++) {
+        const out = await r.resolveAttack(wielder, {
+          verb: "strike", item: blade, targets: [victim]
+        });
+        if (!out) break;
+        if (out.missed) misses++;
+        else hits++;
+        await new Promise(res => setTimeout(res, 250));
+      }
+      const landed = taints() - before;
+      const hurt = healthBefore - victim.system.health.value > 0;
+
+      /* And an ordinary sword carries nothing, which is what says the rider is the rider and not
+       * something every attack now does. */
+      const plain = ITEMS.find(d => d.name === "Longsword");
+      const [sword] = await wielder.createEmbeddedDocuments("Item",
+        [slateData({ ...plain }, "item")]);
+      await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const beforePlain = taints();
+      let plainHits = 0;
+      for (let i = 0; i < 4; i++) {
+        const out = await r.resolveAttack(wielder, {
+          verb: "strike", item: sword, targets: [victim]
+        });
+        if (out && !out.missed) plainHits++;
+        await new Promise(res => setTimeout(res, 250));
+      }
+      const fromPlain = taints() - beforePlain;
+
+      await wielder.delete();
+      await victim.delete();
+      return [
+        ["the blade declares what it carries", declared, "tainting/1"],
+        ["it landed some hits", hits > 0, true],
+        ["and a Taint went in for each one", landed, hits],
+        /* Every one of the six resolved, so `landed === hits` above is over a full sample
+         * rather than over however many happened to get that far. */
+        ["all six attacks resolved", hits + misses, 6],
+        ["and the hits still did their damage", hurt, true],
+        ["an ordinary sword hit too", plainHits > 0, true],
+        ["and carried nothing with it", fromPlain, 0]
+      ];
+    });
+  });
+
   await probe("a staff lends a spell and a card", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
@@ -4410,12 +4518,19 @@ async function probes(page) {
       const { deckOf, move } = await import("/systems/cardrpg/module/decks/stacks.mjs");
       const { hero } = LIVE;
 
-      const who = await Actor.create({
+      /* Its own decks, not the hero's: `toObject()` carries ten document ids. See the note in
+       * the tainted-blade probe, which is where that cost three downstream failures. */
+      const staffData = {
         ...hero.toObject(), _id: null, name: "Probe Staffbearer", items: [],
         prototypeToken: {
           ...hero.prototypeToken.toObject(), name: "Probe Staffbearer", actorLink: true
         }
-      }, { keepId: false });
+      };
+      delete staffData.system.decks;
+      const who = await Actor.create(staffData, { keepId: false });
+      for (let i = 0; i < 40 && !who.system.decks?.action; i++) {
+        await new Promise(r => setTimeout(r, 100));
+      }
 
       const until = async test => {
         for (let i = 0; i < 40; i++) {
@@ -4508,12 +4623,18 @@ async function probes(page) {
 
       /* A character with no items at all, so nothing it owns can answer for the ring. Linked, and
        * named, for the reason the probe two hundred lines up records. */
-      const who = await Actor.create({
+      /* Its own decks, for the reason the tainted-blade probe records. */
+      const lenderData = {
         ...hero.toObject(), _id: null, name: "Probe Lender", items: [],
         prototypeToken: {
           ...hero.prototypeToken.toObject(), name: "Probe Lender", actorLink: true
         }
-      }, { keepId: false });
+      };
+      delete lenderData.system.decks;
+      const who = await Actor.create(lenderData, { keepId: false });
+      for (let i = 0; i < 40 && !who.system.decks?.action; i++) {
+        await new Promise(r => setTimeout(r, 100));
+      }
 
       const until = async test => {
         for (let i = 0; i < 40; i++) {
@@ -4668,7 +4789,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 61],
+        ["items off the shelf that kept their printed rule", withText.length, 62],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

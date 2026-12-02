@@ -2264,17 +2264,32 @@ export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
 }
 
 /**
- * **The gear effects behind one name**, because two different callers apply them: a card half
- * played from the tray, and a critical's rider applied inside `resolveAttack`.
+ * **The effects a step can carry that are not conditions**, behind one name, because callers keep
+ * arriving: a card half played from the tray, a critical's rider inside `resolveAttack`, and now a
+ * weapon's own `rider` and a piece of ammunition's `shot`.
  *
- * One mapping rather than two switches. The alternative was a `case` list in the tray and an `if`
+ * One mapping rather than four switches. The alternative was a `case` list in the tray and an `if`
  * chain in the resolver -- the same decision written twice, drifting the moment a third effect
  * arrives, which is this project's commonest defect in its original form.
+ *
+ * **Tainting joined it on 2026-12-02 and that is why the name no longer says gear.** It was the
+ * tray's own `case`, which made the tray the only thing in the game that could put Taint in a
+ * deck: `resolveAttack`'s rider block read `shot.condition` and nothing else, so **an arrow with a
+ * tainting step did nothing at all** -- the field was declared, the content could express it, and
+ * the one path that fires on a hit did not look. Moving it here gives the tray one fewer branch
+ * and gives a hit three effects instead of two.
+ *
+ * `fast` is read off the step's prose, which is where the two doses are written: *fast* means the
+ * card goes into the hand rather than the discard, so it costs the turn you are in rather than the
+ * next time round. That reading was the tray's and it travels with the rule.
  */
 export async function resolveGearEffect(actor, { step, target }) {
   const amount = step.param ?? 1;
   if (step.verb === "corrode") return resolveCorrode(actor, { amount, target });
   if (step.verb === "blunt") return resolveBlunt(actor, { amount, target });
+  if (step.verb === "tainting") {
+    return resolveTaint(actor, { amount, target, fast: /fast/i.test(step.text ?? "") });
+  }
   return null;
 }
 
@@ -4537,8 +4552,29 @@ export async function resolveAttack(actor, {
     verb, item, base, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed
   });
 
-  if (shot?.condition && !missed) {
-    for (const target of targets) await resolveCondition(actor, { step: shot, target });
+  /*
+   * **What the hit carries besides its number.**  **[BUILT 2026-12-02]**
+   *
+   * Two sources and they are the two halves of an attack: the **weapon's** own `rider` and the
+   * **ammunition's** `shot`. A sword that taints and an arrow that taints are the same rule read
+   * off two documents, so they go through one loop rather than one `if` apiece.
+   *
+   * **And a rider may be an effect and not only a condition**, which is the half that was missing.
+   * This block tested `shot.condition` alone, so an arrow carrying `verb: "tainting"` was a
+   * declared, validated, content-expressible step that nothing on the hit path ever looked at.
+   * `resolveGearEffect` is the one mapping for the non-condition effects and now has three.
+   *
+   * After the damage, which is the ordering rule the crit deck's riders are held to for its
+   * reason: a condition that landed first would be resolved against armour the target no longer
+   * had.
+   */
+  if (!missed) {
+    for (const rider of [item?.system?.rider, shot].filter(r => r?.condition || r?.verb)) {
+      for (const target of targets) {
+        if (rider.condition) await resolveCondition(actor, { step: rider, target });
+        else await resolveGearEffect(actor, { step: rider, target });
+      }
+    }
   }
 
   /*

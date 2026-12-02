@@ -519,6 +519,23 @@ export class ItemSlateData extends SlateData {
       ammoFor: new fields.SetField(
         oneOf(CARDRPG.ammoKinds)
       ),
+      /*
+       * **What this weapon carries on a hit, which only ammunition could carry.**
+       * **[BUILT 2026-12-02]**
+       *
+       * A verb line is `value, range, reach, reachMin, area, areaKind, ignores, text` -- numbers
+       * and one sentence. So *a blade that puts Taint in the target's deck* had nowhere to live but
+       * that sentence, while the **arrow beside it** has carried a full step since ammunition was
+       * written: `shot` below is a `stepField`, with a condition, a duration, a resist and a DC.
+       * The asymmetry was the whole bug. An arrow could do what a sword could not.
+       *
+       * Per item rather than per verb, which is `shot`'s own grain: a weapon that did different
+       * things on a Strike and a Use is a card, not an item, and four step fields on one schema to
+       * express a thing nothing in the catalogue wants would be four times the surface for none of
+       * the reach.
+       */
+      rider: stepField(),
+
       shot: stepField(),
       shotEffect: pick(CARDRPG.shotEffects),
 
