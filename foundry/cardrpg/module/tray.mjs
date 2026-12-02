@@ -2687,12 +2687,24 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         ? "Turned sideways: it will not react. Click anywhere on it to stand it back up."
         : "Nothing left to play on this card. Click anywhere on it to hold its reaction back.",
       /*
-       * **What the card IS**, for the tooltip on its name. The halves below say what it does and
-       * the icons say it again in pictures; neither answers the question a player asks when they
-       * do not recognise a card, which is what it is for. Keyed by name in content/card-blurbs,
+       * **What the card IS, and then what it says.**
+       *
+       * The blurb is the first half and answers the question a player asks when they do not
+       * recognise a card -- the halves below say what it DOES and the icons say that again in
+       * pictures, and neither of those is the same question. Keyed by name in content/card-blurbs,
        * so a card the table has never seen still has a sentence.
+       *
+       * **The second half is the card's printed rule**, which was dropped by the schema until
+       * today and is the clause no reading of a step can give you: *Every adjacent enemy*, *No
+       * damage: push 2 and step into the square it left*, *Silenced stops both*. It goes in the
+       * tooltip rather than on the face for the reason hud-spec 3.1 gives below: the long register
+       * is reachable from the card, not printed on it, and a hand is five cards wide.
+       *
+       * Joined here rather than in the template, because a rule about how two sentences meet is a
+       * rule, and the intent card's name tooltip is the precedent for the half that was missing.
        */
-      blurb: CARD_BLURBS[cardName(card)] ?? "",
+      nameTip: [CARD_BLURBS[cardName(card)] ?? "", card.system.text ?? ""]
+        .filter(Boolean).join(" \u2014 "),
       halves,
       reaction
     };

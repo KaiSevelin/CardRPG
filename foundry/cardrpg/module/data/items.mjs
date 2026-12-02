@@ -568,6 +568,28 @@ export class ItemSlateData extends SlateData {
        */
       aura: auraField(),
 
+      /*
+       * **What the item says, which fifty-three of them have been saying to nobody.**
+       * **[FIXED 2026-12-02]**
+       *
+       * `slateData` has written `system.text` since there was a `slateData`, the pack sources all
+       * carry it -- *Blocks Sidestep reactions*, *Apply with a Ready. Next Strike that hits:
+       * Poisoned 3 (2), resist Might 9* -- and **this schema did not declare it**, so Foundry
+       * dropped the key on load and `get face()` below has been falling through to `blurb` for
+       * every item in the catalogue that has a rule on it. **Sixty-five documents**, twelve of
+       * them a starter character's own gear rather than a catalogue entry.
+       *
+       * It is the clean form of this project's signature defect: the content was right, the
+       * builder was right, the stored document was right, and the model in the middle silently
+       * discarded the key. **A dropped key reads as absent rather than as wrong**, so the handbook
+       * printed the rule off the content and the game printed nothing, and the two could disagree
+       * for as long as nobody held a card up against a page.
+       *
+       * The same field, the same day, for the same reason on `ActionCardData`: sixty-four action
+       * cards carry one, which makes 129 documents between them.
+       */
+      text: new fields.StringField({ required: false, blank: true, initial: "" }),
+
       /** NPC gear is tuned separately from player gear, so it must not leak into player pickers. */
       npcGear: new fields.BooleanField({ initial: false }),
 

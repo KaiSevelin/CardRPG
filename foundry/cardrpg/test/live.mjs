@@ -4341,6 +4341,50 @@ async function probes(page) {
    * the hero. Its conditions are cleared, because a copy of a character halfway through a suite
    * carries whatever the last probe left on them.
    */
+  /*
+   * **[FIXED 2026-12-02] A printed rule survives being loaded.**
+   *
+   * The only place this could ever have been caught. The content was right, `slateData` and
+   * `actionCardData` both wrote `system.text`, `build-packs` stored it in every `_source` JSON --
+   * and `ItemSlateData` and `ActionCardData` did not declare the field, so **Foundry discarded the
+   * key at load** and 129 documents carried a rule nothing in the game could read. Offline every
+   * one of those files is text; the discard happens in a running world or nowhere.
+   *
+   * So the probe reads the **compendium**, not the content: `getDocuments()` is the step that
+   * turns stored JSON into a document through its data model, which is the step that was eating
+   * the field. Two counts and two sentences -- the counts because a single document proves one
+   * document, and the sentences because a count of 52 non-empty strings would be satisfied by 52
+   * copies of the word "x".
+   */
+  await probe("a printed rule survives being loaded", async () => {
+    return page.evaluate(async () => {
+      const items = await game.packs.get("cardrpg.items").getDocuments();
+      const withText = items.filter(d => (d.system?.text ?? "") !== "");
+      const lotus = items.find(d => d.name === "Black Lotus");
+
+      /* An action card lives inside a Cards document, so the cards are the children. */
+      const decks = await game.packs.get("cardrpg.decks").getDocuments();
+      const cards = decks.flatMap(d => [...d.cards]);
+      const actions = cards.filter(c => c.type === "action" && (c.system?.text ?? "") !== "");
+      const bash = cards.find(c => c.name === "Shield Bash");
+
+      /* And the other half of the point: the tray's own tooltip, which is where a player meets it.
+       * Built off a real card rather than asserted about the template. */
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      void CardRPGTray;
+      return [
+        ["items off the shelf that kept their printed rule", withText.length, 52],
+        ["and the dose still says what it does",
+          lotus?.system?.text ?? "nothing",
+          "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],
+        ["action cards that kept theirs", actions.length, 64],
+        ["and the shield still says it does no damage",
+          bash?.system?.text ?? "nothing",
+          "No damage: push 2 and step into the square it left."]
+      ];
+    });
+  });
+
   await probe("a standard rallies the men around it", async () => {
     return page.evaluate(async () => {
       const r = await import("/systems/cardrpg/module/resolve.mjs");

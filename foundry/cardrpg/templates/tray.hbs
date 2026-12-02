@@ -428,7 +428,7 @@
              {{#if card.toggles}}data-action="reserve" data-card-id="{{card.id}}"
              data-tooltip="{{card.toggleTip}}"{{/if}}
              {{#if card.art}}style="--cr-art: {{crArt card.art}}"{{/if}}>
-          <div class="cr-card__name"{{#if card.blurb}} data-tooltip="{{card.blurb}}"{{/if}}>{{card.name}}</div>
+          <div class="cr-card__name"{{#if card.nameTip}} data-tooltip="{{card.nameTip}}"{{/if}}>{{card.name}}</div>
           {{#if card.harm}}
             <div class="cr-half"><span class="cr-note">Can't be played, not even for Brace.</span></div>
           {{else}}

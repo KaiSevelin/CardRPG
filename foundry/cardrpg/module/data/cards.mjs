@@ -478,7 +478,22 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
       }),
       // Reserved: which Way's list this belongs to. Waits on the Way trees.
       way: new fields.StringField({ required: false, blank: true, initial: "" }),
-      tree: new fields.StringField({ required: false, blank: true, initial: "" })
+      tree: new fields.StringField({ required: false, blank: true, initial: "" }),
+      /*
+       * **What the card says that no reading of its steps could tell you.**  **[FIXED 2026-12-02]**
+       *
+       * *Every adjacent enemy.* *No damage: push 2 and step into the square it left.* *Speech and
+       * a free hand, or the item in it. Silenced stops both.* Sixty-four action cards carry a line
+       * like that, `actionCardData` writes it to `system.text` on purpose -- the one line in that
+       * builder guarded with `def.text !== undefined` -- the pack sources all hold it, and **this
+       * schema did not declare it**, so it was dropped the moment a world loaded.
+       *
+       * The argument for declaring it rather than inferring it is already written, over the same
+       * field on the intent card: *declared rather than inferred from the steps, because what a
+       * surge is worth depends on where everyone is standing and no reading of its step can tell.*
+       * That is as true of *Shield Bash* as it is of a surge.
+       */
+      text: new fields.StringField({ required: false, blank: true, initial: "" })
     };
   }
 

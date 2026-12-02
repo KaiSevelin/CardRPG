@@ -415,6 +415,10 @@
               {{#each slot.items as |slate|}}
                 <li class="cr-slate-row" data-group="{{slate.system.group}}">
                   <span class="cr-slate-row__name">{{slate.name}}</span>
+                  {{!-- What it does, on the same line a feature's text is on. Equipped is where it
+                        matters: an item in play whose rule is only in the handbook is a rule the
+                        table has to remember. --}}
+                  {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
                   <span class="cr-note">{{slate.system.weight}} kg</span>
                   <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Unequip</button>
                   <span class="cr-menu">
@@ -439,6 +443,7 @@
           {{#each pack as |slate|}}
             <li class="cr-slate-row" data-group="{{slate.system.group}}">
               <span class="cr-slate-row__name">{{slate.name}}</span>
+              {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
               <span class="cr-note">{{slate.system.weight}} kg &middot; {{slate.system.value}} g</span>
               <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Equip</button>
               <span class="cr-menu">

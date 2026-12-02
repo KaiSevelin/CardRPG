@@ -5447,6 +5447,16 @@ const sheets = fs.readFileSync(path.join(root, "module/sheets.mjs"), "utf8");
 const panePart = fs.readFileSync(path.join(root, "templates/levelup.hbs"), "utf8");
 const actorModel = fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8");
 const charTemplate = fs.readFileSync(path.join(root, "templates/actor-character.hbs"), "utf8");
+/*
+ * **An item says what it does, on both lists.**  **[BUILT 2026-12-02]**
+ *
+ * A feature's `text` has been on its row since the sheet was written and an item's could not be,
+ * because `ItemSlateData` was dropping the field. Both lists, because the two of them are the whole
+ * of what a character is carrying: equipped is where the rule matters and the pack is where a
+ * player decides whether to equip it.
+ */
+check("item rows that say what the item does",
+  (charTemplate.match(/\{\{#if slate\.system\.text\}\}/g) ?? []).length, 2);
 const { CARDRPG } = await import("../module/config.mjs");
 
 /*
@@ -10335,9 +10345,19 @@ check("and any that run to more than a sentence",
   Object.entries(content.CARD_BLURBS)
     .filter(([, t]) => (t.match(/[.!?](\s|$)/g) ?? []).length > 2).map(([n]) => n).join(", ")
   || "none", "none");
-/* The tooltip is the other half of the point: the handbook is read once and the tray every turn. */
+/*
+ * The tooltip is the other half of the point: the handbook is read once and the tray every turn.
+ *
+ * **And the blurb is now half of that tooltip rather than all of it.** The card's own printed rule
+ * is the other half -- it was dropped by `ActionCardData` until 2026-12-02 -- so the pin asks for
+ * the join, because a tooltip that lost one of its two sentences is exactly the kind of quiet
+ * regression a grep for either half on its own would pass.
+ */
 check("the tray hands the line to the card it draws",
-  /blurb: CARD_BLURBS\[cardName\(card\)\]/.test(traySource) ? "yes" : "no", "yes");
+  /nameTip: \[CARD_BLURBS\[cardName\(card\)\] \?\? "", card\.system\.text \?\? ""\]/
+    .test(traySource) ? "yes" : "no", "yes");
+check("and joins it to the card's own printed rule",
+  /\.filter\(Boolean\)\.join\(" \\u2014 "\)/.test(traySource) ? "yes" : "no", "yes");
 
 /*
  * **Every title says who these people are, and the only copy of that was in a file nobody
@@ -14050,6 +14070,162 @@ const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.car
 check("documents the stamp sweep read", everyPackDoc.length, 520);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
+
+/*
+ * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
+ *
+ * The sweep that would have caught the thing this commit fixes, and the reason it is written
+ * generally rather than as two more greps. `slateData` and `actionCardData` both write
+ * `system.text` on purpose, `build-packs` stored it in every `_source` JSON, and **two data models
+ * did not declare it** -- so Foundry dropped the key the moment a world loaded and **129
+ * documents** (64 action cards, 65 items) carried a printed rule that nothing could read.
+ *
+ * 129 and not the 117 a reading of the top-level `_source` files gives: twelve of them are item
+ * documents **beneath an actor**, which is a starter character's own gear and exactly the copy a
+ * player would have had in front of them.
+ *
+ * It is this project's signature defect in its cleanest form: the content was right, the builder
+ * was right, the stored document was right, and the model in the middle discarded the key in
+ * silence. The handbook prints those rules off the CONTENT, so a player reading the page saw them
+ * and a player reading the card did not, and the two could disagree for as long as nobody held a
+ * card up against a page.
+ *
+ * **Asked of the join rather than of either side.** A grep for `text:` in a schema proves a field
+ * is declared somewhere; what matters is whether the type a stored document actually has keeps the
+ * key it was stored with. So the type-to-model map is read out of the entry point, each model's own
+ * fields out of its class body, and the pack sources supply the documents -- and a document whose
+ * type has no model at all is as loud as one whose model drops the field.
+ */
+const entryPoint = fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8");
+const modelsIn = which => {
+  const at = entryPoint.indexOf(`CONFIG.${which}.dataModels = {`);
+  if (at < 0) return {};
+  const body = entryPoint.slice(at, entryPoint.indexOf("\n  };", at));
+  return Object.fromEntries([...body.matchAll(/^ {4}(\w+): (\w+Data),?$/gm)]
+    .map(m => [m[1], m[2]]));
+};
+const models = { Actor: modelsIn("Actor"), Item: modelsIn("Item"), Card: modelsIn("Card") };
+check("document types with a model of their own",
+  Object.entries(models).map(([k, m]) => `${k}:${Object.keys(m).length}`).join(" "),
+  "Actor:2 Item:4 Card:14");
+
+/*
+ * A model's own fields.
+ *
+ * **Indentation is not enough here, and a break test is how that was established.** The first draft
+ * asked for the key at the schema's indentation, which is `actionFields`' test and right for the
+ * file it was written against -- but `ItemSlateData.defineSchema` declares a `verbLine()` helper
+ * inside itself, and the `text` on a verb line sits at the same six spaces as the schema's own
+ * keys. So the sweep below was **green before the fix as well as after it**: it was answered by a
+ * field belonging to a sub-schema, which is the precise failure the comment over `actionFields`
+ * warns about from the other direction.
+ *
+ * So the `return {...}` object is brace-matched out of the body and only its own keys counted.
+ * Comments go first, because a brace inside one is not a brace -- and that strip preserves line
+ * count the way the clone detector's does, for the same reason.
+ *
+ * A subclass that spreads `...super.defineSchema()` is asked of its parent too, which is the one
+ * thing `InjurySlateData` needs and the one thing a reading of its own body alone would get wrong.
+ */
+const noComments = src => src
+  .replace(/\/\*[\s\S]*?\*\//g, m => "\n".repeat((m.match(/\n/g) ?? []).length))
+  .replace(/\/\/[^\n]*/g, "");
+const classBody = name => {
+  for (const src of [itemSource, cardsSource, actorsSource]) {
+    const at = src.indexOf(`export class ${name} `);
+    if (at < 0) continue;
+    const rest = src.slice(at);
+    return rest.slice(0, rest.indexOf("\n}\n") + 1);
+  }
+  return null;
+};
+/** The keys of the object a `defineSchema` returns, and none of the keys inside them. */
+const schemaKeys = body => {
+  const src = noComments(body);
+  const at = src.indexOf("return {");
+  if (at < 0) return [];
+  const open = src.indexOf("{", at);
+  const keys = [];
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    const c = src[i];
+    if (c === "{" || c === "(" || c === "[") depth++;
+    else if (c === "}" || c === ")" || c === "]") {
+      depth--;
+      if (depth === 0) break;
+    } else if (depth === 1 && /[A-Za-z_]/.test(c) && !/[A-Za-z_0-9.]/.test(src[i - 1] ?? " ")) {
+      const key = src.slice(i).match(/^(\w+):/);
+      if (key) keys.push(key[1]);
+    }
+  }
+  return keys;
+};
+const declaresText = name => {
+  const body = classBody(name);
+  if (body === null) return null;
+  if (schemaKeys(body).includes("text")) return true;
+  const parent = /\.\.\.super\.defineSchema\(\)/.test(body)
+    ? body.match(/extends (\w+)/)?.[1] : null;
+  return parent ? declaresText(parent) : false;
+};
+/*
+ * **And the parser is held to a shape it must get right**, because a `schemaKeys` that quietly
+ * returned nothing would make every answer below "no model declares a text" -- which is a sweep
+ * that fails loudly, and a `schemaKeys` that returned everything is a sweep that passes silently.
+ * The verb line is the case that matters: `value`, `range` and `text` belong to it and not to the
+ * item.
+ */
+/*
+ * **`...drainFields()` is absent from this list on purpose**, and it is the parser's one honest
+ * limitation: `active`, `drained` and `drainedFor` arrive by spread, so they are not literal keys
+ * and nothing here can see them. The direction of that error is what makes it acceptable -- a
+ * field reached by a spread reads as **not declared**, which is a false alarm and not a false pass,
+ * and a false alarm is a check somebody fixes.
+ */
+check("the item slate's own literal fields, and none of its verb line's",
+  schemaKeys(classBody("ItemSlateData")).join(" "),
+  "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
+  + "armor corroded blunted grants consumed ammoFor shot shotEffect identified unidentifiedName "
+  + "ritual curse group bonus aura text npcGear kind blurb description");
+check("models the field sweep could not find at all",
+  Object.values(models).flatMap(m => Object.values(m))
+    .filter(m => declaresText(m) === null).sort().join(", ") || "none", "none");
+/* Printed out rather than counted, because which kinds of document carry a printed rule is a fact
+ * about the game and not an implementation detail: a card, a crit face, an intent, a surge, and
+ * the three kinds of slate that are a thing you have rather than a thing you cast. */
+check("types that keep a printed rule",
+  Object.entries(models).flatMap(([kind, m]) => Object.entries(m)
+    .filter(([, model]) => declaresText(model)).map(([t]) => `${kind}/${t}`)).sort().join(" "),
+  "Card/action Card/crit Card/npc Card/wild Item/feature Item/injury Item/item");
+
+const storedDocs = [];
+for (const p of planned) {
+  const kind = ["creatures", "characters"].includes(p.name) ? "Actor"
+    : p.name === "decks" ? "Cards" : "Item";
+  for (const d of p.docs) {
+    storedDocs.push({ kind, type: d.type, name: d.name, system: d.system });
+    for (const c of d.cards ?? []) {
+      storedDocs.push({ kind: "Card", type: c.type, name: c.name, system: c.system });
+    }
+    for (const i of d.items ?? []) {
+      storedDocs.push({ kind: "Item", type: i.type, name: i.name, system: i.system });
+    }
+  }
+}
+check("documents the text sweep read", storedDocs.length, 966);
+/* The count is what moves when a rule is written onto a kind of document for the first time, so
+ * it is printed by kind: a drop would be silent and a new home for one should not be. */
+check("and the stored texts among them", (() => {
+  const by = {};
+  for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
+  return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:65");
+check("stored texts whose own model would drop them",
+  storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
+    .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
+
+/* -------------------------------------------- */
+
 const unstamped = [...everyPackDoc, ...everyPackChild]
   .filter(d => d._stats?.coreVersion !== manifest.compatibility.verified
     || d._stats?.systemId !== manifest.id
@@ -16631,7 +16807,23 @@ const unsettable = actionFields.filter(f => {
 });
 check("action-card fields the sheet cannot set",
   unsettable.length ? unsettable.join(", ") : "none", "none");
-check("action-card fields checked", actionFields.length, 7);
+/*
+ * **And the printed rule in the action card's OWN branch**, which the sweep above cannot tell you.
+ * `cardEditors` is the whole template, so a `name="system.text"` anywhere in it answers for every
+ * card type -- and there WAS one: the surge deck has had that control since it was written, under
+ * `{{#if isWild}}`, while the action card's branch had none. A field editable on a different kind
+ * of card is not an editable field, so this asks for the input by the placeholder only the action
+ * branch carries.
+ */
+check("and the action card's own branch can set its printed rule",
+  /name="system\.text"[\s\S]{0,80}placeholder="Every adjacent enemy\."/.test(cardTemplate)
+    ? "yes" : "no", "yes");
+/* The same question of the item sheet, which had no control for it at all. */
+check("and the item sheet can set one too",
+  /name="system\.text"[\s\S]{0,120}placeholder="Blocks Sidestep reactions\."/.test(slateTemplate)
+    ? "yes" : "no", "yes");
+/* 8 since 2026-12-02: `text`, the printed clause the schema had been dropping. */
+check("action-card fields checked", actionFields.length, 8);
 /*
  * `costs` is one schema field holding a sub-schema per half, so the loop above cannot see inside
  * it: renaming the Strain box left `costs` looking settable because the Spent box still matched.
@@ -24278,7 +24470,7 @@ readFiles.set("conditionLanders", conditionLanders);
 /* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
  * the same as `contentSource` above it, and here so the three negatives about one shape in one
  * place are discovered by the audit rather than taken on trust. */
-check("files this suite greps by name", readFiles.size, 98);
+check("files this suite greps by name", readFiles.size, 99);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

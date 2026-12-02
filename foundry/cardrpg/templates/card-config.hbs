@@ -239,6 +239,17 @@
   {{/if}}
 
   {{#if isAction}}
+    {{!-- The printed clause, which is the one thing on an action card that no reading of its steps
+          can give you: *Every adjacent enemy*, *No damage: push 2 and step into the square it
+          left*, *Silenced stops both*. The wild card has had this control since it was written and
+          the action card never did, because the field was being dropped by the schema. --}}
+    <section class="cr-block">
+      <h3>Printed rule</h3>
+      <p class="cr-note">Declared rather than inferred from the steps, the same way the surge deck
+        declares it. One clause: who it reaches, what it does not do, what stops it.</p>
+      <input type="text" name="system.text" value="{{system.text}}"
+             placeholder="Every adjacent enemy.">
+    </section>
     {{!--
       What the card DOES, editable. It was read-only for as long as this sheet has existed, which
       meant a GM could retune a card's reaction and not what it did -- the half the content is
