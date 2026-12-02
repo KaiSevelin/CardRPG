@@ -153,6 +153,60 @@
         enemies and should cost more &mdash; don't make it common.</p>
     </section>
 
+    {{!-- What this slate lends while it is equipped, and takes back when it is not. Authored by
+          dropping things on it, because the alternative is editing `gear.mjs`. --}}
+    <section class="cr-block cr-lends">
+      <h3>Lends while equipped</h3>
+      <p class="cr-note">Drag a <strong>feature</strong>, an <strong>item</strong>, a
+        <strong>spell</strong>, an <strong>action card</strong> or a <strong>skill card</strong>
+        here. A lend <em>names</em> a thing rather than copying one, so what arrives is the
+        catalogue's version &mdash; which also means the name has to be in the catalogue.</p>
+
+      {{#if lends}}
+        <ul class="cr-lends__list">
+          {{#each lends as |lend|}}
+            <li class="cr-lends__row">
+              <span class="cr-lends__name">{{lend.name}}</span>
+              <span class="cr-note">{{lend.kind}}</span>
+              {{#if lend.isItem}}
+                <label class="cr-check">
+                  <input type="checkbox" name="system.lends.{{lend.index}}.equip"
+                         {{#if lend.equip}}checked{{/if}}>
+                  wear it
+                </label>
+                {{#if lend.equip}}
+                  <label>If the slot is full
+                    <select name="system.lends.{{lend.index}}.onFull">
+                      <option value="refuse" {{#if (crEq lend.onFull "refuse")}}selected{{/if}}>it arrives carried</option>
+                      <option value="displace" {{#if (crEq lend.onFull "displace")}}selected{{/if}}>take the other off</option>
+                    </select>
+                  </label>
+                {{/if}}
+              {{/if}}
+              <button type="button" class="cr-menu__danger" data-action="removeLend"
+                      data-index="{{lend.index}}" data-tooltip="Stop lending it">&#10005;</button>
+            </li>
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="cr-note">Nothing yet.</p>
+      {{/if}}
+
+      {{!-- A condition cannot be dragged, because it is not a document: the name IS the thing. Only
+            the liftable ones are offered -- one nothing lifts would be a one-way door, which the
+            engine refuses at the table and the validator refuses in the content. --}}
+      {{#if isGM}}
+        <div class="cr-lends__add">
+          <select>
+            {{#each liftableConditions as |c|}}
+              <option value="{{c.key}}">{{c.label}}</option>
+            {{/each}}
+          </select>
+          <button type="button" data-action="addLendCondition">Lend a condition</button>
+        </div>
+      {{/if}}
+    </section>
+
     {{!-- The printed rule, which is the front of the card rather than the back: the Kind and the
           Blurb below are what the item IS, and this is what it does. It had no control here at all
           while the schema was dropping the field, which is why fifty-three items could carry a rule

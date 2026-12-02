@@ -20,6 +20,7 @@ import { spellPrice, priceWords } from "./resolve.mjs";
 /* A recipe runs a challenge, and the two routines that put one on the board are the GM's. See
  * `#onBeginRitual`: the recipe is the one document that knows a ritual's own numbers. */
 import { startChallenge, setCall } from "./checks.mjs";
+import { lendableDef } from "./lending.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -868,7 +869,9 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     form: { submitOnChange: true },
     window: { resizable: true },
     actions: {
-      beginRitual: SlateSheet.#onBeginRitual
+      beginRitual: SlateSheet.#onBeginRitual,
+      removeLend: SlateSheet.#onRemoveLend,
+      addLendCondition: SlateSheet.#onAddLendCondition
     }
   };
 
@@ -883,6 +886,28 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       slate,
       system: slate.system,
       config: CARDRPG,
+      /*
+       * **What this slate lends, as rows a GM can edit.**  **[BUILT 2026-12-02]**
+       *
+       * `index` travels with each row because removal is **by index and never by text**, which is
+       * the rule `#onRemoveEntry` paid for: a name matched against an escaped copy of itself
+       * removed nothing at all, after the level had been spent.
+       */
+      lends: (slate.system.lends ?? []).map((entry, index) => ({
+        ...entry, index,
+        isItem: entry.kind === "item",
+        isCondition: entry.kind === "condition"
+      })),
+      /*
+       * **Only the conditions something can lift**, because a lent condition that nothing lifts is
+       * a one-way door: `liftCondition` refuses a key that is not liftable, and it is the only
+       * thing that pulls a temporary fate card back out. The engine refuses it at the table and
+       * the validator refuses it in the content; offering it here would be the third place to
+       * find out.
+       */
+      liftableConditions: Object.keys(CARDRPG.conditions)
+        .filter(key => CARDRPG.liftable(key))
+        .map(key => ({ key, label: game.i18n.localize(CARDRPG.conditions[key].label) })),
       isItem: slate.type === "item",
       /*
        * **An injury is a feature, for everything the editor shows.** It extends the feature slate,
@@ -944,6 +969,101 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * GM-only, and it says so rather than failing quietly: both routines write a scene flag, which
    * is the GM's to set, so a player clicking this would otherwise get nothing and no reason.
    */
+
+  /* -------------------------------------------- */
+  /*  Lending, authored by dropping things on it  */
+  /* -------------------------------------------- */
+
+  /**
+   * **Drag a feature, an item, a spell or a card onto a slate and it lends that thing.**
+   * **[BUILT 2026-12-02]**
+   *
+   * Until now a `lends` entry could only be written in `gear.mjs`, which makes lending a thing the
+   * author has and the GM at the table does not. This is the other half.
+   *
+   * **Plain `dragover` and `drop` listeners**, which is this file's existing idiom (`_onRender`
+   * already binds two by hand) and deliberately not a `DragDrop` helper: the payload is JSON on
+   * `text/plain` and has been for every version this system supports, while the helper that reads
+   * it has moved namespace twice. Parsing two lines here depends on nothing that moves.
+   *
+   * **The drop names a thing; it does not capture it.** `lend` builds from the **catalogue** by
+   * name, so dropping a document somebody has edited lends the catalogue's version of it -- which
+   * is why the refusal below is about the name being findable rather than about the document being
+   * valid, and why the block says so on the sheet.
+   */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const zone = this.element.querySelector(".cr-lends");
+    if (!zone) return;
+    zone.addEventListener("dragover", event => {
+      event.preventDefault();
+      zone.classList.add("cr-lends--over");
+    });
+    for (const leave of ["dragleave", "drop"]) {
+      zone.addEventListener(leave, () => zone.classList.remove("cr-lends--over"));
+    }
+    zone.addEventListener("drop", event => this.#onDropLend(event));
+  }
+
+  /** Which lend kind a dropped document would be, or null if it is not one. */
+  static #kindOf(doc) {
+    if (doc?.documentName === "Item") {
+      return ["feature", "item", "spell"].includes(doc.type) ? doc.type : null;
+    }
+    if (doc?.documentName === "Card") {
+      if (doc.type === "action") return "card";
+      if (doc.type === "skill") return "skill";
+    }
+    return null;
+  }
+
+  async #onDropLend(event) {
+    event.preventDefault();
+    if (!game.user.isGM) return;
+    let data = null;
+    try {
+      data = JSON.parse(event.dataTransfer?.getData("text/plain") ?? "");
+    } catch { data = null; }
+    const doc = data?.uuid ? await fromUuid(data.uuid) : null;
+    const kind = SlateSheet.#kindOf(doc);
+    if (!kind) {
+      ui.notifications?.warn(game.i18n.localize("CARDRPG.Lend.NotLendable"));
+      return;
+    }
+    /* The engine's own resolver, so the sheet cannot accept a name the table would then warn
+     * about: `lend` looks a name up in the catalogue and warns if it is not there. */
+    if (!lendableDef({ name: doc.name, kind })) {
+      ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NotInCatalogue", { name: doc.name }));
+      return;
+    }
+    const list = [...(this.document.system.lends ?? [])];
+    if (list.some(entry => entry.name === doc.name)) return;
+    list.push({ name: doc.name, kind, equip: false, onFull: "refuse" });
+    await this.document.update({ "system.lends": list });
+  }
+
+  /** A condition, which cannot be dragged because it is not a document. */
+  static async #onAddLendCondition(event, target) {
+    if (!game.user.isGM) return;
+    const key = target.closest(".cr-lends__add")?.querySelector("select")?.value;
+    if (!key) return;
+    const list = [...(this.document.system.lends ?? [])];
+    if (list.some(entry => entry.name === key)) return;
+    list.push({ name: key, kind: "condition", equip: false, onFull: "refuse" });
+    await this.document.update({ "system.lends": list });
+  }
+
+  /** By index and never by name, which is `#onRemoveEntry`'s rule and for its reason. */
+  static async #onRemoveLend(event, target) {
+    const index = Number(target.dataset.index);
+    const list = [...(this.document.system.lends ?? [])];
+    if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+    list.splice(index, 1);
+    await this.document.update({ "system.lends": list });
+  }
+
+  /* -------------------------------------------- */
+
   static async #onBeginRitual() {
     const ritual = this.document.system.ritualChallenge;
     if (!ritual) return;

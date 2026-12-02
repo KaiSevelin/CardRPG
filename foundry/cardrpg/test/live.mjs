@@ -4430,6 +4430,107 @@ async function probes(page) {
    * curse the GM cannot lift is a curse nobody can end, and every entry in equipment.md 11.4 has a
    * *Lifted by* line for them to adjudicate.
    */
+  /*
+   * **[BUILT 2026-12-02] Dropping a thing on a slate to make it lend that thing.**
+   *
+   * The first drag-and-drop target in the system, so there was nothing to copy -- `#onDropNode` and
+   * `dropGraphNode` both turned out to be *discard* buttons. And a drop target is the one kind of
+   * UI that cannot be tested by reading it: the listener, the payload, the refusals and the row it
+   * grows are four separate things, and a real `DragEvent` carrying a real `DataTransfer` is the
+   * only way to ask whether they meet.
+   *
+   * **Three drops and two of them must fail.** A name the catalogue has not got, and a document
+   * that is not a lendable kind at all -- because a sheet that accepts either is a sheet that
+   * accepts what the table then warns about.
+   */
+  await probe("a slate lends what you drop on it", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS, FEATURES, INJURIES } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { hero } = LIVE;
+
+      const data = {
+        ...hero.toObject(), _id: null, name: "Probe Author", items: [],
+        prototypeToken: { ...hero.prototypeToken.toObject(), name: "Probe Author", actorLink: true }
+      };
+      delete data.system.decks;
+      const who = await Actor.create(data, { keepId: false });
+
+      const make = async (name, list, kind) => {
+        const def = (list ?? ITEMS).find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, kind)]))[0];
+      };
+
+      /* The slate being authored, and the three things to drop on it. */
+      const target = await make("Longsword", ITEMS, "item");
+      const feature = await make("Strong", FEATURES, "feature");
+      const injury = await make(INJURIES[0].name, INJURIES, "injury");
+      const stranger = (await who.createEmbeddedDocuments("Item",
+        [slateData({ name: "A Thing Nobody Wrote", slot: "pack" }, "item")]))[0];
+
+      const sheet = target.sheet;
+      await sheet.render({ force: true });
+      await new Promise(r => setTimeout(r, 600));
+      const zone = sheet.element.querySelector(".cr-lends");
+      const hasZone = !!zone;
+
+      const drop = async doc => {
+        const dt = new DataTransfer();
+        dt.setData("text/plain", JSON.stringify({ type: doc.documentName, uuid: doc.uuid }));
+        zone.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true }));
+        await new Promise(r => setTimeout(r, 500));
+        return (target.system.lends ?? []).map(l => `${l.name}:${l.kind}`);
+      };
+
+      /* 1. A feature, which is lendable and in the catalogue. */
+      const afterFeature = await drop(feature);
+      /* 2. An item nobody wrote: a name `lend` could make nothing from. */
+      const afterStranger = await drop(stranger);
+      /* 3. An injury, which is an Item of a fourth type and deliberately not a lend: an injury is
+       *    dealt, and `applyInjury` is the one gate permanence passes through. */
+      const afterInjury = await drop(injury);
+
+      /* And the rim answers a thing held over it, which is the only sign a target gives. */
+      zone.dispatchEvent(new DragEvent("dragover", { dataTransfer: new DataTransfer(),
+        bubbles: true, cancelable: true }));
+      const litUp = zone.classList.contains("cr-lends--over");
+
+      /* 4. A condition, which cannot be dragged because the name IS the thing. */
+      await sheet.render({ force: true });
+      await new Promise(r => setTimeout(r, 500));
+      const add = sheet.element.querySelector('[data-action="addLendCondition"]');
+      const pick = sheet.element.querySelector(".cr-lends__add select");
+      if (pick) pick.value = "cursed";
+      add?.click();
+      await new Promise(r => setTimeout(r, 600));
+      const afterCondition = (target.system.lends ?? []).map(l => `${l.name}:${l.kind}`);
+      /* Only liftable conditions are offered, which is the one-way-door rule said in a dropdown. */
+      const offered = [...(sheet.element.querySelectorAll(".cr-lends__add option") ?? [])]
+        .map(o => o.value).sort().join(" ");
+
+      /* 5. And a row comes off by index. */
+      await sheet.render({ force: true });
+      await new Promise(r => setTimeout(r, 500));
+      sheet.element.querySelector('[data-action="removeLend"]')?.click();
+      await new Promise(r => setTimeout(r, 600));
+      const afterRemove = (target.system.lends ?? []).map(l => `${l.name}:${l.kind}`);
+
+      await sheet.close();
+      await who.delete();
+      return [
+        ["the sheet has somewhere to drop a thing", hasZone, true],
+        ["a dropped feature becomes a lend", afterFeature.join(" "), "Strong:feature"],
+        ["a name the catalogue has not got is refused", afterStranger.join(" "), "Strong:feature"],
+        ["and so is an injury", afterInjury.join(" "), "Strong:feature"],
+        ["the rim answers what is held over it", litUp, true],
+        ["a condition is added by name", afterCondition.join(" "), "Strong:feature cursed:condition"],
+        ["and only liftable ones are offered", offered, "blessed cursed"],
+        ["and a row comes off by index", afterRemove.join(" "), "cursed:condition"]
+      ];
+    });
+  });
+
   await probe("a cursed sword will not come off", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

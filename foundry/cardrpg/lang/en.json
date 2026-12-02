@@ -302,6 +302,8 @@
   "CARDRPG.Lend.SlotFull": "{name} arrives carried: your {slot} is full.",
   "CARDRPG.Lend.NoDeck": "{from} lends {name}, and there is no deck of that kind to put it in.",
   "CARDRPG.Bound.NoUnequip": "{name} will not come off.",
+  "CARDRPG.Lend.NotLendable": "A slate can lend a feature, an item, a spell, an action card or a skill card. That is not one of them.",
+  "CARDRPG.Lend.NotInCatalogue": "{name} is not in the catalogue, so nothing could be made from it. A lend names a thing; it does not copy one.",
   "CARDRPG.Bound.NoDiscard": "{name} will not leave you.",
   "CARDRPG.Ground.Line": "A line",
   "CARDRPG.Ground.Area": "An area",

@@ -624,6 +624,32 @@
 .cardrpg .cr-slate-row--secret .cr-slate-row__name { font-style: italic; }
 
 /*
+ * **The block you drop a thing onto to make a slate lend it.**  [BUILT 2026-12-02]
+ *
+ * A dashed rim, because the whole of what it has to say is *this is a target*: a solid border reads
+ * as another box on a sheet that already has eight. `--over` is the only state and it fires on
+ * `dragover`, which is the one moment a drop zone has to prove it heard something -- a target that
+ * looks identical while a thing is held over it is a target nobody trusts.
+ */
+.cardrpg .cr-lends { border: 1px dashed var(--cardrpg-dim); }
+/*
+ * **The hover state is the rim and nothing else.** A background here would be a fifth band painting
+ * a ground of its own, which is the thing the wash rule retired after 86% of every drawing in the
+ * game had been painted out -- and the ledger keeps a negative on exactly that declaration. A
+ * thicker, inked rim says *this is the target* without laying anything over anything.
+ */
+.cardrpg .cr-lends--over { border-color: var(--cardrpg-ink); border-style: solid; }
+.cardrpg .cr-lends__list { list-style: none; margin: 0; padding: 0; }
+.cardrpg .cr-lends__row {
+  align-items: center;
+  display: flex;
+  gap: 0.5em;
+  padding: 0.15em 0;
+}
+.cardrpg .cr-lends__name { flex: 1 1 auto; font-weight: 500; }
+.cardrpg .cr-lends__add { align-items: center; display: flex; gap: 0.5em; }
+
+/*
  * **A spell that has been cast.**  [BUILT 2026-11-24]
  *
  * Struck through like a drained feature, because it is the same state for the same reason: used

@@ -21242,6 +21242,84 @@ check("and the row says who gets it",
 
 
 
+
+/* -------------------------------------------- */
+
+/*
+ * **Lending, authored by dropping things on a slate.**  **[BUILT 2026-12-02]**
+ *
+ * A `lends` entry could only be written in `gear.mjs` until now, which makes lending a thing the
+ * author has and the GM at the table does not. This is the other half, and it is the first
+ * drag-and-drop target in the system -- `#onDropNode` turned out to be a *discard* button and
+ * `dropGraphNode` the same, so there was nothing to copy.
+ */
+check("the slate sheet takes a drop",
+  /zone\.addEventListener\("drop", event => this\.#onDropLend\(event\)\);/.test(sheetSource)
+    ? "yes" : "no", "yes");
+/*
+ * **Plain listeners, and that is a decision rather than an omission.** The payload is JSON on
+ * `text/plain` and has been for every version this system supports, while the helper that reads it
+ * has moved namespace twice. Two lines here depend on nothing that moves.
+ */
+check("and reads the payload off the event",
+  /JSON\.parse\(event\.dataTransfer\?\.getData\("text\/plain"\) \?\? ""\)/.test(sheetSource)
+    ? "yes" : "no", "yes");
+check("and reaches for no drag helper",
+  /DragDrop|getDragEventData/.test(noComments(sheetSource)) ? "it does" : "it does not",
+  "it does not");
+/* `dragover` has to be answered or the browser never offers a drop at all, and the rim is the
+ * only sign a target gives that it heard. */
+check("and says it heard the thing held over it",
+  /zone\.classList\.add\("cr-lends--over"\)/.test(sheetSource) ? "yes" : "no", "yes");
+
+/*
+ * **A drop names a thing; it does not capture one.** `lend` builds from the catalogue by name, so
+ * dropping a document somebody has edited lends the catalogue's version -- which is why the sheet
+ * refuses a name the catalogue has not got, **through the engine's own resolver** rather than a
+ * second copy of the routing. A sheet that accepted it would be a sheet that accepts what the
+ * table then warns about.
+ */
+check("the sheet asks the engine whether a drop is lendable",
+  /if \(!lendableDef\(\{ name: doc\.name, kind \}\)\)/.test(sheetSource) ? "yes" : "no", "yes");
+/* The five kinds a document can be, which is the schema's list minus the one that is not a
+ * document -- a condition cannot be dragged because the name IS the thing. */
+check("the kinds a drop can become",
+  [...sheetSource.matchAll(/if \(doc\.type === "(\w+)"\) return "(\w+)";/g)]
+    .map(m => `${m[1]}->${m[2]}`).join(" "), "action->card skill->skill");
+check("and the three an Item can be",
+  /\["feature", "item", "spell"\]\.includes\(doc\.type\) \? doc\.type : null/.test(sheetSource)
+    ? "yes" : "no", "yes");
+/* An injury is an Item of a fourth type and deliberately not lendable: an injury is dealt, not
+ * worn, and `applyInjury` is the one gate permanence passes through. */
+check("and an injury is not among them",
+  /"feature", "item", "spell", "injury"/.test(sheetSource) ? "it is" : "it is not", "it is not");
+
+/* Authoring is the GM's, refused as well as hidden -- the pair of gates this file holds every
+ * GM-only control to. */
+check("dropping a lend is refused to a player",
+  (sheetSource.match(/if \(!game\.user\.isGM\) return;/g) ?? []).length >= 3 ? "yes" : "no", "yes");
+check("and a condition is offered only where it can be lifted",
+  /\.filter\(key => CARDRPG\.liftable\(key\)\)/.test(sheetSource) ? "yes" : "no", "yes");
+/* Removal by index, which is `#onRemoveEntry`'s rule and bought by a prune that matched an escaped
+ * name against a raw one and removed nothing at all, after the level had been spent. */
+check("a lend is removed by index",
+  /const index = Number\(target\.dataset\.index\);\s*\n\s*const list = \[\.\.\.\(this\.document\.system\.lends \?\? \[\]\)\];/
+    .test(sheetSource) ? "yes" : "no", "yes");
+/* And the two per-entry settings are editable where they mean something: `onFull` only shows once
+ * a lend is worn, because a slot it never goes into cannot be full. */
+check("the sheet edits what an entry carries",
+  (slateTemplate.match(/name="system\.lends\.\{\{lend\.index\}\}\.(equip|onFull)"/g) ?? []).length,
+  2);
+/*
+ * **Anchored on the block, not on the words.** The first draft matched `{{#if lend.equip}}` within
+ * four hundred characters of the `onFull` select -- and the checkbox three lines up carries its own
+ * `{{#if lend.equip}}checked{{/if}}`, so replacing the real guard with `{{#if true}}` was answered
+ * by the checkbox. A break test is the only thing that tells you which of two identical strings a
+ * pattern found.
+ */
+check("and only asks about a full slot for a lend that is worn",
+  /\{\{#if lend\.equip\}\}\s*\n\s*<label>If the slot is full/.test(slateTemplate) ? "yes" : "no",
+  "yes");
 /* -------------------------------------------- */
 
 section("an item whose name the table does not know yet");
@@ -25363,6 +25441,7 @@ const absentGreps = [
   String.raw`a pile is never given one :: "pile",[^)\n]*backOf\(`,
   String.raw`and a card name is never markup :: innerHTML`,
   String.raw`and a creature is no longer refused a Wound :: const stack = holdsAHand \? deckOf\(target, "actionDiscard"\) : null;`,
+  String.raw`and an injury is not among them :: "feature", "item", "spell", "injury"`,
   String.raw`and breadth-first is gone from the picker :: breadthfirst`,
   String.raw`and core content is never written to :: NODES\.(push|splice|length =)`,
   String.raw`and down is not computed from the updated document :: down: taker\.system\.health\.value - dealt`,
@@ -25538,7 +25617,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 116);
+check("negatives in the ledger", absentGreps.split(" | ").length, 117);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);
