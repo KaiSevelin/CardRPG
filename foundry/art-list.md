@@ -1,6 +1,6 @@
 # Art list
 
-**830 pieces**, of which **790** are drawn and **40** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**832 pieces**, of which **790** are drawn and **42** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 819 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 821 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -821,7 +821,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 
 **Draw the condition and never the sufferer.** One picture serves a goblin, a dragon and the player, so a figure in the frame is the wrong figure for three quarters of the table — the same constraint the intent deck works under. Each of these is one object or one gesture, close, with the body kept out or cropped to a limb. It is also the only way twenty-five of them do not arrive as twenty-five people pulling faces.
 
-**26 pieces**, 26 wired up. Suggested path: `cardrpg/art/conditions/`
+**27 pieces**, 26 wired up. Suggested path: `cardrpg/art/conditions/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -846,6 +846,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Overloaded** | A pack that has given way: the bottom seam split, its contents going into the dirt. From behind and below, nothing identifiable in what falls. | `conditions/overloaded.webp` |
 | ✓ | **Poisoned** | A shallow bowl tipped over on the ground, a dark residue running out of it in one slow line. Nothing drinking, nobody holding it. | `conditions/poisoned.webp` |
 | ✓ | **Prone** | Ground seen from very low down: a scatter of grit at eye height and the horizon near the top edge. The viewer is the one who is down. | `conditions/prone.webp` |
+|   | **Rallied** | Three boot-heels planted in one line on packed earth, every toe facing the same way and the dust between them unbroken. Below the ankle only -- no ... | `conditions/rallied.webp` |
 | ✓ | **Silenced** | A mouth closed in the middle of a word -- nothing but lips and jaw, with a single stroke sealing the line of them. No gag, no hand, no cross. | `conditions/silenced.webp` |
 | ✓ | **Slowed** | Thick mud closing over the print of one boot, the print already losing its shape. The foot has gone; the hole it made is what is left. | `conditions/slowed.webp` |
 | ✓ | **Stunned** | An open hand falling away from a grip it has lost, fingers still curled to the shape of what they held. The thing itself is out of frame below. | `conditions/stunned.webp` |
@@ -906,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**146 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**147 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -934,6 +935,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Cleansing Draught** | Consumable · A temple brews it and does not sell it gladly. | `items/cleansing-draught.webp` |
 | ✓ | **Climbing Rope** | Tool · Fifty feet of hemp. Nobody falls alone. | `items/climbing-rope.webp` |
 | ✓ | **Cloak of the Grey** | Wonder · It is the colour of whatever is behind it. · Become Invisible (1). | `items/cloak-of-the-grey.webp` |
+|   | **Company Standard** | Standard · A pole, a crossbar, and somebody's colours. It has never hurt anybody. | `items/company-standard.webp` |
 | ✓ | **Cracked Spyglass** | Wonder · Foresee one extra type at the start of a fight. · The crack does not matter. What you see through it has not happened yet. | `items/cracked-spyglass.webp` |
 | ✓ | **Crossbow** | Weapon · Anyone can be taught one in a week, which is why lords dislike them. | `items/crossbow.webp` |
 | ✓ | **Crown of the Quiet Mind** | Wonder · Thin gold. Nothing in your head hurries while it is on. | `items/crown-of-the-quiet-mind.webp` |

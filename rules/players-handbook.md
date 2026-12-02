@@ -2502,6 +2502,12 @@ what you will ever carry.
 | **Lantern** | hands (1h) | 2 | 5 | wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
 | **The Kit** | pack | 3 | 0 | shadow +2 (every Hard physical obstacle counts as Normal) | A burglar's whole trade in a roll of canvas, and they never put it down. |
 
+### Standard
+
+| Item | Slot | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|
+| **Company Standard** | hands (1h) | 4 | 40 | Allies within 2 are Rallied: Defend +1 | A pole, a crossbar, and somebody's colours. It has never hurt anybody. |
+
 <!-- /generated: items -->
 
 ---

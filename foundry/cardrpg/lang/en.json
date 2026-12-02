@@ -297,6 +297,7 @@
   "CARDRPG.Condition.Halted": "Halted",
   "CARDRPG.Condition.Graven": "Graven",
   "CARDRPG.Condition.Imbued": "Imbued",
+  "CARDRPG.Condition.Rallied": "Rallied",
   "CARDRPG.Ground.Line": "A line",
   "CARDRPG.Ground.Area": "An area",
   "CARDRPG.Ground.Adjacent": "The squares next to you",

@@ -4321,6 +4321,112 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **[BUILT 2026-12-02] An aura is ground that walks, and this is the probe that says so.**
+   *
+   * It sits beside the zone probe because it is the same mechanism with the anchor moved from a
+   * square to a figure, and because everything it tests only exists in a running world: the
+   * placeables, the Chebyshev measure off a drawn token, the turn boundary the renewal hangs on,
+   * and a schema field that is only text offline.
+   *
+   * **Five things, and each of them is a rule stated somewhere else.** The pass is a read with no
+   * side effects, so it can be asked before any turn moves; the renewal happens on the standing
+   * figure's own turn, which is `imposeGround`'s beat; the bonus arrives through the reader that
+   * already counts a condition's bonus, which is the whole reason an aura needed no new one; an
+   * unequipped standard counts for nothing, which is `slateCounts` and not a rule of its own; and
+   * four squares is past two.
+   *
+   * The ally is a copy of the hero and **linked**, for the reason the probe forty lines up records:
+   * an unlinked clone inherits the prototype's name and every figure on the board then reads as
+   * the hero. Its conditions are cleared, because a copy of a character halfway through a suite
+   * carries whatever the last probe left on them.
+   */
+  await probe("a standard rallies the men around it", async () => {
+    return page.evaluate(async () => {
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const { hero } = LIVE;
+      for (const t of CardRPGTray.openTrays) await t.close();
+      for (const c of [...game.combats]) await c.delete();
+      const pause = () => new Promise(res => setTimeout(res, 900));
+
+      const made = [];
+      const put = async (actor, x, y) => {
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token",
+          [(await actor.getTokenDocument({ x, y })).toObject()]);
+        made.push(doc);
+        return doc;
+      };
+      const mate = await Actor.create({
+        ...hero.toObject(), _id: null, name: "Probe Rallied",
+        prototypeToken: {
+          ...hero.prototypeToken.toObject(), name: "Probe Rallied", actorLink: true
+        }
+      }, { keepId: false });
+      await mate.update({ "system.conditions": [] });
+
+      const def = ITEMS.find(i => i.name === "Company Standard");
+      if (!def) return { missing: "Company Standard" };
+      const [standard] = await hero.createEmbeddedDocuments("Item",
+        [slateData({ ...def }, "item")]);
+      await standard.update({ "system.equipped": true, "system.equippedTo": "hands" });
+
+      /* Two squares apart on a 100-unit grid, which is inside the aura's range of 2. */
+      const th = await put(hero, 700, 1300);
+      const tm = await put(mate, 900, 1300);
+      const combat = await Combat.create({ scene: canvas.scene.id });
+      await combat.createEmbeddedDocuments("Combatant", [
+        { tokenId: th.id, sceneId: canvas.scene.id, actorId: hero.id, initiative: 20 },
+        { tokenId: tm.id, sceneId: canvas.scene.id, actorId: mate.id, initiative: 10 }
+      ]);
+      await combat.startCombat();
+      await pause();
+
+      /* The read, which changes nothing and is the half a sheet would show a player. */
+      const reaching = r.aurasReaching(mate).map(a => a.slate.name).join(",");
+      const bearerSees = r.aurasReaching(hero).length;
+
+      /* And the renewal, on the standing figure's own turn. */
+      await combat.nextTurn();
+      await pause();
+      const live = (mate.system.conditions ?? []).find(c => c.key === "rallied");
+      const total = r.collectBonuses(mate, "defend", null).total;
+      const bearer = (hero.system.conditions ?? []).some(c => c.key === "rallied");
+
+      /* In the pack it is a pole in a bag: *what you are is simply true, an item has to be
+       * equipped*, and the aura asks that question through the same function the grant sum does. */
+      await standard.update({ "system.equipped": false });
+      const unequipped = r.aurasReaching(mate).length;
+
+      /* And the other way out, which is the one that makes it an aura: distance. */
+      await standard.update({ "system.equipped": true });
+      await tm.update({ x: 1100, y: 1300 });
+      await pause();
+      const far = r.aurasReaching(mate).length;
+
+      await combat.delete();
+      await pause();
+      for (const doc of made) await doc.delete();
+      await mate.delete();
+      await standard.delete();
+
+      return [
+        ["the pass finds the standard two squares off", reaching, "Company Standard"],
+        ["and the man holding it is not inside his own aura", bearerSees, 0],
+        ["their turn comes round and it lands", live ? "rallied" : "not rallied", "rallied"],
+        ["one round at a time, like the ground", live?.duration ?? 0, 1],
+        ["carrying the bonus the standard carries",
+          `${live?.bonus?.verb ?? "none"}+${live?.bonus?.value ?? 0}`, "defend+1"],
+        ["which the bonus reader was already counting", total, 1],
+        ["and the bearer gets nothing out of it himself", bearer, false],
+        ["an unequipped standard rallies nobody", unequipped, 0],
+        ["and four squares off is out of reach", far, 0]
+      ];
+    });
+  });
+
   await probe("the claim control, measured rather than read", async () => {
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");

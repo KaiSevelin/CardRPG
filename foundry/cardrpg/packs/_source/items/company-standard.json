@@ -1,0 +1,28 @@
+{
+  "_id": "WoWWDRweVV4F8eeV",
+  "_key": "!items!WoWWDRweVV4F8eeV",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Company Standard",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/company-standard.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 4,
+    "value": 40,
+    "blurb": "A pole, a crossbar, and somebody's colours. It has never hurt anybody.",
+    "aura": {
+      "condition": "rallied",
+      "targets": "alliesInRange",
+      "range": 2,
+      "bonus": {
+        "verb": "defend",
+        "value": 1
+      }
+    }
+  }
+}

@@ -581,6 +581,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Burdened** / **Overloaded** | carried weight |
 | **Silenced** | *The Shut Mouth* (Ward) |
 | **Disarmed** | *Beat the Blade* (Strength) |
+| **Rallied** | *Company Standard* &mdash; an **aura**, not a card: allies within 2, renewed at the start of each of their own turns. The first condition in the game applied by **standing near something** |
 
 **Every condition can now be created and every condition has an answer**, which was not true until
 this was checked: *Silenced* and *Disarmed* were fully specified, had icons, were wired into blocked
@@ -635,10 +636,31 @@ removal in the content, and the gaps are the point.
 | **Marked**, **Judged** | **the duration**, and only the duration — an opening cannot be shaken off, *by design* |
 | **Graven** | **nothing** |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
+| **Rallied** | **walking out of reach** — it lasts one round and is renewed every turn you are inside it, so leaving ends it by your next turn · **Shake Off**, if a man would rather not be led |
 
 That table is the state **before** a dispel existed, and eight conditions had no answer at all
 beyond waiting a turn. Six cards in the content print a duration of **(2)**, so waiting could mean
 two turns of blocked feet or a lost secondary — which is what argued for **Shake Off**.
+
+**`rallied` is the first condition whose answer is distance**, and it is worth saying how, because
+it is a shape this document did not have. It is applied by an **aura** rather than by a card, and an
+aura is a zone with the anchor moved from a square to a figure: the condition carries a duration of
+one round and is renewed under you at the start of every turn you spend in reach, exactly as *The
+Standing Flood* renews Wet (§11 of [core-rules.md](core-rules.md)). Walk out and nothing has to
+happen for it to end — it simply stops being renewed, and it is gone by your next turn. The same is
+true when the man carrying the thing dies, drops it, or walks off himself.
+
+The **Shake Off** in its row is there for honesty rather than for use. The five ways a condition ends
+are Health, weight, the clock, a Lift and a Shake, and *renewed while you stand there* is none of
+them — so rather than invent a sixth bucket for one condition, it falls in the one it genuinely
+belongs to: a man may refuse to be led. It will be back at the start of his next turn if he is still
+standing in the colours' shadow, which is the correct outcome and costs him a card to learn.
+
+**What an aura is worth rides on the condition instance, not on the word.** That is how Graven and
+Imbued are built and for their reason: a standard is Defend +1 to the men around it and the next
+aura will be something else, so "Rallied" is not a number the way Burning is. Two of them do not
+stack — a bonus group caps bonuses to one action (§5 of [core-rules.md](core-rules.md)) and the group
+is the condition's own key — so a second standard in the same square of ground buys nothing.
 
 ### 9.2 Shake Off, and why it spends duration
 

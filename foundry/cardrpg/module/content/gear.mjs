@@ -324,6 +324,29 @@ export const ITEMS = [
       situation: "metalwork" }
   },
 
+  /* ---- one thing you carry for other people --------------------------------
+   * **The first item in the catalogue whose whole effect lands on somebody else.** Eighteen items
+   * carry a bonus and every one of them is a bonus to whoever is holding the thing; this one does
+   * nothing at all for its bearer, which is why it took a field (`auraField`, data/fields.mjs)
+   * rather than a number.
+   *
+   * **It is not magic and it is deliberately cheap**, because leadership is not a school. What it
+   * costs is a **hand** -- the scarcest slot in the game, two deep, and a standard means no
+   * two-handed weapon and no shield beside a sword. That is the whole price and it is a real one.
+   *
+   * **Defend +1, and both halves of that are provisional.** The verb is the least swingy one on
+   * the list: a standard that added to Strike would be a damage multiplier across a whole party
+   * for 40 gold, and nothing here has been through the simulator. +1 is the smallest step the
+   * ladder has. Two standards do not stack -- the bonus is grouped by the condition's own key, so
+   * core-rules 5 caps them without this entry saying anything.
+   */
+  {
+    name: "Company Standard", slot: "hands", hands: 1, weight: 4, value: 40, kind: "Standard",
+    blurb: "A pole, a crossbar, and somebody's colours. It has never hurt anybody.",
+    aura: { condition: "rallied", targets: "alliesInRange", range: 2,
+      bonus: { verb: "defend", value: 1 } }
+  },
+
   /* ---- consumables: the Brewer's craft, and the cheap answer to a condition ---- */
   {
     name: "Antidote", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],

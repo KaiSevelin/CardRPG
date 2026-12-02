@@ -477,6 +477,26 @@ CARDRPG.conditions = {
     label: "CARDRPG.Condition.Imbued",
     icon: "electric"
   },
+  /*
+   * **Rallied: somebody has a grip on this fight, and you are inside their reach.**
+   * **[BUILT 2026-12-02]**
+   *
+   * The third condition built the way Graven and Imbued are built, and for their reason: **the
+   * bonus rides on the instance rather than on this config**, because what a particular leader is
+   * worth is a property of the leader and not of the word. A standard is +1 Defend to the men
+   * around it; a horn is something else; neither is "Rallied" in the way Burning is 1 damage.
+   *
+   * **It ends by the clock, and the clock is distance.** Every other timed condition is applied
+   * once and counts down. This one is applied with `duration: 1` and renewed under you at the
+   * start of every turn you spend in reach -- which is `imposeGround`'s rule verbatim (*stand in
+   * the water and it is renewed under you every turn, walk out and it is gone by your next one*),
+   * and the reason the removal table needs no new entry for it. Walk away from the man with the
+   * standard and it runs out on its own.
+   *
+   * No `opening`, and that is deliberate rather than unconsidered: an opening is a tell an enemy
+   * card keys off, and nothing should get a bonus for attacking a man whose sergeant is nearby.
+   */
+  rallied: { label: "CARDRPG.Condition.Rallied", icon: "rank-2" },
   blessed: {
     label: "CARDRPG.Condition.Blessed",
     icon: "aura",

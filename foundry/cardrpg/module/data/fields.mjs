@@ -147,6 +147,54 @@ export function bonusField({ skill = false, ranged = false, tool = false } = {})
 }
 
 /**
+ * **A standing effect on whoever is near you**, which is ground that walks.
+ * **[BUILT 2026-12-02]**
+ *
+ * Fifty-four character tactics are prose in a string map, and **nineteen of them describe a
+ * standing radius effect** -- *while an ally is adjacent to you, neither of you can be moved*, *an
+ * enemy within 3 that would draw fate with advantage draws normally*, *allies within 1 cannot be
+ * targeted at range while you stand*. That is the largest single thing the content has been
+ * promising that the engine had no field for.
+ *
+ * **Nothing in this system has ever reacted to a figure moving by changing anything.** There is one
+ * `updateToken` hook in the engine, in `board.mjs`, and what it does is *forget*: it clears a
+ * cached reach highlight, because *a highlight left standing after the figure moved is the worst
+ * thing this could do*. An aura does not start a second kind of hook. It renews on a turn
+ * boundary, like the ground.
+ *
+ * **It is not a new mechanism, it is `imposeGround` with the anchor moved.** A zone puts a
+ * condition on whoever stands in it, one round at a time, refreshed at the start of that figure's
+ * own turn and gone by their next one if they walked out. Every word of that is what an aura wants,
+ * so an aura is the same pass asking the inverse question -- not *what am I standing in* but *whose
+ * aura am I standing in* -- through the same `refreshCondition`.
+ *
+ * **What it grants is a `bonus`, and nothing wider.** The step schema's `targets` note explains why
+ * there is no field there for what an ally gets: *nine steps want one and want eight different
+ * values between them, which is an enum that size is a free-text special in disguise*. An aura
+ * dodges that because the Graven line already built the narrow answer -- a bonus riding on a
+ * condition instance, which `collectBonuses` reads off `activeConditions` and caps by the
+ * condition's own key. Two commanders in range do not stack, and that is core-rules 5 rather than
+ * a decision made here.
+ *
+ * `condition` is the name the token shows and the group the bonus caps in, `value` its intensity
+ * for a valued one (the zone's `intensity`, one field over), and `targets` which side it reaches.
+ * `range` is the radius in squares, Chebyshev, like every other distance in this game.
+ *
+ * **Which slates may carry one is `slateCounts`'s question and not a new one.** A feature is
+ * simply true, an item has to be equipped, a spell does its work when cast -- so the aura pass
+ * filters on that function unchanged, and an unequipped standard in your pack rallies nobody.
+ */
+export function auraField() {
+  return new fields.SchemaField({
+    condition: pick(CARDRPG.conditions),
+    targets: pick(CARDRPG.targets),
+    range: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    value: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    bonus: bonusField()
+  });
+}
+
+/**
  * **The bonus a step hands a condition**, which is the narrow shape travelling between its two
  * homes.
  *

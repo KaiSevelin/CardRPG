@@ -153,6 +153,27 @@ function does(item) {
       : item.active.recharge ? `every ${item.active.recharge} turns` : "";
     prose.push(plain(item.active.text) + (every ? ` (${every})` : ""));
   }
+  /*
+   * **The tenth place an entry can carry an effect, and the first that is not about its bearer.**
+   * **[BUILT 2026-12-02]**
+   *
+   * `does()` read nine and the comment over this check says what a blank cell costs: it does not
+   * read as missing, it reads as *this item is a trinket*. The *Company Standard* does nothing
+   * whatever for the man holding it, so every other branch here printed nothing and the row came
+   * out empty -- caught by the pin on the OUTPUT, which is the reason that pin is on the output.
+   *
+   * Said as a sentence rather than a stat, because the subject is other people and a stat list
+   * reads as the holder's own numbers: *Defend +1* in that list would be a lie about who gets it.
+   */
+  const aura = item.aura;
+  if (aura?.condition) {
+    const who = aura.targets === "adjacentAllies" ? "Adjacent allies"
+      : `Allies within ${aura.range ?? 1}`;
+    const what = say(CARDRPG.conditions[aura.condition]?.label) || aura.condition;
+    const much = aura.bonus?.value
+      ? `: ${cap(aura.bonus.verb)} ${aura.bonus.value < 0 ? "" : "+"}${aura.bonus.value}` : "";
+    prose.push(`${who} are ${what}${much}`);
+  }
   if (item.text) prose.push(plain(item.text));
   if (item.curse) prose.push(`Curse: ${plain(item.curse)}`);
 

@@ -175,6 +175,11 @@ export const CONDITION_LOOKS = {
    * thing this condition exists instead of. So the evidence is in what the hands are doing
    * and what is coming off them. */
   imbued: "A pair of open hands held low, lit from inside the skin rather than from the room, the glow strongest at the knuckles and dying at the wrists. No face, no figure above the forearms, nothing held.",
+  /* The hard part is drawing the being-led rather than the thing that leads: the standard has its
+   * own picture, and putting one in this frame would make the condition a picture of an item. So
+   * the evidence is in the feet, which is also where it is true -- men who are rallied are men who
+   * have not moved. */
+  rallied: "Three boot-heels planted in one line on packed earth, every toe facing the same way and the dust between them unbroken. Below the ankle only -- no legs, no banner, nothing in the air.",
 };
 
 /**

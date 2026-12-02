@@ -14,7 +14,7 @@
 
 import { CARDRPG } from "../config.mjs";
 import { stepField } from "./cards.mjs";
-import { fields, pick, oneOf, bonusField } from "./fields.mjs";
+import { fields, pick, oneOf, bonusField, auraField } from "./fields.mjs";
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -555,6 +555,18 @@ export class ItemSlateData extends SlateData {
        * and what it cost to find out, is written over `bonusField`.
        */
       bonus: bonusField({ skill: true, ranged: true, tool: true }),
+
+      /*
+       * **And what it does to the people around whoever is carrying it.**  **[BUILT 2026-12-02]**
+       *
+       * The field above is a bonus to the holder and this one is a bonus to their neighbours, which
+       * is the whole difference -- a standard is worth nothing to the man holding it. It is on the
+       * item slate and not yet on a feature for the reason this project retires fields: `aura` on
+       * `FeatureSlateData` is one call and no content asks for it, and a field nothing reads is the
+       * defect being dug out of this codebase rather than a head start. `slateCounts` already
+       * covers the feature when one does.
+       */
+      aura: auraField(),
 
       /** NPC gear is tuned separately from player gear, so it must not leak into player pickers. */
       npcGear: new fields.BooleanField({ initial: false }),

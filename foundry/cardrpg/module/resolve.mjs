@@ -23,7 +23,8 @@ import { expandRoster } from "./monsters.mjs";
 /* Ground phase 1: a square can declare cover, the way a token already could. Phase 4: a trap is
  * a saving throw, so what walking into one COSTS is this file's business -- ground says which
  * squares are trapped and how to take one off the map. */
-import { groundFor, trapsAt, clearZone } from "./ground.mjs";
+import { groundFor, trapsAt, clearZone, refreshCondition } from "./ground.mjs";
+import { slateCounts } from "./grants.mjs";
 import { squaresBetween, isAdjacent } from "./board.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus } from "./data/fields.mjs";
@@ -3675,6 +3676,7 @@ export function alliesOf(actor, { within = null } = {}) {
   return out;
 }
 
+
 /**
  * **The vocabulary's three ally-naming values, each with the reach it means.** [BUILT 2026-11-21]
  *
@@ -3701,6 +3703,121 @@ const ALLY_REACH = {
 export function alliesCovered(actor, step = {}) {
   const reach = ALLY_REACH[step.targets ?? ""];
   return reach ? alliesOf(actor, { within: reach(step) }) : [];
+}
+
+/* -------------------------------------------- */
+/*  Auras                                       */
+/*  (see `auraField`, data/fields.mjs)          */
+/* -------------------------------------------- */
+
+/**
+ * **Whose aura is over this square**, which is `groundFor` asked of figures instead of regions.
+ * **[BUILT 2026-12-02]**
+ *
+ * Fifty-four character tactics are prose in a string map and nineteen of them describe a standing
+ * radius effect; this is the field they were waiting for, and `auraField` carries the argument for
+ * its shape. **An aura is `imposeGround` with the anchor moved** -- a condition on whoever is in
+ * reach, one round at a time, renewed at the start of their own turn and gone by their next one if
+ * they walked out -- so the only genuinely new thing here is the question, which is the inverse of
+ * the ground's: not *what am I standing in* but *whose aura am I standing in*.
+ *
+ * **There is no second reach table.** `ALLY_REACH` above already maps a target value to the reach
+ * it means, and reading an aura through it rather than through a table of its own settles three
+ * things at once:
+ *
+ *  - `adjacentAllies` is `alliesInRange` at 1 **here as well as there**, decided in one place;
+ *  - `everyAlly` excludes itself, because its reach is `null` for its own stated reason (*a party
+ *    split across a building is still a party*) and **an aura with no radius is not an aura** --
+ *    it is a grant, and `grants` is the field for those;
+ *  - every other value is absent from that table and so cannot be an aura either, which is right:
+ *    `self`, `oneAlly` and `oneEnemy` **pick somebody** and an aura picks nobody, and
+ *    `selfAndAllies` would put the condition on the man holding the standard -- a bonus to
+ *    yourself is the `bonus` field one line up, and the whole point of the second field is that it
+ *    is for other people.
+ *
+ * So every aura in the game reaches **allies**, and the side test is the kind test. The
+ * enemy-facing half is not here for the reason `FeatureSlateData` has no `aura` field: no content
+ * asks for one, and a branch nothing reaches is the thing this project digs out rather than ships.
+ * When content does ask, this becomes the {side, reach} pair that `ALLY_REACH` is half of already
+ * -- and until then the validator refuses a content value this cannot read, rather than ignoring
+ * it in silence.
+ *
+ * Exported because it answers a question and changes nothing, and two readers want that: the pass
+ * below, and anything that wants to *show* a player why they are Rallied. The same split
+ * `groundFor` and `groundChips` already make.
+ *
+ * **An emitter that is down emits nothing.** `(health.value ?? 1) <= 0` is `downedConditions`' own
+ * test, said here rather than read off `activeConditions` because this runs for every token on the
+ * board once per figure per turn. A man face down is not leading anybody; his standard is on the
+ * floor beside him.
+ */
+export function aurasReaching(actor) {
+  if (!actor || !canvas?.ready) return [];
+  const out = [];
+  for (const token of canvas.tokens?.placeables ?? []) {
+    const emitter = token.actor;
+    if (!emitter || emitter.id === actor.id) continue;
+    if (emitter.type !== actor.type) continue;
+    if ((emitter.system?.health?.value ?? 1) <= 0) continue;
+    for (const slate of emitter.items ?? []) {
+      const aura = slate.system?.aura;
+      if (!aura?.condition || !(aura.condition in CARDRPG.conditions)) continue;
+      /* The one rule about which slates count, unchanged: a feature is simply true, an item has to
+       * be equipped, a spell does its work when cast. An unequipped standard rallies nobody. */
+      if (!slateCounts(slate)) continue;
+      const reach = ALLY_REACH[aura.targets]?.(aura);
+      if (reach === null || reach === undefined) continue;
+      /* Chebyshev, through the one measure in this game. An unplaced figure is left out rather than
+       * guessed at, which is `alliesOf`'s rule and for its reason: an unplaced fight has no
+       * geometry, and something that needs geometry should do nothing rather than invent some. */
+      const away = squaresBetween(actor, token.document ?? token);
+      if (away === null || away > reach) continue;
+      out.push({ emitter, slate, aura });
+    }
+  }
+  return out;
+}
+
+/**
+ * **Renew what is reaching this figure**, on the same beat and by the same rule as the ground.
+ *
+ * `duration: 1` and a blank `creatorId`, which together are the whole of how an aura ends: a blank
+ * creator ticks on the victim's own turn (combat.mjs), so standing in reach renews it under you
+ * every turn and walking out lets it run out by your next one. **Nothing has to be cleaned up**
+ * when a leader dies, walks off or drops the thing -- the condition simply stops being renewed,
+ * which is the property that made the zone version worth copying.
+ *
+ * **The one thing a player will notice is a turn of lag.** Walk into reach during your own turn
+ * and you are Rallied at the start of your next one, not at once. That is exactly what walking
+ * into a zone does today, and it is the honest consequence of renewing on a turn boundary rather
+ * than off a movement hook. The engine has exactly one of those -- `board.mjs` clears a cached
+ * reach highlight on `updateToken` -- and it exists to **forget** something rather than to decide
+ * anything, which is the only shape of movement hook this project has ever wanted.
+ *
+ * The bonus travels through `carriedBonus`, the same function a card step's does, because it is
+ * the same three fields arriving at the same place.
+ */
+export async function imposeAuras(actor) {
+  if (!actor?.update) return [];
+  const reaching = aurasReaching(actor);
+  if (!reaching.length) return [];
+
+  const conditions = actor.system.toObject?.().conditions
+    ?? (actor.system.conditions ?? []).map(c => ({ ...c }));
+  const landed = [];
+  for (const { aura } of reaching) {
+    const key = aura.condition;
+    const bonus = carriedBonus(aura.bonus);
+    refreshCondition(conditions, {
+      key,
+      duration: 1,
+      value: CARDRPG.conditions[key]?.valued ? Math.max(0, aura.value ?? 1) : null,
+      ...(bonus ? { bonus } : {})
+    }, { round: game.combat?.round ?? null });
+    landed.push(key);
+  }
+  await actor.update({ "system.conditions": conditions });
+  return landed;
 }
 
 /**
@@ -5428,21 +5545,18 @@ export async function resolveCondition(actor, { step, target }) {
         : " &mdash; but there is no fate deck to shuffle it into";
     }
 
-    const already = conditions.find(c => c.key === landed.key);
       /*
-       * A second application refreshes rather than stacks -- the longer duration wins, and for a
-       * valued condition so does the fiercer value. Taking the max of each independently is the only
-       * version with no order of arrival in it: a candle after a dragon leaves the dragon's fire.
+       * A second application refreshes rather than stacks, and that rule is `refreshCondition`
+       * now: it had been written out here and again for a zone, with a comment in each saying it
+       * must not drift between the two, and an aura was going to be the third.
+       *
+       * **What this call gains is the bonus.** The copy here dropped it on a refresh, so a
+       * condition re-applied by a second source kept the first source's gift -- invisible because
+       * the only step in the game that carries a bonus onto a timed condition is *The Hundred
+       * Names*, and it is `targets: "self"`.
        */
-      if (already) {
-        already.duration = Math.max(already.duration ?? 0, landed.duration);
-        if (landed.value) already.value = Math.max(already.value ?? 0, landed.value);
-        /* A refresh restarts the clock as well as the count: the new application is the one whose
-         * turn the duration now hangs off, or a condition re-applied on the creator's own turn
-         * would tick at the end of it. */
-        already.creatorId = actor.id;
-        already.round = game.combat?.round ?? null;
-      } else conditions.push({ ...landed, creatorId: actor.id, round: game.combat?.round ?? null });
+      refreshCondition(conditions, landed,
+        { creatorId: actor.id, round: game.combat?.round ?? null });
     }
     await target.update({ "system.conditions": conditions });
   }

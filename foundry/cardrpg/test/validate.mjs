@@ -261,7 +261,7 @@ if (!fs.existsSync(specPath)) {
   for (const m of configSource.matchAll(/^  ([a-zA-Z]+): \{\s*\n\s*label: "CARDRPG\.Condition\./gm)) {
     conditions.add(m[1]);
   }
-  check("conditions found in config", conditions.size, 26);
+  check("conditions found in config", conditions.size, 27);
 
   /*
    * **And the name its picture is filed under is the name on the card.**  [BUILT 2026-11-13]
@@ -300,7 +300,7 @@ if (!fs.existsSync(specPath)) {
     const body = bodyOf(k);
     return !body.includes("opening:") && !body.includes("noDuration:");
   });
-  check("conditions that can be shaken off", shakeable.length, 16);
+  check("conditions that can be shaken off", shakeable.length, 17);
 
   /*
    * How every condition is got rid of, as an EXHAUSTIVE partition -- which is the only honest answer
@@ -331,7 +331,7 @@ if (!fs.existsSync(specPath)) {
     else buckets[b] = (buckets[b] ?? 0) + 1;
   }
   check("conditions with no way out at all", homeless.length ? homeless.join(", ") : "none", "none");
-  check("removed by Shake Off", buckets.shake ?? 0, 16);
+  check("removed by Shake Off", buckets.shake ?? 0, 17);
   check("removed by Lift", buckets.lift ?? 0, 2);
   check("removed by dropping weight", buckets.weight ?? 0, 2);
   check("removed by the clock, by design", buckets.clock ?? 0, 4);
@@ -1230,7 +1230,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 150);
+check("player items written", content.ITEMS.length, 151);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -5540,7 +5540,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 180);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 181);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9225,7 +9225,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 819);
+check("pieces of content that take art", artable.length, 821);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9781,7 +9781,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 830);
+  + backs.filter(([k]) => backOfLive(k)).length, 832);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9802,7 +9802,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 830);
+check("art paths the game would hand Foundry", artable.length + backs.length, 832);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10125,7 +10125,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 819);
+check("briefs the check actually read", briefs.length, 821);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12900,7 +12900,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 819);
+check("file paths in the brief", rows.length, 821);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13807,7 +13807,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:68");
+  "The Borrowed Body:69");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14003,7 +14003,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:187 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:188 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14047,7 +14047,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 519);
+check("documents the stamp sweep read", everyPackDoc.length, 520);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 const unstamped = [...everyPackDoc, ...everyPackChild]
@@ -14131,7 +14131,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 519);
+  planned.reduce((n, p) => n + p.docs.length, 0), 520);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14165,7 +14165,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 965);
+check("ids the rule actually read", everyId.size, 966);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -20741,6 +20741,202 @@ check("core-rules gives traps a section of their own",
 check("and says which two approaches answer one",
   /\*\*A trap is resisted with Agility or Shadow\*\*/.test(coreRules) ? "yes" : "no", "yes");
 
+
+/* -------------------------------------------- */
+
+section("an aura, and the one refresh rule it must not copy");
+
+/*
+ * **An aura is ground that walks.**  **[BUILT 2026-12-02]**
+ *
+ * **Fifty-four character tactics are prose in a string map and nineteen of them describe a standing
+ * radius effect** -- *while an ally is adjacent to you, neither of you can be moved*, *an enemy
+ * within 3 that would draw fate with advantage draws normally*, *allies within 1 cannot be targeted
+ * at range while you stand*. That is the largest single thing the content has been promising with
+ * no field behind it.
+ *
+ * **Nothing in this engine has ever reacted to a figure moving by changing anything**, and that is
+ * the constraint the design is built around rather than a gap in it. There is one `updateToken`
+ * hook, in `board.mjs`, and what it does is *forget* -- it clears a cached reach highlight, because
+ * *a highlight left standing after the figure moved is the worst thing this could do*. So an aura
+ * renews on a turn boundary like the ground, and the turn of lag that buys is the one thing a
+ * player will notice.
+ *
+ * What made it cheap is that `imposeGround` had already built every part of it except the question.
+ * A zone puts a condition on whoever stands in it, `duration: 1`, blank creator so it ticks on the
+ * victim's own turn, renewed at the start of each of their turns and gone by their next one if they
+ * walked out. Every word of that is what an aura wants, so the aura pass is the same pass asking
+ * the inverse: not *what am I standing in* but *whose aura am I standing in*.
+ */
+
+/* The shape, declared once in the vocabulary module rather than as a fourth hand-written schema. */
+check("the aura field is declared once", /export function auraField\(\)/.test(fieldsSource)
+  ? "yes" : "no", "yes");
+/*
+ * Its fields, as a list rather than one grep apiece: a field added or dropped moves this line, and
+ * the sweeps that read a sub-schema by its field maker are exactly what went blind last commit.
+ */
+const auraBody = fieldsSource.slice(fieldsSource.indexOf("export function auraField()"),
+  fieldsSource.indexOf("export function carriedBonus"));
+check("and what an aura is made of",
+  [...auraBody.matchAll(/^\s{4}(\w+):/gm)].map(m => m[1]).join(" "),
+  "condition targets range value bonus");
+/* Out of the shared vocabulary, which is the whole argument for the module it lives in. */
+check("and it reaches for the shared choice lists",
+  /condition: pick\(CARDRPG\.conditions\),\n\s+targets: pick\(CARDRPG\.targets\),/.test(auraBody)
+    ? "yes" : "no", "yes");
+check("and what it grants is a bonus in the one shape",
+  /bonus: bonusField\(\)/.test(auraBody) ? "yes" : "no", "yes");
+/*
+ * **On the item slate and deliberately not on the feature.** It is one call either way, and a
+ * feature aura has no content asking for it -- a field nothing reads is what this project digs out,
+ * not a head start. `slateCounts` already covers the feature for the day one arrives.
+ */
+check("the slate that can carry one", /aura: auraField\(\),/.test(itemSource) ? "yes" : "no", "yes");
+check("and the feature slate does not, yet", (() => {
+  const feature = itemSource.slice(itemSource.indexOf("export class FeatureSlateData"));
+  return /aura: auraField/.test(feature) ? "it does" : "it does not";
+})(), "it does not");
+
+/*
+ * **The rule that was written twice and was about to be written three times.**
+ *
+ * *A second application refreshes rather than stacks: the longer duration wins, and for a valued
+ * condition so does the fiercer value, each taken independently.* It was in `resolveCondition` for
+ * a card and in `imposeGround` for a zone, with a comment in the second saying *the refresh rule is
+ * the one thing that must not drift between the two, so it is named in both*. Naming a rule in two
+ * places is the best anybody can do without a function.
+ */
+check("the condition-landing rule is one function",
+  /export function refreshCondition\(conditions, landed, \{ creatorId = "", round = null \} = \{\}\)/
+    .test(groundSource) ? "yes" : "no", "yes");
+/* One declaration and three callers: the zone, the card, and the aura. A fourth is welcome; a
+ * fourth COPY is the thing this is for, which is why the negative below is in the ledger. */
+const conditionLanders = resolveSource + groundSource;
+check("and the callers that ask it rather than restating it",
+  (conditionLanders.match(/refreshCondition\(/g) ?? []).length, 4);
+/*
+ * **And the refresh takes the new bonus**, which is the one behavioural change in the extraction.
+ * The card copy dropped it, so a condition re-applied by a second source kept the first source's
+ * gift -- invisible, because the only step in the game that carries a bonus onto a TIMED condition
+ * is *The Hundred Names* and it is `targets: "self"`. An aura's whole payload is its bonus, so it
+ * could not stay dropped.
+ */
+check("a refresh carries the bonus that refreshed it",
+  /if \(landed\.bonus\) already\.bonus = landed\.bonus;/.test(groundSource) ? "yes" : "no", "yes");
+check("and the resolver no longer refreshes one by hand",
+  /already\.duration = Math\.max/.test(resolveSource) ? "it does" : "it does not", "it does not");
+
+/* The pass itself: four conditions on an emitter, and each of them is a rule stated elsewhere. */
+check("an aura counts by the one rule about which slates count",
+  /if \(!slateCounts\(slate\)\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
+check("and it reads its reach out of the table the steps read",
+  /const reach = ALLY_REACH\[aura\.targets\]\?\.\(aura\);/.test(resolveSource) ? "yes" : "no", "yes");
+check("and it keeps no reach table of its own",
+  /AURA_(SIDES|REACH)/.test(resolveSource) ? "it does" : "it does not", "it does not");
+/* Sides are kinds, which is the game's own line and the one `alliesOf` draws from the other side. */
+check("and an aura reaches its own kind",
+  /if \(emitter\.type !== actor\.type\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
+/* A man face down is not leading anybody, and `downedConditions` already owns this test. */
+check("and a figure that is down emits nothing",
+  /if \(\(emitter\.system\?\.health\?\.value \?\? 1\) <= 0\) continue;/.test(resolveSource)
+    ? "yes" : "no", "yes");
+check("and the bonus travels by the one function that carries one",
+  /const bonus = carriedBonus\(aura\.bonus\);/.test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **Renewed on the ground's own beat**, which is the statement that they are one idea with two
+ * anchors. The order between them does not matter -- neither can name a condition the other names
+ * without `refreshCondition` settling it -- but being adjacent is what stops the next person
+ * hanging one of them off a different hook.
+ */
+/* Both anchored at the start of their own line, which a break test is the reason for: commenting
+ * the second one out left `// await imposeAuras(actor);` behind, and a pattern that does not care
+ * where the call begins was answered by the comment. */
+check("the aura is renewed beside the ground",
+  /\n {2}await imposeGround\(actor\);[\s\S]{0,700}\n {2}await imposeAuras\(actor\);/
+    .test(combatSource) ? "yes" : "no", "yes");
+/*
+ * **The one movement hook, and all it does is forget.** Pinned both ways round, because the useful
+ * claim is not *nobody listens* -- somebody does -- it is that the listener decides nothing and
+ * that the modules which land conditions are not among the listeners.
+ */
+const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
+check("the one hook that watches a figure move", /for \(const hook of \["updateToken",/
+  .test(boardSource) ? "yes" : "no", "yes");
+check("and all it does is forget a highlight",
+  /Hooks\.on\(hook, \(\) => clearReach\(\)\);/.test(boardSource) ? "yes" : "no", "yes");
+check("and neither thing that renews a condition watches one",
+  /Hooks\.on\("updateToken"/.test(conditionLanders) ? "one does" : "neither does", "neither does");
+
+/* -------------------------------------------- */
+
+/* The content, held to what the engine can actually read. */
+const auraItems = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS]
+  .filter(i => i.aura);
+check("items carrying an aura", auraItems.map(i => i.name).join(", "), "Company Standard");
+check("auras naming a condition the config has not got",
+  auraItems.filter(i => !CARDRPG.conditions[i.aura.condition]).map(i => i.name).join(", ")
+    || "none", "none");
+/*
+ * **The reach values an aura may name are the reach table's keys**, read out of the engine rather
+ * than listed again here -- a second list would be a second printer of the same decision, and the
+ * question this asks is whether content and engine agree.
+ */
+const reachBlock = resolveSource.slice(resolveSource.indexOf("const ALLY_REACH = {"));
+const reachKeys = new Set([...reachBlock.slice(0, reachBlock.indexOf("};"))
+  .matchAll(/^\s{2}(\w+):/gm)].map(m => m[1]));
+check("the reach table's keys", [...reachKeys].join(" "),
+  "everyAlly adjacentAllies alliesInRange");
+check("auras naming a reach the table has not got",
+  auraItems.filter(i => !reachKeys.has(i.aura.targets)).map(i => i.name).join(", ")
+    || "none", "none");
+/*
+ * And `everyAlly` is in that table without being an aura shape: its reach is `null` for its own
+ * stated reason -- *a party split across a building is still a party* -- and **a thing with no
+ * radius is not an aura**, it is a grant. The engine skips it by reading null; this is the content
+ * half of the same statement.
+ */
+check("auras with no radius at all",
+  auraItems.filter(i => i.aura.targets === "everyAlly").map(i => i.name).join(", ")
+    || "none", "none");
+check("auras granting a verb the config has not got",
+  auraItems.filter(i => i.aura.bonus?.verb && !CARDRPG.verbs[i.aura.bonus.verb])
+    .map(i => i.name).join(", ") || "none", "none");
+/*
+ * **What the one of them costs is a hand**, which is the whole price and a real one: the hands slot
+ * is two deep, so a standard means no two-handed weapon and no shield beside a sword. It is not
+ * magic and it is not expensive, because leadership is not a school.
+ */
+check("and what the standard costs",
+  auraItems.map(i => `${i.slot} ${i.hands}h, ${i.value}g, no group: ${!i.group}`).join(" | "),
+  "hands 1h, 40g, no group: true");
+/* No bonus group, because the cap is the condition's own key: two standards do not stack and
+ * core-rules 5 is what says so, without this entry having to. */
+check("and two of them cap each other by the condition's key",
+  /group: c\.key,/.test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **Rallied is not an opening**, and that is a decision rather than an omission: an opening is a
+ * tell an enemy card keys off, and nothing should get a bonus for attacking a man whose sergeant is
+ * nearby. What it is instead is the third condition whose worth rides on the instance, which is how
+ * Graven and Imbued are built -- a standard is Defend +1 and the next aura will be something else.
+ */
+check("the condition an aura puts on you",
+  /rallied: \{ label: "CARDRPG\.Condition\.Rallied", icon: "rank-2" \},/.test(configSource)
+    ? "yes" : "no", "yes");
+/*
+ * **And the handbook prints what it does**, which is the tenth place `does()` has to read. The
+ * comment over that check says the cost of getting this wrong: a blank cell does not read as
+ * missing, it reads as *this item is a trinket* -- and the Standard does nothing at all for the man
+ * holding it, so every other branch in that function printed nothing.
+ */
+check("the catalogue generator reads an aura",
+  /const aura = item\.aura;/.test(handbookSource) ? "yes" : "no", "yes");
+check("and the row says who gets it",
+  /\| \*\*Company Standard\*\* \|[^|]*\|[^|]*\|[^|]*\| Allies within 2 are Rallied: Defend \+1 \|/
+    .test(handbook) ? "yes" : "no", "yes");
+
 /*
  * **And a save reads what the target is carrying.**  **[BUILT 2026-12-01]**
  *
@@ -24011,6 +24207,13 @@ readFiles.set("decksSource", decksSource);
  * audit cannot see is a negative that stops meaning anything the day its pattern goes stale.
  */
 readFiles.set("dataLayer", dataLayer);
+/*
+ * `conditionLanders` is resolve.mjs and ground.mjs together, which is where a condition lands on a
+ * pile of conditions. It is a layer for the same reason `dataLayer` is: the question *is this rule
+ * still written in one place* is a question about the pair, and the count over it is what a fourth
+ * hand-written refresh would move.
+ */
+readFiles.set("conditionLanders", conditionLanders);
 /* 64 since the art gate's thresholds became checkable: `gateSource` is the one more read, and
  * the grep over it is what keeps its documentation from describing a retired capsule. */
 /* 67 since 2026-11-12, from two reads added the same day: `grantsText` reads grants.mjs where the
@@ -24075,7 +24278,7 @@ readFiles.set("dataLayer", dataLayer);
 /* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
  * the same as `contentSource` above it, and here so the three negatives about one shape in one
  * place are discovered by the audit rather than taken on trust. */
-check("files this suite greps by name", readFiles.size, 96);
+check("files this suite greps by name", readFiles.size, 98);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -24251,6 +24454,7 @@ const absentGreps = [
    * the same entry under its own name, two screens down. */
   String.raw`and it does not reach back for the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`and it is no longer measured off the screen :: querySelectorAll\("\.cr-hud__decks--left \.cr-pile"\)\.length`,
+  String.raw`and it keeps no reach table of its own :: AURA_(SIDES|REACH)`,
   String.raw`and it no longer counts the payable cards itself :: const payable = \(hand\?\.cards\.contents \?\? \[\]\)`,
   String.raw`and it reads the rule rather than naming the timings :: case "(outOfCombat|beforeFight)"`,
   String.raw`and its rule went with it :: cr-edge__note`,
@@ -24258,6 +24462,7 @@ const absentGreps = [
   String.raw`and neither reads an item's tags by hand :: \(item\?\.system\?\.tags \?\? \[\]\)\.includes`,
   String.raw`and neither table still offers a choice :: ` + "`" + String.raw`\.webp` + "`"
     + String.raw` (?:preferred|or ` + "`" + String.raw`\.png` + "`" + `)`,
+  String.raw`and neither thing that renews a condition watches one :: Hooks\.on\("updateToken"`,
   String.raw`and never decides from adjacency itself :: \.after[\s\S]{0,60}\.(some|every)\(`,
   String.raw`and no band paints a ground of its own :: background: var\(--cardrpg-scrim\);`,
   String.raw`and no caller is assumed to mean the action deck :: const deck = deckOf\(actor, "action"\);\s*\n\s*const parent = card\.parent;`,
@@ -24323,6 +24528,7 @@ const absentGreps = [
   String.raw`and the parenthesis that said nothing is gone :: \(was \$\{step\.param\}\)`,
   String.raw`and the predicate the five readers shared :: export function (injuryBites|adaptedNames)`,
   String.raw`and the repair hands its own item to the check :: resolveCheck\(actor, \{ approach: "lore", dc, item \}\)`,
+  String.raw`and the resolver no longer refreshes one by hand :: already\.duration = Math\.max`,
   String.raw`and the resolver reads the flag :: conditionsOf\(actor\)\.includes\("invisible"\)`,
   String.raw`and the sentence that was false is gone :: closes every other god permanently`,
   String.raw`and the template no longer asks which kind it is :: \{\{#if isWound\}\}`,
@@ -24404,7 +24610,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 109);
+check("negatives in the ledger", absentGreps.split(" | ").length, 112);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

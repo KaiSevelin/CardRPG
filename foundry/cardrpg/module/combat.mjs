@@ -20,7 +20,9 @@ import {
 } from "./decks.mjs";
 /* `applyRage` because a Rage card is a Strike and the deck layer does not resolve Strikes: the
  * turn-start deal needs the same handler the deck button has always passed. */
-import { resolveWound, DROPPED, resolveDue, clearDue, applyRage } from "./resolve.mjs";
+import {
+  resolveWound, DROPPED, resolveDue, clearDue, applyRage, imposeAuras
+} from "./resolve.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 
 /* -------------------------------------------- */
@@ -447,6 +449,14 @@ export async function onTurnStart(combat, updateData = null) {
    * It goes above the bite so a zone that both soaks and burns is read once, in the right order.
    */
   await imposeGround(actor);
+  /*
+   * **And an aura is ground that walks**, so it is renewed on the same beat and for the same
+   * reason: both are conditions this figure has because of where it is standing, and both are
+   * read by the bite below and by every card played this turn. The order between the two does not
+   * matter -- they cannot name the same condition twice without `refreshCondition` settling it --
+   * but being next to each other is the statement that they are one idea with two anchors.
+   */
+  await imposeAuras(actor);
 
   /*
    * Conditions that bite at the start of your turn -- Burning and Poisoned -- each for their own

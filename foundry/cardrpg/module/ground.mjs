@@ -344,6 +344,48 @@ export async function clearZone(scene, regionId) {
 }
 
 /**
+ * **How a condition lands on a pile of conditions, written once.**  **[BUILT 2026-12-02]**
+ *
+ * The rule is one sentence -- *a second application refreshes rather than stacks: the longer
+ * duration wins, and for a valued condition so does the fiercer value, each taken independently,
+ * because that is the only version with no order of arrival in it. A candle after a dragon leaves
+ * the dragon's fire* -- and it was written out twice, here for a zone and in `resolveCondition`
+ * for a card. An aura would have been the third, which is the copy that made this a function.
+ *
+ * The comment below already said the quiet part out loud: *the refresh rule is the one thing that
+ * must not drift between the two, so it is named in both.* Naming a rule in two places is the best
+ * anybody can do without a function. This is the function.
+ *
+ * **A refresh restarts the clock as well as the count.** `round` is the round it landed in and
+ * `creatorId` is whose turn the duration hangs off -- blank for a thing you are standing in or
+ * standing next to, which ticks on the victim's own turn (combat.mjs), and the applier's id for a
+ * card, or a condition re-applied on its creator's own turn would tick at the end of that turn.
+ *
+ * **And a refresh takes the new bonus.** The zone case has never had one and the card case dropped
+ * it, which was invisible because the only step that carries a bonus onto a timed condition is
+ * *The Hundred Names* and it is `targets: "self"` -- so the bug was *Imbued refreshed by a second
+ * god keeps the first god's gift*. An aura's whole payload is its bonus, so it could not stay
+ * dropped. There is no max to take here the way there is for a value: a bonus is a verb and a
+ * number together, and halves of two different bonuses are not a bonus.
+ *
+ * Mutates the array it is handed and returns it, because every caller is building one update out
+ * of it.
+ */
+export function refreshCondition(conditions, landed, { creatorId = "", round = null } = {}) {
+  const already = conditions.find(c => c.key === landed.key);
+  if (!already) {
+    conditions.push({ ...landed, creatorId, round });
+    return conditions;
+  }
+  already.duration = Math.max(already.duration ?? 0, landed.duration);
+  if (landed.value) already.value = Math.max(already.value ?? 0, landed.value);
+  if (landed.bonus) already.bonus = landed.bonus;
+  already.creatorId = creatorId;
+  already.round = round;
+  return conditions;
+}
+
+/**
  * **The condition a zone puts on whoever is standing in it.**  [BUILT 2026-11-16] Phase 2.
  *
  * *The Standing Flood* is deep water and everything in it is **Wet (2)**: the condition is the
@@ -361,8 +403,8 @@ export async function clearZone(scene, regionId) {
  * would be a puddle you carry around.
  *
  * Written here rather than through `resolveCondition` because the resolver imports this module,
- * and a cycle to save nine lines is a bad trade. The refresh rule is the one thing that must not
- * drift between the two, so it is named in both.
+ * and a cycle to save nine lines is a bad trade. **What is no longer written twice is the refresh
+ * itself**: `refreshCondition` above is what *named in both* was standing in for.
  */
 export async function imposeGround(actor, which = null) {
   if (!actor?.update) return [];
@@ -379,17 +421,9 @@ export async function imposeGround(actor, which = null) {
   for (const ground of standing) {
     const key = ground.condition;
     const valued = CARDRPG.conditions[key]?.valued;
-    const value = valued ? Math.max(0, ground.intensity ?? 1) : null;
-    const already = conditions.find(c => c.key === key);
-    if (already) {
-      already.duration = Math.max(already.duration ?? 0, 1);
-      if (value) already.value = Math.max(already.value ?? 0, value);
-      already.creatorId = "";
-      already.round = game.combat?.round ?? null;
-    } else {
-      conditions.push({ key, duration: 1, value, creatorId: "",
-        round: game.combat?.round ?? null });
-    }
+    refreshCondition(conditions, {
+      key, duration: 1, value: valued ? Math.max(0, ground.intensity ?? 1) : null
+    }, { round: game.combat?.round ?? null });
     landed.push(key);
   }
   await actor.update({ "system.conditions": conditions });

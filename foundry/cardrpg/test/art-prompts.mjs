@@ -818,6 +818,7 @@ export const CONDITION_MOTIF = {
   offBalance: "weight in the wrong place", marked: "singled out of a crowd",
   judged: "seen, and found wanting",
   imbued: "something much larger briefly working through a person",
+  rallied: "led, and standing because of it",
   /*
    * **The second gap, and it is written about armour on purpose.**
    *
