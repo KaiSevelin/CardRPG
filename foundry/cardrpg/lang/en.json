@@ -298,6 +298,8 @@
   "CARDRPG.Condition.Graven": "Graven",
   "CARDRPG.Condition.Imbued": "Imbued",
   "CARDRPG.Condition.Rallied": "Rallied",
+  "CARDRPG.Lend.NoSlate": "{from} lends {name}, and there is no such slate in the catalogue.",
+  "CARDRPG.Lend.SlotFull": "{name} arrives carried: your {slot} is full.",
   "CARDRPG.Ground.Line": "A line",
   "CARDRPG.Ground.Area": "An area",
   "CARDRPG.Ground.Adjacent": "The squares next to you",

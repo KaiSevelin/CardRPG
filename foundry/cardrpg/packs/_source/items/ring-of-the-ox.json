@@ -1,0 +1,26 @@
+{
+  "_id": "DSrt4W2Fh6ySQNAm",
+  "_key": "!items!DSrt4W2Fh6ySQNAm",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Ring of the Ox",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/ring-of-the-ox.webp",
+  "system": {
+    "slot": "fingers",
+    "weight": 0,
+    "value": 900,
+    "blurb": "Black iron, far too heavy for its size, and warm.",
+    "lends": [
+      {
+        "name": "Strong",
+        "kind": "feature"
+      }
+    ],
+    "group": "wonder",
+    "text": "While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off."
+  }
+}

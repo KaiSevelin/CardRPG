@@ -1,6 +1,6 @@
 # Art list
 
-**836 pieces**, of which **790** are drawn and **46** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**838 pieces**, of which **790** are drawn and **48** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 825 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 827 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**151 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**153 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1027,6 +1027,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Repair Kit** | Tool · Files, rivets, pitch and wire. What acid leaves behind is work, not loss. | `items/repair-kit.webp` |
 |   | **Ring of Salt** | Ward · Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the c... | `items/ring-of-salt.webp` |
 | ✓ | **Ring of the Open Hand** | Power · You may Cast without a free hand. · Plain silver, worn thin. The gesture is already in it. | `items/ring-of-the-open-hand.webp` |
+|   | **Ring of the Ox** | Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy f... | `items/ring-of-the-ox.webp` |
 | ✓ | **Screaming Shaft** | Ammunition · Bow. Dazed (1), resist Presence 5. · Bored through so the air goes through it wrong. | `items/screaming-shaft.webp` |
 | ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary. · Milked, strained and kept cold... | `items/serpents-milk.webp` |
 | ✓ | **Serpent's Tooth Ring** | Wonder · A fang set as a stone, still wet at the root. · One adjacent enemy is Poisoned 1 (2). | `items/serpents-tooth-ring.webp` |
@@ -1040,6 +1041,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Staff of Healing** | Implement · Pale wood, warm to the touch. | `items/staff-of-healing.webp` |
 | ✓ | **Surgeon's Pin** | Wonder · Silver, and it has closed worse than this. · Remove one Wound from an ally. | `items/surgeons-pin.webp` |
 | ✓ | **Surveyor's Chain** | Wonder · In a challenge, your first Progress each scene is free. · Sixty-six feet of brass links that measure what matters rather than what is there. | `items/surveyors-chain.webp` |
+|   | **Sword of the Crowned** | Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A... | `items/sword-of-the-crowned.webp` |
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |
 | ✓ | **The Hungry Blade** | Relic · Obligation: a bound Taint the first round of each fight it does not kill. · It is not sharp. It does not need to be sharp. | `items/the-hungry-blade.webp` |
 | ✓ | **The Kit** | Tool · A burglar's whole trade in a roll of canvas, and they never put it down. | `items/the-kit.webp` |

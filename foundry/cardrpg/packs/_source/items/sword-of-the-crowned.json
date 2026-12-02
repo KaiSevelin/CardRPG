@@ -1,0 +1,37 @@
+{
+  "_id": "oSio8VE372GdDlcE",
+  "_key": "!items!oSio8VE372GdDlcE",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Sword of the Crowned",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/sword-of-the-crowned.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 3,
+    "value": 2000,
+    "tags": [
+      "melee"
+    ],
+    "blurb": "A plain soldier's sword. Somebody has filed a notch into the pommel for a stone that is not there.",
+    "verbs": {
+      "strike": {
+        "value": 4
+      }
+    },
+    "lends": [
+      {
+        "name": "Crown of the Quiet Mind",
+        "kind": "item",
+        "equip": true,
+        "onFull": "displace"
+      }
+    ],
+    "group": "wonder",
+    "text": "Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it."
+  }
+}

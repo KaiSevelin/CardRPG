@@ -862,7 +862,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 155 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 157 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -895,7 +895,7 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 | **Easy** | none — consumables only | 46 |
 | **Moderate** | **minor**, 50–150 g | 20 |
 | **Hard** | **lesser**, 300–700 g | 26 |
-| **Deadly** | **greater**, 800–2000 g | 14 |
+| **Deadly** | **greater**, 800–2000 g | 16 |
 | *(no band)* | **relic** | 5 |
 
 > **A relic is found by a story and identified by a story.** §11.2 already refuses to let a check
@@ -917,15 +917,15 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Sixty permanent magic items are findable** — 74 carry a bonus group, less the 5 relics, less the 6
+**Sixty-two permanent magic items are findable** — 76 carry a bonus group, less the 5 relics, less the 6
 cursed, less the 3 unpriced playtest pieces — and they are not spread evenly across the places a
 character can put them:
 
 | Slot | Items competing for it | Slots available |
 |---|---|---|
 | **Pack** | 15 | as many as you can carry |
-| **Fingers** | 10 | **1** |
-| **Hands** | 9 | 2, and a weapon wants one |
+| **Fingers** | 11 | **1** |
+| **Hands** | 10 | 2, and a weapon wants one |
 | **Neck** | 8 | **1** |
 | **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 5 / 4 / 4 / 3 / 2 | **1** each |
 
@@ -950,9 +950,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 6 of the 60 findable permanent magic items | **1 in 10** |
+| **Cursed** | 6 of the 62 findable permanent magic items | **1 in 10** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 12 of 155 items — the 6 cursed and the 6 bad | every one of them |
+| **Arrives unidentified** | 12 of 157 items — the 6 cursed and the 6 bad | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest
@@ -1196,7 +1196,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   selling are its §6 **downtime challenges**; and the **Fence** ([specializations.md](specializations.md))
   was already the contact who buys what no shop can price. The one real design decision was that
   **consumables ride the fight and permanents ride the place**, which is what makes a rate possible
-  at all: 46 of the 155 items are spent, and that is the third of the catalogue a GM may hand out
+  at all: 46 of the 157 items are spent, and that is the third of the catalogue a GM may hand out
   freely.
 
   **The firearm rule was the find.** §4 had priced four firearms since the first draft and never said
@@ -1204,7 +1204,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   only powder in the world** and its priesthood does not travel. So nobody sells a firearm, and a
   Musketeer's ammunition is a relationship with a church rather than a purchase.
 
-- **Settled: all of it is in the system** — **155 items** in `content.mjs`, up from nine. **Forty
+- **Settled: all of it is in the system** — **157 items** in `content.mjs`, up from nine. **Forty
   three wonders**, 5 relics, 6 smith-works, 7 jeweller's pieces, **18 potions** (6 of them bad), **13
   pieces of magical ammunition**, **7 poisons** and **6 cursed items**. The validator checks the count, that every key exists on the schema, that no bonus group
   is left unused but `body` and `training` (which belong to features), that the magic items still

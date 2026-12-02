@@ -38,6 +38,28 @@ function groupField() {
   return pick(CARDRPG.bonusGroups);
 }
 
+/**
+ * **Which slate lent this one, if any.**  [BUILT 2026-12-02]
+ *
+ * One field, declared once and spread into all three slate kinds, because a ring can lend a
+ * feature, a sword can lend an item and a staff can lend a spell -- and the thing that has to be
+ * answered is always the same: *did something else make you, and is that thing still in play.*
+ * `lending.mjs` is the only writer and the only reader.
+ *
+ * It holds the lending slate's **id** rather than its name, which is the difference between *the
+ * ring on this finger lent this* and *some ring somewhere did*. A character wearing two rings of
+ * the same make takes one off and keeps what the other lends.
+ *
+ * The same shape `liftInjury` uses to pull back the Wound cards an injury dealt, where the field is
+ * called `source` -- a word already spoken for twice on these models, as the school that taught a
+ * spell and the injury that dealt a card, which is why this one is not called that.
+ */
+function lentFields() {
+  return {
+    lentBy: new fields.StringField({ required: false, blank: true, initial: "" })
+  };
+}
+
 /** State shared by anything with an active ability. */
 function drainFields() {
   return {
@@ -103,6 +125,7 @@ class SlateData extends foundry.abstract.TypeDataModel {
 export class SpellSlateData extends SlateData {
   static defineSchema() {
     return {
+      ...lentFields(),
       strength: new fields.NumberField({
         required: true, integer: true, min: 0, max: 5, initial: 1
       }),
@@ -546,6 +569,7 @@ export class ItemSlateData extends SlateData {
 
       group: groupField(),
       ...drainFields(),
+      ...lentFields(),
 
       /** As on a feature: a numeric bonus to one verb, capped by this slate's group. */
       /*
@@ -555,6 +579,27 @@ export class ItemSlateData extends SlateData {
        * and what it cost to find out, is written over `bonusField`.
        */
       bonus: bonusField({ skill: true, ranged: true, tool: true }),
+
+      /*
+       * **What it lends you while you are wearing it, and takes back when you are not.**
+       * **[BUILT 2026-12-02]**
+       *
+       * Documents, not numbers. `grants` above is five integers summed over a pile and derived
+       * fresh on every read; this is a list of things that have to be **created** -- a feature, an
+       * item, a spell -- and therefore things that have to be given back. `lending.mjs` carries
+       * the argument and the three rules.
+       *
+       * `equip` and `onFull` exist for one shape of content and are named for it: a weapon that
+       * calls a crown and puts it on. A lent item arrives carried unless the entry says to wear
+       * it, and `onFull` is the entry's own because the answer is not general -- a crown should
+       * displace a hat, and a ring should not quietly take off the ring you chose.
+       */
+      lends: new fields.ArrayField(new fields.SchemaField({
+        name: new fields.StringField({ required: true, blank: false }),
+        kind: oneOf(["feature", "item", "spell"], { initial: "feature" }),
+        equip: new fields.BooleanField({ required: false, initial: false }),
+        onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
+      })),
 
       /*
        * **And what it does to the people around whoever is carrying it.**  **[BUILT 2026-12-02]**
@@ -799,6 +844,7 @@ export class ItemSlateData extends SlateData {
 export class FeatureSlateData extends SlateData {
   static defineSchema() {
     return {
+      ...lentFields(),
       text: new fields.StringField({ required: false, blank: true, initial: "" }),
       group: groupField(),
 

@@ -120,8 +120,11 @@ check("modules using CARDRPG without importing it",
  * 19 since 2026-11-21: `board.mjs` reads `reachColour`, because the two colours the reachable
  * squares are painted in are numbers argued about at a table and belong with every other one.
  * 20 since 2026-12-01: `data/fields.mjs`, which is nothing BUT config reads -- every choice list
- * in the three models is now built from a table here rather than spelled at the field. */
-check("modules that use it at all", importers, 20);
+ * in the three models is now built from a table here rather than spelled at the field.
+ * 21 since 2026-12-02: `lending.mjs` reads `slots` for one message -- the name of the slot that was
+ * full -- because a notification saying "your head is full" and a sheet saying "Head" have to be
+ * the same word. */
+check("modules that use it at all", importers, 21);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -1230,7 +1233,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 155);
+check("player items written", content.ITEMS.length, 157);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1371,7 +1374,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 46: "Forty-six", 60: "Sixty" };
+const WORDS = { 46: "Forty-six", 62: "Sixty-two" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -5550,7 +5553,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 185);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 187);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -5781,8 +5784,8 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["art", "board", "checks", "config", "content", "data/fields", "decks",
-  "enrichers", "fateshow", "grants", "graph", "ground", "monsters", "resolve", "setup", "table",
-  ...CONTENT_MODULES];
+  "enrichers", "fateshow", "grants", "graph", "ground", "lending", "monsters", "resolve", "setup",
+  "table", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -8249,11 +8252,29 @@ check("one question, one answer, for either kind of list",
 check("and the choice is handed over by the routine the kind calls for",
   /return teachingKind\(def\) === "feature"\s*\n\s*\? grantSlate\(actor, chosen, "feature"\)\s*\n\s*: grantSpell\(actor, chosen, nodeId\);/
     .test(graphSource) ? "yes" : "no", "yes");
-/* And `grantSlate` finds a pool teaching, not only a Signature: eight of the nine features a
- * school teaches have never been in `SLATES`. */
-check("granting a slate looks beyond the Signatures",
-  /const def = SLATES\.get\(name\) \?\? TEACHINGS_BY_NAME\.get\(name\) \?\? GEAR\.get\(name\)\s*\n\s*\?\? PLAIN_FEATURES\.get\(name\);/
+/*
+ * And the lookup finds a pool teaching, not only a Signature: eight of the nine features a school
+ * teaches have never been in `SLATES`.
+ *
+ * **It is a function now and the pin follows it there.** `lending.mjs` asks the same question --
+ * *which catalogue entry is this name* -- and a second copy of a four-map fallback is a second
+ * list to forget the day a name moves between the maps. So `slateByName` is exported, `grantSlate`
+ * is one of its two callers, and this asks the function rather than the line that used to be
+ * inside it.
+ */
+check("the catalogue lookup reaches all four maps",
+  /export function slateByName\(name\) \{\s*\n\s*return SLATES\.get\(name\) \?\? TEACHINGS_BY_NAME\.get\(name\) \?\? GEAR\.get\(name\)\s*\n\s*\?\? PLAIN_FEATURES\.get\(name\) \?\? null;/
     .test(graphSource) ? "yes" : "no", "yes");
+check("and granting a slate asks it rather than repeating it",
+  /async function grantSlate\(actor, name, type\) \{\s*\n\s*const def = slateByName\(name\);/
+    .test(graphSource) ? "yes" : "no", "yes");
+/* One declaration and two callers, which is the whole reason it is a function: a third caller is
+ * welcome, a third COPY of the fallback is not. The same count `swingOf` and `bonusField` are held
+ * to. */
+check("and the callers that ask it",
+  (graphSource.match(/slateByName\(/g) ?? []).length
+  + (fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8").match(/slateByName\(/g) ?? [])
+    .length, 3);
 /*
  * **[FOUND IN PLAY 2026-11-15] Twelve of the nineteen features a node grants did not exist** as
  * far as the lookup was concerned, so taking Acolyte warned *Well Read has not been built yet*
@@ -9235,7 +9256,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 825);
+check("pieces of content that take art", artable.length, 827);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9791,7 +9812,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 836);
+  + backs.filter(([k]) => backOfLive(k)).length, 838);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9812,7 +9833,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 836);
+check("art paths the game would hand Foundry", artable.length + backs.length, 838);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10135,7 +10156,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 825);
+check("briefs the check actually read", briefs.length, 827);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12920,7 +12941,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 825);
+check("file paths in the brief", rows.length, 827);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13827,7 +13848,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:69");
+  "The Borrowed Body:70");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14023,7 +14044,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:192 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:194 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14067,7 +14088,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 524);
+check("documents the stamp sweep read", everyPackDoc.length, 526);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14186,7 +14207,7 @@ check("the item slate's own literal fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData")).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
   + "armor corroded blunted grants consumed ammoFor shot shotEffect identified unidentifiedName "
-  + "ritual curse group bonus aura text npcGear kind blurb description");
+  + "ritual curse group bonus lends aura text npcGear kind blurb description");
 check("models the field sweep could not find at all",
   Object.values(models).flatMap(m => Object.values(m))
     .filter(m => declaresText(m) === null).sort().join(", ") || "none", "none");
@@ -14212,14 +14233,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 970);
+check("documents the text sweep read", storedDocs.length, 972);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:69");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:71");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14307,7 +14328,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 524);
+  planned.reduce((n, p) => n + p.docs.length, 0), 526);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14341,7 +14362,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 970);
+check("ids the rule actually read", everyId.size, 972);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21281,6 +21302,120 @@ check("and there is no un-identify action",
  */
 check("chat messages the resolver creates", (resolveSource.match(/ChatMessage\.create\(/g) ?? []).length, 47);
 
+
+/* -------------------------------------------- */
+
+section("what a slate lends you while it counts");
+
+/*
+ * **The first reversible grant in the game.**  **[BUILT 2026-12-02]**
+ *
+ * The levelling graph has had the creating half for a year and says out loud that it has no other
+ * half -- `#onDropNode`: *a card or a slate the node handed over is a document, created once, so
+ * removing the node leaves it behind. That is stated rather than guessed at.* A ring that makes you
+ * Strong has to undo that, because a ring comes off.
+ *
+ * `grants` is arithmetic and stays arithmetic: five integers summed over a pile, derived on every
+ * read, nothing created. `lends` is documents, and the hard half of a document is giving it back.
+ */
+const lendSource = fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8");
+
+/* Rule 1: what counts is `slateCounts`, asked rather than re-derived from the flag in hand. */
+check("lending asks the one rule about which slates count",
+  /if \(slateCounts\(item\)\) await lend\(actor, item\);\s*\n\s*else await reclaim\(actor, item\);/
+    .test(lendSource) ? "yes" : "no", "yes");
+check("and keeps no copy of that rule",
+  /system\?\.equipped \? await lend|changed\.system\.equipped \? await lend/.test(lendSource)
+    ? "it does" : "it does not", "it does not");
+
+/*
+ * Rule 2: already there is left alone -- and therefore not taken away either, which is the half
+ * that matters. A ring that deleted the feature you levelled into would be a ring nobody dares
+ * wear twice. By NAME, because being Strong is being Strong however you got there.
+ */
+check("a lend skips what is already there",
+  /if \(actor\.items\.some\(i => i\.name === entry\.name\)\) continue;/.test(lendSource)
+    ? "yes" : "no", "yes");
+
+/*
+ * Rule 3: it reclaims what it lent and nothing else. `lentBy` holds the lending slate's **id**, so
+ * two rings of the same make do not reclaim each other's work -- the difference between *the ring
+ * on this finger lent this* and *some ring somewhere did*.
+ */
+check("provenance is the lender's id",
+  /i\.system\?\.lentBy && i\.system\.lentBy === slate\?\.id/.test(lendSource) ? "yes" : "no", "yes");
+check("and the field is declared once for all three slate kinds",
+  (itemSource.match(/\.\.\.lentFields\(\)/g) ?? []).length, 3);
+/* Deleted, not unequipped: a lent feature left behind is a feature you still have. The ruling. */
+check("what it lent is deleted when it comes off",
+  /await actor\.deleteEmbeddedDocuments\("Item", mine\.map\(i => i\.id\)\);/.test(lendSource)
+    ? "yes" : "no", "yes");
+
+/*
+ * **One hook on the document, not four on the buttons.** `system.equipped` is written from four
+ * places in two files, so a lend hanging off the sheet's own action would miss three paths and
+ * every macro -- the argument `combat.mjs` makes for watching `updateActor` rather than an input.
+ */
+check("the writers of the equipped flag",
+  (sheetSource.match(/"system\.equipped"/g) ?? []).length
+  + (traySource.match(/"system\.equipped"/g) ?? []).length, 4);
+check("and lending watches the document instead",
+  /Hooks\.on\("updateItem", async \(item, changed, options, userId\) => \{/.test(lendSource)
+    ? "yes" : "no", "yes");
+check("and a destroyed lender gives back too",
+  /Hooks\.on\("deleteItem", async \(item, options, userId\) => \{/.test(lendSource)
+    ? "yes" : "no", "yes");
+/*
+ * **The initiating client writes, not the GM's**, and that is a deliberate difference from every
+ * mutating hook in `combat.mjs`: a round is the GM's to advance, an item is its owner's to put on,
+ * and a player equipping a ring with no GM logged in should still become Strong. Without a guard
+ * of some kind, three browsers each create the feature.
+ */
+check("exactly one client does the writing",
+  (lendSource.match(/if \(userId !== game\.user\.id\) return;/g) ?? []).length, 2);
+/*
+ * **Asked of the code and not the comments**, because the comment above the guard explains itself
+ * by naming the thing it is not -- *every mutating hook in `combat.mjs` guards with
+ * `game.user.isGM`, and a round is the GM's to advance* -- and a bare grep was answered by that
+ * sentence. The oldest trap in this file, and `noComments` is the tool it already built for it.
+ */
+check("and it is not gated on being the GM",
+  /isGM/.test(noComments(lendSource)) ? "it is" : "it is not", "it is not");
+
+/* -------------------------------------------- */
+
+/* The content, held to the catalogue it names. */
+const lenders = content.ITEMS.filter(i => (i.lends ?? []).length);
+check("items that lend something", lenders.map(i => i.name).join(", "),
+  "Ring of the Ox, Sword of the Crowned");
+/*
+ * **Every name a lend points at exists**, asked of the same four maps the engine asks. This is the
+ * check that makes `lends` safe to author: a typo is a ring that warns at the table instead of
+ * lending, and the warning is a runtime one nobody sees until somebody wears it.
+ */
+const lendNames = lenders.flatMap(i => (i.lends ?? []).map(l => ({ from: i.name, ...l })));
+check("lends naming something the catalogue has not got",
+  lendNames.filter(l => !graph.slateByName(l.name)).map(l => `${l.from} -> ${l.name}`).join(", ")
+    || "none", "none");
+/* And the kind each one is, because `slateData(def, kind)` makes the document the kind says and a
+ * feature made as an item is a feature in your pack. */
+check("and what kind each lend makes",
+  lendNames.map(l => `${l.name}:${l.kind}`).join(" "),
+  "Strong:feature Crown of the Quiet Mind:item");
+/*
+ * **One entry says `displace` and it is the only one that can need to**, because it is the only
+ * lend that is worn. A feature has no slot to collide with.
+ */
+check("lends that put the thing on",
+  lendNames.filter(l => l.equip).map(l => `${l.name}/${l.onFull}`).join(", "),
+  "Crown of the Quiet Mind/displace");
+check("and a lend that is worn is always an item",
+  lendNames.filter(l => l.equip && l.kind !== "item").map(l => l.name).join(", ") || "none",
+  "none");
+/* The slot it displaces into is one deep, which is what makes `displace` the interesting answer:
+ * a crown arriving on a full head would otherwise sit in the pack for ever. */
+check("and the slot it lands in holds one thing",
+  CARDRPG.slots[content.ITEMS.find(i => i.name === "Crown of the Quiet Mind").slot].capacity, 1);
 /* -------------------------------------------- */
 
 section("wards: a protection that is prose on purpose");
@@ -24691,7 +24826,7 @@ readFiles.set("conditionLanders", conditionLanders);
 /* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
  * the same as `contentSource` above it, and here so the three negatives about one shape in one
  * place are discovered by the audit rather than taken on trust. */
-check("files this suite greps by name", readFiles.size, 99);
+check("files this suite greps by name", readFiles.size, 100);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -24871,6 +25006,7 @@ const absentGreps = [
   String.raw`and it no longer counts the payable cards itself :: const payable = \(hand\?\.cards\.contents \?\? \[\]\)`,
   String.raw`and it reads the rule rather than naming the timings :: case "(outOfCombat|beforeFight)"`,
   String.raw`and its rule went with it :: cr-edge__note`,
+  String.raw`and keeps no copy of that rule :: system\?\.equipped \? await lend|changed\.system\.equipped \? await lend`,
   String.raw`and neither builds a face by hand any more :: faces: \[\{ name: card\.name \}\]`,
   String.raw`and neither reads an item's tags by hand :: \(item\?\.system\?\.tags \?\? \[\]\)\.includes`,
   String.raw`and neither table still offers a choice :: ` + "`" + String.raw`\.webp` + "`"
@@ -25025,7 +25161,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 114);
+check("negatives in the ledger", absentGreps.split(" | ").length, 115);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

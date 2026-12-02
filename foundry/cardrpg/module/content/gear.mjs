@@ -324,6 +324,43 @@ export const ITEMS = [
       situation: "metalwork" }
   },
 
+  /* ---- two things that lend you something while you wear them --------------
+   * The first items in the catalogue that hand over a **document** rather than a number, which is
+   * the whole of why `lending.mjs` exists: `grants` is five integers summed on every read with
+   * nothing to create, and a feature is an Item embedded in the Actor that has to be made once and
+   * given back.
+   *
+   * **Two entries because there are two shapes**, and the second is the awkward one. A ring lends a
+   * feature, which has no slot and cannot collide with anything. A sword lends an **item** and puts
+   * it on, which has to argue with a slot that may already be full -- so `onFull` is the entry's
+   * own, and this is the one piece of content that says `displace`: a crown that calls itself onto
+   * your head should take the hat off, and the hat goes back to being carried rather than being
+   * destroyed.
+   *
+   * **Both are priced as wonders and both carry a bonus group for one reason only**: equipment.md
+   * 10 counts a findable item as one with a group, and a magic ring belongs in the loot tiers. The
+   * ring's own bonus is nothing -- what it lends carries the +1, in *Strong*'s own `body` group,
+   * which is also what stops a ring and a level-up stacking.
+   */
+  {
+    name: "Ring of the Ox", slot: "fingers", weight: 0, value: 900,
+    kind: "Wonder", group: "wonder",
+    blurb: "Black iron, far too heavy for its size, and warm.",
+    text: "While worn, you are Strong. If you are already Strong it lends nothing, and takes "
+      + "nothing when it comes off.",
+    lends: [{ name: "Strong", kind: "feature" }]
+  },
+  {
+    name: "Sword of the Crowned", slot: "hands", hands: 1, weight: 3, value: 2000,
+    kind: "Wonder", group: "wonder", tags: ["melee"],
+    blurb: "A plain soldier's sword. Somebody has filed a notch into the pommel for a stone that "
+      + "is not there.",
+    verbs: { strike: { value: 4 } },
+    text: "Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was "
+      + "there. Sheathe the sword and the crown goes with it.",
+    lends: [{ name: "Crown of the Quiet Mind", kind: "item", equip: true, onFull: "displace" }]
+  },
+
   /* ---- wards: what you lay down before a ritual ----------------------------
    * Ritual Magic's price is *"Time, and a recipe that can go wrong"*, and the second half of that
    * is the ritual twist deck: eight kinds, 24 cards, drawn on a Partial or a Fail. These are the

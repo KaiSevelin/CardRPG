@@ -978,12 +978,25 @@ export function spellKindOf(source) {
  * is created once and it stays created, which is why a Signature feature carries only text and the
  * node carries any figure (rules/leveling.md 9).
  */
+/**
+ * **The catalogue entry a name refers to, across the four places a slate can be written.**
+ *
+ * A Signature first, then any teaching: eight of the nine features a school teaches are pool
+ * entries, which `SLATES` has never held. Then the equipment catalogue, which is where every one
+ * of the twenty-one `grants.item` names actually lives -- see `GEAR`. Then the plain features,
+ * which is the map a character made before 2026-11-15 walked a graph that could not see.
+ *
+ * Exported because `lending.mjs` needs exactly this question answered and a fifth place to ask it
+ * would be a fifth list to forget: the day a name moves between those maps, one lookup moves with
+ * it and two do not.
+ */
+export function slateByName(name) {
+  return SLATES.get(name) ?? TEACHINGS_BY_NAME.get(name) ?? GEAR.get(name)
+    ?? PLAIN_FEATURES.get(name) ?? null;
+}
+
 async function grantSlate(actor, name, type) {
-  /* A Signature first, then any teaching: eight of the nine features a school teaches are pool
-   * entries, which `SLATES` has never held. Then the equipment catalogue, which is where every
-   * one of the twenty-one `grants.item` names actually lives -- see `GEAR`. */
-  const def = SLATES.get(name) ?? TEACHINGS_BY_NAME.get(name) ?? GEAR.get(name)
-    ?? PLAIN_FEATURES.get(name);
+  const def = slateByName(name);
   if (!def) {
     ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NoSlate", { name }));
     return false;

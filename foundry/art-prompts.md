@@ -1,6 +1,6 @@
 # Art prompts
 
-**836 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**838 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 825 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 827 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9197,7 +9197,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 
 ## Items
 
-**151 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**153 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -10687,6 +10687,18 @@ Draw an object with more inside it than its size allows.
 MADE OF. 600gp -- silver, worked bronze and fine leather.
 ```
 
+### Ring of the Ox
+
+File: `items/ring-of-the-ox.webp`
+
+```text
+SUBJECT. "Ring of the Ox" — Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy for its size, and warm.
+
+Draw one hand's worth of object, drawn close and large.
+
+MADE OF. 900gp -- gold, gilt and gems.
+```
+
 ### Screaming Shaft
 
 File: `items/screaming-shaft.webp`
@@ -10841,6 +10853,18 @@ SUBJECT. "Surveyor's Chain" — Wonder · In a challenge, your first Progress ea
 Draw set down on nothing, carried a long way among other things.
 
 MADE OF. 600gp -- silver, worked bronze and fine leather.
+```
+
+### Sword of the Crowned
+
+File: `items/sword-of-the-crowned.webp`
+
+```text
+SUBJECT. "Sword of the Crowned" — Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A plain soldier's sword. Somebody has filed a notch into the pommel for a stone that is not there.
+
+Draw held, or just set down, the grip polished by gripping.
+
+MADE OF. 2000gp -- gold, gilt and gems.
 ```
 
 ### The Black Lantern
@@ -12917,7 +12941,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**327 prompts in 44 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**329 prompts in 44 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -12955,9 +12979,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |
 | **11** | — |  | `backs/action` `backs/fate` `backs/ritual` `backs/skill` `backs/item` …+6 |
 | **10** | — | the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face | `nodes/background/acolyte` `nodes/background/caravan-guard` `nodes/background/card-sharp` `nodes/background/forester` `nodes/background/hedge-healer` …+5 |
-| **6** | — | one hand's worth of object, drawn close and large | `items/accusers-ring` `items/gamblers-coin` `items/mnemonic-stone` `items/pact-iron` `items/serpents-tooth-ring` …+1 |
+| **7** | — | one hand's worth of object, drawn close and large | `items/accusers-ring` `items/gamblers-coin` `items/mnemonic-stone` `items/pact-iron` `items/ring-of-the-ox` …+2 |
+| **7** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+2 |
 | **6** | — | hung on a cord and drawn hanging, turned off square | `items/amulet-of-the-mended-thread` `items/gag-of-the-nine` `items/gorget-of-the-turned-blade` `items/hourglass-charm` `items/surgeons-pin` …+1 |
-| **6** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+1 |
 | **5** | — | weight: the object sits, and the surface under it knows; an edge, worn and sharpened back more than once | `items/halberd` `items/lance` `items/mace` `items/pike` `items/warhammer` |
 | **4** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |
 | **4** | — | worn through at the one spot a thumb has found | `items/sessyfyns-tear` `items/the-black-lantern` `items/the-pale-crown` `items/the-unquiet-quiver` |

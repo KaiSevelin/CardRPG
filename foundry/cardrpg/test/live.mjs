@@ -4370,6 +4370,129 @@ async function probes(page) {
    * of two reads -- the prototype getter is untouched and `delete` puts it back -- which is the
    * only way to ask this engine what a player would have seen.
    */
+  /*
+   * **[BUILT 2026-12-02] A ring that makes you Strong, and gives it back.**
+   *
+   * The whole mechanism is a document hook, so there is nothing offline to look at: the field is
+   * text, the module is text, and whether a feature arrives when a ring goes on is a fact about a
+   * running world. All three rules are asked here, and the two that matter most are about **not**
+   * doing something -- a ring that already finds you Strong must lend nothing, and must therefore
+   * take nothing away when it comes off.
+   *
+   * **On a character of its own, because the hero already owns Strong.** The first draft ran on
+   * `LIVE.hero` and every interesting assertion was answered by a feature that was there before
+   * the ring: *a ring in the pack lends nothing* read 1, *worn, the feature arrives* passed without
+   * the hook having run, and the provenance check failed against somebody else's document. A probe
+   * whose subject already has the thing it is testing for is a probe that cannot fail for the right
+   * reason.
+   *
+   * The hook does its work without being awaited by the update that fired it, so every assertion
+   * waits for the effect rather than assuming the next line can see it.
+   */
+  await probe("a ring lends a feature and takes it back", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS, FEATURES } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { hero } = LIVE;
+
+      /* A character with no items at all, so nothing it owns can answer for the ring. Linked, and
+       * named, for the reason the probe two hundred lines up records. */
+      const who = await Actor.create({
+        ...hero.toObject(), _id: null, name: "Probe Lender", items: [],
+        prototypeToken: {
+          ...hero.prototypeToken.toObject(), name: "Probe Lender", actorLink: true
+        }
+      }, { keepId: false });
+
+      const until = async test => {
+        for (let i = 0; i < 40; i++) {
+          if (test()) return true;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        return false;
+      };
+      const strongs = () => who.items.filter(i => i.name === "Strong");
+      const make = async (name, list) => {
+        const def = (list ?? ITEMS).find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item",
+          [slateData({ ...def }, list === FEATURES ? "feature" : "item")]))[0];
+      };
+
+      /* 1. Carried and not worn: a ring in the pack lends nothing. */
+      const ring = await make("Ring of the Ox");
+      await new Promise(r => setTimeout(r, 500));
+      const carried = strongs().length;
+
+      /* 2. On the finger. */
+      await ring.update({ "system.equipped": true, "system.equippedTo": "fingers" });
+      const arrived = await until(() => strongs().length === 1);
+      const lent = strongs()[0];
+      const provenance = lent?.system?.lentBy === ring.id;
+      const isFeature = lent?.type;
+      /* And the real feature rather than a husk: Strong is +1 Strike with Heavy items. */
+      const bonus = `${lent?.system?.bonus?.verb}+${lent?.system?.bonus?.value}`
+        + `/${lent?.system?.bonus?.requiresTag}`;
+
+      /* 3. Off again. */
+      await ring.update({ "system.equipped": false, "system.equippedTo": "" });
+      const reclaimed = await until(() => strongs().length === 0);
+
+      /* 4. Rule 2, which is the one that could eat a level-up: a Strong of their own first. */
+      const own = await make("Strong", FEATURES);
+      await ring.update({ "system.equipped": true, "system.equippedTo": "fingers" });
+      await new Promise(r => setTimeout(r, 700));
+      const noSecond = strongs().length;
+      const ownUnclaimed = !who.items.get(own.id)?.system?.lentBy;
+      await ring.update({ "system.equipped": false, "system.equippedTo": "" });
+      await new Promise(r => setTimeout(r, 700));
+      const ownSurvived = !!who.items.get(own.id);
+      await own.delete();
+      await ring.delete();
+
+      /* 5. The crown, which is the lend that has to argue with a slot. A helm on the head first,
+       *    so `displace` is doing something rather than finding it empty. */
+      const handBefore = who.system.handSize.max;
+      const helm = await make("Great Helm");
+      await helm.update({ "system.equipped": true, "system.equippedTo": "head" });
+      await new Promise(r => setTimeout(r, 400));
+      const sword = await make("Sword of the Crowned");
+      await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const crowned = await until(() => who.items.some(i =>
+        i.name === "Crown of the Quiet Mind" && i.system.equipped));
+      const onHead = who.items.find(i => i.name === "Crown of the Quiet Mind")
+        ?.system?.equippedSlot ?? "nowhere";
+      /* Displaced, not destroyed: the helm comes off and goes back to being carried. */
+      const helmNow = who.items.get(helm.id);
+      const helmOff = !!helmNow && !helmNow.system.equipped;
+      /* And what the crown grants is on the character, which is the grant sum reading a document
+       * that only exists because the sword is in a hand. */
+      const handAfter = who.system.handSize.max;
+
+      await sword.update({ "system.equipped": false, "system.equippedTo": "" });
+      const crownGone = await until(() => !who.items.some(i =>
+        i.name === "Crown of the Quiet Mind"));
+
+      await who.delete();
+      return [
+        ["a ring in the pack lends nothing", carried, 0],
+        ["worn, the feature arrives", arrived, true],
+        ["as a feature and not an item", isFeature, "feature"],
+        ["carrying the ring's own id", provenance, true],
+        ["and the real bonus with it", bonus, "strike+1/heavy"],
+        ["off again, it is gone", reclaimed, true],
+        ["a ring lends nothing to somebody already Strong", noSecond, 1],
+        ["and does not claim the one they had", ownUnclaimed, true],
+        ["so taking it off leaves that one alone", ownSurvived, true],
+        ["the sword calls the crown onto a full head", crowned, true],
+        ["and the crown is on the head", onHead, "head"],
+        ["the helm is displaced rather than destroyed", helmOff, true],
+        ["and the crown's hand size is on the character", handAfter - handBefore, 1],
+        ["sheathe the sword and the crown goes with it", crownGone, true]
+      ];
+    });
+  });
+
   await probe("an unidentified item is what it looks like", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
@@ -4434,7 +4557,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 56],
+        ["items off the shelf that kept their printed rule", withText.length, 58],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

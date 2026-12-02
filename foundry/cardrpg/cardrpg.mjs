@@ -18,6 +18,7 @@ import { endTransformation, payToPrepare, resolveCleansing } from "./module/reso
 import { CardRPGCombat, registerCombatHooks } from "./module/combat.mjs";
 import { CardRPGTray, registerTrayHooks } from "./module/tray.mjs";
 import { registerGroundHooks, imposeGround } from "./module/ground.mjs";
+import { registerLendingHooks } from "./module/lending.mjs";
 /* The reachable squares come off the board when the board changes under them; see board.mjs. */
 import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
@@ -99,6 +100,9 @@ Hooks.once("init", () => {
   registerTrayHooks();
   /* A GM ticks what a region they drew is; see module/ground.mjs. */
   registerGroundHooks();
+  /* What a slate lends while it counts, and takes back when it stops. One hook on the document,
+   * because `system.equipped` is written from four places and a macro can write it from a fifth. */
+  registerLendingHooks();
   /* And the reachable-square highlight, which clears itself whenever "from here" stops being
    * true: the figure moved, the turn changed, the scene changed. */
   registerBoardHooks();
