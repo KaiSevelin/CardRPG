@@ -1,0 +1,34 @@
+{
+  "_id": "KrZvGTPGrBeWn5lD",
+  "_key": "!items!KrZvGTPGrBeWn5lD",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Staff of the Spoken Word",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/staff-of-the-spoken-word.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 2,
+    "weight": 4,
+    "value": 1800,
+    "tags": [
+      "arcane"
+    ],
+    "blurb": "Ash, iron-shod, and worn smooth in two places by somebody else's hands.",
+    "lends": [
+      {
+        "name": "Scorch",
+        "kind": "spell"
+      },
+      {
+        "name": "The Long Formula",
+        "kind": "card"
+      }
+    ],
+    "group": "wonder",
+    "text": "While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go."
+  }
+}

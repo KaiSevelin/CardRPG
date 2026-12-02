@@ -4389,6 +4389,117 @@ async function probes(page) {
    * The hook does its work without being awaited by the update that fired it, so every assertion
    * waits for the effect rather than assuming the next line can see it.
    */
+  /*
+   * **[BUILT 2026-12-02] A staff lends a spell and a card, and the card is drawn before it goes.**
+   *
+   * The card half, and the one assertion that could not be guessed at: **a dealt card is a copy.**
+   * `Cards#pass` marks the home card `drawn` and makes a second document with the same id, so a
+   * lent card sitting in a hand is two documents -- and deleting the one in the hand would leave
+   * the home card in the deck, flagged, invisible and permanently unavailable, with the deck
+   * quietly one card smaller and nothing to say why.
+   *
+   * So this probe **draws the lent card into the hand on purpose** before taking the staff away,
+   * and then counts the deck back to where it started. That number is the whole point: it is the
+   * difference between `removeCard` and `card.delete()`, and no amount of reading either one tells
+   * you which you have.
+   */
+  await probe("a staff lends a spell and a card", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { deckOf, move } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { hero } = LIVE;
+
+      const who = await Actor.create({
+        ...hero.toObject(), _id: null, name: "Probe Staffbearer", items: [],
+        prototypeToken: {
+          ...hero.prototypeToken.toObject(), name: "Probe Staffbearer", actorLink: true
+        }
+      }, { keepId: false });
+
+      const until = async test => {
+        for (let i = 0; i < 40; i++) {
+          if (test()) return true;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        return false;
+      };
+      const make = async name => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+      const everywhere = name => {
+        let n = 0;
+        for (const stack of [deckOf(who, "action"), deckOf(who, "actionHand"),
+          deckOf(who, "actionDiscard"), deckOf(who, "actionSpent"), deckOf(who, "skill"),
+          deckOf(who, "skillHand"), deckOf(who, "skillDiscard")]) {
+          for (const c of stack?.cards ?? []) if (c.name === name) n++;
+        }
+        return n;
+      };
+
+      const deckAtStart = deckOf(who, "action").cards.size;
+
+      /* 1. In the pack, the staff lends nothing. */
+      const staff = await make("Staff of the Spoken Word");
+      await new Promise(r => setTimeout(r, 500));
+      const idle = `${who.items.filter(i => i.name === "Scorch").length}/`
+        + `${everywhere("The Long Formula")}`;
+
+      /* 2. In both hands. */
+      await staff.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const both = await until(() => who.items.some(i => i.name === "Scorch")
+        && everywhere("The Long Formula") > 0);
+      const spell = who.items.find(i => i.name === "Scorch");
+      const spellIs = `${spell?.type}/${spell?.system?.prepared}`;
+      const spellLent = spell?.system?.lentBy === staff.id;
+      const deckGrew = deckOf(who, "action").cards.size - deckAtStart;
+      const card = [...deckOf(who, "action").cards].find(c => c.name === "The Long Formula");
+      const cardLent = card?.system?.lentBy === staff.id;
+
+      /* 3. Draw it, so the thing that has to be reclaimed is a copy with a flagged home. */
+      await move(deckOf(who, "action"), deckOf(who, "actionHand"), [card.id]);
+      await new Promise(r => setTimeout(r, 400));
+      const copies = everywhere("The Long Formula");
+
+      /* 4. Put the staff down. */
+      await staff.update({ "system.equipped": false, "system.equippedTo": "" });
+      const bothGone = await until(() => !who.items.some(i => i.name === "Scorch")
+        && everywhere("The Long Formula") === 0);
+      const deckBack = deckOf(who, "action").cards.size - deckAtStart;
+      await staff.delete();
+
+      /* 5. And a skill card, which is the third deck and the one a creature may not have. */
+      const sword = await make("The Questioning Sword");
+      await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const taught = await until(() => everywhere("The Long Study") === 1);
+      const skillCard = [...(deckOf(who, "skill")?.cards ?? [])]
+        .find(c => c.name === "The Long Study");
+      const skillLent = skillCard?.system?.lentBy === sword.id;
+      const skillIs = `${skillCard?.type}/${skillCard?.system?.approach}`;
+      await sword.update({ "system.equipped": false, "system.equippedTo": "" });
+      const unlearned = await until(() => everywhere("The Long Study") === 0);
+
+      await who.delete();
+      return [
+        ["a staff in the pack lends nothing", idle, "0/0"],
+        ["held, the spell and the card both arrive", both, true],
+        ["the spell is a spell, and in the book", spellIs, "spell/false"],
+        ["carrying the staff's id", spellLent, true],
+        ["the deck is one card richer", deckGrew, 1],
+        ["and the card carries the staff's id too", cardLent, true],
+        ["drawn, the lent card is two documents", copies, 2],
+        ["put the staff down and both go", bothGone, true],
+        ["and the deck is exactly the size it was", deckBack, 0],
+        ["a sword teaches a skill card", taught, true],
+        ["into the skill deck, with its approach", skillIs, "skill/lore"],
+        ["and the sword's id on it", skillLent, true],
+        ["sheathed, the lesson goes", unlearned, true]
+      ];
+    });
+  });
+
   await probe("a ring lends a feature and takes it back", async () => {
     return page.evaluate(async () => {
       const { ITEMS, FEATURES } = await import("/systems/cardrpg/module/content.mjs");
@@ -4557,7 +4668,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 58],
+        ["items off the shelf that kept their printed rule", withText.length, 61],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

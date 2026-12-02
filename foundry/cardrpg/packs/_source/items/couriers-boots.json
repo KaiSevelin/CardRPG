@@ -1,0 +1,26 @@
+{
+  "_id": "xh6khM98kMR7280k",
+  "_key": "!items!xh6khM98kMR7280k",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Courier's Boots",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/couriers-boots.webp",
+  "system": {
+    "slot": "feet",
+    "weight": 1,
+    "value": 650,
+    "blurb": "Thin soles, and no dust on them however far you have come.",
+    "lends": [
+      {
+        "name": "Light Feet",
+        "kind": "card"
+      }
+    ],
+    "group": "wonder",
+    "text": "While worn, Light Feet is in your deck."
+  }
+}

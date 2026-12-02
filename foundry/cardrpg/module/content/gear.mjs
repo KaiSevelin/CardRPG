@@ -361,6 +361,49 @@ export const ITEMS = [
     lends: [{ name: "Crown of the Quiet Mind", kind: "item", equip: true, onFull: "displace" }]
   },
 
+  /* ---- and three that lend a card ------------------------------------------
+   * The other half of lending, and the half with the awkward mechanics. A feature is a child of
+   * the Actor; a card is a child of one of **ten stacks the actor merely points at**, it moves
+   * between them every turn, and a dealt card is a **copy** sharing its id with a home card the
+   * deck has flagged `drawn`. `lending.mjs` sweeps every stack and hands what it finds to
+   * `removeCard`, which is the function that already knew all of that.
+   *
+   * **What each one lends was chosen to be something a character does not already have.** Rule 2
+   * skips a name you hold, so a staff lending a card out of the common pool would lend nothing to
+   * anybody -- *Say the Words* is in every caster's deck already. These three name a Mind card, a
+   * Shade card and a Mind skill, which no starter deck holds.
+   *
+   * The staff is the one with two entries, because the user's case was two: **a spell and the card
+   * that casts it.** The spell arrives **unprepared**, which is `grantSpell`'s rule and for its
+   * reason -- a staff that lent a prepared spell would spend your slot budget for you.
+   */
+  {
+    name: "Staff of the Spoken Word", slot: "hands", hands: 2, weight: 4, value: 1800,
+    kind: "Wonder", group: "wonder", tags: ["arcane"],
+    blurb: "Ash, iron-shod, and worn smooth in two places by somebody else's hands.",
+    text: "While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. "
+      + "Put the staff down and both go.",
+    lends: [
+      { name: "Scorch", kind: "spell" },
+      { name: "The Long Formula", kind: "card" }
+    ]
+  },
+  {
+    name: "Courier's Boots", slot: "feet", weight: 1, value: 650,
+    kind: "Wonder", group: "wonder",
+    blurb: "Thin soles, and no dust on them however far you have come.",
+    text: "While worn, Light Feet is in your deck.",
+    lends: [{ name: "Light Feet", kind: "card" }]
+  },
+  {
+    name: "The Questioning Sword", slot: "hands", hands: 1, weight: 3, value: 1500,
+    kind: "Wonder", group: "wonder", tags: ["melee"],
+    blurb: "It has a name etched the length of the fuller, in a language you do not read yet.",
+    verbs: { strike: { value: 3 } },
+    text: "While held, The Long Study is in your skill deck. It asks, and you find you knew.",
+    lends: [{ name: "The Long Study", kind: "skill" }]
+  },
+
   /* ---- wards: what you lay down before a ritual ----------------------------
    * Ritual Magic's price is *"Time, and a recipe that can go wrong"*, and the second half of that
    * is the ritual twist deck: eight kinds, 24 cards, drawn on a Partial or a Fail. These are the

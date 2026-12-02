@@ -1,0 +1,35 @@
+{
+  "_id": "j8QOOFQK3td7BK61",
+  "_key": "!items!j8QOOFQK3td7BK61",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Questioning Sword",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/the-questioning-sword.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 3,
+    "value": 1500,
+    "tags": [
+      "melee"
+    ],
+    "blurb": "It has a name etched the length of the fuller, in a language you do not read yet.",
+    "verbs": {
+      "strike": {
+        "value": 3
+      }
+    },
+    "lends": [
+      {
+        "name": "The Long Study",
+        "kind": "skill"
+      }
+    ],
+    "group": "wonder",
+    "text": "While held, The Long Study is in your skill deck. It asks, and you find you knew."
+  }
+}

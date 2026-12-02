@@ -35,6 +35,22 @@ function section(name) {
   console.log(`\n--- ${name} ---`);
 }
 
+/**
+ * **Source with its comments blanked**, line count preserved.
+ *
+ * Declared up here rather than beside its first use because it has readers two thousand lines
+ * apart and a `const` below one of them is the TDZ trap this file carries four notes about. It is
+ * the tool for the oldest failure in here: **a grep answered by the sentence explaining it.** The
+ * comment over a guard names the thing the guard is not -- *`combat.mjs` guards with
+ * `game.user.isGM`* -- and a negative asked of the raw text is satisfied by that sentence.
+ *
+ * Newlines are kept so a line number taken from a stripped copy still means something, which is
+ * the same reason the clone detector's strip does it.
+ */
+const noComments = src => src
+  .replace(/\/\*[\s\S]*?\*\//g, m => "\n".repeat((m.match(/\n/g) ?? []).length))
+  .replace(/\/\/[^\n]*/g, "");
+
 /* -------------------------------------------- */
 
 section("modules parse");
@@ -1233,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 157);
+check("player items written", content.ITEMS.length, 160);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1374,7 +1390,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 46: "Forty-six", 62: "Sixty-two" };
+const WORDS = { 46: "Forty-six", 65: "Sixty-five" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -5553,7 +5569,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 187);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 190);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -8268,13 +8284,19 @@ check("the catalogue lookup reaches all four maps",
 check("and granting a slate asks it rather than repeating it",
   /async function grantSlate\(actor, name, type\) \{\s*\n\s*const def = slateByName\(name\);/
     .test(graphSource) ? "yes" : "no", "yes");
-/* One declaration and two callers, which is the whole reason it is a function: a third caller is
- * welcome, a third COPY of the fallback is not. The same count `swingOf` and `bonusField` are held
- * to. */
-check("and the callers that ask it",
-  (graphSource.match(/slateByName\(/g) ?? []).length
-  + (fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8").match(/slateByName\(/g) ?? [])
-    .length, 3);
+/*
+ * One declaration and three readers, which is the whole reason it is a function: a fourth reader is
+ * welcome, a fourth COPY of the fallback is not. The same count `swingOf` and `bonusField` are held
+ * to.
+ *
+ * Counted as **references** rather than calls, because two of the three do not call it: the `KINDS`
+ * table in `lending.mjs` hands the function itself to the feature row and the item row, which is
+ * the point of a table of kinds.
+ */
+check("and the readers that ask it",
+  (noComments(graphSource).match(/slateByName\b/g) ?? []).length
+  + (noComments(fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8"))
+    .match(/slateByName\b/g) ?? []).length, 5);
 /*
  * **[FOUND IN PLAY 2026-11-15] Twelve of the nineteen features a node grants did not exist** as
  * far as the lookup was concerned, so taking Acolyte warned *Well Read has not been built yet*
@@ -9256,7 +9278,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 827);
+check("pieces of content that take art", artable.length, 830);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9812,7 +9834,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 838);
+  + backs.filter(([k]) => backOfLive(k)).length, 841);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9833,7 +9855,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 838);
+check("art paths the game would hand Foundry", artable.length + backs.length, 841);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10156,7 +10178,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 827);
+check("briefs the check actually read", briefs.length, 830);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12941,7 +12963,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 827);
+check("file paths in the brief", rows.length, 830);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13848,7 +13870,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:70");
+  "The Borrowed Body:72");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14044,7 +14066,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:194 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:197 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14088,7 +14110,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 526);
+check("documents the stamp sweep read", everyPackDoc.length, 529);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14148,24 +14170,22 @@ check("document types with a model of their own",
  * A subclass that spreads `...super.defineSchema()` is asked of its parent too, which is the one
  * thing `InjurySlateData` needs and the one thing a reading of its own body alone would get wrong.
  */
-const noComments = src => src
-  .replace(/\/\*[\s\S]*?\*\//g, m => "\n".repeat((m.match(/\n/g) ?? []).length))
-  .replace(/\/\/[^\n]*/g, "");
 const classBody = name => {
   for (const src of [itemSource, cardsSource, actorsSource]) {
     const at = src.indexOf(`export class ${name} `);
     if (at < 0) continue;
     const rest = src.slice(at);
-    return rest.slice(0, rest.indexOf("\n}\n") + 1);
+    /* The file as well as the body: a `...helper()` spread inside the schema is declared at module
+     * level, outside the class, so seeing through one needs the whole source. */
+    return { body: rest.slice(0, rest.indexOf("\n}\n") + 1), src };
   }
   return null;
 };
-/** The keys of the object a `defineSchema` returns, and none of the keys inside them. */
-const schemaKeys = body => {
-  const src = noComments(body);
-  const at = src.indexOf("return {");
-  if (at < 0) return [];
-  const open = src.indexOf("{", at);
+
+/** The own keys of the object literal that starts at or after `from`, and none of the keys inside. */
+const ownKeys = (src, from) => {
+  const open = src.indexOf("{", from);
+  if (open < 0) return [];
   const keys = [];
   let depth = 0;
   for (let i = open; i < src.length; i++) {
@@ -14181,14 +14201,50 @@ const schemaKeys = body => {
   }
   return keys;
 };
-const declaresText = name => {
-  const body = classBody(name);
-  if (body === null) return null;
-  if (schemaKeys(body).includes("text")) return true;
-  const parent = /\.\.\.super\.defineSchema\(\)/.test(body)
-    ? body.match(/extends (\w+)/)?.[1] : null;
-  return parent ? declaresText(parent) : false;
+
+/**
+ * **The keys of the object a `defineSchema` returns, including the ones a spread brings.**
+ *
+ * The first draft stopped at the literal keys and said so: *`...drainFields()` contributes three
+ * keys by spread that nothing here can see, so a field reached that way reads as not declared --
+ * a false alarm rather than a false pass, and a false alarm is a check somebody fixes.* This is
+ * somebody fixing it, one commit later, because `lentFields()` is the second such group and the
+ * provenance sweep reported all three slate kinds as dropping a field they carry.
+ *
+ * A local `...helper()` is resolved by finding `function helper()` in the same file and taking its
+ * own object's keys. `...super.defineSchema()` is not a local helper and does not match: the dot
+ * stops the name, which is correct, because a subclass is followed by `declaresField` instead.
+ */
+const schemaKeys = (body, where) => {
+  const src = noComments(body);
+  const at = src.indexOf("return {");
+  if (at < 0) return [];
+  const keys = ownKeys(src, at);
+  const file = noComments(where ?? "");
+  for (const m of src.slice(at).matchAll(/\.\.\.(\w+)\(\)/g)) {
+    const decl = file.indexOf(`function ${m[1]}()`);
+    if (decl < 0) continue;
+    keys.push(...ownKeys(file, file.indexOf("return", decl)));
+  }
+  return keys;
 };
+/*
+ * **Does this model declare this field**, following a subclass to its parent.
+ *
+ * Parameterised because two sweeps ask it of two fields: `text`, which two models were dropping,
+ * and `lentBy`, which a lend needs on whatever it creates or the lend is a one-way door. The
+ * question is identical and so is the trap -- indentation cannot tell a schema's own key from a
+ * nested helper's -- so there is one implementation and two callers.
+ */
+const declaresField = (name, field) => {
+  const found = classBody(name);
+  if (found === null) return null;
+  if (schemaKeys(found.body, found.src).includes(field)) return true;
+  const parent = /\.\.\.super\.defineSchema\(\)/.test(found.body)
+    ? found.body.match(/extends (\w+)/)?.[1] : null;
+  return parent ? declaresField(parent, field) : false;
+};
+const declaresText = name => declaresField(name, "text");
 /*
  * **And the parser is held to a shape it must get right**, because a `schemaKeys` that quietly
  * returned nothing would make every answer below "no model declares a text" -- which is a sweep
@@ -14197,17 +14253,16 @@ const declaresText = name => {
  * item.
  */
 /*
- * **`...drainFields()` is absent from this list on purpose**, and it is the parser's one honest
- * limitation: `active`, `drained` and `drainedFor` arrive by spread, so they are not literal keys
- * and nothing here can see them. The direction of that error is what makes it acceptable -- a
- * field reached by a spread reads as **not declared**, which is a false alarm and not a false pass,
- * and a false alarm is a check somebody fixes.
+ * **Including what the two spreads bring**, which the first draft of this parser could not see and
+ * said so. `...drainFields()` is `active`, `drained`, `drainedFor`; `...lentFields()` is `lentBy`.
+ * They appear in spread order, where the spread sits.
  */
-check("the item slate's own literal fields, and none of its verb line's",
-  schemaKeys(classBody("ItemSlateData")).join(" "),
+check("the item slate's own fields, and none of its verb line's",
+  schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
   + "armor corroded blunted grants consumed ammoFor shot shotEffect identified unidentifiedName "
-  + "ritual curse group bonus lends aura text npcGear kind blurb description");
+  + "ritual curse group bonus lends aura text npcGear kind blurb description "
+  + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
   Object.values(models).flatMap(m => Object.values(m))
     .filter(m => declaresText(m) === null).sort().join(", ") || "none", "none");
@@ -14233,14 +14288,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 972);
+check("documents the text sweep read", storedDocs.length, 975);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:71");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:74");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14328,7 +14383,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 526);
+  planned.reduce((n, p) => n + p.docs.length, 0), 529);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14362,7 +14417,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 972);
+check("ids the rule actually read", everyId.size, 975);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -16819,13 +16874,24 @@ const actionBlock = cardsSource.slice(
 const actionFields = [...new Set([...actionBlock.matchAll(/^      ([a-zA-Z]\w*): /gm)]
   .map(m => m[1]))];
 const cardEditors = cardTemplate + stepPart + stepsPart;
+/*
+ * **One field is exempt and it is exempt in the other direction**: `lentBy` is provenance the
+ * engine writes when a staff lends this card, and a control for it on a sheet would be a GM typing
+ * a document id into a text box. The thing to check about it is that nothing offers it, which is
+ * the line below rather than this filter.
+ */
+const WRITTEN_NOT_EDITED = ["lentBy"];
 const unsettable = actionFields.filter(f => {
+  if (WRITTEN_NOT_EDITED.includes(f)) return false;
   /* The two step arrays are edited through the partial, which addresses them as system.<list>.N */
   if (["primary", "secondary"].includes(f)) {
     return !new RegExp(`list="${f}"`).test(cardTemplate);
   }
   return !new RegExp(`name="system\.${f}[."]`).test(cardEditors);
 });
+check("and the field no sheet should offer at all",
+  /name="system\.lentBy/.test(cardEditors + slateTemplate + charTemplate)
+    ? "offered" : "not offered", "not offered");
 check("action-card fields the sheet cannot set",
   unsettable.length ? unsettable.join(", ") : "none", "none");
 /*
@@ -16843,8 +16909,9 @@ check("and the action card's own branch can set its printed rule",
 check("and the item sheet can set one too",
   /name="system\.text"[\s\S]{0,120}placeholder="Blocks Sidestep reactions\."/.test(slateTemplate)
     ? "yes" : "no", "yes");
-/* 8 since 2026-12-02: `text`, the printed clause the schema had been dropping. */
-check("action-card fields checked", actionFields.length, 8);
+/* 8 since 2026-12-02: `text`, the printed clause the schema had been dropping. 9 the same day:
+ * `lentBy`, which a staff writes and nobody edits. */
+check("action-card fields checked", actionFields.length, 9);
 /*
  * `costs` is one schema field holding a sub-schema per half, so the loop above cannot see inside
  * it: renaming the Strain box left `costs` looking settable because the Spent box still matched.
@@ -21334,7 +21401,15 @@ check("and keeps no copy of that rule",
  * wear twice. By NAME, because being Strong is being Strong however you got there.
  */
 check("a lend skips what is already there",
-  /if \(actor\.items\.some\(i => i\.name === entry\.name\)\) continue;/.test(lendSource)
+  /if \(alreadyHas\(actor, entry\)\) continue;/.test(lendSource) ? "yes" : "no", "yes");
+/*
+ * **And *already there* means a different place for each kind.** A slate is a child of the Actor,
+ * so there is one list to search. A card is a child of a stack the actor points at, and the search
+ * has to cover **all** of them rather than the deck it would be dealt into: a card in your hand is
+ * a card you have, and a lend that looked only at the deck would hand you a second copy mid-fight.
+ */
+check("and it looks where that kind lives",
+  /return allStacks\(actor\)\.some\(stack => \[\.\.\.\(stack\?\.cards \?\? \[\]\)\]/.test(lendSource)
     ? "yes" : "no", "yes");
 
 /*
@@ -21348,8 +21423,46 @@ check("and the field is declared once for all three slate kinds",
   (itemSource.match(/\.\.\.lentFields\(\)/g) ?? []).length, 3);
 /* Deleted, not unequipped: a lent feature left behind is a feature you still have. The ruling. */
 check("what it lent is deleted when it comes off",
-  /await actor\.deleteEmbeddedDocuments\("Item", mine\.map\(i => i\.id\)\);/.test(lendSource)
+  /await actor\.deleteEmbeddedDocuments\("Item", slates\.map\(i => i\.id\)\);/.test(lendSource)
     ? "yes" : "no", "yes");
+/*
+ * **A lent card that has been drawn is two documents, and both are deleted.**
+ * **[MEASURED 2026-12-02]**
+ *
+ * `Cards#pass` makes a second document sharing the first's id, so a lent card sitting in a hand is
+ * two records. `removeCard` exists for precisely that and is the **wrong tool for a sweep**: its
+ * contract is *I am the dealt copy; another stack with my id is home, so send me there and delete
+ * me there*, which is right for a caller holding one reference and wrong for one holding all of
+ * them. Handed the home card it reads the hand as home, passes into a hand that already has the
+ * id, deletes one of the two and leaves the other.
+ *
+ * **And `drawn` cannot tell them apart**: measured in a live world, both documents read
+ * `drawn: true`. So there is no flag to pick the copy by, which settles it -- a sweep deletes every
+ * document with the id, which is simpler than identifying one and is what *out of the game
+ * entirely* means when you can see the whole board.
+ *
+ * A live probe is what established all of this, by drawing the lent card before putting the staff
+ * down. The deck came back one card too big and the ghost was only cleared later, when deleting
+ * the staff happened to run the reclaim a second time.
+ */
+check("a lent card is deleted wherever it sits",
+  /const card = stack\?\.cards\?\.get\(id\);\s*\n\s*if \(card\) await card\.delete\(\);/
+    .test(lendSource) ? "yes" : "no", "yes");
+check("and the sweep does not reach for the single-reference tool",
+  /removeCard/.test(noComments(lendSource)) ? "it does" : "it does not", "it does not");
+/*
+ * **A lent spell arrives unprepared**, which is `grantSpell`'s own rule and for its reason:
+ * `slotCost` is zero while a spell is in the book, so lending a strength-4 formula to a caster with
+ * three slots costs nothing and breaks nothing. A staff that lent a PREPARED spell would be a staff
+ * that spent your slot budget for you.
+ */
+check("a lent spell goes into the book, not the head",
+  /prepared: false, lentBy: id/.test(lendSource) ? "yes" : "no", "yes");
+check("and takes its kind from the Way that teaches it",
+  /kind: spellKindOf\(def\.pool\)/.test(lendSource) ? "yes" : "no", "yes");
+check("and the sweep collapses the copy and its home by id",
+  /if \(card\.system\?\.lentBy && card\.system\.lentBy === slate\?\.id\) ids\.add\(card\.id\);/
+    .test(lendSource) ? "yes" : "no", "yes");
 
 /*
  * **One hook on the document, not four on the buttons.** `system.equipped` is written from four
@@ -21385,23 +21498,53 @@ check("and it is not gated on being the GM",
 /* -------------------------------------------- */
 
 /* The content, held to the catalogue it names. */
+const lending = await import("../module/lending.mjs");
 const lenders = content.ITEMS.filter(i => (i.lends ?? []).length);
 check("items that lend something", lenders.map(i => i.name).join(", "),
-  "Ring of the Ox, Sword of the Crowned");
+  "Ring of the Ox, Sword of the Crowned, Staff of the Spoken Word, Courier's Boots, "
+  + "The Questioning Sword");
+/*
+ * **Five kinds, and the vocabulary is the engine's own.** Read off the `KINDS` table rather than
+ * listed again here, which is the arrangement the reach table taught: a sixth kind is a row there
+ * and a line here, and a kind the schema allows but the table has no row for cannot slip past.
+ */
+check("the kinds a slate may lend", lending.LEND_KINDS.join(" "),
+  "feature item spell card skill");
+check("and the schema offers exactly those",
+  /kind: oneOf\(\["feature", "item", "spell", "card", "skill"\], \{ initial: "feature" \}\)/
+    .test(itemSource) ? "yes" : "no", "yes");
 /*
  * **Every name a lend points at exists**, asked of the same four maps the engine asks. This is the
  * check that makes `lends` safe to author: a typo is a ring that warns at the table instead of
  * lending, and the warning is a runtime one nobody sees until somebody wears it.
  */
 const lendNames = lenders.flatMap(i => (i.lends ?? []).map(l => ({ from: i.name, ...l })));
+/*
+ * **Asked of the engine's own resolver**, because there are three catalogues now and which one a
+ * name lives in depends on the kind: a slate goes through the four-map `slateByName`, a spell is in
+ * `SPELLS` and nowhere else, a card is in `POOL` and a skill card in `SKILL_POOL`. A copy of that
+ * routing here would be a second thing to update.
+ */
 check("lends naming something the catalogue has not got",
-  lendNames.filter(l => !graph.slateByName(l.name)).map(l => `${l.from} -> ${l.name}`).join(", ")
+  lendNames.filter(l => !lending.lendableDef(l)).map(l => `${l.from} -> ${l.name}`).join(", ")
     || "none", "none");
 /* And the kind each one is, because `slateData(def, kind)` makes the document the kind says and a
  * feature made as an item is a feature in your pack. */
 check("and what kind each lend makes",
   lendNames.map(l => `${l.name}:${l.kind}`).join(" "),
-  "Strong:feature Crown of the Quiet Mind:item");
+  "Strong:feature Crown of the Quiet Mind:item Scorch:spell The Long Formula:card "
+  + "Light Feet:card The Long Study:skill");
+/*
+ * **And none of them lends a name a starter deck already holds**, which would be a lend that lends
+ * nothing: rule 2 skips a name you have, so a staff offering *Say the Words* -- in every caster's
+ * deck from the first session -- would be an item whose whole printed rule never fires. The three
+ * card lends name a Mind card, a Shade card and a Mind skill for exactly that reason.
+ */
+check("lends that every starter already holds",
+  lendNames.filter(l => content.WARRIOR_DECK.some(c => c.name === l.name)
+    || content.COMMON_POOL.some(c => c.name === l.name)
+    || content.WARRIOR_SKILLS.some(c => c.name === l.name))
+    .map(l => l.name).join(", ") || "none", "none");
 /*
  * **One entry says `displace` and it is the only one that can need to**, because it is the only
  * lend that is worn. A feature has no slot to collide with.
@@ -21412,6 +21555,33 @@ check("lends that put the thing on",
 check("and a lend that is worn is always an item",
   lendNames.filter(l => l.equip && l.kind !== "item").map(l => l.name).join(", ") || "none",
   "none");
+/*
+ * **Every kind a lend can make lands on a model that keeps the provenance.**
+ *
+ * A break test is why this exists: taking `lentBy` off `SkillCardData` passed everything. An
+ * intelligent weapon would have lent a Lore card that could never be taken back, and the only
+ * symptom would be a skill deck one card richer every time somebody picked the sword up.
+ *
+ * The kinds come from the engine's own table and the models from the entry point's registration,
+ * so a **sixth kind added without a model** fails the first of these and a kind pointed at a model
+ * that drops the field fails the second. Neither can be answered by the other.
+ */
+const LEND_MODEL = {
+  feature: "FeatureSlateData", item: "ItemSlateData", spell: "SpellSlateData",
+  card: "ActionCardData", skill: "SkillCardData"
+};
+check("every lend kind has a model named",
+  Object.keys(LEND_MODEL).sort().join(" "), [...lending.LEND_KINDS].sort().join(" "));
+check("and every one of those models is the registered one",
+  Object.entries(LEND_MODEL)
+    .filter(([kind, model]) => model !== (models.Item[kind] ?? models.Card[kind]
+      ?? (kind === "card" ? models.Card.action : null)
+      ?? (kind === "skill" ? models.Card.skill : null)))
+    .map(([k]) => k).join(", ") || "none", "none");
+check("lend kinds whose model would drop the provenance",
+  Object.entries(LEND_MODEL).filter(([, m]) => declaresField(m, "lentBy") !== true)
+    .map(([k]) => k).join(", ") || "none", "none");
+
 /* The slot it displaces into is one deep, which is what makes `displace` the interesting answer:
  * a crown arriving on a full head would otherwise sit in the pack for ever. */
 check("and the slot it lands in holds one thing",

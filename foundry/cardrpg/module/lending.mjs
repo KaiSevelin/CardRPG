@@ -37,14 +37,121 @@
 
 import { CARDRPG } from "./config.mjs";
 import { slateCounts } from "./grants.mjs";
-import { slateByName, slateFieldsOf } from "./graph.mjs";
+import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } from "./graph.mjs";
 import { slateData } from "./setup.mjs";
+import { actionCardData, skillCardData } from "./decks/carddata.mjs";
+import { allStacks, deckOf } from "./decks/stacks.mjs";
 
 /* -------------------------------------------- */
 
-/** The slates this one has lent, wherever they sit on the actor. */
+/**
+ * **The five kinds a slate can lend, and what each one needs doing differently.**
+ * **[BUILT 2026-12-02]**
+ *
+ * One table rather than a switch, for the reason `ALLY_REACH` and `COST_SCALES` are tables: the
+ * differences between these five are **data about the kinds**, and a sixth should be a row.
+ *
+ * Three axes, and each one is a real difference rather than plumbing:
+ *
+ *  - **`find`** is which catalogue the name lives in, and there are three of them. A feature, an
+ *    item and a spell are looked up by the same four-map `slateByName` the levelling graph uses --
+ *    except a spell, which lives in `SPELLS` and nowhere else. An action card is in `POOL`, a skill
+ *    card in `SKILL_POOL`.
+ *  - **`make`** is the builder, and a card's is not a slate's: `slateData` makes an Item and
+ *    `actionCardData` makes a Card, with a face and a back.
+ *  - **`into`** is where the document goes, and this is the one that matters. A slate is **embedded
+ *    in the Actor**. A card is embedded in a **Cards document the actor merely points at** -- one
+ *    of ten, by id -- which is why `held` has to sweep and `reclaim` cannot simply delete.
+ *
+ * **A spell arrives unprepared**, which is `grantSpell`'s own rule and for its reason: `slotCost`
+ * is zero while a spell is in the book, so lending a strength-4 formula to a caster with three
+ * slots costs nothing and breaks nothing. A staff that lent a PREPARED spell would be a staff that
+ * spent your budget for you.
+ */
+const KINDS = {
+  feature: {
+    find: slateByName,
+    make: (def, id) => slateData({ ...slateFieldsOf(def), lentBy: id }, "feature"),
+    into: "items"
+  },
+  item: {
+    find: slateByName,
+    make: (def, id) => slateData({ ...slateFieldsOf(def), lentBy: id }, "item"),
+    into: "items"
+  },
+  spell: {
+    find: name => SPELLS.get(name) ?? null,
+    make: (def, id) => slateData({
+      ...slateFieldsOf(def), kind: spellKindOf(def.pool), prepared: false, lentBy: id
+    }, "spell"),
+    into: "items"
+  },
+  card: {
+    find: name => POOL.get(name) ?? null,
+    make: (def, id) => withLender(actionCardData(def), id),
+    into: "action"
+  },
+  skill: {
+    find: name => SKILL_POOL.get(name) ?? null,
+    make: (def, id) => withLender(skillCardData(def), id),
+    into: "skill"
+  }
+};
+
+/**
+ * **The catalogue entry a lend entry points at, or null.**
+ *
+ * Exported for the validator, which has to ask *does every `lends` in the content name something
+ * that exists* -- and has to ask it **of this table** rather than of a copy. A second list of which
+ * catalogue each kind lives in would pass on the day a kind moved and the engine warned at the
+ * table instead.
+ */
+export function lendableDef(entry) {
+  return KINDS[entry?.kind || "feature"]?.find(entry?.name) ?? null;
+}
+
+/** The kinds a slate may lend, for the one check that holds the content to the vocabulary. */
+export const LEND_KINDS = Object.keys(KINDS);
+
+/** A card's data with the lender written into its system block, which the builders do not take. */
+function withLender(data, id) {
+  return { ...data, system: { ...(data.system ?? {}), lentBy: id } };
+}
+
+/**
+ * **Everything this slate has lent, wherever it ended up.**
+ *
+ * Two searches because there are two kinds of home, and the second is the awkward one: a slate is
+ * a child of the Actor and there is one place to look, while a card is a child of a stack the actor
+ * points at and there are ten of those -- deck, hand, discard, spent, the skill three, fate, and
+ * the quarantine.
+ *
+ * **And a dealt card is a COPY.** `Cards#pass` marks the home card `drawn` and creates a second
+ * document in the destination with the **same id**, so a lent card in a hand is two documents and
+ * a sweep finds both. They are collapsed by id here and handed to `removeCard`, which is the
+ * function that already knows a copy has to go home before it can die -- *two operations for what
+ * looks like one, and the comment is the reason it is not one.*
+ */
 export function lentFrom(actor, slate) {
-  return (actor?.items ?? []).filter(i => i.system?.lentBy && i.system.lentBy === slate?.id);
+  const mine = (actor?.items ?? []).filter(i => i.system?.lentBy && i.system.lentBy === slate?.id);
+  const ids = new Set();
+  for (const stack of allStacks(actor)) {
+    for (const card of stack?.cards ?? []) {
+      if (card.system?.lentBy && card.system.lentBy === slate?.id) ids.add(card.id);
+    }
+  }
+  return { slates: mine, cardIds: [...ids] };
+}
+
+/** Does the actor already hold something of this name, in the place this kind lives? */
+function alreadyHas(actor, entry) {
+  if (KINDS[entry.kind]?.into === "items") {
+    return (actor.items ?? []).some(i => i.name === entry.name);
+  }
+  /* Any stack, not only the deck it would be dealt into: a card in your hand is a card you have,
+   * and a lend that looked only at the deck would hand you a second copy mid-fight. */
+  return allStacks(actor).some(stack => [...(stack?.cards ?? [])]
+    .some(card => card.name === entry.name));
 }
 
 /**
@@ -89,19 +196,35 @@ export async function lend(actor, slate) {
   const made = [];
   for (const entry of wants) {
     if (!entry?.name) continue;
+    const kind = KINDS[entry.kind || "feature"];
+    if (!kind) continue;
     /* Rule 2. By NAME and not by provenance: being Strong is being Strong, however you got there. */
-    if (actor.items.some(i => i.name === entry.name)) continue;
-    const def = slateByName(entry.name);
+    if (alreadyHas(actor, entry)) continue;
+    const def = kind.find(entry.name);
     if (!def) {
       ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoSlate",
         { name: entry.name, from: slate.name }));
       continue;
     }
-    const [doc] = await actor.createEmbeddedDocuments("Item",
-      [slateData({ ...slateFieldsOf(def), lentBy: slate.id }, entry.kind || "feature")]);
-    if (!doc) continue;
-    made.push(doc);
-    if (entry.equip && doc.type === "item") await wear(actor, doc, entry.onFull);
+    const data = kind.make(def, slate.id);
+
+    if (kind.into === "items") {
+      const [doc] = await actor.createEmbeddedDocuments("Item", [data]);
+      if (!doc) continue;
+      made.push(doc);
+      if (entry.equip && doc.type === "item") await wear(actor, doc, entry.onFull);
+      continue;
+    }
+    /* A card goes into one of the stacks the actor points at, which it may not have: a creature
+     * with no skill deck is not a bug and a lend that assumed one would throw on the first horse. */
+    const stack = deckOf(actor, kind.into);
+    if (!stack) {
+      ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoDeck",
+        { name: entry.name, from: slate.name }));
+      continue;
+    }
+    const [card] = await stack.createEmbeddedDocuments("Card", [data]);
+    if (card) made.push(card);
   }
   return made;
 }
@@ -114,10 +237,37 @@ export async function lend(actor, slate) {
  * left in the pack is an item you can put back on without the thing that called it.
  */
 export async function reclaim(actor, slate) {
-  const mine = lentFrom(actor, slate);
-  if (!mine.length) return 0;
-  await actor.deleteEmbeddedDocuments("Item", mine.map(i => i.id));
-  return mine.length;
+  const { slates, cardIds } = lentFrom(actor, slate);
+  if (slates.length) {
+    await actor.deleteEmbeddedDocuments("Item", slates.map(i => i.id));
+  }
+  /*
+   * **Both documents, because a sweep can see both.**  [MEASURED 2026-12-02]
+   *
+   * A lent card that has been drawn is two documents sharing one id: the home card in the deck and
+   * the dealt copy. `removeCard` exists for exactly this and is **the wrong tool here**, because
+   * its contract read from the inside is *I am the dealt copy; if another stack has my id that
+   * stack is home, so send me there and die there.* Its callers hold one reference and do not know
+   * which they have. A sweep holds all of them.
+   *
+   * Handing it the home card instead makes it read the **hand** as home: it passes the deck's card
+   * into a hand that already holds that id, deletes one of the two, and leaves the other -- so the
+   * card survives and the deck stays a card bigger. That is what a live probe found, by drawing
+   * the lent card before putting the staff down, and the leftover was only cleared later when
+   * deleting the staff ran the whole reclaim a second time.
+   *
+   * **And `drawn` cannot tell them apart**: measured, both documents read `drawn: true`, so there
+   * is no flag to pick the copy by. Which settles it -- deleting every document with the id is
+   * both simpler and more correct than identifying one of them, and it is what *take it out of the
+   * game entirely* means when you are holding the whole board.
+   */
+  for (const id of cardIds) {
+    for (const stack of allStacks(actor)) {
+      const card = stack?.cards?.get(id);
+      if (card) await card.delete();
+    }
+  }
+  return slates.length + cardIds.length;
 }
 
 /* -------------------------------------------- */

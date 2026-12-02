@@ -480,6 +480,19 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
       way: new fields.StringField({ required: false, blank: true, initial: "" }),
       tree: new fields.StringField({ required: false, blank: true, initial: "" }),
       /*
+       * **Which slate lent this card, if one did.**  [BUILT 2026-12-02]
+       *
+       * The same field the three slate kinds carry and the same word, because it is the same
+       * question: *did something else put you here, and is that thing still in play.* A staff that
+       * lends a Cast card has to be able to take it back, and `lending.mjs` finds it by sweeping
+       * every stack for this id -- the shape `liftInjury` uses for the Wound cards an injury dealt.
+       *
+       * Not `source`, which these models do not have and which already means two other things in
+       * this system: the school that taught a spell, and the injury that dealt a harm card. A third
+       * meaning on a third family is how `shownName` cost a live run.
+       */
+      lentBy: new fields.StringField({ required: false, blank: true, initial: "" }),
+      /*
        * **What the card says that no reading of its steps could tell you.**  **[FIXED 2026-12-02]**
        *
        * *Every adjacent enemy.* *No damage: push 2 and step into the square it left.* *Speech and
@@ -694,6 +707,8 @@ export class NpcCardData extends foundry.abstract.TypeDataModel {
 export class SkillCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
+      /* As on an action card: an intelligent weapon that lends a Lore card takes it back. */
+      lentBy: new fields.StringField({ required: false, blank: true, initial: "" }),
       approach: pick(CARDRPG.approaches),
       value: new fields.NumberField({ required: true, integer: true, min: 0, max: 3, initial: 1 }),
       /** Any approach, value 1. The one card in a skill deck that is never the wrong card. */

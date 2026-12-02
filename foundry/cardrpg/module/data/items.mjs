@@ -596,7 +596,7 @@ export class ItemSlateData extends SlateData {
        */
       lends: new fields.ArrayField(new fields.SchemaField({
         name: new fields.StringField({ required: true, blank: false }),
-        kind: oneOf(["feature", "item", "spell"], { initial: "feature" }),
+        kind: oneOf(["feature", "item", "spell", "card", "skill"], { initial: "feature" }),
         equip: new fields.BooleanField({ required: false, initial: false }),
         onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
       })),
