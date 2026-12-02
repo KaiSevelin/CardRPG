@@ -137,7 +137,7 @@ check("modules using CARDRPG without importing it",
  * squares are painted in are numbers argued about at a table and belong with every other one.
  * 20 since 2026-12-01: `data/fields.mjs`, which is nothing BUT config reads -- every choice list
  * in the three models is now built from a table here rather than spelled at the field.
- * 21 since 2026-12-02: `lending.mjs` reads `slots` for one message -- the name of the slot that was
+ * 21 since 2026-12-02: `triggers.mjs` reads `slots` for one message -- the name of the slot that was
  * full -- because a notification saying "your head is full" and a sheet saying "Head" have to be
  * the same word. */
 check("modules that use it at all", importers, 21);
@@ -5801,8 +5801,8 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["art", "board", "charges", "checks", "config", "content", "data/fields",
-  "decks", "enrichers", "fateshow", "grants", "graph", "ground", "lending", "monsters", "resolve",
-  "setup", "table", ...CONTENT_MODULES];
+  "decks", "enrichers", "fateshow", "grants", "graph", "ground", "monsters", "resolve", "setup",
+  "table", "triggers", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -8341,7 +8341,7 @@ check("and the choice is handed over by the routine the kind calls for",
  * And the lookup finds a pool teaching, not only a Signature: eight of the nine features a school
  * teaches have never been in `SLATES`.
  *
- * **It is a function now and the pin follows it there.** `lending.mjs` asks the same question --
+ * **It is a function now and the pin follows it there.** `triggers.mjs` asks the same question --
  * *which catalogue entry is this name* -- and a second copy of a four-map fallback is a second
  * list to forget the day a name moves between the maps. So `slateByName` is exported, `grantSlate`
  * is one of its two callers, and this asks the function rather than the line that used to be
@@ -8359,12 +8359,12 @@ check("and granting a slate asks it rather than repeating it",
  * to.
  *
  * Counted as **references** rather than calls, because two of the three do not call it: the `KINDS`
- * table in `lending.mjs` hands the function itself to the feature row and the item row, which is
+ * table in `triggers.mjs` hands the function itself to the feature row and the item row, which is
  * the point of a table of kinds.
  */
 check("and the readers that ask it",
   (noComments(graphSource).match(/slateByName\b/g) ?? []).length
-  + (noComments(fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8"))
+  + (noComments(fs.readFileSync(path.join(root, "module/triggers.mjs"), "utf8"))
     .match(/slateByName\b/g) ?? []).length, 5);
 /*
  * **[FOUND IN PLAY 2026-11-15] Twelve of the nineteen features a node grants did not exist** as
@@ -21702,7 +21702,7 @@ section("when this happens, do that");
  * vocabulary every card in the game is written in, which already knows about conditions, durations,
  * saves, areas, shoves and who a thing is aimed at. The only new part is `at`.
  */
-const lendSource = fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8");
+const triggerSource = fs.readFileSync(path.join(root, "module/triggers.mjs"), "utf8");
 
 check("a slate carries a list of triggers",
   /triggers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*at: oneOf\(CARDRPG\.moments, \{ initial: "equip" \}\),/
@@ -21746,7 +21746,7 @@ const momentCalls = (src, at) =>
   new RegExp(`run(Triggers|Moment)\\([^)]*"${at}"`).test(src);
 check("moments with nothing that fires them",
   Object.keys(CARDRPG.moments)
-    .filter(at => !momentCalls(lendSource, at) && !momentCalls(resolveSource, at)
+    .filter(at => !momentCalls(triggerSource, at) && !momentCalls(resolveSource, at)
       && !momentCalls(combatSource, at))
     .join(", ") || "none", "none");
 /* `move` is deliberately absent: nothing in this system reacts to a figure moving, and the one
@@ -21762,13 +21762,13 @@ check("and no moment for a thing the engine cannot see",
  */
 check("the one dispatcher",
   /export async function runTriggers\(actor, slate, at, \{ targets = \[\] \} = \{\}\)/
-    .test(lendSource) ? "yes" : "no", "yes");
+    .test(triggerSource) ? "yes" : "no", "yes");
 /* **List order is firing order** (ruled), which makes it the order the sheet shows and a GM can
  * drag. Awaited one at a time, because two triggers writing one actor in parallel is a lost
  * update. */
 check("and it fires them in the order they are written",
   /for \(const \[index, trigger\] of \(slate\.system\?\.triggers \?\? \[\]\)\.entries\(\)\) \{\s*\n\s*if \(trigger\?\.at !== at\) continue;/
-    .test(lendSource) ? "yes" : "no", "yes");
+    .test(triggerSource) ? "yes" : "no", "yes");
 /*
  * **`targets` comes from the moment, not from the trigger.** A trigger at `hit` means *the people
  * this hit landed on* and only the caller knows who they were; one at `equip` means *you*. So the
@@ -21784,14 +21784,14 @@ check("and it fires them in the order they are written",
  */
 check("only a slate in play answers a moment",
   /if \(!slateCounts\(slate\)\) continue;\s+fired \+= await runTriggers\(actor, slate, at, context\);/
-    .test(lendSource) ? "yes" : "no", "yes");
+    .test(triggerSource) ? "yes" : "no", "yes");
 check("nobody named is the bearer",
-  /for \(const target of targets\.length \? targets : \[actor\]\)/.test(lendSource) ? "yes" : "no",
+  /for \(const target of targets\.length \? targets : \[actor\]\)/.test(triggerSource) ? "yes" : "no",
   "yes");
 /* The two doors a step already uses, so a trigger's effect is dispatched the way a card's is. */
 check("a step goes through the two doors a card's step uses",
   /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target \}\);/
-    .test(lendSource) ? "yes" : "no", "yes");
+    .test(triggerSource) ? "yes" : "no", "yes");
 
 /*
  * **Charges: how many times, and what gives them back.**  **[RULED 2026-12-02]**
@@ -21829,10 +21829,10 @@ check("and a row with no maximum is not counted at all",
  * Asked before the charge gate, because a row that cannot fire cannot spend.
  */
 check("a sleeping row does not fire",
-  /if \(trigger\.hidden\) continue;/.test(lendSource) ? "yes" : "no", "yes");
+  /if \(trigger\.hidden\) continue;/.test(triggerSource) ? "yes" : "no", "yes");
 check("and asleep is asked before spent",
   /if \(trigger\.hidden\) continue;\s*if \(!hasCharge\(trigger\)\) continue;/
-    .test(noComments(lendSource)) ? "yes" : "no", "yes");
+    .test(noComments(triggerSource)) ? "yes" : "no", "yes");
 
 /*
  * **The gate is on the row, before either payload.**
@@ -21841,20 +21841,20 @@ check("and asleep is asked before spent",
  * different prices and the question is asked once.
  */
 check("a spent row does not fire",
-  /if \(!hasCharge\(trigger\)\) continue;/.test(lendSource) ? "yes" : "no", "yes");
+  /if \(!hasCharge\(trigger\)\) continue;/.test(triggerSource) ? "yes" : "no", "yes");
 /*
  * **And only a lend that happened costs a charge.** `lendOne` answers `null` when it refused -- a
  * second *Strong* on somebody already Strong, dedupe rule 1 -- and charging for a refusal would
  * empty a ring by putting it on and taking it off again.
  */
 check("and a refused lend costs nothing",
-  /if \(await lendOne\(actor, slate, trigger\.give\)\) \{/.test(lendSource) ? "yes" : "no", "yes");
+  /if \(await lendOne\(actor, slate, trigger\.give\)\) \{/.test(triggerSource) ? "yes" : "no", "yes");
 /* One charge for the row, not one per target: a wand that darts everybody it hit spent **one**
  * charge doing it, which is what a maximum on the row means. Read without comments, because the
  * one that says so sits between the two lines that do it. */
 check("one charge for the row rather than one per target",
   /await resolveGearEffect\(actor, \{ step, target \}\);\s*\}\s*\}\s*await spendCharge\(slate, index\);/
-    .test(noComments(lendSource)) ? "yes" : "no", "yes");
+    .test(noComments(triggerSource)) ? "yes" : "no", "yes");
 
 /*
  * **A charge is spent by rewriting the whole list**, because Foundry replaces an `ArrayField`
@@ -21955,13 +21955,13 @@ check("charges go back by hand as well",
  * *Courier's Boots* lent nothing to anybody who already had *Light Feet* -- rule 2 doing two jobs,
  * only one of which was its own.
  */
-const kindsBlock = lendSource.slice(lendSource.indexOf("const KINDS = {"));
+const kindsBlock = triggerSource.slice(triggerSource.indexOf("const KINDS = {"));
 const dedupes = [...kindsBlock.slice(0, kindsBlock.indexOf("\n};")).matchAll(
   /^  (\w+): \{([\s\S]*?)^  \}/gm)].map(([, k, body]) => `${k}:${/dedupe: true/.test(body)}`);
 check("which kinds refuse a duplicate", dedupes.join(" "),
   "feature:true item:true spell:true card:false skill:false condition:true");
 check("and the skip asks the kind rather than every kind",
-  /if \(kind\.dedupe && alreadyHas\(actor, entry\)\) return null;/.test(lendSource) ? "yes" : "no",
+  /if \(kind\.dedupe && alreadyHas\(actor, entry\)\) return null;/.test(triggerSource) ? "yes" : "no",
   "yes");
 
 /*
@@ -22003,36 +22003,37 @@ check("and the grant sum is still derived rather than fired",
  * what it gave is **deleted** rather than unequipped.
  */
 check("provenance is the lender's id",
-  /i\.system\?\.lentBy && i\.system\.lentBy === slate\?\.id/.test(lendSource) ? "yes" : "no", "yes");
+  /i\.system\?\.lentBy && i\.system\.lentBy === slate\?\.id/.test(triggerSource) ? "yes" : "no", "yes");
 check("and the field is declared once for all three slate kinds",
   (itemSource.match(/\.\.\.lentFields\(\)/g) ?? []).length, 3);
 check("what it gave is deleted when it comes off",
-  /await actor\.deleteEmbeddedDocuments\("Item", slates\.map\(i => i\.id\)\);/.test(lendSource)
+  /await actor\.deleteEmbeddedDocuments\("Item", slates\.map\(i => i\.id\)\);/.test(triggerSource)
     ? "yes" : "no", "yes");
 /* A dealt card is a copy sharing its id with a home card the deck has flagged, and **both read
  * `drawn: true`** -- measured -- so a sweep deletes every document with the id rather than trying
  * to tell them apart. */
 check("a lent card is deleted wherever it sits",
   /const card = stack\?\.cards\?\.get\(id\);\s*\n\s*if \(card\) await card\.delete\(\);/
-    .test(lendSource) ? "yes" : "no", "yes");
+    .test(triggerSource) ? "yes" : "no", "yes");
 /* A condition carries its lender in `creatorId` and comes off through `liftCondition`, which is the
  * only door that pulls a temporary fate card back out. */
 check("and a lent condition through the door that takes its card with it",
-  /await liftCondition\(actor, \{ target: actor, key \}\);/.test(lendSource) ? "yes" : "no", "yes");
+  /await liftCondition\(actor, \{ target: actor, key \}\);/.test(triggerSource) ? "yes" : "no", "yes");
 check("the condition branch comes before the builder", (() => {
-  const code = noComments(lendSource);
+  const code = noComments(triggerSource);
   return code.indexOf('if (kind.into === "conditions")') < code.indexOf("kind.make(def")
     ? "yes" : "no";
 })(), "yes");
 
 /*
- * **The cycle is deliberate and this is what holds it down.** `lending.mjs` takes three functions
+ * **The cycle is deliberate and this is what holds it down.** `triggers.mjs` takes three functions
  * from the resolver and the resolver takes `runTriggers` back; every binding is read inside a
  * function body, long after both modules evaluate. Both files are on `LOADS_ANYWHERE`, so the
  * import loop above is the thing that would fail if it did not resolve -- not a world, later.
  */
 check("both halves of the cycle load",
-  LOADS_ANYWHERE.includes("lending") && LOADS_ANYWHERE.includes("resolve") ? "yes" : "no", "yes");
+  LOADS_ANYWHERE.includes("triggers") && LOADS_ANYWHERE.includes("resolve")
+    ? "yes" : "no", "yes");
 
 /* -------------------------------------------- */
 
@@ -22052,12 +22053,12 @@ check("and what each one is", every.map(t =>
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */
-const lending = await import("../module/lending.mjs");
+const triggerMod = await import("../module/triggers.mjs");
 check("triggers at a moment the engine does not fire",
   every.filter(t => !(t.at in CARDRPG.moments)).map(t => `${t.from}/${t.at}`).join(", ") || "none",
   "none");
 check("gives naming something the catalogue has not got",
-  every.filter(t => t.give?.name && !lending.lendableDef(t.give))
+  every.filter(t => t.give?.name && !triggerMod.lendableDef(t.give))
     .map(t => `${t.from} -> ${t.give.name}`).join(", ") || "none", "none");
 check("and steps naming an effect nothing resolves",
   every.filter(t => t.step?.verb && !t.step?.condition

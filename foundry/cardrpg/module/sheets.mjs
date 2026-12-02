@@ -21,7 +21,7 @@ import { spellPrice, priceWords } from "./resolve.mjs";
 /* A recipe runs a challenge, and the two routines that put one on the board are the GM's. See
  * `#onBeginRitual`: the recipe is the one document that knows a ritual's own numbers. */
 import { startChallenge, setCall } from "./checks.mjs";
-import { lendableDef } from "./lending.mjs";
+import { lendableDef } from "./triggers.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;

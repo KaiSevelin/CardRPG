@@ -986,7 +986,7 @@ export function spellKindOf(source) {
  * of the twenty-one `grants.item` names actually lives -- see `GEAR`. Then the plain features,
  * which is the map a character made before 2026-11-15 walked a graph that could not see.
  *
- * Exported because `lending.mjs` needs exactly this question answered and a fifth place to ask it
+ * Exported because `triggers.mjs` needs exactly this question answered and a fifth place to ask it
  * would be a fifth list to forget: the day a name moves between those maps, one lookup moves with
  * it and two do not.
  */

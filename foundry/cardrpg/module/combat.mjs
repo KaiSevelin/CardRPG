@@ -23,7 +23,7 @@ import {
 import {
   resolveWound, DROPPED, resolveDue, clearDue, applyRage, imposeAuras
 } from "./resolve.mjs";
-import { runMoment } from "./lending.mjs";
+import { runMoment } from "./triggers.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 

@@ -326,7 +326,7 @@ export const ITEMS = [
 
   /* ---- two things that lend you something while you wear them --------------
    * The first items in the catalogue that hand over a **document** rather than a number, which is
-   * the whole of why `lending.mjs` exists: `grants` is five integers summed on every read with
+   * the whole of why `triggers.mjs` exists: `grants` is five integers summed on every read with
    * nothing to create, and a feature is an Item embedded in the Actor that has to be made once and
    * given back.
    *
@@ -424,7 +424,7 @@ export const ITEMS = [
    * The other half of lending, and the half with the awkward mechanics. A feature is a child of
    * the Actor; a card is a child of one of **ten stacks the actor merely points at**, it moves
    * between them every turn, and a dealt card is a **copy** sharing its id with a home card the
-   * deck has flagged `drawn`. `lending.mjs` sweeps every stack and hands what it finds to
+   * deck has flagged `drawn`. `triggers.mjs` sweeps every stack and hands what it finds to
    * `removeCard`, which is the function that already knew all of that.
    *
    * **What each one lends was chosen to be something a character does not already have.** Rule 2

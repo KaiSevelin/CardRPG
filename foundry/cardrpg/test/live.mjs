@@ -5033,7 +5033,7 @@ async function probes(page) {
     return page.evaluate(async () => {
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
       const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
-      const { runTriggers } = await import("/systems/cardrpg/module/lending.mjs");
+      const { runTriggers } = await import("/systems/cardrpg/module/triggers.mjs");
       const { rechargeTriggers } = await import("/systems/cardrpg/module/charges.mjs");
       const { hero } = LIVE;
 

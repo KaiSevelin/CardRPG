@@ -1,18 +1,26 @@
 /**
  * **When this happens, do that: the triggers a slate carries.**  [BUILT 2026-12-02]
  *
- * **The file is still called `lending.mjs` and that name is now too small for it.** It was written
- * for one moment -- a slate coming into play and going out of it -- and the shape turned out to be
- * general: four fields on the item schema were saying *at this moment, do this, to these people* in
- * four dialects, and `shot` and `rider` were saying it twice over for an arrow and a sword. The
- * rename is a separate commit, after the last of those four is gone; doing it in the same breath as
- * introducing the runner would be churn wrapped around a mechanism.
+ * **This was `lending.mjs`, and the name was one of the four things the file does.** It was written
+ * for a single moment -- a slate coming into play and going out of it -- and the shape turned out
+ * to be general: four fields on the item schema were each saying *at this moment, do this, to
+ * these people* in a dialect of its own, with `shot` and `rider` saying it twice over for an arrow
+ * and a sword. Lending is what one of the two payloads *is*, not what the file is about, so the
+ * name moved up to the subject. The rename waited until the last dialect had folded in, because
+ * renaming a file in the same breath as changing what it does is churn wrapped round a mechanism.
  *
  * **What a trigger is made of is not new.** `give` is the old `lends` entry unchanged, and `step`
  * is `stepField` -- the vocabulary every card in the game is written in, which already knows about
  * conditions, saves, areas, durations and who a thing is aimed at. The only new part is `at`.
  *
  * **List order is firing order**, so what a GM can see and drag is what happens.
+ *
+ * **What is in here, in the order the file runs it.** The two refusals a slate can make, because
+ * they guard the same two moments; the runner, `runMoment` and `runTriggers`; the lending half,
+ * which is the `give` payload and the only one of the two with a half that has to be undone; and
+ * the hooks that fire `equip` and `unequip`. Charges are **not** here: they are counted in
+ * `charges.mjs`, which imports nothing, because the two boundaries that give them back are reached
+ * from places that must not reach this file.
  *
  * -------------------------------------------------------------------------------------------------
  *
@@ -486,7 +494,7 @@ function refuse(item, what, message) {
  *
  * `deleteItem` as well, because a ring that is destroyed has also come off.
  */
-export function registerLendingHooks() {
+export function registerTriggerHooks() {
   /* Refusals first, and synchronous, because a `pre*` hook's return value is the answer. */
   Hooks.on("preUpdateItem", (item, changed) => {
     if (changed?.system?.equipped !== false) return true;

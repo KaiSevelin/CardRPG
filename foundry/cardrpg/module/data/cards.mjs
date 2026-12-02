@@ -484,7 +484,7 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
        *
        * The same field the three slate kinds carry and the same word, because it is the same
        * question: *did something else put you here, and is that thing still in play.* A staff that
-       * lends a Cast card has to be able to take it back, and `lending.mjs` finds it by sweeping
+       * lends a Cast card has to be able to take it back, and `triggers.mjs` finds it by sweeping
        * every stack for this id -- the shape `liftInjury` uses for the Wound cards an injury dealt.
        *
        * Not `source`, which these models do not have and which already means two other things in

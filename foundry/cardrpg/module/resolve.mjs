@@ -28,7 +28,7 @@ import { slateCounts } from "./grants.mjs";
 /*
  * **The trigger runner, and this is a deliberate import cycle.**  [BUILT 2026-12-02]
  *
- * `lending.mjs` takes `resolveCondition`, `liftCondition` and `resolveGearEffect` from this file,
+ * `triggers.mjs` takes `resolveCondition`, `liftCondition` and `resolveGearEffect` from this file,
  * and this file takes `runTriggers` from it. Said plainly because the alternative was to pretend
  * otherwise: the two halves of a trigger genuinely live on both sides -- a document is lending's
  * business and a condition is the resolver's -- and every binding is read **inside a function
@@ -39,7 +39,7 @@ import { slateCounts } from "./grants.mjs";
  * be found in a world. The dependency rule this project writes down is about the **decks** layer
  * not reaching back into the resolver, and that one is untouched.
  */
-import { runMoment, runTriggers } from "./lending.mjs";
+import { runMoment, runTriggers } from "./triggers.mjs";
 import { squaresBetween, isAdjacent } from "./board.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus } from "./data/fields.mjs";

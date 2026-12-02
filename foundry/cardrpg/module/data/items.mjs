@@ -67,7 +67,7 @@ function groupField() {
  * One field, declared once and spread into all three slate kinds, because a ring can lend a
  * feature, a sword can lend an item and a staff can lend a spell -- and the thing that has to be
  * answered is always the same: *did something else make you, and is that thing still in play.*
- * `lending.mjs` is the only writer and the only reader.
+ * `triggers.mjs` is the only writer and the only reader.
  *
  * It holds the lending slate's **id** rather than its name, which is the difference between *the
  * ring on this finger lent this* and *some ring somewhere did*. A character wearing two rings of
@@ -654,7 +654,7 @@ export class ItemSlateData extends SlateData {
        * and telling them apart would need a mechanism that does not exist yet rather than a second
        * boolean that reads as if it did.
        *
-       * Refused at the document, in `lending.mjs`, because `system.equipped` is written from four
+       * Refused at the document, in `triggers.mjs`, because `system.equipped` is written from four
        * places and a macro can delete from a fifth.
        */
       noUnequip: new fields.BooleanField({ required: false, initial: false }),
