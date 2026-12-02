@@ -5169,6 +5169,89 @@ async function probes(page) {
    * readable: every row carries `{ max: 9, per: "" }`, so `spent` is a firing count and the step
    * is only there to make the row a row. What is under test is the call site.
    */
+  /*
+   * **An arrow that carries something, fired for real.**  **[BUILT 2026-12-02]**
+   *
+   * There was no live probe for this at all, which is worth recording: the field an arrow's
+   * condition lived in was declared, validated, content-expressible and read by one branch, and
+   * the thing that caught a whole class of it not working was a reading rather than a run. Now
+   * that an arrow's landing half is a trigger row like a sword's, it gets a run.
+   */
+  await probe("an arrow lands what it carries, and is spent either way", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Archer");
+      const foe = await clean("Probe Quarry");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const make = async name => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+
+      const bow = await make("Crossbow");
+      await bow.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await wait(400);
+
+      /* What the documents say, before anything is fired. */
+      const sample = await make("Frost-dipped Bolt");
+      const suits = sample.system.suits(bow);
+      const row = (sample.system.triggers ?? [])
+        .map(t => `${t.at}:${t.step.condition}/${t.step.duration}/${t.step.intensity}`).join(" ");
+      /* The four and only the four: a step left here would be two dozen fields that look
+       * authorable and do nothing. */
+      const shotKeys = Object.keys(sample.system.shot).join(" ");
+      const bodkin = await make("Bodkin Points");
+      const pierce = bodkin.system.shot.ignores;
+
+      /*
+       * Fired until one lands, because a miss carries nothing and the draw is the draw. A fresh
+       * bolt each time: core-rules 4 spends the piece whether it hits or not, and this probe
+       * checks that as well -- the document is gone after every shot.
+       */
+      let landed = false;
+      let kept = 0;
+      for (let i = 0; i < 10 && !landed; i++) {
+        const bolt = await make("Frost-dipped Bolt");
+        const out = await r.resolveAttack(who,
+          { verb: "strike", item: bow, ammo: bolt, targets: [foe] });
+        await wait(350);
+        if (who.items.get(bolt.id)) kept++;
+        if (!out) break;
+        if (!out.missed) landed = true;
+      }
+      const frozen = (foe.system.conditions ?? []).map(c => c.key).includes("frozen");
+
+      await who.delete();
+      await foe.delete();
+      return [
+        ["the bolt suits the crossbow", suits, true],
+        ["and says what it lands, as a row", row, "hit:frozen/1/1"],
+        ["while the shot is the four numbers alone", shotKeys, "mod area areaKind ignores"],
+        ["and a bodkin still carries its pierce", pierce, 2],
+        ["a shot that lands freezes what it hit", landed && frozen, true],
+        ["and every piece fired is spent", kept, 0]
+      ];
+    });
+  });
+
   await probe("a swing, a cast, a check and a night are all moments", async () => {
     return page.evaluate(async () => {
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");

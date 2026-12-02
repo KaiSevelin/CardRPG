@@ -20,12 +20,17 @@
     "ammoFor": [
       "bow"
     ],
-    "shot": {
-      "condition": "dazed",
-      "duration": 1,
-      "resist": "presence",
-      "dc": 5
-    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "dazed",
+          "duration": 1,
+          "resist": "presence",
+          "dc": 5
+        }
+      }
+    ],
     "blurb": "Bored through so the air goes through it wrong.",
     "text": "Bow. Dazed (1), resist Presence 5."
   }

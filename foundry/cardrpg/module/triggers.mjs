@@ -413,6 +413,12 @@ export async function runMoment(actor, at, context = {}) {
  *
  * **In list order**, awaited one at a time. Two triggers writing the same actor in parallel is a
  * lost update, and the order a GM dragged them into is the order they asked for.
+ *
+ * **`slate` may be a copy rather than a document**, and one caller hands over exactly that: a
+ * piece of ammunition is spent *before* anything it does (core-rules 4: gone whether the shot
+ * lands or misses), so `resolveAttack` runs the arrow's rows off the same copy it gives the chat
+ * card. Everything read here is data; the only thing that writes is `spendCharge`, and it answers
+ * false to anything with no `update` -- which is the honest result for a thing that is gone.
  */
 export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
   if (!actor || !slate) return 0;

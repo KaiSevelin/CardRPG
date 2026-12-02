@@ -56,6 +56,38 @@ function chargeField() {
   });
 }
 
+/**
+ * **What a piece of ammunition adds to the swing**, which is the half of a shot that is not a
+ * trigger.  **[BUILT 2026-12-02]**
+ *
+ * `shot` was a whole `stepField`, and that was right while the landing half lived here: a card's
+ * half and a piece of ammunition are the same shape, so the resolver already knew how to land
+ * what an arrow carried. What changed is that the landing half is a **trigger row at `hit`** now,
+ * written exactly the way a sword's rider is -- and it had been dispatched here by a
+ * hand-written copy of the trigger runner's own three lines.
+ *
+ * **These four are genuinely not that, which is why they stay a field.** They are read *before
+ * the swing resolves* and they apply **on a miss**: an area shot still covers its squares and a
+ * bodkin's pierce is part of the attack rather than something that happens after one. That is the
+ * same line `attack` and `hit` are two moments over.
+ *
+ * **Four and not thirty-one, and the reason is a trap rather than tidiness.** A full step left
+ * here would put two dozen fields on an ammunition sheet that look authorable and do nothing,
+ * because after the split nothing reads them.
+ *
+ * `mod` stays although none of the thirteen pieces sets one: it has two readers in the engine --
+ * the attack total and the shot's own chat card -- which is what tells it apart from the fields
+ * this project retires for having none. A `+1` arrow is the first thing anybody will write.
+ */
+function shotField() {
+  return new fields.SchemaField({
+    mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
+    area: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    areaKind: pick(["blast", "aimed"]),
+    ignores: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null })
+  });
+}
+
 /** Bonus group, present only on a slate that grants a numeric bonus (core-rules 5). */
 function groupField() {
   return pick(CARDRPG.bonusGroups);
@@ -565,21 +597,27 @@ export class ItemSlateData extends SlateData {
       consumed: new fields.BooleanField({ initial: false }),
 
       /*
-       * Ammunition: which weapons this piece suits, what it adds to the shot, and the one thing
+       * Ammunition: which weapons this piece suits, what it adds to the swing, and the one thing
        * it does that no step can say.
        *
        * `ammoFor` is non-empty on exactly the thirteen pieces and empty everywhere else, so it is
        * also the test for "is this ammunition" that does not go through the back-face `kind`.
        *
-       * `shot` is a STEP, which is the whole reason this needed so little: a card's half and a
-       * piece of ammunition are the same shape, so nine of the thirteen are a condition the card
-       * did not print and the resolver already knew how to land. It rides the Strike and costs no
-       * half of its own -- a magic arrow that cost an action would never be worth firing.
+       * **What an arrow does when it lands is a trigger row**, the same as a sword's rider, which
+       * is why `shot` is four numbers rather than a step -- see `shotField`. It rides the Strike
+       * and costs no half of its own: a magic arrow that cost an action would never be worth
+       * firing.
+       *
+       * `shotEffect` is the one thing that is neither. Four pieces deliver a potion, ignore cover,
+       * pull the shooter or see the invisible -- engine behaviours that change *how the attack
+       * works*, resolved by a switch before and during the swing. Making them steps would mean
+       * inventing four one-off verbs, which is the opposite of what folding the dialects together
+       * was for.
        */
       ammoFor: new fields.SetField(
         oneOf(CARDRPG.ammoKinds)
       ),
-      shot: stepField(),
+      shot: shotField(),
       shotEffect: pick(CARDRPG.shotEffects),
 
       /*

@@ -1413,8 +1413,8 @@ export async function liftCondition(actor, { target, key }) {
  * stripped the armour off the very hit that found the gap: the card both gave up its doubling and
  * collected the whole benefit immediately, on one target, once. That made the crit deck the only
  * thing in the game that applied a condition before its own damage -- the tray applies a step's
- * `condition` after `resolveAttack` returns, and ammunition's `shot.condition` lands at the bottom
- * of it -- so this was an exception nobody had argued for.
+ * `condition` after `resolveAttack` returns, and an arrow's row at `hit` lands at the bottom of it
+ * -- so this was an exception nobody had argued for.
  *
  * Landing it afterwards makes the condition faces a **trade** instead of a discount: give up the
  * double now, and the next attack on that target meets no armour. That only became worth drawing
@@ -2306,7 +2306,8 @@ export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
  * deck: `resolveAttack`'s rider block read `shot.condition` and nothing else, so **an arrow with a
  * tainting step did nothing at all** -- the field was declared, the content could express it, and
  * the one path that fires on a hit did not look. Moving it here gives the tray one fewer branch
- * and gives a hit three effects instead of two.
+ * and gives a hit three effects instead of two. (That block is gone now: an arrow's step is a
+ * trigger row, and the runner has always dispatched both doors.)
  *
  * `fast` is read off the step's prose, which is where the two doses are written: *fast* means the
  * card goes into the hand rather than the discard, so it costs the turn you are in rather than the
@@ -4563,6 +4564,22 @@ export async function resolveAttack(actor, {
   const nocked = ammo
     ? { name: ammo.name, line: ammo.system.shotLine, effect, missed, mod: shot?.mod ?? 0 }
     : null;
+  /*
+   * **And its trigger rows, copied off with everything else.**  **[BUILT 2026-12-02]**
+   *
+   * The piece is spent *before* anything it does, for the reason the note above gives -- so by the
+   * time its rows land the document is **gone**, and handing `runTriggers` a deleted document
+   * would be leaning on a ghost that happens to still be in memory. This is the same copy the
+   * chat card gets, two fields wider: `system` so the runner can read the rows, and `id` so a
+   * condition can still say which piece put it there.
+   *
+   * **Charges on a spent piece are a no-op, and that is the right answer.** The stand-in has no
+   * `update`, and `spendCharge` refuses anything it cannot write: you do not count charges on an
+   * arrow, you count arrows.
+   */
+  const spentPiece = ammo
+    ? { id: ammo.id, name: ammo.name, system: ammo.toObject().system }
+    : null;
   if (ammo) await ammo.delete();
 
   /*
@@ -4584,14 +4601,16 @@ export async function resolveAttack(actor, {
   /*
    * **What the hit carries besides its number.**  **[BUILT 2026-12-02]**
    *
-   * Two sources and they are the two halves of an attack: the **weapon's** own `rider` and the
-   * **ammunition's** `shot`. A sword that taints and an arrow that taints are the same rule read
-   * off two documents, so they go through one loop rather than one `if` apiece.
+   * Two documents and they are the two halves of an attack: the **weapon** and the **ammunition**.
+   * A sword that taints and an arrow that taints are the same rule read off two slates, and since
+   * 2026-12-02 they are written the same way too -- **one trigger row at `hit`** apiece -- so
+   * both go through the one runner.
    *
-   * **And a rider may be an effect and not only a condition**, which is the half that was missing.
-   * This block tested `shot.condition` alone, so an arrow carrying `verb: "tainting"` was a
-   * declared, validated, content-expressible step that nothing on the hit path ever looked at.
-   * `resolveGearEffect` is the one mapping for the non-condition effects and now has three.
+   * **This block used to hold a copy of that runner**, three lines reading `shot.condition` and
+   * `shot.verb` and dispatching to the same two doors `runTriggers` dispatches to. The copy was
+   * what made `shot` a whole `stepField` while four of its fields were the only ones the attack
+   * itself read; splitting those out left the copy with nothing to do. `shotField` carries the
+   * numbers, and they are read far above, before any of this.
    *
    * After the damage, which is the ordering rule the crit deck's riders are held to for its
    * reason: a condition that landed first would be resolved against armour the target no longer
@@ -4611,12 +4630,10 @@ export async function resolveAttack(actor, {
    */
   if (!missed) {
     if (item) await runTriggers(actor, item, "hit", { targets });
-    if (shot?.condition || shot?.verb) {
-      for (const target of targets) {
-        if (shot.condition) await resolveCondition(actor, { step: shot, target });
-        else await resolveGearEffect(actor, { step: shot, target });
-      }
-    }
+    /* Called with the copy rather than swept for, on two counts: a nocked arrow is **not
+     * equipped**, so `runMoment` would pass it over -- `slateCounts` doing its job -- and by now
+     * the piece is spent, so the copy is the only one of it left. */
+    if (spentPiece) await runTriggers(actor, spentPiece, "hit", { targets });
   }
 
   /*
@@ -4631,6 +4648,15 @@ export async function resolveAttack(actor, {
    * row aims back the way the blow came.
    */
   await runMoment(actor, "attack", { targets });
+  /*
+   * **And the arrow at `attack` as well as at `hit`**, for the reason it needs both: every other
+   * slate in the game answers a moment through `runMoment`, which sweeps what you are wearing, so
+   * a GM writing `at: "attack"` on a piece of ammunition would otherwise get a row that validates,
+   * saves, shows on the sheet and never fires. The two swing moments are the two an arrow can be
+   * at; a row at `equip` on an arrow is still a no-op, and that one is honest -- an arrow is never
+   * worn, and the moment select has no way to know which slate it is on.
+   */
+  if (spentPiece) await runTriggers(actor, spentPiece, "attack", { targets });
   for (const target of targets) await runMoment(target, "defend", { targets: [actor] });
 
   /*

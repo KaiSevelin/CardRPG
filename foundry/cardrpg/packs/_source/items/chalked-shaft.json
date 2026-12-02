@@ -21,10 +21,15 @@
       "bow",
       "crossbow"
     ],
-    "shot": {
-      "condition": "marked",
-      "duration": 1
-    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "marked",
+          "duration": 1
+        }
+      }
+    ],
     "blurb": "It leaves a smear that everyone can see and nobody can wipe off.",
     "text": "Bow or crossbow. The target is Marked (1). No save."
   }

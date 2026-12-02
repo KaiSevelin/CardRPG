@@ -2126,26 +2126,52 @@ for (const piece of ammo) {
 check("pieces whose text and field disagree", saidDrift.length ? saidDrift.join("; ") : "none", "none");
 
 /*
- * Nine of the thirteen are a step and four are a hook, and nothing is both or neither.
+ * **Two change the swing, seven land something, four are a hook, and nothing is two of those.**
+ * **[FIXED 2026-12-02]**
  *
- * `shot` being a step is why this cost so little: a card's half and a piece of ammunition are the
- * same shape, so the condition a Frost-dipped Bolt lands is landed by the code that already lands
- * every condition a card prints. The four that are not a step each do something no step can say.
+ * This counted *nine as a step*, which was the shape before `shot` was split: the condition a
+ * Frost-dipped Bolt lands and a Bodkin's pierce were the same field, because `shot` was a whole
+ * `stepField` and the hit path held a copy of the trigger runner to dispatch it.
+ *
+ * They are two different questions -- **what the swing is worth** and **what happens where it
+ * lands** -- and the content says so plainly: of thirteen pieces, two are numbers only, seven are
+ * a condition only, four are a hook only, **none uses both halves**, and `mod` is used by nobody
+ * at all. So the numbers stayed a field, read before the swing resolves and applying on a miss,
+ * and the landing half became a trigger row at `hit`, written the way a sword's rider is.
  */
-const isStep = a => !!(a.shot && (a.shot.condition || a.shot.ignores || a.shot.area || a.shot.mod));
-check("pieces that are a step", ammo.filter(isStep).length, 9);
+const numbers = a => !!(a.shot && (a.shot.ignores || a.shot.area || a.shot.mod));
+const lands = a => (a.triggers ?? [])
+  .some(t => t.at === "hit" && (t.step?.condition || t.step?.verb));
+check("pieces that change the swing", ammo.filter(numbers).length, 2);
+check("pieces that land something", ammo.filter(lands).length, 7);
 check("pieces that are a hook", ammo.filter(a => a.shotEffect).length, 4);
-const inert = ammo.filter(a => !isStep(a) && !a.shotEffect).map(a => a.name);
+const inert = ammo.filter(a => !numbers(a) && !lands(a) && !a.shotEffect).map(a => a.name);
 check("pieces that do nothing at all", inert.length ? inert.join(", ") : "none", "none");
-const doubled = ammo.filter(a => isStep(a) && a.shotEffect).map(a => a.name);
-check("pieces that are both", doubled.length ? doubled.join(", ") : "none", "none");
+const doubled = ammo
+  .filter(a => [numbers(a), lands(a), !!a.shotEffect].filter(Boolean).length > 1)
+  .map(a => a.name);
+check("pieces that are more than one of those", doubled.length ? doubled.join(", ") : "none",
+  "none");
+/*
+ * **And nothing is left behind in the half that moved.** A `condition` on `shot` is not a schema
+ * error any more -- `shotField` simply has no such key, so the document drops it on load without
+ * a word. Content is a plain object and keeps whatever is written in it, which makes this the one
+ * place the leftover could be seen at all.
+ */
+check("pieces still carrying a condition on the shot",
+  ammo.filter(a => a.shot?.condition).map(a => a.name).join(", ") || "none", "none");
 
 // A condition it hands out has to be a condition the game has.
-const badCondition = ammo
-  .filter(a => a.shot?.condition && !configSource.includes("\n  " + a.shot.condition + ": {"))
-  .map(a => `${a.name}: ${a.shot.condition}`);
+const landedConditions = ammo.flatMap(a => (a.triggers ?? [])
+  .filter(t => t.step?.condition).map(t => ({ name: a.name, condition: t.step.condition })));
+const badCondition = landedConditions
+  .filter(c => !configSource.includes("\n  " + c.condition + ": {"))
+  .map(c => `${c.name}: ${c.condition}`);
 check("pieces landing a condition that does not exist",
   badCondition.length ? badCondition.join(", ") : "none", "none");
+/* Seven rows, one apiece: a piece of ammunition that landed two conditions would be two cards'
+ * worth of card on a thing that costs no half of a turn. */
+check("and each one lands exactly one thing", landedConditions.length, 7);
 
 // The one piece that is a number rather than a condition, held to its own prose as above.
 const shotPiercers = ammo.filter(a => /ignores \d+ armor/i.test(a.text ?? ""));
@@ -22050,10 +22076,43 @@ check("and the skip asks the kind rather than every kind",
 check("a hit runs the weapon's triggers against everything it hit",
   /if \(item\) await runTriggers\(actor, item, "hit", \{ targets \}\);/.test(resolveSource)
     ? "yes" : "no", "yes");
-/* Ammunition keeps `shot`, because a shot carries numbers the attack reads as well as an effect --
- * `mod`, `area`, `ignores` -- and splitting those is its own job. */
-check("and ammunition still carries its own shot",
-  /shot: stepField\(\),/.test(itemSource) ? "yes" : "no", "yes");
+/*
+ * **And an arrow's rows run on the same two lines the weapon's do.**  **[BUILT 2026-12-02]**
+ *
+ * Called with the document rather than swept for, because a nocked arrow is **not equipped** --
+ * `runMoment` passes it over, which is `slateCounts` doing its job, and the caller is the one
+ * thing that knows an arrow was fired.
+ */
+check("and a hit runs the arrow's too",
+  /if \(spentPiece\) await runTriggers\(actor, spentPiece, "hit", \{ targets \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **Off the copy and not the document**, because the piece is spent before anything it does
+ * (core-rules 4) -- so by the time its rows land there is no document left, and the old code read
+ * `shot` into a local for exactly this reason. The copy carries `id` so a condition can still say
+ * which piece put it there, which degrades the way it should: a spent arrow is in no combatant's
+ * hands, so `combat.mjs` ticks its condition on the victim's own turn, which is what a blank
+ * creator did before the split.
+ */
+check("and the copy is what carries the rows",
+  /const spentPiece = ammo\s*\n\s*\? \{ id: ammo\.id, name: ammo\.name, system: ammo\.toObject\(\)\.system \}/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and it is made before the piece is spent",
+  inOrder(resolveSource, ["const spentPiece = ammo", "if (ammo) await ammo.delete();"]),
+  "in order");
+/* At `attack` as well, or a GM writing that moment on a piece of ammunition would get a row that
+ * validates, saves, shows on the sheet and never fires. */
+check("and so does a swing that missed",
+  /if \(spentPiece\) await runTriggers\(actor, spentPiece, "attack", \{ targets \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* What `shot` keeps is the four the swing itself reads, and nothing else: a full step would leave
+ * two dozen fields on an ammunition sheet that look authorable and do nothing. */
+check("and ammunition's shot is the numbers alone",
+  /shot: shotField\(\),/.test(itemSource) ? "yes" : "no", "yes");
+check("which are the four the attack reads",
+  (classBody("ItemSlateData").src.match(/function shotField\(\) \{[\s\S]*?\n\}/)?.[0] ?? "")
+    .match(/^\s{4}(\w+):/gm)?.map(m => m.trim().replace(":", "")).join(" "),
+  "mod area areaKind ignores");
 /* Using it sets off its triggers BEFORE it is spent, or a consumable's trigger never runs. */
 check("a consumable fires before it is destroyed",
   /await runTriggers\(actor, item, "use", \{ targets: \[target\] \}\);\s*\n\s*\n\s*if \(item\.system\.consumed\) await item\.delete\(\);/
@@ -22116,17 +22175,24 @@ check("both halves of the cycle load",
 
 /* The content, on the one shape. */
 const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
-/* The artifact is among them now, which is the fold: its two sleeping powers are two rows. */
+/*
+ * The artifact is among them, which was the fold, and so are **seven pieces of ammunition**, which
+ * was the split: an arrow that lands a condition and a sword that lands one are now the same
+ * sentence on two slates.
+ */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   "Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Rotted Edge, "
-  + "Staff of the Spoken Word, Courier's Boots, The Questioning Sword, "
-  + "Sword of the Closed Hand");
+  + "Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Blunt Head, "
+  + "Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, "
+  + "Frost-dipped Bolt, Sword of the Closed Hand");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 check("and what each one is", every.map(t =>
-  `${t.at}:${t.give?.name ?? t.step?.verb ?? t.name ?? "?"}`).join(" "),
+  `${t.at}:${t.give?.name ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
   "equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
   + "equip:What the Notches Count hit:tainting equip:Scorch "
-  + "equip:The Long Formula equip:Light Feet equip:The Long Study equip:cursed");
+  + "equip:The Long Formula equip:Light Feet equip:The Long Study "
+  + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "
+  + "equip:cursed");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */

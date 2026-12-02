@@ -20,12 +20,17 @@
     "ammoFor": [
       "crossbow"
     ],
-    "shot": {
-      "condition": "grappled",
-      "duration": 1,
-      "resist": "might",
-      "dc": 5
-    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "grappled",
+          "duration": 1,
+          "resist": "might",
+          "dc": 5
+        }
+      }
+    ],
     "blurb": "A folded net on a blunt head. It opens in the air.",
     "text": "Crossbow. Grappled (1), resist Might 5."
   }

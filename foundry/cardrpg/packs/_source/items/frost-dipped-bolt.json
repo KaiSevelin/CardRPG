@@ -20,11 +20,16 @@
     "ammoFor": [
       "crossbow"
     ],
-    "shot": {
-      "condition": "frozen",
-      "duration": 1,
-      "intensity": 1
-    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "frozen",
+          "duration": 1,
+          "intensity": 1
+        }
+      }
+    ],
     "blurb": "Cold enough that the quiver frosts around it.",
     "text": "Crossbow. Frozen 1 (1)."
   }

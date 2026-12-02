@@ -943,7 +943,7 @@ export const ITEMS = [
     name: "Blunt Head", slot: "belt", tags: ["consumable"],
     weight: 0, value: 20, kind: "Ammunition", consumed: true,
     ammoFor: ["bow", "crossbow"],
-    shot: { condition: "offBalance", duration: 1 },
+    triggers: [{ at: "hit", step: { condition: "offBalance", duration: 1 } }],
     blurb: "No point at all, which is the point.",
     text: "Bow or crossbow. The target is Off-Balance (1). No save."
   },
@@ -969,7 +969,8 @@ export const ITEMS = [
     name: "Screaming Shaft", slot: "belt", tags: ["consumable"],
     weight: 0, value: 35, kind: "Ammunition", consumed: true,
     ammoFor: ["bow"],
-    shot: { condition: "dazed", duration: 1, resist: "presence", dc: 5 },
+    triggers: [{ at: "hit",
+      step: { condition: "dazed", duration: 1, resist: "presence", dc: 5 } }],
     blurb: "Bored through so the air goes through it wrong.",
     text: "Bow. Dazed (1), resist Presence 5."
   },
@@ -977,7 +978,7 @@ export const ITEMS = [
     name: "Chalked Shaft", slot: "belt", tags: ["consumable"],
     weight: 0, value: 40, kind: "Ammunition", consumed: true,
     ammoFor: ["bow", "crossbow"],
-    shot: { condition: "marked", duration: 1 },
+    triggers: [{ at: "hit", step: { condition: "marked", duration: 1 } }],
     blurb: "It leaves a smear that everyone can see and nobody can wipe off.",
     text: "Bow or crossbow. The target is Marked (1). No save."
   },
@@ -993,7 +994,7 @@ export const ITEMS = [
     name: "Oil-wrapped Shaft", slot: "belt", tags: ["consumable"],
     weight: 0, value: 45, kind: "Ammunition", consumed: true,
     ammoFor: ["bow", "crossbow"],
-    shot: { condition: "burning", duration: 2, intensity: 1 },
+    triggers: [{ at: "hit", step: { condition: "burning", duration: 2, intensity: 1 } }],
     blurb: "Tow and pitch below the head. Lit from the match in your teeth.",
     text: "Bow or crossbow. Burning 1 (2)."
   },
@@ -1001,7 +1002,8 @@ export const ITEMS = [
     name: "Net Bolt", slot: "belt", tags: ["consumable"],
     weight: 0, value: 50, kind: "Ammunition", consumed: true,
     ammoFor: ["crossbow"],
-    shot: { condition: "grappled", duration: 1, resist: "might", dc: 5 },
+    triggers: [{ at: "hit",
+      step: { condition: "grappled", duration: 1, resist: "might", dc: 5 } }],
     blurb: "A folded net on a blunt head. It opens in the air.",
     text: "Crossbow. Grappled (1), resist Might 5."
   },
@@ -1009,7 +1011,7 @@ export const ITEMS = [
     name: "Whistling Shaft", slot: "belt", tags: ["consumable"],
     weight: 0, value: 55, kind: "Ammunition", consumed: true,
     ammoFor: ["bow"],
-    shot: { condition: "compelled", duration: 1 },
+    triggers: [{ at: "hit", step: { condition: "compelled", duration: 1 } }],
     blurb: "Whoever it passes becomes very interested in who sent it.",
     text: "Bow. The target is Compelled (1) -- at you."
   },
@@ -1017,7 +1019,7 @@ export const ITEMS = [
     name: "Frost-dipped Bolt", slot: "belt", tags: ["consumable"],
     weight: 0, value: 60, kind: "Ammunition", consumed: true,
     ammoFor: ["crossbow"],
-    shot: { condition: "frozen", duration: 1, intensity: 1 },
+    triggers: [{ at: "hit", step: { condition: "frozen", duration: 1, intensity: 1 } }],
     blurb: "Cold enough that the quiver frosts around it.",
     text: "Crossbow. Frozen 1 (1)."
   },

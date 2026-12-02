@@ -20,10 +20,15 @@
     "ammoFor": [
       "bow"
     ],
-    "shot": {
-      "condition": "compelled",
-      "duration": 1
-    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "compelled",
+          "duration": 1
+        }
+      }
+    ],
     "blurb": "Whoever it passes becomes very interested in who sent it.",
     "text": "Bow. The target is Compelled (1) -- at you."
   }
