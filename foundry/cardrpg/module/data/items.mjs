@@ -598,6 +598,31 @@ export class ItemSlateData extends SlateData {
       bonus: bonusField({ skill: true, ranged: true, tool: true }),
 
       /*
+       * **What else is in it, and whether the table knows yet.**  **[BUILT 2026-12-02]**
+       *
+       * An artifact that turns out to do more than it said is a thing a GM hands over and then
+       * *reveals*, one piece at a time, and until now there was nowhere to keep the pieces: the
+       * unrevealed ones lived in the GM's notes and the revealed ones got typed into `text`.
+       *
+       * **`identified` and `powers` are two different secrets and that is why both exist.**
+       * `identified` is *you do not know what this is* -- one switch over the whole item, and
+       * flicking it tells the table everything at once. A power is *this is more than you thought*:
+       * an item can be perfectly well identified, used for twenty sessions, and still have one of
+       * these waiting.
+       *
+       * **Prose, on purpose.** What a power *does* is the GM's to adjudicate, the same way a
+       * ward's protection and a relic's obligation are, because the alternative is pricing a
+       * mechanical effect nobody has simulated. What the engine owns is the half it can be trusted
+       * with: **who can see it, and when.** `shownPowers` is that rule and `#onTogglePower`
+       * announces the moment, because a secret revealed silently is a secret the table misses.
+       */
+      powers: new fields.ArrayField(new fields.SchemaField({
+        name: new fields.StringField({ required: true, blank: false }),
+        text: new fields.StringField({ required: false, blank: true, initial: "" }),
+        on: new fields.BooleanField({ required: false, initial: false })
+      })),
+
+      /*
        * **Two things a slate can refuse.**  **[BUILT 2026-12-02]**
        *
        * equipment.md 11.4 has six cursed items whose curses are prose and whose *Lifted by* lines
@@ -761,6 +786,27 @@ export class ItemSlateData extends SlateData {
   get tableName() {
     if (this.identified) return this.parent?.name ?? "";
     return this.unidentifiedName || "something you cannot place";
+  }
+
+  /**
+   * **The powers the person looking is allowed to see.**  **[BUILT 2026-12-02]**
+   *
+   * The whole of what the engine owns about a power. A **GM sees all of them**, switched on or off,
+   * because they are the one who decides when each lands. A player sees **only the ones that are
+   * on**, which is what makes an unrevealed power a secret rather than a spoiler sitting on their
+   * own sheet.
+   *
+   * **And an unidentified item shows none of them at all.** A row reading *a plain silver ring*
+   * with two named powers underneath has told the table it is an artifact, which is most of what
+   * `identified` is for. `secret` already draws that line for the name, the printed rule and the
+   * price; a power is on the far side of it too.
+   *
+   * Derived per client, like `shownName`, because each browser answers for the user sitting at it.
+   */
+  get shownPowers() {
+    if (this.secret) return [];
+    const all = this.powers ?? [];
+    return game.user?.isGM ? [...all] : all.filter(p => p.on);
   }
 
   /**

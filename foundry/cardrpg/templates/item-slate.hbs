@@ -153,6 +153,44 @@
         enemies and should cost more &mdash; don't make it common.</p>
     </section>
 
+    {{!-- What else is in it. A GM sees every row with its switch; a player sees only the ones that
+          are on, and nothing at all while the item is unidentified. `shownPowers` is that rule. --}}
+    {{#if powers}}
+      <section class="cr-block cr-powers">
+        <h3>Powers</h3>
+        <ul class="cr-powers__list">
+          {{#each powers as |power|}}
+            <li class="cr-powers__row{{#unless power.on}} cr-powers__row--asleep{{/unless}}">
+              <span class="cr-powers__name">{{power.name}}</span>
+              {{#if ../isGM}}
+                <input type="text" name="system.powers.{{power.index}}.text"
+                       value="{{power.text}}" placeholder="What it does, for you to adjudicate.">
+                <button type="button" data-action="togglePower" data-index="{{power.index}}"
+                        data-tooltip="{{#if power.on}}Put it back to sleep. Nothing is said.{{else}}Wake it up, and say so in chat.{{/if}}">
+                  {{#if power.on}}awake{{else}}asleep{{/if}}
+                </button>
+                <button type="button" class="cr-menu__danger" data-action="removePower"
+                        data-index="{{power.index}}" data-tooltip="Forget it entirely">&#10005;</button>
+              {{else}}
+                <span class="cr-note">{{power.text}}</span>
+              {{/if}}
+            </li>
+          {{/each}}
+        </ul>
+      </section>
+    {{/if}}
+
+    {{#if isGM}}
+      <section class="cr-block cr-powers__add">
+        <h3>Add a power</h3>
+        <input type="text" placeholder="The Second Name">
+        <button type="button" data-action="addPower">Add it, asleep</button>
+        <p class="cr-note">It arrives <strong>asleep</strong>: nobody but you can see it until you
+          wake it, and waking it says so in chat. What it does is yours to adjudicate &mdash; the
+          engine owns who can see it and when, and nothing else.</p>
+      </section>
+    {{/if}}
+
     {{!-- What this slate lends while it is equipped, and takes back when it is not. Authored by
           dropping things on it, because the alternative is editing `gear.mjs`. --}}
     <section class="cr-block cr-lends">

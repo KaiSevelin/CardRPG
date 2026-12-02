@@ -4443,6 +4443,96 @@ async function probes(page) {
    * that is not a lendable kind at all -- because a sheet that accepts either is a sheet that
    * accepts what the table then warns about.
    */
+  /*
+   * **[BUILT 2026-12-02] An artifact that wakes up, and the two gates in front of it.**
+   *
+   * Every assertion here turns on **who is asking**, which is why none of it can be read off the
+   * source: `shownPowers` answers for the user at the browser, so the probe shadows `isGM` to ask
+   * the same object the player's question. The sequence is the table's own -- the sword arrives
+   * unknown, the GM wakes something while it is still unknown, and only identifying it lets the
+   * player see what woke.
+   *
+   * **And the chat line is the half that reaches anybody who was not looking at the sheet**, which
+   * is the whole reason the reveal is a button and not a bound checkbox. It has to carry the name
+   * the *table* knows -- `tableName`, not `shownName` -- because a message is baked by one client
+   * and read by everybody.
+   */
+  await probe("an artifact wakes up, and only then", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { hero } = LIVE;
+
+      const data = {
+        ...hero.toObject(), _id: null, name: "Probe Bearer", items: [],
+        prototypeToken: { ...hero.prototypeToken.toObject(), name: "Probe Bearer", actorLink: true }
+      };
+      delete data.system.decks;
+      const who = await Actor.create(data, { keepId: false });
+
+      const asPlayer = fn => {
+        Object.defineProperty(game.user, "isGM", { value: false, configurable: true });
+        try { return fn(); } finally { delete game.user.isGM; }
+      };
+      const names = list => list.map(p => `${p.name}${p.on ? "" : "(asleep)"}`).join(", ");
+
+      const def = ITEMS.find(d => d.name === "The Sword of Saag et Haar");
+      if (!def) return { missing: "The Sword of Saag et Haar" };
+      const [sword] = await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+
+      /* 1. Unknown, and asleep. The GM reads everything; the player reads nothing at all, because
+       *    two named powers under *a sword with notches* would say "artifact" out loud. */
+      const gmSees = names(sword.system.shownPowers);
+      const playerUnknown = asPlayer(() => sword.system.shownPowers.length);
+
+      /* 2. The GM wakes one while it is still unknown, through the sheet, so the chat line is the
+       *    real one. It must name the sword as the TABLE knows it. */
+      const sheet = sword.sheet;
+      await sheet.render({ force: true });
+      await new Promise(r => setTimeout(r, 600));
+      const before = game.messages.size;
+      sheet.element.querySelector('[data-action="togglePower"]')?.click();
+      await new Promise(r => setTimeout(r, 800));
+      const said = game.messages.contents.slice(before)
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+      const awake = names(sword.system.shownPowers);
+      /* Still nothing for the player: the item is unknown, which is the outer gate. */
+      const playerStillNothing = asPlayer(() => sword.system.shownPowers.length);
+
+      /* 3. Identified, and now the player sees the one that woke and not the one that did not. */
+      await sword.update({ "system.identified": true });
+      await new Promise(r => setTimeout(r, 300));
+      const playerSees = asPlayer(() => names(sword.system.shownPowers));
+
+      /* 4. Putting it back to sleep says nothing, because a mis-click is not an announcement. */
+      await sheet.render({ force: true });
+      await new Promise(r => setTimeout(r, 500));
+      const quietBefore = game.messages.size;
+      sheet.element.querySelector('[data-action="togglePower"]')?.click();
+      await new Promise(r => setTimeout(r, 800));
+      const quiet = game.messages.size - quietBefore;
+      const asleepAgain = asPlayer(() => sword.system.shownPowers.length);
+
+      await sheet.close();
+      await who.delete();
+      return [
+        ["the GM reads both, asleep", gmSees,
+          "The Second Name(asleep), What the Notches Count(asleep)"],
+        ["and an unknown item tells a player nothing", playerUnknown, 0],
+        ["waking one says so in chat", /wakes up/.test(said), true],
+        ["naming the sword as the table knows it",
+          /four hundred years of notches/.test(said), true],
+        ["and naming what woke", /The Second Name/.test(said), true],
+        ["the GM now reads one awake", awake,
+          "The Second Name, What the Notches Count(asleep)"],
+        ["while the item is unknown the player still reads nothing", playerStillNothing, 0],
+        ["identified, the player reads the one that woke", playerSees, "The Second Name"],
+        ["putting it back to sleep says nothing", quiet, 0],
+        ["and the player reads nothing again", asleepAgain, 0]
+      ];
+    });
+  });
+
   await probe("a slate lends what you drop on it", async () => {
     return page.evaluate(async () => {
       const { ITEMS, FEATURES, INJURIES } = await import("/systems/cardrpg/module/content.mjs");
@@ -4984,7 +5074,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 62],
+        ["items off the shelf that kept their printed rule", withText.length, 63],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

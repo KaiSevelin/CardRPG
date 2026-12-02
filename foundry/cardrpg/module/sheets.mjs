@@ -871,7 +871,10 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     actions: {
       beginRitual: SlateSheet.#onBeginRitual,
       removeLend: SlateSheet.#onRemoveLend,
-      addLendCondition: SlateSheet.#onAddLendCondition
+      addLendCondition: SlateSheet.#onAddLendCondition,
+      addPower: SlateSheet.#onAddPower,
+      removePower: SlateSheet.#onRemovePower,
+      togglePower: SlateSheet.#onTogglePower
     }
   };
 
@@ -908,6 +911,9 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       liftableConditions: Object.keys(CARDRPG.conditions)
         .filter(key => CARDRPG.liftable(key))
         .map(key => ({ key, label: game.i18n.localize(CARDRPG.conditions[key].label) })),
+      /* The GM's editor shows every power with its state; `shownPowers` is what a player gets,
+       * and the sheet of an item a player owns is rendered on their client. */
+      powers: (slate.system.shownPowers ?? []).map((power, index) => ({ ...power, index })),
       isItem: slate.type === "item",
       /*
        * **An injury is a feature, for everything the editor shows.** It extends the feature slate,
@@ -969,6 +975,70 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * GM-only, and it says so rather than failing quietly: both routines write a scene flag, which
    * is the GM's to set, so a player clicking this would otherwise get nothing and no reason.
    */
+
+
+  /* -------------------------------------------- */
+  /*  Powers, and the moment one is revealed      */
+  /* -------------------------------------------- */
+
+  /**
+   * **One more thing the item turns out to do.**  **[BUILT 2026-12-02]**
+   *
+   * Added switched **off**, always, which is the whole point: a power that arrived on would be a
+   * power the table read the moment it was written, and the GM would be typing a secret into
+   * somebody else's sheet.
+   */
+  static async #onAddPower(event, target) {
+    if (!game.user.isGM) return;
+    const input = target.closest(".cr-powers__add")?.querySelector("input");
+    const name = (input?.value ?? "").trim();
+    if (!name) return;
+    const list = [...(this.document.system.powers ?? [])];
+    if (list.some(power => power.name.toLowerCase() === name.toLowerCase())) return;
+    list.push({ name, text: "", on: false });
+    if (input) input.value = "";
+    await this.document.update({ "system.powers": list });
+  }
+
+  /** By index, which is the rule every list on these sheets is removed by. */
+  static async #onRemovePower(event, target) {
+    if (!game.user.isGM) return;
+    const index = Number(target.dataset.index);
+    const list = [...(this.document.system.powers ?? [])];
+    if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+    list.splice(index, 1);
+    await this.document.update({ "system.powers": list });
+  }
+
+  /**
+   * **The reveal, and it is an event rather than a field change.**
+   *
+   * A button and not a bound checkbox, because turning one on is the moment the table has been
+   * waiting for and **a secret revealed silently is a secret the table misses**: the item's sheet
+   * is usually open in front of one person. So the switch posts what woke up, and the chat line is
+   * the only thing in this feature that reaches anybody who was not looking at the sheet.
+   *
+   * Turning one **off** says nothing. A GM correcting a mis-click should not have to announce it,
+   * and a power that goes quiet again is the GM's business.
+   */
+  static async #onTogglePower(event, target) {
+    if (!game.user.isGM) return;
+    const index = Number(target.dataset.index);
+    const list = [...(this.document.system.powers ?? [])];
+    if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+    const power = { ...list[index], on: !list[index].on };
+    list[index] = power;
+    await this.document.update({ "system.powers": list });
+    if (!power.on) return;
+    await ChatMessage.create({
+      content: `<div class="cardrpg"><p><strong>`
+        + `${foundry.utils.escapeHTML(this.document.system.tableName ?? this.document.name)}`
+        + `</strong> wakes up: <strong>${foundry.utils.escapeHTML(power.name)}</strong>`
+        + `${power.text ? ` &mdash; ${foundry.utils.escapeHTML(power.text)}` : ""}</p></div>`
+    });
+  }
+
+  /* -------------------------------------------- */
 
   /* -------------------------------------------- */
   /*  Lending, authored by dropping things on it  */

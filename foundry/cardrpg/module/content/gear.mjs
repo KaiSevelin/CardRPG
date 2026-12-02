@@ -361,6 +361,34 @@ export const ITEMS = [
     lends: [{ name: "Crown of the Quiet Mind", kind: "item", equip: true, onFull: "displace" }]
   },
 
+  /* ---- one artifact with things asleep in it -------------------------------
+   * **The first item in the catalogue that is written to be revealed in pieces.** A relic, because
+   * that is the tier equipment.md 10 keeps for the things that are not loot: it arrives once, the
+   * table remembers it, and its price is an obligation rather than a number.
+   *
+   * **Both powers arrive asleep and both are prose**, which is the division this feature is built
+   * on: what a power *does* is the GM's to adjudicate, the same way a ward's protection and a
+   * relic's obligation are, and what the engine owns is **who can see it and when**. A player
+   * reading this sheet sees a sword, a printed rule and an obligation; the two named things under
+   * it are the GM's until the GM says otherwise, and saying so posts to chat.
+   *
+   * Written as two rather than one because *one hidden power* is a surprise and **two is a
+   * mechanism**: the second tells the table that the first was not the end of it, which is the
+   * whole reason an artifact is more interesting than a wonder.
+   */
+  {
+    name: "The Sword of Saag et Haar", slot: "hands", hands: 1, weight: 3, value: 4200,
+    kind: "Relic", group: "wonder", tags: ["melee"],
+    identified: false, unidentifiedName: "a sword with four hundred years of notches",
+    blurb: "The notches are not kills. Somebody has been counting something else.",
+    verbs: { strike: verb(4) },
+    text: "Strike 4. Obligation: the necromancer king knows where it is, and has always known.",
+    powers: [
+      { name: "The Second Name", text: "It answers to a name nobody living has said aloud." },
+      { name: "What the Notches Count", text: "Four hundred years of them, and the count is not finished." }
+    ]
+  },
+
   /* ---- the one weapon that carries something on the hit --------------------
    * **A relic, and the tier is the argument.** 1 Taint per landed Strike is worth about what a
    * strength-3 miracle is -- *The Washing of the Dead* is `param: 2`, *The Unnamed Grave* is 3 --

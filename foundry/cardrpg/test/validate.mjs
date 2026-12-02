@@ -1249,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 162);
+check("player items written", content.ITEMS.length, 163);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1422,8 +1422,8 @@ check("10.4 the five single slots",
 const unidentified = content.ITEMS.filter(i => i.identified === false);
 says("10.5 the cursed rate", `| 7 of the ${findable.length} findable permanent magic items |`);
 says("10.5 the bad-potion rate", `| 6 of the ${potions.length} potions |`);
-says("10.5 the unidentified total", `| 13 of ${content.ITEMS.length} items`);
-check("10.5 unidentified items", unidentified.length, 13);
+says("10.5 the unidentified total", `| 14 of ${content.ITEMS.length} items`);
+check("10.5 unidentified items", unidentified.length, 14);
 
 // 10.5 says no cursed item has a price, because nobody sells one -- it has nothing to be worth.
 const pricedCurses = cursed.filter(i => i.value).map(i => i.name);
@@ -5570,7 +5570,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 192);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 193);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9279,7 +9279,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 832);
+check("pieces of content that take art", artable.length, 833);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9835,7 +9835,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 843);
+  + backs.filter(([k]) => backOfLive(k)).length, 844);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9856,7 +9856,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 843);
+check("art paths the game would hand Foundry", artable.length + backs.length, 844);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10179,7 +10179,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 832);
+check("briefs the check actually read", briefs.length, 833);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12964,7 +12964,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 832);
+check("file paths in the brief", rows.length, 833);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13871,7 +13871,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:74");
+  "The Borrowed Body:75");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14067,7 +14067,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:199 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:200 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14111,7 +14111,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 531);
+check("documents the stamp sweep read", everyPackDoc.length, 532);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14263,7 +14263,7 @@ check("the item slate's own fields, and none of its verb line's",
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
   + "armor corroded blunted grants consumed ammoFor rider shot shotEffect identified "
   + "unidentifiedName "
-  + "ritual curse group bonus noUnequip noDiscard lends aura text npcGear kind blurb "
+  + "ritual curse group bonus powers noUnequip noDiscard lends aura text npcGear kind blurb "
   + "description "
   + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
@@ -14291,14 +14291,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 977);
+check("documents the text sweep read", storedDocs.length, 978);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:75");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:76");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14386,7 +14386,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 531);
+  planned.reduce((n, p) => n + p.docs.length, 0), 532);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14420,7 +14420,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 977);
+check("ids the rule actually read", everyId.size, 978);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21320,6 +21320,104 @@ check("the sheet edits what an entry carries",
 check("and only asks about a full slot for a lend that is worn",
   /\{\{#if lend\.equip\}\}\s*\n\s*<label>If the slot is full/.test(slateTemplate) ? "yes" : "no",
   "yes");
+
+/* -------------------------------------------- */
+
+section("an artifact with more in it than it has shown");
+
+/*
+ * **Two different secrets, and that is why both exist.**  **[BUILT 2026-12-02]**
+ *
+ * `identified` is *you do not know what this is* -- one switch over the whole item, and flicking it
+ * tells the table everything at once. A **power** is *this is more than you thought*: an item can
+ * be perfectly well identified, carried for twenty sessions, and still have one waiting.
+ *
+ * **What a power does is prose, on purpose**, the same way a ward's protection and a relic's
+ * obligation are: pricing a mechanical effect nobody has simulated is the thing this project keeps
+ * refusing to do. What the engine owns is the half it can be trusted with -- **who can see it, and
+ * when** -- and that half is a rule, so it is pinned like one.
+ */
+check("a slate can hold things that are not awake yet",
+  /powers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*name: new fields\.StringField\(\{ required: true, blank: false \}\),/
+    .test(itemSource) ? "yes" : "no", "yes");
+
+/*
+ * **The visibility rule, in three parts and each of them a decision.**
+ *
+ * A GM sees every power because they decide when each lands. A player sees only the ones that are
+ * on, which is what makes an unrevealed power a secret rather than a spoiler sitting on their own
+ * sheet. And an **unidentified item shows none at all**: a row reading *a plain silver ring* with
+ * two named powers under it has told the table it is an artifact, which is most of what `identified`
+ * is for.
+ */
+check("an unidentified item shows no powers at all",
+  /get shownPowers\(\) \{\s*\n\s*if \(this\.secret\) return \[\];/.test(itemSource) ? "yes" : "no",
+  "yes");
+check("the GM sees the sleeping ones and a player does not",
+  /return game\.user\?\.isGM \? \[\.\.\.all\] : all\.filter\(p => p\.on\);/.test(itemSource)
+    ? "yes" : "no", "yes");
+/* And the sheet asks that getter rather than the field, which is the whole of the rule being
+ * enforced rather than described. */
+check("and the sheet reads the rule rather than the list",
+  /powers: \(slate\.system\.shownPowers \?\? \[\]\)\.map/.test(sheetSource) ? "yes" : "no", "yes");
+check("and never the raw list",
+  /slate\.system\.powers/.test(noComments(sheetSource)) ? "it does" : "it does not", "it does not");
+
+/*
+ * **A power arrives asleep, always.** One that arrived on would be a power the table read the
+ * moment it was written, with the GM typing a secret into somebody else's sheet.
+ */
+check("a new power arrives asleep",
+  /list\.push\(\{ name, text: "", on: false \}\);/.test(sheetSource) ? "yes" : "no", "yes");
+
+/*
+ * **The reveal is an event, not a field change.** A button rather than a bound checkbox, because
+ * the item's sheet is usually open in front of one person and **a secret revealed silently is a
+ * secret the table misses**. The chat line is the only part of this feature that reaches anybody
+ * who was not looking at the sheet.
+ *
+ * Turning one **off** says nothing: a GM correcting a mis-click should not have to announce it.
+ */
+check("waking a power says so",
+  /if \(!power\.on\) return;\s*\n\s*await ChatMessage\.create\(\{/.test(sheetSource) ? "yes" : "no",
+  "yes");
+check("and the toggle is a button rather than a bound field",
+  /name="system\.powers\.\{\{power\.index\}\}\.on"/.test(slateTemplate) ? "it is bound" : "a button",
+  "a button");
+/* The one field a GM does edit directly is the prose, because that is the part that is prose. */
+check("while what it does is typed straight in",
+  /name="system\.powers\.\{\{power\.index\}\}\.text"/.test(slateTemplate) ? "yes" : "no", "yes");
+/* Authoring is the GM's, refused as well as hidden -- the pair of gates every GM-only control on
+ * these sheets is held to. */
+check("and all three controls are refused to a player",
+  (sheetSource.match(/if \(!game\.user\.isGM\) return;/g) ?? []).length >= 6 ? "yes" : "no", "yes");
+
+/* -------------------------------------------- */
+
+/* The content: one artifact, written to be revealed in pieces. */
+const artifacts = content.ITEMS.filter(i => (i.powers ?? []).length);
+check("items with something asleep in them",
+  artifacts.map(i => `${i.name} (${i.kind})`).join(", "),
+  "The Sword of Saag et Haar (Relic)");
+/*
+ * **Two rather than one, because one hidden power is a surprise and two is a mechanism**: the
+ * second tells the table the first was not the end of it, which is the whole reason an artifact is
+ * more interesting than a wonder.
+ */
+check("and what is in it", artifacts.flatMap(i => i.powers.map(p => p.name)).join(", "),
+  "The Second Name, What the Notches Count");
+/* Asleep in the catalogue, or the content would ship a secret already told. */
+check("powers that arrive awake",
+  artifacts.flatMap(i => i.powers.filter(p => p.on).map(p => p.name)).join(", ") || "none",
+  "none");
+/* And each one says something, because a named power with no sentence is a note to nobody. */
+check("powers with nothing written on them",
+  artifacts.flatMap(i => i.powers.filter(p => !p.text).map(p => p.name)).join(", ") || "none",
+  "none");
+/* It arrives unknown as well, which is the obvious pairing: a thing revealed in pieces should not
+ * announce in its name that it has pieces. */
+check("and the artifact itself arrives unknown",
+  artifacts.filter(i => i.identified !== false).map(i => i.name).join(", ") || "none", "none");
 /* -------------------------------------------- */
 
 section("an item whose name the table does not know yet");
@@ -21380,12 +21478,14 @@ check("members declared twice in one class",
  * declared, stored, validated and inert.
  */
 const unident = content.ITEMS.filter(i => i.identified === false);
-check("items the catalogue keeps a secret", unident.length, 13);
+check("items the catalogue keeps a secret", unident.length, 14);
 check("and every one of them says what it looks like",
   unident.filter(i => !i.unidentifiedName).map(i => i.name).join(", ") || "none", "none");
 /* Six cursed and six bad potions, which equipment.md 11 quotes as the pair. */
+/* A relic since 2026-12-02: the first item written to be revealed in pieces arrives unknown as
+ * well, which is the obvious pairing and worth having stated rather than assumed. */
 check("and which kinds they are",
-  [...new Set(unident.map(i => i.kind))].sort().join(" "), "Potion Power Wonder");
+  [...new Set(unident.map(i => i.kind))].sort().join(" "), "Potion Power Relic Wonder");
 
 /*
  * **Three getters, because they answer three different questions.**
@@ -25539,6 +25639,7 @@ const absentGreps = [
   String.raw`and the sentence that was false is gone :: closes every other god permanently`,
   String.raw`and the template no longer asks which kind it is :: \{\{#if isWound\}\}`,
   String.raw`and the template no longer claims every spread is out of play :: not in play`,
+  String.raw`and the toggle is a button rather than a bound field :: name="system\.powers\.\{\{power\.index\}\}\.on"`,
   String.raw`and the token is not given a file of its own :: texture: \{ src: (?!art \})`,
   String.raw`and the tray does not claim it :: await askStrain\(this\.actor, owed, \{[\s\S]{0,200}?agreed`,
   String.raw`and the tray keeps no loop of its own :: for \(const card of cards\) \{\s*\n\s*if \(isReserved`,
@@ -25617,7 +25718,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 117);
+check("negatives in the ledger", absentGreps.split(" | ").length, 118);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

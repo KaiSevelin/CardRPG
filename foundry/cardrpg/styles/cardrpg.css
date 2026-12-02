@@ -650,6 +650,22 @@
 .cardrpg .cr-lends__add { align-items: center; display: flex; gap: 0.5em; }
 
 /*
+ * **A power that has not woken up yet.**  [BUILT 2026-12-02]
+ *
+ * Dimmed, which is the register this sheet already uses for *present but not in play* -- a spell in
+ * the book and a drained feature are the neighbours. Not struck through: a sleeping power is not
+ * spent, it is waiting, and only the GM ever sees one.
+ */
+/* The block itself, so a sheet with powers reads as having a section rather than a list
+ * floating under a heading. */
+.cardrpg .cr-powers { border-top: 1px solid var(--cardrpg-rule); }
+.cardrpg .cr-powers__list { list-style: none; margin: 0; padding: 0; }
+.cardrpg .cr-powers__row { align-items: center; display: flex; gap: 0.5em; padding: 0.15em 0; }
+.cardrpg .cr-powers__name { flex: 0 0 auto; font-weight: 500; }
+.cardrpg .cr-powers__row--asleep .cr-powers__name { color: var(--cardrpg-dim); }
+.cardrpg .cr-powers__add { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0.5em; }
+
+/*
  * **A spell that has been cast.**  [BUILT 2026-11-24]
  *
  * Struck through like a drained feature, because it is the same state for the same reason: used
