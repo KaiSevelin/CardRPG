@@ -5800,9 +5800,9 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["art", "board", "checks", "config", "content", "data/fields", "decks",
-  "enrichers", "fateshow", "grants", "graph", "ground", "lending", "monsters", "resolve", "setup",
-  "table", ...CONTENT_MODULES];
+const LOADS_ANYWHERE = ["art", "board", "charges", "checks", "config", "content", "data/fields",
+  "decks", "enrichers", "fateshow", "grants", "graph", "ground", "lending", "monsters", "resolve",
+  "setup", "table", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -21589,11 +21589,13 @@ check("and whether the rest of the row is withheld",
  * the two before it exist to dig out -- so the count is of the guards, in the file that has to use
  * them.
  *
- * Three: the rule on the equipped row, the rule on the pack row, and the price on the pack row.
+ * Four: the rule on the equipped row, the rule on the pack row, the price on the pack row, and
+ * the charges left on the equipped row -- a chip reading `0/1` on *a plain silver ring* has told
+ * the table it is a wand just as surely as printing the rule would.
  * Two row classes, because only the two item lists have one.
  */
 check("guards that withhold what the name would give away",
-  (charTemplate.match(/\{\{#unless slate\.system\.secret\}\}/g) ?? []).length, 3);
+  (charTemplate.match(/\{\{#unless slate\.system\.secret\}\}/g) ?? []).length, 4);
 check("and rows that say so in the markup",
   (charTemplate.match(/cr-slate-row--secret/g) ?? []).length, 2);
 
@@ -21676,7 +21678,8 @@ check("a slate carries a list of triggers",
 check("a trigger can hand something over",
   /give: new fields\.SchemaField\(\{/.test(itemSource) ? "yes" : "no", "yes");
 check("and can do something to somebody",
-  /step: stepField\(\)\s*\n\s*\}\)\),/.test(itemSource) ? "yes" : "no", "yes");
+  /step: stepField\(\),\s*\n\s*charges: chargeField\(\)\s*\n\s*\}\)\),/.test(itemSource)
+    ? "yes" : "no", "yes");
 /* And the four dialects are gone, not kept beside it: two paths to one behaviour is how they
  * drift. */
 check("the fields it replaced",
@@ -21729,7 +21732,7 @@ check("the one dispatcher",
  * drag. Awaited one at a time, because two triggers writing one actor in parallel is a lost
  * update. */
 check("and it fires them in the order they are written",
-  /for \(const trigger of slate\.system\?\.triggers \?\? \[\]\) \{\s*\n\s*if \(trigger\?\.at !== at\) continue;/
+  /for \(const \[index, trigger\] of \(slate\.system\?\.triggers \?\? \[\]\)\.entries\(\)\) \{\s*\n\s*if \(trigger\?\.at !== at\) continue;/
     .test(lendSource) ? "yes" : "no", "yes");
 /*
  * **`targets` comes from the moment, not from the trigger.** A trigger at `hit` means *the people
@@ -21754,6 +21757,144 @@ check("nobody named is the bearer",
 check("a step goes through the two doors a card's step uses",
   /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target \}\);/
     .test(lendSource) ? "yes" : "no", "yes");
+
+/*
+ * **Charges: how many times, and what gives them back.**  **[RULED 2026-12-02]**
+ *
+ * *There is also a consumption factor. A weapon can add a card to a target once per day or have x
+ * charges.* Both of those are the same field counted per **row**: *once per day* is one charge
+ * against a boundary that comes round, and *x charges* is x against one that never does.
+ *
+ * **Per row and not per item**, because a wand that darts three times a day and curses once a week
+ * is two numbers. One total on the slate would be a lie about both.
+ */
+const chargeSource = fs.readFileSync(path.join(root, "module/charges.mjs"), "utf8");
+check("a trigger row carries a maximum and a boundary",
+  /max: new fields\.NumberField\(\{ integer: true, min: 1, nullable: true, initial: null \}\),\s*\n\s*per: pick\(CARDRPG\.recharges\),/
+    .test(itemSource) ? "yes" : "no", "yes");
+/*
+ * **The counter counts up.** `max` stays the number printed on the item, so a GM raising a
+ * half-used wand from three charges to four has *given it one more charge* -- which is what
+ * raising the number ought to mean. With `left` counting down, the same edit would quietly have
+ * refilled it.
+ */
+check("and counts up rather than down",
+  /spent: new fields\.NumberField\(\{ integer: true, min: 0, initial: 0 \}\)/.test(itemSource)
+    ? "yes" : "no", "yes");
+/* A row with no maximum is a row nobody counts, which is most of them: a ring lends a feature
+ * while it is worn and there is nothing to spend. `null` and not `Infinity`, because the two cases
+ * read differently at both ends -- an uncounted row has nothing to show on the slate either. */
+check("and a row with no maximum is not counted at all",
+  /const max = trigger\?\.charges\?\.max;\s*\n\s*if \(!max\) return null;/.test(chargeSource)
+    ? "yes" : "no", "yes");
+
+/*
+ * **The gate is on the row, before either payload.**
+ *
+ * What a charge buys is *one firing of whatever this row carries*, so the two payloads are not two
+ * different prices and the question is asked once.
+ */
+check("a spent row does not fire",
+  /if \(!hasCharge\(trigger\)\) continue;/.test(lendSource) ? "yes" : "no", "yes");
+/*
+ * **And only a lend that happened costs a charge.** `lendOne` answers `null` when it refused -- a
+ * second *Strong* on somebody already Strong, dedupe rule 1 -- and charging for a refusal would
+ * empty a ring by putting it on and taking it off again.
+ */
+check("and a refused lend costs nothing",
+  /if \(await lendOne\(actor, slate, trigger\.give\)\) \{/.test(lendSource) ? "yes" : "no", "yes");
+/* One charge for the row, not one per target: a wand that darts everybody it hit spent **one**
+ * charge doing it, which is what a maximum on the row means. Read without comments, because the
+ * one that says so sits between the two lines that do it. */
+check("one charge for the row rather than one per target",
+  /await resolveGearEffect\(actor, \{ step, target \}\);\s*\}\s*\}\s*await spendCharge\(slate, index\);/
+    .test(noComments(lendSource)) ? "yes" : "no", "yes");
+
+/*
+ * **A charge is spent by rewriting the whole list**, because Foundry replaces an `ArrayField`
+ * whole: `system.triggers.3.charges.spent` is not an update it applies, and handing it one is a
+ * write that reports success and changes nothing.
+ *
+ * And the list is re-read from the document on every call, so two rows firing at one moment take
+ * one charge each instead of the second overwriting what the first spent.
+ */
+check("the list is rewritten rather than one path into it",
+  (chargeSource.match(/const list = slate\.toObject\(\)\.system\?\.triggers \?\? \[\];/g) ?? [])
+    .length, 2);
+check("and written back under the one key",
+  (chargeSource.match(/await slate\.update\(\{ "system\.triggers": list \}\);/g) ?? []).length, 2);
+
+/*
+ * **Why charges are a file of their own, and it is a dependency reason.**
+ *
+ * Spending happens in the trigger runner, which needs the resolver to run a step at all. Giving
+ * back happens at the end of a fight and at a rest -- and the routine that rests lives under
+ * `decks/`, which this project **deliberately stopped pointing at the resolver**: one deferred
+ * `import()` was still a cycle and it was dug out. A counter all three have to touch would have
+ * put that cycle straight back.
+ *
+ * So the arithmetic and the two writes sit in a file that imports **nothing**, which is also what
+ * lets the data model gate on the same `chargesLeft` the runner does. A slate printing *2 left*
+ * beside a runner that refuses to fire is worse than either number on its own.
+ */
+check("the file the three of them share imports nothing",
+  /^import /m.test(chargeSource) ? "it does" : "nothing", "nothing");
+check("and the slate reads the same arithmetic rather than its own",
+  /import \{ chargesLeft \} from "\.\.\/charges\.mjs";/.test(itemSource) ? "yes" : "no", "yes");
+
+/*
+ * **The two boundaries that give charges back**, each beside the `drained` sweep it matches -- the
+ * end of a fight returns what said `combat`, a short rest what said `shortRest`, and a long rest
+ * **both, because a night contains an hour**. That is the same reading the drained sweep two lines
+ * above the second one has used since rests were built.
+ */
+check("the end of a fight gives back what said so",
+  /await rechargeTriggers\(actor, \["combat"\]\);/.test(combatSource) ? "yes" : "no", "yes");
+check("and a night contains an hour",
+  /rechargeTriggers\(actor,\s*\n?\s*long \? \["shortRest", "longRest"\] : \["shortRest"\]\)/
+    .test(playSource) ? "yes" : "no", "yes");
+/* And what came back is named in the line the rest already posts, once however many ways it was
+ * used up: a slate can be both drained and spent out. */
+check("and the rest says what came back, once",
+  /if \(!woken\.includes\(name\)\) woken\.push\(name\);/.test(playSource) ? "yes" : "no", "yes");
+/* A blank boundary is in nobody's list, which is what makes three charges and no boundary mean
+ * *and then it is an ordinary sword*. */
+check("a row with no boundary waits for nothing",
+  /const want = new Set\(\(boundaries \?\? \[\]\)\.filter\(Boolean\)\);/.test(chargeSource)
+    ? "yes" : "no", "yes");
+
+/*
+ * **Sideways tells the truth.**  **[RULED 2026-12-02]**
+ *
+ * *Visualize charges left on the slate, sideways tell truth.* So the slate shows what is left per
+ * row, and the spent marking means **nothing left at all**: every ability drained and every charge
+ * gone. A slate marked used up with a charge still on it is worse than no marking, because the
+ * player stops looking at it.
+ *
+ * With no charged rows it is exactly `drained`, which is what it was before charges existed and
+ * what the three other slate kinds still are -- a cast spell has no triggers and has to keep
+ * reading as spent.
+ */
+check("the slate shows what is left on each row",
+  /\{\{#each slate\.system\.chargesLeft as \|charge\|\}\}/.test(charTemplate) ? "yes" : "no", "yes");
+check("and a slate with nothing to spend is never spent",
+  /if \(!charged\.length\) return !!this\.drained;/.test(itemSource) ? "yes" : "no", "yes");
+check("and one charge left is not spent",
+  /if \(charged\.some\(row => row\.left > 0\)\) return false;/.test(itemSource) ? "yes" : "no", "yes");
+/* The sheet asks the one getter, so the spell row and the item row cannot disagree about a word
+ * they both print. */
+check("and both rows ask the one getter",
+  /spent: slate\.system\.allSpent,/.test(sheetSource) ? "yes" : "no", "yes");
+
+/* The row edits the count, and the boundary only appears once there is something to count. */
+check("a row's charges are edited where the row is",
+  /name="system\.triggers\.\{\{trig\.index\}\}\.charges\.max"/.test(slateTemplate)
+    ? "yes" : "no", "yes");
+check("and the boundary waits for a number",
+  /\{\{#if trig\.charges\.max\}\}/.test(slateTemplate) ? "yes" : "no", "yes");
+/* And a GM can put them back by hand, which is the only route a row with no boundary ever has. */
+check("charges go back by hand as well",
+  /list\[index\]\.charges\.spent = 0;/.test(sheetSource) ? "yes" : "no", "yes");
 
 /*
  * **Dedupe is identity, not safety.**  **[RULED 2026-12-02]**
@@ -22617,11 +22758,19 @@ check("and a spent spell cannot be put back in the book",
 check("and the slot is still counted against the budget",
   /return this\.outsideBudget \|\| !this\.prepared \? 0 : this\.strength;/.test(itemsSource)
     ? "yes" : "no", "yes");
-/* And the row says so, because a slot that has gone somewhere invisible is the one thing a caster
- * cannot work out from the budget alone. */
-check("and the sheet marks the row",
-  /cr-slate-row--spent/.test(charTemplate) && /cr-slate-row--spent/.test(css)
-    ? "yes" : "no", "yes");
+/*
+ * And the row says so, because a slot that has gone somewhere invisible is the one thing a caster
+ * cannot work out from the budget alone.
+ *
+ * **Counted rather than tested, on both sides.**  **[FIXED 2026-12-02]** There are two marked
+ * lists now -- spells and items, since an item with every charge spent is as used up as a cast
+ * spell -- and two rules dressing them. A `.test()` either side would have been a pin a second
+ * printer could answer, which this file has a rule against and which that rule caught.
+ */
+check("and the sheet marks the row, on both lists",
+  (charTemplate.match(/cr-slate-row--spent/g) ?? []).length, 2);
+check("and the stylesheet dresses it",
+  (noComments(css).match(/cr-slate-row--spent/g) ?? []).length, 2);
 check("and names the rest that returns it",
   /Cast &mdash; back on a long rest/.test(charTemplate) ? "yes" : "no", "yes");
 check("core-rules rules it",
@@ -25297,7 +25446,7 @@ readFiles.set("conditionLanders", conditionLanders);
 /* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
  * the same as `contentSource` above it, and here so the three negatives about one shape in one
  * place are discovered by the audit rather than taken on trust. */
-check("files this suite greps by name", readFiles.size, 100);
+check("files this suite greps by name", readFiles.size, 101);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -25593,6 +25742,7 @@ const absentGreps = [
   String.raw`the deck module reaches back into the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`the deck module reaches back into the resolver :: resolve\.mjs"\)`,
   String.raw`the fate bar no longer assumes twenty :: \(counts\.fate \?\? 0\) \/ 20`,
+  String.raw`the file the three of them share imports nothing :: ^import `,
   String.raw`the grant accumulator no longer asks a spell about its timing :: slate\.type === "spell"`,
   String.raw`the old bare rank map is gone :: CARDRPG\.fateRank`,
   /* Call for a check and Re-call, retired for the same reason. */
@@ -25634,7 +25784,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 117);
+check("negatives in the ledger", absentGreps.split(" | ").length, 118);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

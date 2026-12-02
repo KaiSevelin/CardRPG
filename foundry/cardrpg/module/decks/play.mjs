@@ -6,6 +6,7 @@
  */
 
 import { CARDRPG } from "../config.mjs";
+import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import {
   allStacks, available, deckOf, move, moveRandom, normalizeDeck, reserveHand
@@ -746,6 +747,23 @@ export async function rest(actor, { long = false } = {}) {
       "system.drained": false, "system.drainedFor": null, "system.nightsLeft": null
     });
     woken.push(slate.name);
+  }
+  /*
+   * **And the charged trigger rows a rest gives back.**  **[BUILT 2026-12-02]**
+   *
+   * The same two boundary words on a different field, so the same reading as `back` above: a short
+   * rest returns what said `shortRest`, and a long rest returns both, **because a night contains
+   * an hour**.
+   *
+   * It is a call into `charges.mjs` rather than a loop here because the runner has to spend from
+   * the same counter, and `charges.mjs` imports nothing -- which is what keeps this file from
+   * reaching the resolver again through the back door.
+   */
+  for (const name of await rechargeTriggers(actor,
+    long ? ["shortRest", "longRest"] : ["shortRest"])) {
+    /* A slate can come back twice over -- its ability drained and its charges spent -- and the
+     * line below names what came back, not how many ways it was used up. */
+    if (!woken.includes(name)) woken.push(name);
   }
   /*
    * **It says what it did, every time.**  **[FIXED 2026-11-24]**

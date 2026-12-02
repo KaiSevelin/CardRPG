@@ -413,7 +413,7 @@
             </h4>
             <ul class="cr-slates">
               {{#each slot.items as |slate|}}
-                <li class="cr-slate-row{{#if slate.system.secret}} cr-slate-row--secret{{/if}}" data-group="{{slate.system.group}}">
+                <li class="cr-slate-row{{#if slate.system.secret}} cr-slate-row--secret{{/if}}{{#if slate.system.allSpent}} cr-slate-row--spent{{/if}}" data-group="{{slate.system.group}}">
                   {{!-- `shownName`, not `name`: an unidentified item reads as what it looks like,
                         and the GM reads through it. --}}
                   <span class="cr-slate-row__name">{{slate.system.shownName}}</span>
@@ -423,6 +423,16 @@
                         row naming the rule has named the item. --}}
                   {{#unless slate.system.secret}}
                     {{#if slate.system.text}}<span class="cr-note">{{slate.system.text}}</span>{{/if}}
+                  {{/unless}}
+                  {{!-- What is left in it, one chip per charged row, because a wand that darts
+                        three times a day and curses once a week is two numbers and one total
+                        would be a lie about both. Withheld while unidentified for the same reason
+                        the rule is: a chip reading 0/1 has told the table it is a wand. --}}
+                  {{#unless slate.system.secret}}
+                    {{#each slate.system.chargesLeft as |charge|}}
+                      <span class="cr-charges" data-tooltip="Charges left, at {{charge.at}}">
+                        {{charge.left}}/{{charge.max}}</span>
+                    {{/each}}
                   {{/unless}}
                   <span class="cr-note">{{slate.system.weight}} kg</span>
                   <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Unequip</button>

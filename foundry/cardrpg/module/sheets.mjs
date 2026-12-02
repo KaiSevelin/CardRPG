@@ -14,6 +14,7 @@ import { GRAPH } from "./graph.mjs";
  * one answer to "what does this card say", for the deck list the Deck tab grew. */
 import { artOf, isIntruder, intruderLine, deckOf, cardName, cardLine } from "./decks.mjs";
 import { isSole } from "./monsters.mjs";
+import { chargesLeft } from "./charges.mjs";
 /* What a spell costs, asked of the one routine that charges it: the sheet and the card in the tray
  * must not be able to quote different bills for the same cast. See `spellPrice`. */
 import { spellPrice, priceWords } from "./resolve.mjs";
@@ -280,7 +281,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           prepared: !!slate.system.prepared,
           /* Cast, and so used up until a long rest (`payToCast`). A prepared spell has two states
            * now and the row has to say which. */
-          spent: !!slate.system.drained,
+          /* `allSpent` rather than `drained`: for a spell the two are the same answer, and
+           * reading the one getter everywhere is what stops a charged slate from being marked
+           * used up while a charge is left on it. */
+          spent: slate.system.allSpent,
           slots,
           price,
           keep,
@@ -874,7 +878,8 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addLendCondition: SlateSheet.#onAddLendCondition,
       addPower: SlateSheet.#onAddPower,
       removePower: SlateSheet.#onRemovePower,
-      togglePower: SlateSheet.#onTogglePower
+      togglePower: SlateSheet.#onTogglePower,
+      restoreCharges: SlateSheet.#onRestoreCharges
     }
   };
 
@@ -903,7 +908,10 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         /* What it does, which is one payload or the other. */
         gives: entry.give?.name ?? "",
         does: entry.step?.condition || entry.step?.verb || "",
-        isWorn: entry.give?.kind === "item"
+        isWorn: entry.give?.kind === "item",
+        /* `null` on an uncounted row, which is what the template asks about: the charge controls
+         * are the only part of a row that is not always worth showing. */
+        left: chargesLeft(entry)
       })),
       /*
        * **Only the conditions something can lift**, because a lent condition that nothing lifts is
@@ -1025,6 +1033,22 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * Turning one **off** says nothing. A GM correcting a mis-click should not have to announce it,
    * and a power that goes quiet again is the GM's business.
    */
+  /**
+   * **Charges back on one row, by hand.**  **[BUILT 2026-12-02]**
+   *
+   * The boundaries give charges back on their own, but two cases have no boundary to wait for: a
+   * row that said *three charges and no more* (`per: ""`), and a wand somebody recharged in the
+   * fiction. Without this the GM's only route to either is editing the number up, which is a
+   * different thing -- it changes what the item is rather than what is left in it.
+   */
+  static async #onRestoreCharges(event, target) {
+    const index = Number(target.dataset.index);
+    const list = this.document.toObject().system?.triggers ?? [];
+    if (!Number.isInteger(index) || !list[index]?.charges) return;
+    list[index].charges.spent = 0;
+    await this.document.update({ "system.triggers": list });
+  }
+
   static async #onTogglePower(event, target) {
     if (!game.user.isGM) return;
     const index = Number(target.dataset.index);

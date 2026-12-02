@@ -24,6 +24,7 @@ import {
   resolveWound, DROPPED, resolveDue, clearDue, applyRage, imposeAuras
 } from "./resolve.mjs";
 import { runMoment } from "./lending.mjs";
+import { rechargeTriggers } from "./charges.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 
 /* -------------------------------------------- */
@@ -811,6 +812,9 @@ export async function onCombatEnd(combat) {
         await slate.update({ "system.drained": false, "system.drainedFor": null });
       }
     }
+    /* **And the charged trigger rows that said the same word**, which is the other half of one
+     * boundary rather than a second rule: a wand with two darts a fight has two again now. */
+    await rechargeTriggers(actor, ["combat"]);
 
     /* What this figure carries that answers the end of a fight, before the conditions are swept:
      * a trigger that wanted to read what the fight did to you has to run while it is still true. */

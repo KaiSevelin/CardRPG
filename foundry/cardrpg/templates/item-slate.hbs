@@ -228,6 +228,25 @@
                   </label>
                 {{/if}}
               {{/if}}
+              {{!-- How many times, and what gives them back. Blank is *every time*, which is
+                    what most rows are, so the boundary only appears once a number is set. --}}
+              <label class="cr-lends__charges">&times;
+                <input type="number" name="system.triggers.{{trig.index}}.charges.max" min="1"
+                       value="{{trig.charges.max}}" placeholder="&infin;"
+                       data-tooltip="Blank: every time the moment comes round. A number: that many firings, and then it waits for the boundary beside it.">
+              </label>
+              {{#if trig.charges.max}}
+                <label>back on
+                  <select name="system.triggers.{{trig.index}}.charges.per">
+                    {{selectOptions ../config.recharges selected=trig.charges.per
+                      blank="never \u2014 and then it is an ordinary thing" localize=true}}
+                  </select>
+                </label>
+                <span class="cr-charges" data-tooltip="Charges left on this row">
+                  {{trig.left}}/{{trig.charges.max}}</span>
+                <button type="button" data-action="restoreCharges" data-index="{{trig.index}}"
+                        data-tooltip="Put every charge back on this row">Restore</button>
+              {{/if}}
               <button type="button" class="cr-menu__danger" data-action="removeLend"
                       data-index="{{trig.index}}" data-tooltip="Remove this trigger">&#10005;</button>
             </li>

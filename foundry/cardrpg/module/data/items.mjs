@@ -14,6 +14,7 @@
 
 import { CARDRPG } from "../config.mjs";
 import { stepField } from "./cards.mjs";
+import { chargesLeft } from "../charges.mjs";
 import { fields, pick, oneOf, bonusField, auraField } from "./fields.mjs";
 
 /* -------------------------------------------- */
@@ -30,6 +31,28 @@ function activeField() {
     text: new fields.StringField({ required: false, blank: true, initial: "" }),
     turns: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
     boundary: pick(CARDRPG.recharges)
+  });
+}
+
+/**
+ * **How many times a trigger fires, and when they come back.**  **[BUILT 2026-12-02]**
+ *
+ * A row with no `max` fires every time its moment comes round, which is what most of them do: a
+ * ring lends a feature while it is worn and nobody is counting. With one, the row is a resource --
+ * *once per day* is `{ max: 1, per: "longRest" }`, and *three charges and then it is an ordinary
+ * sword* is `{ max: 3, per: "" }`, because a boundary nothing reaches is a boundary that never
+ * comes round.
+ *
+ * **`spent` counts up rather than `left` counting down**, so `max` stays the number printed on the
+ * item. A GM who raises a half-used wand from three charges to four has given it one more charge,
+ * which is what raising the number ought to mean; with a counter going the other way the same edit
+ * would have quietly refilled it.
+ */
+function chargeField() {
+  return new fields.SchemaField({
+    max: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
+    per: pick(CARDRPG.recharges),
+    spent: new fields.NumberField({ integer: true, min: 0, initial: 0 })
   });
 }
 
@@ -87,6 +110,43 @@ class SlateData extends foundry.abstract.TypeDataModel {
   /** Is the ability available right now? */
   get ready() {
     return this.isActive && !this.drained;
+  }
+
+  /**
+   * **The charged rows, and what is left on each.**  **[BUILT 2026-12-02]**
+   *
+   * One entry per row that counts, because the count belongs to the row and not to the item: a
+   * wand that throws a dart three times a day and curses once a week is two numbers, and a single
+   * total on the slate would be a lie about both.
+   */
+  get chargesLeft() {
+    return (this.triggers ?? [])
+      .map(trigger => ({ trigger, left: chargesLeft(trigger) }))
+      .filter(row => row.left !== null)
+      .map(({ trigger, left }) => ({
+        at: game.i18n.localize(CARDRPG.moments[trigger.at] ?? trigger.at),
+        max: trigger.charges.max,
+        left
+      }));
+  }
+
+  /**
+   * **Nothing left here at all**, which is the only thing a spent slate is allowed to say.
+   *
+   * A slate that reads as used up while a charge remains on it is worse than no marking: the
+   * player stops looking. So every way a slate can be used up has to be in this one answer --
+   * the ability drained, and every charged row at zero -- and a slate with nothing to spend is
+   * never spent.
+   *
+   * With no charged rows it is exactly `drained`, which is what it was before charges existed and
+   * what the three other slate kinds still are: a cast spell has no triggers and must keep reading
+   * as spent.
+   */
+  get allSpent() {
+    const charged = this.chargesLeft;
+    if (!charged.length) return !!this.drained;
+    if (charged.some(row => row.left > 0)) return false;
+    return this.isActive ? !!this.drained : true;
   }
 }
 
@@ -660,7 +720,8 @@ export class ItemSlateData extends SlateData {
           equip: new fields.BooleanField({ required: false, initial: false }),
           onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
         }),
-        step: stepField()
+        step: stepField(),
+        charges: chargeField()
       })),
 
       /*

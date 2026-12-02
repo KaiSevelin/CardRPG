@@ -442,10 +442,27 @@
   color: var(--cardrpg-dim);
 }
 
-/* Drained slates turn sideways -- never flipped, because the back is the description. */
-.cardrpg .cr-slate--drained {
-  transform: rotate(90deg);
-  opacity: 0.75;
+/*
+ * **Spent slates, and where sideways went.**  **[FIXED 2026-12-02]**
+ *
+ * `.cr-slate--drained` turned a slate ninety degrees, on the same rule a reserved card follows --
+ * and **nothing ever carried the class.** A slate is only ever drawn as a row, in the three
+ * sections of the character sheet, and a list row rotated ninety degrees is not a design. So the
+ * rotation is gone and the marking a row can actually carry does the saying: it is
+ * `cr-slate-row--spent`, struck through and dimmed, and it means *there is nothing left in this*.
+ *
+ * What makes it true is `allSpent` rather than `drained`: every ability drained AND every charge
+ * spent. A row marked used up with a charge still on it is worse than no marking at all, because
+ * the player stops looking.
+ */
+.cardrpg .cr-slate-row--spent { opacity: 0.75; }
+
+/* Charges left, on the slate and on the row that spends them. */
+.cardrpg .cr-charges {
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--cardrpg-dim);
+  white-space: nowrap;
 }
 
 /* -------------------------------------------- */
@@ -650,6 +667,9 @@
 /* The moment, first on the row, because a trigger reads *when* before it reads *what*. Narrow and
  * fixed, so the thing it hands over is what the eye lands on. */
 .cardrpg .cr-lends__at { flex: 0 0 auto; }
+/* The charge count on a trigger row: two digits wide, so a row does not jump as it is set. */
+.cardrpg .cr-lends__charges { flex: 0 0 auto; }
+.cardrpg .cr-lends__charges input { width: 3.2em; }
 .cardrpg .cr-lends__add { align-items: center; display: flex; gap: 0.5em; }
 
 /*

@@ -53,6 +53,7 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { hasCharge, spendCharge } from "./charges.mjs";
 import { slateCounts } from "./grants.mjs";
 import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } from "./graph.mjs";
 import { slateData } from "./setup.mjs";
@@ -408,12 +409,23 @@ export async function runMoment(actor, at, context = {}) {
 export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
   if (!actor || !slate) return 0;
   let fired = 0;
-  for (const trigger of slate.system?.triggers ?? []) {
+  for (const [index, trigger] of (slate.system?.triggers ?? []).entries()) {
     if (trigger?.at !== at) continue;
+    /*
+     * **A spent row is not a row.** The gate is here rather than inside each payload because what
+     * a charge buys is *one firing of whatever this row carries*, and the two payloads are not
+     * two different prices.
+     */
+    if (!hasCharge(trigger)) continue;
 
     if (trigger.give?.name) {
-      await lendOne(actor, slate, trigger.give);
-      fired++;
+      /* **Only a lend that happened costs a charge.** `lendOne` answers `null` when it refused --
+       * a second Strong on somebody already Strong -- and charging for a refusal would empty a
+       * ring by putting it on and taking it off. */
+      if (await lendOne(actor, slate, trigger.give)) {
+        await spendCharge(slate, index);
+        fired++;
+      }
       continue;
     }
 
@@ -428,6 +440,9 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
         await resolveGearEffect(actor, { step, target });
       }
     }
+    /* One charge for the row, not one per target: a wand that darts everybody it hit spent one
+     * charge doing it, which is what `max` on the row means. */
+    await spendCharge(slate, index);
     fired++;
   }
   return fired;

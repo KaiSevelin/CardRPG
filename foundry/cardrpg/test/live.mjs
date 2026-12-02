@@ -5019,6 +5019,120 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **Charges, which no source-text pin can prove.**  **[BUILT 2026-12-02]**
+   *
+   * Everything here is a number moving in a document: a row that fires twice and then stops, a
+   * refusal that costs nothing, one charge spent on a swing that hit two people, and two
+   * boundaries giving back different rows. `runTriggers` is called directly rather than through a
+   * swing, because what is being measured is the counter and not the attack.
+   */
+  await probe("a wand spends its charges and a boundary gives them back", async () => {
+    return page.evaluate(async () => {
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { runTriggers } = await import("/systems/cardrpg/module/lending.mjs");
+      const { rechargeTriggers } = await import("/systems/cardrpg/module/charges.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Charger");
+      const one = await clean("Probe Mark One");
+      const two = await clean("Probe Mark Two");
+      const taints = actor => [...(deckOf(actor, "actionDiscard")?.cards ?? [])]
+        .filter(c => c.type === "taint").length;
+      const row = (wand, index) => wand.system.triggers[index].charges.spent;
+
+      /*
+       * A wand nobody wrote: two charged rows, so the two payloads and the two boundaries are
+       * both under test, and so is the claim that the count belongs to the row.
+       */
+      const [wand] = await who.createEmbeddedDocuments("Item", [slateData({
+        name: "Probe Wand", weight: 1,
+        triggers: [
+          { at: "hit", step: { verb: "tainting", param: 1 },
+            charges: { max: 2, per: "longRest" } },
+          { at: "equip", give: { name: "Strong", kind: "feature" },
+            charges: { max: 2, per: "combat" } }
+        ]
+      }, "item")]);
+      if (!wand) return { missing: "the wand was refused" };
+
+      /* 1. Three firings of a row with two charges. */
+      let fired = 0;
+      for (let i = 0; i < 3; i++) fired += await runTriggers(who, wand, "hit", { targets: [one] });
+      const dosed = taints(one);
+      const hitSpent = row(wand, 0);
+
+      /* 2. Twice at a feature somebody can only have once: the refusal costs nothing. */
+      await runTriggers(who, wand, "equip");
+      await runTriggers(who, wand, "equip");
+      const strongs = who.items.filter(i => i.name === "Strong").length;
+      const equipSpent = row(wand, 1);
+
+      /* 3. What the slate says while one row is out and the other is not. */
+      const leftSaid = wand.system.chargesLeft.map(c => `${c.left}/${c.max}`).join(" ");
+      const notYet = wand.system.allSpent;
+
+      /* 4. A fight's end gives back the row that said `combat`, and only that row. */
+      const backFromFight = await rechargeTriggers(who, ["combat"]);
+      const afterFight = `${row(wand, 0)}/${row(wand, 1)}`;
+
+      /* 5. And a rest gives back the other one. */
+      await rechargeTriggers(who, ["shortRest", "longRest"]);
+      const afterRest = `${row(wand, 0)}/${row(wand, 1)}`;
+
+      /*
+       * 6. One charge for the row, not one per target -- and `per: ""` is a boundary that never
+       *    comes, so nothing anywhere gives this one back.
+       */
+      const [dart] = await who.createEmbeddedDocuments("Item", [slateData({
+        name: "Probe Dart", weight: 1,
+        triggers: [{ at: "hit", step: { verb: "tainting", param: 1 },
+          charges: { max: 1, per: "" } }]
+      }, "item")]);
+      await runTriggers(who, dart, "hit", { targets: [one, two] });
+      const spread = `${taints(one) - dosed}/${taints(two)}`;
+      const dartSpent = row(dart, 0);
+      await rechargeTriggers(who, ["combat", "shortRest", "longRest"]);
+      const stillGone = row(dart, 0);
+      /* Nothing left on it and no ability to drain, so the slate reads spent. */
+      const dartSaysSpent = dart.system.allSpent;
+
+      await who.delete();
+      await one.delete();
+      await two.delete();
+      return [
+        ["a row with two charges fires twice", fired, 2],
+        ["and only two doses land", dosed, 2],
+        ["and the counter says two", hitSpent, 2],
+        ["a feature they can only have once arrives once", strongs, 1],
+        ["and the refusal costs nothing", equipSpent, 1],
+        ["the slate says what is left on each row", leftSaid, "0/2 1/2"],
+        ["and one charge left is not spent", notYet, false],
+        ["a fight gives back the row that said so", backFromFight.join(","), "Probe Wand"],
+        ["and leaves the other one alone", afterFight, "2/0"],
+        ["a rest gives back the row that said that", afterRest, "0/0"],
+        ["a swing that hit two spends one charge", dartSpent, 1],
+        ["and both of them were dosed", spread, "1/1"],
+        ["a row with no boundary never comes back", stillGone, 1],
+        ["and the slate says it is spent", dartSaysSpent, true]
+      ];
+    });
+  });
+
   await probe("an unidentified item is what it looks like", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
