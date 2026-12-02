@@ -1,0 +1,39 @@
+{
+  "_id": "PppZIqsRkU1VaEM2",
+  "_key": "!items!PppZIqsRkU1VaEM2",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Sword of the Closed Hand",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/sword-of-the-closed-hand.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "tags": [
+      "melee"
+    ],
+    "weight": 3,
+    "value": 0,
+    "identified": false,
+    "unidentifiedName": "a well-kept sword with a wrapped grip",
+    "blurb": "The wrapping is somebody else's hand, and it has been there a long time.",
+    "verbs": {
+      "strike": {
+        "value": 4
+      }
+    },
+    "noUnequip": true,
+    "noDiscard": true,
+    "lends": [
+      {
+        "name": "cursed",
+        "kind": "condition"
+      }
+    ],
+    "curse": "Cursed while it is held, and it is always held: it will not come off and it will not leave you. Lifted by an Unbinding, which is the only thing that opens the hand.",
+    "group": "wonder"
+  }
+}

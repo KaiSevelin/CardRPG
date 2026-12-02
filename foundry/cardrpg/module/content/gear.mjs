@@ -1118,6 +1118,40 @@ export const ITEMS = [
   },
   /* ---- cursed items (rules/equipment.md 11.4) ---- */
   {
+    /*
+     * **The seventh cursed item, and the first whose curse the engine applies.**
+     * **[BUILT 2026-12-02]**
+     *
+     * The other six carry their curses in prose and that is right for them: *you may never hold
+     * anything in your other hand again* and *you may never end your turn in the square you began
+     * it in* are rules a table keeps, not fields. This one is the shape that was missing, because
+     * all three of its halves are mechanisms the game already had and could not connect:
+     *
+     *  - **Cursed** is a real condition with a real bite -- a temporary **Miss** shuffled into your
+     *    fate deck -- applied by `lends` and lifted by `liftCondition`, which takes the Miss back
+     *    out with it. Rule 2 means a blade that finds you already Cursed lends nothing and so
+     *    clears nothing on the way off.
+     *  - **`noUnequip`** is the thing eleven lines of prose in equipment.md 11.4 could not say.
+     *  - **`noDiscard`** too, because a curse you can delete off your own sheet is not a curse.
+     *
+     * Both settings and not one, with the GM exempt from both: every cursed item in 11.4 has a
+     * *Lifted by* line -- a cure, an Unbinding, a dead jeweller -- and those are the GM's to
+     * adjudicate, so the GM has to be able to act on them.
+     *
+     * Strike 4 in one hand and no price, like every curse here: nobody sells one.
+     */
+    name: "Sword of the Closed Hand", slot: "hands", hands: 1,
+    tags: ["melee"],
+    weight: 3, value: 0, kind: "Wonder", group: "wonder",
+    identified: false, unidentifiedName: "a well-kept sword with a wrapped grip",
+    blurb: "The wrapping is somebody else's hand, and it has been there a long time.",
+    verbs: { strike: verb(4) },
+    noUnequip: true, noDiscard: true,
+    lends: [{ name: "cursed", kind: "condition" }],
+    curse: "Cursed while it is held, and it is always held: it will not come off and it will not "
+      + "leave you. Lifted by an Unbinding, which is the only thing that opens the hand."
+  },
+  {
     name: "Blade of the Eager Hand", slot: "hands", fits: ["back"], hands: 1,
     tags: ["heavy", "melee"],
     weight: 2, value: 0, kind: "Wonder", group: "wonder",

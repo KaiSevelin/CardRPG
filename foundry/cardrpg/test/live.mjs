@@ -4416,6 +4416,100 @@ async function probes(page) {
    * catches the two failures a single strike could not tell apart -- a rider that fires on a miss,
    * and a rider that fires twice.
    */
+  /*
+   * **[BUILT 2026-12-02] A sword that will not come off, and the Miss it puts in your luck.**
+   *
+   * Three things that only exist at runtime. The **condition** has to go on through
+   * `resolveCondition`, which is what shuffles a temporary **Miss** into the fate deck -- so the
+   * check that matters is not *is Cursed on the sheet* but *is the deck one card worse*. The two
+   * **refusals** are `pre*` hooks returning false, which is Foundry's own cancel: offline they are
+   * two `if`s, and whether an update actually fails to happen is a fact about a running world.
+   *
+   * **And the GM is exempt**, which is tested by doing it twice: once with `isGM` shadowed to
+   * false, where the unequip must fail, and once as the GM, where it must succeed -- because a
+   * curse the GM cannot lift is a curse nobody can end, and every entry in equipment.md 11.4 has a
+   * *Lifted by* line for them to adjudicate.
+   */
+  await probe("a cursed sword will not come off", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { hero } = LIVE;
+
+      const data = {
+        ...hero.toObject(), _id: null, name: "Probe Cursed", items: [],
+        prototypeToken: { ...hero.prototypeToken.toObject(), name: "Probe Cursed", actorLink: true }
+      };
+      delete data.system.decks;
+      const who = await Actor.create(data, { keepId: false });
+      for (let i = 0; i < 40 && !who.system.decks?.fate; i++) {
+        await new Promise(r => setTimeout(r, 100));
+      }
+
+      const until = async test => {
+        for (let i = 0; i < 40; i++) {
+          if (test()) return true;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        return false;
+      };
+      const asPlayer = async fn => {
+        Object.defineProperty(game.user, "isGM", { value: false, configurable: true });
+        try { return await fn(); } finally { delete game.user.isGM; }
+      };
+      const cursed = () => (who.system.conditions ?? []).some(c => c.key === "cursed");
+      const misses = () => ["fate", "fateDiscard"].reduce((n, which) => n
+        + [...(deckOf(who, which)?.cards ?? [])]
+          .filter(c => c.type === "fate" && c.system.temporary && c.system.special === "miss")
+          .length, 0);
+
+      const def = ITEMS.find(d => d.name === "Sword of the Closed Hand");
+      if (!def) return { missing: "Sword of the Closed Hand" };
+      const [sword] = await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+      const missesBefore = misses();
+
+      /* 1. Take it up. */
+      await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const landed = await until(cursed);
+      const whose = (who.system.conditions ?? []).find(c => c.key === "cursed")?.creatorId
+        === sword.id;
+      const missLanded = await until(() => misses() === missesBefore + 1);
+
+      /* 2. A player tries to put it down, and cannot. */
+      const playerTried = await asPlayer(async () => {
+        await sword.update({ "system.equipped": false, "system.equippedTo": "" });
+        return who.items.get(sword.id)?.system?.equipped;
+      });
+      /* And cannot be rid of it either. */
+      const playerDeleted = await asPlayer(async () => {
+        await sword.delete();
+        return !!who.items.get(sword.id);
+      });
+      const stillCursed = cursed();
+
+      /* 3. The GM can, which is what makes the Lifted by lines possible. */
+      await sword.update({ "system.equipped": false, "system.equippedTo": "" });
+      const gmOff = !who.items.get(sword.id)?.system?.equipped;
+      const lifted = await until(() => !cursed());
+      /* And the Miss comes out with it, which is the half a spliced array would have left behind. */
+      const missGone = await until(() => misses() === missesBefore);
+
+      await who.delete();
+      return [
+        ["taking it up curses you", landed, true],
+        ["and the blade is what did it", whose, true],
+        ["and a Miss joins your fate deck", missLanded, true],
+        ["a player cannot put it down", playerTried, true],
+        ["nor be rid of it", playerDeleted, true],
+        ["so the curse is still there", stillCursed, true],
+        ["the GM can take it off", gmOff, true],
+        ["and the curse goes with it", lifted, true],
+        ["and the Miss comes out of the deck", missGone, true]
+      ];
+    });
+  });
+
   await probe("a tainted blade taints what it hits", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

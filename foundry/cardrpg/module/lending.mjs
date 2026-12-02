@@ -41,6 +41,7 @@ import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } fro
 import { slateData } from "./setup.mjs";
 import { actionCardData, skillCardData } from "./decks/carddata.mjs";
 import { allStacks, deckOf } from "./decks/stacks.mjs";
+import { liftCondition, resolveCondition } from "./resolve.mjs";
 
 /* -------------------------------------------- */
 
@@ -95,6 +96,26 @@ const KINDS = {
     find: name => SKILL_POOL.get(name) ?? null,
     make: (def, id) => withLender(skillCardData(def), id),
     into: "skill"
+  },
+  /*
+   * **A condition is not a document at all**, which is why it is the odd row: there is nothing to
+   * create and nothing to find in a catalogue -- the name IS the thing, and the catalogue it has to
+   * be in is `CARDRPG.conditions`.
+   *
+   * It goes on and comes off through the engine's own two doors rather than by writing the array:
+   * `resolveCondition` because applying a condition is more than pushing a row -- *Cursed* shuffles
+   * a temporary **Miss** into your fate deck -- and `liftCondition` because taking it off is more
+   * than splicing one out: that function pulls the Miss back out of the deck or the discard. A
+   * cursed blade whose curse left the Miss behind would be a curse you could never be rid of.
+   *
+   * **So a lent condition must be liftable**, or it is a one-way door. That is a property of the
+   * condition in config, not of the entry, and the validator holds the content to it.
+   */
+  condition: {
+    find: name => (name in CARDRPG.conditions ? { name } : null),
+    /* No `make`: there is no document to build, which is why `lend` branches on `into` before it
+     * reaches the builder. A `make: null` here was a trap that threw inside a hook. */
+    into: "conditions"
   }
 };
 
@@ -134,17 +155,27 @@ function withLender(data, id) {
  */
 export function lentFrom(actor, slate) {
   const mine = (actor?.items ?? []).filter(i => i.system?.lentBy && i.system.lentBy === slate?.id);
+  /* A condition carries its lender in `creatorId`, which is the field the Graven line already used
+   * for exactly this question -- *which slate is the reason this is on me*. */
+  const conditions = (actor?.system?.conditions ?? [])
+    .filter(c => c.creatorId && c.creatorId === slate?.id).map(c => c.key);
   const ids = new Set();
   for (const stack of allStacks(actor)) {
     for (const card of stack?.cards ?? []) {
       if (card.system?.lentBy && card.system.lentBy === slate?.id) ids.add(card.id);
     }
   }
-  return { slates: mine, cardIds: [...ids] };
+  return { slates: mine, cardIds: [...ids], conditions };
 }
 
 /** Does the actor already hold something of this name, in the place this kind lives? */
 function alreadyHas(actor, entry) {
+  if (KINDS[entry.kind]?.into === "conditions") {
+    /* Rule 2 for a condition, and it is the rule that matters most here: a blade that found you
+     * already Cursed lends nothing, so taking it off lifts nothing, so it cannot clear a curse
+     * somebody paid for. */
+    return (actor.system?.conditions ?? []).some(c => c.key === entry.name);
+  }
   if (KINDS[entry.kind]?.into === "items") {
     return (actor.items ?? []).some(i => i.name === entry.name);
   }
@@ -206,6 +237,26 @@ export async function lend(actor, slate) {
         { name: entry.name, from: slate.name }));
       continue;
     }
+    /*
+     * **The condition case comes first, because it has nothing to build.**  [FIXED 2026-12-02]
+     *
+     * A condition is not a document: there is no data to make and no collection to put it in, so
+     * the row carries no `make` at all. The first draft of this loop called `kind.make` before
+     * branching and threw `kind.make is not a function` on the first cursed sword ever equipped --
+     * inside a hook, where a throw is the quietest failure there is: the sword went on, nothing
+     * else happened, and the only sign was a condition that never arrived.
+     *
+     * `creatorId` is the SLATE and not the hand holding it: the blade did this, so the blade is
+     * what can undo it. That argument is written over `resolveCondition`'s own parameter.
+     */
+    if (kind.into === "conditions") {
+      await resolveCondition(actor, {
+        step: { condition: entry.name }, target: actor, creatorId: slate.id
+      });
+      made.push({ condition: entry.name });
+      continue;
+    }
+
     const data = kind.make(def, slate.id);
 
     if (kind.into === "items") {
@@ -237,7 +288,7 @@ export async function lend(actor, slate) {
  * left in the pack is an item you can put back on without the thing that called it.
  */
 export async function reclaim(actor, slate) {
-  const { slates, cardIds } = lentFrom(actor, slate);
+  const { slates, cardIds, conditions } = lentFrom(actor, slate);
   if (slates.length) {
     await actor.deleteEmbeddedDocuments("Item", slates.map(i => i.id));
   }
@@ -267,10 +318,34 @@ export async function reclaim(actor, slate) {
       if (card) await card.delete();
     }
   }
-  return slates.length + cardIds.length;
+  /* Through `liftCondition`, which takes the temporary fate card out with it. */
+  for (const key of conditions) await liftCondition(actor, { target: actor, key });
+  return slates.length + cardIds.length + conditions.length;
 }
 
 /* -------------------------------------------- */
+
+/**
+ * **What a slate will not let you do.**  **[BUILT 2026-12-02]**
+ *
+ * The other half of an item's lifecycle, and it belongs beside lending because it is the same
+ * document, the same two operations and the same argument about where a guard goes: `noUnequip`
+ * and `noDiscard` are refused **at the document**, because `system.equipped` is written from four
+ * places in two files and a macro can delete from a fifth.
+ *
+ * Returning `false` from a `pre*` hook is Foundry's own cancel, so the operation never happens --
+ * which is the difference between a rule and a sheet that hides a button.
+ *
+ * **The GM is exempt.** A curse that the GM cannot take off is a curse nobody can end, and
+ * equipment.md 11.4 gives every cursed item a *Lifted by* line -- a cure, an Unbinding, a dead
+ * jeweller. Those are the GM's to adjudicate, so the GM has to be able to act on them.
+ */
+function refuse(item, what, message) {
+  if (game.user.isGM) return true;
+  if (!item?.actor || !item.system?.[what]) return true;
+  ui.notifications?.warn(game.i18n.format(message, { name: item.system.tableName ?? item.name }));
+  return false;
+}
 
 /**
  * **One hook on the document and not four on the buttons.**
@@ -283,6 +358,13 @@ export async function reclaim(actor, slate) {
  * `deleteItem` as well, because a ring that is destroyed has also come off.
  */
 export function registerLendingHooks() {
+  /* Refusals first, and synchronous, because a `pre*` hook's return value is the answer. */
+  Hooks.on("preUpdateItem", (item, changed) => {
+    if (changed?.system?.equipped !== false) return true;
+    return refuse(item, "noUnequip", "CARDRPG.Bound.NoUnequip");
+  });
+  Hooks.on("preDeleteItem", item => refuse(item, "noDiscard", "CARDRPG.Bound.NoDiscard"));
+
   Hooks.on("updateItem", async (item, changed, options, userId) => {
     if (userId !== game.user.id) return;
     if (changed?.system?.equipped === undefined) return;

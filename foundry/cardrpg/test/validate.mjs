@@ -1249,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 161);
+check("player items written", content.ITEMS.length, 162);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1263,7 +1263,8 @@ check("player items written", content.ITEMS.length, 161);
  * a curse with no way out is a character retired by a loot roll.
  */
 const cursed = content.ITEMS.filter(i => i.curse);
-check("cursed items", cursed.length, 6);
+/* 7 since 2026-12-02: the first whose curse the engine applies rather than the table. */
+check("cursed items", cursed.length, 7);
 
 const known = cursed.filter(i => i.identified !== false).map(i => i.name);
 check("cursed items that arrive identified", known.length ? known.join(", ") : "none", "none");
@@ -1419,10 +1420,10 @@ check("10.4 the five single slots",
  * the steep one is deliberate -- one bottle in three being bad is what makes Grey Water work.
  */
 const unidentified = content.ITEMS.filter(i => i.identified === false);
-says("10.5 the cursed rate", `| 6 of the ${findable.length} findable permanent magic items |`);
+says("10.5 the cursed rate", `| 7 of the ${findable.length} findable permanent magic items |`);
 says("10.5 the bad-potion rate", `| 6 of the ${potions.length} potions |`);
-says("10.5 the unidentified total", `| 12 of ${content.ITEMS.length} items`);
-check("10.5 unidentified items", unidentified.length, 12);
+says("10.5 the unidentified total", `| 13 of ${content.ITEMS.length} items`);
+check("10.5 unidentified items", unidentified.length, 13);
 
 // 10.5 says no cursed item has a price, because nobody sells one -- it has nothing to be worth.
 const pricedCurses = cursed.filter(i => i.value).map(i => i.name);
@@ -5569,7 +5570,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 191);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 192);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9278,7 +9279,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 831);
+check("pieces of content that take art", artable.length, 832);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9834,7 +9835,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 842);
+  + backs.filter(([k]) => backOfLive(k)).length, 843);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9855,7 +9856,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 842);
+check("art paths the game would hand Foundry", artable.length + backs.length, 843);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10178,7 +10179,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 831);
+check("briefs the check actually read", briefs.length, 832);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12963,7 +12964,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 831);
+check("file paths in the brief", rows.length, 832);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13870,7 +13871,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:73");
+  "The Borrowed Body:74");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14066,7 +14067,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:198 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:199 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14110,7 +14111,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 530);
+check("documents the stamp sweep read", everyPackDoc.length, 531);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14262,7 +14263,8 @@ check("the item slate's own fields, and none of its verb line's",
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
   + "armor corroded blunted grants consumed ammoFor rider shot shotEffect identified "
   + "unidentifiedName "
-  + "ritual curse group bonus lends aura text npcGear kind blurb description "
+  + "ritual curse group bonus noUnequip noDiscard lends aura text npcGear kind blurb "
+  + "description "
   + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
   Object.values(models).flatMap(m => Object.values(m))
@@ -14289,7 +14291,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 976);
+check("documents the text sweep read", storedDocs.length, 977);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -14384,7 +14386,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 530);
+  planned.reduce((n, p) => n + p.docs.length, 0), 531);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14418,7 +14420,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 976);
+check("ids the rule actually read", everyId.size, 977);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21300,7 +21302,7 @@ check("members declared twice in one class",
  * declared, stored, validated and inert.
  */
 const unident = content.ITEMS.filter(i => i.identified === false);
-check("items the catalogue keeps a secret", unident.length, 12);
+check("items the catalogue keeps a secret", unident.length, 13);
 check("and every one of them says what it looks like",
   unident.filter(i => !i.unidentifiedName).map(i => i.name).join(", ") || "none", "none");
 /* Six cursed and six bad potions, which equipment.md 11 quotes as the pair. */
@@ -21596,9 +21598,29 @@ check("exactly one client does the writing",
  * by naming the thing it is not -- *every mutating hook in `combat.mjs` guards with
  * `game.user.isGM`, and a round is the GM's to advance* -- and a bare grep was answered by that
  * sentence. The oldest trap in this file, and `noComments` is the tool it already built for it.
+ *
+ * **And asked of the lending hooks rather than the file**, because the file now holds one
+ * deliberate `isGM` for the opposite reason: a player equipping a ring with no GM logged in should
+ * still become Strong, and a curse the GM cannot take off is a curse nobody can end.
  */
-check("and it is not gated on being the GM",
-  /isGM/.test(noComments(lendSource)) ? "it is" : "it is not", "it is not");
+const lendCode = noComments(lendSource);
+check("and the lend is not gated on being the GM",
+  /isGM/.test(lendCode.slice(lendCode.indexOf('Hooks.on("updateItem"'))) ? "it is" : "it is not",
+  "it is not");
+check("while the refusals are, on purpose",
+  /function refuse\(item, what, message\) \{\s*\n\s*if \(game\.user\.isGM\) return true;/
+    .test(lendSource) ? "yes" : "no", "yes");
+/*
+ * **Refused at the document, which is Foundry's own cancel.** Returning false from a `pre*` hook
+ * stops the operation happening at all -- the difference between a rule and a sheet that hides a
+ * button, which is the same argument the identify control is held to.
+ */
+check("the two operations a slate can refuse",
+  [...lendSource.matchAll(/refuse\(item, "(\w+)"/g)].map(m => m[1]).join(" "),
+  "noUnequip noDiscard");
+check("and an unequip is the only update it stops",
+  /if \(changed\?\.system\?\.equipped !== false\) return true;/.test(lendSource) ? "yes" : "no",
+  "yes");
 
 /* -------------------------------------------- */
 
@@ -21607,16 +21629,16 @@ const lending = await import("../module/lending.mjs");
 const lenders = content.ITEMS.filter(i => (i.lends ?? []).length);
 check("items that lend something", lenders.map(i => i.name).join(", "),
   "Ring of the Ox, Sword of the Crowned, Staff of the Spoken Word, Courier's Boots, "
-  + "The Questioning Sword");
+  + "The Questioning Sword, Sword of the Closed Hand");
 /*
  * **Five kinds, and the vocabulary is the engine's own.** Read off the `KINDS` table rather than
  * listed again here, which is the arrangement the reach table taught: a sixth kind is a row there
  * and a line here, and a kind the schema allows but the table has no row for cannot slip past.
  */
 check("the kinds a slate may lend", lending.LEND_KINDS.join(" "),
-  "feature item spell card skill");
+  "feature item spell card skill condition");
 check("and the schema offers exactly those",
-  /kind: oneOf\(\["feature", "item", "spell", "card", "skill"\], \{ initial: "feature" \}\)/
+  /kind: oneOf\(\["feature", "item", "spell", "card", "skill", "condition"\],\s*\n\s*\{ initial: "feature" \}\)/
     .test(itemSource) ? "yes" : "no", "yes");
 /*
  * **Every name a lend points at exists**, asked of the same four maps the engine asks. This is the
@@ -21638,7 +21660,22 @@ check("lends naming something the catalogue has not got",
 check("and what kind each lend makes",
   lendNames.map(l => `${l.name}:${l.kind}`).join(" "),
   "Strong:feature Crown of the Quiet Mind:item Scorch:spell The Long Formula:card "
-  + "Light Feet:card The Long Study:skill");
+  + "Light Feet:card The Long Study:skill cursed:condition");
+/*
+ * **And the one item that will not let you go.** Two settings and not one, with the GM exempt from
+ * both: a curse the GM cannot take off is a curse nobody can end, and every entry in equipment.md
+ * 11.4 has a *Lifted by* line for them to adjudicate.
+ */
+check("items that refuse to come off or to leave",
+  content.ITEMS.filter(i => i.noUnequip || i.noDiscard)
+    .map(i => `${i.name} (${i.noUnequip ? "stays on" : ""}${i.noDiscard ? ", stays with you" : ""})`)
+    .join(", "),
+  "Sword of the Closed Hand (stays on, stays with you)");
+/* No price, like every curse in 11.4: nobody sells one. Asked of the pair, because an item that
+ * cannot be got rid of and has a price is an item somebody would buy by accident. */
+check("and it is not for sale",
+  content.ITEMS.filter(i => (i.noUnequip || i.noDiscard) && i.value).map(i => i.name).join(", ")
+    || "none", "none");
 /*
  * **And none of them lends a name a starter deck already holds**, which would be a lend that lends
  * nothing: rule 2 skips a name you have, so a staff offering *Say the Words* -- in every caster's
@@ -21675,8 +21712,72 @@ const LEND_MODEL = {
   feature: "FeatureSlateData", item: "ItemSlateData", spell: "SpellSlateData",
   card: "ActionCardData", skill: "SkillCardData"
 };
-check("every lend kind has a model named",
-  Object.keys(LEND_MODEL).sort().join(" "), [...lending.LEND_KINDS].sort().join(" "));
+/*
+ * **`condition` is the one kind with no model, because a condition is not a document.** It is a row
+ * in an array on the actor, so its provenance is not a field on a model of its own -- it is
+ * `creatorId` on the condition instance, which the Graven line has used for this exact question
+ * since it was written. Named here rather than left out, so a seventh kind cannot slip through by
+ * being absent from both lists.
+ */
+const NOT_A_DOCUMENT = ["condition"];
+check("every lend kind has a model named or is named as having none",
+  [...Object.keys(LEND_MODEL), ...NOT_A_DOCUMENT].sort().join(" "),
+  [...lending.LEND_KINDS].sort().join(" "));
+check("a condition instance says which slate is the reason",
+  /creatorId: new fields\.StringField/.test(actorsSource) ? "yes" : "no", "yes");
+check("and lending reads it rather than the key alone",
+  /c\.creatorId && c\.creatorId === slate\?\.id/.test(lendSource) ? "yes" : "no", "yes");
+/*
+ * **A lent condition has to be liftable or it is a one-way door.** `liftCondition` refuses a key
+ * that is not, and it is the only door that pulls the temporary fate card back out -- a cursed
+ * blade whose curse left the **Miss** behind would be a curse you could never be rid of.
+ */
+check("lent conditions that nothing can lift",
+  content.ITEMS.flatMap(i => (i.lends ?? []).filter(l => l.kind === "condition"))
+    .filter(l => !CARDRPG.liftable(l.name)).map(l => l.name).join(", ") || "none", "none");
+check("and the reclaim uses that door",
+  /await liftCondition\(actor, \{ target: actor, key \}\);/.test(lendSource) ? "yes" : "no", "yes");
+/*
+ * **And the other door, which three break tests found nothing watching.**
+ *
+ * A condition goes on through `resolveCondition` and comes off through `liftCondition`, and both
+ * halves matter for the same reason: *Cursed* shuffles a temporary **Miss** into the fate deck when
+ * it lands and `liftCondition` is the only thing that pulls it back out. Writing the array directly
+ * at either end leaves the Miss behind -- a curse you could never be rid of -- and the first draft
+ * of this section passed with exactly that done to it.
+ */
+/*
+ * **And its branch comes before the builder**, which is a line of code and was a silent failure.
+ * A condition row carries no `make` -- there is nothing to build -- and the first draft called
+ * `kind.make` before branching, so the first cursed sword ever equipped threw `kind.make is not a
+ * function` **inside a hook**, where a throw says nothing at all: the sword went on, and the only
+ * sign was a condition that never arrived.
+ */
+check("the condition branch comes before the builder", (() => {
+  const code = noComments(lendSource);
+  return code.indexOf('if (kind.into === "conditions")') < code.indexOf("kind.make(def")
+    ? "yes" : "no";
+})(), "yes");
+check("a lent condition goes on through the resolver",
+  /await resolveCondition\(actor, \{\s*\n\s*step: \{ condition: entry\.name \}, target: actor, creatorId: slate\.id\s*\n\s*\}\);/
+    .test(lendSource) ? "yes" : "no", "yes");
+/* With the SLATE as the creator, which is the whole of how it can be taken back: the blade did
+ * this, so the blade is what undoes it. */
+check("and the resolver takes a creator, defaulting to the figure",
+  /export async function resolveCondition\(actor, \{ step, target, creatorId = null \}\)/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and uses it where the condition lands",
+  /\{ creatorId: creatorId \?\? actor\.id, round: game\.combat\?\.round \?\? null \}\)/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **Rule 2 for a condition, which is the rule that matters most of the three.** A blade that found
+ * you already Cursed lends nothing, so it reclaims nothing, so it cannot clear a curse somebody
+ * else paid for. Taking this out passed everything, which is the second time rule 2 has turned out
+ * to be pinned for documents and not for the kind added after them.
+ */
+check("a lend skips a condition the figure already carries",
+  /return \(actor\.system\?\.conditions \?\? \[\]\)\.some\(c => c\.key === entry\.name\);/
+    .test(lendSource) ? "yes" : "no", "yes");
 check("and every one of those models is the registered one",
   Object.entries(LEND_MODEL)
     .filter(([kind, model]) => model !== (models.Item[kind] ?? models.Card[kind]

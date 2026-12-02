@@ -598,6 +598,26 @@ export class ItemSlateData extends SlateData {
       bonus: bonusField({ skill: true, ranged: true, tool: true }),
 
       /*
+       * **Two things a slate can refuse.**  **[BUILT 2026-12-02]**
+       *
+       * equipment.md 11.4 has six cursed items whose curses are prose and whose *Lifted by* lines
+       * are prose, and the one thing none of them could say in a field is **you cannot put it
+       * down**. These are that, as settings rather than as a rule about curses: a relic can be
+       * bound to its bearer without being cursed, and a cursed item can be perfectly easy to drop.
+       *
+       * **Two and not three, and that is worth saying plainly.** *Dropped* and *destroyed* are one
+       * operation in Foundry -- the embedded Item leaves the Actor -- because this system has no
+       * ground to drop a thing onto and no world-item for it to become. So `noDiscard` gates both,
+       * and telling them apart would need a mechanism that does not exist yet rather than a second
+       * boolean that reads as if it did.
+       *
+       * Refused at the document, in `lending.mjs`, because `system.equipped` is written from four
+       * places and a macro can delete from a fifth.
+       */
+      noUnequip: new fields.BooleanField({ required: false, initial: false }),
+      noDiscard: new fields.BooleanField({ required: false, initial: false }),
+
+      /*
        * **What it lends you while you are wearing it, and takes back when you are not.**
        * **[BUILT 2026-12-02]**
        *
@@ -613,7 +633,8 @@ export class ItemSlateData extends SlateData {
        */
       lends: new fields.ArrayField(new fields.SchemaField({
         name: new fields.StringField({ required: true, blank: false }),
-        kind: oneOf(["feature", "item", "spell", "card", "skill"], { initial: "feature" }),
+        kind: oneOf(["feature", "item", "spell", "card", "skill", "condition"],
+          { initial: "feature" }),
         equip: new fields.BooleanField({ required: false, initial: false }),
         onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
       })),

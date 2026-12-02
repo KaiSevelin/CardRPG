@@ -5420,7 +5420,17 @@ export async function springTraps(actor, point) {
  *
  * Unconscious is never applied this way: it means 0 Health and nothing else (core-rules 8).
  */
-export async function resolveCondition(actor, { step, target }) {
+/*
+ * **`creatorId` is an argument now, defaulting to the actor.**  **[BUILT 2026-12-02]**
+ *
+ * Every caller but one means *the figure who did this*, which is what the tick reads: a condition
+ * counts down on its creator's turn (combat.mjs). The one that means something else is a **cursed
+ * item**, where the thing that did it is the **slate**, not the hand holding it -- so taking the
+ * blade off can lift the curse the blade put on you and leave alone an identical curse somebody
+ * else cast. The provenance question `lentBy` answers for a document, answered here for a
+ * condition, by the field that was already carrying it for the Graven line.
+ */
+export async function resolveCondition(actor, { step, target, creatorId = null }) {
   const key = step.condition;
   if (!key || !target) return null;
   if (key === "unconscious") {
@@ -5596,7 +5606,7 @@ export async function resolveCondition(actor, { step, target }) {
        * Names*, and it is `targets: "self"`.
        */
       refreshCondition(conditions, landed,
-        { creatorId: actor.id, round: game.combat?.round ?? null });
+        { creatorId: creatorId ?? actor.id, round: game.combat?.round ?? null });
     }
     await target.update({ "system.conditions": conditions });
   }
