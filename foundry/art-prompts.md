@@ -1,6 +1,6 @@
 # Art prompts
 
-**832 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**836 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 821 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 825 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9197,7 +9197,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 
 ## Items
 
-**147 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**151 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -9547,6 +9547,18 @@ Draw one round out of the bundle, its point drawn sharply.
 MADE OF. 40gp -- true ash, goose fletching and a forged head.
 ```
 
+### Clay Sump
+
+File: `items/clay-sump.webp`
+
+```text
+SUBJECT. "Clay Sump" — Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it takes it. · An unglazed bowl, thrown badly on purpose. Good clay does not drink.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 45gp -- wrought iron, brass or horn.
+```
+
 ### Cleansing Draught
 
 File: `items/cleansing-draught.webp`
@@ -9665,6 +9677,18 @@ SUBJECT. "Discriminating Wand" — Wonder · Your Blasts count as Aimed. · It k
 Draw held, or just set down, the grip polished by gripping.
 
 MADE OF. 1100gp -- gold, gilt and gems.
+```
+
+### Doubled Components
+
+File: `items/doubled-components.webp`
+
+```text
+SUBJECT. "Doubled Components" — Ward · Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the spares takes. · Everything the recipe asks for, twice, in two bundles that never travel together.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 120gp -- silver, worked bronze and fine leather.
 ```
 
 ### Draught of Lead
@@ -10121,6 +10145,18 @@ SUBJECT. "Hunting Traps" — Tool · Jaws and a stake. Patience, mostly.
 Draw a tool worn exactly where a hand goes and nowhere else.
 
 MADE OF. 15gp -- wrought iron, brass or horn.
+```
+
+### Iron Stake
+
+File: `items/iron-stake.webp`
+
+```text
+SUBJECT. "Iron Stake" — Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for a second working. · Cold-forged, a foot long, and driven through whatever floor you are working on.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 30gp -- wrought iron, brass or horn.
 ```
 
 ### Kite Shield
@@ -10625,6 +10661,18 @@ SUBJECT. "Repair Kit" — Tool · Files, rivets, pitch and wire. What acid leave
 Draw a tool worn exactly where a hand goes and nowhere else.
 
 MADE OF. 30gp -- wrought iron, brass or horn.
+```
+
+### Ring of Salt
+
+File: `items/ring-of-salt.webp`
+
+```text
+SUBJECT. "Ring of Salt" — Ward · Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the card aside. The salt goes black. · A sack of grey sea salt. Poured, not scattered: the line has to close.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 20gp -- wrought iron, brass or horn.
 ```
 
 ### Ring of the Open Hand
@@ -12869,7 +12917,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**322 prompts in 43 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**327 prompts in 44 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -12892,6 +12940,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
 | **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/good-name` `features/hard-hands` `features/light-step` `features/quick-eye` …+2 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
+| **5** | 1 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/iron-stake` `items/ring-of-salt` |
 | **5** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` `items/smiths-hammer` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
 | **4** | 1 | a thing that says who somebody is before they speak | `items/fine-clothes` `items/gaming-set` `items/signet-ring` `items/travelling-cloak` |

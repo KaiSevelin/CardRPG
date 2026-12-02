@@ -814,6 +814,30 @@ kinds, 24 cards, and the GM's, as the twist deck is.
 | **The Long Way** | 3 | Pressure +1, and the next check needs a different approach. |
 | **It Sets** | 1 | The injury becomes **bound**: no ritual lifts it until the GM's own condition is met. |
 
+#### Wards: what you lay down first  **[BUILT 2026-12-02]**
+
+A ritualist who knows what can go wrong can lay something down against it. Four of the eight kinds
+have a ward; four do not.
+
+| Ward | Answers | Value | What it does |
+|---|---|---|---|
+| **Iron Stake** | *Backlash* | 30 g | The first Backlash goes into the iron instead of the subject. The stake comes out bent. |
+| **Ring of Salt** | *It Answers* | 20 g | Nothing outside the ring learns the working is happening. The salt goes black. |
+| **Clay Sump** | *Residue* | 45 g | The first Residue goes into the clay rather than the subject's deck. The bowl cracks. |
+| **Doubled Components** | *Spoiled* | 120 g | The first Spoiled costs you the spares instead of the working. The checks go on. |
+
+> **Nothing in the engine reads a ward.** This section is §4's own rule pointed at a ritual: *the
+> GM can always choose a cost directly... never force a twist that makes no sense — put it back and
+> draw again.* A ward is a written reason to use that, not a second rule beside it. The deck is not
+> filtered, the draw takes no argument, and nothing is spent by a button — a GM who has laid a ward
+> and draws its kind **sets the card aside, and the ward is spent**. One each, and then it is gone.
+>
+> **The four with no ward are four decisions.** *Deeper* is the injury speaking for itself and there
+> is nothing to put between you and it. *The Long Way* is the recipe having been wrong about the
+> order, which no object fixes. *Not Alone* reaches somebody who chose to be in the room. And **It
+> Sets has no ward at all**, which is the same decision *Graven* is: the worst card in a deck should
+> be the one nothing answers, and saying so is better than pricing a way out of it.
+
 > **Why a second deck rather than the twist deck.** A deck has to earn itself or it is a fourth
 > name for a rule the game already has — which is what a *Burden* card would have been, and what a
 > *Hex* avoided by turning out to be a Miss (core-rules §8). This one earns it because a ritual's

@@ -1,6 +1,6 @@
 # Art list
 
-**832 pieces**, of which **790** are drawn and **42** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**836 pieces**, of which **790** are drawn and **46** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 821 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 825 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**147 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**151 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -932,6 +932,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Cairn Stone** | Wonder · Set it down: its square is high ground for the rest of the fight. · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
 | ✓ | **Caltrops** | Consumable · A handful of iron, however it lands. | `items/caltrops.webp` |
 | ✓ | **Chalked Shaft** | Ammunition · Bow or crossbow. The target is Marked (1). No save. · It leaves a smear that everyone can see and nobody can wipe off. | `items/chalked-shaft.webp` |
+|   | **Clay Sump** | Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it ... | `items/clay-sump.webp` |
 | ✓ | **Cleansing Draught** | Consumable · A temple brews it and does not sell it gladly. | `items/cleansing-draught.webp` |
 | ✓ | **Climbing Rope** | Tool · Fifty feet of hemp. Nobody falls alone. | `items/climbing-rope.webp` |
 | ✓ | **Cloak of the Grey** | Wonder · It is the colour of whatever is behind it. · Become Invisible (1). | `items/cloak-of-the-grey.webp` |
@@ -942,6 +943,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Dagger** | Weapon · Short, quick, and easy to hide. | `items/dagger.webp` |
 | ✓ | **Deep Pockets** | Wonder · More in them than went in, and never what you wanted. | `items/deep-pockets.webp` |
 | ✓ | **Discriminating Wand** | Wonder · Your Blasts count as Aimed. · It knows whose side everyone is on, which is more than most people do. | `items/discriminating-wand.webp` |
+|   | **Doubled Components** | Ward · Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the sp... | `items/doubled-components.webp` |
 | ✓ | **Draught of Lead** | Potion · Heavier than it looks, and so are you now. | `items/draught-of-lead.webp` |
 | ✓ | **Draught of Second Breath** | Potion · One swallow and your lungs believe the fight has just started. | `items/draught-of-second-breath.webp` |
 | ✓ | **Draught of the Hollow** | Potion · It empties something you were not keeping track of. | `items/draught-of-the-hollow.webp` |
@@ -980,6 +982,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Hooked Gauntlet** | Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), resist Might 5. | `items/hooked-gauntlet.webp` |
 | ✓ | **Hourglass Charm** | Wonder · The sand has not moved since you found it. · Swap your place in the initiative order with a willing ally. | `items/hourglass-charm.webp` |
 | ✓ | **Hunting Traps** | Tool · Jaws and a stake. Patience, mostly. | `items/hunting-traps.webp` |
+|   | **Iron Stake** | Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for... | `items/iron-stake.webp` |
 | ✓ | **Kite Shield** | Shield · Long enough to cover the leg a horseman cannot move. | `items/kite-shield.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
 | ✓ | **Lantern** | Tool · Horn panes and a tallow dip. The squares it lights are not shadowed. | `items/lantern.webp` |
@@ -1022,6 +1025,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Reaver's Edge** | Wonder · It eats what it meets, slowly, and starts with the armour. | `items/reavers-edge.webp` |
 | ✓ | **Reliquary Band** | Power · A splinter of someone's finger under glass. | `items/reliquary-band.webp` |
 | ✓ | **Repair Kit** | Tool · Files, rivets, pitch and wire. What acid leaves behind is work, not loss. | `items/repair-kit.webp` |
+|   | **Ring of Salt** | Ward · Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the c... | `items/ring-of-salt.webp` |
 | ✓ | **Ring of the Open Hand** | Power · You may Cast without a free hand. · Plain silver, worn thin. The gesture is already in it. | `items/ring-of-the-open-hand.webp` |
 | ✓ | **Screaming Shaft** | Ammunition · Bow. Dazed (1), resist Presence 5. · Bored through so the air goes through it wrong. | `items/screaming-shaft.webp` |
 | ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary. · Milked, strained and kept cold... | `items/serpents-milk.webp` |

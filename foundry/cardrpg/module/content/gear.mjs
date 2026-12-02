@@ -324,6 +324,56 @@ export const ITEMS = [
       situation: "metalwork" }
   },
 
+  /* ---- wards: what you lay down before a ritual ----------------------------
+   * Ritual Magic's price is *"Time, and a recipe that can go wrong"*, and the second half of that
+   * is the ritual twist deck: eight kinds, 24 cards, drawn on a Partial or a Fail. These are the
+   * four things a ritualist can lay down beforehand so that one of those kinds does not land.
+   *
+   * **The protection is prose and stays prose.** skill-rules 4 already gives the GM the standing
+   * answer -- *the GM can always choose a cost directly... never force a twist that makes no
+   * sense: put it back and draw again* -- so a ward is not a new rule, it is a written reason to
+   * use the one the GM already has. Nothing in the engine reads these: `drawTwist` takes no
+   * argument, the deck is not filtered, and the ward is not consumed by a button. **A GM who lays
+   * one and then draws its kind sets the card aside, and the ward is spent.** That is the whole
+   * mechanism and it is deliberately at the table rather than in the code.
+   *
+   * **What each one answers is checked even though it is not enforced.** The validator joins each
+   * ward's text to a real `RITUAL_TWISTS` name, so a card renamed in `harm.mjs` leaves a ward
+   * pointing at nothing and the suite says so. Prose that cannot go stale silently is prose worth
+   * writing.
+   *
+   * **Four, and the four that are missing are missing for a reason each.** *Deeper* is the injury
+   * speaking for itself and there is nothing to put between you and it; *The Long Way* is the
+   * recipe having been wrong about the order, which no object fixes; *Not Alone* is the working
+   * reaching somebody who chose to be in the room; and **It Sets has no ward at all**, which is
+   * the same decision Graven is -- the worst card in the deck is the one nothing answers, and
+   * saying so is better than pricing a way out of it.
+   */
+  {
+    name: "Iron Stake", slot: "pack", weight: 2, value: 30, kind: "Ward",
+    blurb: "Cold-forged, a foot long, and driven through whatever floor you are working on.",
+    text: "Laid before a ritual. The first Backlash goes into the iron instead of the subject. "
+      + "The stake comes out of the floor bent and is no good for a second working."
+  },
+  {
+    name: "Ring of Salt", slot: "pack", weight: 1, value: 20, kind: "Ward",
+    blurb: "A sack of grey sea salt. Poured, not scattered: the line has to close.",
+    text: "Laid before a ritual, around the work. Nothing outside the ring learns the working is "
+      + "happening, so the first It Answers does not: set the card aside. The salt goes black."
+  },
+  {
+    name: "Clay Sump", slot: "pack", weight: 2, value: 45, kind: "Ward",
+    blurb: "An unglazed bowl, thrown badly on purpose. Good clay does not drink.",
+    text: "Laid before a ritual, at the subject's head. The first Residue goes into the clay "
+      + "rather than into their deck. The bowl cracks across as it takes it."
+  },
+  {
+    name: "Doubled Components", slot: "pack", weight: 1, value: 120, kind: "Ward",
+    blurb: "Everything the recipe asks for, twice, in two bundles that never travel together.",
+    text: "Laid out before a ritual. The first Spoiled costs you the spares instead of the "
+      + "working: the checks go on. The GM says what replacing the spares takes."
+  },
+
   /* ---- one thing you carry for other people --------------------------------
    * **The first item in the catalogue whose whole effect lands on somebody else.** Eighteen items
    * carry a bonus and every one of them is a bonus to whoever is holding the thing; this one does

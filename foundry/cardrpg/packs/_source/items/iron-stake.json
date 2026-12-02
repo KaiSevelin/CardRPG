@@ -1,0 +1,19 @@
+{
+  "_id": "woNzBPbKPEJwU4Mq",
+  "_key": "!items!woNzBPbKPEJwU4Mq",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Iron Stake",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/iron-stake.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 2,
+    "value": 30,
+    "blurb": "Cold-forged, a foot long, and driven through whatever floor you are working on.",
+    "text": "Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for a second working."
+  }
+}

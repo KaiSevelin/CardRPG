@@ -2484,6 +2484,15 @@ what you will ever carry.
 | **Lantern** | hands (1h) | 2 | 5 | wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
 | **The Kit** | pack | 3 | 0 | shadow +2 (every Hard physical obstacle counts as Normal) | A burglar's whole trade in a roll of canvas, and they never put it down. |
 
+### Wards
+
+| Item | Slot | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|
+| **Iron Stake** | pack | 2 | 30 | Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for a second working | Cold-forged, a foot long, and driven through whatever floor you are working on. |
+| **Ring of Salt** | pack | 1 | 20 | Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the card aside. The salt goes black | A sack of grey sea salt. Poured, not scattered: the line has to close. |
+| **Clay Sump** | pack | 2 | 45 | Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it takes it | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
+| **Doubled Components** | pack | 1 | 120 | Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the spares takes | Everything the recipe asks for, twice, in two bundles that never travel together. |
+
 ### Standard
 
 | Item | Slot | Weight | Gold | What it does | What it is |

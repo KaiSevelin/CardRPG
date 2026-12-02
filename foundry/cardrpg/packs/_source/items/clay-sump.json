@@ -1,0 +1,19 @@
+{
+  "_id": "BrFpbWVc8ES9VwlL",
+  "_key": "!items!BrFpbWVc8ES9VwlL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Clay Sump",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/clay-sump.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 2,
+    "value": 45,
+    "blurb": "An unglazed bowl, thrown badly on purpose. Good clay does not drink.",
+    "text": "Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it takes it."
+  }
+}

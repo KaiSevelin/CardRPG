@@ -1230,7 +1230,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 151);
+check("player items written", content.ITEMS.length, 155);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -5550,7 +5550,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 181);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 185);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9235,7 +9235,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 821);
+check("pieces of content that take art", artable.length, 825);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9791,7 +9791,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 832);
+  + backs.filter(([k]) => backOfLive(k)).length, 836);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -9812,7 +9812,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 832);
+check("art paths the game would hand Foundry", artable.length + backs.length, 836);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10135,7 +10135,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 821);
+check("briefs the check actually read", briefs.length, 825);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12920,7 +12920,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 821);
+check("file paths in the brief", rows.length, 825);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14023,7 +14023,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:188 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:192 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14067,7 +14067,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 520);
+check("documents the stamp sweep read", everyPackDoc.length, 524);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14212,14 +14212,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 966);
+check("documents the text sweep read", storedDocs.length, 970);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:65");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:69");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14307,7 +14307,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 520);
+  planned.reduce((n, p) => n + p.docs.length, 0), 524);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14341,7 +14341,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 966);
+check("ids the rule actually read", everyId.size, 970);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21129,6 +21129,76 @@ check("and the row says who gets it",
   /\| \*\*Company Standard\*\* \|[^|]*\|[^|]*\|[^|]*\| Allies within 2 are Rallied: Defend \+1 \|/
     .test(handbook) ? "yes" : "no", "yes");
 
+
+/* -------------------------------------------- */
+
+section("wards: a protection that is prose on purpose");
+
+/*
+ * **Four circles of protection, and the engine reads none of them.**  **[BUILT 2026-12-02]**
+ *
+ * Ritual Magic's price is *"Time, and a recipe that can go wrong"*, and the second half is the
+ * ritual twist deck. A ward is a thing the ritualist lays down beforehand so that one of its eight
+ * kinds does not land -- and it is **adjudicated at the table by decision**, not automated.
+ *
+ * That is not a shortcut. skill-rules 4 already hands the GM the standing answer -- *the GM can
+ * always choose a cost directly... never force a twist that makes no sense: put it back and draw
+ * again* -- so a ward is a written reason to use a rule the GM has had all along, rather than a
+ * second rule beside it. `drawTwist` is unchanged, the deck is not filtered, and nothing is spent
+ * by a button.
+ *
+ * **What is checked is that the prose cannot go stale in silence.** Each ward's text names a card
+ * in `RITUAL_TWISTS`, so renaming a twist in `harm.mjs` leaves a ward pointing at a card that does
+ * not exist and this section says which. Prose is not a rule; prose joined to the content it talks
+ * about is at least prose that stays true.
+ */
+const wards = content.ITEMS.filter(i => i.kind === "Ward");
+check("wards in the catalogue", wards.map(i => i.name).join(", "),
+  "Iron Stake, Ring of Salt, Clay Sump, Doubled Components");
+/* Each of them says, in its own text, which card it answers -- and the card exists. */
+const twistNames = content.RITUAL_TWISTS.map(t => t.name);
+const answers = wards.map(w => twistNames.find(n => (w.text ?? "").includes(n))
+  ?? `NOTHING (${w.name})`);
+check("the mishap each ward answers", answers.join(", "),
+  "Backlash, It Answers, Residue, Spoiled");
+/* Two wards against one card would be two prices for one problem, which is a thing to notice. */
+check("and no two answer the same card", new Set(answers).size, wards.length);
+/*
+ * **And the four with no ward, named so the absence is a decision rather than a gap.** *Deeper* is
+ * the injury speaking for itself; *The Long Way* is the recipe having been wrong about the order,
+ * which no object fixes; *Not Alone* reaches somebody who chose to be in the room. **It Sets has
+ * none on purpose**, which is the decision Graven is: the worst card in a deck is the one nothing
+ * answers, and saying so beats pricing a way out of it.
+ */
+check("ritual mishaps with no ward at all",
+  twistNames.filter(n => !answers.includes(n)).join(", "),
+  "Deeper, Not Alone, The Long Way, It Sets");
+/* A ward costs money and weight and nothing else: no bonus group, so it is not findable loot, and
+ * not `consumed`, which would put a circle of protection in the bucket of things a GM hands out
+ * after every fight -- `Easy draws from` is that count. What spends it is the table saying so. */
+check("and what a ward carries besides its prose",
+  wards.map(w => `${w.slot} ${w.value}g group:${!!w.group} consumed:${!!w.consumed}`).join(" | "),
+  "pack 30g group:false consumed:false | pack 20g group:false consumed:false "
+  + "| pack 45g group:false consumed:false | pack 120g group:false consumed:false");
+
+/* The draw is untouched, which is the whole of "not automated" said as a fact about the code. */
+check("the twist draw takes no ward",
+  /export async function drawTwist\(\{ two = false, pay = null, label = "" \} = \{\}\)/
+    .test(checksSource) ? "yes" : "no", "yes");
+check("and nothing where a twist is drawn reads one",
+  /\bWard\b/.test(checksSource) ? "it does" : "it does not", "it does not");
+
+/* And the rules page says it, in the section that owns the deck. */
+check("skill-rules gives the wards a table",
+  /#### Wards: what you lay down first {2}\*\*\[BUILT 2026-12-02\]\*\*/.test(skillDoc)
+    ? "yes" : "no", "yes");
+check("and says the protection is the GM's to apply",
+  /\*\*Nothing in the engine reads a ward\.\*\*/.test(skillDoc) ? "yes" : "no", "yes");
+/* The page's table is held to the catalogue, so a fifth ward cannot be added without printing it. */
+check("and names every ward there is",
+  wards.filter(w => !skillDoc.includes(`**${w.name}**`)).map(w => w.name).join(", ") || "none",
+  "none");
+
 /*
  * **And a save reads what the target is carrying.**  **[BUILT 2026-12-01]**
  *
@@ -24691,6 +24761,7 @@ const absentGreps = [
    * turn of every full hand in the game; `handShort` asks the hand instead. */
   String.raw`and nothing still reads the warning off what was drawn :: !drawn && !taint && !fear && !rage`,
   String.raw`and nothing stores one on the character :: facing: new fields`,
+  String.raw`and nothing where a twist is drawn reads one :: \bWard\b`,
   String.raw`and reads the change rather than the state :: item\.system\.prepared`,
   String.raw`and so is the id escaper it was the only caller of :: function cssId`,
   String.raw`and taking a node asks for no award :: levels\?\.pending`,
@@ -24802,7 +24873,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 112);
+check("negatives in the ledger", absentGreps.split(" | ").length, 113);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

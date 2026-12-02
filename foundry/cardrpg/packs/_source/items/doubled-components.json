@@ -1,0 +1,19 @@
+{
+  "_id": "nWLaFLe0JbxMQ7hp",
+  "_key": "!items!nWLaFLe0JbxMQ7hp",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Doubled Components",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/doubled-components.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 1,
+    "value": 120,
+    "blurb": "Everything the recipe asks for, twice, in two bundles that never travel together.",
+    "text": "Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the spares takes."
+  }
+}
