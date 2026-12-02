@@ -5349,6 +5349,98 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **The charges archetype, end to end.**  **[BUILT 2026-12-02]**
+   *
+   * The *Wand of the Open Guard* is the first item in the catalogue that counts its own firings, so
+   * this is the first time anything has asked a real world for the whole arc: three uses that land,
+   * a fourth that does not, and a night that gives them back. The wand is not consumed, which is
+   * the half charges exist for -- a Flask of Oil answers the same question once and is gone.
+   */
+  await probe("a wand spends three charges a day and a night returns them", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { rest } = await import("/systems/cardrpg/module/decks/play.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Waver");
+      const foe = await clean("Probe Waved At");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+
+      const def = ITEMS.find(d => d.name === "Wand of the Open Guard");
+      if (!def) return { missing: "Wand of the Open Guard" };
+      const [wand] = await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+      await wand.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await wait(400);
+
+      const spent = () => wand.system.triggers[0].charges.spent;
+      const unbalanced = () => (foe.system.conditions ?? []).some(c => c.key === "offBalance");
+      const clear = async () => {
+        await foe.update({ "system.conditions": [] });
+        await wait(150);
+      };
+
+      /* Three that land. */
+      const landed = [];
+      for (let i = 0; i < 3; i++) {
+        await clear();
+        await r.resolveUse(who, { item: wand, target: foe });
+        await wait(300);
+        landed.push(unbalanced() ? "yes" : "no");
+      }
+      const afterThree = spent();
+
+      /* And a fourth that is still a use -- the wand is not consumed -- and lands nothing. */
+      await clear();
+      await r.resolveUse(who, { item: wand, target: foe });
+      await wait(300);
+      const fourth = unbalanced() ? "yes" : "no";
+      const stillThere = !!who.items.get(wand.id);
+      const afterFour = spent();
+
+      /* A night gives them back; an hour would not, because the row says `longRest`. */
+      await rest(who, { long: false });
+      await wait(600);
+      const afterHour = spent();
+      await rest(who, { long: true });
+      await wait(700);
+      const afterNight = spent();
+
+      await clear();
+      await r.resolveUse(who, { item: wand, target: foe });
+      await wait(300);
+      const again = unbalanced() ? "yes" : "no";
+
+      await who.delete();
+      await foe.delete();
+      return [
+        ["three uses, three landings", landed.join(" "), "yes yes yes"],
+        ["and the counter says three", afterThree, 3],
+        ["the fourth lands nothing", fourth, "no"],
+        ["and spends nothing", afterFour, 3],
+        ["the wand is still in hand", stillThere, true],
+        ["an hour gives back nothing", afterHour, 3],
+        ["a night gives back all three", afterNight, 0],
+        ["and it works again", again, "yes"]
+      ];
+    });
+  });
+
   await probe("a swing, a cast, a check and a night are all moments", async () => {
     return page.evaluate(async () => {
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
@@ -5507,7 +5599,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 63],
+        ["items off the shelf that kept their printed rule", withText.length, 66],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

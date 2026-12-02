@@ -29,6 +29,15 @@
         "range": 3,
         "text": "Off-Balance (1), no save"
       }
-    }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "condition": "offBalance",
+          "duration": 1
+        }
+      }
+    ]
   }
 }

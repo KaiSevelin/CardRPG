@@ -1,6 +1,6 @@
 # Art list
 
-**844 pieces**, of which **790** are drawn and **54** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**847 pieces**, of which **790** are drawn and **57** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 833 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 836 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**159 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**162 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -935,6 +935,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 |   | **Clay Sump** | Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it ... | `items/clay-sump.webp` |
 | ✓ | **Cleansing Draught** | Consumable · A temple brews it and does not sell it gladly. | `items/cleansing-draught.webp` |
 | ✓ | **Climbing Rope** | Tool · Fifty feet of hemp. Nobody falls alone. | `items/climbing-rope.webp` |
+|   | **Cloak of Nettles** | Wonder · When somebody attacks you, they are Off-Balance (1), no save. Twice a fight. · Green-grey and perfectly ordinary until somebody reaches th... | `items/cloak-of-nettles.webp` |
 | ✓ | **Cloak of the Grey** | Wonder · It is the colour of whatever is behind it. · Become Invisible (1). | `items/cloak-of-the-grey.webp` |
 |   | **Company Standard** | Standard · A pole, a crossbar, and somebody's colours. It has never hurt anybody. | `items/company-standard.webp` |
 |   | **Courier's Boots** | Wonder · While worn, Light Feet is in your deck. · Thin soles, and no dust on them however far you have come. | `items/couriers-boots.webp` |
@@ -1048,6 +1049,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |
 | ✓ | **The Hungry Blade** | Relic · Obligation: a bound Taint the first round of each fight it does not kill. · It is not sharp. It does not need to be sharp. | `items/the-hungry-blade.webp` |
 | ✓ | **The Kit** | Tool · A burglar's whole trade in a roll of canvas, and they never put it down. | `items/the-kit.webp` |
+|   | **The Mourning Blade** | Relic · Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient. · Somebody carried this at a funeral and did not put ... | `items/the-mourning-blade.webp` |
 | ✓ | **The Pale Crown** | Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be. | `items/the-pale-crown.webp` |
 | ✓ | **The Quenched Blade** | Wonder · Quenched in something that is still angry about it. | `items/the-quenched-blade.webp` |
 |   | **The Questioning Sword** | Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a la... | `items/the-questioning-sword.webp` |
@@ -1063,6 +1065,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Travelling Cloak** | Station · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |
 | ✓ | **Trident** | Weapon · Arena work. The crowd likes the shape of it. | `items/trident.webp` |
 | ✓ | **Vagrant's Charm** | Wonder · You are never Exhausted. · A knot of road-dust and hair. Its owner never sat down. | `items/vagrants-charm.webp` |
+|   | **Wand of the Open Guard** | Wonder · Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest. · Hazel, and worn where a thumb has rubbed it ... | `items/wand-of-the-open-guard.webp` |
 | ✓ | **Warden's Seal** | Power · A tower in relief, worn smooth by thumbs that are not yours. | `items/wardens-seal.webp` |
 | ✓ | **Warhammer** | Weapon · A beak on one side for the plate and a hammer on the other for the man in it. | `items/warhammer.webp` |
 | ✓ | **Weeping Resin** | Poison · Apply with a Ready. Next Strike that hits: the target cannot be healed for 2 rounds. No save. · The wound will not close while it is in th... | `items/weeping-resin.webp` |

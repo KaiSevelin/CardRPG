@@ -1,0 +1,33 @@
+{
+  "_id": "OGqJj3CEqqDB3SEy",
+  "_key": "!items!OGqJj3CEqqDB3SEy",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Cloak of Nettles",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/cloak-of-nettles.webp",
+  "system": {
+    "slot": "cloak",
+    "weight": 1,
+    "value": 600,
+    "blurb": "Green-grey and perfectly ordinary until somebody reaches through it.",
+    "triggers": [
+      {
+        "at": "defend",
+        "step": {
+          "condition": "offBalance",
+          "duration": 1
+        },
+        "charges": {
+          "max": 2,
+          "per": "combat"
+        }
+      }
+    ],
+    "group": "wonder",
+    "text": "When somebody attacks you, they are Off-Balance (1), no save. Twice a fight."
+  }
+}

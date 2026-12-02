@@ -1,0 +1,56 @@
+{
+  "_id": "r6wj00WxYzX5BTWw",
+  "_key": "!items!r6wj00WxYzX5BTWw",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Mourning Blade",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/the-mourning-blade.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 2,
+    "value": 3600,
+    "tags": [
+      "melee"
+    ],
+    "ammo": "blade",
+    "identified": false,
+    "unidentifiedName": "a black-hilted sword, very plain",
+    "blurb": "Somebody carried this at a funeral and did not put it down afterwards.",
+    "verbs": {
+      "strike": {
+        "value": 3
+      },
+      "defend": {
+        "value": 1
+      }
+    },
+    "triggers": [
+      {
+        "at": "equip",
+        "hidden": true,
+        "name": "Who It Was For",
+        "text": "It was made for one funeral and attends every other. The GM knows whose."
+      },
+      {
+        "at": "hit",
+        "hidden": true,
+        "name": "The Second Mourning",
+        "text": "It asks for the death it is owed. Whoever it cuts is Cursed until somebody lifts it. Once a fight -- it is patient, not greedy.",
+        "step": {
+          "condition": "cursed"
+        },
+        "charges": {
+          "max": 1,
+          "per": "combat"
+        }
+      }
+    ],
+    "group": "wonder",
+    "text": "Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient."
+  }
+}

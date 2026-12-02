@@ -727,13 +727,29 @@ below passive.
 | **Accuser's Ring** | Fingers | 0 | 500 g | **Drain:** one enemy within 3 is **Judged (1)**. *Recharge: combat.* |
 | **Beggar's Bowl** | Pack | 1 | 500 g | **Drain:** ✋ **Lift** Blessed or Cursed from anyone adjacent. *Recharge: long rest.* |
 | **Warden's Seal** | Fingers | 0 | 500 g | **+1 to all 🛡 Defend values** (Power). |
+| **Wand of the Open Guard** | Hands | 1 | 500 g | One target at range 3 is **Off-Balance (1)**, no save. **Three charges**, back on a long rest. |
 | **Hourglass Charm** | Neck | 0 | 550 g | **Drain:** swap your place in the initiative order with a willing ally. *Recharge: combat.* |
+| **Cloak of Nettles** | Cloak | 1 | 600 g | When somebody attacks you, they are **Off-Balance (1)**, no save. **Twice a fight.** |
 | **Gambler's Coin** | Fingers | 0 | 600 g | **Drain:** **Read 3** on your own fate deck. *Recharge: combat.* |
 
 **The Marked Arrowhead and the Accuser's Ring are the two that matter most for a party**, because an
 **opening** is read by *everybody's* cards (core-rules §7). A party with no Shade and no priest could
 not set one at all; now they can find one, once a fight, which is exactly the access a magic item
 should sell.
+
+**The Wand of the Open Guard is a Flask of Oil that does not run out**, and that comparison is its
+price. The flask is 10 gold and gone; the wand is 500 and never gone, three times between nights.
+The **Serpent's Tooth Ring** two tiers up (§9.7, 850 g) is the other side of the same bargain —
+once a *fight*, at arm's length, for a worse condition — so the wand sits where it should: cheaper,
+further away, and limited by the **day** rather than the fight. A party on its third fight before a
+night's sleep will feel exactly which limit it bought.
+
+**The Cloak of Nettles is the first item in the catalogue that answers being attacked.** Everything
+else here acts on your own turn; this one spends nothing of yours at all. Twice a fight and not
+every blow, because every blow is a different thing: a figure the party surrounds would otherwise
+hand out six of these in a round. It is a *fight* limit rather than a day's, for the same reason the
+standard's rallying is — a defensive answer that runs out for the day is one you spend the day
+declining to use.
 
 #### 9.7 Greater wonders — 800 to 2000 gold
 
@@ -837,6 +853,23 @@ of nothing; a quiver and a dozen silvered heads is an archer who never runs out 
 And the obligation is the sharpest in the catalogue — **no ordinary arrows** means that when the
 magic runs out you are holding a stick.
 
+#### 9.12 And one that is owed a death
+
+| Relic | Slot | Value | Line | **Obligation** |
+|---|---|---|---|---|
+| **The Mourning Blade** | Hands, 1 hand | 3600 g | ⚔ **Strike 3**, 🛡 **Defend 1**. It arrives **unknown**, and it has **two powers asleep** in it. | It is owed a death it has not had, and it is patient |
+
+**It is the first item whose hidden power is a rule rather than a sentence**, which is the whole
+reason the two kinds of secret were put on one list. *Who It Was For* is prose: the GM knows whose
+funeral it was made for, and that is the GM's to spend. *The Second Mourning* is not — woken, the
+blade lays **Cursed** on whoever it cuts, once a fight.
+
+**Both arrive asleep and the mechanical one should be the second to wake.** Cursed has no duration
+and is **lifted** rather than waited out ([conditions.md](conditions.md)), so a blade that hands it
+out is a serious thing to put in a party's hands — which is why this is a relic with an obligation
+rather than a wonder with a price. A GM who wakes it has given the table something to be careful
+with, and that is the point of waking it at all.
+
 ## 10. Finding and buying
 
 Nine sections of catalogue and, until now, no rule for how any of it reaches a party. This is that
@@ -862,7 +895,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 163 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 166 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -894,9 +927,9 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 |---|---|---|
 | **Easy** | none — consumables only | 46 |
 | **Moderate** | **minor**, 50–150 g | 20 |
-| **Hard** | **lesser**, 300–700 g | 27 |
+| **Hard** | **lesser**, 300–700 g | 29 |
 | **Deadly** | **greater**, 800–2000 g | 18 |
-| *(no band)* | **relic** | 7 |
+| *(no band)* | **relic** | 8 |
 
 > **A relic is found by a story and identified by a story.** §11.2 already refuses to let a check
 > identify one — *"somebody has to know its story, which is a scene rather than a roll"* — and the
@@ -917,7 +950,7 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Sixty-five permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
+**Sixty-seven permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
 cursed, less the 3 unpriced playtest pieces — and they are not spread evenly across the places a
 character can put them:
 
@@ -925,9 +958,9 @@ character can put them:
 |---|---|---|
 | **Pack** | 15 | as many as you can carry |
 | **Fingers** | 11 | **1** |
-| **Hands** | 12 | 2, and a weapon wants one |
+| **Hands** | 13 | 2, and a weapon wants one |
 | **Neck** | 8 | **1** |
-| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 5 / 5 / 4 / 3 / 2 | **1** each |
+| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 4 / 3 / 2 | **1** each |
 
 So a character tops out near **nine** permanent items and a party of four near **thirty** — against
 sixty findable. Which gives the honest campaign arithmetic, and it answers the thing that started
@@ -950,9 +983,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 7 of the 65 findable permanent magic items | **1 in 9** |
+| **Cursed** | 7 of the 67 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 14 of 163 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 15 of 166 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

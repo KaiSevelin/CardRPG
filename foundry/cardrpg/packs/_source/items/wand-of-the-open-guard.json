@@ -1,0 +1,44 @@
+{
+  "_id": "kX4BQEjbuDW3OsEC",
+  "_key": "!items!kX4BQEjbuDW3OsEC",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Wand of the Open Guard",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/wand-of-the-open-guard.webp",
+  "system": {
+    "slot": "hands",
+    "fits": [
+      "belt"
+    ],
+    "hands": 1,
+    "weight": 1,
+    "value": 500,
+    "blurb": "Hazel, and worn where a thumb has rubbed it going out of a door.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "range": 3,
+        "text": "Off-Balance (1), no save"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "condition": "offBalance",
+          "duration": 1
+        },
+        "charges": {
+          "max": 3,
+          "per": "longRest"
+        }
+      }
+    ],
+    "group": "wonder",
+    "text": "Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest."
+  }
+}

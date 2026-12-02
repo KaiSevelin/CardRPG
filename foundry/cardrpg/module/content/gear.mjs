@@ -394,6 +394,34 @@ export const ITEMS = [
     ]
   },
 
+  {
+    /*
+     * **A relic with one secret that is prose and one that is a rule**, which is the whole point
+     * of folding powers onto the trigger list: *The Second Name* on the Saag sword is a sentence
+     * because a sentence was all a power could be. This one has both kinds, so the difference is
+     * visible in the content rather than argued in a comment.
+     *
+     * **Asleep, and the mechanical one is the second to wake.** Cursed has no duration and is
+     * lifted rather than waited out (conditions.md), so a blade handing it out is a serious thing
+     * -- which is why it is a relic with an obligation rather than a wonder with a price, and why
+     * the row is once a fight. A party that wakes it has been given something to be careful with.
+     */
+    name: "The Mourning Blade", slot: "hands", hands: 1, weight: 2, value: 3600,
+    kind: "Relic", group: "wonder", tags: ["melee"], ammo: "blade",
+    identified: false, unidentifiedName: "a black-hilted sword, very plain",
+    blurb: "Somebody carried this at a funeral and did not put it down afterwards.",
+    verbs: { strike: verb(3), defend: verb(1) },
+    text: "Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient.",
+    triggers: [
+      { at: "equip", hidden: true, name: "Who It Was For",
+        text: "It was made for one funeral and attends every other. The GM knows whose." },
+      { at: "hit", hidden: true, name: "The Second Mourning",
+        text: "It asks for the death it is owed. Whoever it cuts is Cursed until somebody lifts "
+          + "it. Once a fight -- it is patient, not greedy.",
+        step: { condition: "cursed" }, charges: { max: 1, per: "combat" } }
+    ]
+  },
+
   /* ---- the one weapon that carries something on the hit --------------------
    * **A relic, and the tier is the argument.** 1 Taint per landed Strike is worth about what a
    * strength-3 miracle is -- *The Washing of the Dead* is `param: 2`, *The Unnamed Grave* is 3 --
@@ -555,7 +583,17 @@ export const ITEMS = [
     name: "Flask of Oil", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable", "thrown"],
     weight: 0, value: 10, kind: "Consumable", consumed: true,
     blurb: "Lamp oil, thrown low.",
-    verbs: { use: verb(0, { range: 3, text: "Off-Balance (1), no save" }) }
+    verbs: { use: verb(0, { range: 3, text: "Off-Balance (1), no save" }) },
+    /*
+     * **The printed line, kept rather than read out.** `resolveUse` takes **one** target and
+     * defaults it to the user, which is exactly what this flask is: *one target at range 3*. The
+     * two neighbours that cannot follow it are worth naming -- a **Firepot** is a Blast 1, and the
+     * use path has no area resolution, so landing its Burning on the aimed figure alone would
+     * under-deliver a printed rule; and a **Smoke Bomb** says *you* become Invisible, while a
+     * player with a target selected would hand the enemy the smoke. Both stay prose until there is
+     * a way to say *self* and *the area* on a row.
+     */
+    triggers: [{ at: "use", step: { condition: "offBalance", duration: 1 } }]
   },
   {
     name: "Firepot", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable", "thrown"],
@@ -1095,6 +1133,48 @@ export const ITEMS = [
     kind: "Wonder", group: "wonder",
     blurb: "A fang set as a stone, still wet at the root.",
     active: { text: "One adjacent enemy is Poisoned 1 (2).", boundary: "combat" }
+  },
+
+  /* ---- the first two items with charges on them ---------------------------
+   * **The ring above is the neighbour that prices both of these.** It is the shape charges
+   * generalise: an active ability is *one* use and a boundary gives it back, which is `drained`
+   * doing the whole job. A row with charges is the same bargain counted -- `{ max: 3, per:
+   * "longRest" }` is *three times a day* and nothing in the catalogue could say that before.
+   */
+  {
+    /*
+     * **A reusable Flask of Oil, and that comparison is the price.** The flask is 10 gold and
+     * gone; this is 500 and never gone, three times a day. The ring above asks 850 for once a
+     * fight at arm's length with a worse condition, so this sits where it should: cheaper than the
+     * ring, further away than the ring, and limited by the day rather than the fight -- which is
+     * the trade a party notices on the third fight before a night's sleep.
+     */
+    name: "Wand of the Open Guard", slot: "hands", fits: ["belt"], hands: 1,
+    weight: 1, value: 500, kind: "Wonder", group: "wonder",
+    blurb: "Hazel, and worn where a thumb has rubbed it going out of a door.",
+    text: "Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long "
+      + "rest.",
+    verbs: { use: verb(0, { range: 3, text: "Off-Balance (1), no save" }) },
+    triggers: [{ at: "use", step: { condition: "offBalance", duration: 1 },
+      charges: { max: 3, per: "longRest" } }]
+  },
+  {
+    /*
+     * **The first item that answers being attacked.** `defend` is the one moment that fires on the
+     * gear of whoever was swung at, and a cloak that catches at a hand is what it was built for:
+     * it cannot be written as a `hit` on the cloak, because the cloak hits nobody.
+     *
+     * Twice a fight and not every blow, because every blow is a different item: a figure the party
+     * surrounds would hand out six of these a round. Per fight rather than per day for the same
+     * reason the standard's aura is per fight -- a defensive answer that runs out for the day is
+     * an answer you spend the day avoiding using.
+     */
+    name: "Cloak of Nettles", slot: "cloak", weight: 1, value: 600,
+    kind: "Wonder", group: "wonder",
+    blurb: "Green-grey and perfectly ordinary until somebody reaches through it.",
+    text: "When somebody attacks you, they are Off-Balance (1), no save. Twice a fight.",
+    triggers: [{ at: "defend", step: { condition: "offBalance", duration: 1 },
+      charges: { max: 2, per: "combat" } }]
   },
 
   /* ---- the systems still untouched ---- */
