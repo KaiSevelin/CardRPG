@@ -25,12 +25,16 @@
         "value": 4
       }
     },
-    "powers": [
+    "triggers": [
       {
+        "at": "equip",
+        "hidden": true,
         "name": "The Second Name",
         "text": "It answers to a name nobody living has said aloud."
       },
       {
+        "at": "equip",
+        "hidden": true,
         "name": "What the Notches Count",
         "text": "Four hundred years of them, and the count is not finished."
       }

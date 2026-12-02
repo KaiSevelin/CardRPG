@@ -877,7 +877,6 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       removeLend: SlateSheet.#onRemoveLend,
       addLendCondition: SlateSheet.#onAddLendCondition,
       addPower: SlateSheet.#onAddPower,
-      removePower: SlateSheet.#onRemovePower,
       togglePower: SlateSheet.#onTogglePower,
       restoreCharges: SlateSheet.#onRestoreCharges
     }
@@ -901,8 +900,10 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
        * the rule `#onRemoveEntry` paid for: a name matched against an escaped copy of itself
        * removed nothing at all, after the level had been spent.
        */
-      triggers: (slate.system.triggers ?? []).map((entry, index) => ({
-        ...entry, index,
+      /* `shownTriggers` and not `triggers`: a sleeping row is the GM's, and the index comes
+       * with each row because the player's list is the shorter one. */
+      triggers: (slate.system.shownTriggers ?? []).map(entry => ({
+        ...entry,
         /* The moment, in the words the table reads, so the row says *when* before it says what. */
         atLabel: game.i18n.localize(CARDRPG.moments[entry.at] ?? entry.at),
         /* What it does, which is one payload or the other. */
@@ -1005,21 +1006,13 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const input = target.closest(".cr-powers__add")?.querySelector("input");
     const name = (input?.value ?? "").trim();
     if (!name) return;
-    const list = [...(this.document.system.powers ?? [])];
-    if (list.some(power => power.name.toLowerCase() === name.toLowerCase())) return;
-    list.push({ name, text: "", on: false });
+    const list = [...(this.document.system.triggers ?? [])];
+    if (list.some(row => (row.name ?? "").toLowerCase() === name.toLowerCase())) return;
+    /* `at: "equip"` is a default and not a claim: a row with no payload fires nothing whatever
+     * moment it names, and the moment starts mattering the day somebody drops a thing on it. */
+    list.push({ at: "equip", name, hidden: true });
     if (input) input.value = "";
-    await this.document.update({ "system.powers": list });
-  }
-
-  /** By index, which is the rule every list on these sheets is removed by. */
-  static async #onRemovePower(event, target) {
-    if (!game.user.isGM) return;
-    const index = Number(target.dataset.index);
-    const list = [...(this.document.system.powers ?? [])];
-    if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
-    list.splice(index, 1);
-    await this.document.update({ "system.powers": list });
+    await this.document.update({ "system.triggers": list });
   }
 
   /**
@@ -1033,6 +1026,26 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * Turning one **off** says nothing. A GM correcting a mis-click should not have to announce it,
    * and a power that goes quiet again is the GM's business.
    */
+  static async #onTogglePower(event, target) {
+    if (!game.user.isGM) return;
+    const index = Number(target.dataset.index);
+    const list = [...(this.document.system.triggers ?? [])];
+    if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+    const row = { ...list[index], hidden: !list[index].hidden };
+    list[index] = row;
+    await this.document.update({ "system.triggers": list });
+    if (row.hidden) return;
+    /* An unnamed row has nothing to announce: it is plumbing, and a GM hiding one for a session is
+     * not a reveal. The name is what makes a row a thing the table can be told about. */
+    if (!row.name) return;
+    await ChatMessage.create({
+      content: `<div class="cardrpg"><p><strong>`
+        + `${foundry.utils.escapeHTML(this.document.system.tableName ?? this.document.name)}`
+        + `</strong> wakes up: <strong>${foundry.utils.escapeHTML(row.name)}</strong>`
+        + `${row.text ? ` &mdash; ${foundry.utils.escapeHTML(row.text)}` : ""}</p></div>`
+    });
+  }
+
   /**
    * **Charges back on one row, by hand.**  **[BUILT 2026-12-02]**
    *
@@ -1047,23 +1060,6 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (!Number.isInteger(index) || !list[index]?.charges) return;
     list[index].charges.spent = 0;
     await this.document.update({ "system.triggers": list });
-  }
-
-  static async #onTogglePower(event, target) {
-    if (!game.user.isGM) return;
-    const index = Number(target.dataset.index);
-    const list = [...(this.document.system.powers ?? [])];
-    if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
-    const power = { ...list[index], on: !list[index].on };
-    list[index] = power;
-    await this.document.update({ "system.powers": list });
-    if (!power.on) return;
-    await ChatMessage.create({
-      content: `<div class="cardrpg"><p><strong>`
-        + `${foundry.utils.escapeHTML(this.document.system.tableName ?? this.document.name)}`
-        + `</strong> wakes up: <strong>${foundry.utils.escapeHTML(power.name)}</strong>`
-        + `${power.text ? ` &mdash; ${foundry.utils.escapeHTML(power.text)}` : ""}</p></div>`
-    });
   }
 
   /* -------------------------------------------- */

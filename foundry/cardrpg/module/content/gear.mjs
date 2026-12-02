@@ -386,9 +386,11 @@ export const ITEMS = [
     blurb: "The notches are not kills. Somebody has been counting something else.",
     verbs: { strike: verb(4) },
     text: "Strike 4. Obligation: the necromancer king knows where it is, and has always known.",
-    powers: [
-      { name: "The Second Name", text: "It answers to a name nobody living has said aloud." },
-      { name: "What the Notches Count", text: "Four hundred years of them, and the count is not finished." }
+    triggers: [
+      { at: "equip", hidden: true, name: "The Second Name",
+        text: "It answers to a name nobody living has said aloud." },
+      { at: "equip", hidden: true, name: "What the Notches Count",
+        text: "Four hundred years of them, and the count is not finished." }
     ]
   },
 

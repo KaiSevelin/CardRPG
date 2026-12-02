@@ -14331,7 +14331,7 @@ check("the item slate's own fields, and none of its verb line's",
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
   + "armor corroded blunted grants consumed ammoFor shot shotEffect identified "
   + "unidentifiedName "
-  + "ritual curse group bonus powers noUnequip noDiscard triggers aura text npcGear kind blurb "
+  + "ritual curse group bonus noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
   + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
@@ -21370,8 +21370,10 @@ check("and a condition is offered only where it can be lifted",
   /\.filter\(key => CARDRPG\.liftable\(key\)\)/.test(sheetSource) ? "yes" : "no", "yes");
 /* Removal by index, which is `#onRemoveEntry`'s rule and bought by a prune that matched an escaped
  * name against a raw one and removed nothing at all, after the level had been spent. */
+/* The splice is the subject, not the lookup: the reveal takes a row by index as well, and a
+ * pattern both of them answer is one this file has a rule against. */
 check("a trigger is removed by index",
-  /const index = Number\(target\.dataset\.index\);\s*\n\s*const list = \[\.\.\.\(this\.document\.system\.triggers \?\? \[\]\)\];/
+  /if \(!Number\.isInteger\(index\) \|\| index < 0 \|\| index >= list\.length\) return;\s*\n\s*list\.splice\(index, 1\);\s*\n\s*await this\.document\.update\(\{ "system\.triggers": list \}\);/
     .test(sheetSource) ? "yes" : "no", "yes");
 /*
  * **The row edits the moment as well as the payload**, which is the part a drop cannot guess: a
@@ -21412,38 +21414,62 @@ section("an artifact with more in it than it has shown");
  * refusing to do. What the engine owns is the half it can be trusted with -- **who can see it, and
  * when** -- and that half is a rule, so it is pinned like one.
  */
-check("a slate can hold things that are not awake yet",
-  /powers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*name: new fields\.StringField\(\{ required: true, blank: false \}\),/
+/*
+ * **And a power is a named trigger row.**  **[BUILT 2026-12-02]**
+ *
+ * It was a list of its own -- `{ name, text, on }` -- and the whole of what that list could do was
+ * be read out. Folding it onto a trigger row buys the half that was missing: **a revealed power
+ * can do something.** *The Second Name* was a sentence and nothing else, not because an artifact's
+ * second name ought to be inert, but because the only list that could carry an effect had no way
+ * of being a secret.
+ *
+ * The line that survives the fold is **a row with a name is a thing the table reads, and a row
+ * without one is plumbing** -- which is what decides who is told when one wakes up.
+ */
+check("a row can be named, described and asleep",
+  /name: new fields\.StringField\(\{ required: false, blank: true, initial: "" \}\),\s*\n\s*text: new fields\.StringField\(\{ required: false, blank: true, initial: "" \}\),\s*\n\s*hidden: new fields\.BooleanField/
     .test(itemSource) ? "yes" : "no", "yes");
+/* **And the default is visible and live.** `hidden` is `on` with the polarity turned over, for the
+ * reason the polarity had to turn: an ordinary row is neither named nor secret, so a default of
+ * *asleep* would have put every trigger in the game to sleep. */
+check("and a row is live until somebody hides it",
+  /hidden: new fields\.BooleanField\(\{ required: false, initial: false \}\)/.test(itemSource)
+    ? "yes" : "no", "yes");
 
 /*
  * **The visibility rule, in three parts and each of them a decision.**
  *
- * A GM sees every power because they decide when each lands. A player sees only the ones that are
- * on, which is what makes an unrevealed power a secret rather than a spoiler sitting on their own
- * sheet. And an **unidentified item shows none at all**: a row reading *a plain silver ring* with
- * two named powers under it has told the table it is an artifact, which is most of what `identified`
- * is for.
+ * A GM sees every row because they decide when each lands. A player sees only the ones that are
+ * awake, which is what makes an unrevealed power a secret rather than a spoiler sitting on their
+ * own sheet. And an **unidentified item shows none at all**: a row reading *a plain silver ring*
+ * with two named powers under it has told the table it is an artifact, which is most of what
+ * `identified` is for.
  */
-check("an unidentified item shows no powers at all",
-  /get shownPowers\(\) \{\s*\n\s*if \(this\.secret\) return \[\];/.test(itemSource) ? "yes" : "no",
-  "yes");
+check("an unidentified item shows no rows at all",
+  /get shownTriggers\(\) \{\s*\n\s*if \(this\.secret\) return \[\];/.test(itemSource)
+    ? "yes" : "no", "yes");
 check("the GM sees the sleeping ones and a player does not",
-  /return game\.user\?\.isGM \? \[\.\.\.all\] : all\.filter\(p => p\.on\);/.test(itemSource)
+  /return game\.user\?\.isGM \? rows : rows\.filter\(row => !row\.hidden\);/.test(itemSource)
+    ? "yes" : "no", "yes");
+/* And each row is handed out with its **own** index, because the list a player holds is the
+ * shorter one: an index taken off the filtered copy is an edit to the wrong row the first time
+ * anybody has a sleeping row above an awake one. */
+check("and each row knows where it really is",
+  /\(this\.triggers \?\? \[\]\)\.map\(\(row, index\) => \(\{ \.\.\.row, index \}\)\)/.test(itemSource)
     ? "yes" : "no", "yes");
 /* And the sheet asks that getter rather than the field, which is the whole of the rule being
  * enforced rather than described. */
 check("and the sheet reads the rule rather than the list",
-  /powers: \(slate\.system\.shownPowers \?\? \[\]\)\.map/.test(sheetSource) ? "yes" : "no", "yes");
+  /triggers: \(slate\.system\.shownTriggers \?\? \[\]\)\.map/.test(sheetSource) ? "yes" : "no", "yes");
 check("and never the raw list",
-  /slate\.system\.powers/.test(noComments(sheetSource)) ? "it does" : "it does not", "it does not");
+  /slate\.system\.triggers/.test(noComments(sheetSource)) ? "it does" : "it does not", "it does not");
 
 /*
- * **A power arrives asleep, always.** One that arrived on would be a power the table read the
+ * **A power arrives asleep, always.** One that arrived awake would be a power the table read the
  * moment it was written, with the GM typing a secret into somebody else's sheet.
  */
 check("a new power arrives asleep",
-  /list\.push\(\{ name, text: "", on: false \}\);/.test(sheetSource) ? "yes" : "no", "yes");
+  /list\.push\(\{ at: "equip", name, hidden: true \}\);/.test(sheetSource) ? "yes" : "no", "yes");
 
 /*
  * **The reveal is an event, not a field change.** A button rather than a bound checkbox, because
@@ -21454,23 +21480,32 @@ check("a new power arrives asleep",
  * Turning one **off** says nothing: a GM correcting a mis-click should not have to announce it.
  */
 check("waking a power says so",
-  /if \(!power\.on\) return;\s*\n\s*await ChatMessage\.create\(\{/.test(sheetSource) ? "yes" : "no",
-  "yes");
+  /if \(row\.hidden\) return;/.test(sheetSource) ? "yes" : "no", "yes");
+/* And an unnamed row has nothing to announce: it is plumbing, and a GM hiding a blade's rider for
+ * a session is not a reveal. The name is what makes a row a thing the table can be told about. */
+check("and an unnamed row says nothing",
+  /if \(!row\.name\) return;\s*\n\s*await ChatMessage\.create\(\{/.test(sheetSource)
+    ? "yes" : "no", "yes");
 check("and the toggle is a button rather than a bound field",
-  /name="system\.powers\.\{\{power\.index\}\}\.on"/.test(slateTemplate) ? "it is bound" : "a button",
-  "a button");
-/* The one field a GM does edit directly is the prose, because that is the part that is prose. */
+  /name="system\.triggers\.\{\{trig\.index\}\}\.hidden"/.test(slateTemplate)
+    ? "it is bound" : "a button", "a button");
+/* The two fields a GM does edit directly are the name and the prose, because those are the parts
+ * that are prose. */
 check("while what it does is typed straight in",
-  /name="system\.powers\.\{\{power\.index\}\}\.text"/.test(slateTemplate) ? "yes" : "no", "yes");
+  /name="system\.triggers\.\{\{trig\.index\}\}\.text"/.test(slateTemplate) ? "yes" : "no", "yes");
+check("and the name beside it",
+  /name="system\.triggers\.\{\{trig\.index\}\}\.name"/.test(slateTemplate) ? "yes" : "no", "yes");
 /* Authoring is the GM's, refused as well as hidden -- the pair of gates every GM-only control on
  * these sheets is held to. */
-check("and all three controls are refused to a player",
+check("and both controls are refused to a player",
   (sheetSource.match(/if \(!game\.user\.isGM\) return;/g) ?? []).length >= 6 ? "yes" : "no", "yes");
 
 /* -------------------------------------------- */
 
-/* The content: one artifact, written to be revealed in pieces. */
-const artifacts = content.ITEMS.filter(i => (i.powers ?? []).length);
+/* The content: one artifact, written to be revealed in pieces. A power is a **named** row, which
+ * is what tells an artifact's secret apart from a blade's rider on the one list. */
+const namedRows = i => (i.triggers ?? []).filter(t => t.name);
+const artifacts = content.ITEMS.filter(i => namedRows(i).length);
 check("items with something asleep in them",
   artifacts.map(i => `${i.name} (${i.kind})`).join(", "),
   "The Sword of Saag et Haar (Relic)");
@@ -21479,15 +21514,15 @@ check("items with something asleep in them",
  * second tells the table the first was not the end of it, which is the whole reason an artifact is
  * more interesting than a wonder.
  */
-check("and what is in it", artifacts.flatMap(i => i.powers.map(p => p.name)).join(", "),
+check("and what is in it", artifacts.flatMap(i => namedRows(i).map(t => t.name)).join(", "),
   "The Second Name, What the Notches Count");
 /* Asleep in the catalogue, or the content would ship a secret already told. */
 check("powers that arrive awake",
-  artifacts.flatMap(i => i.powers.filter(p => p.on).map(p => p.name)).join(", ") || "none",
+  artifacts.flatMap(i => namedRows(i).filter(t => !t.hidden).map(t => t.name)).join(", ") || "none",
   "none");
 /* And each one says something, because a named power with no sentence is a note to nobody. */
 check("powers with nothing written on them",
-  artifacts.flatMap(i => i.powers.filter(p => !p.text).map(p => p.name)).join(", ") || "none",
+  artifacts.flatMap(i => namedRows(i).filter(t => !t.text).map(t => t.name)).join(", ") || "none",
   "none");
 /* It arrives unknown as well, which is the obvious pairing: a thing revealed in pieces should not
  * announce in its name that it has pieces. */
@@ -21789,6 +21824,17 @@ check("and a row with no maximum is not counted at all",
     ? "yes" : "no", "yes");
 
 /*
+ * **A sleeping row is inert**, and that half only became worth saying out loud when a row could
+ * carry a payload: an unrevealed power that tainted what you hit would be a secret that *acts*.
+ * Asked before the charge gate, because a row that cannot fire cannot spend.
+ */
+check("a sleeping row does not fire",
+  /if \(trigger\.hidden\) continue;/.test(lendSource) ? "yes" : "no", "yes");
+check("and asleep is asked before spent",
+  /if \(trigger\.hidden\) continue;\s*if \(!hasCharge\(trigger\)\) continue;/
+    .test(noComments(lendSource)) ? "yes" : "no", "yes");
+
+/*
  * **The gate is on the row, before either payload.**
  *
  * What a charge buys is *one firing of whatever this row carries*, so the two payloads are not two
@@ -21992,15 +22038,16 @@ check("both halves of the cycle load",
 
 /* The content, on the one shape. */
 const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
-/* The artifact with sleeping powers is **not** here yet: `powers` is the fourth dialect and the
- * last to fold in, because absorbing it means moving `hidden` and the charges onto a trigger. */
+/* The artifact is among them now, which is the fold: its two sleeping powers are two rows. */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
-  "Ring of the Ox, Sword of the Crowned, The Rotted Edge, Staff of the Spoken Word, "
-  + "Courier's Boots, The Questioning Sword, Sword of the Closed Hand");
+  "Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Rotted Edge, "
+  + "Staff of the Spoken Word, Courier's Boots, The Questioning Sword, "
+  + "Sword of the Closed Hand");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 check("and what each one is", every.map(t =>
-  `${t.at}:${t.give?.name ?? t.step?.verb ?? "?"}`).join(" "),
-  "equip:Strong equip:Crown of the Quiet Mind hit:tainting equip:Scorch "
+  `${t.at}:${t.give?.name ?? t.step?.verb ?? t.name ?? "?"}`).join(" "),
+  "equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
+  + "equip:What the Notches Count hit:tainting equip:Scorch "
   + "equip:The Long Formula equip:Light Feet equip:The Long Study equip:cursed");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
@@ -25704,7 +25751,7 @@ const absentGreps = [
   String.raw`and the sentence that was false is gone :: closes every other god permanently`,
   String.raw`and the template no longer asks which kind it is :: \{\{#if isWound\}\}`,
   String.raw`and the template no longer claims every spread is out of play :: not in play`,
-  String.raw`and the toggle is a button rather than a bound field :: name="system\.powers\.\{\{power\.index\}\}\.on"`,
+  String.raw`and the toggle is a button rather than a bound field :: name="system\.triggers\.\{\{trig\.index\}\}\.hidden"`,
   String.raw`and the token is not given a file of its own :: texture: \{ src: (?!art \})`,
   String.raw`and the tray does not claim it :: await askStrain\(this\.actor, owed, \{[\s\S]{0,200}?agreed`,
   String.raw`and the tray keeps no loop of its own :: for \(const card of cards\) \{\s*\n\s*if \(isReserved`,

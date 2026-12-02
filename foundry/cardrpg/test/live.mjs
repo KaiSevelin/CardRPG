@@ -4474,7 +4474,9 @@ async function probes(page) {
         Object.defineProperty(game.user, "isGM", { value: false, configurable: true });
         try { return fn(); } finally { delete game.user.isGM; }
       };
-      const names = list => list.map(p => `${p.name}${p.on ? "" : "(asleep)"}`).join(", ");
+      /* Named rows only: a power is a row the table reads, and plumbing has no name. */
+      const names = list => list.filter(row => row.name)
+        .map(row => `${row.name}${row.hidden ? "(asleep)" : ""}`).join(", ");
 
       const def = ITEMS.find(d => d.name === "The Sword of Saag et Haar");
       if (!def) return { missing: "The Sword of Saag et Haar" };
@@ -4482,8 +4484,8 @@ async function probes(page) {
 
       /* 1. Unknown, and asleep. The GM reads everything; the player reads nothing at all, because
        *    two named powers under *a sword with notches* would say "artifact" out loud. */
-      const gmSees = names(sword.system.shownPowers);
-      const playerUnknown = asPlayer(() => sword.system.shownPowers.length);
+      const gmSees = names(sword.system.shownTriggers);
+      const playerUnknown = asPlayer(() => sword.system.shownTriggers.length);
 
       /* 2. The GM wakes one while it is still unknown, through the sheet, so the chat line is the
        *    real one. It must name the sword as the TABLE knows it. */
@@ -4495,14 +4497,14 @@ async function probes(page) {
       await new Promise(r => setTimeout(r, 800));
       const said = game.messages.contents.slice(before)
         .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
-      const awake = names(sword.system.shownPowers);
+      const awake = names(sword.system.shownTriggers);
       /* Still nothing for the player: the item is unknown, which is the outer gate. */
-      const playerStillNothing = asPlayer(() => sword.system.shownPowers.length);
+      const playerStillNothing = asPlayer(() => sword.system.shownTriggers.length);
 
       /* 3. Identified, and now the player sees the one that woke and not the one that did not. */
       await sword.update({ "system.identified": true });
       await new Promise(r => setTimeout(r, 300));
-      const playerSees = asPlayer(() => names(sword.system.shownPowers));
+      const playerSees = asPlayer(() => names(sword.system.shownTriggers));
 
       /* 4. Putting it back to sleep says nothing, because a mis-click is not an announcement. */
       await sheet.render({ force: true });
@@ -4511,7 +4513,7 @@ async function probes(page) {
       sheet.element.querySelector('[data-action="togglePower"]')?.click();
       await new Promise(r => setTimeout(r, 800));
       const quiet = game.messages.size - quietBefore;
-      const asleepAgain = asPlayer(() => sword.system.shownPowers.length);
+      const asleepAgain = asPlayer(() => sword.system.shownTriggers.length);
 
       await sheet.close();
       await who.delete();
@@ -5111,6 +5113,28 @@ async function probes(page) {
       /* Nothing left on it and no ability to drain, so the slate reads spent. */
       const dartSaysSpent = dart.system.allSpent;
 
+      /*
+       * 7. And the fourth dialect, folded in: a **named, hidden row** is what `powers` was. Asleep
+       *    it is inert, which is the half that had to be built rather than renamed -- prose did
+       *    nothing in any case, and a row that can taint what you hit has to be stopped.
+       */
+      const [relic] = await who.createEmbeddedDocuments("Item", [slateData({
+        name: "Probe Relic", weight: 1,
+        triggers: [{ at: "hit", hidden: true, name: "The Second Name",
+          text: "It answers to a name nobody living has said aloud.",
+          step: { verb: "tainting", param: 1 } }]
+      }, "item")]);
+      const markedBefore = taints(two);
+      const asleepFired = await runTriggers(who, relic, "hit", { targets: [two] });
+      const asleepDose = taints(two) - markedBefore;
+      /* The GM sees it while it sleeps, which is the whole point of a secret kept on the sheet. */
+      const gmSees = relic.system.shownTriggers.length;
+      const woke = relic.toObject().system.triggers;
+      woke[0].hidden = false;
+      await relic.update({ "system.triggers": woke });
+      const awakeFired = await runTriggers(who, relic, "hit", { targets: [two] });
+      const awakeDose = taints(two) - markedBefore;
+
       await who.delete();
       await one.delete();
       await two.delete();
@@ -5128,7 +5152,12 @@ async function probes(page) {
         ["a swing that hit two spends one charge", dartSpent, 1],
         ["and both of them were dosed", spread, "1/1"],
         ["a row with no boundary never comes back", stillGone, 1],
-        ["and the slate says it is spent", dartSaysSpent, true]
+        ["and the slate says it is spent", dartSaysSpent, true],
+        ["a sleeping row does not fire", asleepFired, 0],
+        ["and nothing lands while it sleeps", asleepDose, 0],
+        ["though the GM can see it", gmSees, 1],
+        ["woken, it fires", awakeFired, 1],
+        ["and what it does lands", awakeDose, 1]
       ];
     });
   });

@@ -412,6 +412,12 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
   for (const [index, trigger] of (slate.system?.triggers ?? []).entries()) {
     if (trigger?.at !== at) continue;
     /*
+     * **A sleeping row is inert**, which is what asleep means. The GM's reveal is what makes a
+     * power live; before that it is a note only they can see. Asked before the charge gate,
+     * because a row that cannot fire cannot spend.
+     */
+    if (trigger.hidden) continue;
+    /*
      * **A spent row is not a row.** The gate is here rather than inside each payload because what
      * a charge buys is *one firing of whatever this row carries*, and the two payloads are not
      * two different prices.

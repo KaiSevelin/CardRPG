@@ -679,13 +679,17 @@
  * the book and a drained feature are the neighbours. Not struck through: a sleeping power is not
  * spent, it is waiting, and only the GM ever sees one.
  */
-/* The block itself, so a sheet with powers reads as having a section rather than a list
- * floating under a heading. */
-.cardrpg .cr-powers { border-top: 1px solid var(--cardrpg-rule); }
-.cardrpg .cr-powers__list { list-style: none; margin: 0; padding: 0; }
-.cardrpg .cr-powers__row { align-items: center; display: flex; gap: 0.5em; padding: 0.15em 0; }
-.cardrpg .cr-powers__name { flex: 0 0 auto; font-weight: 500; }
-.cardrpg .cr-powers__row--asleep .cr-powers__name { color: var(--cardrpg-dim); }
+/*
+ * A power is a **named trigger row** now, so the marking moved to the row it is on and the block
+ * of its own went with the list of its own. The register above is unchanged, and it is the whole
+ * of what these two rules say.
+ */
+.cardrpg .cr-lends__row--asleep { opacity: 0.6; }
+.cardrpg .cr-lends__row--asleep .cr-lends__label { color: var(--cardrpg-dim); }
+/* The name and the sentence. The sentence takes the width it needs on a line of its own, because a
+ * row that already carries a moment, a payload and a charge count has none left. */
+.cardrpg .cr-lends__label { flex: 0 1 10em; font-weight: 500; }
+.cardrpg .cr-lends__prose { flex: 1 0 100%; font-size: 0.72rem; }
 .cardrpg .cr-powers__add { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0.5em; }
 
 /*

@@ -641,31 +641,6 @@ export class ItemSlateData extends SlateData {
       bonus: bonusField({ skill: true, ranged: true, tool: true }),
 
       /*
-       * **What else is in it, and whether the table knows yet.**  **[BUILT 2026-12-02]**
-       *
-       * An artifact that turns out to do more than it said is a thing a GM hands over and then
-       * *reveals*, one piece at a time, and until now there was nowhere to keep the pieces: the
-       * unrevealed ones lived in the GM's notes and the revealed ones got typed into `text`.
-       *
-       * **`identified` and `powers` are two different secrets and that is why both exist.**
-       * `identified` is *you do not know what this is* -- one switch over the whole item, and
-       * flicking it tells the table everything at once. A power is *this is more than you thought*:
-       * an item can be perfectly well identified, used for twenty sessions, and still have one of
-       * these waiting.
-       *
-       * **Prose, on purpose.** What a power *does* is the GM's to adjudicate, the same way a
-       * ward's protection and a relic's obligation are, because the alternative is pricing a
-       * mechanical effect nobody has simulated. What the engine owns is the half it can be trusted
-       * with: **who can see it, and when.** `shownPowers` is that rule and `#onTogglePower`
-       * announces the moment, because a secret revealed silently is a secret the table misses.
-       */
-      powers: new fields.ArrayField(new fields.SchemaField({
-        name: new fields.StringField({ required: true, blank: false }),
-        text: new fields.StringField({ required: false, blank: true, initial: "" }),
-        on: new fields.BooleanField({ required: false, initial: false })
-      })),
-
-      /*
        * **Two things a slate can refuse.**  **[BUILT 2026-12-02]**
        *
        * equipment.md 11.4 has six cursed items whose curses are prose and whose *Lifted by* lines
@@ -714,6 +689,30 @@ export class ItemSlateData extends SlateData {
        */
       triggers: new fields.ArrayField(new fields.SchemaField({
         at: oneOf(CARDRPG.moments, { initial: "equip" }),
+        /*
+         * **A row with a name is a thing the table reads. A row without one is plumbing.**
+         *
+         * These three fields are what `powers` was, and the whole of what it was: a name, a
+         * sentence, and a switch saying whether the table knows yet. They are on the trigger row
+         * now instead of a list of their own, and the fold buys the half that was missing -- **a
+         * revealed power can do something.** *The Second Name* was a sentence and nothing else,
+         * not because an artifact's second name ought to be inert, but because the only list that
+         * could carry an effect had no way of being a secret.
+         *
+         * **`hidden` is one boolean doing both halves of what `on` did**, with the polarity turned
+         * over. An ordinary row -- a ring's lend, a blade's rider -- is neither named nor secret,
+         * so the default has to be *visible and live*; `on: false` as a default would have put
+         * every trigger in the game to sleep.
+         *
+         * Hidden means **invisible to players and inert**, which is what asleep has always meant
+         * here: `shownPowers` filtered an off power out of a player's sheet, and prose does
+         * nothing in any case. Now that a row can carry a payload, the inert half has to be said
+         * out loud -- an unrevealed power that tainted what you hit would be a secret that acts.
+         * *Revealed but switched off* is a state the table cannot act on, so it is not a state.
+         */
+        name: new fields.StringField({ required: false, blank: true, initial: "" }),
+        text: new fields.StringField({ required: false, blank: true, initial: "" }),
+        hidden: new fields.BooleanField({ required: false, initial: false }),
         give: new fields.SchemaField({
           name: new fields.StringField({ required: false, blank: true, initial: "" }),
           kind: pick(["feature", "item", "spell", "card", "skill", "condition"]),
@@ -849,12 +848,17 @@ export class ItemSlateData extends SlateData {
   }
 
   /**
-   * **The powers the person looking is allowed to see.**  **[BUILT 2026-12-02]**
+   * **The trigger rows the person looking is allowed to see.**  **[BUILT 2026-12-02]**
    *
-   * The whole of what the engine owns about a power. A **GM sees all of them**, switched on or off,
-   * because they are the one who decides when each lands. A player sees **only the ones that are
-   * on**, which is what makes an unrevealed power a secret rather than a spoiler sitting on their
-   * own sheet.
+   * The whole of what the engine owns about a power, now that a power is a named row. A **GM sees
+   * every row**, asleep or awake, because they are the one who decides when each lands. A player
+   * sees **only the ones that are awake**, which is what makes an unrevealed power a secret rather
+   * than a spoiler sitting on their own sheet.
+   *
+   * **Each row carries its own index**, because every edit to this list is by index and the list a
+   * player holds is shorter than the one on the document. An index taken off the filtered copy
+   * would have been an edit to the wrong row the first time anybody had a sleeping row above an
+   * awake one.
    *
    * **And an unidentified item shows none of them at all.** A row reading *a plain silver ring*
    * with two named powers underneath has told the table it is an artifact, which is most of what
@@ -863,10 +867,10 @@ export class ItemSlateData extends SlateData {
    *
    * Derived per client, like `shownName`, because each browser answers for the user sitting at it.
    */
-  get shownPowers() {
+  get shownTriggers() {
     if (this.secret) return [];
-    const all = this.powers ?? [];
-    return game.user?.isGM ? [...all] : all.filter(p => p.on);
+    const rows = (this.triggers ?? []).map((row, index) => ({ ...row, index }));
+    return game.user?.isGM ? rows : rows.filter(row => !row.hidden);
   }
 
   /**

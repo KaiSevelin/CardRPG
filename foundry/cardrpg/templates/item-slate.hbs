@@ -153,41 +153,15 @@
         enemies and should cost more &mdash; don't make it common.</p>
     </section>
 
-    {{!-- What else is in it. A GM sees every row with its switch; a player sees only the ones that
-          are on, and nothing at all while the item is unidentified. `shownPowers` is that rule. --}}
-    {{#if powers}}
-      <section class="cr-block cr-powers">
-        <h3>Powers</h3>
-        <ul class="cr-powers__list">
-          {{#each powers as |power|}}
-            <li class="cr-powers__row{{#unless power.on}} cr-powers__row--asleep{{/unless}}">
-              <span class="cr-powers__name">{{power.name}}</span>
-              {{#if ../isGM}}
-                <input type="text" name="system.powers.{{power.index}}.text"
-                       value="{{power.text}}" placeholder="What it does, for you to adjudicate.">
-                <button type="button" data-action="togglePower" data-index="{{power.index}}"
-                        data-tooltip="{{#if power.on}}Put it back to sleep. Nothing is said.{{else}}Wake it up, and say so in chat.{{/if}}">
-                  {{#if power.on}}awake{{else}}asleep{{/if}}
-                </button>
-                <button type="button" class="cr-menu__danger" data-action="removePower"
-                        data-index="{{power.index}}" data-tooltip="Forget it entirely">&#10005;</button>
-              {{else}}
-                <span class="cr-note">{{power.text}}</span>
-              {{/if}}
-            </li>
-          {{/each}}
-        </ul>
-      </section>
-    {{/if}}
-
     {{#if isGM}}
       <section class="cr-block cr-powers__add">
         <h3>Add a power</h3>
         <input type="text" placeholder="The Second Name">
         <button type="button" data-action="addPower">Add it, asleep</button>
-        <p class="cr-note">It arrives <strong>asleep</strong>: nobody but you can see it until you
-          wake it, and waking it says so in chat. What it does is yours to adjudicate &mdash; the
-          engine owns who can see it and when, and nothing else.</p>
+        <p class="cr-note">A power is a <strong>named trigger row</strong>, and it arrives
+          <strong>asleep</strong>: nobody but you can see it, it does not fire, and waking it says
+          so in chat. Leave it as words and adjudicate it &mdash; or give the row a payload below,
+          and the reveal turns something on.</p>
       </section>
     {{/if}}
 
@@ -206,12 +180,19 @@
         {{!-- List order is firing order, so the order of these rows is the rule. --}}
         <ol class="cr-lends__list">
           {{#each triggers as |trig|}}
-            <li class="cr-lends__row">
+            <li class="cr-lends__row{{#if trig.hidden}} cr-lends__row--asleep{{/if}}">
               <label class="cr-lends__at">
                 <select name="system.triggers.{{trig.index}}.at">
                   {{selectOptions ../config.moments selected=trig.at localize=true}}
                 </select>
               </label>
+              {{#if ../isGM}}
+                <input type="text" class="cr-lends__label" value="{{trig.name}}"
+                       name="system.triggers.{{trig.index}}.name"
+                       placeholder="Name it, if the table reads it">
+              {{else}}
+                {{#if trig.name}}<span class="cr-lends__name">{{trig.name}}</span>{{/if}}
+              {{/if}}
               <span class="cr-lends__name">{{trig.gives}}{{trig.does}}</span>
               {{#if trig.isWorn}}
                 <label class="cr-check">
@@ -247,8 +228,23 @@
                 <button type="button" data-action="restoreCharges" data-index="{{trig.index}}"
                         data-tooltip="Put every charge back on this row">Restore</button>
               {{/if}}
+              {{#if ../isGM}}
+                {{!-- A button and not a bound field: waking one is the moment the table has been
+                      waiting for, and a secret revealed silently is a secret the table misses. --}}
+                <button type="button" data-action="togglePower" data-index="{{trig.index}}"
+                        data-tooltip="{{#if trig.hidden}}Wake it: it starts firing, the table can see it, and chat says so.{{else}}Put it to sleep: it stops firing and only you can see it. Nothing is said.{{/if}}">
+                  {{#if trig.hidden}}asleep{{else}}awake{{/if}}
+                </button>
+              {{/if}}
               <button type="button" class="cr-menu__danger" data-action="removeLend"
                       data-index="{{trig.index}}" data-tooltip="Remove this trigger">&#10005;</button>
+              {{#if ../isGM}}
+                <input type="text" class="cr-lends__prose" value="{{trig.text}}"
+                       name="system.triggers.{{trig.index}}.text"
+                       placeholder="What it does, in words, for you to adjudicate.">
+              {{else}}
+                {{#if trig.text}}<span class="cr-note cr-lends__prose">{{trig.text}}</span>{{/if}}
+              {{/if}}
             </li>
           {{/each}}
         </ol>
