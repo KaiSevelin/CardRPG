@@ -23,12 +23,15 @@
         "value": 4
       }
     },
-    "lends": [
+    "triggers": [
       {
-        "name": "Crown of the Quiet Mind",
-        "kind": "item",
-        "equip": true,
-        "onFull": "displace"
+        "at": "equip",
+        "give": {
+          "name": "Crown of the Quiet Mind",
+          "kind": "item",
+          "equip": true,
+          "onFull": "displace"
+        }
       }
     ],
     "group": "wonder",

@@ -647,6 +647,9 @@
   padding: 0.15em 0;
 }
 .cardrpg .cr-lends__name { flex: 1 1 auto; font-weight: 500; }
+/* The moment, first on the row, because a trigger reads *when* before it reads *what*. Narrow and
+ * fixed, so the thing it hands over is what the eye lands on. */
+.cardrpg .cr-lends__at { flex: 0 0 auto; }
 .cardrpg .cr-lends__add { align-items: center; display: flex; gap: 0.5em; }
 
 /*

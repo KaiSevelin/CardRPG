@@ -23,6 +23,7 @@ import {
 import {
   resolveWound, DROPPED, resolveDue, clearDue, applyRage, imposeAuras
 } from "./resolve.mjs";
+import { runMoment } from "./lending.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 
 /* -------------------------------------------- */
@@ -458,6 +459,11 @@ export async function onTurnStart(combat, updateData = null) {
    */
   await imposeAuras(actor);
 
+  /* And whatever this figure is carrying that answers the start of a turn. After the ground and
+   * the auras, because those two are where it is standing and a trigger is what it owns -- so a
+   * ring that heals you reads the Health the zone has already taken. */
+  await runMoment(actor, "turnStart");
+
   /*
    * Conditions that bite at the start of your turn -- Burning and Poisoned -- each for their own
    * value, defaulting to 1 when nothing printed one (core-rules 7). They meet neither armor nor
@@ -805,6 +811,10 @@ export async function onCombatEnd(combat) {
         await slate.update({ "system.drained": false, "system.drainedFor": null });
       }
     }
+
+    /* What this figure carries that answers the end of a fight, before the conditions are swept:
+     * a trigger that wanted to read what the fight did to you has to run while it is still true. */
+    await runMoment(actor, "fightEnd");
 
     // Conditions with a duration don't survive the fight.
     const lasting = (actor.system.toObject().conditions ?? [])

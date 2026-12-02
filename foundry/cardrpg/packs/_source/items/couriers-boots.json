@@ -14,10 +14,13 @@
     "weight": 1,
     "value": 650,
     "blurb": "Thin soles, and no dust on them however far you have come.",
-    "lends": [
+    "triggers": [
       {
-        "name": "Light Feet",
-        "kind": "card"
+        "at": "equip",
+        "give": {
+          "name": "Light Feet",
+          "kind": "card"
+        }
       }
     ],
     "group": "wonder",

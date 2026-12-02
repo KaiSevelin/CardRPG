@@ -27,10 +27,13 @@
     },
     "noUnequip": true,
     "noDiscard": true,
-    "lends": [
+    "triggers": [
       {
-        "name": "cursed",
-        "kind": "condition"
+        "at": "equip",
+        "give": {
+          "name": "cursed",
+          "kind": "condition"
+        }
       }
     ],
     "curse": "Cursed while it is held, and it is always held: it will not come off and it will not leave you. Lifted by an Unbinding, which is the only thing that opens the hand.",

@@ -4570,7 +4570,8 @@ async function probes(page) {
         dt.setData("text/plain", JSON.stringify({ type: doc.documentName, uuid: doc.uuid }));
         zone.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true }));
         await new Promise(r => setTimeout(r, 500));
-        return (target.system.lends ?? []).map(l => `${l.name}:${l.kind}`);
+        return (target.system.triggers ?? [])
+          .map(t => `${t.at}:${t.give.name}:${t.give.kind}`);
       };
 
       /* 1. A feature, which is lendable and in the catalogue. */
@@ -4594,7 +4595,8 @@ async function probes(page) {
       if (pick) pick.value = "cursed";
       add?.click();
       await new Promise(r => setTimeout(r, 600));
-      const afterCondition = (target.system.lends ?? []).map(l => `${l.name}:${l.kind}`);
+      const afterCondition = (target.system.triggers ?? [])
+        .map(t => `${t.at}:${t.give.name}:${t.give.kind}`);
       /* Only liftable conditions are offered, which is the one-way-door rule said in a dropdown. */
       const offered = [...(sheet.element.querySelectorAll(".cr-lends__add option") ?? [])]
         .map(o => o.value).sort().join(" ");
@@ -4604,19 +4606,23 @@ async function probes(page) {
       await new Promise(r => setTimeout(r, 500));
       sheet.element.querySelector('[data-action="removeLend"]')?.click();
       await new Promise(r => setTimeout(r, 600));
-      const afterRemove = (target.system.lends ?? []).map(l => `${l.name}:${l.kind}`);
+      const afterRemove = (target.system.triggers ?? [])
+        .map(t => `${t.at}:${t.give.name}:${t.give.kind}`);
 
       await sheet.close();
       await who.delete();
       return [
         ["the sheet has somewhere to drop a thing", hasZone, true],
-        ["a dropped feature becomes a lend", afterFeature.join(" "), "Strong:feature"],
-        ["a name the catalogue has not got is refused", afterStranger.join(" "), "Strong:feature"],
-        ["and so is an injury", afterInjury.join(" "), "Strong:feature"],
+        ["a dropped feature becomes a trigger at equip", afterFeature.join(" "),
+          "equip:Strong:feature"],
+        ["a name the catalogue has not got is refused", afterStranger.join(" "),
+          "equip:Strong:feature"],
+        ["and so is an injury", afterInjury.join(" "), "equip:Strong:feature"],
         ["the rim answers what is held over it", litUp, true],
-        ["a condition is added by name", afterCondition.join(" "), "Strong:feature cursed:condition"],
+        ["a condition is added by name", afterCondition.join(" "),
+          "equip:Strong:feature equip:cursed:condition"],
         ["and only liftable ones are offered", offered, "blessed cursed"],
-        ["and a row comes off by index", afterRemove.join(" "), "cursed:condition"]
+        ["and a row comes off by index", afterRemove.join(" "), "equip:cursed:condition"]
       ];
     });
   });
@@ -4742,7 +4748,10 @@ async function probes(page) {
       await new Promise(res => setTimeout(res, 400));
 
       /* The rider is declared on the document, which is the half the schema owns. */
-      const declared = `${blade.system.rider?.verb}/${blade.system.rider?.param}`;
+      /* The rider is a trigger at `hit` now, which is the migration this probe is holding
+       * down: the blade still taints, and it says so in the one shape. */
+      const onHit = (blade.system.triggers ?? []).filter(t => t.at === "hit");
+      const declared = onHit.map(t => `${t.step.verb}/${t.step.param}`).join(" ");
 
       const taints = () => [...(deckOf(victim, "actionDiscard")?.cards ?? [])]
         .filter(c => c.type === "taint").length;

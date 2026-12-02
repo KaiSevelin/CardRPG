@@ -1,5 +1,22 @@
 /**
- * **What a slate lends you while it counts, and takes back when it stops.**  [BUILT 2026-12-02]
+ * **When this happens, do that: the triggers a slate carries.**  [BUILT 2026-12-02]
+ *
+ * **The file is still called `lending.mjs` and that name is now too small for it.** It was written
+ * for one moment -- a slate coming into play and going out of it -- and the shape turned out to be
+ * general: four fields on the item schema were saying *at this moment, do this, to these people* in
+ * four dialects, and `shot` and `rider` were saying it twice over for an arrow and a sword. The
+ * rename is a separate commit, after the last of those four is gone; doing it in the same breath as
+ * introducing the runner would be churn wrapped around a mechanism.
+ *
+ * **What a trigger is made of is not new.** `give` is the old `lends` entry unchanged, and `step`
+ * is `stepField` -- the vocabulary every card in the game is written in, which already knows about
+ * conditions, saves, areas, durations and who a thing is aimed at. The only new part is `at`.
+ *
+ * **List order is firing order**, so what a GM can see and drag is what happens.
+ *
+ * -------------------------------------------------------------------------------------------------
+ *
+ * **What a slate lends you while it counts, and takes back when it stops.**
  *
  * A ring of strength that makes you Strong while it is on your finger; a sword that calls a crown
  * and puts it on your head. Both of those are **documents**, not numbers -- and that is the whole
@@ -41,7 +58,7 @@ import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } fro
 import { slateData } from "./setup.mjs";
 import { actionCardData, skillCardData } from "./decks/carddata.mjs";
 import { allStacks, deckOf } from "./decks/stacks.mjs";
-import { liftCondition, resolveCondition } from "./resolve.mjs";
+import { liftCondition, resolveCondition, resolveGearEffect } from "./resolve.mjs";
 
 /* -------------------------------------------- */
 
@@ -70,17 +87,33 @@ import { liftCondition, resolveCondition } from "./resolve.mjs";
  * spent your budget for you.
  */
 const KINDS = {
+  /*
+   * **`dedupe` is identity, not safety.**  **[RULED 2026-12-02]**
+   *
+   * A second *Strong* is nonsense -- two copies of one feature double a bonus that was written once
+   * -- and a condition cannot have two instances at all, because `refreshCondition` refreshes. So
+   * those kinds skip what is already there.
+   *
+   * **A card does not.** Two of a card is a deck with two of that card, which is a real thing to
+   * want, and `lentBy` already makes removal exact: a reclaim takes the copy this slate made and
+   * leaves the one you levelled into. The first version of this skipped by name for **every** kind,
+   * so *Courier's Boots* lent nothing to anybody who already had *Light Feet* -- which was rule 2
+   * doing two jobs, only one of which was its own.
+   */
   feature: {
     find: slateByName,
     make: (def, id) => slateData({ ...slateFieldsOf(def), lentBy: id }, "feature"),
-    into: "items"
+    into: "items",
+    dedupe: true
   },
   item: {
     find: slateByName,
     make: (def, id) => slateData({ ...slateFieldsOf(def), lentBy: id }, "item"),
-    into: "items"
+    into: "items",
+    dedupe: true
   },
   spell: {
+    dedupe: true,
     find: name => SPELLS.get(name) ?? null,
     make: (def, id) => slateData({
       ...slateFieldsOf(def), kind: spellKindOf(def.pool), prepared: false, lentBy: id
@@ -112,6 +145,7 @@ const KINDS = {
    * condition in config, not of the entry, and the validator holds the content to it.
    */
   condition: {
+    dedupe: true,
     find: name => (name in CARDRPG.conditions ? { name } : null),
     /* No `make`: there is no document to build, which is why `lend` branches on `into` before it
      * reaches the builder. A `make: null` here was a trap that threw inside a hook. */
@@ -216,26 +250,30 @@ async function wear(actor, doc, onFull) {
 }
 
 /**
- * Lend everything this slate names that is not already there.
+ * **Hand over one thing a trigger names**, if it is not already there.
  *
- * @returns {Promise<object[]>} the documents it created, which is what the chat line counts.
+ * One entry rather than a list, because a trigger carries one: the list is the trigger list now,
+ * and *two things on equip* is two triggers, which is also what makes them individually hideable
+ * and individually chargeable.
+ *
+ * @returns {Promise<object|null>} what it made, or null if it made nothing.
  */
-export async function lend(actor, slate) {
-  const wants = slate?.system?.lends ?? [];
-  if (!actor?.createEmbeddedDocuments || !wants.length) return [];
-
+export async function lendOne(actor, slate, entry) {
   const made = [];
-  for (const entry of wants) {
-    if (!entry?.name) continue;
+  {
+    if (!actor?.createEmbeddedDocuments || !entry?.name) return null;
     const kind = KINDS[entry.kind || "feature"];
-    if (!kind) continue;
-    /* Rule 2. By NAME and not by provenance: being Strong is being Strong, however you got there. */
-    if (alreadyHas(actor, entry)) continue;
+    if (!kind) return null;
+    /* Rule 2, and it applies to the kinds where a second copy is **meaningless** rather than to
+     * every kind: a second *Strong* is nonsense and a condition cannot have two instances, while
+     * two of a card is simply a deck with two of that card. `dedupe` on the kind is where that
+     * lives, so the rule is a property of what is being handed over. */
+    if (kind.dedupe && alreadyHas(actor, entry)) return null;
     const def = kind.find(entry.name);
     if (!def) {
       ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoSlate",
         { name: entry.name, from: slate.name }));
-      continue;
+      return null;
     }
     /*
      * **The condition case comes first, because it has nothing to build.**  [FIXED 2026-12-02]
@@ -253,18 +291,16 @@ export async function lend(actor, slate) {
       await resolveCondition(actor, {
         step: { condition: entry.name }, target: actor, creatorId: slate.id
       });
-      made.push({ condition: entry.name });
-      continue;
+      return { condition: entry.name };
     }
 
     const data = kind.make(def, slate.id);
 
     if (kind.into === "items") {
       const [doc] = await actor.createEmbeddedDocuments("Item", [data]);
-      if (!doc) continue;
-      made.push(doc);
+      if (!doc) return null;
       if (entry.equip && doc.type === "item") await wear(actor, doc, entry.onFull);
-      continue;
+      return doc;
     }
     /* A card goes into one of the stacks the actor points at, which it may not have: a creature
      * with no skill deck is not a bug and a lend that assumed one would throw on the first horse. */
@@ -272,12 +308,12 @@ export async function lend(actor, slate) {
     if (!stack) {
       ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoDeck",
         { name: entry.name, from: slate.name }));
-      continue;
+      return null;
     }
     const [card] = await stack.createEmbeddedDocuments("Card", [data]);
     if (card) made.push(card);
   }
-  return made;
+  return made[0] ?? null;
 }
 
 /**
@@ -325,6 +361,78 @@ export async function reclaim(actor, slate) {
 
 /* -------------------------------------------- */
 
+/* -------------------------------------------- */
+/*  The runner                                  */
+/* -------------------------------------------- */
+
+/**
+ * **Every slate in play, for a moment that is about the figure rather than one item.**
+ *
+ * `hit` and `use` are about a particular thing in a particular hand, and the caller has it. The
+ * start of a turn, the end of a fight and going down are about **you**, and what answers them is
+ * whatever you happen to be carrying -- so this is the other shape of the same call.
+ *
+ * **Gated on `slateCounts` and that is the point**: a ring in your pack does not get a turn. The
+ * same function the grant sum and the lend both ask, so *is this slate in play* has one answer.
+ */
+export async function runMoment(actor, at, context = {}) {
+  let fired = 0;
+  for (const slate of actor?.items ?? []) {
+    if (!slate.system?.triggers?.length) continue;
+    if (!slateCounts(slate)) continue;
+    fired += await runTriggers(actor, slate, at, context);
+  }
+  return fired;
+}
+
+/**
+ * **Run every trigger a slate carries for one moment.**
+ *
+ * The one dispatcher, where `lend`, the rider block in `resolveAttack` and the tray's effect switch
+ * were three. A trigger carries one of two payloads and they are dispatched by which one is filled:
+ *
+ *  - **`give`** hands over a document or a condition, which is `lend`'s own work and goes through
+ *    it unchanged -- including its three rules, so a given feature still cannot duplicate one you
+ *    levelled into and still carries the provenance that lets `reclaim` take it back.
+ *  - **`step`** does something to somebody, through the two doors a card's step already uses:
+ *    `resolveCondition` when it names a condition, `resolveGearEffect` when it names an effect.
+ *
+ * **`targets` comes from the moment, not from the trigger**, which is the part worth saying. A
+ * trigger at `hit` means *the people this hit landed on* and the caller is the only thing that
+ * knows who they were; a trigger at `equip` means *you*. So the runner is handed them, and a step's
+ * own `targets` is left to the card vocabulary it belongs to.
+ *
+ * **In list order**, awaited one at a time. Two triggers writing the same actor in parallel is a
+ * lost update, and the order a GM dragged them into is the order they asked for.
+ */
+export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
+  if (!actor || !slate) return 0;
+  let fired = 0;
+  for (const trigger of slate.system?.triggers ?? []) {
+    if (trigger?.at !== at) continue;
+
+    if (trigger.give?.name) {
+      await lendOne(actor, slate, trigger.give);
+      fired++;
+      continue;
+    }
+
+    const step = trigger.step;
+    if (!step?.condition && !step?.verb) continue;
+    /* Nobody named is the bearer: `at: "equip"` and `at: "turnStart"` are about you, and a step
+     * with nobody to aim at would otherwise be a trigger that silently did nothing. */
+    for (const target of targets.length ? targets : [actor]) {
+      if (step.condition) {
+        await resolveCondition(actor, { step, target, creatorId: slate.id });
+      } else {
+        await resolveGearEffect(actor, { step, target });
+      }
+    }
+    fired++;
+  }
+  return fired;
+}
+
 /**
  * **What a slate will not let you do.**  **[BUILT 2026-12-02]**
  *
@@ -369,15 +477,24 @@ export function registerLendingHooks() {
     if (userId !== game.user.id) return;
     if (changed?.system?.equipped === undefined) return;
     const actor = item.actor;
-    if (!actor || !(item.system?.lends?.length)) return;
-    if (slateCounts(item)) await lend(actor, item);
-    else await reclaim(actor, item);
+    if (!actor || !(item.system?.triggers?.length)) return;
+    /*
+     * **Which rule decides is still `slateCounts`**, asked rather than read off the flag in hand,
+     * so lending obeys the same answer the grant sum does. What changed is only that the two sides
+     * are now named moments: coming into play fires `equip`, going out fires `unequip`, and the
+     * reclaim happens on the way out whatever `unequip` triggers do.
+     */
+    if (slateCounts(item)) await runTriggers(actor, item, "equip");
+    else {
+      await runTriggers(actor, item, "unequip");
+      await reclaim(actor, item);
+    }
   });
 
   Hooks.on("deleteItem", async (item, options, userId) => {
     if (userId !== game.user.id) return;
     const actor = item.actor;
-    if (!actor || !(item.system?.lends?.length)) return;
+    if (!actor || !(item.system?.triggers?.length)) return;
     await reclaim(actor, item);
   });
 }

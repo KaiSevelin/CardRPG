@@ -92,11 +92,28 @@ export function pick(...tables) {
  */
 export function oneOf(table, { initial = null, blank = null, required = null } = {}) {
   const must = required ?? initial !== null;
+  const choices = valuesOf(table);
+  /*
+   * **A blank among the choices is a `pick`, and spelling one out here builds a field that
+   * rejects its own default.**
+   *
+   * Foundry's `StringField` turns `blank` *off* by itself the moment `choices` is given and
+   * `blank` is not named -- which `pick` names and this deliberately does not. So
+   * `oneOf(["", ...], { initial: "" })` is a field whose initial is not a legal value, and
+   * nothing says so anywhere a reading would find it: the schema's own `validate()` answers ok,
+   * `createEmbeddedDocuments` returns `[]` with no throw and no log line, and the offline suite
+   * is blind to it because the stub `StringField` has no such rule. The one field that did this
+   * was two levels down inside an `ArrayField(SchemaField(...))`, and finding it took a binary
+   * search through document creation. So the trap is closed here, at load, where it is loud.
+   */
+  if (choices.includes("")) {
+    throw new Error("oneOf: a blank choice belongs to pick(), which allows the blank");
+  }
   return new fields.StringField({
     ...(must ? { required: true } : {}),
     ...(initial === null ? {} : { initial }),
     ...(blank === null ? {} : { blank }),
-    choices: valuesOf(table)
+    choices
   });
 }
 

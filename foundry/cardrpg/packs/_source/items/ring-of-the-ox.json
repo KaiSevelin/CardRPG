@@ -14,10 +14,13 @@
     "weight": 0,
     "value": 900,
     "blurb": "Black iron, far too heavy for its size, and warm.",
-    "lends": [
+    "triggers": [
       {
-        "name": "Strong",
-        "kind": "feature"
+        "at": "equip",
+        "give": {
+          "name": "Strong",
+          "kind": "feature"
+        }
       }
     ],
     "group": "wonder",

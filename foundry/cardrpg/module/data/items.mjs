@@ -519,23 +519,6 @@ export class ItemSlateData extends SlateData {
       ammoFor: new fields.SetField(
         oneOf(CARDRPG.ammoKinds)
       ),
-      /*
-       * **What this weapon carries on a hit, which only ammunition could carry.**
-       * **[BUILT 2026-12-02]**
-       *
-       * A verb line is `value, range, reach, reachMin, area, areaKind, ignores, text` -- numbers
-       * and one sentence. So *a blade that puts Taint in the target's deck* had nowhere to live but
-       * that sentence, while the **arrow beside it** has carried a full step since ammunition was
-       * written: `shot` below is a `stepField`, with a condition, a duration, a resist and a DC.
-       * The asymmetry was the whole bug. An arrow could do what a sword could not.
-       *
-       * Per item rather than per verb, which is `shot`'s own grain: a weapon that did different
-       * things on a Strike and a Use is a card, not an item, and four step fields on one schema to
-       * express a thing nothing in the catalogue wants would be four times the surface for none of
-       * the reach.
-       */
-      rider: stepField(),
-
       shot: stepField(),
       shotEffect: pick(CARDRPG.shotEffects),
 
@@ -643,25 +626,41 @@ export class ItemSlateData extends SlateData {
       noDiscard: new fields.BooleanField({ required: false, initial: false }),
 
       /*
-       * **What it lends you while you are wearing it, and takes back when you are not.**
-       * **[BUILT 2026-12-02]**
+       * **When this happens, do that.**  **[BUILT 2026-12-02]**
        *
-       * Documents, not numbers. `grants` above is five integers summed over a pile and derived
-       * fresh on every read; this is a list of things that have to be **created** -- a feature, an
-       * item, a spell -- and therefore things that have to be given back. `lending.mjs` carries
-       * the argument and the three rules.
+       * One list replacing four fields that were saying the same sentence in four dialects:
+       * `lends` (on equip, give somebody a document), `rider` and `shot` (on a hit, do a step to
+       * what you hit -- the same thing twice, once for a sword and once for an arrow), and
+       * `powers` (a switch with prose). The shape underneath all of them is *at this moment, do
+       * this, to these people*, and a fifth field would have been a fifth dialect.
        *
-       * `equip` and `onFull` exist for one shape of content and are named for it: a weapon that
-       * calls a crown and puts it on. A lent item arrives carried unless the entry says to wear
-       * it, and `onFull` is the entry's own because the answer is not general -- a crown should
-       * displace a hat, and a ring should not quietly take off the ring you chose.
+       * **Neither payload is new.** `give` is the old `lends` entry, unchanged; `step` is
+       * `stepField`, the thirty-one-field vocabulary every card in the game is written in, which
+       * already knows about conditions, durations, saves, areas, shoves and `targets`. A trigger
+       * uses one or the other, nested rather than spread so each stays separately validated and the
+       * sheet can address `system.triggers.0.step.param`.
+       *
+       * **`at` and not `when`**, because `when` is already a step field -- the combo clause, *if
+       * this opening is on the target*. That collision is the one that cost a live run with
+       * `shownName` and nearly cost another with `source`, so it is worth a sentence here.
+       *
+       * **List order is firing order**, which makes it the order the sheet shows and the order a GM
+       * can drag. The alternative was a fixed precedence nobody can see.
+       *
+       * What stays OUT of this list is the standing half: `bonus`, `grants` and `aura` are
+       * continuously true while the slate counts and are **derived on every read**, which is the
+       * property `grants` was built for -- *derived is what makes it true in both directions
+       * without a single write.* A trigger fires; a state holds.
        */
-      lends: new fields.ArrayField(new fields.SchemaField({
-        name: new fields.StringField({ required: true, blank: false }),
-        kind: oneOf(["feature", "item", "spell", "card", "skill", "condition"],
-          { initial: "feature" }),
-        equip: new fields.BooleanField({ required: false, initial: false }),
-        onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
+      triggers: new fields.ArrayField(new fields.SchemaField({
+        at: oneOf(CARDRPG.moments, { initial: "equip" }),
+        give: new fields.SchemaField({
+          name: new fields.StringField({ required: false, blank: true, initial: "" }),
+          kind: pick(["feature", "item", "spell", "card", "skill", "condition"]),
+          equip: new fields.BooleanField({ required: false, initial: false }),
+          onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
+        }),
+        step: stepField()
       })),
 
       /*

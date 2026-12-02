@@ -896,10 +896,14 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
        * the rule `#onRemoveEntry` paid for: a name matched against an escaped copy of itself
        * removed nothing at all, after the level had been spent.
        */
-      lends: (slate.system.lends ?? []).map((entry, index) => ({
+      triggers: (slate.system.triggers ?? []).map((entry, index) => ({
         ...entry, index,
-        isItem: entry.kind === "item",
-        isCondition: entry.kind === "condition"
+        /* The moment, in the words the table reads, so the row says *when* before it says what. */
+        atLabel: game.i18n.localize(CARDRPG.moments[entry.at] ?? entry.at),
+        /* What it does, which is one payload or the other. */
+        gives: entry.give?.name ?? "",
+        does: entry.step?.condition || entry.step?.verb || "",
+        isWorn: entry.give?.kind === "item"
       })),
       /*
        * **Only the conditions something can lift**, because a lent condition that nothing lifts is
@@ -1106,10 +1110,15 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NotInCatalogue", { name: doc.name }));
       return;
     }
-    const list = [...(this.document.system.lends ?? [])];
-    if (list.some(entry => entry.name === doc.name)) return;
-    list.push({ name: doc.name, kind, equip: false, onFull: "refuse" });
-    await this.document.update({ "system.lends": list });
+    /*
+     * **A drop lands at `equip`**, because that is what dropping a thing on a slate means: *while
+     * you are wearing this, have that.* Any other moment is a choice, so it is a choice the row
+     * offers afterwards rather than a guess made here.
+     */
+    const list = [...(this.document.system.triggers ?? [])];
+    if (list.some(entry => entry.give?.name === doc.name)) return;
+    list.push({ at: "equip", give: { name: doc.name, kind, equip: false, onFull: "refuse" } });
+    await this.document.update({ "system.triggers": list });
   }
 
   /** A condition, which cannot be dragged because it is not a document. */
@@ -1117,19 +1126,19 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (!game.user.isGM) return;
     const key = target.closest(".cr-lends__add")?.querySelector("select")?.value;
     if (!key) return;
-    const list = [...(this.document.system.lends ?? [])];
-    if (list.some(entry => entry.name === key)) return;
-    list.push({ name: key, kind: "condition", equip: false, onFull: "refuse" });
-    await this.document.update({ "system.lends": list });
+    const list = [...(this.document.system.triggers ?? [])];
+    if (list.some(entry => entry.give?.name === key)) return;
+    list.push({ at: "equip", give: { name: key, kind: "condition" } });
+    await this.document.update({ "system.triggers": list });
   }
 
   /** By index and never by name, which is `#onRemoveEntry`'s rule and for its reason. */
   static async #onRemoveLend(event, target) {
     const index = Number(target.dataset.index);
-    const list = [...(this.document.system.lends ?? [])];
+    const list = [...(this.document.system.triggers ?? [])];
     if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
     list.splice(index, 1);
-    await this.document.update({ "system.lends": list });
+    await this.document.update({ "system.triggers": list });
   }
 
   /* -------------------------------------------- */

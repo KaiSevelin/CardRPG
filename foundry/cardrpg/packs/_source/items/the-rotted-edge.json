@@ -23,10 +23,15 @@
         "value": 3
       }
     },
-    "rider": {
-      "verb": "tainting",
-      "param": 1
-    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "verb": "tainting",
+          "param": 1
+        }
+      }
+    ],
     "group": "wonder",
     "text": "Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at the end of every fight you drew it in."
   }

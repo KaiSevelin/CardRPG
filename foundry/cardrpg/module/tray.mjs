@@ -59,6 +59,7 @@ import {
 /* The GM plays a monster from this window now, and the moment one acts its type's intent card is
  * public knowledge anyway -- so the HUD flips it through the same function the turn hook does. */
 import { revealIntent, turnOf, turnKey } from "./combat.mjs";
+import { isSole } from "./monsters.mjs";
 import { layGround, groundChips } from "./ground.mjs";
 import { showReach, clearReach, squaresBetween } from "./board.mjs";
 import {

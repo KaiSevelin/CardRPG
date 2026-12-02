@@ -5840,6 +5840,74 @@ for (const m of LOADS_ANYWHERE) {
 check("and the ones that must load outside Foundry and do not", wontLoad.join(" | ") || "none",
   "none");
 
+/*
+ * **A name a module calls and never imported**  **[BUILT 2026-12-02]**
+ *
+ * `runTriggers` called `resolveGearEffect` with no import of it, and the comment at the top of
+ * `resolve.mjs` already said all three of its names were taken -- so the prose was right and the
+ * import line was a name short. Nothing offline saw it: the file parses, it loads, and the loop
+ * above imports it without complaint, because a free identifier is only a `ReferenceError` at the
+ * moment it is called. The call sat inside a hook, which swallows the throw, so a step trigger
+ * simply did nothing.
+ *
+ * This is the general form of a fault this project keeps meeting from the other side: the engine
+ * is one graph of modules calling each other's exports, and the compiler of record for that graph
+ * is a live run. So the graph is checked here instead: every exported function name, every file
+ * that calls it, and the import list that has to name it.
+ *
+ * **It found a second one on its first run**, which is the argument for it: `tray.mjs` built every
+ * discard, spent and fate-discard row with `sole: isSole(c.system)` and had never imported
+ * `isSole` -- `sheets.mjs` had. That one is nobody's migration and no part of this week's work; it
+ * is simply a line that threw every time a pile was opened, and twenty-five thousand lines of
+ * pins did not have it.
+ */
+const EXPORTERS = new Map();
+const sourceOf = m => fs.readFileSync(path.join(MODULE_DIR, `${m}.mjs`), "utf8");
+for (const m of everyModule) {
+  for (const [, name] of sourceOf(m).matchAll(/^export (?:async )?function (\w+)/gm)) {
+    EXPORTERS.set(name, m);
+  }
+}
+const strangers = [];
+for (const m of everyModule) {
+  const src = noComments(sourceOf(m));
+  const imported = new Set();
+  for (const [, names] of src.matchAll(/^import \{([^}]*)\} from/gm)) {
+    for (const piece of names.split(",")) imported.add(piece.trim().split(/\s+as\s+/).pop());
+  }
+  /* **And a name taken out of a dynamic import counts as imported**, which is the one legitimate
+   * way a module in a cycle reaches the other side: `resolve.mjs` takes `buildMonster` out of
+   * `await import("./setup.mjs")` precisely so the two files do not have to load each other. */
+  for (const [, names] of src.matchAll(/(?:const|let) \{([^}]*)\} =/g)) {
+    for (const piece of names.split(",")) imported.add(piece.trim().split(":").pop().trim());
+  }
+  for (const [name, home] of EXPORTERS) {
+    if (home === m || imported.has(name)) continue;
+    /* Called, and not as somebody's method: neither `this.wear(...)` nor `this.#pick(...)` is
+     * the exported `wear` or `pick`, and a private name cannot be an import by definition. */
+    if (!new RegExp(`(^|[^.#\\w])${name}\\s*\\(`, "m").test(src)) continue;
+    /* And not declared under the same name here, which is a different function sharing a word. */
+    if (new RegExp(`(function|const|let|get|set|async)\\s+${name}\\b`).test(src)) continue;
+    strangers.push(`${m} calls ${name}, which lives in ${home}`);
+  }
+}
+check("a cross-module call with nothing importing it", strangers.join(" | ") || "none", "none");
+
+/*
+ * **And the spelling that builds a field rejecting its own default.**  **[BUILT 2026-12-02]**
+ *
+ * `oneOf` throws on a blank choice now, but that throw fires where the field is *built*, which is
+ * Foundry's `init` -- the three data models are files this suite reads rather than loads, so
+ * nothing offline evaluates them and nothing offline sees the throw. The stub `StringField` has
+ * no `choices` rule either, which is why the suite was blind to the field in the first place.
+ *
+ * The spelling, though, is one spelling, and it is catchable here. So the rule is held in both
+ * places: loudly at load for the general case, and cheaply here for the way it gets written.
+ */
+check("a blank choice spelled out at a oneOf",
+  everyModule.filter(m => /oneOf\(\s*\[\s*""/.test(noComments(sourceOf(m)))).join(", ") || "none",
+  "none");
+
 /* One pane per actor. Two sharing a window id makes the second re-render the first. */
 check("panes are kept per actor", /static #open = new Map\(\)/.test(levelup) ? "yes" : "no", "yes");
 check("and the window id is per actor",
@@ -14261,9 +14329,9 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
-  + "armor corroded blunted grants consumed ammoFor rider shot shotEffect identified "
+  + "armor corroded blunted grants consumed ammoFor shot shotEffect identified "
   + "unidentifiedName "
-  + "ritual curse group bonus powers noUnequip noDiscard lends aura text npcGear kind blurb "
+  + "ritual curse group bonus powers noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
   + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
@@ -21302,14 +21370,21 @@ check("and a condition is offered only where it can be lifted",
   /\.filter\(key => CARDRPG\.liftable\(key\)\)/.test(sheetSource) ? "yes" : "no", "yes");
 /* Removal by index, which is `#onRemoveEntry`'s rule and bought by a prune that matched an escaped
  * name against a raw one and removed nothing at all, after the level had been spent. */
-check("a lend is removed by index",
-  /const index = Number\(target\.dataset\.index\);\s*\n\s*const list = \[\.\.\.\(this\.document\.system\.lends \?\? \[\]\)\];/
+check("a trigger is removed by index",
+  /const index = Number\(target\.dataset\.index\);\s*\n\s*const list = \[\.\.\.\(this\.document\.system\.triggers \?\? \[\]\)\];/
     .test(sheetSource) ? "yes" : "no", "yes");
-/* And the two per-entry settings are editable where they mean something: `onFull` only shows once
- * a lend is worn, because a slot it never goes into cannot be full. */
+/*
+ * **The row edits the moment as well as the payload**, which is the part a drop cannot guess: a
+ * drop lands at `equip` because that is what dropping a thing on a slate means, and any other
+ * moment is a choice the row offers afterwards.
+ */
+check("a row can change when it fires",
+  /name="system\.triggers\.\{\{trig\.index\}\}\.at"/.test(slateTemplate) ? "yes" : "no", "yes");
+/* And the two settings that only a worn `give` has: `onFull` shows once it is worn, because a slot
+ * a thing never goes into cannot be full. */
 check("the sheet edits what an entry carries",
-  (slateTemplate.match(/name="system\.lends\.\{\{lend\.index\}\}\.(equip|onFull)"/g) ?? []).length,
-  2);
+  (slateTemplate.match(/name="system\.triggers\.\{\{trig\.index\}\}\.give\.(equip|onFull)"/g) ?? [])
+    .length, 2);
 /*
  * **Anchored on the block, not on the words.** The first draft matched `{{#if lend.equip}}` within
  * four hundred characters of the `onFull` select -- and the checkbox three lines up carries its own
@@ -21318,8 +21393,8 @@ check("the sheet edits what an entry carries",
  * pattern found.
  */
 check("and only asks about a full slot for a lend that is worn",
-  /\{\{#if lend\.equip\}\}\s*\n\s*<label>If the slot is full/.test(slateTemplate) ? "yes" : "no",
-  "yes");
+  /\{\{#if trig\.give\.equip\}\}\s*\n\s*<label>If the slot is full/.test(slateTemplate)
+    ? "yes" : "no", "yes");
 
 /* -------------------------------------------- */
 
@@ -21574,402 +21649,244 @@ check("chat messages the resolver creates", (resolveSource.match(/ChatMessage\.c
 
 /* -------------------------------------------- */
 
-section("what a weapon carries on the hit");
+section("when this happens, do that");
 
 /*
- * **An arrow could do what a sword could not.**  **[BUILT 2026-12-02]**
+ * **Four fields were saying one sentence in four dialects.**  **[BUILT 2026-12-02]**
  *
- * A verb line is `value, range, reach, reachMin, area, areaKind, ignores, text` -- numbers and one
- * sentence -- so *a blade that puts Taint in the target's deck* had nowhere to live but the
- * sentence. The **arrow beside it** has carried a full `stepField` since ammunition was written,
- * with a condition, a duration, a resist and a DC. That asymmetry was the whole of the gap.
+ * `lends` (on equip, give somebody a document), `rider` and `shot` (on a hit, do a step to what you
+ * hit -- **the same thing twice**, once for a sword and once for an arrow), and `powers` (a switch
+ * with prose). The shape underneath all of them is *at this moment, do this, to these people*, and
+ * a fifth field would have been a fifth dialect. `shot` and `rider` existing separately is what
+ * made it visible.
  *
- * And the arrow could not quite do it either: the hit path tested `shot.condition` alone, so a
- * piece of ammunition carrying `verb: "tainting"` was a declared, validated, content-expressible
- * step that **nothing on the hit path ever looked at**.
- */
-check("a weapon can carry a step of its own",
-  /rider: stepField\(\),/.test(itemSource) ? "yes" : "no", "yes");
-/* Per item and not per verb, which is `shot`'s own grain: four step fields on one schema to
- * express something nothing in the catalogue wants is four times the surface for none of the reach. */
-check("and it is one rider rather than one per verb",
-  (itemSource.match(/rider: stepField\(\)/g) ?? []).length, 1);
-
-/*
- * **Both sources through one loop**, because a sword that taints and an arrow that taints are the
- * same rule read off two documents.
- */
-check("the hit applies what the weapon and the ammunition each carry",
-  /for \(const rider of \[item\?\.system\?\.rider, shot\]\.filter\(r => r\?\.condition \|\| r\?\.verb\)\)/
-    .test(resolveSource) ? "yes" : "no", "yes");
-check("and a rider may be an effect and not only a condition",
-  /if \(rider\.condition\) await resolveCondition\(actor, \{ step: rider, target \}\);\s*\n\s*else await resolveGearEffect\(actor, \{ step: rider, target \}\);/
-    .test(resolveSource) ? "yes" : "no", "yes");
-/* The old test, gone: it is what made an arrow's tainting step inert. */
-check("and the hit no longer looks only for a condition",
-  /if \(shot\?\.condition && !missed\)/.test(resolveSource) ? "it does" : "it does not",
-  "it does not");
-
-/*
- * **One mapping for the effects that are not conditions**, and it has three now. The comment over
- * it has said why since there were two: *the alternative was a `case` list in the tray and an `if`
- * chain in the resolver -- the same decision written twice, drifting the moment a third effect
- * arrives.* Tainting was that third, and it was the tray's own branch, which made the tray the
- * only thing in the game that could put Taint in a deck.
- */
-check("the effects a step can carry without being a condition",
-  [...noComments(resolveSource)
-    .matchAll(/if \(step\.verb === "(\w+)"\)|if \(step\.verb === "(\w+)"\) \{/g)]
-    .map(m => m[1] ?? m[2]).join(" "), "corrode blunt tainting");
-check("and the tray asks it rather than keeping a branch",
-  /case "tainting":\s*\n\s*for \(const t of targets\.length \? targets : \[actor\]\) \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target: t \}\);/
-    .test(traySource) ? "yes" : "no", "yes");
-check("and no longer calls the taint resolver itself",
-  /resolveTaint\(actor, \{\s*\n?\s*amount: step\.param/.test(noComments(traySource))
-    ? "it does" : "it does not", "it does not");
-/* `fast` travels with the rule rather than staying at the old call site: the two doses are written
- * in a step's prose, and *fast* means the card lands in the hand rather than the discard. */
-check("and the fast dose is read where the rule now lives",
-  /fast: \/fast\/i\.test\(step\.text \?\? ""\)/.test(resolveSource) ? "yes" : "no", "yes");
-
-/* -------------------------------------------- */
-
-/* The content: one weapon, and the tier is the argument. */
-const riders = content.ITEMS.filter(i => i.rider?.verb);
-check("items that carry something on the hit",
-  riders.map(i => `${i.name} (${i.kind})`).join(", "), "The Rotted Edge (Relic)");
-/*
- * **A relic, because nothing has simulated a per-hit Taint.** 1 Taint is worth about what a
- * strength-3 miracle is -- *The Washing of the Dead* is `param: 2` and *The Unnamed Grave* is 3 --
- * and a weapon does it every turn against whatever it hits. equipment.md 10 puts the things that
- * are not loot in that tier: a relic is a story, it arrives once, and its price is an obligation
- * the GM holds rather than a number somebody balanced.
- */
-check("and what it deals", riders.map(i => `${i.rider.verb} ${i.rider.param}`).join(", "),
-  "tainting 1");
-check("and its price is an obligation, like every relic's",
-  riders.filter(i => !/obligation/i.test(i.text ?? "")).map(i => i.name).join(", ") || "none",
-  "none");
-/* Every rider names an effect the one mapping can actually resolve, which is the check that keeps
- * a rider from being the next field nothing reads. */
-check("riders naming an effect nothing resolves",
-  riders.filter(i => !["corrode", "blunt", "tainting"].includes(i.rider.verb)
-    && !i.rider.condition).map(i => i.name).join(", ") || "none", "none");
-/* -------------------------------------------- */
-
-section("what a slate lends you while it counts");
-
-/*
- * **The first reversible grant in the game.**  **[BUILT 2026-12-02]**
- *
- * The levelling graph has had the creating half for a year and says out loud that it has no other
- * half -- `#onDropNode`: *a card or a slate the node handed over is a document, created once, so
- * removing the node leaves it behind. That is stated rather than guessed at.* A ring that makes you
- * Strong has to undo that, because a ring comes off.
- *
- * `grants` is arithmetic and stays arithmetic: five integers summed over a pile, derived on every
- * read, nothing created. `lends` is documents, and the hard half of a document is giving it back.
+ * **Neither payload is new**, which is the whole reason this was worth doing rather than inventing:
+ * `give` is the old `lends` entry unchanged, and `step` is `stepField` -- the thirty-one-field
+ * vocabulary every card in the game is written in, which already knows about conditions, durations,
+ * saves, areas, shoves and who a thing is aimed at. The only new part is `at`.
  */
 const lendSource = fs.readFileSync(path.join(root, "module/lending.mjs"), "utf8");
 
-/* Rule 1: what counts is `slateCounts`, asked rather than re-derived from the flag in hand. */
-check("lending asks the one rule about which slates count",
-  /if \(slateCounts\(item\)\) await lend\(actor, item\);\s*\n\s*else await reclaim\(actor, item\);/
+check("a slate carries a list of triggers",
+  /triggers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*at: oneOf\(CARDRPG\.moments, \{ initial: "equip" \}\),/
+    .test(itemSource) ? "yes" : "no", "yes");
+/* Nested rather than spread, so each vocabulary stays separately validated and the sheet can
+ * address `system.triggers.0.step.param`. Two narrow questions rather than one span across both:
+ * a pattern four hundred characters wide is one this file's own span rule refuses. */
+check("a trigger can hand something over",
+  /give: new fields\.SchemaField\(\{/.test(itemSource) ? "yes" : "no", "yes");
+check("and can do something to somebody",
+  /step: stepField\(\)\s*\n\s*\}\)\),/.test(itemSource) ? "yes" : "no", "yes");
+/* And the four dialects are gone, not kept beside it: two paths to one behaviour is how they
+ * drift. */
+check("the fields it replaced",
+  ["lends", "rider"].filter(f => new RegExp(`^      ${f}: `, "m").test(itemSource)).join(", ")
+    || "none", "none");
+
+/*
+ * **`at` and not `when`, and `moments` and not `triggers`.** Both are collisions and the second is
+ * a trap: `when` is already a step field (the combo clause), and `CARDRPG.Trigger.*` is the
+ * **reaction** namespace, where `hit` means *you are hit* -- the opposite direction from a slate's
+ * *a hit with it lands*. Two tables, one word, opposite meanings is the shape that cost a live run
+ * with `shownName` and a wrong field with `source`.
+ */
+check("the moments a slate can act on", Object.keys(CARDRPG.moments).join(" "),
+  "equip unequip hit use turnStart fightEnd down");
+check("and none of them collides with a reaction's trigger",
+  Object.values(CARDRPG.moments).filter(k => /^CARDRPG\.Trigger\./.test(k)).join(", ") || "none",
+  "none");
+/*
+ * **Every moment names a place the engine already fires**, which is the rule this vocabulary obeys
+ * and why it is short. A word for a moment nothing observes is a field nothing reads.
+ */
+/*
+ * **Two shapes of the same call**, and a moment is fired by one or the other. `hit` and `use` are
+ * about a particular thing in a particular hand and the caller has it; the start of a turn, the end
+ * of a fight and going down are about **you**, and what answers them is whatever you are carrying.
+ */
+const momentCalls = (src, at) =>
+  new RegExp(`run(Triggers|Moment)\\([^)]*"${at}"`).test(src);
+check("moments with nothing that fires them",
+  Object.keys(CARDRPG.moments)
+    .filter(at => !momentCalls(lendSource, at) && !momentCalls(resolveSource, at)
+      && !momentCalls(combatSource, at))
+    .join(", ") || "none", "none");
+/* `move` is deliberately absent: nothing in this system reacts to a figure moving, and the one
+ * `updateToken` hook exists to forget a cached highlight. */
+check("and no moment for a thing the engine cannot see",
+  /move: "CARDRPG\.Moment/.test(configSource) ? "it is there" : "it is not", "it is not");
+
+/* -------------------------------------------- */
+
+/*
+ * **One runner, where there were three dispatchers.** `lend`, the rider block in `resolveAttack`
+ * and the tray's effect switch each decided what a payload meant.
+ */
+check("the one dispatcher",
+  /export async function runTriggers\(actor, slate, at, \{ targets = \[\] \} = \{\}\)/
     .test(lendSource) ? "yes" : "no", "yes");
-check("and keeps no copy of that rule",
-  /system\?\.equipped \? await lend|changed\.system\.equipped \? await lend/.test(lendSource)
-    ? "it does" : "it does not", "it does not");
+/* **List order is firing order** (ruled), which makes it the order the sheet shows and a GM can
+ * drag. Awaited one at a time, because two triggers writing one actor in parallel is a lost
+ * update. */
+check("and it fires them in the order they are written",
+  /for \(const trigger of slate\.system\?\.triggers \?\? \[\]\) \{\s*\n\s*if \(trigger\?\.at !== at\) continue;/
+    .test(lendSource) ? "yes" : "no", "yes");
+/*
+ * **`targets` comes from the moment, not from the trigger.** A trigger at `hit` means *the people
+ * this hit landed on* and only the caller knows who they were; one at `equip` means *you*. So the
+ * runner is handed them, and nobody named is the bearer -- without that, an `equip` step would be
+ * a trigger that silently did nothing.
+ */
+/*
+ * **And a slate in the pack does not get a turn.** The moments that are about the figure rather
+ * than one item -- the start of a turn, the end of a fight, going down -- answer with *whatever you
+ * are carrying*, and `slateCounts` is what makes "carrying" mean in play. Removing that guard
+ * passed every other check in this section, which is the second time a gate of this kind has turned
+ * out to be unpinned.
+ */
+check("only a slate in play answers a moment",
+  /if \(!slateCounts\(slate\)\) continue;\s+fired \+= await runTriggers\(actor, slate, at, context\);/
+    .test(lendSource) ? "yes" : "no", "yes");
+check("nobody named is the bearer",
+  /for \(const target of targets\.length \? targets : \[actor\]\)/.test(lendSource) ? "yes" : "no",
+  "yes");
+/* The two doors a step already uses, so a trigger's effect is dispatched the way a card's is. */
+check("a step goes through the two doors a card's step uses",
+  /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target \}\);/
+    .test(lendSource) ? "yes" : "no", "yes");
 
 /*
- * Rule 2: already there is left alone -- and therefore not taken away either, which is the half
- * that matters. A ring that deleted the feature you levelled into would be a ring nobody dares
- * wear twice. By NAME, because being Strong is being Strong however you got there.
+ * **Dedupe is identity, not safety.**  **[RULED 2026-12-02]**
+ *
+ * *Triggers stack unless it is creating duplicates of features, spells, skills or conditions. An
+ * item creating two action cards of the same type or giving two +1 is ok. Adding a second strength
+ * feature is not ok.*
+ *
+ * So it is a property of the **kind** rather than of the entry. A second *Strong* doubles a bonus
+ * written once and a condition cannot have two instances at all; two of a card is a deck with two
+ * of that card, which is a real thing to want. The first version skipped by name for every kind, so
+ * *Courier's Boots* lent nothing to anybody who already had *Light Feet* -- rule 2 doing two jobs,
+ * only one of which was its own.
  */
-check("a lend skips what is already there",
-  /if \(alreadyHas\(actor, entry\)\) continue;/.test(lendSource) ? "yes" : "no", "yes");
+const kindsBlock = lendSource.slice(lendSource.indexOf("const KINDS = {"));
+const dedupes = [...kindsBlock.slice(0, kindsBlock.indexOf("\n};")).matchAll(
+  /^  (\w+): \{([\s\S]*?)^  \}/gm)].map(([, k, body]) => `${k}:${/dedupe: true/.test(body)}`);
+check("which kinds refuse a duplicate", dedupes.join(" "),
+  "feature:true item:true spell:true card:false skill:false condition:true");
+check("and the skip asks the kind rather than every kind",
+  /if \(kind\.dedupe && alreadyHas\(actor, entry\)\) return null;/.test(lendSource) ? "yes" : "no",
+  "yes");
+
 /*
- * **And *already there* means a different place for each kind.** A slate is a child of the Actor,
- * so there is one list to search. A card is a child of a stack the actor points at, and the search
- * has to cover **all** of them rather than the deck it would be dealt into: a card in your hand is
- * a card you have, and a lend that looked only at the deck would hand you a second copy mid-fight.
+ * **A hit lands on every target**, which is the ruling -- *at hit either affects all targets,
+ * possibly with a save, or self* -- and a deliberate difference from the critical deck's riders,
+ * which fire on the **first** alone. That was argued on card balance: *a face that stripped the
+ * armour off everything it hit would be a much larger card.* An item's trigger is not a card.
  */
-check("and it looks where that kind lives",
-  /return allStacks\(actor\)\.some\(stack => \[\.\.\.\(stack\?\.cards \?\? \[\]\)\]/.test(lendSource)
+check("a hit runs the weapon's triggers against everything it hit",
+  /if \(item\) await runTriggers\(actor, item, "hit", \{ targets \}\);/.test(resolveSource)
     ? "yes" : "no", "yes");
+/* Ammunition keeps `shot`, because a shot carries numbers the attack reads as well as an effect --
+ * `mod`, `area`, `ignores` -- and splitting those is its own job. */
+check("and ammunition still carries its own shot",
+  /shot: stepField\(\),/.test(itemSource) ? "yes" : "no", "yes");
+/* Using it sets off its triggers BEFORE it is spent, or a consumable's trigger never runs. */
+check("a consumable fires before it is destroyed",
+  /await runTriggers\(actor, item, "use", \{ targets: \[target\] \}\);\s*\n\s*\n\s*if \(item\.system\.consumed\) await item\.delete\(\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
 
 /*
- * Rule 3: it reclaims what it lent and nothing else. `lentBy` holds the lending slate's **id**, so
- * two rings of the same make do not reclaim each other's work -- the difference between *the ring
- * on this finger lent this* and *some ring somewhere did*.
+ * **The standing half stays standing.** `bonus`, `grants` and `aura` are continuously true while
+ * the slate counts and **derived on every read**, which is the property `grants` was built for:
+ * *derived is what makes it true in both directions without a single write.* Turning them into an
+ * equip/unequip pair would trade a fact that cannot go stale for two writes that can disagree.
+ * **A trigger fires; a state holds.**
+ */
+check("the standing fields are still fields",
+  ["bonus", "grants", "aura"].filter(f => !new RegExp(`^      ${f}: `, "m").test(itemSource))
+    .join(", ") || "none", "none");
+check("and the grant sum is still derived rather than fired",
+  /export function sumGrants\(slates, keys\)/.test(grantsSource) ? "yes" : "no", "yes");
+
+/* -------------------------------------------- */
+
+/*
+ * **Provenance, and the three rules that make a trigger reversible**, which are unchanged by the
+ * move: `lentBy` holds the lending slate's id, a reclaim takes what it gave and nothing else, and
+ * what it gave is **deleted** rather than unequipped.
  */
 check("provenance is the lender's id",
   /i\.system\?\.lentBy && i\.system\.lentBy === slate\?\.id/.test(lendSource) ? "yes" : "no", "yes");
 check("and the field is declared once for all three slate kinds",
   (itemSource.match(/\.\.\.lentFields\(\)/g) ?? []).length, 3);
-/* Deleted, not unequipped: a lent feature left behind is a feature you still have. The ruling. */
-check("what it lent is deleted when it comes off",
+check("what it gave is deleted when it comes off",
   /await actor\.deleteEmbeddedDocuments\("Item", slates\.map\(i => i\.id\)\);/.test(lendSource)
     ? "yes" : "no", "yes");
-/*
- * **A lent card that has been drawn is two documents, and both are deleted.**
- * **[MEASURED 2026-12-02]**
- *
- * `Cards#pass` makes a second document sharing the first's id, so a lent card sitting in a hand is
- * two records. `removeCard` exists for precisely that and is the **wrong tool for a sweep**: its
- * contract is *I am the dealt copy; another stack with my id is home, so send me there and delete
- * me there*, which is right for a caller holding one reference and wrong for one holding all of
- * them. Handed the home card it reads the hand as home, passes into a hand that already has the
- * id, deletes one of the two and leaves the other.
- *
- * **And `drawn` cannot tell them apart**: measured in a live world, both documents read
- * `drawn: true`. So there is no flag to pick the copy by, which settles it -- a sweep deletes every
- * document with the id, which is simpler than identifying one and is what *out of the game
- * entirely* means when you can see the whole board.
- *
- * A live probe is what established all of this, by drawing the lent card before putting the staff
- * down. The deck came back one card too big and the ghost was only cleared later, when deleting
- * the staff happened to run the reclaim a second time.
- */
+/* A dealt card is a copy sharing its id with a home card the deck has flagged, and **both read
+ * `drawn: true`** -- measured -- so a sweep deletes every document with the id rather than trying
+ * to tell them apart. */
 check("a lent card is deleted wherever it sits",
   /const card = stack\?\.cards\?\.get\(id\);\s*\n\s*if \(card\) await card\.delete\(\);/
     .test(lendSource) ? "yes" : "no", "yes");
-check("and the sweep does not reach for the single-reference tool",
-  /removeCard/.test(noComments(lendSource)) ? "it does" : "it does not", "it does not");
-/*
- * **A lent spell arrives unprepared**, which is `grantSpell`'s own rule and for its reason:
- * `slotCost` is zero while a spell is in the book, so lending a strength-4 formula to a caster with
- * three slots costs nothing and breaks nothing. A staff that lent a PREPARED spell would be a staff
- * that spent your slot budget for you.
- */
-check("a lent spell goes into the book, not the head",
-  /prepared: false, lentBy: id/.test(lendSource) ? "yes" : "no", "yes");
-check("and takes its kind from the Way that teaches it",
-  /kind: spellKindOf\(def\.pool\)/.test(lendSource) ? "yes" : "no", "yes");
-check("and the sweep collapses the copy and its home by id",
-  /if \(card\.system\?\.lentBy && card\.system\.lentBy === slate\?\.id\) ids\.add\(card\.id\);/
-    .test(lendSource) ? "yes" : "no", "yes");
-
-/*
- * **One hook on the document, not four on the buttons.** `system.equipped` is written from four
- * places in two files, so a lend hanging off the sheet's own action would miss three paths and
- * every macro -- the argument `combat.mjs` makes for watching `updateActor` rather than an input.
- */
-check("the writers of the equipped flag",
-  (sheetSource.match(/"system\.equipped"/g) ?? []).length
-  + (traySource.match(/"system\.equipped"/g) ?? []).length, 4);
-check("and lending watches the document instead",
-  /Hooks\.on\("updateItem", async \(item, changed, options, userId\) => \{/.test(lendSource)
-    ? "yes" : "no", "yes");
-check("and a destroyed lender gives back too",
-  /Hooks\.on\("deleteItem", async \(item, options, userId\) => \{/.test(lendSource)
-    ? "yes" : "no", "yes");
-/*
- * **The initiating client writes, not the GM's**, and that is a deliberate difference from every
- * mutating hook in `combat.mjs`: a round is the GM's to advance, an item is its owner's to put on,
- * and a player equipping a ring with no GM logged in should still become Strong. Without a guard
- * of some kind, three browsers each create the feature.
- */
-check("exactly one client does the writing",
-  (lendSource.match(/if \(userId !== game\.user\.id\) return;/g) ?? []).length, 2);
-/*
- * **Asked of the code and not the comments**, because the comment above the guard explains itself
- * by naming the thing it is not -- *every mutating hook in `combat.mjs` guards with
- * `game.user.isGM`, and a round is the GM's to advance* -- and a bare grep was answered by that
- * sentence. The oldest trap in this file, and `noComments` is the tool it already built for it.
- *
- * **And asked of the lending hooks rather than the file**, because the file now holds one
- * deliberate `isGM` for the opposite reason: a player equipping a ring with no GM logged in should
- * still become Strong, and a curse the GM cannot take off is a curse nobody can end.
- */
-const lendCode = noComments(lendSource);
-check("and the lend is not gated on being the GM",
-  /isGM/.test(lendCode.slice(lendCode.indexOf('Hooks.on("updateItem"'))) ? "it is" : "it is not",
-  "it is not");
-check("while the refusals are, on purpose",
-  /function refuse\(item, what, message\) \{\s*\n\s*if \(game\.user\.isGM\) return true;/
-    .test(lendSource) ? "yes" : "no", "yes");
-/*
- * **Refused at the document, which is Foundry's own cancel.** Returning false from a `pre*` hook
- * stops the operation happening at all -- the difference between a rule and a sheet that hides a
- * button, which is the same argument the identify control is held to.
- */
-check("the two operations a slate can refuse",
-  [...lendSource.matchAll(/refuse\(item, "(\w+)"/g)].map(m => m[1]).join(" "),
-  "noUnequip noDiscard");
-check("and an unequip is the only update it stops",
-  /if \(changed\?\.system\?\.equipped !== false\) return true;/.test(lendSource) ? "yes" : "no",
-  "yes");
-
-/* -------------------------------------------- */
-
-/* The content, held to the catalogue it names. */
-const lending = await import("../module/lending.mjs");
-const lenders = content.ITEMS.filter(i => (i.lends ?? []).length);
-check("items that lend something", lenders.map(i => i.name).join(", "),
-  "Ring of the Ox, Sword of the Crowned, Staff of the Spoken Word, Courier's Boots, "
-  + "The Questioning Sword, Sword of the Closed Hand");
-/*
- * **Five kinds, and the vocabulary is the engine's own.** Read off the `KINDS` table rather than
- * listed again here, which is the arrangement the reach table taught: a sixth kind is a row there
- * and a line here, and a kind the schema allows but the table has no row for cannot slip past.
- */
-check("the kinds a slate may lend", lending.LEND_KINDS.join(" "),
-  "feature item spell card skill condition");
-check("and the schema offers exactly those",
-  /kind: oneOf\(\["feature", "item", "spell", "card", "skill", "condition"\],\s*\n\s*\{ initial: "feature" \}\)/
-    .test(itemSource) ? "yes" : "no", "yes");
-/*
- * **Every name a lend points at exists**, asked of the same four maps the engine asks. This is the
- * check that makes `lends` safe to author: a typo is a ring that warns at the table instead of
- * lending, and the warning is a runtime one nobody sees until somebody wears it.
- */
-const lendNames = lenders.flatMap(i => (i.lends ?? []).map(l => ({ from: i.name, ...l })));
-/*
- * **Asked of the engine's own resolver**, because there are three catalogues now and which one a
- * name lives in depends on the kind: a slate goes through the four-map `slateByName`, a spell is in
- * `SPELLS` and nowhere else, a card is in `POOL` and a skill card in `SKILL_POOL`. A copy of that
- * routing here would be a second thing to update.
- */
-check("lends naming something the catalogue has not got",
-  lendNames.filter(l => !lending.lendableDef(l)).map(l => `${l.from} -> ${l.name}`).join(", ")
-    || "none", "none");
-/* And the kind each one is, because `slateData(def, kind)` makes the document the kind says and a
- * feature made as an item is a feature in your pack. */
-check("and what kind each lend makes",
-  lendNames.map(l => `${l.name}:${l.kind}`).join(" "),
-  "Strong:feature Crown of the Quiet Mind:item Scorch:spell The Long Formula:card "
-  + "Light Feet:card The Long Study:skill cursed:condition");
-/*
- * **And the one item that will not let you go.** Two settings and not one, with the GM exempt from
- * both: a curse the GM cannot take off is a curse nobody can end, and every entry in equipment.md
- * 11.4 has a *Lifted by* line for them to adjudicate.
- */
-check("items that refuse to come off or to leave",
-  content.ITEMS.filter(i => i.noUnequip || i.noDiscard)
-    .map(i => `${i.name} (${i.noUnequip ? "stays on" : ""}${i.noDiscard ? ", stays with you" : ""})`)
-    .join(", "),
-  "Sword of the Closed Hand (stays on, stays with you)");
-/* No price, like every curse in 11.4: nobody sells one. Asked of the pair, because an item that
- * cannot be got rid of and has a price is an item somebody would buy by accident. */
-check("and it is not for sale",
-  content.ITEMS.filter(i => (i.noUnequip || i.noDiscard) && i.value).map(i => i.name).join(", ")
-    || "none", "none");
-/*
- * **And none of them lends a name a starter deck already holds**, which would be a lend that lends
- * nothing: rule 2 skips a name you have, so a staff offering *Say the Words* -- in every caster's
- * deck from the first session -- would be an item whose whole printed rule never fires. The three
- * card lends name a Mind card, a Shade card and a Mind skill for exactly that reason.
- */
-check("lends that every starter already holds",
-  lendNames.filter(l => content.WARRIOR_DECK.some(c => c.name === l.name)
-    || content.COMMON_POOL.some(c => c.name === l.name)
-    || content.WARRIOR_SKILLS.some(c => c.name === l.name))
-    .map(l => l.name).join(", ") || "none", "none");
-/*
- * **One entry says `displace` and it is the only one that can need to**, because it is the only
- * lend that is worn. A feature has no slot to collide with.
- */
-check("lends that put the thing on",
-  lendNames.filter(l => l.equip).map(l => `${l.name}/${l.onFull}`).join(", "),
-  "Crown of the Quiet Mind/displace");
-check("and a lend that is worn is always an item",
-  lendNames.filter(l => l.equip && l.kind !== "item").map(l => l.name).join(", ") || "none",
-  "none");
-/*
- * **Every kind a lend can make lands on a model that keeps the provenance.**
- *
- * A break test is why this exists: taking `lentBy` off `SkillCardData` passed everything. An
- * intelligent weapon would have lent a Lore card that could never be taken back, and the only
- * symptom would be a skill deck one card richer every time somebody picked the sword up.
- *
- * The kinds come from the engine's own table and the models from the entry point's registration,
- * so a **sixth kind added without a model** fails the first of these and a kind pointed at a model
- * that drops the field fails the second. Neither can be answered by the other.
- */
-const LEND_MODEL = {
-  feature: "FeatureSlateData", item: "ItemSlateData", spell: "SpellSlateData",
-  card: "ActionCardData", skill: "SkillCardData"
-};
-/*
- * **`condition` is the one kind with no model, because a condition is not a document.** It is a row
- * in an array on the actor, so its provenance is not a field on a model of its own -- it is
- * `creatorId` on the condition instance, which the Graven line has used for this exact question
- * since it was written. Named here rather than left out, so a seventh kind cannot slip through by
- * being absent from both lists.
- */
-const NOT_A_DOCUMENT = ["condition"];
-check("every lend kind has a model named or is named as having none",
-  [...Object.keys(LEND_MODEL), ...NOT_A_DOCUMENT].sort().join(" "),
-  [...lending.LEND_KINDS].sort().join(" "));
-check("a condition instance says which slate is the reason",
-  /creatorId: new fields\.StringField/.test(actorsSource) ? "yes" : "no", "yes");
-check("and lending reads it rather than the key alone",
-  /c\.creatorId && c\.creatorId === slate\?\.id/.test(lendSource) ? "yes" : "no", "yes");
-/*
- * **A lent condition has to be liftable or it is a one-way door.** `liftCondition` refuses a key
- * that is not, and it is the only door that pulls the temporary fate card back out -- a cursed
- * blade whose curse left the **Miss** behind would be a curse you could never be rid of.
- */
-check("lent conditions that nothing can lift",
-  content.ITEMS.flatMap(i => (i.lends ?? []).filter(l => l.kind === "condition"))
-    .filter(l => !CARDRPG.liftable(l.name)).map(l => l.name).join(", ") || "none", "none");
-check("and the reclaim uses that door",
+/* A condition carries its lender in `creatorId` and comes off through `liftCondition`, which is the
+ * only door that pulls a temporary fate card back out. */
+check("and a lent condition through the door that takes its card with it",
   /await liftCondition\(actor, \{ target: actor, key \}\);/.test(lendSource) ? "yes" : "no", "yes");
-/*
- * **And the other door, which three break tests found nothing watching.**
- *
- * A condition goes on through `resolveCondition` and comes off through `liftCondition`, and both
- * halves matter for the same reason: *Cursed* shuffles a temporary **Miss** into the fate deck when
- * it lands and `liftCondition` is the only thing that pulls it back out. Writing the array directly
- * at either end leaves the Miss behind -- a curse you could never be rid of -- and the first draft
- * of this section passed with exactly that done to it.
- */
-/*
- * **And its branch comes before the builder**, which is a line of code and was a silent failure.
- * A condition row carries no `make` -- there is nothing to build -- and the first draft called
- * `kind.make` before branching, so the first cursed sword ever equipped threw `kind.make is not a
- * function` **inside a hook**, where a throw says nothing at all: the sword went on, and the only
- * sign was a condition that never arrived.
- */
 check("the condition branch comes before the builder", (() => {
   const code = noComments(lendSource);
   return code.indexOf('if (kind.into === "conditions")') < code.indexOf("kind.make(def")
     ? "yes" : "no";
 })(), "yes");
-check("a lent condition goes on through the resolver",
-  /await resolveCondition\(actor, \{\s*\n\s*step: \{ condition: entry\.name \}, target: actor, creatorId: slate\.id\s*\n\s*\}\);/
-    .test(lendSource) ? "yes" : "no", "yes");
-/* With the SLATE as the creator, which is the whole of how it can be taken back: the blade did
- * this, so the blade is what undoes it. */
-check("and the resolver takes a creator, defaulting to the figure",
-  /export async function resolveCondition\(actor, \{ step, target, creatorId = null \}\)/
-    .test(resolveSource) ? "yes" : "no", "yes");
-check("and uses it where the condition lands",
-  /\{ creatorId: creatorId \?\? actor\.id, round: game\.combat\?\.round \?\? null \}\)/
-    .test(resolveSource) ? "yes" : "no", "yes");
-/*
- * **Rule 2 for a condition, which is the rule that matters most of the three.** A blade that found
- * you already Cursed lends nothing, so it reclaims nothing, so it cannot clear a curse somebody
- * else paid for. Taking this out passed everything, which is the second time rule 2 has turned out
- * to be pinned for documents and not for the kind added after them.
- */
-check("a lend skips a condition the figure already carries",
-  /return \(actor\.system\?\.conditions \?\? \[\]\)\.some\(c => c\.key === entry\.name\);/
-    .test(lendSource) ? "yes" : "no", "yes");
-check("and every one of those models is the registered one",
-  Object.entries(LEND_MODEL)
-    .filter(([kind, model]) => model !== (models.Item[kind] ?? models.Card[kind]
-      ?? (kind === "card" ? models.Card.action : null)
-      ?? (kind === "skill" ? models.Card.skill : null)))
-    .map(([k]) => k).join(", ") || "none", "none");
-check("lend kinds whose model would drop the provenance",
-  Object.entries(LEND_MODEL).filter(([, m]) => declaresField(m, "lentBy") !== true)
-    .map(([k]) => k).join(", ") || "none", "none");
 
-/* The slot it displaces into is one deep, which is what makes `displace` the interesting answer:
- * a crown arriving on a full head would otherwise sit in the pack for ever. */
+/*
+ * **The cycle is deliberate and this is what holds it down.** `lending.mjs` takes three functions
+ * from the resolver and the resolver takes `runTriggers` back; every binding is read inside a
+ * function body, long after both modules evaluate. Both files are on `LOADS_ANYWHERE`, so the
+ * import loop above is the thing that would fail if it did not resolve -- not a world, later.
+ */
+check("both halves of the cycle load",
+  LOADS_ANYWHERE.includes("lending") && LOADS_ANYWHERE.includes("resolve") ? "yes" : "no", "yes");
+
+/* -------------------------------------------- */
+
+/* The content, on the one shape. */
+const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
+/* The artifact with sleeping powers is **not** here yet: `powers` is the fourth dialect and the
+ * last to fold in, because absorbing it means moving `hidden` and the charges onto a trigger. */
+check("items that carry a trigger", triggered.map(i => i.name).join(", "),
+  "Ring of the Ox, Sword of the Crowned, The Rotted Edge, Staff of the Spoken Word, "
+  + "Courier's Boots, The Questioning Sword, Sword of the Closed Hand");
+const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
+check("and what each one is", every.map(t =>
+  `${t.at}:${t.give?.name ?? t.step?.verb ?? "?"}`).join(" "),
+  "equip:Strong equip:Crown of the Quiet Mind hit:tainting equip:Scorch "
+  + "equip:The Long Formula equip:Light Feet equip:The Long Study equip:cursed");
+/* Every moment a piece of content names is one the engine fires, and every name a `give` points at
+ * is one the catalogue has -- asked of the engine's own resolver, because there are three
+ * catalogues and which one a name lives in depends on the kind. */
+const lending = await import("../module/lending.mjs");
+check("triggers at a moment the engine does not fire",
+  every.filter(t => !(t.at in CARDRPG.moments)).map(t => `${t.from}/${t.at}`).join(", ") || "none",
+  "none");
+check("gives naming something the catalogue has not got",
+  every.filter(t => t.give?.name && !lending.lendableDef(t.give))
+    .map(t => `${t.from} -> ${t.give.name}`).join(", ") || "none", "none");
+check("and steps naming an effect nothing resolves",
+  every.filter(t => t.step?.verb && !t.step?.condition
+    && !["corrode", "blunt", "tainting"].includes(t.step.verb))
+    .map(t => `${t.from} -> ${t.step.verb}`).join(", ") || "none", "none");
+/* A lent condition has to be liftable or it is a one-way door. */
+check("lent conditions that nothing can lift",
+  every.filter(t => t.give?.kind === "condition" && !CARDRPG.liftable(t.give.name))
+    .map(t => t.give.name).join(", ") || "none", "none");
+/* And the one `give` that is worn is an item, into a slot one deep, which is what makes `displace`
+ * the interesting answer. */
+check("gives that put the thing on",
+  every.filter(t => t.give?.equip).map(t => `${t.give.name}/${t.give.onFull}`).join(", "),
+  "Crown of the Quiet Mind/displace");
 check("and the slot it lands in holds one thing",
   CARDRPG.slots[content.ITEMS.find(i => i.name === "Crown of the Quiet Mind").slot].capacity, 1);
+
 /* -------------------------------------------- */
 
 section("wards: a protection that is prose on purpose");
@@ -25561,7 +25478,6 @@ const absentGreps = [
   String.raw`and it no longer counts the payable cards itself :: const payable = \(hand\?\.cards\.contents \?\? \[\]\)`,
   String.raw`and it reads the rule rather than naming the timings :: case "(outOfCombat|beforeFight)"`,
   String.raw`and its rule went with it :: cr-edge__note`,
-  String.raw`and keeps no copy of that rule :: system\?\.equipped \? await lend|changed\.system\.equipped \? await lend`,
   String.raw`and neither builds a face by hand any more :: faces: \[\{ name: card\.name \}\]`,
   String.raw`and neither reads an item's tags by hand :: \(item\?\.system\?\.tags \?\? \[\]\)\.includes`,
   String.raw`and neither table still offers a choice :: ` + "`" + String.raw`\.webp` + "`"
@@ -25577,6 +25493,7 @@ const absentGreps = [
   String.raw`and no longer stops dealing at the first dose :: taint\+\+;\s*\n\s*break;`,
   String.raw`and no longer warns that nothing can grant it :: Skill card[\s\S]{0,80}\*\*\[OPEN\]\*\* The one reward on this list with no key`,
   String.raw`and no model still writes a bonus schema of its own :: bonus: new fields\.SchemaField`,
+  String.raw`and no moment for a thing the engine cannot see :: move: "CARDRPG\.Moment`,
   String.raw`and no slate is flagged unusable instead :: quarantined: new fields\.BooleanField`,
   String.raw`and no table offers a Swedish column :: \| Swedish \|`,
   /* The range display measures and refuses nothing: there is no line to find, which is the
@@ -25620,7 +25537,6 @@ const absentGreps = [
   String.raw`and the floor that had an 'up to' is gone :: are a floor\*\* by up to about two points`,
   String.raw`and the gate's own table no longer describes the old capsule :: the top quarter is empty`,
   String.raw`and the handbook's feature table no longer lists it :: \| \*\*Adapted\*\* \|`,
-  String.raw`and the hit no longer looks only for a condition :: if \(shot\?\.condition && !missed\)`,
   /* Sift showed a bulleted list of NAMES with a checkbox each, which delivers the rejecting
    * without the seeing -- and the seeing is the whole effect. It draws the cards now. */
   String.raw`and the label that could not tell two decks apart is gone :: kinds\.filter`,
@@ -25718,7 +25634,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 118);
+check("negatives in the ledger", absentGreps.split(" | ").length, 117);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

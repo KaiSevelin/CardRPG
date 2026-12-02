@@ -194,38 +194,45 @@
     {{!-- What this slate lends while it is equipped, and takes back when it is not. Authored by
           dropping things on it, because the alternative is editing `gear.mjs`. --}}
     <section class="cr-block cr-lends">
-      <h3>Lends while equipped</h3>
+      <h3>Triggers</h3>
       <p class="cr-note">Drag a <strong>feature</strong>, an <strong>item</strong>, a
         <strong>spell</strong>, an <strong>action card</strong> or a <strong>skill card</strong>
-        here. A lend <em>names</em> a thing rather than copying one, so what arrives is the
-        catalogue's version &mdash; which also means the name has to be in the catalogue.</p>
+        here and it arrives as <em>when this is equipped, hand that over</em> &mdash; change the
+        moment on the row. A trigger <em>names</em> a thing rather than copying one, so what arrives
+        is the catalogue's version, which also means the name has to be in the catalogue.</p>
+      <p class="cr-note"><strong>Order is firing order.</strong></p>
 
-      {{#if lends}}
-        <ul class="cr-lends__list">
-          {{#each lends as |lend|}}
+      {{#if triggers}}
+        {{!-- List order is firing order, so the order of these rows is the rule. --}}
+        <ol class="cr-lends__list">
+          {{#each triggers as |trig|}}
             <li class="cr-lends__row">
-              <span class="cr-lends__name">{{lend.name}}</span>
-              <span class="cr-note">{{lend.kind}}</span>
-              {{#if lend.isItem}}
+              <label class="cr-lends__at">
+                <select name="system.triggers.{{trig.index}}.at">
+                  {{selectOptions ../config.moments selected=trig.at localize=true}}
+                </select>
+              </label>
+              <span class="cr-lends__name">{{trig.gives}}{{trig.does}}</span>
+              {{#if trig.isWorn}}
                 <label class="cr-check">
-                  <input type="checkbox" name="system.lends.{{lend.index}}.equip"
-                         {{#if lend.equip}}checked{{/if}}>
+                  <input type="checkbox" name="system.triggers.{{trig.index}}.give.equip"
+                         {{#if trig.give.equip}}checked{{/if}}>
                   wear it
                 </label>
-                {{#if lend.equip}}
+                {{#if trig.give.equip}}
                   <label>If the slot is full
-                    <select name="system.lends.{{lend.index}}.onFull">
-                      <option value="refuse" {{#if (crEq lend.onFull "refuse")}}selected{{/if}}>it arrives carried</option>
-                      <option value="displace" {{#if (crEq lend.onFull "displace")}}selected{{/if}}>take the other off</option>
+                    <select name="system.triggers.{{trig.index}}.give.onFull">
+                      <option value="refuse" {{#if (crEq trig.give.onFull "refuse")}}selected{{/if}}>it arrives carried</option>
+                      <option value="displace" {{#if (crEq trig.give.onFull "displace")}}selected{{/if}}>take the other off</option>
                     </select>
                   </label>
                 {{/if}}
               {{/if}}
               <button type="button" class="cr-menu__danger" data-action="removeLend"
-                      data-index="{{lend.index}}" data-tooltip="Stop lending it">&#10005;</button>
+                      data-index="{{trig.index}}" data-tooltip="Remove this trigger">&#10005;</button>
             </li>
           {{/each}}
-        </ul>
+        </ol>
       {{else}}
         <p class="cr-note">Nothing yet.</p>
       {{/if}}

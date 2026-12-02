@@ -788,6 +788,55 @@ CARDRPG.bonusGroups = {
 };
 
 /** Recharge boundaries for an active ability. A numeric recharge counts the owner's turns. */
+/**
+ * **The moments a slate can act on.**  **[BUILT 2026-12-02]**
+ *
+ * **Called moments and not triggers, because `trigger` is taken and the collision is a trap.**
+ * `CARDRPG.reactions` carries a `trigger` apiece and `CARDRPG.Trigger.*` is its lang namespace:
+ * *you are hit*, *an enemy ends its move next to you*, *a check fails*. Those are when a
+ * **reaction** may fire, and the overlap is not the problem -- the **meaning** is. A reaction's
+ * `hit` is *you are hit*; a slate's is *a hit with it lands*. Two tables, one word, opposite
+ * directions, which is the shape of the two collisions that have already cost this project a live
+ * run (`shownName`) and a wrong field (`source`).
+ *
+ * So the list of rules on an item is still `triggers`, which is what it is, and the word for one
+ * **moment** is its own. `moment` is this codebase's own term for it already: *a feature that
+ * applied a timed condition would need something to apply it at a moment, and a moment is what a
+ * feature does not have.*
+ *
+ * `lends`, `rider`, `shot` and `powers` were four fields saying one thing: *when X happens, do Y to
+ * Z*. `shot` and `rider` were the same thing twice -- an arrow's step and a sword's step, written
+ * separately -- which is what made the shape visible.
+ *
+ * **Every word here names a place the engine already fires**, which is the rule this vocabulary
+ * obeys and the reason it is short. A trigger word for a moment nothing observes is a field nothing
+ * reads, which is the defect this project keeps digging out: `move` is deliberately absent, because
+ * nothing in this system reacts to a figure moving -- the one `updateToken` hook exists to *forget*
+ * a cached highlight.
+ *
+ * | Word | Fires at |
+ * |---|---|
+ * | `equip` / `unequip` | the `updateItem` hook, where lending already hung |
+ * | `hit` | `resolveAttack`, after the damage, where the crit deck's riders land |
+ * | `use` | `resolveUse` |
+ * | `turnStart` | `onTurnStart`, on the beat the ground and the auras renew |
+ * | `fightEnd` | `afterCombat` |
+ * | `down` | `resolveWound` |
+ *
+ * `hit` lands on **every** target, which is a deliberate difference from the critical deck's riders
+ * -- those fire on the first alone, and that was argued on card balance: *a face that stripped the
+ * armour off everything it hit would be a much larger card.* An item's trigger is not a card.
+ */
+CARDRPG.moments = {
+  equip: "CARDRPG.Moment.Equip",
+  unequip: "CARDRPG.Moment.Unequip",
+  hit: "CARDRPG.Moment.Hit",
+  use: "CARDRPG.Moment.Use",
+  turnStart: "CARDRPG.Moment.TurnStart",
+  fightEnd: "CARDRPG.Moment.FightEnd",
+  down: "CARDRPG.Moment.Down"
+};
+
 CARDRPG.recharges = {
   combat: "CARDRPG.Recharge.Combat",
   shortRest: "CARDRPG.Recharge.ShortRest",

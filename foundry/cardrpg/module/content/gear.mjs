@@ -348,7 +348,7 @@ export const ITEMS = [
     blurb: "Black iron, far too heavy for its size, and warm.",
     text: "While worn, you are Strong. If you are already Strong it lends nothing, and takes "
       + "nothing when it comes off.",
-    lends: [{ name: "Strong", kind: "feature" }]
+    triggers: [{ at: "equip", give: { name: "Strong", kind: "feature" } }]
   },
   {
     name: "Sword of the Crowned", slot: "hands", hands: 1, weight: 3, value: 2000,
@@ -358,7 +358,10 @@ export const ITEMS = [
     verbs: { strike: { value: 4 } },
     text: "Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was "
       + "there. Sheathe the sword and the crown goes with it.",
-    lends: [{ name: "Crown of the Quiet Mind", kind: "item", equip: true, onFull: "displace" }]
+    triggers: [{
+      at: "equip",
+      give: { name: "Crown of the Quiet Mind", kind: "item", equip: true, onFull: "displace" }
+    }]
   },
 
   /* ---- one artifact with things asleep in it -------------------------------
@@ -409,7 +412,7 @@ export const ITEMS = [
     kind: "Relic", group: "wonder", tags: ["melee"],
     blurb: "The steel is sound. Everything the steel has touched is not.",
     verbs: { strike: { value: 3 } },
-    rider: { verb: "tainting", param: 1 },
+    triggers: [{ at: "hit", step: { verb: "tainting", param: 1 } }],
     text: "Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not "
       + "tell friend from foe \u2014 1 Taint into your own deck at the end of every fight you drew "
       + "it in."
@@ -437,9 +440,11 @@ export const ITEMS = [
     blurb: "Ash, iron-shod, and worn smooth in two places by somebody else's hands.",
     text: "While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. "
       + "Put the staff down and both go.",
-    lends: [
-      { name: "Scorch", kind: "spell" },
-      { name: "The Long Formula", kind: "card" }
+    /* Two things on equip is two triggers, which is also what makes them separately hideable and
+     * separately chargeable later. */
+    triggers: [
+      { at: "equip", give: { name: "Scorch", kind: "spell" } },
+      { at: "equip", give: { name: "The Long Formula", kind: "card" } }
     ]
   },
   {
@@ -447,7 +452,7 @@ export const ITEMS = [
     kind: "Wonder", group: "wonder",
     blurb: "Thin soles, and no dust on them however far you have come.",
     text: "While worn, Light Feet is in your deck.",
-    lends: [{ name: "Light Feet", kind: "card" }]
+    triggers: [{ at: "equip", give: { name: "Light Feet", kind: "card" } }]
   },
   {
     name: "The Questioning Sword", slot: "hands", hands: 1, weight: 3, value: 1500,
@@ -455,7 +460,7 @@ export const ITEMS = [
     blurb: "It has a name etched the length of the fuller, in a language you do not read yet.",
     verbs: { strike: { value: 3 } },
     text: "While held, The Long Study is in your skill deck. It asks, and you find you knew.",
-    lends: [{ name: "The Long Study", kind: "skill" }]
+    triggers: [{ at: "equip", give: { name: "The Long Study", kind: "skill" } }]
   },
 
   /* ---- wards: what you lay down before a ritual ----------------------------
@@ -1175,7 +1180,7 @@ export const ITEMS = [
     blurb: "The wrapping is somebody else's hand, and it has been there a long time.",
     verbs: { strike: verb(4) },
     noUnequip: true, noDiscard: true,
-    lends: [{ name: "cursed", kind: "condition" }],
+    triggers: [{ at: "equip", give: { name: "cursed", kind: "condition" } }],
     curse: "Cursed while it is held, and it is always held: it will not come off and it will not "
       + "leave you. Lifted by an Unbinding, which is the only thing that opens the hand."
   },

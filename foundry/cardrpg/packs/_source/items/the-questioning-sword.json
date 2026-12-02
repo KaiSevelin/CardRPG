@@ -23,10 +23,13 @@
         "value": 3
       }
     },
-    "lends": [
+    "triggers": [
       {
-        "name": "The Long Study",
-        "kind": "skill"
+        "at": "equip",
+        "give": {
+          "name": "The Long Study",
+          "kind": "skill"
+        }
       }
     ],
     "group": "wonder",

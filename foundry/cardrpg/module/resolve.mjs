@@ -25,6 +25,21 @@ import { expandRoster } from "./monsters.mjs";
  * squares are trapped and how to take one off the map. */
 import { groundFor, trapsAt, clearZone, refreshCondition } from "./ground.mjs";
 import { slateCounts } from "./grants.mjs";
+/*
+ * **The trigger runner, and this is a deliberate import cycle.**  [BUILT 2026-12-02]
+ *
+ * `lending.mjs` takes `resolveCondition`, `liftCondition` and `resolveGearEffect` from this file,
+ * and this file takes `runTriggers` from it. Said plainly because the alternative was to pretend
+ * otherwise: the two halves of a trigger genuinely live on both sides -- a document is lending's
+ * business and a condition is the resolver's -- and every binding is read **inside a function
+ * body**, long after both modules have finished evaluating, which is the case ES modules handle.
+ *
+ * The suite is what holds that claim down rather than this comment: both files are on
+ * `LOADS_ANYWHERE`, so a cycle that did not resolve would fail the import loop rather than wait to
+ * be found in a world. The dependency rule this project writes down is about the **decks** layer
+ * not reaching back into the resolver, and that one is untouched.
+ */
+import { runMoment, runTriggers } from "./lending.mjs";
 import { squaresBetween, isAdjacent } from "./board.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus } from "./data/fields.mjs";
@@ -1456,6 +1471,10 @@ export const DROPPED = "dropped to 0";
 
 export async function resolveWound(target, { reason = "", injuryMode = 0 } = {}) {
   if (!target) return false;
+
+  /* What they are carrying that answers going down, first: a trigger meant to fire when you drop
+   * has to fire before the Wound and the injury draw, which are what dropping costs. */
+  await runMoment(target, "down");
 
   /*
    * **A Wound is a dead card in a hand, so a figure with no hand has nowhere to hold one.**
@@ -4568,11 +4587,24 @@ export async function resolveAttack(actor, {
    * reason: a condition that landed first would be resolved against armour the target no longer
    * had.
    */
+  /*
+   * **What the hit carries besides its number**, which is two sources and one runner.
+   *
+   * The weapon's own triggers at `hit`, and the ammunition's `shot` -- still its own field, because
+   * a shot carries numbers the attack reads above (`mod`, `area`, `ignores`) as well as an effect,
+   * and splitting those is a separate job. Every target, which is the ruling: *at hit either
+   * affects all targets, possibly with a save, or self.*
+   *
+   * After the damage, which is the ordering rule the crit deck's riders are held to and for its
+   * reason: a condition that landed first would be resolved against armour the target no longer
+   * had.
+   */
   if (!missed) {
-    for (const rider of [item?.system?.rider, shot].filter(r => r?.condition || r?.verb)) {
+    if (item) await runTriggers(actor, item, "hit", { targets });
+    if (shot?.condition || shot?.verb) {
       for (const target of targets) {
-        if (rider.condition) await resolveCondition(actor, { step: rider, target });
-        else await resolveGearEffect(actor, { step: rider, target });
+        if (shot.condition) await resolveCondition(actor, { step: shot, target });
+        else await resolveGearEffect(actor, { step: shot, target });
       }
     }
   }
@@ -4862,6 +4894,10 @@ export async function resolveUse(actor, { item, target = actor }) {
         + (line.text ? `: ${line.text}` : "") + `</p></div>`
     });
   }
+
+  /* What using it sets off, before it is spent: a consumable that triggers on use and is then
+   * deleted would otherwise be a consumable whose trigger never ran. */
+  await runTriggers(actor, item, "use", { targets: [target] });
 
   if (item.system.consumed) await item.delete();
   return result;

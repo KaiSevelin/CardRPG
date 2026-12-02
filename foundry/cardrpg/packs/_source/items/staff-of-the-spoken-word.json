@@ -18,14 +18,20 @@
       "arcane"
     ],
     "blurb": "Ash, iron-shod, and worn smooth in two places by somebody else's hands.",
-    "lends": [
+    "triggers": [
       {
-        "name": "Scorch",
-        "kind": "spell"
+        "at": "equip",
+        "give": {
+          "name": "Scorch",
+          "kind": "spell"
+        }
       },
       {
-        "name": "The Long Formula",
-        "kind": "card"
+        "at": "equip",
+        "give": {
+          "name": "The Long Formula",
+          "kind": "card"
+        }
       }
     ],
     "group": "wonder",
