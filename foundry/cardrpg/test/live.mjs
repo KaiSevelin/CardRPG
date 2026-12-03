@@ -5548,16 +5548,19 @@ async function probes(page) {
   /*
    * **Both kinds of aura, from one pair of hands.**  **[BUILT 2026-12-03]**
    *
-   * The engine had one side of this branch: every aura reached its emitter's **own kind**, and the
-   * far half was deliberately unwritten because no content asked for it. The *Wolf Peak Censer*
-   * asks, so the test is the one a one-sided implementation would fail in exactly one direction --
-   * the standard must still rally the friend and not the enemy, and the censer must slow the enemy
-   * and not the friend.
+   * The engine had one side of this branch and one rule about the bearer: every aura reached its
+   * emitter's **own kind**, and never the emitter. Both halves were deliberately unwritten because
+   * no content asked, and both have content now -- the *Wolf Peak Censer* points the other way and
+   * *Marshal's Field Colours* takes the man holding it in.
+   *
+   * So the test is the one a half-finished implementation fails in exactly one direction: the
+   * Company Standard must rally the friend and **not** the bearer, the colours must rally
+   * **both**, and the censer must slow the enemy and neither of them.
    *
    * Tokens on the scene, because an aura is geometry: `aurasReaching` reads `squaresBetween` and
    * an unplaced figure is left out rather than guessed at.
    */
-  await probe("a censer slows the enemy beside it while a standard rallies the friend", async () => {
+  await probe("three auras from one pair of hands, and one of them reaches the hands", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
@@ -5601,6 +5604,8 @@ async function probes(page) {
       const censer = await make("Wolf Peak Censer", "hands");
       const standard = await make("Company Standard", "hands");
       await wait(400);
+      /* Two hands are full, so the colours go on after the standard comes off -- which is also the
+       * only way to tell the two standards apart, since both impose the same condition. */
 
       /* What each aura says it reaches, asked of the engine's own reader. */
       const reach = who => r.aurasReaching(who).map(a => `${a.slate.name}:${a.aura.condition}`)
@@ -5612,6 +5617,7 @@ async function probes(page) {
       /* And what actually lands, through the pass the turn hook runs. */
       await r.imposeAuras(friend);
       await r.imposeAuras(enemy);
+      await r.imposeAuras(bearer);
       await wait(400);
       const on = who => (who.system.conditions ?? []).map(c => c.key).sort().join(" ") || "none";
       const friendHas = on(friend);
@@ -5626,6 +5632,28 @@ async function probes(page) {
         .find(c => c.key === "slowed")?.bonus?.value ?? null;
       const friendBonus = (friend.system.conditions ?? [])
         .find(c => c.key === "rallied")?.bonus?.value ?? null;
+      /* The standard leaves its bearer out: *a standard is worth nothing to the man holding it.* */
+      const bearerUnderStandard = on(bearer);
+
+      /*
+       * And then the colours, which are the ruling: one hand, reach 1, and the Marshal is in it.
+       * The standard comes off first because both hands are full and both impose `rallied` -- so
+       * what is being measured could not be told apart otherwise.
+       */
+      await standard.update({ "system.equipped": false, "system.equippedTo": "" });
+      await bearer.update({ "system.conditions": [] });
+      await friend.update({ "system.conditions": [] });
+      await wait(400);
+      const colours = await make("Marshal's Field Colours", "hands");
+      await wait(400);
+      const atBearerNow = reach(bearer);
+      await r.imposeAuras(bearer);
+      await r.imposeAuras(friend);
+      await r.imposeAuras(enemy);
+      await wait(400);
+      const bearerUnderColours = on(bearer);
+      const friendUnderColours = on(friend);
+      void colours;
 
       for (const t of tokens) await t.delete();
       await bearer.delete();
@@ -5640,7 +5668,11 @@ async function probes(page) {
         ["the friend is rallied and not slowed", friendHas, "rallied"],
         ["the enemy is slowed and not rallied", enemyHas, "slowed"],
         ["and the censer's condition carries no bonus", enemyBonus, null],
-        ["while the standard's carries its defend", friendBonus, 1]
+        ["while the standard's carries its defend", friendBonus, 1],
+        ["the standard leaves its own bearer out", bearerUnderStandard, "none"],
+        ["the colours reach the bearer", atBearerNow, "Marshal's Field Colours:rallied"],
+        ["and rally him", bearerUnderColours, "rallied"],
+        ["and the friend beside him too", friendUnderColours, "rallied"]
       ];
     });
   });

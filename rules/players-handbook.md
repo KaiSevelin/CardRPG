@@ -2515,10 +2515,11 @@ what you will ever carry.
 | **Clay Sump** | pack | 2 | 45 | Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it takes it | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
 | **Doubled Components** | pack | 1 | 120 | Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the spares takes | Everything the recipe asks for, twice, in two bundles that never travel together. |
 
-### Standard
+### Standards
 
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
+| **Marshal's Field Colours** | hands (1h) | 4 | 120 | You and allies within 1 are Rallied: Defend +1 | Regensburg's three walls in silver on black, on a shaft with a spike in the butt. |
 | **Company Standard** | hands (1h) | 4 | 40 | Allies within 2 are Rallied: Defend +1 | A pole, a crossbar, and somebody's colours. It has never hurt anybody. |
 
 <!-- /generated: items -->

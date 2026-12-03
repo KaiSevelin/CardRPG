@@ -167,8 +167,19 @@ function does(item) {
    */
   const aura = item.aura;
   if (aura?.condition) {
+    /*
+     * **One clause per aura shape, because three of the four would otherwise be a lie.**
+     * **[FIXED 2026-12-03]** This read *Allies within N* for anything that was not
+     * `adjacentAllies`, which was true while every aura in the game faced its own side and
+     * excluded its bearer. It is now false twice over: *Marshal's Field Colours* includes the man
+     * holding it and the *Wolf Peak Censer* points the other way entirely -- and a catalogue that
+     * told a player the censer rallied his friends would be the worst kind of wrong.
+     */
+    const far = aura.range ?? 1;
     const who = aura.targets === "adjacentAllies" ? "Adjacent allies"
-      : `Allies within ${aura.range ?? 1}`;
+      : aura.targets === "selfAndAllies" ? `You and allies within ${far}`
+        : aura.targets === "enemiesInRange" ? `Enemies within ${far}`
+          : `Allies within ${far}`;
     const what = say(CARDRPG.conditions[aura.condition]?.label) || aura.condition;
     const much = aura.bonus?.value
       ? `: ${cap(aura.bonus.verb)} ${aura.bonus.value < 0 ? "" : "+"}${aura.bonus.value}` : "";

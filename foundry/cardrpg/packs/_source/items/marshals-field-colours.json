@@ -1,0 +1,28 @@
+{
+  "_id": "xiFi8O8RWp4ZuFiN",
+  "_key": "!items!xiFi8O8RWp4ZuFiN",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Marshal's Field Colours",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/marshals-field-colours.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 4,
+    "value": 120,
+    "blurb": "Regensburg's three walls in silver on black, on a shaft with a spike in the butt.",
+    "aura": {
+      "condition": "rallied",
+      "targets": "selfAndAllies",
+      "range": 1,
+      "bonus": {
+        "verb": "defend",
+        "value": 1
+      }
+    }
+  }
+}

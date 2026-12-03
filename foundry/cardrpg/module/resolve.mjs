@@ -3770,6 +3770,25 @@ const ALLY_REACH = {
 const AURA_REACH = {
   adjacentAllies: { side: "ally", reach: ALLY_REACH.adjacentAllies },
   alliesInRange: { side: "ally", reach: inRange },
+  /*
+   * **And the one that includes the man holding it.**  **[RULED 2026-12-03]**
+   *
+   * The note above this table used to argue `selfAndAllies` away: *a bonus to yourself is the
+   * `bonus` field one line up, and the whole point of the second field is that it is for other
+   * people.* That was true of the **Company Standard** and it is not true in general, because an
+   * aura and a bonus field differ in three ways that matter:
+   *
+   *  - an aura gives the bearer the **condition**, which shows on the token and reads as Rallied
+   *    to everybody at the table;
+   *  - it caps by the **condition's own key**, so two standards do not stack, where two `bonus`
+   *    fields cap by their bonus group;
+   *  - and it is **renewed by standing there**, so it ends when the thing is dropped rather than
+   *    when the sheet is recomputed.
+   *
+   * *Marshal's Field Colours* wants all three of those for the Marshal as well as the line, and
+   * saying so with a `bonus` field would have given him the number without the word.
+   */
+  selfAndAllies: { side: "ally", reach: inRange, bearer: true },
   enemiesInRange: { side: "enemy", reach: inRange }
 };
 
@@ -3830,8 +3849,12 @@ export function aurasReaching(actor) {
   const out = [];
   for (const token of canvas.tokens?.placeables ?? []) {
     const emitter = token.actor;
-    if (!emitter || emitter.id === actor.id) continue;
+    if (!emitter) continue;
     if ((emitter.system?.health?.value ?? 1) <= 0) continue;
+    /* **Your own slates are in this loop now**, for the one target value that wants them: the
+     * self-skip used to sit here, and whether a standard reaches its bearer is the row's business
+     * rather than the figure's -- the same reason the side test moved down. */
+    const bearing = emitter.id === actor.id;
     /* **Sides are kinds**, which is the game's own line and the one `alliesOf` draws from the
      * other side. Asked per aura rather than per figure now: whether a standard reaches you
      * depends on which way it points, so the test cannot be made before reading the row. */
@@ -3844,7 +3867,9 @@ export function aurasReaching(actor) {
       if (!slateCounts(slate)) continue;
       const rule = AURA_REACH[aura.targets];
       if (!rule) continue;
-      if (rule.side === "ally" ? !sameSide : sameSide) continue;
+      if (bearing) {
+        if (!rule.bearer) continue;
+      } else if (rule.side === "ally" ? !sameSide : sameSide) continue;
       const reach = rule.reach(aura);
       if (reach === null || reach === undefined) continue;
       /* Chebyshev, through the one measure in this game. An unplaced figure is left out rather than

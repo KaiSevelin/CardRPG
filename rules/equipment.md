@@ -412,6 +412,7 @@ ones.
 | **Travelling Cloak** | Cloak | 2 | 8 g | 🌑 Shadow +1 outdoors, and you are dry | Station |
 | **Fine Clothes** | Body | 2 | 30 g | 👑 Presence +1 with nobles and merchants | Station |
 | **Signet Ring** | Fingers | 0 | 60 g | 👑 Presence +1 where your house is known | Station |
+| **Guest Token of Echterhof** | Neck | 0 | 25 g | 👑 Presence +1 inside Echterhof — and **Cursed** if you take it off | Station |
 | **Pilgrim's Token** | Neck | 0 | 3 g | 📜 Lore +1 on matters of one named faith | Power |
 | **Marching Boots** | Feet | 1 | 12 g | Difficult ground costs you 1 instead of 2 | Make |
 
@@ -454,6 +455,32 @@ item list until now.
 
 ---
 
+### 7.1 Standards
+
+A standard is not magic and not expensive, because **leadership is not a school**. What it costs is
+a **hand** — the hands slot is two deep, so carrying one means no two-handed weapon and no shield
+beside a sword.
+
+| Item | Slot | kg | Value | Aura |
+|---|---|---|---|---|
+| **Company Standard** | 1 hand | 4 | 40 g | Every **ally within 2** is **Rallied**: 🛡 Defend +1 |
+| **Marshal's Field Colours** | 1 hand | 4 | 120 g | **You and every ally within 1** are **Rallied**: 🛡 Defend +1 |
+
+**The trade between them is the whole design.** The Company Standard reaches **2** and leaves the
+bearer out — *a standard is worth nothing to the man holding it*. Regensburg's colours reach **1**
+and take him in, because a Marshal stands in the line (worldinfo: the realm's only export is
+companies of its cavalry, hired out).
+
+**They do not stack, and nothing had to be written to stop them.** Both impose **Rallied**, and an
+aura caps by the **condition's own key** rather than by a bonus group — so a figure carrying both has
+wasted a hand. That is core-rules §5 doing its work through the condition instead of through the
+item.
+
+**An aura is not the same as a bonus printed on the item**, which is why the colours are an aura at
+all: an aura gives the bearer the **condition** — it shows on the token, it reads as Rallied to the
+whole table, it caps by that key, and it ends when the thing is dropped rather than when a sheet is
+recomputed. A `Defend +1` field would have given the Marshal the number without the word.
+
 ## 8. Consumables
 
 ### 8.1 Thrown and field
@@ -467,7 +494,6 @@ item list until now.
 | **Flask of Oil** | Belt, 1 hand | 0 | 10 g | One target at range 3 is **Off-Balance (1)**, no save |
 | **Cleansing Draught** | Belt, 1 hand | 0 | 150 g | Remove **1 Taint** that is not bound |
 | **Firepot** | Belt, 1 hand | 1 | 45 g | ✸ Blast 1 at range 3: **Burning 1 (2)** |
-| **Guest Token of Echterhof** | Neck | 0 | 25 g | 🗣 **Presence +1** inside Echterhof. **Take it off and you are Cursed** — the Law stops knowing you. |
 | **Caltrops** | Pack | 2 | 12 g | A 2-square area becomes **difficult ground** for the fight |
 
 **Brewers make potions** (`worldinfo/Firma.md`), which is why this list is the Brewer craft's output
@@ -780,7 +806,7 @@ declining to use.
 | **Sword of the Crowned** | 1 hand | 3 | 2000 g | Strike 4 · equip it and the **Crown of the Quiet Mind** is on your head, displacing whatever was there. |
 
 **The Wolf Peak Censer is the first aura in the game that faces the other way.** The *Company
-Standard* (§7) rallies the people standing with you; this slows the people standing next to you, and
+Standard* (§7.1) rallies the people standing with you; this slows the people standing next to you, and
 the engine had no far side to that branch until this asked for one.
 
 Both of them cost **a hand**, which is the whole price and a real one — the hands slot is two
@@ -1020,7 +1046,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 176 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 177 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1110,7 +1136,7 @@ validator can hold this page to it:
 |---|---|---|
 | **Cursed** | 8 of the 75 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 16 of 176 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 16 of 177 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

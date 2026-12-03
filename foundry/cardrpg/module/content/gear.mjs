@@ -801,6 +801,34 @@ export const ITEMS = [
    * core-rules 5 caps them without this entry saying anything.
    */
   {
+    /*
+     * **Regensburg is a fort wedged into a pass, three walls deep, with a Marshal of the Realm at
+     * the top** (worldinfo) -- and its only export is companies of cavalry hired out to other
+     * districts. A set of its field colours in somebody else's fight is that export.
+     *
+     * **It is the first aura that includes the man holding it**, which is the ruling this was
+     * written for. The trade against the *Company Standard* is the whole design: that one reaches
+     * **2** and leaves the bearer out, these reach **1** and take him in. A Marshal stands in the
+     * line.
+     *
+     * **The two cannot stack**, and nothing here has to say so: both impose `rallied`, and an
+     * aura caps by the condition's own key. Carrying both is one hand wasted.
+     *
+     * No bonus group, for the Company Standard's reason: the cap is the condition's key, and this
+     * is shop gear rather than treasure.
+     */
+    name: "Marshal's Field Colours", slot: "hands", hands: 1, weight: 4, value: 120,
+    kind: "Standard",
+    blurb: "Regensburg's three walls in silver on black, on a shaft with a spike in the butt.",
+    /* No `text`, for the reason the Company Standard has none: the handbook derives the sentence
+     * from the aura itself, and an item that printed it as well said it twice in the catalogue.
+     * Neither standard shows its rule on its own slate in play, which is one line on both of them
+     * the day that matters. */
+    aura: { condition: "rallied", targets: "selfAndAllies", range: 1,
+      bonus: { verb: "defend", value: 1 } }
+  },
+
+  {
     name: "Company Standard", slot: "hands", hands: 1, weight: 4, value: 40, kind: "Standard",
     blurb: "A pole, a crossbar, and somebody's colours. It has never hurt anybody.",
     aura: { condition: "rallied", targets: "alliesInRange", range: 2,
