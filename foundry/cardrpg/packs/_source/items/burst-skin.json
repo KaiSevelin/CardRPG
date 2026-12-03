@@ -1,0 +1,50 @@
+{
+  "_id": "0q1HImvehqAnyVoW",
+  "_key": "!items!0q1HImvehqAnyVoW",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Burst Skin",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/burst-skin.webp",
+  "system": {
+    "slot": "belt",
+    "fits": [
+      "hands"
+    ],
+    "hands": 1,
+    "tags": [
+      "consumable"
+    ],
+    "weight": 1,
+    "value": 15,
+    "consumed": true,
+    "blurb": "A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "area": 1,
+        "text": "the ground around you is Wet and difficult"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "ground": {
+            "shape": "adjacent",
+            "effects": [
+              "difficult"
+            ]
+          },
+          "area": 1,
+          "condition": "wet",
+          "duration": 2,
+          "text": "The ground around you is Wet for two rounds, which puts out Burning."
+        }
+      }
+    ]
+  }
+}

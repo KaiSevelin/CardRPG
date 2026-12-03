@@ -1,6 +1,6 @@
 # Art prompts
 
-**868 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**872 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 857 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 861 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9383,7 +9383,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 
 ## Items
 
-**175 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**179 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -9719,6 +9719,18 @@ SUBJECT. "Buckler" — Shield · A fist-sized iron plate. Better than the hand b
 Draw a shield, face on and slightly turned, its edge nicked from use.
 
 MADE OF. 6gp -- boiled hide and a few iron scales.
+```
+
+### Burst Skin
+
+File: `items/burst-skin.webp`
+
+```text
+SUBJECT. "Burst Skin" — Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 15gp -- green glass, cork and sealing wax.
 ```
 
 ### Cairn Stone
@@ -10429,6 +10441,18 @@ Draw a tool worn exactly where a hand goes and nowhere else.
 MADE OF. 15gp -- wrought iron, brass or horn.
 ```
 
+### Hush Stone
+
+File: `items/hush-stone.webp`
+
+```text
+SUBJECT. "Hush Stone" — Consumable · A palm of grey stone with a prayer cut into the underside, face down.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 90gp -- green glass, cork and sealing wax.
+```
+
 ### Iron Stake
 
 File: `items/iron-stake.webp`
@@ -11101,6 +11125,18 @@ Draw used up in the open: cloth, wax or powder, half gone.
 MADE OF. 40gp -- green glass, cork and sealing wax.
 ```
 
+### Snare Line
+
+File: `items/snare-line.webp`
+
+```text
+SUBJECT. "Snare Line" — Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 25gp -- green glass, cork and sealing wax.
+```
+
 ### Spear
 
 File: `items/spear.webp`
@@ -11111,6 +11147,18 @@ SUBJECT. "Spear" — Weapon · The cheapest thing that keeps a man at arm's leng
 Draw an edge, worn and sharpened back more than once; an object mid-flight, the hand that threw it out of frame.
 
 MADE OF. 8gp -- plain iron, barely better than a tool.
+```
+
+### Spike Board
+
+File: `items/spike-board.webp`
+
+```text
+SUBJECT. "Spike Board" — Consumable · A plank, and the nails driven through it from the other side.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 30gp -- green glass, cork and sealing wax.
 ```
 
 ### Staff of Healing
@@ -13391,7 +13439,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**356 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**360 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13399,7 +13447,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
-| **8** | 3 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/choke-jar` `items/cleansing-draught` `items/firepot` `items/flask-of-ink` …+3 |
+| **12** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` `items/firepot` …+7 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |

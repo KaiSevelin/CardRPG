@@ -1,6 +1,6 @@
 # Art list
 
-**868 pieces**, of which **790** are drawn and **78** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**872 pieces**, of which **790** are drawn and **82** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 857 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 861 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -928,7 +928,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**175 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**179 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -952,6 +952,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Brewer's Reserve** | Potion · The brewer keeps a cask of it back and will not say what is in it. | `items/brewers-reserve.webp` |
 | ✓ | **Brigandine** | Armor · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging. | `items/brigandine.webp` |
 | ✓ | **Buckler** | Shield · A fist-sized iron plate. Better than the hand behind it. | `items/buckler.webp` |
+|   | **Burst Skin** | Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. | `items/burst-skin.webp` |
 | ✓ | **Cairn Stone** | Wonder · Set it down: its square is high ground for the rest of the fight. · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
 | ✓ | **Caltrops** | Consumable · A handful of iron, however it lands. | `items/caltrops.webp` |
 | ✓ | **Chalked Shaft** | Ammunition · Bow or crossbow. The target is Marked (1). No save. · It leaves a smear that everyone can see and nobody can wipe off. | `items/chalked-shaft.webp` |
@@ -1011,6 +1012,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Hooked Gauntlet** | Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), resist Might 5. | `items/hooked-gauntlet.webp` |
 | ✓ | **Hourglass Charm** | Wonder · The sand has not moved since you found it. · Swap your place in the initiative order with a willing ally. | `items/hourglass-charm.webp` |
 | ✓ | **Hunting Traps** | Tool · Jaws and a stake. Patience, mostly. | `items/hunting-traps.webp` |
+|   | **Hush Stone** | Consumable · A palm of grey stone with a prayer cut into the underside, face down. | `items/hush-stone.webp` |
 |   | **Iron Stake** | Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for... | `items/iron-stake.webp` |
 | ✓ | **Kite Shield** | Shield · Long enough to cover the leg a horseman cannot move. | `items/kite-shield.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
@@ -1067,7 +1069,9 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Silvered Head** | Ammunition · Bow or crossbow. You may target an Invisible enemy you have seen this fight. · Silver remembers what it was aimed at. | `items/silvered-head.webp` |
 | ✓ | **Smith's Hammer** | Make · A cross-pein and a sense of what metal wants. | `items/smiths-hammer.webp` |
 | ✓ | **Smoke Bomb** | Consumable · A waxed clay ball, heavier than it looks. | `items/smoke-bomb.webp` |
+|   | **Snare Line** | Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. | `items/snare-line.webp` |
 | ✓ | **Spear** | Weapon · The cheapest thing that keeps a man at arm's length. | `items/spear.webp` |
+|   | **Spike Board** | Consumable · A plank, and the nails driven through it from the other side. | `items/spike-board.webp` |
 | ✓ | **Staff of Healing** | Implement · Pale wood, warm to the touch. | `items/staff-of-healing.webp` |
 |   | **Staff of the Spoken Word** | Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, an... | `items/staff-of-the-spoken-word.webp` |
 |   | **Striker Pot** | Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. | `items/striker-pot.webp` |

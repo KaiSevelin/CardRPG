@@ -953,6 +953,90 @@ export const ITEMS = [
     } }]
   },
   {
+    /*
+     * **The one trap in the catalogue that sends you to the deck.** A board of nails says nothing
+     * about what it does beyond the number, which is the condition under which a sprung trap draws
+     * a face -- so this is the item side of the rule that keeps the *Choke Jar* and the *Striker
+     * Pot* out of the deck, and the cheapest thing in the game that can take four off somebody.
+     */
+    name: "Spike Board", slot: "pack", tags: ["consumable"],
+    weight: 3, value: 30, kind: "Consumable", consumed: true,
+    blurb: "A plank, and the nails driven through it from the other side.",
+    verbs: { use: verb(0, { area: 1, text: "set it down; the first one in takes 4" }) },
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["trap"], damage: 4, once: true },
+      area: 1,
+      text: "The ground around you is a trap. The first figure in takes 4, resisted with Agility "
+        + "or Shadow, and the trap deck says what it did."
+    } }]
+  },
+  {
+    /*
+     * **A trap that holds instead of hurting**, which `catches` is what made possible: written as
+     * the square's `condition` a snare would close on everybody who walked past, whatever they
+     * drew, because no save avoids what a square IS. This is the other field -- what the trap does
+     * when the save fails -- so a nimble figure steps out of the loop and a heavy one does not.
+     */
+    name: "Snare Line", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
+    weight: 1, value: 25, kind: "Consumable", consumed: true,
+    blurb: "Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast.",
+    verbs: { use: verb(0, { area: 1, text: "set it down; it holds the first one in" }) },
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["trap"], damage: 0, once: true,
+        catches: "grappled" },
+      area: 1,
+      text: "No damage. The first figure in is Grappled unless they resist with Agility or Shadow."
+    } }]
+  },
+  {
+    /*
+     * **The first thing in the game that silences anybody.**  **[FOUND 2026-12-03]**
+     *
+     * `silenced` has had a reader since it was written -- it blocks the Cast icon in the tray --
+     * and no card, intent, item or face in the entire catalogue applied it. Which also means
+     * Tattoo Magic's own Tactic has never once mattered: *Nothing to Prepare* says *you may Cast
+     * with both hands full, and Silenced does not stop you*, `castsSilenced` was built for the
+     * second half of that sentence, and nothing in the world could test it. A stone on the floor
+     * of a temple can.
+     *
+     * Ninety gold, which is what a counter to a caster is worth, and the reason it is a **trap**
+     * rather than an aura: it does nothing at all until somebody walks onto it.
+     */
+    name: "Hush Stone", slot: "pack", tags: ["consumable"],
+    weight: 2, value: 90, kind: "Consumable", consumed: true,
+    /* **Not "slate"**, which is this project's internal word for a kept card and banned from the
+     * handbook -- so a rock made of the stuff trips the pin that keeps the jargon out of a
+     * player's book. The stone is grey either way. */
+    blurb: "A palm of grey stone with a prayer cut into the underside, face down.",
+    verbs: { use: verb(0, { area: 1, text: "set it down; it takes the words out of the first one in" }) },
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["trap"], damage: 0, once: true,
+        catches: "silenced" },
+      area: 1,
+      text: "No damage. The first figure in is Silenced unless they resist with Agility or Shadow."
+    } }]
+  },
+  {
+    /*
+     * **Not a trap, and the only one of these four that is not.** It is the answer to one: `wet`
+     * cancels `burning`, so a skin burst over a square puts out a *Striker Pot* and anybody
+     * standing in it -- and like `silenced`, nothing in the catalogue had ever applied it.
+     *
+     * The square is wet rather than catching anybody, which is the right half of the pair for a
+     * puddle: you cannot dodge a floor. Slippery enough to be difficult ground, which is the one
+     * effect it shares with the Caltrops and the reason it is not simply a condition.
+     */
+    name: "Burst Skin", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
+    weight: 1, value: 15, kind: "Consumable", consumed: true,
+    blurb: "A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once.",
+    verbs: { use: verb(0, { area: 1, text: "the ground around you is Wet and difficult" }) },
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["difficult"] },
+      area: 1, condition: "wet", duration: 2,
+      text: "The ground around you is Wet for two rounds, which puts out Burning."
+    } }]
+  },
+  {
     name: "Choke Jar", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 1, value: 70, kind: "Consumable", consumed: true,
     blurb: "Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down.",

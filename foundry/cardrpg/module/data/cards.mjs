@@ -142,7 +142,33 @@ export function stepField() {
        * `true` by default, because that is what a trap usually is and what every zone in the game
        * already was -- so the only card that moves is the one whose own text asked to.
        */
-      once: new fields.BooleanField({ required: false, initial: true })
+      once: new fields.BooleanField({ required: false, initial: true }),
+
+      /*
+       * **What the trap does to you if it CATCHES you.**  **[BUILT 2026-12-03]**
+       *
+       * The third thing a square can do to a figure, and the one the other two could not say.
+       *
+       *  - `condition` one level up is what the square **is**: gas, fire, a bog. It is renewed by
+       *    standing there and no saving throw avoids it, because you cannot dodge the floor.
+       *  - `damage` is what the trap costs, and it is the thing the save answers.
+       *  - **this** is what the trap does when the save fails -- a snare closing on an ankle, a
+       *    stone that takes the words out of your mouth. Once, on a failure, and never on a
+       *    Partial, which is exactly where the trap deck's own riders land.
+       *
+       * Without it a snare was inexpressible: written as the square's `condition` it caught
+       * everybody who walked past whatever they drew, and written as damage it did not hold
+       * anybody at all. The deck could say it -- *Caught by the Ankle* is a face -- but only for a
+       * trap nobody authored, which is the deck's whole purpose and the opposite of a snare you
+       * bought in a market.
+       */
+      /*
+       * **`pick` and not `oneOf`**, because almost no step has one and a blank has to be legal.
+       * `oneOf` with no initial is the field that rejects its own default -- the fault `oneOf`'s
+       * own note describes, found once by a binary search through document creation -- and the
+       * step's `condition` one level up has said `pick` for the same reason since it was written.
+       */
+      catches: pick(CARDRPG.conditions)
     }),
     /*
      * **Who this step is for**, which twenty-nine steps carried in prose.

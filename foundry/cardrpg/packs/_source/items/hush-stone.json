@@ -1,0 +1,47 @@
+{
+  "_id": "b79EFSpd2omC39D3",
+  "_key": "!items!b79EFSpd2omC39D3",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Hush Stone",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/hush-stone.webp",
+  "system": {
+    "slot": "pack",
+    "tags": [
+      "consumable"
+    ],
+    "weight": 2,
+    "value": 90,
+    "consumed": true,
+    "blurb": "A palm of grey stone with a prayer cut into the underside, face down.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "area": 1,
+        "text": "set it down; it takes the words out of the first one in"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "ground": {
+            "shape": "adjacent",
+            "effects": [
+              "trap"
+            ],
+            "damage": 0,
+            "once": true,
+            "catches": "silenced"
+          },
+          "area": 1,
+          "text": "No damage. The first figure in is Silenced unless they resist with Agility or Shadow."
+        }
+      }
+    ]
+  }
+}

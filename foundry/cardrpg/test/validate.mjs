@@ -1324,7 +1324,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 179);
+check("player items written", content.ITEMS.length, 183);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1503,7 +1503,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 48: "Forty-eight", 75: "Seventy-five" };
+const WORDS = { 52: "Fifty-two", 75: "Seventy-five" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -2469,8 +2469,8 @@ check("the items that answer being attacked",
  */
 check("items whose use lands what it prints",
   content.ITEMS.filter(i => triggersOf(i).some(t => t.at === "use")).map(i => i.name).join(", "),
-  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Choke Jar, "
-  + "Wand of the Open Guard");
+  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Snare Line, Hush "
+  + "Stone, Burst Skin, Choke Jar, Wand of the Open Guard");
 /*
  * **And three of those rows land on the SQUARE rather than on anybody.**  **[BUILT 2026-12-03]**
  *
@@ -2487,7 +2487,42 @@ const placers = content.ITEMS.filter(i => triggersOf(i).some(t => t.step?.ground
 check("items that put something on the map",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground?.shape).step.ground.effects
     .join("+")}`).join(" "),
-  "Caltrops:difficult Striker Pot:trap Choke Jar:trap");
+  "Caltrops:difficult Striker Pot:trap Spike Board:trap Snare Line:trap Hush Stone:trap "
+  + "Burst Skin:difficult Choke Jar:trap");
+/*
+ * **Three ways a square can reach a figure, and one item for each.**  **[BUILT 2026-12-03]**
+ *
+ *  - the square IS something (`condition`): a *Choke Jar* is gas, a *Burst Skin* is a puddle. No
+ *    save, renewed by standing there -- you cannot dodge a floor.
+ *  - the trap CATCHES you (`catches`): a *Snare Line* holds, a *Hush Stone* silences. On a failed
+ *    save, once, where a drawn face's rider lands.
+ *  - neither, and the **deck** says what it did: a *Spike Board* is a number and nothing else.
+ *
+ * The third is what the trap deck is for, and the first two are why it has to be possible to turn
+ * it off. This check is the ruling as a table; the one above is the engine's half of it.
+ */
+check("and how each of them reaches a figure",
+  placers.map(i => {
+    const step = triggersOf(i).find(t => t.step?.ground?.shape).step;
+    return `${i.name}:${step.ground.catches ? "catches"
+      : step.condition ? "the square is" : "the deck says"}`;
+  }).join(" "),
+  "Caltrops:the deck says Striker Pot:the square is Spike Board:the deck says "
+  + "Snare Line:catches Hush Stone:catches Burst Skin:the square is Choke Jar:the square is");
+/*
+ * **`silenced` and `wet` had no content at all until these two.**  **[FOUND 2026-12-03]**
+ *
+ * Both carry a reader -- `silenced` blocks the Cast icon and `wet` cancels `burning` -- and
+ * nothing in the catalogue applied either. The *Hush Stone* is the more serious of the two: Tattoo
+ * Magic's own Tactic reads *you may Cast with both hands full, and Silenced does not stop you*,
+ * `castsSilenced` was built for the second half of that sentence, and nothing in the world could
+ * put it to the test.
+ */
+const applies = key => [...content.ITEMS, ...content.INTENTS, ...content.CRIT_EFFECTS,
+  ...content.TRAP_FACES, ...content.COMMON_POOL, ...content.WAY_CARDS]
+  .filter(e => JSON.stringify(e).includes(`"${key}"`)).map(e => e.name);
+check("what silences anybody", applies("silenced").join(", ") || "nothing", "Hush Stone");
+check("and what makes a square wet", applies("wet").join(", ") || "nothing", "Burst Skin");
 /*
  * **The two traps use both halves of `once`, which nothing had before.** *Set* and *Spoil the
  * Ground* disagree about it by design -- *the **first** enemy to enter* against *a trap now, **and
@@ -2497,7 +2532,8 @@ check("and whether each trap stays one",
   placers.filter(i => triggersOf(i).some(t => t.step?.ground?.effects?.includes("trap")))
     .map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.once
       ? "springs once" : "stays"}`).join(" "),
-  "Striker Pot:springs once Choke Jar:stays");
+  "Striker Pot:springs once Spike Board:springs once Snare Line:springs once "
+  + "Hush Stone:springs once Choke Jar:stays");
 /*
  * **And a placing row carries its own condition for the ground, not for the user.** Both traps
  * name one; if `runTriggers` ever fell through to `resolveCondition` after laying the zone, the
@@ -2506,7 +2542,19 @@ check("and whether each trap stays one",
 check("the placing rows and the conditions they are for",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.condition || "none"}`)
     .join(" "),
-  "Caltrops:none Striker Pot:burning Choke Jar:poisoned");
+  "Caltrops:none Striker Pot:burning Spike Board:none Snare Line:none Hush Stone:none "
+  + "Burst Skin:wet Choke Jar:poisoned");
+/*
+ * **And a trap's teeth are on the ground block, not on the step.** `catches` sits inside `ground`
+ * for exactly the reason the step's own `condition` sits outside it: one is a property of the
+ * square and the other is a thing the step does to whoever it names. A `catches` on the step would
+ * be a trap that caught the person who set it.
+ */
+check("and the teeth each trap was given",
+  placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.catches
+    || "none"}`).join(" "),
+  "Caltrops:none Striker Pot:none Spike Board:none Snare Line:grappled Hush Stone:silenced "
+  + "Burst Skin:none Choke Jar:none");
 /*
  * **The two that could not, and what each one needed.**  **[FIXED 2026-12-03]** This check used to
  * name them as the gap: a Firepot is a Blast and the use path had no area, and a Smoke Bomb says
@@ -6065,7 +6113,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 209);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 213);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9842,7 +9890,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 857);
+check("pieces of content that take art", artable.length, 861);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10406,7 +10454,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 868);
+  + backs.filter(([k]) => backOfLive(k)).length, 872);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10427,7 +10475,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 868);
+check("art paths the game would hand Foundry", artable.length + backs.length, 872);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10772,7 +10820,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 857);
+check("briefs the check actually read", briefs.length, 861);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13566,7 +13614,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 857);
+check("file paths in the brief", rows.length, 861);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14669,7 +14717,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:216 features:24 spells:134 injuries:14 signatures:31 decks:18");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:220 features:24 spells:134 injuries:14 signatures:31 decks:18");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14713,7 +14761,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 550);
+check("documents the stamp sweep read", everyPackDoc.length, 554);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 458);
 
@@ -14893,7 +14941,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1008);
+check("documents the text sweep read", storedDocs.length, 1012);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -14988,7 +15036,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 550);
+  planned.reduce((n, p) => n + p.docs.length, 0), 554);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -15022,7 +15070,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1008);
+check("ids the rule actually read", everyId.size, 1012);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21757,7 +21805,18 @@ check("the draw does not depend on the outcome",
  * region editor can make, since `setGround` takes effects, damage and `once` and no condition.
  */
 check("the trap that speaks for itself",
-  /const speaks = !!ground\.condition;/.test(springBody) ? "yes" : "no", "yes");
+  /const speaks = !!ground\.condition \|\| !!ground\.catches;/.test(springBody) ? "yes" : "no",
+  "yes");
+/*
+ * **Both halves of speaking, because there are two ways a trap can.** `condition` is what the
+ * square IS -- gas, fire -- and `catches` is what the trap DOES when the save fails. Either is an
+ * author saying what this trap is, and either silences the deck. A zone with neither is the thing
+ * the deck was written for.
+ */
+check("and the teeth an author wrote land where a drawn face's do",
+  inOrder(springBody, ['"system.health.value": Math.max(0, was - dealt)',
+    "if (rider && !clear && !partial)", "if (ground.catches && !clear && !partial)"]),
+  "in order");
 check("and the line says the square's condition is unavoidable",
   /which no save avoids/.test(springBody) ? "yes" : "no", "yes");
 check("and the rider waits for a failure",
@@ -22584,6 +22643,14 @@ check("nor does the tray, any more",
  */
 check("the zone is told whether its trap springs once",
   /^    once: g\.once,$/m.test(groundSource) ? "yes" : "no", "yes");
+/*
+ * **And what its trap catches you with**, pinned at the call site for the reason the line above
+ * exists: `once` sat in the schema, in core-rules and in a live probe for two days while the one
+ * argument that would have carried it to a zone was simply not passed. A new field on the same
+ * block gets the same pin on the same day rather than after the same two days.
+ */
+check("and what its trap catches you with",
+  /^    catches: g\.catches \?\? "",$/m.test(groundSource) ? "yes" : "no", "yes");
 check("and the content that depends on it",
   [...content.INTENTS, ...content.ITEMS].filter(e =>
     JSON.stringify(e).includes('"once":false')).map(e => e.name).join(", "),
@@ -23110,10 +23177,11 @@ check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   + "Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
   + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The "
   + "Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's "
-  + "Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Choke Jar, Reaver's Edge, Blunt "
-  + "Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, "
-  + "Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, Sword of the Closed Hand, Blade "
-  + "Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  + "Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Snare Line, Hush "
+  + "Stone, Burst Skin, Choke Jar, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, "
+  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
+  + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
+  + "Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 /*
  * **A placing row is named by what it puts on the map**, and it is asked before the verb and the
@@ -23134,9 +23202,10 @@ check("and what each one is", every.map(t =>
   + "unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode "
   + "defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The "
   + "Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult) "
-  + "use:ground(trap) use:ground(trap) crit:corrode hit:offBalance hit:dazed hit:marked "
-  + "hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance "
-  + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
+  + "use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) "
+  + "use:ground(trap) crit:corrode hit:offBalance hit:dazed hit:marked hit:burning hit:grappled "
+  + "hit:compelled hit:frozen use:offBalance defend:offBalance equip:cursed hit:poisoned "
+  + "hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */

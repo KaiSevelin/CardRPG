@@ -2470,6 +2470,10 @@ what you will ever carry.
 | **Cleansing Draught** | belt (1h) | 0 | 150 | Use 1 (remove 1 Taint that is not bound) | A temple brews it and does not sell it gladly. |
 | **Caltrops** | pack | 2 | 12 | Use 0 (the area is difficult ground for the fight) | A handful of iron, however it lands. |
 | **Striker Pot** | belt (1h) | 1 | 55 | Use 0 (set it down; the first one in sets it off) | Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. |
+| **Spike Board** | pack | 3 | 30 | Use 0 (set it down; the first one in takes 4) | A plank, and the nails driven through it from the other side. |
+| **Snare Line** | belt (1h) | 1 | 25 | Use 0 (set it down; it holds the first one in) | Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. |
+| **Hush Stone** | pack | 2 | 90 | Use 0 (set it down; it takes the words out of the first one in) | A palm of grey stone with a prayer cut into the underside, face down. |
+| **Burst Skin** | belt (1h) | 1 | 15 | Use 0 (the ground around you is Wet and difficult) | A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. |
 | **Choke Jar** | belt (1h) | 1 | 70 | Use 0 (set it down; the gas stays where it falls) | Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. |
 
 ### Stations

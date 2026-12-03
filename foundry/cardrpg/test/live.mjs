@@ -9065,7 +9065,6 @@ async function probes(page) {
         [(await beast.getTokenDocument({ x: 2000, y: 2000 })).toObject()]);
       const setter = tok.actor;
       await setter.update({ "system.conditions": [] });
-      const centre = tok.object?.center ?? { x: tok.x + grid / 2, y: tok.y + grid / 2 };
 
       /* The jar itself, equipped: `slateCounts` wants an item in a slot before it does anything. */
       const def = ITEMS.find(i => i.name === "Choke Jar");
@@ -9095,7 +9094,19 @@ async function probes(page) {
       const trapPile = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
         === "trap-discard");
       const pileBefore = trapPile?.cards.size ?? 0;
-      await LIVE.springTraps(setter, centre);
+      /*
+       * **Sprung where the gas is.**  **[FIXED 2026-12-03]** This read `tok.object.center`, which
+       * is not where `layStepGround` put the zone when the actor has more than one token on the
+       * board -- so the two rows below passed on a trap that never sprang. The point now comes off
+       * the region the engine laid, and `armed` is the row that says so out loud.
+       */
+      const r = g.zonesOn(scene).at(-1)?.region?.shapes?.[0] ?? null;
+      const inGas = r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+      const armed = g.trapsAt(scene, inGas).length;
+      const saidJar = [...game.messages].map(m => m.id);
+      await LIVE.springTraps(setter, inGas);
+      const jarLine = [...game.messages].reverse()
+        .find(m => !saidJar.includes(m.id))?.content ?? "";
       const noFace = (trapPile?.cards.size ?? 0) === pileBefore;
       const armedStill = g.zonesOn(scene).length;
 
@@ -9115,9 +9126,125 @@ async function probes(page) {
         ["and it is a trap that stays one", stays, true],
         /* The one that the fall-through would break. */
         ["the gas is on the square and not on whoever set it", setterConditions, "none"],
-        /* And it says what it does, so the deck stays shut. */
+        /* And it says what it does, so the deck stays shut. The line is read first, because
+         * "nothing drew" is also true of a trap that never sprang -- which is how this probe
+         * passed before the point was taken off the zone. */
+        ["the gas is a trap the engine can find", armed, 1],
+        ["and springing it says so in chat", /walks into/.test(jarLine), true],
         ["springing it draws no face, because the jar says what it is", noFace, true],
         ["and the square is still gas afterwards", armedStill, 1]
+      ];
+    });
+  });
+
+  /*
+   * **A trap that holds instead of hurting, and the save that answers it.**  **[BUILT 2026-12-03]**
+   *
+   * `catches` is the third thing a square can do to a figure and the one the other two could not
+   * say: `condition` is what the square IS and no save avoids it, `damage` is what the save
+   * answers, and this is what the trap does **when the save fails**. A snare written either other
+   * way is not a snare -- as the square's condition it closes on everybody who walks past whatever
+   * they drew, and as damage it holds nobody.
+   *
+   * So what this watches is a coincidence of two readings: the condition arrives exactly when the
+   * chat line says the figure was caught, and never when it says otherwise. Offline pins can read
+   * the clause; only a live fate draw can disagree with it.
+   */
+  await probe("a snare holds whoever it catches, and only them", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const trig = await import("/systems/cardrpg/module/triggers.mjs");
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const scene = canvas.scene;
+      const grid = canvas.grid.size;
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!beast) return { missing: "no npc in the world" };
+
+      await g.clearGround(scene);
+      const [tok] = await scene.createEmbeddedDocuments("Token",
+        [(await beast.getTokenDocument({ x: 2400, y: 2400 })).toObject()]);
+      const victim = tok.actor;
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+
+      const set = async name => {
+        const def = ITEMS.find(i => i.name === name);
+        const [made] = await victim.createEmbeddedDocuments("Item",
+          [slateData({ ...def }, "item")]);
+        await made.update({ "system.equipped": true, "system.equippedTo": def.slot });
+        await wait(250);
+        const fired = await trig.runTriggers(victim, made, "use");
+        await wait(350);
+        await made.delete();
+        return fired;
+      };
+
+      /* ---- the snare: no damage, and teeth the save answers ------------------------- */
+      await victim.update({ "system.conditions": [] });
+      const firedSnare = await set("Snare Line");
+      const snare = g.zonesOn(scene).at(-1)?.ground ?? null;
+      const health = victim.system.health.value;
+      /*
+       * **The point comes off the zone, not off the token.**  **[FIXED 2026-12-03]**
+       *
+       * This probe read `tok.object.center` and sprang the trap there, and the two disagreed:
+       * `traps 0 ... pt 2450,1920 rect 2300,2300 300x300`. A linked actor can have more than one
+       * token on the board, `layStepGround` lays the zone around whichever `getActiveTokens()`
+       * hands it, and the probe had picked a different one -- so `trapsAt` found nothing, no line
+       * was printed, and the rows that cared read "no line".
+       *
+       * Taking the point from the region the engine actually laid makes the two agree by
+       * construction. It also removes the quieter half of the fault: three rows in this file read
+       * *nothing happened* as a pass, because *the deck did not draw* and *the square is still
+       * there* are both true of a trap that never sprang.
+       */
+      const centreOfZone = zone => {
+        const r = zone?.region?.shapes?.[0];
+        return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+      };
+      const said = [...game.messages].map(m => m.id);
+      const inSnare = centreOfZone(g.zonesOn(scene).at(-1));
+      const armed = g.trapsAt(scene, inSnare).length;
+      await LIVE.springTraps(victim, inSnare);
+      await wait(300);
+      const line = [...game.messages].reverse()
+        .find(m => !said.includes(m.id))?.content ?? "";
+      const held = (victim.system.conditions ?? []).some(c => c.key === "grappled");
+      /* The line prints one of two sentences, and the condition must agree with whichever. */
+      const caught = /It closes/.test(line);
+      const dodged = /It does not close on him/.test(line);
+      const lostHealth = health - victim.system.health.value;
+
+      /* ---- the puddle: a square, which no save avoids ------------------------------ */
+      await victim.update({ "system.conditions": [] });
+      await g.clearGround(scene);
+      const firedSkin = await set("Burst Skin");
+      const puddle = g.zonesOn(scene).at(-1)?.ground ?? null;
+      await g.imposeGround(victim);
+      await wait(300);
+      const soaked = (victim.system.conditions ?? []).some(c => c.key === "wet");
+
+      await victim.update({ "system.conditions": [] });
+      await tok.delete();
+      await g.clearGround(scene);
+      canvas.tokens?.releaseAll?.();
+      return [
+        ["setting a snare fires its row", firedSnare, 1],
+        ["and the zone carries teeth rather than a condition",
+          `${snare?.catches || "none"}/${snare?.condition || "none"}`, "grappled/none"],
+        ["and no damage at all", snare?.damage, 0],
+        ["springing it costs no health", lostHealth, 0],
+        /* A trap the probe can find, which is what the point being right means. */
+        ["the square is a trap the engine can find", armed, 1],
+        ["and the line says one of its two sentences", caught || dodged, true],
+        /* The row this probe exists for: the teeth and the line cannot disagree. */
+        ["and the figure is held exactly when it closed on him", held, caught],
+        /* And the other half of the pair: a square is not a saving throw. */
+        ["the burst skin fires its row too", firedSkin, 1],
+        ["and lays a square that IS something, with no teeth",
+          `${puddle?.condition || "none"}/${puddle?.catches || "none"}`, "wet/none"],
+        ["which is not a trap at all", (puddle?.effects ?? []).includes("trap"), false],
+        ["and standing in it soaks you, with nothing to resist", soaked, true]
       ];
     });
   });

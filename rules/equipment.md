@@ -512,6 +512,10 @@ recomputed. A `Defend +1` field would have given the Marshal the number without 
 | **Caltrops** | Pack | 2 | 12 g | A 2-square area becomes **difficult ground** for the fight |
 | **Striker Pot** | Belt, 1 hand | 1 | 55 g | Set it down: the ground around you is **Burning 1 (2)** and a **trap** that springs once for **3** |
 | **Choke Jar** | Belt, 1 hand | 1 | 70 g | Set it down: the ground around you is **Poisoned 1** and a **trap** for three rounds, **1** each time |
+| **Spike Board** | Pack | 3 | 30 g | Set it down: a **trap** for **4**, and the trap deck says what it did |
+| **Snare Line** | Belt, 1 hand | 1 | 25 g | Set it down: no damage, but the first one in is **Grappled** if they fail the save |
+| **Hush Stone** | Pack | 2 | 90 g | Set it down: no damage, but the first one in is **Silenced** if they fail the save |
+| **Burst Skin** | Belt, 1 hand | 1 | 15 g | The ground around you is **Wet** and **difficult** for two rounds. Wet puts out **Burning** |
 
 #### Traps you can buy  **[BUILT 2026-12-03]**
 
@@ -532,9 +536,33 @@ were written, which nothing in the engine had ever performed.
 - **Fire goes off and gas sits.** The Striker Pot springs **once** and the square is clear; the
   Choke Jar **stays** a trap for the three rounds the wax holds. That is the same field the two
   Trapmaker's cards disagree about, and these are the first two items to use both halves of it.
-- **Neither draws from the trap deck.** A sprung trap draws a face when nothing else says what it
-  does; these say so on their own slates, and two things speaking for one trap is how a cloud of gas
-  ends up taking somebody's sword.
+- **Most of them do not draw from the trap deck.** A sprung trap draws a face when nothing else
+  says what it does; these say so on their own slates, and two things speaking for one trap is how a
+  cloud of gas ends up taking somebody's sword. The **Spike Board** is the exception and the proof:
+  a plank of nails says nothing but a number, so the deck answers for it.
+
+**There are three ways a square can reach a figure, and each of these items is one of them.**
+
+| | What it is | Saved against? | Items |
+|---|---|---|---|
+| **The square IS something** | gas, fire, a puddle | **No.** You cannot dodge the floor you stand on, and it is renewed every turn you stay | Striker Pot, Choke Jar, Burst Skin |
+| **The trap CATCHES you** | a loop on an ankle, a prayer under a stone | **Yes.** Once, on a failed save, and never on a Partial | Snare Line, Hush Stone |
+| **Neither, so the deck says** | a board of nails | The **damage** is saved against; the face lands on a failure | Spike Board |
+
+> **The middle row is why a snare is possible at all.** Written as the square's own condition it
+> would close on everybody who walked past, whatever they drew, because no save avoids what a square
+> *is* — and written as damage it would hold nobody. What a trap does *when it gets you* is a
+> third thing, and it lands exactly where a drawn face's rider lands: after the damage, on a full
+> failure.
+>
+> **The Hush Stone is the first thing in the game that silences anybody.** Nothing — no card,
+> no monster, no item — had ever applied **Silenced**, which also means Tattoo Magic's own
+> Tactic has never once mattered: *Nothing to Prepare* reads *you may Cast with both hands full,
+> and Silenced does not stop you*, and there was nothing in the world to be stopped by.
+>
+> **And the Burst Skin is the first thing that makes anything Wet**, which is the counter to the
+> Striker Pot sitting three rows above it in the same list: Wet cancels Burning, so a skin burst
+> over a burning square puts it out, and so does standing in the puddle while you are alight.
 
 **Brewers make potions** (`worldinfo/Firma.md`), which is why this list is the Brewer craft's output
 and why a potion is the one magic-adjacent thing a party can simply buy.
@@ -1091,7 +1119,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-eight of the 179 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-two of the 183 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1121,7 +1149,7 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 
 | Band of the fight guarding it | Best permanent item present | Drawn from |
 |---|---|---|
-| **Easy** | none — consumables only | 48 |
+| **Easy** | none — consumables only | 52 |
 | **Moderate** | **minor**, 50–150 g | 22 |
 | **Hard** | **lesser**, 300–700 g | 34 |
 | **Deadly** | **greater**, 800–2000 g | 19 |
@@ -1181,7 +1209,7 @@ validator can hold this page to it:
 |---|---|---|
 | **Cursed** | 8 of the 75 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 16 of 179 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 16 of 183 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

@@ -5631,7 +5631,7 @@ export async function springTraps(actor, point) {
      * deck answers for the traps nobody answered for, which is every trap it was written for:
      * *Spoil the Ground* names no condition, and neither does a region a GM ticks `trap` onto.
      */
-    const speaks = !!ground.condition;
+    const speaks = !!ground.condition || !!ground.catches;
     const { face, line, rider } = speaks
       ? { face: null, line: "", rider: null }
       : await drawTrapEffect();
@@ -5663,6 +5663,25 @@ export async function springTraps(actor, point) {
       else await resolveGearEffect(actor, { step: rider, target: actor });
     }
 
+    /*
+     * **And the trap's own teeth, which are the authored half of the same rule.**
+     * **[BUILT 2026-12-03]**
+     *
+     * `catches` is a face somebody wrote: a snare holds, a hush stone silences. It lands exactly
+     * where a drawn face's rider lands -- after the damage, on a full failure, never on a Partial
+     * -- because it IS that rider, with an author instead of a shuffle. A zone carrying one draws
+     * nothing, which `speaks` says above.
+     *
+     * The duration is the zone's `intensity` reused for nothing: a caught figure is caught for two
+     * rounds, which is the band every trap-borne condition in the deck uses, and a zone has no
+     * field for it. `resolveCondition` takes the step's own `duration`.
+     */
+    if (ground.catches && !clear && !partial) {
+      await resolveCondition(actor, {
+        step: { condition: ground.catches, duration: 2 }, target: actor
+      });
+    }
+
     const named = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
     const says = clear ? "and is clear of it"
       : partial ? `and takes <strong>${dealt}</strong>, half of it`
@@ -5690,10 +5709,18 @@ export async function springTraps(actor, point) {
         /* And when the trap spoke for itself, the line says so rather than going quiet: the
          * condition is the square's and lands whether or not the blast caught him, which is the
          * one thing about a gas cloud a player has to be told twice. */
-        + (speaks
+        + (ground.condition
           ? `<p class="cr-note">The square itself is `
             + `<strong>${game.i18n.localize(CARDRPG.conditions[ground.condition]?.label
               ?? ground.condition)}</strong>, which no save avoids.</p>`
+          : "")
+        /* And the authored teeth, which the save does answer -- so the line says which way it
+         * went, the same as a drawn face's rider does. */
+        + (ground.catches
+          ? `<p class="cr-note">${clear || partial
+            ? "It does not close on him."
+            : `It closes: <strong>${game.i18n.localize(
+              CARDRPG.conditions[ground.catches]?.label ?? ground.catches)}</strong>.`}</p>`
           : "")
         + `<p class="cr-note">${stays}</p></div>`
     });

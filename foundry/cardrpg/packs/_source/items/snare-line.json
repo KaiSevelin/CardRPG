@@ -1,0 +1,51 @@
+{
+  "_id": "wwHbsAKQELQZjADZ",
+  "_key": "!items!wwHbsAKQELQZjADZ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Snare Line",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/snare-line.webp",
+  "system": {
+    "slot": "belt",
+    "fits": [
+      "hands"
+    ],
+    "hands": 1,
+    "tags": [
+      "consumable"
+    ],
+    "weight": 1,
+    "value": 25,
+    "consumed": true,
+    "blurb": "Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "area": 1,
+        "text": "set it down; it holds the first one in"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "ground": {
+            "shape": "adjacent",
+            "effects": [
+              "trap"
+            ],
+            "damage": 0,
+            "once": true,
+            "catches": "grappled"
+          },
+          "area": 1,
+          "text": "No damage. The first figure in is Grappled unless they resist with Agility or Shadow."
+        }
+      }
+    ]
+  }
+}

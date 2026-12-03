@@ -183,6 +183,9 @@ export function squaresFor(scene, { shape, origin, radius = 1 }) {
  * which two of the eight ask for, and the fight ending takes those.
  */
 export async function layGround(scene, { shape, effects, damage = null, condition = "",
+  /* **What a trap here does to whoever fails its save**, as opposed to `condition`, which is what
+   * the square is to everybody standing in it. See the step schema. */
+  catches = "",
   intensity = null, origin = null, radius = 1, until = null, by = "", name = "",
   /* **Whether a trap here springs once.** See the step schema: *Set* says *the first* enemy and
    * *Spoil the Ground* says it *stays* one, and this is that difference. */
@@ -195,7 +198,8 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
     shapes: rects,
     color: CARDRPG.groundColor ?? "#5a7d9a",
     flags: { cardrpg: { [FLAG]: {
-      effects: [...(effects ?? [])], damage, condition, intensity, until, by, once: !!once,
+      effects: [...(effects ?? [])], damage, condition, catches, intensity, until, by,
+      once: !!once,
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
        *
@@ -249,6 +253,7 @@ export async function layStepGround(actor, step, { by = "" } = {}) {
     damage: g.damage ?? null,
     once: g.once,
     condition: step?.condition ?? "",
+    catches: g.catches ?? "",
     intensity: step?.intensity ?? null,
     origin: token?.center ?? null,
     radius: Math.max(1, step?.area ?? 1),
