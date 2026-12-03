@@ -731,6 +731,7 @@ below passive.
 | **Hourglass Charm** | Neck | 0 | 550 g | **Drain:** swap your place in the initiative order with a willing ally. *Recharge: combat.* |
 | **Cloak of Nettles** | Cloak | 1 | 600 g | When somebody attacks you, they are **Off-Balance (1)**, no save. **Twice a fight.** |
 | **Gambler's Coin** | Fingers | 0 | 600 g | **Drain:** **Read 3** on your own fate deck. *Recharge: combat.* |
+| **Chitin Gorget** | Neck | 2 | 650 g | When somebody attacks you, their weapon loses **1 Strike**. **Twice a fight.** |
 | **Courier's Boots** | Feet | 1 | 650 g | While worn, **Light Feet** is in your action deck. |
 
 **The Marked Arrowhead and the Accuser's Ring are the two that matter most for a party**, because an
@@ -791,13 +792,14 @@ Loot that is wrong for a build is as good a find as loot that is right.
 
 #### 9.8 Relics — and what they take
 
-Six, and each carries an **obligation** the GM writes down and holds
+Seven, and each carries an **obligation** the GM writes down and holds
 ([leveling.md](leveling.md) §4). They are not better than the greater wonders by much; they are
 *different*, because they have a price, and that is what makes them worth naming.
 
 | Relic | Slot | Value | Line | **Obligation** |
 |---|---|---|---|---|
 | **Sessyfyn's Tear** | Neck | 3000 g | **Drain:** any one fate draw on the field is drawn again. *Recharge: combat.* | A permanent **Miss** *and* a permanent **Critical** in your fate deck — the goddess's own price |
+| **The Bog-Iron Edge** | 1 hand | 3400 g | Strike 3 · every Strike that lands eats **1 armour** off what it hit. | It is rusting too and will not be mended — the GM lowers its Strike by 1 at the end of every third fight you draw it in |
 | **The Black Lantern** | 1 hand | 3500 g | Every square within 3 is **shadowed**, your enemies' squares included. | You may never carry any other light, ever |
 | **The Rotted Edge** | 1 hand | 3800 g | Strike 3 · every Strike that lands puts **1 Taint** into what it hit. | The rot does not tell friend from foe — **1 Taint into your own deck** at the end of every fight you drew it in |
 | **The Hungry Blade** | 1 hand, Back | 4000 g | Strike **5** · when it kills, heal **2**. | A **bound Taint** the first round each fight it does not kill |
@@ -906,6 +908,35 @@ out is a serious thing to put in a party's hands — which is why this is a reli
 rather than a wonder with a price. A GM who wakes it has given the table something to be careful
 with, and that is the point of waking it at all.
 
+#### 9.13 The two the critical deck had to itself
+
+**⚗ Corrode and ⛏ Blunt existed on two faces and nowhere else in the game.** *Stove In* eats a point
+of armour, *Turn the Edge* takes a point off a weapon, and for as long as both have existed the only
+way to meet either was to be critically hit. Three items share them now, and the ladder between them
+is the whole of the pricing:
+
+| Item | Value | How often |
+|---|---|---|
+| **Reaver's Edge** (§9.7) | 1300 g | **on a critical** — the deck's own frequency |
+| **Chitin Gorget** (§9.6) | 650 g | **twice a fight**, and only at whoever swung at you |
+| **The Bog-Iron Edge** (§9.8) | relic | **every Strike that lands** |
+
+**Reaver's Edge has printed its line since it was written and nothing did it.** That is worth saying
+plainly: the sword promised *on a Critical, Corrode 1*, the critical deck did its own corroding, and
+the two were never connected. The price does not change, because the printed rule was always the
+claim a buyer was paying for.
+
+**The Bog-Iron Edge is a relic for the reason The Rotted Edge is.** One Taint per landed Strike was
+judged too large to price in gold and was given an **obligation** instead (§9.8); eating armour every
+time you connect is the same size of thing, and it is answered the same way. Its own obligation is
+that the rot is not finished — the blade is rusting too, and nothing mends it.
+
+**The Chitin Gorget is the cheapest of the three because it cannot be aimed.** It spends nothing of
+your turn and it answers only the figure who chose to swing at you, which makes it the defensive
+mirror of a rider rather than a rider. It is also the first piece of gear in the catalogue **made out
+of the Horde** — Chguuth is reinforced with chitin from dead critters, and a Smash Beetle's shoulder
+plate is the thickest of it.
+
 ## 10. Finding and buying
 
 Nine sections of catalogue and, until now, no rule for how any of it reaches a party. This is that
@@ -931,7 +962,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 166 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 168 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -963,9 +994,9 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 |---|---|---|
 | **Easy** | none — consumables only | 46 |
 | **Moderate** | **minor**, 50–150 g | 20 |
-| **Hard** | **lesser**, 300–700 g | 29 |
+| **Hard** | **lesser**, 300–700 g | 30 |
 | **Deadly** | **greater**, 800–2000 g | 18 |
-| *(no band)* | **relic** | 8 |
+| *(no band)* | **relic** | 9 |
 
 > **A relic is found by a story and identified by a story.** §11.2 already refuses to let a check
 > identify one — *"somebody has to know its story, which is a scene rather than a roll"* — and the
@@ -986,7 +1017,7 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Sixty-seven permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
+**Sixty-eight permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
 cursed, less the 3 unpriced playtest pieces — and they are not spread evenly across the places a
 character can put them:
 
@@ -995,7 +1026,7 @@ character can put them:
 | **Pack** | 15 | as many as you can carry |
 | **Fingers** | 11 | **1** |
 | **Hands** | 13 | 2, and a weapon wants one |
-| **Neck** | 8 | **1** |
+| **Neck** | 9 | **1** |
 | **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 4 / 3 / 2 | **1** each |
 
 So a character tops out near **nine** permanent items and a party of four near **thirty** — against
@@ -1019,9 +1050,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 7 of the 67 findable permanent magic items | **1 in 9** |
+| **Cursed** | 7 of the 68 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 15 of 166 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 15 of 168 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

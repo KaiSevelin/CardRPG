@@ -1,0 +1,39 @@
+{
+  "_id": "z0yUpXiBOXi8WssT",
+  "_key": "!items!z0yUpXiBOXi8WssT",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Bog-Iron Edge",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/the-bog-iron-edge.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 2,
+    "value": 3400,
+    "tags": [
+      "melee"
+    ],
+    "ammo": "blade",
+    "blurb": "Dug out of the bog that used to be a pine forest, and smelted by somebody in a hurry.",
+    "verbs": {
+      "strike": {
+        "value": 3
+      }
+    },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "verb": "corrode",
+          "param": 1
+        }
+      }
+    ],
+    "group": "wonder",
+    "text": "Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is rusting too, and it will not be mended — the GM lowers its Strike by 1 at the end of every third fight you draw it in."
+  }
+}

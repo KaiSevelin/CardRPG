@@ -4673,6 +4673,24 @@ export async function resolveAttack(actor, {
     else await resolveGearEffect(actor, { step, target: first });
   }
 
+  /*
+   * **And the weapon's own rows at `crit`, beside the deck's.**  **[BUILT 2026-12-03]**
+   *
+   * *Reaver's Edge* has printed *on a Critical, Corrode 1* since it was written and nothing
+   * anywhere did it: `corrode` and `blunt` existed on two faces of the critical deck -- *Stove In*
+   * and *Turn the Edge* -- and on nothing else in the game. The moment that was missing is this
+   * one, and the content for it was already in the catalogue at 1300 gold.
+   *
+   * **The first target, which is the deck's rule rather than the trigger list's.** A `hit` row
+   * reaches everything the swing hit; this one reaches the figure the critical was against,
+   * because a critical is one blow that found one gap. The deck's riders have been held to that
+   * since they were written, on card balance, and an item beside them gets the same reading.
+   */
+  if (critical && first) {
+    if (item) await runTriggers(actor, item, "crit", { targets: [first] });
+    if (spentPiece) await runTriggers(actor, spentPiece, "crit", { targets: [first] });
+  }
+
   if (!missed) {
     switch (effect) {
       // Whatever you hit drinks it: one potion, delivered at range, and spent in the delivering.

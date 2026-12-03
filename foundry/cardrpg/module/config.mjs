@@ -839,6 +839,7 @@ CARDRPG.bonusGroups = {
  * | `equip` / `unequip` | the `updateItem` hook, where lending already hung |
  * | `attack` | `resolveAttack`, after it resolves, hit or miss |
  * | `hit` | `resolveAttack`, after the damage, where the crit deck's riders land |
+ * | `crit` | `resolveAttack`, beside the crit deck's own riders, on the first target |
  * | `defend` | `resolveAttack`, on each target, aimed back at whoever swung |
  * | `use` | `resolveUse` |
  * | `cast` | `payToCast`, inside `consume` -- the one door every cast comes through |
@@ -857,6 +858,13 @@ CARDRPG.bonusGroups = {
  * **`defend` is the only moment that fires on somebody else's gear**, which is the point of it: a
  * cloak that answers whoever strikes you is the thing `hit` cannot say. Its targets are the
  * attacker, so a step aims back the way the blow came.
+ *
+ * **`crit` is the one moment that does NOT reach every target**, and it takes that rule from the
+ * deck it fires beside.  **[BUILT 2026-12-03]** The critical deck's own riders land on the
+ * **first** target alone, argued on card balance: *a face that stripped the armour off everything
+ * it hit would be a different and much larger card.* A critical is one blow that found one gap, so
+ * an item's row at that moment is held to the same reading -- which is also the only way a 1300
+ * gold wonder can print *on a Critical, Corrode 1* without being a relic.
  *
  * **Three words are deliberately missing.** `draw` -- drawing happens several times a turn and a
  * row firing on each of them is noise, which `turnStart` already covers once. `fateDrawn` -- the
@@ -879,6 +887,7 @@ CARDRPG.moments = {
   unequip: "CARDRPG.Moment.Unequip",
   attack: "CARDRPG.Moment.Attack",
   hit: "CARDRPG.Moment.Hit",
+  crit: "CARDRPG.Moment.Crit",
   defend: "CARDRPG.Moment.Defend",
   use: "CARDRPG.Moment.Use",
   cast: "CARDRPG.Moment.Cast",

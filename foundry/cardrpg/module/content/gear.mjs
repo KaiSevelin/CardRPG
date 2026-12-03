@@ -426,6 +426,55 @@ export const ITEMS = [
     ]
   },
 
+  /* ---- the two verbs the critical deck had to itself -----------------------
+   * **`corrode` and `blunt` existed on two faces and nothing else in the game.** *Stove In* eats
+   * a point of armour and *Turn the Edge* takes a point off a weapon, and for as long as they have
+   * existed the only way to meet either was to be critically hit. These two put them on gear, and
+   * the ladder between them and the deck is the whole of the pricing argument:
+   *
+   *   - *Reaver's Edge*, 1300 g, does it **on a critical** -- the deck's own frequency.
+   *   - *The Bog-Iron Edge* does it on **every landed Strike**, which is relic-tier by the
+   *     precedent *The Rotted Edge* set: 1 Taint per hit was judged too large to price in gold, so
+   *     it was priced as an **obligation** instead. Corroding every hit is the same size of thing.
+   *   - *The Chitin Gorget*, 650 g, blunts **the figure who swung at you**, twice a fight, which
+   *     is the cheapest of the three because it is the only one that spends nothing of your turn
+   *     and the only one that cannot be aimed.
+   */
+  {
+    /*
+     * **Weder, and the bog that ate it.** The Furnace District's pine forest turned to bog after
+     * the invasion and the city is ruins (worldinfo); bog iron is what you dig out of a bog, and
+     * a blade forged from it carries the rot that made it. Nothing in the catalogue has named the
+     * Furnace District before, which is most of why this is the one to write: the district that
+     * built the trains and the sea defences left no object behind.
+     */
+    name: "The Bog-Iron Edge", slot: "hands", hands: 1, weight: 2, value: 3400,
+    kind: "Relic", group: "wonder", tags: ["melee"], ammo: "blade",
+    blurb: "Dug out of the bog that used to be a pine forest, and smelted by somebody in a hurry.",
+    text: "Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is "
+      + "rusting too, and it will not be mended \u2014 the GM lowers its Strike by 1 at the end of "
+      + "every third fight you draw it in.",
+    verbs: { strike: verb(3) },
+    triggers: [{ at: "hit", step: { verb: "corrode", param: 1 } }]
+  },
+  {
+    /*
+     * **Chguuth is reinforced with chitin from dead critters** (worldinfo), and a Smash Beetle is
+     * the thickest of those critters. A plate cut from one and worn at the throat is the first
+     * piece of gear in the game made out of the Horde.
+     *
+     * **It answers at `defend`, which is the moment nothing but the Cloak of Nettles uses.** Two a
+     * fight for the reason the cloak gives: every blow is a different thing, and a figure the
+     * party surrounds would otherwise blunt six weapons in a round.
+     */
+    name: "Chitin Gorget", slot: "neck", weight: 2, value: 650,
+    kind: "Wonder", group: "wonder",
+    blurb: "A beetle's shoulder plate, cut down and lined. It still smells faintly of the hive.",
+    text: "When somebody attacks you, their weapon loses 1 Strike. Twice a fight.",
+    triggers: [{ at: "defend", step: { verb: "blunt", param: 1 },
+      charges: { max: 2, per: "combat" } }]
+  },
+
   /* ---- the one weapon that carries something on the hit --------------------
    * **A relic, and the tier is the argument.** 1 Taint per landed Strike is worth about what a
    * strength-3 miracle is -- *The Washing of the Dead* is `param: 2`, *The Unnamed Grave* is 3 --
@@ -836,7 +885,12 @@ export const ITEMS = [
     name: "Reaver's Edge", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
     weight: 2, value: 1300, kind: "Wonder", group: "wonder",
     blurb: "It eats what it meets, slowly, and starts with the armour.",
-    verbs: { strike: verb(4, { text: "on a Critical, Corrode 1" }) }
+    verbs: { strike: verb(4, { text: "on a Critical, Corrode 1" }) },
+    /*
+     * **The line above has been printed since this sword was written and nothing did it.** The
+     * `crit` moment is new; the promise is not, and this is the row it was always describing.
+     */
+    triggers: [{ at: "crit", step: { verb: "corrode", param: 1 } }]
   },
   {
     name: "Crown of the Quiet Mind", slot: "head", weight: 1, value: 1400,

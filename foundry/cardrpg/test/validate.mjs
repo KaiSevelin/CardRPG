@@ -1249,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 166);
+check("player items written", content.ITEMS.length, 168);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1428,7 +1428,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 46: "Forty-six", 67: "Sixty-seven" };
+const WORDS = { 46: "Forty-six", 68: "Sixty-eight" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -2119,7 +2119,7 @@ check("ammunition classes declared", ammoClasses.join(", "),
 /* The weapon's half. The `ranged` tag is the independent list to check against: a weapon that
  * shoots and takes nothing is a weapon no piece of ammunition can ever be fired from. */
 const takers = slates.filter(i => i.ammo);
-check("weapons that take ammunition", takers.length, 20);
+check("weapons that take ammunition", takers.length, 21);
 const rangedTagged = slates.filter(i => i.tags?.includes("ranged"));
 const noClass = rangedTagged.filter(i => !i.ammo).map(i => i.name);
 check("ranged weapons that take no class", noClass.length ? noClass.join(", ") : "none", "none");
@@ -2138,7 +2138,7 @@ check("a shooting class on something that does not shoot",
   notRanged.length ? notRanged.join(", ") : "none", "none");
 /* The coating's half: ten blades and points, every one of them melee. */
 const coatable = takers.filter(i => i.ammo === "blade");
-check("weapons that take a coating", coatable.length, 11);
+check("weapons that take a coating", coatable.length, 12);
 check("and a coating on something that is not melee",
   coatable.filter(i => !i.tags?.includes("melee")).map(i => i.name).join(", ") || "none", "none");
 /*
@@ -2353,11 +2353,12 @@ check("the poison that waits a turn",
 const triggersOf = i => i.triggers ?? [];
 const charged = content.ITEMS.filter(i => triggersOf(i).some(t => t.charges?.max));
 check("items that count their firings", charged.map(i => i.name).join(", "),
-  "The Mourning Blade, Wand of the Open Guard, Cloak of Nettles");
+  "The Mourning Blade, Chitin Gorget, Wand of the Open Guard, Cloak of Nettles");
 check("and what each one counts",
   charged.flatMap(i => triggersOf(i).filter(t => t.charges?.max)
     .map(t => `${i.name}:${t.charges.max}/${t.charges.per || "never"}`)).join(" "),
-  "The Mourning Blade:1/combat Wand of the Open Guard:3/longRest Cloak of Nettles:2/combat");
+  "The Mourning Blade:1/combat Chitin Gorget:2/combat "
+  + "Wand of the Open Guard:3/longRest Cloak of Nettles:2/combat");
 /* Every boundary a charged row names is one something gives back. */
 const recharges = [...configSource
   .slice(configSource.indexOf("CARDRPG.recharges = {"), configSource.indexOf("};",
@@ -2373,9 +2374,9 @@ check("charged rows waiting for a boundary nothing reaches",
  * nothing in the catalogue answered it. A cloak that catches at a hand cannot be written as a
  * `hit` on the cloak, because the cloak hits nobody.
  */
-check("the item that answers being attacked",
+check("the items that answer being attacked",
   content.ITEMS.filter(i => triggersOf(i).some(t => t.at === "defend")).map(i => i.name).join(", "),
-  "Cloak of Nettles");
+  "Chitin Gorget, Cloak of Nettles");
 /*
  * **And `use`, where a consumable's printed condition stops being read out and starts landing.**
  * `resolveUse` takes one target and defaults it to the user, which is what the Flask of Oil is:
@@ -2412,6 +2413,57 @@ check("hidden rows that do something when they wake",
     .filter(t => t.hidden && (t.step?.condition || t.step?.verb || t.give?.name))
     .map(t => `${i.name}: ${t.name}`)).join(", "),
   "The Mourning Blade: The Second Mourning");
+
+/*
+ * **The two verbs the critical deck had to itself.**  **[BUILT 2026-12-03]**
+ *
+ * `corrode` and `blunt` existed on two faces -- *Stove In* and *Turn the Edge* -- and on nothing
+ * else in the game, so the only way to meet either was to be critically hit. Three items share
+ * them now, and the ladder between them is the pricing: **on a critical** at 1300 gold, **twice a
+ * fight and only at whoever swung** at 650, and **every landed Strike** as a relic, which is the
+ * tier *The Rotted Edge* set when one Taint per hit was judged too large to price in gold.
+ */
+const gearVerb = v => content.ITEMS
+  .filter(i => (i.triggers ?? []).some(t => t.step?.verb === v))
+  .map(i => `${i.name}@${(i.triggers ?? []).find(t => t.step?.verb === v).at}`);
+check("the faces that had them first",
+  content.CRIT_EFFECTS.filter(f => ["corrode", "blunt"].includes(f.effect?.verb))
+    .map(f => f.name).join(", "), "Stove In, Turn the Edge");
+check("items that eat armour", gearVerb("corrode").join(", "),
+  "The Bog-Iron Edge@hit, Reaver's Edge@crit");
+check("items that take an edge off", gearVerb("blunt").join(", "), "Chitin Gorget@defend");
+
+/*
+ * **Reaver's Edge printed its line before anything could do it**, which is the find rather than
+ * the build: *on a Critical, Corrode 1* has been on that sword's strike since it was written, the
+ * critical deck did its own corroding, and the two were never connected. The row and the printed
+ * words have to agree now, and this is the pin that says so.
+ */
+check("the sword's printed line and its row agree", (() => {
+  const sword = content.ITEMS.find(i => i.name === "Reaver's Edge");
+  const row = (sword?.triggers ?? [])[0];
+  const says = /on a Critical, Corrode (\d+)/.exec(sword?.verbs?.strike?.text ?? "");
+  return `${row?.at}/${row?.step?.verb}/${row?.step?.param} says ${says?.[1] ?? "nothing"}`;
+})(), "crit/corrode/1 says 1");
+
+/*
+ * **A crit row reaches the first target alone**, and it takes that from the deck it fires beside
+ * rather than from the trigger list. The deck's riders have been first-only since they were
+ * written, argued on card balance: *a face that stripped the armour off everything it hit would be
+ * a different and much larger card.* A critical is one blow that found one gap.
+ */
+check("a crit row fires on the first target alone",
+  /if \(critical && first\) \{\s*\n\s*if \(item\) await runTriggers\(actor, item, "crit", \{ targets: \[first\] \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* And the arrow's, off the same copy the hit rows use, for the reason that copy exists. */
+check("and the arrow's crit rows too",
+  /if \(spentPiece\) await runTriggers\(actor, spentPiece, "crit", \{ targets: \[first\] \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* After the deck's own riders, so a face and an item at the same moment land in a fixed order. */
+check("after the deck's own riders",
+  inOrder(noComments(resolveSource),
+    ["for (const step of crit.riders ?? []) {", 'await runTriggers(actor, item, "crit"']),
+  "in order");
 
 /*
  * The hooks, against the resolver that has to act on them -- **all four of them, since
@@ -5827,7 +5879,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 196);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 198);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9604,7 +9656,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 836);
+check("pieces of content that take art", artable.length, 838);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10160,7 +10212,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 847);
+  + backs.filter(([k]) => backOfLive(k)).length, 849);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10181,7 +10233,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 847);
+check("art paths the game would hand Foundry", artable.length + backs.length, 849);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10504,7 +10556,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 836);
+check("briefs the check actually read", briefs.length, 838);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13289,7 +13341,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 836);
+check("file paths in the brief", rows.length, 838);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14196,7 +14248,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:77");
+  "The Borrowed Body:78");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14392,7 +14444,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:203 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:205 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14436,7 +14488,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 535);
+check("documents the stamp sweep read", everyPackDoc.length, 537);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14616,14 +14668,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 981);
+check("documents the text sweep read", storedDocs.length, 983);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:79");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:81");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14711,7 +14763,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 535);
+  planned.reduce((n, p) => n + p.docs.length, 0), 537);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14745,7 +14797,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 981);
+check("ids the rule actually read", everyId.size, 983);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21986,7 +22038,8 @@ check("the fields it replaced",
  * with `shownName` and a wrong field with `source`.
  */
 check("the moments a slate can act on", Object.keys(CARDRPG.moments).join(" "),
-  "equip unequip attack hit defend use cast check turnStart fightEnd shortRest longRest down");
+  "equip unequip attack hit crit defend use cast check turnStart fightEnd shortRest longRest "
+  + "down");
 check("and none of them collides with a reaction's trigger",
   Object.values(CARDRPG.moments).filter(k => /^CARDRPG\.Trigger\./.test(k)).join(", ") || "none",
   "none");
@@ -22439,17 +22492,19 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, "
-  + "The Mourning Blade, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, "
-  + "The Questioning Sword, Flask of Oil, Firepot, Blunt Head, Screaming Shaft, Chalked Shaft, "
-  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
-  + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
-  + "Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  + "The Mourning Blade, The Bog-Iron Edge, Chitin Gorget, The Rotted Edge, "
+  + "Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Flask of Oil, Firepot, "
+  + "Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, "
+  + "Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, "
+  + "Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, "
+  + "Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 check("and what each one is", every.map(t =>
   `${t.at}:${t.give?.name ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
   "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
-  + "equip:What the Notches Count equip:Who It Was For hit:cursed hit:tainting equip:Scorch "
-  + "equip:The Long Formula equip:Light Feet equip:The Long Study use:offBalance use:burning "
+  + "equip:What the Notches Count equip:Who It Was For hit:cursed hit:corrode defend:blunt "
+  + "hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study "
+  + "use:offBalance use:burning crit:corrode "
   + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "
   + "use:offBalance defend:offBalance "
   + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");

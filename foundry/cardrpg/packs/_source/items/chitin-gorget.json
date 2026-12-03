@@ -1,0 +1,33 @@
+{
+  "_id": "JvHVvSs0NyPEo5gA",
+  "_key": "!items!JvHVvSs0NyPEo5gA",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Chitin Gorget",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/chitin-gorget.webp",
+  "system": {
+    "slot": "neck",
+    "weight": 2,
+    "value": 650,
+    "blurb": "A beetle's shoulder plate, cut down and lined. It still smells faintly of the hive.",
+    "triggers": [
+      {
+        "at": "defend",
+        "step": {
+          "verb": "blunt",
+          "param": 1
+        },
+        "charges": {
+          "max": 2,
+          "per": "combat"
+        }
+      }
+    ],
+    "group": "wonder",
+    "text": "When somebody attacks you, their weapon loses 1 Strike. Twice a fight."
+  }
+}

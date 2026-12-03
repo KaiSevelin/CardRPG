@@ -305,6 +305,7 @@
   "CARDRPG.Moment.Unequip": "When it comes off",
   "CARDRPG.Moment.Attack": "When you attack with it, hit or miss",
   "CARDRPG.Moment.Hit": "When a hit with it lands",
+  "CARDRPG.Moment.Crit": "On a critical with it",
   "CARDRPG.Moment.Defend": "When somebody attacks you",
   "CARDRPG.Moment.Use": "When it is used",
   "CARDRPG.Moment.Cast": "When you cast a spell",

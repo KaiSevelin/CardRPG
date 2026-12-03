@@ -5454,6 +5454,175 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **Armour eaten, which until now only a critical could do to you.**  **[BUILT 2026-12-03]**
+   *
+   * `corrode` lived on one face of the critical deck and on nothing else. *Reaver's Edge* printed
+   * *on a Critical, Corrode 1* and nothing connected the two; the **Bog-Iron Edge** does it on
+   * every landed Strike and pays for that as a relic.
+   *
+   * **The critical is arranged rather than waited for**, and that is a legitimate thing to do to
+   * this deck: a fate draw comes off the **top**, the top is the lowest `sort`, and arranging the
+   * top is what a **Read** does (core-rules 6). So the probe reads the deck down to the card it
+   * needs instead of swinging twenty times and hoping.
+   */
+  await probe("a critical eats armour, and the bog iron eats it every swing", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Reaver");
+      const foe = await clean("Probe Armoured");
+      const other = await clean("Probe Armoured Too");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const make = async (owner, name) => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await owner.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+
+      /* Something to eat: a mail shirt is armour 2, so one bite leaves one. */
+      const mail = await make(foe, "Mail Shirt");
+      await mail.update({ "system.equipped": true, "system.equippedTo": "body" });
+      const spare = await make(other, "Mail Shirt");
+      await spare.update({ "system.equipped": true, "system.equippedTo": "body" });
+      const sword = await make(who, "Reaver's Edge");
+      await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await wait(400);
+      const armourStart = mail.system.armorNow;
+
+      /* Read the deck down to the critical. */
+      const fate = LIVE.deckOf(who, "fate");
+      const crit = fate.cards.find(c => c.system.special === "crit");
+      if (!crit) return { missing: "no critical in the fate deck" };
+      const top = Math.min(...fate.cards.map(c => c.sort ?? 0));
+      await crit.update({ sort: top - 100 });
+      await wait(250);
+      const arranged = [...fate.cards].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0))[0]?.id
+        === crit.id;
+
+      const out = await r.resolveAttack(who, { verb: "strike", item: sword, targets: [foe] });
+      await wait(500);
+      /* The same reading the resolver makes: `critical` is the drawn fate card being one.
+       * The first draft guessed at `out.crit`, which the return does not carry -- and the
+       * corrode below passed anyway, because a sword with no `hit` row has only one way to
+       * have eaten that point. */
+      const wasCrit = out?.fate?.used?.system?.special === "crit";
+      const afterCrit = mail.system.armorNow;
+      /*
+       * **Eaten, and possibly twice over.**  One of the twelve faces of the critical deck is
+       * *Stove In*, which corrodes a point itself -- so a critical that draws it eats one for the
+       * deck and one for the sword, and the mail goes from 2 to 0 in a single blow. That is
+       * correct and it is why this cannot be an equality: the first version of this probe asserted
+       * exactly 1, passed on its own, and failed in a full run the moment the deck drew its own
+       * corrode.
+       */
+      const eaten = armourStart - afterCrit;
+
+      /* And the relic on its own mail, because the sword may have eaten all of the first. */
+      await sword.update({ "system.equipped": false, "system.equippedTo": "" });
+      const bog = await make(who, "The Bog-Iron Edge");
+      await bog.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await wait(400);
+      const before = spare.system.armorNow;
+      let landed = false;
+      for (let i = 0; i < 14 && !landed; i++) {
+        const swing = await r.resolveAttack(who, { verb: "strike", item: bog, targets: [other] });
+        await wait(300);
+        if (swing && !swing.missed) landed = true;
+      }
+      const afterBog = spare.system.armorNow;
+
+      await who.delete();
+      await foe.delete();
+      await other.delete();
+      return [
+        ["the mail starts at two", armourStart, 2],
+        ["the critical is on top of the fate deck", arranged, true],
+        ["and the swing is a critical", wasCrit, true],
+        ["the sword eats at least a point of it", eaten >= 1, true],
+        ["and no more than the deck can add to it", eaten <= 2, true],
+        ["a landed swing of the relic eats one too", landed && afterBog < before, true]
+      ];
+    });
+  });
+
+  /*
+   * **And the other half of the pair: an edge taken off whoever swung at you.**
+   *
+   * `blunt` was the critical deck's other private verb. The **Chitin Gorget** answers at `defend`,
+   * which fires on the gear of whoever was *attacked* -- so what it blunts is the attacker's own
+   * weapon, twice a fight and then not at all.
+   */
+  await probe("a gorget of chitin takes the edge off whoever swings, twice", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const worn = await clean("Probe Gorgeted");
+      const swinger = await clean("Probe Swinger");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const make = async (owner, name) => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await owner.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+
+      const gorget = await make(worn, "Chitin Gorget");
+      await gorget.update({ "system.equipped": true, "system.equippedTo": "neck" });
+      const blade = await make(swinger, "Longsword");
+      await blade.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await wait(400);
+      const strikes = [blade.system.valueFor("strike")];
+
+      /* Three swings at the gorget's wearer. Two are answered and the third is not. */
+      for (let i = 0; i < 3; i++) {
+        await r.resolveAttack(swinger, { verb: "strike", item: blade, targets: [worn] });
+        await wait(400);
+        strikes.push(blade.system.valueFor("strike"));
+      }
+      const spent = gorget.system.triggers[0].charges.spent;
+
+      await worn.delete();
+      await swinger.delete();
+      return [
+        ["the longsword starts at three", strikes[0], 3],
+        ["and reads 3 2 1 1 across three swings", strikes.join(" "), "3 2 1 1"],
+        ["two charges spent and no more", spent, 2]
+      ];
+    });
+  });
+
   await probe("a wand spends three charges a day and a night returns them", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
@@ -5696,7 +5865,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 66],
+        ["items off the shelf that kept their printed rule", withText.length, 68],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

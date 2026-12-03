@@ -28,6 +28,15 @@
         "text": "on a Critical, Corrode 1"
       }
     },
+    "triggers": [
+      {
+        "at": "crit",
+        "step": {
+          "verb": "corrode",
+          "param": 1
+        }
+      }
+    ],
     "group": "wonder"
   }
 }
