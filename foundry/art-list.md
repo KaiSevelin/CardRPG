@@ -1,6 +1,6 @@
 # Art list
 
-**856 pieces**, of which **790** are drawn and **66** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**857 pieces**, of which **790** are drawn and **67** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 845 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 846 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**171 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**172 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1069,6 +1069,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Thunderstone** | Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), resist Might 7. | `items/thunderstone.webp` |
 | ✓ | **Tincture of the Clear Eye** | Potion · Cloudy, and it stings going down. | `items/tincture-of-the-clear-eye.webp` |
 | ✓ | **Tinker's Thimble** | Wonder · Strain costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
+|   | **Token of the Soot Club** | Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it. | `items/token-of-the-soot-club.webp` |
 | ✓ | **Tower Shield** | Shield · A wall for a man who has decided not to go anywhere. | `items/tower-shield.webp` |
 | ✓ | **Travelling Cloak** | Station · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |
 | ✓ | **Trident** | Weapon · Arena work. The crowd likes the shape of it. | `items/trident.webp` |

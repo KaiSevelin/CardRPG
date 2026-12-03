@@ -1020,7 +1020,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 175 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 176 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1108,9 +1108,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 7 of the 75 findable permanent magic items | **1 in 9** |
+| **Cursed** | 8 of the 75 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 15 of 175 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 16 of 176 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest
@@ -1265,8 +1265,17 @@ Thread*. A party that has heard of the good one is exactly the party that will p
 | **Amulet of the Fed Thread** | Neck | a knotted thread in amber | **Drain:** drop to **1** instead of 0. *Recharge: long rest* | Each time it saves you, **one ally takes 3 damage**. *Lifted by:* dying anyway |
 | **Gauntlet of the Open Palm** | 1 hand | a fine plated gauntlet | **+1** to all 🛡 Defend | You may **not hold a weapon** in that hand. *Lifted by:* an Unbinding |
 | **Sword of the Closed Hand** | 1 hand | a well-kept sword with a wrapped grip | **Strike 4** | **Cursed** while it is held, and it is always held: it will not come off and it will not leave you. *Lifted by:* an Unbinding |
+| **Token of the Soot Club** | Neck | a lump of slag on a leather thong | ✊ **Might +1** | Baal Fagor takes his due: **1 Taint** into your deck on your **first turn of every fight**. *Lifted by:* a Cleansing |
 
-**Four of the seven are strictly good until they are not**, which is the only honest way to write a
+**The Token of the Soot Club is the first curse the engine collects.** The six above it are prose a
+GM holds — *you must Strike the nearest living creature*, *you may never end your turn where you
+began it* — and that is the right shape for most of them, because what they forbid is a choice.
+This one is a card taken out of your deck, so the engine can take it, and it takes it **once a
+fight** rather than once a turn: one Taint per turn is five in a long fight, and nothing in the
+catalogue charges anything like it (*The Rotted Edge* takes one a fight; *The Hungry Blade* one in
+the round it fails to kill).
+
+**Four of the eight are strictly good until they are not**, which is the only honest way to write a
 curse: *Boots of the Longer Step* really do give +2 Move, and a Trapmaker or an Artillerist — whose
 whole tactic is standing still (way-cards §2.5) — has just bought a disaster. **A curse should punish
 a build, not a player.**

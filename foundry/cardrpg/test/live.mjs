@@ -5538,9 +5538,9 @@ async function probes(page) {
   /*
    * **Six places in the lore, each answering its own moment.**  **[BUILT 2026-12-03]**
    *
-   * `cast`, `unequip`, `check`, `down`, `longRest` and `attack` were all fired by the engine and
-   * answered by nothing in the catalogue. These six items answer them, and this probe asks the
-   * world rather than the source whether each one does.
+   * `cast`, `unequip`, `check`, `down`, `longRest`, `attack` and `turnStart` were all fired by
+   * the engine and answered by nothing in the catalogue. These seven items answer them, and this
+   * probe asks the world rather than the source whether each one does.
    *
    * Three of them charge a **cost** on a counter, so the second firing in the same fight must do
    * nothing -- which is the half a source pin cannot show.
@@ -5645,7 +5645,7 @@ async function probes(page) {
     });
   });
 
-  await probe("six items out of the lore, each answering its own moment", async () => {
+  await probe("seven items out of the lore, each answering its own moment", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
@@ -5738,6 +5738,24 @@ async function probes(page) {
       await wait(600);
       const curseAfter = has("cursed");
 
+      /*
+       * 7. And the start of a turn, which only a curse wants: everything else an item might do on
+       *    that beat is a heal, a draw or a point of stamina, and a step can do none of the three.
+       *    Called directly rather than through a fight, because what is under test is the row --
+       *    the call site in `onTurnStart` is held down offline.
+       */
+      const { runMoment } = await import("/systems/cardrpg/module/triggers.mjs");
+      const brand = await make(who, "Token of the Soot Club", "neck");
+      await wait(400);
+      const beforeTurn = taints();
+      await runMoment(who, "turnStart");
+      await wait(400);
+      const firstTurn = taints() - beforeTurn;
+      await runMoment(who, "turnStart");
+      await wait(400);
+      const secondTurn = taints() - beforeTurn;
+      void brand;
+
       await who.delete();
       await foe.delete();
       return [
@@ -5748,7 +5766,9 @@ async function probes(page) {
         ["the club marks what it swung at", marked, true],
         ["a night brews one dose", `${vialsBefore}->${vialsAfter}`, "0->1"],
         ["the token is quiet while it is worn", curseBefore, false],
-        ["and taking it off is the curse", curseAfter, true]
+        ["and taking it off is the curse", curseAfter, true],
+        ["the slag takes its due on the first turn", firstTurn, 1],
+        ["and not again in the same fight", secondTurn, 1]
       ];
     });
   });
@@ -6152,7 +6172,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 75],
+        ["items off the shelf that kept their printed rule", withText.length, 76],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

@@ -1,0 +1,40 @@
+{
+  "_id": "WxsPO6iTEBrhCk8t",
+  "_key": "!items!WxsPO6iTEBrhCk8t",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Token of the Soot Club",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/token-of-the-soot-club.webp",
+  "system": {
+    "slot": "neck",
+    "weight": 0,
+    "value": 0,
+    "identified": false,
+    "unidentifiedName": "a lump of slag on a leather thong",
+    "blurb": "Cooled in a hurry. Whatever was in the mould left the shape of a hand in it.",
+    "curse": "Baal Fagor takes his due: 1 Taint into your deck on your first turn of every fight. Lifted by a Cleansing.",
+    "triggers": [
+      {
+        "at": "turnStart",
+        "step": {
+          "verb": "tainting",
+          "param": 1
+        },
+        "charges": {
+          "max": 1,
+          "per": "combat"
+        }
+      }
+    ],
+    "group": "wonder",
+    "bonus": {
+      "approach": "might",
+      "value": 1
+    },
+    "text": "Might +1."
+  }
+}

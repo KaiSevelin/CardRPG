@@ -450,6 +450,38 @@ export const ITEMS = [
     aura: { condition: "slowed", targets: "enemiesInRange", range: 1 }
   },
 
+  {
+    /*
+     * **The Soot Club try to summon Baal Fagor** (worldinfo), and this is what a failed attempt
+     * leaves behind: something was in the mould that should not have been.
+     *
+     * **The first row at `turnStart`, and the last moment the step vocabulary can reach.** Nine
+     * moments were wired and unwritten a week ago; `fightEnd` and `shortRest` are still empty and
+     * will stay empty until a step can **heal** or **damage**, because that is what an item
+     * answering either one always wants. `turnStart` had no such excuse.
+     *
+     * **It is the first cursed item whose curse the engine collects.** The six in equipment.md
+     * 11.4 are prose a GM holds -- *you must Strike the nearest living creature*, *you may never
+     * end your turn where you began it* -- and that is the right shape for most of them. This one
+     * is a number taken out of your deck, so the engine can take it.
+     *
+     * **Once a fight and not once a turn**, which is the whole of the balance. One Taint per turn
+     * is five in a long fight and nothing in the catalogue charges anything like it: *The Rotted
+     * Edge* takes one a fight and *The Hungry Blade* one in the round it fails to kill. A counter
+     * on the row makes *the first turn of each fight* sayable, which is where this belongs.
+     */
+    name: "Token of the Soot Club", slot: "neck", weight: 0, value: 0,
+    kind: "Wonder", group: "wonder",
+    identified: false, unidentifiedName: "a lump of slag on a leather thong",
+    blurb: "Cooled in a hurry. Whatever was in the mould left the shape of a hand in it.",
+    text: "Might +1.",
+    curse: "Baal Fagor takes his due: 1 Taint into your deck on your first turn of every fight. "
+      + "Lifted by a Cleansing.",
+    bonus: { approach: "might", value: 1 },
+    triggers: [{ at: "turnStart", step: { verb: "tainting", param: 1 },
+      charges: { max: 1, per: "combat" } }]
+  },
+
   /* ---- six places in the lore that had no object ---------------------------
    * **The catalogue named two proper nouns out of some seventy.** *Saag et Haar* had a sword and
    * *Sessyfyn* had a tear, and every other enclave, god and cult in `worldinfo/Firma.md` was
