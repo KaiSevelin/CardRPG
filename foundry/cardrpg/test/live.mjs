@@ -5357,6 +5357,103 @@ async function probes(page) {
    * a fourth that does not, and a night that gives them back. The wand is not consumed, which is
    * the half charges exist for -- a Flask of Oil answers the same question once and is gone.
    */
+  /*
+   * **A blast that reaches its blast, and smoke that lands on the thrower.**  **[BUILT 2026-12-03]**
+   *
+   * These two printed their rules and did not keep them, each for a different reason, and each
+   * reason was one word wide. The Firepot needed the use path to expand an area the way an attack
+   * does; the Smoke Bomb needed a row to be able to say `self`, because `resolveUse` hands over
+   * whoever the player had selected and a bomb at your own feet is the whole item.
+   *
+   * **Tokens on the scene, which this probe is the first of its family to need.** `areaTargets`
+   * reads `getActiveTokens()` and the grid, so an actor with no token is an actor no blast can
+   * find -- and the fallback it takes then is exactly what made the old behaviour look right.
+   */
+  await probe("a firepot burns its whole blast and a smoke bomb only the thrower", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { squaresBetween } = await import("/systems/cardrpg/module/board.mjs");
+      const { hero } = LIVE;
+      const scene = canvas.scene;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const thrower = await clean("Probe Thrower");
+      const aimed = await clean("Probe Aimed At");
+      const beside = await clean("Probe Beside Them");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const step = canvas.grid.size;
+
+      /* One square apart, and the thrower three away -- a blast spares nobody, so standing in
+       * your own fire is a thing this checks rather than a thing it avoids by luck. */
+      const tokens = await scene.createEmbeddedDocuments("Token", [
+        (await aimed.getTokenDocument({ x: 1500, y: 1500 })).toObject(),
+        (await beside.getTokenDocument({ x: 1500 + step, y: 1500 })).toObject(),
+        (await thrower.getTokenDocument({ x: 1500, y: 1500 + step * 3 })).toObject()
+      ]);
+      await wait(400);
+      /* **Found by actor and not by index.** `createEmbeddedDocuments` handed this array back in
+       * a different order on a full run than on a single one, and the two distances below came
+       * out swapped -- the mechanism checks passed throughout, so the only thing order-dependent
+       * here was the probe's own arithmetic about its own setup. */
+      const tok = who => tokens.find(t => t.actor?.id === who.id)?.object;
+      const apart = squaresBetween(tok(aimed), tok(beside));
+      const away = squaresBetween(tok(aimed), tok(thrower));
+
+      const burning = who => (who.system.conditions ?? []).find(c => c.key === "burning");
+      const unseen = who => (who.system.conditions ?? []).some(c => c.key === "invisible");
+      const make = async (who, name) => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+
+      const pot = await make(thrower, "Firepot");
+      await r.resolveUse(thrower, { item: pot, target: aimed });
+      await wait(500);
+      const onAimed = burning(aimed);
+      const caught = `${onAimed ? `${onAimed.value}/${onAimed.duration}` : "none"}`;
+      const alsoBeside = !!burning(beside);
+      const notTheThrower = !burning(thrower);
+      const potGone = !thrower.items.get(pot.id);
+
+      /* And the smoke, thrown with somebody else selected -- which is the case that was wrong. */
+      const bomb = await make(thrower, "Smoke Bomb");
+      await r.resolveUse(thrower, { item: bomb, target: aimed });
+      await wait(500);
+      const throwerHidden = unseen(thrower);
+      const aimedHidden = unseen(aimed);
+
+      for (const t of tokens) await t.delete();
+      await thrower.delete();
+      await aimed.delete();
+      await beside.delete();
+      return [
+        ["the two in the blast are one square apart", apart, 1],
+        ["and the thrower is three away", away, 3],
+        ["the pot burns what it was aimed at", caught, "1/2"],
+        ["and the figure beside them too", alsoBeside, true],
+        ["while three squares away is out of it", notTheThrower, true],
+        ["and the pot is spent", potGone, true],
+        ["the smoke hides whoever threw it", throwerHidden, true],
+        ["and not the figure they had selected", aimedHidden, false]
+      ];
+    });
+  });
+
   await probe("a wand spends three charges a day and a night returns them", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

@@ -61,7 +61,11 @@ export const ITEMS = [
     name: "Smoke Bomb", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 0, value: 40, consumed: true, kind: "Consumable",
     blurb: "A waxed clay ball, heavier than it looks.",
-    verbs: { use: verb(null, { text: "You become Invisible (1)" }) }
+    verbs: { use: verb(null, { text: "You become Invisible (1)" }) },
+    /* **`targets: "self"` and not the default**, because the default is whoever the player had
+     * selected -- and a smoke bomb thrown at your feet is the only thing this item is. */
+    triggers: [{ at: "use",
+      step: { condition: "invisible", duration: 1, targets: "self" } }]
   },
   /* ---- melee, one per speciality the world document names ------------------
    * worldinfo/Firma.md's "Specialization -- Way of Strength" chapter lists fifteen weapon
@@ -599,7 +603,10 @@ export const ITEMS = [
     name: "Firepot", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable", "thrown"],
     weight: 1, value: 45, kind: "Consumable", consumed: true,
     blurb: "Pitch and naphtha in a clay shell. It keeps burning.",
-    verbs: { use: verb(0, { range: 3, area: 1, areaKind: "blast", text: "Burning 1 (2)" }) }
+    verbs: { use: verb(0, { range: 3, area: 1, areaKind: "blast", text: "Burning 1 (2)" }) },
+    /* The area is on the use line above and `resolveUse` expands it, so this row says what the
+     * pot does and the line says how far it goes. A blast spares nobody, allies included. */
+    triggers: [{ at: "use", step: { condition: "burning", intensity: 1, duration: 2 } }]
   },
   {
     name: "Cleansing Draught", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],

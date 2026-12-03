@@ -2386,11 +2386,22 @@ check("the item that answers being attacked",
  */
 check("items whose use lands what it prints",
   content.ITEMS.filter(i => triggersOf(i).some(t => t.at === "use")).map(i => i.name).join(", "),
-  "Flask of Oil, Wand of the Open Guard");
-check("and the two that still cannot",
-  ["Firepot", "Smoke Bomb"]
-    .filter(n => triggersOf(content.ITEMS.find(i => i.name === n)).length).join(", ") || "neither",
-  "neither");
+  "Smoke Bomb, Flask of Oil, Firepot, Wand of the Open Guard");
+/*
+ * **The two that could not, and what each one needed.**  **[FIXED 2026-12-03]** This check used to
+ * name them as the gap: a Firepot is a Blast and the use path had no area, and a Smoke Bomb says
+ * *you* while the path hands over whoever was selected. Both were one word wide -- `targets:
+ * "self"` on the row and `areaTargets` on the path -- so both are now the thing they print.
+ */
+check("the smoke lands on whoever threw it",
+  (content.ITEMS.find(i => i.name === "Smoke Bomb")?.triggers ?? [])
+    .map(t => `${t.step.condition}/${t.step.targets}`).join(" "), "invisible/self");
+check("and the pot reaches its whole blast",
+  (() => {
+    const pot = content.ITEMS.find(i => i.name === "Firepot");
+    const row = (pot?.triggers ?? [])[0];
+    return `${row?.step?.condition}/${pot?.verbs?.use?.area}/${pot?.verbs?.use?.areaKind}`;
+  })(), "burning/1/blast");
 
 /*
  * **A hidden row that carries a payload**, which is the whole reason `powers` folded onto this
@@ -22109,8 +22120,21 @@ check("only a slate in play answers a moment",
   /if \(!slateCounts\(slate\)\) continue;\s+fired \+= await runTriggers\(actor, slate, at, context\);/
     .test(triggerSource) ? "yes" : "no", "yes");
 check("nobody named is the bearer",
-  /for \(const target of targets\.length \? targets : \[actor\]\)/.test(triggerSource) ? "yes" : "no",
-  "yes");
+  /const landOn = step\.targets === "self" \? \[actor\] : \(targets\.length \? targets : \[actor\]\);/
+    .test(triggerSource) ? "yes" : "no", "yes");
+/*
+ * **And `self` is the one value of `targets` a row may mean on its own.**  **[BUILT 2026-12-03]**
+ *
+ * *Targets come from the moment, not from the trigger* is about the eight values that need a
+ * targeting system this runner has not got -- `oneEnemy` is a question somebody has to answer.
+ * `self` is not a question, and a **Smoke Bomb** is the item that proved the field was needed:
+ * *you* become Invisible, while `resolveUse` hands over whatever the player had selected.
+ *
+ * Tested with `===` and not dispatched on, which is the part the pin is for: the other eight
+ * remain the card vocabulary's, and a reader can see that from the one line.
+ */
+check("and only that one value is honoured",
+  (noComments(triggerSource).match(/step\.targets/g) ?? []).length, 1);
 /* The two doors a step already uses, so a trigger's effect is dispatched the way a card's is. */
 check("a step goes through the two doors a card's step uses",
   /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target \}\);/
@@ -22335,8 +22359,21 @@ check("which are the four the attack reads",
   "mod area areaKind ignores");
 /* Using it sets off its triggers BEFORE it is spent, or a consumable's trigger never runs. */
 check("a consumable fires before it is destroyed",
-  /await runTriggers\(actor, item, "use", \{ targets: \[target\] \}\);\s*\n\s*\n\s*if \(item\.system\.consumed\) await item\.delete\(\);/
+  /await runTriggers\(actor, item, "use", \{ targets: caught \}\);\s*\n\s*\n\s*if \(item\.system\.consumed\) await item\.delete\(\);/
     .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **An area on a use line reaches everything in it**, through the attack's own expansion rather
+ * than a second one.  **[BUILT 2026-12-03]** A **Firepot** is *Blast 1 at range 3*, and a row
+ * landing its Burning on the aimed figure alone would under-deliver a printed rule -- which is
+ * exactly why it stayed prose until this line existed.
+ */
+check("a use with an area catches what is in it",
+  /const inArea = areaTargets\(target, spread, \{ aimed: line\.areaKind === "aimed", actor \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* And it falls back to the aimed figure, which is what makes a use work with no scene at all --
+ * `areaTargets` answers null without a canvas, and every probe in the offline suite is that. */
+check("and falls back to the one aimed at",
+  /if \(inArea\?\.length\) caught = inArea;/.test(resolveSource) ? "yes" : "no", "yes");
 
 /*
  * **The standing half stays standing.** `bonus`, `grants` and `aura` are continuously true while
@@ -22401,18 +22438,18 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  * sentence on two slates.
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
-  "Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Mourning Blade, "
-  + "The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, "
-  + "Flask of Oil, Blunt Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, "
-  + "Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, "
-  + "Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, "
-  + "Assassin's Tincture, Black Lotus");
+  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, "
+  + "The Mourning Blade, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, "
+  + "The Questioning Sword, Flask of Oil, Firepot, Blunt Head, Screaming Shaft, Chalked Shaft, "
+  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
+  + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
+  + "Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 check("and what each one is", every.map(t =>
   `${t.at}:${t.give?.name ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
-  "equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
+  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
   + "equip:What the Notches Count equip:Who It Was For hit:cursed hit:tainting equip:Scorch "
-  + "equip:The Long Formula equip:Light Feet equip:The Long Study use:offBalance "
+  + "equip:The Long Formula equip:Light Feet equip:The Long Study use:offBalance use:burning "
   + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "
   + "use:offBalance defend:offBalance "
   + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");

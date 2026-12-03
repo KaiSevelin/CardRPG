@@ -451,9 +451,22 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
 
     const step = trigger.step;
     if (!step?.condition && !step?.verb) continue;
-    /* Nobody named is the bearer: `at: "equip"` and `at: "turnStart"` are about you, and a step
-     * with nobody to aim at would otherwise be a trigger that silently did nothing. */
-    for (const target of targets.length ? targets : [actor]) {
+    /*
+     * Nobody named is the bearer: `at: "equip"` and `at: "turnStart"` are about you, and a step
+     * with nobody to aim at would otherwise be a trigger that silently did nothing.
+     *
+     * **And `targets: "self"` says so out loud**, which is the one value of that field a row can
+     * mean on its own.  **[BUILT 2026-12-03]** The rule above -- *targets come from the moment,
+     * not from the trigger* -- is about the eight values that need a targeting system this runner
+     * has not got: `oneEnemy` is a question somebody has to answer. `self` is not a question. A
+     * **Smoke Bomb** says *you* become Invisible, and `resolveUse` hands over whatever the player
+     * had selected, so without this the smoke went to the enemy.
+     *
+     * Exactly one value, tested with `===` rather than dispatched on, so the next person reading
+     * it can see that `enemiesInRange` on a row is still the card vocabulary's and still ignored.
+     */
+    const landOn = step.targets === "self" ? [actor] : (targets.length ? targets : [actor]);
+    for (const target of landOn) {
       if (step.condition) {
         await resolveCondition(actor, { step, target, creatorId: slate.id });
       } else {

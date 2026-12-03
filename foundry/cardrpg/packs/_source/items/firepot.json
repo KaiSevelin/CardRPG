@@ -31,6 +31,16 @@
         "areaKind": "blast",
         "text": "Burning 1 (2)"
       }
-    }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "condition": "burning",
+          "intensity": 1,
+          "duration": 2
+        }
+      }
+    ]
   }
 }

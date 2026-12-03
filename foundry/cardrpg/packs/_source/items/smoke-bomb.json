@@ -27,6 +27,16 @@
         "value": null,
         "text": "You become Invisible (1)"
       }
-    }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "condition": "invisible",
+          "duration": 1,
+          "targets": "self"
+        }
+      }
+    ]
   }
 }

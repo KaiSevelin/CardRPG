@@ -4945,9 +4945,29 @@ export async function resolveUse(actor, { item, target = actor }) {
     });
   }
 
+  /*
+   * **An area on the use line reaches everything in it**, the same way an attack's does and
+   * through the same function.  **[BUILT 2026-12-03]**
+   *
+   * A **Firepot** is *Blast 1 at range 3*, and a row that landed its Burning on the aimed figure
+   * alone would under-deliver a printed rule -- which is why it stayed prose until this existed.
+   * `areaTargets` is the attack's own expansion: every token within the size, and a **blast
+   * spares nobody**, which is what equipment.md says about this one in particular (*blast hits
+   * everyone in the area, allies included*).
+   *
+   * It answers `null` with no canvas or no token, and then the aimed figure is the whole list --
+   * the same fallback the attack takes, and the reason a use works in a world with no scene.
+   */
+  const spread = Number(line.area || 0);
+  let caught = [target];
+  if (spread) {
+    const inArea = areaTargets(target, spread, { aimed: line.areaKind === "aimed", actor });
+    if (inArea?.length) caught = inArea;
+  }
+
   /* What using it sets off, before it is spent: a consumable that triggers on use and is then
    * deleted would otherwise be a consumable whose trigger never ran. */
-  await runTriggers(actor, item, "use", { targets: [target] });
+  await runTriggers(actor, item, "use", { targets: caught });
 
   if (item.system.consumed) await item.delete();
   return result;
