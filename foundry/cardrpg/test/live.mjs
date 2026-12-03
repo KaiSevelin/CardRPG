@@ -286,6 +286,34 @@ async function arm(page) {
      * Taken once, here, rather than per probe: *the* known state is the state the world arrived
      * in, and a snapshot taken later would freeze whatever the last probe happened to leave.
      */
+    /*
+     * **A click, and then the thing the click was supposed to do.**  **[BUILT 2026-12-03]**
+     *
+     * Twelve places in this suite clicked something inside the page and then slept for a fixed
+     * number of milliseconds -- 200 for a menu, 600 for an ApplicationV2 sheet, 800 for a chat
+     * message. Every one of those is a guess about how busy the browser is, and a full run is
+     * busier than a single probe: three checks about opening a slate sheet failed in one full run
+     * and passed seventeen of seventeen on their own, which is the shape of a guess that was low.
+     *
+     * **A duration is not a consequence.** These two wait for the consequence instead, and they
+     * return as soon as it arrives -- so the common case is *faster* than the sleep it replaces
+     * and the slow case is three seconds rather than a failure.
+     *
+     * `until` answers false rather than throwing, so a probe can say *the sheet never opened* in
+     * its own words instead of reporting whatever the missing thing made it read.
+     */
+    globalThis.LIVE.until = async (test, { tries = 60, gap = 50 } = {}) => {
+      for (let i = 0; i < tries; i++) {
+        try { if (test()) return true; } catch { /* a node that is not drawn yet */ }
+        await new Promise(r => setTimeout(r, gap));
+      }
+      return false;
+    };
+    globalThis.LIVE.clicked = async (el, test, opts) => {
+      el?.click();
+      return globalThis.LIVE.until(test, opts);
+    };
+
     globalThis.LIVE.loadout = hero.items.filter(i => i.type === "item")
       .map(i => ({ id: i.id, equipped: !!i.system.equipped,
         slot: i.system.equippedSlot ?? "" }));
@@ -877,11 +905,44 @@ async function probes(page) {
       return held > 0 && document.querySelectorAll(".cr-card--reserved").length === held;
     }, null, { timeout: 10000 }).catch(() => {});
 
-    /* The NAME, not the reaction button: the whole card is the claim being tested. */
+    /*
+     * The NAME, not the reaction button: the whole card is the claim being tested.
+     *
+     * **And the wait watches the card that was clicked**, by the id its own element carries.
+     * **[FIXED 2026-12-03]** It waited for the hand's upright *count* to reach one more than
+     * before, which is a claim about the whole hand: anything else that moved a card in the same
+     * moment made the condition unreachable, the ten-second wait expired into a swallowed
+     * `.catch`, and the row reported `0` with nothing to say about why. One card, asked by name,
+     * cannot be confused by a second -- and the wait now answers rather than being discarded, so
+     * a failure says *the click never took* in its own row.
+     */
+    /*
+     * **And the card is chosen rather than taken first**, which is the other half of the fault.
+     * **[FIXED 2026-12-03]**
+     *
+     * `uprightCards` counts the hand's cards that are neither reserved **nor dead** -- a Wound or
+     * a Taint in your hand is not a card you can stand up and play. The selector took whichever
+     * reserved card the tray drew first, and once the poison and taint probes upstream started
+     * leaving dead cards in hands, that was sometimes a Taint: the click worked, the card came
+     * upright, and the count could not see it either way. The delta read 0 and the row blamed the
+     * feature.
+     *
+     * So the probe asks the page for a reserved card the count **can** see, and clicks that one.
+     */
     const before = await page.evaluate(() => LIVE.uprightCards(LIVE.hero).length);
-    await page.locator(".cr-card--reserved .cr-card__name").first().click();
-    await page.waitForFunction(n => LIVE.uprightCards(LIVE.hero).length === n + 1, before,
-      { timeout: 10000 }).catch(() => {});
+    const cardId = await page.evaluate(() => {
+      const hand = LIVE.deckOf(LIVE.hero, "actionHand");
+      const held = (hand?.cards?.contents ?? [])
+        .find(c => LIVE.isReserved(c) && !LIVE.isDeadCard(c));
+      return held?.id ?? null;
+    });
+    if (!cardId) return [["a reserved card the count can see", "none", "one"]];
+    const card = page.locator(`.cr-card[data-card-id="${cardId}"]`).first();
+    await card.locator(".cr-card__name").click();
+    const stood = await page.waitForFunction(id => {
+      const held = LIVE.deckOf(LIVE.hero, "actionHand")?.cards?.get(id);
+      return !!held && !LIVE.isReserved(held);
+    }, cardId, { timeout: 10000 }).then(() => true, () => false);
     const after = await page.evaluate(() => LIVE.uprightCards(LIVE.hero).length);
 
     await settle(page);
@@ -889,6 +950,7 @@ async function probes(page) {
       ["an upright row says it is armed", /armed/i.test(armed), true],
       ["and a turned one says it is held", /held/i.test(heldText), true],
       ["a turned hand offers more to click than an upright one", downTargets > upWhenUp, true],
+      ["the card that was clicked came upright", stood, true],
       ["and clicking the card body alone stands it up", after - before, 1]
     ];
   });
@@ -4493,8 +4555,8 @@ async function probes(page) {
       await sheet.render({ force: true });
       await new Promise(r => setTimeout(r, 600));
       const before = game.messages.size;
-      sheet.element.querySelector('[data-action="togglePower"]')?.click();
-      await new Promise(r => setTimeout(r, 800));
+      await LIVE.clicked(sheet.element.querySelector('[data-action="togglePower"]'),
+        () => game.messages.size > before);
       const said = game.messages.contents.slice(before)
         .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
       const awake = names(sword.system.shownTriggers);
@@ -4510,8 +4572,14 @@ async function probes(page) {
       await sheet.render({ force: true });
       await new Promise(r => setTimeout(r, 500));
       const quietBefore = game.messages.size;
-      sheet.element.querySelector('[data-action="togglePower"]')?.click();
-      await new Promise(r => setTimeout(r, 800));
+      /*
+       * **The claim here is that nothing is said, and a duration is the only tool for proving a
+       * silence.** But the row going back to sleep is a positive consequence, so that is waited
+       * for first and the silence is measured after the work rather than during it.
+       */
+      await LIVE.clicked(sheet.element.querySelector('[data-action="togglePower"]'),
+        () => sword.system.triggers[0]?.hidden === true);
+      await new Promise(r => setTimeout(r, 400));
       const quiet = game.messages.size - quietBefore;
       const asleepAgain = asPlayer(() => sword.system.shownTriggers.length);
 
@@ -4595,8 +4663,8 @@ async function probes(page) {
       const add = sheet.element.querySelector('[data-action="addLendCondition"]');
       const pick = sheet.element.querySelector(".cr-lends__add select");
       if (pick) pick.value = "cursed";
-      add?.click();
-      await new Promise(r => setTimeout(r, 600));
+      const rowsBefore = (target.system.triggers ?? []).length;
+      await LIVE.clicked(add, () => (target.system.triggers ?? []).length > rowsBefore);
       const afterCondition = (target.system.triggers ?? [])
         .map(t => `${t.at}:${t.give.name}:${t.give.kind}`);
       /* Only liftable conditions are offered, which is the one-way-door rule said in a dropdown. */
@@ -4606,8 +4674,9 @@ async function probes(page) {
       /* 5. And a row comes off by index. */
       await sheet.render({ force: true });
       await new Promise(r => setTimeout(r, 500));
-      sheet.element.querySelector('[data-action="removeLend"]')?.click();
-      await new Promise(r => setTimeout(r, 600));
+      const rowsHeld = (target.system.triggers ?? []).length;
+      await LIVE.clicked(sheet.element.querySelector('[data-action="removeLend"]'),
+        () => (target.system.triggers ?? []).length < rowsHeld);
       const afterRemove = (target.system.triggers ?? [])
         .map(t => `${t.at}:${t.give.name}:${t.give.kind}`);
 
@@ -5993,8 +6062,8 @@ async function probes(page) {
 
       /* Press the one that claims advantage, as a player would. */
       const plus = states.find(b => b.dataset.mode === "1");
-      plus?.click();
-      await new Promise(r => setTimeout(r, 700));
+      const modeBefore = resolve.readEdge(hero)?.mode ?? 0;
+      await LIVE.clicked(plus, () => (resolve.readEdge(hero)?.mode ?? 0) !== modeBefore);
       const claimed = resolve.readEdge(hero)?.mode ?? 0;
 
       /* And does the resolver draw differently for it. */
@@ -7813,8 +7882,8 @@ async function probes(page) {
       await new Promise(r => setTimeout(r, 600));
       const tab = hero.sheet.element
         ?.querySelector('[data-action="switchTab"][data-tab="features"]');
-      tab?.click();
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.clicked(tab, () => [...(hero.sheet.element?.querySelectorAll("h3") ?? [])]
+        .some(h => /Features/.test(h.textContent)));
 
       const root = hero.sheet.element;
       const heads = [...(root?.querySelectorAll("h3") ?? [])]
@@ -7855,6 +7924,8 @@ async function probes(page) {
       const hugeRow = [...(hero.sheet.element?.querySelectorAll(".cr-slate-row") ?? [])]
         .find(li => li.querySelector(".cr-slate-row__name")?.textContent.trim()
           === "Probe Spell Huge");
+      /* Another claim about nothing happening -- the budget refuses this one -- so a duration is
+       * the right tool again, and this one only has to outlast a notification. */
       hugeRow?.querySelector('[data-action="togglePrepared"]')?.click();
       await new Promise(r => setTimeout(r, 500));
       const huge = !!third.system.prepared;
@@ -7876,12 +7947,13 @@ async function probes(page) {
        * and nothing happened -- which is correct: a menu that has not been opened has not been
        * clicked.
        */
-      row?.querySelector('[data-action="rowMenu"]')?.click();
-      await new Promise(r => setTimeout(r, 200));
+      await LIVE.clicked(row?.querySelector('[data-action="rowMenu"]'),
+        () => !!row?.querySelector('[data-action="editSlate"]'));
       const opener = row?.querySelector('[data-action="editSlate"]');
-      opener?.click();
-      await new Promise(r => setTimeout(r, 600));
-      const slateSheet = made[0].sheet?.rendered ?? false;
+      /* **This is the one that failed a full run and passed alone.** Six hundred milliseconds was
+       * enough for an ApplicationV2 to render on a quiet browser and not on a busy one. */
+      const opened = await LIVE.clicked(opener, () => made[0].sheet?.rendered === true);
+      const slateSheet = (made[0].sheet?.rendered ?? false) && opened;
       const fields = made[0].sheet?.element
         ? [...made[0].sheet.element.querySelectorAll("[name]")].map(i => i.name)
         : [];
@@ -7967,8 +8039,8 @@ async function probes(page) {
       await new Promise(r => setTimeout(r, 600));
       const tab = hero.sheet.element?.querySelector('[data-action="switchTab"][data-tab="deck"]');
       const offered = tab ? "yes" : "no";
-      tab?.click();
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.clicked(tab,
+        () => (hero.sheet.element?.querySelectorAll(".cr-cardlist__row").length ?? 0) > 0);
       const root = hero.sheet.element;
       const rows = root?.querySelectorAll(".cr-cardlist__row").length ?? 0;
       const heads = [...(root?.querySelectorAll("h3") ?? [])].map(h => h.textContent.trim());
@@ -8176,6 +8248,28 @@ async function probes(page) {
           > LIVE.beastSaid,
       null, { timeout: 5000 }).catch(() => {});
     }
+    /*
+     * **This probe is the one in its family still undiagnosed.**  **[OPEN 2026-12-03]**
+     *
+     * It failed three rows in one full run and passed five of five alone, twice. Everything that
+     * can be hardened has been: the creature is named, the target is placed and waited for, the
+     * baseline is this probe's own, and the click is retried four times over twenty seconds. A
+     * failure after all that is not a race in the clicking -- so the two rows below record **which
+     * half** broke, because the next failure is the only thing that can tell them apart: a monster
+     * with no target refuses silently, and a monster with a target that still says nothing is a
+     * different fault entirely.
+     */
+    const state = await page.evaluate(() => ({
+      answered: [...game.messages].filter(m => m.speaker?.actor === LIVE.beast.id).length
+        > LIVE.beastSaid,
+      targets: game.user.targets.size
+    }));
+
+    await page.evaluate(s => {
+      globalThis.LIVE.lastTargets = s.targets;
+      globalThis.LIVE.lastAnswered = s.answered;
+    }, state);
+
     const rows = await page.evaluate(async () => {
       const { hero } = LIVE;
       const said = [...game.messages].reverse()
@@ -8189,6 +8283,8 @@ async function probes(page) {
       return [
         /* A Miss is a real outcome, so what is asserted is that the attack RESOLVED: a fate card
          * was drawn against a target, and the card says which weapon swung. */
+        ["the monster still had its target", LIVE.lastTargets, 1],
+        ["and answered the click", LIVE.lastAnswered, true],
         ["the monster's attack resolves", /Fate/.test(said), true],
         /*
          * **Asked of the creature's own gear** rather than a hand-written list of weapon names.
