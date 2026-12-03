@@ -3740,10 +3740,37 @@ export function alliesOf(actor, { within = null } = {}) {
  * `everyAlly` has no reach at all, which is `null` rather than a large number: a party split across
  * a building is still a party.
  */
+const inRange = step => step.range ?? step.area ?? 1;
 const ALLY_REACH = {
   everyAlly: () => null,
   adjacentAllies: () => 1,
-  alliesInRange: step => step.range ?? step.area ?? 1
+  alliesInRange: inRange
+};
+
+/**
+ * **Which side an aura faces, and how far it carries.**  **[BUILT 2026-12-03]**
+ *
+ * This is the `{ side, reach }` pair `aurasReaching`'s own note asked for by name, and it arrives
+ * for the reason that note set: **content asked.** *The Wolf Peak Censer* is an aura pointed at
+ * the people standing next to you rather than at the people standing with you, and until it was
+ * written there was nothing on the far side of the branch.
+ *
+ * **The reach halves are the step table's own functions**, not copies of them: an aura within 2
+ * and a step within 2 measure the same thing, and the day that arithmetic changes it should change
+ * once. What an aura adds is the side, which a step does not need because a step is aimed by
+ * whoever played it.
+ *
+ * **Three keys and not nine.** `everyAlly` is absent on its own stated grounds -- its reach is
+ * `null`, *a party split across a building is still a party*, and a thing with no radius is a
+ * grant rather than an aura. The five that **pick** somebody (`self`, `oneAlly`, `oneEnemy` and
+ * the two single-target shapes) are absent because an aura picks nobody. `everyone` is absent
+ * because nothing asks for it yet, which is the same rule that kept this whole table out of the
+ * file until today.
+ */
+const AURA_REACH = {
+  adjacentAllies: { side: "ally", reach: ALLY_REACH.adjacentAllies },
+  alliesInRange: { side: "ally", reach: inRange },
+  enemiesInRange: { side: "enemy", reach: inRange }
 };
 
 /** Which allies a step covers. Nobody, for a step that names no allies. */
@@ -3804,15 +3831,21 @@ export function aurasReaching(actor) {
   for (const token of canvas.tokens?.placeables ?? []) {
     const emitter = token.actor;
     if (!emitter || emitter.id === actor.id) continue;
-    if (emitter.type !== actor.type) continue;
     if ((emitter.system?.health?.value ?? 1) <= 0) continue;
+    /* **Sides are kinds**, which is the game's own line and the one `alliesOf` draws from the
+     * other side. Asked per aura rather than per figure now: whether a standard reaches you
+     * depends on which way it points, so the test cannot be made before reading the row. */
+    const sameSide = emitter.type === actor.type;
     for (const slate of emitter.items ?? []) {
       const aura = slate.system?.aura;
       if (!aura?.condition || !(aura.condition in CARDRPG.conditions)) continue;
       /* The one rule about which slates count, unchanged: a feature is simply true, an item has to
        * be equipped, a spell does its work when cast. An unequipped standard rallies nobody. */
       if (!slateCounts(slate)) continue;
-      const reach = ALLY_REACH[aura.targets]?.(aura);
+      const rule = AURA_REACH[aura.targets];
+      if (!rule) continue;
+      if (rule.side === "ally" ? !sameSide : sameSide) continue;
+      const reach = rule.reach(aura);
       if (reach === null || reach === undefined) continue;
       /* Chebyshev, through the one measure in this game. An unplaced figure is left out rather than
        * guessed at, which is `alliesOf`'s rule and for its reason: an unplaced fight has no

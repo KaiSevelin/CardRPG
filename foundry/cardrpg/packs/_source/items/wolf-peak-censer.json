@@ -1,0 +1,26 @@
+{
+  "_id": "TtlAINGBtFutdUQA",
+  "_key": "!items!TtlAINGBtFutdUQA",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Wolf Peak Censer",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/wolf-peak-censer.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 2,
+    "value": 800,
+    "blurb": "Pierced iron on a short chain, and the coals in it have never gone out.",
+    "aura": {
+      "condition": "slowed",
+      "targets": "enemiesInRange",
+      "range": 1
+    },
+    "group": "wonder",
+    "text": "Every enemy within 1 is Slowed while you hold it."
+  }
+}

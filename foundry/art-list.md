@@ -1,6 +1,6 @@
 # Art list
 
-**855 pieces**, of which **790** are drawn and **65** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**856 pieces**, of which **790** are drawn and **66** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 844 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 845 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,7 +907,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**170 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**171 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1080,6 +1080,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Whetstone of the Last Edge** | Wonder · It takes something back out of a blade that has given everything. · One Spent card returns to your discard. | `items/whetstone-of-the-last-edge.webp` |
 | ✓ | **Whistling Shaft** | Ammunition · Bow. The target is Compelled (1) -- at you. · Whoever it passes becomes very interested in who sent it. | `items/whistling-shaft.webp` |
 | ✓ | **Winter Cloak** | Wonder · The hem is always a little frozen, in any season. · Everything adjacent to you is Slowed (1). | `items/winter-cloak.webp` |
+|   | **Wolf Peak Censer** | Wonder · Every enemy within 1 is Slowed while you hold it. · Pierced iron on a short chain, and the coals in it have never gone out. | `items/wolf-peak-censer.webp` |
 | ✓ | **Wooden Shield** | Shield · Banded oak, scarred across the face. | `items/wooden-shield.webp` |
 
 **4 more items are on this shelf and are not commissions.** Each is a cursed forgery of one honest item, and being impossible to tell from it is the whole of what it is: the picture it wears is that item's picture, and it is not drawn twice. `COUNTERFEIT` in `module/content.mjs` is where the pairing is declared.

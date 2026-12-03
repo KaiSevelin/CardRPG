@@ -426,6 +426,30 @@ export const ITEMS = [
     ]
   },
 
+  {
+    /*
+     * **Wolf Peak is a monastery blasted into a live volcano**, held against the Horde partly by
+     * *plumes of smoke that keep them from coming at it out of the air* (worldinfo). Its
+     * priesthood of The Fire are tattooed, speak Perga, and are rarely met outside the enclave --
+     * so a censer of theirs in somebody else's hands is already a story.
+     *
+     * **It is the first aura in the game that faces the other way.** The *Company Standard*
+     * rallies the people standing with you; this one slows the people standing next to you, and
+     * the engine had no far side to that branch until this asked for one.
+     *
+     * **A hand and a square, which is the whole price.** It costs a hand like the standard does,
+     * and its reach is **1** -- so wearing it means being adjacent to the people it is working
+     * on, which is the most dangerous place on the board. Slowed halves Move and does no damage
+     * (conditions.md): this is control, and an aura that dealt damage every round to everything
+     * beside you would be a different and much larger item.
+     */
+    name: "Wolf Peak Censer", slot: "hands", hands: 1, weight: 2, value: 800,
+    kind: "Wonder", group: "wonder",
+    blurb: "Pierced iron on a short chain, and the coals in it have never gone out.",
+    text: "Every enemy within 1 is Slowed while you hold it.",
+    aura: { condition: "slowed", targets: "enemiesInRange", range: 1 }
+  },
+
   /* ---- six places in the lore that had no object ---------------------------
    * **The catalogue named two proper nouns out of some seventy.** *Saag et Haar* had a sword and
    * *Sessyfyn* had a tear, and every other enclave, god and cult in `worldinfo/Firma.md` was

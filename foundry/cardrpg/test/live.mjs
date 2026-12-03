@@ -5545,6 +5545,106 @@ async function probes(page) {
    * Three of them charge a **cost** on a counter, so the second firing in the same fight must do
    * nothing -- which is the half a source pin cannot show.
    */
+  /*
+   * **Both kinds of aura, from one pair of hands.**  **[BUILT 2026-12-03]**
+   *
+   * The engine had one side of this branch: every aura reached its emitter's **own kind**, and the
+   * far half was deliberately unwritten because no content asked for it. The *Wolf Peak Censer*
+   * asks, so the test is the one a one-sided implementation would fail in exactly one direction --
+   * the standard must still rally the friend and not the enemy, and the censer must slow the enemy
+   * and not the friend.
+   *
+   * Tokens on the scene, because an aura is geometry: `aurasReaching` reads `squaresBetween` and
+   * an unplaced figure is left out rather than guessed at.
+   */
+  await probe("a censer slows the enemy beside it while a standard rallies the friend", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+      const scene = canvas.scene;
+
+      const clean = async (from, name) => {
+        const data = {
+          ...from.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...from.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        await new Promise(res => setTimeout(res, 200));
+        return made;
+      };
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!beast) return { missing: "no npc in the world" };
+      const bearer = await clean(hero, "Probe Censer Bearer");
+      const friend = await clean(hero, "Probe Friend");
+      const enemy = await clean(beast, "Probe Enemy");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const step = canvas.grid.size;
+
+      const tokens = await scene.createEmbeddedDocuments("Token", [
+        (await bearer.getTokenDocument({ x: 1500, y: 1500 })).toObject(),
+        (await friend.getTokenDocument({ x: 1500 + step, y: 1500 })).toObject(),
+        (await enemy.getTokenDocument({ x: 1500 - step, y: 1500 })).toObject()
+      ]);
+      await wait(500);
+
+      const make = async (name, slot) => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        const [made] = await bearer.createEmbeddedDocuments("Item",
+          [slateData({ ...def }, "item")]);
+        await made.update({ "system.equipped": true, "system.equippedTo": slot });
+        return made;
+      };
+      const censer = await make("Wolf Peak Censer", "hands");
+      const standard = await make("Company Standard", "hands");
+      await wait(400);
+
+      /* What each aura says it reaches, asked of the engine's own reader. */
+      const reach = who => r.aurasReaching(who).map(a => `${a.slate.name}:${a.aura.condition}`)
+        .sort().join(" ") || "nothing";
+      const atFriend = reach(friend);
+      const atEnemy = reach(enemy);
+      const atBearer = reach(bearer);
+
+      /* And what actually lands, through the pass the turn hook runs. */
+      await r.imposeAuras(friend);
+      await r.imposeAuras(enemy);
+      await wait(400);
+      const on = who => (who.system.conditions ?? []).map(c => c.key).sort().join(" ") || "none";
+      const friendHas = on(friend);
+      const enemyHas = on(enemy);
+      /*
+       * The bonus the standard carries rides on the condition instance, and the censer's carries
+       * none -- read as a **value** and not as the field, because `bonus` is a sub-field of every
+       * condition instance and so always reads back as an object. `collectBonuses` skips one with
+       * no value at the other end, which is the same reading made here.
+       */
+      const enemyBonus = (enemy.system.conditions ?? [])
+        .find(c => c.key === "slowed")?.bonus?.value ?? null;
+      const friendBonus = (friend.system.conditions ?? [])
+        .find(c => c.key === "rallied")?.bonus?.value ?? null;
+
+      for (const t of tokens) await t.delete();
+      await bearer.delete();
+      await friend.delete();
+      await enemy.delete();
+      void censer;
+      void standard;
+      return [
+        ["the friend is reached by the standard alone", atFriend, "Company Standard:rallied"],
+        ["the enemy by the censer alone", atEnemy, "Wolf Peak Censer:slowed"],
+        ["and the bearer by neither", atBearer, "nothing"],
+        ["the friend is rallied and not slowed", friendHas, "rallied"],
+        ["the enemy is slowed and not rallied", enemyHas, "slowed"],
+        ["and the censer's condition carries no bonus", enemyBonus, null],
+        ["while the standard's carries its defend", friendBonus, 1]
+      ];
+    });
+  });
+
   await probe("six items out of the lore, each answering its own moment", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
@@ -6052,7 +6152,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 74],
+        ["items off the shelf that kept their printed rule", withText.length, 75],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

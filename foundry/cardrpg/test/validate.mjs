@@ -1249,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 174);
+check("player items written", content.ITEMS.length, 175);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1428,7 +1428,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 46: "Forty-six", 74: "Seventy-four" };
+const WORDS = { 46: "Forty-six", 75: "Seventy-five" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -5953,7 +5953,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 204);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 205);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9730,7 +9730,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 844);
+check("pieces of content that take art", artable.length, 845);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10286,7 +10286,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 855);
+  + backs.filter(([k]) => backOfLive(k)).length, 856);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10307,7 +10307,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 855);
+check("art paths the game would hand Foundry", artable.length + backs.length, 856);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10630,7 +10630,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 844);
+check("briefs the check actually read", briefs.length, 845);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13415,7 +13415,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 844);
+check("file paths in the brief", rows.length, 845);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14322,7 +14322,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:79");
+  "The Borrowed Body:80");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14518,7 +14518,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:211 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:212 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14562,7 +14562,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 543);
+check("documents the stamp sweep read", everyPackDoc.length, 544);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14742,14 +14742,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 989);
+check("documents the text sweep read", storedDocs.length, 990);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:87");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:88");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14837,7 +14837,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 543);
+  planned.reduce((n, p) => n + p.docs.length, 0), 544);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14871,7 +14871,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 989);
+check("ids the rule actually read", everyId.size, 990);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21584,13 +21584,38 @@ check("and the resolver no longer refreshes one by hand",
 /* The pass itself: four conditions on an emitter, and each of them is a rule stated elsewhere. */
 check("an aura counts by the one rule about which slates count",
   /if \(!slateCounts\(slate\)\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
-check("and it reads its reach out of the table the steps read",
-  /const reach = ALLY_REACH\[aura\.targets\]\?\.\(aura\);/.test(resolveSource) ? "yes" : "no", "yes");
-check("and it keeps no reach table of its own",
-  /AURA_(SIDES|REACH)/.test(resolveSource) ? "it does" : "it does not", "it does not");
-/* Sides are kinds, which is the game's own line and the one `alliesOf` draws from the other side. */
-check("and an aura reaches its own kind",
-  /if \(emitter\.type !== actor\.type\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **It has a table of its own now, and that was the condition for having one.**
+ * **[BUILT 2026-12-03]**
+ *
+ * This pair of checks used to read *reads its reach out of the table the steps read* and *keeps no
+ * reach table of its own*, and the second was in the zero-hit ledger: a branch nothing reached was
+ * a branch this project refused to ship, and every aura in the game faced its own side.
+ *
+ * **Content asked**, which is exactly the condition `aurasReaching`'s own note set for widening
+ * it: *when content does ask, this becomes the {side, reach} pair that `ALLY_REACH` is half of
+ * already.* The Wolf Peak Censer is an aura pointed at the people standing next to you.
+ *
+ * **The reach halves are still the step table's functions** rather than copies, which is what the
+ * retired pin was protecting and is worth keeping: an aura within 2 and a step within 2 measure
+ * the same thing, and the arithmetic has one printer.
+ */
+check("an aura reads its reach out of the pair",
+  /const rule = AURA_REACH\[aura\.targets\];/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the ally halves are the step table's own functions",
+  /adjacentAllies: \{ side: "ally", reach: ALLY_REACH\.adjacentAllies \}/.test(resolveSource)
+    ? "yes" : "no", "yes");
+check("and both tables measure a range with one function",
+  (resolveSource.match(/reach: inRange/g) ?? []).length
+    + (resolveSource.match(/alliesInRange: inRange/g) ?? []).length, 3);
+/*
+ * Sides are kinds, which is the game's own line and the one `alliesOf` draws from the other side.
+ * **Asked per aura rather than per figure**, because whether a standard reaches you depends on
+ * which way it points -- so the test cannot be made before the row is read.
+ */
+check("and an aura reaches the side it faces",
+  /if \(rule\.side === "ally" \? !sameSide : sameSide\) continue;/.test(resolveSource)
+    ? "yes" : "no", "yes");
 /* A man face down is not leading anybody, and `downedConditions` already owns this test. */
 check("and a figure that is down emits nothing",
   /if \(\(emitter\.system\?\.health\?\.value \?\? 1\) <= 0\) continue;/.test(resolveSource)
@@ -21628,7 +21653,8 @@ check("and neither thing that renews a condition watches one",
 /* The content, held to what the engine can actually read. */
 const auraItems = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS]
   .filter(i => i.aura);
-check("items carrying an aura", auraItems.map(i => i.name).join(", "), "Company Standard");
+check("items carrying an aura", auraItems.map(i => i.name).join(", "),
+  "Wolf Peak Censer, Company Standard");
 check("auras naming a condition the config has not got",
   auraItems.filter(i => !CARDRPG.conditions[i.aura.condition]).map(i => i.name).join(", ")
     || "none", "none");
@@ -21642,8 +21668,19 @@ const reachKeys = new Set([...reachBlock.slice(0, reachBlock.indexOf("};"))
   .matchAll(/^\s{2}(\w+):/gm)].map(m => m[1]));
 check("the reach table's keys", [...reachKeys].join(" "),
   "everyAlly adjacentAllies alliesInRange");
+/*
+ * **And the aura pair's keys, which are three of the nine and each absence is a reason.**
+ * `everyAlly` has no radius and a thing with no radius is a grant; the five that **pick** somebody
+ * cannot be an aura, which picks nobody; and `everyone` is absent because nothing asks for it --
+ * the same rule that kept the enemy half out until something did.
+ */
+const auraBlock = resolveSource.slice(resolveSource.indexOf("const AURA_REACH = {"));
+const auraKeys = new Set([...auraBlock.slice(0, auraBlock.indexOf("};"))
+  .matchAll(/^\s{2}(\w+):/gm)].map(m => m[1]));
+check("the aura pair's keys", [...auraKeys].join(" "),
+  "adjacentAllies alliesInRange enemiesInRange");
 check("auras naming a reach the table has not got",
-  auraItems.filter(i => !reachKeys.has(i.aura.targets)).map(i => i.name).join(", ")
+  auraItems.filter(i => !auraKeys.has(i.aura.targets)).map(i => i.name).join(", ")
     || "none", "none");
 /*
  * And `everyAlly` is in that table without being an aura shape: its reach is `null` for its own
@@ -21658,13 +21695,26 @@ check("auras granting a verb the config has not got",
   auraItems.filter(i => i.aura.bonus?.verb && !CARDRPG.verbs[i.aura.bonus.verb])
     .map(i => i.name).join(", ") || "none", "none");
 /*
- * **What the one of them costs is a hand**, which is the whole price and a real one: the hands slot
- * is two deep, so a standard means no two-handed weapon and no shield beside a sword. It is not
- * magic and it is not expensive, because leadership is not a school.
+ * **What each of them costs is a hand**, which is the whole price and a real one: the hands slot is
+ * two deep, so either means no two-handed weapon and no shield beside a sword. The standard is not
+ * magic and not expensive, because leadership is not a school; the censer is both, because holding
+ * a live coal fire at arm's length among the enemy is.
  */
-check("and what the standard costs",
-  auraItems.map(i => `${i.slot} ${i.hands}h, ${i.value}g, no group: ${!i.group}`).join(" | "),
-  "hands 1h, 40g, no group: true");
+check("and what each of them costs",
+  auraItems.map(i => `${i.slot} ${i.hands}h, ${i.value}g`).join(" | "),
+  "hands 1h, 800g | hands 1h, 40g");
+/*
+ * **The standard carries no bonus group and the censer carries one**, and the difference is not
+ * inconsistency. A group is two things in this catalogue: the cap a bonus falls under, and the
+ * mark that makes a thing **findable** loot (§10.3 reads exactly `group && value > 0`). The
+ * standard grants a bonus and needs no cap for it -- *two standards do not stack* is said by the
+ * condition's own key, below -- and it is shop gear rather than treasure. The censer grants no
+ * bonus at all, so there is nothing for a cap to bite on, and it is an 800-gold wonder that ought
+ * to turn up in a hoard.
+ */
+check("groups on the aura items",
+  auraItems.map(i => `${i.name}:${i.group || "none"}`).join(" "),
+  "Wolf Peak Censer:wonder Company Standard:none");
 /* No bonus group, because the cap is the condition's own key: two standards do not stack and
  * core-rules 5 is what says so, without this entry having to. */
 check("and two of them cap each other by the condition's key",
@@ -26244,7 +26294,6 @@ const absentGreps = [
    * the same entry under its own name, two screens down. */
   String.raw`and it does not reach back for the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`and it is no longer measured off the screen :: querySelectorAll\("\.cr-hud__decks--left \.cr-pile"\)\.length`,
-  String.raw`and it keeps no reach table of its own :: AURA_(SIDES|REACH)`,
   String.raw`and it no longer counts the payable cards itself :: const payable = \(hand\?\.cards\.contents \?\? \[\]\)`,
   String.raw`and it reads the rule rather than naming the timings :: case "(outOfCombat|beforeFight)"`,
   String.raw`and its rule went with it :: cr-edge__note`,
@@ -26406,7 +26455,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 119);
+check("negatives in the ledger", absentGreps.split(" | ").length, 118);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

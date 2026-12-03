@@ -768,6 +768,7 @@ declining to use.
 
 | Item | Slot | kg | Value | Line |
 |---|---|---|---|---|
+| **Wolf Peak Censer** | 1 hand | 2 | 800 g | Every enemy **within 1** is **Slowed** while you hold it. |
 | **Surgeon's Pin** | Neck | 0 | 900 g | **Drain:** remove one **Wound** from an ally. *Recharge: long rest.* |
 | **Mantle of the Unburdened** | Cloak | 1 | 900 g | You are never **Burdened** or **Overloaded**, whatever you carry. |
 | **Ring of the Ox** | Fingers | 0 | 900 g | While worn, you are **Strong**. |
@@ -777,6 +778,18 @@ declining to use.
 | **Pact Iron** | Fingers | 0 | 1600 g | **Drain:** one **Taint** card is set aside for the rest of the fight. *Recharge: long rest.* |
 | **Staff of the Spoken Word** | 2 hands | 4 | 1800 g | While held: **Scorch** is in your book, unprepared, and **The Long Formula** is in your action deck. |
 | **Sword of the Crowned** | 1 hand | 3 | 2000 g | Strike 4 · equip it and the **Crown of the Quiet Mind** is on your head, displacing whatever was there. |
+
+**The Wolf Peak Censer is the first aura in the game that faces the other way.** The *Company
+Standard* (§7) rallies the people standing with you; this slows the people standing next to you, and
+the engine had no far side to that branch until this asked for one.
+
+Both of them cost **a hand**, which is the whole price and a real one — the hands slot is two
+deep, so either means no two-handed weapon and no shield beside a sword. The censer's reach is
+**1**, so holding it means standing where the people it works on are standing, which is the most
+dangerous square on the board. Slowed halves Move and does no damage
+([conditions.md](conditions.md)): this is control, and an aura that dealt damage every round to
+everything beside you would be a different and much larger item. Wolf Peak holds a volcano against
+the Horde partly on smoke, and this is a hand's worth of that.
 
 **Four of these lend you something rather than doing something**, which is the newest shape in the
 chapter and the one worth reading twice. A Drain is *an item acts*; a lend is *you are briefly
@@ -1007,7 +1020,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 174 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 175 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1040,7 +1053,7 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 | **Easy** | none — consumables only | 46 |
 | **Moderate** | **minor**, 50–150 g | 22 |
 | **Hard** | **lesser**, 300–700 g | 34 |
-| **Deadly** | **greater**, 800–2000 g | 18 |
+| **Deadly** | **greater**, 800–2000 g | 19 |
 | *(no band)* | **relic** | 9 |
 
 > **A relic is found by a story and identified by a story.** §11.2 already refuses to let a check
@@ -1062,7 +1075,7 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Seventy-four permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
+**Seventy-five permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
 cursed, less the 3 unpriced playtest pieces — and they are not spread evenly across the places a
 character can put them:
 
@@ -1070,7 +1083,7 @@ character can put them:
 |---|---|---|
 | **Pack** | 15 | as many as you can carry |
 | **Fingers** | 12 | **1** |
-| **Hands** | 14 | 2, and a weapon wants one |
+| **Hands** | 15 | 2, and a weapon wants one |
 | **Neck** | 10 | **1** |
 | **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 7 / 3 / 2 | **1** each |
 
@@ -1095,9 +1108,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 7 of the 74 findable permanent magic items | **1 in 9** |
+| **Cursed** | 7 of the 75 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 15 of 174 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 15 of 175 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest
