@@ -1,6 +1,6 @@
 # Art list
 
-**866 pieces**, of which **790** are drawn and **76** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**868 pieces**, of which **790** are drawn and **78** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 855 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 857 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -928,7 +928,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**173 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**175 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -956,6 +956,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Caltrops** | Consumable · A handful of iron, however it lands. | `items/caltrops.webp` |
 | ✓ | **Chalked Shaft** | Ammunition · Bow or crossbow. The target is Marked (1). No save. · It leaves a smear that everyone can see and nobody can wipe off. | `items/chalked-shaft.webp` |
 |   | **Chitin Gorget** | Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells fa... | `items/chitin-gorget.webp` |
+|   | **Choke Jar** | Consumable · Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. | `items/choke-jar.webp` |
 |   | **Clay Sump** | Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it ... | `items/clay-sump.webp` |
 | ✓ | **Cleansing Draught** | Consumable · A temple brews it and does not sell it gladly. | `items/cleansing-draught.webp` |
 | ✓ | **Climbing Rope** | Tool · Fifty feet of hemp. Nobody falls alone. | `items/climbing-rope.webp` |
@@ -1069,6 +1070,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Spear** | Weapon · The cheapest thing that keeps a man at arm's length. | `items/spear.webp` |
 | ✓ | **Staff of Healing** | Implement · Pale wood, warm to the touch. | `items/staff-of-healing.webp` |
 |   | **Staff of the Spoken Word** | Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, an... | `items/staff-of-the-spoken-word.webp` |
+|   | **Striker Pot** | Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. | `items/striker-pot.webp` |
 | ✓ | **Surgeon's Pin** | Wonder · Silver, and it has closed worse than this. · Remove one Wound from an ally. | `items/surgeons-pin.webp` |
 | ✓ | **Surveyor's Chain** | Wonder · In a challenge, your first Progress each scene is free. · Sixty-six feet of brass links that measure what matters rather than what is there. | `items/surveyors-chain.webp` |
 |   | **Sword of the Closed Hand** | Wonder · The wrapping is somebody else's hand, and it has been there a long time. | `items/sword-of-the-closed-hand.webp` |

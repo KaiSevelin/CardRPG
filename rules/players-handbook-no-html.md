@@ -2469,6 +2469,8 @@ what you will ever carry.
 | **Firepot** | belt (1h) | 1 | 45 | Use 0 (Burning 1 (2)) | Pitch and naphtha in a clay shell. It keeps burning. |
 | **Cleansing Draught** | belt (1h) | 0 | 150 | Use 1 (remove 1 Taint that is not bound) | A temple brews it and does not sell it gladly. |
 | **Caltrops** | pack | 2 | 12 | Use 0 (the area is difficult ground for the fight) | A handful of iron, however it lands. |
+| **Striker Pot** | belt (1h) | 1 | 55 | Use 0 (set it down; the first one in sets it off) | Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. |
+| **Choke Jar** | belt (1h) | 1 | 70 | Use 0 (set it down; the gas stays where it falls) | Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. |
 
 ### Stations
 

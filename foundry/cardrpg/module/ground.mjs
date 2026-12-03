@@ -213,6 +213,53 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
 }
 
 /**
+ * **What a step means to a square, in one place.**  **[SHARED 2026-12-03]**
+ *
+ * `layGround` takes a zone's own vocabulary -- an origin, a radius, the round it lasts through.
+ * A **step** says it differently: a `duration` in rounds, an `area`, and a `condition` that the
+ * square is to carry. Translating between the two lived in the tray, privately, which was right
+ * while a card was the only thing that could make ground.
+ *
+ * An **item** can now, so the translation is here and the tray calls it: the Caltrops have printed
+ * *the area is difficult ground for the fight* since they were written and nothing in the engine
+ * did it, and a trap you set out of your belt is the same shape. Two callers of one function rather
+ * than a second copy of six lines of arithmetic -- which is the defect this project keeps finding
+ * in itself, not a style preference.
+ *
+ * **The condition goes on the SQUARE and not on anybody.** That is what makes this a placement:
+ * a jar of gas poisons whoever walks in, and it must not poison the hand that set it down.
+ *
+ * Returns the region when the shape could be placed, and `null` when it is one of the three a
+ * person has to draw -- in which case the caller's chat line says so, which is what the tray has
+ * always done.
+ */
+export async function layStepGround(actor, step, { by = "" } = {}) {
+  const token = actor?.getActiveTokens?.()[0] ?? null;
+  const scene = token?.scene ?? canvas?.scene ?? null;
+  const g = step?.ground ?? {};
+  const round = game.combat?.round ?? null;
+  const until = Number.isInteger(step?.duration) && Number.isInteger(round)
+    ? round + step.duration - 1
+    : null;
+  const named = (g.effects ?? [])
+    .map(key => game.i18n.localize(CARDRPG.groundEffects[key] ?? key)).join(", ");
+  const region = await layGround(scene, {
+    shape: g.shape,
+    effects: g.effects,
+    damage: g.damage ?? null,
+    once: g.once,
+    condition: step?.condition ?? "",
+    intensity: step?.intensity ?? null,
+    origin: token?.center ?? null,
+    radius: Math.max(1, step?.area ?? 1),
+    until,
+    by: by || actor?.name || "",
+    name: `${named || g.shape} (${by || actor?.name || ""})`
+  });
+  return { region, named, until };
+}
+
+/**
  * **The properties a GM has ticked on a region they drew themselves.**
  *
  * Written straight onto the document as the box is ticked rather than on a form submit: the

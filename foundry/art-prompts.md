@@ -1,6 +1,6 @@
 # Art prompts
 
-**866 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**868 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 855 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 857 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9383,7 +9383,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 
 ## Items
 
-**173 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**175 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -9767,6 +9767,18 @@ SUBJECT. "Chitin Gorget" — Wonder · When somebody attacks you, their weapon l
 Draw hung on a cord and drawn hanging, turned off square.
 
 MADE OF. 650gp -- gold, gilt and gems.
+```
+
+### Choke Jar
+
+File: `items/choke-jar.webp`
+
+```text
+SUBJECT. "Choke Jar" — Consumable · Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 70gp -- green glass, cork and sealing wax.
 ```
 
 ### Clay Sump
@@ -11123,6 +11135,18 @@ SUBJECT. "Staff of the Spoken Word" — Wonder · While held: Scorch is in your 
 Draw held, or just set down, the grip polished by gripping.
 
 MADE OF. 1800gp -- gold, gilt and gems.
+```
+
+### Striker Pot
+
+File: `items/striker-pot.webp`
+
+```text
+SUBJECT. "Striker Pot" — Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 55gp -- green glass, cork and sealing wax.
 ```
 
 ### Surgeon's Pin
@@ -13367,7 +13391,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**354 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**356 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13375,13 +13399,13 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
+| **8** | 3 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/choke-jar` `items/cleansing-draught` `items/firepot` `items/flask-of-ink` …+3 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **8** | 2 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
-| **6** | 2 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/cleansing-draught` `items/firepot` `items/flask-of-ink` `items/flask-of-oil` …+1 |
 | **5** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/lantern` `items/repair-kit` `items/the-purples-alembic` |
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |

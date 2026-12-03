@@ -24,6 +24,21 @@
         "area": 2,
         "text": "the area is difficult ground for the fight"
       }
-    }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "ground": {
+            "shape": "adjacent",
+            "effects": [
+              "difficult"
+            ]
+          },
+          "area": 2,
+          "text": "The ground around you is difficult for the rest of the fight."
+        }
+      }
+    ]
   }
 }

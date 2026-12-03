@@ -60,7 +60,8 @@ import {
  * public knowledge anyway -- so the HUD flips it through the same function the turn hook does. */
 import { revealIntent, turnOf, turnKey } from "./combat.mjs";
 import { isSole } from "./monsters.mjs";
-import { layGround, groundChips } from "./ground.mjs";
+import { layGround, groundChips, layStepGround
+} from "./ground.mjs";
 import { showReach, clearReach, squaresBetween } from "./board.mjs";
 import {
   readCall, setCall, clearCall, describeCall, cardAnswers, bestTool, helpOptions,
@@ -4676,28 +4677,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * rather than counts, so nothing has to tick it and nothing can forget to.
    */
   async #layGround(step) {
-    const token = this.actor.getActiveTokens?.()[0] ?? null;
-    const scene = token?.scene ?? canvas?.scene ?? null;
+    /*
+     * **The arithmetic moved to the ground layer, which owns it.**  **[SHARED 2026-12-03]** An
+     * item can make ground now -- the Caltrops always said they did -- and a second copy of the
+     * step-to-zone translation is the defect this project keeps finding in itself. What stayed
+     * here is the sentence the table reads, because a card announces itself in the tray's voice.
+     */
     const g = step.ground ?? {};
-    const round = game.combat?.round ?? null;
-    const until = Number.isInteger(step.duration) && Number.isInteger(round)
-      ? round + step.duration - 1
-      : null;
-    const named = (g.effects ?? [])
-      .map(key => game.i18n.localize(CARDRPG.groundEffects[key] ?? key)).join(", ");
-
-    const region = await layGround(scene, {
-      shape: g.shape,
-      effects: g.effects,
-      damage: g.damage ?? null,
-      condition: step.condition ?? "",
-      intensity: step.intensity ?? null,
-      origin: token?.center ?? null,
-      radius: Math.max(1, step.area ?? 1),
-      until,
-      by: this.actor.name,
-      name: `${named || g.shape} (${this.actor.name})`
-    });
+    const { region, named, until } = await layStepGround(this.actor, step);
 
     const lasts = until === null ? "until the fight ends" : `through round ${until}`;
     await ChatMessage.create({

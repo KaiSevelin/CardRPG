@@ -5615,8 +5615,26 @@ export async function springTraps(actor, point) {
     const clear = outcome === "critical" || outcome === "success";
     const partial = outcome === "partial";
     const dealt = clear ? 0 : (partial ? Math.floor(hurt / 2) : hurt);
-    /* The face is turned over whatever the save did: the trap was what it was before you jumped. */
-    const { face, line, rider } = await drawTrapEffect();
+    /*
+     * **The face is turned over whatever the save did**, because the trap was what it was before
+     * you jumped -- *unless the trap already says what it is.*  **[RULED 2026-12-03]**
+     *
+     * The deck exists because a GM's region had nothing the table could point at: a line drawn
+     * before the session, and damage out of nowhere. A zone that names a **condition** is not that
+     * trap. Somebody wrote what it does, on a card or on an item slate that is still in the
+     * player's pouch -- *Set* slows, a **Choke Jar** poisons, a **Striker Pot** burns -- and that
+     * is the thing to point at.
+     *
+     * Two things speaking for one trap is not a richer trap, it is a contradiction: the faces are
+     * mechanical by design -- a loop on an ankle, a dropped blade, a strap gone -- and *It Keeps
+     * the Blade* drawn on a cloud of gas would be the deck describing a trap nobody set. So the
+     * deck answers for the traps nobody answered for, which is every trap it was written for:
+     * *Spoil the Ground* names no condition, and neither does a region a GM ticks `trap` onto.
+     */
+    const speaks = !!ground.condition;
+    const { face, line, rider } = speaks
+      ? { face: null, line: "", rider: null }
+      : await drawTrapEffect();
 
     if (dealt > 0) {
       /* `was` and not `before`: a pin asks the check-and-save region of this file whether it
@@ -5668,6 +5686,14 @@ export async function springTraps(actor, point) {
         + (line
           ? `<p>${line}</p>${rider && (clear || partial)
             ? `<p class="cr-note">It does not catch him.</p>` : ""}`
+          : "")
+        /* And when the trap spoke for itself, the line says so rather than going quiet: the
+         * condition is the square's and lands whether or not the blast caught him, which is the
+         * one thing about a gas cloud a player has to be told twice. */
+        + (speaks
+          ? `<p class="cr-note">The square itself is `
+            + `<strong>${game.i18n.localize(CARDRPG.conditions[ground.condition]?.label
+              ?? ground.condition)}</strong>, which no save avoids.</p>`
           : "")
         + `<p class="cr-note">${stays}</p></div>`
     });

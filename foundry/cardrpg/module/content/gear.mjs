@@ -902,7 +902,73 @@ export const ITEMS = [
     name: "Caltrops", slot: "pack", tags: ["consumable"],
     weight: 2, value: 12, kind: "Consumable", consumed: true,
     blurb: "A handful of iron, however it lands.",
-    verbs: { use: verb(0, { area: 2, text: "the area is difficult ground for the fight" }) }
+    verbs: { use: verb(0, { area: 2, text: "the area is difficult ground for the fight" }) },
+    /*
+     * **Twelve gold for a sentence nothing performed.**  **[FIXED 2026-12-03]** The use line has
+     * printed *the area is difficult ground for the fight* since this was written, and scattering
+     * them did nothing at all: a step's `ground` block was read by the tray and by nothing else,
+     * so only a card could change a square. A trigger row can now, and this is the row.
+     *
+     * No `duration`, which `layStepGround` turns into *all fight* -- the item's own words. The
+     * five-square block is `area: 2` around whoever threw them, which is what a handful of iron
+     * *however it lands* covers, and it catches the thrower too: you cannot scatter caltrops
+     * around your own feet and then walk off at full speed.
+     */
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["difficult"] }, area: 2,
+      text: "The ground around you is difficult for the rest of the fight."
+    } }]
+  },
+
+  /* ---- two traps out of a belt pouch ------------------------------------------
+   * **A trap you can buy.** Placing one was the Trapmaker's alone -- *Set*, one card, one Way --
+   * and the engine's reason was that only a card could make ground. It is not any more, and these
+   * two are what the shelf was missing between a thrown Firepot and a Shade's whole career.
+   *
+   * **Both are SET where you stand rather than thrown.** The geometry is honest about what the
+   * engine knows: *Set* says *an adjacent square* and has to ask a person which one, because a
+   * square is a judgement about the map. A pot you put on the floor is laid where your feet are,
+   * so it needs nobody -- and the price is that you are standing in it until you move.
+   *
+   * **Neither draws from the trap deck, and that is the deck's own rule.** A trap draws a face
+   * when nothing else says what it does; these say what they do on their own slates, and two
+   * things speaking for one trap is how a gas cloud ends up taking somebody's sword.
+   */
+  {
+    name: "Striker Pot", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
+    weight: 1, value: 55, kind: "Consumable", consumed: true,
+    blurb: "Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it.",
+    verbs: { use: verb(0, { area: 1, text: "set it down; the first one in sets it off" }) },
+    /*
+     * **One bang, which is what `once: true` means and what a pot of naphtha is.** The *Choke Jar*
+     * below is the other half of that field: gas lingers, fire goes off. Three damage against the
+     * save, and the oil burns whoever is standing in it either way -- *Burning* is the square's,
+     * and you cannot dodge the floor you are on.
+     */
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["trap"], damage: 3, once: true },
+      area: 1, condition: "burning", intensity: 1, duration: 2,
+      text: "The ground around you is burning. The first figure to enter takes 3, "
+        + "resisted with Agility or Shadow."
+    } }]
+  },
+  {
+    name: "Choke Jar", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
+    weight: 1, value: 70, kind: "Consumable", consumed: true,
+    blurb: "Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down.",
+    verbs: { use: verb(0, { area: 1, text: "set it down; the gas stays where it falls" }) },
+    /*
+     * **`once: false`, because gas does not go off -- it sits.** So the square keeps biting for
+     * the three rounds the wax holds, which is the one thing in the catalogue that uses the *stays
+     * a trap* half of the field on purpose. One damage rather than three: what hurts here is
+     * *Poisoned*, which ticks on its own and shuts the secondary half of a turn.
+     */
+    triggers: [{ at: "use", step: {
+      ground: { shape: "adjacent", effects: ["trap"], damage: 1, once: false },
+      area: 1, condition: "poisoned", intensity: 1, duration: 3,
+      text: "The ground around you is choking gas for three rounds. Anyone entering takes 1, "
+        + "resisted with Agility or Shadow, and anyone standing in it is Poisoned 1."
+    } }]
   },
 
   /* ---- magic items: three crafts, three groups --------------------------------

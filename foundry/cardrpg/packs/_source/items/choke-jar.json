@@ -1,0 +1,53 @@
+{
+  "_id": "QGOhY4iupoKl3O0G",
+  "_key": "!items!QGOhY4iupoKl3O0G",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Choke Jar",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/choke-jar.webp",
+  "system": {
+    "slot": "belt",
+    "fits": [
+      "hands"
+    ],
+    "hands": 1,
+    "tags": [
+      "consumable"
+    ],
+    "weight": 1,
+    "value": 70,
+    "consumed": true,
+    "blurb": "Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "area": 1,
+        "text": "set it down; the gas stays where it falls"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "ground": {
+            "shape": "adjacent",
+            "effects": [
+              "trap"
+            ],
+            "damage": 1,
+            "once": false
+          },
+          "area": 1,
+          "condition": "poisoned",
+          "intensity": 1,
+          "duration": 3,
+          "text": "The ground around you is choking gas for three rounds. Anyone entering takes 1, resisted with Agility or Shadow, and anyone standing in it is Poisoned 1."
+        }
+      }
+    ]
+  }
+}

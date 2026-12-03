@@ -1324,7 +1324,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 177);
+check("player items written", content.ITEMS.length, 179);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1503,7 +1503,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 46: "Forty-six", 75: "Seventy-five" };
+const WORDS = { 48: "Forty-eight", 75: "Seventy-five" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -2469,7 +2469,44 @@ check("the items that answer being attacked",
  */
 check("items whose use lands what it prints",
   content.ITEMS.filter(i => triggersOf(i).some(t => t.at === "use")).map(i => i.name).join(", "),
-  "Smoke Bomb, Flask of Oil, Firepot, Wand of the Open Guard");
+  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Choke Jar, "
+  + "Wand of the Open Guard");
+/*
+ * **And three of those rows land on the SQUARE rather than on anybody.**  **[BUILT 2026-12-03]**
+ *
+ * A step's `ground` block has been in the schema since cards learned to make ground, and the only
+ * reader was the tray -- so an item that said it changed the square was an item whose printed rule
+ * nothing performed. The **Caltrops** are the proof: *the area is difficult ground for the fight*,
+ * twelve gold, since the day they were written, and scattering them did nothing at all.
+ *
+ * `runTriggers` lays a row's ground now, and returns rather than falling through to the condition,
+ * because a placement is not an effect on a figure: a jar of gas must not poison the hand that set
+ * it down.
+ */
+const placers = content.ITEMS.filter(i => triggersOf(i).some(t => t.step?.ground?.shape));
+check("items that put something on the map",
+  placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground?.shape).step.ground.effects
+    .join("+")}`).join(" "),
+  "Caltrops:difficult Striker Pot:trap Choke Jar:trap");
+/*
+ * **The two traps use both halves of `once`, which nothing had before.** *Set* and *Spoil the
+ * Ground* disagree about it by design -- *the **first** enemy to enter* against *a trap now, **and
+ * stays** one* -- and until today the field was content on one side only. Fire goes off; gas sits.
+ */
+check("and whether each trap stays one",
+  placers.filter(i => triggersOf(i).some(t => t.step?.ground?.effects?.includes("trap")))
+    .map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.once
+      ? "springs once" : "stays"}`).join(" "),
+  "Striker Pot:springs once Choke Jar:stays");
+/*
+ * **And a placing row carries its own condition for the ground, not for the user.** Both traps
+ * name one; if `runTriggers` ever fell through to `resolveCondition` after laying the zone, the
+ * player who set the Choke Jar would be the first one poisoned by it.
+ */
+check("the placing rows and the conditions they are for",
+  placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.condition || "none"}`)
+    .join(" "),
+  "Caltrops:none Striker Pot:burning Choke Jar:poisoned");
 /*
  * **The two that could not, and what each one needed.**  **[FIXED 2026-12-03]** This check used to
  * name them as the gap: a Firepot is a Blast and the use path had no area, and a Smoke Bomb says
@@ -6028,7 +6065,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 207);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 209);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9805,7 +9842,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 855);
+check("pieces of content that take art", artable.length, 857);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10369,7 +10406,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 866);
+  + backs.filter(([k]) => backOfLive(k)).length, 868);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10390,7 +10427,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 866);
+check("art paths the game would hand Foundry", artable.length + backs.length, 868);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10735,7 +10772,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 855);
+check("briefs the check actually read", briefs.length, 857);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13529,7 +13566,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 855);
+check("file paths in the brief", rows.length, 857);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14632,7 +14669,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:214 features:24 spells:134 injuries:14 signatures:31 decks:18");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:216 features:24 spells:134 injuries:14 signatures:31 decks:18");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14676,7 +14713,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 548);
+check("documents the stamp sweep read", everyPackDoc.length, 550);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 458);
 
@@ -14856,7 +14893,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1006);
+check("documents the text sweep read", storedDocs.length, 1008);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -14951,7 +14988,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 548);
+  planned.reduce((n, p) => n + p.docs.length, 0), 550);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14985,7 +15022,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1006);
+check("ids the rule actually read", everyId.size, 1008);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21703,7 +21740,26 @@ check("and a world with no trap deck still springs traps",
  */
 const springBody = bodyOf(resolveSource, "export async function springTraps(actor, point)");
 check("the draw does not depend on the outcome",
-  /const \{ face, line, rider \} = await drawTrapEffect\(\);/.test(springBody) ? "yes" : "no", "yes");
+  /\? \{ face: null, line: "", rider: null \}\n      : await drawTrapEffect\(\);/.test(springBody)
+    ? "yes" : "no", "yes");
+/*
+ * **A trap that already says what it does does not also draw a face.**  **[RULED 2026-12-03]**
+ *
+ * The deck exists because a GM's region had nothing to point at: a line drawn before the session
+ * and damage out of nowhere. A zone that names a **condition** is not that trap -- somebody wrote
+ * what it does, on a card (*Set* slows) or on an item slate still in the player's pouch (a **Choke
+ * Jar** poisons) -- and two things speaking for one trap is not a richer trap but a contradiction,
+ * since the faces are mechanical by design and *It Keeps the Blade* on a cloud of gas describes a
+ * trap nobody set.
+ *
+ * What still draws is every trap the deck was written for: *Spoil the Ground* names no condition,
+ * and neither does a region a GM ticks `trap` onto -- which is also the only kind the GM's own
+ * region editor can make, since `setGround` takes effects, damage and `once` and no condition.
+ */
+check("the trap that speaks for itself",
+  /const speaks = !!ground\.condition;/.test(springBody) ? "yes" : "no", "yes");
+check("and the line says the square's condition is unavoidable",
+  /which no save avoids/.test(springBody) ? "yes" : "no", "yes");
 check("and the rider waits for a failure",
   /if \(rider && !clear && !partial\) \{/.test(springBody) ? "yes" : "no", "yes");
 /*
@@ -22480,6 +22536,59 @@ section("when this happens, do that");
  */
 const triggerSource = fs.readFileSync(path.join(root, "module/triggers.mjs"), "utf8");
 
+/*
+ * **These sit here rather than beside the other trap checks because of where `triggerSource` is.**
+ * A pin above its own `const` is a ReferenceError that takes the whole suite down, which is this
+ * file's oldest self-inflicted wound; the trap and ground pins are a thousand lines up, and the
+ * runner's source is read here.
+ */
+/*
+ * **A row that puts something on the map, and the two rules that make it safe.**
+ * **[BUILT 2026-12-03]**
+ *
+ * Both of these were walked straight through by a break test before they were written: deleting
+ * the `continue` and deleting the `once` left a green suite, which means neither rule was held by
+ * anything. They are source-shape pins because what they are about is control flow and one
+ * argument -- a thing no count can see.
+ */
+const runBody = bodyOf(triggerSource, "export async function runTriggers(actor, slate, at,");
+/*
+ * **A placement is not an effect on a figure.** The clause lays the ground and then LEAVES, so the
+ * step's condition goes onto the square and nowhere else. Without the `continue` the loop below
+ * applies it to `landOn` as well, and `landOn` defaults to the bearer -- so the player who set the
+ * Choke Jar would be the first one poisoned by it.
+ */
+check("the placing clause lays the ground and leaves",
+  inOrder(runBody, ["if (step?.ground?.shape) {", "await layStepGround(", "await spendCharge(",
+    "continue;", "if (!step?.condition && !step?.verb) continue;"]),
+  "in order");
+/*
+ * **And it is the only place in the runner that makes ground**, which is what keeps the
+ * translation shared: `layStepGround` is in the ground layer and the tray calls the same function.
+ */
+check("and the runner does not do the arithmetic itself",
+  /layGround\(scene, \{/.test(triggerSource) ? "it does" : "it does not", "it does not");
+check("nor does the tray, any more",
+  /layGround\(scene, \{/.test(traySource) ? "it does" : "it does not", "it does not");
+/*
+ * **`once` reaches the zone, which it never did.**  **[FOUND 2026-12-03]**
+ *
+ * The field has been in the step schema since 2026-12-01, documented in core-rules, and tested in
+ * the live suite by calling `layGround` directly -- and the one content entry that sets it, the
+ * intent *Spoil the Ground* (*one square within reach is a trap now, **and stays** one*), went
+ * through the tray, which never passed it. So *stays* was a word with nothing behind it for a
+ * second time, in a second place, and the first fix's own pin could not see it because that pin
+ * asked the schema and the rules document rather than the call.
+ *
+ * Asked of the call site, because that is where it was missing.
+ */
+check("the zone is told whether its trap springs once",
+  /^    once: g\.once,$/m.test(groundSource) ? "yes" : "no", "yes");
+check("and the content that depends on it",
+  [...content.INTENTS, ...content.ITEMS].filter(e =>
+    JSON.stringify(e).includes('"once":false')).map(e => e.name).join(", "),
+  "Spoil the Ground, Choke Jar");
+
 check("a slate carries a list of triggers",
   /triggers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*at: oneOf\(CARDRPG\.moments, \{ initial: "equip" \}\),/
     .test(itemSource) ? "yes" : "no", "yes");
@@ -22997,26 +23106,36 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  * sentence on two slates.
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
-  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, "
-  + "The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
-  + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, "
-  + "The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, "
-  + "Marshal's Field Colours, "
-  + "Flask of Oil, Firepot, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, "
-  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
-  + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
-  + "Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Mourning "
+  + "Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
+  + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The "
+  + "Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's "
+  + "Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Choke Jar, Reaver's Edge, Blunt "
+  + "Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, "
+  + "Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, Sword of the Closed Hand, Blade "
+  + "Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
+/*
+ * **A placing row is named by what it puts on the map**, and it is asked before the verb and the
+ * condition rather than after.  **[FIXED 2026-12-03]**
+ *
+ * This read `?` for the **Caltrops** -- a row with no `give`, no verb and no condition -- and `?`
+ * is this census saying it cannot describe a row, which is the one answer a census must not give
+ * quietly. Asked first because the ground is what such a row DOES: both traps also carry a
+ * condition, and that condition is the square's rather than anybody's, so reading it here would
+ * name the two of them after something that never lands on a figure.
+ */
 check("and what each one is", every.map(t =>
-  `${t.at}:${t.give?.name ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
-  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
-  + "equip:What the Notches Count equip:Who It Was For hit:cursed turnStart:tainting "
-  + "cast:tainting unequip:cursed "
-  + "check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode defend:blunt "
-  + "hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study "
-  + "equip:The Marshal's Line use:offBalance use:burning crit:corrode "
-  + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "
-  + "use:offBalance defend:offBalance "
+  `${t.at}:${t.give?.name
+    ?? (t.step?.ground?.shape ? `ground(${(t.step.ground.effects ?? []).join("+")})` : null)
+    ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
+  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name equip:What "
+  + "the Notches Count equip:Who It Was For hit:cursed turnStart:tainting cast:tainting "
+  + "unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode "
+  + "defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The "
+  + "Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult) "
+  + "use:ground(trap) use:ground(trap) crit:corrode hit:offBalance hit:dazed hit:marked "
+  + "hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance "
   + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
@@ -26716,6 +26835,7 @@ const absentGreps = [
   String.raw`and the repair hands its own item to the check :: resolveCheck\(actor, \{ approach: "lore", dc, item \}\)`,
   String.raw`and the resolver no longer refreshes one by hand :: already\.duration = Math\.max`,
   String.raw`and the resolver reads the flag :: conditionsOf\(actor\)\.includes\("invisible"\)`,
+  String.raw`and the runner does not do the arithmetic itself :: layGround\(scene, \{`,
   String.raw`and the sentence that was false is gone :: closes every other god permanently`,
   String.raw`and the template no longer asks which kind it is :: \{\{#if isWound\}\}`,
   String.raw`and the template no longer claims every spread is out of play :: not in play`,
@@ -26735,6 +26855,7 @@ const absentGreps = [
   String.raw`nor does the pane :: levels\?\.pending`,
   String.raw`nor does the stylesheet still dress them :: cr-options__pile`,
   String.raw`nor does the template offer it :: data-action="grantLevel"`,
+  String.raw`nor does the tray, any more :: layGround\(scene, \{`,
   String.raw`nor is one spread out of an array at a field :: choices: \[\.\.\.CARDRPG\.`,
   /* The Challenge button, retired with the other two: the token is the door now. */
   String.raw`nor starts a challenge :: data-action="startChallenge"`,
@@ -26800,7 +26921,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 118);
+check("negatives in the ledger", absentGreps.split(" | ").length, 120);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

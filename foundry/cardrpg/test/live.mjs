@@ -8897,13 +8897,13 @@ async function probes(page) {
       const slowed = (tok.actor.system.conditions ?? []).some(c => c.key === "slowed");
       const said = [...game.messages].map(m => m.id);
       /*
-       * **The trap deck, measured across the spring.**  **[BUILT 2026-12-03]**
+       * **This zone names a condition, so it speaks for itself and draws nothing.**
+       * **[CHANGED 2026-12-03]**
        *
-       * The conditions are cleared first and that is not tidying: the zone itself imposes `slowed`
-       * (it is *Set*), and one of the twelve faces is *Fouled in the Line*, which also imposes
-       * `slowed`. Without this, the one case where the face's own condition cannot be seen to
-       * arrive is the case where it would matter most -- the probe would read "nothing new" and
-       * call it a pass.
+       * It is *Set*'s shape -- a trap that slows -- and the trap deck answers for the traps nobody
+       * answered for. These rows used to measure a draw here; the drawing case is the *Spoil the
+       * Ground* zone below, which names no condition, and that is the one the deck was written
+       * for.
        */
       await victim.update({ "system.conditions": [] });
       const trapDeck = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent") === "trap-deck");
@@ -8920,27 +8920,14 @@ async function probes(page) {
        */
       const inDeck = trapDeck?.cards.filter(c => !c.drawn).length ?? 0;
       const inPile = trapPile?.cards.size ?? 0;
-      const held = new Set((victim.system.conditions ?? []).map(c => c.key));
       await LIVE.springTraps(victim, centre);
       const after = tok.actor.system.health.value;
-      const drew = (trapDeck?.cards.filter(c => !c.drawn).length ?? 0) === inDeck - 1
-        && (trapPile?.cards.size ?? 0) === inPile + 1;
-      /* The card that moved, which is the top of the discard: `moveRandom` puts it there. */
-      const face = trapPile?.cards.contents.at(-1) ?? null;
-      const gained = (tok.actor.system.conditions ?? []).map(c => c.key)
-        .filter(k => !held.has(k));
+      /* Nothing left the deck and nothing reached the discard: the zone's own rule is the card. */
+      const spoke = (trapDeck?.cards.filter(c => !c.drawn).length ?? 0) === inDeck
+        && (trapPile?.cards.size ?? 0) === inPile;
       const line = [...game.messages].reverse()
         .find(m => !said.includes(m.id))?.content ?? "";
       const stillArmed = g.zonesOn(scene).length;
-      /*
-       * **What the save did, read off the line the table reads.** The three outcomes print three
-       * different sentences, and the face's teeth are allowed to land in exactly one of them --
-       * which is the rule this probe exists to hold, since no offline pin can watch a condition
-       * arrive because of a card that was drawn at random.
-       */
-      const caught = !/is clear of it|half of it/.test(line);
-      const wanted = caught && face?.system.effect?.condition
-        ? [face.system.effect.condition] : [];
       const twice = await LIVE.springTraps(victim, centre);
 
       /*
@@ -8957,9 +8944,41 @@ async function probes(page) {
         by: "The Spoiler", once: false
       });
       const armedAgain = g.zonesOn(scene).length;
+      /*
+       * **And this is the trap the deck was written for**, which is why the drawing rows live
+       * here: *Spoil the Ground* names no condition at all -- *one square within reach is a trap
+       * now, and stays one* says nothing about what is in it -- so the face is the only thing at
+       * the table that can answer *what was that*.
+       *
+       * Conditions cleared first, and that is not tidying: `gained` has to be a difference, or the
+       * one face whose condition the figure already had would read as nothing arriving.
+       */
+      await tok2.actor.update({ "system.conditions": [] });
+      const heldToo = new Set((tok2.actor.system.conditions ?? []).map(c => c.key));
+      const deckBefore = trapDeck?.cards.filter(c => !c.drawn).length ?? 0;
+      const pileBefore = trapPile?.cards.size ?? 0;
+      const saidToo = [...game.messages].map(m => m.id);
       await LIVE.springTraps(tok2.actor, centre2);
       const afterFirst = g.zonesOn(scene).length;
+      const drew = (trapDeck?.cards.filter(c => !c.drawn).length ?? 0) === deckBefore - 1
+        && (trapPile?.cards.size ?? 0) === pileBefore + 1;
+      /* The card that moved, which is the top of the discard: `moveRandom` puts it there. */
+      const face = trapPile?.cards.contents.at(-1) ?? null;
+      const lineToo = [...game.messages].reverse()
+        .find(m => !saidToo.includes(m.id))?.content ?? "";
+      const gained = (tok2.actor.system.conditions ?? []).map(c => c.key)
+        .filter(k => !heldToo.has(k));
+      /*
+       * **What the save did, read off the line the table reads.** The three outcomes print three
+       * different sentences, and the face's teeth are allowed to land in exactly one of them --
+       * the rule this probe exists to hold, since no offline pin can watch a condition arrive
+       * because of a card drawn at random.
+       */
+      const caught = !/is clear of it|half of it/.test(lineToo);
+      const wanted = caught && face?.system.effect?.condition
+        ? [face.system.effect.condition] : [];
       const sprungTwice = (await LIVE.springTraps(tok2.actor, centre2)).length;
+      await tok2.actor.update({ "system.conditions": [] });
       await tok2.delete();
 
       await tok.update({ "system.health.value": was }).catch(() => {});
@@ -8990,23 +9009,115 @@ async function probes(page) {
         /* And the line says which approach answered, which is the half a player reads. */
         ["and the line names the approach that answered",
           /Resists with (Agility|Shadow)/.test(line) ? "yes" : "no", "yes"],
-        /* And a sprung trap plays a card, which is what this whole deck is for. */
-        ["springing it takes one face out of the trap deck and into its discard", drew, true],
-        ["and the line reads the face out", face ? line.includes(face.name) : "no card", true],
-        ["and the card is face up", face?.face, 0],
         /*
-         * **The face's condition landed exactly when the line says it caught him.** Both sides of
-         * the rule in one row: nothing on a save or a Partial, the face's own condition on a
-         * failure -- and `gained` is a difference rather than a presence, so the one face that
-         * repeats the zone's own `slowed` cannot pass by accident.
+         * **A trap that says what it does draws nothing**, which is the deck's own rule: this zone
+         * slows, somebody wrote that it slows, and two things speaking for one trap is how a cloud
+         * of gas ends up taking a sword.
          */
-        ["and its teeth land only when it catches him", gained.join(","), wanted.join(",")],
+        ["a trap that names a condition draws no face", spoke, true],
         ["and the square is clear afterwards", stillArmed, 0],
         ["so there is nothing left to spring twice", twice.length, 0],
         /* The other kind: *Spoil the Ground* says a square stays a trap, and now it can. */
         ["a trap that says it stays is armed", armedAgain, 1],
         ["and is still armed after it springs", afterFirst, 1],
-        ["and springs again for the next figure", sprungTwice, 1]
+        ["and springs again for the next figure", sprungTwice, 1],
+        /* And a trap nobody answered for plays a card, which is what the deck is for. */
+        ["a trap with no rule of its own takes one face out of the deck", drew, true],
+        ["and the line reads the face out", face ? lineToo.includes(face.name) : "no card", true],
+        ["and the card is face up", face?.face, 0],
+        /*
+         * **The face's condition landed exactly when the line says it caught him.** Both sides in
+         * one row: nothing on a save or a Partial, the face's own condition on a failure -- and
+         * `gained` is a difference rather than a presence, so a face repeating a condition the
+         * figure already had cannot pass by accident.
+         */
+        ["and its teeth land only when it catches him", gained.join(","), wanted.join(",")]
+      ];
+    });
+  });
+
+  /*
+   * **A trap out of a belt pouch.**  **[BUILT 2026-12-03]**
+   *
+   * Placing one was the Trapmaker's alone, and the engine's reason was narrower than the design's:
+   * a step could carry a `ground` block and only a **card** was ever read for one. So the
+   * **Caltrops** printed *the area is difficult ground for the fight* at twelve gold and did
+   * nothing at all, for as long as they have existed.
+   *
+   * What this watches is the part no offline pin can see: that a row with no verb and no target
+   * reaches `layStepGround`, that what it writes lands on the **square** rather than on the hand
+   * that set it down, and that `once: false` survives the trip -- which it did not before today,
+   * because the tray never passed it.
+   */
+  await probe("a trap out of a belt pouch", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const trig = await import("/systems/cardrpg/module/triggers.mjs");
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const scene = canvas.scene;
+      const grid = canvas.grid.size;
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!beast) return { missing: "no npc in the world" };
+
+      await g.clearGround(scene);
+      const [tok] = await scene.createEmbeddedDocuments("Token",
+        [(await beast.getTokenDocument({ x: 2000, y: 2000 })).toObject()]);
+      const setter = tok.actor;
+      await setter.update({ "system.conditions": [] });
+      const centre = tok.object?.center ?? { x: tok.x + grid / 2, y: tok.y + grid / 2 };
+
+      /* The jar itself, equipped: `slateCounts` wants an item in a slot before it does anything. */
+      const def = ITEMS.find(i => i.name === "Choke Jar");
+      if (!def) return { missing: "no Choke Jar in the content" };
+      const [jar] = await setter.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+      await jar.update({ "system.equipped": true, "system.equippedTo": "belt" });
+      await new Promise(r => setTimeout(r, 300));
+
+      const before = g.zonesOn(scene).length;
+      const fired = await trig.runTriggers(setter, jar, "use");
+      await new Promise(r => setTimeout(r, 400));
+      const zones = g.zonesOn(scene);
+      const laid = zones.length - before;
+      const ground = zones.at(-1)?.region?.getFlag?.("cardrpg", "ground")
+        ?? zones.at(-1)?.ground ?? null;
+
+      /*
+       * **The gas is the square's and not the setter's**, which is the whole of why the clause
+       * returns rather than falling through: `landOn` defaults to the bearer, so a fall-through
+       * would poison the hand that put the jar down.
+       */
+      const setterConditions = (setter.system.conditions ?? []).map(c => c.key).join(",") || "none";
+
+      /* And it is a trap that STAYS one, which is the field that never reached a zone before. */
+      const stays = ground?.once === false;
+      const trapDeck = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent") === "trap-deck");
+      const trapPile = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
+        === "trap-discard");
+      const pileBefore = trapPile?.cards.size ?? 0;
+      await LIVE.springTraps(setter, centre);
+      const noFace = (trapPile?.cards.size ?? 0) === pileBefore;
+      const armedStill = g.zonesOn(scene).length;
+
+      await jar.delete();
+      await setter.update({ "system.conditions": [] });
+      await tok.delete();
+      await g.clearGround(scene);
+      canvas.tokens?.releaseAll?.();
+      void trapDeck;
+      return [
+        ["using it fires one row", fired, 1],
+        ["and lays one zone", laid, 1],
+        ["which is a trap", (ground?.effects ?? []).join(","), "trap"],
+        ["carrying the jar's own condition", ground?.condition, "poisoned"],
+        ["at the jar's own strength", ground?.intensity, 1],
+        ["and the jar's damage", ground?.damage, 1],
+        ["and it is a trap that stays one", stays, true],
+        /* The one that the fall-through would break. */
+        ["the gas is on the square and not on whoever set it", setterConditions, "none"],
+        /* And it says what it does, so the deck stays shut. */
+        ["springing it draws no face, because the jar says what it is", noFace, true],
+        ["and the square is still gas afterwards", armedStill, 1]
       ];
     });
   });

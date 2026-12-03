@@ -61,6 +61,7 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { layStepGround } from "./ground.mjs";
 import { hasCharge, spendCharge } from "./charges.mjs";
 import { slateCounts } from "./grants.mjs";
 import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } from "./graph.mjs";
@@ -450,6 +451,36 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
     }
 
     const step = trigger.step;
+    /*
+     * **A row may put something on the MAP instead of on a figure.**  **[BUILT 2026-12-03]**
+     *
+     * The step schema has carried `ground` since cards learned to make it, and the only reader was
+     * the tray -- so an item that said it changed the square was an item whose printed rule nothing
+     * performed. The **Caltrops** have said *the area is difficult ground for the fight* since they
+     * were written, at twelve gold, and scattering them did nothing whatever.
+     *
+     * **A placement is not an effect on anybody**, which is why this returns rather than falling
+     * through: the step's `condition` goes onto the square, and a jar of gas must not poison the
+     * hand that set it down. The tray reaches the same conclusion by a different road -- *Set* is a
+     * Ready whose verb absorbs the step -- and `layStepGround` is the one place either road does
+     * the arithmetic.
+     *
+     * Before the payload gate below, because a ground-only step has neither a condition to apply
+     * nor a verb to perform, and that gate would have dropped it.
+     */
+    if (step?.ground?.shape) {
+      const { region, named } = await layStepGround(actor, step, { by: actor.name });
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sets `
+          + `<strong>${slate.name}</strong>: ${named}`
+          + `${region ? "" : " &mdash; <em>place it on the map</em>"}.</p>`
+          + `${step.text ? `<p>${step.text}</p>` : ""}</div>`
+      });
+      await spendCharge(slate, index);
+      fired++;
+      continue;
+    }
     if (!step?.condition && !step?.verb) continue;
     /*
      * Nobody named is the bearer: `at: "equip"` and `at: "turnStart"` are about you, and a step
