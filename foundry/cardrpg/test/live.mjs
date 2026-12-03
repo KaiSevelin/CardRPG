@@ -5535,6 +5535,124 @@ async function probes(page) {
    * top is what a **Read** does (core-rules 6). So the probe reads the deck down to the card it
    * needs instead of swinging twenty times and hoping.
    */
+  /*
+   * **Six places in the lore, each answering its own moment.**  **[BUILT 2026-12-03]**
+   *
+   * `cast`, `unequip`, `check`, `down`, `longRest` and `attack` were all fired by the engine and
+   * answered by nothing in the catalogue. These six items answer them, and this probe asks the
+   * world rather than the source whether each one does.
+   *
+   * Three of them charge a **cost** on a counter, so the second firing in the same fight must do
+   * nothing -- which is the half a source pin cannot show.
+   */
+  await probe("six items out of the lore, each answering its own moment", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { rest } = await import("/systems/cardrpg/module/decks/play.mjs");
+      const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { hero } = LIVE;
+
+      /* Own decks, for the reason the tainted-blade probe records. */
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const who = await clean("Probe Pilgrim");
+      const foe = await clean("Probe Struck At");
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const make = async (owner, name, slot) => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        const [made] = await owner.createEmbeddedDocuments("Item",
+          [slateData({ ...def }, "item")]);
+        if (slot) await made.update({ "system.equipped": true, "system.equippedTo": slot });
+        return made;
+      };
+      const taints = () => [...(deckOf(who, "actionDiscard")?.cards ?? []),
+        ...(deckOf(who, "actionHand")?.cards ?? [])].filter(c => c.type === "taint").length;
+      const has = key => (who.system.conditions ?? []).some(c => c.key === key);
+
+      /* 1. A cast, taxed once a fight. */
+      const seal = await make(who, "Blood-Tax Seal", "fingers");
+      await wait(400);
+      const [spell] = await who.createEmbeddedDocuments("Item",
+        [slateData({ name: "Probe Cantrip", strength: 1, kind: "formula" }, "spell")]);
+      await spell.update({ "system.prepared": true });
+      const taintStart = taints();
+      await r.payToCast(who, spell);
+      await wait(400);
+      const taxed = taints() - taintStart;
+      await spell.update({ "system.prepared": true, "system.drained": false });
+      await r.payToCast(who, spell);
+      await wait(400);
+      const taxedTwice = taints() - taintStart;
+
+      /* 2. A check, taxed once a rest. */
+      const tin = await make(who, "Dreamwort Tin", "belt");
+      await wait(300);
+      const skill = [...(deckOf(who, "skill")?.cards ?? [])].find(c => c.type === "skill");
+      const beforeCheck = taints();
+      if (skill) {
+        await r.resolveCheck(who, { approach: skill.system.approach, dc: 10, card: skill });
+      }
+      await wait(400);
+      const checked = taints() - beforeCheck;
+
+      /* 3. Going down, which the goddess attends. */
+      const obol = await make(who, "Aecht's Obol", "belt");
+      await wait(300);
+      await r.resolveWound(who, { reason: "the probe" });
+      await wait(400);
+      const attended = has("blessed");
+
+      /* 4. A swing, which marks whether or not it lands. */
+      const club = await make(who, "The Club of Vax", "hands");
+      await wait(400);
+      await r.resolveAttack(who, { verb: "strike", item: club, targets: [foe] });
+      await wait(400);
+      const marked = (foe.system.conditions ?? []).some(c => c.key === "marked");
+
+      /* 5. A night, which brews a dose. */
+      const kit = await make(who, "The Purple's Alembic", "belt");
+      await wait(300);
+      const vialsBefore = who.items.filter(i => i.name === "Blade Venom").length;
+      await rest(who, { long: true });
+      await wait(900);
+      const vialsAfter = who.items.filter(i => i.name === "Blade Venom").length;
+
+      /* 6. And the token, whose whole rule is that you keep wearing it. */
+      const token = await make(who, "Guest Token of Echterhof", "neck");
+      await wait(400);
+      const curseBefore = has("cursed");
+      await token.update({ "system.equipped": false, "system.equippedTo": "" });
+      await wait(600);
+      const curseAfter = has("cursed");
+
+      await who.delete();
+      await foe.delete();
+      return [
+        ["the seal taxes the first cast", taxed, 1],
+        ["and not the second in the same fight", taxedTwice, 1],
+        ["the tin taxes a check", checked, 1],
+        ["the goddess attends a fall", attended, true],
+        ["the club marks what it swung at", marked, true],
+        ["a night brews one dose", `${vialsBefore}->${vialsAfter}`, "0->1"],
+        ["the token is quiet while it is worn", curseBefore, false],
+        ["and taking it off is the curse", curseAfter, true]
+      ];
+    });
+  });
+
   await probe("a critical eats armour, and the bog iron eats it every swing", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
@@ -5934,7 +6052,7 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 68],
+        ["items off the shelf that kept their printed rule", withText.length, 74],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],
@@ -7937,7 +8055,21 @@ async function probes(page) {
        * before it is detached from the document and a click on it bubbles to nothing. The first
        * run of this probe clicked the old node and reported the sheet as never opening.
        */
-      const row = [...(hero.sheet.element?.querySelectorAll(".cr-slate-row") ?? [])]
+      /*
+       * **Re-found on every attempt, not once.**  **[FIXED 2026-12-03]**
+       *
+       * The note below was already right that a render replaces the list and a captured node is
+       * detached -- it re-found the row **once**, which is enough for the render it knew about and
+       * not for the next one. Three rows of this probe failed in two separate full runs and
+       * passed seventeen of seventeen alone, through a fixed sleep and then through a three-second
+       * wait: the wait was never the problem, the stale node was.
+       *
+       * So nothing holds a row across a render any more. `rowNow()` asks the live sheet each time,
+       * and the two waits below **click inside the test** -- which is the shape a retry under a
+       * re-render has to take, because the thing to click may not be the thing that was there a
+       * moment ago.
+       */
+      const rowNow = () => [...(hero.sheet.element?.querySelectorAll(".cr-slate-row") ?? [])]
         .find(li => li.querySelector(".cr-slate-row__name")?.textContent.trim()
           === "Probe Spell Prepared");
       /*
@@ -7947,13 +8079,19 @@ async function probes(page) {
        * and nothing happened -- which is correct: a menu that has not been opened has not been
        * clicked.
        */
-      await LIVE.clicked(row?.querySelector('[data-action="rowMenu"]'),
-        () => !!row?.querySelector('[data-action="editSlate"]'));
-      const opener = row?.querySelector('[data-action="editSlate"]');
-      /* **This is the one that failed a full run and passed alone.** Six hundred milliseconds was
-       * enough for an ApplicationV2 to render on a quiet browser and not on a busy one. */
-      const opened = await LIVE.clicked(opener, () => made[0].sheet?.rendered === true);
-      const slateSheet = (made[0].sheet?.rendered ?? false) && opened;
+      const menued = await LIVE.until(() => {
+        const li = rowNow();
+        if (!li) return false;
+        if (li.querySelector('[data-action="editSlate"]')) return true;
+        li.querySelector('[data-action="rowMenu"]')?.click();
+        return false;
+      }, { tries: 80, gap: 75 });
+      const opened = await LIVE.until(() => {
+        if (made[0].sheet?.rendered) return true;
+        rowNow()?.querySelector('[data-action="editSlate"]')?.click();
+        return false;
+      }, { tries: 80, gap: 75 });
+      const slateSheet = (made[0].sheet?.rendered ?? false) && menued && opened;
       const fields = made[0].sheet?.element
         ? [...made[0].sheet.element.querySelectorAll("[name]")].map(i => i.name)
         : [];

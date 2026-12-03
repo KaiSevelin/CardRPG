@@ -1,0 +1,29 @@
+{
+  "_id": "ZiuXdUzyuNElv5ky",
+  "_key": "!items!ZiuXdUzyuNElv5ky",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Purple's Alembic",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/the-purples-alembic.webp",
+  "system": {
+    "slot": "belt",
+    "weight": 2,
+    "value": 400,
+    "blurb": "Glass, lead and a very small fire. The residue at the bottom is not for sale.",
+    "triggers": [
+      {
+        "at": "longRest",
+        "give": {
+          "name": "Blade Venom",
+          "kind": "item"
+        }
+      }
+    ],
+    "group": "tool",
+    "text": "Every long rest it brews one dose of Blade Venom, if you are not already carrying one."
+  }
+}

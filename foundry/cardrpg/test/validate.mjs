@@ -1249,7 +1249,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 168);
+check("player items written", content.ITEMS.length, 174);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1428,7 +1428,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 46: "Forty-six", 68: "Sixty-eight" };
+const WORDS = { 46: "Forty-six", 74: "Seventy-four" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -2352,12 +2352,19 @@ check("the poison that waits a turn",
  */
 const triggersOf = i => i.triggers ?? [];
 const charged = content.ITEMS.filter(i => triggersOf(i).some(t => t.charges?.max));
+/*
+ * **And three of them count a cost rather than a benefit**, which is the use of this field nothing
+ * had tried: *one Taint per Cast* is a seal nobody wears and *one Taint on the first Cast of the
+ * fight* is a tax a caster weighs. One mechanism, both directions.
+ */
 check("items that count their firings", charged.map(i => i.name).join(", "),
-  "The Mourning Blade, Chitin Gorget, Wand of the Open Guard, Cloak of Nettles");
+  "The Mourning Blade, Blood-Tax Seal, Dreamwort Tin, Aecht's Obol, The Club of Vax, "
+  + "Chitin Gorget, Wand of the Open Guard, Cloak of Nettles");
 check("and what each one counts",
   charged.flatMap(i => triggersOf(i).filter(t => t.charges?.max)
     .map(t => `${i.name}:${t.charges.max}/${t.charges.per || "never"}`)).join(" "),
-  "The Mourning Blade:1/combat Chitin Gorget:2/combat "
+  "The Mourning Blade:1/combat Blood-Tax Seal:1/combat Dreamwort Tin:1/shortRest "
+  + "Aecht's Obol:1/longRest The Club of Vax:2/combat Chitin Gorget:2/combat "
   + "Wand of the Open Guard:3/longRest Cloak of Nettles:2/combat");
 /* Every boundary a charged row names is one something gives back. */
 const recharges = [...configSource
@@ -2432,6 +2439,73 @@ check("the faces that had them first",
 check("items that eat armour", gearVerb("corrode").join(", "),
   "The Bog-Iron Edge@hit, Reaver's Edge@crit");
 check("items that take an edge off", gearVerb("blunt").join(", "), "Chitin Gorget@defend");
+
+/*
+ * **Six places in the lore that had no object.**  **[BUILT 2026-12-03]**
+ *
+ * The catalogue named **two** proper nouns out of some seventy in `worldinfo/Firma.md` -- *Saag et
+ * Haar* had a sword and *Sessyfyn* had a tear, and every other enclave, god and cult was
+ * furniture. These six are the ones whose own fiction already described a mechanism, and between
+ * them they fill six of the nine moments that were wired and unwritten.
+ */
+const answeredBy = at => content.ITEMS
+  .filter(i => (i.triggers ?? []).some(t => t.at === at)).map(i => i.name).join(", ") || "nothing";
+check("what answers a cast", answeredBy("cast"), "Blood-Tax Seal");
+check("what answers coming off", answeredBy("unequip"), "Guest Token of Echterhof");
+check("what answers a check", answeredBy("check"), "Dreamwort Tin");
+check("what answers going down", answeredBy("down"), "Aecht's Obol");
+check("what answers a night", answeredBy("longRest"), "The Purple's Alembic");
+check("what answers a swing", answeredBy("attack"), "The Club of Vax");
+
+/*
+ * **Three of the six count a cost rather than ration a benefit**, and the arithmetic is the same
+ * field: *one Taint per Cast* is a seal nobody wears, *one Taint on the first Cast of the fight*
+ * is a tax a caster weighs against a +1. The Club of Vax uses the counter the other way round in
+ * the same commit, which is what makes the point: one mechanism, both directions.
+ */
+const costs = content.ITEMS.flatMap(i => (i.triggers ?? [])
+  .filter(t => t.charges?.max && (t.step?.verb === "tainting" || t.give?.kind === "condition"))
+  .map(t => `${i.name}:${t.charges.max}/${t.charges.per}`));
+check("rows that charge their bearer on a counter", costs.join(" "),
+  "Blood-Tax Seal:1/combat Dreamwort Tin:1/shortRest");
+/*
+ * **The alembic is the first thing in the game that makes an item**, and it needs no counter: a
+ * `give` of an item refuses while you are already carrying one (dedupe, rule 1), so one alembic
+ * and one night produce one dose and no more. The limit is the rule, not a number.
+ */
+check("the kit that brews a dose", (() => {
+  const kit = content.ITEMS.find(i => i.name === "The Purple's Alembic");
+  const row = (kit?.triggers ?? [])[0];
+  return `${row?.at}/${row?.give?.kind}/${row?.give?.name}/${row?.charges?.max ?? "uncounted"}`;
+})(), "longRest/item/Blade Venom/uncounted");
+/* And what it brews is a thing the catalogue has, which `lendableDef` is the authority on. */
+check("and what it brews is in the catalogue",
+  content.ITEMS.some(i => i.name === "Blade Venom") ? "yes" : "no", "yes");
+
+/*
+ * **A row at a swept moment needs a slate the sweep can see.**  **[BUILT 2026-12-03]**
+ *
+ * `runMoment` asks `slateCounts`, and for an item that means **equipped**. A slot with no
+ * `capacity` is a place things are *carried* rather than worn, so the sweep passes over whatever
+ * is in it -- which is right for the grant sum and fatal for a trigger. *The Purple's Alembic* was
+ * written into the pack and brewed nothing at all: a row that validates, a pack that holds it, and
+ * a moment that never reaches it. It lives on a belt now.
+ *
+ * The five moments reached **directly** -- `equip`, `unequip`, `hit`, `crit` and `use` -- are
+ * exempt, because each is called with the document in hand by whoever knows the thing just
+ * happened: ammunition is never equipped, and a spent arrow is not even there any more.
+ */
+const stowedSlots = [...configSource
+  .slice(configSource.indexOf("CARDRPG.slots = {"), configSource.indexOf("CARDRPG.itemTags"))
+  .matchAll(/^  (\w+): \{[^}]*capacity: null/gm)].map(m => m[1]);
+check("slots a thing is only carried in", stowedSlots.join(", "), "pack");
+const SWEPT = ["attack", "defend", "cast", "check", "turnStart", "fightEnd",
+  "shortRest", "longRest", "down"];
+check("rows at a swept moment on a slate the sweep cannot see",
+  content.ITEMS.filter(i => stowedSlots.includes(i.slot)
+    && (i.triggers ?? []).some(t => SWEPT.includes(t.at))).map(i => i.name).join(", ") || "none",
+  "none");
+
 
 /*
  * **Reaver's Edge printed its line before anything could do it**, which is the find rather than
@@ -5879,7 +5953,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 198);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 204);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9656,7 +9730,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 838);
+check("pieces of content that take art", artable.length, 844);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10212,7 +10286,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 849);
+  + backs.filter(([k]) => backOfLive(k)).length, 855);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10233,7 +10307,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 849);
+check("art paths the game would hand Foundry", artable.length + backs.length, 855);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10556,7 +10630,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 838);
+check("briefs the check actually read", briefs.length, 844);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13341,7 +13415,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 838);
+check("file paths in the brief", rows.length, 844);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14248,7 +14322,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:78");
+  "The Borrowed Body:79");
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -14444,7 +14518,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:205 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:211 features:23 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14488,7 +14562,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 537);
+check("documents the stamp sweep read", everyPackDoc.length, 543);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14668,14 +14742,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 983);
+check("documents the text sweep read", storedDocs.length, 989);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:81");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:87");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14763,7 +14837,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 537);
+  planned.reduce((n, p) => n + p.docs.length, 0), 543);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14797,7 +14871,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 983);
+check("ids the rule actually read", everyId.size, 989);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -22120,6 +22194,28 @@ check("and an hour is not a night",
 check("and none of the three words that were refused",
   ["draw", "fateDrawn", "condition"].filter(w => w in CARDRPG.moments).join(", ") || "none",
   "none");
+
+/*
+ * **And the three moments that still have nothing**, which is the list that says what to write
+ * next rather than a gap nobody wrote down.
+ *
+ * `turnStart`, `fightEnd` and `shortRest` are all fired and all empty, and two of the three are
+ * empty for the same reason: an item that answers the end of a fight or an hour's rest almost
+ * always wants to **heal** or to **damage**, and a step can land a condition, eat armour or
+ * strike, or taint, and nothing else. `turnStart` has no such excuse -- it is simply unwritten.
+ */
+check("moments with nothing written for them",
+  Object.keys(CARDRPG.moments)
+    .filter(at => !content.ITEMS.some(i => (i.triggers ?? []).some(t => t.at === at)))
+    .join(", "), "turnStart, fightEnd, shortRest");
+
+/* And the third boundary finally has a user: two of the three recharges were in use and the tin
+ * is what asked for the hour. */
+check("recharge boundaries with nothing waiting on them",
+  Object.keys(CARDRPG.recharges).filter(per => !content.ITEMS
+    .some(i => (i.triggers ?? []).some(t => t.charges?.per === per))).join(", ") || "none",
+  "none");
+
 /*
  * **Every moment names a place the engine already fires**, which is the rule this vocabulary obeys
  * and why it is short. A word for a moment nothing observes is a field nothing reads.
@@ -22171,7 +22267,24 @@ check("and it fires them in the order they are written",
  */
 check("only a slate in play answers a moment",
   /if \(!slateCounts\(slate\)\) continue;\s+fired \+= await runTriggers\(actor, slate, at, context\);/
+
     .test(triggerSource) ? "yes" : "no", "yes");
+
+/*
+ * **A parting gift is not a lend, and the reclaim used to take it.**  **[FIXED 2026-12-03]**
+ *
+ * `reclaim` removes everything a slate lent, found by `lentBy`, and it cannot tell *what this
+ * thing gave you while you wore it* from *what it did to you as it came off*: both are rows on one
+ * item writing the same provenance. It ran **after** the `unequip` rows, so the second kind was
+ * applied and withdrawn in the same breath -- which looks exactly like a row that never fired.
+ *
+ * The *Guest Token of Echterhof* is the item that found it, because its entire rule is that taking
+ * it off curses you. The fix is the order, and the order is what this pins.
+ */
+check("what a slate lent is given back before it says goodbye",
+  inOrder(noComments(triggerSource),
+    ["await reclaim(actor, item);", 'await runTriggers(actor, item, "unequip");']),
+  "in order");
 check("nobody named is the bearer",
   /const landOn = step\.targets === "self" \? \[actor\] : \(targets\.length \? targets : \[actor\]\);/
     .test(triggerSource) ? "yes" : "no", "yes");
@@ -22492,17 +22605,19 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, "
-  + "The Mourning Blade, The Bog-Iron Edge, Chitin Gorget, The Rotted Edge, "
-  + "Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Flask of Oil, Firepot, "
-  + "Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, "
-  + "Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, "
-  + "Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, "
-  + "Assassin's Tincture, Black Lotus");
+  + "The Mourning Blade, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
+  + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, "
+  + "The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, "
+  + "Flask of Oil, Firepot, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, "
+  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
+  + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
+  + "Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 check("and what each one is", every.map(t =>
   `${t.at}:${t.give?.name ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
   "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
-  + "equip:What the Notches Count equip:Who It Was For hit:cursed hit:corrode defend:blunt "
+  + "equip:What the Notches Count equip:Who It Was For hit:cursed cast:tainting unequip:cursed "
+  + "check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode defend:blunt "
   + "hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study "
   + "use:offBalance use:burning crit:corrode "
   + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "

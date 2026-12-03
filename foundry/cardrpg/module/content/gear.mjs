@@ -426,6 +426,138 @@ export const ITEMS = [
     ]
   },
 
+  /* ---- six places in the lore that had no object ---------------------------
+   * **The catalogue named two proper nouns out of some seventy.** *Saag et Haar* had a sword and
+   * *Sessyfyn* had a tear, and every other enclave, god and cult in `worldinfo/Firma.md` was
+   * furniture. These six are the ones whose own fiction already describes a mechanism, and between
+   * them they fill **six of the nine moments** that were wired and unwritten.
+   *
+   * **Three of them charge a price with charges**, which is the use of that field nothing had
+   * tried: a count can limit a cost as well as a benefit. *One Taint per cast* is unplayable and
+   * *one Taint for the first cast of the fight* is a tax, and the difference is `max: 1`.
+   */
+  {
+    /*
+     * **Hyrlock pays for everyone's wards and had nothing to show for it.** The blood tax is the
+     * island's only income (worldinfo), the Red Tower is where the power sits, and a seal issued
+     * to those who have paid is the obvious object. What it costs is what blood magic costs.
+     *
+     * The tax is collected **once a fight** rather than once a cast, and that is the whole of the
+     * design: a Taint on every cast is a thing nobody carries, and a Taint on the first cast of
+     * the fight is a price a caster weighs. It is cheaper than the *Warden's Seal* two tiers up
+     * for the same reason -- that one asks nothing back.
+     */
+    name: "Blood-Tax Seal", slot: "fingers", weight: 0, value: 450,
+    kind: "Wonder", group: "wonder",
+    blurb: "Red wax over a thumbprint that is not yours, set in a ring of plain iron.",
+    text: "Cast +1. The first Cast of each fight puts 1 Taint in your deck.",
+    bonus: { verb: "cast", value: 1 },
+    triggers: [{ at: "cast", step: { verb: "tainting", param: 1 },
+      charges: { max: 1, per: "combat" } }]
+  },
+  {
+    /*
+     * **Echterhof's Guest Law both protects a guest and kills one who breaks a clause**
+     * (worldinfo), and the token is the only thing in this catalogue whose entire rule is *keep
+     * wearing me*. It is the first row at `unequip`: everything else in the game happens when you
+     * put something on.
+     *
+     * Twenty-five gold, printed plainly, and identified from the start -- a trap the buyer cannot
+     * read would be a cursed item, and this is not one. The Strigoi do not need to trick anybody.
+     */
+    name: "Guest Token of Echterhof", slot: "neck", weight: 0, value: 25,
+    kind: "Station", group: "station",
+    blurb: "A sun cross in cheap tin, stamped with a number and a date.",
+    text: "Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing "
+      + "you.",
+    bonus: { approach: "presence", value: 1, situation: "inside Echterhof" },
+    triggers: [{ at: "unequip", give: { name: "cursed", kind: "condition" } }]
+  },
+  {
+    /*
+     * **Marke's whole economy is dreamwort** -- high bogs, dried seeds, and the Dream Guild with
+     * branches in every district (worldinfo) -- and the drug had no object. The first row at
+     * `check`, because what a dream drug does is happen *while you are working something out*.
+     *
+     * The price is a Taint on the first check after each rest, which is also the first content
+     * anywhere to wait on `shortRest`: two of the three recharge boundaries had users and this is
+     * the third.
+     */
+    name: "Dreamwort Tin", slot: "belt", weight: 0, value: 90,
+    kind: "Make", group: "make",
+    blurb: "A flat tin of brown seeds that smell of wet peat and something sweeter.",
+    text: "Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in "
+      + "your deck.",
+    bonus: { approach: "wits", value: 1, situation: "what the dream showed you" },
+    triggers: [{ at: "check", step: { verb: "tainting", param: 1 },
+      charges: { max: 1, per: "shortRest" } }]
+  },
+  {
+    /*
+     * **Aecht is the death goddess of Saag et Haar** and an obol is what you pay the ferryman.
+     * The first row at `down`, which is the moment the engine has fired since the trigger list was
+     * built and no item has ever answered: the goddess takes an interest at the moment you fall.
+     *
+     * Blessed carries no duration (conditions.md) -- it is lifted rather than waited out -- so
+     * this is one good draw and not a state you live in. Once a day, because a goddess who
+     * attended every fall would be a healer.
+     */
+    name: "Aecht's Obol", slot: "belt", weight: 0, value: 500,
+    kind: "Power", group: "power",
+    blurb: "A silver coin worn smooth, with a skull on both faces and no denomination.",
+    text: "When you go down, you are Blessed. Once per long rest.",
+    triggers: [{ at: "down", step: { condition: "blessed" },
+      charges: { max: 1, per: "longRest" } }]
+  },
+  {
+    /*
+     * **The Purple are the Grey's poison-brewing siblings** and *The Purple Book* is their holy
+     * work (worldinfo). The kit is the first thing in the game that **makes an item**: a row at
+     * `longRest` that hands over a vial, which is `give` pointed at a piece of gear rather than a
+     * feature or a card.
+     *
+     * **No charges, because the dedupe is the limiter.** A `give` of an item refuses while you
+     * already hold one, so the kit brews a dose and then brews nothing until that dose is spent --
+     * which is exactly what one alembic and one night ought to produce, and it needs no counter to
+     * say so.
+     */
+    /*
+     * **On the belt and not in the pack**, which is not a flavour choice: `slateCounts` says an
+     * item has to be **equipped** to count, the `pack` slot has no capacity and is not worn, so a
+     * thing in your pack is carried rather than equipped and `runMoment` passes it over. A kit in
+     * a pack would have brewed nothing for ever. Two kilograms of glass on a belt loop is what a
+     * travelling poisoner carries anyway.
+     */
+    name: "The Purple's Alembic", slot: "belt", weight: 2, value: 400,
+    kind: "Tool", group: "tool",
+    blurb: "Glass, lead and a very small fire. The residue at the bottom is not for sale.",
+    text: "Every long rest it brews one dose of Blade Venom, if you are not already carrying one.",
+    triggers: [{ at: "longRest", give: { name: "Blade Venom", kind: "item" } }]
+  },
+  {
+    /*
+     * **Vax is the war god of the Amber District** with more followers than any other local god
+     * (worldinfo), a spiked club for a symbol, and no object anywhere in the catalogue. The first
+     * row at `attack`, which is the moment that fires **hit or miss** -- and a club that marks
+     * what you swung at whether or not it connected is the only thing in the game that gets
+     * anything out of a miss.
+     *
+     * Marked does nothing by itself: it is an **opening** that everybody's cards read
+     * (core-rules 7), so this is access to a mechanic rather than a number. The *Marked
+     * Arrowhead* sells one a fight at 350 gold from range; this asks you to be in melee and gives
+     * two.
+     *
+     * No `ammo: "blade"`, for the reason the Mace has none: there is no edge on it.
+     */
+    name: "The Club of Vax", slot: "hands", hands: 1, weight: 3, value: 700,
+    kind: "Wonder", group: "wonder", tags: ["melee"],
+    blurb: "Oak and iron, and the spikes are set in the pattern of his sign.",
+    text: "Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight.",
+    verbs: { strike: verb(3) },
+    triggers: [{ at: "attack", step: { condition: "marked", duration: 1 },
+      charges: { max: 2, per: "combat" } }]
+  },
+
   /* ---- the two verbs the critical deck had to itself -----------------------
    * **`corrode` and `blunt` existed on two faces and nothing else in the game.** *Stove In* eats
    * a point of armour and *Turn the Edge* takes a point off a weapon, and for as long as they have

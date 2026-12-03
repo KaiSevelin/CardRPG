@@ -467,6 +467,7 @@ item list until now.
 | **Flask of Oil** | Belt, 1 hand | 0 | 10 g | One target at range 3 is **Off-Balance (1)**, no save |
 | **Cleansing Draught** | Belt, 1 hand | 0 | 150 g | Remove **1 Taint** that is not bound |
 | **Firepot** | Belt, 1 hand | 1 | 45 g | ✸ Blast 1 at range 3: **Burning 1 (2)** |
+| **Guest Token of Echterhof** | Neck | 0 | 25 g | 🗣 **Presence +1** inside Echterhof. **Take it off and you are Cursed** — the Law stops knowing you. |
 | **Caltrops** | Pack | 2 | 12 g | A 2-square area becomes **difficult ground** for the fight |
 
 **Brewers make potions** (`worldinfo/Firma.md`), which is why this list is the Brewer craft's output
@@ -711,6 +712,12 @@ changes one turn in it.
 | **Pilgrim's Shoes** | Feet | 1 | 90 g | One extra **rest token** on every long rest. |
 | **Cracked Spyglass** | Pack | 1 | 150 g | **Foresee** one extra type at the start of a fight. |
 
+**The Dreamwort Tin sits with the minor wonders at 90 gold** and is the only one of them that
+charges anything: 🌀 **Wits +1** on what the dream showed you, and **1 Taint** on the
+first check after each rest. Marke's whole export is this flower (worldinfo), and the Dream
+Guild has branches in every district — which is the access argument working the other way
+round: the drug is everywhere, and what it costs is a card in your deck.
+
 #### 9.6 Lesser wonders — 300 to 700 gold
 
 One real effect each, and most of them **Drain** with a recharge, because core-rules §4 prices active
@@ -725,6 +732,9 @@ below passive.
 | **Cairn Stone** | Pack | 4 | 450 g | Set it down. Its square is **high ground** for the rest of the fight. |
 | **Gorget of the Turned Blade** | Neck | 1 | 450 g | **Drain:** ⚡ **Block 3** as a reaction. *Recharge: combat.* |
 | **Accuser's Ring** | Fingers | 0 | 500 g | **Drain:** one enemy within 3 is **Judged (1)**. *Recharge: combat.* |
+| **The Purple's Alembic** | Belt | 2 | 400 g | Every **long rest** it brews one dose of **Blade Venom**, unless you are already carrying one. |
+| **Blood-Tax Seal** | Fingers | 0 | 450 g | ✦ **Cast +1.** The **first Cast of each fight** puts **1 Taint** in your deck. |
+| **Aecht's Obol** | Belt | 0 | 500 g | When you **go down** you are **Blessed**. *Once per long rest.* |
 | **Beggar's Bowl** | Pack | 1 | 500 g | **Drain:** ✋ **Lift** Blessed or Cursed from anyone adjacent. *Recharge: long rest.* |
 | **Warden's Seal** | Fingers | 0 | 500 g | **+1 to all 🛡 Defend values** (Power). |
 | **Wand of the Open Guard** | Hands | 1 | 500 g | One target at range 3 is **Off-Balance (1)**, no save. **Three charges**, back on a long rest. |
@@ -732,6 +742,7 @@ below passive.
 | **Cloak of Nettles** | Cloak | 1 | 600 g | When somebody attacks you, they are **Off-Balance (1)**, no save. **Twice a fight.** |
 | **Gambler's Coin** | Fingers | 0 | 600 g | **Drain:** **Read 3** on your own fate deck. *Recharge: combat.* |
 | **Chitin Gorget** | Neck | 2 | 650 g | When somebody attacks you, their weapon loses **1 Strike**. **Twice a fight.** |
+| **The Club of Vax** | 1 hand | 3 | 700 g | Strike 3 · each swing **Marks** what you swung at, **hit or miss**. *Twice a fight.* |
 | **Courier's Boots** | Feet | 1 | 650 g | While worn, **Light Feet** is in your action deck. |
 
 **The Marked Arrowhead and the Accuser's Ring are the two that matter most for a party**, because an
@@ -937,6 +948,40 @@ mirror of a rider rather than a rider. It is also the first piece of gear in the
 of the Horde** — Chguuth is reinforced with chitin from dead critters, and a Smash Beetle's shoulder
 plate is the thickest of it.
 
+#### 9.14 Six places that had no object
+
+**The catalogue named two proper nouns out of some seventy.** *Saag et Haar* had a sword and
+*Sessyfyn* had a tear; every other enclave, god and cult in the world document was furniture. These
+six are the ones whose own fiction already described a mechanism, so none of them needed inventing —
+only writing down.
+
+| Item | Where it comes from |
+|---|---|
+| **Blood-Tax Seal** | Hyrlock, whose blood tax pays for everyone else's wards |
+| **Guest Token of Echterhof** | the Guest Law, which protects a guest and kills one who breaks a clause |
+| **Dreamwort Tin** | Marke and the Dream Guild, whose whole export is the flower |
+| **Aecht's Obol** | Saag et Haar's death goddess, and the coin you pay a ferryman |
+| **The Purple's Alembic** | the Grey's poison-brewing sibling, and *The Purple Book* |
+| **The Club of Vax** | the Amber District's war god, who has more followers than any other local god |
+
+**Three of them charge a price, and the counter is what makes the price payable.** A Taint on every
+Cast is a seal nobody wears; a Taint on the **first** Cast of the fight is a tax a caster weighs
+against a +1. The Dreamwort Tin does the same once per rest, and the Club of Vax uses the same field
+the other way round — twice a fight, as a limit on a benefit. One mechanism, both directions.
+
+**The Purple's Alembic is the first thing in the game that makes an item**, and it needs no counter
+at all: a kit that hands over a vial refuses while you are still carrying one, so one alembic and one
+night produce one dose and no more. The limit is the dedupe rule, not a number.
+
+**The Club of Vax is the only item that gets anything out of a miss.** Everything else in this
+chapter asks whether the blow landed; a swing is a swing, and Marking what you swung at is access to
+an **opening** that everybody's cards read (core-rules §7) rather than a number of its own.
+
+**Aecht's Obol is the first item that answers going down.** Blessed carries no duration — it is
+lifted rather than waited out ([conditions.md](conditions.md)) — so it is one good draw at the moment
+you fall and not a state you live in. Once a day, because a goddess who attended every fall would be
+a healer.
+
 ## 10. Finding and buying
 
 Nine sections of catalogue and, until now, no rule for how any of it reaches a party. This is that
@@ -962,7 +1007,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Forty-six of the 168 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Forty-six of the 174 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -993,8 +1038,8 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 | Band of the fight guarding it | Best permanent item present | Drawn from |
 |---|---|---|
 | **Easy** | none — consumables only | 46 |
-| **Moderate** | **minor**, 50–150 g | 20 |
-| **Hard** | **lesser**, 300–700 g | 30 |
+| **Moderate** | **minor**, 50–150 g | 22 |
+| **Hard** | **lesser**, 300–700 g | 34 |
 | **Deadly** | **greater**, 800–2000 g | 18 |
 | *(no band)* | **relic** | 9 |
 
@@ -1017,17 +1062,17 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Sixty-eight permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
+**Seventy-four permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
 cursed, less the 3 unpriced playtest pieces — and they are not spread evenly across the places a
 character can put them:
 
 | Slot | Items competing for it | Slots available |
 |---|---|---|
 | **Pack** | 15 | as many as you can carry |
-| **Fingers** | 11 | **1** |
-| **Hands** | 13 | 2, and a weapon wants one |
-| **Neck** | 9 | **1** |
-| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 4 / 3 / 2 | **1** each |
+| **Fingers** | 12 | **1** |
+| **Hands** | 14 | 2, and a weapon wants one |
+| **Neck** | 10 | **1** |
+| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 7 / 3 / 2 | **1** each |
 
 So a character tops out near **nine** permanent items and a party of four near **thirty** — against
 sixty findable. Which gives the honest campaign arithmetic, and it answers the thing that started
@@ -1050,9 +1095,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 7 of the 68 findable permanent magic items | **1 in 9** |
+| **Cursed** | 7 of the 74 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 15 of 168 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 15 of 174 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

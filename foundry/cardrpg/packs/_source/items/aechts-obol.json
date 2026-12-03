@@ -1,0 +1,32 @@
+{
+  "_id": "JteReDyOjsdsaso3",
+  "_key": "!items!JteReDyOjsdsaso3",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Aecht's Obol",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/aechts-obol.webp",
+  "system": {
+    "slot": "belt",
+    "weight": 0,
+    "value": 500,
+    "blurb": "A silver coin worn smooth, with a skull on both faces and no denomination.",
+    "triggers": [
+      {
+        "at": "down",
+        "step": {
+          "condition": "blessed"
+        },
+        "charges": {
+          "max": 1,
+          "per": "longRest"
+        }
+      }
+    ],
+    "group": "power",
+    "text": "When you go down, you are Blessed. Once per long rest."
+  }
+}

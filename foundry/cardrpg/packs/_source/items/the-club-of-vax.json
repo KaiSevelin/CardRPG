@@ -1,0 +1,42 @@
+{
+  "_id": "g63MgoE0MqaDwDT6",
+  "_key": "!items!g63MgoE0MqaDwDT6",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Club of Vax",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/the-club-of-vax.webp",
+  "system": {
+    "slot": "hands",
+    "hands": 1,
+    "weight": 3,
+    "value": 700,
+    "tags": [
+      "melee"
+    ],
+    "blurb": "Oak and iron, and the spikes are set in the pattern of his sign.",
+    "verbs": {
+      "strike": {
+        "value": 3
+      }
+    },
+    "triggers": [
+      {
+        "at": "attack",
+        "step": {
+          "condition": "marked",
+          "duration": 1
+        },
+        "charges": {
+          "max": 2,
+          "per": "combat"
+        }
+      }
+    ],
+    "group": "wonder",
+    "text": "Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight."
+  }
+}

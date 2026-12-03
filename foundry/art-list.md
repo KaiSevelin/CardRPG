@@ -1,6 +1,6 @@
 # Art list
 
-**849 pieces**, of which **790** are drawn and **59** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**855 pieces**, of which **790** are drawn and **65** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 838 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 844 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -907,11 +907,12 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**164 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**170 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Accuser's Ring** | Wonder · It is cold on the finger that points. · One enemy within 3 is Judged (1). | `items/accusers-ring.webp` |
+|   | **Aecht's Obol** | Power · When you go down, you are Blessed. Once per long rest. · A silver coin worn smooth, with a skull on both faces and no denomination. | `items/aechts-obol.webp` |
 | ✓ | **Amulet of the Mended Thread** | Wonder · A knotted thread in amber. The knot is tied, not drawn. · When you would drop to 0 Health, drop to 1 instead. | `items/amulet-of-the-mended-thread.webp` |
 | ✓ | **Antidote** | Consumable · Charcoal, milk thistle and something the brewer will not name. | `items/antidote.webp` |
 | ✓ | **Arming Sword** | Weapon · A plain single-handed blade. Every town has a smith who makes them. | `items/arming-sword.webp` |
@@ -922,6 +923,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Black Lotus** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9. · Illegal in every district, which is how you know the price is... | `items/black-lotus.webp` |
 | ✓ | **Blade of the Eager Hand** | Wonder · It wants to be swung and it is not fussy about at what. | `items/blade-of-the-eager-hand.webp` |
 | ✓ | **Blade Venom** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5. · Brewed from something that was already unpleasant. | `items/blade-venom.webp` |
+|   | **Blood-Tax Seal** | Wonder · Cast +1. The first Cast of each fight puts 1 Taint in your deck. · Red wax over a thumbprint that is not yours, set in a ring of plain iron. | `items/blood-tax-seal.webp` |
 | ✓ | **Blunt Head** | Ammunition · Bow or crossbow. The target is Off-Balance (1). No save. · No point at all, which is the point. | `items/blunt-head.webp` |
 | ✓ | **Bodkin Points** | Ammunition · Bow or crossbow. Ignores 2 armor. · A square spike, hardened. It is looking for a gap and will make one. | `items/bodkin-points.webp` |
 | ✓ | **Boots of the Long Step** | Wonder · The soles are never quite worn in the same places twice. · Teleport to any square you can see within 6. | `items/boots-of-the-long-step.webp` |
@@ -950,6 +952,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Draught of Lead** | Potion · Heavier than it looks, and so are you now. | `items/draught-of-lead.webp` |
 | ✓ | **Draught of Second Breath** | Potion · One swallow and your lungs believe the fight has just started. | `items/draught-of-second-breath.webp` |
 | ✓ | **Draught of the Hollow** | Potion · It empties something you were not keeping track of. | `items/draught-of-the-hollow.webp` |
+|   | **Dreamwort Tin** | Make · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of w... | `items/dreamwort-tin.webp` |
 | ✓ | **Drowned Bell** | Wonder · It rings wet. There is no water in it. · Everything within 2 is Wet (1). | `items/drowned-bell.webp` |
 | ✓ | **Drowsing Oil** | Poison · Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5. · It does not kill. It makes a man slow about objecting. | `items/drowsing-oil.webp` |
 | ✓ | **Elixir of the Long Night** | Potion · It lends. It is very clear about lending. | `items/elixir-of-the-long-night.webp` |
@@ -974,6 +977,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Greater Healing Potion** | Potion · Twice the price of the ordinary sort and rather more than twice the work. | `items/greater-healing-potion.webp` |
 | ✓ | **Greatsword** | Weapon · Four feet of edge. Both hands, and nothing held back. | `items/greatsword.webp` |
 | ✓ | **Grey Water** | Potion · Somebody corked it carefully, which is the cruellest part. | `items/grey-water.webp` |
+|   | **Guest Token of Echterhof** | Station · Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a numbe... | `items/guest-token-of-echterhof.webp` |
 | ✓ | **Halberd** | Weapon · Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. | `items/halberd.webp` |
 | ✓ | **Healer's Kit** | Tool · Needle, gut, lint and spirit. | `items/healers-kit.webp` |
 | ✓ | **Healing Potion** | Consumable · Thick, red, and tastes of iron. | `items/healing-potion.webp` |
@@ -1049,10 +1053,12 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 |   | **Sword of the Crowned** | Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A... | `items/sword-of-the-crowned.webp` |
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |
 |   | **The Bog-Iron Edge** | Relic · Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is rusting too, and it will not be mended — the GM lowers i... | `items/the-bog-iron-edge.webp` |
+|   | **The Club of Vax** | Wonder · Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight. · Oak and iron, and the spikes are set in the pattern of his sign. | `items/the-club-of-vax.webp` |
 | ✓ | **The Hungry Blade** | Relic · Obligation: a bound Taint the first round of each fight it does not kill. · It is not sharp. It does not need to be sharp. | `items/the-hungry-blade.webp` |
 | ✓ | **The Kit** | Tool · A burglar's whole trade in a roll of canvas, and they never put it down. | `items/the-kit.webp` |
 |   | **The Mourning Blade** | Relic · Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient. · Somebody carried this at a funeral and did not put ... | `items/the-mourning-blade.webp` |
 | ✓ | **The Pale Crown** | Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be. | `items/the-pale-crown.webp` |
+|   | **The Purple's Alembic** | Tool · Every long rest it brews one dose of Blade Venom, if you are not already carrying one. · Glass, lead and a very small fire. The residue at t... | `items/the-purples-alembic.webp` |
 | ✓ | **The Quenched Blade** | Wonder · Quenched in something that is still angry about it. | `items/the-quenched-blade.webp` |
 |   | **The Questioning Sword** | Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a la... | `items/the-questioning-sword.webp` |
 |   | **The Rotted Edge** | Relic · Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at th... | `items/the-rotted-edge.webp` |

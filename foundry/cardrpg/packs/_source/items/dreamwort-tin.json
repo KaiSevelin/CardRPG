@@ -1,0 +1,38 @@
+{
+  "_id": "4Bfsf9cQ1uJVCjJz",
+  "_key": "!items!4Bfsf9cQ1uJVCjJz",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Dreamwort Tin",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/dreamwort-tin.webp",
+  "system": {
+    "slot": "belt",
+    "weight": 0,
+    "value": 90,
+    "blurb": "A flat tin of brown seeds that smell of wet peat and something sweeter.",
+    "triggers": [
+      {
+        "at": "check",
+        "step": {
+          "verb": "tainting",
+          "param": 1
+        },
+        "charges": {
+          "max": 1,
+          "per": "shortRest"
+        }
+      }
+    ],
+    "group": "make",
+    "bonus": {
+      "approach": "wits",
+      "value": 1,
+      "situation": "what the dream showed you"
+    },
+    "text": "Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck."
+  }
+}

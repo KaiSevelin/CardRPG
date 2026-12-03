@@ -1,0 +1,37 @@
+{
+  "_id": "zgFNVK7WvGlXIPQu",
+  "_key": "!items!zgFNVK7WvGlXIPQu",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Blood-Tax Seal",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/blood-tax-seal.webp",
+  "system": {
+    "slot": "fingers",
+    "weight": 0,
+    "value": 450,
+    "blurb": "Red wax over a thumbprint that is not yours, set in a ring of plain iron.",
+    "triggers": [
+      {
+        "at": "cast",
+        "step": {
+          "verb": "tainting",
+          "param": 1
+        },
+        "charges": {
+          "max": 1,
+          "per": "combat"
+        }
+      }
+    ],
+    "group": "wonder",
+    "bonus": {
+      "verb": "cast",
+      "value": 1
+    },
+    "text": "Cast +1. The first Cast of each fight puts 1 Taint in your deck."
+  }
+}

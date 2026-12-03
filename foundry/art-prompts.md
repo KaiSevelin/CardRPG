@@ -1,6 +1,6 @@
 # Art prompts
 
-**849 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**855 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 838 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 844 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9197,7 +9197,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 
 ## Items
 
-**164 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**170 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -9303,6 +9303,18 @@ File: `items/accusers-ring.webp`
 SUBJECT. "Accuser's Ring" — Wonder · It is cold on the finger that points. · One enemy within 3 is Judged (1).
 
 Draw one hand's worth of object, drawn close and large.
+
+MADE OF. 500gp -- silver, worked bronze and fine leather.
+```
+
+### Aecht's Obol
+
+File: `items/aechts-obol.webp`
+
+```text
+SUBJECT. "Aecht's Obol" — Power · When you go down, you are Blessed. Once per long rest. · A silver coin worn smooth, with a skull on both faces and no denomination.
+
+Draw an object with more inside it than its size allows.
 
 MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
@@ -9425,6 +9437,18 @@ SUBJECT. "Blade Venom" — Poison · Apply with a Ready. Next Strike that hits: 
 Draw a small dark bottle, labelled, a residue dried at the lip.
 
 MADE OF. 40gp -- green glass, cork and sealing wax.
+```
+
+### Blood-Tax Seal
+
+File: `items/blood-tax-seal.webp`
+
+```text
+SUBJECT. "Blood-Tax Seal" — Wonder · Cast +1. The first Cast of each fight puts 1 Taint in your deck. · Red wax over a thumbprint that is not yours, set in a ring of plain iron.
+
+Draw one hand's worth of object, drawn close and large.
+
+MADE OF. 450gp -- silver, worked bronze and fine leather.
 ```
 
 ### Blunt Head
@@ -9763,6 +9787,18 @@ Draw a glass vial, stoppered, with less in it than there was.
 MADE OF. 25gp -- green glass, cork and sealing wax.
 ```
 
+### Dreamwort Tin
+
+File: `items/dreamwort-tin.webp`
+
+```text
+SUBJECT. "Dreamwort Tin" — Make · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of wet peat and something sweeter.
+
+Draw made well, by somebody who signed nothing.
+
+MADE OF. 90gp -- wrought iron, brass or horn.
+```
+
 ### Drowned Bell
 
 File: `items/drowned-bell.webp`
@@ -10049,6 +10085,18 @@ SUBJECT. "Grey Water" — Potion · Somebody corked it carefully, which is the c
 Draw a glass vial, stoppered, with less in it than there was.
 
 MADE OF. 5gp -- a clay bottle, a rag stopper and pitch.
+```
+
+### Guest Token of Echterhof
+
+File: `items/guest-token-of-echterhof.webp`
+
+```text
+SUBJECT. "Guest Token of Echterhof" — Station · Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a number and a date.
+
+Draw a thing that says who somebody is before they speak.
+
+MADE OF. 25gp -- wrought iron, brass or horn.
 ```
 
 ### Halberd
@@ -10951,6 +10999,18 @@ Draw worn through at the one spot a thumb has found.
 MADE OF. 3400gp -- gold, gilt and gems.
 ```
 
+### The Club of Vax
+
+File: `items/the-club-of-vax.webp`
+
+```text
+SUBJECT. "The Club of Vax" — Wonder · Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight. · Oak and iron, and the spikes are set in the pattern of his sign.
+
+Draw held, or just set down, the grip polished by gripping.
+
+MADE OF. 700gp -- gold, gilt and gems.
+```
+
 ### The Hungry Blade
 
 File: `items/the-hungry-blade.webp`
@@ -10997,6 +11057,18 @@ SUBJECT. "The Pale Crown" — Relic · Obligation: you may never wear armour, an
 Draw worn through at the one spot a thumb has found.
 
 MADE OF. 5000gp -- gold, gilt and gems.
+```
+
+### The Purple's Alembic
+
+File: `items/the-purples-alembic.webp`
+
+```text
+SUBJECT. "The Purple's Alembic" — Tool · Every long rest it brews one dose of Blade Venom, if you are not already carrying one. · Glass, lead and a very small fire. The residue at the bottom is not for sale.
+
+Draw a tool worn exactly where a hand goes and nowhere else.
+
+MADE OF. 400gp -- silver, worked bronze and fine leather.
 ```
 
 ### The Quenched Blade
@@ -13073,7 +13145,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**340 prompts in 44 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**346 prompts in 44 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13086,9 +13158,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **8** | 2 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
-| **7** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` `items/reliquary-band` …+2 |
+| **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
 | **6** | 2 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/cleansing-draught` `items/firepot` `items/flask-of-ink` `items/flask-of-oil` …+1 |
-| **4** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/lantern` `items/repair-kit` |
+| **5** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/lantern` `items/repair-kit` `items/the-purples-alembic` |
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
@@ -13096,11 +13168,11 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
 | **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/good-name` `features/hard-hands` `features/light-step` `features/quick-eye` …+2 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
+| **6** | 1 | made well, by somebody who signed nothing | `items/dreamwort-tin` `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` …+1 |
 | **5** | 1 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/iron-stake` `items/ring-of-salt` |
-| **5** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` `items/smiths-hammer` |
+| **5** | 1 | a thing that says who somebody is before they speak | `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` `items/travelling-cloak` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
-| **4** | 1 | a thing that says who somebody is before they speak | `items/fine-clothes` `items/gaming-set` `items/signet-ring` `items/travelling-cloak` |
 | **3** | 1 | the shape forming between the hands, thrown with the whole body, nothing held back | `cards/caster-starter/the-long-word` `cards/mind/the-last-word` `cards/mind/the-long-formula` |
 | **2** | 1 | pulled toward something against the will | `cards/starter/taunt` `signatures/strength/play-to-the-crowd` |
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
@@ -13109,11 +13181,11 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **27** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/cursed` …+22 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |
+| **12** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+7 |
 | **11** | — |  | `backs/action` `backs/fate` `backs/ritual` `backs/skill` `backs/item` …+6 |
-| **11** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+6 |
 | **10** | — | the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face | `nodes/background/acolyte` `nodes/background/caravan-guard` `nodes/background/card-sharp` `nodes/background/forester` `nodes/background/hedge-healer` …+5 |
+| **8** | — | one hand's worth of object, drawn close and large | `items/accusers-ring` `items/blood-tax-seal` `items/gamblers-coin` `items/mnemonic-stone` `items/pact-iron` …+3 |
 | **8** | — | worn through at the one spot a thumb has found | `items/sessyfyns-tear` `items/the-black-lantern` `items/the-bog-iron-edge` `items/the-mourning-blade` `items/the-pale-crown` …+3 |
-| **7** | — | one hand's worth of object, drawn close and large | `items/accusers-ring` `items/gamblers-coin` `items/mnemonic-stone` `items/pact-iron` `items/ring-of-the-ox` …+2 |
 | **7** | — | hung on a cord and drawn hanging, turned off square | `items/amulet-of-the-mended-thread` `items/chitin-gorget` `items/gag-of-the-nine` `items/gorget-of-the-turned-blade` `items/hourglass-charm` …+2 |
 | **5** | — | weight: the object sits, and the surface under it knows; an edge, worn and sharpened back more than once | `items/halberd` `items/lance` `items/mace` `items/pike` `items/warhammer` |
 | **4** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |

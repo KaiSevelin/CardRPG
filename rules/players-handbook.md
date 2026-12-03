@@ -2471,6 +2471,7 @@ what you will ever carry.
 | **Fine Clothes** | body | 2 | 30 | presence +1 (nobles and merchants) | Cut well enough that nobody asks who you are. |
 | **Signet Ring** | fingers | 0 | 60 | presence +1 (where your house is known) | A house, a seal, and somebody who will answer for you. |
 | **Gaming Set** | pack | 1 | 5 | presence +2 (soldiers, taverns, gamblers) | Dice, a board and a cup. Soldiers will tell a stranger anything over it. |
+| **Guest Token of Echterhof** | neck | 0 | 25 | presence +1 (inside Echterhof). Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you | A sun cross in cheap tin, stamped with a number and a date. |
 
 ### Powers
 
@@ -2478,6 +2479,7 @@ what you will ever carry.
 |---|---|---|---|---|---|
 | **Pilgrim's Token** | neck | 0 | 3 | lore +1 (matters of one named faith) | Tin, stamped at a shrine. Worth nothing and proof of everything. |
 | **Holy Symbol** | hands (1h) | 0 | 10 | lore +1 (religion and undead) | Whose, and how openly, is the only question that matters in Firma. |
+| **Aecht's Obol** | belt | 0 | 500 | When you go down, you are Blessed. Once per long rest | A silver coin worn smooth, with a skull on both faces and no denomination. |
 
 ### Makes
 
@@ -2485,6 +2487,7 @@ what you will ever carry.
 |---|---|---|---|---|---|
 | **Marching Boots** | feet | 1 | 12 | Difficult ground costs you 1 instead of 2 | Nailed soles. Rubble and mud stop being a decision. |
 | **Smith's Hammer** | pack | 2 | 18 | lore +2 (metalwork) | A cross-pein and a sense of what metal wants. |
+| **Dreamwort Tin** | belt | 0 | 90 | wits +1 (what the dream showed you). Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck | A flat tin of brown seeds that smell of wet peat and something sweeter. |
 | **Fine Longsword** | hands (1h) | 2 | 90 | Strike 3, Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | 3 | 300 | Strike 4 (ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |
@@ -2501,6 +2504,7 @@ what you will ever carry.
 | **Hunting Traps** | pack | 4 | 15 | wits +2 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
 | **Lantern** | hands (1h) | 2 | 5 | wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
 | **The Kit** | pack | 3 | 0 | shadow +2 (every Hard physical obstacle counts as Normal) | A burglar's whole trade in a roll of canvas, and they never put it down. |
+| **The Purple's Alembic** | belt | 2 | 400 | Every long rest it brews one dose of Blade Venom, if you are not already carrying one | Glass, lead and a very small fire. The residue at the bottom is not for sale. |
 
 ### Wards
 

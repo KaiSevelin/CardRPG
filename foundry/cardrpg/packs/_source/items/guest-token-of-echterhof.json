@@ -1,0 +1,34 @@
+{
+  "_id": "3QMouZgU2hy1CKrV",
+  "_key": "!items!3QMouZgU2hy1CKrV",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Guest Token of Echterhof",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/guest-token-of-echterhof.webp",
+  "system": {
+    "slot": "neck",
+    "weight": 0,
+    "value": 25,
+    "blurb": "A sun cross in cheap tin, stamped with a number and a date.",
+    "triggers": [
+      {
+        "at": "unequip",
+        "give": {
+          "name": "cursed",
+          "kind": "condition"
+        }
+      }
+    ],
+    "group": "station",
+    "bonus": {
+      "approach": "presence",
+      "value": 1,
+      "situation": "inside Echterhof"
+    },
+    "text": "Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you."
+  }
+}

@@ -555,14 +555,28 @@ export function registerTriggerHooks() {
     if (!actor || !(item.system?.triggers?.length)) return;
     /*
      * **Which rule decides is still `slateCounts`**, asked rather than read off the flag in hand,
-     * so lending obeys the same answer the grant sum does. What changed is only that the two sides
-     * are now named moments: coming into play fires `equip`, going out fires `unequip`, and the
-     * reclaim happens on the way out whatever `unequip` triggers do.
+     * so lending obeys the same answer the grant sum does. Coming into play fires `equip` and
+     * going out fires `unequip`, and both go through `runTriggers` with the document rather than
+     * through `runMoment` -- a slate on its way out has already stopped counting, so a sweep
+     * would pass it over at exactly the moment it has something to say.
+     *
+     * **And the reclaim goes FIRST, which it did not.**  **[FIXED 2026-12-03]**
+     *
+     * `reclaim` removes everything the slate lent, by `lentBy`, and it cannot tell *what this
+     * thing gave you while you wore it* from *what it did to you as it came off*: both are rows on
+     * one item and both write the same provenance. Running it second undid the second kind. The
+     * *Guest Token of Echterhof* is the item that found it -- its entire rule is that taking it
+     * off curses you, and the curse was applied and withdrawn in the same breath, which is a
+     * failure that looks exactly like a row that never fired.
+     *
+     * So the slate gives back what it lent, and *then* says what it has to say on the way out.
+     * Putting the token on and taking it off twice is still one curse: the second reclaim lifts
+     * the first, and the second `unequip` writes it again.
      */
     if (slateCounts(item)) await runTriggers(actor, item, "equip");
     else {
-      await runTriggers(actor, item, "unequip");
       await reclaim(actor, item);
+      await runTriggers(actor, item, "unequip");
     }
   });
 
