@@ -2501,7 +2501,7 @@ what you will ever carry.
 
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
-| **Marshal's Field Colours** | hands (1h) | 4 | 120 | You and allies within 1 are Rallied: Defend +1 | Regensburg's three walls in silver on black, on a shaft with a spike in the butt. |
+| **Marshal's Field Colours** | hands (1h) | 4 | 120 | While held, you have The Marshal's Line: you and every ally within 1 are Rallied | Regensburg's three walls in silver on black, on a shaft with a spike in the butt. |
 | **Company Standard** | hands (1h) | 4 | 40 | Allies within 2 are Rallied: Defend +1 | A pole, a crossbar, and somebody's colours. It has never hurt anybody. |
 
 
@@ -2575,6 +2575,7 @@ Permanent traits. A feature is never shuffled and never spent: it is simply true
 
 | Feature | What it does |
 |---|---|
+| **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. |
 | **Hard Hands** | +1 on Might checks. Lifting, breaking, and not letting go. |
 | **Light Step** | +1 on Agility checks. Where to put a foot, decided before you need it. |
 | **Quiet Worker** | +1 on Shadow checks. Slowly is quietly, and you have the patience for it. |

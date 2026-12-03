@@ -1,0 +1,24 @@
+{
+  "_id": "bcgMnl4MSSRIsMZT",
+  "_key": "!items!bcgMnl4MSSRIsMZT",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Marshal's Line",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/the-marshals-line.webp",
+  "system": {
+    "aura": {
+      "condition": "rallied",
+      "targets": "selfAndAllies",
+      "range": 1,
+      "bonus": {
+        "verb": "defend",
+        "value": 1
+      }
+    },
+    "text": "You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line."
+  }
+}

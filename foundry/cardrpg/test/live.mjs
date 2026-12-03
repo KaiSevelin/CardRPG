@@ -5553,6 +5553,12 @@ async function probes(page) {
    * no content asked, and both have content now -- the *Wolf Peak Censer* points the other way and
    * *Marshal's Field Colours* takes the man holding it in.
    *
+   * **The colours also prove the second home the field has.** An aura that takes in its bearer is
+   * a fact about the bearer, so the colours carry no aura of their own: they lend *The Marshal's
+   * Line*, and the aura rides on the feature. Three auras, two slates, and this probe is where the
+   * difference is visible -- offline pins can read both fields but cannot watch a lent feature
+   * arrive, reach two figures and be taken back.
+   *
    * So the test is the one a half-finished implementation fails in exactly one direction: the
    * Company Standard must rally the friend and **not** the bearer, the colours must rally
    * **both**, and the censer must slow the enemy and neither of them.
@@ -5646,6 +5652,13 @@ async function probes(page) {
       await wait(400);
       const colours = await make("Marshal's Field Colours", "hands");
       await wait(400);
+      /*
+       * **This pair of lines is the whole of the second home.** The colours carry no `aura` of
+       * their own: equipping them lends *The Marshal's Line*, and the aura is on that feature. So
+       * what `aurasReaching` names here has to be the **feature**, and if the lending did not fire
+       * the next line reads "nothing" rather than failing somewhere near the trigger runner.
+       */
+      const lent = bearer.items.filter(i => i.type === "feature").map(i => i.name).join(", ");
       const atBearerNow = reach(bearer);
       await r.imposeAuras(bearer);
       await r.imposeAuras(friend);
@@ -5653,7 +5666,18 @@ async function probes(page) {
       await wait(400);
       const bearerUnderColours = on(bearer);
       const friendUnderColours = on(friend);
-      void colours;
+
+      /*
+       * **And the aura has to end when the pole goes down**, which for a lent feature is two
+       * things rather than one: `reclaim` deletes the feature, and the aura goes with it because
+       * the aura was never on the item. An item aura stops for the plainer reason -- `slateCounts`
+       * wants it equipped -- so this half is only testable on the colours.
+       */
+      await colours.update({ "system.equipped": false, "system.equippedTo": "" });
+      await wait(500);
+      const lentAfter = bearer.items.filter(i => i.type === "feature").map(i => i.name).join(", ")
+        || "none";
+      const atBearerAfter = reach(bearer);
 
       for (const t of tokens) await t.delete();
       await bearer.delete();
@@ -5670,9 +5694,12 @@ async function probes(page) {
         ["and the censer's condition carries no bonus", enemyBonus, null],
         ["while the standard's carries its defend", friendBonus, 1],
         ["the standard leaves its own bearer out", bearerUnderStandard, "none"],
-        ["the colours reach the bearer", atBearerNow, "Marshal's Field Colours:rallied"],
-        ["and rally him", bearerUnderColours, "rallied"],
-        ["and the friend beside him too", friendUnderColours, "rallied"]
+        ["the colours lend a feature", lent, "The Marshal's Line"],
+        ["and the feature is what reaches the bearer", atBearerNow, "The Marshal's Line:rallied"],
+        ["and rallies him", bearerUnderColours, "rallied"],
+        ["and the friend beside him too", friendUnderColours, "rallied"],
+        ["putting the pole down takes the feature back", lentAfter, "none"],
+        ["and the aura with it", atBearerAfter, "nothing"]
       ];
     });
   });
@@ -6204,7 +6231,11 @@ async function probes(page) {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
       void CardRPGTray;
       return [
-        ["items off the shelf that kept their printed rule", withText.length, 76],
+        /* 77 since *Marshal's Field Colours* gained one [2026-12-03]: it carries no aura of
+         * its own any more, it lends a feature that does, and the sentence saying so is the
+         * `text` the catalogue cannot derive. The Company Standard still has none, because
+         * its aura IS on the item and the handbook derives that sentence. */
+        ["items off the shelf that kept their printed rule", withText.length, 77],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],

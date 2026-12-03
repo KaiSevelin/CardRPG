@@ -9730,7 +9730,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 847);
+check("pieces of content that take art", artable.length, 848);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10286,7 +10286,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 858);
+  + backs.filter(([k]) => backOfLive(k)).length, 859);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10307,7 +10307,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 858);
+check("art paths the game would hand Foundry", artable.length + backs.length, 859);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10630,7 +10630,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 847);
+check("briefs the check actually read", briefs.length, 848);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13108,7 +13108,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
 /* 233: Blood Magic dropped its cast line with its refusal -- the rewrite put a stone basin in
  * the frame and nobody at all, and a line opening *if any bare skin shows* under a direction
  * saying there is no skin is the contradiction the refusal was made of. */
-check("cards, signatures and features given an assigned person", castLines.length, 265);
+check("cards, signatures and features given an assigned person", castLines.length, 266);
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -13148,8 +13148,13 @@ check("western ancestries among them, which had nearly vanished",
    *
    * **86 of 265 with the caster deck's ten on the list [2026-11-27]: 32.5%, against 83 of 255,
    * which is 32.5%.** Ten new cards cast three westerners, and the ratio did not move in the
-   * third decimal place -- which is the thing to watch rather than either number. */
-  castLines.filter(m => EURO.has(m[2])).length, 86);
+   * third decimal place -- which is the thing to watch rather than either number.
+   *
+   * 87 of 266 [2026-12-03], which is 32.7%: one feature joined the catalogue -- *The Marshal's
+   * Line*, which Regensburg's colours lend -- and it cast a westerner because Regensburg is one.
+   * A single piece moving a ratio two tenths of a point is the denominator being large, not the
+   * shelf tilting. */
+  castLines.filter(m => EURO.has(m[2])).length, 87);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -13415,7 +13420,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 847);
+check("file paths in the brief", rows.length, 848);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14518,7 +14523,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:214 features:23 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:214 features:24 spells:134 injuries:14 signatures:31 decks:17");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14562,7 +14567,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 546);
+check("documents the stamp sweep read", everyPackDoc.length, 547);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 446);
 
@@ -14742,14 +14747,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 992);
+check("documents the text sweep read", storedDocs.length, 993);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:21 Item/injury:14 Item/item:89");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:22 Item/injury:14 Item/item:90");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14797,7 +14802,7 @@ const packedFromContent = {
  * pack that lost half its entries would otherwise agree with itself* -- and a break test pointed the
  * derivation at the pack and passed, which is exactly that failure with the comment still above it.
  */
-check("features the content holds", packedFromContent.features, 23);
+check("features the content holds", packedFromContent.features, 24);
 /* Same reason, for the two this build moved: a literal beside each derivation. */
 check("injuries the content holds", packedFromContent.injuries, 14);
 check("and recipes among the items", content.RITUALS.length, 7);
@@ -14837,7 +14842,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 546);
+  planned.reduce((n, p) => n + p.docs.length, 0), 547);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14871,7 +14876,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 992);
+check("ids the rule actually read", everyId.size, 993);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21542,15 +21547,38 @@ check("and it reaches for the shared choice lists",
 check("and what it grants is a bonus in the one shape",
   /bonus: bonusField\(\)/.test(auraBody) ? "yes" : "no", "yes");
 /*
- * **On the item slate and deliberately not on the feature.** It is one call either way, and a
- * feature aura has no content asking for it -- a field nothing reads is what this project digs out,
- * not a head start. `slateCounts` already covers the feature for the day one arrives.
+ * **Two slates can carry one, and the second is not a duplicate of the first.**
+ * **[WIDENED 2026-12-03]**
+ *
+ * `aura` was on the **item** alone, under a note giving the rule this project retires fields by:
+ * one call either way, and no content asking for a feature aura. Content asks now, and what it
+ * asked for was a **distinction** rather than a move:
+ *
+ *  - the *Wolf Peak Censer* burns whoever is holding the chain, so the aura is a property of the
+ *    **object** -- it stays on the item slate;
+ *  - a **standard** makes its bearer a rallying point, which is a fact about the man and not about
+ *    the pole -- so both standards lend a **feature** that carries the aura, and that is why the
+ *    feature slate has the field.
+ *
+ * Neither home cost the engine a line, which is what let both exist: `aurasReaching` walks
+ * `emitter.items` -- every slate of every kind -- and gates on `slateCounts` alone.
  */
-check("the slate that can carry one", /aura: auraField\(\),/.test(itemSource) ? "yes" : "no", "yes");
-check("and the feature slate does not, yet", (() => {
-  const feature = itemSource.slice(itemSource.indexOf("export class FeatureSlateData"));
-  return /aura: auraField/.test(feature) ? "it does" : "it does not";
-})(), "it does not");
+const auraSlates = ["Spell", "Item", "Feature"].map(k => {
+  const at = itemSource.indexOf(`export class ${k}SlateData`);
+  const ends = ["Spell", "Item", "Feature"].map(o => itemSource.indexOf(`export class ${o}SlateData`))
+    .filter(i => i > at);
+  return [k, /aura: auraField\(\),/.test(itemSource.slice(at, Math.min(...ends, itemSource.length)))];
+});
+check("the slates that can carry one",
+  auraSlates.filter(([, has]) => has).map(([k]) => k).join(", "), "Item, Feature");
+/*
+ * **And a spell cannot carry one at all**, which is a ruling rather than an omission: `slateCounts`
+ * answers false for every spell -- *a spell does its work when cast* -- so a working that wants to
+ * surround its caster has to **grant** something that stands. A card is the same sentence twice: it
+ * resolves and goes to the discard. Both reach an aura the way the standards do.
+ */
+check("nor the spell slate",
+  auraSlates.find(([k]) => k === "Spell")[1] ? "it does" : "it does not", "it does not");
 
 /*
  * **The rule that was written twice and was about to be written three times.**
@@ -21661,11 +21689,32 @@ check("and neither thing that renews a condition watches one",
 
 /* -------------------------------------------- */
 
-/* The content, held to what the engine can actually read. */
-const auraItems = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS]
+/* The content, held to what the engine can actually read. Every list a slate can come from, in
+ * one sweep, because the field is on two of them and the sweep is what catches a third. */
+const auraItems = [...content.FEATURES, ...content.ITEMS, ...content.NPC_GEAR,
+  ...content.NATURAL_WEAPONS]
   .filter(i => i.aura);
-check("items carrying an aura", auraItems.map(i => i.name).join(", "),
-  "Wolf Peak Censer, Marshal's Field Colours, Company Standard");
+/*
+ * **Three auras, two homes, and the shape decides which.** An aura that takes in the man holding
+ * the thing is a fact about **him** and lends a feature; one that leaves him out radiates from the
+ * **object** and stays on the item. Content is what keeps both fields honest -- a home with no
+ * user is what this project digs out -- and the next check is the ruling as a table.
+ */
+check("the content carrying an aura", auraItems.map(i => i.name).join(", "),
+  "The Marshal's Line, Wolf Peak Censer, Company Standard");
+check("and which slate each one is",
+  auraItems.map(i => `${content.FEATURES.includes(i) ? "feature" : "item"}:${i.aura.targets}`)
+    .join(" "),
+  "feature:selfAndAllies item:enemiesInRange item:alliesInRange");
+/*
+ * **And the ruling holds with no case left over**, which is the whole claim: every aura whose
+ * reach includes its bearer is on a feature, and every aura that excludes its bearer is on an item.
+ * `AURA_REACH`'s `bearer` flag is the engine's own answer to *does this take him in*, so this reads
+ * the shape names rather than a second list of them.
+ */
+check("auras on the wrong slate for their shape",
+  auraItems.filter(i => (i.aura.targets === "selfAndAllies") !== content.FEATURES.includes(i))
+    .map(i => i.name).join(", ") || "none", "none");
 check("auras naming a condition the config has not got",
   auraItems.filter(i => !CARDRPG.conditions[i.aura.condition]).map(i => i.name).join(", ")
     || "none", "none");
@@ -21716,14 +21765,28 @@ check("auras granting a verb the config has not got",
   auraItems.filter(i => i.aura.bonus?.verb && !CARDRPG.verbs[i.aura.bonus.verb])
     .map(i => i.name).join(", ") || "none", "none");
 /*
- * **What each of them costs is a hand**, which is the whole price and a real one: the hands slot is
- * two deep, so either means no two-handed weapon and no shield beside a sword. The standard is not
- * magic and not expensive, because leadership is not a school; the censer is both, because holding
- * a live coal fire at arm's length among the enemy is.
+ * **Every aura in the game costs a hand**, which is the whole price and a real one: the hands slot
+ * is two deep, so any of the three means no two-handed weapon and no shield beside a sword. The
+ * standards are not magic and not expensive, because leadership is not a school; the censer is
+ * both, because holding a live coal fire at arm's length among the enemy is.
  */
-check("and what each of them costs",
-  auraItems.map(i => `${i.slot} ${i.hands}h, ${i.value}g`).join(" | "),
-  "hands 1h, 800g | hands 1h, 120g | hands 1h, 40g");
+const auraLenders = content.ITEMS.filter(i => (i.triggers ?? [])
+  .some(t => auraItems.some(f => f.name === t.give?.name)));
+check("and what the lent one costs",
+  auraLenders.map(i => `${i.name}: ${i.slot} ${i.hands}h, ${i.value}g`).join(" | "),
+  "Marshal's Field Colours: hands 1h, 120g");
+check("and what the two on objects cost",
+  auraItems.filter(i => content.ITEMS.includes(i))
+    .map(i => `${i.name}: ${i.slot} ${i.hands}h, ${i.value}g`).join(" | "),
+  "Wolf Peak Censer: hands 1h, 800g | Company Standard: hands 1h, 40g");
+/*
+ * **A lent feature is reachable only through the object**, which is what makes a standard loot
+ * rather than a build: nothing in the levelling graph names either of them, so there is no way to
+ * be a rallying point without carrying the colours.
+ */
+check("aura features a character could level into",
+  auraItems.filter(f => content.NODES.some(n => JSON.stringify(n).includes(f.name)))
+    .map(f => f.name).join(", ") || "none", "none");
 /*
  * **The two standards cannot stack, and nothing was written to stop them.** Both impose `rallied`,
  * and an aura caps by the condition's own key -- so a figure carrying both has wasted a hand. That
@@ -21731,8 +21794,8 @@ check("and what each of them costs",
  * the next check holds down.
  */
 check("the two standards impose one condition between them",
-  [...new Set(auraItems.filter(i => i.kind === "Standard").map(i => i.aura.condition))].join(" "),
-  "rallied");
+  [...new Set(auraItems.filter(i => /Standard|Line/.test(i.name)).map(i => i.aura.condition))]
+    .join(" "), "rallied");
 /*
  * **The standard carries no bonus group and the censer carries one**, and the difference is not
  * inconsistency. A group is two things in this catalogue: the cap a bonus falls under, and the
@@ -21742,9 +21805,9 @@ check("the two standards impose one condition between them",
  * bonus at all, so there is nothing for a cap to bite on, and it is an 800-gold wonder that ought
  * to turn up in a hoard.
  */
-check("groups on the aura items",
+check("groups on the aura content",
   auraItems.map(i => `${i.name}:${i.group || "none"}`).join(" "),
-  "Wolf Peak Censer:wonder Marshal's Field Colours:none Company Standard:none");
+  "The Marshal's Line:none Wolf Peak Censer:wonder Company Standard:none");
 /* No bonus group, because the cap is the condition's own key: two standards do not stack and
  * core-rules 5 is what says so, without this entry having to. */
 check("and two of them cap each other by the condition's key",
@@ -22688,6 +22751,7 @@ check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   + "The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
   + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, "
   + "The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, "
+  + "Marshal's Field Colours, "
   + "Flask of Oil, Firepot, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, "
   + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
   + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
@@ -22700,7 +22764,7 @@ check("and what each one is", every.map(t =>
   + "cast:tainting unequip:cursed "
   + "check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode defend:blunt "
   + "hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study "
-  + "use:offBalance use:burning crit:corrode "
+  + "equip:The Marshal's Line use:offBalance use:burning crit:corrode "
   + "hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen "
   + "use:offBalance defend:offBalance "
   + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");

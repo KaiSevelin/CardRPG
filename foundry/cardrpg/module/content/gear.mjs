@@ -447,6 +447,13 @@ export const ITEMS = [
     kind: "Wonder", group: "wonder",
     blurb: "Pierced iron on a short chain, and the coals in it have never gone out.",
     text: "Every enemy within 1 is Slowed while you hold it.",
+    /*
+     * **The one aura that is a property of the object**, and the reason the field is still on the
+     * item slate. Both standards lend a feature instead, because a standard makes its bearer a
+     * rallying point and that is a fact about the man; the coals in this do not care who is holding
+     * the chain. Putting it down stops the smoke through `slateCounts` -- *an item has to be
+     * equipped* -- which is one clause rather than the two a lent feature needs.
+     */
     aura: { condition: "slowed", targets: "enemiesInRange", range: 1 }
   },
 
@@ -820,17 +827,28 @@ export const ITEMS = [
     name: "Marshal's Field Colours", slot: "hands", hands: 1, weight: 4, value: 120,
     kind: "Standard",
     blurb: "Regensburg's three walls in silver on black, on a shaft with a spike in the butt.",
-    /* No `text`, for the reason the Company Standard has none: the handbook derives the sentence
-     * from the aura itself, and an item that printed it as well said it twice in the catalogue.
-     * Neither standard shows its rule on its own slate in play, which is one line on both of them
-     * the day that matters. */
-    aura: { condition: "rallied", targets: "selfAndAllies", range: 1,
-      bonus: { verb: "defend", value: 1 } }
+    /*
+     * **The one aura in the game that lends a feature, and the shape is why.** It takes in the man
+     * holding it -- a Marshal stands in the line -- so the thing reaching the people around him is
+     * a fact about him, and it belongs on his sheet where the table can read it. The *Company
+     * Standard* leaves its bearer out and carries its aura on the object instead.
+     */
+    text: "While held, you have The Marshal's Line: you and every ally within 1 are Rallied.",
+    triggers: [{ at: "equip", give: { name: "The Marshal's Line", kind: "feature" } }]
   },
 
   {
     name: "Company Standard", slot: "hands", hands: 1, weight: 4, value: 40, kind: "Standard",
     blurb: "A pole, a crossbar, and somebody's colours. It has never hurt anybody.",
+    /*
+     * **The aura is on the object because it leaves its bearer out**, which is this catalogue's
+     * rule for which slate carries one: *a standard is worth nothing to the man holding it*, so
+     * what reaches the people around him is the pole's doing and not his. Regensburg's colours
+     * (below) take him in and therefore lend a feature instead.
+     *
+     * No `text`, for the reason it never had one: the handbook derives the sentence from the aura,
+     * and an item that printed it as well said it twice in the catalogue.
+     */
     aura: { condition: "rallied", targets: "alliesInRange", range: 2,
       bonus: { verb: "defend", value: 1 } }
   },

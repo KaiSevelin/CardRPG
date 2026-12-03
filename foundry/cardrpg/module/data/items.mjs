@@ -762,14 +762,30 @@ export class ItemSlateData extends SlateData {
       })),
 
       /*
-       * **And what it does to the people around whoever is carrying it.**  **[BUILT 2026-12-02]**
+       * **And what it does to the people around whoever is carrying it.**
+       * **[BUILT 2026-12-02, RULED 2026-12-03]**
        *
        * The field above is a bonus to the holder and this one is a bonus to their neighbours, which
-       * is the whole difference -- a standard is worth nothing to the man holding it. It is on the
-       * item slate and not yet on a feature for the reason this project retires fields: `aura` on
-       * `FeatureSlateData` is one call and no content asks for it, and a field nothing reads is the
-       * defect being dug out of this codebase rather than a head start. `slateCounts` already
-       * covers the feature when one does.
+       * is the whole difference -- a standard is worth nothing to the man holding it.
+       *
+       * **It is also on `FeatureSlateData`, and which slate a piece of content uses is a ruling
+       * rather than a preference.** The question is whether the aura takes in the man
+       * holding the thing:
+       *
+       *  - **it leaves him out** -- the *Company Standard* rallies everyone but its bearer, the
+       *    *Wolf Peak Censer* chokes everyone near it -- and then the thing radiating is the
+       *    **object**. The field belongs on this slate, and putting the object down stops it by
+       *    `slateCounts`: *an item has to be equipped.*
+       *  - **it takes him in** -- the *Marshal's Field Colours*, because a Marshal stands in the
+       *    line -- and then what reaches the people around him is a fact about **him**. The object
+       *    lends a **feature** that carries the aura (§7.1), the way the Ring of the Ox lends
+       *    *Strong*, and `reclaim` takes it back when the pole is dropped.
+       *
+       * Both homes cost the engine nothing, which is what let the second one exist at all:
+       * `aurasReaching` walks `emitter.items` -- every slate a figure has, of every kind -- and
+       * gates on `slateCounts` alone. The two reach-shapes that exclude the bearer
+       * (`alliesInRange`, `enemiesInRange`) are item auras today and `selfAndAllies` is the
+       * feature one, which is the ruling above restated as a table with no rows left over.
        */
       aura: auraField(),
 
@@ -1033,6 +1049,28 @@ export class FeatureSlateData extends SlateData {
       ...lentFields(),
       text: new fields.StringField({ required: false, blank: true, initial: "" }),
       group: groupField(),
+      /*
+       * **And what it does to the people around whoever has it.**  **[BUILT 2026-12-03]**
+       *
+       * The second home for the field the item slate also carries, and the note that kept it off
+       * this model for a day was right on its own terms -- *one call, and no content asks for it* --
+       * until content asked. What content asked for was a distinction, not a move: an aura that
+       * **takes in the man holding the thing** is a fact about him rather than about the thing, so
+       * the *Marshal's Field Colours* lends this feature instead of radiating on its own. The long
+       * note on `ItemSlateData.aura` states the rule and names the pieces on either side of it.
+       *
+       * The engine needed nothing: `aurasReaching` walks every slate a figure has and gates on
+       * `slateCounts`, which says *a feature is simply true*. `reclaim` is what ends it, because a
+       * lent feature goes back when the object is put down.
+       *
+       * **A spell cannot carry one, and that is a ruling rather than an omission.** `slateCounts`
+       * answers false for every spell -- *a spell does its work when cast* -- so a working that
+       * wants to surround its caster has to **grant** something that stands. A card cannot carry
+       * one either, for the same reason said twice: a card resolves and goes to the discard. Both
+       * reach an aura through this field, the way the colours do.
+       */
+      aura: auraField(),
+
 
       /*
        * **[RETIRED 2026-11-12] `adapts` is gone with *Adapted*.**

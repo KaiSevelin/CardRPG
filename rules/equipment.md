@@ -461,10 +461,25 @@ A standard is not magic and not expensive, because **leadership is not a school*
 a **hand** — the hands slot is two deep, so carrying one means no two-handed weapon and no shield
 beside a sword.
 
-| Item | Slot | kg | Value | Aura |
+| Item | Slot | kg | Value | What it does |
 |---|---|---|---|---|
 | **Company Standard** | 1 hand | 4 | 40 g | Every **ally within 2** is **Rallied**: 🛡 Defend +1 |
-| **Marshal's Field Colours** | 1 hand | 4 | 120 g | **You and every ally within 1** are **Rallied**: 🛡 Defend +1 |
+| **Marshal's Field Colours** | 1 hand | 4 | 120 g | While held you have **The Marshal's Line**: **you and every ally within 1** are **Rallied**: 🛡 Defend +1 |
+
+**One of these two puts a feature on your sheet and the other does not, and the difference is
+not bookkeeping.** Ask whether the thing takes **you** in:
+
+- The **Company Standard** leaves you out — *a standard is worth nothing to the man holding
+  it* — so what reaches the people around you is the **pole's** doing, and the rule lives on
+  the item.
+- **Regensburg's colours** rally you along with them, because a Marshal stands in the line. That
+  makes it a fact about **you**, so raising them puts **The Marshal's Line** on your sheet where
+  the whole table can read it — the same door the Ring of the Ox uses to make you **Strong**
+  (§9.7). Put the pole down and the feature goes with it, and the aura with the feature.
+
+The *Wolf Peak Censer* (§9.7) is the other kind: the coals do not care who is holding the
+chain. Either way the thing stops when the object is put down, and either way nobody at the table
+has to remember an aura that is not written somewhere they can see.
 
 **The trade between them is the whole design.** The Company Standard reaches **2** and leaves the
 bearer out — *a standard is worth nothing to the man holding it*. Regensburg's colours reach **1**
@@ -806,8 +821,13 @@ declining to use.
 | **Sword of the Crowned** | 1 hand | 3 | 2000 g | Strike 4 · equip it and the **Crown of the Quiet Mind** is on your head, displacing whatever was there. |
 
 **The Wolf Peak Censer is the first aura in the game that faces the other way.** The *Company
-Standard* (§7.1) rallies the people standing with you; this slows the people standing next to you, and
-the engine had no far side to that branch until this asked for one.
+Standard* (§7.1) rallies the people standing with you; this slows the people standing next to
+you, and the engine had no far side to that branch until this asked for one.
+
+**It is also the only aura that is a property of the object.** Both standards lend their bearer a
+**feature** instead — a rallying point is a man rather than a pole (§7.1) — and
+nothing is lent here, because the coals do not care who is holding the chain. Put it down and the
+smoke stops for the plainest reason in the rules: an item has to be **equipped** to do anything.
 
 Both of them cost **a hand**, which is the whole price and a real one — the hands slot is two
 deep, so either means no two-handed weapon and no shield beside a sword. The censer's reach is

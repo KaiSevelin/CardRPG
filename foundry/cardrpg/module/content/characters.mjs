@@ -10,6 +10,30 @@
  * bonus-grouped, because a group caps bonuses to one action while these change a standing number.
  */
 export const FEATURES = [
+  /* ---- the one that reaches the people around you -------------------------
+   * **An aura that takes in the man holding the thing is a fact about the man**, which is the
+   * ruling this feature exists to hold and the only reason it is a feature at all. The *Marshal's
+   * Field Colours* rally him along with everyone near him -- a Marshal stands in the line -- so
+   * what reaches them is something he is, and it belongs on his sheet where the table can read it.
+   * The object lends it the way the Ring of the Ox lends *Strong*, and putting the pole down takes
+   * the feature back through `reclaim`, and the aura with it.
+   *
+   * The two auras that leave their bearer out -- the *Company Standard* and the *Wolf Peak Censer*
+   * -- stay on the **item** slate, because what radiates there is the object. The field is on both
+   * models for exactly that difference and `aurasReaching` reads them the same way.
+   *
+   * It is not reachable from the levelling graph: it is what one object makes you while you carry
+   * it, and `lentBy` is what says so. It carries no `group`, which the object that lends it does
+   * not either -- a group is a bonus cap and a mark of findable loot, and an aura's bonus caps by
+   * the condition's own key.
+   */
+  {
+    name: "The Marshal's Line",
+    text: "You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line.",
+    aura: { condition: "rallied", targets: "selfAndAllies", range: 1,
+      bonus: { verb: "defend", value: 1 } }
+  },
+
   /**
    * **Adapted, the only feature in the game that points at another slate.**
    *

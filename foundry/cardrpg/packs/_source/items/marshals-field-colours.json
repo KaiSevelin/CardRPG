@@ -15,14 +15,15 @@
     "weight": 4,
     "value": 120,
     "blurb": "Regensburg's three walls in silver on black, on a shaft with a spike in the butt.",
-    "aura": {
-      "condition": "rallied",
-      "targets": "selfAndAllies",
-      "range": 1,
-      "bonus": {
-        "verb": "defend",
-        "value": 1
+    "triggers": [
+      {
+        "at": "equip",
+        "give": {
+          "name": "The Marshal's Line",
+          "kind": "feature"
+        }
       }
-    }
+    ],
+    "text": "While held, you have The Marshal's Line: you and every ally within 1 are Rallied."
   }
 }
