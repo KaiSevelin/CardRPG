@@ -1,6 +1,6 @@
 # Art list
 
-**859 pieces**, of which **790** are drawn and **69** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**866 pieces**, of which **790** are drawn and **76** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 848 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 855 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -390,6 +390,26 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Stove In** | Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled. | `cards/crit/stove-in.webp` |
 | ✓ | **Through and Through** | Double the damage, as a Critical always did. | `cards/crit/through-and-through.webp` |
 | ✓ | **Turn the Edge** | Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled. | `cards/crit/turn-the-edge.webp` |
+
+## The trap deck
+
+**The second card in the game that is only ever seen face up**, and the argument is the critical deck's about a quieter moment: it is turned over the instant somebody walks into something, read out, and never looked at from behind — so there is no **back** here either. Seven faces over twelve cards.
+
+**Draw the mechanism and the boot, not the room.** Every one of these is what a trap DID to somebody: a loop closed on an ankle, a strap gone, a dropped blade lying in the leaves where the hand let go of it. Four of the twelve are *Clean Through*, which is the plain fact of the damage and wants the plainest picture of the set.
+
+**And nothing here says what KIND of trap it was.** A face has to read as true of a snare, a pit and a gap in a stair at once, because one deck serves every trap in the world — so draw the result close in and leave the device out of frame.
+
+**7 pieces**. Suggested path: `cardrpg/art/cards/trap/`
+
+| | Name | What it is | File |
+|---|---|---|---|
+|   | **A Strap Gone** | Exposed (1) · Exposed: your armour counts 0 until the end of your next turn. It went through a buckle. | `cards/trap/a-strap-gone.webp` |
+|   | **Caught by the Ankle** | Grappled (2) · Grappled: you are held where you stand and cannot move until you are out of it. | `cards/trap/caught-by-the-ankle.webp` |
+|   | **Clean Through** | The damage is the whole of it, which is all a trap did before this deck. | `cards/trap/clean-through.webp` |
+|   | **Fouled in the Line** | Slowed (1) · Slowed: you walk out of it, but not quickly. | `cards/trap/fouled-in-the-line.webp` |
+|   | **It Keeps the Blade** | Disarmed (1) · Disarmed: you got your hands free and left something behind. | `cards/trap/it-keeps-the-blade.webp` |
+|   | **Off the Lip** | Off Balance (1) · Off Balance: your Block counts 0 until the end of your next turn, and it is an opening. | `cards/trap/off-the-lip.webp` |
+|   | **Something on the Teeth** | Poisoned · Poisoned 1: whoever set it did not trust the drop to be enough. | `cards/trap/something-on-the-teeth.webp` |
 
 ## The fate deck
 

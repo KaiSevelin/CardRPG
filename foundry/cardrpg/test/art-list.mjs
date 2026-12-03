@@ -467,6 +467,18 @@ const PROSE = {
       + "breastplate stove in, an edge turned. The strike itself is on a hundred other cards in "
       + "this book and none of them is the aftermath, which is the whole of what a Critical is. "
       + "Close, physical, and on the thing that was broken rather than on whoever broke it." },
+  "cards/trap": { title: "The trap deck",
+    why: "**The second card in the game that is only ever seen face up**, and the argument is the "
+      + "critical deck's about a quieter moment: it is turned over the instant somebody walks into "
+      + "something, read out, and never looked at from behind \u2014 so there is no **back** here "
+      + "either. Seven faces over twelve cards.\n\n**Draw the mechanism and the boot, not the "
+      + "room.** Every one of these is what a trap DID to somebody: a loop closed on an ankle, a "
+      + "strap gone, a dropped blade lying in the leaves where the hand let go of it. Four of the "
+      + "twelve are *Clean Through*, which is the plain fact of the damage and wants the plainest "
+      + "picture of the set.\n\n**And nothing here says what KIND of trap it was.** A face has to "
+      + "read as true of a snare, a pit and a gap in a stair at once, because one deck serves "
+      + "every trap in the world \u2014 so draw the result close in and leave the device out of "
+      + "frame." },
   "cards/fate": { title: "The fate deck",
     why: "**The deck every outcome in the game goes through**, and the only one drawn from on "
       + "somebody else's turn as well as your own. It was argued off this list once, on the "

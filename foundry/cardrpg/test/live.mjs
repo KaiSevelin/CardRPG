@@ -1706,6 +1706,46 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **And the trap deck, on the same terms.**  **[BUILT 2026-12-03]**
+   *
+   * The critical deck's argument about a quieter moment: a trap card is turned over the instant
+   * somebody walks into something, read out, and never looked at from behind. So it has faces and
+   * no back, and both halves are asked of the built documents rather than of `trapCardData` -- a
+   * probe that read the source would pass on a deck that was never created.
+   *
+   * **The seven faces are NOT fetched here, and that is the one difference from the deck above.**
+   * The critical deck's pictures exist; these are commissioned and undrawn (`art-list.md`, the
+   * trap shelf), so a server check would fail on art rather than on anything this change did. The
+   * cards still NAME their files, which is what makes them appear in the shoot list -- and the
+   * day the shelf is drawn, this probe wants the `server serves every face` row its twin has.
+   */
+  await probe("the trap deck is faced and backless", async () => {
+    return page.evaluate(async () => {
+      const deck = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent") === "trap-deck")
+        ?? game.cards.find(c => c.name === "Trap Deck");
+      const cards = deck?.cards.contents ?? [];
+      const faces = cards.map(c => c.faces?.[0]?.img ?? "");
+      const discard = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
+        === "trap-discard");
+      return [
+        ["the world has a trap deck", cards.length, 12],
+        ["and a discard for it", !!discard, true],
+        ["every card is a trap card", cards.filter(c => c.type === "trap").length, cards.length],
+        ["every card names a face",
+          faces.filter(f => f.includes("art/cards/trap/")).length, cards.length],
+        ["seven faces over twelve cards", new Set(faces).size, 7],
+        /* Read off `_source` for the critical deck's reason: Foundry derives a back for every
+         * Card whether one was written or not, so the live field cannot tell the two apart. */
+        ["and this system prints no back on any of them",
+          cards.filter(c => c._source.back?.img).length, 0],
+        /* Four of the twelve do nothing but the damage, which is the old rule kept as a face. */
+        ["and four of them are the plain one",
+          cards.filter(c => !c.system.effect?.condition && !c.system.effect?.verb).length, 4]
+      ];
+    });
+  });
+
   await probe("the fate deck wears its faces", async () => {
     return page.evaluate(async () => {
       const { hero } = LIVE;
@@ -8856,11 +8896,51 @@ async function probes(page) {
       await g.imposeGround(victim);
       const slowed = (tok.actor.system.conditions ?? []).some(c => c.key === "slowed");
       const said = [...game.messages].map(m => m.id);
+      /*
+       * **The trap deck, measured across the spring.**  **[BUILT 2026-12-03]**
+       *
+       * The conditions are cleared first and that is not tidying: the zone itself imposes `slowed`
+       * (it is *Set*), and one of the twelve faces is *Fouled in the Line*, which also imposes
+       * `slowed`. Without this, the one case where the face's own condition cannot be seen to
+       * arrive is the case where it would matter most -- the probe would read "nothing new" and
+       * call it a pass.
+       */
+      await victim.update({ "system.conditions": [] });
+      const trapDeck = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent") === "trap-deck");
+      const trapPile = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
+        === "trap-discard");
+      /*
+       * **Counted the way the engine counts, which is not `cards.size`.**  **[MEASURED 2026-12-03]**
+       *
+       * A draw leaves the card in the deck document with `drawn: true` and puts a copy in the
+       * discard, so the deck's `size` is 12 before and 12 after -- the first draft of this row read
+       * `size` and called a working draw a failure (`deck 12->12 pile 0->1 drawn 1`). That is
+       * precisely why `available()` exists in `stacks.mjs` and why `drawTrapEffect` reshuffles on
+       * `available(deck).length` rather than on the size: the size never falls.
+       */
+      const inDeck = trapDeck?.cards.filter(c => !c.drawn).length ?? 0;
+      const inPile = trapPile?.cards.size ?? 0;
+      const held = new Set((victim.system.conditions ?? []).map(c => c.key));
       await LIVE.springTraps(victim, centre);
       const after = tok.actor.system.health.value;
+      const drew = (trapDeck?.cards.filter(c => !c.drawn).length ?? 0) === inDeck - 1
+        && (trapPile?.cards.size ?? 0) === inPile + 1;
+      /* The card that moved, which is the top of the discard: `moveRandom` puts it there. */
+      const face = trapPile?.cards.contents.at(-1) ?? null;
+      const gained = (tok.actor.system.conditions ?? []).map(c => c.key)
+        .filter(k => !held.has(k));
       const line = [...game.messages].reverse()
         .find(m => !said.includes(m.id))?.content ?? "";
       const stillArmed = g.zonesOn(scene).length;
+      /*
+       * **What the save did, read off the line the table reads.** The three outcomes print three
+       * different sentences, and the face's teeth are allowed to land in exactly one of them --
+       * which is the rule this probe exists to hold, since no offline pin can watch a condition
+       * arrive because of a card that was drawn at random.
+       */
+      const caught = !/is clear of it|half of it/.test(line);
+      const wanted = caught && face?.system.effect?.condition
+        ? [face.system.effect.condition] : [];
       const twice = await LIVE.springTraps(victim, centre);
 
       /*
@@ -8910,6 +8990,17 @@ async function probes(page) {
         /* And the line says which approach answered, which is the half a player reads. */
         ["and the line names the approach that answered",
           /Resists with (Agility|Shadow)/.test(line) ? "yes" : "no", "yes"],
+        /* And a sprung trap plays a card, which is what this whole deck is for. */
+        ["springing it takes one face out of the trap deck and into its discard", drew, true],
+        ["and the line reads the face out", face ? line.includes(face.name) : "no card", true],
+        ["and the card is face up", face?.face, 0],
+        /*
+         * **The face's condition landed exactly when the line says it caught him.** Both sides of
+         * the rule in one row: nothing on a save or a Partial, the face's own condition on a
+         * failure -- and `gained` is a difference rather than a presence, so the one face that
+         * repeats the zone's own `slowed` cannot pass by accident.
+         */
+        ["and its teeth land only when it catches him", gained.join(","), wanted.join(",")],
         ["and the square is clear afterwards", stillArmed, 0],
         ["so there is nothing left to spring twice", twice.length, 0],
         /* The other kind: *Spoil the Ground* says a square stays a trap, and now it can. */

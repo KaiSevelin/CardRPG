@@ -25,6 +25,17 @@ export function deckOf(actor, which) {
  * One deck for the table, because both sides crit: a goblin that rolls one draws from the same
  * ten cards a player does. Two decks would be two tunings of one rule.
  */
+export function trapStacks() {
+  const find = key => game.cards?.find(c => c.getFlag("cardrpg", "cardrpgContent") === key)
+    ?? null;
+  return { deck: find("trap-deck"), discard: find("trap-discard") };
+}
+
+/**
+ * The trap deck and its discard, which belong to the world for the critical deck's reason said
+ * about a different thing: both sides walk into traps. A goblin that steps on *Set* draws from the
+ * same twelve faces a character does.
+ */
 export function critStacks() {
   const find = tag => game.cards?.find(c => c.getFlag("cardrpg", "cardrpgContent") === tag) ?? null;
   return { deck: find("crit-deck"), discard: find("crit-discard") };

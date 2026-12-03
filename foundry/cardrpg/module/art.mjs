@@ -469,6 +469,12 @@ export const SHELVES = [
    * seen face up, read out to the table, at the loudest moment a fight has.
    */
   { key: "cards/crit", list: content.CRIT_EFFECTS },
+  /*
+   * **And the trap deck, which is the critical deck's argument about a different moment.** It
+   * is only ever seen face up, read out the instant somebody walks into something -- so the
+   * face earns a picture and the back still does not exist.
+   */
+  { key: "cards/trap", list: content.TRAP_FACES },
   { key: "cards/fate", list: FATE_PIECES },
 
   /*

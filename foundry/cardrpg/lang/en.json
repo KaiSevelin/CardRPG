@@ -440,5 +440,6 @@
   "CARDRPG.Ritual.QuietNight": "Quiet Night",
   "CARDRPG.Ritual.Unknotting": "Unknotting",
   "CARDRPG.Condition.Exposed": "Exposed",
-  "TYPES.Card.crit": "Critical Effect"
+  "TYPES.Card.crit": "Critical Effect",
+  "TYPES.Card.trap": "Trap Effect"
 }

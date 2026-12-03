@@ -169,7 +169,7 @@ check("and the unpatched line is gone",
   /Object\.create\(Array\.prototype\)/.test(cytoscape) ? "still there" : "gone", "gone");
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "system.json"), "utf8"));
-check("manifest declares Card subtypes", Object.keys(manifest.documentTypes.Card ?? {}).length, 14);
+check("manifest declares Card subtypes", Object.keys(manifest.documentTypes.Card ?? {}).length, 15);
 /*
  * **The verified build is a build, not a generation**, and it is load-bearing in two places.
  *
@@ -992,6 +992,62 @@ for (const item of content.ITEMS) if (item.shot) steps.push(item.shot);
  */
 
 /**
+ * The index just after the quote that closes the one at `at`, escapes skipped.
+ */
+function afterQuote(source, at) {
+  const quote = source[at];
+  let i = at + 1;
+  while (i < source.length) {
+    if (source[i] === "\\") { i += 2; continue; }
+    if (source[i] === quote) return i + 1;
+    i++;
+  }
+  return source.length;
+}
+
+/**
+ * The index just after the backtick that closes the template literal opening at `at`.
+ *
+ * **Templates nest, which is what this exists for.**  **[FOUND 2026-12-03]** `bodyOf` skipped a
+ * template by looking for the next backtick, and its own note said a string can hold an unbalanced
+ * brace -- `` `${x}` `` is the example it gave. What it did not account for is an interpolation
+ * holding *another* template, and `springTraps` builds its chat line exactly that way:
+ *
+ *     `<p>${actor.name} walks into ${ground.by ? `<strong>${ground.by}</strong>` : "a trap"}.</p>`
+ *
+ * The naive skip ended the outer template at the inner one's opening backtick, after which every
+ * brace in the rest of the block was counted from the wrong side. `bodyOf` then ran off the end
+ * and returned `""` -- failing safe, which is the one reason this was a day's confusion rather
+ * than a check that passed wrongly. Four new pins on the trap deck are what found it.
+ *
+ * An interpolation is **code**, so it is walked rather than scanned for: braces are counted, and a
+ * string or a template inside it goes through these two helpers again.
+ */
+function afterTemplate(source, at) {
+  let i = at + 1;
+  while (i < source.length) {
+    const c = source[i];
+    if (c === "\\") { i += 2; continue; }
+    if (c === "`") return i + 1;
+    if (c === "$" && source[i + 1] === "{") {
+      i += 2;
+      let depth = 1;
+      while (i < source.length && depth) {
+        const d = source[i];
+        if (d === "`") { i = afterTemplate(source, i); continue; }
+        if (d === '"' || d === "'") { i = afterQuote(source, i); continue; }
+        if (d === "{") depth++;
+        else if (d === "}") depth--;
+        i++;
+      }
+      continue;
+    }
+    i++;
+  }
+  return source.length;
+}
+
+/**
  * The body of the brace-block that `opener` starts, or `""` when it cannot be found.
  *
  * Braces are counted with strings, template literals and comments skipped, because every one of
@@ -1030,12 +1086,12 @@ function bodyOf(source, opener) {
     const two = source.slice(i, i + 2);
     if (two === "//") { i = source.indexOf("\n", i); if (i < 0) break; continue; }
     if (two === "/*") { i = source.indexOf("*/", i); if (i < 0) break; i += 2; continue; }
-    if (c === '"' || c === "'" || c === "`") {
-      i++;
-      while (i < end && source[i] !== c) i += source[i] === "\\" ? 2 : 1;
-      i++;
-      continue;
-    }
+    /* A template literal is walked by `afterTemplate`, because its interpolations are code and
+     * can hold another template -- which is what this used to get wrong. See its note. */
+    /* A template literal is walked by `afterTemplate`, because its interpolations are code and
+     * can hold another template -- which is what this used to get wrong. See its note. */
+    if (c === "`") { i = afterTemplate(source, i); continue; }
+    if (c === '"' || c === "'") { i = afterQuote(source, i); continue; }
     if (c === "{") depth++;
     else if (c === "}") {
       depth--;
@@ -1084,10 +1140,29 @@ function inOrder(source, fragments) {
  */
 const PLANTED = `function f() {\n  if (a) {\n    warn("inside");\n  }\n  return "}";\n}\n`
   + `after("outside");\n`;
+/*
+ * **And one with a template literal inside a template literal**, which is the shape that found the
+ * hole in `bodyOf` -- `springTraps` builds its chat line that way and the helper returned nothing
+ * at all for it. Written as joined strings so the planted block cannot be mistaken for real code.
+ *
+ * **The apostrophe is the whole case, and the first draft of this did not have one.** A nested
+ * template by itself survives the old skip by luck: ending the outer literal at the inner backtick
+ * leaves `c${d}e` behind, whose braces balance, and the next backtick re-opens a skip that swallows
+ * the rest. `'s trap` is what makes it fatal -- the mis-slice leaves an apostrophe in CODE
+ * position, which opens a single-quoted string that runs to the next apostrophe in the file and
+ * takes every brace between with it. That is verbatim the shape in the trap's chat line, and the
+ * first planted case passed under both helpers, which is a planted case that tests nothing.
+ */
+const NESTED = ["function g() {", "  const s = `${a ? `<b>${c}</b>'s thing` : \"x\"}`;",
+  "  warn(\"inside\");", "}", "after(\"outside\");"].join("\n");
 check("a block's body is the block, not the rest of the file",
   bodyOf(PLANTED, "if (a)").trim(), 'warn("inside");');
 check("and what follows the block is not in it",
   /after/.test(bodyOf(PLANTED, "if (a)")) ? "in it" : "outside", "outside");
+check("a nested template literal does not end the block early",
+  /warn\("inside"\);/.test(bodyOf(NESTED, "function g()")) ? "found it" : "lost it", "found it");
+check("and what follows that block is not in it either",
+  /after/.test(bodyOf(NESTED, "function g()")) ? "in it" : "outside", "outside");
 check("and a brace inside a string does not close it",
   /return/.test(bodyOf(PLANTED, "function f()")) ? "yes" : "no", "yes");
 check("and an opener that is not there finds nothing", bodyOf(PLANTED, "while (b)"), "");
@@ -9730,7 +9805,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 848);
+check("pieces of content that take art", artable.length, 855);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -9902,7 +9977,7 @@ const deckCalls = [...setupSource.matchAll(/makeCards\(([\s\S]*?)\n?\s*\);/g)]
  * The computed back key went with them -- `npc.${kind}` falling back to `npc` -- which is why the
  * checks around this one audit it from the content rather than from the call.
  */
-check("deck documents created", deckCalls.length, 7);
+check("deck documents created", deckCalls.length, 8);
 check("and every creature's back resolves to a declared one",
   monsters.expandRoster(content.ROSTER, content.VARIANTS)
     .filter(c => !(`npc.${c.system.kind}` in content.DECK_BACKS)
@@ -9954,7 +10029,15 @@ const backKeys = `${backs.map(([k]) => k.replace(/\./g, "\\.")).join("|")}|npc\\
 const backless = deckCalls
   .filter(args => !new RegExp(`backOf\\(|,\\s*"(${backKeys})"`).test(args.trim()))
   .map(args => (/"([^"]+)"/.exec(args) ?? [])[1] ?? args.trim().slice(0, 40));
-check("deck documents with no back", backless.join(", ") || "none", "Critical Deck");
+/*
+ * **Two decks with no back now, and the second one inherited the first one's argument.** A
+ * critical card is turned face up the instant one lands; a trap card is turned face up the instant
+ * somebody walks into something. Neither is ever face down in front of anybody, so neither has a
+ * back to draw -- and both still have faces, which is the half of that argument `critCardData`
+ * once got wrong in the other direction.
+ */
+check("deck documents with no back", backless.join(", ") || "none",
+  "Critical Deck, Trap Deck");
 /*
  * A Wound and a Taint wear the ACTION back, which is not an oversight: both go into the action
  * deck (core-rules 8), and a Wound you could see coming would not be a Wound.
@@ -10286,7 +10369,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 859);
+  + backs.filter(([k]) => backOfLive(k)).length, 866);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10307,7 +10390,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 859);
+check("art paths the game would hand Foundry", artable.length + backs.length, 866);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10423,7 +10506,7 @@ const ART_SLOTS = {
    * argument against drawing it has been withdrawn. Both are card faces like the rest. */
   "cards/shade-starter": "face", "cards/caster-starter": "face", "cards/twist": "face",
   /* A card face like the rest of them, however little is drawn on it. */
-  "cards/fate": "face", "cards/crit": "face",
+  "cards/fate": "face", "cards/crit": "face", "cards/trap": "face",
   features: "item", items: "item", "items/npc": "item", "items/natural": "item",
   tokens: "actor",
   /*
@@ -10453,7 +10536,29 @@ const ART_SLOTS = {
 };
 const briefDirs = [...new Set([...artList.matchAll(/Suggested path: `cardrpg\/art\/(.+?)\/`/g)]
   .map(m => m[1]))];
-check("directories the brief commissions into", briefDirs.length, 35);
+check("directories the brief commissions into", briefDirs.length, 36);
+/*
+ * **Three shelves have no brief at all, and the brief says `## undefined` over each of them.**
+ * **[FOUND 2026-12-03]**
+ *
+ * The art shelf (`art.mjs`) and the brief's prose (`art-list.mjs`) are two tables keyed the same
+ * way in two files, and the shelf is the half that makes the pictures real -- so the half that
+ * tells an artist what to draw is the half it is possible to forget. Adding the trap deck forgot
+ * it, which is how this pin came to exist; fixing that one revealed three that had been missing
+ * since long before, over **twenty-two** pieces.
+ *
+ * Named rather than counted, and left failing-shaped rather than quietly accepted: the three are
+ * the caster starter deck and the Mind and Faith way-cards, and what each wants is art direction
+ * in this book's voice rather than a line of filler. That is the author's to write, so it is
+ * recorded here instead of invented.
+ *
+ * The slot check above asks whether a shelf's pictures are ever FETCHED. This asks whether its
+ * brief can be read by the person drawing them.
+ */
+const briefless = [...artList.matchAll(/^## undefined$[\s\S]{0,200}?Suggested path: `cardrpg\/art\/(.+?)\/`/gm)]
+  .map(m => m[1]);
+check("shelves the brief has no words for", briefless.join(", ") || "none",
+  "cards/caster-starter, cards/mind, cards/faith");
 check("and every one of them has a slot",
   briefDirs.filter(d => !(d in ART_SLOTS)).join(", ") || "none", "none");
 /* And no slot is declared for a group that is not in the brief, or this list rots quietly. */
@@ -10630,7 +10735,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 848);
+check("briefs the check actually read", briefs.length, 855);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13108,7 +13213,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
 /* 233: Blood Magic dropped its cast line with its refusal -- the rewrite put a stone basin in
  * the frame and nobody at all, and a line opening *if any bare skin shows* under a direction
  * saying there is no skin is the contradiction the refusal was made of. */
-check("cards, signatures and features given an assigned person", castLines.length, 266);
+check("cards, signatures and features given an assigned person", castLines.length, 273);
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -13153,8 +13258,12 @@ check("western ancestries among them, which had nearly vanished",
    * 87 of 266 [2026-12-03], which is 32.7%: one feature joined the catalogue -- *The Marshal's
    * Line*, which Regensburg's colours lend -- and it cast a westerner because Regensburg is one.
    * A single piece moving a ratio two tenths of a point is the denominator being large, not the
-   * shelf tilting. */
-  castLines.filter(m => EURO.has(m[2])).length, 87);
+   * shelf tilting.
+   *
+   * **90 of 273 the same day: 33.0%.** The trap deck's seven faces cast three westerners, which is
+   * the ratio holding to within a third of a point across a whole new shelf -- and the faces are
+   * the easiest kind to cast badly, since a boot in a snare could be anybody's. */
+  castLines.filter(m => EURO.has(m[2])).length, 90);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -13420,7 +13529,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 848);
+check("file paths in the brief", rows.length, 855);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13904,7 +14013,7 @@ const appliersOf = key => {
   return [...new Set(out)].sort();
 };
 check("everything in the game that applies Exposed", appliersOf("exposed").join(" | "),
-  "CRIT_EFFECTS: Find the Gap | INTENTS: Prise It Open");
+  "CRIT_EFFECTS: Find the Gap | INTENTS: Prise It Open | TRAP_FACES: A Strap Gone");
 /* And the deck face is the half a player can ever be the source of, which is the point of it. */
 check("and the player's only route to it", content.CRIT_EFFECTS
   .filter(f => f.effect?.condition === "exposed").map(f => f.name).sort().join(", "),
@@ -14523,7 +14632,7 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:214 features:24 spells:134 injuries:14 signatures:31 decks:17");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:214 features:24 spells:134 injuries:14 signatures:31 decks:18");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14567,9 +14676,9 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 547);
+check("documents the stamp sweep read", everyPackDoc.length, 548);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("and children beneath them", everyPackChild.length, 446);
+check("and children beneath them", everyPackChild.length, 458);
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -14607,7 +14716,7 @@ const modelsIn = which => {
 const models = { Actor: modelsIn("Actor"), Item: modelsIn("Item"), Card: modelsIn("Card") };
 check("document types with a model of their own",
   Object.entries(models).map(([k, m]) => `${k}:${Object.keys(m).length}`).join(" "),
-  "Actor:2 Item:4 Card:14");
+  "Actor:2 Item:4 Card:15");
 
 /*
  * A model's own fields.
@@ -14731,7 +14840,7 @@ check("models the field sweep could not find at all",
 check("types that keep a printed rule",
   Object.entries(models).flatMap(([kind, m]) => Object.entries(m)
     .filter(([, model]) => declaresText(model)).map(([t]) => `${kind}/${t}`)).sort().join(" "),
-  "Card/action Card/crit Card/npc Card/wild Item/feature Item/injury Item/item");
+  "Card/action Card/crit Card/npc Card/trap Card/wild Item/feature Item/injury Item/item");
 
 const storedDocs = [];
 for (const p of planned) {
@@ -14747,14 +14856,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 993);
+check("documents the text sweep read", storedDocs.length, 1006);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Item/feature:22 Item/injury:14 Item/item:90");
+})(), "Card/action:64 Card/crit:12 Card/npc:45 Card/trap:12 Item/feature:22 Item/injury:14 Item/item:90");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -14795,7 +14904,7 @@ const packedFromContent = {
     .filter(s => !graph.SIGNATURES.some(g => g.kind === "spell" && g.name === s.name)).length,
   injuries: content.INJURIES.length,
   signatures: graph.SIGNATURES.filter(s => s.kind !== "card").length,
-  decks: 17
+  decks: 18
 };
 /*
  * And the features count as a literal beside the derivation. This check's own comment says why -- *a
@@ -14842,7 +14951,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 547);
+  planned.reduce((n, p) => n + p.docs.length, 0), 548);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -14876,7 +14985,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 993);
+check("ids the rule actually read", everyId.size, 1006);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -15007,7 +15116,7 @@ check("subtypes the rule read",
     ...p.docs.flatMap(d => (d.cards ?? []).map(c => `Card/${c.type}`))
   ]))].sort().join(", "),
   "Actor/character, Actor/npc, Card/action, Card/crit, Card/fate, Card/npc, Card/skill, "
-  + "Card/twist, Cards/deck, Item/feature, Item/injury, Item/item, Item/spell");
+  + "Card/trap, Card/twist, Cards/deck, Item/feature, Item/injury, Item/item, Item/spell");
 
 /*
  * **And a packed document carries nothing the schema will drop.** This is the sweep the item
@@ -15124,8 +15233,8 @@ check("the starter routine reads the tables rather than a pack",
 check("and the one shape builder is shared with the packs",
   /import \{ slateData \} from "\.\.\/module\/setup\.mjs"/.test(packSource) ? "yes" : "no", "yes");
 check("as are the card builders",
-  /actionCardData, skillCardData, twistCardData, critCardData, npcCardData/.test(packSource)
-    ? "yes" : "no",
+  /actionCardData, skillCardData, twistCardData, critCardData, trapCardData, npcCardData/
+    .test(packSource) ? "yes" : "no",
   "yes");
 /* And the classification of what is a card, a spell or a slate is `graph.mjs`'s, not a second
  * opinion: a pack that disagreed about whether Step Through is a spell would file it twice. */
@@ -15788,7 +15897,7 @@ for (const [doc, types] of Object.entries(manifest.documentTypes)) {
 }
 check("document subtypes with no sheet", uncovered.length ? uncovered.join(", ") : "none", "none");
 check("subtypes checked", Object.values(manifest.documentTypes)
-  .reduce((n, types) => n + Object.keys(types).length, 0), 20);
+  .reduce((n, types) => n + Object.keys(types).length, 0), 21);
 
 /* -------------------------------------------- */
 
@@ -21478,6 +21587,147 @@ check("and the ground layer only says where they are",
   /export function trapsAt\(scene, point\) \{/.test(groundSource) ? "yes" : "no", "yes");
 check("and it does not reach back for the resolver",
   /from "\.\/resolve\.mjs"/.test(groundSource) ? "it does" : "it does not", "it does not");
+
+/*
+ * **And a sprung trap plays a card.**  **[BUILT 2026-12-03]**
+ *
+ * The last path in the game by which something reached a player with no card anywhere. The damage
+ * and the saving throw were already the zone's and the figure's; the trap itself was a region
+ * outline drawn before the session, and nothing was played, turned over or read out. The table's
+ * rule is that nothing affects a player that is not a card, and this is what closed the hole.
+ *
+ * **The division of labour is the critical deck's.** The zone keeps `damage` and `once` -- how hard
+ * it bites and whether it stays -- and the deck says what the thing turned out to BE. That is why
+ * `TrapCardData` has no multiplier and no `draws`: a face that doubled a GM's authored damage would
+ * be a deck overruling an author, and a face that drew two others would be a second trap in the
+ * same square.
+ */
+const trapFaces = content.TRAP_FACES;
+check("faces in the trap deck", trapFaces.length, 7);
+check("and cards cut from them", trapFaces.reduce((n, d) => n + (d.copies ?? 1), 0), 12);
+/*
+ * **Four of the twelve do nothing but the damage**, which is the old rule kept as a face rather
+ * than deleted: a third of sprung traps read exactly as they did before this deck existed. It is
+ * the same shape *Through and Through* has in the critical deck, and the same argument -- the
+ * common answer is a good answer and a poor ONLY answer.
+ */
+check("the face that is the old rule",
+  trapFaces.filter(d => !d.effect).map(d => `${d.name} x${d.copies ?? 1}`).join(", "),
+  "Clean Through x4");
+/*
+ * **Every other face carries a condition the engine can already read**, which is the test a new
+ * deck has to pass: six conditions, no new vocabulary, and each one with a mechanical flag in
+ * `CARDRPG.conditions` behind it.
+ */
+check("and what the rest of them carry",
+  trapFaces.filter(d => d.effect).map(d => `${d.name}:${d.effect.condition}`).join(" "),
+  "Caught by the Ankle:grappled Off the Lip:offBalance Something on the Teeth:poisoned "
+  + "Fouled in the Line:slowed It Keeps the Blade:disarmed A Strap Gone:exposed");
+check("trap faces naming a condition the config has not got",
+  trapFaces.filter(d => d.effect?.condition && !CARDRPG.conditions[d.effect.condition])
+    .map(d => d.name).join(", ") || "none", "none");
+/*
+ * **And none of them applies a condition whose config says nothing**, which is a rule this deck is
+ * the first to need and which took two tries to measure.
+ *
+ * Most conditions carry a flag the engine reads -- `blocks`, `halvesMove`, `zeroesArmour`,
+ * `zeroesBlock`, `damagePerTurn`. **Four carry none**, and three of those four are not inert at
+ * all: *Compelled* works through the `creatorId` on the instance (*Compelled stores who compelled*),
+ * and *Rallied* and *Imbued* work through the `bonus` on the instance -- a tattoo grants +2 Strike
+ * and a standard grants Defend +1, and neither payload could live on a shared config. So the test
+ * for a face is not *is this condition flagged* but **does anything the face writes carry a rule**:
+ * a flag in the config, or a payload on the step.
+ *
+ * *Prone* is the one with neither available: an icon, no flags, and nothing on the instance for a
+ * payload to mean anything to. A trap face that laid somebody prone would be a face that did
+ * nothing, and *Clean Through* already says *nothing* honestly. Two pieces of content apply `prone`
+ * today, and that finding belongs to them rather than to traps.
+ */
+/*
+ * **Asked as *what is left when the three descriptive keys are gone*, not as a list of the flags.**
+ * A list of flags here would be a second printer of the config's vocabulary -- and the first draft
+ * of this check was exactly that, which made it wrong the moment it met `stunned`: eight flags
+ * named, five more in the file, and five conditions wrongly reported ruleless. The question is
+ * whether a condition's config says anything at all beyond its name, its icon and whether it
+ * counts.
+ */
+const SAYS_NOTHING = ["label", "icon", "valued"];
+const unflagged = Object.entries(CARDRPG.conditions)
+  .filter(([, c]) => Object.keys(c).every(k => SAYS_NOTHING.includes(k))).map(([k]) => k);
+check("conditions whose config carries no rule", unflagged.join(", "),
+  "prone, compelled, imbued, rallied");
+check("and trap faces that apply one with no payload either",
+  trapFaces.filter(d => d.effect?.condition && unflagged.includes(d.effect.condition)
+    && !d.effect.bonus && d.effect.value === undefined).map(d => d.name).join(", ") || "none",
+  "none");
+/*
+ * **No face carries a save of its own**, which would be a saving throw against a saving throw. A
+ * step may hold `resist` and `dc` and a dozen pieces of content use them; the trap's own save has
+ * already happened by the time a rider lands, so these are flat on purpose -- the same way the
+ * critical deck's riders are.
+ */
+check("trap faces that ask for a second save",
+  trapFaces.filter(d => d.effect?.resist || d.effect?.dc).map(d => d.name).join(", ") || "none",
+  "none");
+
+/*
+ * **One face per sprung trap, and the loop the critical deck has is deliberately absent.**
+ * `drawCritEffect` runs a `draws` loop for *Both*; this does not, because a trap is one event.
+ */
+check("the trap draw turns one face over",
+  /const \[face\] = await moveRandom\(deck, discard, 1\);/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And it reshuffles its own discard rather than running out**, which is the behaviour every deck
+ * in this game has and the reason a twelve-card deck can serve a whole campaign.
+ */
+check("and it puts its discard back when it is empty",
+  inOrder(bodyOf(resolveSource, "export async function drawTrapEffect()"),
+    ["if (!available(deck).length)", "await move(discard, deck, back)", "await deck.shuffle("]),
+  "in order");
+/*
+ * **No deck is no error**, which is the rule the critical deck set and the reason it is repeated
+ * here rather than argued again: a world built before this deck existed, or a GM who would rather
+ * not use it, gets damage, the save and no card. The absence degrades to the rule this replaced.
+ */
+check("and a world with no trap deck still springs traps",
+  /if \(!deck \|\| !discard\) return \{ face: null, line: "", rider: null \};/
+    .test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **The face is drawn whatever the save did, and its teeth only reach a full failure.**
+ *
+ * Drawn either way because the trap was what it was before the figure jumped -- and because a
+ * player who reads what he got out of the way of has learned what the square was for. Landing only
+ * on a failure is what keeps the save's four results four things: a Partial has always halved the
+ * damage, and it now also means the mechanism missed.
+ */
+const springBody = bodyOf(resolveSource, "export async function springTraps(actor, point)");
+check("the draw does not depend on the outcome",
+  /const \{ face, line, rider \} = await drawTrapEffect\(\);/.test(springBody) ? "yes" : "no", "yes");
+check("and the rider waits for a failure",
+  /if \(rider && !clear && !partial\) \{/.test(springBody) ? "yes" : "no", "yes");
+/*
+ * **After the damage**, which is the ordering rule the critical deck's riders are held to. It is
+ * harmless here by accident -- a zone's damage meets no armour, so *A Strap Gone* could not help
+ * itself even if it landed first -- and an ordering that is right by accident is the kind that
+ * stops being right when somebody gives a zone a different kind of damage.
+ */
+check("and it lands after the health is taken",
+  inOrder(springBody, ['"system.health.value": Math.max(0, was - dealt)',
+    "if (rider && !clear && !partial)"]),
+  "in order");
+/* And the face is printed, which is the whole point: the card is the answer to *what was that*. */
+check("and the line says which face it was",
+  springBody.includes("+ (line") ? "yes" : "no", "yes");
+
+/*
+ * **Both sides walk into traps, so the deck belongs to the world.** A goblin stepping on *Set*
+ * draws from the same twelve faces a character does -- which is the critical deck's argument about
+ * a different moment, and the reason neither deck has an owner or a back.
+ */
+check("the trap stacks are found by content key, like every other world deck",
+  /return \{ deck: find\("trap-deck"\), discard: find\("trap-discard"\) \};/
+    .test(decksSource) ? "yes" : "no", "yes");
 
 /*
  * **A trap either springs once or stays a trap.**  **[BUILT 2026-12-01]** Two cards place one and

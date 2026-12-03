@@ -41,7 +41,7 @@ import { ItemSlateData, FeatureSlateData, SpellSlateData, InjurySlateData } from
 import {
   ActionCardData, FateCardData, NpcCardData, WoundCardData, TaintCardData, FearCardData,
   DoubtCardData, RageCardData, CompulsionCardData, ConfusionCardData, WildCardData,
-  SkillCardData, TwistCardData, CritCardData
+  SkillCardData, TwistCardData, CritCardData, TrapCardData
 } from "./module/data/cards.mjs";
 
 /* -------------------------------------------- */
@@ -88,7 +88,12 @@ Hooks.once("init", () => {
     // The GM's deck: what a Partial costs and what a Fail does instead (skill-rules 4).
     twist: TwistCardData,
     /* What a critical hit did, drawn face up the moment one lands. */
-    crit: CritCardData
+    crit: CritCardData,
+    /*
+     * And what a sprung trap did, drawn the same way and for the same reason: a trap used to take
+     * its damage in code, with nothing on the table to point at.
+     */
+    trap: TrapCardData
   };
 
   // --- combat

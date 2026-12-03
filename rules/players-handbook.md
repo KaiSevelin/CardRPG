@@ -870,6 +870,31 @@ table, read out face up.
 | **Turn the Edge** | 1 | Their weapon strikes for one less until it is repaired. Permanent. Not doubled. |
 | **Both** | 1 | Draw two others and take both. |
 
+### The trap deck
+
+**Walk into a trap and a card is turned over.** Twelve cards, seven faces, shared by the whole
+table. It is read out whether or not the thing catches you, because the trap was what it was
+before you jumped.
+
+| Face | Copies | What it does |
+|---|---|---|
+| **Clean Through** | 4 | Nothing but the damage. |
+| **Caught by the Ankle** | 2 | **Grappled**, you are held where you stand until you are out of it. |
+| **Off the Lip** | 2 | **Off-Balance**, your Block counts 0 until the end of your next turn, and it is an opening. |
+| **Something on the Teeth** | 1 | **Poisoned 1**, because whoever set it did not trust the drop. |
+| **Fouled in the Line** | 1 | **Slowed**, you walk out of it but not quickly. |
+| **It Keeps the Blade** | 1 | **Disarmed**, you got your hands free and left something behind. |
+| **A Strap Gone** | 1 | **Exposed**, your armour counts 0 until the end of your next turn. |
+
+**The card's teeth only reach you if you fail the save outright.** A trap is answered with
+**Agility or Shadow**, whichever you are better at; a Partial halves the damage and also means the
+mechanism missed. So there are four outcomes and they are four different sentences: you are clear
+of it, you are half-caught, you are caught, or you are caught and the card says how.
+
+**Nothing on these faces is new.** Six conditions you already know, and no face doubles the damage
+or draws another: how hard a trap bites is the trap's business, and the card only says what it did
+to you.
+
 A Critical always gets **at least one point** through, however well armoured the target is.
 
 ---

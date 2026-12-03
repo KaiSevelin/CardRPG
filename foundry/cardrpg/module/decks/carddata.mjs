@@ -137,6 +137,24 @@ export function critCardData(def) {
   });
 }
 
+/**
+ * **One face of the trap deck**, built exactly like a critical face and for the same reasons: no
+ * back, because it is turned over the instant a trap springs and never sits face down in front of
+ * anybody, and a face, because it is read out to the table at the moment it lands.
+ */
+export function trapCardData(def) {
+  return own({
+    name: def.name,
+    type: "trap",
+    face: 0,
+    faces: [{ name: def.name, ...(artIn(def) ? { img: artIn(def) } : {}) }],
+    system: {
+      text: def.text ?? "",
+      ...(def.effect ? { effect: def.effect } : {})
+    }
+  });
+}
+
 export function actionCardData(def) {
   return own({
     name: def.name,

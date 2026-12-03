@@ -1,0 +1,309 @@
+{
+  "_id": "ogCAd7bz4vhQuhSe",
+  "_key": "!cards!ogCAd7bz4vhQuhSe",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Trap Deck",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "vGqE5g1kLI7jU526",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.vGqE5g1kLI7jU526",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Clean Through",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Clean Through",
+          "img": "systems/cardrpg/art/cards/trap/clean-through.webp"
+        }
+      ],
+      "system": {
+        "text": "The damage is the whole of it, which is all a trap did before this deck."
+      }
+    },
+    {
+      "_id": "Xa3SUnkDTJFgDxkZ",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.Xa3SUnkDTJFgDxkZ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Clean Through",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Clean Through",
+          "img": "systems/cardrpg/art/cards/trap/clean-through.webp"
+        }
+      ],
+      "system": {
+        "text": "The damage is the whole of it, which is all a trap did before this deck."
+      }
+    },
+    {
+      "_id": "ADEbe7O0Rm0tonCj",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.ADEbe7O0Rm0tonCj",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Clean Through",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Clean Through",
+          "img": "systems/cardrpg/art/cards/trap/clean-through.webp"
+        }
+      ],
+      "system": {
+        "text": "The damage is the whole of it, which is all a trap did before this deck."
+      }
+    },
+    {
+      "_id": "j07ZtJN7TQEHEEfN",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.j07ZtJN7TQEHEEfN",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Clean Through",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Clean Through",
+          "img": "systems/cardrpg/art/cards/trap/clean-through.webp"
+        }
+      ],
+      "system": {
+        "text": "The damage is the whole of it, which is all a trap did before this deck."
+      }
+    },
+    {
+      "_id": "WjFsvXfo8h5L84we",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.WjFsvXfo8h5L84we",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Caught by the Ankle",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Caught by the Ankle",
+          "img": "systems/cardrpg/art/cards/trap/caught-by-the-ankle.webp"
+        }
+      ],
+      "system": {
+        "text": "Grappled: you are held where you stand and cannot move until you are out of it.",
+        "effect": {
+          "condition": "grappled",
+          "duration": 2
+        }
+      }
+    },
+    {
+      "_id": "SvAAemzqseZGYyqE",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.SvAAemzqseZGYyqE",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Caught by the Ankle",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Caught by the Ankle",
+          "img": "systems/cardrpg/art/cards/trap/caught-by-the-ankle.webp"
+        }
+      ],
+      "system": {
+        "text": "Grappled: you are held where you stand and cannot move until you are out of it.",
+        "effect": {
+          "condition": "grappled",
+          "duration": 2
+        }
+      }
+    },
+    {
+      "_id": "79X66c9SGykVZCZJ",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.79X66c9SGykVZCZJ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 700,
+      "name": "Off the Lip",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Off the Lip",
+          "img": "systems/cardrpg/art/cards/trap/off-the-lip.webp"
+        }
+      ],
+      "system": {
+        "text": "Off Balance: your Block counts 0 until the end of your next turn, and it is an opening.",
+        "effect": {
+          "condition": "offBalance",
+          "duration": 1
+        }
+      }
+    },
+    {
+      "_id": "Nyly7xUe1VG86q41",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.Nyly7xUe1VG86q41",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 800,
+      "name": "Off the Lip",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Off the Lip",
+          "img": "systems/cardrpg/art/cards/trap/off-the-lip.webp"
+        }
+      ],
+      "system": {
+        "text": "Off Balance: your Block counts 0 until the end of your next turn, and it is an opening.",
+        "effect": {
+          "condition": "offBalance",
+          "duration": 1
+        }
+      }
+    },
+    {
+      "_id": "Rgh6aDDA35RHnjB7",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.Rgh6aDDA35RHnjB7",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 900,
+      "name": "Something on the Teeth",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Something on the Teeth",
+          "img": "systems/cardrpg/art/cards/trap/something-on-the-teeth.webp"
+        }
+      ],
+      "system": {
+        "text": "Poisoned 1: whoever set it did not trust the drop to be enough.",
+        "effect": {
+          "condition": "poisoned",
+          "value": 1
+        }
+      }
+    },
+    {
+      "_id": "edmupZZYHFLZR0MK",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.edmupZZYHFLZR0MK",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1000,
+      "name": "Fouled in the Line",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Fouled in the Line",
+          "img": "systems/cardrpg/art/cards/trap/fouled-in-the-line.webp"
+        }
+      ],
+      "system": {
+        "text": "Slowed: you walk out of it, but not quickly.",
+        "effect": {
+          "condition": "slowed",
+          "duration": 1
+        }
+      }
+    },
+    {
+      "_id": "d7WQogFqq2NLDWWj",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.d7WQogFqq2NLDWWj",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1100,
+      "name": "It Keeps the Blade",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "It Keeps the Blade",
+          "img": "systems/cardrpg/art/cards/trap/it-keeps-the-blade.webp"
+        }
+      ],
+      "system": {
+        "text": "Disarmed: you got your hands free and left something behind.",
+        "effect": {
+          "condition": "disarmed",
+          "duration": 1
+        }
+      }
+    },
+    {
+      "_id": "JDUHGvHtdHqUr60v",
+      "_key": "!cards.cards!ogCAd7bz4vhQuhSe.JDUHGvHtdHqUr60v",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1200,
+      "name": "A Strap Gone",
+      "type": "trap",
+      "face": 0,
+      "faces": [
+        {
+          "name": "A Strap Gone",
+          "img": "systems/cardrpg/art/cards/trap/a-strap-gone.webp"
+        }
+      ],
+      "system": {
+        "text": "Exposed: your armour counts 0 until the end of your next turn. It went through a buckle.",
+        "effect": {
+          "condition": "exposed",
+          "duration": 1
+        }
+      }
+    }
+  ]
+}

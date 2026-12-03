@@ -407,3 +407,71 @@ export const CRIT_EFFECTS = [
     text: "Draw two others and take both."
   }
 ];
+
+
+/**
+ * **The trap deck, so that a sprung trap is a card on the table.**  **[BUILT 2026-12-03]**
+ *
+ * A trap took its damage out of your Health in code. Nothing was played, nothing was turned over,
+ * and the only thing to point at was a region outline somebody had drawn before the session --
+ * which is the one path left in the game that reached a player without a card. This deck closes it.
+ *
+ * **The zone still says where it is and how hard it bites.** The GM's region keeps `damage` and
+ * `once`; what this deck adds is what the trap turned out to BE when it went off, the same
+ * division of labour the critical deck has with an attack: the swing's numbers are the swing's,
+ * and the card says what the blow did beyond them.
+ *
+ * **Every face is read as what happened to YOU, not as a kind of trap.** *Caught by the Ankle*
+ * can come out of a snare, a bear trap or a gap in a stair, so a GM who set a spike pit never has
+ * a card tell him he set something else. That is the critical deck's trick (`CRIT_EFFECTS`), and
+ * it is what lets one deck serve every trap in the world.
+ *
+ * **Four of the twelve do nothing but the damage**, which is the old rule kept as a face rather
+ * than deleted -- so a third of sprung traps read exactly as they did before this deck existed.
+ *
+ * **Nothing here is new vocabulary.** Six conditions, every one of them already carrying a
+ * mechanical reader in `CARDRPG.conditions`: `grappled` blocks the move, `offBalance` zeroes Block
+ * and is an opening, `poisoned` ticks, `slowed` halves the move, `disarmed` blocks Ready, `exposed`
+ * zeroes armour. *Prone* is deliberately absent: it has an icon and no flags, so a face that
+ * applied it would be a face that did nothing (a finding that belongs to `prone`, not to traps).
+ *
+ * **The riders land only on a full failure**, which is the rule `springTraps` holds: a Partial has
+ * always halved the damage, and it now also means the teeth did not catch -- so the save's four
+ * results stay four distinct outcomes rather than three and a half.
+ */
+export const TRAP_FACES = [
+  {
+    name: "Clean Through", copies: 4,
+    text: "The damage is the whole of it, which is all a trap did before this deck."
+  },
+  {
+    name: "Caught by the Ankle", copies: 2,
+    effect: { condition: "grappled", duration: 2 },
+    text: "Grappled: you are held where you stand and cannot move until you are out of it."
+  },
+  {
+    name: "Off the Lip", copies: 2,
+    effect: { condition: "offBalance", duration: 1 },
+    text: "Off Balance: your Block counts 0 until the end of your next turn, and it is an opening."
+  },
+  {
+    name: "Something on the Teeth", copies: 1,
+    effect: { condition: "poisoned", value: 1 },
+    text: "Poisoned 1: whoever set it did not trust the drop to be enough."
+  },
+  {
+    name: "Fouled in the Line", copies: 1,
+    effect: { condition: "slowed", duration: 1 },
+    text: "Slowed: you walk out of it, but not quickly."
+  },
+  {
+    name: "It Keeps the Blade", copies: 1,
+    effect: { condition: "disarmed", duration: 1 },
+    text: "Disarmed: you got your hands free and left something behind."
+  },
+  {
+    name: "A Strap Gone", copies: 1,
+    effect: { condition: "exposed", duration: 1 },
+    text: "Exposed: your armour counts 0 until the end of your next turn. It went through a buckle."
+  }
+];

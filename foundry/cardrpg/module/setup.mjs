@@ -9,7 +9,8 @@
 import { CARDRPG } from "./config.mjs";
 /* The one shape a skill card takes, shared with anything that grants one rather than spelled here. */
 import {
-  actionCardData, skillCardData, twistCardData, critCardData, npcCardData, backOf, artIn,
+  actionCardData, skillCardData, twistCardData, critCardData, trapCardData, npcCardData,
+  backOf, artIn,
   artOf, fateArt, own
 } from "./decks.mjs";
 /* A deck is the subset of the pool a creature's capabilities earn, and a variant is a delta from
@@ -17,7 +18,8 @@ import {
 import { deckFor, expandRoster } from "./monsters.mjs";
 import {
   fateCards, WARRIOR_DECK, ITEMS, NPC_GEAR, FEATURES, FORMULAS, WARRIOR_SKILLS,
-  TWISTS, RITUAL_TWISTS, CRIT_EFFECTS, INTENTS, NATURAL_WEAPONS, ROSTER, VARIANTS,
+  TWISTS, RITUAL_TWISTS, CRIT_EFFECTS, TRAP_FACES, INTENTS, NATURAL_WEAPONS, ROSTER,
+  VARIANTS,
   SHADOW_FORMULAS, WILD_MAGIC,
   WARRIOR, GOBLIN, GOBLIN_ARCHER
 } from "./content.mjs";
@@ -571,6 +573,17 @@ export async function createStarterContent() {
   await makeCards("Critical Deck", "deck", "crit-deck",
     expand(CRIT_EFFECTS, def => critCardData(def)));
   await makeCards("Critical Discard", "pile", "crit-discard");
+  made.decks += 2;
+
+  /*
+   * **The trap deck, on the same terms and for the same reason.**  **[BUILT 2026-12-03]**
+   *
+   * Open and unowned, because both sides walk into traps: a goblin stepping on *Set* draws from
+   * these twelve faces too. No back, because it is turned over the instant a trap springs.
+   */
+  await makeCards("Trap Deck", "deck", "trap-deck",
+    expand(TRAP_FACES, def => trapCardData(def)));
+  await makeCards("Trap Discard", "pile", "trap-discard");
   made.decks += 2;
 
   await buildActor(WARRIOR, {

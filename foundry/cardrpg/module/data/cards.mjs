@@ -811,6 +811,41 @@ export class TwistCardData extends foundry.abstract.TypeDataModel {
  * A Wound takes a hand slot, can't be played -- not even for Brace -- and is discarded at the end
  * of your turn. No fields: the text and face are fixed.
  */
+/**
+ * **One face of the trap deck: what walking into it did to you.**  **[BUILT 2026-12-03]**
+ *
+ * Two fields, and the shape is `CritCardData`'s minus the arithmetic. That is deliberate rather
+ * than lazy: a critical card may change what the blow is WORTH (`doubles`, `draws`), and a trap
+ * card may not, because the zone's own `damage` is the GM's statement of how hard the thing bites
+ * and a card that doubled it would be a deck overruling an author. So there is no multiplier here
+ * and no `draws`: one face per sprung trap, every time.
+ *
+ * `effect` is a step, for the same reason the critical deck's is: a step is the one vocabulary this
+ * game has for *a thing a card does*, and a face that later wants a different KIND of effect
+ * should not need the schema widened to say it.
+ */
+export class TrapCardData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {
+      /** What it does beyond the damage, as a step. Blank on the four faces that do nothing. */
+      effect: stepField(),
+
+      /** What it says on the face, because this deck is read aloud like the critical one. */
+      text: new fields.StringField({ required: false, blank: true, initial: "" })
+    };
+  }
+
+  /**
+   * **Whether this face has teeth**, which four of the twelve have not -- and that is the old rule
+   * kept as a face rather than deleted. `acts` on a critical card asks the same question and means
+   * the opposite thing by a false answer: a crit face that did nothing would be unresolvable,
+   * where a trap face that does nothing is *Clean Through*.
+   */
+  get bites() {
+    return !!this.effect?.condition || !!this.effect?.verb;
+  }
+}
+
 export class WoundCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {

@@ -3960,6 +3960,52 @@ A square may be a **trap**. Whoever enters it sets it off.
   own region has a tick for it, on by default.
 - **The damage meets no armour**, which is true of every zone's damage and always was. What it meets
   now is the saving throw.
+- **A sprung trap draws a card.**  **[BUILT 2026-12-03]** Twelve cards, seven faces, shared by the
+  whole table like the critical deck — and the card is turned face up and read out whatever the
+  save did, because the trap was what it was before you jumped. **The teeth only reach you on a
+  failure:** a Partial halves the damage and also means the mechanism missed, so the save's four
+  results stay four things rather than three and a half.
+
+##### The trap deck  **[BUILT 2026-12-03]**
+
+**The zone says where the trap is and how hard it bites; the deck says what it turned out to be.**
+That is the critical deck's division of labour — the swing's numbers are the swing's, and the
+card is what the blow DID beyond them — and it is why no face here doubles the damage or draws
+another. A face that doubled would be a deck overruling the GM who set the pit; a face that drew
+again would be a second trap in the same square.
+
+| Face | Copies | What it does |
+|---|---|---|
+| **Clean Through** | 4 | Nothing but the damage, which is all a trap did before this deck. |
+| **Caught by the Ankle** | 2 | **Grappled** — you are held where you stand until you are out of it. |
+| **Off the Lip** | 2 | **Off-Balance** — your Block counts **0** until the end of your next turn, and it is an opening. |
+| **Something on the Teeth** | 1 | **Poisoned 1** — whoever set it did not trust the drop to be enough. |
+| **Fouled in the Line** | 1 | **Slowed** — you walk out of it, but not quickly. |
+| **It Keeps the Blade** | 1 | **Disarmed** — you got your hands free and left something behind. |
+| **A Strap Gone** | 1 | **Exposed** — your armour counts **0** until the end of your next turn. It went through a buckle. |
+
+> **Every face is read as what happened to YOU, never as a kind of trap.** *Caught by the Ankle*
+> is true of a snare, a bear trap and a gap in a stair alike, so a GM who set a spike pit is never
+> told by a card that he set something else. One deck can therefore serve every trap in the world.
+>
+> **Four of the twelve are the old rule, kept as a face rather than deleted.** A third of sprung
+> traps read exactly as they did before this deck existed — the same shape *Through and
+> Through* has in the critical deck, and the same reason: the common answer is a good answer and a
+> poor *only* answer.
+>
+> **Nothing here is new vocabulary.** Six conditions, every one already carrying a rule the engine
+> reads. *Prone* is deliberately absent: it has an icon and no rule anywhere, so a face that laid
+> you prone would be a face that did nothing — and *Clean Through* already says *nothing*
+> honestly.
+>
+> **Both sides walk into traps**, so the deck belongs to the table rather than to anybody. A goblin
+> stepping on *Set* draws from the same twelve faces a character does.
+>
+> **[WHY 2026-12-03] It closed the last path by which something reached a player with no card.**
+> The damage and the save were already the zone's and the figure's; the trap itself was a region
+> outline drawn before the session, and nothing was played, turned over or read out. A world built
+> before this deck exists still works — damage, the save, and no card — which is the
+> critical deck's rule about a missing deck, said again.
 
 > **[FOUND 2026-12-01, FIXED 2026-12-01] *Stays* was a word with nothing behind it.** Both cards were
 > read the same way: springing deleted the zone, so *stays one* lasted exactly as long as *the first

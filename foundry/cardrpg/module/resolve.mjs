@@ -51,7 +51,7 @@ import {
   /* A reaction is a card played, so it costs stamina (core-rules 8). */
   spendStamina,
   available,
-  applyFear, removeCard, intruderStack, allStacks, harmCardData, critStacks,
+  applyFear, removeCard, intruderStack, allStacks, harmCardData, critStacks, trapStacks,
   /* A wound belongs to an individual, so an individual needs somewhere of its own to hold one. */
   privateDeck, deadIntent,
   addFateCards as addFate
@@ -5520,6 +5520,47 @@ export function bestPassive(actor, approaches = []) {
 export const TRAP_RESISTS = ["agility", "shadow"];
 
 /**
+ * **What a sprung trap turned out to be, drawn rather than assumed.**  **[BUILT 2026-12-03]**
+ *
+ * A trap took its damage straight out of Health. It was the last path in the game by which
+ * something reached a player with no card anywhere -- the region outline was drawn before the
+ * session and nothing was played, turned over or read out -- and the principle it failed is the
+ * table's: *nothing affects a player that is not a card.*
+ *
+ * **One face, and no recursion.** The critical deck's *Both* draws two others; nothing here does,
+ * because a trap is one event and a face that compounded would be a second trap in the same
+ * square. So this is `drawCritEffect` with the loop taken out.
+ *
+ * **No deck is no error**, which is the rule the critical deck set: a world built before this deck
+ * existed, or a GM who would rather not use it, gets the old behaviour -- damage, the save, and no
+ * card. The absence degrades to the rule this replaced rather than to nothing.
+ *
+ * Returns `{ face, line, rider }`: the card for the caller to keep, the sentence to print, and the
+ * step to apply **if the save failed outright**. The rider is returned rather than applied for
+ * `drawCritEffect`'s ordering reason and one of its own: whether it lands at all depends on an
+ * outcome this function has not seen.
+ */
+export async function drawTrapEffect() {
+  const { deck, discard } = trapStacks();
+  if (!deck || !discard) return { face: null, line: "", rider: null };
+
+  if (!available(deck).length) {
+    const back = [...discard.cards.contents].map(c => c.id);
+    if (back.length) await move(discard, deck, back);
+    await deck.shuffle({ chatNotification: false });
+  }
+  const [face] = await moveRandom(deck, discard, 1);
+  if (!face) return { face: null, line: "", rider: null };
+
+  const step = face.system.effect;
+  return {
+    face,
+    line: `<strong>${face.name}</strong> &mdash; ${face.system.text}`,
+    rider: (step?.condition || step?.verb) ? step : null
+  };
+}
+
+/**
  * **Walking into a trap.**  **[CHANGED 2026-12-01]**
  *
  * It used to take the zone's damage off and delete the region, with no draw and nothing to resist.
@@ -5536,6 +5577,17 @@ export const TRAP_RESISTS = ["agility", "shadow"];
  * it off and jumped clear. So a dodged one-time trap is still spent -- otherwise a good save would
  * leave the trap armed for the next figure, and the card would be worth more against a nimble enemy
  * than a clumsy one.
+ *
+ * **And a third rule arrived with the trap deck [2026-12-03]: a sprung trap plays a card.** The
+ * damage and the save were already the zone's and the figure's; what nobody could point at was the
+ * trap itself. `drawTrapEffect` turns one face over -- *what it did to you* rather than *what kind
+ * of trap it was* -- and the face is drawn whether or not it catches you, for the reason above: the
+ * thing was what it was before you jumped. What the save decides is how much of it lands.
+ *
+ * **The card's teeth reach you only on a full failure.** A Partial has always halved the damage and
+ * now also means the mechanism missed you, which keeps the save's four results four things rather
+ * than three and a half. The rider lands AFTER the damage, which is the ordering rule the critical
+ * deck's riders are held to.
  *
  * The damage meets no armour and that is unchanged: a zone's damage never has. What it meets now is
  * a saving throw, which is the thing it never had.
@@ -5563,6 +5615,8 @@ export async function springTraps(actor, point) {
     const clear = outcome === "critical" || outcome === "success";
     const partial = outcome === "partial";
     const dealt = clear ? 0 : (partial ? Math.floor(hurt / 2) : hurt);
+    /* The face is turned over whatever the save did: the trap was what it was before you jumped. */
+    const { face, line, rider } = await drawTrapEffect();
 
     if (dealt > 0) {
       /* `was` and not `before`: a pin asks the check-and-save region of this file whether it
@@ -5572,6 +5626,23 @@ export async function springTraps(actor, point) {
       await actor.update({ "system.health.value": Math.max(0, was - dealt) });
       /* A trap that drops you is still a drop (core-rules 8), the same as a tick or a dose. */
       if (was - dealt <= 0) await resolveWound(actor, { reason: DROPPED });
+    }
+
+    /*
+     * **The face's teeth, after the damage and only on a full failure.**
+     *
+     * After, for the critical deck's reason: a rider that landed first would change the numbers of
+     * the blow it belongs to -- *A Strap Gone* would strip the armour off the very hit that found
+     * the buckle, except that a zone's damage meets no armour, which is exactly why the ordering
+     * has to be a rule rather than an accident that happens to be harmless here.
+     *
+     * On a failure only, because a Partial already says the mechanism half missed. The trap is the
+     * creator of what it writes, which `resolveCondition` handles by counting the affected figure
+     * as the creator when there is nobody (core-rules 7) -- a trap has no actor behind it.
+     */
+    if (rider && !clear && !partial) {
+      if (rider.condition) await resolveCondition(actor, { step: rider, target: actor });
+      else await resolveGearEffect(actor, { step: rider, target: actor });
     }
 
     const named = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
@@ -5588,9 +5659,21 @@ export async function springTraps(actor, point) {
         + `${hurt > 0 ? "" : ", and it springs"}.</p>`
         + `<p>Resists with ${named} ${score}`
         + `${used ? ` ${used.system.label ?? ""}` : ""} = ${result} against ${dc}: `
-        + `${says}.</p><p class="cr-note">${stays}</p></div>`
+        + `${says}.</p>`
+        /*
+         * **The face, and whether it reached him.** Printed even when it did not, because the card
+         * is the answer to *what was that* -- and a player who reads what he got out of the way of
+         * has learned what the square was for.
+         */
+        + (line
+          ? `<p>${line}</p>${rider && (clear || partial)
+            ? `<p class="cr-note">It does not catch him.</p>` : ""}`
+          : "")
+        + `<p class="cr-note">${stays}</p></div>`
     });
     if (ground.once !== false) await clearZone(scene, region.id);
+    /* The card itself stays in the trap discard, face up, which is where the table can find it. */
+    void face;
     sprung.push(region.id);
   }
   return sprung;

@@ -29,7 +29,8 @@ import {
 import { expandRoster } from "../module/monsters.mjs";
 import { slateData } from "../module/setup.mjs";
 import {
-  actionCardData, skillCardData, twistCardData, critCardData, npcCardData, artIn, backOf,
+  actionCardData, skillCardData, twistCardData, critCardData, trapCardData, npcCardData,
+  artIn, backOf,
   fateArt
 }
   from "../module/decks.mjs";
@@ -436,6 +437,9 @@ const PACK_PLAN = [
        */
       { name: "The Critical Deck", build: critCardData,
         list: expand(content.CRIT_EFFECTS, d => d) },
+      /* And the trap deck, backless for the same reason and read out at the same volume. */
+      { name: "The Trap Deck", build: trapCardData,
+        list: expand(content.TRAP_FACES, d => d) },
       /* And the ritual twist deck, whose failures are about the thing being lifted. */
       { name: "The Ritual Twist Deck", back: "ritual", build: twistCardData,
         list: expand(content.RITUAL_TWISTS, d => d) },
