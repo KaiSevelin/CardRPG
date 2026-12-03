@@ -1352,6 +1352,43 @@ section("equipment.md 10: loot quotes the catalogue");
 const equipDoc = fs.readFileSync(path.join(root, "../../rules/equipment.md"), "utf8");
 
 /*
+ * **An item the rules never name is an item no table can buy.**  **[BUILT 2026-12-03]**
+ *
+ * Eight of them had accumulated, and every one came from the week the trigger list was built: the
+ * content grew, the §10 counts moved with it **because they are computed**, and the per-item
+ * tables did not. Nothing checked, and that is the whole of why -- a derived count cannot notice a
+ * row nobody wrote. Thirteen pins agreeing about how many items there are said nothing at all
+ * about whether a player could read what any of them does.
+ *
+ * **The hand-written documents only.** `players-handbook.md` and its HTML are generated from this
+ * same content, so they name everything by construction; asking them would be asking the content
+ * about itself. Which document names an item is deliberately not specified -- the wards are in
+ * `skill-rules.md` beside the rituals they protect, and the two starter implements are in
+ * `core-rules.md`, and both of those are the right place rather than a gap.
+ */
+const handWrittenRules = fs.readdirSync(path.join(root, "../../rules"))
+  .filter(f => f.endsWith(".md") && !f.startsWith("players-handbook"))
+  .map(f => fs.readFileSync(path.join(root, "../../rules", f), "utf8")).join("\n");
+check("items the rules never name",
+  content.ITEMS.filter(i => !handWrittenRules.includes(i.name)).map(i => i.name).join(", ")
+    || "none", "none");
+/*
+ * **The same question of features and skill cards, and the answer is not zero.** Measured: five of
+ * the fourteen features and eleven of the twenty-five skill cards are named in no hand-written
+ * document. That gap is **older and wider** than the item one and it belongs to three other
+ * chapters -- a feature is documented where the background or the Way tree that grants it is, not
+ * here -- so it is pinned at its size rather than at zero.
+ *
+ * Pinned at all, though, for the reason the item gap existed: a number nobody writes down is a
+ * number that grows. These two may only come down.
+ */
+const unnamedIn = list => (list ?? []).filter(d => d.name && !handWrittenRules.includes(d.name));
+check("features the rules never name", unnamedIn(content.FEATURES).length, 5);
+check("skill cards the rules never name", unnamedIn(content.ALL_SKILLS).length, 11);
+/* And the spells, which have no gap at all: every formula is named where its school is. */
+check("formulas the rules never name", unnamedIn(content.FORMULAS).length, 0);
+
+/*
  * First, the check that would have caught this section's own absence. Section 10 was a hole for one
  * commit: 11 and 12 were written around it when the identified switch landed, and nothing noticed,
  * because a missing heading breaks no link and fails no test. A gap in the numbering is the one

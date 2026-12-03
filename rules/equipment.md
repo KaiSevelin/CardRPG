@@ -731,6 +731,7 @@ below passive.
 | **Hourglass Charm** | Neck | 0 | 550 g | **Drain:** swap your place in the initiative order with a willing ally. *Recharge: combat.* |
 | **Cloak of Nettles** | Cloak | 1 | 600 g | When somebody attacks you, they are **Off-Balance (1)**, no save. **Twice a fight.** |
 | **Gambler's Coin** | Fingers | 0 | 600 g | **Drain:** **Read 3** on your own fate deck. *Recharge: combat.* |
+| **Courier's Boots** | Feet | 1 | 650 g | While worn, **Light Feet** is in your action deck. |
 
 **The Marked Arrowhead and the Accuser's Ring are the two that matter most for a party**, because an
 **opening** is read by *everybody's* cards (core-rules §7). A party with no Shade and no priest could
@@ -757,9 +758,30 @@ declining to use.
 |---|---|---|---|---|
 | **Surgeon's Pin** | Neck | 0 | 900 g | **Drain:** remove one **Wound** from an ally. *Recharge: long rest.* |
 | **Mantle of the Unburdened** | Cloak | 1 | 900 g | You are never **Burdened** or **Overloaded**, whatever you carry. |
+| **Ring of the Ox** | Fingers | 0 | 900 g | While worn, you are **Strong**. |
 | **Reaver's Edge** | 1 hand, Back | 2 | 1300 g | Strike 4 · on a **Critical**, ⚗ **Corrode 1**. |
 | **Crown of the Quiet Mind** | Head | 1 | 1400 g | **Hand size +1.** |
+| **The Questioning Sword** | 1 hand | 3 | 1500 g | Strike 3 · while held, **The Long Study** is in your skill deck. |
 | **Pact Iron** | Fingers | 0 | 1600 g | **Drain:** one **Taint** card is set aside for the rest of the fight. *Recharge: long rest.* |
+| **Staff of the Spoken Word** | 2 hands | 4 | 1800 g | While held: **Scorch** is in your book, unprepared, and **The Long Formula** is in your action deck. |
+| **Sword of the Crowned** | 1 hand | 3 | 2000 g | Strike 4 · equip it and the **Crown of the Quiet Mind** is on your head, displacing whatever was there. |
+
+**Four of these lend you something rather than doing something**, which is the newest shape in the
+chapter and the one worth reading twice. A Drain is *an item acts*; a lend is *you are briefly
+somebody else* — while the Ring of the Ox is on your finger you have the **Strong** feature, with
+everything that reads it, and it is gone the moment the ring is. The Boots in §9.6 and the Staff and
+the Questioning Sword here are the same thing pointed at a card, a spell and a skill.
+
+**A lend never duplicates what you already are.** A character who levelled into Strong gets nothing
+from the Ring and, more to the point, **loses nothing when it comes off** — it never wrote the
+provenance, so it has nothing to take back. That is the rule the mechanism is built on and the only
+one a player needs to know.
+
+**The Sword of the Crowned is priced against the crown it hands you.** The Crown of the Quiet Mind
+is 1400 gold on the shelf two rows up; the sword is 2000 and gives you the crown, a Strike 4, and a
+free head slot worth of trouble — it *displaces* whatever helm you were wearing, which is the price
+nobody notices until they are wearing Plate and a helm. Six hundred gold for a Strike 4 and a slot
+argument is the right side of fair.
 
 **The Mantle is the counterpart to Plate**, and the pair is the best decision in the catalogue: Plate
 buys 4 armor at 20 kg and makes **Burdened** one bad decision away (§1.2), and the Mantle removes the
@@ -769,7 +791,7 @@ Loot that is wrong for a build is as good a find as loot that is right.
 
 #### 9.8 Relics — and what they take
 
-Four, and each carries an **obligation** the GM writes down and holds
+Six, and each carries an **obligation** the GM writes down and holds
 ([leveling.md](leveling.md) §4). They are not better than the greater wonders by much; they are
 *different*, because they have a price, and that is what makes them worth naming.
 
@@ -777,8 +799,22 @@ Four, and each carries an **obligation** the GM writes down and holds
 |---|---|---|---|---|
 | **Sessyfyn's Tear** | Neck | 3000 g | **Drain:** any one fate draw on the field is drawn again. *Recharge: combat.* | A permanent **Miss** *and* a permanent **Critical** in your fate deck — the goddess's own price |
 | **The Black Lantern** | 1 hand | 3500 g | Every square within 3 is **shadowed**, your enemies' squares included. | You may never carry any other light, ever |
+| **The Rotted Edge** | 1 hand | 3800 g | Strike 3 · every Strike that lands puts **1 Taint** into what it hit. | The rot does not tell friend from foe — **1 Taint into your own deck** at the end of every fight you drew it in |
 | **The Hungry Blade** | 1 hand, Back | 4000 g | Strike **5** · when it kills, heal **2**. | A **bound Taint** the first round each fight it does not kill |
 | **The Pale Crown** | Head | 5000 g | **+2 spell slots.** | You may never wear armour, and **nobody but you** may heal you |
+| **The Sword of Saag et Haar** | 1 hand | 4200 g | Strike 4. It arrives **unknown**, with **two powers asleep** in it. | The necromancer king knows where it is, and has always known |
+
+**The Rotted Edge is the only weapon in the game that puts Taint in somebody else's deck**, and the
+obligation is what keeps that from being simply good: the rot comes back for you between fights
+whether it did any work or not. Compare *The Hungry Blade* directly below it — that one punishes you
+for carrying it **badly**, so it is free in the fights it was built for; the Edge charges the same
+rent in every fight. One of them rewards a build and the other taxes a choice, and 200 gold apart is
+about right for the difference.
+
+**The Sword of Saag et Haar is a relic that arrives not knowing what it is**, which is the only one
+of these the GM reveals in pieces rather than hands over whole: it is unidentified *and* carries two
+sleeping powers, so there are three separate moments in it (§11.1, §9.12). The obligation is not a
+cost you pay but a clock the GM holds.
 
 **Sessyfyn's Tear charges the god's own obedience**, which is the right way to price a relic of hers:
 way-cards §3.5 asks a priest of Sessyfyn for exactly that Miss and Critical, and the Tear asks it of
@@ -1139,8 +1175,9 @@ Thread*. A party that has heard of the good one is exactly the party that will p
 | **Boots of the Longer Step** | Feet | good boots, barely worn | Your Move values are **+2** | You may **never end your turn** in the square you began it in. *Lifted by:* walking a pilgrimage barefoot |
 | **Amulet of the Fed Thread** | Neck | a knotted thread in amber | **Drain:** drop to **1** instead of 0. *Recharge: long rest* | Each time it saves you, **one ally takes 3 damage**. *Lifted by:* dying anyway |
 | **Gauntlet of the Open Palm** | 1 hand | a fine plated gauntlet | **+1** to all 🛡 Defend | You may **not hold a weapon** in that hand. *Lifted by:* an Unbinding |
+| **Sword of the Closed Hand** | 1 hand | a well-kept sword with a wrapped grip | **Strike 4** | **Cursed** while it is held, and it is always held: it will not come off and it will not leave you. *Lifted by:* an Unbinding |
 
-**Four of the six are strictly good until they are not**, which is the only honest way to write a
+**Four of the seven are strictly good until they are not**, which is the only honest way to write a
 curse: *Boots of the Longer Step* really do give +2 Move, and a Trapmaker or an Artillerist — whose
 whole tactic is standing still (way-cards §2.5) — has just bought a disaster. **A curse should punish
 a build, not a player.**
