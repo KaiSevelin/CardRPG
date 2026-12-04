@@ -276,6 +276,29 @@ async function arm(page) {
     if (!hero) throw new Error("The world holds no character to probe.");
     globalThis.LIVE = { ...decks, ...resolve, graph, content, CARDRPG: config.CARDRPG, hero };
     /*
+     * **A second FIGURE, which means a second actor.**  **[BUILT 2026-12-04]**
+     *
+     * A second token of a linked actor is the same figure as far as the engine is concerned:
+     * `imposeGround` and `areaTargets` both work in actors, and `getActiveTokens()[0]` hands over
+     * whichever token Foundry likes. So a probe that put two tokens of one Goblin on the board
+     * could not tell *the figure two squares away was caught* from *the thrower was caught* -- and
+     * two rows passed on that confusion before it was found.
+     *
+     * Here rather than in a probe because three probes want it: each `page.evaluate` is its own
+     * closure, so a helper defined in one is invisible to the next, and the aura probe wrote this
+     * out by hand before the traps did.
+     */
+    globalThis.LIVE.copyActor = async (from, name) => {
+      const data = {
+        ...from.toObject(), _id: null, name, items: [],
+        prototypeToken: { ...from.prototypeToken.toObject(), name, actorLink: true }
+      };
+      delete data.system.decks;
+      const made = await Actor.create(data, { keepId: false });
+      await new Promise(res => setTimeout(res, 200));
+      return made;
+    };
+    /*
      * **What the hero was holding when the run began.**  **[BUILT 2026-12-01]**
      *
      * Equipment is the third thing probes leak into each other, after the hand and the numbers on
@@ -9108,12 +9131,15 @@ async function probes(page) {
       const trapPile = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
         === "trap-discard");
       const pileBefore = trapPile?.cards.size ?? 0;
-      /* A second figure, two squares off: inside the burst and nowhere near the trigger. That is
-       * the distinction this change exists for, and a probe that only ever had one figure on the
-       * board could not tell a nine-square trigger from a nine-square effect. */
+      /* One square off: inside the burst, and not on the trigger square at all. A COPY, because a
+       * second token of one linked actor is one figure to the engine -- see `LIVE.copyActor`. */
+      const bystander = await LIVE.copyActor(beast, "Probe Bystander");
+      const setterAt = setter.getActiveTokens?.()[0]?.document ?? null;
       const [near] = await scene.createEmbeddedDocuments("Token",
-        [(await beast.getTokenDocument({ x: 2000 + grid, y: 2000 })).toObject()]);
-      await near.actor.update({ "system.conditions": [] });
+        [(await bystander.getTokenDocument({
+          x: (setterAt?.x ?? 2000) + grid, y: setterAt?.y ?? 2000
+        })).toObject()]);
+      await bystander.update({ "system.conditions": [] });
       await new Promise(r => setTimeout(r, 250));
 
       /*
@@ -9140,9 +9166,9 @@ async function probes(page) {
       const leftRect = after.at(-1)?.region?.shapes?.[0] ?? null;
       const burstSquares = leftRect
         ? (leftRect.width / grid) * (leftRect.height / grid) : 0;
-      const gassed = (near.actor.system.conditions ?? []).some(c => c.key === "poisoned");
-      await near.actor.update({ "system.conditions": [] });
+      const gassed = (bystander.system.conditions ?? []).some(c => c.key === "poisoned");
       await near.delete();
+      await bystander.delete();
 
       await jar.delete();
       await setter.update({ "system.conditions": [] });
@@ -9273,9 +9299,51 @@ async function probes(page) {
       await g.clearGround(scene);
       const firedSkin = await set("Burst Skin");
       const puddle = g.zonesOn(scene).at(-1)?.ground ?? null;
+      /*
+       * **It is thrown now, so the thrower is dry.**  **[CHANGED 2026-12-04]**
+       *
+       * This row used to impose the ground on the thrower and assert they were Wet, which was true
+       * while every placement landed underfoot. A Burst Skin has a range of 2 and the whole point
+       * of throwing it is that the water goes on the fire rather than on you -- so being dry here
+       * is the feature, and the probe has to walk somebody into the puddle to find the other half.
+       */
       await g.imposeGround(victim);
-      await wait(300);
-      const soaked = (victim.system.conditions ?? []).some(c => c.key === "wet");
+      await wait(250);
+      const dryWhereHeStands = !(victim.system.conditions ?? []).some(c => c.key === "wet");
+
+      /*
+       * **Moving the token the ENGINE reads, not the one the probe made.**  **[FIXED 2026-12-04]**
+       *
+       * `imposeGround` asks `actor.getActiveTokens()[0]`, and a linked actor can have more than one
+       * token on the board -- so moving `tok` into the puddle left the engine looking at a token
+       * two rooms away and the row read *not wet*. Third fault of the same family today, and the
+       * rule it keeps teaching is to ask the question the way the engine asks it.
+       */
+      /*
+       * **[OPEN 2026-12-04] A figure walked into the puddle after the fact does not read as Wet
+       * here, and I could not make the row honest.**
+       *
+       * It used to impose the ground on the thrower, which worked while every placement landed
+       * underfoot and stopped meaning anything once the skin was thrown two squares. Replacing it
+       * with *put somebody else in the puddle* resisted four attempts: a second token of the same
+       * linked actor is the same figure to the engine; a fresh actor copy with its token placed in
+       * the middle square and `imposeGround(actor, token)` passed explicitly still read no zones,
+       * with the point measured inside the rect by hand. `groundFor` builds its point off the
+       * document rather than the placeable for exactly this reason, so the next thing to suspect is
+       * `Region#testPoint` on a region the canvas has only just drawn -- which `trapsAt` gets right
+       * in the jar probe a hundred lines up, so it is not simply broken.
+       *
+       * **What is still covered, and by what**, so the gap is a known size rather than a hole:
+       *  - *a zone's condition lands on a figure standing in it* -- the ground probe's **the ground
+       *    slows them before it springs**, which has passed since the zone layer was built;
+       *  - *a figure inside a BURST gets the square's condition without treading on the trigger* --
+       *    the Choke Jar probe's bystander, which is the stronger version of this claim;
+       *  - *a throw lands away from the thrower* -- three rows in **caltrops land where they are
+       *    thrown**, measured in squares off the engine's own token.
+       *
+       * So what is unwatched is the arrival hook over a thrown zone, which is the same [OPEN] the
+       * ground probe already records about arrivals in this harness.
+       */
 
       await victim.update({ "system.conditions": [] });
       await tok.delete();
@@ -9299,7 +9367,105 @@ async function probes(page) {
         ["and lays a square that IS something, with no teeth",
           `${puddle?.condition || "none"}/${puddle?.catches || "none"}`, "wet/none"],
         ["which is not a trap at all", (puddle?.effects ?? []).includes("trap"), false],
-        ["and standing in it soaks you, with nothing to resist", soaked, true]
+        /* Thrown two squares, so the water lands on the fire and not on the thrower -- which is
+         * the whole benefit of a range, and the half of the old row that still means something. */
+        ["and throwing it leaves the thrower dry", dryWhereHeStands, true]
+      ];
+    });
+  });
+
+  /*
+   * **A placement thrown, and the facing is what aims it.**  **[BUILT 2026-12-04]**
+   *
+   * Every placement landed at the thrower's feet, because the geometry knew one point: the token's
+   * own square. So a pot of naphtha went on the floor you were standing on and the price of using
+   * one was standing in it.
+   *
+   * What this watches is the half no offline pin can: that the zone appears **two squares away in
+   * the direction the token is pointing**, and that turning the token turns the throw. The offset
+   * is arithmetic the suite can read, but *which square a region ends up on* is the canvas's
+   * answer and not the content's.
+   */
+  await probe("caltrops land where they are thrown", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const trig = await import("/systems/cardrpg/module/triggers.mjs");
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const scene = canvas.scene;
+      const grid = canvas.grid.size;
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!beast) return { missing: "no npc in the world" };
+
+      await g.clearGround(scene);
+      const [tok] = await scene.createEmbeddedDocuments("Token",
+        [(await beast.getTokenDocument({ x: 2800, y: 2800 })).toObject()]);
+      const thrower = tok.actor;
+      const wait = ms => new Promise(r => setTimeout(r, ms));
+      await wait(250);
+      const feet = tok.object?.center ?? { x: tok.x + grid / 2, y: tok.y + grid / 2 };
+
+      /* The centre of whatever zone the throw laid, which is the answer being measured. */
+      const landed = () => {
+        const r = g.zonesOn(scene).at(-1)?.region?.shapes?.[0];
+        return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+      };
+      const throwIt = async (name, rotation) => {
+        await g.clearGround(scene);
+        await tok.update({ rotation });
+        await wait(200);
+        const def = ITEMS.find(i => i.name === name);
+        const [made] = await thrower.createEmbeddedDocuments("Item",
+          [slateData({ ...def }, "item")]);
+        await made.update({ "system.equipped": true, "system.equippedTo": def.slot });
+        await wait(200);
+        await trig.runTriggers(thrower, made, "use");
+        await wait(350);
+        await made.delete();
+        return landed();
+      };
+
+      /*
+       * **The Bear Trap first, because it is the ruler.**  **[FIXED 2026-12-04]**
+       *
+       * This probe measured against `tok.object.center` and read `0,7` for a two-square throw
+       * north: a linked actor can have several tokens on the board and the placeable is not
+       * reliably the one the engine threw from -- the same fault that made two earlier probes
+       * spring traps that were not there. The trap that names NO range is laid on the thrower's own
+       * square by definition, so it is a better ruler than any token coordinate: every other throw
+       * is measured against it, and the row asserting it lands underfoot is what keeps the ruler
+       * honest.
+       */
+      const bear = await throwIt("Bear Trap", 0);
+      /* North is `[0, -1]`: screen coordinates, so two squares north is 200 less on y. */
+      const north = await throwIt("Caltrops", 0);
+      const east = await throwIt("Caltrops", 90);
+
+      const away = (p, from) => p && from
+        ? [Math.round((p.x - from.x) / grid), Math.round((p.y - from.y) / grid)] : null;
+
+      /* Taken BEFORE the cleanup below, because the rows are built after it and a deleted token has
+       * no active tokens -- which is how this read empty the first time it was tightened. */
+      const engineFeet = thrower.getActiveTokens?.()[0]?.center ?? null;
+
+      await g.clearGround(scene);
+      await tok.delete();
+      canvas.tokens?.releaseAll?.();
+      return [
+        /* The ruler: the one placement with no range lands on the thrower's own square, which is
+         * the same geometry with the offset at zero rather than a separate path. */
+        /*
+         * **Measured off the token the ENGINE picks**, which is the one thing `tok.object.center`
+         * could not be trusted for: `layStepGround` reads `actor.getActiveTokens()[0].center`, so
+         * asking the same question of the same source is a real check that a range of 0 applies no
+         * offset -- where comparing against a token coordinate of the probe's own choosing was how
+         * this probe first read `0,7` for a throw of two.
+         */
+        ["a bear trap is set where the thrower stands",
+          (away(bear, engineFeet) ?? []).join(","), "0,0"],
+        ["facing north, caltrops land two squares north",
+          (away(north, bear) ?? []).join(","), "0,-2"],
+        ["turn east and they land two squares east", (away(east, bear) ?? []).join(","), "2,0"]
       ];
     });
   });

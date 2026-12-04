@@ -184,7 +184,26 @@ export function stepField() {
        * three-square thing. A bear trap is one square to tread on and one ankle; a jar of gas is
        * one square to tread on and nine squares of gas. Same field before today, and both wrong.
        */
-      burst: new fields.NumberField({ required: false, integer: true, min: 0, initial: 0 })
+      burst: new fields.NumberField({ required: false, integer: true, min: 0, initial: 0 }),
+
+      /*
+       * **How far it can be thrown, in squares along the facing.**  **[BUILT 2026-12-04]**
+       *
+       * `0` is the default and it means *set it where you stand*, which is what every placement did
+       * yesterday: the geometry knows one point, the token's own square, so a pot went on the floor
+       * at your feet and the price was standing in your own gas until you moved.
+       *
+       * **Aimed by the facing rather than by a target**, which is the one decision in this field.
+       * The thrown weapons in this game pick a FIGURE -- a Firepot is a Blast at range 3 and
+       * `areaTargets` centres it on whoever was selected -- and a trap is the opposite case: the
+       * square you want is the doorway nobody is standing in yet. A facing answers that and a
+       * target cannot, it is already how the *Snare Line* is aimed, and turning a token is free.
+       *
+       * Nothing stops a figure throwing one at their own feet: the facing offset is applied to
+       * whatever the thrower's square is, so `range` is a maximum the content sets rather than a
+       * distance the player has to use.
+       */
+      range: new fields.NumberField({ required: false, integer: true, min: 0, initial: 0 })
     }),
     /*
      * **Who this step is for**, which twenty-nine steps carried in prose.

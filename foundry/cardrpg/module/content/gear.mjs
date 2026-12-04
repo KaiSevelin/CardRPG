@@ -902,7 +902,8 @@ export const ITEMS = [
     name: "Caltrops", slot: "pack", tags: ["consumable"],
     weight: 2, value: 12, kind: "Consumable", consumed: true,
     blurb: "A handful of iron, however it lands.",
-    verbs: { use: verb(0, { area: 2, text: "the area is difficult ground for the fight" }) },
+    verbs: { use: verb(0, { range: 2, area: 2,
+      text: "scattered up to 2 squares ahead; the area is difficult ground for the fight" }) },
     /*
      * **Twelve gold for a sentence nothing performed.**  **[FIXED 2026-12-03]** The use line has
      * printed *the area is difficult ground for the fight* since this was written, and scattering
@@ -926,11 +927,15 @@ export const ITEMS = [
      * fight: the iron does not go anywhere.
      */
     triggers: [{ at: "use", step: {
+      /* **Scattered rather than laid**, which is what a handful of iron *however it lands* has
+       * always been: two squares along the facing, so the block falls in front of you and not
+       * around your own boots. Throw them at your feet by facing nothing in particular -- the
+       * range is a maximum the item sets, not a distance the thrower has to use. */
       ground: { shape: "adjacent", effects: ["difficult", "trap"], damage: 1, once: false,
-        burst: 0 },
+        burst: 0, range: 2 },
       area: 1,
-      text: "The three-by-three block around you is difficult ground for the fight, and anyone "
-        + "moving in it takes 1, resisted with Agility or Shadow."
+      text: "A three-by-three block, scattered up to two squares ahead of you: difficult ground "
+        + "for the fight, and anyone moving in it takes 1, resisted with Agility or Shadow."
     } }]
   },
 
@@ -952,7 +957,8 @@ export const ITEMS = [
     name: "Striker Pot", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 1, value: 55, kind: "Consumable", consumed: true,
     blurb: "Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it.",
-    verbs: { use: verb(0, { area: 1, text: "set it down; the first one in sets it off" }) },
+    verbs: { use: verb(0, { range: 2, area: 1,
+      text: "set or thrown up to 2 squares; the first one in sets it off" }) },
     /*
      * **One bang, which is what `once: true` means and what a pot of naphtha is.** The *Choke Jar*
      * below is the other half of that field: gas lingers, fire goes off. Three damage against the
@@ -962,7 +968,10 @@ export const ITEMS = [
     /* One square under the pot, and the fire goes up over three by three: the damage is to
      * everyone the flame reaches, and the ground it leaves is Burning for two rounds. */
     triggers: [{ at: "use", step: {
-      ground: { shape: "underfoot", effects: ["trap"], damage: 3, once: true, burst: 1 },
+      /* Two squares and not three: naphtha, a flint wheel and a spring weigh what they weigh,
+       * and a pot you heave rather than lob does not go as far. */
+      ground: { shape: "underfoot", effects: ["trap"], damage: 3, once: true, burst: 1,
+        range: 2 },
       condition: "burning", intensity: 1, duration: 2,
       text: "Tread on it and it goes up: 3 to everyone in the three-by-three block around it, "
         + "resisted with Agility or Shadow, and those squares burn for two rounds."
@@ -978,13 +987,17 @@ export const ITEMS = [
     name: "Spike Board", slot: "pack", tags: ["consumable"],
     weight: 3, value: 30, kind: "Consumable", consumed: true,
     blurb: "A plank, and the nails driven through it from the other side.",
-    verbs: { use: verb(0, { area: 1, text: "set it down; the first one in takes 4" }) },
+    verbs: { use: verb(0, { range: 1, area: 1,
+      text: "set or shoved 1 square; the first one in takes 4" }) },
     /* One square, because it is a plank: `underfoot` is the footprint a thing you PUT DOWN has,
      * and the burst is 0 because nails do not reach the next square. */
     triggers: [{ at: "use", step: {
-      ground: { shape: "underfoot", effects: ["trap"], damage: 4, once: true, burst: 0 },
-      text: "The square takes 4 off the first figure into it, resisted with Agility or Shadow, "
-        + "and the trap deck says what it did."
+      /* One square, because it is a plank of nails: you can shove it into a doorway from where you
+       * stand and you cannot throw it anywhere. */
+      ground: { shape: "underfoot", effects: ["trap"], damage: 4, once: true, burst: 0,
+        range: 1 },
+      text: "Laid, or shoved one square ahead. It takes 4 off the first figure into it, resisted "
+        + "with Agility or Shadow, and the trap deck says what it did."
     } }]
   },
   {
@@ -1005,7 +1018,9 @@ export const ITEMS = [
     weight: 4, value: 40, kind: "Consumable", consumed: true,
     blurb: "Sprung steel, two rows of teeth and a plate between them. It weighs what it does for "
       + "a reason.",
-    verbs: { use: verb(0, { text: "set it down; it takes the first ankle into the square" }) },
+    /* **And no range here for the plainest reason in the catalogue:** four kilos of sprung steel
+     * with the jaws open goes off when it lands. It is set, carefully, where you are standing. */
+    verbs: { use: verb(0, { text: "set where you stand; it takes the first ankle into the square" }) },
     triggers: [{ at: "use", step: {
       ground: { shape: "underfoot", effects: ["trap"], damage: 2, once: true,
         catches: "grappled", burst: 0 },
@@ -1023,7 +1038,10 @@ export const ITEMS = [
     name: "Snare Line", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 1, value: 25, kind: "Consumable", consumed: true,
     blurb: "Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast.",
-    verbs: { use: verb(0, { area: 1, text: "set it down; it holds the first one in" }) },
+    /* **No range, and that is the item rather than an omission.** A snare is a bent sapling, a
+     * toggle and a loop pegged flat: it is rigged where it lies, which is why the thing it aims
+     * with is the facing and not a throw. */
+    verbs: { use: verb(0, { area: 1, text: "rigged where you stand; it holds the first one in" }) },
     /*
      * **A line of three, laid the way you are facing.** Turn the token and the line turns with it,
      * which is what makes it the one trap in the catalogue a player aims: `area` is its length and
@@ -1058,12 +1076,15 @@ export const ITEMS = [
      * handbook -- so a rock made of the stuff trips the pin that keeps the jargon out of a
      * player's book. The stone is grey either way. */
     blurb: "A palm of grey stone with a prayer cut into the underside, face down.",
-    verbs: { use: verb(0, { area: 1, text: "set it down; it takes the words out of the first one in" }) },
+    verbs: { use: verb(0, { range: 2, area: 1,
+      text: "set or slid up to 2 squares; it takes the words out of the first one in" }) },
     /* One square to tread on, and the quiet comes off it over three by three: the prayer is cut
      * into the stone and the stone is what somebody steps on. */
     triggers: [{ at: "use", step: {
+      /* Slid rather than thrown: it is a palm of stone and it has to land face down, so two
+       * squares along the floor is the whole of its reach. */
       ground: { shape: "underfoot", effects: ["trap"], damage: 0, once: true,
-        catches: "silenced", burst: 1 },
+        catches: "silenced", burst: 1, range: 2 },
       text: "No damage. Tread on it and everyone in the three-by-three block around it is "
         + "Silenced unless they resist with Agility or Shadow."
     } }]
@@ -1081,9 +1102,12 @@ export const ITEMS = [
     name: "Burst Skin", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 1, value: 15, kind: "Consumable", consumed: true,
     blurb: "A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once.",
-    verbs: { use: verb(0, { area: 1, text: "the ground around you is Wet and difficult" }) },
+    verbs: { use: verb(0, { range: 2, area: 1,
+      text: "thrown up to 2 squares: that ground is Wet and difficult" }) },
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["difficult"] },
+      /* The one here that is MEANT to break on landing, which is why it is not a trap: a skin
+       * burst over a burning square is thrown at the fire rather than left for somebody. */
+      ground: { shape: "adjacent", effects: ["difficult"], range: 2 },
       area: 1, condition: "wet", duration: 2,
       text: "The ground around you is Wet for two rounds, which puts out Burning."
     } }]
@@ -1092,7 +1116,8 @@ export const ITEMS = [
     name: "Choke Jar", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 1, value: 70, kind: "Consumable", consumed: true,
     blurb: "Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down.",
-    verbs: { use: verb(0, { area: 1, text: "set it down; the gas stays where it falls" }) },
+    verbs: { use: verb(0, { range: 3, area: 1,
+      text: "set or thrown up to 3 squares; the gas stays where it falls" }) },
     /*
      * **`once: false`, because gas does not go off -- it sits.** So the square keeps biting for
      * the three rounds the wax holds, which is the one thing in the catalogue that uses the *stays
@@ -1105,7 +1130,11 @@ export const ITEMS = [
      * than a trigger that keeps re-breaking a jar that is already in pieces.
      */
     triggers: [{ at: "use", step: {
-      ground: { shape: "underfoot", effects: ["trap"], damage: 1, once: true, burst: 1 },
+      /* Three squares, which is the furthest anything here is thrown: the jar is light, sealed
+       * with wax, and the pin is on a thread rather than on impact -- so it lands whole and waits
+       * to be trodden on, which is the difference between this and a Firepot. */
+      ground: { shape: "underfoot", effects: ["trap"], damage: 1, once: true, burst: 1,
+        range: 3 },
       condition: "poisoned", intensity: 1, duration: 3,
       text: "Tread on it and the wax breaks: 1 to everyone in the three-by-three block around it, "
         + "resisted with Agility or Shadow, and those squares are Poisoned 1 for three rounds."

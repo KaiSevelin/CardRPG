@@ -21,8 +21,9 @@
     "verbs": {
       "use": {
         "value": 0,
+        "range": 2,
         "area": 2,
-        "text": "the area is difficult ground for the fight"
+        "text": "scattered up to 2 squares ahead; the area is difficult ground for the fight"
       }
     },
     "triggers": [
@@ -37,10 +38,11 @@
             ],
             "damage": 1,
             "once": false,
-            "burst": 0
+            "burst": 0,
+            "range": 2
           },
           "area": 1,
-          "text": "The three-by-three block around you is difficult ground for the fight, and anyone moving in it takes 1, resisted with Agility or Shadow."
+          "text": "A three-by-three block, scattered up to two squares ahead of you: difficult ground for the fight, and anyone moving in it takes 1, resisted with Agility or Shadow."
         }
       }
     ]

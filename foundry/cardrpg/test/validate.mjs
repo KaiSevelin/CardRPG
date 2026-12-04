@@ -22764,6 +22764,55 @@ check("the content whose effect is wider than its trigger",
   content.ITEMS.filter(i => (i.triggers ?? []).some(t => (t.step?.ground?.burst ?? 0) > 0))
     .map(i => i.name).join(", "),
   "Striker Pot, Hush Stone, Choke Jar");
+
+/*
+ * **And a placement may be thrown, which is the fourth field on this block to want a pin at the
+ * call site.**  **[BUILT 2026-12-04]**
+ *
+ * `once` sat unwired for two days, `catches` and `burst` each got this pin the day they were
+ * written because of it, and the pattern is now a rule: a field on a zone flag is not wired by
+ * existing. The offset is read in `layStepGround` rather than passed to `layGround`, because
+ * *where it lands* is the step's business and `layGround` already takes an origin.
+ *
+ * **Aimed by the facing, not by a target**, which is the decision worth holding down: the thrown
+ * weapons in this game pick a FIGURE -- a Firepot is a Blast centred on whoever was selected --
+ * and the square a trap wants is the doorway nobody is standing in yet.
+ */
+check("a thrown placement is offset along the facing",
+  inOrder(bodyOf(groundSource, "export async function layStepGround(actor, step,"),
+    ["const lob = CARDRPG.facings[facing]?.step;", "const thrown = Math.max(0, g.range ?? 0);",
+      "thrown > 0 && lob", "origin,"]),
+  "in order");
+/* And a throw with no facing to read lands at the thrower's feet rather than nowhere, which is the
+ * same degradation `line` makes: an unturned token is facing north, and north is a real answer. */
+check("and a throw with nothing to aim by lands underfoot",
+  /\? \{ x: from\.x \+ lob\[0\] \* thrown \* grid, y: from\.y \+ lob\[1\] \* thrown \* grid \}\n    : from;/
+    .test(groundSource) ? "yes" : "no", "yes");
+/*
+ * **How far each one goes, and the two that go nowhere.** The weights are the argument: a jar is
+ * light and sealed, a pot of naphtha has a flint wheel in it, a plank of nails is shoved rather
+ * than thrown, and a stone has to land face down. The two at zero are the two that are **rigged**
+ * -- a snare is pegged flat where it lies, and four kilos of sprung steel with the jaws open goes
+ * off when it lands.
+ */
+const throwers = content.ITEMS.filter(i => (i.triggers ?? []).some(t => t.step?.ground?.shape));
+check("how far each placement can be thrown",
+  throwers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.range ?? 0}`)
+    .join(" "),
+  "Caltrops:2 Striker Pot:2 Spike Board:1 Bear Trap:0 Snare Line:0 Hush Stone:2 Burst Skin:2 "
+  + "Choke Jar:3");
+/*
+ * **And the use line says the same number the ground block does.** Two printers of one distance is
+ * how a catalogue starts lying to a player: the row in the handbook is built from `verbs.use`, and
+ * the square the zone lands on is `ground.range`. A thrower whose two numbers disagree would read
+ * correctly and play wrong.
+ */
+check("placements whose printed throw and real throw disagree",
+  throwers.filter(i => {
+    const ground = triggersOf(i).find(t => t.step?.ground).step.ground.range ?? 0;
+    const printed = i.verbs?.use?.range ?? 0;
+    return ground !== printed;
+  }).map(i => i.name).join(", ") || "none", "none");
 check("and the content that depends on it",
   [...content.INTENTS, ...content.ITEMS].filter(e =>
     JSON.stringify(e).includes('"once":false')).map(e => e.name).join(", "),

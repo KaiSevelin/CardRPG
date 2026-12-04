@@ -25,8 +25,9 @@
     "verbs": {
       "use": {
         "value": 0,
+        "range": 2,
         "area": 1,
-        "text": "the ground around you is Wet and difficult"
+        "text": "thrown up to 2 squares: that ground is Wet and difficult"
       }
     },
     "triggers": [
@@ -37,7 +38,8 @@
             "shape": "adjacent",
             "effects": [
               "difficult"
-            ]
+            ],
+            "range": 2
           },
           "area": 1,
           "condition": "wet",

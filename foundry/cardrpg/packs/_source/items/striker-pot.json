@@ -25,8 +25,9 @@
     "verbs": {
       "use": {
         "value": 0,
+        "range": 2,
         "area": 1,
-        "text": "set it down; the first one in sets it off"
+        "text": "set or thrown up to 2 squares; the first one in sets it off"
       }
     },
     "triggers": [
@@ -40,7 +41,8 @@
             ],
             "damage": 3,
             "once": true,
-            "burst": 1
+            "burst": 1,
+            "range": 2
           },
           "condition": "burning",
           "intensity": 1,

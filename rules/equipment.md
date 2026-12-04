@@ -546,16 +546,31 @@ were written, which nothing in the engine had ever performed.
 the **trigger** is the zone drawn on the map, and the **effect** is how far the going-off reaches
 around whoever set it off.
 
-| Item | Trigger | Effect | Springs |
-|---|---|---|---|
-| **Caltrops** | 3×3 | 1×1 | every time anyone moves in it |
-| **Spike Board** | 1×1 | 1×1 | once |
-| **Bear Trap** | 1×1 | 1×1 | once |
-| **Snare Line** | 3×1, aimed by your facing | 1×1 | once |
-| **Hush Stone** | 1×1 | 3×3 | once |
-| **Striker Pot** | 1×1 | 3×3 | once |
-| **Choke Jar** | 1×1 | 3×3 | once |
-| **Burst Skin** | — (not a trap) | 3×3 of Wet | never |
+| Item | Trigger | Effect | Springs | Thrown |
+|---|---|---|---|---|
+| **Caltrops** | 3×3 | 1×1 | every time anyone moves in it | **2** |
+| **Spike Board** | 1×1 | 1×1 | once | **1** (shoved) |
+| **Bear Trap** | 1×1 | 1×1 | once | — |
+| **Snare Line** | 3×1, aimed by your facing | 1×1 | once | — |
+| **Hush Stone** | 1×1 | 3×3 | once | **2** (slid) |
+| **Striker Pot** | 1×1 | 3×3 | once | **2** |
+| **Choke Jar** | 1×1 | 3×3 | once | **3** |
+| **Burst Skin** | — (not a trap) | 3×3 of Wet | never | **2** |
+
+**A throw goes along your facing, and the number is how many squares.**
+**[BUILT 2026-12-04]** Turn the token, use the item, and it lands that far ahead — so caltrops
+are scattered in front of you rather than around your own boots, and a jar goes into the doorway the
+enemy is coming through.
+
+- **The facing aims it, not a target.** Every other thrown thing in this game picks a **figure**: a
+  Firepot is a Blast at range 3 centred on whoever you selected. The square a trap wants is the one
+  **nobody is standing in yet**, which a target cannot name and a facing can. It is also how the
+  Snare Line is already aimed, and turning a token costs nothing.
+- **The range is a maximum, not a distance.** Nothing stops you putting one at your own feet.
+- **Two of them will not be thrown, and that is the item rather than an omission.** A **Snare Line**
+  is a bent sapling, a toggle and a loop pegged flat — it is rigged where it lies. A **Bear
+  Trap** is four kilos of sprung steel with the jaws open, and it goes off when it lands.
+- **What it costs is unchanged:** one Use card, and the item.
 
 > **Everyone in the effect saves for themselves**, and one card is drawn for the whole going-off
 > — the critical deck's rule about a Blast, said again. **Turn the token to aim a line.** And

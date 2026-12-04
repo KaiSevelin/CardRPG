@@ -21,8 +21,9 @@
     "verbs": {
       "use": {
         "value": 0,
+        "range": 1,
         "area": 1,
-        "text": "set it down; the first one in takes 4"
+        "text": "set or shoved 1 square; the first one in takes 4"
       }
     },
     "triggers": [
@@ -36,9 +37,10 @@
             ],
             "damage": 4,
             "once": true,
-            "burst": 0
+            "burst": 0,
+            "range": 1
           },
-          "text": "The square takes 4 off the first figure into it, resisted with Agility or Shadow, and the trap deck says what it did."
+          "text": "Laid, or shoved one square ahead. It takes 4 off the first figure into it, resisted with Agility or Shadow, and the trap deck says what it did."
         }
       }
     ]

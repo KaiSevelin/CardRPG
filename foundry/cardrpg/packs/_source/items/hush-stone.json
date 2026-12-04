@@ -21,8 +21,9 @@
     "verbs": {
       "use": {
         "value": 0,
+        "range": 2,
         "area": 1,
-        "text": "set it down; it takes the words out of the first one in"
+        "text": "set or slid up to 2 squares; it takes the words out of the first one in"
       }
     },
     "triggers": [
@@ -37,7 +38,8 @@
             "damage": 0,
             "once": true,
             "catches": "silenced",
-            "burst": 1
+            "burst": 1,
+            "range": 2
           },
           "text": "No damage. Tread on it and everyone in the three-by-three block around it is Silenced unless they resist with Agility or Shadow."
         }

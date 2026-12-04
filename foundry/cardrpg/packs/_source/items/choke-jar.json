@@ -25,8 +25,9 @@
     "verbs": {
       "use": {
         "value": 0,
+        "range": 3,
         "area": 1,
-        "text": "set it down; the gas stays where it falls"
+        "text": "set or thrown up to 3 squares; the gas stays where it falls"
       }
     },
     "triggers": [
@@ -40,7 +41,8 @@
             ],
             "damage": 1,
             "once": true,
-            "burst": 1
+            "burst": 1,
+            "range": 3
           },
           "condition": "poisoned",
           "intensity": 1,

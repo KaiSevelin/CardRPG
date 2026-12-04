@@ -3982,7 +3982,13 @@ A square may be a **trap**. Whoever enters it sets it off.
     answer.
   - **And what a burst LEAVES is ordinary ground.** A jar that breaks lays its gas over the effect
     for the rounds its own duration says, counted from the moment somebody tread on it rather than
-    from the moment it was set down. No save avoids what a square is.
+    from the moment it was set down.
+  - **Most of them can be thrown, along the facing.**  **[BUILT 2026-12-04]** A placement may name
+    a **range** in squares, and it lands that far ahead of the thrower: caltrops two squares off, a
+    Choke Jar three, a Spike Board shoved one. The facing aims it rather than a target, because the
+    square a trap wants is the doorway nobody is standing in yet — and a Snare Line and a Bear
+    Trap name no range at all, one being rigged where it lies and the other going off when it
+    lands. No save avoids what a square is.
 
 > **[WHY 2026-12-04] Every trap in the catalogue was a 3×3 of both, and the number was the
 > engine's rather than the design's.** `adjacent` was the only footprint that placed itself without

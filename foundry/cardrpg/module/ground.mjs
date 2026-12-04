@@ -291,6 +291,22 @@ export async function layStepGround(actor, step, { by = "", facing = "" } = {}) 
   const token = actor?.getActiveTokens?.()[0] ?? null;
   const scene = token?.scene ?? canvas?.scene ?? null;
   const g = step?.ground ?? {};
+  /*
+   * **Where it lands, which is underfoot unless it is thrown.**  **[BUILT 2026-12-04]**
+   *
+   * `ground.range` is a number of squares along the facing: caltrops are scattered two squares off
+   * rather than around your own boots, and a jar is lobbed into the doorway the enemy is coming
+   * through. A throw with no facing to read lands at the thrower's feet rather than nowhere, which
+   * is the same degradation `line` makes -- a figure whose token has never been turned is facing
+   * north, and *north* is a real answer.
+   */
+  const grid = scene?.grid?.size ?? canvas?.grid?.size ?? 100;
+  const lob = CARDRPG.facings[facing]?.step;
+  const thrown = Math.max(0, g.range ?? 0);
+  const from = token?.center ?? null;
+  const origin = from && thrown > 0 && lob
+    ? { x: from.x + lob[0] * thrown * grid, y: from.y + lob[1] * thrown * grid }
+    : from;
   const round = game.combat?.round ?? null;
   const until = Number.isInteger(step?.duration) && Number.isInteger(round)
     ? round + step.duration - 1
@@ -311,7 +327,7 @@ export async function layStepGround(actor, step, { by = "", facing = "" } = {}) 
     lasts: (g.effects ?? []).includes("trap") ? (step?.duration ?? 0) : 0,
     facing,
     intensity: step?.intensity ?? null,
-    origin: token?.center ?? null,
+    origin,
     /* `area` is how big the TRIGGER is -- the length of a line, the reach of a scatter -- and
      * `ground.burst` is how far the going-off reaches. One square is a real answer now, so this no
      * longer floors at 1: `underfoot` ignores it entirely and a radius of 0 is what a bear trap is. */
