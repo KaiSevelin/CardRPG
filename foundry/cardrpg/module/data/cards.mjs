@@ -168,7 +168,23 @@ export function stepField() {
        * own note describes, found once by a binary search through document creation -- and the
        * step's `condition` one level up has said `pick` for the same reason since it was written.
        */
-      catches: pick(CARDRPG.conditions)
+      catches: pick(CARDRPG.conditions),
+
+      /*
+       * **How far the going-off reaches, which is not how big the trigger is.**
+       * **[BUILT 2026-12-04]**
+       *
+       * The shape above is the **trigger**: the squares that set the thing off. This is the
+       * **effect**, as a radius around whoever set it off -- `0` is them alone and `1` is the
+       * three-by-three block they are standing in.
+       *
+       * Until the two could differ they were one number, and the number was forced by the
+       * geometry: `adjacent` was the only footprint that placed itself without asking a person to
+       * draw it, so every trap in the catalogue had a three-square trigger whether or not it was a
+       * three-square thing. A bear trap is one square to tread on and one ankle; a jar of gas is
+       * one square to tread on and nine squares of gas. Same field before today, and both wrong.
+       */
+      burst: new fields.NumberField({ required: false, integer: true, min: 0, initial: 0 })
     }),
     /*
      * **Who this step is for**, which twenty-nine steps carried in prose.

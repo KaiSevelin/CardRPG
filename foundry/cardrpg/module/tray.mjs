@@ -54,7 +54,7 @@ import {
   askStrain, spellPrice, priceWords,
   readEdge, setEdge, edgeLine,
   /* core-rules 11's push, pull and throw, which nothing could express until today. */
-  forceMove
+  forceMove, facingOf
 } from "./resolve.mjs";
 /* The GM plays a monster from this window now, and the moment one acts its type's intent card is
  * public knowledge anyway -- so the HUD flips it through the same function the turn hook does. */
@@ -4684,7 +4684,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * here is the sentence the table reads, because a card announces itself in the tray's voice.
      */
     const g = step.ground ?? {};
-    const { region, named, until } = await layStepGround(this.actor, step);
+    const { region, named, until } = await layStepGround(this.actor, step,
+      { facing: facingOf(this.actor) });
 
     const lasts = until === null ? "until the fight ends" : `through round ${until}`;
     await ChatMessage.create({

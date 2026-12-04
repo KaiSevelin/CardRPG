@@ -1324,7 +1324,7 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 183);
+check("player items written", content.ITEMS.length, 184);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1503,7 +1503,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 52: "Fifty-two", 75: "Seventy-five" };
+const WORDS = { 53: "Fifty-three", 75: "Seventy-five" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -2469,8 +2469,8 @@ check("the items that answer being attacked",
  */
 check("items whose use lands what it prints",
   content.ITEMS.filter(i => triggersOf(i).some(t => t.at === "use")).map(i => i.name).join(", "),
-  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Snare Line, Hush "
-  + "Stone, Burst Skin, Choke Jar, Wand of the Open Guard");
+  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare "
+  + "Line, Hush Stone, Burst Skin, Choke Jar, Wand of the Open Guard");
 /*
  * **And three of those rows land on the SQUARE rather than on anybody.**  **[BUILT 2026-12-03]**
  *
@@ -2487,8 +2487,38 @@ const placers = content.ITEMS.filter(i => triggersOf(i).some(t => t.step?.ground
 check("items that put something on the map",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground?.shape).step.ground.effects
     .join("+")}`).join(" "),
-  "Caltrops:difficult Striker Pot:trap Spike Board:trap Snare Line:trap Hush Stone:trap "
-  + "Burst Skin:difficult Choke Jar:trap");
+  "Caltrops:difficult+trap Striker Pot:trap Spike Board:trap Bear Trap:trap Snare Line:trap "
+  + "Hush Stone:trap Burst Skin:difficult Choke Jar:trap");
+/*
+ * **And the two footprints each one has, which is the whole of 2026-12-04.**
+ *
+ * The region's squares are the **trigger**; `burst` is how far the going-off reaches around
+ * whoever set it off. Every one of these was a three-by-three of both until today, and the number
+ * was the engine's rather than the design's: `adjacent` was the only footprint that placed itself
+ * without asking a person to draw a region, so a plank of nails covered nine squares and a bear
+ * trap could not be written at all.
+ */
+check("and the trigger each one has",
+  placers.map(i => {
+    const step = triggersOf(i).find(t => t.step?.ground?.shape).step;
+    const g = step.ground;
+    return `${i.name}:${g.shape === "underfoot" ? "1x1"
+      : g.shape === "line" ? `${step.area ?? 1}x1`
+        : `${2 * (step.area ?? 1) + 1}sq`}`;
+  }).join(" "),
+  "Caltrops:3sq Striker Pot:1x1 Spike Board:1x1 Bear Trap:1x1 Snare Line:3x1 Hush Stone:1x1 "
+  + "Burst Skin:3sq Choke Jar:1x1");
+check("and how far its going-off reaches",
+  placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.burst ?? 0}`)
+    .join(" "),
+  "Caltrops:0 Striker Pot:1 Spike Board:0 Bear Trap:0 Snare Line:0 Hush Stone:1 Burst Skin:0 "
+  + "Choke Jar:1");
+/* And the one that is aimed rather than placed: a line runs along the facing, so turning the token
+ * turns the trap. Nothing else in the catalogue reads a facing at all. */
+check("the placements that are aimed by a facing",
+  placers.filter(i => triggersOf(i).find(t => t.step?.ground).step.ground.shape === "line")
+    .map(i => i.name).join(", "),
+  "Snare Line");
 /*
  * **Three ways a square can reach a figure, and one item for each.**  **[BUILT 2026-12-03]**
  *
@@ -2507,8 +2537,9 @@ check("and how each of them reaches a figure",
     return `${i.name}:${step.ground.catches ? "catches"
       : step.condition ? "the square is" : "the deck says"}`;
   }).join(" "),
-  "Caltrops:the deck says Striker Pot:the square is Spike Board:the deck says "
-  + "Snare Line:catches Hush Stone:catches Burst Skin:the square is Choke Jar:the square is");
+  "Caltrops:the deck says Striker Pot:the square is Spike Board:the deck says Bear "
+  + "Trap:catches Snare Line:catches Hush Stone:catches Burst Skin:the square is Choke Jar:the "
+  + "square is");
 /*
  * **`silenced` and `wet` had no content at all until these two.**  **[FOUND 2026-12-03]**
  *
@@ -2532,8 +2563,16 @@ check("and whether each trap stays one",
   placers.filter(i => triggersOf(i).some(t => t.step?.ground?.effects?.includes("trap")))
     .map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.once
       ? "springs once" : "stays"}`).join(" "),
-  "Striker Pot:springs once Spike Board:springs once Snare Line:springs once "
-  + "Hush Stone:springs once Choke Jar:stays");
+  "Caltrops:stays Striker Pot:springs once Spike Board:springs once Bear Trap:springs once "
+  + "Snare Line:springs once Hush Stone:springs once Choke Jar:springs once");
+/*
+ * **The one that stays is the one that is not a mechanism.**  **[RULED 2026-12-04]**
+ *
+ * Caltrops have nothing to spring: the iron is on the floor and it bites whoever walks on it, every
+ * time anyone does. Everything else here breaks, closes or goes up, and a jar that keeps re-breaking
+ * is a jar nobody can picture -- so the *Choke Jar* springs once now and what lingers is the cloud
+ * it leaves, which is ground with its own clock rather than a trigger that will not die.
+ */
 /*
  * **And a placing row carries its own condition for the ground, not for the user.** Both traps
  * name one; if `runTriggers` ever fell through to `resolveCondition` after laying the zone, the
@@ -2542,8 +2581,8 @@ check("and whether each trap stays one",
 check("the placing rows and the conditions they are for",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.condition || "none"}`)
     .join(" "),
-  "Caltrops:none Striker Pot:burning Spike Board:none Snare Line:none Hush Stone:none "
-  + "Burst Skin:wet Choke Jar:poisoned");
+  "Caltrops:none Striker Pot:burning Spike Board:none Bear Trap:none Snare Line:none "
+  + "Hush Stone:none Burst Skin:wet Choke Jar:poisoned");
 /*
  * **And a trap's teeth are on the ground block, not on the step.** `catches` sits inside `ground`
  * for exactly the reason the step's own `condition` sits outside it: one is a property of the
@@ -2553,8 +2592,8 @@ check("the placing rows and the conditions they are for",
 check("and the teeth each trap was given",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.catches
     || "none"}`).join(" "),
-  "Caltrops:none Striker Pot:none Spike Board:none Snare Line:grappled Hush Stone:silenced "
-  + "Burst Skin:none Choke Jar:none");
+  "Caltrops:none Striker Pot:none Spike Board:none Bear Trap:grappled Snare Line:grappled "
+  + "Hush Stone:silenced Burst Skin:none Choke Jar:none");
 /*
  * **The two that could not, and what each one needed.**  **[FIXED 2026-12-03]** This check used to
  * name them as the gap: a Firepot is a Blast and the use path had no area, and a Smoke Bomb says
@@ -6113,7 +6152,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 213);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 214);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -9890,7 +9929,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("pieces of content that take art", artable.length, 861);
+check("pieces of content that take art", artable.length, 862);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10454,7 +10493,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 872);
+  + backs.filter(([k]) => backOfLive(k)).length, 873);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10475,7 +10514,7 @@ const pathless = [
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 872);
+check("art paths the game would hand Foundry", artable.length + backs.length, 873);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10820,7 +10859,7 @@ const leaked = briefs.flatMap(text =>
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("briefs the check actually read", briefs.length, 861);
+check("briefs the check actually read", briefs.length, 862);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13614,7 +13653,7 @@ const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("file paths in the brief", rows.length, 861);
+check("file paths in the brief", rows.length, 862);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13874,17 +13913,34 @@ check("and the retired one is gone from the step choices",
 const everyEntry = new Set([content.WARRIOR_DECK, content.SHADE_DECK, content.CASTER_DECK,
   content.COMMON_POOL, content.WAY_CARDS,
   content.SHADE_POOL, content.STRENGTH_POOL, content.WILD_MAGIC, content.INTENTS,
+  /*
+   * **And the items, because a trigger row carries a step.**  **[WIDENED 2026-12-04]**
+   *
+   * This audit is what holds content to the vocabulary the engine can read -- every value of
+   * `groundShapes`, `targets`, `readDecks` and `whileStates` is used by something or is a dropdown
+   * entry and nothing else. It read cards, intents, signatures and teachings, and a card's step was
+   * the only place a step could live when it was written.
+   *
+   * It is not any more: an item's trigger rows have carried full steps since the trigger runner
+   * was built, and today one of them is the only user of a ground shape. Reported as *underfoot
+   * declared and never used* -- by content that uses it twice -- which is a sweep reporting its own
+   * blind spot as a finding about the game.
+   */
+  content.ITEMS,
   graph.SIGNATURES, graph.TEACHINGS].flatMap(l => l ?? []));
 const everyStep = [];
 for (const entry of everyEntry) {
   for (const arr of [entry.primary, entry.secondary, entry.sequence,
-    entry.effect ? [entry.effect] : null]) {
+    entry.effect ? [entry.effect] : null,
+    /* A trigger row's step is a step: `at` says when, and the rest is the same object a card half
+     * holds. The rows themselves are audited elsewhere; this is about the vocabulary inside them. */
+    (entry.triggers ?? []).map(t => t.step).filter(Boolean)]) {
     for (const st of arr ?? []) everyStep.push({ card: entry.name, st });
   }
 }
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
-check("steps the timing audit read", everyStep.length, 434);
+check("steps the timing audit read", everyStep.length, 470);
 
 /*
  * **An opening is never resisted, and one card asked for a save against one.**
@@ -13942,12 +13998,26 @@ const inertPartials = everyStep
  * a condition, and Block that counts what it caught; and **Heckle is deliberate**, because Heckled
  * IS the lesser tier (one flag, `drawsWithDisadvantage`) so a lesser version of it is nothing, and
  * its text says *until your next turn*, which a duration of 2 would contradict. */
-check("saves whose Partial can land nothing", inertPartials.length, 5);
+/*
+ * **5 to 7 on 2026-12-04, and the two are the lesson this check's own note preaches.**
+ *
+ * *a sweep is only as wide as its list* -- said above about `graph.SIGNATURES`, and true again a
+ * level down: this read cards, intents, signatures and teachings, and an **item's trigger rows**
+ * carry steps too. Widening the sweep to include them found **Net Bolt: grappled** and **Screaming
+ * Shaft: dazed**, two pieces of ammunition that have asked for a saving throw whose Partial pays
+ * nothing since the day they were written.
+ *
+ * **Recorded rather than rebalanced**, which is what this check is for: the fix is one of the two
+ * the note gives -- a `lesser` condition, or a duration of 2 so half of it is a round -- and both
+ * change what an existing arrow is worth. That is a design decision about ammunition and it does
+ * not belong to the change that found it.
+ */
+check("saves whose Partial can land nothing", inertPartials.length, 7);
 /* Named as well as counted, so the design decision can be taken card by card rather than
  * from a total. Sorted, because the list order is the content's and would churn. */
 check("and which they are", inertPartials.sort().join("; "),
-  "Grave Chill: dazed; Heckle: heckled; Play to the Crowd: compelled; Roar: compelled; "
-  + "The Driven Out: compelled");
+  "Grave Chill: dazed; Heckle: heckled; Net Bolt: grappled; Play to the Crowd: compelled; "
+  + "Roar: compelled; Screaming Shaft: dazed; The Driven Out: compelled");
 /*
  * **And what the ten were given.**  **[BUILT 2026-12-01]**
  *
@@ -14045,8 +14115,12 @@ check("combo-clause keys content uses that the schema would drop",
  * census below is one gap shorter than it was.
  */
 for (const [what, count, read] of [
-  ["leave ground behind", 9, s => s.st.ground?.shape],
-  ["say who they are for", 34, s => s.st.targets],
+  /* 9 to 17 on 2026-12-04: eight item trigger rows joined the sweep, and seven of them are
+   * the traps. The ninth was always a card. */
+  ["leave ground behind", 17, s => s.st.ground?.shape],
+  /* 34 to 35: the Smoke Bomb's row says `targets: "self"`, which is the one value a trigger
+   * row can mean on its own and the reason that field is read there at all. */
+  ["say who they are for", 35, s => s.st.targets],
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -14294,7 +14368,7 @@ check("ground properties declared and never used",
   Object.keys(CARDRPG.groundEffects).filter(k => !groundUsed.has(k)).join(", ") || "none", "high");
 check("and the zone that names three at once",
   groundSteps.filter(s => (s.st.ground.effects ?? []).length >= 2).map(s => s.card).sort()
-    .join(", "), "The Sphere Entire, Wall of the Sphere");
+    .join(", "), "Caltrops, The Sphere Entire, Wall of the Sphere");
 /* Ground with a shape and nothing to do is a template on the map that means nothing. */
 check("ground that does nothing",
   groundSteps.filter(s => !(s.st.ground.effects ?? []).length && !s.st.ground.damage
@@ -14636,7 +14710,7 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 125 to 126 the same day and for the same reason, and the one it gained is benign: *Hand and
  * Word*'s Ready carries *the wand out, or away so both hands are free* BESIDE its verb, which
  * is the category this block calls fine -- a step the engine resolves and the table reads. */
-check("steps still carrying prose", proseLeft.length, 126);
+check("steps still carrying prose", proseLeft.length, 134);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -14695,7 +14769,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 30);
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 33);
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -14717,7 +14791,9 @@ const planned = packs.planDocuments();
 
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
-  planned.map(p => `${p.name}:${p.docs.length}`).join(" "), "creatures:112 characters:1 items:220 features:24 spells:134 injuries:14 signatures:31 decks:18");
+  planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
+  "creatures:112 characters:1 items:221 features:24 spells:134 injuries:14 signatures:31 "
+  + "decks:18");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -14761,7 +14837,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 554);
+check("documents the stamp sweep read", everyPackDoc.length, 555);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 458);
 
@@ -14941,7 +15017,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1012);
+check("documents the text sweep read", storedDocs.length, 1013);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -15036,7 +15112,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 554);
+  planned.reduce((n, p) => n + p.docs.length, 0), 555);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -15070,7 +15146,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1012);
+check("ids the rule actually read", everyId.size, 1013);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -21638,8 +21714,27 @@ check("the two approaches a trap is answered with",
   /export const TRAP_RESISTS = \["agility", "shadow"\];/
     .test(resolveSource) ? "yes" : "no", "yes");
 check("and the save takes the better of them",
-  /const \{ approach, score \} = bestPassive\(actor, TRAP_RESISTS\);/
+  /const \{ approach, score \} = bestPassive\(figure, TRAP_RESISTS\);/
     .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And every figure the going-off reaches makes their own.**  **[BUILT 2026-12-04]**
+ *
+ * `figure` rather than `actor` is the whole of that change: the arriving figure is who set the trap
+ * off and the burst may hold several, so the save is inside the loop over them. A figure two
+ * squares from the pot is not the figure who trod on it, and one save for the lot of them would be
+ * one of the four results standing in for four.
+ */
+check("the burst is resolved figure by figure",
+  inOrder(bodyOf(resolveSource, "export async function springTraps(actor, point)"),
+    ["const inBurst = ground.burst > 0", "for (const figure of inBurst) {",
+      "bestPassive(figure, TRAP_RESISTS)", "await drawFate(figure,"]),
+  "in order");
+/* One card for the whole going-off, which is the critical deck's rule about a Blast: the draw is
+ * outside the loop and every figure it caught gets the same answer. */
+check("and one face answers for all of them",
+  inOrder(bodyOf(resolveSource, "export async function springTraps(actor, point)"),
+    ["await drawTrapEffect();", "for (const figure of inBurst) {"]),
+  "in order");
 /* Ties to the first named, so the order of the pair is the rule and not an accident of iteration. */
 check("and a tie goes to the one named first",
   /if \(!best \|\| score > best\.score\) best = \{ approach, score \};/
@@ -22651,10 +22746,28 @@ check("the zone is told whether its trap springs once",
  */
 check("and what its trap catches you with",
   /^    catches: g\.catches \?\? "",$/m.test(groundSource) ? "yes" : "no", "yes");
+/*
+ * **And how far its going-off reaches, which is the third field on this block to need this pin.**
+ * **[BUILT 2026-12-04]**
+ *
+ * `once` sat in the schema for two days while the one argument that would have carried it to a
+ * zone was not passed; `catches` got this pin on the day it was written because of that; and a
+ * break test confirmed the lesson a third time -- deleting this line left the suite green while
+ * every trap in the game quietly became a one-square effect. A field on a flag is not wired by
+ * existing, and the call is the only place that can say so.
+ */
+check("and how far its going-off reaches",
+  /^    burst: g\.burst \?\? 0,$/m.test(groundSource) ? "yes" : "no", "yes");
+/* And the content that depends on THAT: the three with a nine-square effect off a one-square
+ * trigger, which is the pair the field exists for. */
+check("the content whose effect is wider than its trigger",
+  content.ITEMS.filter(i => (i.triggers ?? []).some(t => (t.step?.ground?.burst ?? 0) > 0))
+    .map(i => i.name).join(", "),
+  "Striker Pot, Hush Stone, Choke Jar");
 check("and the content that depends on it",
   [...content.INTENTS, ...content.ITEMS].filter(e =>
     JSON.stringify(e).includes('"once":false')).map(e => e.name).join(", "),
-  "Spoil the Ground, Choke Jar");
+  "Spoil the Ground, Caltrops");
 
 check("a slate carries a list of triggers",
   /triggers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*at: oneOf\(CARDRPG\.moments, \{ initial: "equip" \}\),/
@@ -23177,11 +23290,11 @@ check("items that carry a trigger", triggered.map(i => i.name).join(", "),
   + "Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
   + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The "
   + "Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's "
-  + "Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Snare Line, Hush "
-  + "Stone, Burst Skin, Choke Jar, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked Shaft, "
-  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
-  + "Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, "
-  + "Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  + "Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare "
+  + "Line, Hush Stone, Burst Skin, Choke Jar, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked "
+  + "Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open "
+  + "Guard, Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's "
+  + "Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 /*
  * **A placing row is named by what it puts on the map**, and it is asked before the verb and the
@@ -23201,11 +23314,11 @@ check("and what each one is", every.map(t =>
   + "the Notches Count equip:Who It Was For hit:cursed turnStart:tainting cast:tainting "
   + "unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode "
   + "defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The "
-  + "Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult) "
-  + "use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) "
-  + "use:ground(trap) crit:corrode hit:offBalance hit:dazed hit:marked hit:burning hit:grappled "
-  + "hit:compelled hit:frozen use:offBalance defend:offBalance equip:cursed hit:poisoned "
-  + "hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
+  + "Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult+trap) "
+  + "use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) "
+  + "use:ground(difficult) use:ground(trap) crit:corrode hit:offBalance hit:dazed hit:marked "
+  + "hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance "
+  + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */

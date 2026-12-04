@@ -68,7 +68,8 @@ import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } fro
 import { slateData } from "./setup.mjs";
 import { actionCardData, skillCardData } from "./decks/carddata.mjs";
 import { allStacks, deckOf } from "./decks/stacks.mjs";
-import { liftCondition, resolveCondition, resolveGearEffect } from "./resolve.mjs";
+import { liftCondition, resolveCondition, resolveGearEffect, facingOf
+} from "./resolve.mjs";
 
 /* -------------------------------------------- */
 
@@ -469,7 +470,12 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
      * nor a verb to perform, and that gate would have dropped it.
      */
     if (step?.ground?.shape) {
-      const { region, named } = await layStepGround(actor, step, { by: actor.name });
+      /* **The facing is how a line is aimed.**  **[BUILT 2026-12-04]** A tripline runs the way
+       * the figure is pointing, which is the thing a player already turns -- so `facingOf` reads
+       * the token's rotation and the geometry lays three squares along it. Every other footprint
+       * ignores it. */
+      const { region, named } = await layStepGround(actor, step,
+        { by: actor.name, facing: facingOf(actor) });
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sets `

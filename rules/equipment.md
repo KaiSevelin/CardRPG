@@ -510,11 +510,12 @@ recomputed. A `Defend +1` field would have given the Marshal the number without 
 | **Cleansing Draught** | Belt, 1 hand | 0 | 150 g | Remove **1 Taint** that is not bound |
 | **Firepot** | Belt, 1 hand | 1 | 45 g | ✸ Blast 1 at range 3: **Burning 1 (2)** |
 | **Caltrops** | Pack | 2 | 12 g | A 2-square area becomes **difficult ground** for the fight |
-| **Striker Pot** | Belt, 1 hand | 1 | 55 g | Set it down: the ground around you is **Burning 1 (2)** and a **trap** that springs once for **3** |
-| **Choke Jar** | Belt, 1 hand | 1 | 70 g | Set it down: the ground around you is **Poisoned 1** and a **trap** for three rounds, **1** each time |
-| **Spike Board** | Pack | 3 | 30 g | Set it down: a **trap** for **4**, and the trap deck says what it did |
-| **Snare Line** | Belt, 1 hand | 1 | 25 g | Set it down: no damage, but the first one in is **Grappled** if they fail the save |
-| **Hush Stone** | Pack | 2 | 90 g | Set it down: no damage, but the first one in is **Silenced** if they fail the save |
+| **Striker Pot** | Belt, 1 hand | 1 | 55 g | Tread on it: **3** to everyone in the **3×3**, and those squares burn for two rounds |
+| **Choke Jar** | Belt, 1 hand | 1 | 70 g | Tread on it: **1** to everyone in the **3×3**, and those squares are **Poisoned 1** for three rounds |
+| **Spike Board** | Pack | 3 | 30 g | **1×1.** A trap for **4**, and the trap deck says what it did |
+| **Snare Line** | Belt, 1 hand | 1 | 25 g | **Three squares in front of you**, aimed by your facing. No damage; the first one in is **Grappled** on a failed save |
+| **Hush Stone** | Pack | 2 | 90 g | Tread on it and everyone in the **3×3** around it is **Silenced** on a failed save |
+| **Bear Trap** | Pack | 4 | 40 g | **1×1.** The first ankle into the square takes **2** and is **Grappled** on a failed save |
 | **Burst Skin** | Belt, 1 hand | 1 | 15 g | The ground around you is **Wet** and **difficult** for two rounds. Wet puts out **Burning** |
 
 #### Traps you can buy  **[BUILT 2026-12-03]**
@@ -541,12 +542,32 @@ were written, which nothing in the engine had ever performed.
   cloud of gas ends up taking somebody's sword. The **Spike Board** is the exception and the proof:
   a plank of nails says nothing but a number, so the deck answers for it.
 
+**What sets a trap off is not what it covers.**  **[BUILT 2026-12-04]** Two footprints, not one:
+the **trigger** is the zone drawn on the map, and the **effect** is how far the going-off reaches
+around whoever set it off.
+
+| Item | Trigger | Effect | Springs |
+|---|---|---|---|
+| **Caltrops** | 3×3 | 1×1 | every time anyone moves in it |
+| **Spike Board** | 1×1 | 1×1 | once |
+| **Bear Trap** | 1×1 | 1×1 | once |
+| **Snare Line** | 3×1, aimed by your facing | 1×1 | once |
+| **Hush Stone** | 1×1 | 3×3 | once |
+| **Striker Pot** | 1×1 | 3×3 | once |
+| **Choke Jar** | 1×1 | 3×3 | once |
+| **Burst Skin** | — (not a trap) | 3×3 of Wet | never |
+
+> **Everyone in the effect saves for themselves**, and one card is drawn for the whole going-off
+> — the critical deck's rule about a Blast, said again. **Turn the token to aim a line.** And
+> what a burst leaves behind is ordinary ground, on its own clock: the Choke Jar's three rounds are
+> counted from the moment somebody treads on it.
+
 **There are three ways a square can reach a figure, and each of these items is one of them.**
 
 | | What it is | Saved against? | Items |
 |---|---|---|---|
 | **The square IS something** | gas, fire, a puddle | **No.** You cannot dodge the floor you stand on, and it is renewed every turn you stay | Striker Pot, Choke Jar, Burst Skin |
-| **The trap CATCHES you** | a loop on an ankle, a prayer under a stone | **Yes.** Once, on a failed save, and never on a Partial | Snare Line, Hush Stone |
+| **The trap CATCHES you** | a loop on an ankle, iron jaws, a prayer under a stone | **Yes.** Once, on a failed save, and never on a Partial | Snare Line, Bear Trap, Hush Stone |
 | **Neither, so the deck says** | a board of nails | The **damage** is saved against; the face lands on a failure | Spike Board |
 
 > **The middle row is why a snare is possible at all.** Written as the square's own condition it
@@ -1119,7 +1140,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Fifty-two of the 183 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-three of the 184 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1149,7 +1170,7 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 
 | Band of the fight guarding it | Best permanent item present | Drawn from |
 |---|---|---|
-| **Easy** | none — consumables only | 52 |
+| **Easy** | none — consumables only | 53 |
 | **Moderate** | **minor**, 50–150 g | 22 |
 | **Hard** | **lesser**, 300–700 g | 34 |
 | **Deadly** | **greater**, 800–2000 g | 19 |
@@ -1209,7 +1230,7 @@ validator can hold this page to it:
 |---|---|---|
 | **Cursed** | 8 of the 75 findable permanent magic items | **1 in 9** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 16 of 183 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 16 of 184 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

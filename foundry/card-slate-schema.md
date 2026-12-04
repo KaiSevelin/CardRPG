@@ -63,13 +63,21 @@ schema too, so a face can render without a second convention.
 > card half all follow, because they are the timing's flags. A `nights` on a step would have been
 > a fourth place to say *this is a ritual*.
 
-**Of 434 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
+**Of 470 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
 when played. `case ""` in the tray broke out of a switch that
 is the end of the method: no effect, no prompt, not a line in chat. The branch below it already
 announced any verb the engine did not recognise, so the arrangement was exactly backwards `-` **a
 step with a made-up verb reached the table and a step with a blank one was discarded.** The
 schema's `initial: ""` on `verb` is what hid it, because content omits the key and the data model
 fills it in.
+
+**[WIDENED 2026-12-04] The denominator moved from 434 to 470 because the sweep did.** It read the
+card decks, the intents, the signatures and the teachings -- every place a step could live when it
+was written -- and an **item's trigger rows** carry steps too. Eight of them make ground, seven of
+those are traps, and one of them was the only user of a ground shape in the game: the audit reported
+`underfoot declared and never used` about content that uses it twice, which is a sweep reporting its
+own blind spot as a finding about the game. The two numbers above are the same measurement over a
+wider list, and `saves whose Partial can land nothing` went 5 to 7 on the same widening.
 
 > **The denominator moved on 2026-11-07 and the numerator did not.** The sweep read 340 steps when
 > it was run; writing a second starter deck (`SHADE_DECK`, ten designs) added **21**, and **not one
@@ -200,7 +208,7 @@ varied half stays prose.**
 > condition. Seven of the nine carry prose, because what Demonology spends is a debt that
 > compounds and no `cost` field holds an obligation with an opinion.
 
-**126 steps still carry prose, 30 of them prose alone** `-` ten more than before, and every one of
+**134 steps still carry prose, 33 of them prose alone** `-` ten more than before, and every one of
 the ten is a **ritual**: the ten schools and gods that gained one on 2026-11-27 each gained a step
 whose whole content is a timing and a sentence, because what a ritual does is the GM's and what the
 engine holds is *the work of a night*. The first number was flat for a fortnight before that, which

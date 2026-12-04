@@ -34,16 +34,17 @@
         "at": "use",
         "step": {
           "ground": {
-            "shape": "adjacent",
+            "shape": "line",
             "effects": [
               "trap"
             ],
             "damage": 0,
             "once": true,
-            "catches": "grappled"
+            "catches": "grappled",
+            "burst": 0
           },
-          "area": 1,
-          "text": "No damage. The first figure in is Grappled unless they resist with Agility or Shadow."
+          "area": 3,
+          "text": "Three squares in front of you. The first figure into any of them is Grappled unless they resist with Agility or Shadow. Turn to aim it."
         }
       }
     ]

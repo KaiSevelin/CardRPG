@@ -1,6 +1,6 @@
 # Art prompts
 
-**872 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**873 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 861 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 862 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9383,7 +9383,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 
 ## Items
 
-**179 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**180 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -9575,6 +9575,18 @@ SUBJECT. "Balanced Dagger" — Make
 Draw a throwing knife standing upright on its point, balanced and perfectly still, the whole weight of it resting on a spot smaller than a fingernail.
 
 MADE OF. 70gp -- wrought iron, brass or horn.
+```
+
+### Bear Trap
+
+File: `items/bear-trap.webp`
+
+```text
+SUBJECT. "Bear Trap" — Consumable · Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason.
+
+Draw used up in the open: cloth, wax or powder, half gone.
+
+MADE OF. 40gp -- green glass, cork and sealing wax.
 ```
 
 ### Beggar's Bowl
@@ -13439,7 +13451,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**360 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**361 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13447,7 +13459,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
-| **12** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` `items/firepot` …+7 |
+| **13** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+8 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |

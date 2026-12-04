@@ -3836,7 +3836,7 @@ The scope is kept below as the record of the reasoning, because the reasoning st
 
 | Layer | State |
 |---|---|
-| `CARDRPG.groundShapes` | five: line, area, adjacent, wholeMap, square |
+| `CARDRPG.groundShapes` | six: line, area, adjacent, wholeMap, square, underfoot |
 | `CARDRPG.groundEffects` | six: **cover, difficult, shadowed, high, impassable, trap** |
 | The card schema | a `ground` field with validated choices, plus `damage` |
 | Content | **eight** steps make ground; **twelve** entries read a shadowed square |
@@ -3965,6 +3965,31 @@ A square may be a **trap**. Whoever enters it sets it off.
   save did, because the trap was what it was before you jumped. **The teeth only reach you on a
   failure:** a Partial halves the damage and also means the mechanism missed, so the save's four
   results stay four things rather than three and a half.
+- **What sets a trap off and what it covers are two different footprints.**
+  **[BUILT 2026-12-04]** The **trigger** is the zone you can see drawn on the map; the **effect** is
+  how far the going-off reaches around whoever set it off, and it may be larger, smaller or the
+  same.
+  - A **Bear Trap** is one square and one ankle: trigger 1×1, effect 1×1.
+  - A **Choke Jar** is one square to tread on and nine squares of gas: trigger 1×1, effect
+    3×3. So is a *Striker Pot* and a *Hush Stone*.
+  - **Caltrops** are a 3×3 trigger that never stops being one — the iron bites whoever walks
+    on it, every time anyone does — and each bite reaches one boot.
+  - A **Snare Line** is three squares in a row, **aimed by the facing**: turn the token and the line
+    turns with it.
+  - **Everyone in the effect gets their own saving throw**, because a figure two squares from the pot
+    is not the figure who trod on it. One card is drawn for the whole going-off, which is the
+    critical deck's rule about a Blast said again: one card, and everybody it caught gets the same
+    answer.
+  - **And what a burst LEAVES is ordinary ground.** A jar that breaks lays its gas over the effect
+    for the rounds its own duration says, counted from the moment somebody tread on it rather than
+    from the moment it was set down. No save avoids what a square is.
+
+> **[WHY 2026-12-04] Every trap in the catalogue was a 3×3 of both, and the number was the
+> engine's rather than the design's.** `adjacent` was the only footprint that placed itself without
+> asking a person to draw a region, so a plank of nails covered nine squares and a bear trap could
+> not be written at all. `underfoot` is the square you are standing on, a `line` is laid along the
+> facing, and the effect is a radius of its own — three small additions, and the geometry stops
+> apologising for itself.
 
 ##### The trap deck  **[BUILT 2026-12-03]**
 

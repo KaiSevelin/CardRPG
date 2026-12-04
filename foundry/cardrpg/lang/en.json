@@ -324,6 +324,7 @@
   "CARDRPG.Ground.Area": "An area",
   "CARDRPG.Ground.Adjacent": "The squares next to you",
   "CARDRPG.Ground.WholeMap": "The whole map",
+  "CARDRPG.Ground.Underfoot": "The square underfoot",
   "CARDRPG.Ground.Square": "One square",
   "CARDRPG.Ground.Legend": "Card RPG ground",
   "CARDRPG.Ground.Damage": "damage at the start of a turn spent in it",

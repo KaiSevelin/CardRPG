@@ -32,11 +32,15 @@
           "ground": {
             "shape": "adjacent",
             "effects": [
-              "difficult"
-            ]
+              "difficult",
+              "trap"
+            ],
+            "damage": 1,
+            "once": false,
+            "burst": 0
           },
-          "area": 2,
-          "text": "The ground around you is difficult for the rest of the fight."
+          "area": 1,
+          "text": "The three-by-three block around you is difficult ground for the fight, and anyone moving in it takes 1, resisted with Agility or Shadow."
         }
       }
     ]

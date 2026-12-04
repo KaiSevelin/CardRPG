@@ -1,0 +1,46 @@
+{
+  "_id": "GKKb3n7RJ60iA1Os",
+  "_key": "!items!GKKb3n7RJ60iA1Os",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Bear Trap",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/bear-trap.webp",
+  "system": {
+    "slot": "pack",
+    "tags": [
+      "consumable"
+    ],
+    "weight": 4,
+    "value": 40,
+    "consumed": true,
+    "blurb": "Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "text": "set it down; it takes the first ankle into the square"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "step": {
+          "ground": {
+            "shape": "underfoot",
+            "effects": [
+              "trap"
+            ],
+            "damage": 2,
+            "once": true,
+            "catches": "grappled",
+            "burst": 0
+          },
+          "text": "The square takes 2 off the first figure into it and holds them, resisted with Agility or Shadow."
+        }
+      }
+    ]
+  }
+}

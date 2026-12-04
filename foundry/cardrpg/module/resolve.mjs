@@ -23,7 +23,12 @@ import { expandRoster } from "./monsters.mjs";
 /* Ground phase 1: a square can declare cover, the way a token already could. Phase 4: a trap is
  * a saving throw, so what walking into one COSTS is this file's business -- ground says which
  * squares are trapped and how to take one off the map. */
-import { groundFor, trapsAt, clearZone, refreshCondition } from "./ground.mjs";
+/* And phase 5 [2026-12-04]: a trap whose burst leaves ground behind lays it through the same
+ * door a card does -- `layGround` -- and `imposeGround` is what makes the figure standing in
+ * the new cloud breathe it now rather than at the start of their next turn. */
+import {
+  groundFor, trapsAt, clearZone, refreshCondition, layGround, imposeGround
+} from "./ground.mjs";
 import { slateCounts } from "./grants.mjs";
 /*
  * **The trigger runner, and this is a deliberate import cycle.**  [BUILT 2026-12-02]
@@ -5602,90 +5607,158 @@ export async function springTraps(actor, point) {
   for (const { region, ground } of traps) {
     const hurt = Math.max(0, ground.damage ?? 0);
     const dc = CARDRPG.difficulties.normal;
-    const { approach, score } = bestPassive(actor, TRAP_RESISTS);
-    const { used } = await drawFate(actor, score, 0, { why: "a trap" });
     /*
-     * **Through the two readers every other save goes through**, which is the whole reason they
-     * exist: `swingOf` for what the card is worth and `checkOutcome` for which of the four results
-     * that is. A third copy of either was what this change first tried to write, and the suite
-     * stopped it -- *the four results are written twice, which is why they are constants*.
+     * **The trigger is not the effect, and this is the line where they part.**
+     * **[BUILT 2026-12-04]**
+     *
+     * The region's squares are what sets the thing off; `burst` is how far the going-off reaches
+     * around whoever set it off. A bear trap is `0` -- the jaws have one ankle -- and a jar of gas
+     * is `1`, nine squares of it, from one square to tread on. Everything in this catalogue was a
+     * three-by-three trigger before the two could differ, because that was the only footprint the
+     * engine could place without asking a person to draw it.
+     *
+     * Through `areaTargets`, which is the game's one answer to *who is near here* and already
+     * spares nobody for a Blast: a trap is not aimed, so friends in the nine squares are in them.
      */
-    const result = score + swingOf(used);
-    const outcome = checkOutcome(result - dc, used?.system?.special ?? "");
-    const clear = outcome === "critical" || outcome === "success";
-    const partial = outcome === "partial";
-    const dealt = clear ? 0 : (partial ? Math.floor(hurt / 2) : hurt);
+    const inBurst = ground.burst > 0
+      ? (areaTargets(actor, ground.burst) ?? [actor])
+      : [actor];
     /*
      * **The face is turned over whatever the save did**, because the trap was what it was before
      * you jumped -- *unless the trap already says what it is.*  **[RULED 2026-12-03]**
      *
      * The deck exists because a GM's region had nothing the table could point at: a line drawn
-     * before the session, and damage out of nowhere. A zone that names a **condition** is not that
-     * trap. Somebody wrote what it does, on a card or on an item slate that is still in the
-     * player's pouch -- *Set* slows, a **Choke Jar** poisons, a **Striker Pot** burns -- and that
-     * is the thing to point at.
+     * before the session, and damage out of nowhere. A zone that names a **condition** or a
+     * **catches** is not that trap. Somebody wrote what it does, on a card or on an item slate
+     * that is still in the player's pouch -- *Set* slows, a **Choke Jar** poisons, a **Bear Trap**
+     * holds -- and that is the thing to point at.
      *
      * Two things speaking for one trap is not a richer trap, it is a contradiction: the faces are
      * mechanical by design -- a loop on an ankle, a dropped blade, a strap gone -- and *It Keeps
      * the Blade* drawn on a cloud of gas would be the deck describing a trap nobody set. So the
      * deck answers for the traps nobody answered for, which is every trap it was written for:
      * *Spoil the Ground* names no condition, and neither does a region a GM ticks `trap` onto.
+     *
+     * **One face for the whole burst**, which is the critical deck's own rule about a Blast: one
+     * card, and every figure it caught gets the same answer. Two faces for one trap going off
+     * would be two traps.
      */
     const speaks = !!ground.condition || !!ground.catches;
     const { face, line, rider } = speaks
       ? { face: null, line: "", rider: null }
       : await drawTrapEffect();
 
-    if (dealt > 0) {
-      /* `was` and not `before`: a pin asks the check-and-save region of this file whether it
-       * clamps a TOTAL at nought, and it has already been tripped once by a local of that name
-       * clamping Health -- which is a different number and must be clamped. */
-      const was = actor.system.health?.value ?? 0;
-      await actor.update({ "system.health.value": Math.max(0, was - dealt) });
-      /* A trap that drops you is still a drop (core-rules 8), the same as a tick or a dose. */
-      if (was - dealt <= 0) await resolveWound(actor, { reason: DROPPED });
+    /* One saving throw each, because a figure two squares from the pot is not the figure who
+     * trod on it -- and the four results are four results for each of them. */
+    const rows = [];
+    for (const figure of inBurst) {
+      const { approach, score } = bestPassive(figure, TRAP_RESISTS);
+      const { used } = await drawFate(figure, score, 0, { why: "a trap" });
+      /*
+       * **Through the two readers every other save goes through**, which is the whole reason they
+       * exist: `swingOf` for what the card is worth and `checkOutcome` for which of the four
+       * results that is. A third copy of either was what this change first tried to write, and the
+       * suite stopped it -- *the four results are written twice, which is why they are constants*.
+       */
+      const result = score + swingOf(used);
+      const outcome = checkOutcome(result - dc, used?.system?.special ?? "");
+      const clear = outcome === "critical" || outcome === "success";
+      const partial = outcome === "partial";
+      const dealt = clear ? 0 : (partial ? Math.floor(hurt / 2) : hurt);
+
+      if (dealt > 0) {
+        /* `was` and not `before`: a pin asks the check-and-save region of this file whether it
+         * clamps a TOTAL at nought, and it has already been tripped once by a local of that name
+         * clamping Health -- which is a different number and must be clamped. */
+        const was = figure.system.health?.value ?? 0;
+        await figure.update({ "system.health.value": Math.max(0, was - dealt) });
+        /* A trap that drops you is still a drop (core-rules 8), the same as a tick or a dose. */
+        if (was - dealt <= 0) await resolveWound(figure, { reason: DROPPED });
+      }
+
+      /*
+       * **The face's teeth, after the damage and only on a full failure.**
+       *
+       * After, for the critical deck's reason: a rider that landed first would change the numbers
+       * of the blow it belongs to -- *A Strap Gone* would strip the armour off the very hit that
+       * found the buckle, except that a zone's damage meets no armour, which is exactly why the
+       * ordering has to be a rule rather than an accident that happens to be harmless here.
+       *
+       * On a failure only, because a Partial already says the mechanism half missed. The trap is
+       * the creator of what it writes, which `resolveCondition` handles by counting the affected
+       * figure as the creator when there is nobody (core-rules 7) -- a trap has no actor behind it.
+       */
+      if (rider && !clear && !partial) {
+        if (rider.condition) await resolveCondition(figure, { step: rider, target: figure });
+        else await resolveGearEffect(figure, { step: rider, target: figure });
+      }
+
+      /*
+       * **And the trap's own teeth, which are the authored half of the same rule.**
+       * **[BUILT 2026-12-03]**
+       *
+       * `catches` is a face somebody wrote: a snare holds, a hush stone silences. It lands exactly
+       * where a drawn face's rider lands -- after the damage, on a full failure, never on a
+       * Partial -- because it IS that rider, with an author instead of a shuffle. A zone carrying
+       * one draws nothing, which `speaks` says above.
+       */
+      if (ground.catches && !clear && !partial) {
+        await resolveCondition(figure, {
+          step: { condition: ground.catches, duration: 2 }, target: figure
+        });
+      }
+
+      const named = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
+      const says = clear ? "and is clear of it"
+        : partial ? `and takes <strong>${dealt}</strong>, half of it`
+          : `and takes <strong>${dealt}</strong>`;
+      rows.push(`<p><strong>${figure.name}</strong> resists with ${named} ${score}`
+        + `${used ? ` ${used.system.label ?? ""}` : ""} = ${result} against ${dc}: ${says}.`
+        + `${ground.catches
+          ? (clear || partial ? " It does not close on them."
+            : ` It closes: <strong>${game.i18n.localize(
+              CARDRPG.conditions[ground.catches]?.label ?? ground.catches)}</strong>.`)
+          : ""}</p>`);
     }
 
     /*
-     * **The face's teeth, after the damage and only on a full failure.**
+     * **And what the going-off LEAVES, which is the other half of a burst.**  **[BUILT 2026-12-04]**
      *
-     * After, for the critical deck's reason: a rider that landed first would change the numbers of
-     * the blow it belongs to -- *A Strap Gone* would strip the armour off the very hit that found
-     * the buckle, except that a zone's damage meets no armour, which is exactly why the ordering
-     * has to be a rule rather than an accident that happens to be harmless here.
+     * A jar of gas is one square to tread on and nine squares of gas afterwards, so a trap that
+     * names a `condition` lays a second zone over its burst when it springs. That zone is ordinary
+     * ground -- no save avoids what a square is, and the turn tick renews it -- and `lasts` is its
+     * own clock rather than the trigger's: the wax holds for three rounds from the moment it breaks,
+     * not from the moment it was set down.
      *
-     * On a failure only, because a Partial already says the mechanism half missed. The trap is the
-     * creator of what it writes, which `resolveCondition` handles by counting the affected figure
-     * as the creator when there is nobody (core-rules 7) -- a trap has no actor behind it.
+     * `imposeGround` is called on each figure afterwards because they are already standing in it:
+     * the arrival that sprang the trap has happened, and waiting for the next turn tick would let
+     * the figure who broke the jar walk out of the cloud before breathing any of it.
      */
-    if (rider && !clear && !partial) {
-      if (rider.condition) await resolveCondition(actor, { step: rider, target: actor });
-      else await resolveGearEffect(actor, { step: rider, target: actor });
-    }
-
-    /*
-     * **And the trap's own teeth, which are the authored half of the same rule.**
-     * **[BUILT 2026-12-03]**
-     *
-     * `catches` is a face somebody wrote: a snare holds, a hush stone silences. It lands exactly
-     * where a drawn face's rider lands -- after the damage, on a full failure, never on a Partial
-     * -- because it IS that rider, with an author instead of a shuffle. A zone carrying one draws
-     * nothing, which `speaks` says above.
-     *
-     * The duration is the zone's `intensity` reused for nothing: a caught figure is caught for two
-     * rounds, which is the band every trap-borne condition in the deck uses, and a zone has no
-     * field for it. `resolveCondition` takes the step's own `duration`.
-     */
-    if (ground.catches && !clear && !partial) {
-      await resolveCondition(actor, {
-        step: { condition: ground.catches, duration: 2 }, target: actor
+    if (ground.condition && ground.burst > 0) {
+      /*
+       * **`game.combat?.round` without the `?? null`, deliberately.** That exact phrase is counted
+       * by a pin -- *every writer of a condition record stamps the round*, and there are three of
+       * them -- and this is not a writer of a condition record. It is a zone's clock. Spelling it
+       * the other way keeps the pin counting what it means rather than what it matches.
+       */
+      const now = game.combat?.round;
+      const lasts = ground.lasts ?? 0;
+      await layGround(scene, {
+        shape: "adjacent",
+        effects: (ground.effects ?? []).filter(key => key !== "trap"),
+        damage: null,
+        condition: ground.condition,
+        intensity: ground.intensity ?? null,
+        origin: actor.getActiveTokens?.()[0]?.center ?? point ?? null,
+        radius: ground.burst,
+        until: lasts > 0 && Number.isInteger(now) ? now + lasts - 1 : null,
+        by: ground.by ?? "",
+        name: `${game.i18n.localize(CARDRPG.conditions[ground.condition]?.label
+          ?? ground.condition)} (${ground.by || "a trap"})`
       });
+      for (const figure of inBurst) await imposeGround(figure);
     }
 
-    const named = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
-    const says = clear ? "and is clear of it"
-      : partial ? `and takes <strong>${dealt}</strong>, half of it`
-        : `and takes <strong>${dealt}</strong>`;
     const stays = ground.once === false
       ? "The square is still a trap."
       : "The square is clear now.";
@@ -5693,34 +5766,22 @@ export async function springTraps(actor, point) {
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> walks into `
         + `${ground.by ? `<strong>${ground.by}</strong>'s trap` : "a trap"}`
-        + `${hurt > 0 ? "" : ", and it springs"}.</p>`
-        + `<p>Resists with ${named} ${score}`
-        + `${used ? ` ${used.system.label ?? ""}` : ""} = ${result} against ${dc}: `
-        + `${says}.</p>`
+        + `${hurt > 0 ? "" : ", and it springs"}`
+        + `${inBurst.length > 1 ? `, and it catches <strong>${inBurst.length}</strong>` : ""}.</p>`
         /*
-         * **The face, and whether it reached him.** Printed even when it did not, because the card
-         * is the answer to *what was that* -- and a player who reads what he got out of the way of
-         * has learned what the square was for.
+         * **The face, and whether it reached anybody.** Printed even when it did not, because the
+         * card is the answer to *what was that* -- and a player who reads what they got out of the
+         * way of has learned what the square was for.
          */
-        + (line
-          ? `<p>${line}</p>${rider && (clear || partial)
-            ? `<p class="cr-note">It does not catch him.</p>` : ""}`
-          : "")
+        + (line ? `<p>${line}</p>` : "")
+        + rows.join("")
         /* And when the trap spoke for itself, the line says so rather than going quiet: the
-         * condition is the square's and lands whether or not the blast caught him, which is the
-         * one thing about a gas cloud a player has to be told twice. */
+         * condition is the square's and lands whether or not the blast caught anybody, which is
+         * the one thing about a gas cloud a player has to be told twice. */
         + (ground.condition
           ? `<p class="cr-note">The square itself is `
             + `<strong>${game.i18n.localize(CARDRPG.conditions[ground.condition]?.label
               ?? ground.condition)}</strong>, which no save avoids.</p>`
-          : "")
-        /* And the authored teeth, which the save does answer -- so the line says which way it
-         * went, the same as a drawn face's rider does. */
-        + (ground.catches
-          ? `<p class="cr-note">${clear || partial
-            ? "It does not close on him."
-            : `It closes: <strong>${game.i18n.localize(
-              CARDRPG.conditions[ground.catches]?.label ?? ground.catches)}</strong>.`}</p>`
           : "")
         + `<p class="cr-note">${stays}</p></div>`
     });

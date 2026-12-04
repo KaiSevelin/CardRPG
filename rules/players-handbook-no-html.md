@@ -2471,6 +2471,7 @@ what you will ever carry.
 | **Caltrops** | pack | 2 | 12 | Use 0 (the area is difficult ground for the fight) | A handful of iron, however it lands. |
 | **Striker Pot** | belt (1h) | 1 | 55 | Use 0 (set it down; the first one in sets it off) | Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. |
 | **Spike Board** | pack | 3 | 30 | Use 0 (set it down; the first one in takes 4) | A plank, and the nails driven through it from the other side. |
+| **Bear Trap** | pack | 4 | 40 | Use 0 (set it down; it takes the first ankle into the square) | Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason. |
 | **Snare Line** | belt (1h) | 1 | 25 | Use 0 (set it down; it holds the first one in) | Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. |
 | **Hush Stone** | pack | 2 | 90 | Use 0 (set it down; it takes the words out of the first one in) | A palm of grey stone with a prayer cut into the underside, face down. |
 | **Burst Skin** | belt (1h) | 1 | 15 | Use 0 (the ground around you is Wet and difficult) | A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. |

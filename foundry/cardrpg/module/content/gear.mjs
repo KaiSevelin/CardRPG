@@ -914,9 +914,23 @@ export const ITEMS = [
      * *however it lands* covers, and it catches the thrower too: you cannot scatter caltrops
      * around your own feet and then walk off at full speed.
      */
+    /*
+     * **The trigger is three by three and it never stops being one.**  **[RULED 2026-12-04]**
+     *
+     * Caltrops are the one thing on this shelf that is not a mechanism: there is nothing to spring,
+     * so what the iron does is bite whoever walks on it, every time anyone does -- `once: false`,
+     * which no other trap in the catalogue wants. The burst is `0`, because a caltrop reaches one
+     * boot and not the square next to it.
+     *
+     * Difficult ground over the same squares is the half that was already here, and it lasts the
+     * fight: the iron does not go anywhere.
+     */
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["difficult"] }, area: 2,
-      text: "The ground around you is difficult for the rest of the fight."
+      ground: { shape: "adjacent", effects: ["difficult", "trap"], damage: 1, once: false,
+        burst: 0 },
+      area: 1,
+      text: "The three-by-three block around you is difficult ground for the fight, and anyone "
+        + "moving in it takes 1, resisted with Agility or Shadow."
     } }]
   },
 
@@ -945,11 +959,13 @@ export const ITEMS = [
      * save, and the oil burns whoever is standing in it either way -- *Burning* is the square's,
      * and you cannot dodge the floor you are on.
      */
+    /* One square under the pot, and the fire goes up over three by three: the damage is to
+     * everyone the flame reaches, and the ground it leaves is Burning for two rounds. */
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["trap"], damage: 3, once: true },
-      area: 1, condition: "burning", intensity: 1, duration: 2,
-      text: "The ground around you is burning. The first figure to enter takes 3, "
-        + "resisted with Agility or Shadow."
+      ground: { shape: "underfoot", effects: ["trap"], damage: 3, once: true, burst: 1 },
+      condition: "burning", intensity: 1, duration: 2,
+      text: "Tread on it and it goes up: 3 to everyone in the three-by-three block around it, "
+        + "resisted with Agility or Shadow, and those squares burn for two rounds."
     } }]
   },
   {
@@ -963,11 +979,38 @@ export const ITEMS = [
     weight: 3, value: 30, kind: "Consumable", consumed: true,
     blurb: "A plank, and the nails driven through it from the other side.",
     verbs: { use: verb(0, { area: 1, text: "set it down; the first one in takes 4" }) },
+    /* One square, because it is a plank: `underfoot` is the footprint a thing you PUT DOWN has,
+     * and the burst is 0 because nails do not reach the next square. */
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["trap"], damage: 4, once: true },
-      area: 1,
-      text: "The ground around you is a trap. The first figure in takes 4, resisted with Agility "
-        + "or Shadow, and the trap deck says what it did."
+      ground: { shape: "underfoot", effects: ["trap"], damage: 4, once: true, burst: 0 },
+      text: "The square takes 4 off the first figure into it, resisted with Agility or Shadow, "
+        + "and the trap deck says what it did."
+    } }]
+  },
+  {
+    /*
+     * **One square, one ankle, and the shape nothing in this catalogue could say until today.**
+     * **[BUILT 2026-12-04]**
+     *
+     * Trigger `underfoot` and burst `0`: the jaws are where the jaws are. Every trap written before
+     * the trigger and the effect could differ was a three-by-three of both, because `adjacent` was
+     * the only footprint the engine could place -- which made a bear trap either nine squares of
+     * jaws or nothing, and so it was nothing.
+     *
+     * **It hurts AND holds**, which is why it costs more than the snare: 2 against the save, and
+     * Grappled on a failure. The *Snare Line* is 25 gold for the holding alone over three squares
+     * you aim; this is 40 for both in one square you have to guess right.
+     */
+    name: "Bear Trap", slot: "pack", tags: ["consumable"],
+    weight: 4, value: 40, kind: "Consumable", consumed: true,
+    blurb: "Sprung steel, two rows of teeth and a plate between them. It weighs what it does for "
+      + "a reason.",
+    verbs: { use: verb(0, { text: "set it down; it takes the first ankle into the square" }) },
+    triggers: [{ at: "use", step: {
+      ground: { shape: "underfoot", effects: ["trap"], damage: 2, once: true,
+        catches: "grappled", burst: 0 },
+      text: "The square takes 2 off the first figure into it and holds them, resisted with "
+        + "Agility or Shadow."
     } }]
   },
   {
@@ -981,11 +1024,18 @@ export const ITEMS = [
     weight: 1, value: 25, kind: "Consumable", consumed: true,
     blurb: "Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast.",
     verbs: { use: verb(0, { area: 1, text: "set it down; it holds the first one in" }) },
+    /*
+     * **A line of three, laid the way you are facing.** Turn the token and the line turns with it,
+     * which is what makes it the one trap in the catalogue a player aims: `area` is its length and
+     * `facingOf` is its direction. It starts one square ahead, because you do not stand in your
+     * own snare.
+     */
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["trap"], damage: 0, once: true,
-        catches: "grappled" },
-      area: 1,
-      text: "No damage. The first figure in is Grappled unless they resist with Agility or Shadow."
+      ground: { shape: "line", effects: ["trap"], damage: 0, once: true, catches: "grappled",
+        burst: 0 },
+      area: 3,
+      text: "Three squares in front of you. The first figure into any of them is Grappled unless "
+        + "they resist with Agility or Shadow. Turn to aim it."
     } }]
   },
   {
@@ -1009,11 +1059,13 @@ export const ITEMS = [
      * player's book. The stone is grey either way. */
     blurb: "A palm of grey stone with a prayer cut into the underside, face down.",
     verbs: { use: verb(0, { area: 1, text: "set it down; it takes the words out of the first one in" }) },
+    /* One square to tread on, and the quiet comes off it over three by three: the prayer is cut
+     * into the stone and the stone is what somebody steps on. */
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["trap"], damage: 0, once: true,
-        catches: "silenced" },
-      area: 1,
-      text: "No damage. The first figure in is Silenced unless they resist with Agility or Shadow."
+      ground: { shape: "underfoot", effects: ["trap"], damage: 0, once: true,
+        catches: "silenced", burst: 1 },
+      text: "No damage. Tread on it and everyone in the three-by-three block around it is "
+        + "Silenced unless they resist with Agility or Shadow."
     } }]
   },
   {
@@ -1047,11 +1099,16 @@ export const ITEMS = [
      * a trap* half of the field on purpose. One damage rather than three: what hurts here is
      * *Poisoned*, which ticks on its own and shuts the secondary half of a turn.
      */
+    /*
+     * **One square to tread on and nine squares of gas**, which is the pair this whole change was
+     * for. `once: true` now: the jar breaks once, and what lingers is the cloud it leaves rather
+     * than a trigger that keeps re-breaking a jar that is already in pieces.
+     */
     triggers: [{ at: "use", step: {
-      ground: { shape: "adjacent", effects: ["trap"], damage: 1, once: false },
-      area: 1, condition: "poisoned", intensity: 1, duration: 3,
-      text: "The ground around you is choking gas for three rounds. Anyone entering takes 1, "
-        + "resisted with Agility or Shadow, and anyone standing in it is Poisoned 1."
+      ground: { shape: "underfoot", effects: ["trap"], damage: 1, once: true, burst: 1 },
+      condition: "poisoned", intensity: 1, duration: 3,
+      text: "Tread on it and the wax breaks: 1 to everyone in the three-by-three block around it, "
+        + "resisted with Agility or Shadow, and those squares are Poisoned 1 for three rounds."
     } }]
   },
 

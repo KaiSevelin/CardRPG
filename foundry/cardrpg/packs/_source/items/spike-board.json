@@ -30,15 +30,15 @@
         "at": "use",
         "step": {
           "ground": {
-            "shape": "adjacent",
+            "shape": "underfoot",
             "effects": [
               "trap"
             ],
             "damage": 4,
-            "once": true
+            "once": true,
+            "burst": 0
           },
-          "area": 1,
-          "text": "The ground around you is a trap. The first figure in takes 4, resisted with Agility or Shadow, and the trap deck says what it did."
+          "text": "The square takes 4 off the first figure into it, resisted with Agility or Shadow, and the trap deck says what it did."
         }
       }
     ]

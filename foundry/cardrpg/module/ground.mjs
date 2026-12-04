@@ -142,7 +142,7 @@ export function groundFor(actor, which = null) {
  * nothing for them, so the step announces itself and a person places it. The hook is how a module
  * -- or a later phase of this one -- answers for those three without changing a caller.
  */
-export function squaresFor(scene, { shape, origin, radius = 1 }) {
+export function squaresFor(scene, { shape, origin, radius = 1, facing = "" }) {
   const grid = scene?.grid?.size ?? canvas?.grid?.size ?? 100;
   const answer = { rects: [], placed: false };
   if (shape === "wholeMap") {
@@ -163,6 +163,36 @@ export function squaresFor(scene, { shape, origin, radius = 1 }) {
         x: rect.x ?? 0, y: rect.y ?? 0, width: rect.width, height: rect.height });
       answer.placed = true;
     }
+  } else if (shape === "underfoot" && origin) {
+    /* The one square containing the origin, snapped to the grid like every other footprint. */
+    answer.rects.push({ type: "rectangle",
+      x: Math.floor(origin.x / grid) * grid, y: Math.floor(origin.y / grid) * grid,
+      width: grid, height: grid });
+    answer.placed = true;
+  } else if (shape === "line" && origin && facing) {
+    /*
+     * **Three squares in front of you, and the facing is what aims them.**  **[BUILT 2026-12-04]**
+     *
+     * A line had to be drawn by a person because nothing told this function which way it ran. A
+     * figure already has a direction -- `CARDRPG.facings`, read off the token's own rotation,
+     * which is the thing a player turns -- so a tripline is laid along it and rotating the token
+     * is how you aim it. The eight directions are the grid's own neighbours, so a diagonal line is
+     * three diagonal squares and not an approximation of one.
+     *
+     * **It starts one square ahead rather than underfoot**, because you do not stand in your own
+     * snare. `radius` is how long it is, so `area: 3` on the step is a three-square line.
+     */
+    const step = CARDRPG.facings[facing]?.step;
+    if (step) {
+      const [dx, dy] = step;
+      const ox = Math.floor(origin.x / grid) * grid;
+      const oy = Math.floor(origin.y / grid) * grid;
+      for (let n = 1; n <= Math.max(1, radius); n++) {
+        answer.rects.push({ type: "rectangle",
+          x: ox + dx * n * grid, y: oy + dy * n * grid, width: grid, height: grid });
+      }
+      answer.placed = true;
+    }
   } else if (shape === "adjacent" && origin) {
     const r = Math.max(1, radius);
     const left = Math.floor(origin.x / grid) * grid - r * grid;
@@ -171,7 +201,7 @@ export function squaresFor(scene, { shape, origin, radius = 1 }) {
     answer.rects.push({ type: "rectangle", x: left, y: top, width: side, height: side });
     answer.placed = true;
   }
-  Hooks.callAll("cardrpgGroundSquares", scene, { shape, origin, radius }, answer);
+  Hooks.callAll("cardrpgGroundSquares", scene, { shape, origin, radius, facing }, answer);
   return answer;
 }
 
@@ -186,20 +216,40 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
   /* **What a trap here does to whoever fails its save**, as opposed to `condition`, which is what
    * the square is to everybody standing in it. See the step schema. */
   catches = "",
-  intensity = null, origin = null, radius = 1, until = null, by = "", name = "",
+  /*
+   * **How far the effect reaches when it springs, which is not the trigger.**
+   * **[BUILT 2026-12-04]**
+   *
+   * The region's own squares are what SETS a trap off. This is what the going-off covers, as a
+   * radius in squares around whoever set it off: `0` is them alone, `1` is the three-by-three
+   * block they are standing in. A jar of gas is one square to tread on and nine squares of gas,
+   * and until this field existed the two had to be the same number -- which made every trap in the
+   * catalogue a three-by-three trigger, because that was the only footprint the engine could place.
+   */
+  burst = 0,
+  /*
+   * **How long what the burst LEAVES endures, in rounds.**  **[BUILT 2026-12-04]**
+   *
+   * Not the same clock as `until`, which is the trigger's: a jar sitting unbroken on the floor has
+   * its own patience, and the gas it releases is measured from the moment somebody treads on it.
+   * `0` means the ground it leaves lasts the fight, which is what `until: null` means everywhere
+   * else in this file.
+   */
+  lasts = 0,
+  intensity = null, origin = null, radius = 1, facing = "", until = null, by = "", name = "",
   /* **Whether a trap here springs once.** See the step schema: *Set* says *the first* enemy and
    * *Spoil the Ground* says it *stays* one, and this is that difference. */
   once = true } = {}) {
   if (!scene || !shape) return null;
-  const { rects, placed } = squaresFor(scene, { shape, origin, radius });
+  const { rects, placed } = squaresFor(scene, { shape, origin, radius, facing });
   if (!placed || !rects.length) return null;
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: name || `Ground: ${effects?.join(", ") || shape}`,
     shapes: rects,
     color: CARDRPG.groundColor ?? "#5a7d9a",
     flags: { cardrpg: { [FLAG]: {
-      effects: [...(effects ?? [])], damage, condition, catches, intensity, until, by,
-      once: !!once,
+      effects: [...(effects ?? [])], damage, condition, catches, burst, lasts, intensity,
+      until, by, once: !!once,
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
        *
@@ -237,7 +287,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
  * person has to draw -- in which case the caller's chat line says so, which is what the tray has
  * always done.
  */
-export async function layStepGround(actor, step, { by = "" } = {}) {
+export async function layStepGround(actor, step, { by = "", facing = "" } = {}) {
   const token = actor?.getActiveTokens?.()[0] ?? null;
   const scene = token?.scene ?? canvas?.scene ?? null;
   const g = step?.ground ?? {};
@@ -254,9 +304,18 @@ export async function layStepGround(actor, step, { by = "" } = {}) {
     once: g.once,
     condition: step?.condition ?? "",
     catches: g.catches ?? "",
+    burst: g.burst ?? 0,
+    /* A trap's `duration` is the clock on what it releases, not on the trap: the three rounds a
+     * Choke Jar's gas holds are counted from the moment the jar breaks. A zone that is not a trap
+     * keeps using `until` for the same number, which is what every zone before today did. */
+    lasts: (g.effects ?? []).includes("trap") ? (step?.duration ?? 0) : 0,
+    facing,
     intensity: step?.intensity ?? null,
     origin: token?.center ?? null,
-    radius: Math.max(1, step?.area ?? 1),
+    /* `area` is how big the TRIGGER is -- the length of a line, the reach of a scatter -- and
+     * `ground.burst` is how far the going-off reaches. One square is a real answer now, so this no
+     * longer floors at 1: `underfoot` ignores it entirely and a radius of 0 is what a bear trap is. */
+    radius: step?.area ?? 1,
     until,
     by: by || actor?.name || "",
     name: `${named || g.shape} (${by || actor?.name || ""})`

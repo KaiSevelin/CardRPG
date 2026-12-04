@@ -8960,6 +8960,10 @@ async function probes(page) {
       const saidToo = [...game.messages].map(m => m.id);
       await LIVE.springTraps(tok2.actor, centre2);
       const afterFirst = g.zonesOn(scene).length;
+      /* **This row needs the world's trap deck, which the starter-content probe builds.** Run with
+       * `--only` on this probe alone it reads `avail 0->none`, because there is no deck to draw
+       * from -- the one run-order dependency in this file, and the reason the full suite is what a
+       * trap claim is read off. */
       const drew = (trapDeck?.cards.filter(c => !c.drawn).length ?? 0) === deckBefore - 1
         && (trapPile?.cards.size ?? 0) === pileBefore + 1;
       /* The card that moved, which is the top of the discard: `moveRandom` puts it there. */
@@ -9007,8 +9011,12 @@ async function probes(page) {
          */
         ["springing it costs what it carries, or less", [0, 1, 3].includes(was - after), true],
         /* And the line says which approach answered, which is the half a player reads. */
+        /* **Lower-case now, and the figure's name in front of it.**  **[CHANGED 2026-12-04]** The
+         * line is written per figure, because a burst may hold several: *Alice resists with
+         * Agility 5* rather than *Resists with Agility 5*. The row the sentence belongs to is the
+         * one that moved, so this is where it is noticed. */
         ["and the line names the approach that answered",
-          /Resists with (Agility|Shadow)/.test(line) ? "yes" : "no", "yes"],
+          /resists with (Agility|Shadow)/.test(line) ? "yes" : "no", "yes"],
         /*
          * **A trap that says what it does draws nothing**, which is the deck's own rule: this zone
          * slows, somebody wrote that it slows, and two things speaking for one trap is how a cloud
@@ -9088,12 +9096,26 @@ async function probes(page) {
        */
       const setterConditions = (setter.system.conditions ?? []).map(c => c.key).join(",") || "none";
 
-      /* And it is a trap that STAYS one, which is the field that never reached a zone before. */
-      const stays = ground?.once === false;
+      /*
+       * **One square to tread on.**  **[CHANGED 2026-12-04]** This probe used to read a
+       * three-by-three trigger, because `adjacent` was the only footprint the engine could place.
+       * The jar is one square now and the gas is the nine, which is the pair the whole change was
+       * for -- so what is measured here is the TRIGGER, and the burst is measured after it springs.
+       */
+      const rect = zones.at(-1)?.region?.shapes?.[0] ?? null;
+      const triggerSquares = rect ? (rect.width / grid) * (rect.height / grid) : 0;
       const trapDeck = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent") === "trap-deck");
       const trapPile = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
         === "trap-discard");
       const pileBefore = trapPile?.cards.size ?? 0;
+      /* A second figure, two squares off: inside the burst and nowhere near the trigger. That is
+       * the distinction this change exists for, and a probe that only ever had one figure on the
+       * board could not tell a nine-square trigger from a nine-square effect. */
+      const [near] = await scene.createEmbeddedDocuments("Token",
+        [(await beast.getTokenDocument({ x: 2000 + grid, y: 2000 })).toObject()]);
+      await near.actor.update({ "system.conditions": [] });
+      await new Promise(r => setTimeout(r, 250));
+
       /*
        * **Sprung where the gas is.**  **[FIXED 2026-12-03]** This read `tok.object.center`, which
        * is not where `layStepGround` put the zone when the actor has more than one token on the
@@ -9108,7 +9130,19 @@ async function probes(page) {
       const jarLine = [...game.messages].reverse()
         .find(m => !saidJar.includes(m.id))?.content ?? "";
       const noFace = (trapPile?.cards.size ?? 0) === pileBefore;
-      const armedStill = g.zonesOn(scene).length;
+      /*
+       * **What the going-off left**, which is a second zone rather than the first one lingering:
+       * the jar breaks once and the cloud it leaves is ground with its own clock. So the trigger
+       * is gone and a nine-square zone of gas is standing where it was.
+       */
+      const after = g.zonesOn(scene);
+      const left = after.at(-1)?.ground ?? null;
+      const leftRect = after.at(-1)?.region?.shapes?.[0] ?? null;
+      const burstSquares = leftRect
+        ? (leftRect.width / grid) * (leftRect.height / grid) : 0;
+      const gassed = (near.actor.system.conditions ?? []).some(c => c.key === "poisoned");
+      await near.actor.update({ "system.conditions": [] });
+      await near.delete();
 
       await jar.delete();
       await setter.update({ "system.conditions": [] });
@@ -9123,7 +9157,10 @@ async function probes(page) {
         ["carrying the jar's own condition", ground?.condition, "poisoned"],
         ["at the jar's own strength", ground?.intensity, 1],
         ["and the jar's damage", ground?.damage, 1],
-        ["and it is a trap that stays one", stays, true],
+        ["its trigger is one square", triggerSquares, 1],
+        ["and nine squares of gas when it goes off", burstSquares, 9],
+        ["which is ground rather than a trap", (left?.effects ?? []).includes("trap"), false],
+        ["carrying the gas", left?.condition, "poisoned"],
         /* The one that the fall-through would break. */
         ["the gas is on the square and not on whoever set it", setterConditions, "none"],
         /* And it says what it does, so the deck stays shut. The line is read first, because
@@ -9132,7 +9169,8 @@ async function probes(page) {
         ["the gas is a trap the engine can find", armed, 1],
         ["and springing it says so in chat", /walks into/.test(jarLine), true],
         ["springing it draws no face, because the jar says what it is", noFace, true],
-        ["and the square is still gas afterwards", armedStill, 1]
+        /* And the figure standing a square away, who never touched the trigger, is in the gas. */
+        ["and a figure in the burst is poisoned without treading on it", gassed, true]
       ];
     });
   });
@@ -9181,8 +9219,20 @@ async function probes(page) {
 
       /* ---- the snare: no damage, and teeth the save answers ------------------------- */
       await victim.update({ "system.conditions": [] });
+      /* Facing north, so the line runs north: `runTriggers` reads the token's own rotation and
+       * `squaresFor` lays three squares along it. Set explicitly, because a token the harness made
+       * carries whatever rotation it was created with. */
+      await tok.update({ rotation: 0 });
+      await wait(200);
       const firedSnare = await set("Snare Line");
-      const snare = g.zonesOn(scene).at(-1)?.ground ?? null;
+      const snareZone = g.zonesOn(scene).at(-1);
+      const snare = snareZone?.ground ?? null;
+      /* Three rects of one square each, in a line, none of them the square the setter stands on. */
+      const snareShapes = snareZone?.region?.shapes ?? [];
+      const aimed = snareShapes.length === 3
+        && snareShapes.every(r => r.width === grid && r.height === grid)
+        && new Set(snareShapes.map(r => r.x)).size === 1
+        && !snareShapes.some(r => r.y === Math.floor((tok.y + grid / 2) / grid) * grid);
       const health = victim.system.health.value;
       /*
        * **The point comes off the zone, not off the token.**  **[FIXED 2026-12-03]**
@@ -9211,8 +9261,11 @@ async function probes(page) {
         .find(m => !said.includes(m.id))?.content ?? "";
       const held = (victim.system.conditions ?? []).some(c => c.key === "grappled");
       /* The line prints one of two sentences, and the condition must agree with whichever. */
+      /* **"them", not "him".** The line is written per figure now, because a burst may hold
+       * several -- so the sentence the engine prints is *It does not close on them.* and this
+       * probe is the thing that noticed the wording move. */
       const caught = /It closes/.test(line);
-      const dodged = /It does not close on him/.test(line);
+      const dodged = /It does not close on them/.test(line);
       const lostHealth = health - victim.system.health.value;
 
       /* ---- the puddle: a square, which no save avoids ------------------------------ */
@@ -9230,6 +9283,8 @@ async function probes(page) {
       canvas.tokens?.releaseAll?.();
       return [
         ["setting a snare fires its row", firedSnare, 1],
+        /* The one placement in the catalogue that is aimed rather than centred. */
+        ["and lays three squares in a line, none of them his own", aimed, true],
         ["and the zone carries teeth rather than a condition",
           `${snare?.catches || "none"}/${snare?.condition || "none"}`, "grappled/none"],
         ["and no damage at all", snare?.damage, 0],

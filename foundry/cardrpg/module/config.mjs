@@ -664,15 +664,25 @@ CARDRPG.fateValueOf = card =>
  * Eight and not four, because a square grid has eight neighbours and a front that cannot be aimed
  * diagonally would leave half the board unwatchable.
  */
+/*
+ * **`step` is the facing as one grid move**, which the angle could not be used for.
+ * **[BUILT 2026-12-04]**
+ *
+ * The angle is for arcs -- `watchArc` is sixty degrees either side of it -- and a footprint laid
+ * along a facing wants whole squares instead: *north* is one square up, *north-east* is one up and
+ * one across. Trigonometry would give the same eight answers with a rounding step in the middle,
+ * and the rounding is what this table removes. Screen coordinates, so `y` grows downward and
+ * north is -1.
+ */
 CARDRPG.facings = {
-  n: { label: "CARDRPG.Facing.N", angle: 0 },
-  ne: { label: "CARDRPG.Facing.NE", angle: 45 },
-  e: { label: "CARDRPG.Facing.E", angle: 90 },
-  se: { label: "CARDRPG.Facing.SE", angle: 135 },
-  s: { label: "CARDRPG.Facing.S", angle: 180 },
-  sw: { label: "CARDRPG.Facing.SW", angle: 225 },
-  w: { label: "CARDRPG.Facing.W", angle: 270 },
-  nw: { label: "CARDRPG.Facing.NW", angle: 315 }
+  n: { label: "CARDRPG.Facing.N", angle: 0, step: [0, -1] },
+  ne: { label: "CARDRPG.Facing.NE", angle: 45, step: [1, -1] },
+  e: { label: "CARDRPG.Facing.E", angle: 90, step: [1, 0] },
+  se: { label: "CARDRPG.Facing.SE", angle: 135, step: [1, 1] },
+  s: { label: "CARDRPG.Facing.S", angle: 180, step: [0, 1] },
+  sw: { label: "CARDRPG.Facing.SW", angle: 225, step: [-1, 1] },
+  w: { label: "CARDRPG.Facing.W", angle: 270, step: [-1, 0] },
+  nw: { label: "CARDRPG.Facing.NW", angle: 315, step: [-1, -1] }
 };
 
 /**
@@ -1132,7 +1142,17 @@ CARDRPG.groundShapes = {
   area: "CARDRPG.Ground.Area",
   adjacent: "CARDRPG.Ground.Adjacent",
   wholeMap: "CARDRPG.Ground.WholeMap",
-  square: "CARDRPG.Ground.Square"
+  square: "CARDRPG.Ground.Square",
+  /*
+   * **The one square you are standing on.**  **[BUILT 2026-12-04]**
+   *
+   * `square` is *a* square and has to ask a person which one -- *Set* says *an adjacent square*,
+   * which is a judgement about the map. This is the square under your own feet, which needs
+   * nobody, and it is what a thing you PUT DOWN covers: a bear trap is one square, and a trap
+   * whose trigger was three squares wide because that was the only shape that placed itself was
+   * geometry apologising for the engine.
+   */
+  underfoot: "CARDRPG.Ground.Underfoot"
 };
 
 /**
