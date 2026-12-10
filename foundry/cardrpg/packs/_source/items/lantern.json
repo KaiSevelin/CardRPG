@@ -14,6 +14,7 @@
     "hands": 1,
     "weight": 2,
     "value": 5,
+    "lightRadius": 4,
     "blurb": "Horn panes and a tallow dip. The squares it lights are not shadowed.",
     "group": "tool",
     "bonus": {

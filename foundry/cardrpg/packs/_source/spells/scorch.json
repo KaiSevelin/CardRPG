@@ -13,13 +13,14 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "fire",
-    "description": "<p>Carries no combo clause at all, and is still the proof that an opening is not always worth having: water and fire cancel, so a Wet target takes the Cast and sheds the Burning. The interaction is on Burning, where the rules put it.</p>",
+    "description": "<p>Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning.</p>",
     "effect": {
       "verb": "cast",
       "range": 4,
       "condition": "burning",
       "intensity": 1,
-      "duration": 1
+      "duration": 1,
+      "doubleWhen": "burning"
     },
     "kind": "formula",
     "prepared": false

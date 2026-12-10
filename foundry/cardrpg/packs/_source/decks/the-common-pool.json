@@ -320,6 +320,47 @@
         "costs": {},
         "text": "The blade in one hand and the words in the other. The hand that gestures must be empty."
       }
+    },
+    {
+      "_id": "M74hmY4Z6yV22kWq",
+      "_key": "!cards.cards!YVYpVkRry9xB4xNb.M74hmY4Z6yV22kWq",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 900,
+      "name": "Follow the Verdict",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Follow the Verdict",
+          "img": "systems/cardrpg/art/cards/common/follow-the-verdict.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "strike",
+            "when": {
+              "needs": "judged",
+              "advantage": true
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "move",
+            "param": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
     }
   ]
 }

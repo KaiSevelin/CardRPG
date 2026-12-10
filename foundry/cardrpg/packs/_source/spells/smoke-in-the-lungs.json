@@ -1,0 +1,31 @@
+{
+  "_id": "hKqxjRnYHIFYIVBB",
+  "_key": "!items!hKqxjRnYHIFYIVBB",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Smoke in the Lungs",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/elemental/smoke-in-the-lungs.webp",
+  "system": {
+    "strength": 1,
+    "source": "Elemental Magic",
+    "element": "fire",
+    "description": "<p>Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.</p>",
+    "effect": {
+      "range": 3,
+      "condition": "dazed",
+      "duration": 1,
+      "resist": "might",
+      "dc": 5,
+      "when": {
+        "needs": "burning",
+        "dc": 7
+      }
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

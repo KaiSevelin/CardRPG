@@ -30,6 +30,8 @@ export function stepField() {
     verb: pick(CARDRPG.verbs, CARDRPG.effects),
     mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
     param: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    noDamage: new fields.BooleanField({ initial: false }),
+    damageFromConditions: new fields.BooleanField({ initial: false }),
     range: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     area: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     /*
@@ -44,8 +46,7 @@ export function stepField() {
      *
      * It is not how FAR a figure ends up. *Undertow* moves everything in its area *1 square you
      * choose*, which is a judgement about the map and stays prose -- the card's own description
-     * says so. What this field is for is the straight line nobody has to choose: *Shield Bash* is
-     * **push 2 and step into the square it left**, and that has exactly one reading.
+     * says so. This field is for movement along a fixed line, such as Shield Bash's push of two.
      */
     shove: new fields.NumberField({ integer: true, nullable: true, initial: null }),
     /*
@@ -130,6 +131,8 @@ export function stepField() {
     ground: new fields.SchemaField({
       shape: pick(CARDRPG.groundShapes),
       effects: new fields.ArrayField(oneOf(CARDRPG.groundEffects)),
+      // On cancellation, place the ground on the target's square through the caster's next turn start.
+      onCancel: pick(CARDRPG.conditions),
       damage: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
       /*
        * **Whether a trap springs once or stays a trap.**  **[BUILT 2026-12-01]**
@@ -379,31 +382,16 @@ export function stepField() {
 
     /*
      * The combo clause: what this half does EXTRA against a target that already carries an
-     * **opening** (core-rules 7). `needs` names the opening; the other three are what knowing about
-     * it is worth.
-     *
-     * An opening never GATES. There is no field here for "only against a Wet target", on purpose:
-     * a half that does nothing without its setup is a card you hold all fight waiting for a draw
-     * that never comes. So this only ever sharpens -- `mod` more damage, `advantage` on the draw,
-     * `dc` a harder save for the condition the half was already printing.
-     *
-     * `dc` is how a combo lands a condition without gating one: Lightning always tries to Stun,
-     * and against a Wet target it tries at Heroic instead of Normal.
-     *
-     * Because the clause lives here, on the half that reads the opening, NO interaction table
-     * exists -- adding a card adds one combo and changes nothing else in the game.
-     *
-     * `needs` takes an OPENING, not any condition. A half may of course be better against a Prone
-     * or an Overloaded target -- but those conditions already do plenty by themselves, so a card
-     * reading one is ordinary card text and belongs in `text`. This clause is for the case the
-     * keyword exists for: a setup that is worth nothing on its own, where the sharpening IS the
-     * payment. The validator enforces the same thing from the content side.
+     * condition. The step still works without it. A payoff can improve damage, the draw,
+     * resistance DC, or defence bypass. A hit can also end the setup as part of the payoff.
      */
     when: new fields.SchemaField({
-      needs: pick(CARDRPG.openings),
+      needs: pick(CARDRPG.conditions),
       mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
       advantage: new fields.BooleanField({ initial: false }),
       dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+      allyMove: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
+      remove: new fields.BooleanField({ initial: false }),
       /*
        * **The two total forms again, conditionally.** An opening is a gap, so a step that goes
        * through armour *because* of the gap is the natural shape -- *Between the Plates* ignores
@@ -414,6 +402,10 @@ export function stepField() {
       ignoresBlock: new fields.BooleanField({ initial: false }),
       text: new fields.StringField({ required: false, blank: true, initial: "" })
     }),
+    // Double the printed condition intensity or shove against a target carrying this condition.
+    doubleWhen: pick(CARDRPG.conditions),
+    // This Move may cross one square occupied by an enemy carrying this condition.
+    passThrough: pick(CARDRPG.conditions),
 
     /*
      * What this step needs IN HAND before it can be played at all.
@@ -438,6 +430,8 @@ export function stepField() {
       tag: pick(CARDRPG.itemTags),
       bothHands: new fields.BooleanField({ initial: false })
     }),
+    // A situational secondary may require any one of these conditions on its target.
+    requiresTarget: new fields.ArrayField(oneOf(CARDRPG.conditions)),
 
     /*
      * **A Followup: this half swings the weapon the primary already swung.**  **[BUILT 2026-11-26]**
@@ -516,6 +510,22 @@ export function stepIcon(step) {
 /* -------------------------------------------- */
 
 export class ActionCardData extends foundry.abstract.TypeDataModel {
+  static migrateData(source) {
+    const opening = source.primary?.[0];
+    // Shield Bash copies made before the field was added carry the rule in their text.
+    if (source.text === "No damage: push 2 and step into the square it left."
+        && opening?.verb === "strike" && opening.shove === 2 && opening.noDamage === undefined) {
+      opening.noDamage = true;
+    }
+    const followup = source.secondary?.[0];
+    if (source.text === "The secondary only against a Prone or Grappled target."
+        && followup?.verb === "strike" && followup.mod === -1 && followup.requiresTarget === undefined) {
+      followup.requiresTarget = ["prone", "grappled"];
+      delete source.text;
+    }
+    return super.migrateData(source);
+  }
+
   static defineSchema() {
     return {
       primary: new fields.ArrayField(stepField()),
@@ -536,6 +546,10 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
        */
       reactionParam: new fields.NumberField({
         integer: true, min: 1, nullable: true, initial: null
+      }),
+      reactionWhen: new fields.SchemaField({
+        needs: pick(CARDRPG.openings),
+        reduce: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null })
       }),
       // Reserved: which Way's list this belongs to. Waits on the Way trees.
       way: new fields.StringField({ required: false, blank: true, initial: "" }),

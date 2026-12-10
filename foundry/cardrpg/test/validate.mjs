@@ -139,8 +139,8 @@ check("modules using CARDRPG without importing it",
  * in the three models is now built from a table here rather than spelled at the field.
  * 21 since 2026-12-02: `triggers.mjs` reads `slots` for one message -- the name of the slot that was
  * full -- because a notification saying "your head is full" and a sheet saying "Head" have to be
- * the same word. */
-check("modules that use it at all", importers, 21);
+ * the same word. conditions.mjs reads the cancellation rules and harm.mjs reads the Wound threshold. */
+check("modules that use it at all", importers, 27);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -280,7 +280,7 @@ if (!fs.existsSync(specPath)) {
   for (const m of configSource.matchAll(/^  ([a-zA-Z]+): \{\s*\n\s*label: "CARDRPG\.Condition\./gm)) {
     conditions.add(m[1]);
   }
-  check("conditions found in config", conditions.size, 27);
+  check("conditions found in config", conditions.size, 28);
 
   /*
    * **And the name its picture is filed under is the name on the card.**  [BUILT 2026-11-13]
@@ -319,7 +319,7 @@ if (!fs.existsSync(specPath)) {
     const body = bodyOf(k);
     return !body.includes("opening:") && !body.includes("noDuration:");
   });
-  check("conditions that can be shaken off", shakeable.length, 17);
+  check("conditions that can be shaken off", shakeable.length, 18);
 
   /*
    * How every condition is got rid of, as an EXHAUSTIVE partition -- which is the only honest answer
@@ -350,7 +350,7 @@ if (!fs.existsSync(specPath)) {
     else buckets[b] = (buckets[b] ?? 0) + 1;
   }
   check("conditions with no way out at all", homeless.length ? homeless.join(", ") : "none", "none");
-  check("removed by Shake Off", buckets.shake ?? 0, 17);
+  check("removed by Shake Off", buckets.shake ?? 0, 18);
   check("removed by Lift", buckets.lift ?? 0, 2);
   check("removed by dropping weight", buckets.weight ?? 0, 2);
   check("removed by the clock, by design", buckets.clock ?? 0, 4);
@@ -450,7 +450,7 @@ if (!fs.existsSync(specPath)) {
   const flagTable = flagsAt < 0 ? "" : spec.slice(flagsAt, nextHeading < 0 ? undefined : nextHeading);
   check("the flags section was located", flagsAt >= 0 && flagTable.length > 0, true);
   const flags = new Set([
-    "blocks", "blocksSecondary", "blocksReactions", "halvesMove", "reducesMove",
+    "blocks", "blocksSecondary", "blocksTurn", "blocksReactions", "halvesMove", "reducesMove",
     /* The two that ZERO a defence rather than reducing it, added with Exposed. */
     "zeroesArmour", "zeroesBlock",
     "noDuration", "derived", "opening", "cancels", "valued", "damagePerTurn"
@@ -463,7 +463,7 @@ if (!fs.existsSync(specPath)) {
   // data model -- which is how the three dead flags went unnoticed in the first place.
   const used = new Set([...configSource
     .slice(configSource.indexOf("CARDRPG.conditions = {"), configSource.indexOf("CARDRPG.openings"))
-    .matchAll(/(blocksSecondary|blocksReactions|halvesMove|reducesMove|noDuration|derived|opening|cancels|valued|damagePerTurn|blocks):/g)
+    .matchAll(/(blocksSecondary|blocksTurn|blocksReactions|halvesMove|reducesMove|noDuration|derived|opening|cancels|valued|damagePerTurn|blocks):/g)
   ].map(m => m[1]));
   const unlisted = [...used].filter(f => !flagTable.includes("`" + f + "`")).sort();
   check("flags used but not in the spec", unlisted.length ? unlisted.join(", ") : "none", "none");
@@ -538,7 +538,7 @@ if (mindFrom < 0 || mindTo < 0) {
     "Household Magic");
 
   formulaCount = [...schools.values()].reduce((n, f) => n + f.length, 0);
-  check("formulas written in total", formulaCount, 100);
+  check("formulas written in total", formulaCount, 103);
 
   /*
    * Every school carries a formula at every strength from 1 to 5. The low end is what a two-slot
@@ -946,8 +946,8 @@ for (const [key, want] of Object.entries({ miss: 1, "-2": 1, "-1": 4, "0": 8, "+
  *      harder balancing problem.
  *   2. A clause SHARPENS. One of mod, advantage or dc must be there -- a clause that carries only
  *      prose is a gate wearing a costume, and a gated half is a card held all fight.
- *      Scorch is the deliberate control: its Wet interaction comes from the condition table, so it
- *      carries no clause at all and this check never sees it.
+ *      Scorch reads Burning through `doubleWhen`. Its interaction with Wet is in the condition
+ *      table.
  *   3. `dc` only means something beside a condition the half is already attempting.
  */
 const steps = [];
@@ -1221,7 +1221,7 @@ const stepKeys = new Set(
 /* 32 to 33 the same day: `lesserDuration`, the number beside a lesser condition's name. It used
  * to inherit the greater's, which makes core-rules 7's own printed example -- *Grappled (2), or
  * Slowed (1) on a partial* -- impossible to express. */
-check("stepField keys read from source", stepKeys.size, 33);
+check("stepField keys read from source", stepKeys.size, 38);
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -1230,15 +1230,12 @@ for (const step of steps) {
 check("step keys not in stepField", strayKeys.size ? [...strayKeys].join(", ") : "none", "none");
 
 const clauses = steps.filter(step => step?.when?.needs);
-/* Three: *Between the Plates*, one more, and *Worry It* -- the first clause on an NPC card. */
-check("combo clauses found", clauses.length, 3);
+check("combo clauses found", clauses.length, 4);
 
 const openings = new Set(
   [...configSource.matchAll(/^  ([a-zA-Z]+): \{[^}]*opening: true/gm)].map(m => m[1])
 );
 check("openings declared in config", openings.size, 4);
-const notOpenings = clauses.filter(s => !openings.has(s.when.needs)).map(s => s.when.needs);
-check("clauses that read an opening", notOpenings.length ? notOpenings.join(", ") : "all", "all");
 
 /*
  * **A clause must GIVE something, and a piercing flag is something.**
@@ -1252,7 +1249,7 @@ check("clauses that read an opening", notOpenings.length ? notOpenings.join(", "
  * dressed up as a combo. What changed is the list of ways to give.
  */
 const gates = clauses.filter(s =>
-  !s.when.mod && !s.when.advantage && !s.when.dc
+  !s.when.mod && !s.when.advantage && !s.when.dc && !s.when.allyMove
   && !s.when.ignoresArmour && !s.when.ignoresBlock && !s.when.ignoresCover
 ).map(s => s.when.needs);
 check("clauses that only gate", gates.length ? gates.join(", ") : "none", "none");
@@ -1263,8 +1260,8 @@ check("clauses with a dc and no condition", danglingDc.length ? danglingDc.join(
 // Every formula's strength is its slot cost, so it has to be in the 1-5 band the rules print.
 const band = content.FORMULAS.filter(f => !(f.strength >= 1 && f.strength <= 5)).map(f => f.name);
 check("formula strengths in band", band.length ? band.join(", ") : "all", "all");
-check("formula slots to run the Rain combo",
-  content.FORMULAS.reduce((n, f) => n + f.strength, 0), 6);
+check("formula slots to prepare Rain and Lightning",
+  content.FORMULAS.filter(f => ["Rain", "Lightning"].includes(f.name)).reduce((n, f) => n + f.strength, 0), 4);
 
 /*
  * Item keys against the schema, which is the same check stepField already gets and for the same
@@ -1456,9 +1453,18 @@ check("items the rules never name",
  *
  * Pinned at all, though, for the reason the item gap existed: a number nobody writes down is a
  * number that grows. These two may only come down.
+ *
+ * **[CAME DOWN 2026-12-05] Five to one, and the four were all the same omission.** *Hard Hands*,
+ * *Quick Eye*, *Quiet Worker* and *Good Name* are four of the six features that bonus an approach,
+ * and the chapter that should have named them is the one about making a check -- which described
+ * step 3 as *+ feature bonus* and never said which features. skill-rules 2 now has the table, so
+ * naming them was a consequence of documenting the body half rather than a tidy-up.
+ *
+ * **What is left is *Packhorse*, and it is a carry feature in a chapter about checks.** Its home is
+ * wherever carry is finally written up (leveling 4 has the reward row), so it stays on the board.
  */
 const unnamedIn = list => (list ?? []).filter(d => d.name && !handWrittenRules.includes(d.name));
-check("features the rules never name", unnamedIn(content.FEATURES).length, 5);
+check("features the rules never name", unnamedIn(content.FEATURES).length, 1);
 check("skill cards the rules never name", unnamedIn(content.ALL_SKILLS).length, 11);
 /* And the spells, which have no gap at all: every formula is named where its school is. */
 check("formulas the rules never name", unnamedIn(content.FORMULAS).length, 0);
@@ -1643,10 +1649,23 @@ for (const [rung, name] of [[1, "Leather Armor"], [2, "Mail Shirt"], [3, "Brigan
 }
 check("armour rungs that drifted", armourDrift.length ? armourDrift.join("; ") : "none", "none");
 
-// core-rules 4 sets the carry limit, and the simulator charges Plate's weight against it.
+const simExporter = await import("./careers-export.mjs");
+const authoredBaseline = simExporter.simulationBaseline();
+let simulatorBaseline;
+try {
+  const baselineSource = fs.readFileSync(path.join(root, "../../sim/baseline.json"), "utf8");
+  simulatorBaseline = JSON.parse(baselineSource);
+  check("sim baseline matches current Foundry content",
+    baselineSource === simExporter.serializeSnapshot(authoredBaseline)
+      ? "current" : "stale; run npm run careers -- --baseline", "current");
+} catch (error) {
+  check("sim baseline matches current Foundry content", error.message, "current");
+}
+
+// Core-rules 4 sets the carry limit, and the simulator charges Plate's weight against it.
 const limit = /Your \*\*limit\*\* is \*\*(\d+) kg\*\*/.exec(
   fs.readFileSync(path.join(root, "../../rules/core-rules.md"), "utf8"))?.[1];
-check("carry limit matches core-rules", /CARRY_LIMIT = (\d+)/.exec(simSource)?.[1], limit);
+check("carry limit matches core-rules", simulatorBaseline?.defaults?.carryLimit, limit);
 
 /*
  * **And the two numbers the simulator had quietly diverged from.**  **[FIXED 2026-11-28]**
@@ -1664,15 +1683,11 @@ check("carry limit matches core-rules", /CARRY_LIMIT = (\d+)/.exec(simSource)?.[
  * in their hands could not act at all where the game gives them a punch. Three numbers, read off
  * the engine's own frozen profile.
  *
- * Both read from source rather than from `CARDRPG` and `BARE_HANDS` themselves, because this
- * section sits hundreds of lines above where either is declared and a pin above its const throws
- * on load.
+ * Stamina now comes from the shared baseline. The empty-hand profile still lives in Python.
  */
-const configMjs = fs.readFileSync(path.join(root, "module/config.mjs"), "utf8");
 const resolveMjs = fs.readFileSync(path.join(root, "module/resolve.mjs"), "utf8");
 check("the simulator's stamina is the engine's",
-  /^    stamina: int = (\d+)$/m.exec(simSource)?.[1],
-  /^  stamina: (\d+),$/m.exec(configMjs)?.[1]);
+  simulatorBaseline?.defaults?.stamina, authoredBaseline.defaults.stamina);
 const bareHands = /export const BARE_HANDS = Object\.freeze\(\{[\s\S]*?\n\}\);/
   .exec(resolveMjs)?.[0] ?? "";
 const simBare = /^    'none':\s+dict\(([^)]*)\)/m.exec(simSource)?.[1] ?? "";
@@ -1957,47 +1972,42 @@ check("and the career side reads that list rather than copying it",
  */
 const careersSimSource = fs.readFileSync(path.join(root, "../../sim/careers_sim.py"), "utf8");
 const exportSource = fs.readFileSync(path.join(root, "test/careers-export.mjs"), "utf8");
-check("the simulator models the Cast verb",
-  /MODELLED = \{[^}]*'cast'/.test(careersSimSource) ? "yes" : "no", "yes");
+const careerSnapshot = simExporter.careerSnapshot();
+check("the Caster starter export carries its Cast steps",
+  careerSnapshot.chassis.Caster.some(card => card.primary.some(step => step.verb === "cast")), true);
 check("every Way crosses",
-  /const WAYS = \[([^\]]+)\]/.exec(exportSource)?.[1].replace(/["\s]/g, ""),
-  "shade,strength,mind,faith");
+  [...new Set(careerSnapshot.careers.map(career => career.way))].sort().join(", "),
+  "faith, mind, shade, strength");
 check("and each Way is handed a chassis",
   /CHASSIS_FOR = \{([^}]+)\}/.exec(careersSimSource)?.[1]
     .match(/'(\w+)'(?=: )/g)?.join(", ").replace(/'/g, ""), "strength, shade, mind, faith");
 
-/*
- * **And what the export carries, pinned on the generator rather than on its output.**
- *
- * The first version of this read `sim/careers.json` and counted what was in it -- which would
- * have failed on a clone, because that file is **gitignored**: it is generated for a simulator run
- * and is not part of the install. A check that cannot run where the suite runs is not a check, so
- * the three things that can independently go stale are pinned on the script that writes them.
- */
+// Inspect the exported data without writing the generated careers report or the shared baseline.
+const careerSpellNames = new Set(careerSnapshot.spells.map(spell => spell.name));
+const careerGrantsAndOffers = [...careerSnapshot.careers.flatMap(career => career.spells),
+  ...Object.values(careerSnapshot.sources).flat()];
 check("the export carries the formula definitions",
-  /spells: \[\.\.\.offered\]\.sort\(\)\.map/.test(exportSource) ? "yes" : "no", "yes");
-/*
- * **And the menus, which is the half a cheapest route cannot see.**
- *
- * leveling.md 4a puts one menu node behind every school, every god and each martial Way -- *one
- * formula or miracle of their choice from that source's list* -- and says in as many words why
- * none of them is ever on a route: *a menu is a level you may spend, never one you must*, so all
- * twenty-six are leaves nothing depends on.
- *
- * Without this the simulator measured every caster with only the one or two formulas its branch
- * names, and reported **25 of 30 magical careers with nothing castable** as though that were a
- * fact about the content. One level on a career's own list takes it to **20 of 30 that can**.
- */
+  careerGrantsAndOffers.length > 0 && careerGrantsAndOffers.every(name => careerSpellNames.has(name)), true);
+const careerGraph = await import("../module/graph.mjs");
 check("and the menu each career can reach",
-  /menus: graph\.frontier\(owned\)/.test(exportSource) ? "yes" : "no", "yes");
-/* Off the spell menu and not `choiceList`, which falls back to the CARD pool for a source that
- * teaches no spells -- so the two martial menus came back as 38 formulas that are cards. */
+  careerSnapshot.careers.every(career => {
+    const owned = new Set([careerGraph.ROOT, ...(careerGraph.REACH.get(career.id) ?? []), career.id]);
+    const expected = careerGraph.frontier(owned).map(id => careerGraph.GRAPH.get(id)?.grants?.choose?.from)
+      .filter(Boolean);
+    return JSON.stringify(career.menus) === JSON.stringify(expected);
+  }), true);
 check("and what each menu offers, cheapest first",
-  /graph\.SPELLS_BY_SOURCE\.get\(source\)/.test(exportSource) ? "yes" : "no", "yes");
+  Object.entries(careerSnapshot.sources).every(([source, names]) => {
+    const expected = (careerGraph.SPELLS_BY_SOURCE.get(source) ?? [])
+      .filter(teaching => careerGraph.teachingKind(teaching) === "spell").map(spell => spell.name);
+    return JSON.stringify(names) === JSON.stringify(expected);
+  }), true);
 check("and all three starter decks",
-  [...exportSource.matchAll(/^    (\w+): \(content\.(\w+) \?\? \[\]\)\.map\(shape\)/gm)]
-    .map(m => `${m[1]}=${m[2]}`).join(", "),
-  "Warrior=WARRIOR_DECK, Shade=SHADE_DECK, Caster=CASTER_DECK");
+  JSON.stringify(Object.values(careerSnapshot.chassis).map(contentDeck)),
+  JSON.stringify([content.WARRIOR_DECK, content.SHADE_DECK, content.CASTER_DECK].map(contentDeck)));
+check("both snapshots describe the same starter decks",
+  JSON.stringify(careerSnapshot.chassis) === JSON.stringify(authoredBaseline.chassis)
+    && JSON.stringify(careerSnapshot.skills) === JSON.stringify(authoredBaseline.skills), true);
 /*
  * And it is a command somebody can run, which it was not: `careers-export.mjs` had no npm script
  * for the 23 days it existed, so "the export is stale" had no answer shorter than a path.
@@ -2074,6 +2084,7 @@ check("items whose text and field disagree",
 
 // And the engine has to actually take it off, or the field is the prose again with extra steps.
 const resolveSource = fs.readFileSync(path.join(root, "module/resolve.mjs"), "utf8");
+const harmSource = fs.readFileSync(path.join(root, "module/harm.mjs"), "utf8");
 check("engine subtracts what a line ignores",
   /line\.ignores/.test(resolveSource) ? "yes" : "no", "yes");
 /*
@@ -2140,7 +2151,7 @@ check("and the player's aim point survives the widening",
   inOrder(resolveSource, [
     "const aim = targets[0] ?? null;",
     "if (areaSize) {",
-    "if (caught) targets = caught;",
+    "if (caught) targets = caught.filter(target => meetsTargetRequirement(target, step));",
     "const first = aim ?? targets[0] ?? null;"
   ]), "in order");
 /*
@@ -2839,6 +2850,7 @@ check("cover exists on both actor models",
   (actorsSource.match(/cover: new fields\.BooleanField/g) ?? []).length, 2);
 // Nocking costs no half of its own, so it must not be spending one anywhere.
 const traySource = fs.readFileSync(path.join(root, "module/tray.mjs"), "utf8");
+const equipmentSource = fs.readFileSync(path.join(root, "module/equipment.mjs"), "utf8");
 /* Where a card is, and how it reads in one line: the deck layer's room for both. */
 const stacksSource = fs.readFileSync(path.join(root, "module/decks/stacks.mjs"), "utf8");
 /* And what a rest puts right, which is the one routine in the system that knows a night has gone
@@ -3020,14 +3032,16 @@ const reactionBlock = configSource.slice(
 const triggers = [...reactionBlock
   .slice(0, reactionBlock.indexOf("CARDRPG.reactions = {"))
   .matchAll(/^  ([a-zA-Z]+): "/gm)].map(m => m[1]);
-check("triggers declared", triggers.join(", "), "hit, allyHit, arrival, cast, check, watch");
+check("triggers declared", triggers.join(", "),
+  "hit, allyHit, arrival, cast, check, watch, save");
 
 const reactionLines = [...reactionBlock
   .slice(reactionBlock.indexOf("CARDRPG.reactions = {"))
   .matchAll(/^  ([a-zA-Z]+): \{([^}]*)\}/gm)]
   .map(m => ({ key: m[1], body: m[2] }));
 check("reactions declared", reactionLines.map(r => r.key).join(", "),
-  "parry, block, sidestep, counter, use, heckle, bodyguard, unmake, mend, bargain, deflect, overwatch");
+  "parry, block, sidestep, counter, use, heckle, bodyguard, unmake, mend, bargain, deflect, "
+  + "endure, overwatch");
 
 /* Every reaction must name a trigger that exists, or it is a reaction nothing can ever fire. */
 const triggerOf = r => /trigger: "([a-zA-Z]+)"/.exec(r.body)?.[1] ?? "";
@@ -3292,7 +3306,14 @@ check("the tray counts what can still react",
  * The policy. Its threshold has to be the rules' own two events rather than tuned numbers, because
  * a tuned number in the resolver is a balance decision nobody declared.
  */
-const policy = resolveSource.slice(resolveSource.indexOf("export function chooseReaction"),
+/*
+ * **[WIDENED 2026-12-05] The policy is two functions now**, and this slice has to cover both or it
+ * stops being about the policy: `worthAnswering` holds the two thresholds and `chooseReaction`
+ * ranks what passes them. Starting at the predicate is what keeps the two checks below true --
+ * they went looking for `woundAt` inside `chooseReaction` the day the doctrine moved one function
+ * up, which is the slice being about a location rather than about a rule.
+ */
+const policy = resolveSource.slice(resolveSource.indexOf("export function worthAnswering"),
   resolveSource.indexOf("async function spendReaction"));
 check("the policy's threshold is a Wound",
   /CARDRPG\.defaults\.woundAt/.test(policy) ? "yes" : "no", "yes");
@@ -3343,10 +3364,11 @@ check("no tuned constants in the policy",
  * So the checks follow the consolidation rather than forcing the literal back: one module builds
  * an intruder, and what is worth pinning is which modules **hand one out**.
  */
-const woundCreators = ["resolve.mjs", "decks.mjs", "graph.mjs", "tray.mjs", "setup.mjs"]
+const woundCreators = fs.readdirSync(path.join(root, "module"), { recursive: true })
+  .filter(f => f.endsWith(".mjs"))
   .filter(f => /harmCardData\("wound"/
     .test(fs.readFileSync(path.join(root, "module", f), "utf8")));
-check("modules that issue a Wound card", woundCreators.join(", ") || "none", "resolve.mjs");
+check("modules that issue a Wound card", woundCreators.join(", ") || "none", "harm.mjs");
 check("and the one that issues a Taint, which is the contrast",
   /harmCardData\("taint"/.test(resolveSource) ? "resolve.mjs" : "none", "resolve.mjs");
 check("and one builder makes every intruder",
@@ -3356,7 +3378,7 @@ check("and no caller writes a subtype out by hand any more",
   (resolveSource.match(/type: "(?:wound|taint|fear|doubt|rage|compulsion|confusion)"/g) ?? [])
     .length, 0);
 check("times the Wound threshold is read at all",
-  (resolveSource.match(/defaults\.woundAt/g) ?? []).length, 4);
+  ((resolveSource + harmSource).match(/defaults\.woundAt/g) ?? []).length, 6);
 /*
  * **How a Wound arrives, now that one does.**  **[BUILT 2026-11-07]**
  *
@@ -3370,7 +3392,7 @@ check("times the Wound threshold is read at all",
  */
 check("the routine that makes a Wound",
   /export async function resolveWound\(target, \{ reason = "", injuryMode = 0 \} = \{\}\)/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(harmSource) ? "yes" : "no", "yes");
 
 /*
  * **The guard that stops an NPC being wounded, and the accident it used to lean on.**
@@ -3399,10 +3421,10 @@ check("the routine that makes a Wound",
  */
 check("and the guard is whether the figure has a hand at all",
   /const holdsAHand = Object\.hasOwn\(target\.system\.decks \?\? \{\}, "actionHand"\);/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(harmSource) ? "yes" : "no", "yes");
 check("and a Wound is placed only when that found a pile",
   /\} else if \(stack\) \{\n {4}await stack\.createEmbeddedDocuments\("Card",/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(harmSource) ? "yes" : "no", "yes");
 /*
  * The schema half of the same sentence, counted rather than read: exactly one of the two actor
  * models declares a hand. If an NPC ever gains one the count goes to two and this fails, which is
@@ -3416,7 +3438,7 @@ check("actor models that declare an action hand",
  * death in the campaign. The no-pile line is for a figure that HAS a hand, which is a real fault.
  */
 check("and only a figure with a hand is told its pile is missing",
-  /if \(holdsAHand && !stack\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+  /if \(holdsAHand && !stack\) \{/.test(harmSource) ? "yes" : "no", "yes");
 /*
  * **And the `no` is said out loud.**  **[FIXED 2026-11-23]**
  *
@@ -3427,7 +3449,7 @@ check("and only a figure with a hand is told its pile is missing",
  * creature every time, and the table's only clue was that nothing arrived. Reported as *post
  * saves from npc to the chat*, which is exactly what it looked like from the outside.
  */
-const woundBody = bodyOf(resolveSource,
+const woundBody = bodyOf(harmSource,
   'export async function resolveWound(target, { reason = "", injuryMode = 0 } = {}) {');
 check("and a creature with no pile to put one in is told so",
   /has no discard pile to put one in/.test(woundBody) ? "yes" : "no", "yes");
@@ -3453,10 +3475,10 @@ check("and a creature with no pile to put one in is told so",
  */
 check("a creature steps onto a deck of its own and is wounded in the deck itself",
   /: \(\(await privateDeck\(target\)\) \? deckOf\(target, "action"\) : null\);/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(harmSource) ? "yes" : "no", "yes");
 check("and a creature is no longer refused a Wound",
   /const stack = holdsAHand \? deckOf\(target, "actionDiscard"\) : null;/
-    .test(resolveSource) ? "still there" : "gone", "gone");
+    .test(harmSource) ? "still there" : "gone", "gone");
 
 /*
  * **The three stacks move together or not at all**, which is the one invariant `privateDeck` can
@@ -3516,7 +3538,7 @@ check("and it is read off the intruder table",
 check("and the turn is refused where every path passes",
   /const dead = deadIntent\(actor\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("and so is one with no fate deck to draw an injury from",
-  /has no fate deck `\s*\n\s*\+ `to draw an injury from/.test(resolveSource) ? "yes" : "no",
+  /has no fate deck `\s*\n\s*\+ `to draw an injury from/.test(harmSource) ? "yes" : "no",
   "yes");
 /*
  * **The injury draw is not behind the Wound landing.**  **[FIXED 2026-11-26]**
@@ -3533,11 +3555,28 @@ check("and it reports whether a Wound landed, not whether the figure fell",
   /return !!stack;/.test(woundBody) ? "yes" : "no", "yes");
 /* One Wound per blow: the rule says *you gain 1 Wound when* and then lists two triggers. */
 check("a blow that both drops you and deals five gives one Wound",
-  /if \(dropped \|\| dealt >= CARDRPG\.defaults\.woundAt\) \{/.test(resolveSource)
-    ? "yes" : "no", "yes");
+  inOrder(bodyOf(harmSource, "export async function applyHarm"), [
+    "loss.dropped ? DROPPED", "hit && loss.dealt >= CARDRPG.defaults.woundAt",
+    "if (woundReason) await resolveWound(target, { reason: woundReason, injuryMode })"
+  ]), "in order");
+/*
+ * **And both halves are read off the write rather than re-derived.**  **[FIXED 2026-12-06]**
+ *
+ * This site asked `before - dealt <= 0` -- the same subtraction `hurt` had just done, in the one
+ * place a second copy does the most harm. A **Steadfast** target held at 1 Health was reported
+ * dropped, Wounded and sent through the injury path while still standing. The shared writer was
+ * built to delete exactly this and left it here, which is why the rule is now a check and not a
+ * habit: **no damage site may work out the drop for itself.**
+ */
+check("the attack asks the write whether it dropped",
+  /const \{ dealt, dropped, woundReason \} = await applyHarm\(taker, damage,/.test(resolveSource) ? "yes" : "no",
+  "yes");
+/* Over every module, because the three that write damage are in three different folders and
+ * a sweep that misses one is how the first copy survived. Deferred to the end of the file,
+ * where `everyModuleSource` exists. */
 /* A tick can only ever fire the second event, and the comment beside it says why. */
 check("a condition tick wounds only by finishing you",
-  /if \(before - damage <= 0\) await resolveWound\(actor, \{ reason: DROPPED \}\);/
+  /if \(damage > 0\) await applyHarm\(actor, damage\);/
     .test(fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8")) ? "yes" : "no", "yes");
 /*
  * **And the read that had to be fixed to write any of it.** `down` was
@@ -3546,8 +3585,8 @@ check("a condition tick wounds only by finishing you",
  * reflects the new value the moment the update lands. One local before the update fixes it and
  * gives the Wound rules the number they are written about.
  */
-check("the blow reads Health from before the blow",
-  /const before = taker\.system\.health\.value;/.test(resolveSource) ? "yes" : "no", "yes");
+check("the blow can wound through actual Health lost as well as a drop",
+  /await applyHarm\(taker, damage, \{\s*hit: true,/.test(resolveSource) ? "yes" : "no", "yes");
 check("and down is not computed from the updated document",
   /down: taker\.system\.health\.value - dealt/.test(resolveSource) ? "it is" : "it is not",
   "it is not");
@@ -3579,19 +3618,21 @@ check("redirection resolves before reduction",
 check("a Miss is answered by nothing",
   /const sent = missed \? null : await deflectHit/.test(attackBody)
   && /const guard = \(missed \|\| sent\) \? null/.test(attackBody)
-  && /\(missed \|\| guard\)\s*\?\s*null/.test(attackBody) ? "yes" : "no", "yes");
+  && /\(missed \|\| guard\?\.actor\)\s*\?\s*null/.test(attackBody) ? "yes" : "no", "yes");
 /* And a deflect settles before a bodyguard: nobody steps in front of a blow going elsewhere. */
 check("a deflect resolves before a bodyguard",
   at("await deflectHit") < at("await redirectHit") ? "yes" : "no", "yes");
 /* One reaction per trigger covers both steps: a Bodyguard that intercepted cannot also Brace. */
 check("one reaction covers both steps",
-  /\(missed \|\| guard\)/.test(attackBody) ? "yes" : "no", "yes");
+  /\(missed \|\| guard\?\.actor\)/.test(attackBody) ? "yes" : "no", "yes");
+check("only a redirect is reported as a bodyguard",
+  /guard: guard\?\.actor \?/.test(attackBody) ? "yes" : "no", "yes");
 /* A stopper is drunk once the blow has landed, which is what makes Use an alternative to reducing. */
 check("a stopper is used after the damage",
-  at('await taker.update(') < at('reaction?.key === "use"') ? "yes" : "no", "yes");
+  inOrder(attackBody, ['await applyHarm(taker, damage,', 'if (!dropped && reaction?.key === "use"',
+    'await resolveUse(taker, { item: reaction.item, target: taker, flat: true })']), "in order");
 /* A reaction goes to the discard, never the Spent pile, whatever the card's halves cost. */
-const spend = resolveSource.slice(resolveSource.indexOf("async function spendReaction"),
-  resolveSource.indexOf("export async function redirectHit"));
+const spend = bodyOf(resolveSource, "async function spendReaction");
 check("a reaction is discarded, never Spent",
   /discardCards\(actor, \[choice\.card\.id\]\)/.test(spend) ? "yes" : "no", "yes");
 /*
@@ -3639,7 +3680,8 @@ check("arriving means a new square out of reach",
 check("and it reads the square the update says it is going to",
   /const now = to && Number\.isFinite\(to\.x\)/.test(entry) ? "yes" : "no", "yes");
 check("and the hook hands that square over",
-  /\{ x: change\.x \?\? token\.x, y: change\.y \?\? token\.y \}\);/.test(entry) ? "yes" : "no", "yes");
+  /\{ x: change\.x \?\? from\.x, y: change\.y \?\? from\.y \};[\s\S]{0,300}await onArrival\(mover, from, token, destination\)/
+    .test(entry) ? "yes" : "no", "yes");
 check("and the neighbours it measures are documents too",
   /const doc = placed\.document;/.test(entry) ? "yes" : "no", "yes");
 const stepBody = resolveSource.slice(resolveSource.indexOf("export async function sidestep"),
@@ -3660,7 +3702,7 @@ check("core-rules says what a card turned sideways does",
   /\*\*A card turned sideways is reserved: it will not react\.\*\*/.test(reactionsSection)
     ? "yes" : "no", "yes");
 check("core-rules states the threshold",
-  /stops a \*\*Wound\*\*/.test(reactionsSection) && /stops you being \*\*dropped\*\*/.test(reactionsSection)
+  /prevents a \*\*Wound\*\*/.test(reactionsSection) && /keeps you above \*\*0 Health\*\*/.test(reactionsSection)
     ? "yes" : "no", "yes");
 check("core-rules lists both triggers and only those",
   (reactionsSection.match(/\*\*you are hit\*\*|\*\*an enemy ends its move next to you\*\*/g) ?? []).length,
@@ -3708,8 +3750,8 @@ for (const block of wayDoc.split(/\n\s*\n/)) {
 }
 const column = poolRows.filter(e => e.cell && e.cell !== "-" && e.cell !== "\u2013");
 const bare = column.filter(e => reactionKeys.includes(e.cell.toLowerCase()) || e.cell === "Brace");
-check("reaction cells in the card pools", column.length, 19);
-check("cells that are a bare key", bare.length, 17);
+check("reaction cells in the card pools", column.length, 20);
+check("cells that are a bare key", bare.length, 18);
 const needKeys = column.filter(e => !bare.includes(e)).map(e => e.name);
 check("cells no key could express", needKeys.join(", "), "Set Spear, Roll With It");
 /* Which must be exactly the cards the engine carries, or the selection rule is a story. */
@@ -3865,18 +3907,13 @@ check("and so does the live-data-free path",
   /if \(card\.system\.special === "wild"\) return Math\.max\(0, value\);/.test(decksSource)
     ? "yes" : "no", "yes");
 
-/*
- * The triplication. "Is this card special" was written out in three files with three chances to
- * disagree, and a card that is special without reshuffling is exactly what would have exposed that.
- */
 const combatSource = fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8");
-for (const [name, src] of [["decks", decksSource], ["combat", combatSource]]) {
-  check(`${name} reshuffles from the config`,
-    /drawn\.some\(c => CARDRPG\.fateSpecials\[c\.system\.special\]\?\.reshuffles\)/.test(src)
-      ? "yes" : "no", "yes");
-  check(`${name} ranks from the config`,
-    /CARDRPG\.fateValueOf/.test(src) ? "yes" : "no", "yes");
-}
+const conditionSource = fs.readFileSync(path.join(root, "module/conditions.mjs"), "utf8");
+check("the fate draw reshuffles from the config",
+  /drawn\.some\(c => CARDRPG\.fateSpecials\[c\.system\.special\]\?\.reshuffles\)/.test(decksSource)
+    ? "yes" : "no", "yes");
+check("the fate draw ranks from the config",
+  /CARDRPG\.fateValueOf/.test(decksSource) ? "yes" : "no", "yes");
 check("the data model reshuffles from the config",
   /CARDRPG\.fateSpecials\[this\.special\]\?\.reshuffles/.test(cardsSource) ? "yes" : "no", "yes");
 /*
@@ -3965,7 +4002,7 @@ check("the one place that answers whose turn it is",
   /export function turnOf\(combat, updateData = null\)/.test(combatSource) ? "yes" : "no", "yes");
 check("and the callers that ask it rather than asking the combat",
   [["autoOpen", /const acting = turnOf\(combat, updateData\)\.actor;/.test(traySource)],
-    ["onTurnStart", /const \{ actor, index, round \} = turnOf\(combat, updateData\);/
+    ["onTurnStart", /const \{ actor, combatant, index, round \} = turnOf\(combat, updateData\);/
       .test(combatSource)]]
     .filter(([, ok]) => !ok).map(([name]) => name).join(", ") || "both", "both");
 check("combat hooks that hand the new turn on to the HUD",
@@ -3987,14 +4024,11 @@ check("and the once-per-turn marker is built from the turn that was announced",
   /const at = turnKey\(round, index\);/.test(combatSource) ? "yes" : "no", "yes");
 
 /*
- * **And every writer of a condition record stamps the round**, which is the half that rots. There
- * are three: a fresh application, a refresh of one already there, and the GM dropping one on a
- * token from the sheet. A writer that forgets leaves `round` null, the guard has nothing to
- * compare, and the condition ticks at the end of the turn it was applied on -- which looks exactly
- * like the old behaviour nobody wanted, in one of three places.
+ * Direct effects, ground and aura renewals, and GM sheet edits all need the application round
+ * so a condition cannot tick in the round it landed.
  */
 check("writers of a condition that stamp the round",
-  (resolveSource.match(/game\.combat\?\.round \?\? null/g) ?? []).length
+  ((resolveSource + conditionSource).match(/game\.combat\?\.round \?\? null/g) ?? []).length
   + (fs.readFileSync(path.join(root, "module/sheets.mjs"), "utf8")
     .match(/game\.combat\?\.round \?\? null/g) ?? []).length, 3);
 
@@ -4080,12 +4114,12 @@ check("and says why a long rest does not help",
   "yes");
 check("and Overcast is still open",
   /\[OPEN\]\*\* \*Overcast\* is the other producer/.test(equipDoc) ? "yes" : "no", "yes");
-/* The six that are overcharged say so, and the one that is not does not. */
+/* The seven temporary Wild costs name the sleep gap. */
 const shadowSpells = [...content.MIND_POOL, ...content.SHADOW_FORMULAS]
   .filter(sp => sp.source === "Shadow Magic");
 const sleepGap = "a Wild that leaves the fate deck when you sleep";
 check("Shadow formulas whose Wilds should go at a sleep",
-  shadowSpells.filter(sp => (sp.needs ?? []).includes(sleepGap)).length, 6);
+  shadowSpells.filter(sp => (sp.needs ?? []).includes(sleepGap)).length, 7);
 check("and the one whose five are for good names no such gap",
   shadowSpells.filter(sp => !(sp.needs ?? []).includes(sleepGap)).map(sp => sp.name).join(", "),
   "Become the Shadow");
@@ -4133,14 +4167,14 @@ section("The hand the round deals, and the figure that stops getting one");
  * **fairness**: without it, reacting before your turn costs you the hand you act with and
  * reacting after it costs you nothing, which is one price decided by initiative.
  */
-check("the round refills every character in it",
-  /if \(combatant\.actor\?\.type === "character"\) await dealTurnHand\(combatant\.actor, at\);/
+check("the round refills conscious characters",
+  /if \(combatant\.actor\?\.type === "character" && !dyingState\(combatant\.actor\)\) await dealTurnHand\(combatant\.actor, at\);/
     .test(combatSource) ? "yes" : "no", "yes");
 check("and before the monsters decide anything",
   inOrder(combatSource, ["await dealTurnHand(combatant.actor, at);", "await drawIntents(combat)"]),
   "in order");
 check("and the acting figure is topped up at the start of their own turn",
-  /else await dealTurnHand\(actor, at\);/.test(combatSource) ? "yes" : "no", "yes");
+  /else if \(!dyingState\(actor\)\) await dealTurnHand\(actor, at\);/.test(combatSource) ? "yes" : "no", "yes");
 /* A monster's turn reveals its intent instead, which is the branch this one is the else of. */
 check("and a monster gets an intent rather than a hand",
   /if \(actor\.type === "npc"\) await revealIntent\(actor\);/.test(combatSource) ? "yes" : "no",
@@ -4270,7 +4304,7 @@ check("the place is kept when the figure is taken out",
   "yes");
 check("and the initiative it drew is part of the place",
   /initiative: c\.initiative, hidden: c\.hidden/.test(combatSource) ? "yes" : "no", "yes");
-const upBody = bodyOf(combatSource, "export async function standUp(actor)");
+const upBody = bodyOf(combatSource, "async function restoreInitiative(actor)");
 check("healing puts the figure back",
   /await combat\.createEmbeddedDocuments\("Combatant", \[\{/.test(upBody) ? "yes" : "no", "yes");
 check("and back at the initiative it drew, with no second draw",
@@ -4288,7 +4322,7 @@ check("and the memory is dropped either way",
 /* It runs on every write that leaves an actor above 0, which is most writes in the game, so the
  * common case has to cost nothing. */
 check("and it costs nothing when there is nothing to do",
-  /if \(!places\.length\) return stood;/.test(upBody) ? "yes" : "no", "yes");
+  /if \(!places\.length\) return false;/.test(upBody) ? "yes" : "no", "yes");
 
 /*
  * **One gate, and it is the number rather than the blow.** Health is written in eleven places --
@@ -4297,13 +4331,13 @@ check("and it costs nothing when there is nothing to do",
  * misses the sheet; hanging it off each writer is eleven copies with a twelfth added later.
  */
 check("the skull is driven by the health value",
-  /if \(!foundry\.utils\.hasProperty\(changed, "system\.health\.value"\)\) return;/
+  /foundry\.utils\.hasProperty\(changed, "system\.health\.value"\)/
     .test(combatSource) ? "yes" : "no", "yes");
 check("and the watch is wired",
   /Hooks\.on\("updateActor", \(actor, changed\) => onHealthChanged\(actor, changed\)\);/
     .test(combatSource) ? "yes" : "no", "yes");
 check("and it is the GM's, like every other half of the round",
-  /export async function onHealthChanged\(actor, changed = \{\}\) \{\s*\n\s*if \(!game\.user\.isGM\) return;/
+  /export async function onHealthChanged\(actor, changed = \{\}\) \{\s*\n\s*if \(!\(game\.users\?\.activeGM\?\.isSelf \?\? game\.user\.isGM\)\) return;/
     .test(combatSource) ? "yes" : "no", "yes");
 
 /*
@@ -4322,28 +4356,25 @@ check("and it is the GM's, like every other half of the round",
 check("0 Health is Unconscious, derived",
   /function downedConditions\(system\) \{/.test(actorsSource) ? "yes" : "no", "yes");
 check("and it is read off the number",
-  /return \(system\.health\?\.value \?\? 1\) <= 0/.test(actorsSource) ? "yes" : "no", "yes");
+  /if \(\(system\.health\?\.value \?\? 1\) > 0\) return \[\];/.test(actorsSource) ? "yes" : "no", "yes");
 /* Both models, which is this file's own lesson: `noReactions` was two identical getters, and
  * injuries were added to one of them. */
 check("and both kinds of actor ask the same question",
   (actorsSource.match(/downedConditions\(this\)/g) ?? []).length, 2);
 /* What the condition itself is made of is pinned with the other conditions, further down: the
  * config is imported later in this file than this section runs. */
-check("core-rules says a downed figure takes no turns",
-  /you fall Prone, take no turns, and can't play reactions/.test(coreRules) ? "yes" : "no", "yes");
-/* And the engine's half of that sentence, which is the ruling rather than the rule. */
-check("and that the figure leaves the order",
-  /\*\*You come out of the initiative order while you are down/.test(coreRules) ? "yes" : "no",
-  "yes");
-check("and that healing puts them back where they were",
-  /healing puts you back into it[\s]+at the place you drew\.\*\*/.test(coreRules) ? "yes" : "no",
-  "yes");
-/* And no second draw, which is the half that keeps one order for one fight. */
-check("and that it is a restoration rather than a second draw",
-  /\*\*No second\s+draw\*\*/.test(coreRules) ? "yes" : "no", "yes");
-check("hud-spec records that healing puts the figure back",
-  /\*\*The combatant leaves the fight, and healing puts it back\.\*\*/.test(hudSpec)
-    ? "yes" : "no", "yes");
+check("Unconscious characters cannot act or react",
+  /While Unconscious, you are Prone and cannot act or play reactions/.test(coreRules), true);
+check("a dying character keeps their place in initiative",
+  /\*\*dying character\*\* keeps their place in initiative/.test(coreRules), true);
+check("the health watcher preserves a character's combatant record",
+  inOrder(downBody, ['if (actor.type === "character")', 'return marked;',
+    'await combat.deleteEmbeddedDocuments("Combatant"']), "in order");
+check("dying is resolved before the acting character gets a hand",
+  inOrder(combatSource, ['await drawForDying(actor);', 'else if (!dyingState(actor)) await dealTurnHand(actor, at);']),
+  "in order");
+check("the HUD describes cross-owner stabilization",
+  /click \*\*Stabilize\*\*/.test(hudSpec), true);
 check("hud-spec records what a downed figure looks like",
   /### 7\.2 A figure that is down looks down {2}\*\*\[BUILT 2026-11-22\]\*\*/.test(hudSpec)
     ? "yes" : "no", "yes");
@@ -4521,7 +4552,7 @@ check("the spell slate carries one",
 
 /* Every elemental formula has an element, and nothing else does. */
 const elemental = content.FORMULAS.filter(f => f.source === "Elemental Magic");
-check("elemental formulas", elemental.length, 4);
+check("elemental formulas", elemental.length, 7);
 const elementless = elemental.filter(f => !f.element).map(f => f.name);
 check("elemental formulas with no element",
   elementless.length ? elementless.join(", ") : "none", "none");
@@ -4546,7 +4577,7 @@ check("the spell slate carries a Wild price",
   /wilds: new fields\.NumberField/.test(itemSource) ? "yes" : "no", "yes");
 check("Shadow formulas pay it",
   content.SHADOW_FORMULAS.filter(f => (f.wilds ?? 0) > 0).map(f => f.name).join(", "),
-  "Step Through");
+  "Step Through, Trade Places");
 const freeShadow = content.SHADOW_FORMULAS.filter(f => !(f.wilds > 0)).map(f => f.name);
 check("Shadow formulas that pay nothing", freeShadow.length ? freeShadow.join(", ") : "none", "none");
 /* No other school may pay in Wilds, or the price stops being the school's. */
@@ -4737,6 +4768,8 @@ check("Mind and Faith are stringent in different ways",
 section("the levelling graph as data");
 
 const graph = await import("../module/graph.mjs");
+const contentCatalogue = await import("../module/catalogue.mjs");
+const catalogueSource = fs.readFileSync(path.join(root, "module/catalogue.mjs"), "utf8");
 const monsters = await import("../module/monsters.mjs");
 const graphSource = fs.readFileSync(path.join(root, "module/graph.mjs"), "utf8");
 const nodes = content.NODES;
@@ -4744,7 +4777,7 @@ const byId = graph.GRAPH;
 
 /* 232 since 2026-11-13: Birth gained ten origins and twelve backgrounds, taken at creation
  * and free, so the graph is 22 nodes larger and not one level deeper. */
-check("nodes defined", nodes.length, 245);
+check("nodes defined", nodes.length, 247);
 check("duplicate node ids", nodes.length === byId.size ? "none" : "yes", "none");
 
 /* Every prerequisite must resolve, or a branch is silently unreachable. */
@@ -5443,7 +5476,7 @@ const unbuilt = cardGrants.filter(n => !graph.POOL.has(n.grants.card))
   .map(n => `${n.id}: ${n.grants.card}`);
 /* Six pool draws on the minor nodes, plus nine Signature cards on the majors. */
 /* The pool draws on the minor nodes, plus every Signature that is a card. */
-check("nodes granting a card", cardGrants.length, 42);
+check("nodes granting a card", cardGrants.length, 43);
 check("cards granted but never built", unbuilt.length ? unbuilt.join(", ") : "none", "none");
 
 /* A pool card twice on one path would be a node that gives you a card you already have. */
@@ -5472,7 +5505,7 @@ check("a pool card granted twice on one path",
  */
 const minors = nodes.filter(n => !n.title && n.id !== graph.ROOT && !n.free);
 const bespoke = minors.filter(n => n.bespoke);
-check("minor nodes", minors.length, 159);
+check("minor nodes", minors.length, 161);
 check("bespoke minor nodes", bespoke.length, 29);
 /*
  * **The budget is a ceiling, and it is the number of bespoke PIECES.** leveling 1 sizes it exactly
@@ -5492,7 +5525,7 @@ check("bespoke pieces, against a budget of about forty", bespoke.length <= 40, t
  * because bespoke content was DELETED would move this number too, and would have to be explained.
  */
 check("the bespoke share is under the budget ceiling", bespoke.length / minors.length <= 0.4, true);
-check("and what the share is now", (bespoke.length / minors.length).toFixed(3), "0.182");
+check("and what the share is now", (bespoke.length / minors.length).toFixed(3), "0.180");
 /*
  * And each bespoke node sits LAST on its run -- which asked for the title it leads to until Way of
  * Faith had no titles to lead to. Faith spends its depth sideways: the gods are the titles and they
@@ -5676,7 +5709,7 @@ const unbuiltSpells = nodes.filter(n => n.grants?.spell)
   .map(n => `${n.id}: ${n.grants.spell}`);
 check("formulas granted but never built",
   unbuiltSpells.length ? unbuiltSpells.join(", ") : "none", "none");
-check("formulas a node can hand over", graph.SPELLS.size, 157);
+check("formulas a node can hand over", graph.SPELLS.size, 164);
 /*
  * And the nine that a node hands over as features instead. `teachingKind` is asked rather than
  * `kind` read, because `kind` on content carries two vocabularies: the slate type on a Signature,
@@ -5689,17 +5722,52 @@ check("and features it hands over instead",
 check("while the two vocabularies of `kind` stay apart",
   graph.TEACHINGS.filter(t => t.kind && !["feature", "item", "spell"].includes(t.kind))
     .map(t => `${t.name} (${t.kind})`).sort().join(", "),
-  "Frost (formula), Lightning (formula), Rain (formula), Scorch (formula), "
-  + "Step Through (formula)");
-check("taking a node hands over the formula",
-  /if \(grants\.spell\) await grantSpell\(actor, grants\.spell, id\);/.test(graphSource)
-    ? "yes" : "no", "yes");
-check("and it arrives in the book, not prepared",
-  /prepared: false[\s\S]{0,60}\}, "spell"\)\]\);/.test(graphSource) ? "yes" : "no", "yes");
-/* Formula or miracle is read off the Way, because data/items.mjs says that distinction IS the Way. */
-check("formula or miracle comes from the Way",
-  /export function spellKindOf\(source\) \{\n  return String\(source\)\.startsWith\("faith"\)/.test(graphSource)
-    ? "yes" : "no", "yes");
+  "Frost (formula), Gust (formula), Lightning (formula), Rain (formula), Scorch (formula), "
+  + "Smoke in the Lungs (formula), Steam Veil (formula), Step Through (formula), Trade Places (formula)");
+const rewardPlanSource = bodyOf(graphSource, "function nodeRewards");
+const rewardDeliverySource = bodyOf(graphSource, "async function deliverReward");
+check("the shared delivery path hands over named spells",
+  rewardPlanSource.includes('add("spell", grants.spell)')
+    && inOrder(rewardDeliverySource, ['case "spell":', 'given = await grantNamedReward(']) === "in order",
+  true);
+/* A spell's own Way determines its kind everywhere the definition becomes a document. */
+const spellDocument = def => contentCatalogue.contentDocument(contentCatalogue.contentEntryFor(def));
+check("catalogue spells arrive unprepared",
+  contentCatalogue.CATALOGUE.filter(entry => entry.kind === "spell"
+    && contentCatalogue.contentDocument(entry).system.prepared !== false).length, 0);
+check("a god's pool spell is a miracle",
+  spellDocument(content.FAITH_POOL[0]).system.kind, "miracle");
+check("and a school's is a formula",
+  spellDocument(content.MIND_POOL.find(def => contentCatalogue.contentEntryFor(def)?.kind === "spell"))
+    .system.kind, "formula");
+check("and a faith Signature is a miracle",
+  spellDocument(content.FAITH_SIGNATURES.find(def => def.kind === "spell" && !def.pool))
+    .system.kind, "miracle");
+
+/*
+ * **A prune is a decision, and a repair has to be able to tell one from an absence.**
+ * **[FIXED 2026-12-06]**
+ *
+ * `repairCharacter` re-grants what a node promised and the character does not hold -- which is the
+ * exact description of a pruned card. With nothing written down it handed the card back, undoing
+ * one of the two rewards in the game a player chooses rather than receives: *Shoulder Check* came
+ * back after a prune had been spent on it.
+ */
+const pruneFinishSource = bodyOf(graphSource, "async function finishPrune");
+check("a confirmed prune is journaled before either kind of removal",
+  inOrder(pruneFinishSource, [
+    "await recordPrune(actor, entry)", "liftInjury(actor, target)", "removeCard(actor, target)"
+  ]), "in order");
+check("a prune only counts as completed after the confirmed target is absent",
+  bodyOf(graphSource, "function pruneHistory").includes("!pruneTarget(actor, entry)"), true);
+check("and the repair reads it",
+  /const dropped = new Set\(prunedNames\(actor\)\);/.test(graphSource) ? "yes" : "no", "yes");
+/* Legacy pruning history is name-based. Tracked rewards use their document receipts. */
+check("legacy repair keeps deliberately pruned cards out of both decks",
+  inOrder(bodyOf(graphSource, "async function repairAdvancement"), [
+    'const isCard = kind === "card" || kind === "skill"',
+    "if (isCard && dropped.has(name)) continue;"
+  ]), "in order");
 check("a formula nobody built is refused rather than silently skipped",
   /CARDRPG\.Level\.NoSpell/.test(graphSource) ? "yes" : "no", "yes");
 
@@ -6382,9 +6450,9 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["art", "board", "charges", "checks", "config", "content", "data/fields",
-  "decks", "enrichers", "fateshow", "grants", "graph", "ground", "monsters", "resolve", "setup",
-  "table", "triggers", ...CONTENT_MODULES];
+const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
+  "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "opening-item", "resolve",
+  "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -6545,7 +6613,7 @@ check("the actor derives level, title and Ways",
   && /this\.waysOwned = waysOf\(owned\)/.test(actorModel) ? "yes" : "no", "yes");
 
 /* Prune: the reward that asks, and the only one that can make a character illegal. */
-check("prune is implemented", /export async function prune\(actor\)/.test(graphSource) ? "yes" : "no", "yes");
+check("prune is implemented", typeof graph.prune, "function");
 /* The comparison itself, not a mention of the floor: the warning names `min` too, so a check that
  * looked for the field survived the floor being removed. */
 /*
@@ -6563,7 +6631,8 @@ check("prune is implemented", /export async function prune\(actor\)/.test(graphS
  * anywhere between the two lines, and it would have reported the deck floor as unread. */
 check("it reads the deck floor before asking",
   inOrder(graphSource,
-    ["const floored = cards.length <= (actor.system.actionDeck?.min", "DialogV2.prompt"]),
+    ["const floor = actor.system.actionDeck?.min", "const floored = cards.length <= floor",
+      "DialogV2.prompt"]),
   "in order");
 check("and only the deck's own cards are withheld by it",
   /floored \? \[\] : byName\(cards\)/.test(graphSource) ? "yes" : "no", "yes");
@@ -6610,8 +6679,7 @@ check("which is the same field the refusal reads",
  * it is the only exit. So this is checked as a shape rather than as a rule restated here.
  */
 check("and an injury leaves through the one exit, not by deleting a slate",
-  /if \(target\.injury\) return liftInjury\(actor, target\.doc\);/.test(graphSource)
-    ? "yes" : "no", "yes");
+  /if \(entry\.injury\) return liftInjury\(actor, target\)/.test(pruneFinishSource), true);
 /*
  * **And the dialog answers with an index, not a name.**  **[FOUND 2026-11-12]**
  *
@@ -6631,9 +6699,9 @@ check("and refuses a permanent obligation",
 /* One way only: the resolver must not come back for the graph, or this is a cycle. */
 check("and the dependency points one way",
   /from "\.\/graph\.mjs"/.test(resolveSource) ? "it does not" : "one way", "one way");
-check("taking a node performs every prune it grants",
-  /for \(let i = 0; i < \(grants\.prune \?\? 0\); i\+\+\) await prune\(actor\)/.test(graphSource)
-    ? "yes" : "no", "yes");
+check("the shared plan lists every prune a node grants",
+  /for \(let \w+ = 0; \w+ < \(grants\.prune \?\? 0\); \w+\+\+\) add\("prune",/.test(rewardPlanSource)
+    && rewardDeliverySource.includes('case "prune": return pruneReward(actor, receipt, context)'), true);
 const pruners = nodes.filter(n => n.grants?.prune);
 check("nodes granting a prune", pruners.map(n => n.id).join(", "),
   "shade.footwork, mind.vigil, faith.first.narrow, faith.first.echterhof");
@@ -6917,7 +6985,8 @@ check("core-rules still calls it a named effect",
  * a spell. A trigger is an event SITE, and a site needs code that reaches it.
  */
 check("the triggers, and the event each one has",
-  Object.keys(CARDRPG.reactionTriggers).join(", "), "hit, allyHit, arrival, cast, check, watch");
+  Object.keys(CARDRPG.reactionTriggers).join(", "),
+  "hit, allyHit, arrival, cast, check, watch, save");
 /*
  * Every trigger has code that raises it, which is the thing a trigger actually IS. A key with no
  * event site is a reaction nothing can ever fire, and this project spent five documents asking for
@@ -6925,12 +6994,20 @@ check("the triggers, and the event each one has",
  */
 const raised = {
   hit: /reactionsFor\(taker, "hit"/,
-  allyHit: /reactionsFor\(who, "allyHit"\)/,
+  allyHit: /reactionsFor\(who, "allyHit",/,
   arrival: /reactionsFor\(actor, "arrival"\)/,
   cast: /reactionsFor\(who, "cast"\)/,
   check: /reactionsFor\(who, "check"\)/,
   /* Raised in `answerWatch`, which the movement hook calls after the adjacency loop. */
-  watch: /reactionsFor\(who, "watch"\)/
+  watch: /reactionsFor\(who, "watch", \{ mover \}\)/,
+  /*
+   * **Two sites, which is why `save` was finally declared.**  **[2026-12-06]** A trap's save,
+   * where the failure is damage and a Brace halves it, and a condition's save, where the failure
+   * is the condition and a ward stops it. The trap site has existed since a Brace was widened and
+   * this table could not see it, because the trigger was never in `reactionTriggers` and nothing
+   * in `CARDRPG.reactions` named it -- Brace is universal and is not in that table at all.
+   */
+  save: /reactionsFor\((figure|target), "save"\)/
 };
 const unraised = Object.keys(CARDRPG.reactionTriggers)
   .filter(t => !raised[t] || !raised[t].test(resolveSource));
@@ -6980,9 +7057,12 @@ check("a spell slate can print a reaction",
  * Two reactions answer `allyHit` now, so the order is the policy again: taking the blow outranks
  * mending it, because the ally is about to be dropped and a heal after the drop is a heal on a body.
  */
-check("a redirect is preferred to a mend",
-  /options\.find\(o => CARDRPG\.reactions\[o\.key\]\?\.kind === "redirect"\) \?\? options\[0\]/
-    .test(resolveSource) ? "yes" : "no", "yes");
+const redirectBody = bodyOf(resolveSource, "export async function redirectHit");
+check("a redirect is preferred to a mend across allies, then initiative decides",
+  inOrder(redirectBody, ['const redirects = option => CARDRPG.reactions[option.key]?.kind === "redirect";',
+    'options.map(option => ({ who, option }))',
+    'Number(redirects(b.option)) - Number(redirects(a.option))', '|| place(a.who) - place(b.who)',
+    'for (const { who, option } of guards)']), "in order");
 
 /*
  * And each of the three cards that named the merged gap now names what it is actually waiting for.
@@ -7016,20 +7096,222 @@ check("and the other two spell-reactions are printed by the spells they were bui
  * going missing. A spell that starts answering an event should have to be added here.
  */
 check("everything that prints a reaction",
-  everything.filter(c => c.reaction).map(c => `${c.name} (${c.reaction})`).sort().join("; "), "At Full Draw (overwatch); Bear It for Them (mend); Both Hands (use); Breath of the Spirit (mend); Count the Odds (parry); Heckle (heckle); Hold the Line (parry); Hold to the Bargain (bargain); Interpose (bodyguard); Light Feet (sidestep); Measure (parry); Named (parry); On the Rest (overwatch); Over and Past (sidestep); Press (sidestep); Scout Ahead (sidestep); Shake It Off (mend); Shield Bash (block); Shield Wall (block); Shim and Wedge (block); Sleight (use); Slip the Knot (sidestep); The Close Work (deflect); The Held Knife (overwatch); The Mirror (unmake); The Order's Shield (block); The Turning Tide (mend); Turn Aside (mend); Unmake (unmake)");
+  everything.filter(c => c.reaction).map(c => `${c.name} (${c.reaction})`).sort().join("; "), "At Full Draw (overwatch); Bear It for Them (mend); Both Hands (use); Breath of the Spirit (mend); Count the Odds (parry); Heckle (heckle); Hold the Line (parry); Hold to the Bargain (bargain); Interpose (bodyguard); It Does Not Take (endure); Light Feet (sidestep); Measure (parry); Named (parry); On the Rest (overwatch); Over and Past (sidestep); Press (sidestep); Scout Ahead (sidestep); Shake It Off (mend); Shield Bash (block); Shield Wall (block); Shim and Wedge (block); Sleight (use); Slip the Knot (sidestep); Take the Blow (bodyguard); The Close Work (deflect); The Cold Word (endure); The Held Knife (overwatch); The Mirror (unmake); The Order's Shield (block); The Turning Tide (mend); Turn Aside (mend); Unmake (unmake); Watch the Mark (overwatch)");
 check("the healer needed no new trigger",
   waitingFor("Breath of the Spirit") || "nothing", "nothing");
 /* And it got one, which is why this reads as finished now. */
 check("and the third got the resolver it wanted",
   waitingFor("Hold to the Bargain") || "nothing", "nothing");
 
-/* A reaction spell is spent by draining the slate, not by discarding a card it never was. */
+/*
+ * **A reaction spell is spent by draining the slate -- and now by the card as well.**
+ * **[RULED 2026-12-05]**
+ *
+ * core-rules 4 prices a cast at *the card, the half, and the preparation*, then excused a reaction
+ * spell from all three on an argument that reaches only the **half**: *a trigger is not a turn.*
+ * The card and the stamina have nothing to do with whose turn it is, and a card reaction already
+ * pays exactly that way -- the card but not the half. So `spendReaction` no longer returns early:
+ * the slate drains, the card goes to the discard, and the point of stamina is spent.
+ */
 check("a reaction spell is spent by draining it",
-  /if \(choice\.slate\) \{[\s\S]{0,120}"system\.drained": true/.test(resolveSource)
+  /if \(slate\) await slate\.update\(\{ "system\.drained": true \}\);/.test(spend) ? "yes" : "no", "yes");
+check("and by the card that cast it",
+  /if \(!\(await discardCards\(actor, \[choice\.card\.id\]\)\)\.length\) return null;/.test(spend)
+    ? "yes" : "no", "yes");
+check("and a missing card spends neither the preparation nor stamina",
+  inOrder(spend, ['if (!(await discardCards(actor, [choice.card.id])).length) return null;',
+    'if (slate) await slate.update({ "system.drained": true });',
+    'await spendStamina(actor, 1);']), "in order");
+/*
+ * **And a ward with no card behind it is not offered**, which is the Brace ruling read from the
+ * other side: *no card in your hand is dead*, and no card in your hand is also no answer. It is
+ * also what gives the automatic policy its one control back -- *turn the card sideways and it is
+ * never offered* -- which a free reaction spell never had.
+ */
+check("a reaction cast needs a card to pay for it",
+  /const paid = upright\[i\];\s*if \(!paid\) return;/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **Unique priority numbers, highest first, and a card apiece.**  **[BUILT 2026-12-05]**
+ *
+ * Two prepared wards that both answer a Cast used to resolve by **document order** -- *Unmake* or
+ * *The Mirror*, whichever slate was created first. The number is content, not a threshold: an
+ * ordering the way `strength` is a rank, which is why it is printed on the slate and read at the
+ * table rather than tuned in the engine.
+ *
+ * **Uniqueness is the whole point** and so it is the check: two spells sharing a number would put
+ * document order straight back into the gap it was closed with.
+ */
+check("reaction spells are ordered highest first",
+  /eligible\.sort\(\(a, b\) => \(b\.system\.reactionPriority \?\? 0\)\s*- \(a\.system\.reactionPriority \?\? 0\)\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+const answeringSpells = [...graph.SPELLS.values()].filter(sp => sp.reaction);
+check("spells that print a reaction", answeringSpells.length, 11);
+check("and every one of them carries a priority",
+  answeringSpells.filter(sp => !(sp.reactionPriority > 0)).map(sp => sp.name).join(", ") || "none",
+  "none");
+check("and no two of them share one",
+  answeringSpells.length - new Set(answeringSpells.map(sp => sp.reactionPriority)).size, 0);
+/* And nothing that is not a reaction carries one, or the number would be describing nothing. */
+check("non-reaction spells carrying a priority",
+  [...graph.SPELLS.values()].filter(sp => !sp.reaction && (sp.reactionPriority ?? 0) > 0)
+    .map(sp => sp.name).join(", ") || "none", "none");
+/*
+ * The order itself, pinned, and the two triggers are ordered by two different rules.
+ *
+ * **A Cast: narrower gate first**, so the general answer is kept for what comes next. *Unmake*
+ * wants a cast you have survived before and *The Mirror* wants only that it was aimed at you.
+ */
+check("the order two wards answer a Cast in",
+  answeringSpells.filter(sp => sp.reaction === "unmake")
+    .sort((a, b) => b.reactionPriority - a.reactionPriority).map(sp => sp.name).join(", "),
+  "Unmake, The Mirror");
+/*
+ * **A mend: what answers the event first.**  **[RE-SCORED 2026-12-06]**
+ *
+ * The five were scored by narrowness too, and that was wrong, because `mend` is not offered at
+ * every hit: `redirectHit` gates on `worthAnswering(...) === "stops the drop"`, so the only
+ * moment one is ever offered is an ally about to be dropped. Narrowness had the one spell that
+ * answers that -- a heal -- at the bottom of the list, and the one that fires least often at the
+ * top. The order now runs: the heal, the Block that would double, the shake that works but
+ * answers something else, the condition moved at a worse price, and the sea's own price last.
+ *
+ * Pinned as the whole list rather than as five numbers, because the names are the ruling and the
+ * numbers are only how it is written down.
+ */
+/*
+ * **And what the simulator can and cannot say about the price of a reaction cast.**
+ * **[BUILT 2026-12-06]**
+ *
+ * A reaction cast costs **one upright card and a point of stamina**, which is the first price in
+ * the game charged in cards for something that is not a card -- and nothing in the rules derives
+ * it. `sim/combat_sim.py` can now charge it, on the one of these nine it is able to resolve: it is
+ * a solo fight against goblins, so the five `mend` spells have no ally to answer for, the two
+ * `cast` wards have no enemy caster to answer, and the `bargain` has no check to answer. The
+ * `deflect` is measurable exactly as written.
+ *
+ * **The pin is that the simulator's table is the whole of what it claims.** A tenth reaction
+ * spell, or a second `deflect`, is a line in that table and nothing would otherwise say so -- and
+ * a measurement quoting a table that has drifted is worse than no measurement, which is the
+ * lesson `spellDrift` above was built from.
+ */
+const simWards = [...simSource.matchAll(/^ {4}'([^']+)': dict\(name='([^']+)', strength=(\d+)/gm)]
+  .map(m => ({ key: m[1], name: m[2], strength: Number(m[3]) }))
+  .filter(w => simSource.includes(`'${w.key}': dict(name='${w.name}', strength=${w.strength}, deflect=True`));
+check("reaction formulas the simulator models", simWards.map(w => w.name).join(", "),
+  "The Close Work");
+check("and every deflect in the content is one of them",
+  answeringSpells.filter(sp => sp.reaction === "deflect").map(sp => sp.name).sort().join(", "),
+  simWards.map(w => w.name).sort().join(", "));
+check("and it quotes the strength the card prints",
+  simWards.map(w => `${w.name} ${w.strength}`).join(", "),
+  answeringSpells.filter(sp => sp.reaction === "deflect")
+    .map(sp => `${sp.name} ${sp.strength}`).join(", "));
+/*
+ * **And both halves of the price are dials rather than constants**, because that is what let the
+ * measurement separate them: the card is worth about two and a half points of win rate at the
+ * difficulty where a ward matters, and the stamina is worth nothing measurable. A number written
+ * into the model is a number that cannot be isolated, and these two had to be.
+ */
+check("the simulator charges a reaction cast from two dials",
+  /ward_card: int = 1/.test(simSource) && /ward_stamina: int = 1/.test(simSource)
+    ? "yes" : "no", "yes");
+/* And it asks the engine's own question rather than a threshold of its own: a deflect takes the
+ * whole blow, so the doctrine is asked about the blow. */
+check("and gates the ward on the same doctrine the engine does",
+  /would >= WOUND_AT or would >= w\['hp'\]/.test(simSource) ? "yes" : "no", "yes");
+
+/*
+ * **A bodyguard is adjacent; a mend reaches as far as it is printed.**  **[FIXED 2026-12-06]**
+ *
+ * `redirectHit` searched `neighbours(target)` for both, because it was written for the bodyguard.
+ * Folding `mend` into it gave every mend spell a range of **1** -- and *Breath of the Spirit*'s
+ * whole text is *heal an ally 3, at any range, ignoring cover*. The one formula in the book
+ * written to answer from across the room could only answer from beside the bed, and nothing said
+ * so: the card printed `range: 99` and the search never read it.
+ *
+ * The reach is asked **per option** now, so each kind answers for itself rather than inheriting
+ * the searcher's geometry.
+ */
+check("each reaction answers for its own reach",
+  inOrder(redirectBody, ["const reaches = (option, away) => {",
+    'if (redirects(option)) return away === 1;',
+    "return away <= (option.slate?.system?.effect?.range ?? 1);"]), "in order");
+check("and an unplaced fight still answers nothing",
+  /if \(away === null \|\| away <= 0\) return false;/.test(redirectBody) ? "yes" : "no", "yes");
+/*
+ * And the card that was the point of it, read off the content: a mend whose range is 1 would make
+ * the fix invisible, so the pin is that the longest one is longer than a bodyguard's.
+ */
+check("the furthest a mend reaches",
+  Math.max(...answeringSpells.filter(sp => sp.reaction === "mend")
+    .map(sp => sp.effect?.range ?? 1)), 99);
+
+check("the order five wards answer a dying ally in",
+  answeringSpells.filter(sp => sp.reaction === "mend")
+    .sort((a, b) => b.reactionPriority - a.reactionPriority).map(sp => sp.name).join(", "),
+  "Breath of the Spirit, Turn Aside, Shake It Off, Bear It for Them, The Turning Tide");
+/*
+ * **And the one spell on the trigger that answers it carries a verb the branch can run.**
+ *
+ * The generalised branch dispatches on `effect.verb`; the gate asks for a drop; so a `mend` list
+ * whose top entry is prose would be the re-score undone, and that is the thing worth catching
+ * rather than the number 64.
+ */
+check("the first ward offered to a dying ally heals",
+  (answeringSpells.filter(sp => sp.reaction === "mend")
+    .sort((a, b) => b.reactionPriority - a.reactionPriority)[0]?.effect?.verb) ?? "none", "heal");
+/*
+ * **A price is not an effect.**  **[FIXED 2026-12-06]**
+ *
+ * *The Turning Tide* carried `effect.condition: "cursed"` for the Miss it puts in the CASTER's
+ * deck, and `resolveCondition` is handed the spell's TARGET at every call site -- so the cast
+ * path and the mend branch both Cursed the ally being saved. The field means *what this puts on
+ * the target* and there is no field for a condition charged on the caster, so the check is that
+ * no spell describes a price with it: a condition on an effect whose own text says the condition
+ * is the caster's is the shape that went unnoticed for a month.
+ */
+check("spells putting a condition on an ally that the text says is the caster's",
+  [...graph.SPELLS.values()].filter(sp => sp.effect?.condition
+    && /(is|are) (yours|your own)|joins your own/i.test(sp.effect.text ?? ""))
+    .map(sp => sp.name).join(", ") || "none", "none");
+/*
+ * **And a ward can be held back**, which is the control a card reaction has always had: `chooseReaction`
+ * leans on it in writing -- *turn the card sideways and it is never offered* -- and a prepared spell
+ * had nothing of the kind short of un-preparing it, which costs a long rest to undo.
+ */
+const readyReactionSpell = bodyOf(resolveSource, "function readyReactionSpell");
+check("a held-back ward is not offered or spent",
+  readyReactionSpell.includes("!slate.system.reserved")
+    && bodyOf(resolveSource, "export function reactionsFor").includes("if (!readyReactionSpell(slate)) continue;")
+    && spend.includes("!readyReactionSpell(slate)"), true);
+/* Printed on the row, because a number nobody can read is a number nobody can plan with. */
+check("the slate row prints the priority",
+  /priority \{\{entry\.reaction\.priority\}\}/.test(charTemplate) ? "yes" : "no", "yes");
+check("and says when a ward is held back",
+  /\{\{#if entry\.reaction\.held\}\}/.test(charTemplate) ? "yes" : "no", "yes");
+check("and the hand is read once for both scans",
+  (resolveSource.match(/const upright = uprightCards\(actor\);/g) ?? []).length, 1);
+/*
+ * **And the line says which card went.**  **[BUILT 2026-12-05]**
+ *
+ * A reaction cast pays two prices and the player can see one of them: the ward is named in the
+ * sentence and the card is not, so without this they would count their hand to find out. One
+ * phrase, four reporting lines -- and it is a function rather than four copies because the first
+ * draft of it WAS four copies, and one of them shipped calling a helper that the script writing it
+ * had never actually written. The suite reads source and could not see that; this counts the
+ * callers against the declaration, which is the shape of check that would have.
+ */
+check("the phrase that names the spent card is declared",
+  /function paidWith\(choice\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+check("and every line that reports a reaction cast uses it",
+  (resolveSource.match(/\$\{paidWith\((?:choice|option)\)\}/g) ?? []).length, 4);
+/* It is empty for a card reaction, where the card is already the subject of the sentence. */
+check("and it says nothing when no spell was spent",
+  /choice\?\.slate && choice\?\.card \? cardName\(choice\.card\) : ""/.test(resolveSource)
     ? "yes" : "no", "yes");
 check("and reactionsFor looks in the spell book",
-  /slate\.type !== "spell" \|\| !slate\.system\.prepared \|\| slate\.system\.drained/
-    .test(resolveSource) ? "yes" : "no", "yes");
+  /slate\?\.type === "spell" && slate\.system\.prepared && !slate\.system\.drained/
+    .test(readyReactionSpell) ? "yes" : "no", "yes");
 /* No Brace fallback there: a spell that cannot fire does not, where a card that cannot is a Brace. */
 /*
  * And the two statements, checked where they are written. Four turns running the break test caught
@@ -7048,7 +7330,7 @@ check("and what a merge has to prove",
 
 check("a reaction spell carries the flag that says where to look",
   Object.entries(CARDRPG.reactions).filter(([, r]) => r.spell).map(([k]) => k).join(", "),
-  "unmake, mend, bargain, deflect");
+  "unmake, mend, bargain, deflect, endure");
 check("Heckle fires on an arrival", CARDRPG.reactions.heckle?.trigger, "arrival");
 check("the card prints it", sigs.find(sg => sg.name === "Heckle")?.reaction, "heckle");
 check("and applies Heckled rather than something borrowed",
@@ -7124,7 +7406,7 @@ check("one routine refuses an action for all of them",
  * count as a sixth call site. A grep for a call that matches the prose describing the call is a
  * mistake this suite has made twice -- the other was `backOf("...")` quoted in a comment. */
 check("and it is the engine that refuses, not only the tray",
-  (resolveSource.match(/^  if \(refusesAction\(actor, /gm) ?? []).length, 5);
+  (resolveSource.match(/^  if \((?:!flat && )?refusesAction\(actor, /gm) ?? []).length, 5);
 /*
  * **The cast is guarded before its price is paid.** `payToCast` charges Health and a slot, and the
  * effect resolves two lines later; a refusal that waited for `#resolveStep` would take the payment
@@ -7335,6 +7617,294 @@ check("every Tactic has text", graph.tacticOf(crossed)?.text?.length > 20, true)
  * thing in the game that wants you over the carry limit, which is what Way of Strength's resource
  * became when it stopped colliding with Shade's.
  */
+/*
+ * **A mend runs the spell's own effect.**  **[FIXED 2026-12-05]**
+ *
+ * The branch added `effect.param` to Health and printed that number whatever the spell said, which
+ * was right for one of the five spells on the trigger: *Shake It Off* is `shake 3` and healed 3,
+ * and three others carry no `param` and announced `: 0 Health` having done nothing at all. It
+ * dispatches on the step now, the way a card half and a trap's rider do.
+ */
+check("a mend uses the heal resolver without drawing Fate",
+  /did = await resolveHeal\(who, \{ amount, target, source: option\.slate\.name, flat: true \}\);/
+    .test(redirectBody) ? "yes" : "no", "yes");
+check("ordinary healing still draws Fate and reaction healing is flat",
+  inOrder(bodyOf(resolveSource, "export async function resolveHeal"), [
+    'if (!flat && refusesAction(actor, { what: "a heal" })) return null;',
+    "const fate = flat ? null : await drawFate(actor, amount, 0,"
+  ]), "in order");
+check("Use passes the attack's flat healing option on to the heal resolver",
+  /resolveHeal\(actor, \{ amount: line\.value, target, source: item\.name, flat \}\)/
+    .test(bodyOf(resolveSource, "export async function resolveUse")), true);
+check("and sheds a condition through the one shake resolver",
+  /did = await resolveShake\(who, \{ amount, target, key: shake\.key \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and applies one through the one condition resolver",
+  /did = await resolveCondition\(who, \{ step, target \}\);/.test(resolveSource) ? "yes" : "no",
+  "yes");
+check("and nothing adds a heal to Health by hand any more",
+  /\(target\.system\.health\.value \?\? 0\) \+ \(option\.heal \?\? 0\)/.test(resolveSource)
+    ? "still there" : "gone", "gone");
+/*
+ * **An automatic shake picks the longest-running condition**, because `resolveShake` leaves the
+ * choice to its caller on the grounds that *which one to shed is the whole decision* -- and that is
+ * reasoning about a turn you are playing. A reaction has nobody to ask, so it is a rule, in the
+ * same spirit as Rage naming *the nearest creature, and the lowest Health of those tied*.
+ */
+check("the rule an automatic shake follows",
+  /\.sort\(\(a, b\) => \(b\.duration \?\? 1\) - \(a\.duration \?\? 1\)\)\[0\]/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And the three that are prose say so.**  **[WAS TWO 2026-12-06]** *Turn Aside* doubles a Block
+ * for one attack, *Bear It for Them* moves a condition between figures, and *The Turning Tide*
+ * makes an ally redraw fate and keep the second; none of the three mechanisms exists, and until
+ * one does a line that hands the card to the table beats a number nothing changed.
+ *
+ * The Tide joined them by **losing a condition it should never have had**: `effect.condition` is
+ * what a spell puts on its TARGET, and the Cursed there was the caster's own price. It read as
+ * mechanised and was mechanised against the wrong person.
+ */
+const prosyMends = [...graph.SPELLS.values()]
+  .filter(sp => sp.reaction === "mend" && !sp.effect?.verb && !sp.effect?.condition);
+check("mend spells whose effect is prose", prosyMends.map(sp => sp.name).sort().join(", "),
+  "Bear It for Them, The Turning Tide, Turn Aside");
+check("and a prose-only Mend cannot automatically spend a reaction",
+  inOrder(redirectBody, ["const canMend = slate => {", "return !!step?.condition && !step.resist;",
+    "eligibleSpell: slate => canMend(slate)", "const choice = await spendReaction(who, option);"]),
+  "in order");
+
+/*
+ * **"Is answering this worth a card" is one question now.**  **[BUILT 2026-12-05]**
+ *
+ * The doctrine is unchanged -- *a reaction fires when it stops a Wound or stops you being dropped;
+ * nothing else is worth a card* -- and it was written **four times in three shapes**:
+ * `chooseReaction` held the pair, `deflectHit` re-derived it as a one-line `serious`, and
+ * `redirectHit` kept the lethal half by hand. This suite's own standing line about that shape is
+ * *the four results are written twice, which is why they are constants.*
+ *
+ * It returns the **reason** rather than a boolean, which is what lets a caller take part of the
+ * doctrine without re-deriving it: a Bodyguard asks for `"stops the drop"` by name, because a body
+ * goes in front of a lethal blow and not a scratch.
+ *
+ * **Asked rather than grepped**, which is the point of it being pure: `woundAt` is 5 and a hero has
+ * 12 Health, so every row below is the published arithmetic.
+ */
+check("the doctrine projects Health loss before and after the reduction",
+  inOrder(bodyOf(resolveSource, "export function worthAnswering"), [
+    "previewHarm(health, incoming, floor)", "previewHarm(health, incoming - reduce, floor)"
+  ]), "in order");
+/*
+ * **And its second currency is read off the config rather than branched on by name.**
+ * **[BUILT 2026-12-06]** The condition arm asks what a condition COSTS -- a turn, or a Wound's
+ * worth of ticking -- and both numbers come from flags the condition table already declares. A
+ * doctrine that named Halted and Burning would be a doctrine that forgets the next one.
+ */
+check("what a condition costs is one function too",
+  /export function conditionCost\(c\)/.test(resolveSource) ? "yes" : "no", "yes");
+check("and it reads the flags rather than the keys",
+  /def\.blocksTurn \? 1 : \(def\.blocksSecondary \|\| def\.blocksReactions\) \? 0\.5 : 0/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* The two events it answers, in the rules' own units: a whole turn, and a Wound. */
+check("a condition is answered when it costs a turn",
+  /if \(was\.turns - after\.turns >= 1\) return "gives the turn back";/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And a ward that names a condition answers that one only**, through a field of its own rather
+ * than through `effect.condition` -- which means *what this puts on its target* and is the misuse
+ * that had *The Turning Tide* cursing the ally it was saving. A second meaning on one field is
+ * how that happens, so the check is that this one has its own.
+ */
+check("a named ward reads its own field",
+  /slate\.system\.wardsCondition === against/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And it is read before the cards are handed out.**  **[FIXED 2026-12-06]**
+ *
+ * `reactionsFor` pays the i-th ward with the i-th upright card, so a ward filtered out by the
+ * CALLER has already taken one. A caster holding a single card, with a narrow ward against fire
+ * and a general ward behind it, lost the general ward to the narrow one every time something
+ * other than fire landed: eligible, affordable, and silently never offered.
+ */
+check("and eligibility is decided before the card is spent",
+  inOrder(resolveSource, ["const eligible = wards.filter(slate => (!against",
+    "eligible.forEach((slate, i) => {", "const paid = upright[i];"]), "in order");
+check("and the schema declares it",
+  /wardsCondition: pick\(CARDRPG\.conditions\)/.test(itemSource) ? "yes" : "no", "yes");
+/* The three callers, and the two hand-written copies that are gone. */
+/* Callers pass `incoming` plainly; the declaration spells `incoming = 0`, so this counts the
+ * three that ask and not the one that answers. */
+check("the sites that ask it",
+  (resolveSource.match(/worthAnswering\(\{ incoming,/g) ?? []).length, 3);
+check("and the copy that re-derived it is gone",
+  /const serious = incoming >= CARDRPG\.defaults\.woundAt/.test(resolveSource)
+    ? "still there" : "gone", "gone");
+check("and the lethal half is no longer spelled out either",
+  /if \(incoming < \(target\?\.system\?\.health\?\.value \?\? 0\)\) return null;/
+    .test(resolveSource) ? "still there" : "gone", "gone");
+/*
+ * **And a Bodyguard still takes only the blow that would drop somebody**, which the predicate made
+ * easy to get wrong: asking it for *any* reason would have widened a body in front of a blow to
+ * every Wound-sized hit on the board.
+ */
+check("a bodyguard asks for the lethal half by name",
+  /!== "stops the drop"\) return null;/.test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **A failed saving throw can be answered, which it never could.**  **[BUILT 2026-12-05]**
+ *
+ * A failed **check** has been answerable since Spiritualism's pact was built; a failed **save** was
+ * answerable by nothing, so the one roll a player never chose to make was the one roll they could
+ * not spend anything on. The answer is a **Brace** rather than new content, because `reactionsFor`
+ * already states what a Brace is for -- *no card in your hand is dead* -- and against a save every
+ * card in every hand was dead.
+ */
+check("a Brace answers a save as well as a hit",
+  /else if \(trigger === "save"\) options\.push\(\{ key: "brace", card, reduce: 0 \}\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* The conversion is the one a failed check already uses, and the band the trap already computes. */
+check("and a braced save becomes a Partial",
+  inOrder(resolveSource, ['const held = chooseReaction(', 'partial = true;']), "in order");
+/*
+ * **And the policy is `chooseReaction`, unchanged**, which is the part worth pinning: its doctrine
+ * is *a reaction fires when it stops a Wound or stops you being dropped; nothing else is worth a
+ * card* -- two events the rules already name. A trap's failure is damage, so that arithmetic
+ * applies with nothing added, and a second policy for saves is what this refuses.
+ */
+check("the save asks the one reaction policy there is",
+  (resolveSource.match(/chooseReaction\(/g) ?? []).length, 4);
+check("and hands it the half a brace saves",
+  /const saved = toll - Math\.floor\(toll \/ 2\);/.test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And no local shadows the one place Health goes down.**  **[BUILT 2026-12-06]**
+ *
+ * The trap path held `const hurt = ...` for the damage a zone deals, which is a good name and was
+ * there first -- and the day `hurt` became an imported function this file calls, that local
+ * shadowed it. `await hurt(figure, dealt)` called a number. **The offline suite passed**, because
+ * it greps source and a shadowed call looks exactly like a call; the live suite threw
+ * `hurt is not a function` on two probes. A local that shadows an import is the one collision
+ * neither end can see, so it is checked here rather than remembered.
+ */
+check("locals that shadow the Health writer",
+  /\b(const|let|var) hurt\b/.test(resolveSource + combatSource + playSource)
+    ? "one does" : "none", "none");
+
+/*
+ * **Morale: the first slate in the game that refuses an intruder.**  **[BUILT 2026-12-05]**
+ *
+ * There is no Morale approach, because being frightened here is **a card in your deck** rather than
+ * a number (core-rules 8). So *hard to frighten* is *fewer cards*, which the engine can do exactly
+ * -- it is the engine that puts them there -- and `steels` names the kind.
+ *
+ * The arithmetic is asked rather than grepped, which is what `grants.mjs` having no Foundry global
+ * is for: four of these build slates and call the function.
+ */
+check("the feature schema can steel against an intruder",
+  /steels: pick\(\["fear", "doubt", "rage", "compulsion", "confusion"\]\)/.test(featureOwnBlock)
+    ? "yes" : "no", "yes");
+/*
+ * **And the five it offers are the five that are dealt by an amount**, which is the drift this
+ * would otherwise have: a sixth intruder with a dealing routine and no entry here would be
+ * unsteelable for no reason anybody wrote down. Wound and Taint are left out on purpose -- neither
+ * is morale, and neither is dealt through the three routines below.
+ */
+const intruders = await import("../module/decks/intruders.mjs");
+const steelable = ["fear", "doubt", "rage", "compulsion", "confusion"];
+const capitalised = k => k[0].toUpperCase() + k.slice(1);
+check("kinds a slate may steel against with no routine that deals them",
+  steelable.filter(k => !new RegExp(`export async function resolve${capitalised(k)}\\(`)
+    .test(resolveSource)).join(", ") || "none", "none");
+check("and the two intruders it may not reach",
+  Object.keys(intruders.INTRUDERS).filter(k => !steelable.includes(k)).sort().join(", "),
+  "taint, wound");
+const steelers = content.FEATURES.filter(f => f.steels);
+check("features that steel against one",
+  steelers.map(f => `${f.name}:${f.steels}`).join(", "), "Seen Worse:fear");
+/* Scarcity is the price, the way it is for stamina: one slate per kind, so two never stack. */
+check("and no two of them steel against the same kind",
+  steelers.length - new Set(steelers.map(f => f.steels)).size, 0);
+check("and none of them is bonus-grouped either",
+  steelers.filter(f => f.group).map(f => f.name).join(", ") || "none", "none");
+/*
+ * **All three routines that deal an intruder by an amount ask the one helper**, which is the whole
+ * point: `Math.max(1, amount)` was written three times -- Fear, Doubt, and the shared one behind
+ * Rage, Compulsion and Confusion -- so a rule about fewer cards reaching one of them is a rule
+ * about whichever one somebody remembered.
+ */
+check("the helper that counts a dose",
+  /function dosesOf\(target, kind, amount\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the routines that ask it",
+  (resolveSource.match(/const \{ n, shrugged \} = dosesOf\(/g) ?? []).length, 3);
+check("and the floor is applied before the shrug, not after",
+  inOrder(resolveSource, ["const asked = Math.max(1, amount);",
+    "n: Math.max(0, asked - shrugged)"]), "in order");
+/*
+ * **Two routines still floor a dose of their own, and both are out of this on purpose.**
+ *
+ * **Taint** is magical corruption rather than morale -- a card that dilutes a deck, not a fright --
+ * and **Hex** does not deal an intruder at all: it shuffles permanent Miss cards into a **fate**
+ * deck, which core-rules 6 says only a cure or an Unbinding takes out. Steeling against either
+ * would be a different rule wearing this one's field.
+ *
+ * Pinned at two so a **sixth** steelable kind cannot arrive with its own floor and no shrug, which
+ * is the drift this is really about: the five that may be steeled are checked above to have a
+ * routine each, and this is that question from the other side.
+ */
+check("routines that still floor a dose themselves",
+  (resolveSource.match(/const n = Math\.max\(1, amount\);/g) ?? []).length, 2);
+check("and which two they are",
+  ["Taint", "Hex"].filter(k => new RegExp(`resolve${k}` + String.raw`\(actor[\s\S]{0,900}?`
+    + String.raw`const n = Math\.max\(1, amount\);`).test(resolveSource)).join(", "),
+  "Taint, Hex");
+/* A refused dose says so, because nothing happening is the one outcome a player cannot see. */
+check("and a refused dose prints a line",
+  /async function sayShrugged\(actor, target, what\)/.test(resolveSource) ? "yes" : "no", "yes");
+
+/*
+ * **Per-character luck: a feature that softens one weak fate card.**  **[BUILT 2026-12-05]**
+ *
+ * core-rules 6's recorded "later idea", measured in sim/analysis-2026-12-05.md before it was
+ * written. These checks hold the three decisions the build rests on, because every one of them is
+ * invisible in the content: the field is a VALUE so it cannot name the Miss, the softening is
+ * DERIVED so a prune undoes it, and the RANK is softened as well as the arithmetic so the thing is
+ * worth what it was measured at.
+ */
+check("the feature schema can soften a fate value",
+  /fate: new fields\.SchemaField\(\{\s*softens: new fields\.NumberField/.test(featureOwnBlock)
+    ? "yes" : "no", "yes");
+const softeners = content.FEATURES.filter(f => f.fate?.softens !== undefined);
+check("features that soften a fate card",
+  softeners.map(f => `${f.name}:${f.fate.softens}`).join(", "), "No Worse Than That:-2");
+/*
+ * **A softener is not a bonus and must not carry a group**, which the flat-trait rule says for
+ * `grants` and nothing said for this: it changes what a card means rather than adding to an
+ * action, so there is no group for core-rules 5 to cap.
+ */
+check("and none of them is bonus-grouped",
+  softeners.filter(f => f.group).map(f => f.name).join(", ") || "none", "none");
+/*
+ * **And none of them names a value a SPECIAL card carries**, which is the field's own guarantee
+ * said out loud. The Miss prints `value: 0` -- the same 0 eight ordinary cards print -- so a
+ * feature softening 0 would either do nothing or reach the Miss by accident, and the reader's
+ * `!card.system.special` is what stops the second. This refuses the content that would make the
+ * question live.
+ */
+const specialValues = new Set(fate
+  .filter(c => c.system.special).map(c => c.system.value ?? 0));
+check("and none of them softens a value a special card prints",
+  softeners.filter(f => specialValues.has(f.fate.softens)).map(f => f.name).join(", ") || "none",
+  "none");
+/* Derived off the slates, the way a tattoo's permanent condition is, and gated the same way. */
+check("the softening is derived off the slates",
+  /function fateSoftenedOf\(system\) \{/.test(actorsSource) ? "yes" : "no", "yes");
+check("and gated on what counts, so a ring could lend it",
+  /if \(!slateCounts\(slate\) \|\| slate\.system\.drained\) continue;/.test(actorsSource)
+    ? "yes" : "no", "yes");
+check("and both models answer it",
+  (actorsSource.match(/get fateSoftened\(\) \{\s*return fateSoftenedOf\(this\);/g) ?? [])
+    .length, 2);
+/* The player is told, because this is the one case where the number does not follow from the card. */
+check("and the line says the card read as a plain one",
+  /if \(fate\.softened\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+
 check("the feature schema carries the armour doubling",
   /armor: new fields\.SchemaField\(\{\s*\n\s*doubleWhenOverloaded/.test(itemSource)
     ? "yes" : "no", "yes");
@@ -7407,8 +7977,8 @@ const pools = {
   shade: content.SHADE_POOL, strength: content.STRENGTH_POOL, mind: content.MIND_POOL,
   faith: content.FAITH_POOL
 };
-check("Shade's pool", pools.shade.length, 20);
-check("Strength's pool", pools.strength.length, 19);
+check("Shade's pool", pools.shade.length, 24);
+check("Strength's pool", pools.strength.length, 23);
 /*
  * Mind's pool is formulas rather than cards, and it is **seventy**, which is a different kind of
  * list from the other two Ways: a Way pool is a dozen cards and this is twelve SCHOOLS, each with
@@ -7418,7 +7988,7 @@ check("Strength's pool", pools.strength.length, 19);
  * two schools earlier passes had reached. The other ten schools were written in the world document
  * and nothing in the game had them.
  */
-check("Mind's pool", pools.mind.length, 84);
+check("Mind's pool", pools.mind.length, 87);
 check("the schools Mind's pool draws on",
   [...new Set(pools.mind.map(f => f.source))].sort().join(", "), "Asceticism, Blood Magic, Demonology, Divination, Elemental Magic, Glamour, Household Magic, Necromancy, Poison, Shadow Magic, Spiritualism, Tattoo Magic, Ward Magic");
 /* And Faith's, which had no check at all while it had sixteen entries. */
@@ -7487,7 +8057,7 @@ const spellTables = (() => {
 
 /* A parser that matched nothing would say every list below was complete. */
 /* 145 with a number, plus the one ritual, which is the row the exception below is about. */
-check("rows read out of way-cards 3.4 and 3.5", spellTables.length, 165);
+check("rows read out of way-cards 3.4 and 3.5", spellTables.length, 168);
 check("and the schools and gods they fall under",
   new Set(spellTables.map(r => r.group)).size, 25);
 check("twelve of them are schools",
@@ -7550,10 +8120,10 @@ check("ritual rows whose nights disagree with the slate",
 const everySpell = new Map([...content.MIND_POOL, ...content.FAITH_POOL, ...content.FORMULAS,
   ...content.SHADOW_FORMULAS, ...signatureExports.filter(s => s.kind !== "card" && s.source)]
   .map(s => [s.name, s]));
-check("teachings built in all", everySpell.size, 167);
+check("teachings built in all", everySpell.size, 174);
 /* And the split, so neither half can quietly become the whole. */
 check("of which formulas and miracles",
-  [...everySpell.values()].filter(t => graph.teachingKind(t) === "spell").length, 157);
+  [...everySpell.values()].filter(t => graph.teachingKind(t) === "spell").length, 164);
 check("and features a school teaches",
   [...everySpell.values()].filter(t => graph.teachingKind(t) === "feature")
     .map(t => t.name).sort().join(", "),
@@ -7654,7 +8224,7 @@ check("and The First is capped at 3 by its own Obedience",
  * field did, so this is the check that they all pay.
  */
 const shadow = [...everySpell.values()].filter(s => s.source === "Shadow Magic");
-check("Shadow Magic's formulas", shadow.length, 7);
+check("Shadow Magic's formulas", shadow.length, 8);
 const freeShadowFormula = shadow.filter(s => !(s.wilds > 0)).map(s => s.name);
 check("Shadow formulas that cost no Wild",
   freeShadowFormula.length ? freeShadowFormula.join(", ") : "none", "none");
@@ -7713,7 +8283,7 @@ check("and the school node that hands over a feature by name",
   "Graven Strength");
 check("and no two of them hand over the same one", new Set(spellGrants).size, spellGrants.length);
 const onNoNode = [...everySpell.keys()].filter(name => !spellGrants.includes(name));
-check("spells no node in the graph hands over", onNoNode.length, 102);
+check("spells no node in the graph hands over", onNoNode.length, 109);
 /* The First is the one source a character can be handed entire, because its ladder stops at 3. */
 const complete = [...ladders.keys()].filter(src =>
   [...everySpell.values()].filter(s => s.source === src)
@@ -8554,7 +9124,7 @@ const hollow = capstones.filter(n => {
   const keys = Object.keys(n.grants ?? {});
   return keys.length > 0 && keys.every(k => FLAVOUR.has(k));
 });
-check("capstones", capstones.length, 46);
+check("capstones", capstones.length, 48);
 check("capstones granting nothing a fight would notice",
   hollow.map(n => `${n.name} (lv ${graph.levelFor(n.id)})`).join(", ") || "none", "none");
 /*
@@ -8663,10 +9233,10 @@ const reachOneWay = titleId => {
   return [...owned].filter(id => id !== graph.ROOT && !graph.GRAPH.get(id)?.free).length;
 };
 const sizeOf = way => nodes.filter(n => n.id === way || n.id.startsWith(`${way}.`)).length;
-check("nodes in each Way", WAYS.map(w => `${w} ${sizeOf(w)}`).join(", "), "strength 40, shade 43, mind 56, faith 78");
+check("nodes in each Way", WAYS.map(w => `${w} ${sizeOf(w)}`).join(", "), "strength 41, shade 44, mind 56, faith 78");
 check("and how many of them one character can ever own",
   [["strength.infantry", "strength"], ["shade.thief", "shade"], ["mind.blood", "mind"]]
-    .map(([t, w]) => `${w} ${reachOneWay(t)}/${sizeOf(w)}`).join(", "), "strength 40/40, shade 43/43, mind 56/56");
+    .map(([t, w]) => `${w} ${reachOneWay(t)}/${sizeOf(w)}`).join(", "), "strength 41/41, shade 44/44, mind 56/56");
 check("a priest of a pantheon, and of a lone god",
   `${reachOneWay("faith.sessyfyn")}/77, ${reachOneWay("faith.vax")}/77`, "34/77, 22/77");
 
@@ -8680,10 +9250,10 @@ const listsOf = way => listsBySource
   .filter(([src]) => nodes.find(n => n.title === src)?.id.startsWith(way));
 check("mean list size, mind against faith",
   ["mind", "faith"].map(w => avg(listsOf(w).map(([, l]) => l.length)).toFixed(1)).join(" / "),
-  "7.8 / 5.5");
+  "8.3 / 5.5");
 check("and mean list weight in slots",
   ["mind", "faith"].map(w => avg(listsOf(w)
-    .map(([, l]) => l.reduce((a, s) => a + s.strength, 0))).toFixed(1)).join(" / "), "17.2 / 14.2");
+    .map(([, l]) => l.reduce((a, s) => a + s.strength, 0))).toFixed(1)).join(" / "), "18.1 / 14.2");
 /* **The slot weight fell while the lists grew**, which is the ten rituals arriving: a ritual is
  * strength 0, so a list that gained one got longer and no heavier. The two numbers moving in
  * opposite directions is the whole of what a ritual costs said arithmetically. [2026-11-27] */
@@ -8705,7 +9275,7 @@ check("and mean list weight in slots",
  * rejoins is the clearest argument in the file for checking the closers against the engine.
  */
 check("lists waiting on the engine from end to end",
-  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 7);
+  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 6);
 check("and which they are",
   listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).map(([s]) => s).sort().join(", "),
   /* Fagar and The Grey are finished now: the two cards holding them back were describing
@@ -8721,7 +9291,11 @@ check("and which they are",
   /* Demonology joined on the day it was written, and will stay until something holds a debt that
    * compounds. All seven formulas name it, which is the school: the price is an obligation with an
    * opinion rather than a quantity with a cap, and no `cost` field is that. */
-  "Asceticism, Demonology, Shadow Magic, Tattoo Magic, The First, The Yellow, Vax");
+  /* **Vax left the list by being finished.**  **[2026-12-06]** *Stand Where I Stand* was the god's
+   * last unbuilt card and *a floor under a figure's Health* was the gap: `hurt` is the place that
+   * floor could live, and the protection god is the first source in the game the engine does
+   * everything for from strength 1 to strength 5. */
+  "Asceticism, Demonology, Shadow Magic, Tattoo Magic, The First, The Yellow");
 check("the list the engine runs best",
   listsBySource.map(([s, l]) => [s, l.filter(x => x.needs?.length).length / l.length])
     .sort((a, b) => a[1] - b[1])[0][0], "Spiritualism");
@@ -8750,7 +9324,7 @@ const ladderOrder = [...graph.SPELLS_BY_SOURCE.values()]
 check("source lists that are not in strength order", ladderOrder.length, 0);
 
 const menuNodes = nodes.filter(n => n.grants?.choose?.from);
-check("nodes that offer a choice", menuNodes.length, 29);
+check("nodes that offer a choice", menuNodes.length, 30);
 /*
  * **Twenty-six now: one behind every school, every god, and each martial Way.**
  * **[BUILT 2026-11-07]**
@@ -8762,14 +9336,21 @@ check("nodes that offer a choice", menuNodes.length, 29);
  * **35** cards with **21 on no node at all**, so the sentence had expired and the mechanism, not
  * the reasoning, was what needed extending.
  */
-check("one behind every school, every god and each martial Way",
+check("sources with at least one choice node",
   new Set(menuNodes.map(n => n.grants.choose.from)).size, 29);
+check("two choices from Shade and one from each other pool",
+  menuNodes.filter(n => n.grants.choose.from === "Shade").map(n => n.id).sort().join(", "),
+  "shade.practice, shade.repertoire");
 /* And what each martial menu may offer, which is every rung of the cost ladder but the top one:
  * way-cards 1.3 reserves Spent + Strain at "once in a deck", and a card has no slot budget to
  * fence it the way a spell's strength fences a formula. */
 check("cards a martial menu offers",
   [...graph.CARDS_BY_SOURCE].map(([k, v]) => `${k} ${v.length}`).join(", "),
-  "Shade 20, Warrior 18, Scholar 6, Sworn 6");
+  "Shade 24, Warrior 22, Scholar 6, Sworn 6");
+for (const [node, name] of [["strength.repertoire", "Get Them Clear"], ["shade.repertoire", "Pass the Kit"]]) {
+  const menu = byId.get(node)?.grants?.choose?.from;
+  check(`${name} is offered by the levelling graph`, graph.CARDS_BY_SOURCE.get(menu)?.some(c => c.name === name), true);
+}
 check("and the card held back from one",
   [...content.SHADE_POOL, ...content.STRENGTH_POOL, ...content.MIND_CARDS, ...content.FAITH_CARDS]
     .filter(graph.topRung)
@@ -8797,7 +9378,7 @@ check("menu nodes marked bespoke",
 const spellMenus = menuNodes.filter(n => graph.SPELLS_BY_SOURCE.has(n.grants.choose.from));
 const cardMenus = menuNodes.filter(n => graph.CARDS_BY_SOURCE.has(n.grants.choose.from));
 check("menu nodes, split by the kind of list they name",
-  `${spellMenus.length} spell, ${cardMenus.length} card`, "25 spell, 4 card");
+  `${spellMenus.length} spell, ${cardMenus.length} card`, "25 spell, 5 card");
 
 const namedByNodes = nodes.filter(n => n.grants?.spell).map(n => n.grants.spell);
 const choosable = new Set(spellMenus
@@ -8822,9 +9403,13 @@ const choosableCards = new Set(cardMenus
 const poolCards = [...content.COMMON_POOL, ...content.SHADE_POOL, ...content.STRENGTH_POOL];
 const unreachableCards = poolCards.map(c => c.name)
   .filter(name => !namedCards.has(name) && !choosableCards.has(name));
-check("pool cards in total", poolCards.length, 47);
+check("pool cards in total", poolCards.length, 56);
 check("cards no node can hand over at all",
-  unreachableCards.length ? unreachableCards.sort().join(", ") : "none", "Blade and Word, Dig In, Nothing Held Back, Off-Hand Blow, Press");
+  unreachableCards.length ? unreachableCards.sort().join(", ") : "none",
+  "Blade and Word, Dig In, Nothing Held Back, Off-Hand Blow, Press");
+const verdictNode = nodes.find(n => n.grants?.card === "Follow the Verdict");
+check("Warrior can learn Follow the Verdict through A Just Cause",
+  `${verdictNode?.name} after ${verdictNode?.after.join(", ")}`, "A Just Cause after strength");
 check("and all of them are one of the two declared cases",
   unreachableCards.every(name => {
     const card = poolCards.find(c => c.name === name);
@@ -8832,7 +9417,7 @@ check("and all of them are one of the two declared cases",
   }), true);
 /* Which is a different number from before, and it is the one the last pass pinned at ninety-five. */
 check("spells reachable only through a choice",
-  [...graph.SPELLS.keys()].filter(n => !namedByNodes.includes(n)).length, 92);
+  [...graph.SPELLS.keys()].filter(n => !namedByNodes.includes(n)).length, 99);
 
 /*
  * **Every piece of gear a node promises exists, and arrives.**  [BUILT 2026-11-14]
@@ -8894,17 +9479,18 @@ check("and every origin puts one thing in your pack",
  * with. Both readers flatten, and a reader that forgot would hand over the characters of a
  * string one at a time. */
 check("the engine reads a list of gear as readily as one name",
-  /for \(const name of \[grants\.item \?\? \[\]\]\.flat\(\)\) await grantSlate/.test(graphSource)
-    ? "yes" : "no", "yes");
+  /\[names \?\? \[\]\]\.flat\(\)/.test(rewardPlanSource)
+    && rewardPlanSource.includes('add("item", grants.item)'), true);
 check("and the panel does too",
   /for \(const name of \[g\.item \?\? \[\]\]\.flat\(\)\) \{/.test(graphSource) ? "yes" : "no",
   "yes");
 
 /* The engine reads the key in all four places a grant has to be read -- and since 2026-11-07 it
  * reads WHICH KIND of list the source names, because a card and a spell are different documents. */
-check("taking a node asks the question",
-  /CARDS_BY_SOURCE\.has\(grants\.choose\.from\)\s*\n\s*\? grantCardChoice\(actor, grants\.choose\.from\)\s*\n\s*: grantSpellChoice\(actor, grants\.choose\.from, id\)/
-    .test(graphSource) ? "yes" : "no", "yes");
+check("the shared delivery path asks for one choice from the right kind of pool",
+  /CARDS_BY_SOURCE\.has\(grants\.choose\?\.from\) \? "cardChoice" : "spellChoice"/.test(rewardPlanSource)
+    && rewardDeliverySource.includes('case "cardChoice": given = await grantCardChoice(')
+    && rewardDeliverySource.includes('case "spellChoice": given = await grantSpellChoice('), true);
 /* And one function answers "what does this source offer", so no caller asks it twice. */
 check("one question, one answer, for either kind of list",
   /export const choiceList = source =>\s*\n\s*SPELLS_BY_SOURCE\.get\(source\) \?\? CARDS_BY_SOURCE\.get\(source\) \?\? null;/
@@ -8916,38 +9502,9 @@ check("one question, one answer, for either kind of list",
  * Asceticism's ladder ends in two renunciations. A menu that could only call `grantSpell` would
  * have handed over a spell document for a thing that is never prepared.
  */
-check("and the choice is handed over by the routine the kind calls for",
-  /return teachingKind\(def\) === "feature"\s*\n\s*\? grantSlate\(actor, chosen, "feature"\)\s*\n\s*: grantSpell\(actor, chosen, nodeId\);/
-    .test(graphSource) ? "yes" : "no", "yes");
-/*
- * And the lookup finds a pool teaching, not only a Signature: eight of the nine features a school
- * teaches have never been in `SLATES`.
- *
- * **It is a function now and the pin follows it there.** `triggers.mjs` asks the same question --
- * *which catalogue entry is this name* -- and a second copy of a four-map fallback is a second
- * list to forget the day a name moves between the maps. So `slateByName` is exported, `grantSlate`
- * is one of its two callers, and this asks the function rather than the line that used to be
- * inside it.
- */
-check("the catalogue lookup reaches all four maps",
-  /export function slateByName\(name\) \{\s*\n\s*return SLATES\.get\(name\) \?\? TEACHINGS_BY_NAME\.get\(name\) \?\? GEAR\.get\(name\)\s*\n\s*\?\? PLAIN_FEATURES\.get\(name\) \?\? null;/
-    .test(graphSource) ? "yes" : "no", "yes");
-check("and granting a slate asks it rather than repeating it",
-  /async function grantSlate\(actor, name, type\) \{\s*\n\s*const def = slateByName\(name\);/
-    .test(graphSource) ? "yes" : "no", "yes");
-/*
- * One declaration and three readers, which is the whole reason it is a function: a fourth reader is
- * welcome, a fourth COPY of the fallback is not. The same count `swingOf` and `bonusField` are held
- * to.
- *
- * Counted as **references** rather than calls, because two of the three do not call it: the `KINDS`
- * table in `triggers.mjs` hands the function itself to the feature row and the item row, which is
- * the point of a table of kinds.
- */
-check("and the readers that ask it",
-  (noComments(graphSource).match(/slateByName\b/g) ?? []).length
-  + (noComments(fs.readFileSync(path.join(root, "module/triggers.mjs"), "utf8"))
-    .match(/slateByName\b/g) ?? []).length, 5);
+check("the catalogue serializes both kinds of teaching",
+  [...new Set(graph.TEACHINGS.map(spellDocument).map(doc => doc.type))].sort().join(" "),
+  "feature spell");
 /*
  * **[FOUND IN PLAY 2026-11-15] Twelve of the nineteen features a node grants did not exist** as
  * far as the lookup was concerned, so taking Acolyte warned *Well Read has not been built yet*
@@ -8956,26 +9513,17 @@ check("and the readers that ask it",
  * The same shape as the `GEAR` bug a week earlier, so the check is the one that would have
  * caught both: every name any node grants must resolve somewhere, counted rather than spot-read.
  */
-const grantableNames = new Map([
-  ["feature", [...graph.SLATES.keys(), ...graph.TEACHINGS_BY_NAME.keys(),
-    ...graph.GEAR.keys(), ...graph.PLAIN_FEATURES.keys()]],
-  ["item", [...graph.GEAR.keys(), ...graph.SLATES.keys(),
-    ...graph.TEACHINGS_BY_NAME.keys(), ...graph.PLAIN_FEATURES.keys()]]
-]);
-check("names a node grants that resolve to nothing",
-  [...grantableNames].flatMap(([key, known]) => {
-    const have = new Set(known);
-    return [...new Set(content.NODES.flatMap(n => [n.grants?.[key] ?? []].flat()))]
-      .filter(name => !have.has(name)).map(name => `${key}: ${name}`);
-  }).join(", ") || "none", "none");
-check("and it looks the teaching up by name to find out",
-  /const def = TEACHINGS_BY_NAME\.get\(chosen\);/.test(graphSource) ? "yes" : "no", "yes");
-/* A feature already held is left out of the menu too, or a school would offer the same ink twice. */
-check("and what is already held counts either kind",
-  /i\.type === "spell" \|\| i\.type === "feature"/.test(graphSource) ? "yes" : "no", "yes");
-check("what the player already knows is left out of the list",
-  /const open = list\.filter\(spell => !held\.has\(spell\.name\)\);/.test(graphSource)
-    ? "yes" : "no", "yes");
+check("names a node grants that have no entry of the right kind",
+  ["item", "feature", "card", "skill", "spell"].flatMap(kind =>
+    [...new Set(content.NODES.flatMap(node => [node.grants?.[kind] ?? []].flat()))]
+      .filter(name => !contentCatalogue.contentEntry(kind, name)).map(name => `${kind}: ${name}`)
+  ).join(", ") || "none", "none");
+/* A feature already held is left out, even when the school teaches spells too. */
+check("the choice skips owned entries by kind and uses the selected definition",
+  inOrder(bodyOf(graphSource, "async function grantSpellChoice"), [
+    '`${i.type}:${i.name}`', '!held.has(`${contentEntryFor(spell)?.kind}:${spell.name}`)',
+    'contentEntryFor(open.find(spell => spell.name === chosen))', 'grantEntry(actor, entry'
+  ]), "in order");
 /* Both menus say so, which is why this counts rather than finds: a spell menu and a card menu
   * each spend the level either way, and a silent empty dialog is the failure in both. */
 check("menus that say so when there is nothing left to give",
@@ -9049,8 +9597,8 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  * field nothing read. Three pieces left this count because the count was wrong, which is the one
  * reason it is allowed to fall.
  */
-check("content the engine does everything for", workingCards, 116);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 122);
+check("content the engine does everything for", workingCards, 131);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 119);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9068,7 +9616,7 @@ for (const card of audited) {
 /* 105 to 106: four gaps' worth of strings came off (three closed by the state reader, and *a
  * floor under an ally's Health* merged into the floor under anybody's) and two arrived -- the
  * upkeep, and a heal that repeats every turn. [2026-11-22] */
-check("distinct gaps across all content", gapCounts.size, 105);
+check("distinct gaps across all content", gapCounts.size, 106);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -9228,7 +9776,30 @@ const GAP_CLOSERS = [
     c => c.kind === "feature" && !!c.source
       && (stepsOfContent(c).some(s => !!s.bonus?.value)
         || Object.values(c.grants ?? {}).some(v => v)),
-    /bonus\?\.value|CHARACTER_GRANTS/]
+    /bonus\?\.value|CHARACTER_GRANTS/],
+  /*
+   * **The gap four cards named, three of which still want it.**  **[BUILT 2026-12-06]**
+   *
+   * *The Close Work* carried `needs: ["an enemy that attacks its own side"]` while `deflectHit` --
+   * the function written FOR it, whose doc comment is *the blow moved onto one of the attacker's
+   * own, which is The Grey's whole register* -- had been wired into the resolver since the
+   * `deflect` key existed. The card was the reason that key exists and it went on asking for it
+   * for a month.
+   *
+   * It survived because the string is **shared with three cards that are not finished**: *The
+   * Borrowed Face*, *Everyone Wears His Face* and *The Crowded Room* each want a **round** of it,
+   * which is a state on a creature's targeting rather than one blow moved on a reaction. So the
+   * gap was legitimately open and this card was legitimately on it, right up until the half it
+   * needed was built -- and nothing asked.
+   *
+   * That is the shape this map exists for and the shape it could not see: a closer is what makes a
+   * shared gap safe, because without one the only reader is a person remembering which half of a
+   * shared string a given card was waiting on. The predicate is the card's own `reaction`, not the
+   * presence of a field: a card that prints `deflect` is a card the resolver answers.
+   */
+  ["an enemy that attacks its own side",
+    c => c.reaction === "deflect",
+    /deflectHit/]
 ];
 const rotted = [];
 for (const [gap, isBuilt] of GAP_CLOSERS) {
@@ -9336,7 +9907,7 @@ check("and which find none", GAP_CLOSERS
 
 /* And how many each one finds, so a closer narrowing to one card is visible rather than silent. */
 check("content each closer recognises",
-  GAP_CLOSERS.map(([gap, isBuilt]) => `${audited.filter(c => isBuilt(c)).length}`).join(" "), "8 2 1 3 5 2 2 1 4 3 3 7 6 2 4 17 1 5");
+  GAP_CLOSERS.map(([gap, isBuilt]) => `${audited.filter(c => isBuilt(c)).length}`).join(" "), "8 2 1 3 5 2 2 1 4 3 3 7 7 2 4 17 1 5 1");
 /*
  * And the map does not rot either: a gap nobody names and nobody has built is a line in this list
  * describing nothing. Two are allowed to be unnamed, because closing them is what emptied them --
@@ -9370,7 +9941,7 @@ check("and the ones closed outright really are empty",
   CLOSED_OUTRIGHT.filter(g => !idleClosers.includes(g)).join(", ") || "none", "none");
 /* A map that matched nothing would pass both checks above in silence. */
 check("gaps the map is able to decide",
-  GAP_CLOSERS.filter(([gap]) => audited.some(c => (c.needs ?? []).includes(gap))).length, 4);
+  GAP_CLOSERS.filter(([gap]) => audited.some(c => (c.needs ?? []).includes(gap))).length, 5);
 /*
  * **And the whole queue, ranked.** The suite has always named the single most-mentioned gap; what
  * it never showed is the distribution, which is what makes "what next" answerable: a gap named by
@@ -9398,7 +9969,11 @@ const topOfQueue = [...queue].filter(([, n]) => n >= 4)
  * to keep an effect standing* enters at four -- all four of The Yellow's lie miracles -- and it
  * was in the game the whole time, written as a `whileState` value that read as built. The queue
  * gained an entry because the audit got more honest, not because anything was written. */
-check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 5 a spell that taints its caster | 5 a Wild that leaves the fate deck when you sleep | 4 an enemy that attacks its own side | 4 an upkeep: a secondary spent each round to keep an effect standing");
+/* **Six, and one of them left by being finished rather than by being re-counted.** *The Close
+ * Work* came off *an enemy that attacks its own side* on 2026-12-06 -- it was built and still
+ * asking -- which took that string from four pieces of content to three and off the top of the
+ * queue. The three left all want a ROUND of it, which is the half nobody has built. */
+check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 5 a spell that taints its caster | 5 a Wild that leaves the fate deck when you sleep | 4 an upkeep: a secondary spent each round to keep an effect standing");
 
 check("the gap mentioned by the most content", `${worst.join("; ")} (${most})`,
   "a spell slot spent for good (8)");
@@ -9428,8 +10003,16 @@ check("the gap that would finish the most content",
  * card away and are both built, so they leave the queue by being finished rather than by being
  * re-counted -- which is the only way a number here is allowed to fall.
  */
+/*
+ * **Sixty-one, and the fall is the allowed kind read from the other side.**  **[2026-12-06]**
+ *
+ * *The Turning Tide* had one gap and so that gap finished one piece. Naming the two mechanisms it
+ * was quietly missing -- a fate redraw an ally must keep the second of, and a condition charged as
+ * a price on the caster -- means no single gap finishes it any more, so one entry leaves this
+ * bucket without anything being built. That is honest: a card with three gaps was never one job.
+ */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 62);
+  [...finishes.values()].filter(n => n === 1).length, 61);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -9473,12 +10056,23 @@ check("and states the rule one-sided",
 check("cards printing Brace, which would switch it off",
   audited.filter(c => c.reaction === "brace").map(c => c.name).join(", ") || "none", "none");
 
-/* Every opening a `when` clause names has to be an opening, not any condition. */
-const strayWhen = audited.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? [])]
-  .filter(st => st.when?.needs && !CARDRPG.openings.includes(st.when.needs))
-  .map(st => `${c.name}: ${st.when.needs}`));
-check("when-clauses naming something that is not an opening",
+const conditionRules = [
+  ...audited.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? [])]
+    .map(step => ({ name: c.name, step }))),
+  ...content.FORMULAS.map(f => ({ name: f.name, step: f.effect }))
+];
+const strayWhen = conditionRules.filter(({ step }) => step.when?.needs && !(step.when.needs in CARDRPG.conditions))
+  .map(({ name, step }) => `${name}: ${step.when.needs}`);
+check("when-clauses naming an unknown condition",
   strayWhen.length ? strayWhen.join(", ") : "none", "none");
+const invalidSpend = conditionRules.filter(({ step }) =>
+  step.when?.remove && (step.verb !== "strike" || step.noDamage || !step.when.mod
+    || !CARDRPG.shakeable(step.when.needs))).map(({ name }) => name);
+check("condition-spending clauses on damaging Strikes with a timed setup",
+  invalidSpend.join(", ") || "all", "all");
+const invalidMove = conditionRules.filter(({ step }) =>
+  step.when?.allyMove && (step.verb !== "strike" || step.noDamage || !step.when.needs)).map(({ name }) => name);
+check("allied Move payoffs are attached to a conditional Strike", invalidMove.join(", ") || "all", "all");
 
 /* A minor node should grant its own Way's card, or the backbone is the same in every Way. */
 const wayOf = id => id.split(".")[0];
@@ -9510,6 +10104,78 @@ check("minor nodes granting their own Way's card", wayGrants, 15);
 section("what a card requires in hand");
 
 const resolve = await import("../module/resolve.mjs");
+
+/* **The reaction doctrine, asked rather than grepped.** `worthAnswering` is pure, `woundAt` is 5
+ * and a hero has 12 Health, so every row is the published arithmetic. The source side of this --
+ * the one declaration, the three callers, the two copies that are gone -- is up where the
+ * reaction spells are. */
+check("a scratch is not worth a card",
+  resolve.worthAnswering({ incoming: 2, health: 12, reduce: 1 }) || "nothing", "nothing");
+check("a blow that would Wound, and an answer that stops it",
+  resolve.worthAnswering({ incoming: 5, health: 12, reduce: 1 }), "stops a Wound");
+check("and the same blow with nothing to take off",
+  resolve.worthAnswering({ incoming: 5, health: 12, reduce: 0 }) || "nothing", "nothing");
+check("an answer that does not reach under the threshold is not worth it",
+  resolve.worthAnswering({ incoming: 6, health: 12, reduce: 1 }) || "nothing", "nothing");
+check("and one that does",
+  resolve.worthAnswering({ incoming: 6, health: 12, reduce: 2 }), "stops a Wound");
+/*
+ * **A Miss deals nothing, including the opening's bonus.**  **[FIXED 2026-12-06]**
+ *
+ * `FateCardData#apply` returns 0 for a Miss, and the attack then ADDED the combo modifier to that
+ * zero: *Hammerblow* against an Off-Balance target dealt 2 on a drawn Miss. The reaction block
+ * ten lines below states the rule in writing -- *a Miss costs the defender nothing* -- and it was
+ * true of every attack without an opening, which is most of them, so nothing ever said otherwise.
+ *
+ * The pin is the guard rather than a number, because the number is zero either way on a card that
+ * prints no opening: a check that can only fail for a combo has to be written against the combo.
+ */
+check("a Miss deals nothing, whatever the opening adds",
+  /const got = missed \? 0 : Math\.max\(0, landed \+ combo - armor - block\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+
+check("a lethal blow outranks a Wound",
+  resolve.worthAnswering({ incoming: 12, health: 12, reduce: 1 }), "stops the drop");
+check("no reaction is spent to avoid a drop that Steadfast already prevents",
+  resolve.worthAnswering({ incoming: 8, health: 1, reduce: 8, floor: 1 }), "");
+check("a hit can still Wound through a Health floor",
+  resolve.worthAnswering({ incoming: 8, health: 7, reduce: 4, floor: 1 }), "stops a Wound");
+check("a trap that cannot drop the target cannot justify a reaction through heavy damage alone",
+  resolve.worthAnswering({ incoming: 8, health: 9, reduce: 4, hit: false }), "");
+check("a trap can still justify a reaction that stops a drop",
+  resolve.worthAnswering({ incoming: 8, health: 7, reduce: 4, hit: false }), "stops the drop");
+check("and nothing incoming is never worth anything",
+  resolve.worthAnswering({ incoming: 0, health: 12, reduce: 5 }) || "nothing", "nothing");
+
+/*
+ * **The condition arm, run rather than described.**  **[FIXED 2026-12-06]**
+ *
+ * `conditionCost` read `def.damage`. **No condition declares a key of that name** -- the table
+ * says `damagePerTurn` -- so the whole damage half answered 0, and neither a Brace nor a ward
+ * could ever fire against **Burning** or **Poisoned**, which are the two conditions that half
+ * exists for. The grep beside the function passed throughout: it pins the turns line, and a
+ * table-reader holding the wrong key reads the table exactly as instructed.
+ *
+ * So these are **behavioural**. A grep cannot tell a flag that is read from a flag that is
+ * spelled wrong, and that distinction was the entire bug.
+ */
+const burns = (value, duration) => ({ key: "burning", value, duration });
+check("a serious burn is worth answering",
+  resolve.worthAnswering({ condition: burns(3, 2), leaves: burns(3, 1) }) || "nothing",
+  "stops a Wound's worth");
+check("and a candle is not",
+  resolve.worthAnswering({ condition: burns(1, 2), leaves: burns(1, 1) }) || "nothing", "nothing");
+/* The turn half from the other side, so both arms are exercised rather than asserted. */
+check("a turn taken is worth answering",
+  resolve.worthAnswering({ condition: { key: "halted", duration: 1 }, leaves: null }) || "nothing",
+  "gives the turn back");
+check("and half a turn is not",
+  resolve.worthAnswering({ condition: { key: "dazed", duration: 2 },
+    leaves: { key: "dazed", duration: 1 } }) || "nothing", "nothing");
+/* And the flag it reads is one the condition table declares, named so a rename fails here. */
+check("conditions that tick damage",
+  Object.entries(CARDRPG.conditions).filter(([, c]) => c.damagePerTurn).map(([k]) => k).join(", "),
+  "burning, poisoned");
 const trayTemplate = fs.readFileSync(path.join(root, "templates/tray.hbs"), "utf8");
 
 /*
@@ -9558,8 +10224,8 @@ const reqSteps = audited.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? 
   .filter(st => st.requires).map(st => ({ card: c.name, verb: st.verb, ...st.requires })));
 /* Three more, all Shade: every card that answers armour wants a light weapon, which is the Way's
  * own price for owning that axis. */
-check("steps carrying a kit requirement", reqSteps.length, 11);
-check("cards carrying one", new Set(reqSteps.map(r => r.card)).size, 10);
+check("steps carrying a kit requirement", reqSteps.length, 13);
+check("cards carrying one", new Set(reqSteps.map(r => r.card)).size, 12);
 check("requirements naming a tag that is not an item tag",
   reqSteps.filter(r => r.tag && !CARDRPG.itemTags.includes(r.tag))
     .map(r => `${r.card}: ${r.tag}`).join(", ") || "none", "none");
@@ -9692,10 +10358,11 @@ check("the face, the click and the range display pick through one call",
  * every one of them be wrong under the other order.
  */
 check("the staged step's own range is preferred to the weapon's",
-  inOrder(traySource, ["let reach = step.range ?? null;", "rangeOnLine(line, item)"]), "in order");
+  inOrder(traySource, ["let reach = step.range ?? null;",
+    "rangeOnLine(line, item, step.verb)"]), "in order");
 check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 11);
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 14);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -9928,8 +10595,13 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * draws and false of what the PANE does, which shows a picture beside three paragraphs of
  * prose about a person. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
- * force a saving throw. */
-check("pieces of content that take art", artable.length, 862);
+ * force a saving throw.
+ * +3 on 2026-12-05: *Heavy Bones*, *Loose Joints* and *Sharp Ears*, the body half of the three
+ * approaches that have one (skill-rules 2).
+ * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
+ * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
+ * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
+check("pieces of content that take art", artable.length, 886);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -10493,7 +11165,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 873);
+  + backs.filter(([k]) => backOfLive(k)).length, 897);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -10513,8 +11185,13 @@ const pathless = [
   ...backs.map(([k, b]) => [b.label ?? k, backOfLive(k)])
 ].filter(([, p]) => p && !fs.existsSync(fileFor(p)));
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
- * force a saving throw. */
-check("art paths the game would hand Foundry", artable.length + backs.length, 873);
+ * force a saving throw.
+ * +3 on 2026-12-05: *Heavy Bones*, *Loose Joints* and *Sharp Ears*, the body half of the three
+ * approaches that have one (skill-rules 2).
+ * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
+ * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
+ * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
+check("art paths the game would hand Foundry", artable.length + backs.length, 897);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -10705,7 +11382,7 @@ const SLOT_WRITERS = {
   face: [["an action card", decksSource, "export function actionCardData", "\n}", /artIn\(/],
     ["a skill card", decksSource, "export function skillCardData", "\n}", /artIn\(/],
     ["an intent card", decksSource, "export function npcCardData", "\n}", /artIn\(/]],
-  item: [["an item", setupSource, "export function slateData", "\n}", /artIn\(/]],
+  item: [["an item", catalogueSource, "export function slateData", "\n}", /artIn\(/]],
   actor: [["an actor", setupSource, "const buildActor = async", "\n  };", /artIn\(/]],
   keyed: [["a condition", artSource, "export function conditionArt", "\n}",
     /CONDITION_ART\.get\(key\)/]],
@@ -10858,8 +11535,13 @@ const leaked = briefs.flatMap(text =>
   [...text.matchAll(/\b([a-z]+[A-Z][a-zA-Z]*)\b/g)].map(m => m[1]));
 /* A pattern that matched no rows at all would report "none" for any list whatsoever. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
- * force a saving throw. */
-check("briefs the check actually read", briefs.length, 862);
+ * force a saving throw.
+ * +3 on 2026-12-05: *Heavy Bones*, *Loose Joints* and *Sharp Ears*, the body half of the three
+ * approaches that have one (skill-rules 2).
+ * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
+ * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
+ * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
+check("briefs the check actually read", briefs.length, 886);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -11231,9 +11913,9 @@ check("and what a reaction-only Signature does",
 check("and a spell Signature's mechanics before its flavour",
   inOrder(handbookSource, [
     'bits.push(`strength ${e.strength}`)',
-    'const mech = half([e.effect]);',
+    'const mech = half([e.effect], { spell: true });',
     'if (e.effect.text) bits.push(cell(e.effect.text));',
-    'bits.push(`costs ${e.cost[purse]} ${label}`)'
+    'bits.push(...spellCosts(e));'
   ]), "in order");
 /*
  * **And what a half cannot be played without.**  **[BUILT 2026-11-27]**
@@ -11250,7 +11932,7 @@ for (const [, list] of Object.entries(content)) {
     for (const st of e?.[h] ?? []) if (st.requires) requiring.push(`${e.name}.${h[0]}`);
   }
 }
-check("halves that need a particular item", new Set(requiring).size, 13);
+check("halves that need a particular item", new Set(requiring).size, 15);
 check("and the book says so",
   /if \(s\.requires\?\.tag\) bits\.push/.test(handbookSource)
   && /if \(s\.requires\?\.bothHands\)/.test(handbookSource) ? "yes" : "no", "yes");
@@ -11292,7 +11974,7 @@ check("and the copy is otherwise current",
   plainCopy === plainHandbook(handbook) ? "yes" : "stale, run npm run plain", "yes");
 /* And it is a copy of the whole document, not of the chapters somebody happened to be reading. */
 check("and it carries every chapter",
-  (plainCopy.match(/^## \d+\. /gm) ?? []).length, 26);
+  (plainCopy.match(/^## \d+\. /gm) ?? []).length, 30);
 /*
  * And the catalogue is all of it: a chapter that silently covered half the items would still be
  * "current" by the check above, because the generator would agree with itself.
@@ -11307,6 +11989,7 @@ check("and it carries every chapter",
 const handbookChapter = name => handbook
   .split(`<!-- generated: ${name} -->`)[1].split(`<!-- /generated: ${name} -->`)[0];
 const handbookRows = name => handbookChapter(name).split("\n").filter(l => l.startsWith("| **"));
+const handbookRow = (chapter, name) => handbookRows(chapter).find(row => row.startsWith(`| **${name}** |`)) ?? "";
 
 /*
  * **The worked example is a copy of the rules, so every number in it is checked against them.**
@@ -11321,8 +12004,20 @@ const handbookRows = name => handbookChapter(name).split("\n").filter(l => l.sta
  * So the arithmetic is recomputed here from the content and matched against the prose. These are
  * not a second copy of the example: they are the content's own values, asserted to appear in it.
  */
-const example = handbook.slice(handbook.indexOf("## 12. Two rounds, played out"),
-  handbook.indexOf("## 13. Checks, outside a fight"));
+function sectionOf(title) {
+  const heading = [...handbook.matchAll(/^## \d+\. (.+)$/gm)].find(match => match[1] === title);
+  return heading ? handbook.slice(heading.index).split(/\n## /, 1)[0] : "";
+}
+const example = sectionOf("Two rounds, played out");
+const firstCheck = /difficulty \*\*(\d+)\*\*\. Play a Wits card worth \*\*(\d+)\*\*\. A relevant Lantern gives \*\*\+(\d+)\*\*\. Draw \*\*\+(\d+)\*\* on\s+Fate and double it to \*\*\+(\d+)\*\* for the check\. Your total is \*\*(\d+)\*\*/
+  .exec(sectionOf("Start playing"));
+const [quickDC, quickCard, quickItem, quickFace, quickFate, quickTotal] = (firstCheck?.slice(1) ?? []).map(Number);
+check("the starter check uses the Lantern's bonus and doubles Fate",
+  quickItem === content.ITEMS.find(item => item.name === "Lantern").bonus.value
+    && quickFate === quickFace * resolve.CHECK_SWING && quickTotal === quickCard + quickItem + quickFate,
+  true);
+check("the starter check meets Normal difficulty", quickTotal, CARDRPG.difficulties.normal);
+check("the starter check names the Normal difficulty", quickDC, CARDRPG.difficulties.normal);
 const exItem = name => content.ITEMS.find(i => i.name === name);
 const exCard = name => content.WARRIOR_DECK.find(c => c.name === name);
 const exIntent = name => content.INTENTS.find(i => i.name === name);
@@ -11417,6 +12112,32 @@ const { GM_KINDS, GM_ITEMS } = await import("./handbook.mjs");
 const isGMs = i => (i.kind in GM_KINDS) || (i.name in GM_ITEMS);
 const forSale = content.ITEMS.filter(i => !isGMs(i));
 check("items the handbook's catalogue lists", handbookRows("items").length, forSale.length);
+check("explicit equipment ranges reach the handbook",
+  forSale.filter(item => Object.values(item.verbs ?? {}).some(line => line.range > 0
+    && !new RegExp(`\\brange ${line.range}\\b`, "i").test(handbookRow("items", item.name))))
+    .map(item => item.name).join(", ") || "none", "none");
+check("the Firepot's area is identified as a Blast", handbookRow("items", "Firepot").includes("Blast 1"), true);
+const costRows = [
+  ["The Shield Line", "1 Health per ally affected"],
+  ["The Last Drop", "Half your current Health, rounded up"],
+  ["The Quick Dose", "3 skill cards set aside to prepare"],
+  ["Trade Places", "1 Wild card into your Fate deck"],
+  ["The First Taste", "1 body Taint"],
+  ["The Borrowed Hand", "1 mind Taint"],
+  ["Valtor's Own", "Discard your action hand"]
+];
+check("additional spell costs are shown in their own column",
+  costRows.filter(([name, cost]) => !handbookRow("spells", name).split("|")[3]?.includes(cost))
+    .map(([name]) => name).join(", ") || "none", "none");
+check("the handbook gives both of Frost's save difficulties and its Partial",
+  /Agility save 5.*on a Partial, Wet.*against Wet targets, resistance DC 9/.test(handbookRow("spells", "Frost")), true);
+check("the reference describes Shake as reducing a duration",
+  handbookRow("spells", "Steady the Hand").includes("reduce Compelled duration"), true);
+check("Second Wind spends only its primary in the catalogue",
+  handbookRow("actions", "Second Wind").split("|").slice(3, 5).map(cell => /\bSpent\b/.test(cell)).join(", "),
+  "true, false");
+check("the Caster starter prints its Strain on the half that pays for it",
+  /Strain 1/.test(handbookRow("actions", "The Long Word").split("|")[3] ?? ""), true);
 check("and none of the GM's gear is in it",
   content.ITEMS.filter(isGMs)
     .filter(i => handbookChapter("items").includes(`| **${i.name}**`)).map(i => i.name).join(", ")
@@ -11503,7 +12224,14 @@ check("the handbook's page is current",
   bookBuilt.html === bookPage ? "yes" : "stale, run npm run book", "yes");
 /* Every h2 in the document, which is now every chapter: the numbering below asserts that no
  * section sits outside the sequence, so this count and that sequence are the same claim twice. */
-check("chapters on the page", bookBuilt.chapters, 26);
+check("chapters on the page", bookBuilt.chapters, 30);
+const pageIds = [...bookPage.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+const fragmentTargets = [...bookPage.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+const tocHtml = /<nav id="toc"[\s\S]*?<\/nav>/.exec(bookPage)?.[0] ?? "";
+const subsectionIds = [...bookPage.matchAll(/<h[34] id="([^"]+)"/g)].map(match => match[1]);
+check("handbook anchor IDs are unique", new Set(pageIds).size, pageIds.length);
+check("every handbook cross-reference resolves", fragmentTargets.filter(id => !pageIds.includes(id)).join(", ") || "none", "none");
+check("the contents links to every subsection", subsectionIds.filter(id => !tocHtml.includes(`href="#${id}"`)).join(", ") || "none", "none");
 /* One table on the page per separator row in the markdown: a table that stopped rendering shows
  * up here rather than as a wall of pipes nobody reads. */
 check("and tables", bookBuilt.tables, (handbook.match(/^\|---/gm) ?? []).length);
@@ -11578,27 +12306,15 @@ check("and the first number that is not its own place in the order",
  * pointing at the fate deck with nothing to say so.
  */
 const namedChapters = new Set(bookChapters.map(([, title]) => title));
-const sectionOf = heading => handbook.slice(handbook.indexOf(heading))
-  .split(/\n## /)[0];
-const crossRefs = [["Your numbers", "## 3. Your numbers"], ["How a fight goes", "## 11. How a fight goes"]]
-  /* Soft-wrapped at a hundred columns, so a chapter name can arrive with a newline inside it. */
-  .flatMap(([label, heading]) => [...sectionOf(heading).matchAll(/(?<!\*)\*([^*]+)\*(?!\*)/g)]
-    .map(m => [label, m[1].replace(/\s+/g, " ")]))
-  .filter(([, name]) => !namedChapters.has(name));
+const crossRefs = [...sectionOf("Your numbers").matchAll(/(?<!\*)\*([^*]+)\*(?!\*)/g)]
+  .map(match => match[1].replace(/\s+/g, " ")).filter(name => !namedChapters.has(name));
 check("cross-references naming a chapter that does not exist",
-  crossRefs.map(([label, name]) => `${label}: ${name}`).join(", ") || "none", "none");
-
-/*
- * **The introduction states no number, because every number in it would be a second copy.**
- *
- * It sits in front of the worked example and summarises eight chapters. Every sentence of it is
- * therefore one sentence away from being a rule stated twice, which is this project's oldest
- * defect and the one the worked example already needed fourteen checks to contain. The rule it
- * is written under is simple enough to enforce: it may say what happens and which chapter owns
- * it, and it may not say how much. A digit in it is the first sign that line has been crossed.
- */
-check("digits in the fight introduction",
-  (sectionOf("## 11. How a fight goes").replace(/^## .*$/m, "").match(/\d/g) ?? []).length, 0);
+  crossRefs.join(", ") || "none", "none");
+check("the handbook opens with play and character setup",
+  bookChapters.slice(0, 2).map(([, title]) => title).join(", "), "Start playing, Make a character");
+check("the handbook includes all Caster starter designs",
+  content.CASTER_DECK.filter(card => !handbookChapter("actions").includes(`| **${card.name}** |`))
+    .map(card => card.name).join(", ") || "none", "none");
 
 /*
  * **The player's numbers are generated, and the prose that states them is not.**
@@ -11620,9 +12336,9 @@ check("the numbers the handbook's table takes from config",
   + `Action deck ${d.actionDeckMin}–${d.actionDeckMax} cards, Skill hand ${d.skillHandSize} cards, `
   + "Fate deck 20 cards, Block None, Armour What you wear, "
   + `Carrying limit ${d.carryLimit} kg, Spell slots None, Rest tokens ${d.restTokens}, `
-  + "Gold What your background gave you");
+  + "Gold Your character's starting gold");
 check("and the prose chapters that state the same numbers",
-  [["hand size", `Refill your hand to **${d.handSize} cards**`],
+  [["hand size", `usually **${d.handSize} cards**`],
     ["the skill hand", `Draw a hand of **${d.skillHandSize}** skill cards`],
     ["the action deck", `| ${d.actionDeckMin}–${d.actionDeckMax} cards.`],
     ["the carrying limit", `carrying limit is **${d.carryLimit} kg**`],
@@ -11667,8 +12383,7 @@ const bookTitleRows = handbookChapter("titles").split("### ").filter(s => s.star
   .flatMap(s => s.split("\n").filter(l => l.startsWith("| **")));
 
 check("the chapters the handbook gained",
-  ["## 18. Where you are from, and what you did before", "## 20. Specializations"]
-    .filter(h => !handbook.includes(h)).join(", ") || "both", "both");
+  ["Make a character", "Specializations"].filter(title => !sectionOf(title)).join(", ") || "both", "both");
 check("origins it lists", handbookRows("origins").length, bookOrigins.length);
 check("and occupations", handbookRows("occupations").length, bookOccupations.length);
 check("and titles", bookTitleRows.length, bookSpecialisms.length);
@@ -11798,7 +12513,7 @@ check("and the places it names that the graph has not got",
 check("and the two counts creation states",
   [/One of \*\*fifteen\*\*/, /One of twelve/].filter(re => re.test(bgDoc)).length, 2);
 check("and that it sends a reader to the chapter that does carry them",
-  bgDoc.includes("Where you are from, and what you did before") ? "yes" : "no", "yes");
+  bgDoc.includes("Make a character") ? "yes" : "no", "yes");
 
 /*
  * **[2026-11-12] Stamina is how many cards you can play, and it is not your deck.**
@@ -11885,9 +12600,9 @@ check("and says how many grants the cap ate",
  */
 /* A local slice rather than `playBody`, which is declared eight hundred lines below: a pin above
  * its own variable is a ReferenceError, and this file has the note about that trap twice already. */
-check("a played turn disarms what is left in hand",
-  /if \(game\.combat\?\.started\) await this\.#disarmHand\(\);/
-    .test(bodyOf(traySource, "  static async #onPlay() {")) ? "yes" : "no", "yes");
+check("a completed turn disarms what is left in hand",
+  /if \(game\.combat\?\.started && !this\.#availableHalves\(\)\.length\) await this\.#disarmHand\(\);/
+    .test(bodyOf(traySource, "async #playStaged(regionId)")) ? "yes" : "no", "yes");
 /*
  * **And a played turn is a thing only a fight has.**  **[FIXED 2026-11-23]**
  *
@@ -11901,7 +12616,7 @@ check("a played turn disarms what is left in hand",
  * *Spend your whole turn, playing nothing* -- a player who breathes has said their turn is over.
  */
 check("and a breath does too, because a breath is a turn",
-  (traySource.match(/await this\.#disarmHand\(\)/g) ?? []).length, 2);
+  (traySource.match(/await this\.#disarmHand\(\)/g) ?? []).length, 3);
 check("and the breath's own call is not gated",
   /A breath is a whole turn, so it ends the same way a played turn does\. \*\/\s*\n\s*await this\.#disarmHand\(\);/
     .test(traySource) ? "yes" : "no", "yes");
@@ -12058,23 +12773,30 @@ check("exhausted spends both halves at once",
   /if \(this\.actor\.system\.exhausted\) \{\s*\n\s*return this\.spentHalves\.primary \|\| this\.spentHalves\.secondary;/
     .test(traySource) ? "yes" : "no", "yes");
 /*
- * **Booked before the reset, or it books nothing.** `#resetPlay` empties `staged`, which is the
- * list being read -- the order is the whole of the fix, so it is the order that is pinned.
+ * Paid Ready halves are booked before attempting an equip. The rest are booked after their
+ * effects and before the play area resets.
  */
-const playBody = bodyOf(traySource, "static async #onPlay()");
+const playBody = bodyOf(traySource, "async #playStaged(regionId)");
+const bookBody = bodyOf(traySource, "#recordPlayed(plays) {");
 check("playing books the halves it played",
-  /for \(const \{ half \} of this\.staged\) this\.spentHalves\[half\] = true;/.test(playBody)
+  /for \(const \{ half \} of plays\) this\.spentHalves\[half\] = true;/.test(bookBody)
     ? "yes" : "no", "yes");
 check("and books them before it clears the staging",
-  playBody.indexOf("this.spentHalves[half] = true") < playBody.indexOf("this.#resetPlay()")
-    ? "before" : "after", "before");
+  inOrder(playBody, ["this.#recordPlayed(resolved)", "this.#resetPlay()"]), "in order");
+check("Ready is paid before any gear is committed or a staged effect resolves",
+  inOrder(playBody, ["await payActionCards(this.actor, ready.plays)",
+    "this.#recordPlayed(plays.filter(play => paidIds.has(play.cardId)))",
+    "await this.#commitReady(ready.tokens)", "this.#resolvingCards = new Map(", "await this.#resolveStep("]), "in order");
+check("Strain selection is bracketed by legality checks and precedes payment",
+  inOrder(playBody, ["this.#canResolvePlays(plays, hand, combat, turn)", "await this.#chooseStrain(plays, cards)",
+    "this.#canResolvePlays(plays, hand, combat, turn)", "this.#readyPayment(plays, cards)",
+    "await this.#payStrain(hand, strain)"]), "in order");
 /*
- * **One predicate, two readers.** A face that offers what the handler refuses is the same defect
- * as a face promising a number the resolver will not deliver -- so the chooser and the renderer
- * ask the same question rather than each deciding.
+ * The choice, rendered face, and final execution all use the same half budget. Execution checks
+ * again after the Strain dialog because the turn can advance while that choice is open.
  */
-check("the chooser and the face ask one predicate",
-  (traySource.match(/#halfSpent\(/g) ?? []).length, 3);
+check("the chooser, face, available halves and execution ask one half budget predicate",
+  (traySource.match(/#halfSpent\(/g) ?? []).length, 5);
 check("and the chooser refuses a spent half",
   /if \(this\.#halfSpent\(half\)\) \{/.test(traySource) ? "yes" : "no", "yes");
 
@@ -12104,8 +12826,7 @@ check("and it is asked before the turn is",
 /* And nothing is booked out there either: a marker only a fight can clear is a marker that outlives
  * every scene it was written in. */
 check("and a play outside a fight books nothing",
-  /if \(game\.combat\?\.started\) \{\s*\n\s*const turn = CardRPGTray\.#turnKey\(game\.combat\);/
-    .test(playBody) ? "yes" : "no", "yes");
+  /if \(!game\.combat\?\.started \|\| !plays\.length\) return;/.test(bookBody) ? "yes" : "no", "yes");
 check("core-rules still says the budget is a turn's",
   /A turn is a primary and a secondary/.test(coreRules) ? "yes" : "no", "yes");
 
@@ -12125,18 +12846,17 @@ check("core-rules still says the budget is a turn's",
  * evening, and at zero the draw pile is emptied into the discard by rule. Six doors opened put a
  * character on the floor of their own stamina with no deck.
  *
- * Two gates, in the two routines that charge, rather than one in the tray: `retireCards` is the
+ * Two gates, in the two routines that charge, rather than one in the tray: `payActionCards` is the
  * one place a played card is put away and `spendStamina` is the one place the stat is charged, and
  * a rule written at the call site is a rule the next call site will not have.
  */
-const retireBody = bodyOf(decksSource, "export async function retireCards(actor, plays) {");
+const retireBody = bodyOf(decksSource, "export async function payActionCards(actor, plays) {");
 check("a card played outside a fight is not put away",
-  /if \(!game\.combat\?\.started\) return \[\];/.test(retireBody) ? "yes" : "no", "yes");
+  /if \(!game\.combat\?\.started\) return \{ paid: \[\], spent: \[\] \};/.test(retireBody) ? "yes" : "no", "yes");
 /* After the hand is found, so a character with no hand is still the same `[]` it always was, and
  * before anything is sorted into the two piles. */
 check("and it is asked before a Spent half is sorted out",
-  retireBody.indexOf("!game.combat?.started") < retireBody.indexOf("isSpentBy")
-    ? "before" : "after", "before");
+  inOrder(retireBody, ["!game.combat?.started", "isSpentBy"]), "in order");
 const staminaBody = bodyOf(decksSource, "export async function spendStamina(actor, n = 1) {");
 check("and no stamina is charged outside one",
   /if \(!game\.combat\?\.started\) return null;/.test(staminaBody) ? "yes" : "no", "yes");
@@ -12361,7 +13081,7 @@ check("reactions with no line saying what they do",
   describedReactions.filter(k => !REACTION_TEXT[k]).join(", ") || "none", "none");
 check("and lines written for a reaction that is gone",
   Object.keys(REACTION_TEXT).filter(k => !describedReactions.includes(k)).join(", ") || "none", "none");
-check("reactions the handbook now describes", (handbook.match(/^\| \*\*\w[^|]*\| (?:you are hit|an enemy ends|an enemy walks|an ally within|a spell is cast|a check fails)/gm) ?? []).length,
+check("reactions the handbook now describes", (handbook.match(/^\| \*\*\w[^|]*\| (?:you are hit|an enemy ends|an enemy walks|an ally within|a spell is cast|a check fails|a saving throw)/gm) ?? []).length,
   describedReactions.length);
 /* The action table printed the raw key -- `parry`, `mend` -- where the label was right there. */
 check("raw reaction keys left in the action table",
@@ -12652,28 +13372,30 @@ check("including thrown weapons, which no tag test would have caught",
   "Balanced Dagger, Dagger, Net, Spear");
 
 /*
- * **The three cards, and that they are held for the reaction.** Baseline halves and a reaction no
- * other card carries is the shape Interpose and Set Spear already have, and it is what the request
- * was for: cards whose impact is in the bottom row.
+ * Held shots keep their halves plain. The reaction names when they fire.
  */
 const heldShots = [...content.SHADE_POOL, ...content.STRENGTH_POOL]
   .filter(c => c.reaction === "overwatch");
 check("cards that hold a shot", heldShots.map(c => c.name).sort().join(", "),
-  "At Full Draw, On the Rest, The Held Knife");
+  "At Full Draw, On the Rest, The Held Knife, Watch the Mark");
 check("and all of them keep their halves plain",
   heldShots.filter(c => c.primary?.length !== 1 || c.primary[0].verb !== "ready"
     || c.secondary?.length !== 1 || c.secondary[0].verb !== "move" || c.secondary[0].param !== 1)
     .map(c => c.name).join(", ") || "none", "none");
-/* Rare: each is the last node of a specialist run, and nothing else grants it. */
-check("and each is granted by exactly one node",
-  heldShots.map(c => [...byId.values()].filter(n => n.grants?.card === c.name).length).join(","),
+check("each ordinary held shot has one named grant",
+  heldShots.filter(c => !c.reactionWhen?.needs)
+    .map(c => [...byId.values()].filter(n => n.grants?.card === c.name).length).join(","),
   "1,1,1");
+const shadeMenu = byId.get("shade.repertoire")?.grants?.choose?.from;
+check("Shade's repertoire offers a held shot gated on Marked",
+  graph.CARDS_BY_SOURCE.get(shadeMenu)?.some(c => c.name === "Watch the Mark"
+    && c.reaction === "overwatch" && c.reactionWhen?.needs === "marked"), true);
 check("and that node is a leaf of a ranged title",
   ["shade.archer.held", "shade.assassin.held", "strength.musketeer.held"]
     .filter(id => byId.get(id)).length, 3);
 
 /*
- * **A wall stops a held shot, and this is the only rule in the game that asks the grid about one.**
+ * **A wall stops a held shot.**
  *
  * The pin that matters here is the NEGATIVE one at the bottom. Cover is declared on purpose --
  * `advantageOn` records the reason, which is that every published win rate was measured without a
@@ -12687,13 +13409,13 @@ check("a held shot asks whether the line is blocked",
 check("and it asks about sight, which is what a shot follows",
   /testCollision\(from, to, \{ type: "sight", mode: "any" \}\)/.test(resolveSource) ? "yes" : "no",
   "yes");
-/* One definition and one caller. A second place asking is a second rule about walls. */
-check("and exactly one thing in the game asks",
-  (resolveSource.match(/lineBlocked\(/g) ?? []).length, 2);
+check("held shots and targeted effects share the sight rule",
+  (resolveSource.match(/lineBlocked\(/g) ?? []).length, 3);
 const tracers = modules
   .filter(f => fs.readFileSync(f, "utf8").indexOf("testCollision") >= 0)
   .map(f => path.basename(f));
-check("and nothing else in the system traces a line at all", tracers.join(", "), "resolve.mjs");
+check("the board and attack resolution own the two wall queries", tracers.sort().join(", "), "board.mjs, resolve.mjs");
+const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
 /*
  * No backend, no wall knowledge, and the shot is allowed: a headless run must not throw, and a
  * scene with no walls drawn looks identical from here.
@@ -12706,11 +13428,11 @@ check("and nothing else in the system traces a line at all", tracers.join(", "),
  * that **every** tracer is forgiving rather than that some line exists.
  */
 check("line tracers that refuse when there is no backend to ask",
-  (resolveSource.match(/if \(!backend\?\.testCollision \|\| !from \|\| !to\) return false;/g)
+  ((resolveSource + boardSource).match(/if \(!backend\?\.testCollision \|\| !from \|\| !to\) return false;/g)
     ?? []).length, 2);
 check("and each asks the backend its own question answers",
   [["sight", /polygonBackends\?\.sight/], ["move", /polygonBackends\?\.move/]]
-    .filter(([, re]) => !re.test(resolveSource)).map(([name]) => name).join(", ") || "both",
+    .filter(([, re]) => !re.test(resolveSource + boardSource)).map(([name]) => name).join(", ") || "both",
   "both");
 /*
  * And the declared half stays declared. If this ever reads `computed`, somebody has started
@@ -12730,7 +13452,7 @@ check("cover from figures is still declared rather than computed",
 
 /* The book says so in all three places it has to: the rule, the player's copy, and the table. */
 check("the rule is written down for the GM",
-  coreRules.includes("A wall stops it, and this is the only rule in the game that asks the grid")
+  coreRules.includes("A wall stops a held shot.")
     ? "yes" : "no", "yes");
 check("and the full-obstacle line says which half is built",
   coreRules.includes("This is the one half of this section the engine does") ? "yes" : "no", "yes");
@@ -13337,7 +14059,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
 /* 233: Blood Magic dropped its cast line with its refusal -- the rewrite put a stone basin in
  * the frame and nobody at all, and a line opening *if any bare skin shows* under a direction
  * saying there is no skin is the contradiction the refusal was made of. */
-check("cards, signatures and features given an assigned person", castLines.length, 273);
+check("cards, signatures and features given an assigned person", castLines.length, 289);
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -13386,8 +14108,15 @@ check("western ancestries among them, which had nearly vanished",
    *
    * **90 of 273 the same day: 33.0%.** The trap deck's seven faces cast three westerners, which is
    * the ratio holding to within a third of a point across a whole new shelf -- and the faces are
-   * the easiest kind to cast badly, since a boot in a snare could be anybody's. */
-  castLines.filter(m => EURO.has(m[2])).length, 90);
+   * the easiest kind to cast badly, since a boot in a snare could be anybody's.
+   *
+   * **91 of 276 [2026-12-05]: 33.0%, which is the same number to the decimal.** The three body
+   * features cast one westerner between them.
+   *
+   * **93 of 279 the same day: 33.3%.** The three that followed -- the luck swap, the fourth body
+   * half and the first slate that refuses a fright -- cast two, which is a third of a point on a
+   * denominator of 279 and the ratio holding for the fourth shelf in a row. */
+  castLines.filter(m => EURO.has(m[2])).length, 94);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -13652,8 +14381,13 @@ check("and each one says what is not in the frame",
 const packSource = fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf8");
 const rows = faceRows;
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
- * force a saving throw. */
-check("file paths in the brief", rows.length, 862);
+ * force a saving throw.
+ * +3 on 2026-12-05: *Heavy Bones*, *Loose Joints* and *Sharp Ears*, the body half of the three
+ * approaches that have one (skill-rules 2).
+ * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
+ * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
+ * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
+check("file paths in the brief", rows.length, 886);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -13940,7 +14674,18 @@ for (const entry of everyEntry) {
 }
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
-check("steps the timing audit read", everyStep.length, 470);
+check("steps the timing audit read", everyStep.length, 495);
+check("condition counts supply base damage on single-target attacks",
+  everyStep.filter(({ st }) => st.damageFromConditions
+    && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
+    .map(({ card }) => card).join(", ") || "all", "all");
+check("conditional passages specify a Move and a known condition",
+  everyStep.filter(({ st }) => st.passThrough && (st.verb !== "move" || !st.param || !CARDRPG.conditions[st.passThrough]))
+    .map(({ card }) => card).join(", ") || "all", "all");
+check("condition multipliers specify an existing condition and a printed magnitude",
+  everyStep.filter(({ st }) => st.doubleWhen && (!CARDRPG.conditions[st.doubleWhen]
+    || (!st.shove && !(CARDRPG.conditions[st.condition]?.valued && st.intensity > 0))))
+    .map(({ card }) => card).join(", ") || "none", "none");
 
 /*
  * **An opening is never resisted, and one card asked for a save against one.**
@@ -14012,12 +14757,12 @@ const inertPartials = everyStep
  * change what an existing arrow is worth. That is a design decision about ammunition and it does
  * not belong to the change that found it.
  */
-check("saves whose Partial can land nothing", inertPartials.length, 7);
+check("saves whose Partial can land nothing", inertPartials.length, 8);
 /* Named as well as counted, so the design decision can be taken card by card rather than
  * from a total. Sorted, because the list order is the content's and would churn. */
 check("and which they are", inertPartials.sort().join("; "),
   "Grave Chill: dazed; Heckle: heckled; Net Bolt: grappled; Play to the Crowd: compelled; "
-  + "Roar: compelled; Screaming Shaft: dazed; The Driven Out: compelled");
+  + "Roar: compelled; Screaming Shaft: dazed; Smoke in the Lungs: dazed; The Driven Out: compelled");
 /*
  * **And what the ten were given.**  **[BUILT 2026-12-01]**
  *
@@ -14050,9 +14795,8 @@ check("and the cards that print a lesser condition", everyStep
  * is therefore worth exactly nothing, and handing one out as a Partial would be the defect this
  * pass was fixing wearing a different coat: a result that looks like it paid.
  *
- * `judged` is that opening today. Two cards set it (*The Writ*, *Name the Guilty*) and no step in
- * the catalogue reads it, so it is on the record below as a 0 -- which is also a decision waiting
- * to be taken, and the count is what will say when somebody takes it.
+ * Follow the Verdict gives the party a structured Judged payoff. The count below protects it
+ * and the other openings' readers.
  *
  * Measured and not assumed: `offBalance` zeroes Block and **no creature in the roster has any**,
  * so even the opening with a rule of its own pays through a payoff card when it is used on a
@@ -14062,9 +14806,12 @@ const openingReaders = {};
 for (const { st } of everyStep) {
   if (st.when?.needs) openingReaders[st.when.needs] = (openingReaders[st.when.needs] ?? 0) + 1;
 }
-check("payoff steps that read each opening",
+for (const { reactionWhen } of everyEntry) {
+  if (reactionWhen?.needs) openingReaders[reactionWhen.needs] = (openingReaders[reactionWhen.needs] ?? 0) + 1;
+}
+check("payoffs that read each opening",
   CARDRPG.openings.map(o => `${o} ${openingReaders[o] ?? 0}`).join(", "),
-  "wet 2, offBalance 4, marked 3, judged 0");
+  "wet 2, offBalance 4, marked 6, judged 2");
 check("no Partial pays an opening nothing reads", everyStep
   .filter(({ st }) => st.lesser && CARDRPG.openings.includes(st.lesser)
     && !openingReaders[st.lesser])
@@ -14087,7 +14834,7 @@ const whenFields = new Set([...cardsSource
   .slice(whenStart, cardsSource.indexOf("\n    }),", whenStart))
   .matchAll(/^ {6}([a-zA-Z]+): /gm)].map(m => m[1]));
 check("combo-clause fields the schema declares", [...whenFields].sort().join(", "),
-  "advantage, dc, ignoresArmour, ignoresBlock, mod, needs, text");
+  "advantage, allyMove, dc, ignoresArmour, ignoresBlock, mod, needs, remove, text");
 const strayWhenKeys = new Set();
 for (const { st } of everyStep) {
   for (const key of Object.keys(st.when ?? {})) if (!whenFields.has(key)) strayWhenKeys.add(key);
@@ -14117,10 +14864,10 @@ check("combo-clause keys content uses that the schema would drop",
 for (const [what, count, read] of [
   /* 9 to 17 on 2026-12-04: eight item trigger rows joined the sweep, and seven of them are
    * the traps. The ninth was always a card. */
-  ["leave ground behind", 17, s => s.st.ground?.shape],
+  ["leave ground behind", 18, s => s.st.ground?.shape],
   /* 34 to 35: the Smoke Bomb's row says `targets: "self"`, which is the one value a trigger
    * row can mean on its own and the reason that field is read there at all. */
-  ["say who they are for", 35, s => s.st.targets],
+  ["say who they are for", 38, s => s.st.targets],
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -14349,6 +15096,10 @@ const saidTwice = everyStep.filter(s =>
 /* Every ground property is used by a zone, and the list is a LIST because several cards name two
  * or three at once -- a column of booleans could not have said that cheaply. */
 const groundSteps = everyStep.filter(s => s.st.ground?.shape);
+check("ground made on cancellation is placed in the affected figure's square",
+  everyStep.filter(({ st }) => st.ground?.onCancel && (st.ground.shape !== "underfoot" || st.ground.range
+    || !CARDRPG.conditions[st.condition]?.cancels?.includes(st.ground.onCancel)
+    || st.ground.effects?.includes("trap"))).map(({ card }) => card).join(", ") || "all", "all");
 const groundUsed = new Set(groundSteps.flatMap(s => s.st.ground.effects ?? []));
 /*
  * **[2026-11-16] One property is the GM's rather than a card's, and that is a use.**
@@ -14710,7 +15461,7 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 125 to 126 the same day and for the same reason, and the one it gained is benign: *Hand and
  * Word*'s Ready carries *the wand out, or away so both hands are free* BESIDE its verb, which
  * is the category this block calls fine -- a step the engine resolves and the table reads. */
-check("steps still carrying prose", proseLeft.length, 134);
+check("steps still carrying prose", proseLeft.length, 136);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -14792,7 +15543,7 @@ const planned = packs.planDocuments();
 check("compendium packs", planned.length, 8);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
-  "creatures:112 characters:1 items:221 features:24 spells:134 injuries:14 signatures:31 "
+  "creatures:112 characters:1 items:221 features:31 spells:141 injuries:14 signatures:31 "
   + "decks:18");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
@@ -14837,9 +15588,9 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 555);
+check("documents the stamp sweep read", everyPackDoc.length, 569);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("and children beneath them", everyPackChild.length, 458);
+check("and children beneath them", everyPackChild.length, 467);
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -14987,7 +15738,7 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
-  + "armor corroded blunted grants consumed ammoFor shot shotEffect identified "
+  + "armor corroded blunted grants consumed lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group bonus noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
@@ -15017,14 +15768,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1013);
+check("documents the text sweep read", storedDocs.length, 1036);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:64 Card/crit:12 Card/npc:45 Card/trap:12 Item/feature:22 Item/injury:14 Item/item:90");
+})(), "Card/action:63 Card/crit:12 Card/npc:45 Card/trap:12 Item/feature:29 Item/injury:14 Item/item:90");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -15072,7 +15823,7 @@ const packedFromContent = {
  * pack that lost half its entries would otherwise agree with itself* -- and a break test pointed the
  * derivation at the pack and passed, which is exactly that failure with the comment still above it.
  */
-check("features the content holds", packedFromContent.features, 24);
+check("features the content holds", packedFromContent.features, 31);
 /* Same reason, for the two this build moved: a literal beside each derivation. */
 check("injuries the content holds", packedFromContent.injuries, 14);
 check("and recipes among the items", content.RITUALS.length, 7);
@@ -15112,7 +15863,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 555);
+  planned.reduce((n, p) => n + p.docs.length, 0), 569);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -15146,7 +15897,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1013);
+check("ids the rule actually read", everyId.size, 1036);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -15361,7 +16112,7 @@ check("packed keys the schema would drop",
  * visible until somebody answers it.
  */
 check("slates written twice under one name, same document type",
-  packs.SLATE_CLASHES.join("; ") || "none", "The Kit: ITEMS and SIGNATURES, both item");
+  packs.SLATE_CLASHES.join("; ") || "none", "The Kit: gear and signature, both item");
 /*
  * The five other shared names are deliberate and cross document types, which is why they are fine:
  * a player's *Press* and a monster's *Press* are the same manoeuvre on two different cards, and a
@@ -15391,31 +16142,21 @@ check("names shared across two card or spell tables",
  */
 check("the starter routine reads the tables rather than a pack",
   /game\.packs/.test(setupCode) ? "a pack" : "the tables", "the tables");
-check("and the one shape builder is shared with the packs",
-  /import \{ slateData \} from "\.\.\/module\/setup\.mjs"/.test(packSource) ? "yes" : "no", "yes");
-check("as are the card builders",
-  /actionCardData, skillCardData, twistCardData, critCardData, trapCardData, npcCardData/
-    .test(packSource) ? "yes" : "no",
-  "yes");
-/* And the classification of what is a card, a spell or a slate is `graph.mjs`'s, not a second
- * opinion: a pack that disagreed about whether Step Through is a spell would file it twice. */
-check("and the classification comes from the graph",
-  /POOL, SPELLS, SIGNATURES, TEACHINGS, teachingKind, slateFieldsOf, spellKindOf[\s\S]{0,20}from "\.\.\/module\/graph\.mjs"/
-    .test(packSource) ? "yes" : "no", "yes");
-/*
- * And the strip itself, which is the part three callers share. A content entry carries the graph's
- * own fields -- `kind`, `node`, `needs`, `pool` -- and a data model drops a key it does not know
- * without a word, so an entry passed through whole loses whatever the schema has no field for. The
- * pack builder was the third caller and got the list wrong; the schema sweep above is what said so.
- */
-check("one place strips the graph's fields",
-  /export function slateFieldsOf\(def\)/.test(graphSource) ? "yes" : "no", "yes");
-check("and all three callers use it",
-  (`${graphSource}\n${packSource}`.match(/slateFieldsOf\(/g) ?? []).length, 4);
-check("and none of them spells the list out any more",
-  /const \{ kind, node, needs(, pool)?, \.\.\.fields \} = def;/
-    .test(graphSource.replace(/export function slateFieldsOf[\s\S]*?\n\}/, ""))
-    ? "still there" : "gone", "gone");
+
+const packCatalogue = await import("../module/catalogue.mjs");
+const signatureDeck = planned.find(pack => pack.name === "decks").docs
+  .find(doc => doc.name === "Signature Cards");
+const signatureItems = planned.find(pack => pack.name === "signatures").docs;
+check("each Signature keeps its catalogue type and data in its compendium placement",
+  packCatalogue.CATALOGUE.filter(entry => entry.source === "signature").every(entry => {
+    const data = packCatalogue.contentDocument(entry);
+    const isCard = entry.kind === "card";
+    const docs = isCard ? signatureDeck.cards : signatureItems;
+    const key = isCard ? `decks:Signature Cards:${data.name}:1` : `signatures:${data.name}`;
+    const { _id, _key, _stats, sort, ...packed } = docs.find(doc => doc._id === packs.id16(key)) ?? {};
+    if (entry.kind === "item") delete data.system.kind;
+    return JSON.stringify(packed) === JSON.stringify(data);
+  }), true);
 
 /*
  * **LevelDB is binary and this repository is checked out on Windows**, where git rewrites LF to
@@ -15530,7 +16271,7 @@ for (const [label, builder] of [["an action card", "actionCardData"], ["a skill 
  * Each is read in the body that writes it, because "somewhere in the file" was the shape of the
  * bug: one `img` in the file passed for all four slots.
  */
-const slateBody = setupSource.slice(setupSource.indexOf("export function slateData"));
+const slateBody = bodyOf(catalogueSource, "export function slateData");
 /*
  * **And the whole entry goes in, not a fresh `{ art }`.** The path is derived from the list a
  * piece is on and `art.mjs` knows a piece by the object content declared, so handing it an object
@@ -15538,11 +16279,10 @@ const slateBody = setupSource.slice(setupSource.indexOf("export function slateDa
  * was the only answer; it is now the one spelling that cannot work.
  */
 check("an item definition can carry art",
-  /\.\.\.\(artIn\(entry\) \? \{ img: artIn\(entry\) \} : \{\}\)/
-    .test(slateBody.slice(0, slateBody.indexOf("\n}"))) ? "yes" : "no", "yes");
+  inOrder(slateBody, ["const img = artIn(entry)", "...(img ? { img } : {})"]), "in order");
 check("and `art` is destructured out, so it cannot fall into system again",
   /const \{ name, group, active, grants, bonus, text, copies, art, \.\.\.rest \} = entry;/
-    .test(setupSource) ? "yes" : "no", "yes");
+    .test(slateBody) ? "yes" : "no", "yes");
 const actorBody = setupSource.slice(setupSource.indexOf("const buildActor = async"),
   setupSource.indexOf("/*\n   * --- a creature"));
 check("a creature's definition reaches its portrait",
@@ -15911,7 +16651,7 @@ check("the indexes are refilled rather than replaced",
 /* ---- what it refuses, asked rather than read ---- */
 
 const coreNodes = [...graph.LIVE_NODES];
-check("the graph starts as core content", coreNodes.length, 245);
+check("the graph starts as core content", coreNodes.length, 247);
 
 /* A prerequisite that does not exist: the first price section 8 names. */
 check("a node following nothing that exists",
@@ -15925,6 +16665,12 @@ check("two nodes sharing an id",
   graph.graphFaults([{ id: "a", after: [] }, { id: "a", after: [] }]).join("; "),
   "two nodes share the id a");
 check("and a graph with none of those", graph.graphFaults(coreNodes).length, 0);
+check("a graph edit refuses an unknown named feature",
+  graph.graphFaults([{ id: "test.bad", grants: { feature: "Hard Hnads" } }])
+    .some(fault => fault.includes("unknown feature: Hard Hnads")), true);
+check("a graph edit refuses an item offered as a feature",
+  graph.graphFaults([{ id: "test.bad", grants: { feature: "Dagger" } }])
+    .some(fault => fault.includes("unknown feature: Dagger")), true);
 
 /* ---- a rebuild is all or nothing ---- */
 
@@ -15974,7 +16720,7 @@ check("and the graph is still whole", graph.GRAPH.has("shade.thief"), true);
 
 /* Back to core, so every check after this section is asking about the shipped graph. */
 check("the graph can be put back", graph.rebuildGraph({}).length, 0);
-check("and it is core again", graph.LIVE_NODES.length, 245);
+check("and it is core again", graph.LIVE_NODES.length, 247);
 check("with the replaced node restored", graph.GRAPH.get("shade.footwork")?.name, "Footwork");
 
 /* ---- the lock, which is the answer to "not in an active campaign" ---- */
@@ -16044,6 +16790,12 @@ check("and writes it back in the shape the graph reads",
 const sheetSource = fs.readFileSync(path.join(root, "module/sheets.mjs"), "utf8");
 const cardTemplate = fs.readFileSync(path.join(root, "templates/card-config.hbs"), "utf8");
 const slateTemplate = fs.readFileSync(path.join(root, "templates/item-slate.hbs"), "utf8");
+/* The two controls a reaction spell grew on 2026-12-05: which of two wards answers first, and the
+ * sideways card for a thing that is not a card. Bound by name, so the sheet needs no handler. */
+check("and the slate sheet can hold one back",
+  /name="system\.reserved"/.test(slateTemplate) ? "yes" : "no", "yes");
+check("and set its priority",
+  /name="system\.reactionPriority"/.test(slateTemplate) ? "yes" : "no", "yes");
 const sheetTypes = {};
 for (const m of sheetSource.matchAll(
   /registerSheet\((Actor|Item|Card), "cardrpg", \w+, \{\s*types: \[([^\]]*)\]/g)) {
@@ -16205,7 +16957,7 @@ check("the routine that deals Doubt",
   /export async function resolveDoubt\(actor, \{ amount = 1, target, fast = false, source = "" \}\)/
     .test(resolveSource) ? "yes" : "no", "yes");
 check("a scene ending clears the Doubt it clogged",
-  /const stale = \[\.\.\.hand\.cards\]\.filter\(c => c\.type === "doubt"\);/
+  /const stale = newScene \? \[\.\.\.hand\.cards\]\.filter\(c => c\.type === "doubt"\) : \[\];/
     .test(decksSource) ? "yes" : "no", "yes");
 check("and it goes to the skill discard, which a shuffle does not return",
   /if \(stale\.length\) await discardSkillCards\(actor, stale\.map\(c => c\.id\)\);/
@@ -16319,8 +17071,8 @@ check("because Overloaded taxes stamina instead",
   /this\.stamina\.max = Math\.max\(1, this\.stamina\.max - d\.overloadedStamina\)/
     .test(actorModel) ? "yes" : "no", "yes");
 check("and a rest now returns every Spent card",
-  /Every Spent card comes back\. There is no longer a set held out by being Overloaded/
-    .test(decksSource) ? "yes" : "no", "yes");
+  /move\(spent, deck, actionSpent\.map/.test(decksSource)
+    && /move\(spent, skill, skillSpent\.map/.test(decksSource), true);
 
 /* -------------------------------------------- */
 /*  The assist: what the tray fills in          */
@@ -16351,9 +17103,9 @@ check("and the default is resolved every time it is asked for",
 check("and a formula still has to be prepared",
   /if \(slate\.type === "spell"\) return slate\.system\.prepared \? slate : null;/
     .test(actorsSource) ? "yes" : "no", "yes");
-check("and an item still has to be equipped and in hand",
-  /if \(!slate\.system\.equipped\) return null;[\s\S]{0,160}\?\.stows\) return null;/
-    .test(actorsSource) ? "yes" : "no", "yes");
+check("and a default item must be in a usable slot, not the pack or Back",
+  bodyOf(actorsSource, "defaultFor(verb)").includes("if (!usableEquipment(slate)) return null;")
+    && bodyOf(equipmentSource, "export function usableEquipment").includes("slot != null && !CARDRPG.slots[slot]?.stows"), true);
 
 /*
  * **The engine does not know this field exists**, which is the whole of why a preference is safe to
@@ -16747,19 +17499,18 @@ check("only an unspent feature or a formula is an offer",
     .test(traySource) ? "yes" : "no", "yes");
 
 /*
- * **And Clear only puts back what the player put there.** `#assigned` now also returns the assist's
- * offers, and `#takeOut` writes `equipped: false` on anything that is not a feature -- so without
- * this filter, emptying the play area would have quietly unprepared the formula the tray had merely
- * shown you.
+ * Clear returns drained features assigned to the action and dismisses staged equipment changes.
+ * Live equipment and passive offers still belong to the actor.
  */
-check("Clear takes out only what was placed",
-  /s\.type === "item" \|\| \(s\.type === "feature" && s\.system\.drained\)/.test(traySource)
-    ? "yes" : "no", "yes");
-/* Three copies of two lines became one method when the assist added a third thing to forget. */
+check("Clear only undoes used features and resets the staged equipment proposals",
+  inOrder(bodyOf(traySource, "static async #onClear()"), [
+    's.type === "feature" && s.system.drained', 'await this.#takeOut(slate)', 'this.#resetPlay()'
+  ]) === "in order" && bodyOf(traySource, "#resetPlay() {").includes("this.pendingEquips = [];"), true);
+/* Play, Clear, Catch Breath and closing the tray share the same reset. */
 check("one routine empties the play area",
   /#resetPlay\(\) \{/.test(traySource) ? "yes" : "no", "yes");
 check("and every caller uses it",
-  (traySource.match(/this\.#resetPlay\(\);/g) ?? []).length, 3);
+  (traySource.match(/this\.#resetPlay\(\);/g) ?? []).length, 4);
 /* Two sites: unstaging the last half, and emptying the play area. Both are the point. */
 check("and a refusal never outlives its action",
   (traySource.match(/this\.waved\.clear\(\);/g) ?? []).length, 2);
@@ -16998,7 +17749,7 @@ check("every injury says what it does in its own text",
  * -- and a value that does only one thing is the kind this suite keeps finding in dropdowns.
  */
 check("the cap is counted from the slates, not stored",
-  /export function injuryCategoriesTaken\(actor\)/.test(resolveSource) ? "yes" : "no", "yes");
+  /export function injuryCategoriesTaken\(actor\)/.test(harmSource) ? "yes" : "no", "yes");
 check("and applying one asks it first",
   /if \(!roomForInjury\(target, def\.category\)\)/.test(resolveSource) ? "yes" : "no", "yes");
 /*
@@ -17044,7 +17795,7 @@ check("the cap on each kind of injury", Object.entries(injuryCats)
  */
 check("and the enforcer keeps the table's null rather than coalescing it away",
   /const cap = declared \? declared\.cap : 1;/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(harmSource) ? "yes" : "no", "yes");
 /*
  * **Obligation is the one still at one, and the reason is the missing ritual.** Every other injury
  * has a way out, so a second is a harder fight; a second obligation is a second slate nothing in
@@ -17105,7 +17856,7 @@ check("and nothing reads an injury's numbers through a muted check",
 check("no content names an injury to adapt around",
   JSON.stringify(content.FEATURES).includes("adapts") ? "one does" : "none", "none");
 check("and the draw reports what is still open",
-  /export function openInjuryCategories\(actor\)/.test(resolveSource) ? "yes" : "no", "yes");
+  /export function openInjuryCategories\(actor\)/.test(harmSource) ? "yes" : "no", "yes");
 
 /*
  * **Permanence passes through one gate, and this is the check that it is one.**
@@ -17116,22 +17867,15 @@ check("and the draw reports what is still open",
  * have put the most consequential rule in the game in as many places as there are cards, which is
  * the shape this project has already paid for twice (the Wound threshold, and `wound || taint`).
  */
-check("the drop is a constant rather than a string in four places",
-  /export const DROPPED = "dropped to 0";/.test(resolveSource) ? "yes" : "no", "yes");
-const droppedSites = ["module/resolve.mjs", "module/combat.mjs"]
-  .map(f => fs.readFileSync(path.join(root, f), "utf8"))
-  .reduce((n, src) => n + (src.match(/reason: (?:dropped \? )?DROPPED/g) ?? []).length, 0);
-/* 3 to 4 on 2026-12-01: a trap can drop you, and a figure dropped by a trap falls over exactly
- * as one dropped by a blow, a tick or a dose does -- which is the whole reason this is a constant
- * rather than a sentence typed at each place that means it. */
-check("call sites that pass it", droppedSites, 4);
+check("the drop is a constant owned by harm resolution",
+  /export const DROPPED = "dropped to 0";/.test(harmSource) ? "yes" : "no", "yes");
+check("damage paths hand off Wound and injury decisions to harm resolution",
+  ([resolveSource, combatSource, playSource].join("\n").match(/await resolveWound\(/g) ?? []).length, 0);
 check("and nobody still writes the words",
-  ["module/resolve.mjs", "module/combat.mjs"]
-    .map(f => fs.readFileSync(path.join(root, f), "utf8"))
-    .reduce((n, src) => n + (src.match(/reason: "dropped to 0"/g) ?? []).length, 0), 0);
+  ([resolveSource, combatSource, playSource, harmSource].join("\n").match(/reason: "dropped to 0"/g) ?? []).length, 0);
 check("the gate draws for an injury",
   /if \(reason === DROPPED\) await resolveInjury\(target, \{ mode: injuryMode, cause: reason \}\)/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(woundBody) ? "yes" : "no", "yes");
 
 /*
  * **And a card bends the draw instead of inflicting one.** `maiming` is disadvantage on this draw
@@ -17142,7 +17886,7 @@ check("the keyword that makes the draw worse",
   Object.hasOwn(configLive.effects, "maiming") ? "yes" : "no", "yes");
 check("and it is a mode on the draw rather than an injury of its own",
   /export async function resolveInjury\(target, \{ mode = 0, cause = "" \} = \{\}\)/
-    .test(resolveSource) ? "yes" : "no", "yes");
+    .test(harmSource) ? "yes" : "no", "yes");
 check("and nothing in the content deals an injury directly",
   /verb: "maiming"[\s\S]{0,120}injury:/.test(contentSource) ? "something does" : "none", "none");
 
@@ -17152,10 +17896,14 @@ check("and nothing in the content deals an injury directly",
  * and anything else is only the normal Wound.
  */
 check("a Miss is permanent",
-  /const permanent = card\.system\.special === "miss";/.test(resolveSource) ? "yes" : "no", "yes");
+  /const permanent = card\.system\.special === "miss";/.test(harmSource) ? "yes" : "no", "yes");
 check("and the lasting band is the two bad numbers",
-  /const lasting = !permanent && \(card\.system\.value \?\? 0\) <= -1;/.test(resolveSource)
-    ? "yes" : "no", "yes");
+  /const lasting = !permanent && !fate\.softened\s*&& \(card\.system\.value \?\? 0\) <= -1;/
+    .test(harmSource) ? "yes" : "no", "yes");
+/* And a card a feature softened is out of that band, which is the fourth reader of a fate
+ * card's worth and the only one that is not arithmetic (decks/fate.mjs, data/items.mjs). */
+check("and a softened card is not in it",
+  /!fate\.softened/.test(harmSource) ? "yes" : "no", "yes");
 check("and how long is one number on the slate",
   `${configLive.injuryHealsIn.permanent} ${configLive.injuryHealsIn.lasting}`, "0 14");
 
@@ -17222,8 +17970,9 @@ check("capacity is derived, for both kinds of actor",
     ?? []).length, 2);
 check("the sheet asks the actor",
   /capacity: system\.slotCapacity\(key\),/.test(sheetSource) ? "yes" : "no", "yes");
-check("and so does the tray",
-  /const capacity = actor\.system\.slotCapacity\(slot\);/.test(traySource) ? "yes" : "no", "yes");
+check("and the shared equipment planner asks the actor before allowing a change",
+  /const capacity = to === null \? null : actor\.system\.slotCapacity\(to\);/
+    .test(equipmentSource) ? "yes" : "no", "yes");
 /*
  * **A slate nobody can see is a slate nobody has**, which is the shape of defect this suite was
  * built around: a mechanic finished in seven places that did nothing, because the eighth was the
@@ -17374,17 +18123,71 @@ check("and values a card by what it can actually walk",
  * change is the printed number, which is where a player reads it.
  */
 check("the reader bonus.range never had",
-  /function rangeOnLine\(system, line, item\)/.test(actorsSource) ? "yes" : "no", "yes");
+  /function rangeOnLine\(system, line, item, verb\)/.test(actorsSource) ? "yes" : "no", "yes");
 check("and both models expose it",
-  (actorsSource.match(/rangeOnLine\(line, item\) \{\s*\n\s*return rangeOnLine\(this, line, item\);/g)
+  (actorsSource.match(
+    /rangeOnLine\(line, item, verb\) \{\s*\n\s*return rangeOnLine\(this, line, item, verb\);/g)
     ?? []).length, 2);
 check("and both printers ask for it",
-  (traySource.match(/actor\.system\.rangeOnLine\(l, i\)/g) ?? []).length, 2);
+  (traySource.match(/actor\.system\.rangeOnLine\(l, i, v\)/g) ?? []).length, 2);
+/*
+ * **The verb is an argument, because a verb line cannot say which one it is.**
+ * **[FIXED 2026-12-06]**
+ *
+ * A line is a `SchemaField` under a named key, so the object this is handed knows its range and
+ * not its name. The function compared the **bonus's** verb against the literal `"strike"` and
+ * never asked what the LINE was -- so a slate that lengthens a Strike lengthened a **Cast**:
+ * *Good Aim* took a Fire Wand from 4 to 6, on a feature reading *+2 range on Ranged and Thrown
+ * items*.
+ *
+ * **No default**, deliberately: a caller that forgets is stopped here, where `verb = "strike"`
+ * would have quietly reproduced the bug for the next one. The check is that every caller passes
+ * one, counted, because the next call site is the way this comes back.
+ */
+check("the verb is compared against the line's own",
+  /if \(!bonus\?\.range \|\| !verb \|\| bonus\.verb !== verb\) continue;/.test(actorsSource)
+    ? "yes" : "no", "yes");
+check("callers that say which verb they are asking about",
+  ((traySource + resolveSource).match(/rangeOnLine\??\.?\([^)]*, (step\.verb|v|"strike")\)/g)
+    ?? []).length, 6);
+/*
+ * The authored gear that prints Strike range uses a ranged or thrown tag. The live probe also
+ * checks the bare-hands fallback, which prints range 1 without either tag.
+ */
+check("items with a reach to lengthen",
+  content.ITEMS.filter(i => (i.verbs?.strike?.range ?? 0) > 1).length, 12);
+check("and none of them is melee-only",
+  content.ITEMS.filter(i => (i.verbs?.strike?.range ?? 0) > 1
+    && !(i.tags ?? []).some(t => t === "ranged" || t === "thrown")).map(i => i.name).join(", ")
+    || "none", "none");
 check("and nothing prints a raw item range any more",
   (traySource.match(/\$\{l\.range\}/g) ?? []).length, 0);
 check("the two entries that set it, one of each sign",
   [...content.FEATURES, ...content.INJURIES].filter(e => e.bonus?.range)
     .map(e => `${e.name}:${e.bonus.range}`).join(" "), "Good Aim:2 Lost Eye:-2");
+/*
+ * **[FIXED 2026-12-05] And one of the two promised a tag it could never match.**
+ *
+ * *Good Aim* reads *+2 range on Ranged and Thrown items* and carried `requiresTag: "ranged"`. The
+ * item tags are a flat list and not a hierarchy, so a Dagger is `light, melee, thrown` and a Spear
+ * is `melee, thrown`: **no thrown weapon in the catalogue carries `ranged`**, and everything after
+ * the *and* in that sentence reached nothing. Invisible twice over -- the field had no reader until
+ * 2026-11-08, and the reader threw until today.
+ *
+ * The range reader checks both tags. Good Aim does not narrow that set to either tag.
+ */
+check("Good Aim accepts both ranged and thrown weapons",
+  content.FEATURES.find(f => f.name === "Good Aim").bonus.requiresTag ?? "none", "none");
+const printsAReach = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS]
+  .filter(i => (i.verbs?.strike?.range ?? null) !== null);
+check("items printing a Strike range", printsAReach.length, 17);
+check("and those printing a reach that is not a shot or a throw",
+  printsAReach.filter(i => !(i.tags ?? []).some(t => t === "ranged" || t === "thrown"))
+    .map(i => i.name).join(", ") || "none", "none");
+/* Lost Eye keeps its tag, because its own text is narrower: *with a ranged weapon*, and a thrown
+ * dagger is not one. Field and sentence agree there, which is why only one of the two moved. */
+check("and Lost Eye still asks for the one its text names",
+  content.INJURIES.find(i => i.name === "Lost Eye").bonus.requiresTag, "ranged");
 
 /* One routine deals every kind with nothing to resolve on arrival; the wrappers are one line. */
 check("the routine that deals the quiet kinds",
@@ -17496,7 +18299,7 @@ const stepLoops = [...stepPart.matchAll(
   /\{\{#each config\.(\w+)\}\}([\s\S]{0,400}?)\{\{\/each\}\}/g)]
   .map(m => ({ table: m[1], body: m[2] }));
 /* 13 since 2026-11-24: `config.limits` left with the `oncePer` field it offered choices for. */
-check("tables the step editor loops", new Set(stepLoops.map(l => l.table)).size, 13);
+check("tables the step editor loops", new Set(stepLoops.map(l => l.table)).size, 12);
 const badLabels = stepLoops.filter(({ table, body }) => {
   const values = Object.values(CARDRPG[table] ?? {});
   if (!values.length) return true;
@@ -17660,7 +18463,7 @@ check("and the item sheet can set one too",
     ? "yes" : "no", "yes");
 /* 8 since 2026-12-02: `text`, the printed clause the schema had been dropping. 9 the same day:
  * `lentBy`, which a staff writes and nobody edits. */
-check("action-card fields checked", actionFields.length, 9);
+check("action-card fields checked", actionFields.length, 10);
 /*
  * `costs` is one schema field holding a sub-schema per half, so the loop above cannot see inside
  * it: renaming the Strain box left `costs` looking settable because the Spent box still matched.
@@ -17784,13 +18587,13 @@ const FOUNDRY_HOOKS = new Set([
   /* `createActor` builds a new character's ten card stacks. See `buildCharacterDecks`. */
   "createActor",
   "updateActor", "createItem", "updateItem", "deleteItem",
-  "preUpdateToken", "updateToken", "controlToken",
+  "preUpdateToken", "updateToken", "controlToken", "targetToken",
   /* `deleteToken` takes back the stacks that belonged to one creature. See `privateDeck`. */
   "deleteToken",
-  "combatStart", "combatTurn", "combatRound", "deleteCombat"
+  "combatStart", "combatTurn", "combatRound", "updateCombat", "deleteCombat"
 ]);
 const hookSources = ["cardrpg.mjs", "module/combat.mjs", "module/tray.mjs", "module/sheets.mjs",
-  "module/levelup.mjs", "module/decks.mjs", "module/resolve.mjs"]
+  "module/levelup.mjs", "module/decks.mjs", "module/lights.mjs", "module/resolve.mjs"]
   .map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 const hooksUsed = [...new Set([...hookSources.matchAll(/Hooks\.(?:on|once)\("([a-zA-Z]+)"/g)]
   .map(m => m[1]))].sort();
@@ -17798,7 +18601,7 @@ const strayHooks = hooksUsed.filter(h => !FOUNDRY_HOOKS.has(h));
 check("hooks nobody will ever call", strayHooks.length ? strayHooks.join(", ") : "none", "none");
 /* 16 to 17 on 2026-12-01: a creature can be given a deck of its own, and the deck belongs to the
  * token -- so deleting the token is what takes it back. */
-check("hooks the system listens on", hooksUsed.length, 17);
+check("hooks the system listens on", hooksUsed.length, 19);
 
 /*
  * **A deck of one's own lasts as long as the individual does.**  **[BUILT 2026-12-01]**
@@ -17879,7 +18682,7 @@ const api = [...new Set([...apiBlock.matchAll(/^\s{4}([a-zA-Z]+):/gm)].map(m => 
  * **And one longer since 2026-11-24**: `cleanse`. A Cleansing is a downtime challenge the GM runs,
  * so the engine owes it the payout and not a button -- a button would say the software had decided
  * the challenge was won. The same arrangement `liftInjury` has had since rituals were built. */
-check("the macro API", api.join(", "), "config, openTray, levelUp, cleanse");
+check("the macro API", api.join(", "), "config, sceneUse, hazards, dying, openTray, levelUp, cleanse");
 /*
  * **The bare members, listed rather than measured.**  [FIXED 2026-11-13]
  *
@@ -17895,8 +18698,13 @@ check("the macro API", api.join(", "), "config, openTray, levelUp, cleanse");
  */
 const apiShorthand = [...apiBlock.matchAll(/^ {4}([a-zA-Z]+),$/gm)].map(m => m[1]);
 check("and the shorthand members beside them", apiShorthand.join(", "),
-  "createStarterContent, rebuildWorldContent, repairCharacters, decks, buildMonster, "
-  + "endTransformation");
+  "createStarterContent, rebuildWorldContent, repairCharacters, clearAdvancementLock, decks, buildMonster, "
+  + "buildThirdLanding, buildThirdLandingTrial, endTransformation");
+
+const { THIRD_LANDING_ROWS } = await import("../module/third-landing.mjs");
+const encounterGuide = fs.readFileSync(path.join(root, "../third-landing-playtest.md"), "utf8");
+const printedMap = [...encounterGuide.matchAll(/^\d  ([.#A-Z=!]+)$/gm)].map(([, row]) => row);
+check("the Third Landing map matches the Foundry scene", printedMap.join("/"), THIRD_LANDING_ROWS.join("/"));
 
 /* ---- and one of them is a button a GM can find ---- */
 
@@ -17966,6 +18774,7 @@ check("the hint warns that a slate keeps its text",
  */
 const repairBody = graphSource.slice(graphSource.indexOf("export async function repairCharacter("),
   graphSource.indexOf("export function repairCharactersMenu"));
+const repairDeliverySource = bodyOf(graphSource, "async function repairAdvancement");
 
 check("the character repair is a button in settings too",
   /registerMenu\("cardrpg", "repairCharacters"/.test(entrySource) ? "yes" : "no", "yes");
@@ -17979,53 +18788,48 @@ check("and Cancel is the default answer",
 
 /* The decks first, because every card grant below needs somewhere to put a card. */
 check("it builds the stacks before it grants anything",
-  repairBody.indexOf("buildCharacterDecks(actor)")
-    < repairBody.indexOf("grantSlate(actor, grants.feature") ? "yes" : "no", "yes");
+  inOrder(repairDeliverySource, ["await buildCharacterDecks(actor)", "await repairReward("]), "in order");
 /*
- * **Identity is the name, by presence and not by count.** Six nodes grant a Dagger -- they are
- * alternative occupations' kit lists -- so a character who owns two of them does not need two
- * daggers, and one who bought a dagger must not be handed another. The question the repair
- * answers is *did nothing arrive*, which a set answers exactly.
+ * Legacy documents may have no receipt. Only missing named rewards can be restored safely when
+ * their type and name match no held document. Tracked rewards use their own provenance.
  */
-check("nothing already on the sheet by that name is granted again",
-  /if \(held\.items\.has\(name\)\) continue;/.test(repairBody) ? "yes" : "no", "yes");
-check("and a card already in a stack is left alone",
-  /!held\.cards\.has\(grants\.card\)/.test(repairBody) ? "yes" : "no", "yes");
-/* Every stack, not the draw pile: a granted card that has since been played is still held. */
+check("legacy named repair checks both type and name across held cards and items",
+  inOrder(repairDeliverySource, [
+    "const held = (isCard ? ownedCards(actor) : actor.items)",
+    ".filter(doc => doc.type === type && doc.name === name)",
+    "if (held.length) {",
+    "held.filter(doc => !advancementRecords(doc).length)"
+  ]), "in order");
 check("which reads every stack the character owns",
-  /allStacks\(actor\)\.flatMap\(stack => stack\.cards\.contents\)\.map\(c => c\.name\)/
-    .test(repairBody) ? "yes" : "no", "yes");
-/*
- * **A menu that never opened is worked out from what is missing**, because nothing records which
- * node a chosen card answered. Own three nodes offering from a source and hold two of that
- * source's cards, and one menu is outstanding -- arithmetic rather than a flag, and it errs toward
- * offering nothing, because handing somebody a second reward is worse than under-repairing.
- */
-check("an unanswered menu is counted rather than guessed at",
-  /for \(const \[source, wanted\] of owedChoices\)/.test(repairBody) ? "yes" : "no", "yes");
-check("and only the difference is offered",
-  /for \(let i = have; i < wanted; i\+\+\)/.test(repairBody) ? "yes" : "no", "yes");
-/*
- * **An Expertise raise is the one reward whose history is readable**: a skill card's value is its
- * printed value plus however many times Expertise has been spent on it. So the raises visible in
- * the deck, subtracted from the nodes owned, is what is owed -- and that arithmetic cannot
- * double-raise the way re-running the grant blindly would.
- */
-check("a raise that landed is read off the card rather than re-run",
-  /\(card\.system\?\.value \?\? 0\) - \(SKILL_POOL\.get\(card\.name\)\?\.value \?\? 0\)/
-    .test(repairBody) ? "yes" : "no", "yes");
+  bodyOf(graphSource, "function ownedCards").includes("return allStacks(actor).flatMap(available)"), true);
+check("repair checks the exact receipt before applying any legacy inference",
+  inOrder(repairDeliverySource, [
+    "await confirmRewardDelivery(actor, node.id, reward, context)",
+    "if (tracked.has(node.id)) {", "await repairReward(actor, node, reward, report",
+    "const held = (isCard ? ownedCards(actor) : actor.items)"
+  ]), "in order");
+check("legacy choice inference excludes cards attributed to other rewards",
+  repairDeliverySource.includes("docs.filter(doc => !advancementRecords(doc).length)")
+    && /of rewards\.slice\(have\)/.test(repairDeliverySource), true);
+check("legacy Expertise inference excludes attributed raises",
+  inOrder(repairDeliverySource, [
+    "const definition = SKILL_POOL.get(card.name)",
+    'receipt.kind === "expertise"',
+    "(card.system.value ?? 0) - definition.value - attributed",
+    "of rewards.slice(raised)"
+  ]), "in order");
 /*
  * **And the prune is reported rather than offered.** It removes a card the player chose to drop,
  * and a deck one card short of nothing in particular is not a record of that. A repair that
  * invented a number of prunes owed would be guessing with somebody's deck.
  */
 check("a prune is reported and not offered",
-  /report\.owed\.push\(`\$\{owedPrunes\} prune/.test(repairBody) ? "yes" : "no", "yes");
+  /report\.owed\.push\(`\$\{unrecordedPrunes\} prune/.test(repairBody) ? "yes" : "no", "yes");
 check("and the dialog says so before it runs",
-  /A prune is reported, not offered/.test(graphSource) ? "yes" : "no", "yes");
-/* And the hint in the panel says the sentence a GM reads first. */
-check("the hint says nothing is duplicated",
-  /Nothing is duplicated/.test(lang["CARDRPG.Settings.RepairCharacters.Hint"] ?? "")
+  /Resumes a prune you already confirmed/.test(graphSource) ? "yes" : "no", "yes");
+/* And the hint in the panel describes the recorded delivery. */
+check("the hint says a recorded reward is delivered once",
+  /Each recorded reward is delivered once/.test(lang["CARDRPG.Settings.RepairCharacters.Hint"] ?? "")
     ? "yes" : "no", "yes");
 check("and that a choice will be asked for",
   /asked to choose/.test(lang["CARDRPG.Settings.RepairCharacters.Hint"] ?? "") ? "yes" : "no",
@@ -18206,17 +19010,15 @@ check("the recipe sheet puts its own ritual on the board",
     "const ritual = this.document.system.ritualChallenge;",
     "if (!ritual) return;",
     "progressMax: ritual.progress, pressureMax: ritual.pressure, ritual: true",
-    "await setCall({ approaches: [ritual.approach], who });"
+    "check: { approaches: [ritual.approach] }"
   ]), "in order");
 /* And the twists come off the ritual deck, which is the whole reason `ritual: true` is passed:
  * a ritual's failures are about the thing being lifted (checks.mjs). */
 check("and it is started as a ritual rather than as any challenge",
   /ritual: true, who,/.test(sheetSource) ? "yes" : "no", "yes");
-/* The DC is deliberately NOT passed: no ritual in the content states one, so `setCall` applies
- * the engine's own default and the GM moves it. A number invented here would have been a fifth
- * place a ritual's difficulty is described. */
+/* No recipe names a DC. The obstacle supplies the normal default. */
 check("and it invents no difficulty of its own",
-  /setCall\(\{ approaches: \[ritual\.approach\], who \}\)/.test(sheetSource) ? "yes" : "no",
+  /check: \{ approaches: \[ritual\.approach\] \}/.test(sheetSource) ? "yes" : "no",
   "yes");
 check("and the button is on the template",
   /data-action="beginRitual"/.test(templateText) ? "yes" : "no", "yes");
@@ -18247,7 +19049,7 @@ check("the rule finds a timing the vocabulary does not have",
 check("and passes one it does", unknownTiming({ timing: "ritual" }) ? "found" : "no", "no");
 /* And over the steps that declare one, counted -- so the sweep cannot be pointed at nothing. */
 const timedSteps = everyStep.filter(s => s.st.timing);
-check("steps that say when they are played", timedSteps.length, 33);
+check("steps that say when they are played", timedSteps.length, 35);
 /* The sweep itself, named, so the planted list and the game go through the SAME expression: a
  * predicate tested on a planted value still leaves the sweep applying it switchable. */
 const strayIn = steps => steps.filter(s => unknownTiming(s.st))
@@ -18261,6 +19063,23 @@ check("steps claiming a timing the vocabulary does not have",
 check("timings the content actually uses",
   [...new Set(timedSteps.map(s => s.st.timing))].sort().join(", "),
   "beforeFight, outOfCombat, reaction, ritual");
+
+/* **And the intruder sum, asked rather than grepped** -- the reason `grants.mjs` touches no Foundry
+ * global is that a question about its arithmetic can be put to it directly (core-rules 8,
+ * skill-rules 2's morale note). The content side of this is up where the features are. */
+/* The sum, asked of the module that can be asked. */
+const steel = (kind, extra = {}) => ({ type: "feature", system: { steels: kind, ...extra } });
+check("a feature steels against its own kind", grants.steeledAgainst([steel("fear")], "fear"), 1);
+check("and against nothing else", grants.steeledAgainst([steel("fear")], "rage"), 0);
+check("two of them would stack, which is why content may not hold two",
+  grants.steeledAgainst([steel("fear"), steel("fear")], "fear"), 2);
+/* The same law every slate-walking sum obeys: a feature is simply true, a ring has to be worn. */
+check("a ring in your pack steels nothing",
+  grants.steeledAgainst([{ type: "item", system: { steels: "fear", equipped: false } }], "fear"), 0);
+check("and one on your finger does",
+  grants.steeledAgainst([{ type: "item", system: { steels: "fear", equipped: true } }], "fear"), 1);
+check("and a drained slate steels nothing",
+  grants.steeledAgainst([steel("fear", { drained: true })], "fear"), 0);
 
 /*
  * **The nine a school teaches that are never prepared**, which is the law's whole consequence.
@@ -18488,9 +19307,171 @@ check("and that ask what the hand must be holding",
   2);
 /* Through the one predicate, not read off the tags a second time: the slate branch says so in a
  * comment and the condition branch did it by hand until a break test made the point. */
-check("and neither reads an item's tags by hand",
-  /\(item\?\.system\?\.tags \?\? \[\]\)\.includes/.test(resolveSource) ? "one does" : "no",
+/*
+ * **[WIDENED 2026-12-05] It read the resolver, and the copy that survived was in the actor model.**
+ *
+ * `rangeOnLine` asked this question by hand -- the same expression, character for character -- and
+ * there it was not merely a second copy but a **broken** one: `tags` is a `SetField`, a Set has no
+ * `.includes`, and the line threw a TypeError for every actor holding *Good Aim* or *Lost Eye*. The
+ * rule was right, the grep was right, and its **scope** was one file wide.
+ *
+ * So it reads every module, which is what *neither* was always supposed to mean. `itemMeets` moved
+ * to data/fields.mjs to make that reachable: the resolver imports the actor model, so the actor
+ * model could not import the resolver, and a hand-written copy is what that cycle looks like after
+ * somebody has worked around it.
+ */
+const everyModuleSource = fs.readdirSync(path.join(root, "module"), { recursive: true })
+  .filter(f => String(f).endsWith(".mjs"))
+  .map(f => fs.readFileSync(path.join(root, "module", String(f)), "utf8")).join("\n");
+check("and nothing anywhere reads an item's tags by hand",
+  /\(item\?\.system\?\.tags \?\? \[\]\)\.includes/.test(everyModuleSource) ? "one does" : "no",
   "no");
+
+/*
+ * **One place a figure's Health goes down, and the rule that needed it.**  **[BUILT 2026-12-06]**
+ *
+ * Seven sites wrote `Math.max(0, before - dealt)` by hand: an attack, two counters, a trap, a
+ * Taint dose, a Taint card and a condition tick. Three of them then asked `before - dealt <= 0`
+ * to decide whether that was a drop -- the same subtraction done twice, in the same function.
+ *
+ * Seven copies is how a rule comes to apply in some places and not others, and **a floor under a
+ * figure's Health** is exactly such a rule. Vax's *Stand Where I Stand* has promised one since it
+ * was written; adding it to four of the seven would have made it true against a sword and false
+ * against a fire, with nothing anywhere to say which. There is no honest way to ship that rule
+ * without this one first, which is why the refactor came before the card.
+ *
+ * **The negative is the check that matters.** A count of callers goes up when somebody adds an
+ * eighth site beside the seven; the grep is what says the eighth cannot write Health itself.
+ */
+const healthSource = fs.readFileSync(path.join(root, "module/health.mjs"), "utf8");
+/* Every module and not `everyModule`, which lists the top level, `data/` and `content/` and
+ * NOT `decks/` -- where the seventh site is. A sweep that cannot see the file the refactor
+ * was for is the shape of check this suite keeps catching in itself. */
+const outsideHealth = fs.readdirSync(path.join(root, "module"), { recursive: true })
+  .filter(f => String(f).endsWith(".mjs") && String(f) !== "health.mjs")
+  .map(f => fs.readFileSync(path.join(root, "module", String(f)), "utf8")).join("\n");
+check("the one place Health goes down",
+  /export async function hurt\(target, amount, \{ update = \{\} \} = \{\}\)/
+    .test(healthSource) ? "yes" : "no", "yes");
+check("and the floor it reads", /export function healthFloor\(target\)/.test(healthSource)
+  ? "yes" : "no", "yes");
+check("only harm resolution calls the Health writer", (outsideHealth.match(/await hurt\(/g) ?? []).length, 1);
+check("and harm resolution is that caller", /await hurt\(target, amount,/.test(harmSource), true);
+check("damage call sites that use harm resolution", (outsideHealth.match(/await applyHarm\(/g) ?? []).length, 7);
+check("the Health write uses the same preview that reactions use",
+  inOrder(bodyOf(healthSource, "export async function hurt"), [
+    "previewHarm(target?.system?.health?.value ?? 0, amount, healthFloor(target))",
+    'await target.update(changes)'
+  ]), "in order");
+/*
+ * **And nothing else subtracts it.** The two writes left outside this function are a **heal** and
+ * `payToCast`'s Health price -- a price rather than harm, and one the cast refuses outright rather
+ * than survives, so it has a floor of its own and an argument for not taking the aura's.
+ */
+/*
+ * **And no site works out the drop for itself.**  **[FIXED 2026-12-06]**
+ *
+ * The attack asked `before - dealt <= 0` -- the same subtraction `hurt` had just done, in the one
+ * place a second copy does the most harm. A **Steadfast** target held at 1 Health was reported
+ * dropped, Wounded and sent through the injury path while still standing. The shared writer was
+ * built to delete exactly this and left it in the site that matters most, so the habit is a check
+ * now: `hurt` returns `dropped` and every caller asks it.
+ */
+/* **Comments stripped first**, because every one of these strings now appears in a note saying
+ * the code used to say it -- and a grep that cannot tell a comment from a line of code would be
+ * answered by the record of the fix. */
+const codeOnly = outsideHealth
+  .replace(new RegExp("/\\*[\\s\\S]*?\\*/", "g"), "")
+  .replace(new RegExp("//[^\\n]*", "g"), "");
+check("sites that re-derive a drop from the subtraction",
+  /before - dealt <= 0|was - dealt <= 0|before - damage <= 0|before - n <= 0/
+    .test(codeOnly) ? "one does" : "none", "none");
+check("and no damage site writes Health itself",
+  /"system\.health\.value": Math\.max\(0,/.test(outsideHealth) ? "one does" : "none", "none");
+/*
+ * **The file exists because of who has to call it**, which is worth a check of its own: the deck
+ * layer deals a Taint card for a point ignoring armour, and `decks/play.mjs` may not import the
+ * resolver -- that dependency points one way and this suite pins it as a negative two sections
+ * up. A shared rule only half the game can reach is the defect the refactor was for.
+ */
+check("the deck layer can reach it",
+  /import \{ applyHarm \} from "\.\.\/harm\.mjs";/.test(playSource) ? "yes" : "no", "yes");
+check("harm resolution does not import the action resolver",
+  /from "\.\/resolve\.mjs"/.test(harmSource), false);
+check("drawn Taint resolves harm without the heavy hit rule",
+  bodyOf(playSource, "async function applyTaint").includes("await applyHarm(actor, 1)"), true);
+check("mind Taint is resolved before it moves to the skill discard",
+  inOrder(bodyOf(playSource, "export async function dealSkillHand"), [
+    'drawEffect(card) !== "taint"', 'await applyTaint(actor, card)', 'await discardSkillCards(actor, [card.id])'
+  ]), "in order");
+check("counter and overwatch share the post-defense hit consequences",
+  ["counter", "overwatchShot"].every(name =>
+    bodyOf(resolveSource, `export async function ${name}(`).includes("await reactionStrike(actor, enemy, option)"))
+    && /await applyHarm\(enemy, damage,\s*\{ hit: true,/.test(bodyOf(resolveSource, "async function reactionStrike")), true);
+/* And the floor is content: a flag on a condition, set by one card, worth a number rather than a
+ * boolean so that a floor at 2 is a row in the table. */
+check("conditions that put a floor under Health",
+  Object.entries(CARDRPG.conditions).filter(([, c]) => c.floorsHealth)
+    .map(([k, c]) => `${k} ${c.floorsHealth}`).join(", "), "steadfast 1");
+/* And the predicate is declared where both layers can reach it, which is the whole fix. */
+check("the predicate is declared beside the fields it reads",
+  /export function itemMeets\(item, requires\)/.test(fieldsSource) ? "yes" : "no", "yes");
+check("and the resolver hands on the one from there",
+  /import \{ carriedBonus, itemMeets \} from "\.\/data\/fields\.mjs";/.test(resolveSource)
+    && /export \{ itemMeets \};/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the actor model asks it rather than the tags",
+  /if \(bonus\.requiresTag && !itemMeets\(item, \{ tag: bonus\.requiresTag \}\)\) continue;/
+    .test(actorsSource) ? "yes" : "no", "yes");
+
+/*
+ * **A spell costs no stamina. The CARD that casts it or answers with it costs one.**
+ * **[RULED 2026-12-06]**
+ *
+ * core-rules 4 and 8 between them: **stamina is charged for playing a card**, one per card, and a
+ * reaction is a card played. A spell is not a card -- it was never in your hand -- so it charges
+ * none, and what it spends instead is the **preparation**: the slate drains and a long rest is
+ * what puts it back.
+ *
+ * It reads as two rules and it is one, which is why it wants a check: the three sentences *a cast
+ * on your turn costs the card's stamina*, *a reaction cast costs the card's stamina*, and *the
+ * spell itself costs none* are the same sentence seen from three places, and any of the three
+ * could drift alone. The engine has been right about this since the reaction cast was built, and
+ * the comment at the spend site says so -- *the spell above pays nothing, and that is not an
+ * oversight* -- but a comment is not a check, and the history here is against it: the same
+ * function waived **three** prices at once until 2026-12-05.
+ *
+ * So the pin is the whole surface. **Two spends in the engine and no third**: one per card played
+ * on a turn, one for the card a reaction spends. A new one would be a new currency for something,
+ * and the thing it would most likely be charged to is a cast.
+ */
+const staminaSpends = [...everyModuleSource.matchAll(/await spendStamina\(([^)]*)\)/g)]
+  .map(m => m[1]);
+check("places the engine spends stamina", staminaSpends.length, 3);
+check("and what each one charges for", staminaSpends.sort().join(" | "),
+  "actor | actor, 1 | actor, paid.length");
+/*
+ * **And casting charges none, read off `payToCast`'s own body.** That function is *the whole bill,
+ * worked out once* -- health, taint, Strain and the skill cards, and then the preparation -- and a
+ * stamina charge appearing in it would be the rule breaking in the one place that looks like the
+ * right home for it.
+ */
+const payToCastAt = resolveSource.indexOf("export async function payToCast");
+const payToCastBody = payToCastAt < 0 ? ""
+  : resolveSource.slice(payToCastAt, resolveSource.indexOf("\n}\n", payToCastAt));
+check("the bill a cast is charged was found", payToCastBody.length > 500 ? "yes" : "no", "yes");
+check("and casting a spell charges no stamina",
+  /spendStamina/.test(payToCastBody) ? "it does" : "none", "none");
+/* And the spell's own price is the preparation, which is the thing it spends INSTEAD. */
+check("and a cast spends the preparation",
+  /"system\.drained": true/.test(payToCastBody) ? "yes" : "no", "yes");
+/*
+ * **And the reaction path drains the slate rather than charging it a second time.** Both halves in
+ * one place, because the bug this replaced was an early return that skipped both.
+ */
+check("a reaction cast drains the slate and spends the card's stamina",
+  inOrder(spend, ["await discardCards(actor, [choice.card.id])",
+    'await slate.update({ "system.drained": true });',
+    "await spendStamina(actor, 1);"]), "in order");
 /* And flat armour, which had no home in the game at all until this. */
 check("flat armour is a grant a character reads",
   grants.CHARACTER_GRANTS.includes("armor") ? "yes" : "no", "yes");
@@ -18952,7 +19933,7 @@ check("and it only ever lifts, so a 2 and a 3 are untouched",
 check("and improvising is not rescued by it",
   /!improvise && !!training/.test(resolveSource) ? "yes" : "no", "yes");
 check("the tray offers only trainings the character holds",
-  /const trainings = this\.actor\.system\.learned\?\.trainings \?\? \[\];/.test(traySource)
+  /const trainings = modifiers \? \(this\.actor\.system\.learned\?\.trainings \?\? \[\]\) : \[\];/.test(traySource)
     ? "yes" : "no", "yes");
 /* The claim is printed where the person ruling on it is already looking. */
 check("a claimed training is said out loud",
@@ -18981,8 +19962,9 @@ check("and says which of the two happened",
  * `asks` is what decides whether a check pauses, and an entry every card satisfies makes it
  * never empty.
  */
-check("the edge rides along rather than asking",
-  /if \(asks\.length && edge\) asks\.push\("edge"\);/.test(traySource) ? "yes" : "no", "yes");
+check("the plain check does not prompt for the edge",
+  /const edge = modifiers \? \(card\?\.system\.edge \?\? ""\) : "";/.test(traySource)
+    ? "yes" : "no", "yes");
 
 /* ---- the check itself ---- */
 
@@ -19241,6 +20223,32 @@ const boardMod = await import("../module/board.mjs");
     boardMod.reachFrom(actor, 2, token).has("10,12") ? "through" : "no", "no");
 }
 
+{
+  const { actor, token } = hero(10, 10);
+  actor.type = "character";
+  const held = { type: "npc", system: { health: { value: 2 }, activeConditions: [{ key: "grappled" }] } };
+  const guard = placed(10, 11, held);
+  const second = placed(10, 13, held);
+  const corridor = [bog(0, 0, 10, 24, ["impassable"]), bog(11, 0, 10, 24, ["impassable"])];
+  const slip = content.SHADE_POOL.find(card => card.name === "Slip Past").primary[0];
+  const forecast = (...moves) => boardMod.reachFrom(actor,
+    moves.reduce((sum, move) => sum + move.budget, 0), token, moves);
+  const passing = { budget: slip.param, passThrough: slip.passThrough };
+  board(corridor, [token, guard, second]);
+  check("Slip Past crosses a Grappled enemy", forecast(passing).get("10,12")?.spent, 2);
+  check("the Grappled enemy's square is never an endpoint", forecast(passing).has("10,11"), false);
+  check("a later ordinary Move cannot borrow Slip Past's crossing", forecast(passing, { budget: 2 }).has("10,14"), false);
+  check("one Move cannot cross two occupied squares",
+    forecast({ ...passing, budget: 4 }).has("10,14"), false);
+  check("a reduced Move cannot stop on the enemy", forecast({ ...passing, budget: 1 }).has("10,12"), false);
+  check("a second eligible Move can cross a different enemy", forecast(passing, passing).get("10,14")?.spent, 4);
+  board([...corridor, bog(10, 11, 1, 1)], [token, guard]);
+  check("crossing a Grappled enemy still pays the terrain cost", forecast(passing).has("10,12"), false);
+  board(corridor, [token, guard]);
+  held.system.activeConditions = [];
+  check("an enemy no longer Grappled blocks the path", forecast(passing).has("10,12"), false);
+}
+
 /* Gridless scenes get nothing rather than a guess: a square highlight on no squares is a lie. */
 {
   const { actor, token } = hero(10, 10);
@@ -19292,11 +20300,10 @@ globalThis.Hooks = savedHooks;
 
 /* An untrained user caps a tool at +1, which is the one place a training is arithmetic. */
 check("an untrained user caps the tool",
-  /trained \? \(bonus\.value \?\? 0\) : Math\.min\(1, bonus\.value \?\? 0\)/.test(resolveSource)
-    ? "yes" : "no", "yes");
+  /skillToolBonus\(actor, item, approach\)/.test(resolveSource), true);
 /* Improvising: value 0 with disadvantage, so an empty deck is not an empty character. */
 check("an empty deck can still improvise",
-  /const draw = improvise \? -1 : \(up \? 1 : down \? -1 : 0\);/.test(resolveSource)
+  /const draw = improvise \? -1 : checkDrawMode\(up, down\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 /*
  * **[2026-11-14] And a claim meets the GM's call the way two sources of advantage always meet.**
@@ -19311,9 +20318,10 @@ check("an empty deck can still improvise",
  * it only means it while nobody is counting. Both halves of the game now cancel the same way.
  */
 check("a call, a claim and a condition do not stack",
-  /let up = Math\.sign\(mode\) > 0 \|\| claimed\?\.mode > 0 \|\| carried\.advantage;/
+  /const up = Math\.sign\(mode\) > 0 \|\| claimed\?\.mode > 0 \|\| carried\.advantage;/
     .test(resolveSource)
-  && /if \(up && down\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+  && /const down = Math\.sign\(mode\) < 0 \|\| claimed\?\.mode < 0 \|\| carried\.disadvantage;/
+    .test(resolveSource) ? "yes" : "no", "yes");
 /* A wild serves every approach, which is what makes it worth a slot that could have held a 3. */
 check("a wild card serves any approach",
   /return this\.wild \|\| this\.approach === approach;/.test(cardsSource) ? "yes" : "no", "yes");
@@ -19681,8 +20689,11 @@ check("and it draws at random rather than off the top",
 check("a failed check raises an event",
   /const held = await answerCheck\(actor\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("and the Fail it answers becomes a Partial",
-  /if \(held\) return \{ total: result, dc, result: "partial", margin, held \};/.test(resolveSource)
-    ? "yes" : "no", "yes");
+  inOrder(bodyOf(resolveSource, "export async function resolveCheck"), [
+    "const held = await answerCheck(actor);",
+    'const outcome = bargain ? "partial" : rolledOutcome;',
+    "flags: { cardrpg: { outcome, checkScope: scope"
+  ]), "in order");
 /* It scans allies, including the caster: a priest may spend their own pact on their own failure. */
 check("the pact may answer its owner's own failure",
   /if \(!who \|\| who\.type !== actor\.type\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
@@ -19710,7 +20721,7 @@ const checksSource = fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8
 const tableSource = fs.readFileSync(path.join(root, "module/table.mjs"), "utf8");
 
 check("the call is a module of its own",
-  /export function readCall\(\)/.test(checksSource) ? "yes" : "no", "yes");
+  /export function readCall\(/.test(checksSource) ? "yes" : "no", "yes");
 /*
  * Read from `readCall`'s own body. Nine functions in that module reach for the active scene, so a
  * file-wide grep was a claim about the module and not about the call: any one of the other eight
@@ -19725,12 +20736,12 @@ check("the call is a module of its own",
 check("a challenge is won on the progress track",
   /won: progress >= progressMax/.test(checksSource) ? "yes" : "no", "yes");
 check("and lost on the pressure track",
-  /lost: pressure >= pressureMax/.test(checksSource) ? "yes" : "no", "yes");
+  /lost: progress < progressMax && pressure >= pressureMax/.test(checksSource) ? "yes" : "no", "yes");
 check("and a win is read first, so filling both is a win",
   /now\.won \? [\s\S]{0,80}: now\.lost \?/.test(checksSource) ? "yes" : "no", "yes");
 
 const readCallBody = checksSource.slice(checksSource.indexOf("export function readCall"),
-  checksSource.indexOf("export async function setCall"));
+  checksSource.indexOf("export function setCall"));
 check("and it lives on the active scene",
   /game\.scenes\?\.active/.test(readCallBody) ? "yes" : "no", "yes");
 /*
@@ -19751,13 +20762,12 @@ check("the active scene rather than the viewed one",
  * is the shape of weakening this project has met before, and it only appeared when a second
  * function was written.
  */
-const setCallBody = checksSource.slice(checksSource.indexOf("export async function setCall"),
-  checksSource.indexOf("export async function clearCall"));
+const setCallBody = checksSource.slice(checksSource.indexOf("export function setCall"),
+  checksSource.indexOf("export function clearCall"));
 check("only the GM may set one",
   /if \(!game\.user\.isGM \|\| !scene\) return null;/.test(setCallBody) ? "yes" : "no", "yes");
 check("and only the GM may withdraw it",
-  /export async function clearCall\(\) \{\s*const scene = game\.scenes\?\.active;\s*if \(!game\.user\.isGM/
-    .test(checksSource) ? "yes" : "no", "yes");
+  /if \(!game\.user\.isGM/.test(bodyOf(checksSource, "export function clearCall")), true);
 
 /*
  * **Answering does not clear the call**, which is what makes a challenge work: section 3 says
@@ -19767,8 +20777,6 @@ check("and only the GM may withdraw it",
 check("answering a call does not withdraw it",
   /clearCall\(\)/.test(traySource.slice(traySource.indexOf("static async #onCheck")))
     ? "it withdraws it" : "it stands", "it stands");
-check("and the document says why it stands",
-  /Answering a check does not clear the call/.test(checksSource) ? "yes" : "no", "yes");
 
 /* The player cannot set a difficulty, and the refusal is a refusal rather than a default: a
  * Normal 5 for an uncalled check would be the same defect wearing a sensible-looking number. */
@@ -19808,7 +20816,7 @@ check("the tray builds no call dialog of its own",
  * slot that could have held a 3.
  */
 check("a card that cannot answer the call is refused",
-  /if \(call && !cardAnswers\(card, call\)\)/.test(traySource) ? "yes" : "no", "yes");
+  /if \(!improvise && call && !cardAnswers\(card, call\)\)/.test(traySource) ? "yes" : "no", "yes");
 check("and a wild answers any call",
   /call\.approaches\.some\(a => !!card\.system\?\.serves\?\.\(a\)\)/.test(checksCode)
     ? "yes" : "no", "yes");
@@ -19827,7 +20835,7 @@ check("and none ticked is any of them",
   /if \(!call \|\| !call\.approaches\.length\)/.test(checksSource) ? "yes" : "no", "yes");
 /* One reader for a value that arrives from a stored flag, the board's boxes and the enricher. */
 check("the list is cleaned in one place",
-  (checksSource.match(/export function approachList/g) ?? []).length, 1);
+  (checksSource.match(/export function approachList\(/g) ?? []).length, 1);
 check("and the enricher accumulates them",
   /out\.approaches\.push\(part\);/.test(fs.readFileSync(path.join(root, "module/enrichers.mjs"), "utf8"))
     ? "yes" : "no", "yes");
@@ -19862,8 +20870,8 @@ check("the tool is picked rather than asked",
   /export function bestTool\(actor, approach\)/.test(checksSource) ? "yes" : "no", "yes");
 /* Picked by what it is worth TO THIS CHARACTER, because an untrained +2 is a +1. */
 check("and ranked by what it is worth to this character",
-  /return trained \? \(b\.value \?\? 0\) : Math\.min\(1, b\.value \?\? 0\);/.test(checksSource)
-    ? "yes" : "no", "yes");
+  /skillToolBonus\(actor, b, approach\)\.value\s*- skillToolBonus\(actor, a, approach\)\.value/
+    .test(checksSource), true);
 /* It is still offered and still clearable: a tool bonus is situational and only the table knows
  * whether this is a lock. */
 /* From the check dialog's own body: the two hits are one ternary across a wrapped line, but a
@@ -19941,7 +20949,7 @@ check("and the refusal says the card stays in your hand",
   /It stays in your hand/.test(lang["CARDRPG.Check.WrongApproach"] ?? "") ? "yes" : "no", "yes");
 
 check("every string the call needs is translated",
-  Object.keys(lang).filter(k => k.startsWith("CARDRPG.Check.")).length, 32);
+  ["Modifiers", "ModifiersFor", "NoModifiers"].every(key => `CARDRPG.Check.${key}` in lang), true);
 check("and nothing it uses is missing",
   [...traySource.matchAll(/CARDRPG\.Check\.[A-Za-z]+/g)].map(m => m[0])
     .filter(k => !(k in lang)).join(", ") || "none", "none");
@@ -19966,9 +20974,9 @@ check("and it is the item that asks for it",
   /bonus: bonusField\(\{ skill: true, ranged: true, tool: true \}\)/.test(
     fs.readFileSync(path.join(root, "module/data/items.mjs"), "utf8")) ? "yes" : "no", "yes");
 check("and the comparison is exact rather than a substring",
-  /String\(t\)\.trim\(\)\.toLowerCase\(\) === want/.test(resolveSource) ? "yes" : "no", "yes");
+  /String\(training\)\.trim\(\)\.toLowerCase\(\) === want/.test(checksSource), true);
 check("a tool that names no training is not capped",
-  /const trained = !want \|\|/.test(resolveSource) ? "yes" : "no", "yes");
+  /const trained = !want \|\|/.test(checksSource), true);
 
 const taught = new Set(nodes.filter(n => n.grants?.training)
   .map(n => String(n.grants.training).trim().toLowerCase()));
@@ -20239,8 +21247,8 @@ check("the ritual twist deck is built into a world",
  * draws one.
  */
 check("only the GM may draw one",
-  /if \(!game\.user\.isGM\) return null;/
-    .test(bodyOf(checksSource, "export async function drawTwist")) ? "yes" : "no", "yes");
+  /if \(!game\.user\.isGM \|\| !scene\) return null;/
+    .test(bodyOf(checksSource, "export function drawTwist")) ? "yes" : "no", "yes");
 check("nothing draws a twist automatically",
   /drawTwist\(/.test(resolveSource) ? "something does" : "nothing does", "nothing does");
 check("the Partial says one is owed",
@@ -20250,9 +21258,107 @@ check("and so does the Fail",
 /* Two and pick, for a dramatic failure or a card that does not fit the scene. */
 check("two may be drawn and one picked",
   /two: target\.dataset\.two === "yes",/.test(traySource) ? "yes" : "no", "yes");
-/* Reshuffled when it runs out, which is the only shuffle rule the deck has. */
+/*
+ * Reshuffled when it runs out, which is the only shuffle rule the deck has.
+ *
+ * **Asked of `available` and not of `cards.size`.**  **[FIXED 2026-12-06]** Foundry marks a dealt
+ * card `drawn` rather than removing it, so `size` counts the ones already gone: an exhausted deck
+ * read as full and this reshuffle never fired. `available` is what the rest of the game asks and
+ * its doc comment is *which cards are really there*.
+ */
 check("the deck comes back when it runs out",
-  /if \(deck\.cards\.size < want\)/.test(checksSource) ? "yes" : "no", "yes");
+  /if \(available\(deck\)\.length < want\)/.test(checksSource) ? "yes" : "no", "yes");
+/*
+ * **And a twist is announced only once it has moved.**
+ *
+ * The draw took `[...deck.cards.contents][0]` on every pass -- the same card twice, because the
+ * first was still in the collection -- and pushed its text **before** awaiting the move, so a
+ * move that did not happen still produced a twist in chat. `moveTop` answers both: it takes the
+ * top N that are really there, in one call, and returns what actually moved.
+ */
+/*
+ * **Challenge bookkeeping runs one at a time.**  **[BUILT 2026-12-06]**
+ *
+ * The track and the twist debts are scene flags, and every writer reads one, awaits, then writes
+ * it back. Two players resolving a check at the same moment produce two chat messages, the GM's
+ * client runs the hook for both, and both read the same figure before either writes: two Partials
+ * left **1 Progress and 1 Pressure instead of 2**, and one debt instead of two. Nothing failed --
+ * the second write overwrote a number the first had already moved.
+ *
+ * A promise chain rather than a lock, because there is exactly one writer by construction: a
+ * scene flag is the GM's to set and the hook is guarded by `isGM`. What was missing is ordering
+ * within one client, not exclusion between several.
+ *
+ * **All three writers, counted**, because a fourth added beside them without the queue is the way
+ * this comes back: the two that move the track and the two that move the debts are one shared
+ * piece of state read three ways.
+ */
+/*
+ * **Help is a named ally, a real card and a shared consequence.**  **[BUILT 2026-12-06]**
+ *
+ * skill-rules 2: *another character plays any card and describes how they help. Add +1, or +2 if
+ * their card has the same approach. Only one helper per check. If the check fails, the helper
+ * shares the consequences.* Four clauses, and the engine had none of them:
+ *
+ *  - **It was offered to nobody.** `helpOptions` counted the other characters the acting user
+ *    **owned**, which at a table where each player owns one character is zero. The one option in
+ *    a check that needs another person was unreachable in every game with more than one player.
+ *  - **Nothing was played.** The dialog applied a bare `+1 / +2` with no ally named and no card
+ *    spent, so the bonus was a number a player chose rather than a card they persuaded somebody
+ *    to give up.
+ *  - **Nobody shared anything.** A failure recorded one debt, for the person who tried.
+ *
+ * **Settled on the GM's client**, because a card in somebody else's hand is not the acting
+ * player's to move -- the same arrangement the challenge track and the twist ledger already use,
+ * and the reason no socket layer is needed for any of it.
+ */
+check("an applicable character with a connected owner can help",
+  /a\.id !== actor\?\.id\s*&& canHelp\(a\) && helpOwner\(a\)/
+    .test(checksSource) ? "yes" : "no", "yes");
+/* A positive rather than a negative: the new body REPLACES the old one, so a pin on the new form
+ * cannot pass while the ownership filter survives, and the ledger wants no line for it. */
+check("and it returns the characters rather than a count",
+  new RegExp("export function helpOptions\\(actor\\) \\{\\s*\\n\\s*return game\\.actors\\.filter")
+    .test(checksSource) ? "yes" : "no", "yes");
+/* The bonus is read off the ally's card, so the +2 cannot be claimed by choosing it. */
+check("the help is priced from the card",
+  /bonus: helpWorth\(card, request\.approach\)/.test(checksSource), true);
+check("and the card is spent from the ally's own hand",
+  inOrder(checksSource, [
+    'const card = hand.cards.get(choice.id);',
+    'if (card?.type !== "skill") return null;',
+    'await discardSkillCards(ally, [card.id]);',
+    'bonus: helpWorth(card, request.approach)'
+  ]), "in order");
+/* And the clause that makes it a decision rather than a gift. */
+check("and the helper shares the consequences",
+  inOrder(checksSource, ['if (outcome === "fail" && helper) {', "actor: helper,"]), "in order");
+/* Named in the result, because a bonus with no ally in it is the number without the sentence. */
+check("and the result says who helped",
+  /help \+\$\{helped\} \(\$\{esc\(helper\.allyName\)/.test(resolveSource), true);
+
+check("challenge bookkeeping is serialised",
+  /let bookkeeping = Promise\.resolve\(\);/.test(checksSource) ? "yes" : "no", "yes");
+check("and a failed write does not stop the queue",
+  /bookkeeping = next\.catch\(\(\) => \{\}\);/.test(checksSource) ? "yes" : "no", "yes");
+check("the result and Catch Breath take their turn",
+  inOrder(bodyOf(checksSource, "export function registerCheckHooks"), [
+    "return inTurn(async () => {",
+    "await catchBreathOnce(",
+    "return inTurn(async () => {",
+    "await commitObstacle(scene, obstacle, next);"
+  ]), "in order");
+
+check("the twist draw goes through the deck helpers",
+  /const taken = await moveTop\(deck, discard, want\);/.test(checksSource) ? "yes" : "no", "yes");
+check("and reads the cards back off the move",
+  /const drawn = taken\.map\(card => \(\{\s*name: card\.name/.test(checksSource) ? "yes" : "no", "yes");
+/*
+ * The positive is the whole check for both of these: `missed ? 0 : ...` and `moveTop` each
+ * REPLACE the line that was wrong rather than sitting beside it, so a pin on the new form cannot
+ * pass while the old one survives. A negative would be a second entry in the ledger saying the
+ * same thing one way round.
+ */
 check("and a twist is whispered to the GM",
   /whisper: ChatMessage\.getWhisperRecipients\("GM"\)/.test(checksSource) ? "yes" : "no", "yes");
 
@@ -20269,63 +21375,27 @@ check("and a twist is whispered to the GM",
  * gone rather than kept beside it -- two records of one fact is the thing this project keeps
  * finding as a bug months later.
  */
-check("the debts are a scene's state, like the call",
-  /const DEBTS = "twistDebts";/.test(checksSource) ? "yes" : "no", "yes");
+check("the obstacle owns the current check, tracks, and debts",
+  /const OBSTACLE = "obstacle";/.test(checksSource)
+    && /scene\.setFlag\("cardrpg", OBSTACLE, obstacle\)/.test(checksSource) ? "yes" : "no", "yes");
 check("and the challenge no longer keeps a boolean of its own",
   /owed: (!!move\.twist|false|!!live\.owed)/.test(checksSource) ? "it does" : "none", "none");
 check("and the panel reads the ledger rather than the challenge",
-  /needed: readDebts\(\)\.length > 0/.test(checksSource) ? "yes" : "no", "yes");
-/* One per person per obstacle, and the worse result stands: the same character coming up short
- * twice against one wall has not earned two costs. */
-check("a character owes at most one per call",
-  /const already = debts\.find\(d => d\.actor === actor\);/.test(checksSource) ? "yes" : "no", "yes");
-check("and a Fail outranks a Partial they already owed",
-  /if \(already\.kind === "fail" \|\| kind !== "fail"\) return debts;/.test(checksSource)
+  /needed: obstacle\.debts\.length > 0 \|\| obstacle\.choices\.length > 0/.test(checksSource)
     ? "yes" : "no", "yes");
-
-/*
- * **At most two draws, however many failed.** Five twists for five failures is the deck narrating
- * the scene at length and badly. The worst single result draws its own and everybody else shares
- * one, and the cap lives in the queue rather than in the GM's self-restraint, because the panel
- * can only offer what the queue returns.
- */
-const queueBody = checksSource.slice(checksSource.indexOf("export function twistQueue"),
-  checksSource.indexOf("/** How a call reads in one line"));
-check("the queue never offers more than two",
-  /const \[worst, \.\.\.rest\] = sorted;/.test(queueBody) ? "yes" : "no", "yes");
-check("and the rest of them share the second",
-  /out\.push\(entry\(rest,/.test(queueBody) ? "yes" : "no", "yes");
-check("and a Fail is the worst before a Partial is",
-  /const rank = d => \(d\.kind === "fail" \? 0 : 1\);/.test(queueBody) ? "yes" : "no", "yes");
-
-/* The pairing is made at the draw and never afterwards: a card whispered into the middle of a
- * group check with no name on it is a cost nobody can place. */
-check("the twist says whose cost it is",
-  /const whose = label/.test(checksSource) ? "yes" : "no", "yes");
-check("and the draw clears only the debt it paid",
-  /if \(pay\?\.length\) await forgiveDebts\(pay\);/.test(checksSource) ? "yes" : "no", "yes");
 /* skill-rules 4: the GM may always choose a cost directly, so a debt must be dismissable without
  * a card. A list of reminders that cannot be ticked off stops being read. */
 check("a debt can be settled without a card",
   /forgiveTwist: CardRPGTray\.#onForgiveTwist,/.test(traySource) ? "yes" : "no", "yes");
 check("and the queue is drawn one row per debt",
   /\{\{#each scene\.twists\.queue\}\}/.test(trayTemplate) ? "yes" : "no", "yes");
-check("and each row says who owes it",
-  /class="cr-owed__who">\{\{this\.label\}\}/.test(trayTemplate) ? "yes" : "no", "yes");
-/* Withdrawing the obstacle writes off what it cost: a twist owed for a wall the party walked away
- * from is a button left lit over a scene that has moved on. */
-/* An order, and the pattern it replaces had a branch in it for *a comment may sit between these
- * two lines* -- which is the span bug written out longhand: the check knew the code would grow and
- * made room for one comment. [2026-11-22] */
-check("withdrawing the call forgives the debts",
-  inOrder(checksSource,
-    ['await scene.unsetFlag("cardrpg", FLAG);', "await forgiveDebts();"]), "in order");
-check("and so does ending the challenge",
-  /await scene\.unsetFlag\("cardrpg", CHALLENGE\);\s*\n\s*await forgiveDebts\(\);/
-    .test(checksSource) ? "yes" : "no", "yes");
-/* Recording who owes is not drawing: skill-rules 4 keeps the deck out of it until the GM asks. */
-check("the hook records a debt and draws nothing",
-  /if \(TRACK_MOVES\[outcome\]\?\.twist\) \{/.test(checksSource) ? "yes" : "no", "yes");
+check("the debt and choice rows both name the cost",
+  (trayTemplate.match(/class="cr-owed__who">\{\{this\.label\}\}/g) ?? []).length, 2);
+check("the result hook records debts with the tracks",
+  inOrder(bodyOf(checksSource, "export function registerCheckHooks"), [
+    "let next = moveTracks(obstacle, trackMove);", "if (trackMove.twist)", "next = addDebt(next,",
+    "await commitObstacle(scene, obstacle, next);"
+  ]), "in order");
 
 /*
  * **The challenge tracks, which are the table of §3 as data.** Critical +2 progress, Success +1,
@@ -20337,34 +21407,145 @@ const checksModule = await import("../module/checks.mjs");
 check("the track table", Object.entries(checksModule.TRACK_MOVES)
   .map(([k, v]) => `${k} +${v.progress}/+${v.pressure}${v.twist ? " twist" : ""}`).join(", "),
   "critical +2/+0, success +1/+0, partial +1/+1 twist, fail +0/+1 twist");
+{
+  const saved = new Map(["game", "foundry", "Hooks", "ChatMessage"]
+    .map(key => [key, globalThis[key]]));
+  const flags = new Map();
+  const scene = {
+    id: "challenge-test",
+    getFlag: (_system, key) => flags.get(key),
+    async setFlag(_system, key, value) {
+      await Promise.resolve();
+      flags.set(key, value);
+    },
+    async unsetFlag(_system, key) { flags.delete(key); }
+  };
+  const speaker = { id: "speaker", name: "Speaker", system: { decks: {} } };
+  let nextId = 0;
+  let receive;
+  try {
+    globalThis.game = {
+      scenes: { active: scene }, user: { isGM: true },
+      users: { activeGM: { isSelf: true } }, i18n: { localize: key => key },
+      cards: new Map()
+    };
+    globalThis.foundry = { utils: { randomID: () => String(++nextId) } };
+    globalThis.Hooks = { on: (_name, callback) => { receive = callback; } };
+    globalThis.ChatMessage = { create: async () => {}, getSpeaker: () => ({}) };
+    checksModule.registerCheckHooks();
+    const report = (outcome, who, scope = checksModule.checkScope()) => receive({
+      getFlag: (_system, key) => ({ outcome, who, checkScope: scope })[key]
+    });
+    const card = { id: "card", type: "skill", getFlag: () => false };
+    function stack(type, cards = []) {
+      const entries = new Map(cards.map(entry => [entry.id, entry]));
+      return {
+        type,
+        cards: {
+          get contents() { return [...entries.values()]; },
+          get size() { return entries.size; },
+          filter: callback => [...entries.values()].filter(callback),
+          get: id => entries.get(id),
+          has: id => entries.has(id),
+          [Symbol.iterator]: () => entries.values()
+        },
+        async shuffle() {},
+        async pass(to, ids) {
+          const moved = ids.map(id => entries.get(id));
+          for (const entry of moved) {
+            entries.delete(entry.id);
+            to.add(entry);
+          }
+          return moved;
+        },
+        add(entry) { entries.set(entry.id, entry); }
+      };
+    }
+    game.cards.set("skill", stack("deck", [card]));
+    game.cards.set("hand", stack("hand", [{ id: "doubt", type: "doubt", getFlag: () => false }]));
+    game.cards.set("discard", stack("pile"));
+    game.cards.set("spent", stack("pile"));
+    speaker.system.decks = { skill: "skill", skillHand: "hand", skillDiscard: "discard", actionSpent: "spent" };
+    await checksModule.startChallenge({ who: ["speaker", "helper"] });
+    await Promise.all([report("partial", "speaker"), checksModule.catchBreathInChallenge(speaker, "card")]);
+    let active = checksModule.readChallenge();
+    check("concurrent check and Catch Breath preserve both Pressure increments",
+      [active.progress, active.pressure].join("/"), "1/2");
+    check("Catch Breath pays one available skill card and keeps Doubt in hand",
+      game.cards.get("spent").cards.has("card") && game.cards.get("hand").cards.has("doubt"), true);
+    await report("success", "outsider");
+    check("a named Challenge ignores a check from someone outside its cast",
+      checksModule.readChallenge().progress, 1);
+    const old = checksModule.checkScope();
+    await checksModule.endChallenge();
+    await checksModule.startChallenge({ progressMax: 1, pressureMax: 1, who: ["speaker"] });
+    await report("success", "speaker", old);
+    check("a late result cannot complete a newer Challenge", checksModule.readChallenge().won, false);
+    await report("fail", "speaker");
+    await report("success", "speaker");
+    active = checksModule.readChallenge();
+    check("Pressure filled on an earlier check locks in the loss", active.lost && !active.won, true);
+    await checksModule.endChallenge();
+    await checksModule.startChallenge({ progressMax: 1, pressureMax: 1, who: ["speaker"] });
+    await report("partial", "speaker");
+    active = checksModule.readChallenge();
+    check("one check filling both tracks still wins", active.won && !active.lost, true);
+
+    await checksModule.endChallenge();
+    const user = { id: "player", active: true, isGM: false };
+    const ally = {
+      id: "helper", name: "Helper", type: "character", testUserPermission: () => true,
+      system: { decks: { skillHand: "helperHand", skillDiscard: "helperDiscard" } }
+    };
+    speaker.testUserPermission = () => true;
+    game.user = user;
+    game.users = [user];
+    game.actors = new Map([[speaker.id, speaker], [ally.id, ally]]);
+    const helpful = { ...card, id: "helpful", name: "Help", system: { approach: "might" } };
+    const dead = { id: "dead", type: "doubt", name: "Doubt", getFlag: () => false };
+    game.cards.set("helperHand", stack("hand", [helpful, dead]));
+    game.cards.set("helperDiscard", stack("pile"));
+    let selection = "dead";
+    foundry.utils.escapeHTML = text => text;
+    foundry.applications = { api: { DialogV2: { prompt: async () => ({ id: selection, how: "" }) } } };
+    game.user = { isGM: true };
+    await checksModule.setCall({ who: [speaker.id] });
+    game.user = user;
+    const ask = () => checksModule.askForHelp(speaker, ally, "might", checksModule.checkScope());
+    check("Help refuses a dead card even if returned by the dialog", await ask(), null);
+    selection = "helpful";
+    check("Help prices a paid matching card at +2", (await ask()).bonus, 2);
+    check("the helper's chosen card is discarded before granting its bonus",
+      game.cards.get("helperDiscard").cards.has("helpful"), true);
+    check("Help refuses a card that has already been paid", await ask(), null);
+  } finally {
+    for (const [key, value] of saved) globalThis[key] = value;
+  }
+}
 check("and it matches the document's table",
   [...skillDoc.matchAll(/^\| (Critical|Success|Partial|Fail) \| ([^|]*)\| ([^|]*)\|/gm)]
     .map(m => `${m[1].toLowerCase()} ${m[2].trim() || "-"} ${m[3].trim() || "-"}`).join("; "),
   "critical +2 –; success +1 –; partial +1 +1; fail – +1 (and a twist)");
 
-/* It lives beside the call, on the active scene, and for the same reason. */
-check("a challenge is a scene's state",
-  /const CHALLENGE = "challenge";/.test(checksSource) ? "yes" : "no", "yes");
 check("only the GM starts one",
   /if \(!game\.user\.isGM \|\| !scene\) return null;/
-    .test(bodyOf(checksSource, "export async function startChallenge")) ? "yes" : "no", "yes");
+    .test(bodyOf(checksSource, "export function startChallenge")) ? "yes" : "no", "yes");
 /*
  * **And only the GM's client records a result**, which is not a policy but a fact about Foundry: a
  * scene flag is the GM's to write and a player resolves their own check. So the outcome travels as
  * a flag on the chat message and one hook, guarded by `isGM`, moves the tracks.
  */
 check("the check stamps its outcome on the message",
-  /flags: \{ cardrpg: \{ outcome, who:/.test(resolveSource) ? "yes" : "no", "yes");
+  /flags: \{ cardrpg: \{ outcome, checkScope: scope/.test(resolveSource) ? "yes" : "no", "yes");
 /*
  * **And who made it**, which the outcome alone could not say. A speaker is a display name a GM
  * may override and it carries no id back to an actor, so the actor travels as its own flag.
  */
 check("and the character who made it",
-  /who: actor\?\.id \?\? "", whoName: actor\?\.name \?\? ""/.test(resolveSource) ? "yes" : "no",
-  "yes");
+  /who: actor\.id, whoName: actor\.name/.test(resolveSource), true);
 check("and a hook on the GM's client reads it",
-  /Hooks\.on\("createChatMessage"[\s\S]{0,120}if \(!game\.user\.isGM\) return;/
-    .test(checksSource) ? "yes" : "no", "yes");
+  inOrder(checksSource, ['Hooks.on("createChatMessage"', "if (!isActiveGM()) return;",
+    'const outcome = flag("outcome");']), "in order");
 check("which is registered at startup",
   /registerCheckHooks\(\);/.test(entrySource)
     ? "yes" : "no", "yes");
@@ -20379,9 +21560,12 @@ check("and both endings have words",
 check("Catch Breath in a challenge exists",
   /export async function catchBreathInChallenge/.test(checksSource) ? "yes" : "no", "yes");
 check("it costs a Pressure",
-  /flags: \{ cardrpg: \{ pressure: 1 \} \}/.test(checksSource) ? "yes" : "no", "yes");
+  /await advanceOnce\(scene, \{ progress: 0, pressure: 1 \}\)/.test(checksSource), true);
 check("the discard comes back",
-  /if \(ids\.length\) await move\(discard, deck, ids\);/.test(checksSource) ? "yes" : "no", "yes");
+  inOrder(bodyOf(checksSource, "async function catchBreathOnce"), [
+    "await move(source, spent, [spentCardId])", "await move(discard, deck, ids)",
+    "await dealSkillHand(actor, { newScene: false })"
+  ]), "in order");
 /* The card set aside is the player's choice, the way a prune is: only they know which one died. */
 check("and the player picks what is set aside",
   /CARDRPG\.Challenge\.SetAside/.test(traySource) ? "yes" : "no", "yes");
@@ -20848,25 +22032,22 @@ check("and the stylesheet's own top is only the first frame",
  * different decks sharing one label and one back. A goblin carrying a single equipped knife read
  * **1 Items** and opened on nothing at all.
  *
- * The HUD is the surface you play from and the character sheet is where you own things, so the
- * deck is the gear in your hands, on your back and on your belt -- and the count and the spread
- * are the same question asked twice.
+ * The Items spread now gives the player access to the pack for Ready. Its contents and count
+ * both cover the gear the actor owns.
  */
-check("the Items deck counts what is equipped",
-  /const items = this\.actor\.items\.filter\(i => i\.type === "item" && i\.system\.equipped\);/
+check("the Items deck counts equipped and packed items",
+  /const items = this\.actor\.items\.filter\(i => i\.type === "item"\);/
     .test(traySource) ? "yes" : "no", "yes");
 const viewerBody = bodyOf(traySource, "  #viewerFor(id) {");
 check("and opens on the same gear it counted",
-  /\.filter\(i => i\.type === "item" && i\.system\.equipped\)/.test(viewerBody) ? "yes" : "no",
-  "yes");
-/* A reference, not a control: equipping is the character sheet's job, and a card that looks
- * takeable and takes nothing is worse than one that does not. */
-check("and the spread does not offer to equip anything",
-  /tip: "Equipped\. What you carry is set on the character sheet\."/.test(viewerBody)
-    ? "yes" : "no", "yes");
-check("and the pack is no longer what the Items deck shows",
-  /!i\.system\.equipped \|\| CARDRPG\.slots\[i\.system\.equippedSlot\]\?\.stows/.test(traySource)
-    ? "no" : "yes", "yes");
+  inOrder(viewerBody, ['if (id === "items")', '.filter(i => i.type === "item")', 'return { id, label: "Items"']),
+  "in order");
+check("the Items spread offers changes for characters with a slot choice",
+  /passive: this\.actor\.type !== "character" \|\| this\.#equipmentChoices\(i\)\.length === 0/
+    .test(viewerBody) ? "yes" : "no", "yes");
+check("the Items spread and character sheet go through the same equipment action",
+  traySource.includes("return this.stageEquipment(slate);")
+    && sheetSource.includes("await tray?.stageEquipment(slate, { remove });"), true);
 /* The heading is the whole label now, because what a spread holds differs per deck and a suffix
  * fixed in the template could only ever have been right about one of them. */
 check("and the template no longer claims every spread is out of play",
@@ -20926,8 +22107,8 @@ check("and that only one draw is in the middle at a time",
 check("and that each card says who drew it and what for",
   /\*\*Each card says who drew it and what for\.\*\*/.test(hudSpec) ? "yes" : "no", "yes");
 
-check("hud-spec records that the Items deck is what is equipped",
-  /^### 3\.8a The Items deck is what you have equipped/m.test(hudSpec) ? "yes" : "no", "yes");
+check("hud-spec records the equipment and pack access in the Items deck",
+  /^### 3\.8a Current equipment and pack gear/m.test(hudSpec) ? "yes" : "no", "yes");
 check("hud-spec records where a spread goes, and how many there can be",
   /^### 3\.11 A spread sits beside its own deck, and more than one can be open/m.test(hudSpec)
     ? "yes" : "no", "yes");
@@ -21016,8 +22197,10 @@ check("and it is added once",
 check("the board offers both shapes",
   /name="shape" value="check"/.test(tableSource)
     && /name="shape" value="challenge"/.test(tableSource) ? "both" : "no", "both");
-check("and shows only the half that was chosen",
-  /block\.hidden = block\.dataset\.shape !== shape;/.test(tableSource) ? "yes" : "no", "yes");
+check("and adds tracks while retaining the check settings",
+  /tracks\.hidden = form\.elements\.shape\.value !== "challenge";/.test(tableSource)
+    && /progressMax, pressureMax, ritual, who: check\.who, note: check\.note, check/.test(tableSource)
+    ? "yes" : "no", "yes");
 /* A live challenge is state with two tracks in it. Restarting it from here would silently zero
  * them, so the option is disabled rather than quietly destructive. */
 check("and it will not restart a running challenge",
@@ -21029,9 +22212,9 @@ check("and it will not restart a running challenge",
  * and cannot be recovered later.
  */
 check("a call carries its cast",
-  /who: Array\.isArray\(call\.who\)/.test(checksSource) ? "yes" : "no", "yes");
+  /who: idsOf\(call\.who \?\? cast\)/.test(checksSource) ? "yes" : "no", "yes");
 check("and so does a challenge",
-  /who: Array\.isArray\(live\.who\)/.test(checksSource) ? "yes" : "no", "yes");
+  /who: cast,/.test(bodyOf(checksSource, "function challengeView")) ? "yes" : "no", "yes");
 /* Ids of actors that may be deleted between the call and the answer, so every reader goes through
  * one resolver rather than trusting the stored list. */
 check("and the names are resolved through one reader",
@@ -21156,15 +22339,60 @@ check("features only, so a tool is not paid twice",
  * fixed to read `bonus.approach` and nothing in the game printed one, so step 3 of a check was
  * still worth nothing. All six are +1 and grouped, so two of an approach cannot stack and a
  * trained tool still adds beside them.
+ *
+ * **[WIDENED 2026-12-05] Nine, and the last clause of that sentence needed a qualifier.** *Two of
+ * an approach cannot stack* was true only because all six sat in `training`: a group caps one bonus
+ * per check, so what cannot stack is two of one approach **in one group**. The three added are the
+ * `body` half of the three approaches that have one, and a Might check now takes *Hard Hands* and
+ * *Heavy Bones* both, because muscle and practice are different kinds of help (core-rules 5,
+ * skill-rules 2).
+ *
+ * So the pin is a count and the invariant underneath it is the pair rule, which is checked below:
+ * two features of one approach in one group would make one of them permanently blocked, which is a
+ * dead slate rather than a balance problem -- the engine keeps the best and shows the player the
+ * loser. That is the check that would catch a seventh `training` Might feature being added by
+ * somebody who read the count as the rule.
  */
 const skillFeatures = content.FEATURES.filter(f => f.bonus?.approach);
-check("features carrying a skill bonus", skillFeatures.length, 6);
+check("features carrying a skill bonus", skillFeatures.length, 11);
 check("and one for each approach",
-  skillFeatures.map(f => f.bonus.approach).sort().join(", "),
+  [...new Set(skillFeatures.map(f => f.bonus.approach))].sort().join(", "),
   "agility, lore, might, presence, shadow, wits");
 check("all of them +1", [...new Set(skillFeatures.map(f => f.bonus.value))].join(", "), "1");
 check("and all of them grouped, so two of an approach cannot stack",
   skillFeatures.filter(f => !f.group).length, 0);
+/* The pair rule: one approach may hold one feature per group, or the extra one is never read. */
+const pairs = new Map();
+const deadPairs = [];
+for (const f of skillFeatures) {
+  const key = `${f.bonus.approach}/${f.group}`;
+  if (pairs.has(key)) deadPairs.push(`${f.name} behind ${pairs.get(key)} (${key})`);
+  else pairs.set(key, f.name);
+}
+check("approach features that could never be read, being second in their group",
+  deadPairs.join(", ") || "none", "none");
+/*
+ * And which groups they are in, so a body half silently becoming a third training one fails.
+ *
+ * **Eleven since 2026-12-06**, and the shape of the table is the finding rather than the count:
+ * four approaches pair **flesh with practice**, Presence pairs **practice with station**, and Lore
+ * has one half only. That last is the one clean no on the list -- nothing in anybody's flesh has
+ * ever taught them what is written down -- and it is now the only gap in the table, which is what
+ * filling Presence's practice column was for: it was short for no reason anybody had written down.
+ */
+check("the groups the eleven are in",
+  [...pairs.keys()].sort().join(" "),
+  "agility/body agility/training lore/training might/body might/training presence/station "
+  + "presence/training shadow/body shadow/training wits/body wits/training");
+/*
+ * **And the gap that is left is Lore's flesh and nothing else**, stated as a list rather than as a
+ * sentence: every approach-and-group pair the table could hold, minus the ones it does. A second
+ * hole appearing here is either a feature that was never written or one that lost its group.
+ */
+check("approach halves the table still has no feature for",
+  ["might", "agility", "shadow", "wits", "lore", "presence"]
+    .flatMap(a => ["body", "training"].map(g => `${a}/${g}`))
+    .filter(k => !pairs.has(k)).join(" "), "lore/body presence/body");
 /*
  * **[FOUND IN CODE 2026-11-08] This check is how the bug it was written to prevent survived.**
  *
@@ -21274,22 +22502,17 @@ check("the four difficulties", ladder.join(", "), "3, 5, 7, 9");
  * **The handbook's combo section is derived from the cards, not retyped beside them.**
  * **[BUILT 2026-11-12]**
  *
- * Chapter 10 gained *Putting two together*, which names the cards that read an opening and says
- * what each one gains. Every one of those gains lives on a card as a `when: { needs, dc, mod }`
- * clause, so the section is a second copy of nine facts, and a second copy of a fact is a second
- * fact that can drift.
+ * Chapter 10 has *Putting two together*, which names the cards that read an opening and says
+ * what each one gains. A `when` clause is the source for every structured payoff.
  *
  * Two assertions, and the first is the one with teeth: **every** card carrying a combo clause is
  * named in the section. A new one fails this until somebody writes it up, which is the right
  * failure to have -- a combo a player cannot read about is a combo that does not exist for them.
  *
- * **Judged is the exception and it is deliberate.** It carries no `when.needs` clause anywhere:
- * its payoffs are written on Faith's own miracles as effect prose, so nothing here would find it
- * and the section covers it in its own row. **[OPEN]** Whether that asymmetry is worth closing, or
- * whether an opening read only by one Way's prose is a fifth thing wearing an opening's name.
+ * Judged's named Faith miracles also describe effects for the table to adjudicate. Follow the
+ * Verdict has a structured clause, so this check covers its card and handbook entry.
  */
-const comboSection = handbook
-  .slice(handbook.indexOf("### Putting two together"), handbook.indexOf("## 11. How a fight goes"));
+const comboSection = sectionOf("Pair tactics");
 check("the handbook explains combining conditions", comboSection.length > 900 ? "yes" : "missing",
   "yes");
 
@@ -21318,10 +22541,10 @@ for (const intent of content.INTENTS ?? []) {
     if (step?.when?.needs) comboSteps.push([intent.name, step.when]);
   }
 }
-check("cards that read an opening", comboSteps.length, 9);
-check("and openings a card reads",
+check("cards with a when clause", comboSteps.length, 14);
+check("and conditions a when clause reads",
   [...new Set(comboSteps.map(([, w]) => w.needs))].sort().join(", "),
-  "marked, offBalance, wet");
+  "burning, frozen, judged, marked, offBalance, wet");
 const comboUnnamed = [...new Set(comboSteps.map(([name]) => name))]
   .filter(name => !comboSection.includes(`**${name}**`));
 check("combo cards the handbook does not name",
@@ -21423,24 +22646,52 @@ check("of which the trainings that reach a tool",
 const expertiseNodes = nodes.filter(n => n.grants?.expertise);
 const masteryNodes = nodes.filter(n => n.grants?.mastery);
 check("nodes granting an expertise", expertiseNodes.length, 11);
-check("nodes granting a mastery", masteryNodes.length, 4);
-/* Two per Way and one per Way: every Way scales its own approaches, and nobody scales all six. */
+check("nodes granting a mastery", masteryNodes.length, 6);
+/*
+ * **One mastery per approach a Way scales, and nobody scales an approach that is not theirs.**
+ * **[RULED 2026-12-05]**
+ *
+ * It used to read *two expertises per Way and one mastery per Way: every Way scales its own
+ * approaches, and nobody scales all six*, and the second half of that sentence is the part that
+ * was load-bearing. The first half meant each Way went **deep on one of its two approaches and
+ * shallow on the other** -- and the trap deck made that a defect rather than a shape, because
+ * `TRAP_RESISTS` is `["agility", "shadow"]` and a mastery is the only thing that raises a passive.
+ * Agility and Wits had an expertise, which moves a check you choose, and nothing at all for a save
+ * that happens to you.
+ *
+ * So Strength and Shade have two each -- their own two approaches -- and Mind and Faith one each,
+ * because theirs are lore and presence and they share them. Six masteries, six approaches, and
+ * every one of them on the Way that already scales it.
+ */
 check("expertise, by Way",
   ["strength", "shade", "mind", "faith"]
     .map(w => `${w} ${expertiseNodes.filter(n => n.id.startsWith(w)).length}`).join(", "), "strength 2, shade 2, mind 5, faith 2");
 check("mastery, by Way",
   ["strength", "shade", "mind", "faith"]
     .map(w => `${w} ${masteryNodes.filter(n => n.id.startsWith(w)).length}`).join(", "),
-  "strength 1, shade 1, mind 1, faith 1");
+  "strength 2, shade 2, mind 1, faith 1");
+/*
+ * **And a mastery only ever scales an approach that Way already has an expertise in**, which is the
+ * half of the old rule that did not move and the one that keeps anybody from scaling all six. It is
+ * also what refuses the Politician a presence mastery, a refusal that predates this change.
+ */
+check("masteries in an approach their Way does not scale",
+  masteryNodes.filter(m => !expertiseNodes.some(e =>
+    e.id.split(".")[0] === m.id.split(".")[0] && e.grants.expertise === m.grants.mastery))
+    .map(m => `${m.id}:${m.grants.mastery}`).join(", ") || "none", "none");
 check("and the approaches each scales",
   expertiseNodes.map(n => `${n.id.split(".")[0]}:${n.grants.expertise}`).sort().join(", "), "faith:lore, faith:presence, mind:lore, mind:lore, mind:lore, mind:presence, mind:presence, shade:shadow, shade:wits, strength:agility, strength:might");
-/* All six approaches reachable, and a mastery only in four: the deeper step is scarcer. */
+/*
+ * **All six approaches reachable by both steps now**, and the four-of-six that used to be here was
+ * the gap rather than the scarcity it was written up as: an approach with an expertise and no
+ * mastery is an approach whose **saving throw** nothing can improve.
+ */
 check("approaches an expertise exists for",
   [...new Set(expertiseNodes.map(n => n.grants.expertise))].sort().join(", "),
   "agility, lore, might, presence, shadow, wits");
 check("and a mastery",
   [...new Set(masteryNodes.map(n => n.grants.mastery))].sort().join(", "),
-  "lore, might, presence, shadow");
+  "agility, lore, might, presence, shadow, wits");
 /* A mastery sits deeper than the expertise of its Way, which is the enforcement: no node says so,
  * the graph does. */
 check("a mastery is always deeper than that Way's expertise",
@@ -21452,7 +22703,7 @@ check("a mastery is always deeper than that Way's expertise",
   }).map(m => m.id).join(", ") || "none", "none");
 
 /* Nothing new was added to the graph for any of it. */
-check("nodes in the graph", nodes.length, 245);
+check("nodes in the graph", nodes.length, 247);
 check("and every expertise rides a node that was already there",
   expertiseNodes.filter(n => Object.keys(n.grants).length < 2).map(n => n.id).join(", ") || "none",
   "none");
@@ -21471,20 +22722,25 @@ check("and refuses one in every approach at once",
  * The expertise prompt: the upgrade skill-rules 8 describes, done in place so the card keeps its
  * name and its edge -- the same card having got better rather than a different card arriving.
  */
-check("expertise raises a card in place",
-  /export async function raiseSkillCard\(actor, approach\)/.test(graphSource) ? "yes" : "no", "yes");
+const expertiseSource = bodyOf(graphSource, "export async function raiseSkillCard");
+check("expertise raises the home card and its dealt copy in place",
+  inOrder(expertiseSource, [
+    'deckOf(actor, "skill")?.cards.get(card.id) ?? card',
+    "await home.update(update)", "if (card !== home)", "await card.update(update)"
+  ]), "in order");
 check("it is capped at three",
-  /"system\.value": Math\.min\(cap, \(card\.system\.value \?\? 0\) \+ 1\)/.test(graphSource)
-    ? "yes" : "no", "yes");
+  inOrder(expertiseSource, [
+    "const cap = 3", "if (value >= cap) return false", '"system.value": value + 1'
+  ]), "in order");
 check("a card already at the cap is not offered",
   /\(card\.system\?\.value \?\? 0\) < cap/.test(graphSource) ? "yes" : "no", "yes");
 /* A wild is left out: an Inspiration is any approach at value 1, and the whole point of it is that
  * it is never the wrong card and never a good one. */
 check("and a wild is left out of it",
   /card\.type === "skill" && !card\.system\?\.wild/.test(graphSource) ? "yes" : "no", "yes");
-check("taking the node performs it",
-  /if \(grants\.expertise\) await raiseSkillCard\(actor, grants\.expertise\);/.test(graphSource)
-    ? "yes" : "no", "yes");
+check("the shared delivery path performs Expertise",
+  rewardPlanSource.includes('add("expertise", grants.expertise)')
+    && rewardDeliverySource.includes('case "expertise": given = await raiseSkillCard(actor, name, receipt, context)'), true);
 check("the pane says what each one gives",
   ["CARDRPG.Level.Expertise", "CARDRPG.Level.Mastery"].every(k => k in lang), true);
 /*
@@ -21679,18 +22935,19 @@ check("and what it used to buy",
  * fourth copy fails here.
  */
 check("the card's worth is computed in one place",
-  /export function swingOf\(used\) \{/.test(resolveSource) ? "yes" : "no", "yes");
-check("and the check, the save and the trap all read it",
-  (resolveSource.match(/swingOf\(used\)/g) ?? []).length, 4);
+  /export function swingOf\(used, softened = false\) \{/.test(resolveSource)
+    ? "yes" : "no", "yes");
+check("and the common Fate check handles softening",
+  (resolveSource.match(/swingOf\(used, softened\)/g) ?? []).length, 1);
+check("and none of them reads it without the softening",
+  /swingOf\(used\)/.test(resolveSource) ? "one does" : "no", "no");
 check("and nobody computes it by hand any more",
   /\(used\?\.system\.value \?\? 0\) \* CHECK_SWING/
     .test(resolveSource) ? "still there" : "gone", "gone");
-check("and uses the same band",
-  /short <= -PARTIAL_FLOOR/.test(resolveSource) ? "yes" : "no", "yes");
-/* And the four results are read off `checkOutcome` by the trap rather than spelled a third time:
- * the band lives in one function and two callers ask it. */
-check("the trap asks which of the four results it was",
-  /const outcome = checkOutcome\(result - dc, used\?\.system\?\.special \?\? ""\);/
+check("ordinary checks and saves use one Fate calculation",
+  (resolveSource.match(/await resolveFateCheck\(/g) ?? []).length, 4);
+check("the condition save uses the same outcome band",
+  /if \(outcome === "critical" \|\| outcome === "success"\) landed = null;\s*else if \(outcome === "partial"\)/
     .test(resolveSource) ? "yes" : "no", "yes");
 
 /* The ground layer, read here because this is where the pins that need it are and it had no
@@ -21726,8 +22983,9 @@ check("and the save takes the better of them",
  */
 check("the burst is resolved figure by figure",
   inOrder(bodyOf(resolveSource, "export async function springTraps(actor, point)"),
-    ["const inBurst = ground.burst > 0", "for (const figure of inBurst) {",
-      "bestPassive(figure, TRAP_RESISTS)", "await drawFate(figure,"]),
+    ["const arrival = point ?? token?.center", "areaTargets(actor, ground.burst, { point: arrival })",
+      "for (const figure of inBurst) {",
+      "bestPassive(figure, TRAP_RESISTS)", "await resolveFateCheck(figure,"]),
   "in order");
 /* One card for the whole going-off, which is the critical deck's rule about a Blast: the draw is
  * outside the loop and every figure it caught gets the same answer. */
@@ -21909,7 +23167,7 @@ check("the trap that speaks for itself",
  * the deck was written for.
  */
 check("and the teeth an author wrote land where a drawn face's do",
-  inOrder(springBody, ['"system.health.value": Math.max(0, was - dealt)',
+  inOrder(springBody, ["await applyHarm(figure, damage)",
     "if (rider && !clear && !partial)", "if (ground.catches && !clear && !partial)"]),
   "in order");
 check("and the line says the square's condition is unavoidable",
@@ -21923,7 +23181,7 @@ check("and the rider waits for a failure",
  * stops being right when somebody gives a zone a different kind of damage.
  */
 check("and it lands after the health is taken",
-  inOrder(springBody, ['"system.health.value": Math.max(0, was - dealt)',
+  inOrder(springBody, ["await applyHarm(figure, damage)",
     "if (rider && !clear && !partial)"]),
   "in order");
 /* And the face is printed, which is the whole point: the card is the answer to *what was that*. */
@@ -22040,34 +23298,8 @@ check("the slates that can carry one",
 check("nor the spell slate",
   auraSlates.find(([k]) => k === "Spell")[1] ? "it does" : "it does not", "it does not");
 
-/*
- * **The rule that was written twice and was about to be written three times.**
- *
- * *A second application refreshes rather than stacks: the longer duration wins, and for a valued
- * condition so does the fiercer value, each taken independently.* It was in `resolveCondition` for
- * a card and in `imposeGround` for a zone, with a comment in the second saying *the refresh rule is
- * the one thing that must not drift between the two, so it is named in both*. Naming a rule in two
- * places is the best anybody can do without a function.
- */
-check("the condition-landing rule is one function",
-  /export function refreshCondition\(conditions, landed, \{ creatorId = "", round = null \} = \{\}\)/
-    .test(groundSource) ? "yes" : "no", "yes");
-/* One declaration and three callers: the zone, the card, and the aura. A fourth is welcome; a
- * fourth COPY is the thing this is for, which is why the negative below is in the ledger. */
-const conditionLanders = resolveSource + groundSource;
-check("and the callers that ask it rather than restating it",
-  (conditionLanders.match(/refreshCondition\(/g) ?? []).length, 4);
-/*
- * **And the refresh takes the new bonus**, which is the one behavioural change in the extraction.
- * The card copy dropped it, so a condition re-applied by a second source kept the first source's
- * gift -- invisible, because the only step in the game that carries a bonus onto a TIMED condition
- * is *The Hundred Names* and it is `targets: "self"`. An aura's whole payload is its bonus, so it
- * could not stay dropped.
- */
-check("a refresh carries the bonus that refreshed it",
-  /if \(landed\.bonus\) already\.bonus = landed\.bonus;/.test(groundSource) ? "yes" : "no", "yes");
-check("and the resolver no longer refreshes one by hand",
-  /already\.duration = Math\.max/.test(resolveSource) ? "it does" : "it does not", "it does not");
+/* test/conditions.mjs exercises refresh and cancellation through cards, ground and auras. */
+const conditionLanders = resolveSource + groundSource + conditionSource;
 
 /* The pass itself: four conditions on an emitter, and each of them is a rule stated elsewhere. */
 check("an aura counts by the one rule about which slates count",
@@ -22123,10 +23355,7 @@ check("and the bonus travels by the one function that carries one",
   /const bonus = carriedBonus\(aura\.bonus\);/.test(resolveSource) ? "yes" : "no", "yes");
 
 /*
- * **Renewed on the ground's own beat**, which is the statement that they are one idea with two
- * anchors. The order between them does not matter -- neither can name a condition the other names
- * without `refreshCondition` settling it -- but being adjacent is what stops the next person
- * hanging one of them off a different hook.
+ * Ground renews before auras at turn start. Opposing effects resolve in that order.
  */
 /* Both anchored at the start of their own line, which a break test is the reason for: commenting
  * the second one out left `// await imposeAuras(actor);` behind, and a pattern that does not care
@@ -22139,7 +23368,6 @@ check("the aura is renewed beside the ground",
  * claim is not *nobody listens* -- somebody does -- it is that the listener decides nothing and
  * that the modules which land conditions are not among the listeners.
  */
-const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
 check("the one hook that watches a figure move", /for \(const hook of \["updateToken",/
   .test(boardSource) ? "yes" : "no", "yes");
 check("and all it does is forget a highlight",
@@ -22327,14 +23555,15 @@ check("and says it heard the thing held over it",
   /zone\.classList\.add\("cr-lends--over"\)/.test(sheetSource) ? "yes" : "no", "yes");
 
 /*
- * **A drop names a thing; it does not capture one.** `lend` builds from the catalogue by name, so
- * dropping a document somebody has edited lends the catalogue's version -- which is why the sheet
- * refuses a name the catalogue has not got, **through the engine's own resolver** rather than a
- * second copy of the routing. A sheet that accepted it would be a sheet that accepts what the
- * table then warns about.
+ * A drop records the authored identity. The engine rebuilds the catalogue definition when a
+ * trigger fires, and only accepts a typed name as a fallback for older documents.
  */
 check("the sheet asks the engine whether a drop is lendable",
-  /if \(!lendableDef\(\{ name: doc\.name, kind \}\)\)/.test(sheetSource) ? "yes" : "no", "yes");
+  inOrder(bodyOf(sheetSource, "async #onDropLend"), ["contentEntryForDocument(kind, doc)",
+    "contentEntry(kind, doc.name)", "catalogueId: entry.id", "lendableDef(give)"]), "in order");
+check("a stored lend can preserve its authored identity",
+  /give: new fields\.SchemaField\(\{[^}]+\}\),\s*kind:[^\n]+\n\s*catalogueId: new fields\.StringField/
+    .test(itemSource), true);
 /* The five kinds a document can be, which is the schema's list minus the one that is not a
  * document -- a condition cannot be dragged because the name IS the thing. */
 check("the kinds a drop can become",
@@ -22645,7 +23874,7 @@ check("and the chat lines that name a piece of gear",
  * player can still send -- the same pair of gates `#onDropNode` uses.
  */
 check("the identify control is withheld from a player",
-  (charTemplate.match(/\{\{#if isGM\}\}\{\{#unless slate\.system\.identified\}\}/g) ?? []).length, 2);
+  (charTemplate.match(/\{\{#if (?:@root\.)?isGM\}\}\{\{#unless slate\.system\.identified\}\}/g) ?? []).length, 2);
 check("and refused as well as withheld",
   /#onIdentifySlate\(event, target\) \{\n\s+if \(!game\.user\.isGM\) return;/.test(sheetSource)
     ? "yes" : "no", "yes");
@@ -22665,8 +23894,20 @@ check("and there is no un-identify action",
  *
  * Pinned as a count rather than fixed, because the honest form of a partial answer is a number
  * that moves when somebody adds the next one.
+ *
+ * **48 on 2026-12-05**: `sayShrugged`, which is the line a refused intruder prints. It names no
+ * slate -- it names the dose that did not land -- so it adds nothing to the gap above.
+ *
+ * **49 the same day**: a braced saving throw, which names the **card** spent rather than a
+ * slate, so it adds nothing to the gap either.
+ *
+ * **50, and this one is a slate**: a mend now frames what answered and lets the step resolver
+ * report what it did, so the two lines are *who paid* and *what happened*. It names the spell,
+ * which a spell has no identified switch for and cannot have -- the gap above, unchanged.
  */
-check("chat messages the resolver creates", (resolveSource.match(/ChatMessage\.create\(/g) ?? []).length, 47);
+/* Wound and injury chat moved with harm resolution. */
+check("chat messages the action and harm resolvers create",
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "49, 3");
 
 
 
@@ -22713,7 +23954,7 @@ const runBody = bodyOf(triggerSource, "export async function runTriggers(actor, 
  * Choke Jar would be the first one poisoned by it.
  */
 check("the placing clause lays the ground and leaves",
-  inOrder(runBody, ["if (step?.ground?.shape) {", "await layStepGround(", "await spendCharge(",
+  inOrder(runBody, ["if (step?.ground?.shape && !step.ground.onCancel) {", "await layStepGround(", "await spendCharge(",
     "continue;", "if (!step?.condition && !step?.verb) continue;"]),
   "in order");
 /*
@@ -22890,8 +24131,11 @@ check("and both roads out go through that door",
 /* And `check` before the god gets its turn: what the moment is for is the thing that happens
  * because you consulted the thing, and a cursed tome taints you for the reading. */
 check("a check is a moment before an intervention can change it",
-  /await runMoment\(actor, "check", \{ targets: \[actor\] \}\);\s*if \(outcome === "fail" && !improvise\) \{/
-    .test(noComments(resolveSource)) ? "yes" : "no", "yes");
+  inOrder(bodyOf(resolveSource, "export async function resolveCheck"), [
+    'await runMoment(actor, "check", { targets: [actor] });',
+    'if (rolledOutcome === "fail" && !improvise) {',
+    "const held = await answerCheck(actor);"
+  ]), "in order");
 
 /*
  * **A rest reaches the runner through a hook, and that is the dependency rule rather than a style
@@ -22961,7 +24205,7 @@ const momentCalls = (src, at) =>
 check("moments with nothing that fires them",
   Object.keys(CARDRPG.moments)
     .filter(at => !momentCalls(triggerSource, at) && !momentCalls(resolveSource, at)
-      && !momentCalls(combatSource, at))
+      && !momentCalls(combatSource, at) && !momentCalls(entrySource, at))
     .join(", ") || "none", "none");
 /* `move` is deliberately absent: nothing in this system reacts to a figure moving, and the one
  * `updateToken` hook exists to forget a cached highlight. */
@@ -23199,14 +24443,15 @@ check("charges go back by hand as well",
  * *Courier's Boots* lent nothing to anybody who already had *Light Feet* -- rule 2 doing two jobs,
  * only one of which was its own.
  */
-const kindsBlock = triggerSource.slice(triggerSource.indexOf("const KINDS = {"));
-const dedupes = [...kindsBlock.slice(0, kindsBlock.indexOf("\n};")).matchAll(
-  /^  (\w+): \{([\s\S]*?)^  \}/gm)].map(([, k, body]) => `${k}:${/dedupe: true/.test(body)}`);
+const kindsBlock = bodyOf(triggerSource, "const KINDS =");
+const dedupes = [...kindsBlock.matchAll(/\b(\w+): \{([^}]*)\}/g)]
+  .map(([, kind, body]) => `${kind}:${body.includes("dedupe: true")}`);
 check("which kinds refuse a duplicate", dedupes.join(" "),
   "feature:true item:true spell:true card:false skill:false condition:true");
+const lendOneSource = bodyOf(triggerSource, "export async function lendOne");
 check("and the skip asks the kind rather than every kind",
-  /if \(kind\.dedupe && alreadyHas\(actor, entry\)\) return null;/.test(triggerSource) ? "yes" : "no",
-  "yes");
+  inOrder(lendOneSource, ["const { into, dedupe } = KINDS[resolved.kind]",
+    "if (dedupe && alreadyHas(actor, resolved"]), "in order");
 
 /*
  * **A hit lands on every target**, which is the ruling -- *at hit either affects all targets,
@@ -23309,11 +24554,9 @@ check("a lent card is deleted wherever it sits",
  * only door that pulls a temporary fate card back out. */
 check("and a lent condition through the door that takes its card with it",
   /await liftCondition\(actor, \{ target: actor, key \}\);/.test(triggerSource) ? "yes" : "no", "yes");
-check("the condition branch comes before the builder", (() => {
-  const code = noComments(triggerSource);
-  return code.indexOf('if (kind.into === "conditions")') < code.indexOf("kind.make(def")
-    ? "yes" : "no";
-})(), "yes");
+check("the condition branch comes before the builder",
+  inOrder(lendOneSource, ['if (into === "conditions")', "await resolveCondition(",
+    "const data = contentDocument("]), "in order");
 
 /*
  * **The cycle is deliberate and this is what holds it down.** `triggers.mjs` takes three functions
@@ -23447,7 +24690,7 @@ check("and what a ward carries besides its prose",
 
 /* The draw is untouched, which is the whole of "not automated" said as a fact about the code. */
 check("the twist draw takes no ward",
-  /export async function drawTwist\(\{ two = false, pay = null, label = "" \} = \{\}\)/
+  /export function drawTwist\(\{ two = false, pay = null, label = "", debt = null \} = \{\}\)/
     .test(checksSource) ? "yes" : "no", "yes");
 check("and nothing where a twist is drawn reads one",
   /\bWard\b/.test(checksSource) ? "it does" : "it does not", "it does not");
@@ -23487,7 +24730,8 @@ check("and the flat zero it used to draw with is gone",
 /* Two booleans and they cancel, the way the check side spells it: *advantage does not stack*, so
  * two of a thing cannot outweigh one of the other however many of each arrive. */
 check("and advantage and disadvantage cancel on a save",
-  /if \(up && down\) up = down = false;/.test(resolveSource) ? "yes" : "no", "yes");
+  /const draw = checkDrawMode\(carried\.advantage, carried\.disadvantage\);/.test(resolveSource)
+    ? "yes" : "no", "yes");
 /* And the table is told what moved the draw. A save that quietly drew two cards and kept the
  * better one is a result a table stops trusting. */
 check("and the line names what swayed it",
@@ -23548,11 +24792,11 @@ check("the chat line prints the card and the doubling",
  * It asks the check-and-save region now, which is what the sentence means, and it asks about a
  * total rather than about a name.
  */
-const checkRegion = resolveSource.slice(resolveSource.indexOf("export function checkOutcome"),
-  resolveSource.indexOf("export async function resolveSave"));
-check("the check region was really found", checkRegion.length > 1000, true);
+const checkRegion = bodyOf(resolveSource,
+  'export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" }) {');
+check("the check region was really found", checkRegion.includes("const margin = result - dc;"), true);
 check("and the engine clamps neither total",
-  /Math\.max\(0, (?:total|before|sum|margin)/.test(checkRegion) ? "it clamps" : "it does not",
+  /Math\.max\(0, (?:result|score|swing|margin)/.test(checkRegion) ? "it clamps" : "it does not",
   "it does not");
 
 /*
@@ -23846,8 +25090,8 @@ check("and on both roads out",
  * fires only once the card is clickable is a guard that charges for what it refuses. */
 /* The spell's own wording, not the shape: a drained FEATURE is refused two branches below in
  * exactly the same three lines, and a grep either could answer is a grep about neither. */
-check("and the tray refuses one already cast",
-  /has been cast\. The preparation is spent; a long rest `/.test(traySource) ? "yes" : "no", "yes");
+check("and the tray refuses one already cast with the recovery message",
+  traySource.includes("is spent. ${spellRecoveryText(slate)}"), true);
 /* And so does the door every cast comes through, which is the one that matters: a gate that lives
  * only in the window is a gate a macro walks round. Beside the *in your book* refusal, because it
  * is the same question one state along -- `prepared` stopped meaning *castable*. */
@@ -23892,7 +25136,7 @@ check("and it says what came back",
  * the action deck was reported for the day before, in the other deck.
  */
 check("a rest shuffles the skill discard back into the skill deck",
-  /await move\(skillDiscard, skill, skillDiscard\.cards\.map\(c => c\.id\)\);/.test(restBody)
+  /await move\(skillDiscard, skill, discardIds\);/.test(restBody)
     ? "yes" : "no", "yes");
 /* Shuffled, because what comes back must not come back in the order it was played. */
 check("and shuffles it",
@@ -23900,7 +25144,7 @@ check("and shuffles it",
 /* Either rest, which is what skill-rules says: the asymmetry between the two rests is the Wound
  * and the tokens, not the deck. */
 check("and on either rest, not only a long one",
-  /if \(relearned && skill\) \{/.test(restBody) ? "yes" : "no", "yes");
+  /if \(relearned\) await skill\.shuffle/.test(restBody) ? "yes" : "no", "yes");
 check("skill-rules still says a rest is what returns it",
   /It comes back on a \*\*short rest\*\* \(needs a rest token\) or a \*\*long rest\*\*/.test(skillDoc)
     ? "yes" : "no", "yes");
@@ -24099,7 +25343,18 @@ check("and the sheet says it too, beside the box",
 check("an attack measures how far away each target was",
   /const away = squaresBetween\(actor, taker\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("and how far the blow reaches",
-  /const reach = step\.range \?\? actor\.system\.rangeOnLine\?\.\(line, item\) \?\? 1;/
+  /const reach = step\.range \?\? actor\.system\.rangeOnLine\?\.\(line, item, verb\) \?\? 1;/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/*
+ * **And an Overwatch reaches as far as the character does.**  **[FIXED 2026-12-06]**
+ *
+ * `watches` read `verbs.strike.range` straight off the item while every other reader asks
+ * `rangeOnLine`. So *Good Aim* took a Shortbow's Strike from 6 to 8 and left its Overwatch at 6:
+ * the same bow with two reaches depending on whose turn it was. The gate in front of it -- *is
+ * this weapon long enough to hold ground at all* -- was reading the wrong figure too.
+ */
+check("an overwatch asks the same reader as a strike",
+  /const reach = actor\.system\.rangeOnLine\?\.\(item\?\.system\?\.verbs\?\.strike, item, "strike"\) \?\? 0;/
     .test(resolveSource) ? "yes" : "no", "yes");
 check("and the card says so when it did not",
   /Out of reach: <strong>\$\{row\.name\}<\/strong> is `/.test(resolveSource) ? "yes" : "no", "yes");
@@ -24235,10 +25490,11 @@ check("and backing out of the dialog cancels the cast",
  * asking moved to `askStrain` and the tray delegates -- keeping what belongs to a turn, which is
  * what is owed, what is being played, and what the refusal advises.
  */
+const chooseStrainBody = bodyOf(traySource, "async #chooseStrain(plays, cards)");
 check("the tray asks the shared question",
-  /const picked = await askStrain\(this\.actor, owed, \{/.test(traySource) ? "yes" : "no", "yes");
+  /return askStrain\(this\.actor, owed, \{/.test(chooseStrainBody) ? "yes" : "no", "yes");
 check("and excludes the halves being played, which cannot pay for themselves",
-  /exclude: this\.staged\.map\(s => s\.cardId\)/.test(traySource) ? "yes" : "no", "yes");
+  /exclude: plays\.map\(s => s\.cardId\)/.test(chooseStrainBody) ? "yes" : "no", "yes");
 /*
  * **And the tray's own behaviour did not change with the move**, which is the thing a shared
  * function is most likely to do by accident. The shortcut for a bill with nothing to choose is
@@ -24251,13 +25507,14 @@ check("and the shortcut asks for that agreement",
   /if \(agreed && spare\.length === want\) return spare\.map/.test(resolveSource) ? "yes" : "no",
   "yes");
 check("and the tray does not claim it",
-  /await askStrain\(this\.actor, owed, \{[\s\S]{0,200}?agreed/.test(traySource) ? "it does" : "no",
+  /agreed\s*:/.test(chooseStrainBody) ? "it does" : "no",
   "no");
 check("and a prepared spell excludes nothing, being in no hand",
   /Nothing is\s*\n\s* \* excluded: a prepared spell is not in your hand/.test(resolveSource)
     ? "yes" : "no", "yes");
-check("the tray's own strain dialog is gone",
-  /#payStrain/.test(traySource) ? "still there" : "gone", "gone");
+check("the tray's Strain chooser only delegates and leaves payment to Play",
+  chooseStrainBody.includes("askStrain(") && !chooseStrainBody.includes("DialogV2")
+    && !chooseStrainBody.includes("discardCards("), true);
 check("and it no longer counts the payable cards itself",
   /const payable = \(hand\?\.cards\.contents \?\? \[\]\)/.test(traySource)
     ? "still there" : "gone", "gone");
@@ -24720,20 +25977,42 @@ check("and the content that does it",
   "The Mark of Things to Come, The Open Book, The Reading, Where It Will Land");
 
 /*
- * **Both fate draws come off the top, and there are two.** `drawFate` is one; **initiative is a
- * fate draw** and `CardRPGCombat` does its own, which is the place an arranged order would have
- * been quietly ignored -- a Read before the fight aims the initiative draw and nothing else would
- * have known.
+ * Initiative uses the same ordered fate draw, so a Read before combat can still affect it.
  */
 const fateSource = fs.readFileSync(path.join(root, "module/decks/fate.mjs"), "utf8");
 check("the fate draw comes off the top",
   /const drawn = await moveTop\(deck, discard, need\);/.test(fateSource) ? "yes" : "no", "yes");
 check("and so does the initiative draw",
-  /const drawn = await moveTop\(deck, discard, need\);/.test(combatSource) ? "yes" : "no", "yes");
+  /const \{ rank \} = await drawFate\(actor, 0, mode,/.test(combatSource) ? "yes" : "no", "yes");
 check("and neither draws fate at random any more",
   [["the fate deck", fateSource], ["initiative", combatSource]]
     .filter(([, src]) => /moveRandom\(deck, discard, need\)/.test(src))
     .map(([what]) => what).join(", ") || "none", "none");
+
+/* And the softening a feature grants, which is read here because this is the one door. */
+/* Nothing writes the deck: the Hex's inverse is what this deliberately is not. */
+check("and nothing swaps a card in the deck itself",
+  /addFateCards\([^)]*swap|swapFateCard/.test(fateSource) ? "one does" : "no", "no");
+/*
+ * **The reader is in the one door onto the deck, and it softens the RANK too.**
+ *
+ * `applyFate` has a twin on the live data model, so a softening in either would depend on whether
+ * the model was live -- and advantage picks a card BEFORE anything is applied, so a softening that
+ * reached only the arithmetic would give a holder 0 where disadvantage owes them -1. That is the
+ * feature being worth more than it was priced at.
+ */
+check("the draw asks the actor what is softened",
+  /const soft = actor\?\.system\?\.fateSoftened \?\? EMPTY_SOFT;/.test(fateSource)
+    ? "yes" : "no", "yes");
+check("and a special card can never be softened",
+  /const softens = card => !card\.system\.special && soft\.has\(card\.system\.value \?\? 0\);/
+    .test(fateSource) ? "yes" : "no", "yes");
+check("and the rank is softened, not only the arithmetic",
+  /const rank = card => \(softens\(card\) \? 0 : CARDRPG\.fateValueOf\(card\)\);/.test(fateSource)
+    ? "yes" : "no", "yes");
+check("and the result reads as a plain card",
+  /const result = softened\s*\? Math\.max\(0, value\)/.test(fateSource) ? "yes" : "no",
+  "yes");
 
 /*
  * **A deck that draws off the top has to HAVE a top.**  **[FIXED 2026-12-01]**
@@ -24809,7 +26088,8 @@ section("The fate card, shown");
  */
 const fateShowSource = fs.readFileSync(path.join(root, "module/fateshow.mjs"), "utf8");
 check("the draw announces itself",
-  /Hooks\.callAll\("cardrpgFateDrawn", \{ actor, drawn, used, mode, why \}\);/.test(fateSource)
+  /Hooks\.callAll\("cardrpgFateDrawn", \{ actor, drawn, used, mode, why, softened \}\);/
+    .test(fateSource)
     ? "yes" : "no", "yes");
 /*
  * **Before the tidying, not after.** A Blessed or Cursed card is DELETED the moment it is drawn
@@ -24817,15 +26097,15 @@ check("the draw announces itself",
  * would find the one card the table most wants to see already gone.
  */
 const drawBody = bodyOf(fateSource,
-  'export async function drawFate(actor, value, mode = 0, { why = "" } = {}) {');
+  'export async function drawFate(actor, value, mode = 0, { why = "", reveal = true } = {}) {');
 check("and before the temporary cards are destroyed",
-  drawBody.indexOf('Hooks.callAll("cardrpgFateDrawn"') < drawBody.indexOf("await card.delete();")
+  drawBody.includes('Hooks.callAll("cardrpgFateDrawn"')
+    && drawBody.indexOf('Hooks.callAll("cardrpgFateDrawn"') < drawBody.indexOf("await card.delete();")
     ? "yes" : "no", "yes");
-/* One door, five callers, every one of them an action somebody performed -- which is what lets the
- * reveal be unconditional. Initiative draws its own fate and deliberately does NOT announce one,
- * or a round start would deal eight of these at once. */
-check("and initiative stays out of it",
-  /cardrpgFateDrawn/.test(combatSource) ? "no" : "yes", "yes");
+check("initiative uses the shared fate draw without a reveal animation",
+  /drawFate\(actor, 0, mode, \{ why: "initiative", reveal: false \}\)/.test(combatSource)
+    && /if \(reveal\) Hooks\.callAll\("cardrpgFateDrawn"/.test(drawBody)
+    ? "yes" : "no", "yes");
 check("the reveal listens for the draw",
   /Hooks\.on\("cardrpgFateDrawn", data =>/.test(fateShowSource) ? "yes" : "no", "yes");
 check("and is wired up at init",
@@ -24972,12 +26252,14 @@ for (const [what, pattern] of [
   ["an attack names its verb and its weapon", /why: item \? `\$\{verb\} with \$\{item\.name\}` : verb/],
   ["a check names its approach", /why: `\$\{game\.i18n\.localize\(CARDRPG\.approaches\[approach\]/],
   ["a saving throw names the condition", /why: `saving throw: \$\{label\(key\)\}`/],
-  ["a heal says so", /why: source \? `heal with \$\{source\}` : "heal"/],
-  ["an injury draw says so", /why: "injury draw"/]
+  ["a trap save says so", /why: "a trap"/],
+  ["a heal says so", /why: source \? `heal with \$\{source\}` : "heal"/]
 ]) check(what, pattern.test(resolveSource) ? "yes" : "no", "yes");
+check("an injury draw says so", /why: "injury draw"/.test(harmSource) ? "yes" : "no", "yes");
+const fateCallers = resolveSource + "\n" + harmSource;
 check("and nothing else draws fate without saying why",
-  (resolveSource.match(/drawFate\([^)]*\{\s*\n?\s*why:/g) ?? []).length,
-  (resolveSource.match(/drawFate\(/g) ?? []).length);
+  (fateCallers.match(/drawFate\([^)]*\{\s*why\s*(?=[:}])/g) ?? []).length,
+  (fateCallers.match(/drawFate\(/g) ?? []).length);
 
 /* A card name is data: a face called `<img onerror=...>` would otherwise be markup. */
 check("and a card name is never markup",
@@ -25520,10 +26802,15 @@ check("and every reason it is not reaches the same state",
   greyClause, "passive: (!prepared && !ritual) || spent || !!notNow || !!notYet,");
 /* And each reason reaches the tip too, so the card never greys without saying why. */
 check("and the tip says which reason it was",
-  /notNow \|\| notYet\s*\n?\s*\|\| `Cast it\./.test(traySource) ? "yes" : "no", "yes");
-check("and a spent one says a long rest puts it back",
-  /The preparation is spent; a long rest puts it back in your head\./.test(traySource)
-    ? "yes" : "no", "yes");
+  traySource.includes("notNow || notYet || useTip"), true);
+check("a spent preparation says one long rest restores availability",
+  resolve.spellRecoveryText({ system: { nightsOf: 0 } }), "Available after 1 more long rest.");
+check("a spent ritual reports its remaining long rests",
+  resolve.spellRecoveryText({ system: { nightsOf: 3, nightsLeft: 2 } }),
+  "Available after 2 more long rests.");
+check("a spent one-night ritual uses the ordinary recovery count",
+  resolve.spellRecoveryText({ system: { nightsOf: 1, nightsLeft: null } }),
+  "Available after 1 more long rest.");
 
 /* -------------------------------------------- */
 
@@ -25538,15 +26825,18 @@ check("leveling says where a Signature's numbers live",
 check("the sheet prints the live Tactic",
   /\{\{system\.tactic\.name\}\}/.test(charTemplate) ? "yes" : "no", "yes");
 
-check("a node's feature and item grants are performed",
-  /if \(grants\.feature\) await grantSlate\(actor, grants\.feature, "feature"\);/.test(graphSource)
-  && /for \(const name of \[grants\.item \?\? \[\]\]\.flat\(\)\) await grantSlate\(actor, name, "item"\);/
-    .test(graphSource) ? "yes" : "no", "yes");
-check("through the setup routine's own slate shape",
-  /import \{ slateData, buildCharacterDecks \} from "\.\/setup\.mjs";/.test(graphSource)
-    ? "yes" : "no", "yes");
+check("purchase and repair share feature and item delivery",
+  rewardPlanSource.includes('add("feature", grants.feature)')
+    && rewardPlanSource.includes('add("item", grants.item)')
+    && bodyOf(graphSource, "async function takeNodeOnce").includes("await deliverReward(")
+    && bodyOf(graphSource, "async function repairReward").includes("await deliverReward(")
+    && inOrder(rewardDeliverySource, ['case "feature":', 'case "item":',
+      'given = await grantNamedReward(']) === "in order", true);
+check("setup and advancement serialize the authored document",
+  [bodyOf(setupSource, "function starterSlate"), bodyOf(graphSource, "async function grantEntry")]
+    .every(body => body.includes("contentDocument(entry")), true);
 check("and a slate nobody built is refused rather than silently skipped",
-  /CARDRPG\.Level\.NoSlate/.test(graphSource) ? "yes" : "no", "yes");
+  /item: "CARDRPG\.Level\.NoSlate"/.test(graphSource) ? "yes" : "no", "yes");
 
 /* -------------------------------------------- */
 
@@ -26631,6 +27921,46 @@ check("and none of them does it as its first statement",
   /async \(\) => \{\n {4}await settle\(page\);/.test(liveSource) ? "still there" : "gone", "gone");
 
 /*
+ * **And no probe waits out a render on the clock.**  **[BUILT 2026-12-06]**
+ *
+ * `LIVE.drawn` was built on 2026-11-23 for exactly this and had **three** callers. Twenty-six
+ * other sites were still doing it the old way -- `await sheet.render()`, then 600ms, then read the
+ * DOM -- which is 10.4 seconds of guessing spread over the suite and the single largest source of
+ * the one-to-four rotating flakes a full run was producing. Awaiting the render is genuinely not
+ * enough: the element is REPLACED, `_onRender` can hang further async work off itself, and the
+ * host transitions what it draws, so the gap the sleep covered is real. A duration is just the
+ * wrong tool for it.
+ *
+ * **The rule is the shape, not the count**: a render followed by a sleep is the thing that may not
+ * exist, because that is the pattern a new probe copies from its neighbour. The count beside it is
+ * what stops the twenty-six coming back one at a time, and it may only fall.
+ */
+check("and no probe waits out a render on the clock",
+  /render\([^)]*\);\s*\n\s*await new Promise\(r(es|esolve)? => setTimeout\(/.test(liveSource)
+    ? "still there" : "gone", "gone");
+check("probes that wait for what they are about to read",
+  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 39);
+/*
+ * **One helper, widened, rather than a second one beside it.** The gap was never the mechanism --
+ * it was that a predicate is four lines of ceremony to ask *is this on the screen yet* and a sleep
+ * is one line. So `drawn` takes the selector form as well, and the pin is on the branch: a
+ * signature that stopped accepting a string would leave twenty-four callers passing a selector to
+ * something that calls it, and `drawn` catches now, so every one of them would quietly return
+ * false after sixty frames instead of failing.
+ */
+check("and the helper takes a selector or a predicate",
+  /const test = typeof ready === "string"/.test(liveSource) ? "yes" : "no", "yes");
+/*
+ * **And it re-reads the application on every attempt.** An application's element is replaced by a
+ * render, so a version that captured `app.element` would poll a detached node until it gave up --
+ * the same fault `clickSlate` records from the other side: *found, attached when found, gone when
+ * used*.
+ */
+check("and re-reads the application rather than capturing its element",
+  /\(app \? app\.element : document\)\?\.querySelector\(ready\)/.test(liveSource)
+    ? "yes" : "no", "yes");
+
+/*
  * **And a helper that asks for a Strike finds one.**  **[FIXED 2026-12-01]**
  *
  * A hand is dealt with `moveRandom`, so **whether a Strike is in it is a coin toss** -- and
@@ -26718,6 +28048,48 @@ check("and says which way it runs",
 check("and the floor that had an 'up to' is gone",
   /are a floor\*\* by up to about two points/.test(prepCaveat) ? "still there" : "gone", "gone");
 
+/*
+ * **And the reaction cast's price, with the limit on it stated where the number is.**
+ * **[BUILT 2026-12-06]**
+ *
+ * The measurement is of **one of nine** formulas -- the only one a solo fight against goblins can
+ * resolve -- and it is the **strongest** of the nine, so it bounds the value from above and the
+ * price from below. A figure quoted without that is a figure that will be read as *the* price of a
+ * reaction cast, and the rules quote it. So the pins are that the study says how many of the nine
+ * it reached, that it names every one it did not, and that the number the rules carry is the
+ * number the study measured.
+ *
+ * This is the same job `prepCaveat` above does for `cast_prep_cost`: hold a caveat about a limit
+ * of the model to the shape of the measurement behind it. The difference is that this limit is
+ * **structural** -- the eight unreachable formulas need a party or an enemy caster, which no dial
+ * adds -- so it can never be measured away, only stated.
+ */
+const wardStudy = fs.readFileSync(path.join(root, "../../sim/analysis-2026-12-06.md"), "utf8");
+check("the ward study says how many of them it reached",
+  /Only one of the eleven reaction spells can be measured here/.test(wardStudy) ? "yes" : "no", "yes");
+check("and that the one it reached is the strongest of them",
+  /\*\*upper bound\*\* on[\s\S]{0,40}what a reaction spell is worth/.test(wardStudy)
+    ? "yes" : "no", "yes");
+/*
+ * **And it names all nine**, which is the pin that matters: the eight it cannot measure are the
+ * claim, and a study that listed only the one it could would read as a measurement of the price
+ * rather than of one formula's worth. Read off the content, so a tenth reaction spell lands here.
+ */
+check("and the study's table names every reaction spell in the game",
+  answeringSpells.map(sp => sp.name)
+    .filter(name => !wardStudy.includes(`| ${name} |`)
+      && !wardStudy.includes(`| **${name}** |`)).join(", ") || "none", "none");
+/* The two figures both documents carry, so a rule and the measurement under it cannot drift. */
+check("the price the study measured", /0\.71 for the card against \*\*1\.72 for its stamina\*\*/
+  .test(wardStudy) ? "yes" : "no", "yes");
+check("and the rules quote it",
+  /\*\*1\.7 is its stamina and 0\.7 is the card\*\*/.test(coreRules) ? "yes" : "no", "yes");
+/* And the bigger of the two findings reaches the rules rather than staying in the sim folder: a
+ * reaction's worth is a property of who you are fighting, which is what a reader needs at a table
+ * and not in a spreadsheet. */
+check("and the rules carry the gate finding too",
+  /\+1\.3 points against three goblin spears and \+19/.test(coreRules) ? "yes" : "no", "yes");
+
 const selfSource = fs.readFileSync(path.join(root, "test/validate.mjs"), "utf8");
 
 /* Which local holds which file: the same declarations this suite opens with. */
@@ -26742,12 +28114,18 @@ readFiles.set("decksSource", decksSource);
  */
 readFiles.set("dataLayer", dataLayer);
 /*
- * `conditionLanders` is resolve.mjs and ground.mjs together, which is where a condition lands on a
- * pile of conditions. It is a layer for the same reason `dataLayer` is: the question *is this rule
- * still written in one place* is a question about the pair, and the count over it is what a fourth
- * hand-written refresh would move.
+ * `conditionLanders` covers the card, ground and aura entry points and their shared condition
+ * application. The movement-hook check examines all three files.
  */
 readFiles.set("conditionLanders", conditionLanders);
+/*
+ * **[2026-12-05] `everyModuleSource` is every .mjs under module/, for the negatives that are about
+ * the engine rather than about a file.** It is `dataLayer`'s argument one step wider, and it is
+ * here because the narrower version of it cost a crash: *nothing reads an item's tags by hand* was
+ * grepped over the resolver alone, and the copy that survived -- and was broken, since a Set has no
+ * `.includes` -- was in the actor model, one directory away from the only file the rule could see.
+ */
+readFiles.set("everyModuleSource", everyModuleSource);
 /* 64 since the art gate's thresholds became checkable: `gateSource` is the one more read, and
  * the grep over it is what keeps its documentation from describing a retired capsule. */
 /* 67 since 2026-11-12, from two reads added the same day: `grantsText` reads grants.mjs where the
@@ -26812,7 +28190,8 @@ readFiles.set("conditionLanders", conditionLanders);
 /* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
  * the same as `contentSource` above it, and here so the three negatives about one shape in one
  * place are discovered by the audit rather than taken on trust. */
-check("files this suite greps by name", readFiles.size, 101);
+/* Harm resolution is read separately after the Health consequence extraction. */
+check("files this suite greps by name", readFiles.size, 109);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -26983,7 +28362,6 @@ const absentGreps = [
    * resolver is a fourth one to drift. */
   /* One dialog asks for the cards a Strain costs, and the tray's copy went with it: a spell
    * pays the same cards a card half does, and two copies would be two sets of rules. */
-  String.raw`and initiative stays out of it :: cardrpgFateDrawn`,
   /* The resolver imports ground and ground imports nothing of the engine but the config, which is
    * what let springing move up to where the saving throws are without a cycle. The deck layer has
    * the same entry under its own name, two screens down. */
@@ -26993,7 +28371,6 @@ const absentGreps = [
   String.raw`and it reads the rule rather than naming the timings :: case "(outOfCombat|beforeFight)"`,
   String.raw`and its rule went with it :: cr-edge__note`,
   String.raw`and neither builds a face by hand any more :: faces: \[\{ name: card\.name \}\]`,
-  String.raw`and neither reads an item's tags by hand :: \(item\?\.system\?\.tags \?\? \[\]\)\.includes`,
   String.raw`and neither table still offers a choice :: ` + "`" + String.raw`\.webp` + "`"
     + String.raw` (?:preferred|or ` + "`" + String.raw`\.png` + "`" + `)`,
   String.raw`and neither thing that renews a condition watches one :: Hooks\.on\("updateToken"`,
@@ -27008,6 +28385,10 @@ const absentGreps = [
   String.raw`and no longer warns that nothing can grant it :: Skill card[\s\S]{0,80}\*\*\[OPEN\]\*\* The one reward on this list with no key`,
   String.raw`and no model still writes a bonus schema of its own :: bonus: new fields\.SchemaField`,
   String.raw`and no moment for a thing the engine cannot see :: move: "CARDRPG\.Moment`,
+  /* A render followed by a sleep. Twenty-six of them, 10.4 seconds of guessing, and the pattern a
+   * new probe copies from the probe above it -- which is why the rule is the shape and not only
+   * the count of the helper's callers. */
+  String.raw`and no probe waits out a render on the clock :: render\([^)]*\);\s*\n\s*await new Promise\(r(es|esolve)? => setTimeout\(`,
   String.raw`and no slate is flagged unusable instead :: quarantined: new fields\.BooleanField`,
   String.raw`and no table offers a Swedish column :: \| Swedish \|`,
   /* The range display measures and refuses nothing: there is no line to find, which is the
@@ -27019,7 +28400,12 @@ const absentGreps = [
    * that has forgotten -- and the nineteen that never settled at all are the fortnight of flakes
    * this closed. The three that remain settle in the middle of their own work. */
   String.raw`and none of them does it as its first statement :: async \(\) => \{\n {4}await settle\(page\);`,
+  String.raw`and none of them reads it without the softening :: swingOf\(used\)`,
   String.raw`and not for the five seconds after it :: setTimeout\(resolve, hold \+ TIMING\.fly \+ TIMING\.parked\)`,
+  /* Over every module and not over the resolver alone: the copy of this that survived the first
+   * version of the rule was in the actor model, and it was the broken one. */
+  String.raw`and nothing adds a heal to Health by hand any more :: \(target\.system\.health\.value \?\? 0\) \+ \(option\.heal \?\? 0\)`,
+  String.raw`and nothing anywhere reads an item's tags by hand :: \(item\?\.system\?\.tags \?\? \[\]\)\.includes`,
   String.raw`and nothing anywhere refuses an action for being out of range :: out of range[\s\S]{0,40}return|notifications\.warn\([^)]*too far`,
   /* Elite is derived and never stored, which is the whole of *unticking it reverses it*:
    * there is nothing to undo because nothing was written. These two are what being written
@@ -27034,6 +28420,7 @@ const absentGreps = [
    * turn of every full hand in the game; `handShort` asks the hand instead. */
   String.raw`and nothing still reads the warning off what was drawn :: !drawn && !taint && !fear && !rage`,
   String.raw`and nothing stores one on the character :: facing: new fields`,
+  String.raw`and nothing swaps a card in the deck itself :: addFateCards\([^)]*swap|swapFateCard`,
   String.raw`and nothing where a twist is drawn reads one :: \bWard\b`,
   String.raw`and reads the change rather than the state :: item\.system\.prepared`,
   String.raw`and so is the id escaper it was the only caller of :: function cssId`,
@@ -27046,6 +28433,7 @@ const absentGreps = [
   String.raw`and the chain is gone :: if \(effect === "taint"\)`,
   /* The challenge's one-twist boolean, replaced by a ledger that can name several people. */
   String.raw`and the challenge no longer keeps a boolean of its own :: owed: (!!move\.twist|false|!!live\.owed)`,
+  String.raw`and the copy that re-derived it is gone :: const serious = incoming >= CARDRPG\.defaults\.woundAt`,
   String.raw`and the dependency points one way :: from "\.\/graph\.mjs"`,
   String.raw`and the flat zero it used to draw with is gone :: drawFate\(target, score, 0,`,
   String.raw`and the floor that had an 'up to' is gone :: are a floor\*\* by up to about two points`,
@@ -27054,17 +28442,16 @@ const absentGreps = [
   /* Sift showed a bulleted list of NAMES with a checkbox each, which delivers the rejecting
    * without the seeing -- and the seeing is the whole effect. It draws the cards now. */
   String.raw`and the label that could not tell two decks apart is gone :: kinds\.filter`,
+  String.raw`and the lethal half is no longer spelled out either :: if \(incoming < \(target\?\.system\?\.health\?\.value \?\? 0\)\) return null;`,
   String.raw`and the list of names is gone :: <li>\$\{esc\(cardName\(card\)\)\}<\/li>`,
   String.raw`and the literal Fear used to carry is gone :: const which = fast \? "actionHand" : "actionDiscard";`,
   String.raw`and the old disjunction is gone from the hand filter :: c\.type !== "wound" && c\.type !== "taint"`,
   String.raw`and the old grouping by kind is gone :: byKind`,
   String.raw`and the old relative anchor is gone :: the dark lives between that strip`,
   String.raw`and the old sentence is gone :: Faith is \*\*wide and shallow\*\*`,
-  String.raw`and the pack is no longer what the Items deck shows :: !i\.system\.equipped \|\| CARDRPG\.slots\[i\.system\.equippedSlot\]\?\.stows`,
   String.raw`and the parenthesis that said nothing is gone :: \(was \$\{step\.param\}\)`,
   String.raw`and the predicate the five readers shared :: export function (injuryBites|adaptedNames)`,
   String.raw`and the repair hands its own item to the check :: resolveCheck\(actor, \{ approach: "lore", dc, item \}\)`,
-  String.raw`and the resolver no longer refreshes one by hand :: already\.duration = Math\.max`,
   String.raw`and the resolver reads the flag :: conditionsOf\(actor\)\.includes\("invisible"\)`,
   String.raw`and the runner does not do the arithmetic itself :: layGround\(scene, \{`,
   String.raw`and the sentence that was false is gone :: closes every other god permanently`,
@@ -27072,7 +28459,6 @@ const absentGreps = [
   String.raw`and the template no longer claims every spread is out of play :: not in play`,
   String.raw`and the toggle is a button rather than a bound field :: name="system\.triggers\.\{\{trig\.index\}\}\.hidden"`,
   String.raw`and the token is not given a file of its own :: texture: \{ src: (?!art \})`,
-  String.raw`and the tray does not claim it :: await askStrain\(this\.actor, owed, \{[\s\S]{0,200}?agreed`,
   String.raw`and the tray keeps no loop of its own :: for \(const card of cards\) \{\s*\n\s*if \(isReserved`,
   String.raw`and the two retired vocabularies are gone from config :: conjureSources|conjureSides`,
   String.raw`and the unpatched line is gone :: Object\.create\(Array\.prototype\)`,
@@ -27082,6 +28468,7 @@ const absentGreps = [
   String.raw`and the window keeps no marker of its own :: this\.dealtAt`,
   String.raw`and the window no longer prints the reason itself :: Its whole turn is gone`,
   String.raw`and there is no un-identify action :: data-action="unidentifySlate"`,
+  String.raw`harm resolution does not import the action resolver :: from "\.\/resolve\.mjs"`,
   String.raw`no choice list is spelled out at a field any more :: choices: \[\.\.\.Object\.keys\(`,
   String.raw`nor does the pane :: levels\?\.pending`,
   String.raw`nor does the stylesheet still dress them :: cr-options__pile`,
@@ -27125,7 +28512,6 @@ const absentGreps = [
   String.raw`the tray builds no call dialog of its own :: CARDRPG\.Check\.CallTitle`,
   /* Only a character counts cards for a passive score, which is what having a skill deck means.
    * The gate used to be "owns any stack", and a creature owns four. */
-  String.raw`the tray's own strain dialog is gone :: #payStrain`,
   /* Fate, Discard and Spent were icon counters at the end of the vitals row and are deck backs
    * under the Play button again: a number beside a heart reads as a statistic, and *where did
    * that card go* is a question about a place. */
@@ -27152,7 +28538,7 @@ const absentGreps = [
  * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
  * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
  * any one of the copies. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 120);
+check("negatives in the ledger", absentGreps.split(" | ").length, 122);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

@@ -87,10 +87,13 @@ export async function drawWildMagic(actor) {
  * @param {string} [opts.why] What the draw is for, for the reveal and the record.
  * @returns {Promise<object>} { result, drawn, used, reshuffled }
  */
-export async function drawFate(actor, value, mode = 0, { why = "" } = {}) {
+/* Nothing to soften, shared rather than built on every draw of every fight. */
+const EMPTY_SOFT = new Set();
+
+export async function drawFate(actor, value, mode = 0, { why = "", reveal = true } = {}) {
   const deck = deckOf(actor, "fate");
   const discard = deckOf(actor, "fateDiscard");
-  if (!deck) return { result: value, drawn: [], used: null, reshuffled: false };
+  if (!deck) return { result: value, rank: 0, drawn: [], used: null, reshuffled: false };
 
   // Refill before drawing if the deck can't cover it, so a draw never comes up short.
   const need = mode === 0 ? 1 : 2;
@@ -120,9 +123,30 @@ export async function drawFate(actor, value, mode = 0, { why = "" } = {}) {
    * say about a Read's limits was describing a mechanic the engine did not have.
    */
   const drawn = await moveTop(deck, discard, need);
-  if (!drawn.length) return { result: value, drawn: [], used: null, reshuffled: false };
+  if (!drawn.length) return { result: value, rank: 0, drawn: [], used: null, reshuffled: false };
 
-  const rank = CARDRPG.fateValueOf;
+  /*
+   * **A fate value a feature softens reads as a plain card, and it has to read that way HERE.**
+   * **[BUILT 2026-12-05]**
+   *
+   * core-rules 6's *later idea: some features or level-ups replace weak fate cards with better
+   * ones*, derived off the holder's slates rather than written into the deck (data/items.mjs says
+   * why, and data/actors.mjs holds the derivation).
+   *
+   * **In this function and not in `applyFate`**, because there are two copies of that arithmetic --
+   * the pure one below and `FateCardData.apply` for a live document -- and a softening that lived in
+   * one of them would depend on whether the data model happened to be live. This is *the one door
+   * onto the deck*, which is what makes it the place a rule about a draw belongs.
+   *
+   * **And the RANK is softened too, which is the half that is easy to miss.** Advantage and
+   * disadvantage pick a card before anything is applied: with disadvantage, a -2 that reads as a
+   * plain card is no longer the worse of a -2 and a -1, and an engine that softened only the
+   * arithmetic would hand the holder a 0 where the rules give them -1. That is the feature being
+   * quietly worth more than it was measured at, so the comparison asks the softened question.
+   */
+  const soft = actor?.system?.fateSoftened ?? EMPTY_SOFT;
+  const softens = card => !card.system.special && soft.has(card.system.value ?? 0);
+  const rank = card => (softens(card) ? 0 : CARDRPG.fateValueOf(card));
   const used = mode === 0
     ? drawn[0]
     : drawn.reduce((best, card) => {
@@ -142,18 +166,22 @@ export async function drawFate(actor, value, mode = 0, { why = "" } = {}) {
    * below the moment it is drawn (core-rules 6) -- so a listener reading the documents later would
    * find the one card the table most wants to see already gone.
    *
-   * A hook rather than a call: this module moves cards and does not know what a screen is, and
-   * five callers draw through it. Every one of them is an action somebody performed, which is
-   * what makes the reveal unconditional -- initiative does not draw fate, so no round start ever
-   * deals eight of these at once.
+   * Initiative uses the same draw and cleanup, with its own single chat summary for the fight.
    */
-  Hooks.callAll("cardrpgFateDrawn", { actor, drawn, used, mode, why });
+  const softened = softens(used);
+  const usedRank = rank(used);
+  if (reveal) Hooks.callAll("cardrpgFateDrawn", { actor, drawn, used, mode, why, softened });
 
-  const result = used.system.apply ? used.system.apply(value) : applyFate(value, used);
+  /* A plain card is `value + 0`, floored where every other fate result is floored. */
+  const result = softened
+    ? Math.max(0, value)
+    : (used.system.apply ? used.system.apply(value) : applyFate(value, used));
 
   // A Blessed or Cursed card is removed when drawn, whether or not it was the one used.
   const temporary = drawn.filter(c => c.system.temporary);
   for (const card of temporary) await card.delete();
+  const homeIds = temporary.map(card => card.id).filter(id => deck.cards.has(id));
+  if (homeIds.length) await deck.deleteEmbeddedDocuments("Card", homeIds);
 
   /*
    * Either card being a Miss or Critical reshuffles the deck -- and a Wild does NOT, which is the
@@ -171,7 +199,7 @@ export async function drawFate(actor, value, mode = 0, { why = "" } = {}) {
   const wilds = drawn.filter(c => c.system.special === "wild").length;
   for (let i = 0; i < wilds; i++) await drawWildMagic(actor);
 
-  return { result, drawn, used, reshuffled, temporary: temporary.length, wilds };
+  return { result, rank: usedRank, drawn, used, reshuffled, softened, temporary: temporary.length, wilds };
 }
 
 /** Apply a fate card to a value, without relying on the data model being live. */

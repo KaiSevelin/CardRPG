@@ -32,6 +32,8 @@ CARDRPG.verbs = {
 /** Effects and targeting markers. Heal is an effect, not a verb. */
 CARDRPG.effects = {
   heal: { label: "CARDRPG.Effect.Heal", icon: "healing" },
+  swapPlaces: { label: "CARDRPG.Effect.SwapPlaces", icon: "magic-swirl" },
+  passItem: { label: "CARDRPG.Effect.PassItem", icon: "school-bag" },
   /*
    * Block, given to somebody else.
    *
@@ -378,9 +380,7 @@ CARDRPG.conditions = {
  * against a goblin spear printing 3 that means rung 4 and nowhere else -- which is precisely the
  * rung this condition was written for.
  *
- * **Not an opening**, deliberately. Openings are the four a combo clause may key off and the
- * Thief's Signature hits *whatever you set up*; a fifth would widen that card silently and the
- * count of four is pinned in three places. This is a number, not a tell.
+ * Exposed stays outside the four openings recognized by the Thief's Signature.
  */
   exposed: {
     label: "CARDRPG.Condition.Exposed", icon: "drop-weapon", zeroesArmour: true
@@ -401,6 +401,7 @@ CARDRPG.conditions = {
   unconscious: {
     label: "CARDRPG.Condition.Unconscious",
     icon: "knockout",
+    blocksTurn: true,
     blocksReactions: true,
     noDuration: true
   },
@@ -497,6 +498,22 @@ CARDRPG.conditions = {
    * card keys off, and nothing should get a bonus for attacking a man whose sergeant is nearby.
    */
   rallied: { label: "CARDRPG.Condition.Rallied", icon: "rank-2" },
+  /*
+   * **Steadfast: you cannot be put down while it lasts.**  **[BUILT 2026-12-06]**
+   *
+   * The mechanism two cards have asked for under the name *a floor under a figure's Health* --
+   * Vax's *Stand Where I Stand*, whose whole text is *allies adjacent to you cannot be reduced
+   * below 1 Health until your next turn*, and it is the god's register entire.
+   *
+   * **A condition and not an aura**, because an aura would be a fourth way to hold a timed effect
+   * and this game already has one that ticks, shows on the sheet, can be dispelled and carries a
+   * creator. The spell targets `adjacentAllies`, so adjacency is read where the card reads it --
+   * when it is cast -- and what happens afterwards is the condition's own clock.
+   *
+   * `floorsHealth` is the number, not a flag, for the same reason `valued` conditions carry one: a
+   * floor at 1 is what the card prints and a floor at 2 is a card somebody will write.
+   */
+  steadfast: { label: "CARDRPG.Condition.Steadfast", icon: "griffin-shield", floorsHealth: 1 },
   blessed: {
     label: "CARDRPG.Condition.Blessed",
     icon: "aura",
@@ -977,7 +994,23 @@ CARDRPG.reactionTriggers = {
    * This asks *did it walk into the ground I am covering*, where the ground is the weapon's
    * range through `CARDRPG.watchArc` on the facing. Same event site, different geometry.
    */
-  watch: "CARDRPG.Trigger.Watch"
+  watch: "CARDRPG.Trigger.Watch",
+  /*
+   * **A failed saving throw, which has been an event site longer than it has been a word here.**
+   * **[DECLARED 2026-12-06]**
+   *
+   * `reactionsFor(figure, "save")` has been called since a Brace was widened to cover a trap, and
+   * this table never named it -- so the one roll nobody chooses to make was a trigger in the
+   * resolver and not in the vocabulary. The audit that catches a reaction naming a trigger that
+   * does not exist could not see it, because no reaction named it: Brace is universal and is not
+   * in `CARDRPG.reactions` at all.
+   *
+   * It has **two** event sites, which is what a trigger is: a trap's save, where the failure is
+   * damage, and a condition's save, where the failure is the condition. The second is why it had
+   * to be declared -- `endure` names it, and a named trigger is the thing a formula can be
+   * written against.
+   */
+  save: "CARDRPG.Trigger.Save"
 };
 
 /**
@@ -1056,6 +1089,23 @@ CARDRPG.reactions = {
    */
   deflect: {
     label: "CARDRPG.Reaction.Deflect", kind: "redirect", trigger: "hit", spell: true
+  },
+  /*
+   * **The ward against a condition, and the fifth reaction that lives on a prepared spell.**
+   * **[BUILT 2026-12-06]**
+   *
+   * `save` has existed since a Brace was widened to cover a trap, and **nothing prepared could
+   * answer one**: the five `mend` spells want an ally being hit, the two `unmake` wards want a
+   * Cast, the `bargain` wants a failed check and the `deflect` wants a Strike. So the one roll
+   * nobody chooses to make -- the save against something landing on you -- had a card reaction
+   * and no formula, which is backwards for the one school whose axis is Reactions.
+   *
+   * It is also the only honest home for the three cards that promise **immunity to a named
+   * condition**: an immunity is a thing you prepared this morning, not a card you happened to be
+   * holding. A Brace is the generic answer and halves it; this is the specific one and stops it.
+   */
+  endure: {
+    label: "CARDRPG.Reaction.Endure", kind: "other", trigger: "save", spell: true
   },
   /*
    * **The held shot, and the first reaction in the game that answers at range.**

@@ -7,14 +7,15 @@
  */
 
 import { CARDRPG } from "../config.mjs";
+import { usableEquipment } from "../equipment.mjs";
 import { available } from "../decks.mjs";
 import {
   ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier
 } from "../graph.mjs";
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
  * it rather than read it. */
-import { sumGrants, CHARACTER_GRANTS, NPC_GRANTS } from "../grants.mjs";
-import { fields, pick, oneOf, bonusField } from "./fields.mjs";
+import { sumGrants, slateCounts, CHARACTER_GRANTS, NPC_GRANTS } from "../grants.mjs";
+import { fields, pick, oneOf, bonusField, itemMeets } from "./fields.mjs";
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -156,9 +157,10 @@ function zeroedBy(system, flag) {
  * about `noReactions` -- that one was two identical getters and injuries were added to one of them.
  */
 function downedConditions(system) {
-  return (system.health?.value ?? 1) <= 0
-    ? [{ key: "unconscious", duration: null, creatorId: "" }]
-    : [];
+  if ((system.health?.value ?? 1) > 0) return [];
+  const keys = system.conditions?.some(condition => condition.key === "prone")
+    ? ["unconscious"] : ["unconscious", "prone"];
+  return keys.map(key => ({ key, duration: null, creatorId: "" }));
 }
 
 function slotCapacityOf(system, slot) {
@@ -209,20 +211,82 @@ function slotCapacityOf(system, slot) {
  * Floored at 1: a ranged line that reaches zero squares is not a weapon, and two lost eyes is
  * not a thing the cap allows anyway.
  */
-function rangeOnLine(system, line, item) {
+/**
+ * **Which printed fate values read as a plain card for this figure.**  **[BUILT 2026-12-05]**
+ *
+ * core-rules 6's *later idea: some features or level-ups replace weak fate cards with better ones*,
+ * and the one feature that does it softens the **-2** (data/items.mjs has the measurement and the
+ * two refusals). A Set of printed values, because that is what the reader compares against and
+ * because a value can never name a Miss -- the Miss is `special` and its printed value is 0, which
+ * is the same 0 eight ordinary cards carry.
+ *
+ * **Derived rather than written into the deck**, which is the same law `permanentConditions` obeys
+ * one getter along: a feature is simply true. So a prune hands the -2 its teeth back and the deck
+ * on the table is the deck in the data.
+ *
+ * Gated on `slateCounts`, so a ring that lends the feature works and one in your pack does not --
+ * and `drained` is skipped, the way every other slate-walking reader skips it.
+ */
+function fateSoftenedOf(system) {
+  const out = new Set();
+  for (const slate of system.parent?.items ?? []) {
+    const softens = slate.system?.fate?.softens;
+    if (softens === null || softens === undefined) continue;
+    if (!slateCounts(slate) || slate.system.drained) continue;
+    out.add(softens);
+  }
+  return out;
+}
+
+/**
+ * **The reach of one verb line, after everything the character carries.**
+ *
+ * **`verb` is an argument because the line cannot say which one it is.**  **[FIXED 2026-12-06]**
+ *
+ * A verb line is a `SchemaField` under a named key -- `verbs.strike`, `verbs.cast` -- so the
+ * object handed in here knows its range and not its name. This function compared the **bonus's**
+ * verb against the literal `"strike"` and never asked what the LINE was, so a slate that lengthens
+ * a Strike lengthened a **Cast** as well: *Good Aim* took a Fire Wand from 4 to 6, on a feature
+ * whose text is *+2 range on Ranged and Thrown items*.
+ *
+ * Every caller already knows the verb -- four read it out of the key they are iterating and the
+ * fifth is resolving a step that names one -- so nothing had to be discovered to pass it. There is
+ * no default on purpose: a caller that forgets is a caller this stops, where a default of
+ * `"strike"` would have silently reproduced the bug for the next one.
+ *
+ * A ranged Strike uses a ranged or thrown weapon. A printed range alone also matches bare hands,
+ * whose fallback Strike has a range of one.
+ */
+function rangeOnLine(system, line, item, verb) {
   const base = line?.range ?? null;
   if (base === null) return null;
+  if (verb === "strike" && !itemMeets(item, { tag: "ranged" })
+    && !itemMeets(item, { tag: "thrown" })) return base;
   let n = 0;
   const slates = [...(system.parent?.items ?? [])];
   for (const slate of slates) {
     const bonus = slate.system?.bonus;
-    if (!bonus?.range || bonus.verb !== "strike") continue;
+    if (!bonus?.range || !verb || bonus.verb !== verb) continue;
     /* Equipped-or-standing, the same law grants.mjs encodes: a ring in the pack grants nothing. */
-    if (slate.type === "item"
-      && (!slate.system.equipped || CARDRPG.slots[slate.system.equippedSlot]?.stows)) continue;
+    if (slate.type === "item" && !usableEquipment(slate)) continue;
     if (slate.system.drained) continue;
-    /* The tag is about the weapon the line belongs to, not the slate carrying the bonus. */
-    if (bonus.requiresTag && !(item?.system?.tags ?? []).includes(bonus.requiresTag)) continue;
+    /*
+     * The tag is about the weapon the line belongs to, not the slate carrying the bonus.
+     *
+     * **[FIXED 2026-12-05] It read the tags by hand, and a Set has no `.includes`.**
+     *
+     * It asked the tag set for `.includes`, which a `SetField` has not got -- a Set answers `.has`
+     * -- so the line threw a **TypeError**, and it threw for every slate in the game that carries
+     * a `bonus.range` **with a tag on it**, which is *Good Aim* and *Lost Eye*. So the
+     * printed reach of a bow was unreadable in the tray of anybody holding either: the repair of
+     * 2026-11-08 gave `bonus.range` its first reader and the reader could not run.
+     *
+     * It is `itemMeets` now, which is the rule this file was the last place to break: *through the
+     * one predicate, not read off the tags a second time.* The resolver's own copy of that mistake
+     * was found by a break test and is grepped against; the grep read the resolver only, and this
+     * is the site it could not see. It reads both now.
+     */
+    if (bonus.requiresTag && !itemMeets(item, { tag: bonus.requiresTag })) continue;
     n += bonus.range;
   }
   return Math.max(1, base + n);
@@ -309,8 +373,7 @@ function blockedReactionsOf(system) {
     for (const key of slate.system.blocksReactions ?? []) blocked.add(key);
   }
   for (const slate of system.parent?.items ?? []) {
-    if (slate.type !== "item" || !slate.system.equipped) continue;
-    if (CARDRPG.slots[slate.system.equippedSlot]?.stows) continue;
+    if (!usableEquipment(slate)) continue;
     for (const key of slate.system.blocksReactions ?? []) blocked.add(key);
   }
   return blocked;
@@ -838,8 +901,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     if (!slate) return null;
     if (slate.type === "spell") return slate.system.prepared ? slate : null;
     if (slate.type !== "item") return null;
-    if (!slate.system.equipped) return null;
-    if (CARDRPG.slots[slate.system.equippedSlot]?.stows) return null;
+    if (!usableEquipment(slate)) return null;
     return slate.system.availableVerbs.includes(verb) ? slate : null;
   }
 
@@ -849,8 +911,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
   }
 
   /** A printed range as it actually reads, once Good Aim and a lost eye have had their say. */
-  rangeOnLine(line, item) {
-    return rangeOnLine(this, line, item);
+  rangeOnLine(line, item, verb) {
+    return rangeOnLine(this, line, item, verb);
+  }
+
+  /** The fate values a feature softens to a plain card, read by `drawFate`. */
+  get fateSoftened() {
+    return fateSoftenedOf(this);
   }
 
   /**
@@ -1194,8 +1261,13 @@ export class NpcData extends foundry.abstract.TypeDataModel {
   }
 
   /** And a monster with a bow reads its range the same way. */
-  rangeOnLine(line, item) {
-    return rangeOnLine(this, line, item);
+  rangeOnLine(line, item, verb) {
+    return rangeOnLine(this, line, item, verb);
+  }
+
+  /** A monster could be given the feature too, so it answers the same question. */
+  get fateSoftened() {
+    return fateSoftenedOf(this);
   }
 
   /*

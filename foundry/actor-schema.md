@@ -28,7 +28,7 @@ means they go stale the moment a slate moves.
 | **Exhausted** | can't refill to 2 cards from the draw pile |
 | **Wounds, Taint (body/mind), Spent** | counted in the deck documents |
 | **Afflicted** | total Taint ≥ 3, across both decks |
-| **Passive score** | highest 👁 Wits value in the skill deck + 2 |
+| **Passive score per approach** | best matching skill-card value across the whole deck + 2 + Mastery in that approach |
 | **Slot occupancy** | which slates are equipped |
 
 | Stored | Note |
@@ -193,6 +193,8 @@ NPCs never exhaust, hold no hand, and need no rest tokens.
 | `kind` | The creature type — this is what owns the deck (§5) |
 | `health.value`, `health.base` | stored |
 | `health.max` | derived: `health.base` plus the `grants` of its features and equipped gear |
+| `passive`, `passives[approach]` | stored base passive and optional scores for individual approaches |
+| `elitePassive` | derived modifier added to the chosen passive score |
 | `armor` | derived from gear, or stored flat for a creature with none |
 | `gear` | equipped item slates, **tuned separately from player gear** (core-rules §9) |
 | `tactics[]` | structured keyword keys: Pack Tactics, Skirmisher, Sniper, … |

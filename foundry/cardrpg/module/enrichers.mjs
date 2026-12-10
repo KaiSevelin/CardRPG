@@ -9,7 +9,7 @@
  *
  *     @Check[wits|hard]{Spot the tripwire}
  *     @Check[shadow|7|advantage]{The shutter is unlatched}
- *     @Challenge[5|3]{Into the baron's manor}
+ *     @Challenge[5|3|shadow|hard]{Into the baron's manor}
  *
  * Writing one in a journal gives a button. The GM clicks it and the call (or the challenge) is set
  * for the whole party, exactly as if they had filled in the dialog.
@@ -50,10 +50,16 @@ function parseCheck(args) {
   return out;
 }
 
-/** `@Challenge[progress|pressure]{label}`: the two numbers, progress first. */
+/** `@Challenge[progress|pressure|approach|difficulty|edge]{label}`. */
 function parseChallenge(args) {
-  const nums = args.map(a => Number(String(a).trim())).filter(n => Number.isFinite(n) && n > 0);
-  return { progressMax: nums[0] ?? 5, pressureMax: nums[1] ?? 3 };
+  const [progress, pressure, ...check] = args;
+  const track = (value, fallback) => {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : fallback;
+  };
+  return {
+    progressMax: track(progress, 5), pressureMax: track(pressure, 3), check: parseCheck(check)
+  };
 }
 
 /** One button, in Foundry's own content-link shape so it inherits the styling of a document link. */
@@ -67,6 +73,10 @@ function button({ kind, label, tip, data }) {
   icon.className = kind === "challenge" ? "fa-solid fa-tower-observation" : "fa-solid fa-dice-d20";
   a.append(icon, document.createTextNode(` ${label}`));
   return a;
+}
+
+function checkData({ approaches, dc, mode }) {
+  return { crApproaches: approaches.join(","), crDc: dc, crMode: mode };
 }
 
 /**
@@ -88,7 +98,7 @@ export function registerEnrichers() {
       return button({
         kind: "check", label,
         tip: `${describeCall({ ...parsed, note: "" })} — click to call it for the party.`,
-        data: { crApproach: parsed.approach, crDc: parsed.dc, crMode: parsed.mode, crNote: label }
+        data: { ...checkData(parsed), crNote: label }
       });
     }
   });
@@ -96,12 +106,12 @@ export function registerEnrichers() {
   enrichers.push({
     pattern: /@Challenge\[([^\]]+)\](?:\{([^}]+)\})?/g,
     enricher: (match) => {
-      const { progressMax, pressureMax } = parseChallenge((match[1] ?? "").split("|"));
+      const { progressMax, pressureMax, check } = parseChallenge((match[1] ?? "").split("|"));
       const label = (match[2] ?? "").trim() || `Challenge ${progressMax}/${pressureMax}`;
       return button({
         kind: "challenge", label,
         tip: `Progress ${progressMax}, Pressure ${pressureMax} — click to begin it.`,
-        data: { crProgress: progressMax, crPressure: pressureMax, crNote: label }
+        data: { ...checkData(check), crProgress: progressMax, crPressure: pressureMax, crNote: label }
       });
     }
   });
@@ -122,16 +132,22 @@ export function registerEnricherClicks() {
       return ui.notifications.info(game.i18n.localize("CARDRPG.Check.GMCalls"));
     }
     const d = link.dataset;
+    const note = d.crNote ?? "";
+    const check = {
+      approaches: (d.crApproaches ?? d.crApproach ?? "").split(",").filter(Boolean),
+      dc: Number(d.crDc) || CARDRPG.difficulties.normal,
+      mode: Number(d.crMode ?? 0)
+    };
     if (d.crKind === "challenge") {
-      await startChallenge({
-        progressMax: Number(d.crProgress), pressureMax: Number(d.crPressure), note: d.crNote ?? ""
+      const started = await startChallenge({
+        progressMax: Number(d.crProgress), pressureMax: Number(d.crPressure), note, check
       });
-      return ui.notifications.info(game.i18n.localize("CARDRPG.Challenge.Started"));
+      const message = started ? "CARDRPG.Challenge.Started"
+        : game.scenes?.active ? "CARDRPG.Board.AlreadyRunning" : "CARDRPG.Check.NoScene";
+      if (started) return ui.notifications.info(game.i18n.localize(message));
+      return ui.notifications.warn(game.i18n.localize(message));
     }
-    const call = await setCall({
-      approach: d.crApproach ?? "any", dc: Number(d.crDc), mode: Number(d.crMode ?? 0),
-      note: d.crNote ?? ""
-    });
+    const call = await setCall({ ...check, note });
     if (call) {
       await ChatMessage.create({
         content: `<div class="cardrpg"><p><strong>${describeCall(call)}</strong>`

@@ -10,7 +10,7 @@
   "type": "feature",
   "img": "systems/cardrpg/art/features/good-name.webp",
   "system": {
-    "group": "training",
+    "group": "station",
     "bonus": {
       "approach": "presence",
       "value": 1

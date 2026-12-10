@@ -151,6 +151,17 @@ affliction list per Taint source.
 
 ## Decisions taken from simulation
 
+The Python simulators read the authored starter decks, Fate deck, and condition data from
+`sim/baseline.json`. Regenerate it with `node foundry/cardrpg/test/careers-export.mjs --baseline`
+when those definitions change. The Foundry validator checks the snapshot against the live definitions.
+
+For older combat runs that treated the starter cards as having zero printed costs, use
+`python sim/combat_sim.py --legacy-starter-costs` with the original scenario IDs, sample size,
+and seed. `python sim/careers_sim.py --legacy-card-rules` reads the saved career export's chassis
+with the starter costs and Strike piercing behavior from earlier career reports. Encounter layouts,
+target choices, and unmodelled card effects are simulator assumptions. Solo Taunt has no ally to
+draw attacks away from.
+
 The combat simulator is the tie-breaker for numbers. Decisions it has already settled:
 
 - **A damage rung is 7.4 points of win rate and Dazed is 4.0** — so Dazed is **0.54** of a rung,

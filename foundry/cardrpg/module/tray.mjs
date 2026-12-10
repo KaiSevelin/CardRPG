@@ -17,12 +17,16 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
+import { dyingAllyInReach, isAllyMove, isAllyShake, isAllySupport, isPassItem, playAllySupport } from "./ally-support.mjs";
+import { isOpeningItem, playOpeningItem } from "./opening-item.mjs";
+import { isCarriedLight } from "./lights.mjs";
 import { CARD_BLURBS } from "./content.mjs";
 import {
-  deckOf, discardCards, retireCards, catchBreath, canCatchBreath, refill, handShort,
+  deckOf, discardCards, payActionCards, retireCards, catchBreath, canCatchBreath, refill, handShort,
   cardName, artOf,
   conditionArt, portraitOf,
-  dealSkillHand, discardSkillCards, pileBack, backOf,
+  dealSkillHand, discardSkillCards, pileBack, backOf, available,
   isReserved, reserveCard, reserveHand, uprightCards, isIntruder, intruderLine,
   /* A creature's intent can be a dead card, and then there is no turn to offer. */
   isDeadCard,
@@ -33,7 +37,7 @@ import {
   cardsToSift, binSifted
 } from "./decks.mjs";
 import {
-  resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake,
+  resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake, areaTargets,
   signatureStep,
   applyRage,
   reachableAmmo, isUsable,
@@ -43,6 +47,8 @@ import {
   BARE_HANDS,
   itemMeets, requireText, payToCast, answerCast, grantBlock, resolveCheck, passiveScore,
   refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead,
+  planTradePlaces, resolveTradePlaces,
+  effectMagnitude, meetsTargetRequirement, targetRequirementText,
   /* The menu a \u2726 Cast half offers is a face, so it asks the same predicate the refusal does. */
   timingBars,
   /* What a \u2726 Cast half gives the spell it casts. In the resolver because it is a rule about
@@ -51,7 +57,7 @@ import {
   castWith,
   bookDelayed, healTargets, SKILL_FLOOR,
   /* One strain dialog, one price. A spell pays the same cards a card half does. */
-  askStrain, spellPrice, priceWords,
+  askStrain, spellPrice, priceWords, spellRecoveryText,
   readEdge, setEdge, edgeLine,
   /* core-rules 11's push, pull and throw, which nothing could express until today. */
   forceMove, facingOf
@@ -63,10 +69,12 @@ import { isSole } from "./monsters.mjs";
 import { layGround, groundChips, layStepGround
 } from "./ground.mjs";
 import { showReach, clearReach, squaresBetween } from "./board.mjs";
+import { equipmentOptions, previewEquipment, usableEquipment } from "./equipment.mjs";
+import { commitEquipment } from "./triggers.mjs";
 import {
-  readCall, setCall, clearCall, describeCall, cardAnswers, bestTool, helpOptions,
-  readChallenge, startChallenge, endChallenge, catchBreathInChallenge, drawTwist, twistCounts,
-  twistQueue, forgiveDebts,
+  readCall, clearCall, describeCall, cardAnswers, bestTool, helpOptions, checkScope, sameScope,
+  canAnswerCheck, readChallenge, endChallenge, catchBreathInChallenge, breathOptions, drawTwist, twistCounts,
+  chooseTwist, forgiveTwist,
   partyPassives, readAgainst
 } from "./checks.mjs";
 
@@ -108,6 +116,10 @@ const UNLIMITED = 99;
 export const LEFT_DECK_KINDS = ["items", "features", "spells", "conditions"];
 
 export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
+  #skillCheckPending = false;
+  #playing = false;
+  #planningEquipment = false;
+  #resolvingCards = null;
 
   constructor(actor, options = {}) {
     super(options);
@@ -151,17 +163,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     this.tops = { primary: 0, secondary: 0 };
 
-    /**
-     * Slates put into play under pressure and not yet paid for, by id.
-     *
-     * Outside combat equipping is free. Inside one it costs a Ready, which is the whole reason the
-     * verb exists (core-rules 4) -- but the cost is settled when the turn is played, along with
-     * every other verb, rather than gating the click that arranges the stack. So this is a debt:
-     * it is cleared by a Play that carries enough Ready halves, or by putting the slate back.
-     *
-     * @type {Set<string>}
-     */
-    this.pendingEquips = new Set();
+    /** Proposed item placements, in selection order. The actor keeps its current gear until Play. */
+    this.pendingEquips = [];
     /**
      * **Which decks are open.**  **[CHANGED 2026-11-23]**
      *
@@ -235,10 +238,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       wave: CardRPGTray.#onWave,
       setDefault: CardRPGTray.#onSetDefault,
       clear: CardRPGTray.#onClear,
+      cancelReady: CardRPGTray.#onCancelReady,
       play: CardRPGTray.#onPlay,
       breathe: CardRPGTray.#onBreathe,
       endTurn: CardRPGTray.#onEndTurn,
       playSlate: CardRPGTray.#onPlaySlate,
+      drainOpening: CardRPGTray.#onDrainOpening,
+      toggleLight: CardRPGTray.#onToggleLight,
+      stabilize: CardRPGTray.#onStabilize,
       shiftStack: CardRPGTray.#onShiftStack,
       unstack: CardRPGTray.#onUnstack,
       frontCard: CardRPGTray.#onFrontCard,
@@ -253,6 +260,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       // The scene side: the GM says when a scene starts, and a card is played AT a difficulty.
       dealSkills: CardRPGTray.#onDealSkills,
       check: CardRPGTray.#onCheck,
+      checkOptions: CardRPGTray.#onCheck,
       // The GM's half of a check, and withdrawing it again (skill-rules 2, step 1).
       clearCall: CardRPGTray.#onClearCall,
       // A challenge is two tracks and a GM who starts and ends it (skill-rules 3).
@@ -262,6 +270,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       // The GM's own deck, drawn by hand because the rules say it is never forced.
       twist: CardRPGTray.#onTwist,
       forgiveTwist: CardRPGTray.#onForgiveTwist,
+      chooseTwist: CardRPGTray.#onChooseTwist,
       // The GM's passive panel, folded open or shut and remembered per client.
       togglePassives: CardRPGTray.#onTogglePassives,
       // The claim: what somebody says should make this draw easier or harder, and why.
@@ -440,6 +449,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async close(options) {
+    if (!this.#playing) this.#resetPlay();
     CardRPGTray.#open.delete(this.actor.id);
     /* The paint belongs to this window's staging, so it goes when the window does. Left behind it
      * would be an answer with nothing on the screen saying whose question it was. */
@@ -639,11 +649,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    *
    * It spends nothing and moves nobody. See board.mjs.
    */
-  #paintReach() {
+  #paintReach(moves = this.#moveStaged()) {
     if (this.actor?.type === "npc") return clearReach();
-    const budget = this.#moveStaged();
+    const budget = moves.reduce((total, move) => total + move.budget, 0);
     if (!budget) return clearReach();
-    showReach(this.actor, budget);
+    showReach(this.actor, budget, null, moves.some(move => move.passThrough) ? moves : null);
+  }
+
+  static refreshConditionalReach() {
+    for (const tray of this.openTrays) {
+      const moves = tray.#moveStaged();
+      if (moves.some(move => move.passThrough)) tray.#paintReach(moves);
+    }
   }
 
   /**
@@ -715,7 +732,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         if (reach === null && reaching) {
           const item = this.#itemFor(step.verb, half, step.requires, step.followup);
           const line = item?.system?.verbs?.[step.verb];
-          reach = line ? this.actor.system.rangeOnLine(line, item) : null;
+          reach = line ? this.actor.system.rangeOnLine(line, item, step.verb) : null;
         }
         out.push({ verb: step.verb ?? "it", reach: reach ?? 1 });
       }
@@ -726,25 +743,26 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **What the staged halves add up to as a Move, after everything that reduces it.**
    *
-   * Summed over the staged halves rather than computed from the cards, and through `moveAsPlayed`
+   * Keep the staged Moves in play order and read each through `moveAsPlayed`
    * per step, because **that is what the faces print**: a Slowed Advance reads Move 1 on the card
    * in front of the player, and the highlight has to be the same number or one of the two is
    * lying. Halving each step rather than the sum is the same reason -- core-rules 7 halves *your
    * Move*, the face applies it per card, and this agrees with the face.
    *
-   * Zero when nothing staged moves, which is the ordinary case and means *take the paint off*.
+   * Without a staged Move, the preview clears the highlight.
    */
   #moveStaged() {
     const hand = deckOf(this.actor, "actionHand");
-    let squares = 0;
+    const moves = [];
     for (const { cardId, half } of this.staged) {
       const card = hand?.cards?.get(cardId);
       for (const step of card?.system?.[half] ?? []) {
-        if (step.verb !== "move" || step.param === null || step.param === undefined) continue;
-        squares += this.actor.system.moveAsPlayed?.(step.param)?.played ?? step.param;
+        if (step.verb !== "move" || isAllyMove(step) || step.param === null || step.param === undefined) continue;
+        const budget = this.actor.system.moveAsPlayed?.(step.param)?.played ?? step.param;
+        moves.push({ budget, passThrough: step.passThrough });
       }
     }
-    return squares;
+    return moves;
   }
 
   /**
@@ -784,6 +802,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const active = (system.activeConditions ?? []);
     const dazed = system.noSecondary;
+    const availableHalves = this.#availableHalves();
+    const canPlay = availableHalves.length > 0
+      && availableHalves.every(half => this.staged.some(s => s.half === half));
     const encumbered = active.find(c => c.key === "burdened" || c.key === "overloaded");
 
     const combat = game.combat;
@@ -813,7 +834,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         // Range is asked of the actor, not read off the item: Good Aim lengthens it and a lost
         // eye shortens it, and neither had a reader until the injuries were built.
         .map(([v, l]) => `${v} ${l.value}`
-          + ((r => r ? `/r${r}` : "")(actor.system.rangeOnLine(l, i)))
+          + ((r => r ? `/r${r}` : "")(actor.system.rangeOnLine(l, i, v)))
           + (l.reach ? `/reach ${l.reach}` : ""))
         .join(" · ") || (i.system.armor ? `armor ${i.system.armor}` : "")
     });
@@ -846,13 +867,21 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       staged: this.staged.map((s, i) => ({
         ...s, order: i + 1, name: cardName(hand?.cards.get(s.cardId))
       })),
-      // A turn is one primary and one secondary. Dazed or Exhausted cuts you to the primary alone,
-      // and then one half is the whole turn -- so the button waits for what you are allowed to play.
-      canPlay: (dazed || system.exhausted)
-        ? this.staged.some(s => s.half === "primary")
-        : ["primary", "secondary"].every(h => this.staged.some(s => s.half === h)),
+      pendingReady: this.pendingEquips.map(({ itemId, slot }) => ({
+        id: itemId,
+        name: this.actor.items.get(itemId)?.name ?? "Missing item",
+        change: slot ? game.i18n.localize(CARDRPG.slots[slot]?.label ?? slot) : "Pack"
+      })),
+      canPlay,
+      canStabilize: !system.noTurn && availableHalves.includes("primary")
+        && (!combat?.started || (combat.combatant?.actor?.uuid === actor.uuid && system.stamina?.value > 0))
+        && hand?.cards.some(card => card.type === "action" && card.system.primary?.length)
+        && !!dyingAllyInReach(actor),
+      sceneUses: npc || side === "skill" ? [] : sceneUseOptions(actor),
+      canSceneUse: canPlay && this.staged.some(({ cardId, half }) => sceneUseStep(hand?.cards.get(cardId), half)),
       // Clear empties the play area, so it is live whenever there is anything in it to empty.
       canClear: this.staged.length > 0
+        || this.pendingEquips.length > 0
         || ["primary", "secondary"].some(h => this.#assigned(h).length > 0),
       // A breath recovers a fixed 2, so a discard that cannot cover it buys nothing: the button
       // says so by being dead, rather than by taking the turn and handing back one card.
@@ -860,9 +889,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * `canCatchBreath` would go looking for a deck it has not got and warn about the absence. */
       canBreathe: !npc && canCatchBreath(this.actor),
       breathRecovery: CARDRPG.defaults.breathRecovery,
-      playHint: (dazed || system.exhausted)
-        ? "Primary only this turn."
-        : "Needs a primary and a secondary, from two different cards.",
+      playHint: availableHalves.length === 2 ? "Needs a primary and a secondary, from two different cards."
+        : availableHalves.length === 1 ? `Stage a ${availableHalves[0]}.` : "This turn's halves are spent.",
 
       dazed,
       stunned: system.noReactions,
@@ -1068,7 +1096,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     const strikes = this.#itemsFor("strike").map(item => {
       const line = item.system.verbs?.strike ?? {};
-      const reach = this.actor.system.rangeOnLine(line, item);
+      const reach = this.actor.system.rangeOnLine(line, item, "strike");
       return {
         id: item.id,
         name: item.system.shownName,
@@ -1301,7 +1329,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   #verbsOf(half) {
     const entry = this.staged.find(s => s.half === half);
     if (!entry) return [];
-    const card = deckOf(this.actor, "actionHand")?.cards.get(entry.cardId);
+    const card = this.#resolvingCards?.get(entry.cardId)
+      ?? deckOf(this.actor, "actionHand")?.cards.get(entry.cardId);
     const steps = card?.system?.[half] ?? [];
     return [...new Set(steps.map(s => s.verb).filter(Boolean))];
   }
@@ -1478,10 +1507,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     const claimed = new Set(verbs.flatMap(v => [...this.#claimed(half, v)]));
     const items = this.actor.items.filter(i =>
-      i.type === "item" && i.system.equipped
-      && !CARDRPG.slots[i.system.equippedSlot]?.worn
-      && !CARDRPG.slots[i.system.equippedSlot]?.stows
+      usableEquipment(i, this.#slotFor(i))
+      && !CARDRPG.slots[this.#slotFor(i)]?.worn
       && this.#stackOf(i) === half
+      && !this.waved.has(i.id)
       && !claimed.has(i.id)
       && (i.system.availableVerbs ?? []).some(v => verbs.includes(v)));
 
@@ -1530,8 +1559,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const mine = new Set(item.system.availableVerbs ?? []);
     if (!mine.size) return false;
     return this.actor.items.some(other => other.id !== item.id
-      && other.type === "item" && other.system.equipped
-      && !CARDRPG.slots[other.system.equippedSlot]?.stows
+      && usableEquipment(other, this.#slotFor(other))
       && (other.system.availableVerbs ?? []).some(v => mine.has(v)));
   }
 
@@ -1600,6 +1628,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           : ""));
     }
     if (e.range) lines.push(`Range ${e.range}`);
+    if (e.verb === "swapPlaces" && e.resist) {
+      const approach = game.i18n.localize(CARDRPG.approaches[e.resist].label);
+      const opening = e.when?.needs && e.when.dc
+        ? `, ${e.when.dc} if ${game.i18n.localize(CARDRPG.conditions[e.when.needs].label)}` : "";
+      lines.push(`Willing ally or enemy failing ${approach} ${e.dc ?? CARDRPG.difficulties.normal}${opening}`);
+    }
+    if (e.damageFromConditions) lines.push("1 base damage per active condition on the target");
     if (e.text) lines.push(e.text);
 
     /*
@@ -1666,6 +1701,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const whileWords = state ? stateWords(state) : "";
     const held = state ? stateHolds(this.actor, state) : null;
     const notYet = held === false ? `${whileWords}, and you are not.` : "";
+    const recovery = spent ? spellRecoveryText(slate) : "";
+    const useTip = ritual
+      ? `The work of ${nights} night${nights === 1 ? "" : "s"}, read out of the book. `
+        + "A ritual is never prepared and never fits in a turn."
+      : `Cast it.${costs ? ` It costs ${costs}.` : ""} The preparation is spent either way.`;
     return {
       id: slate.id,
       name: slate.name,
@@ -1687,21 +1727,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         ? `${nights} night${nights === 1 ? "" : "s"} of work`
         : `${slate.system.strength} slot${slate.system.strength === 1 ? "" : "s"}`}`
         + (costs ? ` \u00b7 costs ${costs}` : "")
-        + (spent ? " \u00b7 cast \u2014 back on a long rest" : "")
+        + (recovery ? ` \u00b7 ${recovery}` : "")
         + (when ? ` \u00b7 ${when}` : "")
         /* The gate is printed whether or not it holds, and marked when it does: a card that says
          * nothing while the state is true is a card the player has to remember the rule for. */
         + (whileWords ? ` \u00b7 ${whileWords}${held === true ? " \u2014 now" : ""}` : ""),
-      tip: ritual
-        ? notNow || notYet
-          || `The work of ${nights} night${nights === 1 ? "" : "s"}, read out of the book. `
-            + "A ritual is never prepared and never fits in a turn."
-        : !prepared
-          ? "In your book. What is prepared changes between fights, not during one."
-          : spent
-          ? "Cast. The preparation is spent; a long rest puts it back in your head."
-          : notNow || notYet
-            || `Cast it.${costs ? ` It costs ${costs}.` : ""} The preparation is spent either way.`
+      tip: recovery || (!prepared && !ritual
+        ? "In your book. What is prepared changes between fights, not during one."
+        : notNow || notYet || useTip)
     };
   }
 
@@ -1714,6 +1747,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   #itemCard(i, played) {
     const verbs = Object.entries(i.system.verbs ?? {}).filter(([, l]) => l.value !== null || l.text);
+    const opening = i.system.active?.opening;
     // Only a slate that could modify more than one action has a half to choose.
     const choosy = i.system.availableVerbs.length > 1;
     // Where it IS if it is on; where it COULD go if it is not.
@@ -1722,6 +1756,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const slotKey = i.system.equippedSlot ?? allowed[0];
     const slot = CARDRPG.slots[slotKey] ?? {};
     const fighting = !!game.combat?.started;
+    const pending = this.pendingEquips.some(plan => plan.itemId === i.id);
     const serving = played
       ? verbs.filter(([v]) => ["primary", "secondary"].some(h => this.#itemFor(v, h)?.id === i.id))
         .map(([v]) => v)
@@ -1738,10 +1773,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       flipped: this.flipped.has(i.id),
       played,
       disabled: i.system.drained,
+      drainOpening: isOpeningItem(i),
+      drainTip: i.system.drained ? `Recharges: ${i.system.rechargeLabel}.`
+        : "Target one visible enemy. This spends no card half or Stamina.",
+      lightControl: isCarriedLight(i) ? (i.system.lit ? "Douse" : "Light") : null,
       // A worn slate is simply on, like a passive feature: it never enters a stack, and in a fight
       // it cannot come off either.
       passive: slot.worn && i.system.equipped,
-      tip: slot.worn && allowed.length < 2
+      tip: pending ? "Pending Ready. Click to cancel this change."
+        : slot.worn && allowed.length < 2
         ? (i.system.equipped
           ? `Worn on your ${label(slotKey).toLowerCase()}. Its bonus is simply on.`
           : fighting
@@ -1756,11 +1796,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             : !i.system.equipped && CARDRPG.slots[slotKey]?.freeEquip
               ? `Click to hang it on your ${label(slotKey).toLowerCase()}. No Ready to pay.`
               : played
-                ? "In play. Click it to put it back in the Items deck."
+                ? "Equipped. Click to choose another slot when available."
                 : choosy
                   ? "Click to equip it on the primary stack. You can move it to the secondary from there."
                   : fighting
-                    ? "Click to take it out of your pack. That is a Ready."
+                    ? "Click to stage Ready."
                     : "Click to equip it.",
       blurb: i.system.blurb,
       /*
@@ -1777,10 +1817,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       lines: verbs
         // Same question, same asker: the printed range is a derived number now.
         .map(([v, l]) => `${v} ${l.value ?? ""}`
-          + ((r => r ? ` \u00b7 range ${r}` : "")(this.actor.system.rangeOnLine(l, i)))
+          + ((r => r ? ` \u00b7 range ${r}` : "")(this.actor.system.rangeOnLine(l, i, v)))
           + `${l.reach ? ` \u00b7 reach ${l.reach}${l.reachMin > 1 ? ` from ${l.reachMin}` : ""}` : ""}`
           + `${l.area ? ` \u00b7 ${l.areaKind || "blast"} ${l.area}` : ""}`)
-        .concat(i.system.armor ? [`armor ${i.system.armor}`] : []),
+        .concat(i.system.armor ? [`armor ${i.system.armor}`] : [])
+        .concat(opening ? [i.system.active.text] : []),
       // Which verbs this item is actually serving, so two weapons are never ambiguous. A verb is
       // the whole phrase -- "serving use" reads badly, "the Use half" reads as the thing it is.
       note: serving.length
@@ -1834,20 +1875,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * as decks because they are the same printed size and a stack is how you hold them at a table.
    */
   #leftDecks() {
-    /*
-     * **The Items deck is what you have equipped.**  **[RULED 2026-11-23]**
-     *
-     * The count was everything owned and the spread was everything NOT in play, which is two
-     * different decks sharing one label and one back. A goblin carrying a single equipped knife
-     * read **1 Items** and opened on nothing at all; a character read their whole inventory and
-     * opened on the part of it they had put away.
-     *
-     * The HUD is the surface you play from and the sheet is where you own things, so the deck is
-     * the gear that is in your hands, on your back and on your belt -- and the count and the
-     * spread are now the same question asked twice. Equipping stays the character sheet's job:
-     * this shows the answer and does not offer to change it.
-     */
-    const items = this.actor.items.filter(i => i.type === "item" && i.system.equipped);
+    // The Items deck and its spread include the pack so a character can stage a Ready from here.
+    const items = this.actor.items.filter(i => i.type === "item");
     const features = this.actor.items.filter(i => i.type === "feature");
     const spells = this.actor.items.filter(i => i.type === "spell");
     const conditions = this.actor.system.activeConditions ?? [];
@@ -2048,28 +2077,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #viewerFor(id) {
     if (id === "items") {
-      /*
-       * **What is equipped**, which is what the back now counts. It used to be the opposite --
-       * everything out of play, on the argument that what is in play is already on the scene --
-       * and the argument was about the two stacks, which hold the gear serving the action you
-       * have staged. Gear you are carrying but not swinging this instant is in neither, so the
-       * one deck labelled Items showed you the things you had put away.
-       */
       const cards = this.actor.items
-        .filter(i => i.type === "item" && i.system.equipped)
-        /*
-         * **A reference, not a control.** Equipping is the character sheet's job, so there is
-         * nothing here to click a card into -- and a card that looks takeable and takes nothing
-         * is worse than one that does not. The star and the flip still work: choosing which
-         * sword the assist reaches for, and turning a card over for value and weight, are both
-         * reading rather than equipping.
-         */
+        .filter(i => i.type === "item")
         .map(i => ({
-          ...this.#itemCard(i, true),
-          passive: true,
-          tip: "Equipped. What you carry is set on the character sheet."
+          ...this.#itemCard(i, i.system.equipped),
+          passive: this.actor.type !== "character" || this.#equipmentChoices(i).length === 0
         }));
-      return { id, label: "Items \u2014 equipped", count: `${cards.length}`, cards };
+      return { id, label: "Items", count: `${cards.length}`, cards };
     }
 
     if (id === "features") {
@@ -2150,6 +2164,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const deck = deckOf(actor, "skill");
     const discard = deckOf(actor, "skillDiscard");
 
+    const call = readCall();
+    const canCheck = canAnswerCheck(actor) && (!!call || game.user.isGM);
     const cards = [...(hand?.cards?.contents ?? [])].map(card => ({
       id: card.id,
       name: card.name,
@@ -2164,30 +2180,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       value: card.system.value,
       edge: card.system.edge ?? "",
       /* Whether this card may answer the call at all: the approach must fit the description, and a
-       * wild fits any. Cards that cannot are dimmed rather than hidden, the same way a blocked
-       * card half is (hud-spec 3.2) -- hiding them would hide the reason. */
-      canAnswer: cardAnswers(card, readCall())
+       * wild fits any. Cards that cannot are dimmed rather than hidden, like a blocked card half. */
+      canAnswer: card.type === "skill" && cardAnswers(card, call)
     })).sort((a, b) => b.value - a.value || a.approach.localeCompare(b.approach));
 
-    const call = readCall();
-    /*
-     * **A dimmed card says why it is dimmed.**  [BUILT 2026-11-15]
-     *
-     * Dimming in place rather than hiding is the right rule -- hud-spec 3.2, and *hiding it would
-     * hide why it cannot be played* is written beside it in the template. But the card then wore
-     * the same tooltip as every other one: *Play it: the check asks how hard, which tool, and
-     * whether anybody helped.* So the display kept the card in sight in order to explain itself
-     * and then explained nothing, and the only way to find out was to click it and read a toast.
-     *
-     * The same string the click uses, formatted here instead -- a second sentence saying the same
-     * thing in slightly different words is how the two come to disagree.
-     */
+    /* A dimmed card says why; the options button has its own accessible label. */
     for (const card of cards) {
-      card.answers = !call || card.canAnswer;
+      card.answers = canCheck && card.canAnswer;
       card.why = card.answers
         ? game.i18n.localize("CARDRPG.Check.Playable")
         : game.i18n.format("CARDRPG.Check.WrongApproach",
           { card: card.name, approach: describeCall(call) });
+      card.modifiersLabel = game.i18n.format("CARDRPG.Check.ModifiersFor", { card: card.name });
     }
 
     return {
@@ -2211,16 +2215,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         const pct = (n, max) => `${Math.min(100, Math.round(100 * n / max))}%`;
         return {
           ...live,
+          canBreathe: !live.won && !live.lost && (!live.who.length || live.who.includes(actor.id)),
           progressPct: pct(live.progress, live.progressMax),
           pressurePct: pct(live.pressure, live.pressureMax)
         };
       })(),
       twists: game.user.isGM ? twistCounts() : null,
-      deck: deck?.cards?.size ?? 0,
+      deck: available(deck).length,
       discard: discard?.cards?.size ?? 0,
       full: cards.length >= CARDRPG.defaults.skillHandSize,
       /* Deck and hand both empty is the improvising case, and it is worth saying out loud. */
-      improvising: !cards.length && !(deck?.cards?.size ?? 0)
+      improvising: !!deck && !!hand && !cards.length && !available(deck).length,
+      canCheck
     };
   }
 
@@ -2361,6 +2367,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return !!this.spentHalves[name];
   }
 
+  #availableHalves() {
+    const { noSecondary, exhausted } = this.actor.system;
+    return (noSecondary || exhausted ? ["primary"] : ["primary", "secondary"])
+      .filter(half => !this.#halfSpent(half));
+  }
+
   /**
    * Fold resolution steps 1-3 into the face: item base, card modifier, features. Steps 4-6 need a
    * target, so they wait until the half is played.
@@ -2395,7 +2407,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     let gate = "";
     let cut = false;
 
-    const icon = CARDRPG.verbs[step.verb]?.icon ?? CARDRPG.effects[step.verb]?.icon ?? null;
+    const allyMove = isAllyMove(step);
+    const icon = allyMove ? "hand" : CARDRPG.verbs[step.verb]?.icon ?? CARDRPG.effects[step.verb]?.icon ?? null;
     if (icon) icons.push(icon);
 
     let text = step.verb
@@ -2425,7 +2438,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       if (step.verb === "cast") gate ||= this.#castBlocked(half);
       const base = item?.system.verbs?.[step.verb]?.value;
-      if (base !== null && base !== undefined) {
+      if (step.noDamage) text += " · No damage";
+      else if (step.damageFromConditions) text += " · 1 base damage per active condition on the target";
+      else if (base !== null && base !== undefined) {
         /* Through the stack, so the face promises exactly what the play will deliver: a waved
          * feature is gone from the number, and the second Strike of a turn is not boosted twice. */
         const using = this.#usingFor(half, step.verb, item);
@@ -2438,7 +2453,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * once you have noticed.
        */
       if (need) text += ` \u00b7 ${need}`;
-      if (item) notes.push(`${item.name} supplies the value.`);
+      if (item && !step.noDamage && !step.damageFromConditions) notes.push(`${item.name} supplies the value.`);
     } else if (step.param !== null && step.param !== undefined) {
       /*
        * Move as it actually plays: halved by Slowed, Burdened or Overloaded, then reduced by
@@ -2446,7 +2461,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * Advance that still reads "Move 3" is a lie the player acts on -- and it has to be able to
        * say what took the squares, which `(was 1)` never could.
        */
-      const moved = step.verb === "move"
+      const moved = step.verb === "move" && !allyMove
         ? (this.actor.system.moveAsPlayed?.(step.param) ?? { played: step.param, why: [] })
         : { played: step.param, why: [] };
       text += ` ${moved.played}`;
@@ -2460,7 +2475,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       text += ` ${step.mod > 0 ? "+" : ""}${step.mod}`;
     }
 
-    if (step.condition) {
+    if (step.shove) text += ` · ${step.shove > 0 ? "Push" : "Pull"} ${Math.abs(step.shove)}`;
+
+    if (allyMove) {
+      text += " · one adjacent ally";
+      notes.push("That ally may immediately move, using their normal movement rules.");
+    } else if (isPassItem(step)) {
+      text += " · one adjacent ally";
+      notes.push("Give one consumable from your belt. It goes on their belt if there is room.");
+    } else if (isAllyShake(step)) {
+      const label = game.i18n.localize(CARDRPG.conditions[step.condition].label);
+      text += ` · ${label} on an adjacent ally`;
+    } else if (step.condition) {
       const label = game.i18n.localize(CARDRPG.conditions[step.condition]?.label ?? step.condition);
       // A valued condition prints its intensity before its duration: Burning 3 (2).
       const fierce = CARDRPG.conditions[step.condition]?.valued
@@ -2505,6 +2531,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const mark = CARDRPG.conditions[step.condition]?.icon;
       if (mark) icons.push(mark);
     }
+    if (step.ground?.onCancel) {
+      const key = step.ground.onCancel;
+      const cancelled = game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
+      const effects = (step.ground.effects ?? []).map(effect => game.i18n.localize(CARDRPG.groundEffects[effect]));
+      text += ` · ${effects.join(", ")} when cancelling ${cancelled}`;
+      notes.push(`The target’s square gains ${effects.join(", ")} until your next turn.`);
+    }
 
     /*
      * The combo clause. Printed after the verb and the condition, because that is the order it is
@@ -2519,10 +2552,27 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (w.advantage) printed.push(game.i18n.localize(CARDRPG.effects.advantage?.label ?? "advantage"));
       const behind = [...printed];
       if (w.dc) behind.push(`resist ${w.dc}`);
+      if (w.allyMove) {
+        printed.push(`ally Move ${w.allyMove}`);
+        behind.push(`on a hit, one ally adjacent to the target may immediately Move ${w.allyMove}`);
+      }
+      if (w.remove) behind.push(`ends ${opening} on hit`);
       if (w.text) behind.push(w.text);
       if (printed.length) text += `${text ? " " : ""}vs ${opening}: ${printed.join(", ")}`;
       else if (behind.length) text += `${text ? " " : ""}vs ${opening}`;
       if (behind.length) notes.push(`Against a ${opening} target: ${behind.join(", ")}.`);
+    }
+    if (step.doubleWhen) {
+      const condition = game.i18n.localize(CARDRPG.conditions[step.doubleWhen].label);
+      text += ` · ×2 vs ${condition}`;
+      notes.push(`Against ${condition} targets, double the printed `
+        + `${step.shove ? "shove distance" : "condition intensity"}.`);
+    }
+    if (step.requiresTarget?.length) text += ` · ${targetRequirementText(step)}`;
+    if (step.verb === "move" && step.passThrough) {
+      const condition = game.i18n.localize(CARDRPG.conditions[step.passThrough].label);
+      text += ` · past one ${condition} enemy`;
+      notes.push(`You may cross one ${condition} enemy’s square during this Move. End in a free square.`);
     }
 
     /*
@@ -2739,9 +2789,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const gone = !!key && off.has(key);
     const trigger = game.i18n.localize(
       CARDRPG.reactionTriggers[rule?.trigger ?? "hit"] ?? CARDRPG.reactionTriggers.hit);
+    const when = card.system.reactionWhen;
+    const opening = when?.needs && game.i18n.localize(CARDRPG.conditions[when.needs].label);
+    const reduction = key === "bodyguard" && opening && when.reduce ? ` · ${opening} −${when.reduce}` : "";
+    const watch = key === "overwatch";
+    const watchLimit = watch && opening ? ` · ${opening} only` : "";
+    const fires = watch ? `an enemy${opening ? ` carrying ${opening}` : ""} enters the watched ground.`
+      : `${trigger}, if the hit would ${key === "bodyguard" ? "drop that adjacent ally." : "Wound you or drop you."}`;
 
     return {
-      label,
+      label: `${label}${reduction}${watchLimit}`,
       reserved,
       blocked: gone,
       /*
@@ -2756,8 +2813,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         : reserved
           ? `Turned sideways: ${label} will NOT fire. It still counts toward your hand and both `
             + `halves still play. Click to turn it back upright.`
-          : `Armed: ${label} fires by itself when ${trigger}, if the hit would Wound you or drop `
-            + `you. The card goes to your discard and costs 1 stamina. Click to turn it sideways `
+          : `Armed: ${label} fires by itself when ${fires}`
+            + (reduction ? ` Reduce the transferred damage by ${when.reduce} if the attacker is ${opening}.` : "")
+            + ` The card goes to your discard and costs 1 stamina. Click to turn it sideways `
             + `and keep it.`
     };
   }
@@ -2863,7 +2921,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The step a staged half runs for a verb, so its own kit requirement can be read off it. */
   #stepFor(half, verb) {
     const entry = this.staged.find(s => s.half === half);
-    const card = entry ? deckOf(this.actor, "actionHand")?.cards.get(entry.cardId) : null;
+    const card = entry ? this.#resolvingCards?.get(entry.cardId)
+      ?? deckOf(this.actor, "actionHand")?.cards.get(entry.cardId) : null;
     return (card?.system[half] ?? []).find(st => st.verb === verb) ?? null;
   }
 
@@ -3005,11 +3064,19 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * hero the sword that has been battered to 0 over the axe behind it. */
     const worth = i => i.system.valueFor?.(verb) ?? i.system.verbs?.[verb]?.value ?? 0;
     return this.actor.items
-      .filter(i => i.type === "item" && i.system.equipped
-        && !CARDRPG.slots[i.system.equippedSlot]?.stows
-        && (i.system.verbs?.[verb]?.value !== null || i.system.verbs?.[verb]?.text))
+      .filter(i => usableEquipment(i, this.#slotFor(i)) && !this.waved.has(i.id)
+        && (i.system.verbs?.[verb]?.value != null || i.system.verbs?.[verb]?.text))
       .filter(i => itemMeets(i, requires))
       .sort((a, b) => (worth(b) - worth(a)));
+  }
+
+  #slotFor(item) {
+    for (let i = this.pendingEquips.length - 1; i >= 0; i--) {
+      const plan = this.pendingEquips[i];
+      if (plan.itemId === item.id) return plan.slot;
+      if (plan.replaceId === item.id) return null;
+    }
+    return item.system.equippedSlot;
   }
 
   /* -------------------------------------------- */
@@ -3052,6 +3119,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onStage(event, target) {
+    if (this.#playing) return;
     const { cardId, half } = target.dataset;
     const already = this.staged.findIndex(s => s.cardId === cardId && s.half === half);
     if (already >= 0) {
@@ -3167,16 +3235,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static async #onBreatheScene() {
     const live = readChallenge();
-    if (!live) return ui.notifications.info(game.i18n.localize("CARDRPG.Challenge.NotInOne"));
-    const deck = deckOf(this.actor, "skill");
-    const discard = deckOf(this.actor, "skillDiscard");
-    const pool = [...(discard?.cards?.contents ?? []), ...(deck?.cards?.contents ?? [])];
+    if (!live || live.won || live.lost) {
+      return ui.notifications.info(game.i18n.localize("CARDRPG.Challenge.NotInOne"));
+    }
+    const scope = checkScope();
+    const pool = breathOptions(this.actor);
+    if (!pool.length) return ui.notifications.info("No skill card is available to set aside.");
     const answer = await foundry.applications.api.DialogV2.prompt({
       window: { title: game.i18n.localize("CARDRPG.Challenge.Breathe") },
       content: `<div class="cardrpg cr-check">
         <p class="cr-note">${game.i18n.localize("CARDRPG.Challenge.BreatheBody")}</p>
         <label>${game.i18n.localize("CARDRPG.Challenge.SetAside")} <select name="spent">
-          <option value="">${game.i18n.localize("CARDRPG.Challenge.NoneAside")}</option>
           ${pool.map(c => `<option value="${c.id}">${foundry.utils.escapeHTML(c.name)}`
             + ` (${c.system.value})</option>`).join("")}
         </select></label>
@@ -3187,8 +3256,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       },
       rejectClose: false
     });
-    if (!answer) return;
-    await catchBreathInChallenge(this.actor, answer.spent || null);
+    if (!answer?.spent || !sameScope(scope)) return;
+    await catchBreathInChallenge(this.actor, answer.spent);
     this.render();
   }
 
@@ -3201,19 +3270,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * GM's decision, and so is putting one back that makes no sense here.
    */
   static async #onTwist(event, target) {
-    if (!game.user.isGM) return;
-    /*
-     * **Which debt this pays.** The row is identified by its place in the queue rather than by a
-     * list of actor ids in the markup: the queue is rebuilt on every render from the ledger, so a
-     * row that was drawn for between the click and the handler is simply not there any more, and
-     * an index that no longer exists pays nothing instead of paying the wrong person.
-     */
-    const row = twistQueue()[Number(target.dataset.pay)] ?? null;
-    await drawTwist({
-      two: target.dataset.two === "yes",
-      pay: row?.ids ?? null,
-      label: row ? `${row.label}${row.shared ? " (shared)" : ""}` : ""
-    });
+    if (!game.user.isGM || !target.dataset.pay) return;
+    await drawTwist({ two: target.dataset.two === "yes", debt: target.dataset.pay });
     for (const tray of CardRPGTray.openTrays) tray.render();
   }
 
@@ -3226,9 +3284,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * withdrawn, and a list of reminders that cannot be ticked off stops being read.
    */
   static async #onForgiveTwist(event, target) {
-    if (!game.user.isGM) return;
-    const row = twistQueue()[Number(target.dataset.pay)] ?? null;
-    if (row?.ids?.length) await forgiveDebts(row.ids);
+    if (!game.user.isGM || !target.dataset.pay) return;
+    await forgiveTwist(target.dataset.pay);
+    for (const tray of CardRPGTray.openTrays) tray.render();
+  }
+
+  static async #onChooseTwist(event, target) {
+    if (!game.user.isGM || !target.dataset.choice) return;
+    const index = target.dataset.index === undefined ? null : Number(target.dataset.index);
+    await chooseTwist(target.dataset.choice, index);
     for (const tray of CardRPGTray.openTrays) tray.render();
   }
 
@@ -3341,7 +3405,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     for (const slate of this.actor.items) {
       if (slate.type === "feature" && !slate.system.drained) add("Feature", slate.name);
-      if (slate.type !== "item" || !slate.system.equipped) continue;
+      if (!usableEquipment(slate)) continue;
       for (const tag of slate.system.tags ?? []) add(slate.name, tag);
     }
 
@@ -3424,24 +3488,28 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /**
-   * Answer the call with one card (skill-rules 2).
-   *
-   * **One dialog, and only for the parts that are still a decision.** The difficulty is the GM's
-   * and comes from the call; the approach is the call's when it named one; the tool is chosen for
-   * the character because the engine knows what is equipped and what it serves. What is left is
-   * what the rules leave to the player: whether to spend a second card pushing, whether anybody
-   * helped, and -- for a wild -- which approach they are claiming.
-   *
-   * When none of those is available the check resolves on the click, with no dialog at all. That is
-   * the common case at a table: a called obstacle, a card that fits, no tool, no push, no helper.
-   */
   static async #onCheck(event, target) {
+    if (this.#skillCheckPending) return;
+    this.#skillCheckPending = true;
+    try {
+      await this.#playSkillCheck(target.dataset);
+    } finally {
+      this.#skillCheckPending = false;
+    }
+  }
+
+  /** Play directly unless the approach or difficulty is still unknown. Modifiers are opt-in. */
+  async #playSkillCheck({ action, cardId, improvise: improvised }) {
+    const modifiers = action === "checkOptions";
     const hand = deckOf(this.actor, "skillHand");
-    const card = hand?.cards.get(target.dataset.cardId);
-    if (!card) return;
+    const improvise = improvised === "yes";
+    const card = hand?.cards.get(cardId);
+    const deck = improvise ? deckOf(this.actor, "skill") : null;
+    if (improvise ? (!deck || !hand || hand.cards.size || available(deck).length)
+      : card?.type !== "skill") return;
 
     const call = readCall();
+    const scope = checkScope();
     /*
      * **A player cannot set their own difficulty**, which is step 1 of the rules belonging to the
      * GM. Without a call there is nothing to answer, and the GM is one button away -- so this
@@ -3450,7 +3518,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!call && !game.user.isGM) {
       return ui.notifications.info(game.i18n.localize("CARDRPG.Check.WaitForCall"));
     }
-    if (call && !cardAnswers(card, call)) {
+    if (!canAnswerCheck(this.actor)) {
+      return ui.notifications.info("This character cannot answer the current check.");
+    }
+    if (!improvise && call && !cardAnswers(card, call)) {
       return ui.notifications.warn(game.i18n.format("CARDRPG.Check.WrongApproach",
         { card: card.name, approach: describeCall(call) }));
     }
@@ -3467,25 +3538,25 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * exactly one, and otherwise the player is asked, which is what a wild is for.
      */
     const allowed = call?.approaches ?? [];
-    const own = card.system.wild ? null : card.system.approach;
+    const own = card?.system.wild ? null : card?.system.approach;
     const approach = own ?? (allowed.length === 1 ? allowed[0] : null);
 
-    const pushable = [...hand.cards.contents]
-      .filter(c => c.id !== card.id
-        && (approach ? c.system.serves(approach) : c.system.value > 0));
+    const pushable = modifiers ? [...hand.cards.contents]
+      .filter(c => c.type === "skill" && c.id !== card?.id
+        && (approach ? c.system.serves(approach) : c.system.value > 0)) : [];
     /*
      * **Ordered by what is likeliest, selected by nobody.**  [2026-11-15] The best tool for the
      * approach leads the list so the common case is one click away, and the list opens on *no
      * tool* -- see `bestTool`. A rope that is `Might +2 (climbing)` must not arrive already
      * added to the check for shoving a stuck door.
      */
-    const tool = approach ? bestTool(this.actor, approach) : null;
-    const tools = this.actor.items.filter(i => i.type === "item" && i.system.equipped
+    const tool = modifiers && approach ? bestTool(this.actor, approach) : null;
+    const tools = modifiers ? this.actor.items.filter(i => usableEquipment(i)
       && i.system.bonus?.approach)
       .sort((a, b) => (b.id === tool?.id) - (a.id === tool?.id)
         || (b.system.bonus.approach === approach) - (a.system.bonus.approach === approach)
-        || a.name.localeCompare(b.name));
-    const helpers = helpOptions(this.actor);
+        || a.name.localeCompare(b.name)) : [];
+    const allies = modifiers ? helpOptions(this.actor) : [];
 
     /*
      * **What the character has been taught, and what this card says it can do.**
@@ -3496,41 +3567,29 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * whether the thing in front of them is a lock. Only trainings they actually hold are listed,
      * which is the half that IS the engine's to know.
      */
-    const trainings = this.actor.system.learned?.trainings ?? [];
-    const edge = card.system.edge ?? "";
+    const trainings = modifiers ? (this.actor.system.learned?.trainings ?? []) : [];
+    const edge = modifiers ? (card?.system.edge ?? "") : "";
 
     /* What is still a decision. An empty list means the click was the whole check. */
     const asks = [
       !approach ? "approach" : null,
       tools.length ? "tool" : null,
       pushable.length ? "push" : null,
-      helpers ? "help" : null,
+      allies.length ? "help" : null,
       /* A floor can only lift a 1, so a 2 or a 3 is not asked a question with one answer. */
-      trainings.length && card.system.value < SKILL_FLOOR ? "training" : null,
+      trainings.length && card && card.system.value < SKILL_FLOOR ? "training" : null,
+      edge ? "edge" : null,
       !call ? "dc" : null
     ].filter(Boolean);
-    /*
-     * **The edge is NOT on that list, and it was for an hour.**  [FIXED 2026-11-15]
-     *
-     * Every skill card carries an edge now, so an `edge ? "edge" : null` entry meant the list
-     * was never empty and **the dialog opened on every check in the game** -- which is the one
-     * thing the paragraph above this method promises it will not do: *when none of those applies
-     * the check resolves on the click, which is the common case at a table.* A feature that costs
-     * every other check a modal is not worth having.
-     *
-     * So the box rides along when the dialog is open for a real decision, and never summons one.
-     * The clause reaches the GM either way, because the note under the result prints it whether
-     * or not the box was ticked -- which is the honest arrangement for a rider: *The Loud Voice*
-     * says everyone knows it was you, and that is a price rather than an option, so the sentence
-     * has to be in front of the table even on a check nobody paused over.
-     */
 
     let answer = {
       approach, dc: call?.dc ?? CARDRPG.difficulties.normal, mode: call?.mode ?? 0,
-      tool: "", push: "", help: 0, training: "", useEdge: false
+      tool: "", push: "", help: "", training: "", useEdge: false
     };
 
-    if (asks.length && edge) asks.push("edge");
+    if (modifiers && !asks.length) {
+      return ui.notifications.info(game.i18n.localize("CARDRPG.Check.NoModifiers"));
+    }
 
     if (asks.length) {
       const row = (label, body) => `<label>${label} ${body}</label>`;
@@ -3559,10 +3618,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           + pushable.map(c => `<option value="${c.id}">${foundry.utils.escapeHTML(c.name)}`
             + ` (${c.system.value})</option>`).join("") + "</select>") : "",
         asks.includes("help") ? row(game.i18n.localize("CARDRPG.Check.Help"),
-          `<select name="help"><option value="0">`
+          `<select name="help"><option value="">`
           + `${game.i18n.localize("CARDRPG.Check.NoHelp")}</option>`
-          + `<option value="1">+1</option>`
-          + `<option value="2">+2 (${game.i18n.localize("CARDRPG.Check.SameApproach")})</option>`
+          + allies.map(ally => `<option value="${ally.id}">`
+            + `${foundry.utils.escapeHTML(ally.name)}</option>`).join("")
           + "</select>") : "",
         asks.includes("training") ? row(game.i18n.localize("CARDRPG.Check.Training"),
           `<select name="training"><option value="">`
@@ -3579,7 +3638,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       ].filter(Boolean).join("");
 
       const got = await foundry.applications.api.DialogV2.prompt({
-        window: { title: `${card.name}` },
+        window: { title: card?.name ?? "Improvise" },
         content: `<div class="cardrpg cr-check">`
           + (call ? `<p class="cr-note"><strong>${describeCall(call)}</strong>`
             + `${call.note ? ` &mdash; ${foundry.utils.escapeHTML(call.note)}` : ""}</p>` : "")
@@ -3593,7 +3652,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
               approach: f.approach ? f.approach.value : approach,
               tool: f.tool ? f.tool.value : "",
               push: f.push ? f.push.value : "",
-              help: f.help ? Number(f.help.value) : 0,
+              help: f.help ? String(f.help.value) : "",
               training: f.training ? f.training.value : "",
               useEdge: f.useEdge ? f.useEdge.checked : false
             };
@@ -3605,21 +3664,26 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       answer = { ...answer, ...got };
     }
 
-    const pushed = answer.push ? hand.cards.get(answer.push) : null;
-    await resolveCheck(this.actor, {
+    if (!sameScope(scope) || !canAnswerCheck(this.actor)
+      || (improvise ? (hand.cards.size || available(deck).length) : !hand.cards.get(card.id))) return;
+    const push = answer.push ? hand.cards.get(answer.push) : null;
+    const pushed = push?.system?.serves?.(answer.approach) ? push : null;
+    const check = await resolveCheck(this.actor, {
       approach: answer.approach,
       dc: answer.dc,
       mode: answer.mode,
       card,
       push: pushed,
-      help: answer.help,
+      help: allies.find(ally => ally.id === answer.help) ?? null,
+      scope,
+      improvise,
       item: answer.tool ? this.actor.items.get(answer.tool) : null,
       training: answer.training,
       useEdge: answer.useEdge
     });
 
     /* Played cards go to the skill discard, and the push went with them. */
-    await discardSkillCards(this.actor, [card.id, ...(pushed ? [pushed.id] : [])]);
+    if (check && card) await discardSkillCards(this.actor, [card.id, ...(pushed ? [pushed.id] : [])]);
     this.render();
   }
 
@@ -3636,8 +3700,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * can see they are holding.
    */
   static async #onFlipSide() {
+    if (this.#playing) return;
     this.side = this.#sideNow() === "action" ? "skill" : "action";
-    if (this.staged.length) await CardRPGTray.#onClear.call(this);
+    if (this.staged.length || this.pendingEquips.length) await CardRPGTray.#onClear.call(this);
     this.render();
   }
 
@@ -3655,171 +3720,224 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /** Empty the play area: both action cards back to hand, every slate back to its deck. */
+  /** Clear the proposed action and equipment changes. */
   static async #onClear() {
+    if (this.#playing) return;
     for (const half of ["primary", "secondary"]) {
-      /*
-       * **Only what the player actually put there.**
-       *
-       * `#assigned` now also returns what the assist offered -- a prepared formula and the ready
-       * features that could serve this half -- and those were never *placed*, so there is nothing
-       * to put back. `#takeOut` would have unequipped them: it writes `equipped: false` on
-       * anything that is not a feature, so Clear would have quietly unprepared the formula the
-       * assist had merely shown you.
-       *
-       * The two that stay are the two that are a player's doing: an item is in the stack because
-       * they equipped it, and a **drained** feature because they used it, which is the undo this
-       * was written for.
-       */
-      const placed = this.#assigned(half).filter(s =>
-        s.type === "item" || (s.type === "feature" && s.system.drained));
+      // Only a used feature has a slate operation to undo here. Equipment drafts live on the tray.
+      const placed = this.#assigned(half).filter(s => s.type === "feature" && s.system.drained);
       for (const slate of placed) await this.#takeOut(slate);
     }
     this.#resetPlay();
     this.render();
   }
 
-  static async #onPlay() {
-    if (!this.staged.length) return;
+  static async #onPlay(_event, target) {
+    if (!this.staged.length || this.#playing || this.#planningEquipment) return;
+    this.#playing = true;
+    try {
+      await this.#playStaged(target?.dataset.sceneUse);
+    } finally {
+      this.#resolvingCards = null;
+      this.#playing = false;
+    }
+  }
+
+  static async #onStabilize() {
+    if (this.#playing || this.#planningEquipment || !this.#availableHalves().includes("primary")) return;
+    const ally = dyingAllyInReach(this.actor);
+    if (!ally) return ui.notifications.warn("Target one adjacent dying ally on your level.");
+    const turn = CardRPGTray.#turnKey(game.combat);
+    this.#playing = true;
+    try {
+      const staged = this.staged.find(({ half }) => half === "primary");
+      const hand = deckOf(this.actor, "actionHand");
+      const cards = hand?.cards.filter(card => card.type === "action" && card.system.primary?.length
+        && !this.staged.some(play => play.half === "secondary" && play.cardId === card.id)) ?? [];
+      if (!cards.length) return ui.notifications.warn("You need an action card to stabilize an ally.");
+      const cardId = cards.find(card => card.id === staged?.cardId)?.id
+        ?? (cards.length === 1 ? cards[0].id : await foundry.applications.api.DialogV2.wait({
+          window: { title: "Stabilize" },
+          content: "<p>Choose an action card to discard.</p>",
+          buttons: [
+            ...cards.map(card => ({ action: card.id, label: foundry.utils.escapeHTML(cardName(card)) })),
+            { action: "cancel", label: "Cancel", callback: () => null }
+          ],
+          rejectClose: false
+        }));
+      if (!cardId || CardRPGTray.#turnKey(game.combat) !== turn
+          || !await playAllySupport(this.actor, cardId, null, { stabilizeTarget: ally.uuid })) return;
+      if (CardRPGTray.#turnKey(game.combat) === turn) {
+        this.#recordPlayed([{ cardId, half: "primary" }]);
+        this.staged = this.staged.filter(play => play.half !== "primary");
+        if (game.combat?.started && !this.#availableHalves().length) await this.#disarmHand();
+      }
+    } finally {
+      this.#playing = false;
+      this.render();
+    }
+  }
+
+  async #playStaged(regionId) {
+    const plays = [...this.staged];
+    const combat = game.combat?.started ? game.combat : null;
+    const turn = CardRPGTray.#turnKey(combat);
     const hand = deckOf(this.actor, "actionHand");
+    const cards = new Map(plays.map(({ cardId }) => [cardId, hand?.cards.get(cardId)]));
     const targets = [...(game.user.targets ?? [])].map(t => t.actor).filter(a => a);
+    const scenePlay = regionId && plays.find(({ cardId, half }) => sceneUseStep(cards.get(cardId), half));
+    if (regionId && !scenePlay) return ui.notifications.warn("Stage a Use half first.");
 
-    if (!await this.#settleReady(hand)) return;
-    if (!await this.#settleStrain(hand)) return;
-    /*
-     * **Before the first step, and before anything is spent.** The halves are already greyed out,
-     * so reaching here means a second route in -- but a guard that only fires once the cards are
-     * resolving is a guard that charges for the turn it refuses.
-     */
-    if (this.staged.some(({ half }) => refusesAction(this.actor, { half, what: "this card" })))
+    if (!this.#canResolvePlays(plays, hand, combat, turn)) return;
+    if (!this.#readyPayment(plays, cards)) return;
+    const strain = await this.#chooseStrain(plays, cards);
+    if (!strain || !this.#canResolvePlays(plays, hand, combat, turn)) return;
+    const ready = this.#readyPayment(plays, cards);
+    if (!ready || !await this.#payStrain(hand, strain)) return;
+
+    const { paid, spent } = ready.plays.length
+      ? await payActionCards(this.actor, ready.plays) : { paid: [], spent: [] };
+    const paidIds = new Set(paid);
+    const remaining = plays.filter(play => !paidIds.has(play.cardId));
+    this.#recordPlayed(plays.filter(play => paidIds.has(play.cardId)));
+
+    if (paid.length !== ready.plays.length || !await this.#commitReady(ready.tokens)) {
+      this.staged = remaining;
+      ui.notifications?.warn("Ready could not be completed. Check the equipment and cards in hand.");
+      this.render();
       return;
-
-    for (const { cardId, half } of this.staged) {
-      const card = hand?.cards.get(cardId);
-      if (!card) continue;
-      for (const step of card.system[half] ?? []) await this.#resolveStep(step, half, targets);
     }
 
-    // Each card goes where the half it was played for sends it: the discard, or out for the fight.
-    const burned = await retireCards(this.actor, this.staged);
+    // Keep paid Ready cards available for Followups. Other cards must still be in hand.
+    this.#resolvingCards = new Map(paid.map(id => [id, cards.get(id)]));
+    const resolved = [];
+    for (const play of plays) {
+      const { cardId, half } = play;
+      const card = this.#resolvingCards.get(cardId) ?? hand.cards.get(cardId);
+      if (!card) {
+        ui.notifications?.warn(`${cardName(cards.get(cardId))} left your hand before it could be played.`);
+        continue;
+      }
+      const steps = card.system[half] ?? [];
+      if (half === "secondary" && steps.length === 1 && isAllySupport(steps[0])) {
+        if (await playAllySupport(this.actor, cardId, steps[0]) && CardRPGTray.#turnKey(game.combat) === turn) {
+          this.#recordPlayed([play]);
+        }
+        continue;
+      }
+      // Check after earlier halves have resolved so a primary can create the opening for this half.
+      const blocked = steps.find(step => step.requiresTarget?.length
+        && !targets.some(target => meetsTargetRequirement(target, step)));
+      if (blocked) {
+        ui.notifications.warn(`${cardName(card)}. ${targetRequirementText(blocked)}.`);
+        this.staged = this.staged.filter(staged => staged.cardId !== cardId);
+        continue;
+      }
+      const sceneStep = play === scenePlay ? sceneUseStep(card, half) : null;
+      if (sceneStep) {
+        if (!await playSceneUse(this.actor, regionId, play)) {
+          ui.notifications.warn("The scene Use could not be completed. Check your reach, turn and GM connection.");
+          continue;
+        }
+        this.#resolvingCards.set(cardId, card);
+        if (CardRPGTray.#turnKey(game.combat) === turn) this.#recordPlayed([play]);
+      } else if (!paidIds.has(cardId)) resolved.push(play);
+      for (const step of steps) {
+        if (step !== sceneStep) await this.#resolveStep(step, half, targets);
+      }
+    }
+
+    const burned = [...spent, ...await retireCards(this.actor, resolved)];
     if (burned.length) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this.actor }),
         content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> spends `
-          + `<em>${burned.map(c => cardName(c)).join(", ")}</em> — out until a rest.</p></div>`
+          + `<em>${burned.map(c => cardName(c)).join(", ")}</em> &mdash; out until a rest.</p></div>`
       });
     }
-    /*
-     * **Book the halves before clearing them.**  **[BUILT 2026-11-22]**
-     *
-     * `#resetPlay` empties `staged`, which was the only thing holding the turn to one primary and
-     * one secondary -- so the budget survived exactly as long as the staging did, and a hand of
-     * five was five actions. Recorded per half rather than as one *played* flag, because a turn
-     * that spent only its primary still has its secondary to spend.
-     */
-    /* And not outside a fight, where there is no turn to spend: see `#halfSpent`. Booking it
-     * anyway left a marker that only a fight could clear. */
-    if (game.combat?.started) {
-      const turn = CardRPGTray.#turnKey(game.combat);
-      if (this.playedAt !== turn) this.spentHalves = { primary: false, secondary: false };
-      for (const { half } of this.staged) this.spentHalves[half] = true;
-      this.playedAt = turn;
-    }
-    /*
-     * The turn's actions are done, so the hand stops being an automatic bill against stamina --
-     * **and only inside a fight.**  **[FIXED 2026-11-23]**
-     *
-     * What the sideways hand warns about is a reaction's 1 stamina, and outside a fight nothing
-     * spends stamina at all (decks/play.mjs). So out there it is a warning about a cost that
-     * cannot be charged, and it left a player who had just opened a door looking at five cards on
-     * their side with nothing to do about it.
-     *
-     * Here rather than in `#disarmHand`, because a **breath** is the routine's other caller and a
-     * breath is a declared turn whoever is fighting: *spend your whole turn, playing nothing*. A
-     * player who breathes has said their turn is over and the hand should say so. Playing a card
-     * in a corridor is not a turn at all, which is the whole of core-rules 3's ruling.
-     */
-    if (game.combat?.started) await this.#disarmHand();
+    this.#recordPlayed(resolved);
+    if (game.combat?.started && !this.#availableHalves().length) await this.#disarmHand();
     this.#resetPlay();
     this.render();
   }
 
-  /**
-   * Resolve Ready, for the whole turn at once, before any other step runs.
-   *
-   * Every other verb resolves when you play it. Ready used to be the exception: it had to be played
-   * *before* the slate it pays for, so arranging the stacks ran backwards from everything else. Now
-   * the arranging is free and the turn you play has to cover it -- one Ready per slate that went
-   * into play under pressure.
-   *
-   * @returns {Promise<boolean>} false if the turn cannot pay, in which case nothing is resolved.
-   */
-  async #settleReady(hand) {
-    // Out of combat equipping is free, so a debt carried out of a fight simply lapses.
-    if (!game.combat?.started) {
-      this.pendingEquips.clear();
-      return true;
-    }
-    const owed = [...this.pendingEquips].map(id => this.actor.items.get(id)).filter(i => i);
-    if (!owed.length) return true;
-
-    const readies = this.staged.reduce((n, { cardId, half }) => n
-      + (hand?.cards.get(cardId)?.system[half] ?? []).filter(s => s.verb === "ready").length, 0);
-    const names = owed.map(i => i.name).join(", ");
-
-    if (readies < owed.length) {
-      ui.notifications.warn(
-        `${names} went into play under pressure: that costs ${owed.length} Ready, and this turn `
-        + `plays ${readies}. Stage a half showing Ready, or take it back out of play.`);
+  #canResolvePlays(plays, hand, combat, turn) {
+    if ((game.combat?.started ? game.combat : null) !== combat || CardRPGTray.#turnKey(combat) !== turn
+      || plays.some(({ cardId, half }) => !hand?.cards.get(cardId)?.system?.[half]?.length
+        || this.#halfSpent(half))) {
+      ui.notifications?.warn("The turn or action hand changed. Check the staged cards.");
       return false;
     }
+    if (plays.length > 1 && this.actor.system.exhausted) {
+      ui.notifications?.warn("Exhausted: one card per turn.");
+      return false;
+    }
+    return !plays.some(({ half }) => refusesAction(this.actor, { half, what: "this card" }));
+  }
 
+  #recordPlayed(plays) {
+    if (!game.combat?.started || !plays.length) return;
+    const turn = CardRPGTray.#turnKey(game.combat);
+    if (this.playedAt !== turn) this.spentHalves = { primary: false, secondary: false };
+    for (const { half } of plays) this.spentHalves[half] = true;
+    this.playedAt = turn;
+  }
+
+  #readyPayment(plays, cards) {
+    const preview = previewEquipment(this.actor, this.pendingEquips, this.#equipmentContext());
+    if (preview.error) return this.#warnEquipment(null, preview.error);
+    const payment = [];
+    let tokens = 0;
+    for (const play of plays) {
+      if (tokens >= preview.ready) break;
+      const count = cards.get(play.cardId).system[play.half].filter(step => step.verb === "ready").length;
+      if (!count) continue;
+      payment.push(play);
+      tokens += count;
+    }
+    if (tokens < preview.ready) {
+      ui.notifications.warn(`These equipment changes cost ${preview.ready} Ready. The staged cards provide ${tokens}.`);
+      return false;
+    }
+    return { plays: payment, tokens };
+  }
+
+  async #commitReady(tokens) {
+    if (!this.pendingEquips.length) return true;
+    const preview = previewEquipment(this.actor, this.pendingEquips, this.#equipmentContext());
+    if (preview.error || preview.ready > tokens || !await commitEquipment(this.actor, preview.slots)) return false;
+    const names = this.pendingEquips.map(plan => this.actor.items.get(plan.itemId)?.name).filter(Boolean).join(", ");
+    for (const { replaceId } of this.pendingEquips) this.roles.delete(replaceId);
+    this.pendingEquips = [];
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> readies `
-        + `<em>${names}</em>.</p></div>`
+      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> readies <em>${names}</em>.</p></div>`
     });
-    this.pendingEquips.clear();
     return true;
   }
 
-  /**
-   * Pay the Strain the staged halves print, before any of them resolves.
-   *
-   * Strain is a cost in cards: discard that many OTHER cards from your hand. The cards you are
-   * playing are not other cards, so a half can never pay for itself, and a hand too thin to cover
-   * the bill refuses the turn rather than part-paying it -- the same shape as an unpaid Ready.
-   *
-   * **The asking moved to `askStrain` and a spell asks it too.**  [2026-11-21] `cost.strain` on a
-   * spell slate was read by nothing, so Valtor's three miracles cost a priest no cards at all.
-   * Fixing that with a second dialog would have been a second set of rules about what may be spent
-   * -- the player picks here and at random in Catch Breath, and which of those applies is exactly
-   * the kind of thing two copies come to disagree about. So this keeps what belongs to a turn (what
-   * is owed, what is being played, what the refusal advises) and the cards are asked for once.
-   *
-   * The player picks which cards go. Catch Breath recovers at random because choosing there would
-   * be a free upgrade; here the choosing IS the cost, and taking it away would leave a flat tax
-   * with no decision in it.
-   *
-   * @returns {Promise<boolean>} false if the turn cannot pay, in which case nothing is resolved.
-   */
-  async #settleStrain(hand) {
-    const owed = this.staged.reduce((n, { cardId, half }) =>
-      n + (hand?.cards.get(cardId)?.system.costFor?.(half)?.strain ?? 0), 0);
-    if (!owed) return true;
-
-    const picked = await askStrain(this.actor, owed, {
-      exclude: this.staged.map(s => s.cardId),
+  async #chooseStrain(plays, cards) {
+    const owed = plays.reduce((n, { cardId, half }) =>
+      n + (cards.get(cardId)?.system.costFor?.(half)?.strain ?? 0), 0);
+    if (!owed) return [];
+    return askStrain(this.actor, owed, {
+      exclude: plays.map(s => s.cardId),
       what: "this turn",
       advice: "Stage something cheaper, or draw first."
     });
-    if (!picked) return false;
+  }
 
+  async #payStrain(hand, picked) {
+    if (!picked.length) return true;
+    if (picked.some(id => !hand.cards.has(id))) {
+      ui.notifications.warn("A card chosen for Strain left your hand.");
+      return false;
+    }
     const names = picked.map(id => cardName(hand.cards.get(id))).join(", ");
-    await discardCards(this.actor, picked);
+    if ((await discardCards(this.actor, picked)).length !== picked.length) return false;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> strains ${owed}, `
+      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> strains ${picked.length}, `
         + `discarding <em>${names}</em>.</p></div>`
     });
     return true;
@@ -3996,8 +4114,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * every price, like the three below it.
      */
     if (slate.system.drained) {
-      ui.notifications.info(`${slate.name} has been cast. The preparation is spent; a long rest `
-        + "puts it back in your head.");
+      ui.notifications.info(`${slate.name} is spent. ${spellRecoveryText(slate)}`);
       return false;
     }
     if (refusesAction(this.actor, { half, what: `casting ${slate.name}` })) return false;
@@ -4005,6 +4122,19 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * and in the same breath: a timing refused after `payToCast` would take the Health and the
      * slot for a cast that never happened. */
     if (refusesTiming(this.actor, slate, { what: `casting ${slate.name}` })) return false;
+    if ((slate.system.effect?.ground?.onCancel || slate.system.effect?.damageFromConditions)
+        && targets.length !== 1) {
+      ui.notifications.warn("Select one target.");
+      return false;
+    }
+    let swap = null;
+    if (slate.system.effect?.verb === "swapPlaces") {
+      swap = planTradePlaces(this.actor, castWith(slate.system.effect, step ?? {}), targets);
+      if (swap.reason) {
+        ui.notifications.warn(swap.reason);
+        return false;
+      }
+    }
     /* And the state, which is the third question of the same kind and in the same place. These
      * steps do NOTHING outside their state -- the whole effect is behind the gate -- so a cast
      * made outside it is a slot and a price spent on nothing at all. */
@@ -4046,7 +4176,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     await this.#resolveStep(
-      step ? castWith(slate.system.effect, step) : slate.system.effect, half, targets, slate);
+      step ? castWith(slate.system.effect, step) : slate.system.effect, half, targets, slate, swap);
     return true;
   }
 
@@ -4108,7 +4238,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * finds an item for its verb; a spell IS the source and answers `verbs.cast` itself, which is
    * what lets one function resolve both without a branch per verb.
    */
-  async #resolveStep(step, half, targets, source = null) {
+  async #resolveStep(step, half, targets, source = null, swap = null) {
     const actor = this.actor;
     /* The backstop. Every verb funnels through here, so a step reached by any route this class
      * grows later is covered without the new route having to remember. */
@@ -4148,7 +4278,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * this inside the switch would have meant a case for every verb that can also leave ground,
      * which is every verb.
      */
-    if (step.ground?.shape) await this.#layGround(step);
+    if (step.ground?.shape && !step.ground.onCancel) await this.#layGround(step);
 
     /*
      * **A Read sits beside the verb, like the ground does.**  [BUILT 2026-11-22]
@@ -4165,6 +4295,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (step.read) await resolveRead(actor, { step, targets });
 
     switch (step.verb) {
+      case "swapPlaces": {
+        const plan = swap ?? planTradePlaces(actor, step, targets);
+        if (plan.reason) return ui.notifications.warn(plan.reason);
+        await resolveTradePlaces(actor, step, plan);
+        return;
+      }
       case "strike":
       case "cast": {
         /*
@@ -4196,24 +4332,20 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             ? `This ${step.verb} needs ${need} in hand.`
             : `Nothing equipped can ${step.verb}.`);
         }
-        const { ammo, payload } = step.verb === "strike"
+        const { ammo, payload } = step.verb === "strike" && !step.noDamage
           ? await this.#nock(item)
           : { ammo: null, payload: null };
-        await resolveAttack(actor, {
+        const attack = await resolveAttack(actor, {
           verb: step.verb, item, mod: step.mod ?? 0, targets, step, ammo, payload,
           using: this.#usingFor(half, step.verb, item)
         });
+        const contact = attack && !attack.missed;
+        if (step.noDamage && !contact) return;
         // A condition printed on the same step rides in with the attack.
         if (step.condition) {
           for (const target of targets) await resolveCondition(actor, { step, target });
         }
-        /*
-         * **And a shove rides in after it.**  [2026-11-16] *Shield Bash* is a Strike that deals no
-         * damage and **pushes 2**, so the push belongs to the attack rather than to a step of its
-         * own. After the condition, because a figure shoved out of reach should still have been
-         * given whatever the hit was carrying.
-         */
-        if (step.shove) await this.#shove(step, targets);
+        if (step.shove && contact) await this.#shove(step, targets);
         return;
       }
 
@@ -4352,7 +4484,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * engine: `situation` is a sentence for a person to read, and picking for them would mean
          * matching it by hand.
          */
-        const kit = actor.items.filter(i => i.type === "item" && i.system.equipped
+        const kit = actor.items.filter(i => usableEquipment(i)
           && ["lore", "any"].includes(i.system.bonus?.approach));
         const toolId = !kit.length ? "" : await foundry.applications.api.DialogV2.wait({
           window: { title: "Repair" },
@@ -4581,10 +4713,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         return;
       }
 
-      /*
-       * Ready grants an equip or a swap, and it is settled in #settleReady before any step runs --
-       * by then the slate it pays for is already in play. Nothing is left to do per step.
-       */
+      // The selected Ready cards and placements have already settled for this turn.
       case "ready":
         return;
 
@@ -4595,7 +4724,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       case "":
         if (step.condition) {
           if (!targets.length) return ui.notifications.warn("Target a token first.");
-          for (const target of targets) await resolveCondition(actor, { step, target });
+          if (step.ground?.onCancel && targets.length !== 1) return ui.notifications.warn("Select one target.");
+          const affected = step.area && step.areaKind
+            ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor }) ?? targets
+            : targets;
+          for (const target of affected) await resolveCondition(actor, { step, target });
           return;
         }
         /*
@@ -4615,10 +4748,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         /* falls through */
 
       default:
+        const through = step.verb === "move" && step.passThrough
+          ? game.i18n.localize(CARDRPG.conditions[step.passThrough].label) : "";
+        const amount = through ? actor.system.moveAsPlayed(step.param).played : step.param;
         await ChatMessage.create({
           speaker: ChatMessage.getSpeaker({ actor }),
           content: `<div class="cardrpg"><p><strong>${actor.name}</strong>: `
-            + `${step.verb ?? ""}${step.param ? ` ${step.param}` : ""}`
+            + `${step.verb ?? ""}${amount || through ? ` ${amount}` : ""}`
+            + (through ? ` · may cross one ${through} enemy’s square and end in a free square` : "")
             + `${step.text ? ` — ${step.text}` : ""}</p></div>`
         });
     }
@@ -4633,9 +4770,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * the Ironclad is **immovable** and somebody who shoved them should hear why nothing happened.
    */
   async #shove(step, targets) {
-    const squares = Math.trunc(step.shove ?? 0);
-    if (!squares || !targets.length) return;
-    const word = squares > 0 ? "pushes" : "pulls";
+    const printed = Math.trunc(step.shove ?? 0);
+    if (!printed || !targets.length) return;
+    const word = printed > 0 ? "pushes" : "pulls";
     const lines = [];
     /*
      * **The targeted TOKENS, not their actors.** `#targets` maps targets to actors because almost
@@ -4646,6 +4783,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const marked = new Map();
     for (const t of game.user.targets ?? []) if (t.actor) marked.set(t.actor.id, t.document);
     for (const target of targets) {
+      const squares = effectMagnitude(step, printed, target);
       const { moved, why } = await forceMove(this.actor, target, squares,
         { token: marked.get(target.id) ?? null });
       lines.push(moved
@@ -4702,18 +4840,28 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /* -------------------------------------------- */
 
-  /**
-   * Use a feature, or equip an item.
-   *
-   * Neither ever goes *out* of play. A feature is part of you: using an active one disables it
-   * until it recharges, and that is the only state it has. An item comes off only when a Ready
-   * swaps something else in, so a full slot asks what this item replaces instead of refusing.
-   *
-   * Arranging is free. Inside a combat it still has to be paid for with a **Ready**, but that is
-   * settled when the turn is played (#settleReady), so the click that arranges a stack never has
-   * to come second to the card half that pays for it.
-   */
+  static async #onToggleLight(event, target) {
+    const item = this.actor.items.get(target.dataset.slateId);
+    if (!item?.isOwner || !isCarriedLight(item) || this.actor.system.noTurn) return;
+    await item.update({ "system.lit": !item.system.lit });
+    return this.render();
+  }
+
+  static async #onDrainOpening(event, target) {
+    if (this.#playing) return;
+    const item = this.actor.items.get(target.dataset.slateId);
+    try {
+      await playOpeningItem(this.actor, item);
+    } catch (error) {
+      console.error("Card RPG | Opening item interrupted", error);
+      ui.notifications.warn("The item activation was interrupted. Check its state before trying again.");
+    }
+    return this.render();
+  }
+
+  /** Cast a spell, use an active feature, or select an equipment change. */
   static async #onPlaySlate(event, target) {
+    if (this.#playing) return;
     const slate = this.actor.items.get(target.dataset.slateId);
     if (!slate) return;
 
@@ -4758,33 +4906,101 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return this.render();
     }
 
-    // Slung on your back: not in use, so clicking it DRAWS it -- and the draw is free, because
-    // the Ready was paid when it went over your shoulder.
-    const slung = !!CARDRPG.slots[slate.system.equippedSlot]?.stows;
-    if (slate.system.equipped && !slung) return ui.notifications.info("Already equipped.");
+    return this.stageEquipment(slate);
+  }
 
-    const into = slung
-      ? slate.system.allowedSlots.filter(k => !CARDRPG.slots[k]?.stows)
-      : slate.system.allowedSlots;
-    if (!into.length) return ui.notifications.warn(`${slate.name} has nowhere to go but your back.`);
+  #equipmentContext() {
+    return { combat: !!game.combat?.started, gm: game.user.isGM };
+  }
 
-    const slot = await CardRPGTray.#chooseSlot(slate, into);
-    if (!slot) return;
-    if (!CardRPGTray.#canEquipNow(slate, slot)) return;
+  #equipmentChoices(item) {
+    const from = item.system.equippedSlot;
+    const { combat } = this.#equipmentContext();
+    return item.system.allowedSlots.filter(slot => slot !== from
+      && !(CARDRPG.slots[from]?.stows && CARDRPG.slots[slot]?.stows)
+      && !(combat && (CARDRPG.slots[slot]?.worn || CARDRPG.slots[from]?.worn)));
+  }
 
-    const displaced = await CardRPGTray.#makeRoom(this.actor, slate, slot);
-    if (displaced === null) return;
-    for (const other of displaced) {
-      await other.update({ "system.equipped": false, "system.equippedTo": "" });
-      this.roles.delete(other.id);
-      this.pendingEquips.delete(other.id);
+  /** Equip freely where allowed, or keep the proposed change on this tray until Ready is paid. */
+  async stageEquipment(item, { remove = false } = {}) {
+    if (item?.type !== "item" || this.#playing || this.#planningEquipment) return false;
+    this.#planningEquipment = true;
+    try {
+      return await this.#planEquipment(item, remove);
+    } finally {
+      this.#planningEquipment = false;
     }
+  }
 
-    await slate.update({ "system.equipped": true, "system.equippedTo": slot });
-    // Three things cost nothing: being out of combat, the belt, and drawing what you already slung.
-    const free = slung || CARDRPG.slots[slot]?.freeEquip;
-    if (game.combat?.started && !free) this.pendingEquips.add(slate.id);
-    if (slate.system.availableVerbs.length > 1) this.roles.set(slate.id, "primary");
+  async #planEquipment(item, remove) {
+    if (this.#cancelEquipmentFrom(item.id)) return true;
+    const choices = remove ? [] : this.#equipmentChoices(item);
+    if (!remove && !choices.length) {
+      ui.notifications?.info("No other slot is available for this item.");
+      return false;
+    }
+    const slot = remove ? null : await CardRPGTray.#chooseSlot(item, choices);
+    if (!remove && slot === null) return false;
+
+    const context = this.#equipmentContext();
+    const committed = equipmentOptions(this.actor, item, slot, context);
+    let options = committed;
+    if (this.pendingEquips.length && (committed.error || committed.ready)) {
+      const preview = previewEquipment(this.actor, this.pendingEquips, context);
+      if (preview.error) return this.#warnEquipment(item, preview.error);
+      options = equipmentOptions(this.actor, item, slot, { ...context, slots: preview.slots });
+    }
+    if (options.error) return this.#warnEquipment(item, options.error);
+    const replaceId = await CardRPGTray.#chooseReplacement(this.actor, item, options.replacements,
+      options.ready);
+    if (replaceId === undefined) return false;
+
+    const plan = { itemId: item.id, slot, from: options.from, replaceId };
+    const whenChosen = this.#equipmentContext();
+    const plans = options.ready ? [...this.pendingEquips, plan] : [plan];
+    const preview = previewEquipment(this.actor, plans, whenChosen);
+    if (preview.error) return this.#warnEquipment(item, preview.error);
+
+    if (preview.ready) {
+      this.pendingEquips = [...this.pendingEquips, plan];
+    } else if (!await commitEquipment(this.actor, preview.slots)) {
+      return this.#warnEquipment(item, "changed");
+    } else if (replaceId) {
+      this.roles.delete(replaceId);
+    }
+    if (slot !== null && item.system.availableVerbs.length > 1) this.roles.set(item.id, "primary");
+    else this.roles.delete(item.id);
+    this.waved.delete(item.id);
+    if (this.rendered) this.render();
+    return true;
+  }
+
+  #warnEquipment(item, reason) {
+    const messages = {
+      bound: "A bound item cannot be taken off.",
+      full: "One Ready can replace one item. Make room before equipping this.",
+      worn: "Worn gear changes between fights.",
+      lender: "An item being reclaimed cannot be readied.",
+      same: "The item is already there.",
+      slot: "The item cannot go in that slot.",
+      changed: "Equipment changed. Choose the swap again."
+    };
+    ui.notifications?.warn(`${item?.name ?? "Ready"}: ${messages[reason] ?? messages.changed}`);
+    return false;
+  }
+
+  #cancelEquipmentFrom(itemId) {
+    const index = this.pendingEquips.findIndex(plan => plan.itemId === itemId);
+    if (index < 0) return false;
+    for (const plan of this.pendingEquips.splice(index)) this.roles.delete(plan.itemId);
+    if (this.rendered) this.render();
+    return true;
+  }
+
+  static #onCancelReady() {
+    if (this.#playing) return;
+    for (const plan of this.pendingEquips) this.roles.delete(plan.itemId);
+    this.pendingEquips = [];
     this.render();
   }
 
@@ -4804,6 +5020,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * with it: its modifiers were assigned to that action, so without it they have nothing to modify.
    */
   static async #onUnstack(event, target) {
+    if (this.#playing) return;
     const { half, slateId } = target.dataset;
 
     if (slateId) {
@@ -4819,11 +5036,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Back to its deck: an item is unequipped, a used feature stops being used up.
-   *
-   * It also cancels the Ready the slate owed -- a slate that is not in play was never readied.
-   */
-  /**
    * **Empty the play area's own state.**
    *
    * Three copies of two lines, in Clear, in Play and in Catch Breath -- and the assist added a
@@ -4834,14 +5046,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.staged = [];
     this.tops = { primary: 0, secondary: 0 };
     this.waved.clear();
+    for (const plan of this.pendingEquips) this.roles.delete(plan.itemId);
+    this.pendingEquips = [];
   }
 
   async #takeOut(slate) {
-    await slate.update(slate.type === "feature"
-      ? { "system.drained": false, "system.drainedFor": null }
-      : { "system.equipped": false, "system.equippedTo": "" });
+    if (slate.type === "feature") {
+      await slate.update({ "system.drained": false, "system.drainedFor": null });
+    } else {
+      this.#cancelEquipmentFrom(slate.id);
+      this.waved.add(slate.id);
+    }
     this.roles.delete(slate.id);
-    this.pendingEquips.delete(slate.id);
   }
 
   /** Clicking a card's name turns the stack to it, rather than taking it out. */
@@ -4870,15 +5086,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Make room in a slot, which is the only way an equipped item ever comes off.
-   *
-   * An item never simply leaves play. It is displaced, by another item, in a Ready -- so a full
-   * slot does not refuse the equip, it asks what this item replaces. A two-hander going into two
-   * occupied hands replaces both, and still costs the one Ready, because one item came in.
-   *
-   * @returns {Promise<Item[]|null>} what to unequip (possibly none), or null if the player backed out.
-   */
-  /**
    * Which slot is this going in?
    *
    * Most things go one place and are never asked about. A dagger fits a hand or a belt and a potion
@@ -4905,78 +5112,21 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }) ?? null;
   }
 
-  /**
-   * May this slate go on right now?
-   *
-   * Everything you are not using is in the pack, and everything in the pack can be reached -- for
-   * a Ready (core-rules 4). So there is nothing here about reach, and only one rule bites:
-   *
-   * A **worn** slot does not change mid-fight at all. Nobody swaps rings while being stabbed, and
-   * pricing it in Ready would be friction with no decision in it.
-   */
-  static #canEquipNow(slate, into) {
-    if (!game.combat?.started) return true;
-
-    const slot = CARDRPG.slots[into] ?? {};
-    if (slot.worn) {
-      ui.notifications.warn(
-        `${slate.name} is worn, not wielded: ${game.i18n.localize(slot.label)} changes between `
-        + "fights, not during one.");
-      return false;
-    }
-    return true;
-  }
-
-  static async #makeRoom(actor, item, slot = item.system.slot) {
-    // Asked of the actor, not of config: a hand this character no longer has is not a hand.
-    const capacity = actor.system.slotCapacity(slot);
-    if (capacity === null || capacity === undefined) return [];
-
-    const size = i => (i.system.isTwoHanded ? 2 : 1);
-    const here = actor.items.filter(i => i.type === "item" && i.system.equippedSlot === slot);
-    const used = here.reduce((n, i) => n + size(i), 0);
-    // Two hands are two hands. Slung over a back or hung on a belt, the same weapon is one object.
-    const needs = item.system.hands === 2 && slot === "hands" ? 2 : 1;
-
-    const free = used + needs - capacity;
-    if (free <= 0) return [];
-
-    /*
-     * One Ready changes ONE equipped item, so the only legal swap is a single item for a single
-     * item. A two-hander going into a hand holding a sword and a shield would turn over two, and
-     * that is two Readies -- take one off first and the swap becomes legal.
-     *
-     * This used to offer clearing the whole slot at once, which was one Ready doing the work of
-     * two.
-     */
-    const options = here.filter(i => size(i) >= free).map(i => [i]);
-    if (!options.length) {
-      const slotName = game.i18n.localize(CARDRPG.slots[slot]?.label ?? slot).toLowerCase();
-      ui.notifications.warn(here.length
-        ? `One Ready changes one item, and ${item.name} would turn over your whole ${slotName} `
-          + `(${here.map(i => i.name).join(", ")}). Take one off first.`
-        : `Your ${slotName} cannot take ${item.name}.`);
-      return null;
-    }
-
-    const buttons = options.map((set, index) => ({
-      action: String(index),
-      label: set.map(i => i.name).join(" + "),
-      callback: () => set
-    }));
-    const noReady = !!CARDRPG.slots[slot]?.freeEquip;
-    const chosen = await foundry.applications.api.DialogV2.wait({
-      window: { title: `${noReady ? "Swap" : "Ready"}: what does ${item.name} replace?` },
-      content: `<div class="cardrpg"><p>Your `
-        + `${game.i18n.localize(CARDRPG.slots[slot]?.label ?? slot).toLowerCase()} is full. `
-        + `Equipping <strong>${item.name}</strong> means swapping something out`
-        + (noReady ? ", which costs nothing." : ", and the swap is the Ready.")
-        + "</p></div>",
-      buttons: [...buttons, { action: "cancel", label: "Cancel", callback: () => null }],
+  static async #chooseReplacement(actor, item, replacements, ready) {
+    if (replacements[0] === null) return null;
+    const picked = await foundry.applications.api.DialogV2.wait({
+      window: { title: ready ? "Stage Ready" : "Swap equipment" },
+      content: `<p>What should ${foundry.utils.escapeHTML(item.name)} replace?</p>`,
+      buttons: [
+        ...replacements.map(id => ({
+          action: id, label: actor.items.get(id)?.name ?? "Missing item", callback: () => id
+        })),
+        { action: "cancel", label: "Cancel", callback: () => null }
+      ],
       modal: true,
       rejectClose: false
     });
-    return chosen ?? null;
+    return picked ?? undefined;
   }
 
   static async #onEndTurn() {
@@ -4985,6 +5135,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static async #onBreathe() {
+    if (this.#playing) return;
     const result = await catchBreath(this.actor);
     /*
      * **[FIXED 2026-11-12] The refusal described the retired rule.** It told the player the pile
@@ -5065,6 +5216,16 @@ export function registerTrayHooks() {
   Hooks.on("canvasReady", watchSidebar);
 
   Hooks.on("updateActor", refreshFor);
+  const refreshConditionalReach = () => queueMicrotask(() => CardRPGTray.refreshConditionalReach());
+  Hooks.on("updateActor", (_actor, change) => {
+    if (change.system?.conditions || change.system?.health) refreshConditionalReach();
+    if ((change.system?.health || change.flags?.cardrpg?.dyingState)
+      && [...(game.user.targets ?? [])].some(token => token.actor?.uuid === _actor.uuid)) refreshAll();
+  });
+  Hooks.on("targetToken", user => { if (user.isSelf) refreshAll(); });
+  for (const hook of ["createToken", "updateToken", "deleteToken", "createWall", "updateWall", "deleteWall"]) {
+    Hooks.on(hook, refreshConditionalReach);
+  }
   Hooks.on("createItem", refreshFor);
   Hooks.on("updateItem", refreshFor);
   Hooks.on("deleteItem", refreshFor);
@@ -5076,6 +5237,17 @@ export function registerTrayHooks() {
     "deleteCards", "updateCombat", "updateScene"]) {
     Hooks.on(hook, refreshAll);
   }
+  const refreshSceneUse = region => {
+    if (region?.parent?.id === canvas?.scene?.id && region.getFlag("cardrpg", "sceneUse")) refreshAll();
+  };
+  for (const event of ["create", "update", "delete"]) {
+    Hooks.on(`${event}Region`, refreshSceneUse);
+    Hooks.on(`${event}RegionBehavior`, behavior => refreshSceneUse(behavior.parent));
+  }
+  Hooks.on("updateToken", token => {
+    if (token.actor && token.parent?.id === canvas?.scene?.id
+        && token.parent.regions.some(region => region.getFlag("cardrpg", "sceneUse"))) refreshFor(token.actor);
+  });
   /*
    * **`deleteCombat` closes before it refreshes, and the order is the whole of it.**
    *

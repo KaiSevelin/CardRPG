@@ -15,6 +15,13 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { usableEquipment } from "./equipment.mjs";
+import { applyCondition, renewConditions } from "./conditions.mjs";
+import { healthFloor, previewHarm } from "./health.mjs";
+import { applyHarm, roomForInjury } from "./harm.mjs";
+import { dyingState } from "./dying.mjs";
+export { DROPPED, injuryCategoriesTaken, openInjuryCategories, resolveInjury, resolveWound, roomForInjury }
+  from "./harm.mjs";
 import {
   MINOR_GODS, ROSTER, VARIANTS, NATURAL_WEAPONS, NPC_GEAR, ITEMS, FEATURES, TRANSFORMATIONS,
   INJURIES
@@ -26,10 +33,8 @@ import { expandRoster } from "./monsters.mjs";
 /* And phase 5 [2026-12-04]: a trap whose burst leaves ground behind lays it through the same
  * door a card does -- `layGround` -- and `imposeGround` is what makes the figure standing in
  * the new cloud breathe it now rather than at the start of their next turn. */
-import {
-  groundFor, trapsAt, clearZone, refreshCondition, layGround, imposeGround
-} from "./ground.mjs";
-import { slateCounts } from "./grants.mjs";
+import { groundFor, trapsAt, clearZone, layGround, layStepGround, imposeGround } from "./ground.mjs";
+import { slateCounts, steeledAgainst } from "./grants.mjs";
 /*
  * **The trigger runner, and this is a deliberate import cycle.**  [BUILT 2026-12-02]
  *
@@ -45,9 +50,10 @@ import { slateCounts } from "./grants.mjs";
  * not reaching back into the resolver, and that one is untouched.
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
-import { squaresBetween, isAdjacent } from "./board.mjs";
+import { squaresBetween, isAdjacent, stepBlocked, swapPositions } from "./board.mjs";
 import { slateData } from "./setup.mjs";
-import { carriedBonus } from "./data/fields.mjs";
+import { carriedBonus, itemMeets } from "./data/fields.mjs";
+import { askForHelp, checkScope, skillToolBonus } from "./checks.mjs";
 import {
   drawFate, deckOf, uprightCards, discardCards, cardName, addFateCards, moveRandom, move,
   /* A Read is an order, so it needs the top of a stack and a way to put cards back in one -- and
@@ -57,8 +63,7 @@ import {
   spendStamina,
   available,
   applyFear, removeCard, intruderStack, allStacks, harmCardData, critStacks, trapStacks,
-  /* A wound belongs to an individual, so an individual needs somewhere of its own to hold one. */
-  privateDeck, deadIntent,
+  deadIntent,
   addFateCards as addFate
 } from "./decks.mjs";
 
@@ -67,27 +72,17 @@ import {
 /* -------------------------------------------- */
 
 /**
- * Does the item in hand satisfy a requirement? One test, asked by two callers.
+ * **The one test of what the kit has to be, which now lives a layer down.**
  *
- * A slate's bonus asks it -- Strong wants a Heavy weapon -- and now a card step asks it too: Take
- * the Shot wants a ranged one. That is the same question about the same item, and it was written
- * twice the moment the card side existed, so it is written once here instead.
+ * `itemMeets` is declared beside the two schema fields it reads -- `bonusField`'s `requiresTag` and
+ * `ItemSlateData.tags` -- because the actor model needs it too and **the resolver imports the actor
+ * model**, so the actor model cannot import the resolver. The long note is over the function in
+ * data/fields.mjs, with the TypeError that made the case.
  *
- * `bothHands` is `isTwoHanded`, which is "held in two hands right now" rather than `hands === 2`:
- * a slung two-hander is one object on a back (data/items.mjs), and a card that wants both hands
- * wants them occupied, not merely spoken for.
- *
- * No requirement at all passes, which is nearly every step in the game.
+ * It is re-exported here because this is where every caller has always got it, and where it is
+ * declared is nobody else's business.
  */
-export function itemMeets(item, requires) {
-  const tag = requires?.tag ?? "";
-  const bothHands = !!requires?.bothHands;
-  if (!tag && !bothHands) return true;
-  if (!item) return false;
-  if (tag && !item.system?.tags?.has?.(tag)) return false;
-  if (bothHands && !item.system?.isTwoHanded) return false;
-  return true;
-}
+export { itemMeets };
 
 /**
  * What a requirement reads as, on a face and in the warning when nothing qualifies.
@@ -149,6 +144,21 @@ export const BARE_HANDS = Object.freeze({
 /* -------------------------------------------- */
 /*  Bonuses                                     */
 /* -------------------------------------------- */
+
+function capBonusGroups(candidates) {
+  const groups = new Set();
+  const applied = [];
+  const blocked = [];
+  for (const bonus of candidates.sort((a, b) => b.value - a.value)) {
+    if (bonus.group && groups.has(bonus.group)) {
+      blocked.push(bonus);
+      continue;
+    }
+    if (bonus.group) groups.add(bonus.group);
+    applied.push(bonus);
+  }
+  return { total: applied.reduce((sum, bonus) => sum + bonus.value, 0), applied, blocked };
+}
 
 /**
  * Collect the feature and tool bonuses that apply to this action, then keep **one per group**.
@@ -218,8 +228,7 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     // "Only equipped items can be used" (core-rules 4). Features are never out of play, so the
     // test is for items alone -- without it a ring granted its bonus from the bottom of the pack,
     // which six new worn slots would have made a great deal worse.
-    if (slate.type === "item"
-      && (!slate.system.equipped || CARDRPG.slots[slate.system.equippedSlot]?.stows)) continue;
+    if (slate.type === "item" && !usableEquipment(slate)) continue;
 
     // A Drained slate gives nothing until it recharges.
     if (slate.system.drained) continue;
@@ -234,22 +243,7 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     });
   }
 
-  const best = new Map();
-  const applied = [];
-  const blocked = [];
-
-  for (const candidate of candidates.sort((a, b) => b.value - a.value)) {
-    if (!candidate.group) { applied.push(candidate); continue; }
-    if (best.has(candidate.group)) { blocked.push(candidate); continue; }
-    best.set(candidate.group, candidate);
-    applied.push(candidate);
-  }
-
-  return {
-    total: applied.reduce((n, b) => n + b.value, 0),
-    applied,
-    blocked
-  };
+  return capBonusGroups(candidates);
 }
 
 /**
@@ -280,16 +274,7 @@ export function collectSkillBonuses(actor, approach) {
     candidates.push({ name: slate.name, value: bonus.value, group: slate.system.group || null });
   }
 
-  const best = new Map();
-  const applied = [];
-  const blocked = [];
-  for (const candidate of candidates.sort((a, b) => b.value - a.value)) {
-    if (!candidate.group) { applied.push(candidate); continue; }
-    if (best.has(candidate.group)) { blocked.push(candidate); continue; }
-    best.set(candidate.group, candidate);
-    applied.push(candidate);
-  }
-  return { total: applied.reduce((n, b) => n + b.value, 0), applied, blocked };
+  return capBonusGroups(candidates);
 }
 
 /* -------------------------------------------- */
@@ -330,6 +315,19 @@ export function signatureStep(step, actor) {
 export function carries(actor, key) {
   if (!key || !actor) return false;
   return (actor.system.activeConditions ?? []).some(c => c.key === key);
+}
+
+export function effectMagnitude(step, value, target) {
+  return carries(target, step.doubleWhen) ? value * 2 : value;
+}
+
+export function meetsTargetRequirement(target, step) {
+  return !step.requiresTarget?.length || step.requiresTarget.some(key => carries(target, key));
+}
+
+export function targetRequirementText(step) {
+  const conditions = step.requiresTarget.map(key => game.i18n.localize(CARDRPG.conditions[key].label));
+  return `Only against ${conditions.join(" or ")} targets`;
 }
 
 /**
@@ -590,6 +588,12 @@ export async function askStrain(actor, owed,
   return picked;
 }
 
+/** Describe the long rests still needed before a spent spell is available again. */
+export function spellRecoveryText(slate) {
+  const remaining = slate.system.nightsOf ? Math.max(1, slate.system.nightsLeft ?? 0) : 1;
+  return `Available after ${remaining} more long rest${remaining === 1 ? "" : "s"}.`;
+}
+
 /**
  * **Pay for casting a prepared spell: four currencies, and three of them were collected by
  * nothing.**  [FIXED 2026-11-21]
@@ -636,7 +640,7 @@ export async function payToCast(actor, slate) {
    * walks round.
    */
   if (slate.system.drained) {
-    ui.notifications.warn(`${slate.name} has been cast. A long rest puts it back in your head.`);
+    ui.notifications.warn(`${slate.name} is spent. ${spellRecoveryText(slate)}`);
     return false;
   }
   /*
@@ -1124,23 +1128,10 @@ function lineBlocked(from, to) {
   }
 }
 
-/**
- * **Can a figure be moved from here into there?** The `move` backend, not the `sight` one.
- *
- * A curtain stops an arrow and not a shove; a low wall stops a shove and not an arrow. Foundry
- * keeps those on separate backends and asking the wrong one would be the sort of mistake that
- * reads correct for a year. Same forgiveness as `lineBlocked`: no backend and no walls look
- * identical from here, and refusing on both would make a push do nothing in the common case.
- */
-function stepBlocked(from, to) {
-  const backend = CONFIG?.Canvas?.polygonBackends?.move;
-  if (!backend?.testCollision || !from || !to) return false;
-  try {
-    return !!backend.testCollision(from, to, { type: "move", mode: "any" });
-  } catch (err) {
-    console.warn("CardRPG | no wall test available for forced movement", err);
-    return false;
-  }
+export function tokenLineBlocked(source, target) {
+  const size = canvas.grid.size;
+  const centre = token => ({ x: token.x + token.width * size / 2, y: token.y + token.height * size / 2 });
+  return lineBlocked(centre(source), centre(target));
 }
 
 /**
@@ -1238,6 +1229,78 @@ export async function forceMove(mover, target, squares = 1, { token = null, from
   return { moved, why };
 }
 
+function checkTradePlaces(source, target, step) {
+  const scene = canvas?.scene;
+  if (!scene || !source?.actor || !target?.actor || source.id === target.id
+      || source.parent !== scene || target.parent !== scene
+      || scene.tokens.get(source.id) !== source || scene.tokens.get(target.id) !== target) {
+    return { reason: "Select one other figure on this scene." };
+  }
+  if (source.level !== target.level || target.hidden || carries(target.actor, "invisible")) {
+    return { reason: "Trade Places needs a visible figure on your level." };
+  }
+  const distance = squaresBetween(source, target);
+  const range = step.range ?? 1;
+  if (distance === null || distance > range) {
+    return { reason: `Trade Places reaches ${range} squares.` };
+  }
+  if (tokenLineBlocked(source, target)) {
+    return { reason: "A wall blocks sight for Trade Places." };
+  }
+  if (source.actor.system.immovable || target.actor.system.immovable) {
+    return { reason: "Immovable prevents either figure from trading places." };
+  }
+  const updates = swapPositions(source, target);
+  return updates ? { source, target, updates } : { reason: "Both figures need space at their destinations." };
+}
+
+/** Keep the exact targeted token, even when a linked actor has several on the map. */
+export function planTradePlaces(actor, step, targets) {
+  if (!game.user.isGM) return { reason: "Ask the GM to cast Trade Places from your tray." };
+  if (!canvas?.ready || canvas.grid.type !== CONST.GRID_TYPES.SQUARE) {
+    return { reason: "Trade Places needs a scene with a square grid." };
+  }
+  const selected = [...game.user.targets];
+  const target = targets.length === 1 && selected.length === 1 && selected[0].actor?.uuid === targets[0].uuid
+    ? selected[0].document : null;
+  const acting = game.combat?.started ? game.combat.combatant?.token : null;
+  const tokens = actor.getActiveTokens(false, true);
+  const source = acting?.actor?.uuid === actor.uuid ? acting
+    : actor.getActiveTokens().find(token => token.controlled)?.document ?? (tokens.length === 1 ? tokens[0] : null);
+  return checkTradePlaces(source, target, step);
+}
+
+/** Resolve the save before moving either figure. A Partial holds both positions. */
+export async function resolveTradePlaces(actor, step, plan) {
+  let { source, target, updates, reason } = checkTradePlaces(plan.source, plan.target, step);
+  if (reason) return ui.notifications.warn(reason);
+  const escape = foundry.utils.escapeHTML;
+  const say = content => ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p>${content}</p></div>`
+  });
+  if (target.actor.type !== actor.type) {
+    const opening = step.when?.needs && carries(target.actor, step.when.needs) ? step.when : null;
+    const dc = opening?.dc ?? step.dc ?? CARDRPG.difficulties.normal;
+    const resist = step.resist || "might";
+    const score = passiveScore(target.actor, resist);
+    const sway = conditionSway(target.actor, { approach: resist });
+    const { result, outcome } = await resolveFateCheck(target.actor, {
+      score, dc, mode: checkDrawMode(sway.advantage, sway.disadvantage), why: "saving throw: Trade Places"
+    });
+    const approach = game.i18n.localize(CARDRPG.approaches[resist].label);
+    await say(`<strong>${escape(target.name)}</strong> rolls ${result} against ${approach} ${dc} for Trade Places `
+      + (outcome === "fail" ? "and fails." : "and holds position."));
+    if (outcome !== "fail") return false;
+    // The positions and terrain may have changed while the save and chat were resolving.
+    ({ updates, reason } = checkTradePlaces(source, target, step));
+    if (reason) return ui.notifications.warn(reason);
+  }
+  await source.parent.updateEmbeddedDocuments("Token", updates, { animate: false, teleport: true });
+  await say(`<strong>${escape(source.name)}</strong> swaps places with <strong>${escape(target.name)}</strong>.`);
+  return true;
+}
+
 /**
  * **Is that square inside the ground this actor is watching?**
  *
@@ -1256,7 +1319,18 @@ export async function forceMove(mover, target, squares = 1, { token = null, from
 export function watches(actor, point, item) {
   const token = actor?.getActiveTokens?.()[0];
   if (!token || !canvas?.ready || !point) return false;
-  const reach = item?.system?.verbs?.strike?.range ?? 0;
+  /*
+   * **The reach the character actually has, not the one printed on the weapon.**
+   * **[FIXED 2026-12-06]**
+   *
+   * This read `verbs.strike.range` straight off the item while every other reader in the game
+   * asks `rangeOnLine`, which adds what the character is carrying. So *Good Aim* took a
+   * Shortbow's Strike from 6 to 8 and left its **Overwatch** at 6: the same bow, two reaches,
+   * depending on whose turn it was. A derived number read raw in one place is the whole of that
+   * bug, and the gate below -- *is this weapon long enough to hold ground at all* -- was being
+   * asked of the wrong figure too.
+   */
+  const reach = actor.system.rangeOnLine?.(item?.system?.verbs?.strike, item, "strike") ?? 0;
   if (reach < (CARDRPG.reactions.overwatch.needsRange ?? 2)) return false;
 
   const size = canvas.grid.size;
@@ -1474,151 +1548,6 @@ export async function drawCritEffect(actor) {
   return { doubles, faces, lines, riders };
 }
 
-/**
- * **The reason string that is also a rule**, and therefore a constant.
- *
- * Three call sites pass it -- combat.mjs's damage application and two in this file -- and it is
- * no longer only a line of prose on a card face: it is the test that decides whether an injury
- * is drawn for. A magic string read in four places is the next version of the defect this file
- * is full of notes about, so it gets a name before it can become one.
- */
-export const DROPPED = "dropped to 0";
-
-export async function resolveWound(target, { reason = "", injuryMode = 0 } = {}) {
-  if (!target) return false;
-
-  /* What they are carrying that answers going down, first: a trigger meant to fire when you drop
-   * has to fire before the Wound and the injury draw, which are what dropping costs. */
-  await runMoment(target, "down");
-
-  /*
-   * **A Wound is a dead card in a hand, so a figure with no hand has nowhere to hold one.**
-   * **[FIXED 2026-11-26]**
-   *
-   * Reported from a table as *Wound cards should only be added to individual decks, all goblins
-   * should not be wounded when one dies*, and the rule being asked for is one core-rules decided
-   * on 2026-11-07 and spells out twice. Section 3 draws NPC intent **one card per type** --
-   * *one for all the goblins* -- so a creature's deck belongs to its species while a Wound
-   * belongs to an individual, and Confusion's entry names the consequence in so many words:
-   * *a species shares the deck a Wound would have gone in, which is **fatal for a wound** and
-   * exactly right for this*. Confusion is the card that corrupts a type's **plan**, because a
-   * plan is a thing a species really does share. A Wound is not.
-   *
-   * **The guard was right and then quietly stopped existing.** It used to be this routine asking
-   * for the target's own action discard and stopping if there was none, and the note in
-   * core-rules says so approvingly: *the guard in the engine is that fact rather than a check on
-   * type*. But the fact it leaned on was an accident -- an NPC had no stacks because nothing had
-   * ever built any -- and **[FIXED 2026-11-23]** removed that accident deliberately, giving every
-   * creature in the world the five stacks it needs for a saving throw and an injury draw. From
-   * that day a dropped goblin put a Wound into the pile its whole kind shuffles back into its
-   * intent deck, and one goblin's death was a dead round for every goblin of that kind. The chat
-   * line below made it worse than silent: it told the GM the creature *should* take a Wound and
-   * to go and wire its stacks up, which is an instruction to cause this.
-   *
-   * **So the guard now tests something that is true by construction rather than by accident.**
-   * A character's `decks` schema declares `actionHand`; an NPC's does not, because an NPC has no
-   * hand -- it has an intent pile holding one card for its whole kind. That is not a check on
-   * `type` dressed up: it is the reason itself, in the one place the two kinds of figure actually
-   * differ. *Can't be played. End of your turn: discard this card* is a sentence about a hand,
-   * and every cost a Wound has is paid out of a hand slot and a refill. Where there is no hand
-   * there is no cost to pay, only a deck to poison.
-   *
-   * A solo creature with stacks of its own is refused too, and the Confusion entry is why: *it
-   * cannot be used to simply delete a round of a boss's existence*. A dead card in a five-card
-   * hand costs a breath; a dead card in an intent deck of ten costs an entire round.
-   *
-   * **And nothing is said about it**, unlike the no-stack line below. 2026-11-23 added a line
-   * because something that should have happened silently did not. Here nothing should happen, so
-   * a line would be a rules lecture attached to every goblin death in the campaign.
-   */
-  /*
-   * **And a creature takes one in a deck of its own.**  **[CHANGED 2026-12-01]**
-   *
-   * Everything above is still true and is no longer the end of it. The argument was never *a
-   * creature cannot be wounded*; it was *a species shares the deck a Wound would have gone in*,
-   * which is a fact about storage -- and storage is the thing that changed. An ActorDelta can
-   * override `system.decks` (measured in the running game, 2026-12-01), so the individual that
-   * took the blow can step onto three stacks of its own and hold its own wound. `privateDeck` is
-   * that step and this is its first caller, which is the order this project builds in: a helper
-   * with no caller is a field nothing reads.
-   *
-   * **Into the DECK and not the discard, and that is a rule rather than a shortcut.** A
-   * character's Wound goes to the discard because a character's action deck launders itself every
-   * Catch Breath, so the discard is on a fight's clock. A creature's deck comes back only when it
-   * runs out -- `drawIntents` reshuffles then and never otherwise -- so a Wound in a creature's
-   * discard would wait out the whole fight behind seven to seventeen unspent cards and cost it
-   * nothing. Shuffled into the deck it is what core-rules 8 says a Wound is: a card in the pile
-   * you were going to play out of -- and it needs no literal shuffle to be true, because an intent
-   * is drawn with `moveRandom`, so where in the deck the card sits has never meant anything.
-   *
-   * **What it costs is a round, not Health.** The character model counts Wound cards into
-   * `wounds` and `afflicted`; the creature model counts nothing out of its stacks, and it should
-   * not -- a Wound's price is the dead card, and for a figure whose whole turn is one card the
-   * dead card is the whole turn. A seven-card goblin deck feels each wound about one round in
-   * seven, which is the same arithmetic a character's hand does and the reason the price did not
-   * need inventing.
-   *
-   * **A creature with no token is still refused**, and `privateDeck` says so out loud rather than
-   * silently: a sidebar actor's `decks` are its KIND's, so the only way to wound one would be to
-   * wound every goblin in the world. That is the old guard, kept exactly where its argument is
-   * still true.
-   */
-  const holdsAHand = Object.hasOwn(target.system.decks ?? {}, "actionHand");
-  const stack = holdsAHand
-    ? deckOf(target, "actionDiscard")
-    : ((await privateDeck(target)) ? deckOf(target, "action") : null);
-
-  /*
-   * **A figure that has a hand and no pile to put a Wound in says so.**  **[FIXED 2026-11-23]**
-   *
-   * This returned `false` in silence, and silence here is the worst possible answer: the blow
-   * landed, the Health went down, and the two rules core-rules 8 hangs off this moment -- the
-   * Wound card and, on a drop to 0, the injury draw -- did not happen, with nothing anywhere
-   * saying they had not.
-   *
-   * A line rather than a repair, because repairing it here would be building decks in the middle
-   * of resolving a blow. The wiring is fixed where wiring belongs; this is the report that would
-   * have made it findable in a minute instead of a week.
-   */
-  if (holdsAHand && !stack) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> should take a Wound`
-        + `${reason ? ` \u2014 ${reason}` : ""}, and has no discard pile to put one in.</p>`
-        + `<p class="cr-note">Their card stacks were never wired up. Re-saving the character, or `
-        + `rebuilding world content from the system settings, gives them theirs.</p></div>`
-    });
-  } else if (stack) {
-    await stack.createEmbeddedDocuments("Card", [harmCardData("wound", { source: reason })]);
-  }
-
-  /*
-   * **And this is the one moment a character can be changed forever.**
-   *
-   * core-rules 8 gives two reasons for a Wound -- five past armour, and dropping to 0 -- and only
-   * the second one is also the moment an injury is drawn for. Hanging the draw here rather than
-   * at the three call sites that pass `DROPPED` is the whole of the design: permanence passes
-   * through one gate, and a card that wants to make it worse modifies the gate instead of
-   * inflicting an injury of its own.
-   *
-   * That is not a style preference. A card reading *permanently blind the target* would put the
-   * most consequential rule in the game in as many places as there are cards, and this project
-   * has paid for that shape twice already: the Wound threshold was a constant read in two places,
-   * and `wound || taint` was written out three times before the intruder table closed it. The
-   * `maiming` keyword is the modifier, and it is disadvantage on this draw and nothing else.
-   *
-   * **And it is reached whether or not a Wound card landed.**  **[FIXED 2026-11-26]** It used to
-   * sit after an early `return false`, which tied the one permanent consequence in the game to a
-   * card arriving -- so refusing the Wound above would have taken the injury draw with it, and a
-   * dropped goblin would have stopped drawing for the injury a table watched working on
-   * 2026-11-23. core-rules 8 gives *drop to 0* as the trigger for both, separately: a figure that
-   * has nowhere to hold a dead card still fell over.
-   */
-  if (reason === DROPPED) await resolveInjury(target, { mode: injuryMode, cause: reason });
-  /* True when a Wound card actually landed, which is not the same question as whether the figure
-   * was dropped -- see above. No caller reads it today; the honest answer is cheap to keep. */
-  return !!stack;
-}
 export async function resolveTaint(actor,
   /* `quiet` is for a price rather than an effect: `payToCast` says what a cast cost in one line of
    * its own, and a second message announcing Tainting on the caster would read as the spell having
@@ -1644,13 +1573,7 @@ export async function resolveTaint(actor,
    */
   let dealt = 0;
   if (fast) {
-    dealt = n;
-    const before = target.system.health.value;
-    await target.update({
-      "system.health.value": Math.max(0, before - n)
-    });
-    /* A dose that drops you is still a drop (core-rules 8), even though no taint reaches five. */
-    if (before - n <= 0) await resolveWound(target, { reason: DROPPED });
+    ({ dealt } = await applyHarm(target, n));
   }
 
   if (!quiet) {
@@ -1682,6 +1605,34 @@ export async function resolveTaint(actor,
  * **Action deck only.** A Fear card moves you, and the skill deck is not drawn in a fight. Mind
  * Taint can live in the skill deck because damage does not care where you are standing; this does.
  */
+/**
+ * **How many cards actually land, once the figure has shrugged off what it can.**
+ * **[BUILT 2026-12-05]**
+ *
+ * `Math.max(1, amount)` is written in the three routines that deal an intruder by an amount --
+ * Fear, Doubt and the shared one behind Rage, Compulsion and Confusion -- and a rule about *fewer
+ * cards* has to reach all three or it is a rule about whichever one somebody remembered. So the
+ * floor and the shrug are one line, asked in one place.
+ *
+ * **Zero is a real answer**, which is what `Math.max(1, ...)` exists to forbid for an amount: a
+ * dose of nothing is a mistake in content, and a dose of one that a feature refuses is the feature
+ * working. The floor is applied first and the shrug after it, so the two rules do not fight.
+ */
+function dosesOf(target, kind, amount) {
+  const asked = Math.max(1, amount);
+  const shrugged = steeledAgainst(target?.items, kind);
+  return { asked, shrugged, n: Math.max(0, asked - shrugged) };
+}
+
+/** The line a refused intruder prints, because nothing happening needs saying out loud. */
+async function sayShrugged(actor, target, what) {
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${what} &mdash; `
+      + `<strong>shrugged off</strong>. No card is dealt.</p></div>`
+  });
+}
+
 export async function resolveFear(actor, { amount = 1, target, fast = false, source = "" }) {
   if (!target) return null;
   const which = intruderStack("fear", fast);
@@ -1691,7 +1642,11 @@ export async function resolveFear(actor, { amount = 1, target, fast = false, sou
     return null;
   }
 
-  const n = Math.max(1, amount);
+  const { n, shrugged } = dosesOf(target, "fear", amount);
+  if (!n) {
+    await sayShrugged(actor, target, `Fear ${shrugged === 1 ? "1" : shrugged}`);
+    return { amount: 0, fast, shrugged };
+  }
   const made = await stack.createEmbeddedDocuments("Card",
     Array.from({ length: n }, () => harmCardData("fear", { source })));
 
@@ -1744,7 +1699,11 @@ export async function resolveDoubt(actor, { amount = 1, target, fast = false, so
     return null;
   }
 
-  const n = Math.max(1, amount);
+  const { n, shrugged } = dosesOf(target, "doubt", amount);
+  if (!n) {
+    await sayShrugged(actor, target, "Doubt");
+    return { amount: 0, fast, shrugged };
+  }
   await stack.createEmbeddedDocuments("Card",
     Array.from({ length: n }, () => harmCardData("doubt", { source })));
 
@@ -1782,8 +1741,12 @@ async function dealIntruder(actor, kind, { amount = 1, target, fast = false, sou
     return null;
   }
 
-  const n = Math.max(1, amount);
+  const { n, shrugged } = dosesOf(target, kind, amount);
   /* Named by the builder, so the capitalisation rule is in one place rather than two. */
+  if (!n) {
+    await sayShrugged(actor, target, harmCardData(kind, { source }).name);
+    return { amount: 0, fast, kind, shrugged };
+  }
   const made = Array.from({ length: n }, () => harmCardData(kind, { source }));
   const name = made[0].name;
   await stack.createEmbeddedDocuments("Card", made);
@@ -1848,152 +1811,6 @@ export async function resolveHex(actor, { amount = 1, target, source = "a hex" }
 /* -------------------------------------------- */
 /*  Permanent injuries                         */
 /* -------------------------------------------- */
-
-/** Which injury categories this character already carries. The cap counts these. */
-export function injuryCategoriesTaken(actor) {
-  const taken = new Map();
-  for (const slate of actor?.items ?? []) {
-    if (slate.type !== "injury") continue;
-    const key = slate.system.category;
-    taken.set(key, (taken.get(key) ?? 0) + 1);
-  }
-  return taken;
-}
-
-/**
- * Is there room for another injury of this category?
- *
- * **The cap is a dial per category and only Maiming is uncapped**, because the cap read absurdly
- * there and nowhere else: one Regrowth regrows an eye and a leg alike, so they are one category,
- * and a cap that follows the ritual was telling a one-eyed character their legs were safe for
- * ever. A Regrowth still lifts **one**, so three maimings is three rituals, which is content
- * rather than a loophole.
- *
- * What keeps that from being a death spiral is *Adapted*, not this.
- */
-export function roomForInjury(actor, category) {
-  /*
-   * **[FIXED 2026-11-13] `?? 1` swallowed the uncap, and the next line could never fire.**
-   *
-   * It read `CARDRPG.injuryCategories[category]?.cap ?? 1`. **`null ?? 1` is `1`** -- nullish
-   * coalescing treats `null` and `undefined` alike -- so the one category deliberately declared
-   * uncapped arrived here as a cap of one, `cap === null` tested a value that could not be null,
-   * and a second Maiming was refused. The uncap ruled on 2026-11-12 did nothing from the day it
-   * was written, and the cap readout in the suite could not see it: that check reads
-   * `config.mjs`, where `null` is still sitting correctly in the table.
-   *
-   * `null` is the table's word for *uncapped* and has to survive the read, so the default for a
-   * category nobody declared is applied to the **lookup** and not to the value.
-   */
-  const declared = CARDRPG.injuryCategories[category];
-  const cap = declared ? declared.cap : 1;
-  if (cap === null) return true;
-  return (injuryCategoriesTaken(actor).get(category) ?? 0) < cap;
-}
-
-/**
- * The categories still open to this character.
- *
- * **One injury per category, which is a cap on four rather than on nothing.** ideas.md's worry
- * about this list was that injuries stack into a death spiral, and a cap of one per category
- * answers it with the categories that already had to exist: four liftable kinds plus an
- * obligation is five slates at the very worst, and realistically four, because nobody takes on
- * an obligation by falling over.
- *
- * It also gives a category a second job. Naming a ritual was the first, and a value that does
- * only one thing is the kind this project keeps finding in dropdowns.
- */
-export function openInjuryCategories(actor) {
-  return Object.keys(CARDRPG.injuryCategories).filter(k => roomForInjury(actor, k));
-}
-
-/**
- * **The injury draw: the one place a character becomes permanently different.**
- *
- * ideas.md wrote this rule before anything could run it: *when you fall Unconscious, draw a fate
- * card -- a Miss is a permanent injury, a -2 or -1 is a lasting one that heals after days of
- * rest, anything else is only the normal Wound.* Every piece of it already existed. The draw is
- * `drawFate`, the three outcomes are a fate card's own faces, and *how long* is one number on
- * the slate rather than a second kind of thing.
- *
- * **`mode` is where every modifier lands**, and it is the existing advantage dial rather than a
- * new one: `maiming` draws two and keeps the worse, a Healer's Kit in reach draws two and keeps
- * the better, and the two cancel without a rule saying they do. A keyword that wanted to inflict
- * an injury directly would have needed a vocabulary of its own; a keyword that bends this draw
- * needs a number between -1 and 1.
- *
- * **It reports rather than decides which injury.** Which one you take is *"chosen by the GM to
- * fit what hit you"*, and that is fiction -- an axe takes a hand and a horror takes your nerve.
- * So this draws, says how bad it is, lists the categories still open, and stops. `applyInjury`
- * is the other half, and it is a separate call because a human makes the choice in between.
- */
-export async function resolveInjury(target, { mode = 0, cause = "" } = {}) {
-  if (!target) return null;
-  /*
-   * **No fate deck, and that is now said out loud.**  **[FIXED 2026-11-23]**
-   *
-   * Ask the data and not the type -- that part was always right, and it is what lets a goblin take
-   * an injury on the same terms a hero does. What was wrong is what happened on the `no`: the one
-   * draw in the game that can change a creature for ever was skipped without a word.
-   *
-   * This is the half of *post saves from npc to the chat* that is not about wiring. A creature
-   * this happens to is a creature nothing will draw for, so the line names the cause rather than
-   * the symptom.
-   */
-  if (!deckOf(target, "fate")) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> fell, and has no fate deck `
-        + `to draw an injury from.</p><p class="cr-note">The GM reads it. Its card stacks were `
-        + `never wired up. Re-saving the creature, or rebuilding world content from the system `
-        + `settings, gives it them.</p></div>`
-    });
-    return null;
-  }
-
-  const fate = await drawFate(target, 0, mode, { why: "injury draw" });
-  const card = fate.used;
-  if (!card) return null;
-
-  const permanent = card.system.special === "miss";
-  /*
-   * -2 and -1 are the lasting band, tested on the **value** rather than the rank.
-   *
-   * That is what settles the Wild, which is the one face this rule had no answer for: a Wild has
-   * no value and a rank of 0, so it falls through to **no injury at all**. Right, and for the
-   * reason a Wild exists -- it is the card whose result is a question for the table (`drawFate`
-   * announces it wherever it is drawn), and the one draw in the game that must not become a
-   * question is the one that changes a character for ever.
-   */
-  const lasting = !permanent && (card.system.value ?? 0) <= -1;
-  const open = openInjuryCategories(target);
-  const healsIn = permanent
-    ? CARDRPG.injuryHealsIn.permanent
-    : CARDRPG.injuryHealsIn.lasting;
-
-  const face = cardName(card);
-  let line;
-  if (permanent) {
-    line = `<strong>${face}</strong> &mdash; a <strong>permanent injury</strong>.`;
-  } else if (lasting) {
-    line = `<strong>${face}</strong> &mdash; a <strong>lasting injury</strong>, healed by `;
-    line += `${CARDRPG.injuryHealsIn.lasting} days of rest.`;
-  } else {
-    line = `<strong>${face}</strong> &mdash; no injury. The Wound is all of it.`;
-  }
-  const names = open.map(k => game.i18n.localize(CARDRPG.injuryCategories[k].label));
-  const left = names.length ? names.join(", ") : "<em>nothing &mdash; every category is taken</em>";
-  const room = permanent || lasting ? `<p>Still open: ${left}.</p>` : "";
-  const how = mode === 0 ? "" : mode > 0 ? " (advantage)" : " (maiming: two, worse)";
-
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor: target }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong> fell. `
-      + `Injury draw${how}: ${line}</p>${room}</div>`
-  });
-
-  return { permanent, lasting, healsIn: permanent || lasting ? healsIn : null, open, cause, face };
-}
 
 /**
  * **A Cleansing: the one thing that takes Taint back out.**  **[BUILT 2026-11-24]**
@@ -2118,11 +1935,8 @@ export async function applyInjury(actor, which, { cause = "", healsIn = 0, targe
 /**
  * Lift an injury, which is what a completed ritual does.
  *
- * **The challenge is played at the table and this is what happens when it is won.** A ritual is a
- * challenge and not a check (skill-rules 3, 6) because Ritual Magic's price is *"Time, and a
- * recipe that can go wrong"*; challenges are not in the engine, so the GM runs the tracks and
- * calls this. What the engine owes that arrangement is the part a human would get wrong: taking
- * back **exactly** the cards the injury dealt and leaving the deck's own alone.
+ * A recipe Challenge records the result on the board. The GM chooses which eligible injury to
+ * lift after success. This takes back the cards that injury dealt.
  *
  * **A permanent obligation refuses, and that refusal is the point.** Bound Taint has had this asymmetry
  * since it was written -- *neither a cure nor Cleansing lifts it; the obligation names the one
@@ -2272,7 +2086,7 @@ export function bestWeapon(weapons) {
 export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
   if (!target) return null;
   const weapons = (target.items ?? []).filter(i =>
-    i.type === "item" && i.system.equipped && (i.system.valueFor?.("strike") ?? 0) > 0);
+    usableEquipment(i) && (i.system.valueFor?.("strike") ?? 0) > 0);
   const weapon = item ?? bestWeapon(weapons);
   if (!weapon) {
     await ChatMessage.create({
@@ -2455,7 +2269,7 @@ export async function resolveRepairCheck(actor,
  *
  * @returns {Promise<{key: string, was: number, now: number, gone: boolean}|null>}
  */
-export async function resolveShake(actor, { amount = 1, target = actor, key }) {
+export async function resolveShake(actor, { amount = 1, target = actor, key, all = false }) {
   const conditions = (target.system.toObject().conditions ?? []).map(c => ({ ...c }));
   const found = conditions.find(c => c.key === key);
   if (!found || !CARDRPG.shakeable(key)) {
@@ -2465,7 +2279,7 @@ export async function resolveShake(actor, { amount = 1, target = actor, key }) {
 
   const label = game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
   const was = found.duration ?? 1;
-  const now = Math.max(0, was - Math.max(1, amount));
+  const now = all ? 0 : Math.max(0, was - Math.max(1, amount));
   const gone = now === 0;
 
   await target.update({
@@ -2845,6 +2659,15 @@ async function pullShooterTo(actor, target) {
 /*  Reactions                                   */
 /* -------------------------------------------- */
 
+function canReact(actor) {
+  return !!actor?.system && !actor.system.noReactions && !actor.system.exhausted;
+}
+
+function readyReactionSpell(slate) {
+  return slate?.type === "spell" && slate.system.prepared && !slate.system.drained
+    && !slate.system.reserved;
+}
+
 /**
  * What this actor may react with against one trigger (core-rules 3).
  *
@@ -2860,31 +2683,96 @@ async function pullShooterTo(actor, target) {
  *
  * @returns {object[]} `{key, card, item?, reduce, heal?}`
  */
-export function reactionsFor(actor, trigger, { melee = false } = {}) {
+export function reactionsFor(actor, trigger, { melee = false, against = "", eligibleSpell = null,
+  attacker = null, mover = null } = {}) {
   // Stunned and Unconscious take Brace too: "you can't play reactions" has no exception, which is
   // why this is tested here and not through `blockedReactions`, which names what gear takes.
-  if (!actor || actor.system.noReactions || actor.system.exhausted) return [];
+  if (!canReact(actor)) return [];
 
   const off = actor.system.blockedReactions ?? new Set();
   const equipped = (actor.items ?? []).filter(i =>
-    i.type === "item" && i.system.equipped && !CARDRPG.slots[i.system.equippedSlot]?.stows);
+    usableEquipment(i));
 
   const options = [];
+  const upright = uprightCards(actor);
 
   /*
    * The spell book first, because a reaction spell is not in your hand and cannot be turned
    * sideways: it is prepared or it is not, and a drained one has already answered something this
    * fight. There is no Brace fallback here -- a spell that cannot fire simply does not, where a
    * card that cannot fire is still a card.
+   *
+   * **[RULED 2026-12-05] And it costs a card, because a cast costs a card.**
+   *
+   * core-rules 4 is one sentence: *in a fight, a prepared spell is cast off a card half printed
+   * ✦ Cast*, at a price of **the card, the half, and the preparation** -- and then it excuses a
+   * reaction spell from all three, on an argument that reaches only one of them: *it costs no half
+   * because it was never in your hand to play. It fires on a trigger, and a trigger is not a turn.*
+   *
+   * That is sound about the **half** and says nothing about the card or the stamina, which have
+   * nothing to do with whose turn it is. A card reaction already pays exactly that way -- the card
+   * but not the half, because `costs` holds `primary` and `secondary` only -- so the consistent
+   * price for a reaction cast is **the card and the preparation**. `spendReaction` used to return
+   * before the discard and before the stamina, so three prices were waived where the text argued
+   * for one.
+   *
+   * **Any upright card pays**, which is the Brace ruling one verb over: the game already holds that
+   * any card in your hand can answer a hit, and *the card is the act, the spell is the quality of
+   * the answer.* It also restores the control the automatic policy relies on -- *turn the card
+   * sideways and it is never offered* -- which a free reaction spell never had.
+   *
+   * **A caster with an empty hand has no wards**, and that is the rule read from the other side: no
+   * card in your hand is dead, and no card in your hand is also no answer.
    */
+  const wards = [];
   for (const slate of actor.items ?? []) {
-    if (slate.type !== "spell" || !slate.system.prepared || slate.system.drained) continue;
+    if (!readyReactionSpell(slate)) continue;
     const rule = slate.system.reaction ? CARDRPG.reactions[slate.system.reaction] : null;
     if (!rule?.spell || rule.trigger !== trigger || off.has(slate.system.reaction)) continue;
-    options.push({ key: slate.system.reaction, slate, reduce: 0, heal: slate.system.effect?.param ?? 0 });
+    /* One option and not one per card: every card pays the same price, so which card is spent is
+     * not a decision worth offering -- the same reason a Brace is worth the same off any of them. */
+    wards.push(slate);
   }
+  /*
+   * **Highest priority first, which is what decides when two wards could both answer.**
+   * **[BUILT 2026-12-05]**
+   *
+   * Every spell path takes the first option, so without this the answer was document order -- the
+   * order the slates happened to be created in. `reactionPriority` is unique across the book
+   * (data/items.mjs says why), so this is a total order and the same two wards always resolve the
+   * same way.
+   *
+   * **A card apiece, and the surplus is not offered.** One reaction fires per trigger today, so
+   * binding every option to the same card would be harmless *now* and wrong the moment anything
+   * grants a second reaction -- which Ward Magic's own *The Standing Guard* is written to do. Two
+   * options sharing one card would see the second discard a card already gone, and a ward that
+   * pays nothing is the asymmetry this price was added to remove. So the i-th ward is paid for by
+   * the i-th upright card, and a caster fires as many wards as they have cards to spend.
+   */
+  /*
+   * **A ward that cannot answer this does not take a card first.**  **[FIXED 2026-12-06]**
+   *
+   * The pairing below hands the i-th ward the i-th upright card, and `against` names what the
+   * question is: the condition that just landed. Filtering afterwards -- which is where this
+   * started -- meant a caster holding **one** card and two wards had the narrow one take the only
+   * card and then be dropped for naming the wrong condition, while the general ward that *could*
+   * have answered was never offered at all. Eligible, affordable, and silently absent.
+   *
+   * A ward naming no condition answers anything, which is what makes it the dear one.
+   */
+  const eligible = wards.filter(slate => (!against || !slate.system.wardsCondition
+    || slate.system.wardsCondition === against) && (!eligibleSpell || eligibleSpell(slate)));
+  eligible.sort((a, b) => (b.system.reactionPriority ?? 0) - (a.system.reactionPriority ?? 0));
+  eligible.forEach((slate, i) => {
+    const paid = upright[i];
+    if (!paid) return;
+    options.push({
+      key: slate.system.reaction, slate, card: paid, reduce: 0,
+      heal: slate.system.effect?.param ?? 0
+    });
+  });
 
-  for (const card of uprightCards(actor)) {
+  for (const card of upright) {
     const key = card.system?.reaction || "";
     const rule = key ? CARDRPG.reactions[key] : null;
     const live = !!rule && rule.trigger === trigger && !off.has(key) && !(rule.melee && !melee);
@@ -2900,14 +2788,20 @@ export function reactionsFor(actor, trigger, { melee = false } = {}) {
       const belt = withinReach(actor).find(i => isUsable(i));
       if (belt) printed = { key, card, item: belt, reduce: 0, heal: belt.system.verbs.use.value ?? 0 };
     } else if (live && key === "overwatch") {
+      const needs = card.system.reactionWhen?.needs;
       /*
        * A weapon that can be loosed, answering with its own Strike line -- the same shape as
        * `counter`, and for the same reason: a held shot is the weapon's shot, not the card's. The
        * card chose the moment and the weapon decides what arrives.
        */
-      const item = equipped.find(i => (i.system.verbs?.strike?.range ?? 0)
-        >= (rule.needsRange ?? 2) && (i.system.verbs?.strike?.value ?? null) !== null);
-      if (item) printed = { key, card, item, reduce: 0, hits: item.system.verbs.strike.value };
+      const item = equipped.find(i => {
+        const strike = i.system.verbs?.strike;
+        const range = actor.system.rangeOnLine?.(strike, i, "strike") ?? strike?.range ?? 0;
+        return (strike?.value ?? null) !== null && range >= (rule.needsRange ?? 2);
+      });
+      if (item && (!needs || carries(mover, needs))) {
+        printed = { key, card, item, reduce: 0, hits: item.system.verbs.strike.value };
+      }
     } else if (live && key === "counter") {
       /*
        * A reach weapon, answering with its own Strike line -- the only reaction that deals damage.
@@ -2923,13 +2817,28 @@ export function reactionsFor(actor, trigger, { melee = false } = {}) {
       if (item) printed = { key, card, item, reduce: 0, hits: item.system.verbs.strike.value };
     } else if (live) {
       // `valued` reactions carry a number the card printed; the rest are worth one of themselves.
-      printed = { key, card, reduce: 0, param: rule.valued ? (card.system.reactionParam ?? 1) : 1 };
+      const when = card.system.reactionWhen;
+      const reduce = key === "bodyguard" && carries(attacker, when?.needs) ? when.reduce ?? 0 : 0;
+      printed = { key, card, reduce, param: rule.valued ? (card.system.reactionParam ?? 1) : 1 };
     }
 
     if (printed) options.push(printed);
-    // Nothing printed fired -- wrong trigger, no shield, a drawback took it -- so the card is a
-    // Brace, and a hit is the only thing a Brace answers.
+    /*
+     * Nothing printed fired -- wrong trigger, no shield, a drawback took it -- so the card is a
+     * Brace.
+     *
+     * **[WIDENED 2026-12-05] A hit used to be the only thing a Brace answered**, and the rule's own
+     * stated purpose is *no card in your hand is dead*. Against a **saving throw** every card in
+     * every hand was dead: the trap went off, the save failed, and there was nothing at all to
+     * spend. That is the one roll in the game a player never chose to make, which makes it the
+     * place a held card is worth the most rather than the least.
+     *
+     * The `reduce` is handed in by the caller for a save, because what a Brace is worth there is
+     * *half of whatever this particular trap deals* rather than the flat point a hit is worth. The
+     * caller knows that number and this function does not.
+     */
     else if (trigger === "hit") options.push({ key: "brace", card, reduce: CARDRPG.defaults.brace });
+    else if (trigger === "save") options.push({ key: "brace", card, reduce: 0 });
   }
   return options;
 }
@@ -2950,9 +2859,137 @@ export function reactionsFor(actor, trigger, { melee = false } = {}) {
  * sideways** and it is never offered. That is what lets this function stay greedy rather than
  * clever -- it never has to guess whether you would rather have kept a card.
  */
-export function chooseReaction(options, { incoming, health }) {
-  if (!options?.length || incoming <= 0) return null;
-  const wound = CARDRPG.defaults.woundAt;
+/**
+ * **Is answering this worth a card? One question, asked in four places.**  **[BUILT 2026-12-05]**
+ *
+ * The doctrine is `chooseReaction`'s and it does not change: *a reaction fires when it stops a
+ * **Wound** (core-rules 8) or stops you being **dropped**. Nothing else is worth a card.* Two
+ * events the rules already name rather than a tuned number, which is the whole difference between
+ * automation and a hand emptied by round two.
+ *
+ * **What changed is that it was written four times in three shapes.** `chooseReaction` held the
+ * pair; `deflectHit` re-derived it as a one-line `serious`; `redirectHit` kept the lethal half
+ * alone; and the three reaction-spell paths had no gate whatever and spent `options[0]` on the
+ * first thing that qualified -- which began costing a **card** the day a reaction cast started
+ * paying like every other cast. This project's own suite is emphatic about this shape: *the four
+ * results are written twice, which is why they are constants.*
+ *
+ * **It returns the reason, not a boolean**, for two reasons. The reason is already what the chat
+ * line prints (`because`), and it lets a caller take **part** of the doctrine without re-deriving
+ * it: a Bodyguard steps in front of a lethal blow and not a scratch, so it asks for
+ * `"stops the drop"` by name. A boolean would have made that a second threshold.
+ *
+ * `reduce` is what the answer would take off. A redirect takes the whole blow, so it passes
+ * `incoming`; a Parry passes its item's Defend.
+ *
+ * **[OPEN] The condition half is not here yet, and that is deliberate.** A condition that takes
+ * your **turn** (`blocksTurn`) or your **reactions** (`blocksReactions`) is the same kind of
+ * rules-named event and would extend this to a saving throw against a condition -- but nothing
+ * calls it yet, and an arm nothing can enter reads exactly like one that passes. It lands with the
+ * condition Brace, which wants a price for a halved Stunned first (sim/, and `combat_sim.py` does
+ * not model one).
+ */
+/**
+ * **What a condition costs the figure carrying it, in the two currencies the doctrine knows.**
+ * **[BUILT 2026-12-06]**
+ *
+ * Read off the config flags and nothing else, so a new condition is a row in that table and not a
+ * branch here -- the same decision `FOE_READABLE` makes in the simulator and `conditionSway` makes
+ * for the fate draw.
+ *
+ *  - **turns**, because `blocksTurn` is a turn and `blocksSecondary` or `blocksReactions` is half
+ *    of one. Halted carries all three and is counted once, as a whole turn: a turn that does not
+ *    happen has no halves in it and no reactions in it, which is why its config says so.
+ *  - **damage**, because a valued condition that ticks is a Wound paid in instalments. Burning 3
+ *    for two rounds is six, and six is past the Wound line.
+ *
+ * Both multiply by the duration, which is the whole reason a Partial is worth anything: halving
+ * the duration halves both numbers.
+ */
+export function conditionCost(c) {
+  if (!c?.key) return { turns: 0, damage: 0 };
+  const def = CARDRPG.conditions[c.key] ?? {};
+  const rounds = Math.max(1, c.duration ?? 1);
+  const perTurn = def.blocksTurn ? 1 : (def.blocksSecondary || def.blocksReactions) ? 0.5 : 0;
+  return {
+    turns: perTurn * rounds,
+    /* **`damagePerTurn`, which is what the condition table calls it.**  **[FIXED 2026-12-06]**
+     * This read `def.damage`, a key no condition declares, so the whole damage arm answered 0 and
+     * neither a Brace nor a ward could ever fire against **Burning** or **Poisoned** -- the two
+     * conditions this half of the doctrine exists for. The pin beside it checked the turns line
+     * and not this one, which is how a table-reader with the wrong key passes a table-reading
+     * check. */
+    damage: def.damagePerTurn ? Math.max(0, c.value ?? 1) * rounds : 0
+  };
+}
+
+export function worthAnswering({ incoming = 0, health = 0, reduce = 0, floor = 0, hit = true,
+  condition = null, leaves = null } = {}) {
+  /*
+   * **The condition half, which was left out on purpose until something could enter it.**
+   * **[BUILT 2026-12-06]**
+   *
+   * The doctrine does not change and must not: *a reaction fires when it stops a Wound or stops
+   * you being dropped*, two events the rules name rather than a number somebody tuned. What was
+   * missing was a way to say what a **condition** costs in those terms, and `conditionCost` is
+   * that -- so this arm asks the same question of a different currency.
+   *
+   * **A turn is the third event and it is the rules' own unit**, not a new threshold: Halted is
+   * *the whole turn does not happen*, and a reaction that gives a turn back is worth a card by
+   * the same arithmetic that makes stopping a Wound worth one. Anything less than a turn is a
+   * scratch, which is what the damage arm already says about two points.
+   *
+   * `leaves` is what would still land after the reaction -- the Partial a Brace converts to, or
+   * nothing at all for a ward. Measuring the difference rather than the condition is what stops a
+   * card being spent to turn Dazed (2) into Dazed (1) for half a turn.
+   */
+  if (condition) {
+    const was = conditionCost(condition);
+    const after = conditionCost(leaves);
+    if (was.turns - after.turns >= 1) return "gives the turn back";
+    if (was.damage >= CARDRPG.defaults.woundAt
+      && was.damage - after.damage >= CARDRPG.defaults.woundAt / 2) {
+      return "stops a Wound's worth";
+    }
+    return "";
+  }
+  if (incoming <= 0) return "";
+  const before = previewHarm(health, incoming, floor);
+  const after = previewHarm(health, incoming - reduce, floor);
+  if (before.dropped && !after.dropped) return "stops the drop";
+  if (hit && before.dealt >= CARDRPG.defaults.woundAt && after.dealt < CARDRPG.defaults.woundAt) {
+    return "stops a Wound";
+  }
+  return "";
+}
+
+export function chooseReaction(options, { incoming = 0, health = 0, floor = 0,
+  hit = true, condition = null } = {}) {
+  if (!options?.length) return null;
+  /*
+   * **The condition arm, which is the same policy in the other currency.**  **[BUILT 2026-12-06]**
+   *
+   * One chooser and not two, for the reason this function's own note gives: the doctrine is a
+   * policy and a second copy of a policy is a policy that drifts. Each option says what it
+   * `leaves` -- nothing for a ward, the Partial for a Brace -- and `worthAnswering` compares the
+   * two. Ordering is by how much was taken off, in turn-equivalents, so a ward that stops the
+   * whole thing outranks a Brace that halves it without either of them being named here.
+   */
+  if (condition) {
+    const was = conditionCost(condition);
+    const scored = [];
+    for (const option of options) {
+      const because = worthAnswering({ condition, leaves: option.leaves ?? null });
+      if (!because) continue;
+      const after = conditionCost(option.leaves ?? null);
+      const worth = (was.turns - after.turns)
+        + (was.damage - after.damage) / CARDRPG.defaults.woundAt;
+      scored.push({ ...option, worth, because });
+    }
+    if (!scored.length) return null;
+    return scored.reduce((a, b) => (b.worth > a.worth ? b : a));
+  }
+  if (incoming <= 0) return null;
   const lethal = incoming >= health;
 
   const scored = [];
@@ -2971,11 +3008,8 @@ export function chooseReaction(options, { incoming, health }) {
       continue;
     }
     const reduce = option.reduce ?? 0;
-    const after = Math.max(0, incoming - reduce);
-    if (lethal && after < health) scored.push({ ...option, worth: reduce, because: "stops the drop" });
-    else if (incoming >= wound && after < wound) {
-      scored.push({ ...option, worth: reduce, because: "stops a Wound" });
-    }
+    const because = worthAnswering({ incoming, health, reduce, floor, hit });
+    if (because) scored.push({ ...option, worth: reduce, because });
   }
   if (!scored.length) return null;
   return scored.reduce((a, b) => (b.worth > a.worth ? b : a));
@@ -2986,31 +3020,30 @@ export function chooseReaction(options, { incoming, health }) {
  * `primary` and `secondary` only, so a card printed Spent on a half is still only discarded when it
  * answers a hit -- which means a reaction is the cheap way out of an expensive card, and core-rules 3 says so.
  */
+/**
+ * **What a reaction cast cost, for the line that reports it.**  **[BUILT 2026-12-05]**
+ *
+ * A reaction spell pays the preparation **and a card** now, and a player who is not told which card
+ * went has to count their hand to find out. One phrase, so the four lines that report one of these
+ * say it the same way -- and it is empty for a card reaction, where the card is already the subject
+ * of the sentence.
+ */
+function paidWith(choice) {
+  const card = choice?.slate && choice?.card ? cardName(choice.card) : "";
+  return card ? ` (${card} spent)` : "";
+}
+
 async function spendReaction(actor, choice) {
-  /*
-   * A spell is not discarded -- it was never in your hand. It is drained, which is Ward Magic's
-   * *Spent* on a thing that lives in a book.
-   *
-   * **Back on a LONG rest, which is now true rather than aspirational.**  **[FIXED 2026-11-24]**
-   * This note used to say *back on a rest* and nothing anywhere cleared it: `rest` swept the Spent
-   * pile and never looked at a slate, and the two rest boundaries in `CARDRPG.recharges` were read
-   * by nothing at all. So a ward spent in the first fight of a campaign was spent for the rest of
-   * it. `rest` honours the boundaries now, and a spell is the one slate whose recharge is a rule
-   * rather than a printed field: a cast consumes the preparation (`payToCast`) and a long rest is
-   * what restores it.
-   */
-  if (choice.slate) {
-    await choice.slate.update({ "system.drained": true });
-    return choice;
-  }
-  await discardCards(actor, [choice.card.id]);
-  /*
-   * **A reaction is a card played, so it costs 1 stamina** (core-rules 8) -- the same 1 a primary
-   * or a secondary costs, which is why a turn costs 2 and a reaction costs half a turn.
-   *
-   * The spell above pays nothing, and that is not an oversight: a prepared spell was never in your
-   * hand and is not a card. It drains the slate instead, which is Ward Magic's own price.
-   */
+  if (!choice?.card || !canReact(actor)
+    || (actor.system.blockedReactions?.has(choice.key) && choice.key !== "brace")
+    || !uprightCards(actor).some(card => card.id === choice.card.id)) return null;
+
+  const slate = choice.slate && (actor.items ?? []).find(item => item.id === choice.slate.id);
+  if (choice.slate && (!readyReactionSpell(slate) || slate.system.reaction !== choice.key)) return null;
+
+  // The card may already have moved. Neither the preparation nor stamina is spent without it.
+  if (!(await discardCards(actor, [choice.card.id])).length) return null;
+  if (slate) await slate.update({ "system.drained": true });
   await spendStamina(actor, 1);
   return choice;
 }
@@ -3043,9 +3076,10 @@ async function spendReaction(actor, choice) {
  */
 async function deflectHit(attacker, target, incoming) {
   if (incoming <= 0) return null;
-  const serious = incoming >= CARDRPG.defaults.woundAt
-    || incoming >= (target?.system?.health?.value ?? 0);
-  if (!serious) return null;
+  /* A redirect takes the whole blow, so `reduce` is the blow -- and either half of the doctrine
+   * is reason enough to move somebody else's arm (`worthAnswering`). */
+  if (!worthAnswering({ incoming, reduce: incoming,
+    health: target?.system?.health?.value ?? 0, floor: healthFloor(target) })) return null;
 
   const options = reactionsFor(target, "hit")
     .filter(o => CARDRPG.reactions[o.key]?.kind === "redirect");
@@ -3056,19 +3090,24 @@ async function deflectHit(attacker, target, incoming) {
   if (!victim) return null;
 
   const option = options[0];
-  await spendReaction(target, option);
+  if (!await spendReaction(target, option)) return null;
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: target }),
     content: `<div class="cardrpg"><p><strong>${target.name}</strong> moves `
       + `${attacker?.name ?? "the attacker"}'s arm with `
-      + `<em>${option.slate?.name ?? "a word"}</em>: <strong>${victim.name}</strong> takes it `
-      + "instead, and neither of them understands what happened.</p></div>"
+      + `<em>${option.slate?.name ?? "a word"}</em>${paidWith(option)}: `
+      + `<strong>${victim.name}</strong> takes it instead, and neither of them understands what `
+      + "happened.</p></div>"
   });
   return { actor: victim, from: target };
 }
 
 export async function redirectHit(attacker, target, incoming) {
-  if (incoming < (target?.system?.health?.value ?? 0)) return null;
+  /* **The lethal half only**, which is what *the ally is about to be dropped* means and is why
+   * this asks for one reason by name rather than for any. `worthAnswering` holds the doctrine; a
+   * Bodyguard holds an opinion about which part of it is worth a body. */
+  if (worthAnswering({ incoming, reduce: incoming,
+    health: target?.system?.health?.value ?? 0, floor: healthFloor(target) }) !== "stops the drop") return null;
 
   const order = game.combat?.turns ?? [];
   const place = who => {
@@ -3076,34 +3115,86 @@ export async function redirectHit(attacker, target, incoming) {
     return at < 0 ? Number.MAX_SAFE_INTEGER : at;
   };
 
-  const guards = neighbours(target)
-    .filter(who => who.id !== target.id && who.id !== attacker?.id && who.type === target.type)
-    .map(who => ({ who, options: reactionsFor(who, "allyHit") }))
-    .filter(entry => entry.options.length)
-    .sort((a, b) => place(a.who) - place(b.who));
-  if (!guards.length) return null;
-
-  const { who, options } = guards[0];
   /*
-   * A redirect takes the hit; a mend answers it afterwards. Both are the same event, so the
-   * ordering is the policy -- and taking the blow outranks healing it, because the ally is about to
-   * be dropped and a heal after the drop is a heal on a body.
+   * **A bodyguard is adjacent; a mend reaches as far as it is printed.**  **[FIXED 2026-12-06]**
+   *
+   * This searched `neighbours(target)` for both, because it was written for the bodyguard -- and
+   * folding `mend` in on 2026-12-05 silently gave every mend spell a range of **1**. *Breath of
+   * the Spirit*'s whole text is *heal an ally 3, **at any range, ignoring cover** -- the spirit
+   * drifts through all the air, so distance is not a question for it*, and distance was the only
+   * question being asked of it. The one formula in the game written to answer from across the
+   * room could only answer from beside the bed.
+   *
+   * So the reach is asked **per option** rather than per searcher, and each kind answers for
+   * itself: a `redirect` steps in front of the blow, which is adjacency by construction, and
+   * anything else reaches as far as its own step says.
+   *
+   * `away === null` is an unplaced fight, and it stays *no* rather than becoming yes-everywhere:
+   * that was `neighbours`' rule here before and it is `squaresBetween`'s own -- a rule that needs
+   * geometry does nothing when there is none rather than guessing.
    */
-  const option = options.find(o => CARDRPG.reactions[o.key]?.kind === "redirect") ?? options[0];
-  const choice = await spendReaction(who, option);
+  const redirects = option => CARDRPG.reactions[option.key]?.kind === "redirect";
+  const reaches = (option, away) => {
+    if (away === null || away <= 0) return false;
+    if (redirects(option)) return away === 1;
+    return away <= (option.slate?.system?.effect?.range ?? 1);
+  };
+  const shake = (target.system.conditions ?? [])
+    .filter(c => CARDRPG.shakeable(c.key))
+    .sort((a, b) => (b.duration ?? 1) - (a.duration ?? 1))[0];
+  const canMend = slate => {
+    const step = slate.system.effect;
+    if (step?.verb === "heal") return step.param > 0 && target.system.health.value < target.system.health.max;
+    if (step?.verb === "shake") return !!shake;
+    return !!step?.condition && !step.resist;
+  };
+  const allies = canvas?.ready
+    ? canvas.tokens.placeables.map(t => t.actor).filter(who => who
+      && who.id !== target.id && who.id !== attacker?.id && who.type === target.type)
+    : [];
+  const guards = [...new Map(allies.map(who => [who.id, who])).values()]
+    .flatMap(who => {
+      const away = squaresBetween(who, target);
+      // Text-only reactions can still be adjudicated at the table. Automatic reactions spend
+      // resources only for effects the engine can apply.
+      const options = reactionsFor(who, "allyHit", {
+        attacker,
+        eligibleSpell: slate => canMend(slate)
+          && reaches({ key: slate.system.reaction, slate }, away)
+      }).filter(o => o.slate || reaches(o, away));
+      // When one guard holds both cards, use the smaller hit before breaking ties by hand order.
+      options.sort((a, b) => (b.reduce ?? 0) - (a.reduce ?? 0));
+      return options.map(option => ({ who, option }));
+    })
+    // Redirection takes precedence across allies. Initiative orders allies within each kind.
+    .sort((a, b) => Number(redirects(b.option)) - Number(redirects(a.option))
+      || place(a.who) - place(b.who));
 
-  if (option.slate) {
-    const healed = Math.min(target.system.health.max,
-      (target.system.health.value ?? 0) + (option.heal ?? 0));
-    await target.update({ "system.health.value": healed });
+  for (const { who, option } of guards) {
+    const choice = await spendReaction(who, option);
+    if (!choice) continue;
+    if (!option.slate) return { actor: who, for: target, card: cardName(choice.card), reduce: choice.reduce };
+
+    const step = option.slate.system.effect;
+    const amount = step?.param ?? 0;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: who }),
-      content: `<div class="cardrpg"><p><strong>${who.name}</strong> mends ${target.name} with `
-        + `<em>${option.slate.name}</em>: ${option.heal} Health.</p></div>`
+      content: `<div class="cardrpg"><p><strong>${who.name}</strong> answers for ${target.name} `
+        + `with <em>${option.slate.name}</em>${paidWith(option)}.</p></div>`
     });
-    return { actor: who, for: target, mended: option.heal ?? 0 };
+
+    let did = null;
+    if (step?.verb === "heal") {
+      did = await resolveHeal(who, { amount, target, source: option.slate.name, flat: true });
+    } else if (step?.verb === "shake") {
+      did = await resolveShake(who, { amount, target, key: shake.key });
+    } else {
+      did = await resolveCondition(who, { step, target });
+    }
+    // Mend changes the original target's state before the strike lands.
+    return { actor: null, answered: who, for: target, with: option.slate.name, did };
   }
-  return { actor: who, for: target, card: cardName(choice.card) };
+  return null;
 }
 
 /**
@@ -3143,6 +3234,7 @@ export async function sidestep(actor, enemy, option) {
 
   const to = legal[Math.floor(Math.random() * legal.length)];
   const choice = await spendReaction(actor, option);
+  if (!choice) return null;
   await token.document.update({ x: to.x, y: to.y });
 
   await ChatMessage.create({
@@ -3157,7 +3249,7 @@ export async function sidestep(actor, enemy, option) {
 /**
  * Counter: an enemy that ends its move next to you takes your Strike (*Set Spear*, way-cards 3.2).
  *
- * The only reaction that answers by dealing damage, and it is **flat** -- the item's Strike line,
+ * It shares a flat Strike with Overwatch -- the item's Strike line,
  * armour and Block off it, and no fate draw, because **no reaction draws fate** (core-rules 3). The
  * documents already speak this way where they are specific: a Trapmaker's trap deals "your Strike
  * value" and a Duellist's Parry "also Strikes for 1".
@@ -3166,31 +3258,36 @@ export async function sidestep(actor, enemy, option) {
  * arriving enemy does not Brace -- because a reaction answering a reaction is where one-per-trigger
  * stops meaning anything, and a rule is a better floor than a recursion counter.
  */
+async function reactionStrike(actor, enemy, option) {
+  const choice = await spendReaction(actor, option);
+  if (!choice) return null;
+  const armor = enemy.system.armor ?? 0;
+  const block = enemy.system.blockNow ?? enemy.system.block ?? 0;
+  const damage = Math.max(0, (option.hits ?? 0) - armor - block);
+  const { dealt, dropped } = await applyHarm(enemy, damage,
+    { hit: true, update: block && !enemy.system.blockPersists ? { "system.block": 0 } : {} });
+  return { armor, block, dealt, dropped, card: cardName(choice.card) };
+}
+
 export async function counter(actor, enemy, option) {
   if (!option || !enemy) return null;
 
-  const armor = enemy.system.armor ?? 0;
-  const block = enemy.system.blockNow ?? enemy.system.block ?? 0;
-  const dealt = Math.max(0, (option.hits ?? 0) - armor - block);
-  const choice = await spendReaction(actor, option);
-
-  await enemy.update({
-    "system.health.value": Math.max(0, enemy.system.health.value - dealt),
-    ...(block && !enemy.system.blockPersists ? { "system.block": 0 } : {})
-  });
+  const result = await reactionStrike(actor, enemy, option);
+  if (!result) return null;
+  const { armor, block, dealt, dropped, card } = result;
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sets against `
-      + `${enemy.name} with ${option.item.name}, spending <em>${cardName(choice.card)}</em>: `
+      + `${enemy.name} with ${option.item.name}, spending <em>${card}</em>: `
       + `${option.hits}`
       + (armor ? ` &minus; ${armor} armor` : "")
       + (block ? ` &minus; ${block} Block` : "")
       + ` = <strong>${dealt}</strong> damage`
-      + (enemy.system.health.value - dealt <= 0 ? ` &mdash; <strong>down</strong>` : "")
+      + (dropped ? ` &mdash; <strong>down</strong>` : "")
       + `.</p></div>`
   });
-  return { card: cardName(choice.card), dealt };
+  return { card, dealt };
 }
 
 /**
@@ -3216,7 +3313,8 @@ export async function answerArrival(actor, enemy) {
    * the draw blunts it; the counter does neither and hits back instead.
    */
   const heckling = options.find(o => o.key === "heckle");
-  if (heckling) return heckle(actor, enemy, heckling);
+  const heckled = heckling ? await heckle(actor, enemy, heckling) : null;
+  if (heckled) return heckled;
 
   const set = options.find(o => o.key === "counter");
   return set ? await counter(actor, enemy, set) : null;
@@ -3225,43 +3323,31 @@ export async function answerArrival(actor, enemy) {
 /**
  * **A held shot, loosed at whoever walked into the ground being watched.**
  *
- * The same resolution as a counter and deliberately not shared with it: a counter answers a figure
- * now adjacent and this answers one that may be eight squares off, so the two have nothing in
- * common but the arithmetic, and the arithmetic is three lines. What they do share is that neither
- * draws fate -- core-rules 3, every reaction is flat -- which is what keeps a held shot from being
- * a better attack than an attack.
+ * Overwatch and Counter share the damage calculation. Neither draws fate or triggers a reply.
  */
 export async function overwatchShot(actor, enemy, option) {
-  const armor = enemy.system.armor ?? 0;
-  const block = enemy.system.blockNow ?? enemy.system.block ?? 0;
-  const dealt = Math.max(0, (option.hits ?? 0) - armor - block);
-  const health = Math.max(0, (enemy.system.health.value ?? 0) - dealt);
-  const choice = await spendReaction(actor, option);
-  await enemy.update({
-    "system.health.value": health,
-    ...(block && !enemy.system.blockPersists ? { "system.block": 0 } : {})
-  });
+  if (!option || !enemy) return null;
+
+  const result = await reactionStrike(actor, enemy, option);
+  if (!result) return null;
+  const { armor, block, dealt, dropped, card } = result;
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> was watching that ground: `
       + `${enemy.name} walks into it and takes ${option.item.name}, spending `
-      + `<em>${cardName(choice.card)}</em>: ${option.hits}`
+      + `<em>${card}</em>: ${option.hits}`
       + (armor ? ` &minus; ${armor} armor` : "")
       + (block ? ` &minus; ${block} Block` : "")
       + ` = <strong>${dealt}</strong> damage`
-      + (health <= 0 ? ", <strong>down</strong>" : "")
+      + (dropped ? ", <strong>down</strong>" : "")
       + ".</p></div>"
   });
-  return { card: cardName(choice.card), dealt };
+  return { card, dealt };
 }
 
 /**
- * Everyone watching the ground an enemy just walked into, and the one shot that answers.
- *
- * **One shooter, not every shooter.** The first enemy into the lane takes one shot, because a
- * reaction is one card and a rule that let four archers all answer the same step would end a fight
- * before anybody had a turn. Initiative order decides, the same way it decides which bodyguard
- * steps in front.
+ * The first eligible watcher in initiative answers the enemy's entry with one shot.
+ * A selective card takes priority over an ordinary watch card in the same hand.
  */
 export async function answerWatch(mover, point, from = null) {
   if (!mover || !canvas?.ready) return null;
@@ -3273,19 +3359,23 @@ export async function answerWatch(mover, point, from = null) {
   const watchers = canvas.tokens.placeables
     .map(placed => placed.actor)
     .filter(who => who && who.id !== mover.id && who.type !== mover.type)
-    .map(who => ({ who, options: reactionsFor(who, "watch") }))
+    .map(who => {
+      const options = reactionsFor(who, "watch", { mover });
+      const shot = options.find(option => option.card.system.reactionWhen?.needs) ?? options[0];
+      return { who, shot };
+    })
     /*
      * Entering the lane, not standing in it. A watcher who covered the square the mover came from
      * has already had their moment: one shot answers one approach, and a figure crossing a long
      * lane would otherwise be shot at every step of it.
      */
-    .filter(entry => entry.options.length
-      && watches(entry.who, point, entry.options[0].item)
-      && !(from && watches(entry.who, from, entry.options[0].item)))
+    .filter(({ who, shot }) => shot
+      && watches(who, point, shot.item)
+      && !(from && watches(who, from, shot.item)))
     .sort((a, b) => place(a.who) - place(b.who));
   if (!watchers.length) return null;
-  const { who, options } = watchers[0];
-  return overwatchShot(who, mover, options[0]);
+  const { who, shot } = watchers[0];
+  return overwatchShot(who, mover, shot);
 }
 
 
@@ -3317,11 +3407,12 @@ export async function answerCast(caster, spellName) {
     if (!options.length) continue;
 
     const choice = await spendReaction(who, options[0]);
+    if (!choice) continue;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: who }),
       content: `<div class="cardrpg"><p><strong>${who.name}</strong> unmakes `
-        + `<em>${spellName}</em> with <em>${choice.slate?.name ?? "a ward"}</em>. `
-        + "It does not resolve.</p></div>"
+        + `<em>${spellName}</em> with <em>${choice.slate?.name ?? "a ward"}</em>`
+        + `${paidWith(choice)}. It does not resolve.</p></div>`
     });
     return { actor: who, ward: choice.slate?.name ?? "a ward" };
   }
@@ -3338,10 +3429,10 @@ export async function answerCast(caster, spellName) {
 export async function heckle(actor, enemy, option) {
   const existing = (enemy.system.toObject().conditions ?? []).map(c => ({ ...c }));
   if (existing.some(c => c.key === "heckled")) return null;
+  if (!await spendReaction(actor, option)) return null;
   await enemy.update({
     "system.conditions": [...existing, { key: "heckled", duration: 1, creatorId: actor.id }]
   });
-  await spendReaction(actor, option);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> heckles `
@@ -3728,6 +3819,43 @@ export function alliesOf(actor, { within = null } = {}) {
   return out;
 }
 
+export function alliedMoveAmount(ally, distance) {
+  const system = ally.system;
+  const moveIcon = CARDRPG.verbs.move.icon;
+  if (system.noTurn || !(system.health?.value > 0)
+      || (system.activeConditions ?? []).some(c => CARDRPG.conditions[c.key]?.blocks?.includes(moveIcon))) return 0;
+  return system.moveAsPlayed?.(distance).played ?? distance;
+}
+
+/** Give one ally a voluntary Move. Their player moves the token as with any other Move. */
+async function offerAlliedMove(actor, targets, distance) {
+  const options = alliesOf(actor)
+    .filter(ally => targets.some(target => isAdjacent(ally, target)))
+    .map(ally => ({ ally, played: alliedMoveAmount(ally, distance) }))
+    .filter(({ played }) => played > 0);
+  if (!options.length) return;
+
+  const allyId = options.length === 1 ? options[0].ally.id : await foundry.applications.api.DialogV2.wait({
+    window: { title: "Cover an ally's Move" },
+    content: "<p>Which ally will take the step?</p>",
+    buttons: [
+      ...options.map(({ ally, played }) => ({ action: ally.id, label: `${ally.name} · Move ${played}` })),
+      { action: "cancel", label: "Skip", callback: () => null }
+    ],
+    rejectClose: false
+  });
+  const selected = options.find(({ ally }) => ally.id === allyId);
+  if (!selected) return;
+
+  const { ally, played } = selected;
+  const escape = foundry.utils.escapeHTML;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${escape(ally.name)}</strong> may immediately `
+      + `<strong>Move ${played}</strong> under ${escape(actor.name)}’s covering shot.</p></div>`
+  });
+}
+
 
 /**
  * **The vocabulary's three ally-naming values, each with the reach it means.** [BUILT 2026-11-21]
@@ -3888,46 +4016,14 @@ export function aurasReaching(actor) {
   return out;
 }
 
-/**
- * **Renew what is reaching this figure**, on the same beat and by the same rule as the ground.
- *
- * `duration: 1` and a blank `creatorId`, which together are the whole of how an aura ends: a blank
- * creator ticks on the victim's own turn (combat.mjs), so standing in reach renews it under you
- * every turn and walking out lets it run out by your next one. **Nothing has to be cleaned up**
- * when a leader dies, walks off or drops the thing -- the condition simply stops being renewed,
- * which is the property that made the zone version worth copying.
- *
- * **The one thing a player will notice is a turn of lag.** Walk into reach during your own turn
- * and you are Rallied at the start of your next one, not at once. That is exactly what walking
- * into a zone does today, and it is the honest consequence of renewing on a turn boundary rather
- * than off a movement hook. The engine has exactly one of those -- `board.mjs` clears a cached
- * reach highlight on `updateToken` -- and it exists to **forget** something rather than to decide
- * anything, which is the only shape of movement hook this project has ever wanted.
- *
- * The bonus travels through `carriedBonus`, the same function a card step's does, because it is
- * the same three fields arriving at the same place.
- */
+/** Renew conditions from auras in reach at the start of the affected actor's turn. */
 export async function imposeAuras(actor) {
   if (!actor?.update) return [];
-  const reaching = aurasReaching(actor);
-  if (!reaching.length) return [];
-
-  const conditions = actor.system.toObject?.().conditions
-    ?? (actor.system.conditions ?? []).map(c => ({ ...c }));
-  const landed = [];
-  for (const { aura } of reaching) {
-    const key = aura.condition;
+  const effects = aurasReaching(actor).map(({ aura }) => {
     const bonus = carriedBonus(aura.bonus);
-    refreshCondition(conditions, {
-      key,
-      duration: 1,
-      value: CARDRPG.conditions[key]?.valued ? Math.max(0, aura.value ?? 1) : null,
-      ...(bonus ? { bonus } : {})
-    }, { round: game.combat?.round ?? null });
-    landed.push(key);
-  }
-  await actor.update({ "system.conditions": conditions });
-  return landed;
+    return { key: aura.condition, value: aura.value, bonus };
+  });
+  return renewConditions(actor, effects);
 }
 
 /**
@@ -4293,8 +4389,8 @@ export function refusesTiming(actor, slate, { what = "that" } = {}) {
  * Returns `null` rather than an empty list when there is no canvas to measure on, so a caller can
  * tell "nothing is in it" from "nothing can be measured" and leave the hand-picked targets alone.
  */
-export function areaTargets(aim, size, { aimed = false, actor = null } = {}) {
-  const hub = aim?.getActiveTokens?.()[0];
+export function areaTargets(aim, size, { aimed = false, actor = null, point = null } = {}) {
+  const hub = point ? { ...point, width: 0, height: 0 } : aim?.getActiveTokens?.()[0];
   if (!hub || !canvas?.ready) return null;
   const out = new Set();
   for (const token of canvas.tokens.placeables) {
@@ -4313,10 +4409,21 @@ export async function resolveAttack(actor, {
   using = null
 }) {
   if (refusesAction(actor, { what: `a ${verb}` })) return null;
+  if (step.damageFromConditions && targets.length !== 1) {
+    ui.notifications.warn("Select one target.");
+    return null;
+  }
   const line = item?.system.verbs?.[verb];
   if (!line || line.value === null) {
     ui.notifications.warn(`${item?.name ?? "That item"} has no ${verb} line.`);
     return null;
+  }
+  if (step.requiresTarget?.length) {
+    targets = targets.filter(target => meetsTargetRequirement(target, step));
+    if (!targets.length) {
+      ui.notifications.warn(`${targetRequirementText(step)}.`);
+      return null;
+    }
   }
 
   /*
@@ -4331,9 +4438,10 @@ export async function resolveAttack(actor, {
   const shot = ammo ? ammo.system.shot : null;
   const effect = ammo?.system.shotEffect ?? "";
 
-  /* The battered value, not the printed one: `valueFor` is `armorNow` for a weapon and returns
-   * the same `null` the raw read does for a line the item has not got. */
-  const base = item?.system?.valueFor?.(verb) ?? line.value;
+  // Read the original target before Fate and reactions alter the attack.
+  const base = step.damageFromConditions
+    ? (targets[0].system.activeConditions?.length ?? 0)
+    : (item.system.valueFor?.(verb) ?? line.value);
   const bonuses = collectBonuses(actor, verb, item, { using });
   const before = base + mod + (shot?.mod ?? 0) + bonuses.total;
 
@@ -4388,7 +4496,7 @@ export async function resolveAttack(actor, {
   }
   if (areaSize) {
     const caught = areaTargets(aim, areaSize, { aimed, actor });
-    if (caught) targets = caught;
+    if (caught) targets = caught.filter(target => meetsTargetRequirement(target, step));
   }
   /*
    * **Which row in the footprint is the caster, and it is not an `===` on what was passed in.**
@@ -4415,13 +4523,23 @@ export async function resolveAttack(actor, {
   const { mode, reasons } = advantageFor(actor, first, {
     ranged, area, when, ignoresCover: effect === "ignoresCover"
   });
-  const fate = await drawFate(actor, before, mode,
+  const fate = await drawFate(actor, step.noDamage ? 0 : before, mode,
     { why: item ? `${verb} with ${item.name}` : verb });
   /* Spent by the action it was claimed for. The reason is already in `reasons`, so the record
    * survives the claim. */
   await clearEdge(actor);
   // A Miss is a shot that went wide: nothing arrives, so nothing the piece promised arrives either.
   const missed = fate.used?.system.special === "miss";
+  // A control attack draws Fate as usual. On contact, only the card's stated effect lands.
+  if (step.noDamage) {
+    const action = game.i18n.localize(CARDRPG.verbs[verb]?.label ?? verb);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> `
+        + `${missed ? "misses" : `lands a ${action} without dealing damage`}.</p></div>`
+    });
+    return { fate, rows: [], bonuses, missed, nocked: null };
+  }
   /*
    * **A Critical always gets at least one point through.**
    *
@@ -4463,6 +4581,7 @@ export async function resolveAttack(actor, {
   const landed = critical && !crit.doubles ? before : fate.result;
 
   const rows = [];
+  const coveredTargets = [];
   for (const target of targets) {
     // `ignores N armor` comes off the armour, never off Block: a crossbow bolt finds a gap in
     // plate, it does not get past a raised shield (core-rules 5 keeps the two separate).
@@ -4501,7 +4620,19 @@ export async function resolveAttack(actor, {
       const { armor, block, pierced, rounded } =
         defencesAgainst({ armor: hadArmor, block: hadBlock, pierce, step, when, opening });
       const combo = opening ? (when.mod ?? 0) : 0;
-      const got = Math.max(0, landed + combo - armor - block);
+      /*
+       * **A Miss deals nothing, and the combo bonus was getting past it.**  **[FIXED 2026-12-06]**
+       *
+       * `apply` returns 0 for a Miss, so `landed` is 0 -- and this line then added the opening's
+       * bonus to it. *Hammerblow* against an Off-Balance target dealt **2 on a drawn Miss**, which
+       * is the one face in the deck whose whole meaning is that the blow did not land.
+       *
+       * The reaction block below already says the rule in writing -- *a Miss costs the defender
+       * nothing; `incoming` is 0 on a Miss, which is the whole of that rule* -- and it was true of
+       * every attack without an opening, which is most of them. A modifier is a modifier to
+       * damage, and on a Miss there is no damage to modify.
+       */
+      const got = missed ? 0 : Math.max(0, landed + combo - armor - block);
       return { armor, block, combo, pierced, rounded, hadArmor, hadBlock,
         /* The floor is on the total, after armour and Block, so a Critical is never shrugged off
          * entirely however the target is defended. */
@@ -4525,6 +4656,10 @@ export async function resolveAttack(actor, {
     const guard = (missed || sent) ? null
       : await redirectHit(actor, target, against(target).incoming);
     const taker = sent?.actor ?? guard?.actor ?? target;
+    if (!missed && when?.allyMove && taker.system.health.value > 0
+        && taker.type !== actor.type && carries(taker, when.needs)) {
+      coveredTargets.push(taker);
+    }
 
     // 2. REDUCTION, to whoever is the target now. One reaction per trigger covers both steps, so a
     //    Bodyguard that just intercepted cannot also Brace -- it has spent its card.
@@ -4533,45 +4668,27 @@ export async function resolveAttack(actor, {
      * **A step that goes round Block is not offered a shield to go round.**
      *
      * The option is filtered rather than the reduction zeroed afterwards, and the difference is
-     * the defender's hand: `chooseReaction` is what SPENDS the card, so leaving Block in the list
+     * the defender's hand: paying the chosen reaction spends its card, so leaving Block in the list
      * would turn it sideways for nothing and the player would never learn why. Parry is left
      * alone on purpose -- this ignores Block, and a Parry is not a Block.
      */
     const answers = reactionsFor(taker, "hit", { melee: !ranged })
       .filter(option => !(rounded && option.key === "block"));
-    const reaction = (missed || guard)
+    const reaction = (missed || guard?.actor)
       ? null
-      : chooseReaction(answers, { incoming, health: taker.system.health.value });
-    if (reaction) await spendReaction(taker, reaction);
+      : await spendReaction(taker, chooseReaction(answers,
+        { incoming, health: taker.system.health.value, floor: healthFloor(taker) }));
 
-    const dealt = Math.max(0, incoming - (reaction?.reduce ?? 0));
-    /*
-     * **Health before the blow, because two things below need it and one of them was wrong.**
-     *
-     * `down` used to read `taker.system.health.value - dealt <= 0` AFTER the update had landed, so
-     * it subtracted the damage twice: a hero on 4 Health taking 3 was reported **down** at 1. The
-     * document reflects the new value the moment the update resolves, which is exactly the kind of
-     * read that looks right on the page. One local fixes it and gives the Wound rules the number
-     * they are written about.
-     */
-    const before = taker.system.health.value;
+    const damage = Math.max(0, incoming - (guard?.reduce ?? reaction?.reduce ?? 0));
 
-    await taker.update({
-      "system.health.value": Math.max(0, before - dealt),
-      // A Defend secondary or reaction covers one attack, so it is spent whatever it stopped; a
-      // primary holds until the start of the defender's next turn and is cleared there instead.
-      ...(block && !taker.system.blockPersists ? { "system.block": 0 } : {})
+    // A Defend secondary or reaction covers one attack, so it is spent whatever it stopped; a
+    // primary holds until the start of the defender's next turn and is cleared there instead.
+    const { dealt, dropped, woundReason } = await applyHarm(taker, damage, {
+      hit: true,
+      update: block && !taker.system.blockPersists ? { "system.block": 0 } : {}
     });
-
-    /*
-     * The two events of core-rules 8, and **one Wound per blow**: the rules say *you gain 1 Wound
-     * when* and then list two triggers, so a single hit that both deals five and drops you is one
-     * Wound rather than two. Dropping is named first because it is the worse of the two and the
-     * reason the card says what it says.
-     */
-    const dropped = before - dealt <= 0 && dealt > 0;
-    if (dropped || dealt >= CARDRPG.defaults.woundAt) {
-      await resolveWound(taker, { reason: dropped ? DROPPED : "a heavy blow" });
+    if (!missed && when?.remove && CARDRPG.shakeable(when.needs) && carries(taker, when.needs)) {
+      await resolveShake(actor, { target: taker, key: when.needs, all: true });
     }
 
     /*
@@ -4589,7 +4706,7 @@ export async function resolveAttack(actor, {
      * catches several at different distances and the near one does not excuse the far one.
      */
     const away = squaresBetween(actor, taker);
-    const reach = step.range ?? actor.system.rangeOnLine?.(line, item) ?? 1;
+    const reach = step.range ?? actor.system.rangeOnLine?.(line, item, verb) ?? 1;
 
     rows.push({
       name: taker.name, armor, block, combo, dealt,
@@ -4603,7 +4720,9 @@ export async function resolveAttack(actor, {
       rounded: rounded ? hadBlock : 0,
       opening: combo ? game.i18n.localize(CARDRPG.conditions[when.needs]?.label ?? when.needs) : null,
       down: dropped,
-      guard: guard ? { name: guard.actor.name, forName: target.name, card: guard.card } : null,
+      wound: !!woundReason,
+      guard: guard?.actor ? { name: guard.actor.name, forName: target.name, card: guard.card,
+        reduce: guard.reduce } : null,
       reaction: reaction
         ? { key: reaction.key, card: cardName(reaction.card), reduce: reaction.reduce ?? 0,
           item: reaction.item?.name ?? null, because: reaction.because }
@@ -4614,8 +4733,8 @@ export async function resolveAttack(actor, {
      * A stopper is drunk once the blow has landed, which is what makes Use a real alternative to
      * reducing rather than a second reduction: you take the hit in full and answer the next one.
      */
-    if (reaction?.key === "use" && reaction.item) {
-      await resolveUse(taker, { item: reaction.item, target: taker });
+    if (!dropped && reaction?.key === "use" && reaction.item) {
+      await resolveUse(taker, { item: reaction.item, target: taker, flat: true });
     }
   }
 
@@ -4778,6 +4897,7 @@ export async function resolveAttack(actor, {
     }
   }
 
+  if (coveredTargets.length) await offerAlliedMove(actor, coveredTargets, when.allyMove);
   return { fate, rows, bonuses, missed, nocked };
 }
 
@@ -4853,7 +4973,9 @@ async function attackCard(actor, info) {
      */
     if (row.guard) {
       parts.push(`<p><strong>${row.guard.name}</strong> steps in front of `
-        + `${row.guard.forName}, spending <em>${row.guard.card}</em>.</p>`);
+        + `${row.guard.forName}, spending <em>${row.guard.card}</em>`
+        + (row.guard.reduce ? ` and reducing the transferred damage by ${row.guard.reduce}` : "")
+        + `.</p>`);
     }
 
     parts.push(`<p><strong>${row.name}</strong>: ${fate.result}`
@@ -4866,7 +4988,7 @@ async function attackCard(actor, info) {
       + (row.rounded ? ` (${row.rounded} Block ignored)` : "")
       + (row.reaction?.reduce ? ` &minus; ${row.reaction.reduce} ${reactionName(row.reaction.key)}` : "")
       + ` = <strong>${row.dealt}</strong> damage`
-      + (row.dealt >= CARDRPG.defaults.woundAt ? ` &mdash; <em>a Wound</em>` : "")
+      + (row.wound ? ` &mdash; <em>a Wound</em>` : "")
       + (row.down ? ` &mdash; <strong>down</strong>` : "") + `</p>`);
 
     if (row.reaction) {
@@ -4890,6 +5012,12 @@ async function attackCard(actor, info) {
     }
   }
 
+  /* A softened card is the one case where the number does not follow from the card on the table,
+   * so it says so where the number is printed (decks/fate.mjs). */
+  if (fate.softened) {
+    parts.push(`<p class="cr-note">${fate.used?.name ?? "The card"} read as `
+      + `<strong>&plusmn;0</strong>.</p>`);
+  }
   if (fate.reshuffled) parts.push(`<p class="cr-note">Fate deck reshuffled.</p>`);
   if (fate.temporary) parts.push(`<p class="cr-note">${fate.temporary} temporary fate card removed.</p>`);
 
@@ -4989,12 +5117,14 @@ export async function grantBlock(actor, { amount = 0, radius = 1, includeSelf = 
   return given;
 }
 
-/** Healing draws fate, same as damage. */
-export async function resolveHeal(actor, { amount, target = actor, source = "" }) {
-  if (refusesAction(actor, { what: "a heal" })) return null;
-  const fate = await drawFate(actor, amount, 0,
+/** Ordinary healing draws fate. A healing reaction uses its printed amount. */
+export async function resolveHeal(actor, { amount, target = actor, source = "", flat = false }) {
+  if (!flat && refusesAction(actor, { what: "a heal" })) return null;
+  if (dyingState(target) === "dead") return null;
+  const fate = flat ? null : await drawFate(actor, amount, 0,
     { why: source ? `heal with ${source}` : "heal" });
-  const healed = Math.min(fate.result, target.system.health.max - target.system.health.value);
+  const healed = Math.min(flat ? amount : fate.result,
+    target.system.health.max - target.system.health.value);
   await target.update({ "system.health.value": target.system.health.value + healed });
 
   await ChatMessage.create({
@@ -5007,8 +5137,8 @@ export async function resolveHeal(actor, { amount, target = actor, source = "" }
 }
 
 /** Use a belt consumable. Consumed items are deleted when spent. */
-export async function resolveUse(actor, { item, target = actor }) {
-  if (refusesAction(actor, { what: `using ${item?.name ?? "that"}` })) return null;
+export async function resolveUse(actor, { item, target = actor, flat = false }) {
+  if (!flat && refusesAction(actor, { what: `using ${item?.name ?? "that"}` })) return null;
   const line = item?.system.verbs?.use;
   if (!line) {
     ui.notifications.warn(`${item?.name ?? "That item"} has no use line.`);
@@ -5016,7 +5146,10 @@ export async function resolveUse(actor, { item, target = actor }) {
   }
 
   let result = null;
-  if (line.value) result = await resolveHeal(actor, { amount: line.value, target, source: item.name });
+  if (line.value) {
+    result = await resolveHeal(actor, { amount: line.value, target, source: item.name, flat });
+    if (!result) return null;
+  }
   else {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
@@ -5134,9 +5267,22 @@ export const PARTIAL_FLOOR = -4;
  * It takes the card rather than the two fields, so a caller cannot read the special for one purpose
  * and the value for another.
  */
-export function swingOf(used) {
+/*
+ * **[FIXED 2026-12-05] A softened card was worth its printed value here.**
+ *
+ * *No Worse Than That* says *your -2 fate card reads as ±0*, with no qualifier, and `drawFate`
+ * applied that to the number **it** returns -- which is the one number a check and a save do not
+ * use. Both recompute from the card through this function, so the feature worked on damage and
+ * healing and did nothing whatever on a check or a saving throw. The same shape as *Good Aim*
+ * promising a reach it could not reach: printed text ahead of the engine.
+ *
+ * The flag is a parameter rather than a lookup because this function is deliberately ignorant of
+ * actors -- it takes a card and returns a number -- and `drawFate` has already done the asking.
+ */
+export function swingOf(used, softened = false) {
   const special = used?.system?.special ?? "";
-  return special ? 0 : (used?.system?.value ?? 0) * CHECK_SWING;
+  if (special) return 0;
+  return softened ? 0 : (used?.system?.value ?? 0) * CHECK_SWING;
 }
 
 export function checkOutcome(margin, special = "") {
@@ -5144,6 +5290,21 @@ export function checkOutcome(margin, special = "") {
   if (special === "miss") return "fail";
   if (margin >= 0) return "success";
   return margin >= PARTIAL_FLOOR ? "partial" : "fail";
+}
+
+function checkDrawMode(advantage, disadvantage) {
+  return Number(Boolean(advantage)) - Number(Boolean(disadvantage));
+}
+
+/** Draw and score one check or save. The caller supplies the score and the consequences. */
+export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" }) {
+  const { used, softened = false } = await drawFate(actor, score, mode, { why });
+  const special = used?.system?.special ?? "";
+  const swing = swingOf(used, softened);
+  // Unlike damage, a check keeps negative totals and lets the special decide the outcome.
+  const result = score + swing;
+  const margin = result - dc;
+  return { used, softened, special, swing, result, margin, outcome: checkOutcome(margin, special) };
 }
 
 /**
@@ -5171,8 +5332,8 @@ export function checkOutcome(margin, special = "") {
  * @returns {object} `{ total, dc, result, margin }`
  */
 export async function resolveCheck(actor, {
-  approach, dc = CARDRPG.difficulties.normal, card = null, push = null, help = 0,
-  item = null, mode = 0, improvise = false, training = "", useEdge = false
+  approach, dc = CARDRPG.difficulties.normal, card = null, push = null, help = null,
+  item = null, mode = 0, improvise = false, training = "", useEdge = false, scope = checkScope()
 } = {}) {
   if (!actor || !approach) return null;
   /* A check is an action of the turn like any other. An ANSWER to somebody else's check is not,
@@ -5207,21 +5368,7 @@ export async function resolveCheck(actor, {
    * the tool is -- which is the one place in the game where a training matters arithmetically, and
    * the reason a node granting one is a reward rather than flavour.
    */
-  const bonus = item?.system?.bonus ?? null;
-  const serves = bonus && (bonus.approach === approach || bonus.approach === "any");
-  /*
-   * **A tool names its own training** (data/items.mjs), and the comparison is exact.
-   *
-   * It used to match the tool's LAST WORD against the trainings a character held, which meant
-   * "Healer's Kit" went looking for a training with "kit" in it. Eleven of the fourteen tools
-   * could never be trained and four could never reach the bonus printed on them. A tool that names
-   * no training has nothing to be trained in, so it is not capped: the cap exists because the
-   * training does.
-   */
-  const want = (bonus?.training ?? "").trim().toLowerCase();
-  const trained = !want || (actor.system.learned?.trainings ?? [])
-    .some(t => String(t).trim().toLowerCase() === want);
-  const toolBonus = serves ? (trained ? (bonus.value ?? 0) : Math.min(1, bonus.value ?? 0)) : 0;
+  const { trained, value: toolBonus } = skillToolBonus(actor, item, approach);
 
   /* Push: a second card of the same approach. A wild serves, which is what a wild is for. */
   const pushed = push?.system?.worth?.(approach) ?? 0;
@@ -5232,7 +5379,17 @@ export async function resolveCheck(actor, {
    * not let them.
    */
   const features = collectSkillBonuses(actor, approach);
-  const before = base + toolBonus + pushed + help + features.total;
+  /*
+   * **The help is priced from the ally's card, not handed in as a number.**  **[BUILT 2026-12-06]**
+   *
+   * skill-rules 2: *+1, or +2 if their card has the same approach*. `help` is the claim -- which
+   * ally, and which of their cards -- so the figure is derived here and a player cannot claim the
+   * two by choosing it from a dropdown. A claim with no card in it is worth nothing, which is
+   * what an unanswered Help is.
+   */
+  const helper = await askForHelp(actor, help, approach, scope);
+  const helped = helper?.bonus ?? 0;
+  const before = base + toolBonus + pushed + helped + features.total;
 
   /* Why the draw was what it was, printed under the result the way an attack prints its own. */
   const reasons = [];
@@ -5288,33 +5445,28 @@ export async function resolveCheck(actor, {
    * a condition -- and *advantage does not stack* is the rule, so two of a thing cannot outweigh
    * one of the other. Any advantage and any disadvantage cancel, however many of each there are.
    */
-  let up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage;
-  let down = Math.sign(mode) < 0 || claimed?.mode < 0 || carried.disadvantage;
-  if (up && down) {
-    reasons.push("advantage and disadvantage cancel");
-    up = down = false;
-  }
-  const draw = improvise ? -1 : (up ? 1 : down ? -1 : 0);
-  /*
-   * **The total is computed here rather than taken from `drawFate`**, for two reasons. The card is
-   * read at `CHECK_SWING` on a check, which is the swing; and `applyFate` is combat-shaped -- it
-   * clamps a result at nought and doubles the whole total on a Critical, both of which are right
-   * for damage and wrong for a margin. A check wants the plain sum, and the Critical is decided by
-   * the band rather than by the arithmetic.
-   */
-  const { used } = await drawFate(actor, before, draw, {
-    why: `${game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach)} check`
-      + (improvise ? ", improvised" : "")
-  });
+  const up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage;
+  const down = Math.sign(mode) < 0 || claimed?.mode < 0 || carried.disadvantage;
+  if (up && down) reasons.push("advantage and disadvantage cancel");
+  const draw = improvise ? -1 : checkDrawMode(up, down);
+  const { used, softened, special, swing, result, margin, outcome: rolledOutcome } =
+    await resolveFateCheck(actor, {
+      score: before, dc, mode: draw,
+      why: `${game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach)} check`
+        + (improvise ? ", improvised" : "")
+    });
   /* Spent by the check it was claimed for, the same way an attack spends it. */
   await clearEdge(actor);
-  const special = used?.system?.special ?? "";
-  const swing = swingOf(used);
-  const result = before + swing;
-  const margin = result - dc;
 
-  const outcome = checkOutcome(margin, special);
+  await runMoment(actor, "check", { targets: [actor] });
+  let bargain = null;
+  if (rolledOutcome === "fail" && !improvise) {
+    const held = await answerCheck(actor);
+    bargain = held;
+  }
+  const outcome = bargain ? "partial" : rolledOutcome;
 
+  const esc = value => foundry.utils.escapeHTML(value);
   const label = {
     critical: "Critical", success: "Success", partial: "Partial", fail: "Fail"
   }[outcome];
@@ -5323,8 +5475,13 @@ export async function resolveCheck(actor, {
     + (floored ? ` (printed ${printed}, trained)` : ""),
     ...(toolBonus ? [`${item.name} +${toolBonus}${trained ? "" : " (untrained, capped)"}`] : []),
     ...(pushed ? [`push +${pushed}`] : []),
-    ...(help ? [`help +${help}`] : []),
+    /* Named, because *+1 from an ally* with no ally in it is the bonus without the sentence,
+     * and the sentence is the thing the table agreed to. */
+    ...(helped ? [`help +${helped} (${esc(helper.allyName)}: ${esc(helper.cardName)})`] : []),
     ...(features.total ? [`features +${features.total}`] : []),
+    /* The one term that is about the card rather than the character, and the one case where the
+     * number does not follow from the face on the table. */
+    ...(softened ? [`${used.name} read as ±0`] : []),
     ...(improvise ? ["improvising, with disadvantage"] : [])
   ];
 
@@ -5344,7 +5501,14 @@ export async function resolveCheck(actor, {
      * debts needs the character, and the speaker is not it: a speaker is a display name that a
      * GM can override and that carries no id back to an actor.
      */
-    flags: { cardrpg: { outcome, who: actor?.id ?? "", whoName: actor?.name ?? "" } },
+    /*
+     * **The helper travels with the result**, because the GM's client is the one that settles it:
+     * a card in somebody else's hand is not the acting player's to move, and the hook that
+     * already records a challenge track and a twist debt is the one client that may. The same
+     * arrangement, for the same reason, and no socket layer to maintain.
+     */
+    flags: { cardrpg: { outcome, checkScope: scope, who: actor.id, whoName: actor.name,
+      ...(helped ? { helper: helper.ally, helperName: helper.allyName } : {}) } },
     content: `<div class="cardrpg"><p>${chain.join(" &middot; ")}</p>`
       + `<p>Fate${draw > 0 ? " with advantage" : draw < 0 ? " with disadvantage" : ""}`
       + `: <strong>${used ? (special
@@ -5360,28 +5524,11 @@ export async function resolveCheck(actor, {
       /* The claim, under the result, in the words whoever made it chose. A claim the table
        * cannot see is the only kind that could be abused. */
       + (reasons.length ? `<p class="cr-note">${reasons.join("; ")}</p>` : "")
+      + (helper?.how ? `<p class="cr-note">${esc(helper.how)}</p>` : "")
       + `</div>`
   });
 
-  /*
-   * **And whatever you are carrying that answers a check**, before the god gets its turn below:
-   * what a `check` moment is for is the thing that happens *because you consulted it*, and a
-   * cursed tome taints you for the reading whether or not the reading went well.
-   */
-  await runMoment(actor, "check", { targets: [actor] });
-
-  /*
-   * A failed check is an event, and it is the one Spiritualism's *Hold to the Bargain* has been
-   * waiting for: a god intervenes once and a Fail becomes a Partial. The `check` trigger could not
-   * exist before this function did -- which is the same lesson the `cast` trigger taught, arriving
-   * from the other direction.
-   */
-  if (outcome === "fail" && !improvise) {
-    const held = await answerCheck(actor);
-    if (held) return { total: result, dc, result: "partial", margin, held };
-  }
-
-  return { total: result, dc, result: outcome, margin };
+  return { total: result, dc, result: outcome, margin, ...(bargain ? { held: bargain } : {}) };
 }
 
 /**
@@ -5401,11 +5548,13 @@ export async function answerCheck(actor) {
     if (!options.length) continue;
 
     const choice = await spendReaction(who, options[0]);
+    if (!choice) continue;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: who }),
       content: `<div class="cardrpg"><p><strong>${who.name}</strong> holds `
         + `${who.id === actor.id ? "their own" : `${actor.name}'s`} failure to the bargain with `
-        + `<em>${choice.slate?.name ?? "a pact"}</em>: it becomes a <strong>Partial</strong>.</p></div>`
+        + `<em>${choice.slate?.name ?? "a pact"}</em>${paidWith(choice)}: it becomes a `
+        + `<strong>Partial</strong>.</p></div>`
     });
     return { actor: who, pact: choice.slate?.name ?? "a pact" };
   }
@@ -5413,7 +5562,7 @@ export async function answerCheck(actor) {
 }
 
 /**
- * A passive score: the highest value of an approach in the WHOLE skill deck, plus 2
+ * A passive score: the highest matching value in the whole skill deck, plus 2 and Mastery
  * (skill-rules 2).
  *
  * The whole deck, not the hand -- draw pile, discard and Spent alike -- so the number does not
@@ -5598,14 +5747,21 @@ export async function drawTrapEffect() {
  * a saving throw, which is the thing it never had.
  */
 export async function springTraps(actor, point) {
-  const scene = actor?.getActiveTokens?.()[0]?.scene ?? canvas?.scene;
+  const token = actor?.getActiveTokens?.()[0];
+  const scene = token?.scene ?? canvas?.scene;
   if (!scene || !actor) return [];
-  const traps = trapsAt(scene, point ?? actor.getActiveTokens?.()[0]?.center);
+  const arrival = point ?? token?.center;
+  const traps = trapsAt(scene, arrival);
   if (!traps.length) return [];
 
   const sprung = [];
   for (const { region, ground } of traps) {
-    const hurt = Math.max(0, ground.damage ?? 0);
+    /* **`toll` and not `hurt`.**  **[RENAMED 2026-12-06]** `hurt` is the engine's one place Health
+     * goes down and is imported at the top of this file; a local of that name shadowed it here, so
+     * the call below reached a number instead. The offline suite passed -- it greps source --
+     * and the live suite threw `hurt is not a function` on two probes. A local that shadows an
+     * import is the one collision a reader cannot see from either end. */
+    const toll = Math.max(0, ground.damage ?? 0);
     const dc = CARDRPG.difficulties.normal;
     /*
      * **The trigger is not the effect, and this is the line where they part.**
@@ -5620,9 +5776,9 @@ export async function springTraps(actor, point) {
      * Through `areaTargets`, which is the game's one answer to *who is near here* and already
      * spares nobody for a Blast: a trap is not aimed, so friends in the nine squares are in them.
      */
-    const inBurst = ground.burst > 0
-      ? (areaTargets(actor, ground.burst) ?? [actor])
-      : [actor];
+    // The destination is known before Foundry finishes animating the triggering token.
+    const nearby = ground.burst > 0 ? areaTargets(actor, ground.burst, { point: arrival }) : null;
+    const inBurst = new Set([actor, ...(nearby ?? [])]);
     /*
      * **The face is turned over whatever the save did**, because the trap was what it was before
      * you jumped -- *unless the trap already says what it is.*  **[RULED 2026-12-03]**
@@ -5653,28 +5809,47 @@ export async function springTraps(actor, point) {
     const rows = [];
     for (const figure of inBurst) {
       const { approach, score } = bestPassive(figure, TRAP_RESISTS);
-      const { used } = await drawFate(figure, score, 0, { why: "a trap" });
-      /*
-       * **Through the two readers every other save goes through**, which is the whole reason they
-       * exist: `swingOf` for what the card is worth and `checkOutcome` for which of the four
-       * results that is. A third copy of either was what this change first tried to write, and the
-       * suite stopped it -- *the four results are written twice, which is why they are constants*.
-       */
-      const result = score + swingOf(used);
-      const outcome = checkOutcome(result - dc, used?.system?.special ?? "");
+      // Traps use a normal draw and the better of the two resistance scores.
+      const { used, result, outcome } = await resolveFateCheck(figure, { score, dc, why: "a trap" });
       const clear = outcome === "critical" || outcome === "success";
-      const partial = outcome === "partial";
-      const dealt = clear ? 0 : (partial ? Math.floor(hurt / 2) : hurt);
+      let partial = outcome === "partial";
 
-      if (dealt > 0) {
-        /* `was` and not `before`: a pin asks the check-and-save region of this file whether it
-         * clamps a TOTAL at nought, and it has already been tripped once by a local of that name
-         * clamping Health -- which is a different number and must be clamped. */
-        const was = figure.system.health?.value ?? 0;
-        await figure.update({ "system.health.value": Math.max(0, was - dealt) });
-        /* A trap that drops you is still a drop (core-rules 8), the same as a tick or a dose. */
-        if (was - dealt <= 0) await resolveWound(figure, { reason: DROPPED });
+      /*
+       * **A failed save may be braced, and the policy that decides is the one that already
+       * exists.**  **[BUILT 2026-12-05]**
+       *
+       * A failed **check** has been answerable since Spiritualism's pact was built -- *a god
+       * intervenes once and a Fail becomes a Partial* -- and a failed **save** was answerable by
+       * nothing, which left the whole *Interpose* and *Turn Aside* family unable to reach the one
+       * roll nobody chose to make. A Brace is the answer rather than new content, because
+       * `reactionsFor` already says what a Brace is for: *no card in your hand is dead.*
+       *
+       * **A Fail becomes a Partial**, which is the conversion the failed check already uses and the
+       * band this function already computes -- so a braced trap deals half and its face does not
+       * bite (the `!partial` gate below is what says so).
+       *
+       * A trap wounds on a drop, so Brace only fires if halving the damage keeps the figure up.
+       * The same Health floor applies when choosing the reaction and when the trap hits.
+       */
+      if (!clear && !partial && toll > 0) {
+        const saved = toll - Math.floor(toll / 2);
+        const held = chooseReaction(
+          reactionsFor(figure, "save").filter(o => o.key === "brace")
+            .map(o => ({ ...o, reduce: saved })),
+          { incoming: toll, health: figure.system.health?.value ?? 0,
+            floor: healthFloor(figure), hit: false });
+        if (held && await spendReaction(figure, held)) {
+          partial = true;
+          await ChatMessage.create({
+            speaker: ChatMessage.getSpeaker({ actor: figure }),
+            content: `<div class="cardrpg"><p><strong>${figure.name}</strong> braces against the `
+              + `trap &mdash; <em>${cardName(held.card) || "a card"}</em> spent, and a Fail becomes `
+              + `a <strong>Partial</strong>.</p></div>`
+          });
+        }
       }
+      const damage = clear ? 0 : (partial ? Math.floor(toll / 2) : toll);
+      const dealt = damage > 0 ? (await applyHarm(figure, damage)).dealt : 0;
 
       /*
        * **The face's teeth, after the damage and only on a full failure.**
@@ -5749,14 +5924,17 @@ export async function springTraps(actor, point) {
         damage: null,
         condition: ground.condition,
         intensity: ground.intensity ?? null,
-        origin: actor.getActiveTokens?.()[0]?.center ?? point ?? null,
+        origin: arrival,
         radius: ground.burst,
         until: lasts > 0 && Number.isInteger(now) ? now + lasts - 1 : null,
         by: ground.by ?? "",
         name: `${game.i18n.localize(CARDRPG.conditions[ground.condition]?.label
           ?? ground.condition)} (${ground.by || "a trap"})`
       });
-      for (const figure of inBurst) await imposeGround(figure);
+      for (const figure of inBurst) {
+        const square = figure === actor ? { ...arrival, width: 0, height: 0, parent: scene } : null;
+        await imposeGround(figure, square);
+      }
     }
 
     const stays = ground.once === false
@@ -5766,7 +5944,7 @@ export async function springTraps(actor, point) {
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> walks into `
         + `${ground.by ? `<strong>${ground.by}</strong>'s trap` : "a trap"}`
-        + `${hurt > 0 ? "" : ", and it springs"}`
+        + `${toll > 0 ? "" : ", and it springs"}`
         + `${inBurst.length > 1 ? `, and it catches <strong>${inBurst.length}</strong>` : ""}.</p>`
         /*
          * **The face, and whether it reached anybody.** Printed even when it did not, because the
@@ -5816,7 +5994,7 @@ export async function springTraps(actor, point) {
  * else cast. The provenance question `lentBy` answers for a document, answered here for a
  * condition, by the field that was already carrying it for the Graven line.
  */
-export async function resolveCondition(actor, { step, target, creatorId = null }) {
+export async function resolveCondition(actor, { step, target, creatorId = null, announce = true }) {
   const key = step.condition;
   if (!key || !target) return null;
   if (key === "unconscious") {
@@ -5833,7 +6011,7 @@ export async function resolveCondition(actor, { step, target, creatorId = null }
   // one, which keeps the one saving-throw rule covering both numbers.
   const valued = CARDRPG.conditions[key]?.valued;
   // `?? 1` keeps every existing card at 1, and Math.max(0, ...) lets a card print 0 on purpose.
-  const intensity = valued ? Math.max(0, step.intensity ?? 1) : null;
+  const intensity = valued ? Math.max(0, effectMagnitude(step, step.intensity ?? 1, target)) : null;
   // Tested against null, not for truthiness: Poisoned 0 is a value, and 0 is falsy.
   /*
    * And the bonus the step grants, carried on the instance rather than read off the config: two
@@ -5861,13 +6039,6 @@ export async function resolveCondition(actor, { step, target, creatorId = null }
     const when = step.when?.needs && step.when.dc && carries(target, step.when.needs) ? step.when : null;
     const dc = when ? when.dc : (step.dc ?? CARDRPG.difficulties.normal);
     /*
-     * **A saving throw is a check in all but name, so it swings like one.** Same doubled card,
-     * same widened band -- written through the same two constants rather than beside them, because
-     * this branch is the second copy of the four results and the two copies are exactly what would
-     * drift. (That they are two copies at all is older than this change and still true: the band
-     * lives here and in `checkOutcome`.)
-     */
-    /*
      * **And what the target is carrying reaches the save.**  **[BUILT 2026-12-01]**
      *
      * `drawFate` was handed a flat `0`, so a saving throw was the one fate draw in the game that
@@ -5882,27 +6053,35 @@ export async function resolveCondition(actor, { step, target, creatorId = null }
      * `advantageOn: ["shadow"]`, so being unseen helps you slip a snare and does nothing for
      * shrugging off a poison -- and the step already names which approach the save is made with,
      * so the narrowing costs nothing to pass.
-     *
-     * **Two booleans and they cancel**, written the way `resolveCheck` writes it rather than
-     * summed: *advantage does not stack* is the rule, so two of a thing cannot outweigh one of
-     * the other. With one source on each side there is nothing to choose between the spellings
-     * today; there will be the first time a save has three.
      */
     const carried = conditionSway(target, { approach: step.resist });
-    let up = carried.advantage;
-    let down = carried.disadvantage;
-    if (up && down) up = down = false;
-    const draw = up ? 1 : down ? -1 : 0;
-    const { used } = await drawFate(target, score, draw,
-      { why: `saving throw: ${label(key)}` });
-    const miss = used?.system.special === "miss";
-    const crit = used?.system.special === "crit";
-    /* Through `swingOf`, which is the one place the card's worth is computed. */
-    const result = score + swingOf(used);
-    const short = dc - result;
+    const draw = checkDrawMode(carried.advantage, carried.disadvantage);
+    const { used, result, outcome } = await resolveFateCheck(target, {
+      score, dc, mode: draw, why: `saving throw: ${label(key)}`
+    });
 
-    if (crit || (!miss && short <= 0)) landed = null;
-    else if (!miss && short <= -PARTIAL_FLOOR) {
+    /*
+     * **What a Partial leaves**, lifted out of the branch below because a Brace now needs the same
+     * answer. One function, so *a Fail a reaction turned into a Partial* and *a Partial* cannot
+     * come out as two different conditions.
+     */
+    /* Set by the reaction below and read by the one line this function prints, because a save
+     * answered and a save failed are one sentence and not two messages. */
+    let answered = "";
+    const lessen = () => step.lesser
+      ? {
+        key: step.lesser, duration: Math.max(1, step.lesserDuration ?? full),
+        ...(intensity !== null && CARDRPG.conditions[step.lesser]?.valued ? { value: intensity } : {})
+      }
+      : (Math.floor(full / 2)
+        ? {
+          key, duration: Math.floor(full / 2),
+          ...(intensity === null ? {} : { value: intensity })
+        }
+        : null);
+
+    if (outcome === "critical" || outcome === "success") landed = null;
+    else if (outcome === "partial") {
       /*
        * Partial: half the duration, or the lesser condition if one is printed.
        *
@@ -5918,17 +6097,50 @@ export async function resolveCondition(actor, { step, target, creatorId = null }
        * bite on a short condition, so one that landed for 0 rounds would be the dead branch this
        * field was added to kill.
        */
-      landed = step.lesser
-        ? {
-          key: step.lesser, duration: Math.max(1, step.lesserDuration ?? full),
-          ...(intensity === null ? {} : { value: intensity })
-        }
-        : (Math.floor(full / 2)
-          ? {
-            key, duration: Math.floor(full / 2),
-            ...(intensity === null ? {} : { value: intensity })
-          }
-          : null);
+      landed = lessen();
+    }
+    /*
+     * **And a full failure may be answered.**  **[BUILT 2026-12-06]**
+     *
+     * The save against something landing on you was the one roll in the game with a card reaction
+     * and no formula: `reactionsFor(target, "save")` has offered a Brace since a trap could be
+     * braced, and a trap's failure is **damage**, so everything downstream of it measured the blow
+     * and nothing measured the condition. A character could be Halted for a turn with a full hand
+     * and no way to spend any of it.
+     *
+     * **Two strengths, and they are the two kinds of answer this game already has.** A card is the
+     * generic one and buys a Partial, which is what a Brace buys everywhere else. A prepared
+     * **ward** is the specific one and stops the condition outright, which is what *immunity to a
+     * named condition* means and why it belongs on something you prepared this morning rather
+     * than on a card you happened to hold.
+     *
+     * `chooseReaction` decides, unchanged, because its doctrine is the thing that must not be
+     * written twice -- and the condition arm of `worthAnswering` is what lets it read a Halted and
+     * a Burning in the same units as a blow.
+     */
+    else if (landed) {
+      const spellOf = o => !!CARDRPG.reactions[o.key]?.spell;
+      /*
+       * **A ward that names a condition answers that one and no other**, which is what *immunity
+       * to a named condition* means and the only shape under which a cheap one is honest: a
+       * formula against fire is not a formula against everything. A ward that names none is the
+       * general answer and is priced as one.
+       *
+       * **Asked of `reactionsFor` rather than filtered after it.**  **[FIXED 2026-12-06]** The
+       * cards are handed out in there, so a ward dropped out here had already taken one -- and
+       * a caster holding a single card lost the general ward to a narrow one that could not
+       * answer. Eligibility has to be decided before the paying, not after.
+       */
+      const held = chooseReaction(
+        reactionsFor(target, "save", { against: landed.key })
+          .map(o => ({ ...o, leaves: spellOf(o) ? null : lessen() })),
+        { condition: landed });
+      if (held && await spendReaction(target, held)) {
+        landed = held.leaves ?? null;
+        answered = held.slate
+          ? `<em>${held.slate.name}</em>${paidWith(held)} was ready for it, so `
+          : `<em>${cardName(held.card) || "a card"}</em> braces it, so `;
+      }
     }
 
     const approach = game.i18n.localize(CARDRPG.approaches[step.resist]?.label ?? step.resist);
@@ -5939,65 +6151,46 @@ export async function resolveCondition(actor, { step, target, creatorId = null }
      * kept the better one is a result a table stops trusting. The cancel is printed too, because
      * *nothing happened* and *two things happened and undid each other* are different sentences. */
     const swayed = carried.labels.length
-      ? ` \u2014 ${draw > 0 ? "advantage" : down ? "disadvantage" : "advantage and disadvantage cancel"}`
+      ? ` \u2014 ${draw > 0 ? "advantage" : draw < 0 ? "disadvantage" : "advantage and disadvantage cancel"}`
         + ` (${carried.labels.join(", ")})`
       : "";
     line = `resists with ${approach} ${score}${used ? ` ${used.system.label ?? ""}` : ""} `
       + `= ${result} against ${dc}${why}${swayed}: `
+      + (answered ? `${answered}` : "")
       + (landed ? `<strong>${named(landed)}</strong>` : "<strong>nothing</strong>");
   } else {
     line = `<strong>${named(landed)}</strong>`;
   }
 
   if (landed) {
-    let conditions = [...(target.system.conditions ?? []).map(c => ({ ...c }))];
-
-    /*
-     * Water and fire cancel. Whichever arrives second ends the first and does not itself land, so
-     * this is checked BEFORE the refresh below -- one application of fire is absorbed by the water
-     * and vice versa, which is why a Wet enemy is a worse target for Scorch, not a better one.
-     *
-     * It reports through `line` rather than its own message: one resolution, one chat card, even
-     * when a saving throw was made and then came to nothing.
-     */
-    const cancels = CARDRPG.conditions[landed.key]?.cancels ?? [];
-    const hit = conditions.filter(c => cancels.includes(c.key)).map(c => label(c.key));
-    if (hit.length) {
-      conditions = conditions.filter(c => !cancels.includes(c.key));
-      line += ` &mdash; and ${hit.join(" and ")} cancel it. Neither lands.`;
+    const stored = target.system.toObject?.().conditions ?? target.system.conditions ?? [];
+    const { conditions, cancelled } = applyCondition(stored, landed, {
+      creatorId: creatorId ?? actor.id,
+      round: game.combat?.round ?? null
+    });
+    if (cancelled.length) {
+      line += ` &mdash; and ${cancelled.map(label).join(" and ")} cancel it. Neither lands.`;
       landed = null;
     } else {
-      /*
-     * A fate condition is a marker for a card in the fate deck, so applying it shuffles that card
-     * in (core-rules 6). For an NPC the deck belongs to the TYPE, which is what makes Cursed worth
-     * inversely what there are of the thing -- a Miss shared by five goblins is four fifths wasted.
-     */
-    const fateCard = CARDRPG.conditions[landed.key]?.temporaryFate;
-    if (fateCard) {
-      const went = await addFateCards(target, { special: fateCard, temporary: true });
-      const label = game.i18n.localize(CARDRPG.fateSpecials[fateCard].label);
-      line += went
-        ? ` &mdash; a temporary ${label} joins the fate deck`
-        : " &mdash; but there is no fate deck to shuffle it into";
-    }
-
-      /*
-       * A second application refreshes rather than stacks, and that rule is `refreshCondition`
-       * now: it had been written out here and again for a zone, with a comment in each saying it
-       * must not drift between the two, and an aura was going to be the third.
-       *
-       * **What this call gains is the bonus.** The copy here dropped it on a refresh, so a
-       * condition re-applied by a second source kept the first source's gift -- invisible because
-       * the only step in the game that carries a bonus onto a timed condition is *The Hundred
-       * Names*, and it is `targets: "self"`.
-       */
-      refreshCondition(conditions, landed,
-        { creatorId: creatorId ?? actor.id, round: game.combat?.round ?? null });
+      /* A direct Fate condition shuffles a temporary card into the target's deck (core-rules 6). */
+      const fateCard = CARDRPG.conditions[landed.key]?.temporaryFate;
+      if (fateCard) {
+        const went = await addFateCards(target, { special: fateCard, temporary: true });
+        const label = game.i18n.localize(CARDRPG.fateSpecials[fateCard].label);
+        line += went
+          ? ` &mdash; a temporary ${label} joins the fate deck`
+          : " &mdash; but there is no fate deck to shuffle it into";
+      }
     }
     await target.update({ "system.conditions": conditions });
+    if (step.ground?.shape && cancelled.includes(step.ground.onCancel)) {
+      const { region, named } = await layStepGround(actor, step, { at: target });
+      line += region ? ` Their square provides <strong>${named}</strong> until the caster’s next turn.`
+        : ` Place <strong>${named}</strong> in their square until the caster’s next turn.`;
+    }
   }
 
-  await ChatMessage.create({
+  if (announce) await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${target.name}</strong> ${line}</p></div>`
   });

@@ -40,6 +40,22 @@ export const FAITH_SIGNATURES = [
      */
     needs: [],
     reaction: "mend",
+    /*
+     * **First of the five, because the trigger only ever fires on a drop.**
+     * **[RE-SCORED 2026-12-06]**
+     *
+     * This sat LAST at 60 under *narrower gate first*, which is the right rule for the two wards
+     * that answer a Cast and the wrong one here. `redirectHit` asks `worthAnswering` for
+     * `"stops the drop"` by name, so the only moment any `mend` is offered is the moment an ally
+     * is about to be dropped -- and at that moment a heal is the only thing on the list that
+     * addresses the event. Narrowness was ordering the five by how rarely they would fire, when
+     * what the gate selects for is whether they answer at all.
+     *
+     * The generalised branch is what exposed it: once each spell ran its own step instead of
+     * adding `param` to Health, it became readable that four of the five do something other than
+     * keep the body up.
+     */
+    reactionPriority: 64,  /* heal 3 at any range through cover: the only answer to a drop */
     description: "<p>Reaction: heal an ally 3, at any range, ignoring cover. The spirit drifts "
       + "through all the air, so distance is not a question for it.</p>",
     effect: {
@@ -432,11 +448,25 @@ export const FAITH_POOL = [
     /* Was *a floor under an ally's Health*, which is the same mechanism as *Nothing Left to
      * Take*'s floor under your own wearing a second name -- and two names for one job is how a
      * queue comes to be ordered by what got written down first. [2026-11-22] */
-    needs: ["a floor under a figure's Health"],
+    /*
+     * **Built, and the mechanism is a condition.**  **[BUILT 2026-12-06]**
+     *
+     * The gap was *a floor under a figure's Health*, and what it needed first was a single place
+     * where Health goes down: six sites wrote the subtraction by hand, so a floor added to three
+     * of them would have been true against a sword and false against a fire. `hurt` is that place
+     * now and `floorsHealth` is the flag it reads.
+     *
+     * **Steadfast rather than an aura**, because the game already has one way to hold a timed
+     * effect that ticks, shows on the sheet and can be dispelled. The card says *allies adjacent
+     * to you*, so adjacency is read where the card reads it -- at the cast, through
+     * `adjacentAllies` -- and the clock takes it from there. Walk away afterwards and you keep it
+     * until your next turn, which is what *until your next turn* says.
+     */
+    needs: [],
     cost: { health: 2 },
     description: "<p>Allies adjacent to you cannot be reduced below 1 Health until your next "
       + "turn. His miracles are paid in yours.</p>",
-    effect: { range: 1, targets: "adjacentAllies",
+    effect: { range: 1, targets: "adjacentAllies", condition: "steadfast", duration: 1,
     text: "adjacent allies cannot be reduced below 1 Health" }
   },
   {
@@ -555,6 +585,11 @@ export const FAITH_POOL = [
   {
     name: "Bear It for Them", strength: 2, pool: "faith", source: "The Eternal Spirit",
     reaction: "mend",
+    /* Fourth: the same job as *Shake It Off* -- a condition off the ally -- at a worse price, and
+     * with no mechanism for moving one between figures. Below the spell that can actually shed it
+     * for that reason, and above *The Turning Tide* because what it promises is at least aimed at
+     * the ally rather than at the caster's own luck. */
+    reactionPriority: 61,  /* also conditions, and it moves them onto you -- a price of its own */
     needs: ["a condition moved from one figure to another"],
     description: "<p>Whatever is on them is on you instead, at its full duration. The Spirit's "
       + "priests are the only ones who can do this and the only ones who would.</p>",
@@ -605,11 +640,28 @@ export const FAITH_POOL = [
   {
     name: "The Turning Tide", strength: 2, pool: "faith", source: "Sessyfyn",
     reaction: "mend",
-    needs: ["a reaction trigger on an ally's turn"],
+    /*
+     * **Last of the five, and the Cursed is out of the effect.**  **[FIXED 2026-12-06]**
+     *
+     * The comment here used to read *answers by cursing the other side*, which is not what the
+     * card says: the ally redraws and keeps the second, and **the Miss is the caster's**. The
+     * price was written into `effect.condition`, where it was the one field the engine reads as
+     * *what this puts on the target* -- `resolveCondition` is handed the spell's target at all
+     * four call sites, so both the cast path (tray.mjs) and the mend branch were putting Cursed
+     * on the ally being saved. A price in the effect slot is a price charged to the wrong person.
+     *
+     * So it comes out, and the gap is named instead. `cost` holds health, taint, strain and skill
+     * cards; a condition charged on the caster is the fifth currency and has no field, which is
+     * also why nothing complained.
+     */
+    reactionPriority: 60,  /* nothing of it reaches the engine yet, so it goes behind the four */
+    needs: ["a reaction trigger on an ally's turn",
+      "a fate redraw an ally must keep the second of",
+      "a condition charged as a price on the caster"],
     description: "<p>The sea is not fair. They draw again and must keep the second card, and a "
       + "Miss joins your own deck for having asked.</p>",
     effect: {
-      range: 3, condition: "cursed",
+      range: 3,
       timing: "reaction", targets: "oneAlly",
       text: "an ally redraws a fate card and keeps the second. The Cursed is yours"
     }
@@ -821,7 +873,27 @@ export const FAITH_POOL = [
   {
     name: "The Close Work", strength: 2, pool: "faith", source: "The Grey",
     reaction: "deflect",
-    needs: ["an enemy that attacks its own side"],
+    reactionPriority: 80,  /* the only answer to a Strike, so nothing competes with it */
+    /*
+     * **Built, and it had gone on saying it was not.**  **[FIXED 2026-12-06]**
+     *
+     * This read `needs: ["an enemy that attacks its own side"]` while `deflectHit` -- the function
+     * whose whole doc comment is *the blow moved onto one of the attacker's own, which is The
+     * Grey's whole register* -- has been wired into the resolver since the deflect key was added.
+     * The card was the reason that key exists.
+     *
+     * The gap string survived because it is **shared with three cards that do still want it**:
+     * *The Borrowed Face*, *Everyone Wears His Face* and *The Crowded Room* all ask for a
+     * **round** of it -- every attack an enemy makes lands on its own side, for a turn, chosen by
+     * a rule or by a fate draw. That is a state on a creature's targeting. This is one blow moved
+     * on a reaction, and the two are not the same work: building the second did not build the
+     * first, so the gap stayed open and this card stayed on it.
+     *
+     * The queue counted four pieces of content waiting on one mechanism and three were the truth.
+     * A shared gap string is right whenever the work really is shared and is the easiest way for a
+     * finished card to keep asking -- so the rot check now owns this one (test/validate.mjs).
+     */
+    needs: [],
     description: "<p>You move his arm. The man behind him takes it, and neither of them "
       + "understands what happened.</p>",
     effect: { timing: "reaction", text: "adjacent: an enemy's Strike hits the nearest other enemy instead" }

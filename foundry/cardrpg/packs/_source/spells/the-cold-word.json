@@ -1,0 +1,26 @@
+{
+  "_id": "ePnnvAsZE44xzJY6",
+  "_key": "!items!ePnnvAsZE44xzJY6",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Cold Word",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/the-cold-word.webp",
+  "system": {
+    "strength": 1,
+    "source": "Ward Magic",
+    "reaction": "endure",
+    "reactionPriority": 51,
+    "wardsCondition": "burning",
+    "description": "<p>Reaction: fire does not take. One word said flatly while it is still deciding, and whatever was about to catch does not.</p>",
+    "effect": {
+      "timing": "reaction",
+      "text": "a Burning that would land on you does not"
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

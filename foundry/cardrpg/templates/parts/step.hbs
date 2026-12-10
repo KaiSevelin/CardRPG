@@ -39,6 +39,11 @@
           pull or a throw, and they are one mechanic, so the sign is the only difference. --}}
     <label>Shove <input type="number" name="{{path}}.shove" value="{{step.shove}}"
                         data-tooltip="Squares in a straight line. Positive pushes away from you, negative pulls toward you. It stops at a wall or another figure."></label>
+    <label>No damage <input type="checkbox" name="{{path}}.noDamage" {{#if step.noDamage}}checked{{/if}}></label>
+    <label>Damage from conditions
+      <input type="checkbox" name="{{path}}.damageFromConditions" {{#if step.damageFromConditions}}checked{{/if}}
+             data-tooltip="Base damage equals the number of active conditions on a single target.">
+    </label>
     <label>Area kind
       <select name="{{path}}.areaKind">
         <option value="" {{#if (crEq step.areaKind "")}}selected{{/if}}>&mdash;</option>
@@ -128,6 +133,12 @@
     </label>
     <label>Damage a turn <input type="number" name="{{path}}.ground.damage"
                                 value="{{step.ground.damage}}" min="0"></label>
+    <label>Place at target only when this condition is cancelled
+      <select name="{{path}}.ground.onCancel">
+        <option value="">&mdash; place normally</option>
+        {{selectOptions config.conditions selected=step.ground.onCancel labelAttr="label" localize=true}}
+      </select>
+    </label>
     {{!-- Whether a trap on this ground springs once. Ticked is the usual trap; unticked is
           *Spoil the Ground*, which says a square "stays" a trap. --}}
     <label data-tooltip="Ticked: the square clears after the first figure sets it off. Unticked: it stays a trap.">
@@ -288,14 +299,11 @@
   </div>
 
   <div class="cr-step__row">
-    {{!-- The combo clause. An opening never GATES a half; it only sharpens one, which is why
-          there is no "only against" box here and never will be. --}}
-    <label>Vs opening
+    {{!-- The combo clause changes the payoff against a target carrying the condition. --}}
+    <label>Vs condition
       <select name="{{path}}.when.needs">
         <option value="">&mdash; no combo</option>
-        {{#each config.openings}}
-          <option value="{{this}}" {{#if (crEq this ../step.when.needs)}}selected{{/if}}>{{this}}</option>
-        {{/each}}
+        {{selectOptions config.conditions selected=step.when.needs labelAttr="label" localize=true}}
       </select>
     </label>
     <label>Extra mod <input type="number" name="{{path}}.when.mod" value="{{step.when.mod}}"></label>
@@ -304,6 +312,33 @@
       Advantage
     </label>
     <label>Harder DC <input type="number" name="{{path}}.when.dc" value="{{step.when.dc}}" min="0"></label>
+    <label>Adjacent ally's Move on hit
+      <input type="number" name="{{path}}.when.allyMove" value="{{step.when.allyMove}}" min="1">
+    </label>
+    <label>
+      <input type="checkbox" name="{{path}}.when.remove" {{#if step.when.remove}}checked{{/if}}>
+      End timed condition on hit
+    </label>
+    <label>Double intensity or shove against
+      <select name="{{path}}.doubleWhen">
+        <option value="">&mdash; none</option>
+        {{selectOptions config.conditions selected=step.doubleWhen labelAttr="label" localize=true}}
+      </select>
+    </label>
+  </div>
+
+  <div class="cr-step__row">
+    <label>Move through one enemy with
+      <select name="{{path}}.passThrough">
+        <option value="">&mdash; none</option>
+        {{selectOptions config.conditions selected=step.passThrough labelAttr="label" localize=true}}
+      </select>
+    </label>
+    <label>Secondary Strike requires any of these target conditions
+      <select name="{{path}}.requiresTarget" multiple size="3">
+        {{selectOptions config.conditions selected=step.requiresTarget labelAttr="label" localize=true}}
+      </select>
+    </label>
   </div>
 
   <div class="cr-step__row cr-step__row--wide">

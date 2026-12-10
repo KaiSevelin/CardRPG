@@ -1,0 +1,20 @@
+{
+  "_id": "aJit1n4P0rabMbMu",
+  "_key": "!items!aJit1n4P0rabMbMu",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Sharp Ears",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/sharp-ears.webp",
+  "system": {
+    "group": "body",
+    "bonus": {
+      "approach": "wits",
+      "value": 1
+    },
+    "text": "+1 on Wits checks. You heard it through a door, and you were not listening."
+  }
+}

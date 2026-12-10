@@ -12,9 +12,10 @@ an old rule alive so the cost of a change stays measurable.
 
 Usage:
     python sim/combat_sim.py                 # run all scenarios
-    python sim/combat_sim.py --only ACD      # selected scenarios, by leading letter
+    python sim/combat_sim.py --only A,C,BI   # selected scenarios by ID
     python sim/combat_sim.py --log 1         # print one narrated fight
     python sim/combat_sim.py --fights 5000   # more fights per scenario
+    python sim/combat_sim.py --legacy-starter-costs  # omit printed costs as earlier runs did
 """
 import argparse
 import collections
@@ -22,16 +23,28 @@ import math
 import random
 import statistics
 from dataclasses import dataclass, field, replace
+from typing import Optional
+
+if __package__:
+    from .content_baseline import BASELINE, action_card, card_costs
+else:
+    from content_baseline import BASELINE, action_card, card_costs
 
 GRID_W, GRID_H = 10, 8
 ESCAPE_DIST = 5      # a fleeing NPC leaves the fight at the map edge, once this far from the hero
+DEFAULTS = BASELINE['defaults']
 
 # ---------------------------------------------------------------- fate deck
-FATE = ['MISS', -2] + [-1] * 4 + [0] * 8 + [1] * 4 + [2, 'CRIT']
+FATE = [card['special'].upper() if card.get('special') else card['value']
+        for card in BASELINE['fate']['cards']]
+FATE_SPECIALS = {key.upper(): rule for key, rule in BASELINE['fate']['specials'].items()}
+FATE_RANKS = {key: rule['rank'] for key, rule in FATE_SPECIALS.items()}
+FATE_RESHUFFLES = {key for key, rule in FATE_SPECIALS.items() if rule['reshuffles']}
+MISS_RESHUFFLES = 'MISS' in FATE_RESHUFFLES
 
 
 def rank(c):
-    return {'MISS': -99, 'CRIT': 99}.get(c, c)
+    return FATE_RANKS.get(c, c)
 
 
 def fate_apply(value, card):
@@ -39,6 +52,8 @@ def fate_apply(value, card):
         return 0
     if card == 'CRIT':
         return value * 2
+    if card == 'WILD':
+        return max(0, value)  # the solo model uses the plain result and leaves the surge to Foundry
     return max(0, value + card)
 
 
@@ -66,15 +81,35 @@ FATE_EVEN = tuple(FATE_DIST[0].items())
 
 
 class FateDeck:
-    def __init__(self, rng, hexes=0):
+    def __init__(self, rng, hexes=0, swap_miss=0, swap_worst=0, reshuffle_on_miss=MISS_RESHUFFLES):
         self.rng = rng
         # A Hex is a permanent MISS shuffled in, and permanent means it survives the reshuffle --
         # a Miss reshuffles the deck when it is drawn (core-rules 6), so it comes straight back.
         self.hexes = hexes
+        # **The other direction**: core-rules 6's "later idea: some features or level-ups replace
+        # weak fate cards with better ones." A swapped Miss leaves the deck at twenty with one more
+        # plain 0 in it, because a replacement is not a deletion -- deleting it would change the
+        # 2/k readout by changing k as well.
+        self.swap_miss = swap_miss
+        # And the deck's other weak card. The -2 is the one to compare the Miss against, because
+        # it is weak WITHOUT being a stopper: swapping it changes what a draw is worth and leaves
+        # the reshuffle cadence exactly where it was.
+        self.swap_worst = swap_worst
+        # core-rules 6 as written. False keeps the Miss and takes away its reshuffle, which is the
+        # only way to ask how much of the Miss's cost is the CARD and how much is the rule that
+        # puts it straight back in the deck.
+        self.reshuffle_on_miss = reshuffle_on_miss
         self.reshuffle()
 
     def reshuffle(self):
-        self.cards = FATE[:] + ['MISS'] * self.hexes
+        cards = FATE[:]
+        for _ in range(self.swap_miss):
+            cards.remove('MISS')
+            cards.append(0)
+        for _ in range(self.swap_worst):
+            cards.remove(-2)
+            cards.append(0)
+        self.cards = cards + ['MISS'] * self.hexes
         self.rng.shuffle(self.cards)
 
     def _one(self):
@@ -86,7 +121,7 @@ class FateDeck:
         """mode: +1 advantage, -1 disadvantage, 0 normal."""
         picks = [self._one()] if mode == 0 else [self._one(), self._one()]
         card = picks[0] if mode == 0 else (max(picks, key=rank) if mode > 0 else min(picks, key=rank))
-        if any(p in ('MISS', 'CRIT') for p in picks):
+        if any(self.reshuffle_on_miss if p == 'MISS' else p in FATE_RESHUFFLES for p in picks):
             self.reshuffle()
         return card
 
@@ -97,44 +132,27 @@ class FateDeck:
 # A strike op is ('strike', mod) or ('strike', mod, ignores) -- the third element is armour the
 # STEP goes through, which is a different thing from armour the weapon goes through.
 #
-# **[FOUND IN CODE 2026-11-08] Heavy Swing has printed `ignores: 2` since the starter deck was
-# written, the engine reads it off the step, and this file only ever read `ignores` off the WEAPON
-# profile.** So the Warrior's one answer to an armoured enemy was switched off in every
-# measurement this project has made -- including the ones against the `guard` and `plated` foes,
-# which exist for no other purpose than to be armoured. The same shape as the DEAD set and as
-# `bonus.approach`: a field the engine reads and the simulator does not, so the numbers are of a
-# slightly different game.
-# A card's worth to the AI is NOT stored here -- it is computed from its ops against the
-# current board (see Game.card_value). A static table cannot express that Advance is junk
-# against three adjacent spears and essential against two kiting archers.
-WARRIOR_CARDS = {
-    'Strike':      ([('strike', 0)], [('move', 1)], 'parry', 3),
-    'Heavy Swing': ([('strike', 1, 2)], [('move', 1)], None, 2),
-    'Lunge':       ([('move', 2), ('strike', 0)], [('move', 1)], None, 1),
-    'Shield Up':   ([('defend',)], [('move', 1)], 'block', 2),
-    'Advance':     ([('move', 3)], [('move', 2)], 'sidestep', 2),
-    'Draw Steel':  ([('strike', 0)], [('ready',)], None, 2),
-    'Quick Hands': ([('use',)], [('ready',)], 'use', 1),
-    'Second Wind': ([('heal', 2)], [('use',)], None, 1),
-    'Taunt':       ([('taunt',)], [('move', 1)], None, 1),
-    'Weapon Swap': ([('ready',)], [('strike', 0)], None, 1),
-}
+WARRIOR_DEFS = BASELINE['chassis']['Warrior']
+WARRIOR_CARDS = {card['name']: action_card(card) for card in WARRIOR_DEFS}
+WARRIOR_COSTS = {card['name']: card_costs(card) for card in WARRIOR_DEFS}
+WARRIOR_SPENT = {name: spent for name, (spent, _) in WARRIOR_COSTS.items() if spent}
+WARRIOR_STRAIN = {name: strain for name, (_, strain) in WARRIOR_COSTS.items() if strain}
 
-# **The critical deck, as a distribution** (core-rules 5). Twelve cards, seven faces, reshuffled
-# on empty, which is close enough to independent draws at one crit in twenty attacks.
-#
-# `doubles` is whether the damage is still doubled; `rider` is what it leaves behind. One table
-# read by BOTH sides, because one deck is the rule -- the hero's crits draw from it too, and for a
-# long time this file only ever drew it for the goblins.
-CRIT_DECK = (
-    (4, True,  None),          # Through and Through
-    (2, False, 'exposed'),     # Find the Gap
-    (2, False, 'offBalance'),  # Off the Feet
-    (1, False, None),          # Driven Down -- Halted, and the lost turn is NOT modelled
-    (1, False, 'corrode'),     # Stove In
-    (1, False, 'blunt'),       # Turn the Edge
-    (1, False, 'both'),        # Both -- the two this file can see
-)
+
+def _crit_rider(face):
+    if face.get('draws'):
+        return 'both'  # keep the model's fixed replacement for a draw of two further faces
+    effect = face.get('effect') or {}
+    rider = effect.get('condition') or effect.get('verb')
+    if rider in ('exposed', 'offBalance', 'corrode', 'blunt'):
+        return rider  # the Lost Turn from Halted is outside this model
+    return None
+
+
+# Both combatants sample the authored Critical deck weights independently. The combat model
+# approximates the riders and leaves the persistence of the actual deck to Foundry.
+CRIT_DECK = tuple((face['copies'], bool(face.get('doubles')), _crit_rider(face))
+                  for face in BASELINE['criticals'])
 CRIT_CARDS = sum(n for n, _, _ in CRIT_DECK)
 
 
@@ -284,6 +302,38 @@ SPELLS = {
                                area=2, aimed=True),
 }
 
+# ---------------------------------------------------------------- reaction formulas
+# **The nine reaction spells, and the one of them a solo fight against goblins can resolve.**
+#
+# A reaction spell is prepared, answers somebody else's action, and is paid for with **one upright
+# card out of your hand plus a point of stamina** (core-rules 3, 2026-12-05). That price is the
+# thing this table exists to measure: nothing in the rules derives it, and it is the first price in
+# the game charged in cards for something that is not a card.
+#
+# What cannot be measured here, and why -- this is the whole list, so a scenario cannot quietly
+# imply otherwise:
+#
+#   | formula | trigger | why not here |
+#   |---|---|---|
+#   | Breath of the Spirit | mend | heals an ALLY; this file is one hero |
+#   | Bear It for Them | mend | an ally's condition onto you; no ally |
+#   | Turn Aside | mend | doubles an ally's Block; no ally |
+#   | The Turning Tide | mend | an ally redraws fate; no ally |
+#   | Shake It Off | mend | sheds an ally's condition; no ally |
+#   | Unmake | cast | answers an enemy CAST; goblins do not cast |
+#   | The Mirror | cast | the same, one gate wider |
+#   | Hold to the Bargain | check | answers a failed CHECK; a fight makes none |
+#   | **The Close Work** | **deflect** | **an enemy's Strike hits the nearest other enemy** |
+#
+# So eight of the nine need a party or an enemy caster, and the ninth is measurable exactly as
+# written. It is also the **strongest kind** -- a deflect moves the whole blow onto the other side,
+# where a mend answers one afterwards -- so what it says about the price is an **upper bound**: if
+# a card and a point of stamina is too cheap for this one, it is too cheap for all nine; if it is
+# about right for this one, the other eight are being charged for less.
+WARDS = {
+    'The Close Work': dict(name='The Close Work', strength=2, deflect=True, melee_only=True),
+}
+
 
 # ---------------------------------------------------------------- armour
 # rules/equipment.md 1.2: the ladder runs 1 to 4 and buys the difference with KILOGRAMS rather
@@ -300,7 +350,7 @@ ARMOUR = {
 
 # core-rules 4: the limit is 40 kg, over it you are Burdened (Slowed), over half again
 # Overloaded (Burdened, and 2 random cards are Spent).
-CARRY_LIMIT = 40
+CARRY_LIMIT = DEFAULTS['carryLimit']
 # The cards in your hand that cannot be played at all (core-rules 8). 'Wound' was compared by
 # name in six places in this file, which is the same defect the engine had on the JavaScript side
 # and was fixed there on 2026-11-08: a second dead card added to one of the six and not the others
@@ -309,7 +359,7 @@ CARRY_LIMIT = 40
 DEAD = {'Wound', 'Compulsion'}
 
 # core-rules 8: a single hit of this much past armor leaves a Wound.
-WOUND_AT = 5
+WOUND_AT = DEFAULTS['woundAt']
 
 
 # ---------------------------------------------------------------- foes
@@ -368,37 +418,36 @@ def foe_armour(gd):
 
 
 # ---------------------------------------------------------------- conditions
-# A mirror of CARDRPG.conditions in the system (module/config.mjs), carrying only the flags the
-# simulator can act on. Keeping it a table rather than a pile of ifs is the same decision the
-# engine made, and for the same reason: a new condition is a row, not a code path.
-#
-# shakeable = not an opening and has a duration to spend (core-rules 7).
-CONDITIONS = {
-    'dazed':    dict(blocks_secondary=True),
-    'slowed':   dict(halves_move=True),
-    'burning':  dict(valued=True, damage=True, cancels=('wet', 'frozen')),
-    'poisoned': dict(valued=True, damage=True, blocks_secondary=True),
-    'frozen':   dict(valued=True, reduces_move=True, cancels=('burning',)),
-    # Exposed: armour counts **0** while it lasts (core-rules 7). The condition route to defeating
-    # armour, against the flag route -- visible, shakeable, and paid for over two turns, where a
-    # flag on a step is none of those.
-    #
-    # Zeroing is what makes it proportional: worth 4 against Plate and 1 against Leather, where a
-    # flat -2 was worth most to whoever had least to lose. It is also the only shape under which
-    # Exposed beats doubling a Critical, since doubling adds the printed damage and Exposed adds
-    # the armour -- so Exposed wins exactly when armour > printed damage.
-    'exposed':  dict(zeroes_armour=True),
-    'prone':    dict(enemy_melee_advantage=True, reduces_move=True),
-    'grappled': dict(blocks_move=True),
-    # Off Balance: an opening, AND **Block counts 0**. One entry, because this dict had two
-    # 'offBalance' keys for a while and Python keeps the last -- so the Block half was silently
-    # dropped and every figure measured with it understated the critical deck by two cards in ten.
-    'offBalance': dict(opening=True, zeroes_block=True),
-    'wet':      dict(opening=True, cancels=('burning',)),
-    'marked':   dict(opening=True),
-    'blessed':  dict(no_duration=True, liftable=True, fate='CRIT'),
-    'cursed':   dict(no_duration=True, liftable=True, fate='MISS'),
+# Only these conditions have simulator behavior. The keys below translate the rules the model
+# reads, leaving other Foundry flags available in the export for callers that support them.
+_MODELED_CONDITIONS = ('dazed', 'slowed', 'burning', 'poisoned', 'frozen', 'exposed', 'prone',
+                       'grappled', 'offBalance', 'wet', 'marked', 'blessed', 'cursed')
+_CONDITION_FIELDS = {
+    'blocksSecondary': 'blocks_secondary', 'halvesMove': 'halves_move', 'valued': 'valued',
+    'damagePerTurn': 'damage', 'reducesMove': 'reduces_move', 'zeroesArmour': 'zeroes_armour',
+    'zeroesBlock': 'zeroes_block', 'opening': 'opening', 'noDuration': 'no_duration',
+    'liftable': 'liftable',
 }
+
+
+def _condition_flags(key):
+    authored = BASELINE['conditions'][key]
+    flags = {local: authored[remote] for remote, local in _CONDITION_FIELDS.items()
+             if remote in authored}
+    if 'cancels' in authored:
+        flags['cancels'] = tuple(authored['cancels'])
+    if BASELINE['moveIcon'] in authored.get('blocks', ()):
+        flags['blocks_move'] = True
+    if authored.get('temporaryFate'):
+        flags['fate'] = authored['temporaryFate'].upper()
+    if key == 'prone':
+        # Approximate standing up as a movement reduction. Melee advantage is handled in the
+        # Foundry resolver instead of its condition table.
+        flags.update(enemy_melee_advantage=True, reduces_move=True)
+    return flags
+
+
+CONDITIONS = {key: _condition_flags(key) for key in _MODELED_CONDITIONS}
 
 def shakeable(key):
     c = CONDITIONS[key]
@@ -407,10 +456,11 @@ def shakeable(key):
 
 # Catch Breath recovers exactly this many, all or nothing: the Exhausted threshold, so a
 # breath buys one turn that is not Exhausted and no more (core-rules 8).
-BREATH_RECOVERY = 2
+BREATH_RECOVERY = DEFAULTS['breathRecovery']
 # What Overloaded takes off your stamina (core-rules 4, 8). Two, which is what it used to take off
 # the deck -- the number is unchanged, the currency is not.
-OVERLOADED_STAMINA = 2
+OVERLOADED_STAMINA = DEFAULTS['overloadedStamina']
+BRACE = DEFAULTS['brace']
 
 # **What a point of the hero's own Health costs them**, hurt and whole. Two things spend it: a
 # formula with a printed Health price, and a Blast that catches the caster (core-rules 11).
@@ -457,13 +507,13 @@ def cond_pain(key, value, turns):
 @dataclass
 class Config:
     name: str = 'baseline'
-    hp: int = 12
+    hp: int = DEFAULTS['startingHealth']
     armor: int = 1
     strike_base: int = 3          # Longsword
     strong: bool = True           # Strong feature: +1 Strike with Heavy items
     shield_def: int = 2           # Wooden Shield
     potions: int = 1
-    hand_size: int = 5
+    hand_size: int = DEFAULTS['handSize']
     goblins: tuple = ('spear', 'spear', 'spear')
     goblin_hp: int = 5
     goblin_dmg: int = 3           # Goblin Spear / Goblin Shortbow Strike value (draft 0.2)
@@ -496,6 +546,18 @@ class Config:
     # Hex: extra permanent MISS cards in the hero's fate deck. Not a new card -- a Miss already is
     # one, and Shadow Magic buys the same mechanism willingly, one permanent Wild per formula.
     hex: int = 0
+    # **What replacing a weak fate card is worth** (core-rules 6's recorded "later idea", and the
+    # first per-character luck this project has measured). `fate_swap_miss` takes the Miss out of
+    # the HERO's deck and puts a plain 0 in its place; the goblins' deck is untouched, because a
+    # swap is a thing a character owns.
+    fate_swap_miss: int = 0
+    # The -2 replaced the same way. It is the control for the Miss: equally a weak card, and not a
+    # stopper, so whatever it is worth is worth it WITHOUT any help from the reshuffle.
+    fate_swap_worst: int = 0
+    # core-rules 6 as written is True. False is not a proposal -- it is the isolate: keeping the
+    # Miss and removing its reshuffle separates what the card costs from what the rule that deals
+    # it again costs.
+    fate_reshuffle_on_miss: bool = MISS_RESHUFFLES
     # --- permanent injuries (core-rules 8). Four of the fourteen are measurable here. ---
     # Bad Leg: every Move value you play is -1. A slate, not a card, so it never dilutes anything
     # -- which makes it the clean test of what tempo alone is worth.
@@ -561,6 +623,16 @@ class Config:
     # The formulas PREPARED, in order, as records of the shape SPELLS holds. Preparation happens
     # between fights (core-rules 4) so this is a loadout and never a decision inside the fight.
     spells: tuple = ()
+    # --- reaction formulas (core-rules 3) ---
+    # Names out of WARDS, prepared the same way `spells` are and spent the same way: a cast drains
+    # the slate until a long rest, so each of these fires **once a fight** at most.
+    wards: tuple = ()
+    # **What a reaction cast costs, which is the number being measured.** 1 and 1 is the rule as
+    # written: an upright card out of the hand and a point of stamina. 0 and 0 is the isolate --
+    # the same formula, free -- and the gap between them is what the price is worth. Nothing in the
+    # rules derives either figure, which is why both are dials rather than constants.
+    ward_card: int = 1
+    ward_stamina: int = 1
     # **What a preparation is worth NOT spending**, per point of strength. The first of the spell
     # engine's two invented numbers -- `BLOOD_HURT`/`BLOOD_WHOLE` is the other -- and it has to
     # exist: a cast that burns a strength-3 formula to do what the wand would have done is a waste,
@@ -571,12 +643,13 @@ class Config:
     # **Strain N** (core-rules 8): *printed on a half, and paid as part of playing it -- discard N
     # other cards from your hand. If you can't pay it in full, you can't play the half.* Shaped
     # like `spent_cards` and not the same thing: Spent takes the card you played out of the fight,
-    # Strain takes OTHERS out of this round. `{name: {'P': 1}}`.
+    # Strain takes OTHERS out of this round. `{name: {'P': 1}}`. None uses the printed starter
+    # costs if the deck is omitted. A supplied map is the experiment's whole Strain table.
     #
     # It exists because the caster deck's *The Long Word* is the game's first Strain card, and
     # without this its +2 was free -- the second place the first measurement of that chassis
     # flattered it, after the Blast that did not catch the caster.
-    strain_cards: dict = field(default_factory=dict)
+    strain_cards: Optional[dict] = None
     # **Armour against a Blast of your own** -- the reading before 2026-11-27, kept so the cost of
     # the ruling stays measurable, which is what every `draft 0.1 ...` scenario in this file is for.
     # False is the rule: *you set it off and you are inside it rather than facing it.* True puts the
@@ -697,7 +770,7 @@ class Config:
     # 2026-11-01's variant capped cards DRAWN and brought only min(stamina, collection), so that
     # document's section 2 table is not reproducible from this code. Deliberate: one dial for one
     # concept beats two stamina rules living in one simulator.
-    stamina: int = 14
+    stamina: int = DEFAULTS['stamina']
     # Which reading of the wall. True: at 0 you play nothing and react with nothing until a
     # breath. False: only the draw pile is gone, so the hand in front of you still plays out and
     # a big hand is worth a second helping of stamina. See scratchpad note of 2026-11-12.
@@ -712,7 +785,9 @@ class Config:
     # Berserker's *Red Mist* -- and without this they were the only cards in the game whose price
     # was free. The AI still plays them as soon as they are worth a half, which if anything spends
     # them sooner than a player would.
-    spent_cards: object = None
+    spent_cards: Optional[dict] = None
+    # Earlier default Warrior runs omitted printed costs. A custom deck still uses its own maps.
+    legacy_starter_costs: bool = False
     # ---- Signatures that are FEATURES rather than cards, for careers_sim.py.
     #
     # Three of the six are expressible here; the other three are not, and saying which is which is
@@ -1342,6 +1417,11 @@ class Game:
     def __init__(self, cfg, rng, verbose=False):
         self.cfg, self.rng, self.verbose = cfg, rng, verbose
         self.cards = dict(cfg.deck) if cfg.deck else dict(WARRIOR_CARDS)
+        printed_costs = not cfg.deck and not cfg.legacy_starter_costs
+        self.strain_cards = dict(cfg.strain_cards if cfg.strain_cards is not None else (
+            WARRIOR_STRAIN if printed_costs else {}))
+        self.spent_cards = dict(cfg.spent_cards if cfg.spent_cards is not None else (
+            WARRIOR_SPENT if printed_costs else {}))
         if not cfg.double_strike:
             p, s, r, n = self.cards['Weapon Swap']
             self.cards['Weapon Swap'] = (p, [('move', 1)], r, n)
@@ -1369,7 +1449,10 @@ class Game:
                       # The slots as they stand at the bell. A long rest is what refills them
                       # (core-rules 4), and a fight is shorter than a night, so nothing here ever
                       # puts one back: what you prepared is what you have.
-                      prepared=[dict(spell=sp, spent=False) for sp in cfg.spells])
+                      prepared=[dict(spell=sp, spent=False) for sp in cfg.spells],
+                      # Beside `prepared` and not inside it: a ward is never cast on your own turn,
+                      # so the turn planner must not see one among the things it could play.
+                      warded=[dict(ward=WARDS[n], spent=False) for n in cfg.wards])
         n = len(cfg.goblins)
         ys = [round(1 + i * (GRID_H - 3) / max(1, n - 1)) for i in range(n)] if n > 1 else [4]
         # **`conds` on a goblin, which it did not have.** One list per figure and one set of
@@ -1424,7 +1507,10 @@ class Game:
             else:
                 for _ in range(min(2, len(deck))):
                     self.w['spent'].append(deck.pop(rng.randrange(len(deck))))
-        self.fate_w, self.fate_g = FateDeck(rng, cfg.hex), FateDeck(rng)
+        self.fate_w = FateDeck(rng, cfg.hex, swap_miss=cfg.fate_swap_miss,
+                               swap_worst=cfg.fate_swap_worst,
+                               reshuffle_on_miss=cfg.fate_reshuffle_on_miss)
+        self.fate_g = FateDeck(rng)
         self.gdeck = []
         self.s = collections.Counter()
         self.plays = collections.Counter()
@@ -1958,8 +2044,7 @@ class Game:
     # --- warrior
     def strain_for(self, played):
         """What this pair of halves strains, in cards (core-rules 8)."""
-        table = self.cfg.strain_cards or {}
-        return sum(table.get(self.w['hand'][i], {}).get(half, 0) for i, half in played)
+        return sum(self.strain_cards.get(self.w['hand'][i], {}).get(half, 0) for i, half in played)
 
     def can_pay_strain(self, played):
         """*If you can't pay it in full, you can't play the half* (core-rules 8).
@@ -2142,10 +2227,9 @@ class Game:
         sim.commit()
         # What the halves strain, read BEFORE the hand is disturbed: `strain_for` indexes it.
         owed = self.strain_for(played)
-        spent_halves = cfg.spent_cards or {}
         for i, h in sorted(played, key=lambda t: -t[0]):
             name = w['hand'].pop(i)
-            if h in spent_halves.get(name, ''):
+            if h in self.spent_cards.get(name, ''):
                 w['spent'].append(name)
                 self.s['cards_spent'] += 1
                 self.log(f"  {name} is Spent")
@@ -2175,6 +2259,78 @@ class Game:
         # the hero, ticking on that goblin's clock, and the hero created none. Now the hero does --
         # a Scorch burns a goblin for two turns and the two turns are counted here.
         self.tick_conds('w')
+
+    def try_ward(self, raw, d, absorbed, melee, src, crit):
+        """**The Close Work: the attacker's arm is moved and one of their own takes it.**
+
+        Returns True when the blow has been dealt elsewhere, in which case `take_hit` is done.
+
+        **Gated on the engine's own doctrine and not on a threshold of its own.**
+        `worthAnswering` asks one question of every reaction -- *does this stop a Wound or stop you
+        being dropped* -- and `deflectHit` asks for either half by name, because moving somebody
+        else's arm is worth it on both counts. A deflect takes the WHOLE blow, so `reduce` is the
+        blow: the question is whether the hit, as it would land, Wounds or drops.
+
+        **What is not modelled, and the direction each one errs in:**
+
+          - The victim gets no reaction of its own. A goblin has no hand (core-rules 9), so there
+            is nothing to spend -- this is the rule rather than a simplification.
+          - The victim's own armour IS read, which is what substituting the taker means.
+          - Nothing here is worth anything on a ranged Strike: the card prints *adjacent*, and the
+            arm you are moving has to be in reach of its own side.
+          - The slate drains for the fight on the first use, so this **understates** a long fight
+            and is exact for the three-round ones these scenarios run.
+        """
+        w, cfg = self.w, self.cfg
+        warded = [k for k in w['warded'] if not k['spent'] and k['ward'].get('deflect')]
+        if not warded:
+            return False
+        if not melee:
+            return False
+        if w['exhausted'] or not self.can_react():
+            return False
+        # The blow as it would land, which is what the doctrine is asked about.
+        would = d - absorbed
+        if crit and cfg.crit_floor:
+            would = max(1, would)
+        if would <= 0:
+            return False
+        if not (would >= WOUND_AT or would >= w['hp']):
+            return False
+        # **The victim is the ATTACKER's neighbour, not the hero's.** You are moving the attacker's
+        # arm, so the blow goes where that arm can reach, and what it finds there is one of theirs.
+        attacker = self.gob(src)
+        if not attacker:
+            return False
+        victim = next((g for g in self.alive()
+                       if g['id'] != attacker['id'] and cheb(g['pos'], attacker['pos']) == 1), None)
+        if not victim:
+            return False
+        # The price, and it is refused when it cannot be paid in full rather than part-paid: a
+        # reaction you cannot afford is not a reaction (core-rules 3).
+        payable = [c for c in w['hand'] if c not in DEAD]
+        if len(payable) < cfg.ward_card:
+            return False
+        if cfg.ward_stamina and self.out_of_stamina():
+            return False
+        for _ in range(cfg.ward_card):
+            card = min(payable, key=self.keep)
+            payable.remove(card)
+            w['hand'].remove(card)
+            w['discard'].append(card)
+        for _ in range(cfg.ward_stamina):
+            self.spend_stamina()
+        warded[0]['spent'] = True
+        hurt = min(victim['hp'], max(0, raw - foe_armour(victim)))
+        victim['hp'] -= hurt
+        self.s['react_ward'] += 1
+        self.s['prevented_ward'] += would
+        self.s['ward_dealt'] += hurt
+        if victim['hp'] <= 0:
+            self.s['ward_killed'] += 1
+        self.log(f"  Warrior wards with {warded[0]['ward']['name']}: goblin {src}'s arm moves, "
+                 f"goblin {victim['id']} takes {hurt} (prevented {would})")
+        return True
 
     def take_hit(self, raw, melee, src, crit=False, plus2=False, pierce=0):
         w, cfg = self.w, self.cfg
@@ -2223,6 +2379,15 @@ class Game:
         off_balance = any(CONDITIONS[c['key']].get('zeroes_block') for c in w['conds'])
         block_now = 0 if off_balance else max(0, w['block'])
         absorbed = 0 if (crit and cfg.crit_unblockable) else min(block_now, d)
+        # **A ward answers before anything else, because the blow never arrives.**
+        #
+        # The engine calls `deflectHit` from `resolveAttack` ahead of the bodyguard and ahead of the
+        # reduction policy, and it substitutes the TAKER rather than patching the damage -- so
+        # armour, Block and the Wound threshold are all recomputed against whoever ends up with it.
+        # That is why this sits above every state write below: a deflected blow costs the hero the
+        # card and the stamina and nothing else.
+        if self.try_ward(raw, d, absorbed, melee, src, crit):
+            return
         if not cfg.persistent_block:
             w['block'] -= absorbed          # old rule: one hit used the whole block up
         d -= absorbed
@@ -2249,20 +2414,24 @@ class Game:
             lethal = w['hp'] - d <= 0
             spare = len(w['hand']) - (0 if lethal else reserve)
             if spare > 0:
-                def red(c):
+                def reduction(c):
                     r = self.cards[c][2]
-                    return 3 if r == 'block' else 2 if (r == 'parry' and melee) else 1
+                    if r == 'block':
+                        return 3, 'block'
+                    if r == 'parry' and melee:
+                        return 2, 'parry'
+                    return BRACE, 'brace'
                 # A seventh site that compared 'Wound' by name. DEAD was introduced for the other
                 # six on 2026-11-08 and this one was missed, so a Compulsion could be spent as a
                 # brace -- a card that cannot be played, played.
                 bracers = [c for c in w['hand'] if c not in DEAD]
                 if not bracers:
                     bracers = None
-                card = max(bracers, key=lambda c: (min(red(c), d), -self.keep(c))) if bracers \
+                card = max(bracers, key=lambda c: (min(reduction(c)[0], d), -self.keep(c))) if bracers \
                     else None
-                cut = min(red(card), d) if card else 0
+                reduction_amount, kind = reduction(card) if card else (0, None)
+                cut = min(reduction_amount, d)
                 if card and (cut >= 2 or lethal or (w['hp'] - d <= 3)):
-                    kind = {3: 'block', 2: 'parry', 1: 'brace'}[red(card)]
                     w['hand'].remove(card)
                     w['discard'].append(card)
                     self.spend_stamina()
@@ -2483,6 +2652,9 @@ def run_scenario(cfg, fights, seed):
         for k in ('rounds', 'hp_left', 'catch_breath', 'exhausted_turns', 'dazed_turns', 'daze_applied',
               'tick_damage', 'shaken', 'shaken_off', 'lifted', 'cancelled',
                   'react_block', 'react_parry', 'react_brace', 'react_use', 'react_sidestep',
+                  # The ward's four: how often it answered, what it kept off the hero, what it put
+                  # on the other side, and how often that finished somebody.
+                  'react_ward', 'prevented_ward', 'ward_dealt', 'ward_killed',
                   'prevented_react', 'reloads', 'shots_fired', 'cards_spent',
                   # Casting, in the four ways it can go: off a formula, off an implement, with
                   # nothing left to cast at all, and held because nothing it does is visible here.
@@ -2573,7 +2745,72 @@ SCENARIOS = [
     Config(name='AG Confusion 2, 4 spears', confusion=2, goblins=('spear',) * 4),
     Config(name='AH Confusion 2, 2 spear + 2 bow', confusion=2,
            goblins=('spear', 'spear', 'bow', 'bow')),
-]
+    # **A swapped Miss**, on all four published encounters, and the isolate that says how much of
+    # it is the card. See analysis-2026-12-05.md.
+    Config(name='AI Miss swapped for a plain card, 3 spears', fate_swap_miss=1),
+    Config(name='AJ Miss swapped, 4 spears', fate_swap_miss=1, goblins=('spear',) * 4),
+    Config(name='AK Miss swapped, 5 spears', fate_swap_miss=1, goblins=('spear',) * 5),
+    Config(name='AL Miss swapped, 2 spear + 2 bow', fate_swap_miss=1,
+           goblins=('spear', 'spear', 'bow', 'bow')),
+    # The Miss stays and its reshuffle goes: what the rule costs, with the card held still.
+    Config(name='AM Miss kept, no reshuffle on it, 3 spears', fate_reshuffle_on_miss=False),
+    Config(name='AN Miss kept, no reshuffle on it, 4 spears', fate_reshuffle_on_miss=False,
+           goblins=('spear',) * 4),
+    Config(name='AO Miss kept, no reshuffle on it, 5 spears', fate_reshuffle_on_miss=False,
+           goblins=('spear',) * 5),
+    Config(name='AP Miss kept, no reshuffle on it, 2 spear + 2 bow',
+           fate_reshuffle_on_miss=False, goblins=('spear', 'spear', 'bow', 'bow')),
+    # The -2 swapped instead: a weak card that is not a stopper, which is the control.
+    Config(name='AQ -2 swapped for a plain card, 3 spears', fate_swap_worst=1),
+    Config(name='AR -2 swapped, 4 spears', fate_swap_worst=1, goblins=('spear',) * 4),
+    Config(name='AS -2 swapped, 5 spears', fate_swap_worst=1, goblins=('spear',) * 5),
+    Config(name='AT -2 swapped, 2 spear + 2 bow', fate_swap_worst=1,
+           goblins=('spear', 'spear', 'bow', 'bow')),
+    # Both, because a ladder's second rung is only worth what it adds to its first.
+    Config(name='AU Miss and -2 both swapped, 3 spears', fate_swap_miss=1, fate_swap_worst=1),
+    Config(name='AV Miss and -2 both swapped, 4 spears', fate_swap_miss=1, fate_swap_worst=1,
+           goblins=('spear',) * 4),
+    Config(name='AW Miss and -2 both swapped, 5 spears', fate_swap_miss=1, fate_swap_worst=1,
+           goblins=('spear',) * 5),
+    Config(name='AX Miss and -2 both swapped, 2 spear + 2 bow', fate_swap_miss=1,
+           fate_swap_worst=1, goblins=('spear', 'spear', 'bow', 'bow')),
+    # --- what a reaction cast costs (core-rules 3, built 2026-12-05) ---
+    #
+    # A reaction spell is paid for with **one upright card out of the hand and a point of
+    # stamina**, which is the first price in the game charged in cards for something that is not a
+    # card, and nothing in the rules derives either half of it. These rows charge it, do not charge
+    # it, and charge each half alone -- which is the only way to find out which half is the price.
+    #
+    # **Three spears is the wrong field for the question and is here to show why.** A ward answers
+    # a blow that would Wound or drop (`worthAnswering`), and a goblin spear against Leather is two
+    # points: the doctrine almost never fires, so the price is measured on an event that does not
+    # happen. BA onwards put the hero somewhere a blow is actually serious.
+    Config(name='AY ward prepared, free, 3 spears',
+           wards=('The Close Work',), ward_card=0, ward_stamina=0),
+    Config(name='AZ ward prepared at the printed price, 3 spears', wards=('The Close Work',)),
+
+    Config(name='BA no ward, 5 spears', goblins=('spear',) * 5),
+    Config(name='BB ward free, 5 spears', goblins=('spear',) * 5,
+           wards=('The Close Work',), ward_card=0, ward_stamina=0),
+    Config(name='BC ward for a card only, 5 spears', goblins=('spear',) * 5,
+           wards=('The Close Work',), ward_card=1, ward_stamina=0),
+    Config(name='BD ward for a stamina only, 5 spears', goblins=('spear',) * 5,
+           wards=('The Close Work',), ward_card=0, ward_stamina=1),
+    Config(name='BE ward at the printed price, 5 spears', goblins=('spear',) * 5,
+           wards=('The Close Work',)),
+    # And the control for the card half: two cards for the same formula. If one card is a price,
+    # two is twice it, and a dial that answers the same number to both is a dial measuring nothing.
+    Config(name='BF ward for two cards, 5 spears', goblins=('spear',) * 5,
+           wards=('The Close Work',), ward_card=2, ward_stamina=1),
+
+    # The other field a deflect can fire in: two creatures that each hit for 6, so every blow is
+    # one point short of a Wound and a Critical is well past it. Two is the minimum -- a deflect
+    # needs somebody beside the attacker to take it, which is why the ogre row is not here.
+    Config(name='BG no ward, 2 brutes', goblins=('brute', 'brute')),
+    Config(name='BH ward free, 2 brutes', goblins=('brute', 'brute'),
+           wards=('The Close Work',), ward_card=0, ward_stamina=0),
+    Config(name='BI ward at the printed price, 2 brutes', goblins=('brute', 'brute'),
+           wards=('The Close Work',)),]
 
 
 
@@ -2588,6 +2825,14 @@ def report(res):
           f" shield-up {mean(a['prevented_shieldup']):.1f}, reactions {mean(a['prevented_react']):.1f}")
     print(f"reactions/fight: block {mean(a['react_block']):.2f} parry {mean(a['react_parry']):.2f}"
           f" brace {mean(a['react_brace']):.2f} potion {mean(a['react_use']):.2f}")
+    # Only for a scenario that prepared one: every other row would print four zeroes, and a line of
+    # zeroes on every report is a line nobody reads.
+    if res['cfg'].wards:
+        print(f"wards/fight {mean(a['react_ward']):.3f}"
+              f" (cost {res['cfg'].ward_card} card + {res['cfg'].ward_stamina} stamina)"
+              f"   kept off the hero {mean(a['prevented_ward']):.2f}"
+              f"   dealt to their own side {mean(a['ward_dealt']):.2f}"
+              f"   of which killed {mean(a['ward_killed']):.3f}")
     print(f"daze applied {mean(a['daze_applied']):.2f}, dazed turns {mean(a['dazed_turns']):.2f}"
           f"   goblin attacks at adv/disadv {mean(a['goblin_adv']):.2f}/{mean(a['goblin_disadv']):.2f}"
           + (f"   goblins fled {mean(a['goblins_fled']):.2f}" if res['cfg'].cowardly else '')
@@ -2626,16 +2871,35 @@ def main():
     ap.add_argument('--fights', type=int, default=3000)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--log', type=int, default=0, help='print N narrated fights and exit')
-    ap.add_argument('--only', default='', help='scenario letters to run, e.g. MNO')
+    ap.add_argument('--only', default='', help='scenario IDs, e.g. A,C,BI or MNO')
+    ap.add_argument('--legacy-starter-costs', action='store_true',
+                    help='omit printed starter card costs as in earlier combat runs')
     args = ap.parse_args()
+    scenarios = [replace(cfg, legacy_starter_costs=True) for cfg in SCENARIOS] \
+        if args.legacy_starter_costs else SCENARIOS
     if args.log:
         rng = random.Random(args.seed)
         for i in range(args.log):
             print(f"\n================ Fight {i + 1} ================")
-            r = Game(SCENARIOS[0], rng, verbose=True).run()
+            r = Game(scenarios[0], rng, verbose=True).run()
             print('RESULT:', {True: 'warrior wins', False: 'warrior down', None: 'timeout'}[r])
         return
-    chosen = [c for c in SCENARIOS if not args.only or c.name[0] in args.only]
+    if args.fights < 1:
+        ap.error('--fights must be positive')
+    by_id = {cfg.name.split()[0]: cfg for cfg in scenarios}
+    selected = set()
+    if args.only:
+        for token in args.only.replace(',', ' ').split():
+            scenario_id = token.upper()
+            if scenario_id in by_id:
+                selected.add(scenario_id)
+            elif all(letter in by_id for letter in token):
+                selected.update(token)
+            else:
+                ap.error(f'unknown scenario {token!r}')
+        if not selected:
+            ap.error('--only needs at least one scenario ID')
+    chosen = [cfg for scenario_id, cfg in by_id.items() if not selected or scenario_id in selected]
     results = [run_scenario(cfg, args.fights, args.seed) for cfg in chosen]
     for r in results:
         report(r)

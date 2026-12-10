@@ -717,6 +717,11 @@ export const COMMON_POOL = [
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "cast", mod: -1 }],
     text: "The blade in one hand and the words in the other. The hand that gestures must be empty."
+  },
+  {
+    name: "Follow the Verdict", copies: 1, pool: "common", needs: [],
+    primary: [{ verb: "strike", when: { needs: "judged", advantage: true } }],
+    secondary: [{ verb: "move", param: 1 }]
   }
 ];
 

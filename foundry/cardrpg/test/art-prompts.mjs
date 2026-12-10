@@ -723,7 +723,8 @@ const VERB_STEM = {
 const EFFECT_STEM = {
   /* See `heal` in EFFECT_MOTIF below: the wound was the half that got refused. */
   heal: "breath coming back", block: "the blow stopped flat", conjure: "the arrival",
-  shape: "matter bending", foresee: "the moment shown twice", range: "the distance crossed",
+  shape: "matter bending", swapPlaces: "two figures exchanging places",
+  foresee: "the moment shown twice", range: "the distance crossed",
   forestall: "the plan taken back", sift: "the one looked at and let fall",
   blast: "the force travelling out", aimed: "the single line", advantage: "the second chance",
   disadvantage: "the ground against you", charging: "the mass committed", shake: "footing lost",
@@ -758,6 +759,8 @@ export const EFFECT_MOTIF = {
   block: "a blow stopped flat, its force going sideways",
   conjure: "something arriving that was not there a moment ago",
   shape: "matter bending to a hand",
+  swapPlaces: "two figures crossing between their shadows, each emerging where the other stood",
+  passItem: "a palm passing a wax-sealed vial into another person's open hand",
   foresee: "the moment before a thing happens, shown twice",
   forestall: "a motion broken off half-made, and begun again as a different one",
   sift: "a hand turning one thing over and letting it drop",
@@ -819,6 +822,7 @@ export const CONDITION_MOTIF = {
   judged: "seen, and found wanting",
   imbued: "something much larger briefly working through a person",
   rallied: "led, and standing because of it",
+  steadfast: "a thing braced and refusing to give, whatever is leaning on it",
   /*
    * **The second gap, and it is written about armour on purpose.**
    *
@@ -1089,6 +1093,20 @@ export const DIRECTION = {
     + "by the frame and the arrow runs out of it level. No head, no face and no shoulder: the "
     + "hand and the string are the whole subject. The arrowhead and every metal edge are warm "
     + "grey, never blue",
+  "cards/shade/watch-the-mark":
+    "a close side-on crop of an archer holding a nocked shortbow on the empty mouth of a narrow "
+    + "underground passage. Keep the hands, string and arrow in a strong horizontal silhouette "
+    + "across the upper band. Suggest the stone opening with a faint warm wash. Use the Shade "
+    + "accent on a tiny thread at the nock",
+  "cards/shade/pass-the-kit":
+    "a close side-on crop of a partner cupping a palm to receive a wax-sealed vial. Only the "
+    + "giver's thumb and forefinger are visible at the neck of the vial. Keep both hands in the "
+    + "upper band, with deep brush shadows between sleeve and stone and a tiny Shade accent "
+    + "on the vial's cloth tie",
+  "cards/strength/get-them-clear":
+    "a guard bracing his shoulder and shield beside a stone arch as a partner's cloak slips "
+    + "past. Crop out the guard's hands. Use deep black brush ink in his hair and the shadow "
+    + "between his face and shield, and a trace of Strength red on the shield's edge binding",
   "cards/strength/on-the-rest":
     "a musket barrel laid across a forked rest driven into the ground, levelled flat down one line "
     + "and sighted along, the match smouldering. Not fired: waiting",
@@ -1764,6 +1782,12 @@ export const DIRECTION = {
     + "of wax run down the side. No figure, no hand, no wrist, no bandage, no blade, no wound and "
     + "no blood anywhere in the frame",
 
+  "spells/mind/it-does-not-take":
+    "a soot-dark wash breaking around a clean crescent of bare paper in front of one wrapped "
+    + "forearm. Keep the clean gap bright and the forearm undisturbed. No face or glowing barrier",
+  "spells/mind/the-cold-word":
+    "a dying wick flame bending back toward a soot-black clay lamp, with a frayed linen cord "
+    + "still untouched. Leave a breath of bare paper between the ember and the cord",
   "spells/mind/graven-armour":
     "a bare forearm and the back of one hand, plate armour tattooed into the skin in black line "
     + "-- lames, rivets and the cuff of a vambrace inked where a real one would sit, the lines "
@@ -2006,6 +2030,44 @@ export const DIRECTION = {
   "features/tough":
     "a body that has been opened and closed several times already, old seams showing, entirely "
     + "unbothered by the newest one",
+  /*
+   * **Held: blocked once as `illicit` at the OUTPUT stage, and the words were never the problem.**
+   * **[WRITTEN 2026-12-06]**
+   *
+   * `art-shoot` refuses to send a wording the API has already declined, which is what *1 piece
+   * held* means -- so the fix is a direction and not a retry. The rule the injuries shelf wrote
+   * for itself is the one that applies: **draw what is left behind, never the harm**, the
+   * eye-patch rather than the eye.
+   *
+   * A Striker Pot is *naphtha, a flint wheel and a spring*. Read as a picture that is a fuel, an
+   * igniter and a trigger -- an incendiary device drawn in working order -- and the moderation
+   * stage was **output**, so the model drew it and the classifier stopped the picture rather than
+   * the prompt. Softening those words would have been the thing `ART_REFUSED` tells you not to do
+   * anyway.
+   *
+   * **An override takes the blurb out of the subject with it**, which is the larger half of why
+   * this works and was not the reason it was written: a directed piece's subject line is its name
+   * and its kind, so the three words that read as a recipe are no longer anywhere in the prompt.
+   * Worth knowing for the next one -- a blurb that cannot be drawn safely is a blurb a direction
+   * can replace, and the card keeps it.
+   *
+   * So the frame holds **the scorch and no device**. It is the consumable motif read exactly --
+   * *used up in the open, half gone* -- it is the item's own mechanic, since what a pot leaves is
+   * two rounds of burning ground, and there is nothing assembled, nothing whole and nothing
+   * ignitable anywhere in it.
+   *
+   * **And it answers the gate at the same time.** The drawn attempt failed on `cool` at 1.5%
+   * against a 1% ceiling and on `in window` at 56.7%: the green glass in the MADE OF line, which
+   * is generated from the price and is also not editable from here. Soot is the honest answer to
+   * that rather than a dodge -- glass that has been through a naphtha fire is not green any more.
+   */
+  "items/striker-pot":
+    "the scorch it leaves and nothing that could make one: a black ring burnt into flagstones, "
+    + "the stone cracked pale at its centre, and a few thick shards pushed out to the edge of the "
+    + "burn. No flame, no smoke, no fuse, no wheel, no spring -- nothing assembled, nothing whole "
+    + "and nothing that could be lit. The shards are dulled right through with soot and read as "
+    + "brown, not as glass",
+
   "cards/skill/heave":
     "a load shifting at last -- shoulder into it, feet skidding, the thing finally moving",
   "cards/skill/set-your-feet":

@@ -1,0 +1,20 @@
+{
+  "_id": "iVGTGNvSW9lJtdcK",
+  "_key": "!items!iVGTGNvSW9lJtdcK",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Small Hands",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/small-hands.webp",
+  "system": {
+    "group": "body",
+    "bonus": {
+      "approach": "shadow",
+      "value": 1
+    },
+    "text": "+1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed."
+  }
+}

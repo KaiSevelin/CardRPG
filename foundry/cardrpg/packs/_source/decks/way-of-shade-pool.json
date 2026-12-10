@@ -87,6 +87,85 @@
       }
     },
     {
+      "_id": "lrn98WECDagBhxst",
+      "_key": "!cards.cards!NHP0PBXJoAQv67Vk.lrn98WECDagBhxst",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Watch the Mark",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Watch the Mark",
+          "img": "systems/cardrpg/art/cards/shade/watch-the-mark.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "ready"
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "move",
+            "param": 1
+          }
+        ],
+        "reaction": "overwatch",
+        "reactionWhen": {
+          "needs": "marked"
+        },
+        "costs": {}
+      }
+    },
+    {
+      "_id": "mjDGWmrP4zDNQ9is",
+      "_key": "!cards.cards!NHP0PBXJoAQv67Vk.mjDGWmrP4zDNQ9is",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Pass the Kit",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Pass the Kit",
+          "img": "systems/cardrpg/art/cards/shade/pass-the-kit.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "move",
+            "param": 2
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "passItem",
+            "targets": "oneAlly",
+            "range": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
       "_id": "6MZL4SsIQCxDU9mQ",
       "_key": "!cards.cards!NHP0PBXJoAQv67Vk.6MZL4SsIQCxDU9mQ",
       "_stats": {
@@ -94,7 +173,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 300,
+      "sort": 500,
       "name": "Call the Shot",
       "type": "action",
       "face": 0,
@@ -132,7 +211,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 400,
+      "sort": 600,
       "name": "Find the Seam",
       "type": "action",
       "face": 0,
@@ -175,7 +254,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 500,
+      "sort": 700,
       "name": "Half-Hilt",
       "type": "action",
       "face": 0,
@@ -217,7 +296,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 600,
+      "sort": 800,
       "name": "Round the Shield",
       "type": "action",
       "face": 0,
@@ -262,7 +341,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 700,
+      "sort": 900,
       "name": "Between the Plates",
       "type": "action",
       "face": 0,
@@ -303,7 +382,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 800,
+      "sort": 1000,
       "name": "Take the Shot",
       "type": "action",
       "face": 0,
@@ -341,6 +420,50 @@
       }
     },
     {
+      "_id": "bH7x0HCZ4T7t1mPo",
+      "_key": "!cards.cards!NHP0PBXJoAQv67Vk.bH7x0HCZ4T7t1mPo",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1100,
+      "name": "Covering Shot",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Covering Shot",
+          "img": "systems/cardrpg/art/cards/shade/covering-shot.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "strike",
+            "requires": {
+              "tag": "ranged"
+            },
+            "when": {
+              "needs": "marked",
+              "allyMove": 1
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "move",
+            "param": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
       "_id": "wgQFasamOHaNy1Uy",
       "_key": "!cards.cards!NHP0PBXJoAQv67Vk.wgQFasamOHaNy1Uy",
       "_stats": {
@@ -348,7 +471,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 900,
+      "sort": 1200,
       "name": "Pin the Shadow",
       "type": "action",
       "face": 0,
@@ -397,7 +520,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1000,
+      "sort": 1300,
       "name": "Cut and Run",
       "type": "action",
       "face": 0,
@@ -438,7 +561,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1100,
+      "sort": 1400,
       "name": "Light Feet",
       "type": "action",
       "face": 0,
@@ -470,6 +593,44 @@
       }
     },
     {
+      "_id": "Gi3Rh1SMMhxZFAmx",
+      "_key": "!cards.cards!NHP0PBXJoAQv67Vk.Gi3Rh1SMMhxZFAmx",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1500,
+      "name": "Slip Past",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Slip Past",
+          "img": "systems/cardrpg/art/cards/shade/slip-past.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "move",
+            "param": 2,
+            "passThrough": "grappled"
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "ready"
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
       "_id": "XcrMbAspHaqPdia6",
       "_key": "!cards.cards!NHP0PBXJoAQv67Vk.XcrMbAspHaqPdia6",
       "_stats": {
@@ -477,7 +638,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1200,
+      "sort": 1600,
       "name": "Slip the Knot",
       "type": "action",
       "face": 0,
@@ -515,7 +676,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1300,
+      "sort": 1700,
       "name": "Second Knife",
       "type": "action",
       "face": 0,
@@ -559,7 +720,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1400,
+      "sort": 1800,
       "name": "Inside the Guard",
       "type": "action",
       "face": 0,
@@ -603,7 +764,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1500,
+      "sort": 1900,
       "name": "Mock",
       "type": "action",
       "face": 0,
@@ -644,7 +805,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1600,
+      "sort": 2000,
       "name": "Sleight",
       "type": "action",
       "face": 0,
@@ -683,7 +844,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1700,
+      "sort": 2100,
       "name": "Vanish",
       "type": "action",
       "face": 0,
@@ -726,7 +887,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1800,
+      "sort": 2200,
       "name": "Count the Odds",
       "type": "action",
       "face": 0,
@@ -764,7 +925,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1900,
+      "sort": 2300,
       "name": "Scout Ahead",
       "type": "action",
       "face": 0,
@@ -803,7 +964,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2000,
+      "sort": 2400,
       "name": "Smoke and Go",
       "type": "action",
       "face": 0,

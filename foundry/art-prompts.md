@@ -1,6 +1,6 @@
 # Art prompts
 
-**873 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**897 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 862 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 886 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -819,7 +819,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of W
 
 ## The common pool
 
-**8 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/common/`.
+**9 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/common/`.
 
 Every character in the game draws this one, so it belongs to nobody in particular: no Way's colour, no named hero, no signature weapon.
 
@@ -941,6 +941,18 @@ SUBJECT. "Dig In" — Heal 2 · / Move 1
 Draw somebody going to ground instead of forward: down on one knee behind whatever cover there is, a hand pressed hard against a wound, breath coming back. The recovery is in refusing to advance, so nothing in the frame is moving.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Follow the Verdict
+
+File: `cards/common/follow-the-verdict.webp`
+
+```text
+SUBJECT. "Follow the Verdict" — Strike · / Move 1
+
+Draw the blow landing, against a target already Judged -- seen, and found wanting.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Hold the Line
@@ -1592,7 +1604,7 @@ Draw a body already down and the ground churned where it is being worked at, the
 
 ## Way of Shade — pool
 
-**20 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/shade/`.
+**24 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/shade/`.
 
 A Way of Shade card: low light, cover, and the moment before being noticed.
 
@@ -1729,6 +1741,18 @@ Draw the instant a blow lands, the weapon already through -- never wound up, nev
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Covering Shot
+
+File: `cards/shade/covering-shot.webp`
+
+```text
+SUBJECT. "Covering Shot" — Strike · / Move 1
+
+Draw the blow landing, loosed from a bow or a barrel, the target well off, against a target already Marked -- singled out of a crowd.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of East Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Cut and Run
 
 File: `cards/shade/cut-and-run.webp`
@@ -1801,6 +1825,18 @@ Draw a face mid-jeer, close and turned a little away, the mouth open on a word t
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Germanic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Pass the Kit
+
+File: `cards/shade/pass-the-kit.webp`
+
+```text
+SUBJECT. "Pass the Kit" — Move 2 · / PassItem range 1
+
+Draw a close side-on crop of a partner cupping a palm to receive a wax-sealed vial. Only the giver's thumb and forefinger are visible at the neck of the vial. Keep both hands in the upper band, with deep brush shadows between sleeve and stone and a tiny Shade accent on the vial's cloth tie.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Pin the Shadow
 
 File: `cards/shade/pin-the-shadow.webp`
@@ -1859,6 +1895,18 @@ SUBJECT. "Sleight" — Use, Strike · / Ready
 Draw one hand doing the obvious thing and the other doing the real one -- an object held up in plain view high in the frame while the second hand, lower and half out of it, has already taken something else.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Slip Past
+
+File: `cards/shade/slip-past.webp`
+
+```text
+SUBJECT. "Slip Past" — Move 2 · / Ready
+
+Draw ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Slip the Knot
@@ -1921,9 +1969,21 @@ Draw the outline of a person held open in the air by nothing -- dust and lamplig
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Persian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Watch the Mark
+
+File: `cards/shade/watch-the-mark.webp`
+
+```text
+SUBJECT. "Watch the Mark" — Ready · / Move 1
+
+Draw a close side-on crop of an archer holding a nocked shortbow on the empty mouth of a narrow underground passage. Keep the hands, string and arrow in a strong horizontal silhouette across the upper band. Suggest the stone opening with a faint warm wash. Use the Shade accent on a tiny thread at the nock.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ## Way of Strength — pool
 
-**19 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/strength/`.
+**23 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/strength/`.
 
 A Way of Strength card: mass, leverage, and weight already moving.
 
@@ -2060,6 +2120,18 @@ Draw ground covered -- weight forward, the last footfall still behind; the blow 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Get Them Clear
+
+File: `cards/strength/get-them-clear.webp`
+
+```text
+SUBJECT. "Get Them Clear" — Defend · / Move 1 range 1
+
+Draw a guard bracing his shoulder and shield beside a stone arch as a partner's cloak slips past. Crop out the guard's hands. Use deep black brush ink in his hair and the shadow between his face and shield, and a trace of Strength red on the shield's edge binding.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Hammerblow
 
 File: `cards/strength/hammerblow.webp`
@@ -2137,7 +2209,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Eas
 File: `cards/strength/pull-them-down.webp`
 
 ```text
-SUBJECT. "Pull Them Down" — Strike · / Strike -1 · The secondary only against a Prone or Grappled target.
+SUBJECT. "Pull Them Down" — Strike · / Strike -1
 
 Draw a fistful of somebody else's collar and harness, hauled downward and sideways, their knees already going. The grip is the subject and the face above it is cropped out.
 
@@ -2156,12 +2228,24 @@ Draw the roar at its source and far too close -- a jaw open to its limit and the
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Shatter
+
+File: `cards/strength/shatter.webp`
+
+```text
+SUBJECT. "Shatter" — Strike · / Ready
+
+Draw the blow landing, against a target already Frozen -- ice closing over; a weapon coming to hand, caught between carried and held.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Horn of Africa appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Shield Bash
 
 File: `cards/strength/shield-bash.webp`
 
 ```text
-SUBJECT. "Shield Bash" — Strike · / Move 1 · No damage: push 2 and step into the square it left.
+SUBJECT. "Shield Bash" — Strike · / Move 1 · No damage. On contact, push 2. Use a separate Move to take the vacated square.
 
 Draw the flat of a shield driven forward like a door being shut, the boss dead centre and the arm straight behind it. Nothing edged anywhere in the frame.
 
@@ -2192,6 +2276,18 @@ Draw a shoulder arriving in somebody's chest at a run, the two bodies touching a
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of South Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Steady Your Partner
+
+File: `cards/strength/steady-your-partner.webp`
+
+```text
+SUBJECT. "Steady Your Partner" — Move 2 · / Shake 1 range 1 Dazed
+
+Draw ground covered -- weight forward, the last footfall still behind; footing lost, landing 1 square from the one who threw it; sight swimming.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Sweep the Leg
 
 File: `cards/strength/sweep-the-leg.webp`
@@ -2202,6 +2298,18 @@ SUBJECT. "Sweep the Leg" — Strike Prone (1) · / Move 1
 Draw a low horizontal sweep through the back of a knee, drawn from the shins down: the supporting leg folding the wrong way while the other foot is still planted.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Take the Blow
+
+File: `cards/strength/take-the-blow.webp`
+
+```text
+SUBJECT. "Take the Blow" — Move 2 · / Ready
+
+Draw ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Persian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### The Whole Arc
@@ -6452,7 +6560,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Med
 
 ## Formulas — Elemental
 
-**4 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/elemental/`.
+**7 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/elemental/`.
 
 A formula: the oldest magic in the game, and the most physical.
 
@@ -6545,11 +6653,23 @@ Use the full range, both ends of it:
 File: `spells/elemental/frost.webp`
 
 ```text
-SUBJECT. "Frost" — strength 1 · range 3 Slowed (1)
+SUBJECT. "Frost" — strength 1 · range 3 Frozen 1 (1)
 
-One target, one round, no damage. Against a Wet target the water is already there to freeze, so the save goes from Normal to Heroic and nothing else changes.
+Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet.
 
-Draw movement dragging, as if through water.
+Draw ice closing over.
+```
+
+### Gust
+
+File: `spells/elemental/gust.webp`
+
+```text
+SUBJECT. "Gust" — strength 1 · Cast range 3
+
+On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage.
+
+Draw the shape forming between the hands, landing 3 squares from the one who threw it.
 ```
 
 ### Lightning
@@ -6583,14 +6703,38 @@ File: `spells/elemental/scorch.webp`
 ```text
 SUBJECT. "Scorch" — strength 1 · Cast range 4 Burning 1 (1)
 
-Carries no combo clause at all, and is still the proof that an opening is not always worth having: water and fire cancel, so a Wet target takes the Cast and sheds the Burning. The interaction is on Burning, where the rules put it.
+Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning.
 
 Draw the shape forming between the hands, landing 4 squares from the one who threw it; fire taking hold.
 ```
 
+### Smoke in the Lungs
+
+File: `spells/elemental/smoke-in-the-lungs.webp`
+
+```text
+SUBJECT. "Smoke in the Lungs" — strength 1 · range 3 Dazed (1)
+
+Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.
+
+Draw sight swimming.
+```
+
+### Steam Veil
+
+File: `spells/elemental/steam-veil.webp`
+
+```text
+SUBJECT. "Steam Veil" — strength 1 · range 3 Wet (1)
+
+Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn.
+
+Draw soaked through.
+```
+
 ## Formulas — Shadow
 
-**1 prompt.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/shadow/`.
+**2 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/shadow/`.
 
 A shadow formula, paid for with a permanent Wild card. Something is being given up in the picture.
 
@@ -6691,9 +6835,21 @@ You are in the shadow, and then you are in another one. Every reach into the dar
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
 
+### Trade Places
+
+File: `spells/shadow/trade-places.webp`
+
+```text
+SUBJECT. "Trade Places" — strength 2 · SwapPlaces range 4
+
+Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.
+
+Draw two figures exchanging places, landing 4 squares from the one who threw it, against a target already Marked -- singled out of a crowd.
+```
+
 ## Formulas — Way of Mind pool
 
-**84 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/mind/`.
+**87 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/mind/`.
 
 Blood magic and spiritualism: the working, not the worker.
 
@@ -6984,6 +7140,16 @@ Two squares of ink in the air. Nobody in it is invisible, and nobody in it is go
 Draw an edge of force travelling outward.
 ```
 
+### It Does Not Take
+
+File: `spells/mind/it-does-not-take.webp`
+
+```text
+SUBJECT. "It Does Not Take" — strength 3 · one condition that would land on you does not
+
+Draw a soot-dark wash breaking around a clean crescent of bare paper in front of one wrapped forearm. Keep the clean gap bright and the forearm undisturbed. No face or glowing barrier.
+```
+
 ### Longer Shadow
 
 File: `spells/mind/longer-shadow.webp`
@@ -7042,6 +7208,18 @@ SUBJECT. "Open the Vein" — strength 1 · Cast +3 range 2 ignores Block · cost
 Your own blood, thrown. It goes round a shield rather than through it.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back, landing 2 squares from the one who threw it, going round the shield rather than through it.
+```
+
+### Rupture
+
+File: `spells/mind/rupture.webp`
+
+```text
+SUBJECT. "Rupture" — strength 2 · Cast range 3
+
+Choose one figure within 3 squares. The Cast deals 1 base damage for each active condition on that figure. Every condition stays in place. Resolve Fate, armour and Block as for any other Cast.
+
+Draw the shape forming between the hands, landing 3 squares from the one who threw it.
 ```
 
 ### Shake It Off
@@ -7162,6 +7340,16 @@ SUBJECT. "The Clean Pot" — a day's rations for the party, every day
 Food never spoils and water is always safe. A day's rations for the party, every day, for ever — which quietly deletes a whole column of the equipment list.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### The Cold Word
+
+File: `spells/mind/the-cold-word.webp`
+
+```text
+SUBJECT. "The Cold Word" — strength 1 · a Burning that would land on you does not
+
+Draw a dying wick flame bending back toward a soot-black clay lamp, with a frayed linen cord still untouched. Leave a breath of bare paper between the ember and the cord.
 ```
 
 ### The Crowded Room
@@ -8048,11 +8236,11 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/stand-where-i-stand.webp`
 
 ```text
-SUBJECT. "Stand Where I Stand" — strength 1 · range 1 adjacent allies cannot be reduced below 1 Health · costs 2 Health
+SUBJECT. "Stand Where I Stand" — strength 1 · range 1 Steadfast (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health
 
 Allies adjacent to you cannot be reduced below 1 Health until your next turn. His miracles are paid in yours.
 
-Draw that line literally: the one moment it describes, and nothing else in frame.
+Draw a thing braced and refusing to give, whatever is leaning on it.
 ```
 
 ### Steady the Hand
@@ -8406,11 +8594,11 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-turning-tide.webp`
 
 ```text
-SUBJECT. "The Turning Tide" — strength 2 · range 3 Cursed an ally redraws a fate card and keeps the second. The Cursed is yours
+SUBJECT. "The Turning Tide" — strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours
 
 The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked.
 
-Draw a shadow that chose someone.
+Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
 
 ### The Unnamed Grave
@@ -8523,7 +8711,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 
 ## Conditions
 
-**27 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
+**28 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
 
 On the table all fight, face up under a duration that is counting down. Draw **the condition and never who has it**: one picture serves a goblin, a dragon and the player alike, so the body stays out of frame or is cropped to a limb. An object, a mark or a gesture -- the evidence, not the victim.
 
@@ -8851,6 +9039,16 @@ SUBJECT. "Slowed" — Thick mud closing over the print of one boot, the print al
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```
 
+### Steadfast
+
+File: `conditions/steadfast.webp`
+
+```text
+SUBJECT. "Steadfast" — A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every direction. No rope, no figure, nothing leaning on it.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
+
 ### Stunned
 
 File: `conditions/stunned.webp`
@@ -9113,7 +9311,7 @@ Draw what is left behind and never the person -- the thing that compensates, the
 
 ## Features
 
-**15 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
+**22 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
 
 Always on, so this picture sits on a character's sheet for their whole life. A quality rather than an action.
 
@@ -9244,7 +9442,7 @@ File: `features/good-name.webp`
 ```text
 SUBJECT. "Good Name" — +1 on Presence checks. People have heard of you, and most of it was good.
 
-Draw an object that means nothing except in trained hands.
+Draw a thing that says who somebody is before they speak.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -9261,6 +9459,18 @@ Draw an object that means nothing except in trained hands.
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Heavy Bones
+
+File: `features/heavy-bones.webp`
+
+```text
+SUBJECT. "Heavy Bones" — +1 on Might checks. Not practice -- there is simply more of you than of other people.
+
+Draw something worn against the skin, shaped by the body that wore it.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Light Step
 
 File: `features/light-step.webp`
@@ -9271,6 +9481,30 @@ SUBJECT. "Light Step" — +1 on Agility checks. Where to put a foot, decided bef
 Draw an object that means nothing except in trained hands.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Loose Joints
+
+File: `features/loose-joints.webp`
+
+```text
+SUBJECT. "Loose Joints" — +1 on Agility checks. You bend where other people brace.
+
+Draw something worn against the skin, shaped by the body that wore it.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Persian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### No Worse Than That
+
+File: `features/no-worse-than-that.webp`
+
+```text
+SUBJECT. "No Worse Than That" — Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Caribbean appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Packhorse
@@ -9319,6 +9553,42 @@ SUBJECT. "Quiet Worker" — +1 on Shadow checks. Slowly is quietly, and you have
 Draw an object that means nothing except in trained hands.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Seen Worse
+
+File: `features/seen-worse.webp`
+
+```text
+SUBJECT. "Seen Worse" — You take one less Fear card. Whatever this is, you have stood in front of worse.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Sharp Ears
+
+File: `features/sharp-ears.webp`
+
+```text
+SUBJECT. "Sharp Ears" — +1 on Wits checks. You heard it through a door, and you were not listening.
+
+Draw something worn against the skin, shaped by the body that wore it.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Small Hands
+
+File: `features/small-hands.webp`
+
+```text
+SUBJECT. "Small Hands" — +1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed.
+
+Draw something worn against the skin, shaped by the body that wore it.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Steady
@@ -9379,6 +9649,18 @@ SUBJECT. "Well Read" — +1 on Lore checks. Somebody has written this down, and 
 Draw an object that means nothing except in trained hands.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Well Spoken
+
+File: `features/well-spoken.webp`
+
+```text
+SUBJECT. "Well Spoken" — +1 on Presence checks. You have said this before, to a worse room.
+
+Draw an object that means nothing except in trained hands.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Caribbean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ## Items
@@ -10158,7 +10440,7 @@ MADE OF. 400gp -- silver, worked bronze and fine leather.
 File: `items/frost-dipped-bolt.webp`
 
 ```text
-SUBJECT. "Frost-dipped Bolt" — Ammunition · Crossbow. Frozen 1 (1). · Cold enough that the quiver frosts around it.
+SUBJECT. "Frost-dipped Bolt" — Ammunition · Crossbow. Frozen 1 (1) on a hit, or Frozen 2 (1) if the target is already Frozen. · Cold enough that the quiver frosts around it.
 
 Draw one round out of the bundle, its point drawn sharply.
 
@@ -11202,9 +11484,9 @@ MADE OF. 1800gp -- gold, gilt and gems.
 File: `items/striker-pot.webp`
 
 ```text
-SUBJECT. "Striker Pot" — Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it.
+SUBJECT. "Striker Pot" — Consumable
 
-Draw used up in the open: cloth, wax or powder, half gone.
+Draw the scorch it leaves and nothing that could make one: a black ring burnt into flagstones, the stone cracked pale at its centre, and a few thick shards pushed out to the edge of the burn. No flame, no smoke, no fuse, no wheel, no spring -- nothing assembled, nothing whole and nothing that could be lit. The shards are dulled right through with soot and read as brown, not as glass.
 
 MADE OF. 55gp -- green glass, cork and sealing wax.
 ```
@@ -13451,15 +13733,15 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**361 prompts in 45 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**371 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
-**11 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
+**12 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
 Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and regenerating. The row shrinks or disappears when it is done.
 
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
-| **13** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+8 |
+| **12** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+7 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |
@@ -13470,13 +13752,15 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
-| **73** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+68 |
+| **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
+| **75** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+70 |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
-| **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/good-name` `features/hard-hands` `features/light-step` `features/quick-eye` …+2 |
+| **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/hard-hands` `features/light-step` `features/quick-eye` `features/quiet-worker` …+2 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
+| **6** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` …+1 |
 | **6** | 1 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/iron-stake` `items/marshals-field-colours` …+1 |
 | **6** | 1 | made well, by somebody who signed nothing | `items/dreamwort-tin` `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` …+1 |
-| **5** | 1 | a thing that says who somebody is before they speak | `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` `items/travelling-cloak` |
+| **5** | 1 | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
 | **3** | 1 | the shape forming between the hands, thrown with the whole body, nothing held back | `cards/caster-starter/the-long-word` `cards/mind/the-last-word` `cards/mind/the-long-formula` |
@@ -13484,7 +13768,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | pulled toward something against the will | `cards/starter/taunt` `signatures/strength/play-to-the-crowd` |
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
-| **27** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/cursed` …+22 |
+| **28** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/cursed` …+23 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |
 | **13** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+8 |

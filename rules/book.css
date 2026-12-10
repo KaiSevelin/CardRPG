@@ -101,7 +101,9 @@ main {
   text-transform: uppercase;
   color: var(--ink-faint);
   border: 0;
+  cursor: pointer;
 }
+.toc__book:not([open]) > .toc__title { margin-bottom: 0; }
 #toc ol {
   margin: 0;
   padding: 0;
@@ -123,6 +125,21 @@ main {
 #toc a[aria-current] {
   color: var(--ink);
   border-left-color: var(--accent);
+}
+#toc details {
+  margin: 0 0 .4rem .75rem;
+  font-size: .82rem;
+}
+#toc summary {
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+#toc summary:hover { color: var(--accent); }
+#toc ul {
+  margin: .25rem 0;
+  padding: 0 0 0 .6rem;
+  list-style: none;
+  border-left: 1px solid var(--rule);
 }
 
 @media (min-width: 72rem) {

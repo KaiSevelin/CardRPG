@@ -111,6 +111,7 @@
         "primary": [
           {
             "verb": "strike",
+            "noDamage": true,
             "shove": 2
           }
         ],
@@ -122,7 +123,128 @@
         ],
         "reaction": "block",
         "costs": {},
-        "text": "No damage: push 2 and step into the square it left."
+        "text": "No damage. On contact, push 2. Use a separate Move to take the vacated square."
+      }
+    },
+    {
+      "_id": "33Oj4g7nDexpI5Rk",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.33Oj4g7nDexpI5Rk",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Take the Blow",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Take the Blow",
+          "img": "systems/cardrpg/art/cards/strength/take-the-blow.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "move",
+            "param": 2
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "ready"
+          }
+        ],
+        "reaction": "bodyguard",
+        "reactionWhen": {
+          "needs": "judged",
+          "reduce": 1
+        },
+        "costs": {}
+      }
+    },
+    {
+      "_id": "vs6LUWEixESAc6PN",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.vs6LUWEixESAc6PN",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Steady Your Partner",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Steady Your Partner",
+          "img": "systems/cardrpg/art/cards/strength/steady-your-partner.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "move",
+            "param": 2
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "shake",
+            "param": 1,
+            "condition": "dazed",
+            "targets": "oneAlly",
+            "range": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
+      "_id": "i1gxWvRJiN3lVl7T",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.i1gxWvRJiN3lVl7T",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Get Them Clear",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Get Them Clear",
+          "img": "systems/cardrpg/art/cards/strength/get-them-clear.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "defend"
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "move",
+            "param": 1,
+            "targets": "oneAlly",
+            "range": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
       }
     },
     {
@@ -133,7 +255,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 400,
+      "sort": 700,
       "name": "Hammerblow",
       "type": "action",
       "face": 0,
@@ -167,6 +289,50 @@
       }
     },
     {
+      "_id": "TZbyboOxskpHnxSZ",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.TZbyboOxskpHnxSZ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 800,
+      "name": "Shatter",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Shatter",
+          "img": "systems/cardrpg/art/cards/strength/shatter.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "strike",
+            "requires": {
+              "tag": "heavy"
+            },
+            "when": {
+              "needs": "frozen",
+              "mod": 2,
+              "remove": true
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "ready"
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
       "_id": "YJhrTVN0LyXWDK3x",
       "_key": "!cards.cards!nfIAB5yBnWRwobEb.YJhrTVN0LyXWDK3x",
       "_stats": {
@@ -174,7 +340,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 500,
+      "sort": 900,
       "name": "Sweep the Leg",
       "type": "action",
       "face": 0,
@@ -220,7 +386,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 600,
+      "sort": 1000,
       "name": "Overbear",
       "type": "action",
       "face": 0,
@@ -264,7 +430,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 700,
+      "sort": 1100,
       "name": "Shield Wall",
       "type": "action",
       "face": 0,
@@ -305,7 +471,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 800,
+      "sort": 1200,
       "name": "Two-Hand It",
       "type": "action",
       "face": 0,
@@ -345,7 +511,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 900,
+      "sort": 1300,
       "name": "Follow Through",
       "type": "action",
       "face": 0,
@@ -385,7 +551,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1000,
+      "sort": 1400,
       "name": "The Whole Arc",
       "type": "action",
       "face": 0,
@@ -427,7 +593,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1100,
+      "sort": 1500,
       "name": "Off Their Feet",
       "type": "action",
       "face": 0,
@@ -468,7 +634,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1200,
+      "sort": 1600,
       "name": "Heave",
       "type": "action",
       "face": 0,
@@ -506,7 +672,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1300,
+      "sort": 1700,
       "name": "Armoured Advance",
       "type": "action",
       "face": 0,
@@ -545,7 +711,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1400,
+      "sort": 1800,
       "name": "Pull Them Down",
       "type": "action",
       "face": 0,
@@ -567,12 +733,15 @@
         "secondary": [
           {
             "verb": "strike",
-            "mod": -1
+            "mod": -1,
+            "requiresTarget": [
+              "prone",
+              "grappled"
+            ]
           }
         ],
         "reaction": "",
-        "costs": {},
-        "text": "The secondary only against a Prone or Grappled target."
+        "costs": {}
       }
     },
     {
@@ -583,7 +752,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1500,
+      "sort": 1900,
       "name": "Beat the Blade",
       "type": "action",
       "face": 0,
@@ -625,7 +794,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1600,
+      "sort": 2000,
       "name": "Roar",
       "type": "action",
       "face": 0,
@@ -670,7 +839,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1700,
+      "sort": 2100,
       "name": "Walk It Off",
       "type": "action",
       "face": 0,
@@ -717,7 +886,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1800,
+      "sort": 2200,
       "name": "Nothing Held Back",
       "type": "action",
       "face": 0,
@@ -755,7 +924,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1900,
+      "sort": 2300,
       "name": "Call It",
       "type": "action",
       "face": 0,

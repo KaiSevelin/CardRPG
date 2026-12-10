@@ -299,6 +299,7 @@ export const ITEMS = [
   },
   {
     name: "Lantern", slot: "hands", hands: 1, weight: 2, value: 5, kind: "Tool", group: "tool",
+    lightRadius: 4,
     // Shadowed squares are now defined (core-rules 11) and a whole school reads them, so a lantern
     // is an answer to a Shadow mage -- which a 5-gold item should not be by accident.
     blurb: "Horn panes and a tallow dip. The squares it lights are not shadowed.",
@@ -1279,7 +1280,7 @@ export const ITEMS = [
     kind: "Wonder", group: "wonder",
     // An opening is read by EVERYBODY's cards, so a party with no Shade can now set one.
     blurb: "It has not been fired. It does not need to be.",
-    active: { text: "One enemy you can see is Marked (1).", boundary: "combat" }
+    active: { text: "One enemy you can see is Marked (1).", boundary: "combat", opening: "marked" }
   },
   {
     name: "Deep Pockets", slot: "cloak", weight: 1, value: 400,
@@ -1588,9 +1589,10 @@ export const ITEMS = [
     name: "Frost-dipped Bolt", slot: "belt", tags: ["consumable"],
     weight: 0, value: 60, kind: "Ammunition", consumed: true,
     ammoFor: ["crossbow"],
-    triggers: [{ at: "hit", step: { condition: "frozen", duration: 1, intensity: 1 } }],
+    triggers: [{ at: "hit", step: { condition: "frozen", duration: 1, intensity: 1,
+      doubleWhen: "frozen" } }],
     blurb: "Cold enough that the quiver frosts around it.",
-    text: "Crossbow. Frozen 1 (1)."
+    text: "Crossbow. Frozen 1 (1) on a hit, or Frozen 2 (1) if the target is already Frozen."
   },
   {
     name: "Grapnel Bolt", slot: "belt", tags: ["consumable"],

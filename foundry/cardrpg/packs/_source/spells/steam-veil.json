@@ -1,0 +1,32 @@
+{
+  "_id": "xV4unF8n4ey6TYpu",
+  "_key": "!items!xV4unF8n4ey6TYpu",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Steam Veil",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/elemental/steam-veil.webp",
+  "system": {
+    "strength": 1,
+    "source": "Elemental Magic",
+    "element": "water",
+    "description": "<p>Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn.</p>",
+    "effect": {
+      "range": 3,
+      "condition": "wet",
+      "duration": 1,
+      "ground": {
+        "shape": "underfoot",
+        "effects": [
+          "cover"
+        ],
+        "onCancel": "burning"
+      }
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

@@ -19,6 +19,8 @@
     "effect": {
       "range": 1,
       "targets": "adjacentAllies",
+      "condition": "steadfast",
+      "duration": 1,
       "text": "adjacent allies cannot be reduced below 1 Health"
     },
     "kind": "miracle",

@@ -1,0 +1,278 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { COMMON_POOL, FORMULAS } from "../module/content.mjs";
+import { advantageFor, resolveCheck, resolveCondition, resolveFateCheck, springTraps } from "../module/resolve.mjs";
+
+class Cards extends Map {
+  get contents() { return [...this.values()]; }
+  [Symbol.iterator]() { return this.values(); }
+  filter(predicate) { return this.contents.filter(predicate); }
+  map(project) { return this.contents.map(project); }
+}
+
+function stack(id, type, entries = []) {
+  return {
+    id, name: id, type, cards: new Cards(entries.map(card => [card.id, card])),
+    async shuffle() {},
+    async updateEmbeddedDocuments(_type, updates) {
+      for (const { _id, ...patch } of updates) Object.assign(this.cards.get(_id), patch);
+    },
+    async pass(destination, ids) {
+      return ids.map(id => {
+        const card = this.cards.get(id);
+        if (this.type === "deck") card.drawn = true;
+        else this.cards.delete(id);
+        const copy = { ...card, drawn: false, isHome: destination.type === "deck" };
+        destination.cards.set(id, copy);
+        return copy;
+      });
+    }
+  };
+}
+
+function fixture(t, faces, { softens = [], passive = 3, conditions = [], wired = true } = {}) {
+  const saved = new Map(
+    ["game", "canvas", "foundry", "ui", "Hooks", "ChatMessage"]
+      .map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
+  );
+  t.after(() => {
+    for (const [key, descriptor] of saved) {
+      if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+      else delete globalThis[key];
+    }
+  });
+
+  const cards = faces.map((face, sort) => {
+    const special = typeof face === "string" ? face : "";
+    const value = typeof face === "number" ? face : 0;
+    return {
+      id: String(sort), name: String(face), sort, drawn: false, isHome: true,
+      faces: [{ name: String(face) }], system: { value, special },
+      getFlag() {}
+    };
+  });
+  const deck = stack("fate", "deck", cards);
+  const discard = stack("fateDiscard", "pile");
+  const draws = [];
+  const messages = [];
+  globalThis.game = {
+    cards: new Cards([[deck.id, deck], [discard.id, discard]]),
+    scenes: {}, i18n: { localize: key => key }
+  };
+  globalThis.canvas = { ready: false };
+  globalThis.foundry = { utils: { escapeHTML: value => String(value) } };
+  globalThis.ui = { notifications: { info() {}, warn() {} } };
+  globalThis.Hooks = {
+    callAll(name, data) {
+      if (name === "cardrpgFateDrawn") draws.push(data);
+    }
+  };
+  globalThis.ChatMessage = {
+    getSpeaker: () => ({}),
+    async create(data) { messages.push(data); }
+  };
+
+  const actor = {
+    id: "actor", type: "character", name: "Scout", items: [],
+    system: {
+      decks: wired ? { fate: deck.id, fateDiscard: discard.id } : {},
+      fateSoftened: new Set(softens), passive, health: { value: 10 },
+      activeConditions: conditions.map(key => ({ key })), conditions: []
+    },
+    async update(changes) {
+      if (changes["system.health.value"] !== undefined) this.system.health.value = changes["system.health.value"];
+      if (changes["system.conditions"]) this.system.conditions = changes["system.conditions"];
+    }
+  };
+
+  return { actor, draws, messages };
+}
+
+function numbers({ swing, result, margin, outcome }) {
+  return { swing, result, margin, outcome };
+}
+
+test("Follow the Verdict can Strike any target and gains advantage against Judged", t => {
+  const { actor } = fixture(t, [0]);
+  const card = COMMON_POOL.find(({ name }) => name === "Follow the Verdict");
+  assert.ok(card, "Follow the Verdict is in the common pool");
+  const [strike] = card.primary;
+  assert.deepEqual(strike, { verb: "strike", when: { needs: "judged", advantage: true } });
+  assert.deepEqual(card.secondary, [{ verb: "move", param: 1 }]);
+  assert.equal(card.reaction, undefined);
+
+  const target = { system: { activeConditions: [] } };
+  const attackMode = () => advantageFor(actor, target, { when: strike.when }).mode;
+  assert.equal(attackMode(), 0);
+  target.system.activeConditions = [{ key: "marked" }];
+  assert.equal(attackMode(), 0);
+  target.system.activeConditions = [{ key: "judged" }];
+  assert.equal(attackMode(), 1);
+  actor.system.activeConditions = [{ key: "heckled" }];
+  assert.equal(attackMode(), 0);
+});
+
+test("the shared check keeps the right card for each fate mode and doubles its value", async t => {
+  for (const [mode, drawn, kept, expected] of [
+    [0, [1], 1, { swing: 2, result: 5, margin: 0, outcome: "success" }],
+    [1, [1, -2], 1, { swing: 2, result: 5, margin: 0, outcome: "success" }],
+    [-1, [1, -2], -2, { swing: -4, result: -1, margin: -6, outcome: "fail" }]
+  ]) {
+    await t.test(`mode ${mode}`, async child => {
+      const { actor, draws } = fixture(child, [1, -2]);
+      const result = await resolveFateCheck(actor, { score: 3, dc: 5, mode, why: "test check" });
+      assert.deepEqual(numbers(result), expected);
+      assert.equal(result.used.system.value, kept);
+      assert.equal(draws.length, 1);
+      assert.equal(draws[0].why, "test check");
+      assert.deepEqual(draws[0].drawn.map(card => card.system.value), drawn);
+    });
+  }
+});
+
+test("the shared check softens printed fate before choosing and before measuring the swing", async t => {
+  await t.test("a softened -2 ranks above -1", async child => {
+    const { actor } = fixture(child, [-2, -1], { softens: [-2] });
+    const chosen = await resolveFateCheck(actor, { score: 5, dc: 5, mode: 1 });
+    assert.equal(chosen.used.system.value, -2);
+    assert.equal(chosen.softened, true);
+    assert.deepEqual(numbers(chosen), { swing: 0, result: 5, margin: 0, outcome: "success" });
+  });
+  await t.test("disadvantage keeps the unsoftened -1", async child => {
+    const { actor } = fixture(child, [-2, -1], { softens: [-2] });
+    const chosen = await resolveFateCheck(actor, { score: 5, dc: 5, mode: -1 });
+    assert.equal(chosen.used.system.value, -1);
+    assert.equal(chosen.softened, false);
+    assert.deepEqual(numbers(chosen), { swing: -2, result: 3, margin: -2, outcome: "partial" });
+  });
+});
+
+test("Miss, Critical, and the Partial threshold keep their distinct outcomes", async t => {
+  for (const [face, score, dc, outcome] of [
+    ["miss", 20, 1, "fail"],
+    ["crit", 0, 9, "critical"],
+    [0, 1, 5, "partial"],
+    [0, 0, 5, "fail"]
+  ]) {
+    await t.test(`${face} with margin ${score - dc}`, async child => {
+      const { actor } = fixture(child, [face]);
+      const result = await resolveFateCheck(actor, { score, dc });
+      assert.deepEqual(numbers(result), { swing: 0, result: score, margin: score - dc, outcome });
+      assert.equal(result.special, typeof face === "string" ? face : "");
+    });
+  }
+});
+
+test("an unwired actor evaluates the score without a fate card", async t => {
+  t.mock.method(console, "warn", () => {});
+  const { actor, draws } = fixture(t, [], { wired: false });
+  const result = await resolveFateCheck(actor, { score: 5, dc: 5 });
+  assert.deepEqual(numbers(result), { swing: 0, result: 5, margin: 0, outcome: "success" });
+  assert.equal(result.used, null);
+  assert.deepEqual(draws, []);
+});
+
+test("an ordinary check cancels a call's advantage against Heckled", async t => {
+  const { actor, draws, messages } = fixture(t, [0, -2], { conditions: ["heckled"] });
+  const check = await resolveCheck(actor, {
+    approach: "might", mode: 1, dc: 5,
+    card: { name: "Heave", system: { worth: () => 3 } }
+  });
+  assert.equal(check.result, "partial");
+  assert.equal(draws[0].mode, 0);
+  assert.equal(draws[0].drawn.length, 1);
+  assert.equal(messages.at(-1).flags.cardrpg.outcome, "partial");
+});
+
+test("a condition save reads Heckled and leaves the full condition on failure", async t => {
+  const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"] });
+  const landed = await resolveCondition(actor, {
+    target: actor, step: { condition: "dazed", duration: 4, resist: "agility", dc: 5 }
+  });
+  assert.equal(draws[0].mode, -1);
+  assert.equal(draws[0].used.system.value, -2);
+  assert.equal(landed.key, "dazed");
+  assert.equal(landed.duration, 4);
+});
+
+test("Frost doubles the printed intensity against Frozen and refreshes at 2", async t => {
+  const { actor } = fixture(t, [0, 0, 0], { passive: 0 });
+  const { effect } = FORMULAS.find(formula => formula.name === "Frost");
+  for (const intensity of [1, 2, 2]) {
+    const landed = await resolveCondition(actor, { target: actor, step: effect });
+    assert.equal(landed.key, "frozen");
+    assert.equal(landed.value, intensity);
+    assert.deepEqual(actor.system.conditions.map(({ key, value }) => [key, value]), [["frozen", intensity]]);
+    actor.system.activeConditions = actor.system.conditions;
+  }
+});
+
+test("Scorch applies Burning 1, then refreshes at Burning 2 without compounding", async t => {
+  const { actor } = fixture(t, []);
+  const { effect } = FORMULAS.find(formula => formula.name === "Scorch");
+  for (const intensity of [1, 2, 2]) {
+    const burning = await resolveCondition(actor, { target: actor, step: effect });
+    assert.equal(burning.value, intensity);
+    assert.deepEqual(actor.system.conditions.map(({ key, value }) => [key, value]), [["burning", intensity]]);
+    actor.system.activeConditions = actor.system.conditions;
+  }
+});
+
+test("Steam Veil leaves Wet on an ordinary target and quenching is mutually exclusive", async t => {
+  const { actor, messages } = fixture(t, []);
+  const { effect } = FORMULAS.find(formula => formula.name === "Steam Veil");
+  const steam = () => resolveCondition(actor, { target: actor, step: effect });
+
+  assert.equal((await steam()).key, "wet");
+  assert.doesNotMatch(messages.at(-1).content, /Place|provides cover/);
+
+  actor.system.conditions = [{ key: "burning", duration: 1, value: 2 }];
+  assert.equal(await steam(), null);
+  assert.deepEqual(actor.system.conditions, []);
+  assert.match(messages.at(-1).content, /Place <strong>CARDRPG.Ground.Cover/);
+});
+
+test("Smoke in the Lungs turns a Partial into Dazed against Burning", async t => {
+  const { actor } = fixture(t, [0, 0], { passive: 2 });
+  const { effect } = FORMULAS.find(formula => formula.name === "Smoke in the Lungs");
+  const smoke = () => resolveCondition(actor, { target: actor, step: effect });
+  assert.equal(await smoke(), null);
+  const burning = { key: "burning", value: 1, duration: 1 };
+  actor.system.conditions = [burning];
+  actor.system.activeConditions = actor.system.conditions;
+  const dazed = await smoke();
+  assert.equal(dazed?.key, "dazed");
+  assert.equal(dazed.duration, 1);
+  assert.ok(actor.system.conditions.some(({ key }) => key === "burning"));
+});
+
+test("Wet raises Frost's save DC and a Partial leaves Wet with no intensity", async t => {
+  const { actor } = fixture(t, [0, 0, 0], { passive: 5 });
+  const { effect } = FORMULAS.find(formula => formula.name === "Frost");
+  const frost = () => resolveCondition(actor, { target: actor, step: effect });
+
+  assert.equal(await frost(), null);
+  actor.system.activeConditions = [{ key: "wet" }, { key: "frozen", value: 1 }];
+  const partial = await frost();
+  assert.equal(partial.key, "wet");
+  assert.equal(partial.value, undefined);
+
+  actor.system.passive = 4;
+  const failed = await frost();
+  assert.equal(failed.key, "frozen");
+  assert.equal(failed.value, 2);
+});
+
+test("a trap save stays neutral, halves damage on a Partial, and skips its rider", async t => {
+  const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"] });
+  const trap = { effects: ["trap"], damage: 4, catches: "grappled", once: false };
+  canvas.scene = { regions: [{
+    id: "trap", getFlag: (_namespace, key) => key === "ground" ? trap : undefined,
+    object: { testPoint: () => true }
+  }] };
+  assert.deepEqual(await springTraps(actor, { x: 1, y: 1 }), ["trap"]);
+  assert.equal(draws[0].mode, 0);
+  assert.equal(draws[0].drawn.length, 1);
+  assert.equal(actor.system.health.value, 8);
+  assert.deepEqual(actor.system.conditions, []);
+});

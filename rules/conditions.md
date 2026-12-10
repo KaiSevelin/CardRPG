@@ -56,7 +56,7 @@ These take something away. They are the fighter's vocabulary.
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
-| **Unconscious** | `unconscious` | knockout | At 0 Health. No turns, no reactions, Prone. Dying until treated (§8). |
+| **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
 
 **Invisible is the odd one** — it subtracts from everybody *else*, which is why it is the only
 condition on this list anyone wants.
@@ -403,12 +403,13 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 | `dazed` | | `blocksSecondary` |
 | `slowed` | | `halvesMove` |
 | `stunned` | | `blocksReactions` |
+| `halted` | | `blocksTurn`, `blocksSecondary`, `blocksReactions` |
 | `invisible` | | |
 | `burning` | | `valued`, `damagePerTurn`, `cancels` → `wet`, `frozen` |
 | `frozen` | | `valued`, `reducesMove`, `cancels` → `burning` |
 | `poisoned` | | `valued`, `damagePerTurn`, `blocksSecondary` |
 | `prone` | | |
-| `unconscious` | | `blocksReactions` |
+| `unconscious` | | `blocksTurn`, `blocksReactions` |
 | `grappled` | `boot-prints` | |
 | `silenced` | `magic-swirl` | |
 | `disarmed` | `school-bag` | |
@@ -442,18 +443,25 @@ One relation, and **fire is on both ends of it** — which is why there is no ta
 sentence lives on **Burning** rather than on Wet, which keeps the promise that an opening carries no
 rules of its own.
 
-Everything else **stacks by not stacking**: a second application takes the **longer** duration and,
-for a valued condition, the **fiercer** intensity, each maxed independently.
+Conditions from cards, ground and auras all follow this cancellation rule. If ground or an aura
+cancels a condition, it can apply its own effect on a later renewal.
+
+A second application of the same condition keeps the **longer** duration and, for a valued
+condition, the **fiercer** intensity, independently. It takes any new bonus as a whole and
+restarts the duration clock from the latest application. A ground or aura condition uses the
+affected figure's clock.
 
 ### 6.1 Why there is no counter table
 
-Four relations between conditions can be imagined. **Only the first is data**, and the reason matters
-more than the list:
+Only cancellation is defined on the condition. Cards define the other interactions they use.
 
 | Relation | Example | Where it lives |
 |---|---|---|
 | **cancels** | fire against water | **data** — symmetric, and one relation covers both pairs |
-| **replaces** | Off-Balance → Prone; Slowed → Frozen | **the card** — *Sweep the Leg*, *Frost* |
+| **raises a save DC** | Wet makes Frost harder to resist | **the card** — *Frost* |
+| **doubles the printed effect** | Frozen doubles Frost's intensity or Gust's push. Burning doubles Scorch's intensity | **the card** — *Frost*, *Frost-dipped Bolt*, *Gust*, *Scorch* |
+| **harder to resist** | Burning raises the Might save from 5 to 7 | **the card** — *Smoke in the Lungs* |
+| **trade control for damage** | A hit against a Frozen target adds 2 damage and ends Frozen | **the card** — *Shatter* |
 | **removes** | shedding Slowed or Prone | **the card** — *Walk It Off*, a cure, standing up |
 | **suppresses** | A on you means B cannot land | **nowhere**; nothing has ever wanted it |
 
@@ -482,7 +490,7 @@ From [core-rules.md](core-rules.md) §7, and it is a two-way split with one exce
 | How | When | Resolution |
 |---|---|---|
 | **Rides an attack** | the condition is printed beside a Strike or Cast that connected | no separate check — the attack already drew fate |
-| **Is the action** | the condition is the whole of the half | the target makes a **saving throw**: passive score + a fate card against the printed difficulty |
+| **Is the action** | the condition is the whole of the half | the target makes a **saving throw** using its passive score plus twice the fate card's value against the printed difficulty |
 | **Derived** | Burdened, Overloaded | computed from weight; no check exists |
 
 A **Partial** gives **half the duration, rounded down** — so a short condition is shrugged off and a
@@ -557,17 +565,17 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | Condition | Applied by |
 |---|---|
 | **Exposed** | **the critical deck**: *Find the Gap*, 2 cards in 10, either side &middot; NPC: *Prise It Open* (`brute`). **Nothing else, and no player card** &mdash; decided 2026-11-08 and pinned both ways round |
-| **Dazed** | *Dirty Trick* (goblin) · *Mock* (Shade) · *Wrong Face* (Glamour) · *Grave Chill* (Necromancy) |
-| **Slowed** | *Set* (Trapmaker) · *Pin the Shadow* (Shade) · *Frost* (Elemental) |
+| **Dazed** | *Dirty Trick* (goblin) · *Mock* (Shade) · *Wrong Face* (Glamour) · *Grave Chill* (Necromancy) · *Smoke in the Lungs* (Elemental) |
+| **Slowed** | *Set* (Trapmaker) · *Pin the Shadow* (Shade) |
 | **Stunned** | *Lightning* (Elemental) |
 | **Graven** | *Graven Strength* (Tattoo Magic) · *The Whole Skin* (Tattoo Magic) |
 | **Imbued** | *The Great Bargain* (Spiritualism) — and nothing else, because one god at a time is the whole point of a pact |
 | **Halted** | *The Grey Hour* (The Grey) |
 | **Heckled** | *Heckle* (Bard) — and nothing else, by design |
 | **Invisible** | Smoke Bomb · *Not Here* (Glamour) · *Vanish*, *Smoke and Go* (Shade) |
-| **Burning** | *Scorch* (Elemental, **1**) · *Boil* (Blood, **3**) · *Flesh of the Earth* (Elemental acid, **1**) |
+| **Burning** | *Scorch* (Elemental, **1**, or **2** against Burning) · *Boil* (Blood, **3**) · *Flesh of the Earth* (Elemental acid, **1**) |
 | **Poisoned** | *Wither* (Poison, **1**) · *The Quick Dose* (Poison, **2**) · *The Long Dose* (Poison, **0**) |
-| **Frozen** | *Frost* (Elemental) — **only against a Wet target**; a dry one is merely Slowed |
+| **Frozen** | *Frost* (Elemental) · *Frost-dipped Bolt* (crossbow ammunition). Both apply **1**, or **2** against a Frozen target |
 | **Prone** | *Sweep the Leg* (Strength) |
 | **Grappled** | *Get a Grip* (Street Fighter) · *Overbear* (Strength) |
 | **Compelled** | *Taunt* (starter) · *Roar* (Strength) · *Play to the Crowd* (Gladiator) · *The Outcast's Due* (Vulpet) |
@@ -582,6 +590,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Silenced** | *The Shut Mouth* (Ward) |
 | **Disarmed** | *Beat the Blade* (Strength) |
 | **Rallied** | *Company Standard* &mdash; an **aura**, not a card: allies within 2, renewed at the start of each of their own turns. The first condition in the game applied by **standing near something** |
+| **Steadfast** | *Stand Where I Stand* (Vax) &mdash; `steadfast`, the first condition that **adds a floor** rather than taking something away |
 
 **Every condition can now be created and every condition has an answer**, which was not true until
 this was checked: *Silenced* and *Disarmed* were fully specified, had icons, were wired into blocked
@@ -636,7 +645,8 @@ removal in the content, and the gaps are the point.
 | **Marked**, **Judged** | **the duration**, and only the duration — an opening cannot be shaken off, *by design* |
 | **Graven** | **nothing** |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
-| **Rallied** | **walking out of reach** — it lasts one round and is renewed every turn you are inside it, so leaving ends it by your next turn · **Shake Off**, if a man would rather not be led |
+| **Rallied** | **walking out of reach** stops the renewal and lets the duration expire · **Shake Off**, if a man would rather not be led |
+| **Steadfast** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of · **Shake Off**, which is listed because every timed condition can be and not because anybody will |
 
 That table is the state **before** a dispel existed, and eight conditions had no answer at all
 beyond waiting a turn. Six cards in the content print a duration of **(2)**, so waiting could mean
@@ -645,10 +655,10 @@ two turns of blocked feet or a lost secondary — which is what argued for **Sha
 **`rallied` is the first condition whose answer is distance**, and it is worth saying how, because
 it is a shape this document did not have. It is applied by an **aura** rather than by a card, and an
 aura is a zone with the anchor moved from a square to a figure: the condition carries a duration of
-one round and is renewed under you at the start of every turn you spend in reach, exactly as *The
-Standing Flood* renews Wet (§11 of [core-rules.md](core-rules.md)). Walk out and nothing has to
-happen for it to end — it simply stops being renewed, and it is gone by your next turn. The same is
-true when the man carrying the thing dies, drops it, or walks off himself.
+one round and renews at the start of every turn you spend in reach. Ground also applies on arrival
+(§11 of [core-rules.md](core-rules.md)). After you leave reach, the aura stops renewing and this
+one-round condition expires at the end of your next turn after the round it last renewed. The same
+clock applies when the bearer dies, drops the item, or moves out of reach.
 
 The **Shake Off** in its row is there for honesty rather than for use. The five ways a condition ends
 are Health, weight, the clock, a Lift and a Shake, and *renewed while you stand there* is none of

@@ -222,6 +222,44 @@ export function auraField() {
  * `null` for a bonus with no value, because a bonus of nothing is not a bonus -- `collectBonuses`
  * skips it at the other end, and writing it onto the instance would show an empty row on the token.
  */
+/**
+ * Does the item in hand satisfy a requirement? One test, asked by every caller.
+ *
+ * A slate's bonus asks it -- Strong wants a Heavy weapon -- and so does a card step: Take the Shot
+ * wants a ranged one. That is the same question about the same item, and it was written twice the
+ * moment the card side existed, so it is written once.
+ *
+ * `bothHands` is `isTwoHanded`, which is "held in two hands right now" rather than `hands === 2`:
+ * a slung two-hander is one object on a back (items.mjs), and a card that wants both hands wants
+ * them occupied, not merely spoken for.
+ *
+ * No requirement at all passes, which is nearly every step in the game.
+ *
+ * **[MOVED 2026-12-05] It lived in the resolver, and the one reader that could not import it from
+ * there is where it broke.**
+ *
+ * `rangeOnLine` (actors.mjs) asked the same question by hand, and asked the tag set for
+ * `.includes` -- which a `SetField` has not got, since a Set answers `.has`. So the line threw a
+ * **TypeError**, and every slate carrying a `bonus.range` with a tag on it hit it: *Good Aim* and
+ * *Lost Eye*, which is to say the printed reach of a bow in the tray of anybody holding either.
+ *
+ * It could not simply call the resolver, because **the resolver imports the actor model** -- so an
+ * import the other way is a cycle, and the hand-written copy is what a cycle looks like once
+ * somebody has worked around it. It is here for `carriedBonus`'s reason, one function along: what
+ * this has to agree with is the **schema**. `requiresTag` is declared by `bonusField()` in this
+ * file and `tags` is the `SetField` on `ItemSlateData`, so a predicate over those two fields
+ * belongs beside them, where the data layer and the resolver can both reach it.
+ */
+export function itemMeets(item, requires) {
+  const tag = requires?.tag ?? "";
+  const bothHands = !!requires?.bothHands;
+  if (!tag && !bothHands) return true;
+  if (!item) return false;
+  if (tag && !item.system?.tags?.has?.(tag)) return false;
+  if (bothHands && !item.system?.isTwoHanded) return false;
+  return true;
+}
+
 export function carriedBonus(bonus) {
   if (!bonus?.value) return null;
   return {

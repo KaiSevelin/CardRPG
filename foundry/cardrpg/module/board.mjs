@@ -27,11 +27,8 @@
  *   worse than none: the player would have two numbers and no way to tell which lied.
  *
  * **What it assumes, and it is one thing.** A square with another figure in it is not a square you
- * can end in, and the walk does not route through one. That is the only rule in here, it is the
- * one every table plays anyway, and the exceptions are real and deliberately not modelled --
- * Bodyguard's *figures never block that move*, Burglar's *no enemy blocks your movement in a square
- * that holds an obstacle*. A player with either of those reads the colours as advice, which is all
- * they ever are. `cardrpgReachable` is the hook for anybody who wants to answer differently, the
+ * can end in. A Move with `passThrough` may cross one occupied square if its enemy carries the
+ * named condition. The highlight is advice, and `cardrpgReachable` lets other rules change it, the
  * same arrangement `cardrpgGroundAt` makes for what a square is.
  *
  * **Diagonals are eight, whatever the scene says.** `canvas.grid.getAdjacentOffsets` honours the
@@ -145,9 +142,90 @@ export function isAdjacent(a, b) {
   return away !== null && away > 0 && away <= 1;
 }
 
+/** A wall can stop movement even when it leaves sight open. */
+export function stepBlocked(from, to) {
+  const backend = globalThis.CONFIG?.Canvas?.polygonBackends?.move;
+  if (!backend?.testCollision || !from || !to) return false;
+  try {
+    return !!backend.testCollision(from, to, { type: "move", mode: "any" });
+  } catch (err) {
+    console.warn("Card RPG | no wall test available for movement", err);
+    return false;
+  }
+}
+
+function overlaps(a, b) {
+  return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+}
+
+/** Both figures exchange their grid anchors in one update if both footprints fit. */
+export function swapPositions(source, target) {
+  const scene = source.parent;
+  const grid = canvas.grid;
+  const { sceneX, sceneY, sceneWidth, sceneHeight } = scene.dimensions;
+  const footprint = (token, at = token) => ({
+    x: at.x, y: at.y, w: token.width * grid.size, h: token.height * grid.size
+  });
+  const a = footprint(source, target);
+  const b = footprint(target, source);
+  const others = scene.tokens.filter(token => token.actor && token.level === source.level
+    && token.id !== source.id && token.id !== target.id).map(token => footprint(token));
+  const fits = box => {
+    if (box.x < sceneX || box.y < sceneY || box.x + box.w > sceneX + sceneWidth
+        || box.y + box.h > sceneY + sceneHeight || others.some(other => overlaps(box, other))) return false;
+    const first = grid.getOffset(box);
+    const last = grid.getOffset({ x: box.x + box.w - 0.001, y: box.y + box.h - 0.001 });
+    for (let i = first.i; i <= last.i; i++) {
+      for (let j = first.j; j <= last.j; j++) {
+        const centre = grid.getCenterPoint({ i, j });
+        if (groundAt(scene, centre).effects.has("impassable")
+            || (i > first.i && stepBlocked(grid.getCenterPoint({ i: i - 1, j }), centre))
+            || (j > first.j && stepBlocked(grid.getCenterPoint({ i, j: j - 1 }), centre))) return false;
+      }
+    }
+    return true;
+  };
+  if (overlaps(a, b) || !fits(a) || !fits(b)) return null;
+  return [
+    { _id: source.id, x: a.x, y: a.y, elevation: target.elevation },
+    { _id: target.id, x: b.x, y: b.y, elevation: source.elevation }
+  ];
+}
+
 /* -------------------------------------------- */
 /*  Reach                                      */
 /* -------------------------------------------- */
+
+const squareKey = ({ i, j }) => `${i},${j}`;
+
+function walkMove(origin, { budget, passThrough }, costTo, taken, mayCross, ends) {
+  const frontier = [{ i: origin.i, j: origin.j, cost: 0, crossed: false }];
+  const stateKey = (square, crossed) => `${squareKey(square)}:${crossed}`;
+  const spent = new Map([[stateKey(origin, false), 0]]);
+  while (frontier.length) {
+    frontier.sort((a, b) => a.cost - b.cost);
+    const at = frontier.shift();
+    if (at.cost !== spent.get(stateKey(at, at.crossed))) continue;
+    for (let di = -1; di <= 1; di++) {
+      for (let dj = -1; dj <= 1; dj++) {
+        if (!di && !dj) continue;
+        const next = { i: at.i + di, j: at.j + dj };
+        const square = squareKey(next);
+        const occupants = taken.get(square);
+        if (occupants && (at.crossed || !mayCross(occupants, passThrough))) continue;
+        const crossed = at.crossed || !!occupants;
+        const cost = at.cost + costTo(at, next);
+        const key = stateKey(next, crossed);
+        if (cost > budget || cost >= (spent.get(key) ?? Infinity)) continue;
+        spent.set(key, cost);
+        frontier.push({ ...next, cost, crossed });
+        if (occupants) continue;
+        const total = origin.spent + cost;
+        if (total < (ends.get(square)?.spent ?? Infinity)) ends.set(square, { ...next, spent: total });
+      }
+    }
+  }
+}
 
 /**
  * **Which squares this figure could end in, and what each one costs to get to.**
@@ -161,11 +239,10 @@ export function isAdjacent(a, b) {
  * already in. `spent` is what the walk cost to arrive, so a caller can shade the dear squares
  * differently from the cheap ones.
  *
- * **The budget is a number of squares and the caller owns it.** Nothing here reads a card or a
- * condition: the tray already knows what the staged halves print after everything that reduces
- * them, and asking twice is how two answers appear.
+ * The tray supplies each Move's budget after reductions. Separate Moves start from a free
+ * square, so the permission to cross a figure stays on the Move that carries it.
  */
-export function reachFrom(actor, budget, token = null) {
+export function reachFrom(actor, budget, token = null, moves = null) {
   const out = new Map();
   if (!canvas?.ready || !(budget > 0)) return out;
   const grid = canvas.grid;
@@ -184,54 +261,61 @@ export function reachFrom(actor, budget, token = null) {
   const blind = new Set(actor?.system?.ignoresGround ?? []);
 
   /*
-   * Every other figure's square, which is neither a destination nor a way through. Off the scene's
+   * Squares occupied by other figures, which are excluded as destinations. Off the scene's
    * token documents, and off the placeables only when there is no scene to ask -- the same
    * preference, for the same reason: a figure nobody has drawn yet still occupies its square.
    */
   const figures = [...(scene?.tokens ?? [])].length
     ? [...scene.tokens]
     : (canvas.tokens?.placeables ?? []).map(t => t.document ?? t);
-  const taken = new Set();
+  const taken = new Map();
   for (const other of figures) {
     /* By id, because a figure does not stand in its own way. */
     if (!other || other.id === subject?.id || !other.actorId && !other.actor) continue;
-    const o = offsetOf(other);
-    if (o) taken.add(`${o.i},${o.j}`);
-  }
-
-  const key = o => `${o.i},${o.j}`;
-  const spent = new Map([[key(start), 0]]);
-  /*
-   * A plain sorted frontier rather than a heap. The budget is a single-figure number of squares, so
-   * the worst case is the disc around it -- a few hundred squares at Move 9 -- and a heap here
-   * would be a data structure nobody can read guarding against a cost nobody pays.
-   */
-  let frontier = [start];
-  while (frontier.length) {
-    frontier.sort((a, b) => spent.get(key(a)) - spent.get(key(b)));
-    const at = frontier.shift();
-    const cost = spent.get(key(at));
-    for (let di = -1; di <= 1; di++) {
-      for (let dj = -1; dj <= 1; dj++) {
-        if (!di && !dj) continue;
-        const next = { i: at.i + di, j: at.j + dj };
-        const id = key(next);
-        if (taken.has(id)) continue;
-        const centre = grid.getCenterPoint(next);
-        const ground = groundAt(scene, centre);
-        for (const seen of blind) ground.effects.delete(seen);
-        const step = Math.max(1, crossingCost(ground.effects));
-        const total = cost + step;
-        if (total > budget) continue;
-        if (spent.has(id) && spent.get(id) <= total) continue;
-        spent.set(id, total);
-        const corner = grid.getTopLeftPoint(next);
-        out.set(id, { i: next.i, j: next.j, x: corner.x, y: corner.y, spent: total });
-        frontier.push(next);
+    const { x, y, width = 1, height = 1 } = other;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const first = grid.getOffset({ x, y });
+    const last = grid.getOffset({ x: x + width * grid.size - 1, y: y + height * grid.size - 1 });
+    for (let i = first.i; i <= last.i; i++) {
+      for (let j = first.j; j <= last.j; j++) {
+        const key = squareKey({ i, j });
+        if (!taken.has(key)) taken.set(key, []);
+        taken.get(key).push(other);
       }
     }
   }
-  out.delete(key(start));
+
+  const passage = Boolean(moves?.some(move => move.passThrough));
+  const moveIcon = CARDRPG.verbs.move.icon;
+  if (passage && (actor?.system?.noTurn
+      || actor?.system?.activeConditions?.some(c => CARDRPG.conditions[c.key]?.blocks?.includes(moveIcon)))) {
+    return out;
+  }
+  const mayCross = (occupants, condition) => {
+    const [other] = occupants;
+    return !!(condition && occupants.length === 1 && !other.hidden && other.actor
+      && other.actor.type !== actor?.type && other.actor.system.health?.value > 0
+      && other.actor.system.activeConditions?.some(c => c.key === condition));
+  };
+  const costTo = (from, to) => {
+    const centre = grid.getCenterPoint(to);
+    if (passage && stepBlocked(grid.getCenterPoint(from), centre)) return Infinity;
+    const { effects } = groundAt(scene, centre);
+    for (const seen of blind) effects.delete(seen);
+    return Math.max(1, crossingCost(effects));
+  };
+  let ends = new Map([[squareKey(start), { ...start, spent: 0 }]]);
+  for (const move of moves ?? [{ budget }]) {
+    const next = new Map(ends);
+    for (const origin of ends.values()) {
+      walkMove(origin, move, costTo, taken, mayCross, next);
+    }
+    ends = next;
+  }
+  ends.delete(squareKey(start));
+  for (const [key, square] of ends) {
+    out.set(key, { ...square, ...grid.getTopLeftPoint(square) });
+  }
   /* Answered before it is returned, so a Bodyguard's module, or a later phase of this one, can
    * add a square or take one away without patching the walk. */
   Hooks.callAll("cardrpgReachable", actor, budget, out);
@@ -253,9 +337,9 @@ export function reachFrom(actor, budget, token = null) {
  * Idempotent: it clears before it draws, so calling it on every render costs one repaint rather
  * than stacking layers.
  */
-export function showReach(actor, budget, token = null) {
+export function showReach(actor, budget, token = null, moves = null) {
   if (!canvas?.ready) return 0;
-  const squares = reachFrom(actor, budget, token);
+  const squares = reachFrom(actor, budget, token, moves);
   const grid = canvas.interface?.grid;
   if (!grid?.addHighlightLayer) return squares.size;
   grid.addHighlightLayer(LAYER);

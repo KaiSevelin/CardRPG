@@ -13,10 +13,11 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "frost",
-    "description": "<p>One target, one round, no damage. Against a Wet target the water is already there to freeze, so the save goes from Normal to Heroic and nothing else changes.</p>",
+    "description": "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
     "effect": {
       "range": 3,
-      "condition": "slowed",
+      "condition": "frozen",
+      "intensity": 1,
       "duration": 1,
       "resist": "agility",
       "dc": 5,
@@ -24,7 +25,8 @@
       "when": {
         "needs": "wet",
         "dc": 9
-      }
+      },
+      "doubleWhen": "frozen"
     },
     "kind": "formula",
     "prepared": false

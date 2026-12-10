@@ -13,6 +13,7 @@
     "strength": 2,
     "source": "The Eternal Spirit",
     "reaction": "mend",
+    "reactionPriority": 61,
     "description": "<p>Whatever is on them is on you instead, at its full duration. The Spirit's priests are the only ones who can do this and the only ones who would.</p>",
     "effect": {
       "range": 3,

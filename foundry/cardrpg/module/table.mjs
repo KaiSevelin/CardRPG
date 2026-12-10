@@ -104,7 +104,8 @@ export async function openTableBoard({ preselect = null } = {}) {
 
   const call = readCall();
   const live = readChallenge();
-  const candidates = castCandidates();
+  const candidates = castCandidates()
+    .filter(({ actor }) => !live?.who.length || live.who.includes(actor.id));
   const esc = foundry.utils.escapeHTML;
 
   /* Who is in the way, and what they bring to it. */
@@ -116,7 +117,7 @@ export async function openTableBoard({ preselect = null } = {}) {
   const suggested = scores ? (scores[only] ?? scores.any) : null;
 
   /* Ticked already: whoever a live call or challenge named, else the selection, else the token. */
-  const named = new Set([...(live?.who ?? []), ...(call?.who ?? [])]);
+  const named = new Set(call?.who.length ? call.who : live?.who ?? []);
   const ticked = id => named.size
     ? named.has(id)
     : (preselect === id || !!candidates.find(c => c.actor.id === id)?.controlled);
@@ -194,6 +195,9 @@ export async function openTableBoard({ preselect = null } = {}) {
     content: `<div class="cardrpg cr-check cr-board">
       <p class="cr-note">${game.i18n.localize("CARDRPG.Board.Body")}</p>
 
+      <label>${game.i18n.localize("CARDRPG.Board.Obstacle")}
+        <input type="text" name="note" value="${esc(call?.note || live?.note || "")}"></label>
+
       <fieldset class="cr-board__cast">
         <legend>${game.i18n.localize("CARDRPG.Board.Cast")}</legend>
         <div class="cr-board__people">${people}</div>
@@ -202,13 +206,13 @@ export async function openTableBoard({ preselect = null } = {}) {
       <fieldset class="cr-board__shape">
         <legend>${game.i18n.localize("CARDRPG.Board.Shape")}</legend>
         <label><input type="radio" name="shape" value="check" checked>
-          ${game.i18n.localize("CARDRPG.Board.AsCheck")}</label>
+          ${game.i18n.localize(live ? "CARDRPG.Board.UpdateStep" : "CARDRPG.Board.AsCheck")}</label>
         <label><input type="radio" name="shape" value="challenge"${live ? " disabled" : ""}>
           ${game.i18n.localize("CARDRPG.Board.AsChallenge")}</label>
         ${live ? `<p class="cr-note">${game.i18n.localize("CARDRPG.Board.AlreadyRunning")}</p>` : ""}
       </fieldset>
 
-      <div data-shape="check">
+      <div>
         <label>${game.i18n.localize("CARDRPG.Check.Difficulty")}
           <input type="number" name="dc" min="1" max="30" list="cr-board-rungs"
                  value="${call?.dc ?? suggested ?? CARDRPG.difficulties.normal}"></label>
@@ -223,7 +227,7 @@ export async function openTableBoard({ preselect = null } = {}) {
         ${swing(call?.mode ?? 0)}
       </div>
 
-      <div data-shape="challenge" hidden>
+      <div data-track-config hidden>
         <label>${game.i18n.localize("CARDRPG.Challenge.Progress")}
           <input type="number" name="progressMax" value="5" min="1" max="20"></label>
         <label>${game.i18n.localize("CARDRPG.Challenge.Pressure")}
@@ -233,17 +237,11 @@ export async function openTableBoard({ preselect = null } = {}) {
       </div>
 
     </div>`,
-    /*
-     * The two halves swap rather than both being shown. A dialog that asks for a difficulty AND a
-     * pair of track lengths is asking a question it has already been told the answer to.
-     */
     render: (event, dialog) => {
       const form = dialog.element.querySelector("form") ?? dialog.element;
+      const tracks = form.querySelector("[data-track-config]");
       const show = () => {
-        const shape = form.querySelector("input[name=shape]:checked")?.value ?? "check";
-        for (const block of form.querySelectorAll("[data-shape]")) {
-          block.hidden = block.dataset.shape !== shape;
-        }
+        tracks.hidden = form.elements.shape.value !== "challenge";
       };
       for (const radio of form.querySelectorAll("input[name=shape]")) {
         radio.addEventListener("change", show);
@@ -273,6 +271,7 @@ export async function openTableBoard({ preselect = null } = {}) {
         const form = button.form;
         return {
           shape: form.elements.shape.value,
+          note: form.elements.note.value.trim(),
           who: [...form.querySelectorAll("input[name=who]:checked")].map(i => i.value),
           dc: Number(form.elements.dc.value),
           approaches: [...form.querySelectorAll("input[name=approaches]:checked")]
@@ -290,20 +289,27 @@ export async function openTableBoard({ preselect = null } = {}) {
 
   const cast = describeCast(answer.who);
   const whoLine = cast ? `<br><span class="cr-note">${esc(cast)}</span>` : "";
+  const { shape, progressMax, pressureMax, ritual, ...check } = answer;
+  const note = check.note ? ` &mdash; ${esc(check.note)}` : "";
 
-  if (answer.shape === "challenge") {
-    await startChallenge(answer);
+  if (shape === "challenge") {
+    const started = await startChallenge({
+      progressMax, pressureMax, ritual, who: check.who, note: check.note, check
+    });
+    if (!started) return;
     await ChatMessage.create({
       content: `<div class="cardrpg"><p><strong>`
         + `${game.i18n.localize("CARDRPG.Challenge.Title")}</strong> `
-        + `${answer.progressMax}/${answer.pressureMax}`
+        + `${started.progressMax}/${started.pressureMax}${note}`
+        + `<br><span class="cr-note">${describeCall(readCall())}</span>`
         + `${whoLine}</p></div>`
     });
   } else {
-    const set = await setCall(answer);
+    const set = await setCall(check);
+    if (!set) return;
     await ChatMessage.create({
       content: `<div class="cardrpg"><p><strong>${describeCall(set)}</strong>`
-        + `${whoLine}</p></div>`
+        + `${note}${whoLine}</p></div>`
     });
   }
 

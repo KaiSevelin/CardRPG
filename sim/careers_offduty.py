@@ -18,29 +18,11 @@ import collections
 import json
 import os
 
-FATE = ['MISS', -2] + [-1] * 4 + [0] * 8 + [1] * 4 + [2, 'CRIT']
-HAND, SKILL_DECK = 4, 17          # skill-rules 1: hand 4, and a 16-card deck plus a background card
+from combat_sim import FATE_DIST
+from content_baseline import BASELINE
 
-
-def rank(c):
-    return {'MISS': -99, 'CRIT': 99}.get(c, c)
-
-
-def dist(mode):
-    """The chance of each fate result. mode +1 is advantage: draw two, keep the better."""
-    out = collections.Counter()
-    if mode == 0:
-        out.update(FATE)
-    else:
-        for i, a in enumerate(FATE):
-            for j, b in enumerate(FATE):
-                if i != j:
-                    out[max(a, b, key=rank) if mode > 0 else min(a, b, key=rank)] += 1
-    total = sum(out.values())
-    return {k: v / total for k, v in out.items()}
-
-
-D = {m: dist(m) for m in (-1, 0, 1)}
+HAND = BASELINE['defaults']['skillHandSize']
+SKILL_DECK = len(BASELINE['skills']) + 2  # Occupation cards added to the starter deck.
 
 
 def succeeds(base, card, dc):
@@ -49,11 +31,12 @@ def succeeds(base, card, dc):
         return False
     if card == 'CRIT':
         return True
-    return base + 2 * card >= dc
+    swing = 0 if isinstance(card, str) else BASELINE['checkSwing'] * card
+    return base + swing >= dc
 
 
 def p(base, dc, mode=0):
-    return sum(pr for c, pr in D[mode].items() if succeeds(base, c, dc))
+    return sum(pr for c, pr in FATE_DIST[mode].items() if succeeds(base, c, dc))
 
 
 def per_point(dc):
@@ -72,13 +55,9 @@ KNOW_HOW = (advantage_worth(5) + advantage_worth(7)) / 2
 # is the one in hand: four cards drawn from seventeen.
 EXPERTISE = POINT * HAND / SKILL_DECK
 
-# Which trainings unlock anything comes ACROSS in careers.json, not typed out here.
-#
-# skill-rules 2 caps an untrained user at +1, so a training is worth something exactly when a tool
-# printed above +1 names it -- and the first draft of this file held its own list of three, which
-# went stale the same afternoon the catalogue raised two more tools to +2. A number that lives in
-# two places is a number that disagrees with itself, which is the failure the validator exists to
-# catch; so the export computes it off ITEMS[].bonus and this reads the answer.
+# The export identifies the trainings that unlock tool bonuses above the untrained +1 cap.
+# Every applicable training can also raise a played value-1 card to 2. Pricing that floor would
+# require knowing how often the training applies and which card the player would choose.
 def live_trainings(data):
     return {t['training'].strip().lower(): t['value'] for t in data.get('liveTrainings', [])}
 
@@ -88,11 +67,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def ledger(c, LIVE_TRAININGS):
     """Everything a fight cannot see, priced where it can be and counted where it cannot."""
     live = [t for t in c['trainings'] if t in LIVE_TRAININGS]
-    dead = [t for t in c['trainings'] if t not in LIVE_TRAININGS]
+    floor_only = [t for t in c['trainings'] if t not in LIVE_TRAININGS]
     pts = (len(c['knowHow']) * KNOW_HOW
            + sum((LIVE_TRAININGS[t] - 1) * POINT for t in live)
            + len(c['expertise']) * EXPERTISE)
-    return dict(pts=pts, kh=len(c['knowHow']), live=len(live), dead=len(dead),
+    return dict(pts=pts, kh=len(c['knowHow']), live=len(live), floor_only=len(floor_only),
                 ex=len(c['expertise']), ma=len(c['masteries']), lg=len(c['languages']),
                 rt=c['restTokens'], carry=c['carry'], choices=len(c['choices']))
 
@@ -113,10 +92,10 @@ def main():
     rows.sort(key=lambda r: -r[1]['pts'])
     print("\nWHAT A FIGHT CANNOT SEE")
     print(f"{'career':<16}{'way':<9}{'lv':>3}{'off-duty':>10}"
-          f"{'know':>6}{'train':>7}{'dead':>6}{'exp':>5}{'mast':>6}{'lang':>6}{'rest':>6}{'kg':>5}")
+          f"{'know':>6}{'tool':>7}{'floor':>6}{'exp':>5}{'mast':>6}{'lang':>6}{'rest':>6}{'kg':>5}")
     for c, g in rows:
         print(f"{c['title']:<16}{c['way']:<9}{c['level']:>3}{g['pts']:>9.1f}"
-              f"{g['kh']:>6}{g['live']:>7}{g['dead']:>6}{g['ex']:>5}{g['ma']:>6}"
+              f"{g['kh']:>6}{g['live']:>7}{g['floor_only']:>6}{g['ex']:>5}{g['ma']:>6}"
               f"{g['lg']:>6}{g['rt']:>6}{g['carry']:>5}")
 
     for way in ('shade', 'strength'):
@@ -125,9 +104,10 @@ def main():
         print(f"  {way:<9} n={len(ws):<3} off-duty mean {sum(ws)/len(ws):5.1f}"
               f"  range {min(ws):.1f}..{max(ws):.1f}   carry mean {sum(kg)/len(kg):.1f} kg")
 
-    dead = collections.Counter(t for c in careers for t in c['trainings'] if t not in LIVE)
-    print(f"\ntrainings that unlock nothing ({sum(dead.values())} grants, "
-          f"{len(dead)} distinct): {', '.join(sorted(dead))}")
+    floor_only = collections.Counter(t for c in careers for t in c['trainings'] if t not in LIVE)
+    print(f"\ntrainings without an above-cap tool bonus ({sum(floor_only.values())} grants, "
+          f"{len(floor_only)} distinct): {', '.join(sorted(floor_only))}")
+    print("The score leaves the situational value-2 training floor unpriced for all trainings.")
     # NOT "careers offered a menu", which is what this used to say and measured the wrong thing:
     # a career's grants come off its CHEAPEST route, and no menu node in the game is on one -- all
     # twenty-six are leaves nothing depends on, so a menu is a level you may spend and never one you

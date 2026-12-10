@@ -173,6 +173,7 @@ export function actionCardData(def) {
       secondary: def.secondary ?? [],
       reaction: def.reaction ?? "",
       ...(def.reactionParam !== undefined ? { reactionParam: def.reactionParam } : {}),
+      ...(def.reactionWhen ? { reactionWhen: def.reactionWhen } : {}),
       costs: def.costs ?? {},
       ...(def.text !== undefined ? { text: def.text } : {})
     }

@@ -47,6 +47,13 @@ with its number:
 | `icon` | An icon key (§5) — `sword-wound`, `run`, `shield-reflect`, … |
 | `mod` | A **signed** number: a modifier (`+1`). Mutually exclusive with `param` |
 | `param` | A **bare** number: a parameter (Move 3, Range 4, Blast 1) |
+| `noDamage` | A Strike or Cast with this flag draws Fate for contact and resolves its stated effect without attack damage or hit riders. A Miss prevents its shove |
+| `damageFromConditions` | A single-target attack uses the target's active condition count as base damage. Each active condition contributes one point and stays in place |
+| `swapPlaces` (effect) | Swap the caster and one visible token on the same level. An enemy avoids it on a Partial or better using `resist` and `dc`. Both destinations must fit, and Immovable prevents the swap |
+| `when` | Name a target condition in `needs` to modify the step through bonus damage, advantage, a harder save, or defence bypass. `remove` can end a timed setup on a hit with a damaging Strike. `allyMove` gives one ally adjacent to the foe hit an immediate voluntary Move at the printed value |
+| `doubleWhen` | Double the printed condition intensity or shove distance against a target carrying this condition. The magnitude already on the target does not enter the calculation |
+| `passThrough` | During this Move only, cross one square occupied by an enemy with the named condition. The Move ends in a free square and still pays the square's movement cost |
+| `requiresTarget` | A situational secondary Strike requires at least one of these conditions on the target. An earlier half can apply the condition before the Strike resolves |
 | `extra[]` | Further icon+number pairs on the same step: range, area kind |
 | `text` | A few words, only for what icons can't express (*Taunt*, *Parry*) |
 
@@ -63,7 +70,7 @@ schema too, so a face can render without a second convention.
 > card half all follow, because they are the timing's flags. A `nights` on a step would have been
 > a fourth place to say *this is a ritual*.
 
-**Of 470 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
+**Of 495 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
 when played. `case ""` in the tray broke out of a switch that
 is the end of the method: no effect, no prompt, not a line in chat. The branch below it already
 announced any verb the engine did not recognise, so the arrangement was exactly backwards `-` **a
@@ -116,8 +123,9 @@ prevent.
 |---|---|
 | `timing` | **When** the step may be played: `reaction`, `ritual`, `outOfCombat`, `beforeFight`. 31 steps carried this as a prefix on their prose, and `permanent` was retired from the list (see below). **[WIRED 2026-11-21]** each value now carries its own rule and the engine refuses a cast at the wrong moment. **[EXTENDED 2026-11-27]** a timing may now carry four flags rather than two: `notInFight` and `notOnYourTurn` are about the clock, and `notOnCard` and `neverPrepared` are what make **a ritual a timing** &mdash; no card half, no slot, no preparation, all said once |
 | `delay` | Turns to wait before it happens. `2` is *at the start of your second turn after this*, which three steps said in prose `-` and a delayed effect the engine cannot see is one the table forgets, because the card is in the discard by the time it matters **[WIRED 2026-11-21]** read by nothing until then: a step carrying one resolved on the spot, so a Signature that heals two turns later healed now. It is booked against the caster's own turns and comes due at nought |
-| `ground` | **What the step leaves on the map**: a `shape` (line, area, adjacent, whole map, one square), an `effects` list (cover, difficult ground, shadowed, impassable, a trap) and `damage` a turn. The condition a zone applies is the step's own. **Nothing places it** |
+| `ground` | **What the step leaves on the map**: a `shape` (line, area, adjacent, whole map, one square), an `effects` list and optional `damage` per turn. With `onCancel`, place ground under the target only when the step's incoming condition cancels the named condition. The ground lasts until the caster's next turn and carries only its own effects |
 | `targets` | **Who the step is for**: `self`, `oneEnemy`, `enemiesInRange`, `oneAlly`, `alliesInRange`, `adjacentAllies`, `everyAlly`, `selfAndAllies`, `everyone`. Blank means one enemy, which is what every card has always meant by saying nothing |
+| `move` / `passItem` | As a single secondary step with `targets: oneAlly` and `range: 1`, give that ally a voluntary Move or transfer one usable belt consumable to them |
 | `oncePer` | How often it may be played: `fight`, `day`, `pactPerFight`. Three steps said it in prose |
 | `ignoresArmour` / `ignoresBlock` / `ignoresCover` | All of it, where `ignores` above is a NUMBER of armour points. Block and cover are not armour, and core-rules 5 is explicit that `ignores` comes off armour and never off Block |
 | `verb: "cast"` | The one verb with two sources. An implement's Cast line, or a **prepared spell** out of the book — which is how a spell is cast in a fight at all since core-rules §4 made a cast cost a half. A ✦ Cast half folds onto the spell's effect by one rule: **it can make a spell better and never different.** `mod` adds, `range` and `ignores` take the greater and the sum, the three straight-throughs are or, and **nothing else carries** — `area` would turn a bolt into a blast and `targets` would point a miracle at somebody the player who prepared it never chose. What a card wants beyond that it prints as a second step on the same half |
@@ -208,8 +216,11 @@ varied half stays prose.**
 > condition. Seven of the nine carry prose, because what Demonology spends is a debt that
 > compounds and no `cost` field holds an obligation with an opinion.
 
-**134 steps still carry prose, 33 of them prose alone** `-` ten more than before, and every one of
-the ten is a **ritual**: the ten schools and gods that gained one on 2026-11-27 each gained a step
+**136 steps still carry prose, 35 of them prose alone** `-` two more on 2026-12-06, and both are
+the same thing: the two Ward Magic formulas on the new `save` trigger are **reactions whose whole
+effect is that something does not happen**, which is a sentence and cannot be anything else -- the
+step says when it is played and the engine reads the trigger, not the step. Before them, ten more
+than the first count, and every one of the ten is a **ritual**: the ten schools and gods that gained one on 2026-11-27 each gained a step
 whose whole content is a timing and a sentence, because what a ritual does is the GM's and what the
 engine holds is *the work of a night*. The first number was flat for a fortnight before that, which
 is not a failure to make progress, and a second number that went **up** by five. That is honest
@@ -230,7 +241,8 @@ Carried by `item` and `feature` slates (core-rules §4, *Active abilities and re
 | Field | Notes |
 |---|---|
 | `active.text` | What it does, one short line |
-| `active.recharge` | A **number of turns**, or `combat` / `shortRest` / `longRest` |
+| `active.turns` / `active.boundary` | A **number of turns**, or `combat` / `shortRest` / `longRest` |
+| `active.opening` | On an equipped item, draining it applies this opening for 1 round to one visible enemy on the user's level without spending a card half or Stamina |
 | `drained` | Boolean, stored |
 | `drainedFor` | Turns remaining, stored, only while a numeric recharge counts down |
 
@@ -484,6 +496,7 @@ no gate to pass.
 |---|---|
 | `primary[]`, `secondary[]` | Steps (§2.1). Either may be empty on a Wound-like card |
 | `reaction` | A reaction key (`parry`, `block`, `sidestep`, `use`) or null |
+| `reactionWhen` | On Bodyguard, `needs` names the opening on the attacker and `reduce` lowers the damage transferred. On Overwatch, `needs` limits the trigger to an enemy who carries that opening when entering the watched ground |
 | `way`, `tree` | Reserved — which Way's list it belongs to. **[OPEN]**, waits on the Way trees |
 
 Never grouped, never has an informative back, never has a recharge. Prose goes in the document's
@@ -560,6 +573,8 @@ One subtype with a flavour field, not two subtypes; the flavour picks the face.
 | `verbs` | `strike` / `cast` / `defend` / `use` → `{ value, range?, area?, areaKind?, text? }` |
 | `skill[]` | `{ approaches[], bonus, situation }` — a tool's skill line |
 | `armor` | Flat value, always on (Leather Armor: 1) |
+| `lightRadius` | Dim light radius in squares. Bright light reaches half as far. Set to 0 for ordinary gear. |
+| `lit` | Toggle from the Items tray. A lit item produces light on the map while equipped in a usable slot. |
 | `consumed` | Boolean — gone when used, the far end of the recharge scale |
 | `group` | §2.3 — present only if it grants a bonus |
 | `active` | §2.2 |
@@ -647,6 +662,11 @@ at it, or you will draw five intents and the mechanic collapses.
 ---
 
 ## 7. Compendium packs
+
+Compendium building, advancement rewards, and trigger lends use the same authored catalogue.
+Entries distinguish document kind and authored source. The gear item and the Burglar's Signature
+called *The Kit* each retain their own artwork and compendium ID. Dropping either document into a
+trigger records the matching entry. Older triggers still resolve by kind and name.
 
 Card addition through compendiums is a requirement, so the packs are part of the design:
 

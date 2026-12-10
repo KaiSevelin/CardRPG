@@ -54,6 +54,18 @@ export const SHADE_POOL = [
     text: "A bow or a crossbow. The first enemy to walk into the ground you are watching takes the shot, at the bow's own value, out to its own range."
   },
   {
+    name: "Watch the Mark", copies: 1, pool: "shade", needs: [],
+    primary: [{ verb: "ready" }],
+    secondary: [{ verb: "move", param: 1 }],
+    reaction: "overwatch",
+    reactionWhen: { needs: "marked" }
+  },
+  {
+    name: "Pass the Kit", copies: 1, pool: "shade", needs: [],
+    primary: [{ verb: "move", param: 2 }],
+    secondary: [{ verb: "passItem", targets: "oneAlly", range: 1 }]
+  },
+  {
     /*
      * The best setter in the game, and it should be: the only one that works at ANY range. Marked
      * is a *call* rather than a state (core-rules 7), which is why it takes no save -- you cannot
@@ -140,6 +152,14 @@ export const SHADE_POOL = [
     secondary: [{ verb: "move", param: 2 }]
   },
   {
+    name: "Covering Shot", copies: 1, pool: "shade", needs: [],
+    primary: [{
+      verb: "strike", requires: { tag: "ranged" },
+      when: { needs: "marked", allyMove: 1 }
+    }],
+    secondary: [{ verb: "move", param: 1 }]
+  },
+  {
     /* **Marked, which this card already reads.** Its combo clause is *harder to resist when the
      * target is already Marked*, so a shot that did not pin sets up the one that will -- the same
      * shape Sweep the Leg has with Off Balance. See Taunt for why a Partial pays an opening. */
@@ -162,6 +182,11 @@ export const SHADE_POOL = [
     primary: [{ verb: "move", param: 3 }],
     secondary: [{ verb: "move", param: 2 }],
     text: "Ignoring difficult ground."
+  },
+  {
+    name: "Slip Past", copies: 1, pool: "shade", needs: [],
+    primary: [{ verb: "move", param: 2, passThrough: "grappled" }],
+    secondary: [{ verb: "ready" }]
   },
   {
     name: "Slip the Knot", copies: 1, pool: "shade", needs: [], reaction: "sidestep",

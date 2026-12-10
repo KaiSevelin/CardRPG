@@ -86,6 +86,37 @@ export const NODES = [
    *
    * Every place named here is in the world file. Nothing was invented for this list.
    */
+  /*
+   * **[BUILT 2026-12-05] Three origins put a body on the sheet as well as a know-how.**
+   *
+   * The six features that bonus an approach were all `training` -- *your practice* -- and the
+   * `body` group held one slate in the whole game (skill-rules 2 has the table). The other half of
+   * each of those is a thing you were **born** with, and this is the only list in the graph that is
+   * about where a character came from before they decided anything. An occupation teaches; a place
+   * is in your bones.
+   *
+   * **Three and not fifteen, by the argument the languages on this list already make**: *a language
+   * nobody lacks is not a gift, while coming from Wolf Peak or Saag et Haar is strange enough to be
+   * worth a second line on the sheet.* Most places do not shape the people who grow up in them.
+   * These three are named in the world file as places that do, and the know-how each one already
+   * grants is what picked it:
+   *
+   *  - **The Iron** -- *deserts, caravans and what water is worth*, and the mineral mountains over
+   *    the Hyena Desert with the mining camps in them. A childhood of hauling, and *you know what a
+   *    day's march costs* was already on the node.
+   *  - **The Amber** -- *forests, tracking and living rough*: dense wet conifer broken by lakes and
+   *    bog, never entirely tamed. You grew up crossing ground that does not hold.
+   *  - **Solemn** -- *witches, the Primal Mother and **ground that is thin***. The island's borders
+   *    to the Second and Third Sides are thin, and what a child on that rock learns is to hear what
+   *    is on the other side of them.
+   *  - **Kelp Bay** -- *docks, cartels and who is worth trusting on a bad night*  **[2026-12-05]**,
+   *    and the fourth body half once Shade turned out to have one: the fine motor work this game
+   *    keeps under Shadow is a pocket and a lock, and a port childhood is where those hands are
+   *    made. The know-how was already half of it.
+   *
+   * Each goes from a reward of 4 to 7 and none of them is on the levelling curve at all -- an
+   * origin is `free`, and leveling 5b measures the mean at levels 8 through 11.
+   */
   {
     id: "origin.core", name: "The Core", after: ["root"], free: true, exclusive: "origin",
     grants: { knowHow: "courts, clerks and who outranks whom", item: "Fine Clothes" },
@@ -118,7 +149,8 @@ export const NODES = [
   },
   {
     id: "origin.iron", name: "The Iron", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "deserts, caravans and what water is worth", item: "Travelling Cloak" },
+    grants: { knowHow: "deserts, caravans and what water is worth", item: "Travelling Cloak",
+      feature: "Heavy Bones" },
     lore:
       "The northern half of the Hyena Desert, or the mineral mountains above it. Sammel is the only "
       + "real city and the emirs have cut it into sealed quarters called Rote -- the old assassin "
@@ -128,7 +160,8 @@ export const NODES = [
   },
   {
     id: "origin.amber", name: "The Amber", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "forests, tracking and living rough", item: "Travelling Cloak" },
+    grants: { knowHow: "forests, tracking and living rough", item: "Travelling Cloak",
+      feature: "Loose Joints" },
     lore:
       "The far east, the second largest district and the one that was never entirely tamed. Dragons "
       + "turn up. Trolls live in the forests. Dense wet conifer, broken by lakes and bog.\n\nKarmat "
@@ -229,7 +262,8 @@ export const NODES = [
   },
   {
     id: "origin.solemn", name: "Solemn", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "witches, the Primal Mother and ground that is thin", item: "Healing Potion" },
+    grants: { knowHow: "witches, the Primal Mother and ground that is thin", item: "Healing Potion",
+      feature: "Sharp Ears" },
     lore:
       "A white limestone island south-east of the Ruby, with a walled city of towers and spires at "
       + "the top of it: Sonebra, where the sisterhood keeps its own counsel.\n\nSolemn is one of "
@@ -240,7 +274,8 @@ export const NODES = [
   },
   {
     id: "origin.kelpbay", name: "Kelp Bay", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern" },
+    grants: { knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern",
+      feature: "Small Hands" },
     lore:
       "Cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the "
       + "brothels and green for the business nobody names, over the smell of fermenting "
@@ -732,8 +767,9 @@ export const NODES = [
   { id: "shade.archer.held", name: "At Full Draw", after: ["shade.archer"],
     grants: { card: "At Full Draw" } },
 
+  /* The other half of the ruling above: Shade's second approach gets its deep step too. */
   { id: "shade.scout.groundwork", name: "Groundwork", after: ["shade.scout"],
-    grants: { restTokens: 1, expertise: "wits" } },
+    grants: { restTokens: 1, expertise: "wits", mastery: "wits" } },
   {
     /* And Spy, the second of the three demoted professions. */
     id: "shade.scout.spy", name: "Spy", after: ["shade.scout.groundwork"], bespoke: true,
@@ -781,12 +817,19 @@ export const NODES = [
      * changed no number. Dropping it would have left the node paying once; what replaced it is the
      * reward the situation was already asking for.
      *
-     * **A mastery was the obvious replacement and a declared rule says no.** A politician's edge is
-     * that they read a room without being asked, which is a mastery exactly -- but masteries are
+     * **A mastery was the obvious replacement and a declared rule said no.** A politician's edge is
+     * that they read a room without being asked, which is a mastery exactly -- but masteries were
      * **one per Way** and expertises **two per Way**, on purpose: *every Way scales its own
-     * approaches, and nobody scales all six.* Shade has both of each already, so the fitting reward
+     * approaches, and nobody scales all six.* Shade had both of each already, so the fitting reward
      * was the unavailable one, and an invariant that only holds until it is inconvenient is not an
      * invariant.
+     *
+     * **[STILL NO, 2026-12-05]** The mastery rule moved -- a Way may now go deep on **both of its
+     * own** approaches, because a trap deck arrived that could only be resisted with approaches
+     * levelling could not touch (see the ruling over the origins). It did not move far enough to
+     * help here: Shade's two are **shadow** and **wits**, and both now have their mastery. A
+     * politician's room is **presence**, which belongs to Mind and Faith, and *nobody scales an
+     * approach that is not theirs* is the half of the old rule that did not change.
      *
      * **A language is the rung-1 reward the node can have, and it is the right one anyway.**
      * leveling 4 places a language *where its speakers are studied* and calls Imperial *the
@@ -812,8 +855,31 @@ export const NODES = [
 
   { id: "shade.duellist.nerve", name: "Nerve", after: ["shade.duellist"], grants: { health: 1 } },
   {
+    /*
+     * **Luck belongs to Way of Shade, and this is the node it belongs to.**  **[BUILT 2026-12-05]**
+     *
+     * *No Worse Than That* makes your **-2** fate card read as **±0** (core-rules 6), and it is
+     * the first thing in the game that varies the twenty cards every character owns identically.
+     * Where it goes was the one question the measurement could not answer
+     * (../../../../sim/analysis-2026-12-05.md prices it at +0.3 / +2.8 / +4.5 / +3.1, a point of
+     * stamina almost row for row).
+     *
+     * This node already knows *games of chance, and who is cheating at them*, and the title it
+     * opens is the **Gambler**, whose axis is **deck shape** and whose declared resource is **the
+     * fate deck**. A character walking this run is the one the swap was written for, and no other
+     * node in the graph is about the fate deck at all.
+     *
+     * **Level 7**, which is outside the levels 5b pins the reward curve over, so the taper is
+     * untouched. It is a **crossing** as well as a grant, and that is allowed: leveling 4's rule is
+     * that a crossing issues no **tool**, not that it hands over nothing -- this node has always
+     * paid a know-how.
+     *
+     * **One swap per character, ever** (leveling 4's Luck row). The Miss is the deck's other weak
+     * card and nothing grants it, for the reason that row gives.
+     */
     id: "shade.duellist.cards", name: "Card Sense", after: ["shade.duellist.nerve"], bespoke: true,
-    grants: { knowHow: "games of chance, and who is cheating at them" }
+    grants: { knowHow: "games of chance, and who is cheating at them",
+      feature: "No Worse Than That" }
   },
   {
     id: "shade.gambler", name: "Gambler", after: ["shade.duellist.cards", "shade.cross.odds"],
@@ -910,9 +976,13 @@ export const NODES = [
    */
   { id: "shade.repertoire", name: "What You Favour", after: ["shade"],
     grants: { choose: { from: "Shade" } } },
+  { id: "shade.practice", name: "What You Practise", after: ["shade"],
+    grants: { choose: { from: "Shade" } } },
   /* The Strength half of the pair above: same shape, same level, its own list. */
   { id: "strength.repertoire", name: "What You Lean On", after: ["strength"],
     grants: { choose: { from: "Warrior" } } },
+  { id: "strength.just-cause", name: "A Just Cause", after: ["strength"],
+    grants: { card: "Follow the Verdict" } },
   /*
    * **And the two the magical Ways could not have.**  **[BUILT 2026-11-26]**
    *
@@ -1011,8 +1081,26 @@ export const NODES = [
   /* --- Infantry's four --- */
   { id: "strength.infantry.shields", name: "Shieldwork", after: ["strength.infantry"], grants: { card: "Shoulder Check" } },
   {
+    /*
+     * **Morale belongs to Way of Strength, and a watch is where it is learned.**
+     * **[BUILT 2026-12-05]**
+     *
+     * *Seen Worse* takes one card off a dose of **Fear** (core-rules 8) -- which is what being hard
+     * to frighten is in a game where being frightened means a card in your deck rather than a
+     * number on a sheet. Strength is the Way that stands in the line, and this node already knows
+     * *standing a watch, and what the night sounds like*: the feature's own text is *whatever this
+     * is, you have stood in front of worse*, which is the same sentence from the other end.
+     *
+     * It opens the **Guardian**, whose subject is holding a place, and a figure who holds a
+     * doorway is the one a fright costs most -- Fear moves you one square away from the nearest
+     * enemy, and the Guardian's whole claim is that they do not move.
+     *
+     * **Level 7**, so outside the levels 5b measures, and a crossing that has always paid a
+     * know-how (see the note over *Card Sense*).
+     */
     id: "strength.infantry.watch", name: "The Watch", after: ["strength.infantry.shields"],
-    bespoke: true, grants: { knowHow: "standing a watch, and what the night sounds like" }
+    bespoke: true, grants: { knowHow: "standing a watch, and what the night sounds like",
+      feature: "Seen Worse" }
   },
   {
     id: "strength.guardian", name: "Guardian", after: ["strength.infantry.watch"],
@@ -1177,8 +1265,35 @@ export const NODES = [
   },
 
   /* --- Gladiator's two --- */
+  /*
+   * **[RULED 2026-12-05] A second mastery for each Way that scales two approaches of its own.**
+   *
+   * The rule was **one mastery per Way**, on the argument that *every Way scales its own
+   * approaches, and nobody scales all six* -- and it was already used once to refuse a reward (the
+   * Politician). What it meant in practice was that each Way went **deep on one of its two
+   * approaches and shallow on the other**: Strength an expertise in agility and a mastery in might,
+   * Shade an expertise in wits and a mastery in shadow.
+   *
+   * **The trap deck broke it three weeks later.** `TRAP_RESISTS` is `["agility", "shadow"]`, and a
+   * mastery is the only thing in the game that raises a passive -- which is to say the only thing
+   * that improves a **saving throw** (skill-rules 2). So since 2026-12-03 every trap in the game has
+   * been resisted with an approach **no amount of levelling could improve**, and the same was true
+   * of Wits. An expertise raises a card you choose to play and does nothing whatever when something
+   * happens to you, which is the half of skill-rules 2 these two approaches had no answer for.
+   *
+   * The rule is now **one mastery per approach a Way already scales**: two each for Strength and
+   * Shade, who have two of their own, and one each for Mind and Faith, who share lore and presence.
+   * *Nobody scales all six* still holds, which was the point of the original -- each Way reaches
+   * two of the six and no more.
+   *
+   * **Both sit on the node that already carries that approach's expertise**, which the four older
+   * masteries do not: those sit a branch over and deeper. The alternative here was the only node
+   * that follows each of these, and both of those **open a title** -- which leveling 4 says is paid
+   * in access rather than in grants. One node that scales an approach shallowly and deeply at once
+   * is the honest shape for *this is where this Way gets good at that*.
+   */
   { id: "strength.glad.hands", name: "Bare Hands", after: ["strength.gladiator"],
-    grants: { card: "Pull Them Down", expertise: "agility" } },
+    grants: { card: "Pull Them Down", expertise: "agility", mastery: "agility" } },
   {
     id: "strength.glad.alley", name: "Alley Work", after: ["strength.glad.hands"],
     bespoke: true, grants: { knowHow: "a crowd that is about to turn", feature: "Good Name" }
@@ -2208,8 +2323,23 @@ export const NODES = [
     /* The infirmary is monastic in this world as in ours, and the training was the one a tool
      * named and no node taught: a Healer's Kit is Lore +2 and was capped at +1 for ever. */
     grants: { item: "Healer's Kit", restTokens: 1, training: "treating wounds" } },
+  /*
+   * **And the door to Presence's practice column.**  **[BUILT 2026-12-06]**
+   *
+   * Every other approach's practised feature hangs off a level-7 node whose other grant is a
+   * `knowHow` -- *Shadowing* and Quiet Worker, *Tumbling* and Light Step, *Stablework* and Quick
+   * Eye, *The Watch* and Seen Worse, *Alley Work* and Good Name. This node already had the subject
+   * and the shape: *working a crowd into a state* is a trained mouth described from the audience's
+   * side, and its whole grant was that one line, which made it the thinnest rung at this level.
+   *
+   * Chosen over the Duellist's *Politician*, which is the more obvious trained speaker, because
+   * that run already hands over `Light Step`: a second approach feature there would put two of the
+   * six on one branch. The order is the only thing about this that is a compromise -- a generic
+   * Presence feature now has a node door inside a religious order -- and `Vintner` is the secular
+   * half of the same pair, so no character is obliged to take orders to learn to talk.
+   */
   { id: "faith.order.drums", name: "The Drums", after: ["faith.ordination"],
-    grants: { knowHow: "working a crowd into a state" } },
+    grants: { knowHow: "working a crowd into a state", feature: "Well Spoken" } },
 
   {
     id: "faith.inquisitor", name: "Inquisitor", after: ["faith.order.circle"],

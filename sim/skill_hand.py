@@ -10,41 +10,28 @@ Two things it answers, and they are different questions:
 
   * **the reach** -- the expected value of the best card you hold for the approach that was called,
     which is what a point of difficulty is measured against;
-  * **the shutout** -- how often you hold no card of that approach at all and have to improvise,
-    which skill-rules 1 prices at value 0 *with disadvantage*. A shutout is not a smaller number,
-    it is a different kind of turn, so it is counted rather than averaged in.
+  * **the shutout** -- how often you hold no card of that approach at all. The chance a card
+    is available is separate from the chance a played card passes a check.
 
-The deck crosses from `test/careers-export.mjs` so this cannot go stale when the fifteen cards
-change. Run it from anywhere:
+The base deck comes from `sim/baseline.json`. To run from the repository root:
 
   python sim/skill_hand.py
 """
 import itertools
-import json
-import os
-import sys
 from fractions import Fraction
+from math import comb
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-HAND = 4
-APPROACHES = ("might", "agility", "shadow", "wits", "lore", "presence")
+if __package__:
+    from .content_baseline import BASELINE
+else:
+    from content_baseline import BASELINE
 
-# skill-rules 2: a fate card is added at DOUBLE its value, and the project's own unit for a point
-# of modifier is +13.3 points of success chance (skill-rules 2, the measured figure). One point of
-# card value is one point of total, so a lost point of reach converts straight through.
-POINT = 13.3
+HAND = BASELINE['defaults']['skillHandSize']
+APPROACHES = tuple(BASELINE['approaches'])
 
 
 def load_deck():
-    path = os.path.join(HERE, "careers.json")
-    if not os.path.exists(path):
-        sys.exit("sim/careers.json is missing -- run: node test/careers-export.mjs")
-    with open(path, encoding="utf-8") as fh:
-        data = json.load(fh)
-    skills = data.get("skills")
-    if not skills:
-        sys.exit("careers.json carries no skill deck -- re-run test/careers-export.mjs")
-    return skills
+    return [dict(card) for card in BASELINE['skills']]
 
 
 def best_for(hand, approach):
@@ -57,63 +44,63 @@ def best_for(hand, approach):
     return max(vals) if vals else None
 
 
-def measure(deck, dead):
-    """Enumerate every hand of HAND cards drawn from `deck` plus `dead` dead ones.
-
-    A dead card occupies a slot and can never be played, so a hand with one of them is a hand of
-    HAND - dead live cards. The dead card is not drawn from the deck -- it is *in* the deck, so the
-    live cards come from the same fifteen either way. Enumerating the live subset and weighting it
-    by how often a dead card comes with it is the same arithmetic as drawing the hand, and it keeps
-    the comparison to "the same deck, one slot gone".
-    """
-    live = HAND - dead
-    hands = list(itertools.combinations(range(len(deck)), live))
-    total = len(hands)
-    out = {}
-    for approach in APPROACHES:
-        reach = Fraction(0)
-        shutouts = 0
-        for idx in hands:
-            hand = [deck[i] for i in idx]
+def measure(deck, dead, hand_size=HAND):
+    """Measure a hand conditioned on exactly `dead` slots already holding Doubt."""
+    live = hand_size - dead
+    total = comb(len(deck), live)
+    reach = dict.fromkeys(APPROACHES, 0)
+    shutouts = dict.fromkeys(APPROACHES, 0)
+    for hand in itertools.combinations(deck, live):
+        for approach in APPROACHES:
             b = best_for(hand, approach)
             if b is None:
-                shutouts += 1
+                shutouts[approach] += 1
             else:
-                reach += Fraction(b)
-        out[approach] = (reach / total, Fraction(shutouts, total))
-    return out
+                reach[approach] += b
+    return {approach: (Fraction(reach[approach], total), Fraction(shutouts[approach], total))
+            for approach in APPROACHES}
+
+
+def measure_fresh(deck, dead):
+    """Measure a fresh hand after shuffling `dead` Doubt cards into the deck."""
+    hand_size = min(HAND, len(deck) + dead)
+    total = comb(len(deck) + dead, hand_size)
+    outcomes = []
+    for drawn in range(max(0, hand_size - len(deck)), min(dead, hand_size) + 1):
+        weight = Fraction(comb(dead, drawn) * comb(len(deck), hand_size - drawn), total)
+        outcomes.append((weight, measure(deck, drawn, hand_size)))
+    return {approach: tuple(sum(weight * result[approach][i] for weight, result in outcomes)
+                            for i in range(2)) for approach in APPROACHES}
+
+
+def report(title, full, one, two):
+    print(f"\n{title}\n")
+    print("| approach | reach, 0 | reach, 1 | reach, 2 | shutout, 0 | shutout, 1 | shutout, 2 |")
+    print("|---|---|---|---|---|---|---|")
+    for approach in APPROACHES:
+        r0, s0 = full[approach]
+        r1, s1 = one[approach]
+        r2, s2 = two[approach]
+        print(f"| {approach} | {float(r0):.2f} | {float(r1):.2f} | {float(r2):.2f} "
+              f"| {float(s0):.1%} | {float(s1):.1%} | {float(s2):.1%} |")
+
+    def mean(result, index):
+        return float(sum(result[a][index] for a in APPROACHES) / len(APPROACHES))
+
+    r0, r1, r2 = (mean(result, 0) for result in (full, one, two))
+    s0, s1, s2 = (mean(result, 1) for result in (full, one, two))
+    print(f"\nmean reach    {r0:.3f} -> {r1:.3f} -> {r2:.3f}")
+    print(f"mean shutout  {s0:.1%} -> {s1:.1%} -> {s2:.1%}")
 
 
 def main():
     deck = load_deck()
-    print(f"skill deck: {len(deck)} cards, hand {HAND}\n")
-
-    full = measure(deck, 0)
-    one = measure(deck, 1)
-    two = measure(deck, 2)
-
-    print("| approach | reach | with 1 Doubt | with 2 | shutout | with 1 Doubt | with 2 |")
-    print("|---|---|---|---|---|---|---|")
-    for a in APPROACHES:
-        r0, s0 = full[a]
-        r1, s1 = one[a]
-        r2, s2 = two[a]
-        print(f"| {a} | {float(r0):.2f} | {float(r1):.2f} | {float(r2):.2f} "
-              f"| {float(s0) * 100:.1f}% | {float(s1) * 100:.1f}% | {float(s2) * 100:.1f}% |")
-
-    def mean(m, i):
-        return sum(float(m[a][i]) for a in APPROACHES) / len(APPROACHES)
-
-    r0, r1, r2 = mean(full, 0), mean(one, 0), mean(two, 0)
-    s0, s1, s2 = mean(full, 1), mean(one, 1), mean(two, 1)
-    print(f"\nmean reach    {r0:.3f} -> {r1:.3f} -> {r2:.3f}"
-          f"   ({r1 - r0:+.3f}, {r2 - r0:+.3f} points of total)")
-    print(f"mean shutout  {s0 * 100:.1f}% -> {s1 * 100:.1f}% -> {s2 * 100:.1f}%"
-          f"   ({(s1 - s0) * 100:+.1f}, {(s2 - s0) * 100:+.1f} points)")
-    print(f"\nin the project's unit, one point of modifier being {POINT} points of success chance:")
-    print(f"  1 Doubt costs {abs(r1 - r0) * POINT:.1f} points of success chance on reach alone,")
-    print(f"  and turns {(s1 - s0) * 100:.1f} points more of every approach's calls into an")
-    print(f"  improvise -- value 0 with disadvantage, which is a worse turn than a low card.")
+    print(f"base skill deck: {len(deck)} cards, hand {HAND}")
+    full = measure_fresh(deck, 0)
+    report("Doubt cards shuffled into the deck", full, measure_fresh(deck, 1), measure_fresh(deck, 2))
+    report("Doubt cards already in hand", full, measure(deck, 1), measure(deck, 2))
+    print("\nReach counts an unavailable approach as zero for the average. "
+          "A shutout alone does not permit improvising.")
 
 
 if __name__ == "__main__":

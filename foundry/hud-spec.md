@@ -240,9 +240,8 @@ Shield and a Healing Potion standing in the primary before the fight began.** Th
 settles it: nothing about a Strike wants a potion, no amount of equipping makes it an action, and
 three cards that are not an action sat in the panel whose only job is to show the action.
 
-The gear was never hidden — the **Items** deck down the left lists all of it, equipped or not, and
-equipping is the character sheet’s job. So what the stack gained by also holding it was nothing,
-and what it lost was the ability to mean *this is the action*.
+Gear has its own place in the **Items** spread and the character sheet's **Gear** tab. The stack
+shows which of those items serves the staged action.
 
 | What arrives, once a half is staged | Why | Can it be taken out? |
 |---|---|---|
@@ -362,26 +361,19 @@ Both items and features can be **disabled for a number of turns** — `drained`,
 counting down. A disabled item is still equipped and still sits in its stack, drawn faded with its
 lines struck through, because what you need to know is that it is there but not working.
 
-### 3.5.2 Ready is settled on Play, with everything else
+### 3.5.2 Stage equipment and pay with Ready
 
-Inside a combat, putting a slate into play costs a **Ready** — doing it under pressure is the whole
-reason the verb exists (core-rules §4). But Ready was the one verb whose effect had to land *before*
-the thing it paid for, which made arranging a stack run backwards from every other decision in the
-turn: play the half, then pick the item.
+During combat, choose an equipment change in **Items** or the character sheet's **Gear** tab. A
+change that costs a Ready appears under **Pending Ready**. Current equipment, bonuses, and reactions
+stay active until the staged Ready pays for it. Play retires the Ready card and applies the equipment
+change before resolving the steps on the staged cards. **Cancel** clears the pending changes. If the
+turn has too few legal Ready steps, Play leaves the equipment and cards in place.
 
-So the arranging is free and **the turn pays for it**. Each item equipped under pressure owes one
-Ready; on **Play**, the staged halves have to cover the debt before any step resolves:
-
-- enough Ready icons staged → one chat line names what was readied, and the debt clears;
-- not enough → nothing resolves, and the warning names both ways out: stage a half showing Ready, or
-  swap the item back out for the one it replaced.
-
-A slate taken back out **cancels what it owed** — it is not in play any more, so it was never
-readied. Outside a combat equipping is free, so a debt carried out of a fight lapses.
-
-One Ready buys one equip *or* one swap, exactly as the rules have it. Because an item comes off only
-by being replaced, those are the same transaction: what is counted is what **arrived**, not what was
-displaced. A two-hander taking both hands displaces two items and still costs the one Ready.
+One Ready equips one item into an empty slot or changes one equipped item (core-rules §4). A
+two-hander needs both Hands, so a sword and shield need two changes. Putting an item onto Back
+costs a Ready. Drawing an already-slung item is free and still needs room. Belt changes are free,
+and moving a belt item into Hands uses the Hands rule. Worn gear changes between fights, when
+ordinary equipping is free.
 
 ### 3.5.3 When the HUD opens
 
@@ -491,27 +483,12 @@ same pile, and a Spent cost and the Spent link mean the same pile.
 **Spent is absent entirely when nothing is Spent**, so it appears exactly when it starts to mean
 something. Fate and Discard are always there, because a count of zero is itself worth reading.
 
-### 3.8a The Items deck is what you have equipped  **[RULED 2026-11-23]**
+### 3.8a Current equipment and pack gear
 
-The back counted **everything the character owned** and opening it spread **everything not in
-play**. Those are two different decks sharing one label and one picture, and the gap between them
-is exactly the gear you are carrying: a goblin with a single equipped knife read **1 Items** and
-opened on nothing at all.
-
-**The HUD is the surface you play from; the character sheet is where you own things.** So the deck
-is the gear that is in your hands, on your back and on your belt, and the count and the spread are
-now the same question asked twice. What is in the pack is on the sheet, where the weight is, and
-the sheet is the only place it has ever needed to be.
-
-The old rule had an argument and it was about somewhere else: *what is in play is already on the
-scene* is true of the two **stacks** (§3.5.0), which hold the gear serving the action you have
-staged. Gear you are wearing but not swinging this instant is in neither stack, so the one deck
-labelled Items was showing you the things you had put away.
-
-**The spread is a reference, not a control.** Equipping is the sheet's job, so there is nothing
-here to click a card into — a card that looks takeable and takes nothing is worse than one that
-does not. Turning a card over for value, weight and type still works, and so does starring the
-weapon the assist reaches for: both are reading rather than equipping.
+The **Items** spread shows which gear is equipped and gives characters access to their pack. Use it
+to choose a change or draw a slung weapon. The character sheet's **Gear** tab also shows equipment
+by slot and lists the pack. Turning a card over shows its value, weight and type. Starring a weapon
+sets the tray's default for actions it can serve.
 
 ### 3.9 The left column is as tall as the piles in it  **[FIXED 2026-11-22]**
 
@@ -721,48 +698,21 @@ are absent rather than present-and-refused. **A ritual is absent always** — se
 
 ### 3.14 A ritual on the spells pile  **[BUILT 2026-11-27]**
 
-A ritual is the one spell that is cast **out of the book** and nowhere else (core-rules §4, *A
-ritual is the work of a night*). Three things follow for the HUD, and the first two are reversals
-of what the pile used to do.
+A ritual spell is cast from the book outside combat. The row shows the printed work time, such
+as *Necromancy · 1 night of work*. Clicking a ready ritual applies the spell effect and posts
+the work time to chat so the GM can account for it in the story. [Spells and preparation](../rules/core-rules.md#spells-and-preparation)
 
-| | A prepared spell | A ritual |
-|---|---|---|
-| Clickable in the pile | only while prepared | **while it sits in the book**, out of a fight |
-| What the face prints where the slots go | `Necromancy · 2 slots` | `Necromancy · 1 night of work` |
-| On the ✦ Cast menu | yes | **never**, in a fight or out of one |
-| The tip | *Cast it. The preparation is spent either way.* | *The work of 1 night, read out of the book. A ritual is never prepared and never fits in a turn.* |
+A spent ritual shows how many long rests remain before it becomes available again. Each long
+rest counts down one night toward its next use. The rest announcement reports the nights
+remaining or tells the caster that the spell is ready again.
 
-**Clickable in the book is the fix, not a special case.** `!prepared` greyed every ritual in the
-game: there was no state in which one could be clicked, so the seven of them were decoration on a
-pile. A ritual is never prepared, so *prepared* cannot be the gate for one.
-
-**In a fight it is refused by its timing, not by the book's sentence.** §3.13's refusal tells you
-to stage a ✦ Cast half, and for a ritual that is advice you cannot take — no card in the game
-will ever carry one. So a ritual falls past that sentence to the timing's own:
-
-> *Ritual: not while the fight is on.*
-
-**Casting one posts two lines**, deliberately: how long, then what happened.
-
-> **The Long Calling** — a ritual: **3 nights** of work.
->
-> *Marwin*: one greater name attends and will bargain
-
-The first is the only thing the engine can do about time — nothing here tracks a date, so a night
-passes because the GM says it does, and they cannot say it if nothing mentions it. The second is
-the step resolving exactly as any other does.
-
-**And the rest reports the nights it worked off.** A long rest is a night's sleep, so it is what a
-ritual's nights are spent on:
-
-> *Marwin* takes a long rest and heals **5**, sheds a **Wound**, works a night on *The Long
-> Calling (2 nights to go)*.
+> *Marwin* takes a long rest and heals **5**, sheds a **Wound**, advances recovery for *The Long
+> Calling (2 long rests left)*.
 
 ### 3.15 Beginning a ritual from its recipe  **[WIRED 2026-11-27]**
 
-A ritual that lifts an injury is a **challenge** and not a spell (core-rules §8), and its numbers
-live on the **recipe** — an item a party finds, buys or is handed. The recipe's own sheet now says
-what it runs and can put it on the board:
+A **recipe ritual** is a Challenge. The recipe is an item a party finds, buys, or is handed. Its
+sheet shows the approach and both tracks and lets the GM start the Challenge.
 
 > **The ritual this runs**
 >
@@ -774,17 +724,18 @@ what it runs and can put it on the board:
 > *Puts the tracks on the board and sets the call. A twist comes off the **ritual** deck, whose
 > failures are about the thing being lifted. The DC stays yours.*
 
-- **GM only.** Both halves of starting one write a scene flag, which is the GM's to set. A player
+- **GM only.** Starting one writes the scene obstacle with its current check and tracks. A player
   sees the description and the sentence *The GM puts a challenge on the board* instead of a button.
 - **It passes `ritual: true`**, which is what routes the twists to the ritual deck rather than the
   scene deck. That is the whole of what makes a ritual's failure different: a ritual twist is
   about the thing being lifted.
-- **It does not invent a DC.** No ritual in the content states one, so the call is set with the
-  recipe's **approach** and nothing else, and `setCall` applies the engine's own default. The
-  sentence under the button says the DC is the GM's, because it is.
+- **The GM sets the difficulty.** A recipe supplies its **approach** and the current check starts
+  at Normal. The Table Board can change it while keeping the ritual's tracks.
 - **The tracks come off `ritualChallenge`**, which has been able to answer this since the four
   rituals became items on 2026-11-08 and had never once been called. A GM read Progress 6 off the
   recipe's text and typed it into the board by hand.
+- **The GM applies the result.** The Table Board tracks checks and posts the outcome. On a win,
+  the GM applies the recipe's result to the chosen subject.
 
 ## 4. The two numbers that carry the tension
 
@@ -970,7 +921,7 @@ action one. Two hands on the screen is two hands to read, and only one of them c
 > which tool — combat answers the same question by where the slate sits, and there is nowhere
 > equivalent to put a lockpick. **Push offers same-approach cards only**, which is the rule rather
 > than a convenience, and a wild serves any, which is the whole reason an Inspiration is worth a
-> slot that could have held a 3. **A passive score is static** and renders as a constant.
+> slot that could have held a 3. **A passive score stays steady as cards move between stacks.**
 >
 > **A scene is not an event the engine has.** skill-rules §1 says *the GM says when a new scene
 > starts*, so dealing the skill hand is a GM action and not a hook — the same shape as granting a
@@ -999,14 +950,15 @@ Shown whenever no Combat is active.
 
 Differences from the combat tray:
 
-- **Values are not pre-resolved.** Tool bonuses are situational (`Shadow +2 (locks)`), so the tray
-  shows the card's base value and offers a tool picker when a check is made. Combat answers the same
-  question by where the slate sits instead, in the primary or secondary stack (§3.5); whether that
-  reads well enough for tools too is open.
+- **Play the card or choose modifiers.** Clicking a ready skill card plays the plain check at the
+  called difficulty and advantage. Use **Modifiers** to choose a tool, claim training, push,
+  request help, or claim the card's edge. Choose an approach when the card can answer with more
+  than one.
 - **Push highlights same-approach cards.** Selecting a card dims every card of a different approach,
   since Push requires a match.
-- **Passive score is static** — the highest Wits value in the whole deck, +2, counting the discard and
-  Spent cards. It never changes during play, so it renders as a constant, not a live stat.
+- **Passive score is shown for each approach.** It uses the best matching skill-card value across
+  the whole deck, plus 2 and Mastery in that approach. It stays steady as cards move through the
+  draw pile, hand, discard, and Spent pile. [Passive scores](../rules/skill-rules.md#passive-scores-for-every-approach)
 - **Challenge tracks appear only inside a challenge**, toggled by the GM.
 - **Secret slates** show as a count with a click-through.
 
@@ -1050,16 +1002,20 @@ Differences from the combat tray:
 - **Catch Breath appears on the track, not on the deck**, because in a challenge it is a Pressure
   cost rather than a turn: Pressure +1, your discard comes back, one card of your choice is set
   aside as Spent, and you draw up to hand size. The choice is the player's, the way a prune is.
-- **The GM's row gains two decks**: *Challenge* starts one, *Twist* and *Twist ×2* draw from the
-  thirty. Both appear only for the GM, and the twist buttons only when the world has the deck.
-- **A filled track is coloured, not enforced.** The GM says what the ending means.
+- **The Table Board sets the first check and the tracks together.** Updating the current check
+  keeps the tracks. A recipe starts a ritual through the same scene obstacle.
+- **The GM settles each pending Twist.** Draw one, draw two and choose one, or supply a cost.
+  Candidate cards stay private to the GM. Extra Pressure belongs to the Challenge that incurred
+  it. Closing an obstacle leaves unresolved twists available to settle.
+- **A filled track ends further checks.** The GM describes the ending and can settle any remaining
+  twists. Filling both tracks on the same check succeeds.
 
 And the prep carries the call:
 
 ```
     @Check[wits|hard]{Spot the tripwire}
     @Check[shadow|7|advantage]{The shutter is unlatched}
-    @Challenge[5|3]{Into the baron's manor}
+    @Challenge[5|3|shadow|hard]{Into the baron's manor}
 ```
 
 Written in a journal page, an item description or a chat message, each becomes a button. The GM
@@ -1283,30 +1239,28 @@ one that vanished on every click into empty canvas would be unusable.
 
 ### 7.2 A figure that is down looks down  **[BUILT 2026-11-22]**
 
-Three things used to happen at 0 Health — a Wound card, an injury draw, and a health value of zero
-— and **not one of them was on the map**. The figure stood in the order with a turn coming round,
-looking exactly like a figure that could act. A GM running five goblins had nothing to read but the
-numbers in a tracker.
+- A character at 0 Health has an **Unconscious** overlay and keeps their place in initiative.
+  The active GM client draws one Fate card when their turn starts. Miss applies the defeated
+  skull overlay, Critical restores 1 Health, and the other faces leave them unconscious.
+- To **Stabilize**, target one adjacent dying ally on the same level and click **Stabilize**.
+  Use the staged primary card or choose a card to discard. Spend 1 Stamina in combat. The active GM applies
+  stabilization across ownership boundaries. A stabilized character skips dying draws and
+  recovers 1 Health after combat, or when the GM ends the danger outside combat.
+- Creatures at 0 Health receive the defeated skull and leave the tracker. If the GM restores
+  their Health, they return at their previous initiative while the encounter still exists.
+- Outside combat the GM can call `game.cardrpg.dying.draw(actor)` each rescue round and
+  `game.cardrpg.dying.recover(actor)` for a stabilized character when the danger has passed.
 
-- **A skull goes over the token**, as Foundry's own `dead` status and as an **overlay** rather than
-  one of the small corner badges: across the body, not beside it. Using the built-in status means
-  the mark survives a token being dragged or copied, can be taken off by hand from the token HUD,
-  and is restyled by anything that restyles conditions.
-- **The combatant leaves the fight, and healing puts it back.**  **[RULED 2026-11-22]**
-  core-rules §8 says a downed figure takes no turns, and that was a line somebody had to remember
-  every round. The place in the order is kept while they are down and restored when they are
-  healed, **at the initiative they drew and with no second draw** — the order is drawn once and
-  holds for the whole fight (§3), so coming back is a restoration rather than an entrance. The
-  first build of this left the re-entry to the GM, which put them in the middle of every
-  revival: re-adding a token, and settling a place the engine already knew.
-- **Unconscious appears on the sheet**, derived from the number rather than stored — which is what
-  makes it true in both directions with nothing to write: a heal takes it off, a GM typing a value
-  into the sheet is as good as a blow, and no stale copy can be left on somebody standing. It was
-  the one condition in the game that the rules named three times and **no code path could
-  produce**, so reactions had been firing off bodies.
-- **Driven by the health value and not by the blow**, which is the only gate that catches all of
-  them: a hit, a burn, ground, a fast Taint, the price of a spell, a heal, a rest, and the GM
-  editing the sheet.
+### 7.3 Carried lights and environmental damage
+
+Equip a **Lantern** and select **Light** in the Items tray. Its native Foundry light moves with
+its token, clips against walls, shines brightly to 2 squares and dimly to 4, and clears ordinary
+shadowed ground in that footprint. **Douse** or stowing the item removes the token's light.
+
+The GM can call `game.cardrpg.hazards.fall(actor, 30)` for a 30-foot fall, or pass `{ unit: "m" }`
+for metres. For other hazards, call `game.cardrpg.hazards.damage(actor, 2, { name: "Smoke" })`
+when a figure takes the listed base damage. Each call draws the affected figure's Fate card and
+applies the resulting Health loss.
 
 ---
 

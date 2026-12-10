@@ -73,6 +73,26 @@
         <input type="checkbox" name="system.prepared" {{#if system.prepared}}checked{{/if}}>
         Prepared
       </label>
+      {{!-- Which of two wards answers first, and the control that stops one answering at all.
+            Both are only meaningful on a reaction, and both are shown anyway rather than hidden
+            behind the select: a field that appears when you pick something is a field nobody
+            knows is there. --}}
+      <label class="cr-stat">Reaction priority
+        <input type="number" name="system.reactionPriority" min="0"
+               value="{{system.reactionPriority}}">
+        <span class="cr-stat__derived"
+              data-tooltip="When two prepared spells could both answer, the higher number goes first. Unique across the book.">
+          highest answers first
+        </span>
+      </label>
+      <label class="cr-stat">
+        <input type="checkbox" name="system.reserved" {{#if system.reserved}}checked{{/if}}>
+        Held back
+        <span class="cr-stat__derived"
+              data-tooltip="Never offered automatically. The sideways card, for a thing that is not a card.">
+          not offered automatically
+        </span>
+      </label>
     </section>
 
     <section class="cr-block">
@@ -110,9 +130,18 @@
       <label class="cr-stat">Armor
         <input type="number" name="system.armor" value="{{system.armor}}" min="0">
       </label>
-      <label class="cr-stat cr-stat--check">
-        <input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}}> Equipped
+      <label class="cr-stat" data-tooltip="0 for gear that gives no light. Bright light reaches half this radius.">Light radius (squares)
+        <input type="number" name="system.lightRadius" value="{{system.lightRadius}}" min="0" step="1">
       </label>
+      {{#if lockEquipped}}
+        <span class="cr-stat cr-stat--check" data-tooltip="Change equipment from the Gear tab during combat.">
+          {{#if system.equipped}}Equipped{{else}}In pack{{/if}}
+        </span>
+      {{else}}
+        <label class="cr-stat cr-stat--check">
+          <input type="checkbox" name="system.equipped" {{#if system.equipped}}checked{{/if}}> Equipped
+        </label>
+      {{/if}}
       <label class="cr-stat cr-stat--check">
         <input type="checkbox" name="system.consumed" {{#if system.consumed}}checked{{/if}}> Consumed on use
       </label>
@@ -323,9 +352,8 @@
           lifts.{{/unless}}</p>
         {{#if isGM}}
           <button type="button" data-action="beginRitual">Begin the ritual</button>
-          <p class="cr-note">Puts the tracks on the board and sets the call. A twist comes off the
-            <strong>ritual</strong> deck, whose failures are about the thing being lifted. The DC
-            stays yours.</p>
+          <p class="cr-note">Sets the Challenge tracks and first check. Use the <strong>ritual</strong>
+            deck for twists. You set the difficulty and apply the result when Progress fills.</p>
         {{else}}
           <p class="cr-note">The GM puts a challenge on the board.</p>
         {{/if}}
@@ -444,6 +472,18 @@
       <input type="text" name="system.active.text" value="{{system.active.text}}"
              placeholder="Drain: you don't become Dazed.">
     </label>
+    {{#unless isFeature}}
+    <label>Apply an opening to one visible enemy for 1 round
+      <select name="system.active.opening">
+        <option value="">&mdash;</option>
+        {{#each openings}}
+          <option value="{{this}}" {{#if (crEq this ../system.active.opening)}}selected{{/if}}>
+            {{localize (lookup (lookup ../conditions this) "label")}}
+          </option>
+        {{/each}}
+      </select>
+    </label>
+    {{/unless}}
     <div class="cr-vitals">
       <label class="cr-stat">Recharge: turns
         <input type="number" name="system.active.turns" value="{{system.active.turns}}" min="1">

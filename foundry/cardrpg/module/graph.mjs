@@ -5,10 +5,8 @@
  * reads them. rules/leveling.md is the specification, and three of its claims are load-bearing
  * here:
  *
- *   9. A character stores only **the list of node ids they own**. Level, title, frontier and every
- *      reward derive from that list. So `takeNode` pushes one id and writes nothing else -- a node
- *      definition corrected tomorrow fixes every character who took it, with nothing to migrate.
- *      The moment a level-up copies `+1 Health` onto the sheet, that promise is gone.
+ *   9. Level, title, frontier and stat grants derive from owned node ids. Rewards that create,
+ *      upgrade or retire documents have separate delivery records so they can be retried.
  *
  *   1. Eligibility is NOT adjacency. `after[]` is any-one-of, `all` makes it every-one-of, and an
  *      exclusive family closes its rivals for good. A pane that offered every node touching an
@@ -21,23 +19,18 @@
  */
 
 import {
-  NODES, COMMON_POOL, WAY_CARDS, SHADE_POOL, STRENGTH_POOL, MIND_POOL, FAITH_POOL, LANGUAGES,
-  /* The two magical Ways' CARDS, which are a different list from their spells of the same name. */
-  MIND_CARDS, FAITH_CARDS,
-  FORMULAS, SHADOW_FORMULAS,
-  SHADE_SIGNATURES, TACTICS, STRENGTH_SIGNATURES, STRENGTH_TACTICS,
-  MIND_SIGNATURES, MIND_TACTICS, FAITH_SIGNATURES, FAITH_TACTICS,
-  WARRIOR_SKILLS, ALL_SKILLS, ITEMS, RITUALS, FEATURES
+  NODES, LANGUAGES, SHADE_POOL, STRENGTH_POOL, MIND_CARDS, FAITH_CARDS, WARRIOR_SKILLS,
+  TACTICS, STRENGTH_TACTICS, MIND_TACTICS, FAITH_TACTICS
 } from "./content.mjs";
+import {
+  CATALOGUE, SIGNATURES, TEACHINGS, contentDocument, contentEntry, contentEntryFor
+} from "./catalogue.mjs";
 
-/**
- * Every Signature, and every Tactic, from whichever Way wrote them. A Way adds a pair of exports
- * and nothing here changes -- which is the same shape leveling.md 8 asks of an add-on.
- */
-export const SIGNATURES = [...SHADE_SIGNATURES, ...STRENGTH_SIGNATURES, ...MIND_SIGNATURES,
-  ...FAITH_SIGNATURES];
+export { SIGNATURES, TEACHINGS, SLATE_KINDS, teachingKind, slateFieldsOf, spellKindOf } from "./catalogue.mjs";
 export const ALL_TACTICS = { ...TACTICS, ...STRENGTH_TACTICS, ...MIND_TACTICS, ...FAITH_TACTICS };
-import { deckOf, allStacks, actionCardData, skillCardData, artIn, isIntruder } from "./decks.mjs";
+import {
+  deckOf, allStacks, available, isIntruder, removeCard
+} from "./decks.mjs";
 /*
  * **One import from the resolver, and it is not a cycle.** `resolve.mjs` does not import this
  * module, so the dependency points one way -- unlike the deferred `import()` the deck module used
@@ -49,56 +42,20 @@ import { liftInjury } from "./resolve.mjs";
  * by the offline validator, where Foundry's globals do not exist, and config.mjs fills this
  * object at module scope so an import is enough. */
 import { CARDRPG } from "./config.mjs";
-/* Where a picture lives, derived from the list that commissioned it rather than written down. */
-/* The one shape a slate takes, shared with the setup routine rather than spelled twice. */
-import { slateData, buildCharacterDecks } from "./setup.mjs";
+import { buildCharacterDecks } from "./setup.mjs";
+import {
+  localAdvancement, registerAdvancementHandlers, requestAdvancement
+} from "./advancement.mjs";
+import { withAdvancementLock } from "./advancement-lock.mjs";
 
 export const ROOT = "root";
 
-/**
- * The cards a node may hand out, by name. A node granting a card content has not built yet is a
- * node that silently gives nothing, so the validator refuses one -- this map is what it checks
- * against.
- */
-export const POOL = new Map([...COMMON_POOL, ...WAY_CARDS, ...SHADE_POOL, ...STRENGTH_POOL,
-  ...MIND_CARDS, ...FAITH_CARDS,
-  ...SIGNATURES.filter(s => s.kind === "card")].map(c => [c.name, c]));
+const byName = definitions => new Map(definitions.map(definition => [definition.name, definition]));
+const definitionsFrom = entries => entries.map(({ definition }) => definition);
 
-/**
- * **The skill cards a node may deal, by name.** `POOL`'s opposite number, and a separate map for
- * the same reason `SPELLS` is: a skill card goes into a different deck, under different rules
- * (skill-rules 1), and the two must never resolve each other's names.
- *
- * A background is the only thing that deals from it today -- two cards, per backgrounds.md.
- */
-/*
- * **Every skill card, not only the generic fifteen.**  [2026-11-15] This was built from
- * `WARRIOR_SKILLS`, which was every skill card there was; the four Ways deal in their own
- * now, and a map that could not see them would have told the player that the card their
- * title had just handed over "has not been built yet" -- the same defect the twenty-one item
- * grants had, caught here before it shipped rather than a fortnight after.
- */
-export const SKILL_POOL = new Map(ALL_SKILLS.map(c => [c.name, c]));
-
-/**
- * The formulas a node may hand out, by name -- the spell half of `POOL`, and a separate map
- * because a spell is a different document type and the two can never be confused for each other.
- *
- * It gathers the four Elemental formulas and the one Shadow formula that were content before this
- * Way had a graph. Those were on the starter actor because the setup routine put them there, and
- * nothing ever GRANTED one; Rain and Lightning in particular are the pair the `when` clause was
- * written to demonstrate, and they are two nodes on one branch now.
- */
-/*
- * Every teaching a school or a god may hand over.
- *
- * A Signature counts when it has a **source**, which is the school or god that teaches it. The
- * first version filtered by `kind !== "card"` -- by what a Signature is not -- and let in the four
- * Way Signatures, so a list about schools reported *The Kit* and *One Trick* as formulas belonging
- * to no section of the world document.
- */
-export const TEACHINGS = [...MIND_POOL, ...FAITH_POOL, ...FORMULAS, ...SHADOW_FORMULAS,
-  ...SIGNATURES.filter(s => s.kind !== "card" && s.source)];
+/** Ordered catalogue views for existing graph and handbook readers. */
+export const POOL = byName(definitionsFrom(CATALOGUE.filter(entry => entry.kind === "card")));
+export const SKILL_POOL = byName(definitionsFrom(CATALOGUE.filter(entry => entry.kind === "skill")));
 
 /**
  * **The cards a node may offer a choice from, by pool.**  **[BUILT 2026-11-07]**
@@ -175,26 +132,7 @@ export const CARDS_BY_SOURCE = (() => {
 export const choiceList = source =>
   SPELLS_BY_SOURCE.get(source) ?? CARDS_BY_SOURCE.get(source) ?? null;
 
-/**
- * **What kind of slate a teaching is.**
- *
- * A pool entry used to carry no `kind` and be a spell by that silence, which was fine while every
- * teaching was a formula. Nine of them are features now -- all seven of Tattoo Magic and the two
- * renunciations Asceticism ends in -- because *a thing usable without being equipped or prepared is
- * a feature*, and none of the nine is ever prepared. So the silence has to mean something explicit.
- *
- * **It asks by the values that answer, because `kind` on content carries two vocabularies.** On a
- * Signature it is the slate type -- spell, feature, item, card. On the five Elemental and Shadow
- * formulas written before this Way had a graph it is the SPELL kind, formula or miracle, which
- * every other spell derives from its node (`spellKindOf` below). `t.kind ?? "spell"` read the
- * second vocabulary as if it were the first and quietly dropped Rain, Lightning, Frost, Scorch and
- * Step Through out of the spell list.
- */
-export const SLATE_KINDS = ["feature", "item"];
-export const teachingKind = t => SLATE_KINDS.includes(t.kind) ? t.kind : "spell";
-
-export const SPELLS = new Map(
-  TEACHINGS.filter(t => teachingKind(t) === "spell").map(f => [f.name, f]));
+export const SPELLS = byName(TEACHINGS.filter(teaching => contentEntryFor(teaching)?.kind === "spell"));
 
 /**
  * Every formula and miracle, grouped by the school or god that may teach it.
@@ -377,6 +315,13 @@ export function graphFaults(nodes) {
     const from = node?.grants?.choose?.from;
     if (from && !choiceList(from)) {
       faults.push(`${node.id} offers a choice from ${from}, which has nothing in it`);
+    }
+    const grants = node?.grants ?? {};
+    for (const kind of ["card", "skill", "spell", "feature", "item"]) {
+      for (const name of [grants[kind]].flat()) {
+        const label = kind === "skill" ? "skill card" : kind;
+        if (name != null && !rewardEntry(kind, name)) faults.push(`${node.id} grants an unknown ${label}: ${name}`);
+      }
     }
     /* A language the world does not have is a reward that reads as flavour and means nothing --
      * the same failure as a node granting a card nobody wrote, caught in the same place. */
@@ -599,59 +544,11 @@ export function tacticOf(owned) {
     : null;
 }
 
-/** The content a node hands over as a slate, by name: the Signatures, so far. */
-export const SLATES = new Map(SIGNATURES.map(s => [s.name, s]));
-
-/**
- * **The equipment catalogue by name, because twenty-one nodes promise gear and none of it ever
- * arrived.**  [FIXED 2026-11-14]
- *
- * `grants.item` has been in the content since the occupations were written -- a Soldier's Repair
- * Kit, an Urchin's Lockpicks, a Burglar's Kit, three of Ritual Magic's recipes -- and
- * `grantSlate` looked for the name in `SLATES` and `TEACHINGS_BY_NAME`, which hold Signatures
- * and what a school teaches. **An item is in neither.** All twenty-one resolved to nothing, told the
- * player that what they had just been promised "has not been built yet", and handed over no
- * document.
- *
- * It was invisible from both ends. The panel never listed the item either -- `describeGrants`
- * had no line for `item` -- so a player was not told they were owed gear and then not given it;
- * they were simply never told. *A new character has no gear* is the whole of the symptom, and the
- * only reason it reads as a content gap rather than a bug is that the content was right.
- *
- * **Recipes are in it too.** The seven `RITUALS` are items by decision -- magic.mjs argues it at
- * length: *a recipe is bought, stolen, copied and lent, and a GM hands one out the way they hand
- * out a key* -- and they are built into the items pack beside `ITEMS`. Three nodes grant one, so
- * a map that held only `ITEMS` would have fixed eighteen of twenty-one and left Ritual Magic's
- * whole trunk still handing over nothing.
- *
- * NPC gear and natural weapons are deliberately NOT here: a node cannot grant a goblin's shiv or
- * a bite, and a map that could answer for them would answer a question nobody should ask it.
- */
-export const GEAR = new Map([...ITEMS, ...RITUALS].map(i => [i.name, i]));
-
-/**
- * Every teaching by name, so a school's menu can hand over what the school actually teaches.
- *
- * `SLATES` holds Signatures and `SPELLS` holds formulas, and the nine features a school teaches are
- * in neither: eight of them are pool entries, which `SLATES` never saw, and none of them is a spell
- * any more. A menu that could only look in one of the two maps would have shown Tattoo Magic as an
- * empty school.
- */
-export const TEACHINGS_BY_NAME = new Map(TEACHINGS.map(t => [t.name, t]));
-
-/**
- * The plain features, which were in none of the maps above.
- *
- * **[FOUND IN PLAY 2026-11-15] Twelve of the nineteen features a node can grant did not exist as
- * far as `grantSlate` was concerned**, so taking Acolyte warned *Well Read has not been built
- * yet. Tell your GM* and handed over nothing. It had been built: it is in `FEATURES`, with its
- * bonus and its text, and `FEATURES` was simply not one of the three maps the lookup read.
- *
- * Exactly the shape of the `GEAR` bug a week ago, and for the same reason: each map was added
- * when a particular kind of grant needed one, and the kind nobody added a map for fails silently
- * at the only moment it matters.
- */
-export const PLAIN_FEATURES = new Map(FEATURES.map(f => [f.name, f]));
+export const SLATES = byName(SIGNATURES);
+export const GEAR = byName(definitionsFrom(CATALOGUE.filter(entry =>
+  entry.source === "gear" || entry.source === "ritual")));
+export const TEACHINGS_BY_NAME = byName(TEACHINGS);
+export const PLAIN_FEATURES = byName(definitionsFrom(CATALOGUE.filter(entry => entry.source === "plainFeature")));
 
 /** The nine, by name, so a node teaching a tongue nobody speaks is a fault and not a typo. */
 export const LANGUAGE_NAMES = new Set(LANGUAGES.map(l => l.name));
@@ -865,172 +762,189 @@ export function wouldClose(id, owned) {
 /*  Spending the level                          */
 /* -------------------------------------------- */
 
-/**
- * Take a node. One array push and one counter, because §9 says so -- the Health, the slots and the
- * title all move because they were never stored.
- *
- * A card grant is the exception, and it has to be: a card is a document in a deck, not a number to
- * derive. Nothing else here touches the world.
- */
-export async function takeNode(actor, id) {
-  const owned = ownedIds(actor);
-  if (!canTake(id, owned)) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NotAvailable",
-      { name: GRAPH.get(id)?.name ?? id }));
-    return false;
-  }
-  /*
-   * **Retired by decision, not because it was broken.**  [RETIRED 2026-11-13]
+const ADVANCEMENT = "advancement";
+const ADVANCEMENT_PATH = "flags.cardrpg.advancement";
+const advancementWork = new Map();
 
-   * The milestone is a sentence at the table -- *the GM says when* (leveling 2) -- and that
-   * paragraph's next sentence is *no experience points, no thresholds, **no tracking**. Nothing in
-   * the rules counts XP today and nothing here starts.* A `pending` counter with a pair of GM
-   * buttons beside it WAS tracking: it put a number on a thing the rules deliberately left as a
-   * conversation, and it bought nothing in exchange -- what stops a player levelling at will is
-   * the GM, the same way it stops them awarding themselves a magic sword.
-   *
-   * So the counter goes, and the two buttons that fed it go with it. The cost of keeping it was
-   * two controls on every character sheet, a field in the schema and a gate on the one button the
-   * level-up pane exists for.
-   */
-  await actor.update({
-    "system.nodes": [...(actor.system.nodes ?? []), id]
+function runAdvancement(actor, work) {
+  const key = actor.uuid ?? actor;
+  const previous = advancementWork.get(key) ?? Promise.resolve();
+  const next = previous.catch(() => {}).then(work);
+  advancementWork.set(key, next);
+  return next.finally(() => {
+    if (advancementWork.get(key) === next) advancementWork.delete(key);
   });
+}
 
-  const grants = GRAPH.get(id)?.grants ?? {};
-  if (grants.card) await grantCard(actor, grants.card);
-  if (grants.feature) await grantSlate(actor, grants.feature, "feature");
-  /*
-   * **One name or several.** A trade gives you its tool and the thing you did the work with, and
-   * one string could only ever say one of them. A string stays a string -- nineteen nodes grant
-   * exactly one thing and should not have to be written as a list of one.
-   */
-  for (const name of [grants.item ?? []].flat()) await grantSlate(actor, name, "item");
-  if (grants.spell) await grantSpell(actor, grants.spell, id);
-  /* A menu names either kind of list, and which one decides the document that gets made. */
-  if (grants.choose?.from) {
-    await (CARDS_BY_SOURCE.has(grants.choose.from)
-      ? grantCardChoice(actor, grants.choose.from)
-      : grantSpellChoice(actor, grants.choose.from, id));
+function executeAdvancement(actor, operation, nodeId, context) {
+  return runAdvancement(actor, () => withAdvancementLock(actor, context, operation === "repair" ? null : false, () => {
+    switch (operation) {
+      case "take": return takeNodeOnce(actor, nodeId, context);
+      case "prune": return pruneReward(actor, null, context);
+      case "repair": return repairAdvancement(actor, context);
+    }
+  }));
+}
+
+export function registerAdvancementQueries() {
+  registerAdvancementHandlers(executeAdvancement);
+}
+
+function nodeRewards({ grants = {} }) {
+  const rewards = [];
+  const counts = new Map();
+  const add = (kind, names) => {
+    for (const name of [names ?? []].flat()) {
+      const label = JSON.stringify([kind, name]);
+      const n = counts.get(label) ?? 0;
+      counts.set(label, n + 1);
+      rewards.push({ kind, name, key: JSON.stringify([kind, name, n]) });
+    }
+  };
+  add("card", grants.card);
+  add("feature", grants.feature);
+  add("item", grants.item);
+  add("spell", grants.spell);
+  add(CARDS_BY_SOURCE.has(grants.choose?.from) ? "cardChoice" : "spellChoice", grants.choose?.from);
+  add("skill", grants.skill);
+  add("expertise", grants.expertise);
+  for (let n = 0; n < (grants.prune ?? 0); n++) add("prune", "");
+  return rewards;
+}
+
+function advancementRecords(doc) {
+  const records = doc?.getFlag?.("cardrpg", ADVANCEMENT);
+  return Array.isArray(records) ? records : [];
+}
+
+async function confirmRewardDelivery(actor, nodeId, { key, kind }, context) {
+  const record = advancementRecords(actor).find(entry => entry.nodeId === nodeId);
+  if (record?.rewards?.some(reward => reward.key === key)) return true;
+
+  // Documents commit their receipt with the effect, so retry can recover a failed journal write.
+  const cards = allStacks(actor).flatMap(stack => stack.cards.contents);
+  const receipts = [...(actor.items ?? []), ...cards].flatMap(advancementRecords);
+  for (const entry of pruneHistory(actor)) {
+    receipts.push(...(entry.receipts ?? []));
   }
-  /* A background deals into the SKILL deck, which nothing else here did: `card` is the action
-   * deck's and they are different decks with different rules (skill-rules 1). */
-  if (grants.skill) await grantSkillCards(actor, grants.skill);
-  if (grants.expertise) await raiseSkillCard(actor, grants.expertise);
-  for (let i = 0; i < (grants.prune ?? 0); i++) await prune(actor);
+  const receipt = receipts.find(receipt => receipt.actorId === (actor.uuid ?? actor.id)
+    && receipt.nodeId === nodeId && receipt.key === key);
+  if (!receipt) return false;
+  if (kind !== "prune") await recordReward(actor, nodeId, key, receipt.name, context);
   return true;
 }
 
-/**
- * **The fields a content entry contributes to a document, with the graph's own fields removed.**
- *
- * An entry carries two kinds of field. Some are the thing itself -- text, a bonus, a strength, an
- * effect -- and some are how the LEVELLING GRAPH handles it: `kind` says which document to make,
- * `node` which node hands it over, `needs` what it requires first, `pool` which Way teaches it.
- * The second kind must not reach the document, because a data model drops a key it does not know
- * without saying so: a Signature feature packed with its own `kind: "feature"` puts that string in
- * `system.kind`, which the feature schema has no field for, and the loss is silent.
- *
- * One function because there are three callers now rather than two. `grantSlate` and `grantSpell`
- * each stripped their own list, which held while they were the only ways a content entry became a
- * document; the compendium builder is the third, and it got the list wrong.
- */
-export function slateFieldsOf(def) {
-  const { kind, node, needs, pool, ...fields } = def;
-  /*
-   * **And the picture, resolved here while the original entry is still in hand.**
-   *
-   * `art.mjs` derives a path from the list a piece is on, and it recognises the piece by being
-   * handed the very object content declared. This function's whole job is to make a NEW object
-   * out of that one, so everything downstream of it -- the pack builder, a node's grant, a
-   * resolver's source -- was asking about an object that is on no list.
-   *
-   * It worked for all but six pieces, because a name is enough when a name is unique, and it
-   * failed for exactly the six the book uses twice: *The Kit* is a Signature and an item, *The
-   * Long Step* is a Wild card and a formula. Three documents came out of the packs with no `img`.
-   * Resolving it at the one place the original is still available fixes all of them at once.
-   *
-   * **Through `artIn`, which is the one answer to this question.** This line used to spell the
-   * rule out itself -- `fields.art || artPathOf(def)` -- and it was the third place in the system
-   * to do so. The third copy is how the second one gets found: the shortest of the three, in
-   * levelup.mjs, left out the derivation and so resolved a picture for none of 207 nodes.
-   *
-   * This copy left out the other half, the guard against Foundry's own `icons/svg/` placeholders,
-   * so a piece whose entry carried one wrote the placeholder into the slate as though somebody had
-   * chosen it. Gone with the duplication rather than fixed beside it.
-   */
-  const art = artIn(def);
-  return art ? { ...fields, art } : fields;
+async function recordReward(actor, nodeId, key, name, context) {
+  context.check();
+  const entries = advancementRecords(actor);
+  const record = entries.find(entry => entry.nodeId === nodeId);
+  await actor.setFlag("cardrpg", ADVANCEMENT, [
+    ...entries.filter(entry => entry.nodeId !== nodeId),
+    { ...record, nodeId, rewards: [...(record?.rewards ?? []), { key, name }] }
+  ]);
 }
 
-/**
- * **A spell's `kind` is its Way, not its content.** A formula is studied and paid for once in your
- * own substance; a miracle is granted and paid for every time you ask (data/items.mjs). Both are
- * spells, and which one a given formula is depends entirely on who taught it -- so it is derived
- * from the node or the pool rather than written on the entry.
- */
-export function spellKindOf(source) {
-  return String(source).startsWith("faith") ? "miracle" : "formula";
+async function deliverReward(actor, nodeId, { kind, name, key }, context, excluded = []) {
+  context.check();
+  const receipt = { actorId: actor.uuid ?? actor.id, nodeId, key, kind };
+  let given;
+  switch (kind) {
+    case "card":
+    case "feature":
+    case "item":
+    case "spell":
+    case "skill": given = await grantNamedReward(actor, kind, name, receipt, context); break;
+    case "cardChoice": given = await grantCardChoice(actor, name, excluded, receipt, context); break;
+    case "spellChoice": given = await grantSpellChoice(actor, name, receipt, context); break;
+    case "expertise": given = await raiseSkillCard(actor, name, receipt, context); break;
+    case "prune": return pruneReward(actor, receipt, context);
+  }
+  if (given) await recordReward(actor, nodeId, key, given, context);
+  return given;
 }
 
-/**
- * A feature or item slate from content. Like a card and unlike a number, a slate is a document: it
- * is created once and it stays created, which is why a Signature feature carries only text and the
- * node carries any figure (rules/leveling.md 9).
- */
-/**
- * **The catalogue entry a name refers to, across the four places a slate can be written.**
- *
- * A Signature first, then any teaching: eight of the nine features a school teaches are pool
- * entries, which `SLATES` has never held. Then the equipment catalogue, which is where every one
- * of the twenty-one `grants.item` names actually lives -- see `GEAR`. Then the plain features,
- * which is the map a character made before 2026-11-15 walked a graph that could not see.
- *
- * Exported because `triggers.mjs` needs exactly this question answered and a fifth place to ask it
- * would be a fifth list to forget: the day a name moves between those maps, one lookup moves with
- * it and two do not.
- */
-export function slateByName(name) {
-  return SLATES.get(name) ?? TEACHINGS_BY_NAME.get(name) ?? GEAR.get(name)
-    ?? PLAIN_FEATURES.get(name) ?? null;
+/** Take a node once. A second call can complete an interrupted delivery for that node. */
+export async function takeNode(actor, id) {
+  return requestAdvancement(actor, "take", id, executeAdvancement);
 }
 
-async function grantSlate(actor, name, type) {
-  const def = slateByName(name);
-  if (!def) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NoSlate", { name }));
+async function takeNodeOnce(actor, id, context) {
+  const owned = ownedIds(actor);
+  const node = GRAPH.get(id);
+  const entries = advancementRecords(actor);
+  const recorded = entries.find(entry => entry.nodeId === id);
+  const taking = canTake(id, owned);
+  if (!taking && !(recorded?.tracked && owned.has(id) && node)) {
+    context.notice("warn", game.i18n.format("CARDRPG.Level.NotAvailable", { name: node?.name ?? id }));
     return false;
   }
-  await actor.createEmbeddedDocuments("Item", [slateData(slateFieldsOf(def), type)]);
-  return true;
+
+  const rewards = nodeRewards(node);
+  if (taking) {
+    await actor.update({
+      "system.nodes": [...(actor.system.nodes ?? []), id],
+      ...(rewards.length ? { [ADVANCEMENT_PATH]: [
+        ...entries.filter(entry => entry.nodeId !== id), { ...recorded, nodeId: id, tracked: true }
+      ] } : {})
+    });
+  }
+  let offered = false;
+  for (const reward of rewards) {
+    if (await confirmRewardDelivery(actor, id, reward, context)) continue;
+    offered = true;
+    const excluded = !taking && reward.kind === "cardChoice" ? prunedNames(actor) : [];
+    await deliverReward(actor, id, reward, context, excluded);
+  }
+  return taking || offered;
 }
 
-/**
- * A formula or a miracle. The third document a node can hand over, and the first that arrives
- * **unprepared**.
- *
- * That is not a detail. `slotCost` is zero while a spell is still in the book (data/items.mjs), so
- * granting a strength-4 formula to a caster with three slots costs nothing and breaks nothing -- the
- * book holds what the budget cannot, and the slots that arrive later are what make it castable. A
- * node that handed over a PREPARED spell would be a node that quietly spent your budget for you.
- *
- * `kind` -- formula or miracle -- is read off the Way rather than carried on the content, because
- * that distinction simply IS the Way: data/items.mjs says so in the field's own documentation. A
- * formula is studied and paid for once in your own substance; a miracle is granted and paid for
- * every time you ask.
- */
-async function grantSpell(actor, name, nodeId) {
-  const def = SPELLS.get(name);
-  if (!def) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NoSpell", { name }));
+/** Creature-only gear has no place among a player's advancement rewards. */
+function rewardEntry(kind, name) {
+  const entry = contentEntry(kind, name);
+  return entry?.source === "npcGear" || entry?.source === "naturalWeapon" ? null : entry;
+}
+
+async function createReward(parent, type, data, receipt, context) {
+  context.check();
+  const [made] = await parent.createEmbeddedDocuments(type, [{
+    ...data,
+    flags: {
+      ...data.flags,
+      cardrpg: { ...data.flags?.cardrpg, [ADVANCEMENT]: [{ ...receipt, name: data.name }] }
+    }
+  }]);
+  return made ? data.name : false;
+}
+
+const REWARD_DECKS = { card: "action", skill: "skill" };
+const MISSING_REWARDS = {
+  card: "CARDRPG.Level.NoCard",
+  skill: "CARDRPG.Level.NoCard",
+  spell: "CARDRPG.Level.NoSpell",
+  item: "CARDRPG.Level.NoSlate",
+  feature: "CARDRPG.Level.NoSlate"
+};
+
+async function grantEntry(actor, entry, receipt, context) {
+  const slot = REWARD_DECKS[entry.kind];
+  const parent = slot ? deckOf(actor, slot) : actor;
+  if (!parent) {
+    if (entry.kind === "card") {
+      context.notice("warn", game.i18n.format(MISSING_REWARDS.card, { name: entry.definition.name }));
+    }
     return false;
   }
-  await actor.createEmbeddedDocuments("Item", [slateData({
-    ...slateFieldsOf(def),
-    kind: spellKindOf(nodeId),
-    prepared: false
-  }, "spell")]);
-  return true;
+  const data = contentDocument(entry, {}, { identify: true });
+  return createReward(parent, slot ? "Card" : "Item", data, receipt, context);
+}
+
+async function grantNamedReward(actor, kind, name, receipt, context) {
+  const entry = rewardEntry(kind, name);
+  if (!entry) {
+    context.notice("warn", game.i18n.format(MISSING_REWARDS[kind], { name }));
+    return false;
+  }
+  return grantEntry(actor, entry, receipt, context);
 }
 
 /**
@@ -1046,18 +960,15 @@ async function grantSpell(actor, name, nodeId) {
  * What a player already has is left out of the list rather than greyed: a node that can hand over
  * nothing new says so instead of charging a level for a duplicate.
  */
-async function grantSpellChoice(actor, source, nodeId) {
+async function grantSpellChoice(actor, source, receipt, context) {
   const list = SPELLS_BY_SOURCE.get(source) ?? [];
   /*
-   * Held, whichever kind it arrived as. A school that teaches features would otherwise offer the
-   * same tattoo twice -- the filter read spells alone, because until Tattoo Magic every teaching
-   * was one.
+   * A school that teaches features would otherwise offer the same tattoo twice.
    */
-  const held = new Set(actor.items
-    .filter(i => i.type === "spell" || i.type === "feature").map(i => i.name));
-  const open = list.filter(spell => !held.has(spell.name));
+  const held = new Set(actor.items.map(i => `${i.type}:${i.name}`));
+  const open = list.filter(spell => !held.has(`${contentEntryFor(spell)?.kind}:${spell.name}`));
   if (!open.length) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NothingLeft", { source }));
+    context.notice("warn", game.i18n.format("CARDRPG.Level.NothingLeft", { source }));
     return false;
   }
 
@@ -1066,26 +977,14 @@ async function grantSpellChoice(actor, source, nodeId) {
     `<option value="${foundry.utils.escapeHTML(spell.name)}">`
     + `${foundry.utils.escapeHTML(spell.name)} (${spell.strength})</option>`).join("");
 
-  const chosen = await foundry.applications.api.DialogV2.prompt({
+  const chosen = await context.choose({
     window: { title: game.i18n.format("CARDRPG.Level.ChooseTitle", { source }) },
     content: `<p>${game.i18n.localize("CARDRPG.Level.ChooseBody")}</p>
       <select name="spell" style="width: 100%">${options}</select>`,
-    ok: {
-      label: game.i18n.localize("CARDRPG.Level.ChooseConfirm"),
-      callback: (event, button) => button.form.elements.spell.value
-    },
-    rejectClose: false
-  });
-  if (!chosen) return false;
-  /*
-   * **And the one branch.** What a school teaches is what it teaches; which document it arrives as
-   * is a question about gates, and the gate is what `kind` names. A formula arrives unprepared and
-   * costs nothing until it is prepared; a tattoo arrives finished.
-   */
-  const def = TEACHINGS_BY_NAME.get(chosen);
-  return teachingKind(def) === "feature"
-    ? grantSlate(actor, chosen, "feature")
-    : grantSpell(actor, chosen, nodeId);
+    ok: { label: game.i18n.localize("CARDRPG.Level.ChooseConfirm") }
+  }, "spell");
+  const entry = contentEntryFor(open.find(spell => spell.name === chosen));
+  return entry ? grantEntry(actor, entry, receipt, context) : false;
 }
 
 /**
@@ -1112,16 +1011,15 @@ async function grantSpellChoice(actor, source, nodeId) {
  * raising it would make it any approach at 2, which is the one card in the deck whose whole point
  * is that it is never the wrong card and never a good one.
  */
-export async function raiseSkillCard(actor, approach) {
+export async function raiseSkillCard(actor, approach, receipt = null, context = localAdvancement) {
   const cap = 3;
-  const cards = allStacks(actor)
-    .flatMap(stack => stack.cards.contents)
+  const cards = ownedCards(actor)
     .filter(card => card.type === "skill" && !card.system?.wild
       && card.system?.approach === approach && (card.system?.value ?? 0) < cap);
 
   const label = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
   if (!cards.length) {
-    ui.notifications?.info(game.i18n.format("CARDRPG.Level.ExpertiseNone", { approach: label }));
+    context.notice("info", game.i18n.format("CARDRPG.Level.ExpertiseNone", { approach: label }));
     return false;
   }
 
@@ -1130,26 +1028,33 @@ export async function raiseSkillCard(actor, approach) {
     .map(card => `<option value="${card.id}">${foundry.utils.escapeHTML(card.name)}`
       + ` (${card.system.value} \u2192 ${(card.system.value ?? 0) + 1})</option>`).join("");
 
-  const chosen = await foundry.applications.api.DialogV2.prompt({
+  const chosen = await context.choose({
     window: {
       title: game.i18n.format("CARDRPG.Level.ExpertiseTitle", { approach: label })
     },
     content: `<p>${game.i18n.format("CARDRPG.Level.ExpertiseBody", { approach: label })}</p>
       <select name="card" style="width: 100%">${options}</select>`,
-    ok: {
-      label: game.i18n.localize("CARDRPG.Level.ExpertiseConfirm"),
-      callback: (event, button) => button.form.elements.card.value
-    },
-    rejectClose: false
-  });
+    ok: { label: game.i18n.localize("CARDRPG.Level.ExpertiseConfirm") }
+  }, "card");
   if (!chosen) return false;
 
-  const card = cards.find(c => c.id === chosen);
+  const card = ownedCards(actor).find(c => c.id === chosen && cards.some(offered => offered.id === c.id));
   if (!card) return false;
-  await card.update({ "system.value": Math.min(cap, (card.system.value ?? 0) + 1) });
-  ui.notifications?.info(game.i18n.format("CARDRPG.Level.ExpertiseDone",
+  const home = deckOf(actor, "skill")?.cards.get(card.id) ?? card;
+  const value = Math.max(card.system.value ?? 0, home.system.value ?? 0);
+  if (value >= cap) return false;
+  const update = { "system.value": value + 1 };
+  if (receipt) update[ADVANCEMENT_PATH] = [...advancementRecords(home), { ...receipt, name: card.name }];
+  // A dealt copy disappears when it goes home. Update the original and the player's visible copy.
+  context.check?.();
+  await home.update(update);
+  if (card !== home) {
+    context.check?.();
+    await card.update(update);
+  }
+  context.notice("info", game.i18n.format("CARDRPG.Level.ExpertiseDone",
     { card: card.name, value: card.system.value }));
-  return true;
+  return receipt ? card.name : true;
 }
 
 /**
@@ -1183,8 +1088,24 @@ export async function raiseSkillCard(actor, approach) {
  * the deck limit on the way in, so it cannot be what stops you dropping one on the way out, and an
  * injury is not in the deck at all.
  */
+/**
+ * **What a prune took, so a repair does not put it back.** One flag, read by one function.
+ */
+const PRUNED = "prunedCards";
+
+function ownedCards(actor) {
+  return allStacks(actor).flatMap(available);
+}
+
 export async function prune(actor) {
-  const inDecks = allStacks(actor).flatMap(stack => stack.cards.contents);
+  return requestAdvancement(actor, "prune", null, executeAdvancement);
+}
+
+async function pruneReward(actor, receipt, context) {
+  const pending = pendingPrune(actor, receipt);
+  if (pending) return finishPrune(actor, pending.entry, pending.target, context, true);
+
+  const inDecks = ownedCards(actor);
   const cards = inDecks.filter(card => card.type === "action");
   /* `isIntruder` rather than a list of type names: the table in decks.mjs is the rule, and a
    * fourth kind of unwanted card should not have to be remembered here as well. */
@@ -1206,9 +1127,10 @@ export async function prune(actor) {
     .filter(slate => slate.type === "injury" && slate.system?.permanent
       && slate.system?.liftedBy);
 
-  const floored = cards.length <= (actor.system.actionDeck?.min ?? 0);
+  const floor = actor.system.actionDeck?.min ?? 0;
+  const floored = cards.length <= floor;
   if (floored && !intruders.length && !injuries.length) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.PruneFloor",
+    context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor",
       { min: actor.system.actionDeck?.min ?? 0 }));
     return false;
   }
@@ -1251,76 +1173,90 @@ export async function prune(actor) {
       injuries.sort((a, b) => a.name.localeCompare(b.name))
         .map(slate => option(slate.name, { injury: true, doc: slate })));
   if (!offers.length) {
-    ui.notifications?.warn(game.i18n.localize("CARDRPG.Level.PruneNothing"));
+    context.notice("warn", game.i18n.localize("CARDRPG.Level.PruneNothing"));
     return false;
   }
 
   /* Reached through the global rather than destructured at module scope: this module is imported by
    * the offline validator, where `foundry` does not exist, and the engine's testability depends on
    * it staying that way. */
-  const chosen = await foundry.applications.api.DialogV2.prompt({
+  const chosen = await context.choose({
     window: { title: game.i18n.localize("CARDRPG.Level.PruneTitle") },
     content: `<p>${game.i18n.localize("CARDRPG.Level.PruneBody")}</p>
       <select name="card" style="width: 100%">${options}</select>`,
-    ok: {
-      label: game.i18n.localize("CARDRPG.Level.PruneConfirm"),
-      callback: (event, button) => button.form.elements.card.value
-    },
-    rejectClose: false
-  });
+    ok: { label: game.i18n.localize("CARDRPG.Level.PruneConfirm") }
+  }, "card");
   if (!chosen) return false;
 
   const target = offers[Number(chosen)];
   if (!target) return false;
-  /* `liftInjury` reports what it did and refuses what it must, so nothing is said twice here. */
-  if (target.injury) return liftInjury(actor, target.doc);
-
-  const name = target.doc.name;
-  await target.doc.delete();
-  ui.notifications?.info(game.i18n.format("CARDRPG.Level.Pruned", { name }));
-  return true;
+  const { id: targetId, name } = target.doc;
+  const entry = {
+    [target.injury ? "injury" : "card"]: name,
+    actorId: actor.uuid ?? actor.id,
+    targetId,
+    receipts: [...advancementRecords(target.doc), ...(receipt ? [{ ...receipt, name }] : [])]
+  };
+  const selected = pruneTarget(actor, entry);
+  return selected ? finishPrune(actor, entry, selected, context) : false;
 }
 
-/**
- * The one reward that cannot be derived. Health is a number and comes back from `grantsOf` every
- * time the sheet is prepared; a card is a document in a deck, so it has to be created once and it
- * stays created. That asymmetry is why `grants.card` is the only key `takeNode` acts on.
- */
-/**
- * **Skill cards, by name, into the skill deck.**  [BUILT 2026-11-13]
- *
- * A background gives two of them (backgrounds.md), and `grants.card` could not: it reads the ACTION
- * pool and deals into the action deck, and the two decks are not interchangeable -- a skill card
- * has an approach and a value where an action card has halves, and the skill discard comes back on
- * a rest rather than on a shuffle (skill-rules 1).
- *
- * Takes an array, because every caller wants more than one and a node that listed `skill` twice
- * would silently keep the second.
- */
-async function grantSkillCards(actor, names) {
-  const deck = deckOf(actor, "skill");
-  if (!deck) return false;
-  const want = (Array.isArray(names) ? names : [names]).map(n => SKILL_POOL.get(n));
-  const missing = (Array.isArray(names) ? names : [names]).filter(n => !SKILL_POOL.has(n));
-  if (missing.length) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NoCard", { name: missing.join(", ") }));
+function pendingPrune(actor, receipt) {
+  for (const entry of pruneLog(actor)) {
+    if (entry.actorId !== (actor.uuid ?? actor.id)) continue;
+    const source = entry.receipts?.find(grant => grant.kind === "prune");
+    const matches = receipt ? source?.nodeId === receipt.nodeId && source?.key === receipt.key : !source;
+    if (!matches) continue;
+    const target = pruneTarget(actor, entry);
+    if (target) return { entry, target };
   }
-  if (!want.filter(Boolean).length) return false;
-  await deck.createEmbeddedDocuments("Card",
-    want.filter(Boolean).map(def => skillCardData(def)));
-  return true;
+  return null;
 }
 
-async function grantCard(actor, name) {
-  const def = POOL.get(name);
-  const deck = deckOf(actor, "action");
-  if (!def || !deck) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NoCard", { name }));
+function pruneTarget(actor, { targetId, injury }) {
+  if (!targetId) return null;
+  if (injury) return actor.items.get?.(targetId) ?? actor.items.find(item => item.id === targetId);
+  return ownedCards(actor).find(card => card.id === targetId)
+    ?? allStacks(actor).find(stack => stack.cards.get(targetId))?.cards.get(targetId);
+}
+
+async function finishPrune(actor, entry, target, context, recorded = false) {
+  const floor = actor.system.actionDeck?.min ?? 0;
+  if (target.type === "action" && ownedCards(actor).filter(card => card.type === "action").length <= floor) {
+    context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor", { min: floor }));
     return false;
   }
-  await deck.createEmbeddedDocuments("Card", [actionCardData(def)]);
+  // Save the confirmed target before removing it. Retry resumes the same removal when needed.
+  context.check();
+  if (!recorded) await recordPrune(actor, entry);
+  context.check();
+  if (entry.injury) return liftInjury(actor, target);
+  if (!await removeCard(actor, target)) return false;
+  context.notice("info", game.i18n.format("CARDRPG.Level.Pruned", { name: entry.card }));
   return true;
 }
+
+function pruneLog(actor) {
+  const kept = actor?.getFlag?.("cardrpg", PRUNED);
+  return Array.isArray(kept)
+    ? kept.filter(entry => typeof entry === "string" || typeof entry?.injury === "string"
+      || typeof entry?.card === "string")
+    : [];
+}
+
+function pruneHistory(actor) {
+  return pruneLog(actor).filter(entry => !pruneTarget(actor, entry));
+}
+
+async function recordPrune(actor, entry) {
+  await actor.setFlag("cardrpg", PRUNED, [...pruneLog(actor), entry]);
+}
+
+/** The names this character has deliberately pruned, in the order they went. */
+export function prunedNames(actor) {
+  return pruneHistory(actor).map(entry => typeof entry === "string" ? entry : entry.card).filter(Boolean);
+}
+
 
 /**
  * **One card of the player's choosing, from a pool.**  **[BUILT 2026-11-07]**
@@ -1330,12 +1266,11 @@ async function grantCard(actor, name) {
  * spending the level on a duplicate, and the player answers once.
  *
  * Two things differ, and both follow from a card being a card. **What counts as already held is the
- * action deck**, not the item list -- a card is a document in a deck, which is why `grantCard`
- * above exists at all. And the list is sorted by **name** rather than by cost: a spell's strength
+ * action deck**. And the list is sorted by **name** rather than by cost: a spell's strength
  * is its slot price and a caster reading for a 1 wants the cheap end first, where a pool card has
  * no such number and alphabetical is the only honest order.
  */
-async function grantCardChoice(actor, source) {
+async function grantCardChoice(actor, source, excluded, receipt, context) {
   const deck = deckOf(actor, "action");
   const list = CARDS_BY_SOURCE.get(source) ?? [];
   /*
@@ -1351,170 +1286,161 @@ async function grantCardChoice(actor, source) {
    * the two things went wrong rather than looking exactly like a player changing their mind.
    */
   if (!deck) {
-    ui.notifications?.warn(`${actor.name} has no action deck, so there is nowhere to put a card `
-      + "from this list. Rebuild the character's decks and take the node again.");
+    context.notice("warn", `${actor.name} has no action deck for this card. `
+      + "Character Repair can rebuild the deck and deliver the pending reward.");
     return false;
   }
-  const held = new Set(deck.cards.map(c => c.name));
+  const held = new Set([...ownedCards(actor).filter(card => card.type === "action")
+    .map(card => card.name), ...excluded]);
   const open = list.filter(card => !held.has(card.name));
   if (!open.length) {
-    ui.notifications?.warn(game.i18n.format("CARDRPG.Level.NothingLeft", { source }));
+    context.notice("warn", game.i18n.format("CARDRPG.Level.NothingLeft", { source }));
     return false;
   }
   const options = open.map(card =>
     `<option value="${foundry.utils.escapeHTML(card.name)}">`
     + `${foundry.utils.escapeHTML(card.name)}</option>`).join("");
-  const chosen = await foundry.applications.api.DialogV2.prompt({
+  const chosen = await context.choose({
     window: { title: game.i18n.format("CARDRPG.Level.Choose", { source, n: open.length }) },
-    content: `<select name="card">${options}</select>`,
-    ok: { callback: (_event, button) => button.form.elements.card.value }
-  }).catch(() => null);
-  if (!chosen) return false;
-  return grantCard(actor, chosen);
+    content: `<select name="card">${options}</select>`
+  }, "card");
+  const entry = contentEntryFor(open.find(card => card.name === chosen));
+  return entry ? grantEntry(actor, entry, receipt, context) : false;
 }
 
 /* -------------------------------------------- */
 /*  Repairing a character the engine let down   */
 /* -------------------------------------------- */
 
-/**
- * **What a character's nodes should have handed over, and what they actually hold.**
- * [BUILT 2026-11-15]
- *
- * Every character made before 2026-11-14 came into the world with ten empty deck slots, and every
- * character made before 2026-11-15 walked a graph whose feature lookup could not see `FEATURES`.
- * Neither fault threw. Both quietly did nothing:
- *
- *   - **no decks**, so `grantCard` and `grantSkillCards` returned false before creating anything,
- *     `grantCardChoice` returned before opening its dialog, `raiseSkillCard` had no card to
- *     raise, and the passive score fell back to the flat 2 an NPC uses;
- *   - **twelve of the nineteen feature names a node grants resolved to nothing**, so taking Acolyte
- *     warned *Well Read has not been built yet* and handed over nothing. It had been built.
- *
- * Fixing the code fixes the next character. It does not fix the ones at the table, and a level
- * spent on silence is not something a player can be asked to take on trust -- so this walks the
- * nodes somebody already owns and gives them what those nodes said they would.
- *
- * **Identity is the name**, and by presence rather than by count. Several nodes grant a Dagger --
- * they are alternative occupations' kit lists -- so a character who owns two of them does not need
- * two daggers, and a character who bought one in a shop must not be handed another. The question
- * this answers is *did nothing arrive*, and a name either is in the list or is not.
- *
- * **It is idempotent.** Run it twice and the second run reports nothing, which is what makes it
- * safe to put on a button rather than in a release note.
- *
- * @returns {Promise<object|null>} what was given and what is still owed, or null for a non-character
- */
+const REPAIR_SECTION = {
+  feature: "items", item: "items", spell: "items", spellChoice: "items",
+  card: "cards", cardChoice: "cards", skill: "skills", expertise: "skills"
+};
+
+function rewardLabel(reward) {
+  if (reward.kind === "cardChoice" || reward.kind === "spellChoice") return `a choice from ${reward.name}`;
+  if (reward.kind === "expertise") return `an Expertise raise (${reward.name})`;
+  if (reward.kind === "prune") return "a prune";
+  return reward.name;
+}
+
+async function repairReward(actor, node, reward, report, context, excluded = []) {
+  const label = `${rewardLabel(reward)} (${node.name})`;
+  if (reward.kind === "prune") {
+    const pending = pendingPrune(actor, { nodeId: node.id, key: reward.key });
+    if (pending && await finishPrune(actor, pending.entry, pending.target, context, true)) {
+      const section = pending.entry.injury ? "items" : "cards";
+      report[section].push(`pruned ${pending.target.name} (${node.name})`);
+    } else {
+      report.owed.push(label);
+    }
+    return;
+  }
+  const given = await deliverReward(actor, node.id, reward, context, excluded);
+  if (given) report[REPAIR_SECTION[reward.kind]].push(label);
+  else report.owed.push(label);
+}
+
+/** Reuse the normal delivery path and conservatively reconcile characters without receipts. */
 export async function repairCharacter(actor) {
   if (actor?.type !== "character") return null;
+  return requestAdvancement(actor, "repair", null, executeAdvancement);
+}
 
-  /* The decks first, because every card grant below needs somewhere to put a card. */
+async function repairAdvancement(actor, context) {
   const stacks = await buildCharacterDecks(actor);
-
   const report = { name: actor.name, stacks, items: [], cards: [], skills: [], owed: [] };
-  const held = {
-    items: new Set(actor.items.map(i => i.name)),
-    cards: new Set(allStacks(actor).flatMap(stack => stack.cards.contents).map(c => c.name))
-  };
+  const nodes = [...ownedIds(actor)].map(id => GRAPH.get(id)).filter(Boolean);
+  const tracked = new Set(advancementRecords(actor).filter(entry => entry.tracked).map(entry => entry.nodeId));
+  const historical = nodes.filter(node => !tracked.has(node.id));
+  const history = pruneHistory(actor);
+  const dropped = new Set(prunedNames(actor));
+  const pruneRewards = historical.reduce((n, node) => n + (node.grants?.prune ?? 0), 0);
+  const oldPrunes = history.filter(entry => !entry.receipts?.some(receipt => receipt.kind === "prune"));
+  const unrecordedPrunes = Math.max(0, pruneRewards - oldPrunes.length);
+  const legacyChoices = new Map();
+  const legacyExpertise = new Map();
+  const legacyNamed = new Map();
 
-  /*
-   * **Counted per source rather than per node**, for the two rewards that ask the player a
-   * question. A character owning three nodes that each offer a card from the Shade pool should
-   * hold three Shade cards; holding two means one menu never opened. Counting is the only way to
-   * tell, because a choice leaves no record of which node it answered.
-   */
-  const owedChoices = new Map();
-  let owedExpertise = 0;
-  let owedPrunes = 0;
-
-  for (const id of ownedIds(actor)) {
-    const grants = GRAPH.get(id)?.grants ?? {};
-    const from = GRAPH.get(id)?.name ?? id;
-
-    if (grants.feature && !held.items.has(grants.feature)) {
-      if (await grantSlate(actor, grants.feature, "feature")) {
-        held.items.add(grants.feature);
-        report.items.push(`${grants.feature} (${from})`);
+  for (const node of nodes) {
+    for (const reward of nodeRewards(node)) {
+      const { kind, name } = reward;
+      if (await confirmRewardDelivery(actor, node.id, reward, context)) continue;
+      if (tracked.has(node.id)) {
+        await repairReward(actor, node, reward, report, context, kind === "cardChoice" ? dropped : []);
+        continue;
       }
-    }
-    for (const name of [grants.item ?? []].flat()) {
-      if (held.items.has(name)) continue;
-      if (await grantSlate(actor, name, "item")) {
-        held.items.add(name);
-        report.items.push(`${name} (${from})`);
+      if (kind === "prune") continue;
+      if (kind === "cardChoice" || kind === "spellChoice" || kind === "expertise") {
+        const group = kind === "expertise" ? legacyExpertise : legacyChoices;
+        if (!group.has(name)) group.set(name, []);
+        group.get(name).push({ node, reward });
+        continue;
       }
-    }
-    if (grants.spell && !held.items.has(grants.spell)) {
-      if (await grantSpell(actor, grants.spell, id)) {
-        held.items.add(grants.spell);
-        report.items.push(`${grants.spell} (${from})`);
+      const isCard = kind === "card" || kind === "skill";
+      const type = kind === "card" ? "action" : kind;
+      const held = (isCard ? ownedCards(actor) : actor.items)
+        .filter(doc => doc.type === type && doc.name === name);
+      const identity = JSON.stringify([kind, name]);
+      const wanted = (legacyNamed.get(identity) ?? 0) + 1;
+      legacyNamed.set(identity, wanted);
+      if (isCard && dropped.has(name)) continue;
+      if (held.length) {
+        const printed = kind === "skill" ? WARRIOR_SKILLS.find(def => def.name === name) : null;
+        const starter = printed ? printed.copies ?? 1 : 0;
+        const unattributed = held.filter(doc => !advancementRecords(doc).length).length;
+        if (unattributed < wanted + starter) report.owed.push(`review the earlier ${name} grant (${node.name})`);
+        continue;
       }
-    }
-    if (grants.card && !held.cards.has(grants.card)) {
-      if (await grantCard(actor, grants.card)) {
-        held.cards.add(grants.card);
-        report.cards.push(`${grants.card} (${from})`);
+      if (kind === "card" && unrecordedPrunes) {
+        report.owed.push(`review ${name} (${node.name}): it may have been pruned`);
+        continue;
       }
-    }
-    const wantSkills = [grants.skill ?? []].flat().filter(name => !held.cards.has(name));
-    if (wantSkills.length && await grantSkillCards(actor, wantSkills)) {
-      for (const name of wantSkills) held.cards.add(name);
-      report.skills.push(`${wantSkills.join(", ")} (${from})`);
-    }
-
-    if (grants.choose?.from) {
-      owedChoices.set(grants.choose.from, (owedChoices.get(grants.choose.from) ?? 0) + 1);
-    }
-    if (grants.expertise) owedExpertise++;
-    owedPrunes += grants.prune ?? 0;
-  }
-
-  /*
-   * **A menu that never opened, worked out from what is missing rather than from a record.**
-   *
-   * Nothing stores which node a chosen card answered, so the test is arithmetic: own three nodes
-   * offering from a source and hold two of that source's cards, and one menu is outstanding. It
-   * errs toward offering nothing -- a card from the source that arrived some other way counts as
-   * an answered choice -- because handing somebody a second reward is worse than this report
-   * naming one it could not prove.
-   */
-  for (const [source, wanted] of owedChoices) {
-    const list = CARDS_BY_SOURCE.get(source) ?? SPELLS_BY_SOURCE.get(source) ?? [];
-    const names = new Set(list.map(entry => entry.name));
-    const have = [...held.items, ...held.cards].filter(name => names.has(name)).length;
-    for (let i = have; i < wanted; i++) {
-      const done = CARDS_BY_SOURCE.has(source)
-        ? await grantCardChoice(actor, source)
-        : await grantSpellChoice(actor, source, "");
-      report[CARDS_BY_SOURCE.has(source) ? "cards" : "items"]
-        .push(`a choice from ${source}${done ? "" : " \u2014 not taken"}`);
+      await repairReward(actor, node, reward, report, context);
     }
   }
 
-  /*
-   * **And a raise that never landed**, which is the one reward whose history IS readable: a skill
-   * card's value is its printed value plus however many times Expertise has been spent on it. So
-   * nine Expertise nodes minus the raises visible in the deck is what is owed, and the arithmetic
-   * cannot double-count the way re-running the grant blindly would.
-   */
-  const raised = allStacks(actor).flatMap(stack => stack.cards.contents)
-    .filter(card => card.type === "skill")
-    .reduce((n, card) => n
-      + Math.max(0, (card.system?.value ?? 0) - (SKILL_POOL.get(card.name)?.value ?? 0)), 0);
-  for (let i = raised; i < owedExpertise; i++) {
-    const approach = [...ownedIds(actor)].map(id => GRAPH.get(id)?.grants?.expertise)
-      .filter(Boolean)[i] ?? "";
-    if (approach && await raiseSkillCard(actor, approach)) report.skills.push(`Expertise raise`);
-    else report.owed.push("an Expertise raise");
+  // Untagged copies can explain older choices. An attributed copy cannot explain two rewards.
+  for (const [source, rewards] of legacyChoices) {
+    const actionMenu = CARDS_BY_SOURCE.has(source);
+    const docs = actionMenu ? ownedCards(actor).filter(card => card.type === "action")
+      : actor.items.filter(item => item.type === "spell" || item.type === "feature");
+    const possible = new Set(docs.filter(doc => !advancementRecords(doc).length).map(doc => doc.name));
+    if (actionMenu) {
+      for (const entry of history) {
+        if (typeof entry === "string") possible.add(entry);
+        else if (entry.card && !entry.receipts?.some(receipt => receipt.kind !== "prune")) possible.add(entry.card);
+      }
+    }
+    const have = (choiceList(source) ?? []).filter(entry => possible.has(entry.name)).length;
+    if (have) report.owed.push(`review earlier choices from ${source}: their awards cannot be verified`);
+    if (actionMenu && unrecordedPrunes && have < rewards.length) {
+      report.owed.push(`review choices from ${source}: a previous choice may have been pruned`);
+      continue;
+    }
+    for (const { node, reward } of rewards.slice(have)) {
+      await repairReward(actor, node, reward, report, context, actionMenu ? dropped : []);
+    }
   }
 
-  /*
-   * **A prune is the one thing this cannot work out.** It removes a card the player chose to drop,
-   * and a deck that is one card short of nothing in particular is not a record. So it is reported
-   * rather than offered: the pane's own button is where a player drops a card, and inventing a
-   * number of prunes owed would be the repair guessing.
-   */
-  if (owedPrunes) report.owed.push(`${owedPrunes} prune${owedPrunes > 1 ? "s" : ""} to offer`);
+  for (const [approach, rewards] of legacyExpertise) {
+    let raised = 0;
+    for (const card of ownedCards(actor)) {
+      if (card.type !== "skill" || card.system.approach !== approach) continue;
+      const definition = SKILL_POOL.get(card.name);
+      if (definition?.approach !== approach) continue;
+      const attributed = advancementRecords(card).filter(receipt => receipt.kind === "expertise").length;
+      raised += Math.max(0, (card.system.value ?? 0) - definition.value - attributed);
+    }
+    if (raised) report.owed.push(`review earlier Expertise raises (${approach})`);
+    for (const { node, reward } of rewards.slice(raised)) {
+      await repairReward(actor, node, reward, report, context);
+    }
+  }
+
+  if (unrecordedPrunes) {
+    report.owed.push(`${unrecordedPrunes} prune reward${unrecordedPrunes === 1 ? "" : "s"} without a recorded outcome`);
+  }
 
   report.changed = report.stacks + report.items.length + report.cards.length
     + report.skills.length;
@@ -1548,25 +1474,19 @@ export async function repairCharacters() {
   const go = await DialogV2.confirm({
     window: { title: "Card RPG: Repair characters" },
     content:
-      `<p>Walks the nodes each of this world's <strong>${people.length}</strong> characters already
-       owns and hands over anything those nodes promised and never delivered. Two engine faults
-       made that possible, and both of them failed silently.</p>`
+      `<p>Checks the owned nodes of this world's <strong>${people.length}</strong> characters
+       for pending rewards.</p>`
       + "<ul>"
-      + "<li><strong>A character with no card stacks gets them</strong>, skill deck and fate deck "
-      + "included. Until this was fixed every check improvised at 0 with disadvantage and every "
-      + "passive score read as the flat 2 an NPC uses.</li>"
-      + "<li><strong>Features, items, formulas and cards a node names are created if missing.</strong> "
-      + "Twelve of the nineteen features a node grants used to resolve to nothing, so the node was "
-      + "marked owned and warned that the feature had not been built yet.</li>"
-      + "<li><strong>Nothing is duplicated.</strong> A thing already on the sheet by that name is "
-      + "left alone, which also means an item bought in a shop is never replaced.</li>"
+      + "<li>Creates missing card stacks and delivers pending node rewards.</li>"
+      + "<li>Uses delivery records to distinguish rewards with the same name. Ambiguous grants "
+      + "on older characters appear in the report for review.</li>"
       + "<li><strong>You will be asked to choose</strong> where a node offers a menu or an "
       + "Expertise raise. Those are the player's to make by the rules, so run this with them if "
       + "you can &mdash; the alternative is a level that stays spent on nothing.</li>"
-      + "<li><strong>A prune is reported, not offered.</strong> Dropping a card leaves no record, "
-      + "so this cannot tell whether one happened.</li>"
+      + "<li>Resumes a prune you already confirmed. Unused prunes and missing action cards that "
+      + "might have been pruned on older characters appear in the report.</li>"
       + "</ul>"
-      + "<p>Safe to run twice: a second run reports nothing.</p>",
+      + "<p>Unresolved rewards remain in the report on subsequent runs.</p>",
     yes: { label: "Repair", icon: "fa-solid fa-user-doctor" },
     /* The safe answer is the default, on a button that creates documents on somebody's character
      * sheet. A stray Enter should not reach into a player's inventory. */
@@ -1588,7 +1508,7 @@ export async function repairCharacters() {
       r.items.length ? `gear and features &mdash; ${r.items.join(", ")}` : "",
       r.cards.length ? `cards &mdash; ${r.cards.join(", ")}` : "",
       r.skills.length ? `skill deck &mdash; ${r.skills.join(", ")}` : "",
-      r.owed.length ? `<em>still owed: ${r.owed.join(", ")}</em>` : ""
+      r.owed.length ? `<em>needs review: ${r.owed.join(", ")}</em>` : ""
     ].filter(Boolean).join("; ")
     + "</li>";
 

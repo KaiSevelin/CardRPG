@@ -13,6 +13,7 @@
     "strength": 2,
     "source": "Ward Magic",
     "reaction": "mend",
+    "reactionPriority": 62,
     "description": "<p>Whatever is on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.</p>",
     "effect": {
       "verb": "shake",

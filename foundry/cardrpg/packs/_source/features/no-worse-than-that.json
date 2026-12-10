@@ -1,0 +1,18 @@
+{
+  "_id": "84RunShqhWKSOQAG",
+  "_key": "!items!84RunShqhWKSOQAG",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "No Worse Than That",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/no-worse-than-that.webp",
+  "system": {
+    "fate": {
+      "softens": -2
+    },
+    "text": "Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is."
+  }
+}

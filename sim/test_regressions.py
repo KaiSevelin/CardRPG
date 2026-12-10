@@ -1,0 +1,211 @@
+"""Deterministic checks for the simulator and its Foundry baseline."""
+
+import json
+import random
+import shutil
+import subprocess
+import sys
+import unittest
+from fractions import Fraction
+from pathlib import Path
+
+import careers_sim
+import combat_sim
+import content_baseline
+import skill_hand
+
+
+REPO = Path(__file__).resolve().parents[1]
+EXPORTER = REPO / 'foundry/cardrpg/test/careers-export.mjs'
+
+
+@unittest.skipUnless(shutil.which('node'), 'Node.js is required for Foundry parity checks')
+class FoundryBaselineTests(unittest.TestCase):
+    def test_committed_snapshot_matches_current_foundry_content(self):
+        exported = subprocess.run(
+            ['node', str(EXPORTER), '--baseline', '--stdout'],
+            cwd=REPO, check=True, capture_output=True, encoding='utf-8',
+        )
+        self.assertEqual(content_baseline.BASELINE, json.loads(exported.stdout))
+
+    def test_fate_values_and_ranked_pairs_match_foundry(self):
+        script = """
+          import { fateCards } from "./foundry/cardrpg/module/content/cards.mjs";
+          import { CARDRPG } from "./foundry/cardrpg/module/config.mjs";
+          import { applyFate } from "./foundry/cardrpg/module/decks/fate.mjs";
+          const cases = [
+            [4, 0, [{ special: "crit", value: 0 }]],
+            [1, 0, [{ value: -2 }]],
+            [-1, 0, [{ special: "wild", value: 0 }]],
+            [1, 1, [{ special: "miss", value: 0 }, { value: 2 }]],
+            [4, -1, [{ special: "crit", value: 0 }, { value: -1 }]],
+            [4, -1, [{ value: 1 }, { value: -1 }]]
+          ];
+          const outcomes = cases.map(([value, mode, cards]) => {
+            const drawn = cards.map(system => ({ system }));
+            const [used] = [...drawn].sort((a, b) => mode
+              * (CARDRPG.fateValueOf(b) - CARDRPG.fateValueOf(a)));
+            return { value, mode, cards, result: applyFate(value, used),
+              reshuffles: drawn.some(card => CARDRPG.fateSpecials[card.system.special]?.reshuffles) };
+          });
+          console.log(JSON.stringify({ deck: fateCards().map(card => card.system), outcomes }));
+        """
+        fixtures = self.node_fixtures(script)
+
+        def sim_face(card):
+            return card['special'].upper() if card.get('special') else card['value']
+
+        expected_deck = [sim_face(card) for card in fixtures['deck']]
+        self.assertEqual(combat_sim.FATE, expected_deck)
+        for case in fixtures['outcomes']:
+            with self.subTest(case=case):
+                deck = combat_sim.FateDeck(random.Random(3))
+                # The simulator draws from the right, with a sentinel left to show if it reshuffled.
+                deck.cards = [0] + [sim_face(card) for card in reversed(case['cards'])]
+                used = deck.draw(case['mode'])
+                self.assertEqual(combat_sim.fate_apply(case['value'], used), case['result'])
+                if case['reshuffles']:
+                    self.assertCountEqual(deck.cards, expected_deck)
+                else:
+                    self.assertEqual(deck.cards, [0])
+
+    def test_condition_cancellation_and_refresh_match_foundry(self):
+        script = """
+          import { applyCondition } from "./foundry/cardrpg/module/conditions.mjs";
+          const steps = [
+            { key: "wet", duration: 2, value: 0 },
+            { key: "burning", duration: 1, value: 2 },
+            { key: "poisoned", duration: 3, value: 1 },
+            { key: "poisoned", duration: 1, value: 4 }
+          ];
+          let conditions = [];
+          console.log(JSON.stringify(steps.map((incoming, i) => {
+            const round = i + 1;
+            const creatorId = String(round);
+            const result = applyCondition(conditions, incoming, { creatorId, round });
+            conditions = result.conditions;
+            return { incoming, round, creatorId, conditions, cancelled: result.cancelled };
+          })));
+        """
+        game = combat_sim.Game(combat_sim.Config(name='Condition parity'), random.Random(3))
+        for case in self.node_fixtures(script):
+            with self.subTest(case=case):
+                incoming = case['incoming']
+                game.round = case['round']
+                applied = game.apply_cond(
+                    incoming['key'], incoming['duration'], incoming['value'], by=case['creatorId'],
+                )
+                self.assertEqual(applied, not case['cancelled'])
+                actual = [
+                    {('creatorId' if key == 'by' else key): value
+                     for key, value in condition.items()}
+                    for condition in game.w['conds']
+                ]
+                self.assertEqual(actual, case['conditions'])
+        self.assertTrue(game.dazed())
+
+    @staticmethod
+    def node_fixtures(script):
+        result = subprocess.run(
+            ['node', '--input-type=module'], cwd=REPO, input=script,
+            check=True, capture_output=True, encoding='utf-8',
+        )
+        return json.loads(result.stdout)
+
+
+class SimulationRegressionTests(unittest.TestCase):
+    def test_deflection_counts_health_lost(self):
+        config = combat_sim.Config(
+            name='Ward regression', goblins=('brute', 'brute'),
+            wards=('The Close Work',), ward_card=0, ward_stamina=0,
+        )
+        game = combat_sim.Game(config, random.Random(3))
+        attacker, victim = game.alive()
+        attacker['pos'], victim['pos'], victim['hp'] = (1, 1), (1, 2), 1
+        game.take_hit(8, True, attacker['id'])
+        self.assertEqual(victim['hp'], 0)
+        self.assertEqual(game.s['ward_dealt'], 1)
+
+    def test_single_doubt_is_only_sometimes_in_a_fresh_hand(self):
+        deck = [{'approach': approach, 'value': 1}
+                for approach in ('might', 'lore', 'lore', 'lore')]
+        self.assertEqual(skill_hand.measure(deck, 1)['might'][1], Fraction(1, 4))
+        self.assertEqual(skill_hand.measure_fresh(deck, 1)['might'][1], Fraction(1, 5))
+
+    def test_default_warrior_uses_the_exported_chassis(self):
+        chassis = content_baseline.BASELINE['chassis']['Warrior']
+        game = combat_sim.Game(combat_sim.Config(name='Starter deck'), random.Random(3))
+        for definition in chassis:
+            self.assertEqual(game.cards[definition['name']], content_baseline.action_card(definition))
+        self.assertEqual(game.cards['Heavy Swing'][0], [('strike', 1, 2)])
+        self.assertEqual(game.cards['Taunt'][0], [('taunt',)])
+
+    def test_combat_config_and_skill_hand_use_foundry_defaults(self):
+        baseline = content_baseline.BASELINE
+        defaults = baseline['defaults']
+        config = combat_sim.Config(name='Foundry defaults')
+        self.assertEqual(config.carry_limit, defaults['carryLimit'])
+        self.assertEqual(config.stamina, defaults['stamina'])
+        self.assertEqual(config.hp, defaults['startingHealth'])
+        self.assertEqual(config.hand_size, defaults['handSize'])
+        self.assertEqual(skill_hand.HAND, defaults['skillHandSize'])
+        self.assertEqual(skill_hand.APPROACHES, tuple(baseline['approaches']))
+        self.assertEqual(skill_hand.load_deck(), baseline['skills'])
+
+    def test_career_deck_keeps_the_historical_card_projection_available(self):
+        chassis = content_baseline.BASELINE['chassis']['Warrior']
+        career = {'cards': []}
+        current, current_spent, _ = careers_sim.deck_for(career, {}, chassis)
+        legacy, legacy_spent, _ = careers_sim.deck_for(career, {}, chassis, legacy_card_rules=True)
+        self.assertEqual(current['Heavy Swing'][0], [('strike', 1, 2)])
+        self.assertEqual(current_spent['Second Wind'], 'P')
+        self.assertEqual(legacy['Heavy Swing'][0], [('strike', 1)])
+        self.assertNotIn('Second Wind', legacy_spent)
+
+    def test_second_wind_spends_only_under_the_current_starter_costs(self):
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                config = combat_sim.Config(name='Second Wind', legacy_starter_costs=legacy)
+                game = combat_sim.Game(config, random.Random(3))
+                game.w.update(hp=2, hand=['Second Wind'])
+                game.fate_w.cards = [0]
+                game.warrior_turn()
+                self.assertEqual(game.w['hp'], 4)
+                self.assertEqual(game.w['spent'], [] if legacy else ['Second Wind'])
+                self.assertEqual(game.w['discard'], ['Second Wind'] if legacy else [])
+
+    def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
+        deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
+        deck.cards = [0, 'MISS', 2]
+        self.assertEqual(deck.draw(1), 2)
+        self.assertEqual(deck.cards, [0])
+
+    def test_cli_selects_exact_id_and_reports_unknown_ids(self):
+        script = Path(combat_sim.__file__).resolve()
+
+        def run(selection, *options):
+            return subprocess.run(
+                [sys.executable, '-B', str(script), '--fights', '1', '--only', selection, *options],
+                capture_output=True, text=True, check=False,
+            )
+
+        exact = run('BI')
+        self.assertEqual(exact.returncode, 0, exact.stderr)
+        self.assertEqual([line.split()[1] for line in exact.stdout.splitlines()
+                          if line.startswith('## ')], ['BI'])
+
+        legacy = run('MNO')
+        self.assertEqual([line.split()[1] for line in legacy.stdout.splitlines()
+                          if line.startswith('## ')], ['M', 'N', 'O'])
+
+        historical = run('H', '--legacy-starter-costs')
+        self.assertEqual(historical.returncode, 0, historical.stderr)
+        self.assertIn('draft 0.1 block', historical.stdout)
+
+        unknown = run('unknown')
+        self.assertEqual(unknown.returncode, 2)
+        self.assertIn('unknown scenario', unknown.stderr)
+
+
+if __name__ == '__main__':
+    unittest.main()

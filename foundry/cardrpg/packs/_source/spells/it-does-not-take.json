@@ -1,0 +1,25 @@
+{
+  "_id": "cUndNw48gC62HWpG",
+  "_key": "!items!cUndNw48gC62HWpG",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "It Does Not Take",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/it-does-not-take.webp",
+  "system": {
+    "strength": 3,
+    "source": "Ward Magic",
+    "reaction": "endure",
+    "reactionPriority": 50,
+    "description": "<p>Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept.</p>",
+    "effect": {
+      "timing": "reaction",
+      "text": "one condition that would land on you does not"
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

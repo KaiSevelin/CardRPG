@@ -17,11 +17,21 @@ import {
 import { endTransformation, payToPrepare, resolveCleansing } from "./module/resolve.mjs";
 import { CardRPGCombat, registerCombatHooks } from "./module/combat.mjs";
 import { CardRPGTray, registerTrayHooks } from "./module/tray.mjs";
+import { registerAllySupportQuery } from "./module/ally-support.mjs";
+import { registerOpeningItemQuery } from "./module/opening-item.mjs";
+import { registerLightHooks } from "./module/lights.mjs";
+import { drawForDying, recoverStabilized } from "./module/dying.mjs";
+import { resolveFall, resolveHazard } from "./module/hazards.mjs";
 import { registerGroundHooks, imposeGround } from "./module/ground.mjs";
-import { registerTriggerHooks } from "./module/triggers.mjs";
+import {
+  configureSceneUse, closeSceneUse, finishSceneUseRunner, registerSceneUseQuery, resetSceneUse, sceneUseTurn
+} from "./module/scene-use.mjs";
+import { registerTriggerHooks, runMoment } from "./module/triggers.mjs";
+import { registerDownTrigger } from "./module/harm.mjs";
 /* The reachable squares come off the board when the board changes under them; see board.mjs. */
 import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
+import { buildThirdLanding, buildThirdLandingTrial } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
 import { registerTableBoard } from "./module/table.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
@@ -34,8 +44,9 @@ import {
 } from "./module/resolve.mjs";
 /* The graph is assembled at runtime from core content plus whatever the world has added. */
 import {
-  rebuildGraph, repairCharacters, repairCharactersMenu
+  rebuildGraph, registerAdvancementQueries, repairCharacters, repairCharactersMenu
 } from "./module/graph.mjs";
+import { clearAdvancementLock, registerAdvancementLockHooks } from "./module/advancement-lock.mjs";
 import { CharacterData, NpcData } from "./module/data/actors.mjs";
 import { ItemSlateData, FeatureSlateData, SpellSlateData, InjurySlateData } from "./module/data/items.mjs";
 import {
@@ -105,9 +116,11 @@ Hooks.once("init", () => {
   registerTrayHooks();
   /* A GM ticks what a region they drew is; see module/ground.mjs. */
   registerGroundHooks();
+  registerLightHooks();
   /* What a slate lends while it counts, and takes back when it stops. One hook on the document,
    * because `system.equipped` is written from four places and a macro can write it from a fifth. */
   registerTriggerHooks();
+  registerDownTrigger(actor => runMoment(actor, "down"));
   /* And the reachable-square highlight, which clears itself whenever "from here" stops being
    * true: the figure moved, the turn changed, the scene changed. */
   registerBoardHooks();
@@ -116,6 +129,11 @@ Hooks.once("init", () => {
   /* A check's result moves a challenge track, and only the GM's client may write a scene
    * flag -- so the recording hangs off the message rather than off the roll (checks.mjs). */
   registerCheckHooks();
+  registerSceneUseQuery();
+  registerAllySupportQuery();
+  registerOpeningItemQuery();
+  registerAdvancementQueries();
+  registerAdvancementLockHooks();
   /* The GM's own controls, on the token rather than inside a player's window. */
   registerTableBoard();
   /* Enrichment happens the first time anything renders a journal page, so the patterns must be
@@ -365,8 +383,15 @@ Hooks.once("ready", async () => {
      * function rather than two spellings of it. Takes no argument and does every character; the
      * per-actor `repairCharacter` is the graph's export for one. */
     repairCharacters,
+    clearAdvancementLock,
     config: CARDRPG,
     decks,
+    sceneUse: { configure: configureSceneUse, close: closeSceneUse, reset: resetSceneUse },
+    hazards: { fall: resolveFall, damage: resolveHazard },
+    dying: {
+      draw: actor => game.user.isGM ? drawForDying(actor) : null,
+      recover: actor => game.user.isGM ? recoverStabilized(actor) : null
+    },
     openTray: actor => CardRPGTray.openFor(actor),
     levelUp: actor => LevelUpPane.openFor(actor),
     /*
@@ -375,6 +400,8 @@ Hooks.once("ready", async () => {
      * so the rest arrive when a GM asks for one by name, with the deck its capabilities earn.
      */
     buildMonster,
+    buildThirdLanding,
+    buildThirdLandingTrial,
     /*
      * **A Cleansing, and the cure that is the other road.**  **[BUILT 2026-11-24]**
      *
@@ -466,7 +493,8 @@ Hooks.once("ready", async () => {
    * each a no-op on the other's: ordering them is not a decision anybody should have to make
    * twice.
    */
-  Hooks.on("createActor", async actor => {
+  Hooks.on("createActor", async (actor, options, userId) => {
+    if (options?.cardrpgManualDecks && game.users.get(userId)?.isGM) return;
     if (!(game.users.activeGM?.isSelf ?? game.user.isGM)) return;
     const made = await buildCharacterDecks(actor);
     if (made) {
@@ -597,20 +625,27 @@ Hooks.once("ready", async () => {
 
   Hooks.on("preUpdateToken", (token, change, options) => {
     if (change.x === undefined && change.y === undefined) return;
-    options.cardrpgFrom = { x: token.x, y: token.y };
+    const { x, y } = token.toObject();
+    (options.cardrpgFrom ??= {})[token.id] = { x, y };
+    if (game.user.isGM) options.cardrpgArrivalGM = game.socket?.id;
   });
-  Hooks.on("updateToken", async (token, change, options) => {
-    if (!game.user.isGM) return;
+  Hooks.on("updateToken", async (token, change, options, userId) => {
+    if (!game.user.isGM || token.parent?.id !== canvas?.scene?.id) return;
+    // Let the GM tab that moved the token resolve its arrival once.
+    if (game.users.get(userId)?.isGM && options.cardrpgArrivalGM && options.cardrpgArrivalGM !== game.socket?.id) return;
     if (change.x === undefined && change.y === undefined) return;
     const mover = token.actor;
-    const from = options.cardrpgFrom;
+    const from = options.cardrpgFrom?.[token.id];
     if (!mover || !from || !canvas?.ready) return;
     /*
      * **The square it is going to, out of the update itself.** Not the document and not the
      * placeable: see `onArrival`.
      */
-    await onArrival(mover, from, token,
-      { x: change.x ?? token.x, y: change.y ?? token.y });
+    const destination = { x: change.x ?? from.x, y: change.y ?? from.y };
+    if (destination.x === from.x && destination.y === from.y) return;
+    const runnerTurn = sceneUseTurn(token);
+    await onArrival(mover, from, token, destination);
+    if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, destination);
   });
 
   await ensureSetupMacro();
@@ -708,7 +743,8 @@ async function onArrival(mover, from, moved = null, to = null) {
    * never went off once: whatever that resolver decides, a trap under the square was already
    * under it before anybody chose to shoot.
    */
-  await answerWatch(mover, middle(now), from);
+  // Overwatch measures both squares from their grid origins and traces to the centre itself.
+  await answerWatch(mover, now, from);
 }
 
 /**

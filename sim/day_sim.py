@@ -165,8 +165,8 @@ def cell(cfg_kw, day, expect, days, seeds):
     """One arm on one day, over the seeds. Returns cleared%, its spread, and the four means."""
     cleared, won, hp, wounds, spent = [], [], [], [], []
     for seed in seeds:
-        r = run_days(cs.Config(name="day", stamina=14, **cfg_kw), day, days, seed,
-                     prune_expect=expect)
+        cfg = cs.Config(name="day", stamina=14, legacy_starter_costs=True, **cfg_kw)
+        r = run_days(cfg, day, days, seed, prune_expect=expect)
         cleared.append(100 * r["cleared"] / r["days"])
         won.append(cs.mean(r["agg"]["won"]))
         hp.append(cs.mean(r["agg"]["hp"]))
@@ -238,8 +238,8 @@ def main():
                        dict(deck_cut=4, spent_cards={"Shield Up": "PS"}))):
         c, sd, won, hp, wounds, spent = cell(kw, long_day, EXPECT_MELEE, days, seeds)
         print(f"| {label} | {won:.2f} | {c:.1f}% ({sd:.1f}) | {hp:.1f} | {wounds:.2f} |")
-    print("\nThe Spent arm is the third carried resource, and it is inert in every other row: the "
-          "starter deck prints no card Spent, so `cfg.spent_cards` has to say which one does.")
+    print("\nThese runs use the historical starter cost model. Only the Shield Up arm makes a "
+          "card Spent across fights.")
 
 
 if __name__ == "__main__":

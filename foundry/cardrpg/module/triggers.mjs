@@ -40,10 +40,8 @@
  *
  * **Three rules, and each one was a decision rather than an implementation detail.**
  *
- * 1. **What counts is `slateCounts`, unchanged.** *A feature is simply true, an item has to be
- *    equipped, a spell does its work when cast.* The hook asks that function rather than reading
- *    the flag it was handed, so there is one answer to *is this slate in play* and lending obeys
- *    the same one the grant sum does.
+ * 1. **`slateCounts` is shared with the grant sum.** Features are always in play, equipped items
+ *    count outside the Back slot, and spells do their work when cast.
  * 2. **Already there is left alone.** A ring of strength lends nothing to somebody who is already
  *    Strong, and -- this is the part that matters -- it therefore **takes nothing away** when it
  *    comes off, because it never wrote the provenance. The alternative is a ring that quietly
@@ -64,125 +62,45 @@ import { CARDRPG } from "./config.mjs";
 import { layStepGround } from "./ground.mjs";
 import { hasCharge, spendCharge } from "./charges.mjs";
 import { slateCounts } from "./grants.mjs";
-import { POOL, SKILL_POOL, SPELLS, slateByName, slateFieldsOf, spellKindOf } from "./graph.mjs";
-import { slateData } from "./setup.mjs";
-import { actionCardData, skillCardData } from "./decks/carddata.mjs";
+import { equipmentOptions, equipmentSlots, usableEquipment } from "./equipment.mjs";
+import {
+  contentDocument, contentEntry, contentEntryById, contentEntryForDocument
+} from "./catalogue.mjs";
 import { allStacks, deckOf } from "./decks/stacks.mjs";
 import { liftCondition, resolveCondition, resolveGearEffect, facingOf
 } from "./resolve.mjs";
 
 /* -------------------------------------------- */
 
-/**
- * **The five kinds a slate can lend, and what each one needs doing differently.**
- * **[BUILT 2026-12-02]**
- *
- * One table rather than a switch, for the reason `ALLY_REACH` and `COST_SCALES` are tables: the
- * differences between these five are **data about the kinds**, and a sixth should be a row.
- *
- * Three axes, and each one is a real difference rather than plumbing:
- *
- *  - **`find`** is which catalogue the name lives in, and there are three of them. A feature, an
- *    item and a spell are looked up by the same four-map `slateByName` the levelling graph uses --
- *    except a spell, which lives in `SPELLS` and nowhere else. An action card is in `POOL`, a skill
- *    card in `SKILL_POOL`.
- *  - **`make`** is the builder, and a card's is not a slate's: `slateData` makes an Item and
- *    `actionCardData` makes a Card, with a face and a back.
- *  - **`into`** is where the document goes, and this is the one that matters. A slate is **embedded
- *    in the Actor**. A card is embedded in a **Cards document the actor merely points at** -- one
- *    of ten, by id -- which is why `held` has to sweep and `reclaim` cannot simply delete.
- *
- * **A spell arrives unprepared**, which is `grantSpell`'s own rule and for its reason: `slotCost`
- * is zero while a spell is in the book, so lending a strength-4 formula to a caster with three
- * slots costs nothing and breaks nothing. A staff that lent a PREPARED spell would be a staff that
- * spent your budget for you.
- */
+/** Where each lend belongs and whether a second copy would repeat its effect. */
 const KINDS = {
-  /*
-   * **`dedupe` is identity, not safety.**  **[RULED 2026-12-02]**
-   *
-   * A second *Strong* is nonsense -- two copies of one feature double a bonus that was written once
-   * -- and a condition cannot have two instances at all, because `refreshCondition` refreshes. So
-   * those kinds skip what is already there.
-   *
-   * **A card does not.** Two of a card is a deck with two of that card, which is a real thing to
-   * want, and `lentBy` already makes removal exact: a reclaim takes the copy this slate made and
-   * leaves the one you levelled into. The first version of this skipped by name for **every** kind,
-   * so *Courier's Boots* lent nothing to anybody who already had *Light Feet* -- which was rule 2
-   * doing two jobs, only one of which was its own.
-   */
-  feature: {
-    find: slateByName,
-    make: (def, id) => slateData({ ...slateFieldsOf(def), lentBy: id }, "feature"),
-    into: "items",
-    dedupe: true
-  },
-  item: {
-    find: slateByName,
-    make: (def, id) => slateData({ ...slateFieldsOf(def), lentBy: id }, "item"),
-    into: "items",
-    dedupe: true
-  },
-  spell: {
-    dedupe: true,
-    find: name => SPELLS.get(name) ?? null,
-    make: (def, id) => slateData({
-      ...slateFieldsOf(def), kind: spellKindOf(def.pool), prepared: false, lentBy: id
-    }, "spell"),
-    into: "items"
-  },
-  card: {
-    find: name => POOL.get(name) ?? null,
-    make: (def, id) => withLender(actionCardData(def), id),
-    into: "action"
-  },
-  skill: {
-    find: name => SKILL_POOL.get(name) ?? null,
-    make: (def, id) => withLender(skillCardData(def), id),
-    into: "skill"
-  },
-  /*
-   * **A condition is not a document at all**, which is why it is the odd row: there is nothing to
-   * create and nothing to find in a catalogue -- the name IS the thing, and the catalogue it has to
-   * be in is `CARDRPG.conditions`.
-   *
-   * It goes on and comes off through the engine's own two doors rather than by writing the array:
-   * `resolveCondition` because applying a condition is more than pushing a row -- *Cursed* shuffles
-   * a temporary **Miss** into your fate deck -- and `liftCondition` because taking it off is more
-   * than splicing one out: that function pulls the Miss back out of the deck or the discard. A
-   * cursed blade whose curse left the Miss behind would be a curse you could never be rid of.
-   *
-   * **So a lent condition must be liftable**, or it is a one-way door. That is a property of the
-   * condition in config, not of the entry, and the validator holds the content to it.
-   */
-  condition: {
-    dedupe: true,
-    find: name => (name in CARDRPG.conditions ? { name } : null),
-    /* No `make`: there is no document to build, which is why `lend` branches on `into` before it
-     * reaches the builder. A `make: null` here was a trap that threw inside a hook. */
-    into: "conditions"
-  }
+  feature: { into: "items", dedupe: true },
+  item: { into: "items", dedupe: true },
+  spell: { into: "items", dedupe: true },
+  card: { into: "action" },
+  skill: { into: "skill" },
+  condition: { into: "conditions", dedupe: true }
 };
 
-/**
- * **The catalogue entry a lend entry points at, or null.**
- *
- * Exported for the validator, which has to ask *does every `lends` in the content name something
- * that exists* -- and has to ask it **of this table** rather than of a copy. A second list of which
- * catalogue each kind lives in would pass on the day a kind moved and the engine warned at the
- * table instead.
- */
+function loanEntry(entry) {
+  const { name, catalogueId } = entry ?? {};
+  const kind = entry?.kind || "feature";
+  if (!name || !Object.hasOwn(KINDS, kind)) return null;
+  if (kind === "condition") {
+    return Object.hasOwn(CARDRPG.conditions, name) ? { kind, definition: { name } } : null;
+  }
+  const resolved = catalogueId ? contentEntryById(catalogueId) : contentEntry(kind, name);
+  if (resolved?.kind !== kind || resolved.definition.name !== name
+    || resolved.source === "npcGear" || resolved.source === "naturalWeapon") return null;
+  return resolved;
+}
+
+/** The authored definition a lend refers to, or null if its kind or identity does not match. */
 export function lendableDef(entry) {
-  return KINDS[entry?.kind || "feature"]?.find(entry?.name) ?? null;
+  return loanEntry(entry)?.definition ?? null;
 }
 
-/** The kinds a slate may lend, for the one check that holds the content to the vocabulary. */
 export const LEND_KINDS = Object.keys(KINDS);
-
-/** A card's data with the lender written into its system block, which the builders do not take. */
-function withLender(data, id) {
-  return { ...data, system: { ...(data.system ?? {}), lentBy: id } };
-}
 
 /**
  * **Everything this slate has lent, wherever it ended up.**
@@ -213,21 +131,16 @@ export function lentFrom(actor, slate) {
   return { slates: mine, cardIds: [...ids], conditions };
 }
 
-/** Does the actor already hold something of this name, in the place this kind lives? */
-function alreadyHas(actor, entry) {
-  if (KINDS[entry.kind]?.into === "conditions") {
-    /* Rule 2 for a condition, and it is the rule that matters most here: a blade that found you
-     * already Cursed lends nothing, so taking it off lifts nothing, so it cannot clear a curse
-     * somebody paid for. */
-    return (actor.system?.conditions ?? []).some(c => c.key === entry.name);
+function alreadyHas(actor, { kind, definition, id }, qualified) {
+  if (kind === "condition") {
+    // Taking off a lender must never lift a condition the actor already had.
+    return (actor.system?.conditions ?? []).some(c => c.key === definition.name);
   }
-  if (KINDS[entry.kind]?.into === "items") {
-    return (actor.items ?? []).some(i => i.name === entry.name);
-  }
-  /* Any stack, not only the deck it would be dealt into: a card in your hand is a card you have,
-   * and a lend that looked only at the deck would hand you a second copy mid-fight. */
-  return allStacks(actor).some(stack => [...(stack?.cards ?? [])]
-    .some(card => card.name === entry.name));
+  return (actor.items ?? []).some(item => {
+    if (item.type !== kind || item.name !== definition.name) return false;
+    const known = qualified ? contentEntryForDocument(kind, item) : null;
+    return !known || known.id === id;
+  });
 }
 
 /**
@@ -242,22 +155,19 @@ function alreadyHas(actor, entry) {
  */
 async function wear(actor, doc, onFull) {
   const slot = doc.system.slot;
-  const capacity = actor.system.slotCapacity?.(slot) ?? null;
-  const standing = (actor.items ?? []).filter(i =>
-    i.type === "item" && i.id !== doc.id && i.system.equipped && i.system.equippedSlot === slot);
-
-  if (capacity !== null && standing.length >= capacity) {
-    if (onFull !== "displace") {
-      ui.notifications?.info(game.i18n.format("CARDRPG.Lend.SlotFull",
-        { name: doc.name, slot: game.i18n.localize(CARDRPG.slots[slot]?.label ?? slot) }));
-      return false;
-    }
-    /* The first in the slot, which is the order the sheet shows and therefore the one a player
-     * would predict. Nothing is deleted: it comes off and goes back to being carried. */
-    await standing[0].update({ "system.equipped": false, "system.equippedTo": "" });
+  const slots = equipmentSlots(actor);
+  if (slots.get(doc.id) === slot) return true;
+  const placement = equipmentOptions(actor, doc, slot, { slots, gm: game.user.isGM });
+  const replaceId = placement.replacements?.[0];
+  if (placement.error || (replaceId && onFull !== "displace")) {
+    ui.notifications?.info(game.i18n.format("CARDRPG.Lend.SlotFull",
+      { name: doc.name, slot: game.i18n.localize(CARDRPG.slots[slot]?.label ?? slot) }));
+    return false;
   }
-  await doc.update({ "system.equipped": true, "system.equippedTo": slot });
-  return true;
+  // Scripted lends choose the first legal replacement in sheet order and carry no Ready cost.
+  if (replaceId) slots.set(replaceId, null);
+  slots.set(doc.id, slot);
+  return commitEquipment(actor, slots);
 }
 
 /**
@@ -270,61 +180,33 @@ async function wear(actor, doc, onFull) {
  * @returns {Promise<object|null>} what it made, or null if it made nothing.
  */
 export async function lendOne(actor, slate, entry) {
-  const made = [];
-  {
-    if (!actor?.createEmbeddedDocuments || !entry?.name) return null;
-    const kind = KINDS[entry.kind || "feature"];
-    if (!kind) return null;
-    /* Rule 2, and it applies to the kinds where a second copy is **meaningless** rather than to
-     * every kind: a second *Strong* is nonsense and a condition cannot have two instances, while
-     * two of a card is simply a deck with two of that card. `dedupe` on the kind is where that
-     * lives, so the rule is a property of what is being handed over. */
-    if (kind.dedupe && alreadyHas(actor, entry)) return null;
-    const def = kind.find(entry.name);
-    if (!def) {
-      ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoSlate",
-        { name: entry.name, from: slate.name }));
-      return null;
-    }
-    /*
-     * **The condition case comes first, because it has nothing to build.**  [FIXED 2026-12-02]
-     *
-     * A condition is not a document: there is no data to make and no collection to put it in, so
-     * the row carries no `make` at all. The first draft of this loop called `kind.make` before
-     * branching and threw `kind.make is not a function` on the first cursed sword ever equipped --
-     * inside a hook, where a throw is the quietest failure there is: the sword went on, nothing
-     * else happened, and the only sign was a condition that never arrived.
-     *
-     * `creatorId` is the SLATE and not the hand holding it: the blade did this, so the blade is
-     * what can undo it. That argument is written over `resolveCondition`'s own parameter.
-     */
-    if (kind.into === "conditions") {
-      await resolveCondition(actor, {
-        step: { condition: entry.name }, target: actor, creatorId: slate.id
-      });
-      return { condition: entry.name };
-    }
-
-    const data = kind.make(def, slate.id);
-
-    if (kind.into === "items") {
-      const [doc] = await actor.createEmbeddedDocuments("Item", [data]);
-      if (!doc) return null;
-      if (entry.equip && doc.type === "item") await wear(actor, doc, entry.onFull);
-      return doc;
-    }
-    /* A card goes into one of the stacks the actor points at, which it may not have: a creature
-     * with no skill deck is not a bug and a lend that assumed one would throw on the first horse. */
-    const stack = deckOf(actor, kind.into);
-    if (!stack) {
-      ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoDeck",
-        { name: entry.name, from: slate.name }));
-      return null;
-    }
-    const [card] = await stack.createEmbeddedDocuments("Card", [data]);
-    if (card) made.push(card);
+  if (!actor?.createEmbeddedDocuments || !entry?.name) return null;
+  const resolved = loanEntry(entry);
+  if (!resolved) {
+    ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoSlate",
+      { name: entry.name, from: slate.name }));
+    return null;
   }
-  return made[0] ?? null;
+  const { into, dedupe } = KINDS[resolved.kind];
+  if (dedupe && alreadyHas(actor, resolved, !!entry.catalogueId)) return null;
+
+  if (into === "conditions") {
+    await resolveCondition(actor, {
+      step: { condition: entry.name }, target: actor, creatorId: slate.id
+    });
+    return { condition: entry.name };
+  }
+
+  const parent = into === "items" ? actor : deckOf(actor, into);
+  if (!parent) {
+    ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NoDeck",
+      { name: entry.name, from: slate.name }));
+    return null;
+  }
+  const data = contentDocument(resolved, { lentBy: slate.id }, { identify: true });
+  const [doc] = await parent.createEmbeddedDocuments(into === "items" ? "Item" : "Card", [data]);
+  if (entry.equip && doc?.type === "item") await wear(actor, doc, entry.onFull);
+  return doc ?? null;
 }
 
 /**
@@ -469,7 +351,7 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
      * Before the payload gate below, because a ground-only step has neither a condition to apply
      * nor a verb to perform, and that gate would have dropped it.
      */
-    if (step?.ground?.shape) {
+    if (step?.ground?.shape && !step.ground.onCancel) {
       /* **The facing is how a line is aimed.**  **[BUILT 2026-12-04]** A tripline runs the way
        * the figure is pointing, which is the thing a player already turns -- so `facingOf` reads
        * the token's rotation and the geometry lays three squares along it. Every other footprint
@@ -540,21 +422,80 @@ function refuse(item, what, message) {
   return false;
 }
 
+function canLeaveEquipment(item, from, to) {
+  const removed = from != null && to == null;
+  const stowed = usableEquipment(item, from) && !usableEquipment(item, to);
+  return !(removed || stowed) || refuse(item, "noUnequip", "CARDRPG.Bound.NoUnequip");
+}
+
+async function equipmentTransition(actor, item, active) {
+  if (!item?.system?.triggers?.length) return;
+  if (active) return runTriggers(actor, item, "equip");
+  // Return old lends before running an unequip trigger that may make a new one.
+  await reclaim(actor, item);
+  await runTriggers(actor, item, "unequip");
+}
+
+/** Commit placements together and settle their effects before a subsequent action uses them. */
+export async function commitEquipment(actor, slots) {
+  const before = equipmentSlots(actor);
+  const updates = [];
+  for (const [id, slot] of slots) {
+    const item = actor.items.get(id);
+    if (!before.has(id) || (slot !== null && !item?.system.allowedSlots.includes(slot))) return false;
+    if (before.get(id) === slot) continue;
+    if (!canLeaveEquipment(item, before.get(id), slot)) return false;
+    updates.push({ _id: id, "system.equipped": slot !== null, "system.equippedTo": slot ?? "" });
+  }
+  if (!updates.length) return true;
+
+  await actor.updateEmbeddedDocuments("Item", updates, { cardrpgReadyCommit: true });
+  const after = equipmentSlots(actor);
+  const entered = [];
+  for (const { _id } of updates) {
+    const item = actor.items.get(_id);
+    const active = usableEquipment(item, after.get(_id) ?? null);
+    const wasActive = usableEquipment(item, before.get(_id));
+    if (wasActive && !active) await equipmentTransition(actor, item, false);
+    if (!wasActive && active) entered.push(_id);
+  }
+  for (const id of entered) {
+    const item = actor.items.get(id);
+    if (slateCounts(item)) await equipmentTransition(actor, item, true);
+  }
+
+  return updates.every(({ _id, "system.equippedTo": slot }) =>
+    after.has(_id) && after.get(_id) === (slot || null));
+}
+
+/** Placement after a normal Item update, including fields edited on the item sheet. */
+function changedEquipmentSlot(item, changes) {
+  if (!(changes.equipped ?? item.system.equipped)) return null;
+  const base = changes.slot ?? item.system.slot;
+  const chosen = changes.equippedTo ?? item.system.equippedTo;
+  const fits = changes.fits ?? item.system.fits ?? [];
+  return chosen === base || Array.from(fits).includes(chosen) ? chosen : base;
+}
+
 /**
- * **One hook on the document and not four on the buttons.**
- *
- * `system.equipped` is written from four places in two files -- once on the character sheet and
- * three times in the tray -- so a lend hanging off the sheet's own action would miss three paths
- * and every macro. The document is the one place every path goes through, which is the same
- * argument `combat.mjs` makes for watching `updateActor` rather than the health input.
- *
- * `deleteItem` as well, because a ring that is destroyed has also come off.
+ * Standalone Item edits still settle their transitions. A committed batch owns the order of its
+ * effects itself. Deleting a slate also reclaims what it lent.
  */
 export function registerTriggerHooks() {
+  // Two tabs may share a User. The browser that ran preUpdate owns this transition.
+  const origin = foundry.utils.randomID();
   /* Refusals first, and synchronous, because a `pre*` hook's return value is the answer. */
-  Hooks.on("preUpdateItem", (item, changed) => {
-    if (changed?.system?.equipped !== false) return true;
-    return refuse(item, "noUnequip", "CARDRPG.Bound.NoUnequip");
+  Hooks.on("preUpdateItem", (item, changed, options = {}) => {
+    const system = changed?.system;
+    if (!item.actor || item.type !== "item" || !system
+      || !["equipped", "equippedTo", "slot", "fits"].some(key => Object.hasOwn(system, key))) return true;
+    const before = item.system.equippedSlot;
+    if (!canLeaveEquipment(item, before, changedEquipmentSlot(item, system))) return false;
+    if (!options.cardrpgReadyCommit) {
+      const state = options.cardrpgEquipment ??= { origin, previous: {} };
+      state.previous[item.id] = slateCounts(item);
+    }
+    return true;
   });
   Hooks.on("preDeleteItem", item => refuse(item, "noDiscard", "CARDRPG.Bound.NoDiscard"));
 
@@ -585,36 +526,16 @@ export function registerTriggerHooks() {
     await runMoment(actor, long ? "longRest" : "shortRest", { targets: [actor] });
   });
 
-  Hooks.on("updateItem", async (item, changed, options, userId) => {
-    if (userId !== game.user.id) return;
-    if (changed?.system?.equipped === undefined) return;
+  Hooks.on("updateItem", async (item, changed, options = {}, userId) => {
+    if (userId !== game.user.id || options.cardrpgReadyCommit) return;
     const actor = item.actor;
-    if (!actor || !(item.system?.triggers?.length)) return;
-    /*
-     * **Which rule decides is still `slateCounts`**, asked rather than read off the flag in hand,
-     * so lending obeys the same answer the grant sum does. Coming into play fires `equip` and
-     * going out fires `unequip`, and both go through `runTriggers` with the document rather than
-     * through `runMoment` -- a slate on its way out has already stopped counting, so a sweep
-     * would pass it over at exactly the moment it has something to say.
-     *
-     * **And the reclaim goes FIRST, which it did not.**  **[FIXED 2026-12-03]**
-     *
-     * `reclaim` removes everything the slate lent, by `lentBy`, and it cannot tell *what this
-     * thing gave you while you wore it* from *what it did to you as it came off*: both are rows on
-     * one item and both write the same provenance. Running it second undid the second kind. The
-     * *Guest Token of Echterhof* is the item that found it -- its entire rule is that taking it
-     * off curses you, and the curse was applied and withdrawn in the same breath, which is a
-     * failure that looks exactly like a row that never fired.
-     *
-     * So the slate gives back what it lent, and *then* says what it has to say on the way out.
-     * Putting the token on and taking it off twice is still one curse: the second reclaim lifts
-     * the first, and the second `unequip` writes it again.
-     */
-    if (slateCounts(item)) await runTriggers(actor, item, "equip");
-    else {
-      await reclaim(actor, item);
-      await runTriggers(actor, item, "unequip");
-    }
+    if (!actor || item.type !== "item") return;
+    const state = options.cardrpgEquipment;
+    if (state && state.origin !== origin) return;
+    const equipped = changed?.system?.equipped;
+    const before = state?.previous?.[item.id] ?? (equipped === undefined ? undefined : !equipped);
+    const active = slateCounts(item);
+    if (before !== undefined && before !== active) await equipmentTransition(actor, item, active);
   });
 
   Hooks.on("deleteItem", async (item, options, userId) => {

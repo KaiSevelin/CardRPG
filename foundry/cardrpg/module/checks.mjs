@@ -20,25 +20,48 @@
  */
 
 import { CARDRPG } from "./config.mjs";
-import { deckOf, move, dealSkillHand } from "./decks.mjs";
+import { usableEquipment } from "./equipment.mjs";
+import { deckOf, move, moveTop, available, dealSkillHand, discardSkillCards } from "./decks.mjs";
 
-/** Where a call lives. One per scene, because one obstacle is in front of the party at a time. */
-const FLAG = "call";
+const OBSTACLE = "obstacle";
 
-/**
- * Where the twist debts live.
- *
- * **One boolean could not hold a group check.**  [BUILT 2026-11-15] A twist used to be owed by
- * the challenge -- `owed: true` -- which can record that *somebody* owes one and not who, and
- * only inside a challenge. The moment several characters answer one call that is wrong twice
- * over: three of five may fail, each failure is a different person's problem, and none of it
- * happens inside a challenge unless the GM started one.
- *
- * So the debt is a list on the scene, each entry naming the character who incurred it. The twist
- * that pays it says whose it was, which is the whole point: a card drawn into the middle of a
- * group check with no name on it is a cost nobody can place.
- */
-const DEBTS = "twistDebts";
+function idsOf(ids) {
+  return Array.isArray(ids) ? ids.filter(id => typeof id === "string") : [];
+}
+
+function readObstacle(scene) {
+  const flag = name => scene?.getFlag?.("cardrpg", name);
+  const obstacle = flag(OBSTACLE);
+  if (obstacle?.version === 1) return obstacle;
+
+  // Legacy IDs agree across clients before the active GM first writes an obstacle.
+  const call = flag("call") ?? null;
+  const challenge = flag("challenge") ?? null;
+  const legacyDebts = flag("twistDebts");
+  const id = challenge?.id || call?.id || (call || challenge ? `legacy:${scene.id}` : null);
+  const cast = idsOf(challenge ? challenge.who : call?.who);
+  const records = Array.isArray(legacyDebts) ? legacyDebts : [];
+  const debts = records.filter(debt => typeof debt?.actor === "string")
+    .map((debt, index) => ({
+      ...debt, id: `legacy-${index}`, obstacle: id, step: call?.id ?? null,
+      kind: debt.kind === "fail" ? "fail" : "partial",
+      deck: challenge?.ritual ? "ritual" : "scene"
+    }));
+  return { version: 1, id, cast, call, challenge, debts, choices: [] };
+}
+
+async function writeObstacle(scene, obstacle) {
+  await scene.setFlag("cardrpg", OBSTACLE, obstacle);
+  return obstacle;
+}
+
+function callData({ approaches = [], dc, mode = 0, note = "", who = null } = {}) {
+  return {
+    id: foundry.utils.randomID(), approaches: approachList(approaches),
+    dc: Number(dc) || CARDRPG.difficulties.normal,
+    mode: Number(mode) || 0, note, who: who === null ? null : idsOf(who)
+  };
+}
 
 /**
  * The call in front of the party, or null.
@@ -47,9 +70,8 @@ const DEBTS = "twistDebts";
  * rather than `canvas.scene`, so a GM who has wandered off to draw next week's map does not take
  * the call with them.
  */
-export function readCall() {
-  const scene = game.scenes?.active ?? null;
-  const call = scene?.getFlag?.("cardrpg", FLAG) ?? null;
+export function readCall(scene = game.scenes?.active) {
+  const { call, cast } = readObstacle(scene);
   if (!call || typeof call !== "object") return null;
   return {
     /*
@@ -70,8 +92,9 @@ export function readCall() {
      * several characters, and an opposed one has a second side. Recording the cast on the call is
      * what lets the banner say who is answering and the panel count how many still owe a card.
      */
-    who: Array.isArray(call.who) ? call.who.filter(id => typeof id === "string") : [],
-    scene: scene.id
+    who: idsOf(call.who ?? cast),
+    scene: scene.id,
+    id: call.id ?? ""
   };
 }
 
@@ -99,120 +122,150 @@ export function approachList(value) {
 }
 
 /** Set the call. GM only: it is the GM's half of the step. */
-export async function setCall({ approaches = [], dc, mode = 0, note = "", who = [] } = {}) {
+export function setCall(options = {}) {
   const scene = game.scenes?.active;
-  if (!game.user.isGM || !scene) return null;
-  await scene.setFlag("cardrpg", FLAG, {
-    approaches: approachList(approaches),
-    dc: Number(dc) || CARDRPG.difficulties.normal, mode: Number(mode) || 0, note,
-    who: (who ?? []).filter(id => typeof id === "string")
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return null;
+    const obstacle = readObstacle(scene);
+    const call = callData(options);
+    const next = obstacle.challenge ? { ...obstacle, call }
+      : { ...obstacle, id: call.id, cast: call.who ?? [], call: { ...call, who: null } };
+    await writeObstacle(scene, next);
+    return readCall(scene);
   });
-  return readCall();
 }
 
-/**
- * Withdraw it.
- *
- * **Answering a check does not clear the call**, and that is deliberate: a challenge is a row of
- * checks against the same obstacle and several characters answer the same call in turn
- * (skill-rules §3, *each round, every character may take one action*). The GM clears it when the
- * obstacle is gone.
- */
-export async function clearCall() {
+/** Withdraw the current step. Existing complications keep their original scope. */
+export function clearCall() {
   const scene = game.scenes?.active;
-  if (!game.user.isGM || !scene) return;
-  await scene.unsetFlag("cardrpg", FLAG);
-  /* The obstacle is gone, so what it cost is gone with it: a twist owed for a wall the party
-   * walked away from is a button left lit over a scene that has moved on. */
-  await forgiveDebts();
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return;
+    const obstacle = readObstacle(scene);
+    await writeObstacle(scene, obstacle.challenge ? { ...obstacle, call: null }
+      : { ...obstacle, id: null, cast: [], call: null });
+  });
 }
 
-/* -------------------------------------------- */
-/*  Who owes a twist                            */
-/* -------------------------------------------- */
-
-/** Every debt standing on this scene, oldest first. */
-export function readDebts() {
-  const scene = game.scenes?.active ?? null;
-  const list = scene?.getFlag?.("cardrpg", DEBTS);
-  if (!Array.isArray(list)) return [];
-  return list
-    .filter(d => d && typeof d.actor === "string")
-    .map(d => ({
-      actor: d.actor,
-      name: String(d.name ?? ""),
-      kind: d.kind === "fail" ? "fail" : "partial"
-    }));
+export function readDebts(scene = game.scenes?.active) {
+  return readObstacle(scene).debts;
 }
 
-/**
- * Record one, deduplicated by character.
- *
- * **One debt per person per call**, and a Fail outranks a Partial. A character who answers the
- * same obstacle twice and comes up short twice has not earned two twists: skill-rules 4 is about
- * a cost that fits the fiction, and the same person paying twice for one obstacle is a tax rather
- * than a consequence. The worse of the two results is the one that stands.
- */
-export async function oweTwist({ actor, name, kind }) {
-  const scene = game.scenes?.active;
-  if (!game.user.isGM || !scene || !actor) return null;
-  const debts = readDebts();
-  const already = debts.find(d => d.actor === actor);
+function debtContext(obstacle) {
+  return { obstacle: obstacle.id, step: obstacle.call?.id ?? null,
+    deck: obstacle.challenge?.ritual ? "ritual" : "scene" };
+}
+
+function addDebt(obstacle, { actor, name, kind }) {
+  const { debts } = obstacle;
+  const context = debtContext(obstacle);
+  const already = debts.find(debt => debt.actor === actor && debt.obstacle === context.obstacle
+    && debt.step === context.step);
   if (already) {
-    if (already.kind === "fail" || kind !== "fail") return debts;
-    already.kind = "fail";
-  } else {
-    debts.push({ actor, name: String(name ?? ""), kind: kind === "fail" ? "fail" : "partial" });
+    if (already.kind === "fail" || kind !== "fail") return obstacle;
+    return { ...obstacle, debts: debts.map(debt => debt === already ? { ...debt, kind } : debt) };
   }
-  await scene.setFlag("cardrpg", DEBTS, debts);
-  return debts;
+  return { ...obstacle, debts: [...debts, {
+    ...context, id: foundry.utils.randomID(), actor, name: String(name ?? ""),
+    kind: kind === "fail" ? "fail" : "partial"
+  }] };
 }
 
-/** Strike some debts off, or all of them when given nothing. */
-export async function forgiveDebts(actorIds = null) {
+export function oweTwist(debt) {
   const scene = game.scenes?.active;
-  if (!game.user.isGM || !scene) return;
-  if (!actorIds) return void await scene.unsetFlag("cardrpg", DEBTS);
-  const keep = readDebts().filter(d => !actorIds.includes(d.actor));
-  if (keep.length) await scene.setFlag("cardrpg", DEBTS, keep);
-  else await scene.unsetFlag("cardrpg", DEBTS);
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene || !debt.actor) return null;
+    const obstacle = readObstacle(scene);
+    const next = addDebt(obstacle, debt);
+    if (next !== obstacle) await writeObstacle(scene, next);
+    return next.debts;
+  });
 }
 
-/**
- * The debts as **at most two** things to draw for.
- *
- * Five characters answering one call can fail five times, and five twists is five consequences
- * narrated back to back over one wall: the deck would be doing the GM's job badly and at length.
- * So a group check pays twice at most -- **the worst single result draws its own, and everybody
- * else collapses into one shared cost** -- and the cap lives here rather than in the GM's
- * self-restraint, because the panel can only offer what this returns.
- *
- * A Fail outranks a Partial for which one is "the worst", since that is the ordering the result
- * table already uses.
- */
-export function twistQueue() {
-  const debts = readDebts();
-  if (!debts.length) return [];
-  const rank = d => (d.kind === "fail" ? 0 : 1);
-  const sorted = [...debts].sort((a, b) => rank(a) - rank(b));
-  const [worst, ...rest] = sorted;
+function removeDebts(obstacle, debtIds) {
+  const removed = new Set(debtIds);
+  return {
+    ...obstacle,
+    debts: obstacle.debts.filter(debt => !removed.has(debt.id)),
+    choices: obstacle.choices.filter(choice => !choice.debtIds.some(id => removed.has(id)))
+  };
+}
 
-  const entry = (list, label) => ({
-    ids: list.map(d => d.actor),
-    label,
-    kind: list.some(d => d.kind === "fail") ? "fail" : "partial",
-    shared: list.length > 1
+function shareRemainingDebts(obstacle, row) {
+  if (!row?.head) return obstacle;
+  return {
+    ...obstacle,
+    debts: obstacle.debts.map(debt => debt.obstacle === row.obstacle && debt.step === row.step
+      && debt.deck === row.deck && !row.debtIds.includes(debt.id)
+      ? { ...debt, shared: true } : debt)
+  };
+}
+
+/** Compatibility API for a GM waiving every debt or all debts of named actors. */
+export function forgiveDebts(actorIds = null) {
+  const scene = game.scenes?.active;
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return;
+    const obstacle = readObstacle(scene);
+    const targets = obstacle.debts.filter(debt => !actorIds || actorIds.includes(debt.actor))
+      .map(debt => debt.id);
+    const next = debtRows(obstacle).filter(row => row.debtIds.every(id => targets.includes(id)))
+      .reduce(shareRemainingDebts, obstacle);
+    await writeObstacle(scene, removeDebts(next, targets));
   });
+}
 
-  const out = [entry([worst], worst.name || game.i18n.localize("CARDRPG.Twist.Someone"))];
-  if (rest.length) {
-    const names = rest.map(d => d.name).filter(Boolean);
-    const label = names.length > 2
-      ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
-      : names.join(" and ");
-    out.push(entry(rest, label || game.i18n.localize("CARDRPG.Twist.TheRest")));
+export function forgiveTwist(debtId) {
+  const scene = game.scenes?.active;
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return;
+    const obstacle = readObstacle(scene);
+    const row = debtRows(obstacle).find(entry => entry.id === debtId);
+    if (row) await writeObstacle(scene, removeDebts(shareRemainingDebts(obstacle, row), row.debtIds));
+  });
+}
+
+/** Group debts by the step that caused them, with at most two rows per step. */
+function debtRows(obstacle) {
+  const reserved = new Set(obstacle.choices.flatMap(choice => choice.debtIds));
+  const groups = new Map();
+  for (const debt of obstacle.debts) {
+    if (reserved.has(debt.id)) continue;
+    const key = JSON.stringify([debt.obstacle, debt.step, debt.deck]);
+    const group = groups.get(key) ?? [];
+    group.push(debt);
+    groups.set(key, group);
   }
-  return out;
+
+  const rank = debt => debt.kind === "fail" ? 0 : 1;
+  return [...groups.values()].flatMap(group => {
+    const [worst, ...rest] = group.sort((a, b) => rank(a) - rank(b));
+    const entry = (debts, label, head = false) => {
+      const debtIds = debts.map(debt => debt.id);
+      return {
+        id: [...debtIds].sort().join(","), debtIds, label,
+        ids: debts.map(debt => debt.actor),
+        kind: debts.some(debt => debt.kind === "fail") ? "fail" : "partial",
+        deck: worst.deck, deckLabel: worst.deck === "ritual" ? "Ritual twist" : "Twist",
+        obstacle: worst.obstacle, step: worst.step,
+        shared: debts.length > 1, head
+      };
+    };
+    const shared = debts => {
+      const names = debts.map(debt => debt.name).filter(Boolean);
+      const label = names.length > 2
+        ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`
+        : names.join(" and ");
+      return entry(debts, label || game.i18n.localize("CARDRPG.Twist.TheRest"));
+    };
+    if (group.some(debt => debt.shared)) return [shared(group)];
+    const out = [entry([worst], worst.name || game.i18n.localize("CARDRPG.Twist.Someone"), true)];
+    if (rest.length) out.push(shared(rest));
+    return out;
+  });
+}
+
+export function twistQueue(scene = game.scenes?.active) {
+  return debtRows(readObstacle(scene));
 }
 
 /** How a call reads in one line, for the banner and for a chat record. */
@@ -266,28 +319,158 @@ export function cardAnswers(card, call) {
  * carrying and only the table knows whether it helps here.
  */
 export function bestTool(actor, approach) {
-  const tools = (actor?.items ?? []).filter(i => i.type === "item" && i.system.equipped
+  const tools = (actor?.items ?? []).filter(i => usableEquipment(i)
     && i.system.bonus?.approach
     && (i.system.bonus.approach === approach || i.system.bonus.approach === "any"));
   if (!tools.length) return null;
-  const trainings = (actor.system.learned?.trainings ?? [])
-    .map(t => String(t).trim().toLowerCase());
-  /* Rank by what the tool is actually worth TO THIS CHARACTER: an untrained +2 is a +1, so a
-   * trained +1 ties it and the cheaper tool is no worse. Training is the tie-break. */
-  const worth = item => {
-    const b = item.system.bonus;
-    const want = (b.training ?? "").trim().toLowerCase();
-    const trained = !want || trainings.includes(want);
-    return trained ? (b.value ?? 0) : Math.min(1, b.value ?? 0);
-  };
-  return tools.sort((a, b) => worth(b) - worth(a) || a.name.localeCompare(b.name))[0];
+  return tools.sort((a, b) => skillToolBonus(actor, b, approach).value
+    - skillToolBonus(actor, a, approach).value || a.name.localeCompare(b.name))[0];
 }
 
-/** Everyone who could help: any other character the user owns need not be theirs, so this is a
- * count of what the acting player can legitimately claim -- the helper's own card is their play. */
+export function skillToolBonus(actor, item, approach) {
+  const bonus = item?.system?.bonus;
+  const serves = bonus && (bonus.approach === approach || bonus.approach === "any");
+  const want = (bonus?.training ?? "").trim().toLowerCase();
+  const trained = !want || (actor.system.learned?.trainings ?? [])
+    .some(training => String(training).trim().toLowerCase() === want);
+  const value = bonus?.value ?? 0;
+  return { trained, value: serves ? (trained ? value : Math.min(1, value)) : 0 };
+}
+
+/**
+ * **Everyone who could help, and it is not an ownership question.**  **[FIXED 2026-12-06]**
+ *
+ * This returned a **count of the other characters the acting user owns**, and at a table where
+ * each player owns one character that is **zero** -- so the one option in the whole check that
+ * needs another person was offered to nobody, in every game that has more than one player.
+ * skill-rules 2 says *another character plays any card and describes how they help*; whose
+ * keyboard that character sits behind is not in the rule.
+ *
+ * The acting player chooses a character. That character's owner chooses their own card.
+ */
 export function helpOptions(actor) {
   return game.actors.filter(a => a.type === "character" && a.id !== actor?.id
-    && a.testUserPermission(game.user, "OWNER")).length;
+    && canHelp(a) && helpOwner(a));
+}
+
+function canHelp(actor) {
+  const challenge = readChallenge();
+  return !challenge?.won && !challenge?.lost
+    && (!challenge?.who.length || challenge.who.includes(actor?.id));
+}
+
+/**
+ * **What a helper's card is worth**, which is the card and not a number somebody typed.
+ *
+ * skill-rules 2: *+1, or +2 if their card has the same approach*. The approach is on the card, so
+ * neither figure is a choice -- picking the card picks the bonus, and a player cannot claim the
+ * two by saying so.
+ */
+export function helpWorth(card, approach) {
+  if (!card) return 0;
+  return card.system?.approach && card.system.approach === approach ? 2 : 1;
+}
+
+function helpOwner(actor) {
+  const player = game.users?.find(user =>
+    user.active && !user.isGM && actor.testUserPermission(user, "OWNER"));
+  if (player) return player;
+  const gm = game.users?.activeGM;
+  return gm && actor.testUserPermission(gm, "OWNER") ? gm : null;
+}
+
+const pendingHelp = new Map();
+const HELP_TIMEOUT = 60_000;
+
+/** Ask the ally's owner to choose and spend a card before the acting character draws fate. */
+export async function askForHelp(actor, ally, approach, scope) {
+  if (!ally || ally.id === actor.id || !canHelp(ally)) return null;
+  const owner = helpOwner(ally);
+  if (!owner) return null;
+  const request = {
+    id: foundry.utils.randomID(), actor: actor.id, ally: ally.id, approach,
+    requester: game.user.id, owner: owner.id, scope, expires: Date.now() + HELP_TIMEOUT
+  };
+  if (owner.id === game.user.id) return offerHelp(request);
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pendingHelp.delete(request.id);
+      resolve(null);
+    }, HELP_TIMEOUT);
+    pendingHelp.set(request.id, { owner: owner.id, finish: value => {
+      clearTimeout(timer);
+      pendingHelp.delete(request.id);
+      resolve(value);
+    } });
+    const esc = foundry.utils.escapeHTML;
+    ChatMessage.create({
+      whisper: [owner.id, game.user.id],
+      content: `<p>${esc(actor.name)} asks ${esc(ally.name)} for help.</p>`,
+      flags: { cardrpg: { helpRequest: request } }
+    }).catch(error => {
+      clearTimeout(timer);
+      pendingHelp.delete(request.id);
+      reject(error);
+    });
+  });
+}
+
+async function offerHelp(request) {
+  const ally = game.actors?.get(request.ally);
+  const actor = game.actors?.get(request.actor);
+  if (request.expires <= Date.now() || !actor || !ally || actor.id === ally.id
+    || !actor.testUserPermission(game.users?.get?.(request.requester) ?? game.user, "OWNER")
+    || !ally.testUserPermission(game.user, "OWNER")
+    || !sameScope(request.scope) || !canAnswerCheck(actor) || !canHelp(ally)) return null;
+
+  const hand = deckOf(ally, "skillHand");
+  const cards = available(hand).filter(card => card.type === "skill");
+  if (!cards.length) return null;
+  const esc = foundry.utils.escapeHTML;
+  const choice = await foundry.applications.api.DialogV2.prompt({
+    window: { title: "Help with a check" },
+    content: `<p>${esc(actor.name)} asks ${esc(ally.name)} for help. Choose a card to play.</p>
+      <label>Card <select name="card">${cards.map(card =>
+        `<option value="${card.id}">${esc(card.name)} (+${helpWorth(card, request.approach)})</option>`
+      ).join("")}</select></label>
+      <label>How you help <input name="how" type="text"></label>`,
+    ok: { label: "Play to help", callback: (_event, button) => ({
+      id: button.form.elements.card.value, how: button.form.elements.how.value.trim()
+    }) },
+    rejectClose: false
+  });
+  if (!choice) return null;
+  return inTurn(async () => {
+    if (request.expires <= Date.now() || !sameScope(request.scope)
+      || !canAnswerCheck(actor) || !canHelp(ally)) return null;
+    const card = hand.cards.get(choice.id);
+    if (card?.type !== "skill") return null;
+    const moved = await discardSkillCards(ally, [card.id]);
+    if (!moved.length) return null;
+    return {
+      ally: ally.id, allyName: ally.name, cardName: card.name, how: choice.how,
+      bonus: helpWorth(card, request.approach)
+    };
+  });
+}
+
+async function handleHelpMessage(message, userId) {
+  const author = userId ?? message.author?.id ?? message.user?.id ?? message.user;
+  const request = message.getFlag("cardrpg", "helpRequest");
+  if (request?.owner === game.user.id && author === request.requester
+    && request.requester !== game.user.id) {
+    const helper = await offerHelp(request);
+    await ChatMessage.create({
+      whisper: [request.requester, game.user.id],
+      content: `<p>${helper ? "Help was given." : "No card was played to help."}</p>`,
+      flags: { cardrpg: { helpReply: { id: request.id, helper } } }
+    });
+  }
+
+  const reply = message.getFlag("cardrpg", "helpReply");
+  const pending = pendingHelp.get(reply?.id);
+  if (pending && author === pending.owner) pending.finish(reply.helper ?? null);
 }
 
 /* -------------------------------------------- */
@@ -374,8 +557,6 @@ export function readAgainst(passive, dc, bestInHand = 0) {
  * It lives beside the call, on the active scene, for the same reason: a challenge is a state of the
  * table, several people act into it, and nobody's sheet owns it.
  */
-const CHALLENGE = "challenge";
-
 /** The table of section 3, as data: what each result does to the two tracks. */
 export const TRACK_MOVES = {
   critical: { progress: 2, pressure: 0, twist: false },
@@ -392,105 +573,140 @@ export const TRACK_MOVES = {
  * whichever of them was edited and been dropped by the other two. That is not a hypothetical: the
  * two fields added below would have vanished on the first check of any challenge.
  *
- * A merge over what is live, so a caller names only what it changes.
+ * The active GM settles requests one at a time so each check or Catch Breath sees the latest
+ * scene flags. A failed operation does not stop future work.
  */
-async function writeChallenge(patch) {
-  const scene = game.scenes?.active;
-  const live = scene?.getFlag?.("cardrpg", CHALLENGE);
-  if (!game.user.isGM || !scene || !live) return null;
-  await scene.setFlag("cardrpg", CHALLENGE, { ...live, ...patch });
-  return readChallenge();
+let bookkeeping = Promise.resolve();
+function inTurn(work) {
+  const next = bookkeeping.then(work, work);
+  bookkeeping = next.catch(() => {});
+  return next;
 }
 
-/** The challenge in play, or null. */
-export function readChallenge() {
-  const scene = game.scenes?.active ?? null;
-  const live = scene?.getFlag?.("cardrpg", CHALLENGE) ?? null;
-  if (!live || typeof live !== "object") return null;
-  const progress = Math.max(0, Number(live.progress) || 0);
-  const pressure = Math.max(0, Number(live.pressure) || 0);
-  const progressMax = Math.max(1, Number(live.progressMax) || 5);
-  const pressureMax = Math.max(1, Number(live.pressureMax) || 3);
+function challengeView(obstacle) {
+  const { challenge, cast } = obstacle;
+  if (!challenge || typeof challenge !== "object") return null;
+  const progress = Math.max(0, Number(challenge.progress) || 0);
+  const pressure = Math.max(0, Number(challenge.pressure) || 0);
+  const progressMax = Math.max(1, Number(challenge.progressMax) || 5);
+  const pressureMax = Math.max(1, Number(challenge.pressureMax) || 3);
   return {
-    progress, pressure, progressMax, pressureMax,
-    note: String(live.note ?? ""),
-    /* Either track filling ENDS it, and the rules say what each ending means: progress full is a
-     * success whose cleanliness is the pressure left over, pressure full is a failure that should
-     * lead to a new situation rather than a dead end. */
+    id: challenge.id ?? obstacle.id ?? "", progress, pressure, progressMax, pressureMax,
+    note: String(challenge.note ?? ""), who: cast,
     won: progress >= progressMax,
-    lost: pressure >= pressureMax,
-    /**
-     * **Whether this challenge is a ritual, which is the deck a twist comes from.**
-     *
-     * A ritual's failures are about the thing being lifted rather than about the scene
-     * (skill-rules 6), so it draws from its own deck -- and *which deck* is the whole difference
-     * between the two, exactly as it was for the intruders. Carrying it on the challenge rather
-     * than offering a second pair of buttons is what keeps the scene area from doubling.
-     */
-    ritual: !!live.ritual,
-    /* The same cast as a call carries, for the same reason: a challenge is a row of checks and
-     * the question between them is whose turn it is to spend a card. */
-    who: Array.isArray(live.who) ? live.who.filter(id => typeof id === "string") : [],
+    lost: progress < progressMax && pressure >= pressureMax,
+    ritual: !!challenge.ritual
   };
 }
 
-/** Start one. GM only, like everything about a scene. */
-export async function startChallenge({
-  progressMax = 5, pressureMax = 3, note = "", ritual = false, who = []
+export function readChallenge(scene = game.scenes?.active) {
+  return challengeView(readObstacle(scene));
+}
+
+export function checkScope(scene = game.scenes?.active) {
+  const obstacle = readObstacle(scene);
+  return { scene: scene?.id ?? null, obstacle: obstacle.id,
+    call: obstacle.call ? obstacle.call.id ?? "" : null,
+    challenge: challengeView(obstacle)?.id ?? null };
+}
+
+export function sameScope(scope, scene = game.scenes?.active) {
+  if (!scope) return false;
+  const live = checkScope(scene);
+  return (scope.scene ?? null) === live.scene && (scope.call ?? null) === live.call
+    && (scope.challenge ?? null) === live.challenge
+    && (!Object.hasOwn(scope, "obstacle") || (scope.obstacle ?? null) === live.obstacle);
+}
+
+export function canAnswerCheck(actor, scene = game.scenes?.active) {
+  const call = readCall(scene);
+  const challenge = readChallenge(scene);
+  return !challenge?.won && !challenge?.lost
+    && (!challenge?.who.length || challenge.who.includes(actor?.id))
+    && (!call?.who.length || call.who.includes(actor?.id));
+}
+
+function canBreathe(actor, scene) {
+  const live = readChallenge(scene);
+  return !!live && !live.won && !live.lost && (!live.who.length || live.who.includes(actor?.id));
+}
+
+/** Start the tracks and the first check on a single scene update. */
+export function startChallenge({
+  progressMax = 5, pressureMax = 3, note = "", ritual = false, who = [], check = null
 } = {}) {
   const scene = game.scenes?.active;
-  if (!game.user.isGM || !scene) return null;
-  await scene.setFlag("cardrpg", CHALLENGE, {
-    progress: 0, pressure: 0,
-    progressMax: Math.max(1, Number(progressMax) || 5),
-    pressureMax: Math.max(1, Number(pressureMax) || 3),
-    note,
-    who: (who ?? []).filter(id => typeof id === "string"),
-    /* A ritual draws its twists from its own deck, and nothing else about it differs. */
-    ritual: !!ritual
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return null;
+    const obstacle = readObstacle(scene);
+    if (obstacle.challenge) return null;
+    const id = foundry.utils.randomID();
+    const next = {
+      ...obstacle, id, cast: idsOf(who),
+      call: check ? callData(check) : null,
+      challenge: {
+        id, progress: 0, pressure: 0,
+        progressMax: Math.max(1, Number(progressMax) || 5),
+        pressureMax: Math.max(1, Number(pressureMax) || 3),
+        note, ritual: !!ritual
+      }
+    };
+    await writeObstacle(scene, next);
+    return challengeView(next);
   });
-  return readChallenge();
 }
 
-/** End it, whichever way it went. */
-export async function endChallenge() {
+/** End the obstacle. Its unresolved twists remain available to the GM. */
+export function endChallenge() {
   const scene = game.scenes?.active;
-  if (!game.user.isGM || !scene) return;
-  await scene.unsetFlag("cardrpg", CHALLENGE);
-  await forgiveDebts();
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return;
+    const obstacle = readObstacle(scene);
+    if (!obstacle.challenge) return;
+    await writeObstacle(scene, { ...obstacle, id: null, cast: [], call: null, challenge: null });
+  });
 }
 
-/**
- * Move the tracks by one result.
- *
- * **Only the GM's client writes**, which is not a policy but a fact about Foundry: a scene flag is
- * the GM's to set. So this is called from a `createChatMessage` hook guarded by `isGM` rather than
- * from the check itself -- the player resolves their own check, the message carries the outcome,
- * and the one client that can record it does.
- *
- * Nothing is clamped away: a track that fills stays filled and `readChallenge` reports it, because
- * the end of a challenge is the GM's call about fiction and not an automatic state change.
- */
-export async function advanceChallenge(outcome) {
-  const scene = game.scenes?.active;
-  const live = readChallenge();
-  if (!game.user.isGM || !scene || !live) return null;
-  const move = TRACK_MOVES[outcome];
-  if (!move) return null;
-  await writeChallenge({
-    progress: live.progress + move.progress,
-    pressure: live.pressure + move.pressure
-  });
-  const now = readChallenge();
-  const line = `Progress ${now.progress}/${now.progressMax}`
-    + ` · Pressure ${now.pressure}/${now.pressureMax}`;
+function moveTracks(obstacle, move) {
+  const live = challengeView(obstacle);
+  if (!live || live.won || live.lost || !move) return obstacle;
+  return {
+    ...obstacle,
+    challenge: {
+      ...obstacle.challenge,
+      progress: live.progress + move.progress, pressure: live.pressure + move.pressure
+    }
+  };
+}
+
+async function commitObstacle(scene, before, after) {
+  if (before === after) return;
+  await writeObstacle(scene, after);
+  const was = challengeView(before);
+  const now = challengeView(after);
+  if (!now || (was?.progress === now.progress && was?.pressure === now.pressure)) return;
   const ending = now.won ? game.i18n.localize("CARDRPG.Challenge.Won")
     : now.lost ? game.i18n.localize("CARDRPG.Challenge.Lost") : "";
+  const line = `Progress ${now.progress}/${now.progressMax} ? Pressure ${now.pressure}/${now.pressureMax}`;
   await ChatMessage.create({
-    content: `<div class="cardrpg"><p>${line}${ending ? ` &mdash; <strong>${ending}</strong>` : ""}`
-      + "</p></div>"
+    content: `<div class="cardrpg"><p>${line}${ending ? ` &mdash; <strong>${ending}</strong>` : ""}</p></div>`
   });
-  return now;
+}
+
+export function advanceChallenge(outcome) {
+  if (!Object.hasOwn(TRACK_MOVES, outcome)) return null;
+  const scene = game.scenes?.active;
+  const scope = checkScope(scene);
+  return inTurn(() => sameScope(scope, scene) ? advanceOnce(scene, TRACK_MOVES[outcome]) : null);
+}
+
+async function advanceOnce(scene, move) {
+  if (!game.user.isGM || !scene) return null;
+  const obstacle = readObstacle(scene);
+  const next = moveTracks(obstacle, move);
+  if (next === obstacle) return null;
+  await commitObstacle(scene, obstacle, next);
+  return challengeView(next);
 }
 
 /**
@@ -505,37 +721,54 @@ export async function advanceChallenge(outcome) {
  * prune (leveling 4), where only the player knows which card they can do without today.
  */
 export async function catchBreathInChallenge(actor, spentCardId = null) {
-  const live = readChallenge();
-  if (!live) {
+  const scene = game.scenes?.active;
+  if (!canBreathe(actor, scene)) {
     ui.notifications.info(game.i18n.localize("CARDRPG.Challenge.NotInOne"));
     return null;
   }
+  const scope = checkScope(scene);
+  if (isActiveGM()) return inTurn(() => catchBreathOnce(actor, spentCardId, scope, scene));
+  const gm = game.users?.activeGM;
+  if (!gm) return ui.notifications.warn("A GM must be connected to record Catch Breath.");
+  return ChatMessage.create({
+    whisper: [gm.id, game.user.id],
+    content: "<p>Catch Breath requested.</p>",
+    flags: { cardrpg: { breathRequest: { actor: actor.id, spentCardId, scope } } }
+  });
+}
+
+/** Cards really available to set aside, from either side of the recovery. */
+export function breathOptions(actor) {
+  return [...available(deckOf(actor, "skill")), ...available(deckOf(actor, "skillDiscard"))]
+    .filter(card => card.type === "skill");
+}
+
+async function catchBreathOnce(actor, spentCardId, scope, scene) {
+  if (!sameScope(scope, scene) || !canBreathe(actor, scene)) return null;
   const deck = deckOf(actor, "skill");
   const discard = deckOf(actor, "skillDiscard");
   const spent = deckOf(actor, "actionSpent");
-  if (!deck || !discard) return null;
+  if (!deck || !discard || !spent) return null;
 
   /* The discard comes back here and nowhere else on the skill side: a rest is the only other way
    * (skill-rules 1), which is why dealing a hand must never touch it. */
-  const ids = [...discard.cards.contents].map(c => c.id);
-  if (ids.length) await move(discard, deck, ids);
-  if (spentCardId && spent) {
-    const card = deck.cards.get(spentCardId);
-    if (card) await move(deck, spent, [spentCardId]);
-  }
+  const source = [deck, discard].find(stack => available(stack)
+    .some(card => card.id === spentCardId && card.type === "skill"));
+  if (!source || !(await move(source, spent, [spentCardId])).length) return null;
+  const ids = available(discard).map(card => card.id);
+  await move(discard, deck, ids);
+  const returned = ids.filter(id => !discard.cards.has(id)).length;
   await deck.shuffle({ chatNotification: false });
-  const { drawn } = await dealSkillHand(actor);
+  const { drawn } = await dealSkillHand(actor, { newScene: false });
 
-  /* Pressure is the cost and it is paid even when nothing came back, because what you bought was
-   * the time, not the cards. The GM's client records it, as with every other track move. */
+  await advanceOnce(scene, { progress: 0, pressure: 1 });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>Catch Breath</strong> &mdash; `
-      + `${ids.length} back into the skill deck, ${drawn} drawn, and the other side got the time.`
-      + "</p></div>",
-    flags: { cardrpg: { pressure: 1 } }
+      + `${returned} back into the skill deck, ${drawn} drawn, and the other side got the time.`
+      + "</p></div>"
   });
-  return { returned: ids.length, drawn };
+  return { returned, drawn };
 }
 
 /* -------------------------------------------- */
@@ -569,97 +802,120 @@ function twistStacks(which = "scene") {
  *
  * Reshuffled when it runs out, which is the only shuffle rule the deck has.
  */
-export async function drawTwist({ two = false, pay = null, label = "" } = {}) {
-  if (!game.user.isGM) return null;
-  /*
-   * **Which deck is read off the challenge, not chosen at the button.**
-   *
-   * A ritual draws from the ritual twist deck and everything else from the twist deck, and that
-   * is the entire difference between them -- the same shape the intruder table settled on, where
-   * the deck a card lands in was the dial all along. Deciding it here rather than in the panel is
-   * what keeps the scene area to one Twist button instead of two pairs, and it means a GM running
-   * a ritual cannot reach the wrong deck by clicking the wrong thing.
-   */
-  const live = readChallenge();
-  const { deck, discard } = twistStacks(live?.ritual ? "ritual" : "scene");
-  if (!deck || !discard) {
-    ui.notifications.warn(game.i18n.localize("CARDRPG.Twist.NoDeck"));
-    return null;
-  }
-  const want = two ? 2 : 1;
-  if (deck.cards.size < want) {
-    const back = [...discard.cards.contents].map(c => c.id);
-    if (back.length) await move(discard, deck, back);
-    await deck.shuffle({ chatNotification: false });
-  }
-  if (!deck.cards.size) return null;
+export function drawTwist({ two = false, pay = null, label = "", debt = null } = {}) {
+  const scene = game.scenes?.active;
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return null;
+    const obstacle = readObstacle(scene);
+    const rows = debtRows(obstacle);
+    const row = debt ? rows.find(entry => entry.id === debt)
+      : pay?.length ? rows.find(entry => entry.ids.length === pay.length
+        && entry.ids.every(id => pay.includes(id))) : null;
+    if ((debt || pay?.length) && !row) return null;
 
-  const drawn = [];
-  for (let i = 0; i < want && deck.cards.size; i++) {
-    const [card] = [...deck.cards.contents];
-    if (!card) break;
-    drawn.push({ name: card.name, cost: card.system?.cost ?? "",
-      pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives });
-    await move(deck, discard, [card.id]);
-  }
+    const origin = row ?? debtContext(obstacle);
+    const { deck, discard } = twistStacks(origin.deck);
+    if (!deck || !discard) {
+      ui.notifications.warn(game.i18n.localize("CARDRPG.Twist.NoDeck"));
+      return null;
+    }
 
-  /*
-   * **The debt is paid, and only the one that was pointed at.** `pay` is the list of characters
-   * this draw settles, so one failure in a group of five clears that one name and leaves the
-   * others standing in the queue. Nothing means a draw the GM made without a debt behind it,
-   * which skill-rules 4 allows: *the deck is there for when inspiration runs out*.
-   */
-  if (pay?.length) await forgiveDebts(pay);
+    const want = two ? 2 : 1;
+    if (available(deck).length < want) {
+      await move(discard, deck, available(discard).map(card => card.id));
+      await deck.shuffle({ chatNotification: false });
+    }
+    const taken = await moveTop(deck, discard, want);
+    if (!taken.length) return null;
+    const drawn = taken.map(card => ({
+      name: card.name, cost: card.system?.cost ?? "",
+      pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives
+    }));
+    const heading = label || (row ? `${row.label}${row.shared ? " (shared)" : ""}` : "");
+    const debtIds = row?.debtIds ?? [];
+    const grouped = shareRemainingDebts(obstacle, row);
 
-  /*
-   * **Whose cost this is, printed on the card.** A twist drawn into the middle of a group check
-   * with no name on it is a cost nobody can place, and the pairing cannot be reconstructed
-   * afterwards: the GM would be matching cards to people from memory. So the name travels with
-   * the draw rather than being attached to it later.
-   */
-  const whose = label
-    ? `<p class="cr-note">${foundry.utils.escapeHTML(label)}</p>`
-    : "";
-  const body = drawn.map(t => `<p><strong>${t.name}</strong>`
-    + `${t.pressure ? " (Pressure +1 as well)" : ""}`
-    + `${t.gives ? " &mdash; this one gives" : ""}<br>${t.cost}</p>`).join("");
-  await ChatMessage.create({
-    whisper: ChatMessage.getWhisperRecipients("GM"),
-    content: `<div class="cardrpg">${whose}${two
-      ? "<p><em>Two, and the GM picks one.</em></p>" : ""}${body}</div>`
+    if (two && drawn.length > 1) {
+      // The scene stores ownership of the pending choice, while its faces stay in a GM whisper.
+      const id = foundry.utils.randomID();
+      const message = await sayTwist(drawn, heading, id);
+      await writeObstacle(scene, {
+        ...grouped, choices: [...grouped.choices, {
+          id, message: message.id, label: heading, debtIds,
+          obstacle: origin.obstacle, step: origin.step, deck: origin.deck
+        }]
+      });
+      return drawn;
+    }
+
+    const next = applyTwistPressure(removeDebts(grouped, debtIds), origin, drawn[0]);
+    await commitObstacle(scene, obstacle, next);
+    await sayTwist(drawn, heading);
+    return drawn;
   });
-  return drawn;
 }
 
-/** How much of the deck is left, for the GM's own readout. */
-/**
- * What the scene area needs to know about twists, which is less than it was showing.
- *
- * **`needed` is the whole point.** The buttons used to appear whenever a deck existed, which is
- * always, so two controls sat in the scene area through every scene that never drew one. A twist
- * is owed on a Partial or a Fail and on nothing else (`TRACK_MOVES`), so the panel shows a
- * button exactly when the rules say a cost is due.
- *
- * **It reads the ledger and not the challenge**, which is what lets a group check work at all:
- * the debt belongs to the character who incurred it, several can stand at once, and a call
- * answered by five people outside any challenge still owes what it owes.
- *
- * `kind` is which deck the next draw will come from, so the button can say so rather than leave
- * a GM in a ritual wondering which pile they are about to disturb.
- */
+function cardsForChoice(choice) {
+  return game.messages?.get(choice.message)?.getFlag?.("cardrpg", "twistChoices") ?? [];
+}
+
+/** Select one drawn card, or pass null to settle the cost by narration. */
+export function chooseTwist(choiceId, index) {
+  const scene = game.scenes?.active;
+  return inTurn(async () => {
+    if (!game.user.isGM || !scene) return null;
+    const obstacle = readObstacle(scene);
+    const choice = obstacle.choices.find(entry => entry.id === choiceId);
+    if (!choice) return null;
+    const selected = Number.isInteger(index) ? cardsForChoice(choice)[index] : null;
+    if (index !== null && !selected) return null;
+    const cleared = removeDebts(obstacle, choice.debtIds);
+    const next = applyTwistPressure({
+      ...cleared, choices: cleared.choices.filter(entry => entry.id !== choiceId)
+    }, choice, selected);
+    await commitObstacle(scene, obstacle, next);
+    if (selected) await sayTwist([selected], choice.label);
+    return selected ?? { waived: true };
+  });
+}
+
+function applyTwistPressure(obstacle, origin, selected) {
+  const extra = Number(selected?.pressure) || 0;
+  if (!extra || !obstacle.challenge || obstacle.id !== origin.obstacle) return obstacle;
+  // A terminal result stays terminal. Extra Pressure can still record the cost of the same win.
+  const live = challengeView(obstacle);
+  return { ...obstacle, challenge: { ...obstacle.challenge, pressure: live.pressure + extra } };
+}
+
+function sayTwist(cards, label, choiceId = null) {
+  const esc = foundry.utils.escapeHTML;
+  const heading = label ? `<p class="cr-note">${esc(label)}</p>` : "";
+  const body = cards.map(twist => `<p><strong>${esc(twist.name)}</strong>`
+    + `${twist.pressure ? ` (Pressure +${twist.pressure})` : ""}`
+    + `${twist.gives ? " &mdash; this one gives" : ""}<br>${esc(twist.cost)}</p>`).join("");
+  return ChatMessage.create({
+    whisper: ChatMessage.getWhisperRecipients("GM"),
+    content: `<div class="cardrpg">${heading}${choiceId
+      ? "<p><em>Choose a twist in the tray.</em></p>" : ""}${body}</div>`,
+    ...(choiceId ? { flags: { cardrpg: { twistChoices: cards } } } : {})
+  });
+}
+
 export function twistCounts() {
-  const live = readChallenge();
-  const ritual = !!live?.ritual;
-  const { deck, discard } = twistStacks(ritual ? "ritual" : "scene");
+  const obstacle = readObstacle(game.scenes?.active);
+  const kind = debtContext(obstacle).deck;
+  const { deck, discard } = twistStacks(kind);
   return {
-    deck: deck?.cards?.size ?? 0,
+    deck: available(deck).length,
     discard: discard?.cards?.size ?? 0,
     exists: !!deck,
-    kind: ritual ? "ritual" : "scene",
-    label: ritual ? "Ritual twist" : "Twist",
-    /* At most two, and each one named: see `twistQueue`. */
-    queue: twistQueue(),
-    needed: readDebts().length > 0
+    kind,
+    label: kind === "ritual" ? "Ritual twist" : "Twist",
+    queue: debtRows(obstacle),
+    choices: game.user.isGM ? obstacle.choices.map(choice => ({
+      id: choice.id, label: choice.label, cards: cardsForChoice(choice)
+    })) : [],
+    needed: obstacle.debts.length > 0 || obstacle.choices.length > 0
   };
 }
 
@@ -667,42 +923,48 @@ export function twistCounts() {
 /*  The one hook that records a result          */
 /* -------------------------------------------- */
 
-/**
- * A check's result moves a challenge, and the GM's client is the only one that may write it.
- *
- * `resolveCheck` stamps the outcome into its own chat message; this listens for that message and
- * advances the tracks. One hook, guarded twice -- once on being the GM and once on a challenge
- * being live -- so a check made outside a challenge costs nothing and changes nothing.
- */
+function isActiveGM() {
+  return game.users?.activeGM?.isSelf ?? game.user.isGM;
+}
+
 export function registerCheckHooks() {
-  Hooks.on("createChatMessage", async message => {
-    if (!game.user.isGM) return;
-    const outcome = message.getFlag?.("cardrpg", "outcome");
-    if (outcome) {
-      await advanceChallenge(outcome);
-      /*
-       * **Recording a debt is not drawing a twist.** skill-rules 4 is explicit that the GM
-       * chooses the cost and the deck is only there for when inspiration runs out, so nothing
-       * here touches the deck: it writes down who came up short, and the GM decides whether a
-       * card is the answer. The result message is the only place that knows both the outcome and
-       * the character, which is why the hook does it rather than the panel.
-       */
-      if (TRACK_MOVES[outcome]?.twist) {
-        const actor = message.getFlag?.("cardrpg", "who");
-        if (actor) {
-          await oweTwist({
-            actor,
-            name: message.getFlag?.("cardrpg", "whoName") ?? "",
-            kind: outcome
-          });
+  Hooks.on("createChatMessage", (message, _options, userId) => {
+    const flag = key => message.getFlag?.("cardrpg", key);
+    if (flag("helpRequest") || flag("helpReply")) return handleHelpMessage(message, userId);
+    if (!isActiveGM()) return;
+
+    const scene = game.scenes?.active;
+    const breath = flag("breathRequest");
+    if (breath) {
+      const actor = game.actors?.get(breath.actor);
+      const user = game.users?.get?.(userId ?? message.author?.id);
+      if (!actor || !user || !actor.testUserPermission(user, "OWNER")) return;
+      return inTurn(async () => {
+        const done = await catchBreathOnce(actor, breath.spentCardId, breath.scope, scene);
+        if (!done) await ChatMessage.create({
+          whisper: [user.id], content: "<p>Catch Breath could not be completed. The challenge or card may have changed.</p>"
+        });
+      });
+    }
+
+    const outcome = flag("outcome");
+    const trackMove = Object.hasOwn(TRACK_MOVES, outcome) ? TRACK_MOVES[outcome] : null;
+    if (!trackMove) return;
+    const scope = flag("checkScope");
+    const actor = flag("who");
+    return inTurn(async () => {
+      if (!actor || !sameScope(scope, scene) || !canAnswerCheck({ id: actor }, scene)) return;
+      if (!scene) return;
+      const obstacle = readObstacle(scene);
+      let next = moveTracks(obstacle, trackMove);
+      if (trackMove.twist) {
+        next = addDebt(next, { actor, name: flag("whoName"), kind: outcome });
+        const helper = flag("helper");
+        if (outcome === "fail" && helper) {
+          next = addDebt(next, { actor: helper, name: flag("helperName"), kind: outcome });
         }
       }
-    }
-    /* Catch Breath pays in Pressure rather than in a result, and says so the same way. */
-    const pressure = message.getFlag?.("cardrpg", "pressure");
-    if (pressure) {
-      const live = readChallenge();
-      if (live) await writeChallenge({ pressure: live.pressure + Number(pressure) });
-    }
+      await commitObstacle(scene, obstacle, next);
+    });
   });
 }

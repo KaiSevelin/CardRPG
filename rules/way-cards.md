@@ -253,8 +253,10 @@ and a clause that fits one of them is in band without further argument:
 | **advantage** | the standard | but it does **not** stack with Prone or Invisible, so it is wasted on a build that already arranges those |
 | **a harder saving throw** | Normal → Hard, or Hard → Heroic | on a condition the half was attempting anyway |
 
-Those three are what the schema carries, and the validator checks that a combo clause is one of
-them (`when.mod`, `when.advantage`, `when.dc` — [../foundry/cardrpg/module/data/cards.mjs](../foundry/cardrpg/module/data/cards.mjs)).
+Combo clauses can also read existing conditions such as Burning and Frozen. **Smoke in the Lungs**
+raises its save DC against Burning. **Shatter** adds damage with a heavy weapon and spends Frozen
+on a hit. **Scorch**, **Frost**, and **Gust** double the magnitude printed on the card when their
+named setup is present.
 
 **A fourth kind exists and is not banded: a reader whose payoff is not a number at all.** *Between
 the Plates* ignores armor, *The Weight of It* sets a target's armor to 0 for everybody,
@@ -416,22 +418,16 @@ an *armour pried open* opening — the obvious suggestion — is already what *B
 | | Strength | Printed |
 |---|---|---|
 | **Rain** | 2 | ✸ Blast 3 at ◎4. Everything in it is **Wet (1)**. No damage, no save. |
+| **Steam Veil** | 1 | ◎3. **Wet (1)**. If it cancels Burning, the target's square provides cover until your next turn. |
 | **Lightning** | 2 | ✦ Cast at ◎4. **Stunned (1)**, resist 📜 Lore 7 — against a **Wet** target, Heroic **9** and **+2** damage. |
-| **Frost** | 1 | ◎3. **Slowed (1)**, resist 🌀 Agility 5 — against a **Wet** target, Heroic **9**. |
-| **Scorch** | 1 | ✦ Cast at ◎4. **Burning (1)** — and a **Wet** target sheds it, because water and fire cancel. |
+| **Frost** | 1 | ◎3. **Frozen 1 (1)**, or **Frozen 2 (1)** against a Frozen target. Resist 🌀 Agility 5, or **9** against a Wet target. Partial leaves **Wet (1)**. |
+| **Gust** | 1 | ✦ Cast at ◎3. On a hit, push **1** square, or **2** against a Frozen target. |
+| **Scorch** | 1 | ✦ Cast at ◎4. **Burning 1 (1)**, or **Burning 2 (1)** against Burning. |
+| **Smoke in the Lungs** | 1 | ◎3. **Dazed (1)**, resist Might **5**, or **7** against Burning. |
 
-All four are in [../foundry/cardrpg/module/content.mjs](../foundry/cardrpg/module/content.mjs) and
-resolve in the system today, which is why they are the worked example rather than an illustration.
-
-**Rain plus Lightning is four of a caster's spell slots.** A first Way of Mind node grants **2**
-(§1.4), so a starting caster **cannot run a combo at all** — and that is the answer to what the
-later slots are for. Slot progression stops being *more spells* and becomes *you can now afford a
-plan.*
-
-**Scorch is the control, and it carries no combo clause whatsoever.** Water and fire cancel, so a Wet
-target is a *worse* mark for fire rather than a better one. The interaction is printed on **Burning**
-in the condition table, where core-rules §7 puts it — which means laying an opening down is never
-simply correct, and there is no autopilot.
+**Rain plus Lightning takes four spell slots.** A first Way of Mind node grants **2** (§1.4).
+Scorch and Smoke in the Lungs fit in those two slots, and a partner can supply the Burning with
+a Firepot or Striker Pot. Wet and Frozen cancel Burning, so choose the order of your setups.
 
 ### 1.7 Conditions from spells
 
@@ -1162,7 +1158,7 @@ column means the card is a re-arrangement of verbs you already have, which is fr
 > **twice on one path**: that is a validator check rather than a writing habit. The bespoke third
 > goes **last on the edge**, immediately before the title it leads to.
 
-### 3.1 The common pool — eight cards
+### 3.1 The common pool — nine cards
 
 Any Way's minor nodes may grant these. **They are deliberately dull**, and that is their job: they
 are the backbone §1.5 asks for, and a Signature only feels like a Signature against a background of
@@ -1178,6 +1174,11 @@ ordinary improvement.
 | **Dig In** | ✚ Heal 2 | 👣 Move 1 | Brace | 🔥 **Spent** |
 | **Say the Words** | ✦ Cast | 👣 Move 1 | – | – |
 | **Blade and Word** | ⚔ Strike | ✦ Cast −1 | – | – |
+| **Follow the Verdict** | ⚔ Strike, with advantage against a **Judged** target | 👣 Move 1 | – | – |
+
+**A Just Cause**, a minor node directly after **Warrior**, grants **Follow the Verdict**. A partner
+can set Judged with **Name the Guilty** or **The Writ**. For a sixteen-card trial deck, replace one
+starter Strike. The card pays the usual cost to play a half.
 
 **The two ✦ Cast cards, and why the dull pool is where they go.**  **[BUILT 2026-11-26]**
 
@@ -1217,7 +1218,7 @@ handed. The −1 is what keeps it from making plain *Strike* obsolete.
 already carries *Second Wind*, so taking this one spends the ceiling. That is the decision, and no
 branch should offer a third.
 
-### 3.2 Way of Strength — sixteen cards
+### 3.2 Way of Strength — seventeen cards
 
 Weight, armor, Block, adjacency and the Wound threshold are the levers the **major** nodes own
 ([specializations.md](specializations.md)); these touch them without taking them.
@@ -1225,8 +1226,12 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | Card | ▲ Primary | ▼ Secondary | ⚡ Reaction | Cost |
 |---|---|---|---|---|
 | **Shoulder Check** | ⚔ Strike | **Off-Balance (1)**, adjacent | – | – |
-| **Shield Bash** | ⚔ Strike, no damage: **push 2** and step into the square it left | 👣 Move 1 | Block | – |
+| **Shield Bash** | ⚔ Strike without damage. On contact, **push 2** | 👣 Move 1 | Block | – |
+| **Take the Blow** | 👣 Move 2 | ⇄ Ready | Bodyguard | – |
+| **Steady Your Partner** | 👣 Move 2 | Shake Off 1 round of **Dazed** from an adjacent ally | – | – |
+| **Get Them Clear** | 🛡 Defend | One adjacent ally may immediately **Move 1** under their normal movement rules | – | – |
 | **Hammerblow** | ⚔ Strike — **+2** vs **Off-Balance** | 👣 Move 1 | – | – |
+| **Shatter** | ⚔ Heavy Strike, **+2** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
 | **Sweep the Leg** | ⚔ Strike · **Prone (1)**, resist 🌀 5 — **9** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Overbear** | **Grappled (2)**, resist ✊ 5 — **7** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Shield Wall** | 🛡 Defend | 🛡 Defend, and one adjacent ally gains Block 1 | Block | – |
@@ -1240,6 +1245,10 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Walk It Off** | ✚ Heal 2 · ⛓ **Shake Off 2** on yourself | 👣 Move 1 | Brace | 🔥 **Spent** |
 | **Nothing Held Back** | ⤵ **Strain your hand but one** — that card must be played this turn · ⚔ Strike, **+1 per card strained** | – | – | 🔥 **Spent** |
 | **Call It** | ⚔ Strike | **Forestall** one NPC type (core-rules §3) | – | – |
+
+**Take the Blow** uses the normal Bodyguard trigger. If the attacker is **Judged**, reduce the
+damage transferred to the guard by **1** after the guard's armor and Block. The card still spends
+one Stamina and goes to the discard when it fires.
 
 > **Overbear may be the strongest card in this document, and the saving throw is what carries it.**
 > Grappled (2) costs its victim **18.3 points of win rate** against a mixed group — two and a half
@@ -1294,10 +1303,13 @@ weaker rather than stronger.
 | **Call the Shot** | ⚔ Strike | **Marked (1)** on any enemy you can see | – | – |
 | **Between the Plates** | ⚔ Strike — vs **Marked**, ignores armor | 👣 Move 1 | – | – |
 | **Take the Shot** | ◎ ⚔ Strike +1 — ⊕ vs **Marked** | 👣 Move 2 | – | – |
+| **Covering Shot** | ◎ ⚔ Strike. On a hit against **Marked**, one ally adjacent to the enemy may immediately Move 1 | 👣 Move 1 | – | – |
+| **Pass the Kit** | 👣 Move 2 | Give one belt consumable to an adjacent ally. It goes to an empty belt slot or their pack | – | – |
 | **Pin the Shadow** | ◎ ⚔ Strike · **Slowed (1)**, resist 🌀 5 — **7** vs **Marked** | 👣 Move 1 | – | – |
 | **Cut and Run** | ⚔ Strike, then 👣 Move 2 | 👣 Move 1 | – | – |
 | **Light Feet** | 👣 Move 3, ignoring difficult ground | 👣 Move 2 | Sidestep | – |
 | **Slip the Knot** | 👣 Move 2 | ⛓ **Shake Off 1** on yourself | Sidestep | – |
+| **Slip Past** | 👣 Move 2, may cross one **Grappled** enemy's square. End in a free square | Ready | – | – |
 | **Roll With It** | 👣 Move 3 | 👣 Move 2 | Sidestep 2, and you may end next to a different enemy | – |
 | **Second Knife** | ◎3 ⚔ Strike with a *Light* item | ⚔ Strike −1 | – | – |
 | **Mock** | **Dazed (1)**, resist 👑 5 | 👣 Move 1 | – | – |
@@ -1499,6 +1511,14 @@ who prepares one has prepared one thing. That is the point of a thesis.
 > bigger reach could cost more of the same thing — which is what *Become the Shadow* turned out to
 > need, at five.
 >
+> **[CORRECTED 2026-12-06] One and a half, not two.** *Cursed* was the right **name** for the
+> Tide's price and there was no field to put it in: `cost` holds Health, taint, Strain and skill
+> cards, and a condition charged on the **caster** is a fifth currency nothing charges. So the
+> Cursed was written into `effect.condition`, which is the field that says *what this puts on its
+> target* — and the spell targets an ally. For a month the engine answered a dying ally by cursing
+> them. The price is out of the effect and named as a gap; recognising a price as a mechanism is
+> only half the work, and the other half is checking that the mechanism charges the right person.
+>
 > **And then a way to be handed it.** Fifty-two of the hundred and forty-seven were named by a node
 > and **ninety-five were on none**, which §3 half-predicts: this is written as pools, and *a node's
 > `grants[]` names one*, while a school branch of three nodes names three of its school's six.
@@ -1547,14 +1567,23 @@ long one: four formulas is four Taint, and **three is Afflicted**. The school pr
 |---|---|---|
 | ✦ **Wall of the Sphere** | 2 | A 3-square line of your element: cover, and difficult ground, until your next turn. |
 | **Rain** | 2 | ✸ Blast 3, ◎4. Everything in it is **Wet (1)**. No damage, no save. |
+| **Steam Veil** | 1 | ◎3 · **Wet (1)** on one figure. If it cancels Burning, the figure's square gives cover until your next turn. |
 | **Lightning** | 2 | ✦ ◎4 · **Stunned (1)**, resist 📜 7 — **9** and **+2** vs **Wet** |
-| **Frost** | 1 | ◎3 · **Slowed (1)**, resist 🌀 5 — against a **Wet** target, **Frozen 2 (1)** instead, no save |
-| **Scorch** | 1 | ✦ ◎4 · **Burning 1 (1)**. A **Wet** or **Frozen** target sheds it. |
+| **Frost** | 1 | ◎3 · **Frozen 1 (1)** or **Frozen 2 (1)** against Frozen. Resist 🌀 Agility **5**, or **9** against Wet. Partial leaves **Wet (1)**. |
+| **Gust** | 1 | ✦ ◎3 · On a hit, push **1** square, or **2** against Frozen. The Cast deals no damage. |
+| **Scorch** | 1 | ✦ ◎4 · **Burning 1 (1)**, or **Burning 2 (1)** against Burning. **Wet** and **Frozen** cancel it. |
+| **Smoke in the Lungs** | 1 | ◎3 · **Dazed (1)**, resist Might **5**, or **7** against Burning. |
 | **Flesh of the Earth** | 2 | ✦ ◎3 · **Burning 1 (2)** and ⚗ **Corrode 1**. Acid: it eats the armour as well as the man. |
 | **Slippery** | 1 | ⛓ End **Grappled** on an ally at ◎2. Until your next turn they cannot be Grappled again. |
 | **The Sphere Entire** | 4 | A 5-square area of your element: difficult ground, cover, and **2 damage** to anything in it at the start of your turn. |
 | **The Standing Flood** | 3 | A 3-square area becomes deep water: everything in it is **Wet (2)**, and its Move is halved while it stays. |
 | **Unmake the Ground** | 5 | Name a line across the battlefield. It is **impassable** for the rest of the fight — to everyone, you included. |
+
+**Frozen sets up cold and storm follow-ups.** Frost and Frost-dipped Bolt apply Frozen 1 to a fresh
+target and Frozen 2 to an already Frozen target. The doubling uses each card's printed intensity.
+Gust reads the same condition to double its push distance. With Frozen 1, Move 3 becomes Move 2.
+With Frozen 2, Move 3 becomes Move 1. Shatter trades that control for +2 damage and ends Frozen
+on a hit.
 
 > **The reagent cost.** Elemental Magic is the one school that pays in **coin**, which no other
 > mechanic in the game touches — and [leveling.md](leveling.md) §4 is explicit that *gold is not a
@@ -2164,11 +2193,11 @@ handed homework. One row per Way:
 | **Strength** | Off-Balance — *Shoulder Check* | 3, one per band | balanced |
 | **Shade** | Marked — *Call the Shot*, at any range | 3 | balanced |
 | **Mind** | Wet — *Rain*; plus Off-Balance and Marked for others | 3 of Wet | balanced, and the only Way that sets for every other |
-| **Faith** | Judged — *Name the Guilty*; plus Wet — *Undertow* | 3, all party-facing | balanced |
+| **Faith** | Judged — *Name the Guilty* or *The Writ*; plus Wet — *Undertow* | *Follow the Verdict* for a Strike and *Take the Blow* for Bodyguard, plus three miracle follow-ups described in prose | choose whether to name the target to finish or the attacker to defend against |
 
-Every Way can set and read its own opening with **two ordinary minor nodes**, so a combo is reachable
-long before a title is. That was the thing worth checking: if openings only arrived with a Signature,
-nobody would ever see one at a table.
+The Strength and Shade card menus offer combo pieces behind their Way titles. Elemental Magic
+teaches Wet payoffs, and a Faith character who sets Judged can pair with a Strength character who
+learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow** from the Warrior menu.
 
 **Nothing in §3 is simulated either.** The four worth it first, each for a different reason:
 

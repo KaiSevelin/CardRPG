@@ -13,9 +13,17 @@
  */
 
 import { CARDRPG } from "../config.mjs";
+import { ITEMS } from "../content/gear.mjs";
+import { FORMULAS } from "../content/magic.mjs";
 import { stepField } from "./cards.mjs";
 import { chargesLeft } from "../charges.mjs";
 import { fields, pick, oneOf, bonusField, auraField } from "./fields.mjs";
+
+const frostSpell = FORMULAS.find(formula => formula.name === "Frost");
+const scorchSpell = FORMULAS.find(formula => formula.name === "Scorch");
+const frostDippedBolt = ITEMS.find(item => item.name === "Frost-dipped Bolt");
+const markedArrowhead = ITEMS.find(item => item.name === "Marked Arrowhead");
+const lantern = ITEMS.find(item => item.name === "Lantern");
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -30,7 +38,8 @@ function activeField() {
   return new fields.SchemaField({
     text: new fields.StringField({ required: false, blank: true, initial: "" }),
     turns: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
-    boundary: pick(CARDRPG.recharges)
+    boundary: pick(CARDRPG.recharges),
+    opening: pick(CARDRPG.openings)
   });
 }
 
@@ -215,12 +224,87 @@ class SlateData extends foundry.abstract.TypeDataModel {
  * has a ladder of nights instead, which is pinned as its own check rather than as an exemption.
  */
 export class SpellSlateData extends SlateData {
+  static migrateData(source) {
+    const effect = source.effect;
+    // Older copies of Frost carry Slowed with a Wet save modifier and a Wet Partial.
+    if (source.source === "Elemental Magic" && source.element === "frost"
+        && effect?.condition === "slowed" && effect.lesser === "wet" && effect.when?.needs === "wet") {
+      const { condition, intensity, doubleWhen } = frostSpell.effect;
+      Object.assign(effect, { condition, intensity, doubleWhen });
+      if (source.description?.startsWith("<p>One target, one round, no damage. Against a Wet target")) {
+        source.description = frostSpell.description;
+      }
+    }
+    if (source.source === "Elemental Magic" && source.element === "fire"
+        && effect?.condition === "burning" && !effect.doubleWhen
+        && source.description?.startsWith("<p>Carries no combo clause at all")) {
+      effect.doubleWhen = scorchSpell.effect.doubleWhen;
+      source.description = scorchSpell.description;
+    }
+    return super.migrateData(source);
+  }
+
   static defineSchema() {
     return {
       ...lentFields(),
       strength: new fields.NumberField({
         required: true, integer: true, min: 0, max: 5, initial: 1
       }),
+
+      /**
+       * **Which reaction spell answers first when two of them could.**  **[BUILT 2026-12-05]**
+       *
+       * `reactionsFor` offers one option per matching prepared spell and every spell path takes the
+       * first, so with two wards prepared the one that fired was whichever **document** Foundry
+       * listed first -- the order you happened to acquire them. Ward Magic makes that a live case
+       * rather than a hypothetical: *Unmake* and *The Mirror* both answer a Cast and a Ward mage
+       * would plausibly hold both.
+       *
+       * **Higher wins, and they are unique**, which the validator holds: a total order is the whole
+       * point, and two spells sharing a number would put document order back in the gap. The
+       * numbers are spaced by trigger so a tenth reaction spell does not renumber the other nine.
+       *
+       * **The rule the content follows is narrower first.** Fire the gated, cheaper answer and keep
+       * the general one for whatever comes next: *Unmake* wants a Cast you have survived before and
+       * outranks *The Mirror*, which wants only that it was aimed at you and does more. It is not a
+       * threshold and not a tuned number -- it is an ordering of content, the way `strength` is a
+       * rank -- which is why it can be printed on the slate and read at the table.
+       *
+       * Zero for everything that is not a reaction, which is most of the book.
+       */
+      reactionPriority: new fields.NumberField({
+        required: true, integer: true, min: 0, initial: 0
+      }),
+
+      /**
+       * **Held back: never offered automatically.**  **[BUILT 2026-12-05]**
+       *
+       * A card reaction has always had this control and `chooseReaction` leans on it in writing --
+       * *a player who disagrees has the only control that matters and it is not a setting: turn the
+       * card sideways and it is never offered.* A reaction **spell** had no such thing, because
+       * there is nothing to turn: it is prepared or it is not, and un-preparing it to stop it firing
+       * costs a long rest to undo.
+       *
+       * So this is the sideways card for something that is not a card. It is free, reversible at any
+       * time, and it is the reason the automatic policy is allowed to stay greedy.
+       */
+      reserved: new fields.BooleanField({ initial: false }),
+
+      /**
+       * **The condition this ward answers, and a field of its own on purpose.**
+       * **[BUILT 2026-12-06]**
+       *
+       * A ward on the `save` trigger either answers one named condition or answers any, and that
+       * is the difference between a cheap formula and a dear one. The obvious place to write it
+       * was `effect.condition` -- and that field means **what this puts on its target**, which is
+       * the exact misuse that had *The Turning Tide* cursing the ally it was saving for a month
+       * (content/way-faith.mjs, fixed the same day this was written). A second meaning on one
+       * field is how that happens, so this is a second field.
+       *
+       * Empty is the general ward: it answers whatever failed. Named is the narrow one, and
+       * `resolveCondition` offers it only against that key.
+       */
+      wardsCondition: pick(CARDRPG.conditions),
 
       /**
        * **How many nights the work takes.** 0 for anything that is not a ritual.
@@ -243,13 +327,9 @@ export class SpellSlateData extends SlateData {
       nights: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
 
       /**
-       * **Nights of this working still to go**, and the only runtime state on this slate besides
-       * `prepared` and `drained`.
+       * **Long rests before this ritual is available again.**
        *
-       * `nights` is what the content wrote; this is what is left of it. A ritual drains when it is
-       * cast, like every spell, and a **long rest is a night's sleep** (core-rules 8) -- so the
-       * rest that puts a formula back in your head gets a ritual one night further through its
-       * work, and *The Door Home* is gone for three of them.
+       * A ritual drains when cast. Each long rest advances its recovery by one night.
        *
        * **This is what makes `nights` a rule rather than a label.** Printed in three places and
        * counted in none, the field would have been the exact defect the gap it closed was about:
@@ -460,6 +540,23 @@ export class SpellSlateData extends SlateData {
 /* -------------------------------------------- */
 
 export class ItemSlateData extends SlateData {
+  static migrateData(source) {
+    const oldText = "Crossbow. Frozen 1 (1).";
+    if (source.blurb === lantern.blurb && source.lightRadius == null) source.lightRadius = lantern.lightRadius;
+    if (source.blurb === markedArrowhead.blurb && source.active?.text === markedArrowhead.active.text
+        && source.active.boundary === markedArrowhead.active.boundary && source.active.opening == null) {
+      source.active.opening = markedArrowhead.active.opening;
+    }
+    if (source.ammoFor?.includes("crossbow") && (source.text === oldText || source.blurb === frostDippedBolt.blurb)) {
+      const hit = source.triggers?.find(row => row.at === "hit" && row.step?.condition === "frozen");
+      if (hit && hit.step.doubleWhen == null && hit.step.intensity === 1 && hit.step.duration === 1) {
+        hit.step.doubleWhen = frostDippedBolt.triggers[0].step.doubleWhen;
+        if (source.text === oldText) source.text = frostDippedBolt.text;
+      }
+    }
+    return super.migrateData(source);
+  }
+
   static defineSchema() {
     const verbLine = () => new fields.SchemaField({
       value: new fields.NumberField({ integer: true, nullable: true, initial: null }),
@@ -595,6 +692,8 @@ export class ItemSlateData extends SlateData {
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 })
       }),
       consumed: new fields.BooleanField({ initial: false }),
+      lightRadius: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
+      lit: new fields.BooleanField({ initial: false }),
 
       /*
        * Ammunition: which weapons this piece suits, what it adds to the swing, and the one thing
@@ -754,6 +853,7 @@ export class ItemSlateData extends SlateData {
         give: new fields.SchemaField({
           name: new fields.StringField({ required: false, blank: true, initial: "" }),
           kind: pick(["feature", "item", "spell", "card", "skill", "condition"]),
+          catalogueId: new fields.StringField({ required: false, blank: true, initial: "" }),
           equip: new fields.BooleanField({ required: false, initial: false }),
           onFull: oneOf(["refuse", "displace"], { initial: "refuse" })
         }),
@@ -1140,6 +1240,75 @@ export class FeatureSlateData extends SlateData {
        */
       advantage: new fields.SchemaField({
         vsOpening: new fields.BooleanField({ initial: false })
+      }),
+
+      /**
+       * **One intruder card fewer, which is what being hard to frighten is here.**
+       * **[BUILT 2026-12-05]**
+       *
+       * Morale is the one traditional stat this game answers with **cards** rather than a number.
+       * Fear, Doubt, Rage, Compulsion and Confusion are dealt into your decks (core-rules 8), so
+       * *steady* means taking fewer of them, and the only honest place for that is where they are
+       * dealt. `steeledAgainst` in grants.mjs is the sum, and the three routines that deal an
+       * intruder by an amount all ask it through one helper.
+       *
+       * **One card per slate, with no count field.** A number would be the dial to argue about and
+       * the content rule is scarcity, the way it is for stamina: one slate per kind. What a second
+       * one would be worth is a measurement nobody has made.
+       *
+       * **It names the kind and not a condition, and the difference is the mechanism.** *Steady*
+       * says *you don't become Dazed* -- a **condition**, refused in prose that no reader has ever
+       * read. This is the other family: a card dealt into a deck, which the engine can refuse
+       * because it is the engine that puts it there. Giving *Steady* a reader is the same shape of
+       * job and a different field, and it is still open.
+       *
+       * **Not a saving throw, deliberately.** Presence's passive is already printed as *not being
+       * cowed* (skill-rules 2) and `resolveFear` offers no save at all, so a Fear save is the other
+       * way to answer this -- and it would change a number four published scenarios already
+       * measure (`AA`-`AD` in combat_sim.py). A feature is opt-in content; a save is a rule for
+       * everybody, and this project measures those first.
+       */
+      steels: pick(["fear", "doubt", "rage", "compulsion", "confusion"]),
+
+      /**
+       * **A weak fate card that reads as a plain one, for whoever holds this.**
+       * **[BUILT 2026-12-05]**
+       *
+       * core-rules 6 has carried this as a note since the fate deck was written -- *later idea:
+       * some features or level-ups replace weak fate cards with better ones* -- and it is the first
+       * per-character **luck** in the game: twenty cards everybody owns and nothing has ever varied
+       * them. Measured first ([../../../sim/analysis-2026-12-05.md](../../../sim/analysis-2026-12-05.md)):
+       * swapping the **-2** is worth +0.3 / +2.8 / +4.5 / +3.1 win rate on the four published
+       * encounters, which is a point of stamina almost row for row.
+       *
+       * **It is a printed VALUE and not a card key, and that is the ruling rather than a shortcut.**
+       * The deck's other weak card is the Miss, which is worth nearly twice as much -- and a third
+       * of what it is worth is its **reshuffle**, because a cycle ends when the Miss or the Critical
+       * is drawn and that makes the Miss land 7.16% of the time against the -2's 4.76%. A field
+       * keyed on a value cannot reach the Miss, whose printed value is 0 and whose whole behaviour
+       * is `special`, so the one swap this field can express is the one whose worth does not depend
+       * on the reshuffle at all. That is deliberate: see the two refusals below.
+       *
+       * **Exactly this value, not this-or-worse.** One card was priced, so one card is softened. A
+       * feature softening the -1s would reach four cards and is a different measurement.
+       *
+       * **Derived, never written into the deck.** The obvious build is the Hex's, inverted -- a Hex
+       * shuffles real Miss cards in through `addFateCards` when it lands -- and it is wrong here for
+       * the reason `prepareDerivedData` already gives for a tattoo's permanent condition: *a
+       * feature's permanent condition is derived rather than applied*, and nothing in this system
+       * applies anything at grant time. Deriving it also means a **prune** gives the -2 its teeth
+       * back, no world needs migrating, and the deck a player counts is the deck they have.
+       *
+       * **And it leaves core-rules 6's `2/k` readout alone**, which is the other half of why the -2
+       * is the card to build. The sentence is true *because exactly one Miss and one Critical sit in
+       * the deck between reshuffles*; the -2 is neither, it stays physically in the deck, and the
+       * cadence measures 14.3 reshuffles per 100 draws with the feature and without it. A swapped
+       * Miss would move that number to 9.5 and the readout with it.
+       */
+      fate: new fields.SchemaField({
+        softens: new fields.NumberField({
+          required: false, integer: true, nullable: true, initial: null
+        })
       }),
 
       /**

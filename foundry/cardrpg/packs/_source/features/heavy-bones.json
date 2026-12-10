@@ -1,0 +1,20 @@
+{
+  "_id": "SgCDyzoquGhK2AZX",
+  "_key": "!items!SgCDyzoquGhK2AZX",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Heavy Bones",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/heavy-bones.webp",
+  "system": {
+    "group": "body",
+    "bonus": {
+      "approach": "might",
+      "value": 1
+    },
+    "text": "+1 on Might checks. Not practice -- there is simply more of you than of other people."
+  }
+}

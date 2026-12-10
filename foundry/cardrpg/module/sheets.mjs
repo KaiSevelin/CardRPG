@@ -7,6 +7,7 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { contentEntry, contentEntryForDocument } from "./catalogue.mjs";
 import { LevelUpPane } from "./levelup.mjs";
 /* The node index, so the sheet can name what it is taking back rather than printing an id. */
 import { GRAPH } from "./graph.mjs";
@@ -17,11 +18,10 @@ import { isSole } from "./monsters.mjs";
 import { chargesLeft } from "./charges.mjs";
 /* What a spell costs, asked of the one routine that charges it: the sheet and the card in the tray
  * must not be able to quote different bills for the same cast. See `spellPrice`. */
-import { spellPrice, priceWords } from "./resolve.mjs";
-/* A recipe runs a challenge, and the two routines that put one on the board are the GM's. See
- * `#onBeginRitual`: the recipe is the one document that knows a ritual's own numbers. */
-import { startChallenge, setCall } from "./checks.mjs";
+import { spellPrice, priceWords, targetRequirementText } from "./resolve.mjs";
+import { startChallenge } from "./checks.mjs";
 import { lendableDef } from "./triggers.mjs";
+import { CardRPGTray } from "./tray.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -157,6 +157,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const context = await super._prepareContext(options);
     const actor = this.document;
     const system = actor.system;
+    const equipmentInCombat = !!game.combat?.started;
 
     const slates = actor.items.contents;
     const items = slates.filter(i => i.type === "item");
@@ -194,11 +195,16 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const equipped = {};
     for (const [key, cfg] of Object.entries(CARDRPG.slots)) {
       if (key === "pack") continue;
+      const inSlot = items.filter(i => i.system.equippedSlot === key);
       equipped[key] = {
         label: game.i18n.localize(cfg.label),
         capacity: system.slotCapacity(key),
+        used: key === "hands" ? system.handsUsed : inSlot.length,
         icon: cfg.icon,
-        items: items.filter(i => i.system.equippedSlot === key)
+        locked: equipmentInCombat && cfg.worn,
+        draw: cfg.stows,
+        stageRemoval: equipmentInCombat && key === "hands",
+        items: inSlot
       };
     }
 
@@ -235,7 +241,16 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         .map(a => ({ id: a.id, name: a.name })),
 
       equipped,
-      pack: items.filter(i => !i.system.equipped),
+      equipmentInCombat,
+      pack: items.filter(i => !i.system.equipped).map(slate => {
+        const slots = slate.system.allowedSlots.map(key => CARDRPG.slots[key])
+          .filter(slot => slot && (!equipmentInCombat || !slot.worn));
+        return {
+          slate,
+          locked: equipmentInCombat && !slots.length,
+          stage: equipmentInCombat && !!slots.length && slots.every(slot => !slot.freeEquip)
+        };
+      }),
       /*
        * The price in words rather than a number per purse, because that is what the card in the
        * tray prints and the two are the same call. A **scaled** price moves as the line forms, so
@@ -244,6 +259,19 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       spells: spells.map(slate => {
         const timing = slate.system.effect?.timing ?? "";
         const rule = timing ? CARDRPG.timings[timing] : null;
+        /*
+         * **A reaction spell's priority is printed on its own row.**  **[BUILT 2026-12-05]**
+         *
+         * It decides which of two prepared wards answers first, which is a thing the player has to
+         * be able to read without opening a sheet -- the same argument the passive-score panel was
+         * built on: *the arithmetic was there and the answer never reached anybody.* Held back is on
+         * the row for the same reason, and it is the louder of the two: a ward that will not answer
+         * looks exactly like one that will.
+         */
+        const reaction = slate.system.reaction
+          ? { key: slate.system.reaction, priority: slate.system.reactionPriority ?? 0,
+            held: !!slate.system.reserved }
+          : null;
         /* What it costs to have in your head, which is what a reader wants to know -- and NOT
          * `slotCost`, which is what it is costing right now and so reads 0 for every spell in the
          * book. The same distinction the Prepare button is refused on. */
@@ -278,6 +306,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         ].filter(Boolean).join(" \u00b7 ");
         return {
           doc: slate,
+          reaction,
           prepared: !!slate.system.prepared,
           /* Cast, and so used up until a long rest (`payToCast`). A prepared spell has two states
            * now and the row has to say which. */
@@ -618,9 +647,20 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onToggleEquipped(event, target) {
-    const slate = this.document.items.get(target.dataset.slateId);
-    if (!slate) return;
-    await slate.update({ "system.equipped": !slate.system.equipped });
+    const actor = this.document;
+    const slate = actor.items.get(target.dataset.slateId);
+    if (slate?.type !== "item" || !actor.isOwner) return;
+
+    const from = slate.system.equippedSlot;
+    const remove = slate.system.equipped && target.dataset.draw !== "true";
+    const mightNeedReady = remove ? from === "hands"
+      : !CARDRPG.slots[from]?.stows && slate.system.allowedSlots.some(key => {
+        const slot = CARDRPG.slots[key];
+        return slot && !slot.worn && !slot.freeEquip;
+      });
+    const tray = game.combat?.started && mightNeedReady ? CardRPGTray.openFor(actor)
+      : CardRPGTray.openTrays.find(t => t.actor === actor) ?? new CardRPGTray(actor);
+    await tray?.stageEquipment(slate, { remove });
   }
 
   static async #onToggleDrained(event, target) {
@@ -928,6 +968,7 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
        * and the sheet of an item a player owns is rendered on their client. */
       powers: (slate.system.shownPowers ?? []).map((power, index) => ({ ...power, index })),
       isItem: slate.type === "item",
+      lockEquipped: !!game.combat?.started && slate.parent?.type === "character",
       /*
        * **An injury is a feature, for everything the editor shows.** It extends the feature slate,
        * so `isFeature` is true for one as well -- which is the point of that inheritance: a
@@ -967,6 +1008,7 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       slots: CARDRPG.slots,
       groups: CARDRPG.bonusGroups,
       recharges: CARDRPG.recharges,
+      openings: CARDRPG.openings,
       tags: CARDRPG.itemTags
     });
   }
@@ -978,15 +1020,8 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * numbers are the recipe's: `ritualChallenge` reads them out of `injuryCategories` or
    * `lesserRituals`, so there is still exactly one place that says what a Regrowth costs.
    *
-   * **It sets the call as well as the tracks**, because those are two flags and a challenge with
-   * no call is a board nobody can answer. The approach is the recipe's -- a Quieting is Presence
-   * because what mends a nerve is a person -- and **the DC is deliberately not passed**: no
-   * ritual in the content states one, so this leaves `setCall` to apply the engine's own default
-   * rather than inventing a number here and making this the fifth place a ritual's difficulty is
-   * described. The GM moves it, which is what the chat line says out loud.
-   *
-   * GM-only, and it says so rather than failing quietly: both routines write a scene flag, which
-   * is the GM's to set, so a player clicking this would otherwise get nothing and no reason.
+   * Store the recipe's approach with the Challenge tracks. The current check starts at the
+   * shared default difficulty and the GM can update it on the Table Board.
    */
 
 
@@ -1080,10 +1115,8 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * `text/plain` and has been for every version this system supports, while the helper that reads
    * it has moved namespace twice. Parsing two lines here depends on nothing that moves.
    *
-   * **The drop names a thing; it does not capture it.** `lend` builds from the **catalogue** by
-   * name, so dropping a document somebody has edited lends the catalogue's version of it -- which
-   * is why the refusal below is about the name being findable rather than about the document being
-   * valid, and why the block says so on the sheet.
+   * A drop records the authored catalogue entry, including its source when two entries share a
+   * name. Local edits to the dropped document do not carry over to the lent copy.
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
@@ -1124,9 +1157,9 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       ui.notifications?.warn(game.i18n.localize("CARDRPG.Lend.NotLendable"));
       return;
     }
-    /* The engine's own resolver, so the sheet cannot accept a name the table would then warn
-     * about: `lend` looks a name up in the catalogue and warns if it is not there. */
-    if (!lendableDef({ name: doc.name, kind })) {
+    const entry = contentEntryForDocument(kind, doc) ?? contentEntry(kind, doc.name);
+    const give = entry ? { name: entry.definition.name, kind, catalogueId: entry.id } : null;
+    if (!give || !lendableDef(give)) {
       ui.notifications?.warn(game.i18n.format("CARDRPG.Lend.NotInCatalogue", { name: doc.name }));
       return;
     }
@@ -1136,8 +1169,9 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
      * offers afterwards rather than a guess made here.
      */
     const list = [...(this.document.system.triggers ?? [])];
-    if (list.some(entry => entry.give?.name === doc.name)) return;
-    list.push({ at: "equip", give: { name: doc.name, kind, equip: false, onFull: "refuse" } });
+    if (list.some(({ give: old }) => old?.kind === kind
+      && (old.catalogueId || contentEntry(kind, old.name)?.id) === entry.id)) return;
+    list.push({ at: "equip", give: { ...give, equip: false, onFull: "refuse" } });
     await this.document.update({ "system.triggers": list });
   }
 
@@ -1174,10 +1208,13 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const who = this.document.parent?.id ? [this.document.parent.id] : [];
     const started = await startChallenge({
       progressMax: ritual.progress, pressureMax: ritual.pressure, ritual: true, who,
-      note: `${ritual.name} \u2014 ${this.document.name}`
+      note: `${ritual.name} \u2014 ${this.document.name}`,
+      check: { approaches: [ritual.approach] }
     });
-    if (!started) return ui.notifications.warn("A challenge needs an active scene.");
-    await setCall({ approaches: [ritual.approach], who });
+    if (!started) {
+      const message = game.scenes?.active ? "CARDRPG.Board.AlreadyRunning" : "CARDRPG.Check.NoScene";
+      return ui.notifications.warn(game.i18n.localize(message));
+    }
     const approach = game.i18n.localize(CARDRPG.approaches[ritual.approach]?.label
       ?? ritual.approach);
     await ChatMessage.create({
@@ -1325,6 +1362,7 @@ export class CardConfigSheet extends HandlebarsApplicationMixin(
       // Reach is not range (items.mjs): a polearm is long, not ranged, and the face has to say which.
       if (s.reach) bits.push(`reach ${s.reach}${s.reachMin > 1 ? ` from ${s.reachMin}` : ""}`);
       if (s.area) bits.push(`${s.areaKind || "blast"} ${s.area}`);
+      if (s.requiresTarget?.length) bits.push(targetRequirementText(s));
       if (s.text) bits.push(s.text);
       return { icon, num, text: bits.join(", ") };
     };
@@ -1352,7 +1390,23 @@ export class CardConfigSheet extends HandlebarsApplicationMixin(
 /*  Registration                                */
 /* -------------------------------------------- */
 
+function refreshEquipmentSheets() {
+  for (const app of foundry.applications.instances.values()) {
+    const gear = app instanceof CharacterSheet && app.tab === "gear";
+    const item = app instanceof SlateSheet && app.document.type === "item"
+      && app.document.parent?.type === "character";
+    if (app.rendered && (gear || item)) app.render();
+  }
+}
+
 export function registerSheets() {
+  Hooks.on("updateCombat", (_combat, changes) => {
+    if (Object.hasOwn(changes, "active") || changes.round === 1 || changes.round === 0) {
+      refreshEquipmentSheets();
+    }
+  });
+  Hooks.on("deleteCombat", refreshEquipmentSheets);
+
   DocumentSheetConfig.registerSheet(Actor, "cardrpg", CharacterSheet, {
     types: ["character"], makeDefault: true, label: "CARDRPG.Sheet.Character"
   });

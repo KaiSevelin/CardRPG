@@ -99,9 +99,10 @@ Every card also carries an **edge**: a line of prose that happens when the card 
 - **Your skill deck can be clogged too.** Mind **Taint** and **Doubt** both live here
   ([core-rules.md](core-rules.md) §8), and this is the expensive deck to put them in: a played card
   comes back on a rest rather than on a shuffle, so an intruder here is paid for across a session
-  rather than within a fight. One Doubt takes a quarter of a hand and moves the chance you hold
-  nothing for the approach that was called from **33.5%** to **45.1%** — measured by enumerating
-  every hand this deck can produce, `sim/skill_hand.py`.
+  rather than within a fight. In a fresh four-card hand from the fifteen-card base deck, the
+  chance of holding nothing for the called approach averages **33.5%**. Shuffling in one Doubt
+  raises it to **36.4%**. If the hand contains that Doubt, the rate is **45.1%**. These figures
+  come from enumerating the possible hands in `sim/skill_hand.py`.
 - Inside a challenge you can't rest, but you can **Catch Breath** (section 3).
 
 ---
@@ -240,9 +241,8 @@ reward at the table. Worth knowing before pricing anything that gives +1.
 > **15** points of success chance rather than 21: the scaling of §8 is worth a little less than it
 > was the day it was written, which is the trade this change is.
 >
-> **A saving throw is a check in all but name and swings with it**, through the same two constants.
-> The four results live in two places in the engine &mdash; a check's and a save's &mdash; which is older than
-> this change and is why they are constants rather than literals.
+> **Saving throws use the same doubled fate swing and four results as skill checks.** The base
+> number for a save is the relevant passive score.
 
 > **[FOUND IN CODE 2026-11-02] The odds above are exactly right, and two things about them are
 > worth stating that the table does not.**
@@ -365,6 +365,176 @@ Only equipped or easily reached items count. Pulling something from deep in your
 > the fourth time this project has met the same shape: a rule stated in one direction, checked in
 > that direction, and false in the other.
 
+### Features on a check  **[BUILT 2026-12-05]**
+
+Step 3's **feature** bonus is the one term in a check that is about the character rather than about
+the obstacle or the equipment. Ten features add to one, and each belongs to a **bonus group**
+(core-rules §5), because a check obeys the same cap an attack does: **at most one bonus from each
+group**.
+
+| Approach | Your flesh (1) | Your practice (2) | How the world sees you (6) |
+|---|---|---|---|
+| **Might** | *Heavy Bones* | *Hard Hands* | — |
+| **Agility** | *Loose Joints* | *Light Step* | — |
+| **Shadow** | *Small Hands* | *Quiet Worker* | — |
+| **Wits** | *Sharp Ears* | *Quick Eye* | — |
+| **Lore** | — | *Well Read* | — |
+| **Presence** | — | *Well Spoken* | *Good Name* |
+
+Each is **+1**, and the columns **stack**: a character with *Hard Hands* and *Heavy Bones* shoulders
+a door at +2, because muscle and practice are different kinds of help. Two features in the *same*
+column never stack, and a **tool** (group 3) adds beside any of them — so the deepest a check can go
+is **three rungs**, one per group.
+
+**Every approach but Lore carries two kinds of help, and Lore's missing one has a reason.** Might,
+Agility, Shadow and Wits pair flesh with practice; Presence pairs practice with station. Lore has no
+flesh half and never will, for the reason below.
+
+> **A widening, not a second point.**  **[RULED 2026-12-05]**
+>
+> A bonus in a group you already fill is worth **nothing** — the engine keeps the best one and shows
+> the player the other as *blocked* — while a bonus in a group you do not fill always lands. So the
+> way to make a character better at something is **another kind of help**, not a bigger number:
+> *Hard Hands II* would be one point in a slot that was already full.
+>
+> It also leaves *Strong* alone, which matters: *Strong* is a **blow** (+1 damage on a Strike with a
+> Heavy item) and *Heavy Bones* is a **check**, and a feature carries one bonus apiece, so the two
+> halves of being strong are two slates by construction. They can never block each other, because
+> no roll in the game reads both.
+
+> **[RULED 2026-12-05] *Good Name* is **station**, and that is where the sixth group gets its first
+> feature.**
+>
+> It read *+1 on Presence checks* under **training**, and its own text is *people have heard of you,
+> and most of it was good* — which is core-rules §5's *how the world sees you*, not *your practice*.
+> So it moved **while the move was still free**: nothing else bonuses Presence today, the group is a
+> cap on nothing, and no number anywhere changes. The day somebody writes a practised tongue the two
+> will stack, where under the old grouping one of them would have been blocked for no reason a
+> player could read.
+>
+> **[BUILT 2026-12-06] And the practice column is filled: *Well Spoken*, +1 on Presence checks.**
+>
+> This paragraph used to say the column was empty *on purpose, and the reason is doors rather than
+> taste* — that the twelve backgrounds grant one feature each and are full, that the only
+> alternative was a node on the Duellist or Spiritualism run, and that it would cost a re-pin of
+> [leveling.md](leveling.md) §5b's curve. All three were wrong.
+>
+> **Five of the six practised features have two doors**, a background *and* a level-7 node, and the
+> node's shape is a `knowHow` beside the feature: *Shadowing* and Quiet Worker, *Tumbling* and
+> Light Step, *Stablework* and Quick Eye, *The Watch* and Seen Worse. Presence already had both of
+> its doors for *Good Name* — Vintner, and *Alley Work*, **a crowd that is about to turn**. Nothing
+> rations features by Way; that rule is about masteries and expertises. And §5b's invariant is the
+> mean reward at levels **8 to 11**, while every one of those precedents sits at level **7**, so
+> the curve never came into it.
+>
+> **What decided it was the asymmetry.** A check takes one bonus per group, so four approaches
+> carry +2 of feature help and two carried +1. Lore is short for a reason anybody can read. Presence
+> was short for none. And *how the world sees you* is not an argument against practice — it is the
+> argument for the **station** group, which already holds *Good Name*; refusing a trained mouth on
+> top of it double-counts the same idea, in the one approach whose trained half is the most ordinary
+> training there is. Oratory is taught, in rooms, by other people.
+>
+> **Its door is *The Drums*** (faith, level 7, *working a crowd into a state*, opening the
+> Flagellant) — the thinnest rung at that level and already on the subject. The Duellist's
+> *Politician* is the more obvious trained speaker and was passed over because that run already
+> hands over *Light Step*, and two of the six on one branch is a concentration nobody asked for.
+
+**Lore is the only approach with no body half, and that is the one clean no on the list.** Nothing in
+anybody's flesh has ever taught them what is written down; an approach whose content is *knowledge,
+arcana, religion, history* is practice the whole way through.
+
+> **[REOPENED 2026-12-05] Shadow has one after all, and *dexterity* is what showed it.**
+>
+> The refusal used to read: *Shadow's content is craft — deception, disguise, pickpocketing,
+> lockpicking — and the half of going unseen that is not practice is already in your hands and on
+> your feet, which is what the tool group is for.* That is a good argument about **stealth** and a
+> bad one about **fingers**. §1 prints *pickpocketing* and *lockpicking* under Shadow, which is
+> dexterity in every other game's vocabulary, and steady hands you were born with are flesh as
+> plainly as heavy bones are. *Small Hands* is the body half of the fine motor work; the refusal
+> still stands for the half it was actually about.
+
+> **[RULED 2026-12-05] Whose hand is it — Agility's or Shadow's?**
+>
+> §1 prints **quick hands** under Agility and **pickpocketing, lockpicking** under Shadow, and those
+> are the same hand doing jobs one list apart. The line is **what the hand is for**, not how fine the
+> work is:
+>
+> - **Agility** is a hand that has to be **fast**: catching a dropped lamp, grabbing a ledge, a
+>   rein, a thrown rope. Speed under pressure, and nobody minds being seen.
+> - **Shadow** is a hand that has to be **unnoticed**: a lock, a pocket, a seal lifted and replaced.
+>   Patience and not speed, and being seen is the failure.
+>
+> So *quick hands* keeps its place and means what it says. A lock under a guard's eye is **Shadow**
+> — the difficulty is the guard, not the lock.
+
+### A feature is help when you try; a mastery is what you are
+
+A feature bonus reaches a **check**. *Heavy Bones* helps a Might check you make to push a giant.
+Your passive Might supplies the save when the giant shoves you. [Passive scores](#passive-scores-for-every-approach)
+
+That is the division rather than an oversight, and it falls straight out of what a saving throw
+already is:
+
+> A check is something you **chose** to attempt. A saving throw is something that **happened to
+> you**.
+
+So the two halves of what a traditional stat does are two different rewards here. **A feature is the
+*trying* half** — spice, rung 3, one bonus per group. **Mastery adds directly to your passive** —
+narrow, rung 1. Improving the card that supplies your passive can raise it too.
+
+> **[RULED 2026-12-05] Every approach has a mastery now, because two of them had a save nothing
+> could improve.**
+>
+> A mastery used to exist for four approaches of six — each Way went deep on one of its two and
+> shallow on the other — and that was written up as scarcity: *the deeper step is scarcer.* The trap
+> deck ended the argument three weeks later. Every trap in the game is resisted with **Agility or
+> Shadow**, a mastery raises the passive a save uses, and **Agility had no mastery**: a character
+> could level eleven times and not get better at not stepping on things. Wits was the same.
+>
+> So a Way may now go deep on **each approach it already has an expertise in** — Strength takes
+> might and **agility**, Shade shadow and **wits**, Mind and Faith one each because theirs are lore
+> and presence and they share them. *Nobody scales an approach that is not their Way's* is the half
+> of the old rule that mattered and it is untouched.
+
+### What else can touch a save  **[2026-12-05]**
+
+A save uses your **passive**, the **effect's difficulty**, and **fate**. Condition saves can draw
+with advantage or disadvantage from conditions that affect the named approach. **Traps use a
+normal fate draw** and compare it with the better of your Agility and Shadow passives. Feature and
+tool bonuses, training, know-how, pushes, Help, and advantage or disadvantage from a skill-check
+call or claim apply to checks. A save has no step for choosing those modifiers.
+
+| | Reaches a save today | The shape it should take |
+|---|---|---|
+| **Circumstance** | Condition saves can draw with advantage or disadvantage from an applicable condition | Two sources of advantage still give one. Advantage and disadvantage cancel. |
+| **An item** | no | **Advantage on a named save**, not a number, and only while **worn**. A tool bonus is wrong by construction: a tool applies when you *say* it does, and nobody gets to say anything |
+| **A spell** | A spell can leave a **condition** that affects a later condition save | A ward may also intervene after a failed save under its own rules. |
+| **A reaction** | **yes, as of 2026-12-05** — a **Brace** turns a failed save into a Partial | Built as a Brace rather than a new card: the Brace rule already promised *no card in your hand is dead*, and against a save it was not keeping that promise. The answer is a **card you chose to spend** rather than a bigger number |
+
+> **[BUILT 2026-12-05] A reaction can answer a save now, and it is a Brace.** A failed **check** had
+> raised an event since Spiritualism's pact was written and a failed **save** raised nothing, so the
+> one roll a player never chose to make was the only one they could not spend anything on. A
+> **Brace** turns it into a Partial, which is the conversion the failed check already used, and the
+> price is what every reaction costs: the card and the stamina. [core-rules.md](core-rules.md) §3
+> has the rule.
+>
+> **What decides is the policy that already existed** — *a reaction fires when it stops a Wound or
+> stops you being dropped* — so no new threshold was invented. Which is also the limit: it covers a
+> save against **damage** and not one against a **condition**, because both halves of that doctrine
+> are about Health and what makes a condition worth a card is a number nobody has argued for yet.
+
+**The body column is handed out by where you were born**, which is the one part of character
+creation that is about you before you decided anything. Three **origins** grant one each — **The
+Iron** gives *Heavy Bones*, **The Amber** gives *Loose Joints*, **Solemn** gives *Sharp Ears* — and
+the other twelve places grant none, by the same argument the three languages on that list already
+make: most places do not shape the people who grow up in them, and the three that do are named as
+such in the world file.
+
+An occupation teaches and a place is in your bones, so the practice column stays where it was: four
+of its six are granted by an occupation and the other two by a node in a Way. None of this touches
+the reward curve in [leveling.md](leveling.md) §5b, because an origin is free and the curve is
+measured over levels.
+
 ### Push and help
 
 - **Push:** play a second card of the **same approach** from your hand to add its value. This costs you more cards and lets a specialist reach Hard and Heroic checks.
@@ -471,35 +641,24 @@ When the whole party has to get past the same obstacle: crossing a chasm, sneaki
 
 **The old rule was one check for everybody**, with the others helping or dragging it down. That reads well and plays badly: it hands one player the whole scene, and a group of five has four people watching. It also made the consequence collective, so the character who was good at it paid for the character who was not.
 
-- **Anyone whose passive in that approach meets the difficulty is through.** No card, no draw. A passive is the best card of that approach in your whole deck plus 2, so this is the party's competence being allowed to matter.
+- **Anyone whose passive in that approach meets the difficulty is through.** No card, no draw.
 - **Everyone else makes a normal check.** The ones already through may help, by the normal rules.
 - **Consequences are personal.** Your Partial costs you something; your Fail is your twist. The character who got over the wall cleanly does not pay for the one who did not.
 - **At most two twists, however many came up short.** The worst single result draws its own, and everybody else shares one. See section 4.
 - **When the group splits up** on purpose, two over the wall and two through the cellar, that is two checks, and usually a challenge rather than a single check.
 
-Because passives cap at 5, the gate opens wide at Easy 3, narrows at Normal 5, and closes entirely at Hard 7 and above: a genuinely hard obstacle is one everybody has to answer for themselves.
+A value 3 card gives a passive of 5 before Mastery. Set the difficulty against the actual scores to
+see who gets through. A character with that card and one Mastery in the approach passes a difficulty 6.
 
 ### Passive senses
 
 Some things you notice without trying: an ambush waiting in the trees, a lie in a friendly sentence, a tripwire across a corridor. These never cost a card.
 
-> **Passive score = the highest 👁 Wits value in your skill deck + 2.**
+Use the party's highest passive Wits when the whole group could notice the same thing. Compare
+that score with the difficulty. A passive Wits of 5 notices anything Normal or easier.
 
-- Count the **whole deck**, not your hand: your draw pile, your discard pile, Spent cards, all of it. The score doesn't change as you play through the day.
-- **No card is played and no fate is drawn.** The GM compares the score to the difficulty of noticing and tells you what you see. A score of 5 notices anything Normal or easier, always.
-- **Features, Know-how and tools apply** if they fit the situation — a Hunter's *Trail sense*, a lantern in a dark room. Conditions and injuries apply too (a lost eye gives −2 against anything you'd have to see).
-- **Advantage and disadvantage don't apply**, since nothing is drawn. A circumstance that would grant advantage instead gives **+1**; disadvantage gives **−1**.
-- **The highest Wits card in the party** is the one that matters for the group: the party notices what its most observant member notices.
-
-This makes passive senses a **deck-building** question. A character who carries one strong Wits card is permanently alert even if their hands are full of something else, and nobody has to burn a card to walk down a corridor carefully. If you want to notice something *better* than your passive score, that's a normal check: look, search, and play a card for it.
-
-| Highest Wits in deck | Passive score | Notices reliably |
-|---|---|---|
-| 1 | 3 | Easy: the obvious trap, the nervous liar |
-| 2 | 4 | – |
-| 3 | 5 | Normal: a waiting ambush, a concealed door |
-| 4 | 6 | – |
-| 5 | 7 | Hard: a professional tail, a hidden assassin |
+**No card is played and no fate is drawn.** The GM tells you what you notice. If you have to look
+or search for something your passive would miss, make a Wits check.
 
 ### Passive scores, for every approach
 
@@ -522,15 +681,19 @@ This makes passive senses a **deck-building** question. A character who carries 
 > hand still falls short and asking is cruel. It is the comparison the check itself makes, printed
 > where the decision is taken.
 >
-> **It is not a secret-roll panel, and will not become one.** A passive score is *static* by design
-> &mdash; it counts the best card of that approach in the whole deck, discard included, and never moves
-> during play &mdash; which is exactly what makes it safe to read in the open. A GM who wants
-> uncertainty calls for a check.
+> The panel shows the same passive score as cards move between the draw pile, hand, and discard.
+> A GM who wants uncertainty calls for a check.
 
 The passive-sense rule is not really about Wits. It is the game's way of turning **a deck into a
 number**, and it works for any approach:
 
-> **Passive score = the highest value of that approach in your whole deck + 2.**
+> **Character passive = best matching skill card in your whole deck + 2 + Mastery in that approach.**
+
+Count the draw pile, hand, discard, and Spent cards. A wild card matches any approach. If no card
+matches, use 0 for the card value. Add 1 for each Mastery in the approach. Feature and tool
+bonuses, training, know-how, conditions, injuries, and advantage or disadvantage do not change
+the passive calculation. An NPC uses its listed resistance for that approach, or its base
+passive if no approach-specific value is listed. Add the NPC's elite modifier when it has one.
 
 | | |
 |---|---|
@@ -546,17 +709,14 @@ character with one Might 3 is strong whenever strength is not the point; a chara
 is reliably strong *when they try* and unremarkable the rest of the time. Two characters with the same
 passive score can be very different in a challenge, which a stat line cannot express.
 
-A character with no cards of an approach has a passive score of **2** in it. Low, but never nothing.
-
-Note what this makes **pruning**: cutting your only Might 3 lowers your passive Might for good. A prune
-is already a real decision (§8); this gives it a second edge.
+Removing your only Might 3 lowers your passive Might if your other matching cards are weaker.
 
 ### Saving throws
 
 A check is something you **chose** to attempt. A saving throw is something that **happened to you** —
 the trap fires, the spell lands, the floor gives way — and the difference is the whole of the rule:
 
-> **A saving throw is your passive score plus a fate card, against the difficulty.**
+> **A saving throw is your passive score plus twice the value of the fate card, against the difficulty.**
 > It costs no skill card, because you did not choose to make it.
 
 That is deliberate. Charging a card for something imposed on you is what makes saving throws feel
@@ -573,13 +733,13 @@ Everything else is the machinery already in this section:
 | Who starts it | nobody | the world | you |
 | Number from | passive score | **passive score** | the card you play |
 | Fate drawn | no | **yes** | yes |
-| Costs a card | no | **no** | yes |
+| Costs a skill card | no | **no** | yes |
 | Difficulty | the difficulty table | the difficulty table | the difficulty table |
 | Results | pass / fail | **the results table** | the results table |
 
-And the results table gives saving throws something trad rules have to bolt on: **Partial** — one or two
-below — already means *you do it, but it costs*. "Save for half" is native here, and it arrived without
-anyone designing it.
+On a **Critical** or **Success** you resist the effect. A **Partial**, 1–4 below the difficulty,
+means the effect is reduced as its rules describe. A **Fail** takes the full effect. A Miss is
+always a Fail, and a Critical card always resists.
 
 ### What this game does instead of a saving throw
 
@@ -784,24 +944,32 @@ Activities between adventures (crafting, research, training, earning money, buil
 | Earning money | Any that fits the job | Job-specific |
 | Building contacts | Presence, Shadow | Fine clothes, coin |
 | Training | The approach being trained | A teacher |
-| **Rituals** | **Lore, or Presence for a Quieting** | **A recipe, and what it asks for** |
+| **Recipe rituals** | The recipe's approach, usually Lore or Presence | The recipe and its required materials |
 
-> **The four rituals are downtime challenges, and that was the world document's decision rather
-> than a choice made here.**  **[BUILT 2026-11-08]** **Ritual Magic**'s price in
-> [specializations.md](specializations.md) is *"Time, and a recipe that can go wrong"* — which is
-> this section's two tracks in the two words it took to say it. *Time* is **Progress**, one check
-> per unit of it; *a recipe that can go wrong* is **Pressure**, and pressure filling is the recipe
-> going wrong rather than a dead end.
->
-> They lift **permanent injuries** ([core-rules.md](core-rules.md) §8): Regrowth 6, Quieting 6,
-> Unbinding 8, Cleansing 4. **Cleansing's numbers are not new** — core-rules has published it as
-> *a downtime challenge (Lore, Progress 4)* since Taint was written, which is the first thing this
-> system was ever asked to run and the reason it could be specified before it existed.
+For an ordinary item, agree on what you are making, which tools or workshop you need,
+and what a check costs in time. **Half the item's listed price** is a rule of thumb for
+materials. Adjust it for local shortages, salvaged materials or work the party must commission.
+Make one check for a small job with meaningful stakes. Use a downtime Challenge if the work
+takes several steps, with Pressure representing the deadline, waste or another named cost.
+Resolve magical items through the way they are found or awarded.
+
+### Spellbook rituals and recipe rituals
+
+**Spellbook rituals** are cast from the book outside combat. Foundry resolves the spell's effect
+when you cast it and posts how many nights of work to account for. Each long rest counts down one
+night toward the next use. The spellbook lists these spells outside the preparation budget.
+[Spells and preparation](core-rules.md#spells-and-preparation)
+
+**Recipe rituals** are downtime Challenges anyone literate can undertake with the recipe. In
+Foundry, **Begin the ritual** opens the recipe's approach, Progress, and Pressure on the Table Board.
+Each check takes a unit of time set by the GM. When Progress fills, the GM applies the recipe's
+result to the chosen subject. Pressure filling first tells the GM the working has gone wrong.
+[Recipe Challenges](core-rules.md#recipe-challenges)
 
 ### The ritual twist deck  **[BUILT 2026-11-08]**
 
-A Partial or a Fail in a **ritual** draws from the ritual twist deck, not the twist deck. Eight
-kinds, 24 cards, and the GM's, as the twist deck is.
+When a Partial or Fail in a **recipe ritual** calls for a twist, the GM uses the ritual twist deck.
+It contains 24 cards across eight kinds.
 
 | Card | Copies | What it costs |
 |---|---|---|
@@ -858,12 +1026,20 @@ have a ward; four do not.
 
 ## 7. Travel
 
-Travel isn't a skill system of its own. It's a frame for **encounters**:
+The GM can plan encounters or draw from an **encounter deck** for a leg of travel. Mix combat,
+challenges, discoveries, social meetings and quiet stretches. Use checks for uncertain weather,
+navigation or supplies when they matter. Travel rests follow the usual rules for finding a safe place.
 
-- The GM builds an **encounter deck for each region**. It mixes combat encounters, challenges, discoveries, social meetings and quiet days.
-- Draw one card per travel leg (a day, or a stretch of road). The GM can always replace a draw with a planned encounter.
-- Getting lost, weather and supplies are normal checks or short challenges when they come up.
-- Resting during travel follows the normal rest rules. A camp in the wild may not be a safe place.
+Tell the party what they know about the route, roughly how long it takes, where they can rest
+or resupply, and what the alternatives cost. Play out the crossings, wrong turns, meetings and
+other decisions that could change the journey. For a long journey, group quiet days into a
+leg between meaningful stops and account for time and expenses once for that stretch. A journey
+by road, underground, or by ship uses the same procedure.
+
+For a retreat, decide whether the route is clear and whether anyone gives chase. When the
+outcome is uncertain, make a fitting skill check or use a short Challenge if the pursuit
+has several stages. Set a consequence that fits, such as leaving supplies behind, becoming
+separated, or reaching a worse position.
 
 ---
 
@@ -956,8 +1132,8 @@ You may also **prune** **1** card as part of leveling.
 
 | | What it does | Where it bites |
 |---|---|---|
-| **Expertise (approach)** | Raise one skill card of that approach by **1**, to the cap of **3** | an active check |
-| **Mastery (approach)** | Your **passive score** for that approach is **1** higher | what you notice without drawing |
+| **Expertise (approach)** | Raise one skill card of that approach by **1**, to the cap of **3** | checks using that card, and your passive if it raises your best matching value |
+| **Mastery (approach)** | Your **passive score** for that approach is **1** higher | passive comparisons and saves that use that approach |
 
 **Expertise is the upgrade this section already described** &mdash; *replace a card with one of the same
 approach and value +1* &mdash; done in place, so the card keeps its name and its edge. It is the same card
@@ -966,15 +1142,9 @@ way a prune does: only they know which of their Lore cards they actually play. A
 is not offered, and a wild is left out altogether, because an Inspiration is *any approach, value 1*
 and the whole point of it is that it is never the wrong card and never a good one.
 
-**Mastery is the half that answers what levelling never moved.** Every other reward on a graph
-affects a check you choose to make; a passive is what happens when nobody makes one, and until this
-existed nothing in a whole career changed it. It is a number rather than a question, read off the
-owned nodes each time a passive is computed.
-
-**Two expertises and one mastery per Way**, in the approaches each Way is thick in, and a mastery
-always sits deeper than its Way's expertise &mdash; which no node states: the graph enforces it by where
-they are. Nothing was added to the graph for any of it; all twelve ride on nodes that were already
-there and already named that kind of work.
+**Mastery raises the passive directly**, without changing any skill card. Each Way grants these
+benefits through nodes for the approaches it teaches. Some nodes grant both Expertise and Mastery
+in the same approach.
 
 **And six features now carry a skill bonus**, one per approach at **+1**, grouped so two of an
 approach cannot stack. The schema has held `bonus.approach` since tools were built and no feature
@@ -1009,9 +1179,9 @@ The procedures are done. These are decided:
 
 | Was open | Decision |
 |---|---|
-| Passive senses | Highest 👁 Wits value in your deck **+2**, no card and no fate draw (section 2). |
+| Passive senses | Best matching Wits card in the whole deck **+2 + Mastery**, with no card spent and no fate draw (section 2). |
 | Opposed checks | Flat resistance number; only the player draws (section 2). |
-| Group checks | One checker, helpers stack to +3, consequences hit everyone (section 2). |
+| Group checks | Each character whose passive falls short makes a check. Consequences are personal (section 2). |
 | Twist deck size | 30 cards, 8 types with weighted counts (section 4). |
 
 ### Blocked on the world

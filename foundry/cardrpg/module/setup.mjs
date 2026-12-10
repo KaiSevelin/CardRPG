@@ -7,11 +7,13 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { contentDocument, contentEntry, contentEntryFor } from "./catalogue.mjs";
+export { slateData } from "./catalogue.mjs";
 /* The one shape a skill card takes, shared with anything that grants one rather than spelled here. */
 import {
   actionCardData, skillCardData, twistCardData, critCardData, trapCardData, npcCardData,
   backOf, artIn,
-  artOf, fateArt, own
+  artOf, fateArt
 } from "./decks.mjs";
 /* A deck is the subset of the pool a creature's capabilities earn, and a variant is a delta from
  * its base. Both are arithmetic, and both live where the validator can ask them. */
@@ -213,44 +215,10 @@ function expand(defs, build) {
   return out;
 }
 
-/**
- * Slate data from a content entry, filling in what the schema expects.
- *
- * **Copied, for the same reason every card builder is.**  [FIXED 2026-11-13] `...rest` forwards
- * content's own arrays -- an item's `tags`, a feature's `grants`, a spell's `steps` -- and Foundry
- * fills a schema's defaults in on the object it is handed, so creating the slates edited the
- * catalogue they were made from. The NPC decks are where that was caught, because they are the
- * only documents whose data is recorded and compared; nothing was comparing a slate, which makes
- * this the same bug with no symptom rather than a different one. See `own` in decks/carddata.mjs.
- */
-export function slateData(entry, type) {
-  const { name, group, active, grants, bonus, text, copies, art, ...rest } = entry;
-  return own({
-    name,
-    type,
-    /*
-     * **An Item's own `img`, which is where the brief said this would go.** `art` used to fall
-     * into `...rest` and land in `system.art`, so every item, feature, piece of NPC gear and
-     * natural weapon in the catalogue -- a hundred and seventy of the four hundred and twenty
-     * pieces -- had a path in content that no document ever wore. The levelling graph read it
-     * straight from content and showed it on a node, which is what made the gap invisible.
-     */
-    /*
-     * **And the whole entry is handed over, not just its `art`.** `artIn({ art })` was enough
-     * while the field was the only answer; now the path is derived from the list a piece is on,
-     * and a freshly-made `{ art }` is on no list. `art` is still destructured out above so it
-     * cannot land in `system.art` again, and `artIn` still prefers it when it is set.
-     */
-    ...(artIn(entry) ? { img: artIn(entry) } : {}),
-    system: {
-      ...rest,
-      ...(group ? { group } : {}),
-      ...(active ? { active } : {}),
-      ...(grants ? { grants } : {}),
-      ...(bonus ? { bonus } : {}),
-      ...(text !== undefined ? { text } : {})
-    }
-  });
+function starterSlate(entry, tag) {
+  const data = contentDocument(entry, {}, { identify: true });
+  data.flags.cardrpg[FLAG] = tag;
+  return data;
 }
 
 /* -------------------------------------------- */
@@ -413,33 +381,26 @@ export async function createStarterContent() {
   note("goblin decks ready");
 
   /* --- slates, created as world Items so they can be dragged onto actors --- */
-  const slateDefs = [
-    ...ITEMS.map(i => ({ ...slateData(i, "item"), tag: `item.${i.name}` })),
-    ...NPC_GEAR.map(i => ({ ...slateData(i, "item"), tag: `item.${i.name}` })),
-    ...FEATURES.map(f => ({ ...slateData(f, "feature"), tag: `feature.${f.name}` })),
-    // Spells are slates too, and these four are the combo mechanic in playable form.
-    ...FORMULAS.map(f => ({ ...slateData(f, "spell"), tag: `spell.${f.name}` })),
-    ...SHADOW_FORMULAS.map(f => ({ ...slateData(f, "spell"), tag: `spell.${f.name}` })),
-    /* What a creature with no hands fights with. An item, because core-rules 9 already settles it:
-     * NPCs take their Strike off an item, which is the one knob that sets how dangerous they are. */
-    ...NATURAL_WEAPONS.map(w => ({ ...slateData(w, "item"), tag: `item.${w.name}` }))
-  ];
+  const slateDefs = [...ITEMS, ...NPC_GEAR, ...FEATURES, ...FORMULAS, ...SHADOW_FORMULAS,
+    ...NATURAL_WEAPONS].map(definition => {
+    const entry = contentEntryFor(definition);
+    return starterSlate(entry, `${entry.kind}.${definition.name}`);
+  });
 
-  const slates = {};
+  const slates = new Map();
   const toCreate = [];
   for (const def of slateDefs) {
-    const existing = findExisting(game.items, def.tag);
+    const existing = findExisting(game.items, def.flags.cardrpg[FLAG]);
     if (existing) {
-      slates[def.name] = existing;
+      slates.set(`${def.type}:${def.name}`, existing);
       made.reused++;
       continue;
     }
-    const { tag, ...data } = def;
-    toCreate.push({ ...data, ...stamp(tag) });
+    toCreate.push(def);
   }
   if (toCreate.length) {
     for (const doc of await Item.createDocuments(toCreate)) {
-      slates[doc.name] = doc;
+      slates.set(`${doc.type}:${doc.name}`, doc);
       made.slates++;
     }
   }
@@ -460,12 +421,15 @@ export async function createStarterContent() {
 
     const embedded = [];
     for (const name of def.equipped ?? []) {
-      const source = slates[name];
+      const source = slates.get(`item:${name}`);
       if (!source) continue;
       embedded.push({ ...source.toObject(), system: { ...source.system.toObject(), equipped: true } });
     }
-    for (const name of [...(def.pack ?? []), ...(def.features ?? [])]) {
-      if (slates[name]) embedded.push(slates[name].toObject());
+    for (const [type, names] of [["item", def.pack], ["feature", def.features]]) {
+      for (const name of names ?? []) {
+        const source = slates.get(`${type}:${name}`);
+        if (source) embedded.push(source.toObject());
+      }
     }
 
     /*
@@ -872,12 +836,13 @@ export async function buildMonster(name) {
      * silently receive nothing, since the miss here is a `continue`. No name collides between
      * the three lists, and the suite pins that it stays that way.
      */
-    const def = [...NPC_GEAR, ...NATURAL_WEAPONS, ...ITEMS].find(g => g.name === gearName);
-    if (!def) continue;
+    const entry = contentEntry("item", gearName, { source: "npcGear" })
+      ?? contentEntry("item", gearName, { source: "naturalWeapon" })
+      ?? contentEntry("item", gearName, { source: "gear" });
+    if (!entry) continue;
     const found = findExisting(game.items, `item.${gearName}`);
     if (found) { slates[gearName] = found; continue; }
-    const { tag, ...data } = { ...slateData(def, "item"), tag: `item.${gearName}` };
-    const [made] = await Item.createDocuments([{ ...data, flags: { cardrpg: { [FLAG]: tag } } }]);
+    const [made] = await Item.createDocuments([starterSlate(entry, `item.${gearName}`)]);
     slates[gearName] = made;
   }
 

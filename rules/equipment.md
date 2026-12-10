@@ -439,16 +439,15 @@ Tools work like weapons: the card says what you try, the tool says how well. **U
      core-rules 8 names: Critical 2 points back, Success 1, Partial a wasted night. Blunt, the
      weapon twin of Corrode, is cleared by the same routines. -->
 | **Hunting Traps** | Pack | 4 | 15 g | Tool | 👁 Wits +2 (tracking and trapping animals) |
-| **Lantern** | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 in the dark — and the squares it lights are **not shadowed** |
+| **Lantern** | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 in the dark. Bright light to 2 squares and dim light to 4. |
 | **The Kit** | Pack | 3 | — | Tool | 🌑 Shadow +2, and every **Hard** physical obstacle counts as Normal |
 | **Holy Symbol** | 1 hand | 0 | 10 g | Power | 📜 Lore +1 (religion, undead) |
 | **Gaming Set** | Pack | 1 | 5 g | Station | 👑 Presence +2 (soldiers, taverns, gamblers) |
 | **Smith's Hammer** | Pack | 2 | 18 g | Make | 📜 Lore +2 (**metalwork**) |
 
-**The Lantern is now a positional item**, because core-rules §11 defines **shadowed** squares and an
-entire magic school reads them. A lantern is therefore an answer to a Shadow mage, which is a thing a
-5-gold item should not be able to do by accident — so it lights the squares around it and nothing
-further, and *The Borrowed Dark* overrides it.
+**A lit Lantern** clears ordinary **shadowed** ground within its light. Walls block the light,
+and magical darkness such as *The Borrowed Dark* overrides it. In Foundry, equip the Lantern and
+select **Light** or **Douse** in the Items tray. Its light follows your token while it is in hand.
 
 **The Kit is the Burglar's Signature**, printed in way-cards §2.2 as an item and absent from every
 item list until now.
@@ -662,7 +661,7 @@ free, and it is gone whether the shot lands or misses.**
 | **Oil-wrapped Shaft** | 45 g | bow, crossbow | **Burning 1 (2)** |
 | **Net Bolt** | 50 g | crossbow | **Grappled (1)**, resist ✊ Might 5 |
 | **Whistling Shaft** | 55 g | bow | The target is **Compelled (1)** — at you |
-| **Frost-dipped Bolt** | 60 g | crossbow | **Frozen 1 (1)** |
+| **Frost-dipped Bolt** | 60 g | crossbow | **Frozen 1 (1)** on a hit, or **Frozen 2 (1)** if the target is already Frozen |
 | **Grapnel Bolt** | 70 g | crossbow | **You** are pulled to a square adjacent to the target |
 | **Thunder-shot** | 80 g | **firearm only** | The shot is ✸ **Blast 1** on the target's square |
 | **Silvered Head** | 90 g | bow, crossbow | You may target an **Invisible** enemy you have seen this fight |
@@ -1670,8 +1669,8 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   re-running §10 — until then the engine's reaction numbers are unmeasured.
 - **Settled: ⚡ Bodyguard is printed.** It was in the config with the resolver firing it and no
   content printing it, so the rule was implemented against nothing; **Way of Strength's *Interpose*
-  closed it** and is the only card in the game that prints it. It is still untested at a table,
-  which is a different sentence from the one this entry used to make.
+  closed it**. **Take the Blow** is available from the Warrior menu and reduces the transferred
+  damage by 1 when the attacker is Judged. It is still untested at a table.
 
   > **This paragraph was wrong for longer than it should have been, and a check was holding it
   > there.** The validator asserts both halves of a reaction's coverage — that nothing prints a

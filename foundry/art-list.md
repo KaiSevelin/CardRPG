@@ -1,6 +1,6 @@
 # Art list
 
-**873 pieces**, of which **790** are drawn and **83** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**897 pieces**, of which **897** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 862 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 886 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -117,47 +117,48 @@ The other half of a first session, and the half that was on no shelf at all unti
 
 undefined
 
-**10 pieces**. Suggested path: `cardrpg/art/cards/caster-starter/`
+**10 pieces**, 10 wired up. Suggested path: `cardrpg/art/cards/caster-starter/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Back Away** | Move 3 · / Move 2 | `cards/caster-starter/back-away.webp` |
-|   | **Hand and Word** | Cast · / Ready the wand out, or away so both hands are free | `cards/caster-starter/hand-and-word.webp` |
-|   | **Open the Book** | Cast · / Move 1 | `cards/caster-starter/open-the-book.webp` |
-|   | **Step and Word** | Move 2, Cast · / Move 1 | `cards/caster-starter/step-and-word.webp` |
-|   | **The Crooked Word** | range 3 Off Balance (1) · / Ready | `cards/caster-starter/the-crooked-word.webp` |
-|   | **The Long Word** | Cast +2 · / Move 1 | `cards/caster-starter/the-long-word.webp` |
-|   | **The Second Breath** | Heal 2 · / Use | `cards/caster-starter/the-second-breath.webp` |
-|   | **The Sharp Word** | Cast +1 · / Move 1 | `cards/caster-starter/the-sharp-word.webp` |
-|   | **Turn the Blow** | Block 2 · / Move 1 | `cards/caster-starter/turn-the-blow.webp` |
-|   | **Wand Work** | Use · / Ready | `cards/caster-starter/wand-work.webp` |
+| ✓ | **Back Away** | Move 3 · / Move 2 | `cards/caster-starter/back-away.webp` |
+| ✓ | **Hand and Word** | Cast · / Ready the wand out, or away so both hands are free | `cards/caster-starter/hand-and-word.webp` |
+| ✓ | **Open the Book** | Cast · / Move 1 | `cards/caster-starter/open-the-book.webp` |
+| ✓ | **Step and Word** | Move 2, Cast · / Move 1 | `cards/caster-starter/step-and-word.webp` |
+| ✓ | **The Crooked Word** | range 3 Off Balance (1) · / Ready | `cards/caster-starter/the-crooked-word.webp` |
+| ✓ | **The Long Word** | Cast +2 · / Move 1 | `cards/caster-starter/the-long-word.webp` |
+| ✓ | **The Second Breath** | Heal 2 · / Use | `cards/caster-starter/the-second-breath.webp` |
+| ✓ | **The Sharp Word** | Cast +1 · / Move 1 | `cards/caster-starter/the-sharp-word.webp` |
+| ✓ | **Turn the Blow** | Block 2 · / Move 1 | `cards/caster-starter/turn-the-blow.webp` |
+| ✓ | **Wand Work** | Use · / Ready | `cards/caster-starter/wand-work.webp` |
 
 ## The common pool
 
 Six cards every Way draws on, so each one is seen by every character in the game.
 
-**8 pieces**, 6 wired up. Suggested path: `cardrpg/art/cards/common/`
+**9 pieces**, 9 wired up. Suggested path: `cardrpg/art/cards/common/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Blade and Word** | Strike · / Cast -1 · The blade in one hand and the words in the other. The hand that gestures must be empty. | `cards/common/blade-and-word.webp` |
+| ✓ | **Blade and Word** | Strike · / Cast -1 · The blade in one hand and the words in the other. The hand that gestures must be empty. | `cards/common/blade-and-word.webp` |
 | ✓ | **Both Hands** | Ready, Strike · / Ready | `cards/common/both-hands.webp` |
 | ✓ | **Dig In** | Heal 2 · / Move 1 | `cards/common/dig-in.webp` |
+| ✓ | **Follow the Verdict** | Strike · / Move 1 | `cards/common/follow-the-verdict.webp` |
 | ✓ | **Hold the Line** | Defend · / Strike -1 | `cards/common/hold-the-line.webp` |
 | ✓ | **Measure** | Strike +1 ignores Block · / Move 1 | `cards/common/measure.webp` |
 | ✓ | **Off-Hand Blow** | Strike · / Strike -1 | `cards/common/off-hand-blow.webp` |
 | ✓ | **Press** | Strike, Move 1 · / Move 2 | `cards/common/press.webp` |
-|   | **Say the Words** | Cast · / Move 1 · Speech and a free hand, or the item in it. Silenced stops both. | `cards/common/say-the-words.webp` |
+| ✓ | **Say the Words** | Cast · / Move 1 · Speech and a free hand, or the item in it. Silenced stops both. | `cards/common/say-the-words.webp` |
 
 ## NPC intent cards
 
 Face-up on the table during a fight, which makes them the art players stare at longest. **One pool, and every creature in the world draws the subset it has earned** (core-rules 9) — so a picture here is seen behind a goblin, a troll and a dragon, and wants to be the SHAPE of the move rather than a portrait of whoever is making it. *Close In* is a thing closing in.
 
-**45 pieces**, 43 wired up. Suggested path: `cardrpg/art/cards/npc/`
+**45 pieces**, 45 wired up. Suggested path: `cardrpg/art/cards/npc/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Bear It Down** | Grappled (2) · No blow: it simply has you. Resist or be Grappled. | `cards/npc/bear-it-down.webp` |
+| ✓ | **Bear It Down** | Grappled (2) · No blow: it simply has you. Resist or be Grappled. | `cards/npc/bear-it-down.webp` |
 | ✓ | **Bring It Down** | Strike ignores armour · Strike a door, a wall or a held position, ignoring its armour entirely. | `cards/npc/bring-it-down.webp` |
 | ✓ | **Bull Through** | Move, Strike · Move your speed through a figure in the way, pushing it aside, then Strike. | `cards/npc/bull-through.webp` |
 | ✓ | **Call More** | Something arrives at the edge of the scene. The GM says what and how much. | `cards/npc/call-more.webp` |
@@ -170,7 +171,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Fade** | Move, Strike Invisible (1) · Move your speed and become Hidden. You were never standing there. | `cards/npc/fade.webp` |
 | ✓ | **Feed** | Strike, Heal · Strike an adjacent figure and heal what you took out of it. | `cards/npc/feed.webp` |
 | ✓ | **Find the Joint** | Strike ignores 2 armor · Strike where the harness is buckled rather than where it is thickest: ignores 2 armour. | `cards/npc/find-the-joint.webp` |
-|   | **Foul the Air** | No blow. Everything you can reach breathes what you breathe, and resists it or carries it. | `cards/npc/foul-the-air.webp` |
+| ✓ | **Foul the Air** | No blow. Everything you can reach breathes what you breathe, and resists it or carries it. | `cards/npc/foul-the-air.webp` |
 | ✓ | **Give Ground** | Move · Move your speed away from the nearest enemy. A hurt thing that can leave, does. | `cards/npc/give-ground.webp` |
 | ✓ | **Go Under** | Move · Leave the map. Next round you arrive anywhere you could have walked to. | `cards/npc/go-under.webp` |
 | ✓ | **Gorge** | Strike, Shake 1 · Strike, and eat what comes away: shake one condition off yourself. | `cards/npc/gorge.webp` |
@@ -207,7 +208,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 
 The minor-node cards of a built Way.
 
-**20 pieces**, 19 wired up. Suggested path: `cardrpg/art/cards/shade/`
+**24 pieces**, 24 wired up. Suggested path: `cardrpg/art/cards/shade/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -215,48 +216,56 @@ The minor-node cards of a built Way.
 | ✓ | **Between the Plates** | Strike ignores armour vs Marked · / Move 1 | `cards/shade/between-the-plates.webp` |
 | ✓ | **Call the Shot** | Strike · / Marked (1) · Marked on any enemy you can see, at any range. | `cards/shade/call-the-shot.webp` |
 | ✓ | **Count the Odds** | Strike · / Sift 2 · The secondary is seeing only, so you may not reorder them, and you discard nothing. | `cards/shade/count-the-odds.webp` |
+| ✓ | **Covering Shot** | Strike · / Move 1 | `cards/shade/covering-shot.webp` |
 | ✓ | **Cut and Run** | Strike, Move 2 · / Move 1 | `cards/shade/cut-and-run.webp` |
 | ✓ | **Find the Seam** | Strike -1 ignores armour · / Move 1 · Armour does not apply. A point weaker than a plain Strike. | `cards/shade/find-the-seam.webp` |
 | ✓ | **Half-Hilt** | Strike ignores 2 armor · / Move 1 · Ignores 2 armour. Reversed grip, straight into the gap. | `cards/shade/half-hilt.webp` |
-|   | **Inside the Guard** | Move 2 · / Strike -2 ignores Block · Secondary only, after a Strike with the same light blade. Answers no raised shield. | `cards/shade/inside-the-guard.webp` |
+| ✓ | **Inside the Guard** | Move 2 · / Strike -2 ignores Block · Secondary only, after a Strike with the same light blade. Answers no raised shield. | `cards/shade/inside-the-guard.webp` |
 | ✓ | **Light Feet** | Move 3 · / Move 2 · Ignoring difficult ground. | `cards/shade/light-feet.webp` |
 | ✓ | **Mock** | Dazed (1) · / Move 1 | `cards/shade/mock.webp` |
+| ✓ | **Pass the Kit** | Move 2 · / PassItem range 1 | `cards/shade/pass-the-kit.webp` |
 | ✓ | **Pin the Shadow** | Strike Slowed (1) · / Move 1 | `cards/shade/pin-the-shadow.webp` |
 | ✓ | **Round the Shield** | Strike -1 range 3 ignores Block · / Move 1 · A thrown knife that answers neither a raised shield nor cover. Range 3. | `cards/shade/round-the-shield.webp` |
 | ✓ | **Scout Ahead** | Move 3 · / Sift 3 · Seeing only, and one card deeper than most: you looked where you were going. | `cards/shade/scout-ahead.webp` |
 | ✓ | **Second Knife** | Strike range 3 · / Strike -1 | `cards/shade/second-knife.webp` |
 | ✓ | **Sleight** | Use, Strike · / Ready | `cards/shade/sleight.webp` |
+| ✓ | **Slip Past** | Move 2 · / Ready | `cards/shade/slip-past.webp` |
 | ✓ | **Slip the Knot** | Move 2 · / Shake 1 | `cards/shade/slip-the-knot.webp` |
 | ✓ | **Smoke and Go** | Invisible (1), Move 2 · / Use · On yourself. | `cards/shade/smoke-and-go.webp` |
 | ✓ | **Take the Shot** | Strike +1 · / Move 2 | `cards/shade/take-the-shot.webp` |
 | ✓ | **The Held Knife** | Ready · / Move 1 · A weapon you can throw. The first enemy to walk into the ground you are watching takes it, at the blade's own value and no furth... | `cards/shade/the-held-knife.webp` |
 | ✓ | **Vanish** | Invisible (1) · / Move 2 · On yourself. | `cards/shade/vanish.webp` |
+| ✓ | **Watch the Mark** | Ready · / Move 1 | `cards/shade/watch-the-mark.webp` |
 
 ## Way of Strength — pool
 
 The minor-node cards of a built Way.
 
-**19 pieces**, 16 wired up. Suggested path: `cardrpg/art/cards/strength/`
+**23 pieces**, 23 wired up. Suggested path: `cardrpg/art/cards/strength/`
 
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Armoured Advance** | Move 3 · / Move 1 · Your armor counts +1 until your next turn. | `cards/strength/armoured-advance.webp` |
 | ✓ | **Beat the Blade** | Strike Disarmed (1) · / Move 1 | `cards/strength/beat-the-blade.webp` |
 | ✓ | **Call It** | Strike · / Forestall 1 · The secondary names one NPC type. | `cards/strength/call-it.webp` |
-|   | **Follow Through** | Move 1 · / Strike -1 · Secondary only, after a Strike: the same weapon, again. | `cards/strength/follow-through.webp` |
+| ✓ | **Follow Through** | Move 1 · / Strike -1 · Secondary only, after a Strike: the same weapon, again. | `cards/strength/follow-through.webp` |
+| ✓ | **Get Them Clear** | Defend · / Move 1 range 1 | `cards/strength/get-them-clear.webp` |
 | ✓ | **Hammerblow** | Strike · / Move 1 | `cards/strength/hammerblow.webp` |
 | ✓ | **Heave** | Move 2 · / Ready · Carrying any weight without being Slowed. | `cards/strength/heave.webp` |
 | ✓ | **Nothing Held Back** | Strike · Strain your hand but one, and that card must be played this turn. Strike +1 per card strained. | `cards/strength/nothing-held-back.webp` |
-|   | **Off Their Feet** | Strike · / Strike -2 Off Balance (1) · Secondary only, after a Strike: the same weapon again, and they are Off-Balance. | `cards/strength/off-their-feet.webp` |
+| ✓ | **Off Their Feet** | Strike · / Strike -2 Off Balance (1) · Secondary only, after a Strike: the same weapon again, and they are Off-Balance. | `cards/strength/off-their-feet.webp` |
 | ✓ | **On the Rest** | Ready · / Move 1 · A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the b... | `cards/strength/on-the-rest.webp` |
 | ✓ | **Overbear** | Grappled (2) · / Move 1 | `cards/strength/overbear.webp` |
-| ✓ | **Pull Them Down** | Strike · / Strike -1 · The secondary only against a Prone or Grappled target. | `cards/strength/pull-them-down.webp` |
+| ✓ | **Pull Them Down** | Strike · / Strike -1 | `cards/strength/pull-them-down.webp` |
 | ✓ | **Roar** | Compelled (1) · / Move 1 · Every adjacent enemy. | `cards/strength/roar.webp` |
-| ✓ | **Shield Bash** | Strike · / Move 1 · No damage: push 2 and step into the square it left. | `cards/strength/shield-bash.webp` |
+| ✓ | **Shatter** | Strike · / Ready | `cards/strength/shatter.webp` |
+| ✓ | **Shield Bash** | Strike · / Move 1 · No damage. On contact, push 2. Use a separate Move to take the vacated square. | `cards/strength/shield-bash.webp` |
 | ✓ | **Shield Wall** | Defend · / Defend, Block 1 area 1 | `cards/strength/shield-wall.webp` |
 | ✓ | **Shoulder Check** | Strike · / Off Balance (1) · Adjacent. | `cards/strength/shoulder-check.webp` |
+| ✓ | **Steady Your Partner** | Move 2 · / Shake 1 range 1 Dazed | `cards/strength/steady-your-partner.webp` |
 | ✓ | **Sweep the Leg** | Strike Prone (1) · / Move 1 | `cards/strength/sweep-the-leg.webp` |
-|   | **The Whole Arc** | Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Strain 1. | `cards/strength/the-whole-arc.webp` |
+| ✓ | **Take the Blow** | Move 2 · / Ready | `cards/strength/take-the-blow.webp` |
+| ✓ | **The Whole Arc** | Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Strain 1. | `cards/strength/the-whole-arc.webp` |
 | ✓ | **Two-Hand It** | Strike +2 · / Ready | `cards/strength/two-hand-it.webp` |
 | ✓ | **Walk It Off** | Heal 2, Shake 2 · / Move 1 · On yourself. | `cards/strength/walk-it-off.webp` |
 
@@ -264,31 +273,31 @@ The minor-node cards of a built Way.
 
 undefined
 
-**6 pieces**. Suggested path: `cardrpg/art/cards/mind/`
+**6 pieces**, 6 wired up. Suggested path: `cardrpg/art/cards/mind/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Across the Room** | Cast range 6 · / Move 1 · Out to 6, whatever the formula's own reach. It is not shortened, only lengthened. | `cards/mind/across-the-room.webp` |
-|   | **Past the Shield** | Cast -1 ignores Block · / Move 1 · No shield was ever raised against a word. Answers no Block. | `cards/mind/past-the-shield.webp` |
-|   | **Step and Speak** | Move 2, Cast -1 · / Move 1 · Two squares first, and the words from where you end up. | `cards/mind/step-and-speak.webp` |
-|   | **The Last Word** | Cast +3 · / Move 2 · Spent. Everything the formula had, and the card does not come back this fight. | `cards/mind/the-last-word.webp` |
-|   | **The Long Formula** | Cast +2 · / Move 1 · Strain 1. The longer saying of the same formula, and it costs you the next card. | `cards/mind/the-long-formula.webp` |
-|   | **The Prepared Word** | Cast +1 · / Ready · What was decided this morning, said well. | `cards/mind/the-prepared-word.webp` |
+| ✓ | **Across the Room** | Cast range 6 · / Move 1 · Out to 6, whatever the formula's own reach. It is not shortened, only lengthened. | `cards/mind/across-the-room.webp` |
+| ✓ | **Past the Shield** | Cast -1 ignores Block · / Move 1 · No shield was ever raised against a word. Answers no Block. | `cards/mind/past-the-shield.webp` |
+| ✓ | **Step and Speak** | Move 2, Cast -1 · / Move 1 · Two squares first, and the words from where you end up. | `cards/mind/step-and-speak.webp` |
+| ✓ | **The Last Word** | Cast +3 · / Move 2 · Spent. Everything the formula had, and the card does not come back this fight. | `cards/mind/the-last-word.webp` |
+| ✓ | **The Long Formula** | Cast +2 · / Move 1 · Strain 1. The longer saying of the same formula, and it costs you the next card. | `cards/mind/the-long-formula.webp` |
+| ✓ | **The Prepared Word** | Cast +1 · / Ready · What was decided this morning, said well. | `cards/mind/the-prepared-word.webp` |
 
 ## undefined
 
 undefined
 
-**6 pieces**. Suggested path: `cardrpg/art/cards/faith/`
+**6 pieces**, 6 wired up. Suggested path: `cardrpg/art/cards/faith/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Answer the Call** | Cast · / Ready · Somebody is owed, and the Way is what they ask. | `cards/faith/answer-the-call.webp` |
-|   | **Nothing Between** | Cast -1 · / Move 1 · Cover is a fact about the field, not about the god. Answers none of it. | `cards/faith/nothing-between.webp` |
-|   | **The Arm Across** | Cast, Block 1 range 1 · / Move 1 · The Block goes to an adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
-|   | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed for the round. No save: nobody resists being prayed for. | `cards/faith/the-long-prayer.webp` |
-|   | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
-|   | **The Vow Spoken** | Cast +2 · / Heal 2 · Strain 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
+| ✓ | **Answer the Call** | Cast · / Ready · Somebody is owed, and the Way is what they ask. | `cards/faith/answer-the-call.webp` |
+| ✓ | **Nothing Between** | Cast -1 · / Move 1 · Cover is a fact about the field, not about the god. Answers none of it. | `cards/faith/nothing-between.webp` |
+| ✓ | **The Arm Across** | Cast, Block 1 range 1 · / Move 1 · The Block goes to an adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
+| ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed for the round. No save: nobody resists being prayed for. | `cards/faith/the-long-prayer.webp` |
+| ✓ | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
+| ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Strain 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
 
 ## Way cards
 
@@ -399,17 +408,17 @@ Turned face up in front of four people who have been working toward this for a s
 
 **And nothing here says what KIND of trap it was.** A face has to read as true of a snare, a pit and a gap in a stair at once, because one deck serves every trap in the world — so draw the result close in and leave the device out of frame.
 
-**7 pieces**. Suggested path: `cardrpg/art/cards/trap/`
+**7 pieces**, 7 wired up. Suggested path: `cardrpg/art/cards/trap/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **A Strap Gone** | Exposed (1) · Exposed: your armour counts 0 until the end of your next turn. It went through a buckle. | `cards/trap/a-strap-gone.webp` |
-|   | **Caught by the Ankle** | Grappled (2) · Grappled: you are held where you stand and cannot move until you are out of it. | `cards/trap/caught-by-the-ankle.webp` |
-|   | **Clean Through** | The damage is the whole of it, which is all a trap did before this deck. | `cards/trap/clean-through.webp` |
-|   | **Fouled in the Line** | Slowed (1) · Slowed: you walk out of it, but not quickly. | `cards/trap/fouled-in-the-line.webp` |
-|   | **It Keeps the Blade** | Disarmed (1) · Disarmed: you got your hands free and left something behind. | `cards/trap/it-keeps-the-blade.webp` |
-|   | **Off the Lip** | Off Balance (1) · Off Balance: your Block counts 0 until the end of your next turn, and it is an opening. | `cards/trap/off-the-lip.webp` |
-|   | **Something on the Teeth** | Poisoned · Poisoned 1: whoever set it did not trust the drop to be enough. | `cards/trap/something-on-the-teeth.webp` |
+| ✓ | **A Strap Gone** | Exposed (1) · Exposed: your armour counts 0 until the end of your next turn. It went through a buckle. | `cards/trap/a-strap-gone.webp` |
+| ✓ | **Caught by the Ankle** | Grappled (2) · Grappled: you are held where you stand and cannot move until you are out of it. | `cards/trap/caught-by-the-ankle.webp` |
+| ✓ | **Clean Through** | The damage is the whole of it, which is all a trap did before this deck. | `cards/trap/clean-through.webp` |
+| ✓ | **Fouled in the Line** | Slowed (1) · Slowed: you walk out of it, but not quickly. | `cards/trap/fouled-in-the-line.webp` |
+| ✓ | **It Keeps the Blade** | Disarmed (1) · Disarmed: you got your hands free and left something behind. | `cards/trap/it-keeps-the-blade.webp` |
+| ✓ | **Off the Lip** | Off Balance (1) · Off Balance: your Block counts 0 until the end of your next turn, and it is an opening. | `cards/trap/off-the-lip.webp` |
+| ✓ | **Something on the Teeth** | Poisoned · Poisoned 1: whoever set it did not trust the drop to be enough. | `cards/trap/something-on-the-teeth.webp` |
 
 ## The fate deck
 
@@ -660,35 +669,39 @@ A god's first and defining miracle.
 
 The combo pair and its two readers: the oldest spells in the game.
 
-**4 pieces**, 4 wired up. Suggested path: `cardrpg/art/spells/elemental/`
+**7 pieces**, 7 wired up. Suggested path: `cardrpg/art/spells/elemental/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Frost** | strength 1 · range 3 Slowed (1) | `spells/elemental/frost.webp` |
+| ✓ | **Frost** | strength 1 · range 3 Frozen 1 (1) | `spells/elemental/frost.webp` |
+| ✓ | **Gust** | strength 1 · Cast range 3 | `spells/elemental/gust.webp` |
 | ✓ | **Lightning** | strength 2 · Cast range 4 Stunned (1) | `spells/elemental/lightning.webp` |
 | ✓ | **Rain** | strength 2 · range 4 blast 3 Wet (1) no damage | `spells/elemental/rain.webp` |
 | ✓ | **Scorch** | strength 1 · Cast range 4 Burning 1 (1) | `spells/elemental/scorch.webp` |
+| ✓ | **Smoke in the Lungs** | strength 1 · range 3 Dazed (1) | `spells/elemental/smoke-in-the-lungs.webp` |
+| ✓ | **Steam Veil** | strength 1 · range 3 Wet (1) | `spells/elemental/steam-veil.webp` |
 
 ## Formulas — Shadow
 
 Pays in a permanent Wild card.
 
-**1 piece**, 1 wired up. Suggested path: `cardrpg/art/spells/shadow/`
+**2 pieces**, 2 wired up. Suggested path: `cardrpg/art/spells/shadow/`
 
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Step Through** | strength 2 · teleport to any shadowed square you can see | `spells/shadow/step-through.webp` |
+| ✓ | **Trade Places** | strength 2 · SwapPlaces range 4 | `spells/shadow/trade-places.webp` |
 
 ## Formulas — Way of Mind pool
 
 Blood Magic and Spiritualism, handed over by minor nodes.
 
-**84 pieces**, 78 wired up. Suggested path: `cardrpg/art/spells/mind/`
+**87 pieces**, 87 wired up. Suggested path: `cardrpg/art/spells/mind/`
 
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **A Clear Head** | strength 1 · Shake 1 range 3 Dazed and they may play a secondary this turn even if they already have | `spells/mind/a-clear-head.webp` |
-|   | **A Face Kept** | one borrowed face, held until you take it off | `spells/mind/a-face-kept.webp` |
+| ✓ | **A Face Kept** | one borrowed face, held until you take it off | `spells/mind/a-face-kept.webp` |
 | ✓ | **Ask the Dead** | strength 1 · a corpse answers three questions, as truthfully as it knew | `spells/mind/ask-the-dead.webp` |
 | ✓ | **Become the Shadow** | strength 5 · until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you | `spells/mind/become-the-shadow.webp` |
 | ✓ | **Boil** | strength 3 · Cast Burning 3 (2) · costs 2 Health | `spells/mind/boil.webp` |
@@ -704,11 +717,13 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Graven Sight** | strength 1 · Sift 2 seeing only -- you may not reorder them | `spells/mind/graven-sight.webp` |
 | ✓ | **Hold to the Bargain** | strength 2 · an ally's failed check becomes a Partial | `spells/mind/hold-to-the-bargain.webp` |
 | ✓ | **Ink Spray** | strength 1 · Blast area 2 end Invisible in the area, and nothing in it may become Invisible until your next turn | `spells/mind/ink-spray.webp` |
+| ✓ | **It Does Not Take** | strength 3 · one condition that would land on you does not | `spells/mind/it-does-not-take.webp` |
 | ✓ | **Longer Shadow** | strength 1 | `spells/mind/longer-shadow.webp` |
 | ✓ | **Nothing At All** | strength 5 · your action deck becomes 4 cards, you hold all four, and may play any two halves. Costs a hand | `spells/mind/nothing-at-all.webp` |
 | ✓ | **Nothing to Carry** | strength 1 · +2 to all Casts, and you cannot be Disarmed | `spells/mind/nothing-to-carry.webp` |
 | ✓ | **One Less Thing** | strength 1 · Sift 1 once a fight | `spells/mind/one-less-thing.webp` |
 | ✓ | **Open the Vein** | strength 1 · Cast +3 range 2 ignores Block · costs 1 Health | `spells/mind/open-the-vein.webp` |
+| ✓ | **Rupture** | strength 2 · Cast range 3 | `spells/mind/rupture.webp` |
 | ✓ | **Shake It Off** | strength 2 · Shake 3 range 3 | `spells/mind/shake-it-off.webp` |
 | ✓ | **Slick** | strength 1 · range 3 Off Balance (1) · costs 1 skill cards set aside | `spells/mind/slick.webp` |
 | ✓ | **Slippery** | strength 1 · Shake 1 range 2 Grappled until your next turn they cannot be Grappled again | `spells/mind/slippery.webp` |
@@ -719,6 +734,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Borrowed Hand** | strength 2 · Cast +4 range 4 ignores Block · costs 1 Taint | `spells/mind/the-borrowed-hand.webp` |
 | ✓ | **The Broken Word** | strength 5 · Spent: one spell or miracle is unlearned by its caster for the rest of the day | `spells/mind/the-broken-word.webp` |
 | ✓ | **The Clean Pot** | a day's rations for the party, every day | `spells/mind/the-clean-pot.webp` |
+| ✓ | **The Cold Word** | strength 1 · a Burning that would land on you does not | `spells/mind/the-cold-word.webp` |
 | ✓ | **The Crowded Room** | strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a fate draw | `spells/mind/the-crowded-room.webp` |
 | ✓ | **The Door Home** | once a day: a door you have opened leads to any other you have opened | `spells/mind/the-door-home.webp` |
 | ✓ | **The Empty Deck** | strength 4 · you cannot be harmed at all | `spells/mind/the-empty-deck.webp` |
@@ -734,7 +750,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Last Card** | strength 2 · you may play that card for both halves | `spells/mind/the-last-card.webp` |
 | ✓ | **The Last Drop** | strength 5 · take your whole turn again, now · costs 1 Health | `spells/mind/the-last-drop.webp` |
 | ✓ | **The Lesser Name** | strength 1 · range 3 Compelled (1) | `spells/mind/the-lesser-name.webp` |
-|   | **The Long Calling** | one greater name attends and will bargain | `spells/mind/the-long-calling.webp` |
+| ✓ | **The Long Calling** | one greater name attends and will bargain | `spells/mind/the-long-calling.webp` |
 | ✓ | **The Long Dose** | strength 1 · Cast range 2 Poisoned (3) · costs 1 skill cards set aside | `spells/mind/the-long-dose.webp` |
 | ✓ | **The Long Look** | strength 3 · one true answer about the next scene, and the GM writes a prophecy | `spells/mind/the-long-look.webp` |
 | ✓ | **The Long Masquerade** | strength 5 · you and your whole party appear to be other people for a day | `spells/mind/the-long-masquerade.webp` |
@@ -744,12 +760,12 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Mark of Things to Come** | strength 2 · range 99 Marked (1) | `spells/mind/the-mark-of-things-to-come.webp` |
 | ✓ | **The Mended Seam** | Repair 1 repair one item overnight, including corroded armour | `spells/mind/the-mended-seam.webp` |
 | ✓ | **The Mirror** | strength 3 · Spent: a Cast aimed at you resolves against its own caster | `spells/mind/the-mirror.webp` |
-|   | **The Night Chart** | one question about the days ahead, answered as far as it is settled | `spells/mind/the-night-chart.webp` |
+| ✓ | **The Night Chart** | one question about the days ahead, answered as far as it is settled | `spells/mind/the-night-chart.webp` |
 | ✓ | **The Nine Names** | strength 1 · a minor god names who here it is angry with | `spells/mind/the-nine-names.webp` |
 | ✓ | **The Open Book** | strength 4 · every ally draws fate with advantage | `spells/mind/the-open-book.webp` |
 | ✓ | **The Open Door** | strength 4 · Cast range 2 area 2 | `spells/mind/the-open-door.webp` |
 | ✓ | **The Quick Dose** | strength 3 · Cast Poisoned 2 (2) · costs 3 skill cards set aside | `spells/mind/the-quick-dose.webp` |
-|   | **The Quiet Ground** | one burial ground: nothing in it rises or answers | `spells/mind/the-quiet-ground.webp` |
+| ✓ | **The Quiet Ground** | one burial ground: nothing in it rises or answers | `spells/mind/the-quiet-ground.webp` |
 | ✓ | **The Reckoning** | strength 5 · Cast +6 range 6 ignores armour ignores Block and the GM then collects the whole ledger | `spells/mind/the-reckoning.webp` |
 | ✓ | **The Red Hour** | strength 4 · range 2 every ally within 2 may play a second secondary · costs 1 Health | `spells/mind/the-red-hour.webp` |
 | ✓ | **The Risen Rank** | strength 4 · Conjure range 3 corpses rise, and fall again when the round ends | `spells/mind/the-risen-rank.webp` |
@@ -760,9 +776,9 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Small Pact** | strength 1 · the god grants the favour written on your pact | `spells/mind/the-small-pact.webp` |
 | ✓ | **The Sphere Entire** | strength 4 · range 3 area 5 of your element | `spells/mind/the-sphere-entire.webp` |
 | ✓ | **The Standing Flood** | strength 3 · range 3 area 3 Wet (2) deep water: and its Move is halved | `spells/mind/the-standing-flood.webp` |
-|   | **The Standing Offer** | one of the Nine attends the party while they stay | `spells/mind/the-standing-offer.webp` |
+| ✓ | **The Standing Offer** | one of the Nine attends the party while they stay | `spells/mind/the-standing-offer.webp` |
 | ✓ | **The Standing Ward** | strength 4 · Spent: until your next turn no Cast resolves at all, anywhere -- yours too | `spells/mind/the-standing-ward.webp` |
-|   | **The Threshold** | one threshold: nothing hostile crosses it unfelt, and the warder wakes | `spells/mind/the-threshold.webp` |
+| ✓ | **The Threshold** | one threshold: nothing hostile crosses it unfelt, and the warder wakes | `spells/mind/the-threshold.webp` |
 | ✓ | **The Unbound Tongue** | strength 1 · Shake 1 range 3 Silenced | `spells/mind/the-unbound-tongue.webp` |
 | ✓ | **The Unlatched Door** | a door ever opened by one who lived there opens for you | `spells/mind/the-unlatched-door.webp` |
 | ✓ | **The Whole Skin** | strength 5 · Graven Burning never lands. You may never prepare another spell | `spells/mind/the-whole-skin.webp` |
@@ -776,7 +792,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 
 Twelve gods' lesser miracles, handed over by minor nodes.
 
-**54 pieces**, 50 wired up. Suggested path: `cardrpg/art/spells/faith/`
+**54 pieces**, 54 wired up. Suggested path: `cardrpg/art/spells/faith/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -794,12 +810,12 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Name the Guilty** | strength 1 · range 6 Judged (1) | `spells/faith/name-the-guilty.webp` |
 | ✓ | **No Step Back** | strength 2 · Block 2 area 2 | `spells/faith/no-step-back.webp` |
 | ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy | `spells/faith/nobodys-friend.webp` |
-| ✓ | **Stand Where I Stand** | strength 1 · range 1 adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
+| ✓ | **Stand Where I Stand** | strength 1 · range 1 Steadfast (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
 | ✓ | **Steady the Hand** | strength 1 · Shake 1 range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) on a Miss, 1 Taint for the caster | `spells/faith/taste-of-the-rot.webp` |
 | ✓ | **The Air Between** | strength 4 · until your next turn every ally may take one extra reaction per trigger | `spells/faith/the-air-between.webp` |
 | ✓ | **The Amber District** | strength 5 · until the fight ends every adjacent ally shares your armor and Block, and damage dealt to them is dealt to you instead | `spells/faith/the-amber-district.webp` |
-|   | **The Blessed Furrow** | one barren field carries one crop | `spells/faith/the-blessed-furrow.webp` |
+| ✓ | **The Blessed Furrow** | one barren field carries one crop | `spells/faith/the-blessed-furrow.webp` |
 | ✓ | **The Body Made Clean** | strength 5 · every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day | `spells/faith/the-body-made-clean.webp` |
 | ✓ | **The Brewer's Tithe** | strength 2 · Tainting 2 slow: a disease, not a poison | `spells/faith/the-brewers-tithe.webp` |
 | ✓ | **The Charge** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Strain | `spells/faith/the-charge.webp` |
@@ -813,7 +829,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Mask of the Captain** | strength 4 · one enemy obeys you for a round -- you play its turn | `spells/faith/the-mask-of-the-captain.webp` |
 | ✓ | **The Narrow Path** | strength 1 · your miracles cost 1 slot less (min 1) | `spells/faith/the-narrow-path.webp` |
 | ✓ | **The Orchard** | strength 4 · Heal 4 and sheds one condition | `spells/faith/the-orchard.webp` |
-|   | **The Outcast's Road** | the party cannot be tracked or asked after while they keep walking | `spells/faith/the-outcasts-road.webp` |
+| ✓ | **The Outcast's Road** | the party cannot be tracked or asked after while they keep walking | `spells/faith/the-outcasts-road.webp` |
 | ✓ | **The Planted Word** | strength 1 · one enemy type cannot play reactions, for as long as you spend a secondary each round | `spells/faith/the-planted-word.webp` |
 | ✓ | **The Poisoned Well** | strength 4 · Tainting 1 blast 3 fast | `spells/faith/the-poisoned-well.webp` |
 | ✓ | **The Sea Decides** | strength 5 · shuffle every fate deck on the field into one; everyone draws from it | `spells/faith/the-sea-decides.webp` |
@@ -824,10 +840,10 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Slow Failure** | strength 5 · Tainting 3 · costs 2 Taint | `spells/faith/the-slow-failure.webp` |
 | ✓ | **The Slow Mercy** | strength 2 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
 | ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice and keeps both | `spells/faith/the-spring-tide.webp` |
-| ✓ | **The Turning Tide** | strength 2 · range 3 Cursed an ally redraws a fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
-|   | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
+| ✓ | **The Turning Tide** | strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
+| ✓ | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
 | ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Strain | `spells/faith/the-war-drum.webp` |
-|   | **The Washing of the Dead** | one body laid properly: nothing of them walks or answers | `spells/faith/the-washing-of-the-dead.webp` |
+| ✓ | **The Washing of the Dead** | one body laid properly: nothing of them walks or answers | `spells/faith/the-washing-of-the-dead.webp` |
 | ✓ | **The Weight of It** | strength 2 · range 6 a Judged enemy's armor counts 0 against everyone until your next turn | `spells/faith/the-weight-of-it.webp` |
 | ✓ | **The Whole Cloth** | strength 4 · one enemy type believes the party are its own, for as long as you spend a secondary each round | `spells/faith/the-whole-cloth.webp` |
 | ✓ | **Undertow** | strength 2 · Cast range 3 blast 2 Wet (1) every target is moved 1 square you choose | `spells/faith/undertow.webp` |
@@ -841,7 +857,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 
 **Draw the condition and never the sufferer.** One picture serves a goblin, a dragon and the player, so a figure in the frame is the wrong figure for three quarters of the table — the same constraint the intent deck works under. Each of these is one object or one gesture, close, with the body kept out or cropped to a limb. It is also the only way twenty-five of them do not arrive as twenty-five people pulling faces.
 
-**27 pieces**, 26 wired up. Suggested path: `cardrpg/art/conditions/`
+**28 pieces**, 28 wired up. Suggested path: `cardrpg/art/conditions/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -866,9 +882,10 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Overloaded** | A pack that has given way: the bottom seam split, its contents going into the dirt. From behind and below, nothing identifiable in what falls. | `conditions/overloaded.webp` |
 | ✓ | **Poisoned** | A shallow bowl tipped over on the ground, a dark residue running out of it in one slow line. Nothing drinking, nobody holding it. | `conditions/poisoned.webp` |
 | ✓ | **Prone** | Ground seen from very low down: a scatter of grit at eye height and the horizon near the top edge. The viewer is the one who is down. | `conditions/prone.webp` |
-|   | **Rallied** | Three boot-heels planted in one line on packed earth, every toe facing the same way and the dust between them unbroken. Below the ankle only -- no ... | `conditions/rallied.webp` |
+| ✓ | **Rallied** | Three boot-heels planted in one line on packed earth, every toe facing the same way and the dust between them unbroken. Below the ankle only -- no ... | `conditions/rallied.webp` |
 | ✓ | **Silenced** | A mouth closed in the middle of a word -- nothing but lips and jaw, with a single stroke sealing the line of them. No gag, no hand, no cross. | `conditions/silenced.webp` |
 | ✓ | **Slowed** | Thick mud closing over the print of one boot, the print already losing its shape. The foot has gone; the hole it made is what is left. | `conditions/slowed.webp` |
+| ✓ | **Steadfast** | A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every di... | `conditions/steadfast.webp` |
 | ✓ | **Stunned** | An open hand falling away from a grip it has lost, fingers still curled to the shape of what they held. The thing itself is out of frame below. | `conditions/stunned.webp` |
 | ✓ | **Unconscious** | An open hand lying palm-up on the ground, fingers slack and apart, the arm running out of frame. Still, and not dead. | `conditions/unconscious.webp` |
 | ✓ | **Wet** | Water running off a flat surface in one sheet, the last of it beading along the lower edge. No rain, no vessel, no figure. | `conditions/wet.webp` |
@@ -904,7 +921,7 @@ So each of these is **the thing that compensates, the thing that no longer works
 
 Always on, so a feature's picture is on the sheet for the character's whole life.
 
-**15 pieces**, 14 wired up. Suggested path: `cardrpg/art/features/`
+**22 pieces**, 22 wired up. Suggested path: `cardrpg/art/features/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -913,39 +930,46 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Good Aim** | +2 range on Ranged and Thrown items. | `features/good-aim.webp` |
 | ✓ | **Good Name** | +1 on Presence checks. People have heard of you, and most of it was good. | `features/good-name.webp` |
 | ✓ | **Hard Hands** | +1 on Might checks. Lifting, breaking, and not letting go. | `features/hard-hands.webp` |
+| ✓ | **Heavy Bones** | +1 on Might checks. Not practice -- there is simply more of you than of other people. | `features/heavy-bones.webp` |
 | ✓ | **Light Step** | +1 on Agility checks. Where to put a foot, decided before you need it. | `features/light-step.webp` |
+| ✓ | **Loose Joints** | +1 on Agility checks. You bend where other people brace. | `features/loose-joints.webp` |
+| ✓ | **No Worse Than That** | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. | `features/no-worse-than-that.webp` |
 | ✓ | **Packhorse** | +20 kg carry allowance. | `features/packhorse.webp` |
 | ✓ | **Quick** | Hand size +1. | `features/quick.webp` |
 | ✓ | **Quick Eye** | +1 on Wits checks. You notice the thing that is about to happen. | `features/quick-eye.webp` |
 | ✓ | **Quiet Worker** | +1 on Shadow checks. Slowly is quietly, and you have the patience for it. | `features/quiet-worker.webp` |
+| ✓ | **Seen Worse** | You take one less Fear card. Whatever this is, you have stood in front of worse. | `features/seen-worse.webp` |
+| ✓ | **Sharp Ears** | +1 on Wits checks. You heard it through a door, and you were not listening. | `features/sharp-ears.webp` |
+| ✓ | **Small Hands** | +1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed. | `features/small-hands.webp` |
 | ✓ | **Steady** | You don't become Dazed. · Drain: you don't become Dazed. | `features/steady.webp` |
 | ✓ | **Strong** | +1 damage on Strike with Heavy items. | `features/strong.webp` |
-|   | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
+| ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
 | ✓ | **Well Read** | +1 on Lore checks. Somebody has written this down, and you have read them. | `features/well-read.webp` |
+| ✓ | **Well Spoken** | +1 on Presence checks. You have said this before, to a worse room. | `features/well-spoken.webp` |
 
 ## Items
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**180 pieces**, 146 wired up. Suggested path: `cardrpg/art/items/`
+**180 pieces**, 180 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Accuser's Ring** | Wonder · It is cold on the finger that points. · One enemy within 3 is Judged (1). | `items/accusers-ring.webp` |
-|   | **Aecht's Obol** | Power · When you go down, you are Blessed. Once per long rest. · A silver coin worn smooth, with a skull on both faces and no denomination. | `items/aechts-obol.webp` |
+| ✓ | **Aecht's Obol** | Power · When you go down, you are Blessed. Once per long rest. · A silver coin worn smooth, with a skull on both faces and no denomination. | `items/aechts-obol.webp` |
 | ✓ | **Amulet of the Mended Thread** | Wonder · A knotted thread in amber. The knot is tied, not drawn. · When you would drop to 0 Health, drop to 1 instead. | `items/amulet-of-the-mended-thread.webp` |
 | ✓ | **Antidote** | Consumable · Charcoal, milk thistle and something the brewer will not name. | `items/antidote.webp` |
 | ✓ | **Arming Sword** | Weapon · A plain single-handed blade. Every town has a smith who makes them. | `items/arming-sword.webp` |
 | ✓ | **Arquebus** | Weapon · Loud, slow, and it does not care what you are wearing. | `items/arquebus.webp` |
 | ✓ | **Assassin's Tincture** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 1 (2), beginning at the start of their next turn. No save. · They finish the sentence ... | `items/assassins-tincture.webp` |
 | ✓ | **Balanced Dagger** | Make · Weighted at the tang. It goes where you looked. | `items/balanced-dagger.webp` |
-|   | **Bear Trap** | Consumable · Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason. | `items/bear-trap.webp` |
+| ✓ | **Bear Trap** | Consumable · Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason. | `items/bear-trap.webp` |
 | ✓ | **Beggar's Bowl** | Wonder · Whatever is dropped in it stops being anybody's. · Lift Blessed or Cursed from anyone adjacent. | `items/beggars-bowl.webp` |
 | ✓ | **Black Lotus** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9. · Illegal in every district, which is how you know the price is... | `items/black-lotus.webp` |
 | ✓ | **Blade of the Eager Hand** | Wonder · It wants to be swung and it is not fussy about at what. | `items/blade-of-the-eager-hand.webp` |
 | ✓ | **Blade Venom** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5. · Brewed from something that was already unpleasant. | `items/blade-venom.webp` |
-|   | **Blood-Tax Seal** | Wonder · Cast +1. The first Cast of each fight puts 1 Taint in your deck. · Red wax over a thumbprint that is not yours, set in a ring of plain iron. | `items/blood-tax-seal.webp` |
+| ✓ | **Blood-Tax Seal** | Wonder · Cast +1. The first Cast of each fight puts 1 Taint in your deck. · Red wax over a thumbprint that is not yours, set in a ring of plain iron. | `items/blood-tax-seal.webp` |
 | ✓ | **Blunt Head** | Ammunition · Bow or crossbow. The target is Off-Balance (1). No save. · No point at all, which is the point. | `items/blunt-head.webp` |
 | ✓ | **Bodkin Points** | Ammunition · Bow or crossbow. Ignores 2 armor. · A square spike, hardened. It is looking for a gap and will make one. | `items/bodkin-points.webp` |
 | ✓ | **Boots of the Long Step** | Wonder · The soles are never quite worn in the same places twice. · Teleport to any square you can see within 6. | `items/boots-of-the-long-step.webp` |
@@ -953,30 +977,30 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Brewer's Reserve** | Potion · The brewer keeps a cask of it back and will not say what is in it. | `items/brewers-reserve.webp` |
 | ✓ | **Brigandine** | Armor · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging. | `items/brigandine.webp` |
 | ✓ | **Buckler** | Shield · A fist-sized iron plate. Better than the hand behind it. | `items/buckler.webp` |
-|   | **Burst Skin** | Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. | `items/burst-skin.webp` |
+| ✓ | **Burst Skin** | Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. | `items/burst-skin.webp` |
 | ✓ | **Cairn Stone** | Wonder · Set it down: its square is high ground for the rest of the fight. · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
 | ✓ | **Caltrops** | Consumable · A handful of iron, however it lands. | `items/caltrops.webp` |
 | ✓ | **Chalked Shaft** | Ammunition · Bow or crossbow. The target is Marked (1). No save. · It leaves a smear that everyone can see and nobody can wipe off. | `items/chalked-shaft.webp` |
-|   | **Chitin Gorget** | Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells fa... | `items/chitin-gorget.webp` |
-|   | **Choke Jar** | Consumable · Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. | `items/choke-jar.webp` |
-|   | **Clay Sump** | Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it ... | `items/clay-sump.webp` |
+| ✓ | **Chitin Gorget** | Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells fa... | `items/chitin-gorget.webp` |
+| ✓ | **Choke Jar** | Consumable · Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. | `items/choke-jar.webp` |
+| ✓ | **Clay Sump** | Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it ... | `items/clay-sump.webp` |
 | ✓ | **Cleansing Draught** | Consumable · A temple brews it and does not sell it gladly. | `items/cleansing-draught.webp` |
 | ✓ | **Climbing Rope** | Tool · Fifty feet of hemp. Nobody falls alone. | `items/climbing-rope.webp` |
-|   | **Cloak of Nettles** | Wonder · When somebody attacks you, they are Off-Balance (1), no save. Twice a fight. · Green-grey and perfectly ordinary until somebody reaches th... | `items/cloak-of-nettles.webp` |
+| ✓ | **Cloak of Nettles** | Wonder · When somebody attacks you, they are Off-Balance (1), no save. Twice a fight. · Green-grey and perfectly ordinary until somebody reaches th... | `items/cloak-of-nettles.webp` |
 | ✓ | **Cloak of the Grey** | Wonder · It is the colour of whatever is behind it. · Become Invisible (1). | `items/cloak-of-the-grey.webp` |
-|   | **Company Standard** | Standard · A pole, a crossbar, and somebody's colours. It has never hurt anybody. | `items/company-standard.webp` |
-|   | **Courier's Boots** | Wonder · While worn, Light Feet is in your deck. · Thin soles, and no dust on them however far you have come. | `items/couriers-boots.webp` |
+| ✓ | **Company Standard** | Standard · A pole, a crossbar, and somebody's colours. It has never hurt anybody. | `items/company-standard.webp` |
+| ✓ | **Courier's Boots** | Wonder · While worn, Light Feet is in your deck. · Thin soles, and no dust on them however far you have come. | `items/couriers-boots.webp` |
 | ✓ | **Cracked Spyglass** | Wonder · Foresee one extra type at the start of a fight. · The crack does not matter. What you see through it has not happened yet. | `items/cracked-spyglass.webp` |
 | ✓ | **Crossbow** | Weapon · Anyone can be taught one in a week, which is why lords dislike them. | `items/crossbow.webp` |
 | ✓ | **Crown of the Quiet Mind** | Wonder · Thin gold. Nothing in your head hurries while it is on. | `items/crown-of-the-quiet-mind.webp` |
 | ✓ | **Dagger** | Weapon · Short, quick, and easy to hide. | `items/dagger.webp` |
 | ✓ | **Deep Pockets** | Wonder · More in them than went in, and never what you wanted. | `items/deep-pockets.webp` |
 | ✓ | **Discriminating Wand** | Wonder · Your Blasts count as Aimed. · It knows whose side everyone is on, which is more than most people do. | `items/discriminating-wand.webp` |
-|   | **Doubled Components** | Ward · Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the sp... | `items/doubled-components.webp` |
+| ✓ | **Doubled Components** | Ward · Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the sp... | `items/doubled-components.webp` |
 | ✓ | **Draught of Lead** | Potion · Heavier than it looks, and so are you now. | `items/draught-of-lead.webp` |
 | ✓ | **Draught of Second Breath** | Potion · One swallow and your lungs believe the fight has just started. | `items/draught-of-second-breath.webp` |
 | ✓ | **Draught of the Hollow** | Potion · It empties something you were not keeping track of. | `items/draught-of-the-hollow.webp` |
-|   | **Dreamwort Tin** | Make · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of w... | `items/dreamwort-tin.webp` |
+| ✓ | **Dreamwort Tin** | Make · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of w... | `items/dreamwort-tin.webp` |
 | ✓ | **Drowned Bell** | Wonder · It rings wet. There is no water in it. · Everything within 2 is Wet (1). | `items/drowned-bell.webp` |
 | ✓ | **Drowsing Oil** | Poison · Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5. · It does not kill. It makes a man slow about objecting. | `items/drowsing-oil.webp` |
 | ✓ | **Elixir of the Long Night** | Potion · It lends. It is very clear about lending. | `items/elixir-of-the-long-night.webp` |
@@ -988,7 +1012,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Flask of Ink** | Consumable · Cuttlefish black. It finds what is not there to be seen. | `items/flask-of-ink.webp` |
 | ✓ | **Flask of Oil** | Consumable · Lamp oil, thrown low. | `items/flask-of-oil.webp` |
 | ✓ | **Focus Pendant** | Power · Jeweller's work. The stone is not the point; the setting is. | `items/focus-pendant.webp` |
-| ✓ | **Frost-dipped Bolt** | Ammunition · Crossbow. Frozen 1 (1). · Cold enough that the quiver frosts around it. | `items/frost-dipped-bolt.webp` |
+| ✓ | **Frost-dipped Bolt** | Ammunition · Crossbow. Frozen 1 (1) on a hit, or Frozen 2 (1) if the target is already Frozen. · Cold enough that the quiver frosts around it. | `items/frost-dipped-bolt.webp` |
 | ✓ | **Gag of the Nine** | Wonder · Nine knots in a cord. Somebody counted them out loud, once. · One enemy within 3 is Silenced (1), resist Lore 5. | `items/gag-of-the-nine.webp` |
 | ✓ | **Gambler's Coin** | Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own fate deck. | `items/gamblers-coin.webp` |
 | ✓ | **Gaming Set** | Station · Dice, a board and a cup. Soldiers will tell a stranger anything over it. | `items/gaming-set.webp` |
@@ -1001,7 +1025,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Greater Healing Potion** | Potion · Twice the price of the ordinary sort and rather more than twice the work. | `items/greater-healing-potion.webp` |
 | ✓ | **Greatsword** | Weapon · Four feet of edge. Both hands, and nothing held back. | `items/greatsword.webp` |
 | ✓ | **Grey Water** | Potion · Somebody corked it carefully, which is the cruellest part. | `items/grey-water.webp` |
-|   | **Guest Token of Echterhof** | Station · Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a numbe... | `items/guest-token-of-echterhof.webp` |
+| ✓ | **Guest Token of Echterhof** | Station · Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a numbe... | `items/guest-token-of-echterhof.webp` |
 | ✓ | **Halberd** | Weapon · Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. | `items/halberd.webp` |
 | ✓ | **Healer's Kit** | Tool · Needle, gut, lint and spirit. | `items/healers-kit.webp` |
 | ✓ | **Healing Potion** | Consumable · Thick, red, and tastes of iron. | `items/healing-potion.webp` |
@@ -1013,8 +1037,8 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Hooked Gauntlet** | Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), resist Might 5. | `items/hooked-gauntlet.webp` |
 | ✓ | **Hourglass Charm** | Wonder · The sand has not moved since you found it. · Swap your place in the initiative order with a willing ally. | `items/hourglass-charm.webp` |
 | ✓ | **Hunting Traps** | Tool · Jaws and a stake. Patience, mostly. | `items/hunting-traps.webp` |
-|   | **Hush Stone** | Consumable · A palm of grey stone with a prayer cut into the underside, face down. | `items/hush-stone.webp` |
-|   | **Iron Stake** | Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for... | `items/iron-stake.webp` |
+| ✓ | **Hush Stone** | Consumable · A palm of grey stone with a prayer cut into the underside, face down. | `items/hush-stone.webp` |
+| ✓ | **Iron Stake** | Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for... | `items/iron-stake.webp` |
 | ✓ | **Kite Shield** | Shield · Long enough to cover the leg a horseman cannot move. | `items/kite-shield.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
 | ✓ | **Lantern** | Tool · Horn panes and a tallow dip. The squares it lights are not shadowed. | `items/lantern.webp` |
@@ -1030,7 +1054,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Mantle of the Unburdened** | Wonder · You are never Burdened or Overloaded, whatever you carry. · Everything you carry belongs to the cloak while you wear it. | `items/mantle-of-the-unburdened.webp` |
 | ✓ | **Marching Boots** | Make · Difficult ground costs you 1 instead of 2. · Nailed soles. Rubble and mud stop being a decision. | `items/marching-boots.webp` |
 | ✓ | **Marked Arrowhead** | Wonder · It has not been fired. It does not need to be. · One enemy you can see is Marked (1). | `items/marked-arrowhead.webp` |
-|   | **Marshal's Field Colours** | Standard · While held, you have The Marshal's Line: you and every ally within 1 are Rallied. · Regensburg's three walls in silver on black, on a sh... | `items/marshals-field-colours.webp` |
+| ✓ | **Marshal's Field Colours** | Standard · While held, you have The Marshal's Line: you and every ally within 1 are Rallied. · Regensburg's three walls in silver on black, on a sh... | `items/marshals-field-colours.webp` |
 | ✓ | **Masterwork Crossbow** | Make · A steel prod and a goat's-foot lever. It reloads in the hand. | `items/masterwork-crossbow.webp` |
 | ✓ | **Matchlock Musket** | Weapon · A rest to fire it from and a minute to load it. Worth both. | `items/matchlock-musket.webp` |
 | ✓ | **Matchlock Pistol** | Weapon · One hand, so it goes beside a sword. A brace of them is two shots before a reload. | `items/matchlock-pistol.webp` |
@@ -1058,9 +1082,9 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Reaver's Edge** | Wonder · It eats what it meets, slowly, and starts with the armour. | `items/reavers-edge.webp` |
 | ✓ | **Reliquary Band** | Power · A splinter of someone's finger under glass. | `items/reliquary-band.webp` |
 | ✓ | **Repair Kit** | Tool · Files, rivets, pitch and wire. What acid leaves behind is work, not loss. | `items/repair-kit.webp` |
-|   | **Ring of Salt** | Ward · Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the c... | `items/ring-of-salt.webp` |
+| ✓ | **Ring of Salt** | Ward · Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the c... | `items/ring-of-salt.webp` |
 | ✓ | **Ring of the Open Hand** | Power · You may Cast without a free hand. · Plain silver, worn thin. The gesture is already in it. | `items/ring-of-the-open-hand.webp` |
-|   | **Ring of the Ox** | Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy f... | `items/ring-of-the-ox.webp` |
+| ✓ | **Ring of the Ox** | Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy f... | `items/ring-of-the-ox.webp` |
 | ✓ | **Screaming Shaft** | Ammunition · Bow. Dazed (1), resist Presence 5. · Bored through so the air goes through it wrong. | `items/screaming-shaft.webp` |
 | ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary. · Milked, strained and kept cold... | `items/serpents-milk.webp` |
 | ✓ | **Serpent's Tooth Ring** | Wonder · A fang set as a stone, still wet at the root. · One adjacent enemy is Poisoned 1 (2). | `items/serpents-tooth-ring.webp` |
@@ -1070,47 +1094,47 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Silvered Head** | Ammunition · Bow or crossbow. You may target an Invisible enemy you have seen this fight. · Silver remembers what it was aimed at. | `items/silvered-head.webp` |
 | ✓ | **Smith's Hammer** | Make · A cross-pein and a sense of what metal wants. | `items/smiths-hammer.webp` |
 | ✓ | **Smoke Bomb** | Consumable · A waxed clay ball, heavier than it looks. | `items/smoke-bomb.webp` |
-|   | **Snare Line** | Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. | `items/snare-line.webp` |
+| ✓ | **Snare Line** | Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. | `items/snare-line.webp` |
 | ✓ | **Spear** | Weapon · The cheapest thing that keeps a man at arm's length. | `items/spear.webp` |
-|   | **Spike Board** | Consumable · A plank, and the nails driven through it from the other side. | `items/spike-board.webp` |
+| ✓ | **Spike Board** | Consumable · A plank, and the nails driven through it from the other side. | `items/spike-board.webp` |
 | ✓ | **Staff of Healing** | Implement · Pale wood, warm to the touch. | `items/staff-of-healing.webp` |
-|   | **Staff of the Spoken Word** | Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, an... | `items/staff-of-the-spoken-word.webp` |
-|   | **Striker Pot** | Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. | `items/striker-pot.webp` |
+| ✓ | **Staff of the Spoken Word** | Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, an... | `items/staff-of-the-spoken-word.webp` |
+| ✓ | **Striker Pot** | Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. | `items/striker-pot.webp` |
 | ✓ | **Surgeon's Pin** | Wonder · Silver, and it has closed worse than this. · Remove one Wound from an ally. | `items/surgeons-pin.webp` |
 | ✓ | **Surveyor's Chain** | Wonder · In a challenge, your first Progress each scene is free. · Sixty-six feet of brass links that measure what matters rather than what is there. | `items/surveyors-chain.webp` |
-|   | **Sword of the Closed Hand** | Wonder · The wrapping is somebody else's hand, and it has been there a long time. | `items/sword-of-the-closed-hand.webp` |
-|   | **Sword of the Crowned** | Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A... | `items/sword-of-the-crowned.webp` |
+| ✓ | **Sword of the Closed Hand** | Wonder · The wrapping is somebody else's hand, and it has been there a long time. | `items/sword-of-the-closed-hand.webp` |
+| ✓ | **Sword of the Crowned** | Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A... | `items/sword-of-the-crowned.webp` |
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |
-|   | **The Bog-Iron Edge** | Relic · Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is rusting too, and it will not be mended — the GM lowers i... | `items/the-bog-iron-edge.webp` |
-|   | **The Club of Vax** | Wonder · Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight. · Oak and iron, and the spikes are set in the pattern of his sign. | `items/the-club-of-vax.webp` |
+| ✓ | **The Bog-Iron Edge** | Relic · Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is rusting too, and it will not be mended — the GM lowers i... | `items/the-bog-iron-edge.webp` |
+| ✓ | **The Club of Vax** | Wonder · Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight. · Oak and iron, and the spikes are set in the pattern of his sign. | `items/the-club-of-vax.webp` |
 | ✓ | **The Hungry Blade** | Relic · Obligation: a bound Taint the first round of each fight it does not kill. · It is not sharp. It does not need to be sharp. | `items/the-hungry-blade.webp` |
 | ✓ | **The Kit** | Tool · A burglar's whole trade in a roll of canvas, and they never put it down. | `items/the-kit.webp` |
-|   | **The Mourning Blade** | Relic · Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient. · Somebody carried this at a funeral and did not put ... | `items/the-mourning-blade.webp` |
+| ✓ | **The Mourning Blade** | Relic · Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient. · Somebody carried this at a funeral and did not put ... | `items/the-mourning-blade.webp` |
 | ✓ | **The Pale Crown** | Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be. | `items/the-pale-crown.webp` |
-|   | **The Purple's Alembic** | Tool · Every long rest it brews one dose of Blade Venom, if you are not already carrying one. · Glass, lead and a very small fire. The residue at t... | `items/the-purples-alembic.webp` |
+| ✓ | **The Purple's Alembic** | Tool · Every long rest it brews one dose of Blade Venom, if you are not already carrying one. · Glass, lead and a very small fire. The residue at t... | `items/the-purples-alembic.webp` |
 | ✓ | **The Quenched Blade** | Wonder · Quenched in something that is still angry about it. | `items/the-quenched-blade.webp` |
-|   | **The Questioning Sword** | Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a la... | `items/the-questioning-sword.webp` |
-|   | **The Rotted Edge** | Relic · Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at th... | `items/the-rotted-edge.webp` |
+| ✓ | **The Questioning Sword** | Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a la... | `items/the-questioning-sword.webp` |
+| ✓ | **The Rotted Edge** | Relic · Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at th... | `items/the-rotted-edge.webp` |
 | ✓ | **The Scrivener's Knife** | Wonder · For cutting out what should not have been written. · Prune one card from your action deck for the rest of the day. | `items/the-scriveners-knife.webp` |
-|   | **The Sword of Saag et Haar** | Relic · Strike 4. Obligation: the necromancer king knows where it is, and has always known. · The notches are not kills. Somebody has been counting... | `items/the-sword-of-saag-et-haar.webp` |
+| ✓ | **The Sword of Saag et Haar** | Relic · Strike 4. Obligation: the necromancer king knows where it is, and has always known. · The notches are not kills. Somebody has been counting... | `items/the-sword-of-saag-et-haar.webp` |
 | ✓ | **The Unquiet Quiver** | Relic · Every piece of magical ammunition you fire returns to it when the fight ends. Obligation: it will not hold ordinary arrows, and you may car... | `items/the-unquiet-quiver.webp` |
 | ✓ | **Thunder-shot** | Ammunition · Firearm only. The shot is Blast 1 on the target's square. · A paper cartridge of scrap. Nothing else gives a non-caster an area. | `items/thunder-shot.webp` |
 | ✓ | **Thunderstone** | Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), resist Might 7. | `items/thunderstone.webp` |
 | ✓ | **Tincture of the Clear Eye** | Potion · Cloudy, and it stings going down. | `items/tincture-of-the-clear-eye.webp` |
 | ✓ | **Tinker's Thimble** | Wonder · Strain costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
-|   | **Token of the Soot Club** | Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it. | `items/token-of-the-soot-club.webp` |
+| ✓ | **Token of the Soot Club** | Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it. | `items/token-of-the-soot-club.webp` |
 | ✓ | **Tower Shield** | Shield · A wall for a man who has decided not to go anywhere. | `items/tower-shield.webp` |
 | ✓ | **Travelling Cloak** | Station · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |
 | ✓ | **Trident** | Weapon · Arena work. The crowd likes the shape of it. | `items/trident.webp` |
 | ✓ | **Vagrant's Charm** | Wonder · You are never Exhausted. · A knot of road-dust and hair. Its owner never sat down. | `items/vagrants-charm.webp` |
-|   | **Wand of the Open Guard** | Wonder · Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest. · Hazel, and worn where a thumb has rubbed it ... | `items/wand-of-the-open-guard.webp` |
+| ✓ | **Wand of the Open Guard** | Wonder · Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest. · Hazel, and worn where a thumb has rubbed it ... | `items/wand-of-the-open-guard.webp` |
 | ✓ | **Warden's Seal** | Power · A tower in relief, worn smooth by thumbs that are not yours. | `items/wardens-seal.webp` |
 | ✓ | **Warhammer** | Weapon · A beak on one side for the plate and a hammer on the other for the man in it. | `items/warhammer.webp` |
 | ✓ | **Weeping Resin** | Poison · Apply with a Ready. Next Strike that hits: the target cannot be healed for 2 rounds. No save. · The wound will not close while it is in th... | `items/weeping-resin.webp` |
 | ✓ | **Whetstone of the Last Edge** | Wonder · It takes something back out of a blade that has given everything. · One Spent card returns to your discard. | `items/whetstone-of-the-last-edge.webp` |
 | ✓ | **Whistling Shaft** | Ammunition · Bow. The target is Compelled (1) -- at you. · Whoever it passes becomes very interested in who sent it. | `items/whistling-shaft.webp` |
 | ✓ | **Winter Cloak** | Wonder · The hem is always a little frozen, in any season. · Everything adjacent to you is Slowed (1). | `items/winter-cloak.webp` |
-|   | **Wolf Peak Censer** | Wonder · Every enemy within 1 is Slowed while you hold it. · Pierced iron on a short chain, and the coals in it have never gone out. | `items/wolf-peak-censer.webp` |
+| ✓ | **Wolf Peak Censer** | Wonder · Every enemy within 1 is Slowed while you hold it. · Pierced iron on a short chain, and the coals in it have never gone out. | `items/wolf-peak-censer.webp` |
 | ✓ | **Wooden Shield** | Shield · Banded oak, scarred across the face. | `items/wooden-shield.webp` |
 
 **4 more items are on this shelf and are not commissions.** Each is a cursed forgery of one honest item, and being impossible to tell from it is the whole of what it is: the picture it wears is that item's picture, and it is not drawn twice. `COUNTERFEIT` in `module/content.mjs` is where the pairing is declared.

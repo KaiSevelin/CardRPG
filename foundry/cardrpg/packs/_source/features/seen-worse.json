@@ -1,0 +1,16 @@
+{
+  "_id": "iVviOFAoSQUOBmdX",
+  "_key": "!items!iVviOFAoSQUOBmdX",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Seen Worse",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/seen-worse.webp",
+  "system": {
+    "steels": "fear",
+    "text": "You take one less Fear card. Whatever this is, you have stood in front of worse."
+  }
+}

@@ -14,18 +14,21 @@
 
 import { CARDRPG } from "./config.mjs";
 import {
-  deckOf, moveRandom, moveTop, move, normalizeDeck, allStacks, available, refill, handShort,
+  deckOf, drawFate, moveRandom, move, normalizeDeck, allStacks, available, refill, handShort,
   /* A creature's intent can be a dead card, and the reveal is where the table learns it. */
   isDeadCard, intruderLine
 } from "./decks.mjs";
 /* `applyRage` because a Rage card is a Strike and the deck layer does not resolve Strikes: the
  * turn-start deal needs the same handler the deck button has always passed. */
 import {
-  resolveWound, DROPPED, resolveDue, clearDue, applyRage, imposeAuras
+  resolveDue, clearDue, applyRage, imposeAuras, conditionSway
 } from "./resolve.mjs";
+import { applyHarm } from "./harm.mjs";
+import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
+import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
 
 /* -------------------------------------------- */
 /*  Initiative                                  */
@@ -97,37 +100,19 @@ export class CardRPGCombat extends Combat {
   async #drawInitiative(combatant) {
     const actor = combatant.actor;
     const deck = deckOf(actor, "fate");
-    const discard = deckOf(actor, "fateDiscard");
     if (!deck) return 0;
 
     await normalizeDeck(deck, allStacks(actor));
-    const advantage = CardRPGCombat.#hasInitiativeAdvantage(actor);
-    const need = advantage ? 2 : 1;
-    if (available(deck).length < need) {
-      if (discard?.cards.size) await move(discard, deck, discard.cards.map(c => c.id));
-      await deck.shuffle({ chatNotification: false });
-    }
-
-    /* Off the top, like every other fate draw [2026-11-22]. **Initiative is a fate draw**, so a
-     * Read before the fight aims it -- and a draw that still picked at random here would have been
-     * the one place an arranged order was quietly ignored. */
-    const drawn = await moveTop(deck, discard, need);
-    if (!drawn.length) return 0;
-
-    const rank = CARDRPG.fateValueOf;
-    const value = advantage ? Math.max(...drawn.map(rank)) : rank(drawn[0]);
-
-    // Normal fate rules apply: a Miss or Critical shuffles that deck. A Wild does not.
-    if (drawn.some(c => CARDRPG.fateSpecials[c.system.special]?.reshuffles)) {
-      if (discard?.cards.size) await move(discard, deck, discard.cards.map(c => c.id));
-      await deck.shuffle({ chatNotification: false });
-    }
-    return value;
-  }
-
-  static #hasInitiativeAdvantage(actor) {
-    if (actor.items.some(i => i.type === "feature" && /initiative/i.test(i.system.text ?? ""))) return true;
-    return actor.system.tactics?.includes("ambusher") ?? false;
+    const sway = conditionSway(actor);
+    const features = actor.items.filter(i => i.type === "feature"
+      && /\binitiative\b/i.test(i.system.text ?? ""));
+    const advantage = sway.advantage || actor.system.tactics?.includes("ambusher")
+      || features.some(i => /\badvantage\b/i.test(i.system.text));
+    const disadvantage = sway.disadvantage
+      || features.some(i => /\bdisadvantage\b/i.test(i.system.text));
+    const mode = Number(!!advantage) - Number(disadvantage);
+    const { rank } = await drawFate(actor, 0, mode, { why: "initiative", reveal: false });
+    return rank;
   }
 }
 
@@ -180,7 +165,7 @@ export async function onRoundStart(combat, updateData = null) {
   const starting = turnOf(combat, updateData);
   const at = turnKey(starting.round, starting.index);
   for (const combatant of combat.combatants) {
-    if (combatant.actor?.type === "character") await dealTurnHand(combatant.actor, at);
+    if (combatant.actor?.type === "character" && !dyingState(combatant.actor)) await dealTurnHand(combatant.actor, at);
   }
 
   const lines = [];
@@ -410,10 +395,15 @@ export function turnKey(round, index) {
   return round === null || round === undefined ? "no-combat" : `${round}:${index}`;
 }
 
+const startingTurns = new Set();
+
 export async function onTurnStart(combat, updateData = null) {
-  if (!game.user.isGM) return;
-  const { actor, index, round } = turnOf(combat, updateData);
+  if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
+  const { actor, combatant, index, round } = turnOf(combat, updateData);
   if (!actor) return;
+  const token = combatant?.token;
+  const runnerTurn = sceneUseTurn(token, combat, round, index);
+  const startingSquare = runnerTurn ? { x: token.x, y: token.y } : null;
 
   /*
    * **Once per turn, whichever hook announced it.**
@@ -426,8 +416,15 @@ export async function onTurnStart(combat, updateData = null) {
    * one transition, the second call does nothing rather than ticking everything twice.
    */
   const at = turnKey(round, index);
-  if (combat.getFlag("cardrpg", "turnDone") === at) return;
-  await combat.setFlag("cardrpg", "turnDone", at);
+  const key = `${combat.id}:${at}`;
+  if (startingTurns.has(key) || combat.getFlag("cardrpg", "turnDone") === at) return;
+  startingTurns.add(key);
+  try {
+    await combat.setFlag("cardrpg", "turnDone", at);
+  } finally {
+    startingTurns.delete(key);
+  }
+  await expireGround(combat.scene ?? canvas?.scene, round, { combatId: combat.id, combatantId: combatant.id, index });
 
   await actor.update({ "system.block": 0, "system.blockPersists": false });
 
@@ -440,30 +437,20 @@ export async function onTurnStart(combat, updateData = null) {
    * waits: one of their turns has started, so one comes off the count. See `bookDelayed`. */
   await resolveDue(actor);
 
+  if (dyingState(actor) === "dying") await drawForDying(actor);
+  if (dyingState(actor) === "dead") return;
   if (actor.type === "npc") await revealIntent(actor);
   /* And a character's hand comes up to size, because every turn starts that way. */
-  else await dealTurnHand(actor, at);
+  else if (!dyingState(actor)) await dealTurnHand(actor, at);
 
-  /*
-   * **The ground renews what it imposes, before anything reads the conditions.**  [2026-11-16]
-   * Phase 2. Stand in the Standing Flood and you are Wet again this turn; walk out and it is gone
-   * by your next one, because a zone's condition lasts a round and is refreshed by standing there.
-   * It goes above the bite so a zone that both soaks and burns is read once, in the right order.
-   */
+  /* Renew ground and auras in that order before either condition is used this turn. */
   await imposeGround(actor);
-  /*
-   * **And an aura is ground that walks**, so it is renewed on the same beat and for the same
-   * reason: both are conditions this figure has because of where it is standing, and both are
-   * read by the bite below and by every card played this turn. The order between the two does not
-   * matter -- they cannot name the same condition twice without `refreshCondition` settling it --
-   * but being next to each other is the statement that they are one idea with two anchors.
-   */
   await imposeAuras(actor);
 
   /* And whatever this figure is carrying that answers the start of a turn. After the ground and
    * the auras, because those two are where it is standing and a trigger is what it owns -- so a
    * ring that heals you reads the Health the zone has already taken. */
-  await runMoment(actor, "turnStart");
+  if (!dyingState(actor)) await runMoment(actor, "turnStart");
 
   /*
    * Conditions that bite at the start of your turn -- Burning and Poisoned -- each for their own
@@ -482,17 +469,9 @@ export async function onTurnStart(combat, updateData = null) {
     .filter(c => CARDRPG.conditions[c.key]?.damagePerTurn);
   const underfoot = groundFor(actor).damage ?? 0;
   const damage = bites.reduce((n, c) => n + (c.value ?? 1), 0) + underfoot;
-  if (damage > 0) {
-    const before = actor.system.health.value;
-    await actor.update({ "system.health.value": Math.max(0, before - damage) });
-    /*
-     * **Burning to death is dropping to 0**, which is the second of core-rules 8's two Wound
-     * events. The first one -- five or more from a single hit -- cannot fire here and should not:
-     * a tick is not a hit, it meets neither armor nor Block, and its bands are tight because of
-     * that. So a tick wounds only by finishing you.
-     */
-    if (before - damage <= 0) await resolveWound(actor, { reason: DROPPED });
-  }
+  if (damage > 0) await applyHarm(actor, damage);
+  // An entry made during turn setup goes through the arrival hook, including its reactions.
+  if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, startingSquare);
 }
 
 /**
@@ -647,31 +626,26 @@ async function tickRecharges(actor) {
  */
 const DOWNED_STATUS = "dead";
 
-/**
- * **Dropping to 0 takes you off the board and out of the order.**  **[BUILT 2026-11-22]**
- *
- * Three things used to happen when a character hit 0 Health -- a Wound card, an injury draw, and
- * a health value of zero -- and **not one of them was visible on the map.** The figure stood
- * there in the order, with a turn coming round, looking exactly like a figure that could act. A
- * GM running five goblins had nothing to read but the numbers in a tracker.
- *
- * So: the skull goes over the token, and the combatant leaves the fight.
- *
- * **Leaving the fight is the part worth arguing about**, because it is not reversible by itself.
- * A healed character does not walk back into the initiative order -- somebody has to put them
- * there, and `rollInitiative` draws them a new place when they do. That is the honest model: a
- * character who was out and is now up has not been waiting their turn, and core-rules 3 draws the
- * order once per fight precisely so that the order is a fact about the fight rather than a queue
- * that is edited. The alternative -- marking them defeated and leaving them in the list -- keeps
- * a figure in the order whose every turn is skipped, which is the thing the GM was already having
- * to remember.
- *
- * Matched by **uuid and not by id**: an unlinked token's actor is a synthetic document carrying
- * the base actor's id, so five unlinked goblins all answer to one id and one of them dropping
- * would have deleted the lot. A uuid names the token.
- */
+/** Keep unconscious characters in initiative. Remove defeated creatures by token actor UUID. */
 export async function markDown(actor) {
   if (!actor) return false;
+
+  if (actor.type === "character") {
+    const dead = dyingState(actor) === "dead";
+    const status = dead ? DOWNED_STATUS : "unconscious";
+    const previous = dead ? "unconscious" : DOWNED_STATUS;
+    if (actor.statuses?.has(previous)) await actor.toggleStatusEffect(previous, { active: false, overlay: true });
+    const marked = !actor.statuses?.has(status);
+    if (marked) {
+      await actor.toggleStatusEffect(status, { active: true, overlay: true });
+      const name = foundry.utils.escapeHTML(actor.name);
+      const line = dead ? "has died." : "is unconscious and keeps their initiative place.";
+      await ChatMessage.create({ content: `<div class="cardrpg"><p><strong>${name}</strong> ${line}</p></div>` });
+    }
+    // Older combats removed unconscious characters from the tracker.
+    if (!dead) await restoreInitiative(actor);
+    return marked;
+  }
 
   let marked = false;
   if (!actor.statuses?.has(DOWNED_STATUS)) {
@@ -683,21 +657,7 @@ export async function markDown(actor) {
     }
   }
 
-  /*
-   * **The place is kept, because they are coming back to it.**  **[RULED 2026-11-22]**
-   *
-   * The first version of this said a healed character does not walk back into the order, and
-   * argued it: the order is drawn once and holds for the whole fight (core-rules 3), so a figure
-   * who was out has not been waiting their turn. **That was the wrong end of the same rule.** An
-   * order that holds for the whole fight is exactly what says their place is still theirs --
-   * they did not leave the fight, they stopped being able to act in it -- and the alternative
-   * put the GM in the middle of every revival, re-adding a token and settling where it goes,
-   * which is bookkeeping the engine already has the answer to.
-   *
-   * So what is remembered is the **whole place**: the combat, the token, and the initiative they
-   * drew. Not a new draw on the way back in -- a second draw would be a second order, and the
-   * one thing core-rules 3 insists on is that there is one.
-   */
+  // A GM can restore a creature to its previous place if it recovers during this fight.
   const left = [];
   for (const combat of game.combats ?? []) {
     const mine = combat.combatants.filter(c => c.actor?.uuid === actor.uuid);
@@ -718,25 +678,13 @@ export async function markDown(actor) {
     await ChatMessage.create({
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> is down`
         + (left.length ? ", and out of the fight" : "")
-        + `. Unconscious until treated; healing above 0 stands them up and puts them back `
-        + `where they were in the order.</p></div>`
+        + `.</p></div>`
     });
   }
   return marked || left.length > 0;
 }
 
-/**
- * **Back above 0: the skull comes off and the figure goes back where it was.**
- * **[CHANGED 2026-11-22]**
- *
- * At the place it drew, with the initiative it drew, and with no second draw: core-rules 3 draws
- * the order once for the whole fight, so coming back into it is a restoration rather than an
- * entrance. A fight that has since ended leaves nothing to go back to, and the memory of the
- * place is dropped rather than kept against a fight that will never run again.
- *
- * Cheap when there is nothing to do, which it has to be: this runs on **every** write that
- * leaves an actor above 0 Health, which is most writes in the game.
- */
+/** Clear the downed state and restore any initiative place saved by the removal path. */
 export async function standUp(actor) {
   if (!actor) return false;
 
@@ -745,9 +693,17 @@ export async function standUp(actor) {
     await actor.toggleStatusEffect(DOWNED_STATUS, { active: false, overlay: true });
     stood = true;
   }
+  if (actor.statuses?.has("unconscious")) {
+    await actor.toggleStatusEffect("unconscious", { active: false, overlay: true });
+    stood = true;
+  }
+  if (actor.getFlag("cardrpg", DYING_FLAG)) await actor.unsetFlag("cardrpg", DYING_FLAG);
+  return await restoreInitiative(actor) || stood;
+}
 
+async function restoreInitiative(actor) {
   const places = actor.getFlag("cardrpg", "downedFrom") ?? [];
-  if (!places.length) return stood;
+  if (!places.length) return false;
 
   const back = [];
   for (const place of places) {
@@ -763,31 +719,20 @@ export async function standUp(actor) {
   }
   await actor.unsetFlag("cardrpg", "downedFrom");
 
-  if (back.length) {
+  if (back.length && actor.system.health?.value > 0) {
     await ChatMessage.create({
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> is back on their feet, `
         + `and back in the order at the place they drew.</p></div>`
     });
   }
-  return stood || back.length > 0;
+  return back.length > 0;
 }
 
-/**
- * **One gate, read off the number rather than off the blow.**
- *
- * Health is written in eleven places -- a hit, a burn, a tick of ground, a fast Taint, the price
- * of a spell, a heal, a rest, and a GM typing into the sheet. Hanging the skull off `resolveWound`
- * would catch the ones that go through the Wound gate and miss the sheet entirely, and hanging it
- * off each writer is eleven copies with a twelfth added later and missed. **The number is the
- * fact**, so the number is what is watched.
- *
- * It is idempotent in both directions, which is what lets it be driven by *any* write: marking a
- * token that already wears the skull does nothing, and deleting combatants that are already gone
- * is an empty list.
- */
+/** Synchronize overlays after Health or the dying state changes. */
 export async function onHealthChanged(actor, changed = {}) {
-  if (!game.user.isGM) return;
-  if (!foundry.utils.hasProperty(changed, "system.health.value")) return;
+  if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
+  if (!foundry.utils.hasProperty(changed, "system.health.value")
+      && !foundry.utils.hasProperty(changed, `flags.cardrpg.${DYING_FLAG}`)) return;
   if ((actor.system.health?.value ?? 1) <= 0) await markDown(actor);
   else await standUp(actor);
 }
@@ -798,7 +743,7 @@ export async function onHealthChanged(actor, changed = {}) {
 
 /** Boundary recharges tied to the end of a fight, and the hand and discard going back. */
 export async function onCombatEnd(combat) {
-  if (!game.user.isGM) return;
+  if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
   /* Including the ones that said *all fight*, which is this and not a round comparison. */
   await clearGround(combat.scene ?? canvas?.scene);
   const { afterCombat } = await import("./decks.mjs");
@@ -830,6 +775,7 @@ export async function onCombatEnd(combat) {
     await clearDue(actor);
 
     if (actor.type === "character") await afterCombat(actor);
+    await recoverStabilized(actor);
   }
 }
 
@@ -838,6 +784,13 @@ export async function onCombatEnd(combat) {
 /* -------------------------------------------- */
 
 export function registerCombatHooks() {
+  Hooks.once("ready", async () => {
+    if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
+    const actors = new Set([...game.actors, ...game.scenes.contents.flatMap(scene => scene.tokens.map(token => token.actor))]);
+    for (const actor of actors) {
+      if (dyingState(actor) === "dying" && actor.getFlag("cardrpg", "downedFrom")?.length) await markDown(actor);
+    }
+  });
   /* A round advance is a turn start as well, and only one of these two hooks fires for it: the
    * first combatant of round 3 is as much a turn start as the second combatant of round 2. Intents
    * are drawn first, because the turn start is what reveals the acting NPC's. */

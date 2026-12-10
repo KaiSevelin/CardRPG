@@ -1,0 +1,27 @@
+{
+  "_id": "KOLzeL3G8j3zAGiL",
+  "_key": "!items!KOLzeL3G8j3zAGiL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Gust",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/elemental/gust.webp",
+  "system": {
+    "strength": 1,
+    "source": "Elemental Magic",
+    "element": "storm",
+    "description": "<p>On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage.</p>",
+    "effect": {
+      "verb": "cast",
+      "range": 3,
+      "noDamage": true,
+      "shove": 1,
+      "doubleWhen": "frozen"
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

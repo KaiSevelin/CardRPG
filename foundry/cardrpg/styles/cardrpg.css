@@ -617,6 +617,9 @@
   position: relative;
 }
 .cardrpg .cr-slate-row__name { flex: 1 1 auto; font-weight: 500; }
+/* What a reaction spell answers and how it ranks against another that could answer the same
+   thing. Dim and small: it is a fact about the slate rather than a thing to click. */
+.cardrpg .cr-slate-row__react { color: var(--cardrpg-dim); font-size: 0.85em; white-space: nowrap; }
 .cardrpg .cr-slate-row--drained .cr-slate-row__name { color: var(--cardrpg-dim); text-decoration: line-through; }
 
 /*

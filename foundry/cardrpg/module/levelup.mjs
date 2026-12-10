@@ -27,10 +27,11 @@
 
 import {
   ALL_TACTICS,
-  rebuildGraph, GRAPH, SUCCESSORS, DEPTH, ROOT, POOL, SPELLS, SPELLS_BY_SOURCE, SLATES, LANGUAGES,
+  rebuildGraph, GRAPH, SUCCESSORS, DEPTH, ROOT, SPELLS_BY_SOURCE, LANGUAGES,
   ownedIds, closedIds, reachable, canTake, stateOf, frontier,
   levelOf, titleOf, describeGrants, wouldClose, wouldCloseIds, takeNode
 } from "./graph.mjs";
+import { contentEntry } from "./catalogue.mjs";
 import { artIn } from "./decks.mjs";
 import { CARDRPG } from "./config.mjs";
 
@@ -1249,10 +1250,12 @@ function wayOf(id) {
 function artFor(node) {
   const own = node ? artIn(node) : "";
   if (own) return own;
-  const name = node?.grants?.card ?? node?.grants?.spell ?? node?.grants?.feature
-    ?? node?.grants?.item ?? null;
-  const def = name ? (POOL.get(name) ?? SPELLS.get(name) ?? SLATES.get(name) ?? null) : null;
-  if (def && artIn(def)) return artIn(def);
+  const grants = node?.grants ?? {};
+  const kind = ["card", "spell", "feature", "item"].find(key => grants[key] != null);
+  const [name] = [grants[kind]].flat();
+  const def = name ? contentEntry(kind, name)?.definition : null;
+  const art = def ? artIn(def) : "";
+  if (art) return art;
   return inheritedArt(node) || "none";
 }
 

@@ -11,14 +11,15 @@
  * inside one can only ever be *read* by the validator and never *asked*. This one is asked.
  *
  * The rule it encodes is one sentence and worth keeping in one place: **what you are is simply
- * true, an item has to be equipped.** It used to read *a feature is simply true*, and an injury is
- * the thing that made the wider word the right one -- there is nothing to equip and nothing to
+ * true, an item has to be equipped in a usable slot.** An injury has nothing to equip and nothing to
  * prepare, and *Lost hand* grants its -1 carry by the same law a feature grants its +4 Health.
  *
  * The other half is what makes a ring granting a spell slot something you can take off
  * (equipment.md 9.2), and what makes a looted amulet stop working when it comes off the thing you
  * looted it from.
  */
+
+import { usableEquipment } from "./equipment.mjs";
 
 /**
  * The slate kinds that are **simply true**: nothing to equip, nothing to prepare.
@@ -54,7 +55,8 @@ export function slateCounts(slate) {
    * all. The nine that needed it are features, so what is left is the rule in its original form --
    * a feature is simply true, an item has to be equipped, and a spell does its work when cast.
    */
-  return slate.type === "item" && !!slate.system?.equipped;
+  return !!slate.system?.equipped && usableEquipment(slate,
+    slate.system.equippedSlot ?? (slate.system.equippedTo || slate.system.slot || "pack"));
 }
 
 /**
@@ -66,6 +68,30 @@ export function slateCounts(slate) {
  * grant naming one of those on a monster is content pointed at a field that does not exist, which
  * the validator refuses rather than this function silently adding to nothing.
  */
+/**
+ * **How many cards of one intruder this figure shrugs off.**  **[BUILT 2026-12-05]**
+ *
+ * Morale in this game is not a number you roll: being frightened means **cards in your deck**
+ * (core-rules 8), so being hard to frighten means taking fewer of them. `steels` names the kind and
+ * each slate carrying it is worth one card, which is the whole arithmetic.
+ *
+ * It is here beside `sumGrants` for that function's reason: this is a sum over the slates a figure
+ * holds, obeying the same law -- *a feature is simply true, an item has to be equipped, a spell
+ * does its work when cast* -- so it is `slateCounts` again and a ring could lend it. Being in a
+ * module with no Foundry global is also what lets the validator **ask** it rather than grep it.
+ *
+ * Takes the slates rather than the actor, like `sumGrants`, for exactly that reason.
+ */
+export function steeledAgainst(slates, kind) {
+  if (!kind) return 0;
+  let n = 0;
+  for (const slate of slates ?? []) {
+    if (!slateCounts(slate) || slate.system?.drained) continue;
+    if (slate.system?.steels === kind) n++;
+  }
+  return n;
+}
+
 export function sumGrants(slates, keys) {
   const out = {};
   for (const key of keys) out[key] = 0;

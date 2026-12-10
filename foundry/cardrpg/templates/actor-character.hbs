@@ -409,7 +409,7 @@
         {{#each equipped as |slot key|}}
           <div class="cr-slot">
             <h4>{{crIcon slot.icon}} {{slot.label}}
-              <span class="cr-note">{{slot.items.length}}/{{slot.capacity}}</span>
+              <span class="cr-note">{{slot.used}}/{{slot.capacity}}</span>
             </h4>
             <ul class="cr-slates">
               {{#each slot.items as |slate|}}
@@ -435,7 +435,14 @@
                     {{/each}}
                   {{/unless}}
                   <span class="cr-note">{{slate.system.weight}} kg</span>
-                  <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Unequip</button>
+                  {{#if slot.draw}}
+                    <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}"
+                            data-draw="true">Draw</button>
+                  {{/if}}
+                  <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}"
+                          {{#if slot.locked}}disabled data-tooltip="Worn gear changes between fights."{{/if}}>
+                    {{#if slot.stageRemoval}}Stage removal{{else}}Unequip{{/if}}
+                  </button>
                   <span class="cr-menu">
                     <button type="button" class="cr-menu__dots" data-action="rowMenu"
                             data-tooltip="More" aria-label="More">&#8943;</button>
@@ -459,7 +466,8 @@
       <section class="cr-block">
         <h3>Pack</h3>
         <ul class="cr-slates">
-          {{#each pack as |slate|}}
+          {{#each pack as |gear|}}
+            {{#with gear.slate as |slate|}}
             <li class="cr-slate-row{{#if slate.system.secret}} cr-slate-row--secret{{/if}}" data-group="{{slate.system.group}}">
               <span class="cr-slate-row__name">{{slate.system.shownName}}</span>
               {{#unless slate.system.secret}}
@@ -468,12 +476,15 @@
               {{!-- The price goes with the rule: a dark bottle worth 3000 g has identified itself.
                     Weight stays, because you can tell that by picking the thing up. --}}
               <span class="cr-note">{{slate.system.weight}} kg{{#unless slate.system.secret}} &middot; {{slate.system.value}} g{{/unless}}</span>
-              <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}">Equip</button>
+              <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}"
+                      {{#if gear.locked}}disabled data-tooltip="Worn gear changes between fights."{{/if}}>
+                {{#if gear.stage}}Stage Ready{{else}}Equip{{/if}}
+              </button>
               <span class="cr-menu">
                 <button type="button" class="cr-menu__dots" data-action="rowMenu"
                         data-tooltip="More" aria-label="More">&#8943;</button>
                 <span class="cr-menu__items">
-                  {{#if isGM}}{{#unless slate.system.identified}}
+                  {{#if @root.isGM}}{{#unless slate.system.identified}}
                     <button type="button" data-action="identifySlate"
                             data-slate-id="{{slate.id}}">Identify</button>
                   {{/unless}}{{/if}}
@@ -483,11 +494,16 @@
                 </span>
               </span>
             </li>
+            {{/with}}
           {{else}}
             <li class="cr-note">Nothing in the pack.</li>
           {{/each}}
         </ul>
-        <p class="cr-note">Equipping is free outside combat. Ready only costs a card half under pressure.</p>
+        {{#if equipmentInCombat}}
+          <p class="cr-note">Staged gear changes take effect when you play Ready.</p>
+        {{else}}
+          <p class="cr-note">Equipping is free between fights.</p>
+        {{/if}}
       </section>
     {{/if}}
 
@@ -511,6 +527,20 @@
             <li class="cr-slate-row{{#unless entry.prepared}} cr-slate-row--book{{/unless}}{{#if entry.spent}} cr-slate-row--spent{{/if}}"
                 data-group="{{entry.doc.system.source}}">
               <span class="cr-slate-row__name">{{entry.doc.name}}</span>
+              {{!-- A reaction spell says what it answers, how it ranks against another that could
+                    answer the same thing, and whether it is answering at all. The last of those is
+                    the loudest, because a held-back ward looks exactly like a live one. --}}
+              {{#if entry.reaction}}
+                <span class="cr-slate-row__react"
+                      data-tooltip="When two prepared spells could both answer, the higher priority goes first">
+                  {{entry.reaction.key}} &middot; priority {{entry.reaction.priority}}
+                </span>
+                {{#if entry.reaction.held}}
+                  <span class="cr-warn" data-tooltip="Never offered automatically. Clear it on the slate sheet.">
+                    Held back
+                  </span>
+                {{/if}}
+              {{/if}}
               <span class="cr-note">{{entry.keep}}</span>
               {{#if entry.spent}}
                 {{!-- Cast, and holding its slot until you sleep. Marked rather than hidden: it is

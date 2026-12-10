@@ -213,6 +213,15 @@
       {{#each staged}}<span class="cr-chip cr-chip--staged">{{this.order}}. {{this.name}}</span>{{/each}}
       </div>
       {{/if}}
+      {{#if pendingReady}}
+      <section class="cr-options__staged" aria-label="Pending equipment changes">
+        <strong class="cr-note">Pending Ready</strong>
+        {{#each pendingReady}}
+          <span class="cr-chip cr-chip--staged">{{this.name}} &middot; {{this.change}}</span>
+        {{/each}}
+        <button type="button" data-action="cancelReady" aria-label="Cancel pending equipment changes">Cancel</button>
+      </section>
+      {{/if}}
       {{#if targets}}
       {{!-- Each target with its distance, and its reach once something staged has one. Marked when
             the staged action does not reach it, never disabled: the engine measures squares and
@@ -329,9 +338,22 @@
 
     {{!-- Directly under the stacks: the button that resolves them both. --}}
     <button type="button" class="cr-play" data-action="play" {{#unless canPlay}}disabled{{/unless}}
-          data-tooltip="{{#if canPlay}}Resolve both stacks, in the order you staged them.{{else}}{{playHint}}{{/if}}">
+          data-tooltip="{{#if canPlay}}Resolve the staged actions in order.{{else}}{{playHint}}{{/if}}">
       Play
     </button>
+    {{#if canStabilize}}
+      <button type="button" class="cr-play" data-action="stabilize"
+              data-tooltip="Discard an action card to stabilize the targeted ally.">Stabilize</button>
+    {{/if}}
+    {{#each sceneUses}}
+      {{#if available}}
+        <button type="button" class="cr-play" data-action="play" data-scene-use="{{id}}"
+                {{#unless ../canSceneUse}}disabled{{/unless}}
+                data-tooltip="Play a staged Use half on this mechanism.">Use {{name}}</button>
+      {{else}}
+        <p class="cr-note">{{name}} · {{status}}</p>
+      {{/if}}
+    {{/each}}
     {{/unless}}
 
     {{!--
@@ -539,8 +561,10 @@
             <span class="cr-track__label">Pressure {{scene.challenge.pressure}}/{{scene.challenge.pressureMax}}</span>
             <span class="cr-track__fill cr-track__fill--pressure" style="width: {{scene.challenge.pressurePct}}"></span>
           </span>
-          <button type="button" data-action="breatheScene"
-                  data-tooltip="Catch Breath: Pressure +1, your discard comes back, one card is set aside as Spent, and you draw up to hand size.">Catch Breath</button>
+          {{#if scene.challenge.canBreathe}}
+            <button type="button" data-action="breatheScene"
+                    data-tooltip="Catch Breath: Pressure +1, your discard comes back, one card is set aside as Spent, and you draw up to hand size.">Catch Breath</button>
+          {{/if}}
           {{#if scene.isGM}}
             <button type="button" data-action="endChallenge" class="cr-call__clear"
                     data-tooltip="End the challenge.">&times;</button>
@@ -550,35 +574,42 @@
 
       <div class="cr-scene__hand">
         {{#each scene.cards}}
-          {{!-- A card whose approach cannot fit the call is dimmed in place, never hidden: the
-                same rule a blocked card half follows (hud-spec 3.2), and for the same reason --
-                hiding it would hide why it cannot be played.
-
-                And the tooltip is the card's own, because for a while it was not: a dimmed card
-                read "Play it: ..." like all the rest, so the one card the display had gone out of
-                its way to keep in sight was the one it said nothing useful about. --}}
-          <div class="cr-card cr-card--skill{{#if this.wild}} cr-card--wild{{/if}}{{#unless this.answers}} cr-card--mute{{/unless}}"
-               {{#if this.art}}style="--cr-art: {{crArt this.art}}"{{/if}}
-               role="button" tabindex="0" data-action="check" data-card-id="{{this.id}}"
-               data-tooltip="{{this.why}}">
-            <div class="cr-card__name">
-              {{#if this.icon}}{{crIcon this.icon}}{{/if}}
-              {{this.approach}} <strong>{{this.value}}</strong>
+          <div>
+            {{!-- A card that cannot answer stays visible and explains why. --}}
+            <div class="cr-card cr-card--skill{{#if this.wild}} cr-card--wild{{/if}}{{#unless this.answers}} cr-card--mute{{/unless}}"
+                 {{#if this.art}}style="--cr-art: {{crArt this.art}}"{{/if}}
+                 role="button" tabindex="0" data-action="check" data-card-id="{{this.id}}"
+                 data-tooltip="{{this.why}}">
+              <div class="cr-card__name">
+                {{#if this.icon}}{{crIcon this.icon}}{{/if}}
+                {{this.approach}} <strong>{{this.value}}</strong>
+              </div>
+              <div class="cr-card__front">
+                <div class="cr-card__line">{{this.name}}</div>
+                {{#if this.edge}}<p class="cr-note">Edge: {{this.edge}}</p>{{/if}}
+              </div>
             </div>
-            <div class="cr-card__front">
-              <div class="cr-card__line">{{this.name}}</div>
-              {{#if this.edge}}<p class="cr-note">Edge: {{this.edge}}</p>{{/if}}
-            </div>
+            {{#if this.answers}}
+              <button type="button" data-action="checkOptions" data-card-id="{{this.id}}"
+                      aria-label="{{this.modifiersLabel}}" data-tooltip="{{this.modifiersLabel}}">
+                {{localize "CARDRPG.Check.Modifiers"}}
+              </button>
+            {{/if}}
           </div>
         {{/each}}
         {{#unless scene.cards.length}}
-          <span class="cr-note">
-            {{#if scene.improvising}}
-              Nothing left to play. You can still improvise: value 0, with disadvantage.
-            {{else}}
-              No skill hand dealt. The GM says when a new scene starts.
+          {{#if scene.improvising}}
+            <button type="button" data-action="check" data-improvise="yes"
+                    {{#unless scene.canCheck}}disabled{{/unless}}
+                    data-tooltip="Make a check at value 0, with disadvantage.">Improvise</button>
+            {{#if scene.canCheck}}
+              <button type="button" data-action="checkOptions" data-improvise="yes">
+                {{localize "CARDRPG.Check.Modifiers"}}
+              </button>
             {{/if}}
-          </span>
+          {{else}}
+            <span class="cr-note">No skill hand dealt. The GM says when a new scene starts.</span>
+          {{/if}}
         {{/unless}}
       </div>
 
@@ -595,12 +626,23 @@
           {{#each scene.twists.queue}}
             <span class="cr-owed">
               <span class="cr-owed__who">{{this.label}}</span>
-              <button type="button" data-action="twist" data-pay="{{@index}}"
-                      data-tooltip="Draw a {{../scene.twists.kind}} twist for {{this.label}} — {{../scene.twists.deck}} left in the deck.">{{../scene.twists.label}}</button>
-              <button type="button" data-action="twist" data-pay="{{@index}}" data-two="yes"
+              <button type="button" data-action="twist" data-pay="{{this.id}}"
+                      data-tooltip="Draw a twist for {{this.label}}.">{{this.deckLabel}}</button>
+              <button type="button" data-action="twist" data-pay="{{this.id}}" data-two="yes"
                       data-tooltip="Draw two and pick one — for a dramatic failure, or when the first card does not fit the scene.">×2</button>
-              <button type="button" data-action="forgiveTwist" data-pay="{{@index}}"
+              <button type="button" data-action="forgiveTwist" data-pay="{{this.id}}"
                       data-tooltip="No card: choose the cost yourself, or let this one go. skill-rules 4 leaves it to you.">&times;</button>
+            </span>
+          {{/each}}
+          {{#each scene.twists.choices}}
+            <span class="cr-owed">
+              <span class="cr-owed__who">{{this.label}}</span>
+              {{#each this.cards}}
+                <button type="button" data-action="chooseTwist" data-choice="{{../id}}" data-index="{{@index}}"
+                        data-tooltip="{{this.cost}}">{{this.name}}{{#if this.pressure}} (+{{this.pressure}} Pressure){{/if}}</button>
+              {{/each}}
+              <button type="button" data-action="chooseTwist" data-choice="{{this.id}}"
+                      data-tooltip="Settle the consequence yourself.">&times;</button>
             </span>
           {{/each}}
         {{/if}}
@@ -649,6 +691,15 @@
         {{else}}
           <div class="cr-card__front">
             {{#each this.lines}}<div class="cr-card__line">{{this}}</div>{{/each}}
+            {{#if this.drainOpening}}
+              <button type="button" data-action="drainOpening" data-slate-id="{{this.id}}"
+                      data-tooltip="{{this.drainTip}}" {{#if this.disabled}}disabled{{/if}}>
+                {{#if this.disabled}}Drained{{else}}Drain{{/if}}
+              </button>
+            {{/if}}
+            {{#if this.lightControl}}
+              <button type="button" data-action="toggleLight" data-slate-id="{{this.id}}">{{this.lightControl}}</button>
+            {{/if}}
             {{#if this.note}}<p class="cr-note">{{this.note}}</p>{{/if}}
           </div>
         {{/if}}

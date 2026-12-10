@@ -17,7 +17,8 @@
     "group": "wonder",
     "active": {
       "text": "One enemy you can see is Marked (1).",
-      "boundary": "combat"
+      "boundary": "combat",
+      "opening": "marked"
     }
   }
 }

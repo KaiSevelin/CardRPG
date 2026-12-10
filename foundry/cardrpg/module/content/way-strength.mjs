@@ -8,10 +8,7 @@
  * way-cards 3.2. Weight, armor, Block, adjacency and the Wound threshold are the levers the major
  * nodes own; these touch them without taking them.
  *
- * Three of the fourteen read **Off-Balance** and each reads it differently -- more damage, a harder
- * save on a condition the card was already attempting, and the same again on a longer one. That is
- * the whole of the reader table, deliberately, so the band has worked instances rather than an
- * assertion.
+ * The pool can exploit a dropped guard, finish a Frozen target, or reposition a foe into a hazard.
  */
 export const STRENGTH_POOL = [
   /*
@@ -45,21 +42,36 @@ export const STRENGTH_POOL = [
   },
   {
     name: "Shield Bash", copies: 1, pool: "strength",
-    needs: ["a Strike that deals no damage"], reaction: "block",
-    /*
-     * **[2026-11-16] `shove: 2` says what the text has always said.** *Push 2 and step into the
-     * square it left* -- a straight line with exactly one reading, so it is a field now rather
-     * than a sentence nobody could act on. Stepping in afterwards is the secondary Move this card
-     * already had, and that stays the player's to aim: which square you take is a judgement.
-     */
-    primary: [{ verb: "strike", shove: 2 }],
+    needs: [], reaction: "block",
+    primary: [{ verb: "strike", noDamage: true, shove: 2 }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "No damage: push 2 and step into the square it left."
+    text: "No damage. On contact, push 2. Use a separate Move to take the vacated square."
+  },
+  {
+    name: "Take the Blow", copies: 1, pool: "strength", needs: [], reaction: "bodyguard",
+    primary: [{ verb: "move", param: 2 }],
+    secondary: [{ verb: "ready" }],
+    reactionWhen: { needs: "judged", reduce: 1 }
+  },
+  {
+    name: "Steady Your Partner", copies: 1, pool: "strength", needs: [],
+    primary: [{ verb: "move", param: 2 }],
+    secondary: [{ verb: "shake", param: 1, condition: "dazed", targets: "oneAlly", range: 1 }]
+  },
+  {
+    name: "Get Them Clear", copies: 1, pool: "strength", needs: [],
+    primary: [{ verb: "defend" }],
+    secondary: [{ verb: "move", param: 1, targets: "oneAlly", range: 1 }]
   },
   {
     name: "Hammerblow", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike", when: { needs: "offBalance", mod: 2 } }],
     secondary: [{ verb: "move", param: 1 }]
+  },
+  {
+    name: "Shatter", copies: 1, pool: "strength", needs: [],
+    primary: [{ verb: "strike", requires: { tag: "heavy" }, when: { needs: "frozen", mod: 2, remove: true } }],
+    secondary: [{ verb: "ready" }]
   },
   {
     /*
@@ -237,15 +249,9 @@ export const STRENGTH_POOL = [
     text: "Your armor counts +1 until your next turn."
   },
   {
-    /*
-     * The clause names Prone and Grappled, which are NOT openings -- so it is card text rather than
-     * a `when` clause, exactly as cards.mjs says it should be: that clause is for a setup worth
-     * nothing on its own, and being Prone already does plenty.
-     */
     name: "Pull Them Down", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike" }],
-    secondary: [{ verb: "strike", mod: -1 }],
-    text: "The secondary only against a Prone or Grappled target."
+    secondary: [{ verb: "strike", mod: -1, requiresTarget: ["prone", "grappled"] }]
   },
   {
     /* The blade knocked aside rather than knocked away, and `offBalance`'s three payoff cards

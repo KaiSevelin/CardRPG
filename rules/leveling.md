@@ -144,6 +144,11 @@ you arrived, took the Signature, and the school had nothing else in it.
 > What is left unreachable is those five cards, and a check now names them and asserts that every
 > one is one of the two declared cases — so the number can shrink but it cannot grow quietly, and
 > nobody has to take the explanation on trust.
+
+Shade has two independent choices from its pool. **What You Favour** and **What You Practise**
+are both available after **Shade**. Each costs one level and offers one card the character does
+not already hold. For example, an archer can learn **Pin the Shadow** and **Take the Shot** in
+either order. Characters who already took **What You Favour** can still take **What You Practise**.
 >
 > **[FOUND 2026-11-07] And one measurement of this was wrong before it was right.** A career pass
 > reported *no martial career is ever offered a menu pick, 0 of 24*, counting menus on a career's
@@ -319,20 +324,18 @@ guarded by a door that shuts, and a second way in unshuts it.
 **The GM says when.** No experience points, no thresholds, no tracking. Nothing in the rules counts
 XP today and nothing here starts.
 
-## 3. The node is the reward; the choice is which node
+## 3. Choosing a node and receiving its rewards
 
-A node carries a **fixed** reward. Nothing is offered and nothing is passed over — taking the node
-*is* taking the reward.
+Each node fixes which rewards it offers. You receive its named rewards when you take it. A menu,
+Expertise raise, or prune lets you choose which card, teaching, or injury it affects.
 
 > **Your choices at a level-up are every node that a node you already own points at.**
 
 That set is your **frontier**, and it grows as you go. Taking a node spends your level and adds that
 node's own successors to what you can reach next.
 
-The decision is therefore **navigational, not a menu**: you are not picking a prize, you are picking
-a direction, and what you give up is the other directions you could have gone this level. A node you
-walked past is usually still there, so declining a branch at level 3 often means taking it later
-rather than losing it — **unless it was closed behind you.**
+Your node choice sets your direction through the graph. A node you walked past is usually still
+available at a later level unless an exclusive choice closed it.
 
 ### Some choices close doors
 
@@ -422,8 +425,8 @@ one thing instead of another.
 > measuring before it wanted writing. A tool changes a check nobody has simulated and caps at +2.
 > The line is between a number this project has pinned and one it has not.
 | **Know-how** | A situation you have **advantage** in | A background gives one; a Way gives more |
-| **Expertise** | Raise one skill card of a named approach by 1, to the cap of 3 | **[BUILT 2026-11-02]** The upgrade of [skill-rules.md](skill-rules.md) §8, in place: it asks which card, the way a prune asks which to drop |
-| **Mastery** | Your passive score in a named approach is 1 higher | **[BUILT 2026-11-02]** The only reward that moves what a character notices without drawing anything |
+| **Expertise** | Raise one skill card of a named approach by 1, to the cap of 3 | The chosen card improves checks made with it. If the upgrade raises the character's best matching value, it also raises their passive and saving throws in that approach. [Skill-card upgrades](skill-rules.md#8-growing-and-pruning-the-skill-deck) |
+| **Mastery** | Your passive score in a named approach is 1 higher | Each Mastery adds directly to passive comparisons and saving throws in that approach. Every Way can grant Mastery in each approach it teaches through Expertise. |
 | **A language** | One of Firma's nine, read and spoken | **[BUILT 2026-11-02]** Binary like a training: you read Reversed or you do not. Taught where its speakers are studied |
 | **Feature** | A feature slate, passive or active | Bounded by bonus groups (§5). **[BUILT 2026-11-01]** — and a granted feature carries text only, never a figure: see below |
 | **Obligation** | A feature you **cannot remove**, binding in text, in the action deck or in the fate deck | What you owe for what you were taught — see below |
@@ -435,6 +438,7 @@ one thing instead of another.
 | **Spell slot** | One more point of **formula strength** you may prepare (core-rules §4) | Way of Mind's and Way of Faith's version of a deck cap |
 | **Health** | Raise max Health | |
 | **Rest token** | One more (§8 promises these come from leveling) | |
+| **Luck** | One weak fate card reads as a plain one | **[BUILT 2026-12-05]** The fate deck is twenty cards every character owns identically, and this is the first thing that varies them. *No Worse Than That* makes your **−2** read as **±0** ([core-rules.md](core-rules.md) §6). **Once per character** — see below |
 
 > **A prune takes one card, or one injury &mdash; and that is what retired *Adapted*.**
 > **[RULED 2026-11-12]**
@@ -590,6 +594,27 @@ one thing instead of another.
 > A background has no mechanical representation yet ([backgrounds.md](backgrounds.md) is a template
 > with nothing behind it), so the field they will land in exists on the character and the grant does
 > not. Whatever gives backgrounds their skill cards and training should give these.
+
+> **Luck is a rung-3 reward measured at rung-2 money, and the row stands anyway.**
+> **[RULED 2026-12-05]**
+>
+> A swapped −2 is worth **+0.3 / +2.8 / +4.5 / +3.1** win rate on the four published encounters
+> ([../sim/analysis-2026-12-05.md](../sim/analysis-2026-12-05.md)), which is a point of stamina
+> almost row for row — and §5b weights a **feature** at 3. The temptation is to give it a rung of
+> its own, and §5b's own answer to that question is no, in the words it used for stamina: *this
+> table sorts rewards by **kind**, and the measurement belongs to the question of how much to hand
+> out, which is a different question.* Luck is a feature slate. It is rung 3 as a kind.
+>
+> **So the price is scarcity, which is the lever §5b says is the sharper one.** **One swap per
+> character, ever.** The deck's other weak card is the **Miss**, worth nearly twice as much
+> (+0.8 / +5.1 / +8.7 / +3.7) — and a third of that is its reshuffle, so swapping it moves
+> core-rules §6's `2/k` readout as well as the number. Nothing hands the Miss over today and
+> nothing should until that sentence has its qualifier.
+>
+> **Two swaps are not worth two swaps**, which is the other reason the rule is one. Measured
+> together the −2 and the Miss pay **+1.1 / +6.3 / +12.7 / +5.7** against **+1.1 / +7.9 / +13.2 /
+> +6.8** apart: a ladder of them hands over less at each rung while this section asks a deeper node
+> to pay more.
 
 A node may grant **several of these at once** — "a card *and* a prune" is one node's reward. That is
 how a branch keeps a deck from drifting upward every level without spending a whole level on pruning.
@@ -1202,9 +1227,8 @@ the character owns a node in, every node of that family whose `creed` differs fr
 Nothing extra is stored, and a family whose nodes all carry distinct creeds collapses to the plain
 one-and-only-one group.
 
-A character stores only **the list of node ids they own**. Level, title, frontier and every reward
-derive from that list, so a corrected node definition fixes every character who took it, and nothing
-needs migrating.
+A character's owned node ids determine their **level, title, frontier, and stat grants**. A change to
+a node's stat grant applies to every character who owns it.
 
 > **[BUILT 2026-11-01] This paragraph is a promise the implementation can break in one line.** The
 > character data model stores `health.base`, `handSize.base`, `actionDeck.base`, `spellSlots.base`,
@@ -1212,13 +1236,27 @@ needs migrating.
 > written `+1 Health` onto the sheet, two characters who took the same node could silently differ
 > and a corrected node would fix neither.
 >
-> So taking a node is **one array push and one counter**, and the numbers flow through the
+> The numbers flow through the
 > accumulator `prepareDerivedData` already used for features and worn gear: a node granting Health
 > is summed by the line that sums a ring granting Health. The level, the title and the Ways a
 > character has walked are derived too.
 >
-> **A card is the one exception, and it has to be.** A number can be recomputed every time the sheet
-> is prepared; a card is a document in a deck, so it is created once and it stays created.
+**Cards, slates, and Expertise raises record which node delivered them.** A node's menu, Expertise,
+or prune offer lets the player choose the result. A cancelled choice leaves the node owned and the
+reward pending. Character repair can complete pending grants and confirmed prunes. It lists unused
+prunes for review.
+A reward still counts as delivered after its card is pruned or its item is sold. Repair flags
+ambiguous rewards on older characters for review.
+
+In Foundry, the active GM's client records advancement. If a player takes a node, its reward
+choices open for that player. The server allows one advancement operation at a time for a
+character, including across sessions signed in as the same GM. Advancement pauses when no GM is
+connected.
+
+If a GM browser closes during advancement, its lock can remain. After that session has stopped
+and the three-minute request window has passed, the active GM can run
+`await game.cardrpg.clearAdvancementLock(game.actors.getName("Character Name"))` and confirm.
+Character repair can then resume recorded rewards.
 >
 > **[2026-11-01] The same asymmetry decides where a Signature's numbers live.** A feature or
 > item slate is a document too, so a figure written on one is a figure that can be deleted.

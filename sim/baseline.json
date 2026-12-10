@@ -1,0 +1,1004 @@
+{
+ "version": 1,
+ "chassis": {
+  "Warrior": [
+   {
+    "name": "Strike",
+    "copies": 3,
+    "primary": [
+     {
+      "verb": "strike"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": "parry",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Heavy Swing",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "strike",
+      "mod": 1,
+      "ignores": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Lunge",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "move",
+      "param": 2
+     },
+     {
+      "verb": "strike"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Shield Up",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "defend",
+      "text": "Block applies to every attack until your next turn"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": "block",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Advance",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "move",
+      "param": 3
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 2
+     }
+    ],
+    "reaction": "sidestep",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Draw Steel",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "strike"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Quick Hands",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "use"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "reaction": "use",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Second Wind",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "heal",
+      "param": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "use"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": {
+     "primary": {
+      "spent": true
+     }
+    }
+   },
+   {
+    "name": "Taunt",
+    "copies": 1,
+    "primary": [
+     {
+      "condition": "compelled",
+      "duration": 1,
+      "resist": "presence",
+      "dc": 5,
+      "lesser": "marked"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Weapon Swap",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "strike"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   }
+  ],
+  "Shade": [
+   {
+    "name": "Knife Work",
+    "copies": 3,
+    "primary": [
+     {
+      "verb": "strike"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": "parry",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Open Vein",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "strike",
+      "mod": 1,
+      "requires": {
+       "tag": "light"
+      }
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Slip In",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "move",
+      "param": 2
+     },
+     {
+      "verb": "strike"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Shed the Blow",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "block",
+      "param": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 2
+     }
+    ],
+    "reaction": "sidestep",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Quick Step",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "move",
+      "param": 3
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 2
+     }
+    ],
+    "reaction": "sidestep",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Draw the Knife",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "strike"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Light Fingers",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "use"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "reaction": "use",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Bind the Wound",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "heal",
+      "param": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "use"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": {
+     "primary": {
+      "spent": true
+     }
+    }
+   },
+   {
+    "name": "Jeer",
+    "copies": 1,
+    "primary": [
+     {
+      "condition": "dazed",
+      "duration": 1,
+      "resist": "presence",
+      "dc": 5,
+      "lesser": "marked"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Off Hand",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "strike"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   }
+  ],
+  "Caster": [
+   {
+    "name": "Open the Book",
+    "copies": 3,
+    "primary": [
+     {
+      "verb": "cast"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": "sidestep",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "The Sharp Word",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "cast",
+      "mod": 1,
+      "requires": {
+       "tag": "arcane"
+      }
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Step and Word",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "move",
+      "param": 2
+     },
+     {
+      "verb": "cast"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Turn the Blow",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "block",
+      "param": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": "use",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Back Away",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "move",
+      "param": 3
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 2
+     }
+    ],
+    "reaction": "sidestep",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Hand and Word",
+    "copies": 2,
+    "primary": [
+     {
+      "verb": "cast"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready",
+      "text": "the wand out, or away so both hands are free"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "Wand Work",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "use"
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "reaction": "use",
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "The Second Breath",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "heal",
+      "param": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "use"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": {
+     "primary": {
+      "spent": true
+     }
+    }
+   },
+   {
+    "name": "The Crooked Word",
+    "copies": 1,
+    "primary": [
+     {
+      "condition": "offBalance",
+      "duration": 1,
+      "range": 3
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "ready"
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": null
+   },
+   {
+    "name": "The Long Word",
+    "copies": 1,
+    "primary": [
+     {
+      "verb": "cast",
+      "mod": 2
+     }
+    ],
+    "secondary": [
+     {
+      "verb": "move",
+      "param": 1
+     }
+    ],
+    "reaction": null,
+    "reactionParam": null,
+    "costs": {
+     "primary": {
+      "strain": 1
+     }
+    }
+   }
+  ]
+ },
+ "skills": [
+  {
+   "name": "Set Your Feet",
+   "approach": "might",
+   "value": 3
+  },
+  {
+   "name": "Heave",
+   "approach": "might",
+   "value": 2
+  },
+  {
+   "name": "Heave",
+   "approach": "might",
+   "value": 2
+  },
+  {
+   "name": "Break It",
+   "approach": "might",
+   "value": 1
+  },
+  {
+   "name": "Quick Hands",
+   "approach": "agility",
+   "value": 2
+  },
+  {
+   "name": "Quick Hands",
+   "approach": "agility",
+   "value": 2
+  },
+  {
+   "name": "Keep Your Footing",
+   "approach": "agility",
+   "value": 1
+  },
+  {
+   "name": "Out of the Light",
+   "approach": "shadow",
+   "value": 1
+  },
+  {
+   "name": "Out of the Light",
+   "approach": "shadow",
+   "value": 1
+  },
+  {
+   "name": "Sharp Eyes",
+   "approach": "wits",
+   "value": 1
+  },
+  {
+   "name": "Sharp Eyes",
+   "approach": "wits",
+   "value": 1
+  },
+  {
+   "name": "Soldier's Learning",
+   "approach": "lore",
+   "value": 1
+  },
+  {
+   "name": "Soldier's Learning",
+   "approach": "lore",
+   "value": 1
+  },
+  {
+   "name": "The Loud Voice",
+   "approach": "presence",
+   "value": 1
+  },
+  {
+   "name": "Inspiration",
+   "approach": "any",
+   "value": 1
+  }
+ ],
+ "approaches": [
+  "might",
+  "agility",
+  "shadow",
+  "wits",
+  "lore",
+  "presence"
+ ],
+ "fate": {
+  "cards": [
+   {
+    "special": "miss",
+    "value": 0
+   },
+   {
+    "value": -2
+   },
+   {
+    "value": -1
+   },
+   {
+    "value": -1
+   },
+   {
+    "value": -1
+   },
+   {
+    "value": -1
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 0
+   },
+   {
+    "value": 1
+   },
+   {
+    "value": 1
+   },
+   {
+    "value": 1
+   },
+   {
+    "value": 1
+   },
+   {
+    "value": 2
+   },
+   {
+    "special": "crit",
+    "value": 0
+   }
+  ],
+  "specials": {
+   "miss": {
+    "rank": -99,
+    "reshuffles": true
+   },
+   "crit": {
+    "rank": 99,
+    "reshuffles": true
+   },
+   "wild": {
+    "rank": 0,
+    "reshuffles": false
+   }
+  }
+ },
+ "checkSwing": 2,
+ "conditions": {
+  "dazed": {
+   "label": "CARDRPG.Condition.Dazed",
+   "icon": "surprised",
+   "blocksSecondary": true
+  },
+  "slowed": {
+   "label": "CARDRPG.Condition.Slowed",
+   "icon": "tortoise",
+   "halvesMove": true
+  },
+  "stunned": {
+   "label": "CARDRPG.Condition.Stunned",
+   "icon": "brain-freeze",
+   "blocksReactions": true
+  },
+  "halted": {
+   "label": "CARDRPG.Condition.Halted",
+   "icon": "hourglass",
+   "blocksTurn": true,
+   "blocksSecondary": true,
+   "blocksReactions": true
+  },
+  "invisible": {
+   "label": "CARDRPG.Condition.Invisible",
+   "icon": "invisible",
+   "grantsAdvantage": true,
+   "advantageOn": [
+    "shadow"
+   ]
+  },
+  "heckled": {
+   "label": "CARDRPG.Condition.Heckled",
+   "icon": "thumb-down",
+   "drawsWithDisadvantage": true
+  },
+  "burning": {
+   "label": "CARDRPG.Condition.Burning",
+   "icon": "fire-silhouette",
+   "valued": true,
+   "damagePerTurn": true,
+   "cancels": [
+    "wet",
+    "frozen"
+   ]
+  },
+  "poisoned": {
+   "label": "CARDRPG.Condition.Poisoned",
+   "icon": "vomiting",
+   "valued": true,
+   "damagePerTurn": true,
+   "blocksSecondary": true
+  },
+  "exposed": {
+   "label": "CARDRPG.Condition.Exposed",
+   "icon": "drop-weapon",
+   "zeroesArmour": true
+  },
+  "frozen": {
+   "label": "CARDRPG.Condition.Frozen",
+   "icon": "frozen-body",
+   "valued": true,
+   "reducesMove": true,
+   "cancels": [
+    "burning"
+   ]
+  },
+  "prone": {
+   "label": "CARDRPG.Condition.Prone",
+   "icon": "falling"
+  },
+  "unconscious": {
+   "label": "CARDRPG.Condition.Unconscious",
+   "icon": "knockout",
+   "blocksTurn": true,
+   "blocksReactions": true,
+   "noDuration": true
+  },
+  "grappled": {
+   "label": "CARDRPG.Condition.Grappled",
+   "icon": "luchador",
+   "blocks": [
+    "boot-prints"
+   ]
+  },
+  "silenced": {
+   "label": "CARDRPG.Condition.Silenced",
+   "icon": "silenced",
+   "blocks": [
+    "magic-swirl"
+   ],
+   "setAsideBy": "castsSilenced"
+  },
+  "disarmed": {
+   "label": "CARDRPG.Condition.Disarmed",
+   "icon": "drop-weapon",
+   "blocks": [
+    "school-bag"
+   ]
+  },
+  "compelled": {
+   "label": "CARDRPG.Condition.Compelled",
+   "icon": "puppet"
+  },
+  "graven": {
+   "label": "CARDRPG.Condition.Graven",
+   "icon": "aura",
+   "noDuration": true,
+   "permanent": true
+  },
+  "imbued": {
+   "label": "CARDRPG.Condition.Imbued",
+   "icon": "electric"
+  },
+  "rallied": {
+   "label": "CARDRPG.Condition.Rallied",
+   "icon": "rank-2"
+  },
+  "steadfast": {
+   "label": "CARDRPG.Condition.Steadfast",
+   "icon": "griffin-shield",
+   "floorsHealth": 1
+  },
+  "blessed": {
+   "label": "CARDRPG.Condition.Blessed",
+   "icon": "aura",
+   "noDuration": true,
+   "liftable": true,
+   "temporaryFate": "crit"
+  },
+  "cursed": {
+   "label": "CARDRPG.Condition.Cursed",
+   "icon": "imprisoned",
+   "noDuration": true,
+   "liftable": true,
+   "temporaryFate": "miss"
+  },
+  "burdened": {
+   "label": "CARDRPG.Condition.Burdened",
+   "icon": "weight-crush",
+   "noDuration": true,
+   "derived": true,
+   "halvesMove": true
+  },
+  "overloaded": {
+   "label": "CARDRPG.Condition.Overloaded",
+   "icon": "weight",
+   "noDuration": true,
+   "derived": true,
+   "halvesMove": true
+  },
+  "wet": {
+   "label": "CARDRPG.Condition.Wet",
+   "icon": "droplets",
+   "opening": true,
+   "cancels": [
+    "burning"
+   ]
+  },
+  "offBalance": {
+   "label": "CARDRPG.Condition.OffBalance",
+   "icon": "foot-trip",
+   "opening": true,
+   "zeroesBlock": true
+  },
+  "marked": {
+   "label": "CARDRPG.Condition.Marked",
+   "icon": "crosshair",
+   "opening": true
+  },
+  "judged": {
+   "label": "CARDRPG.Condition.Judged",
+   "icon": "scales",
+   "opening": true
+  }
+ },
+ "moveIcon": "boot-prints",
+ "criticals": [
+  {
+   "name": "Through and Through",
+   "copies": 4,
+   "doubles": true
+  },
+  {
+   "name": "Find the Gap",
+   "copies": 2,
+   "effect": {
+    "condition": "exposed",
+    "duration": 1
+   }
+  },
+  {
+   "name": "Off the Feet",
+   "copies": 2,
+   "effect": {
+    "condition": "offBalance",
+    "duration": 1
+   }
+  },
+  {
+   "name": "Driven Down",
+   "copies": 1,
+   "effect": {
+    "condition": "halted",
+    "duration": 1
+   }
+  },
+  {
+   "name": "Stove In",
+   "copies": 1,
+   "effect": {
+    "verb": "corrode",
+    "param": 1
+   }
+  },
+  {
+   "name": "Turn the Edge",
+   "copies": 1,
+   "effect": {
+    "verb": "blunt",
+    "param": 1
+   }
+  },
+  {
+   "name": "Both",
+   "copies": 1,
+   "draws": 2
+  }
+ ],
+ "defaults": {
+  "startingHealth": 12,
+  "handSize": 5,
+  "skillHandSize": 4,
+  "stamina": 14,
+  "breathRecovery": 2,
+  "overloadedStamina": 2,
+  "carryLimit": 40,
+  "woundAt": 5,
+  "brace": 1
+ }
+}

@@ -13,8 +13,7 @@
     "group": "training",
     "bonus": {
       "verb": "strike",
-      "range": 2,
-      "requiresTag": "ranged"
+      "range": 2
     },
     "text": "+2 range on Ranged and Thrown items."
   }

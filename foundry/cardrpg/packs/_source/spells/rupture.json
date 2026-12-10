@@ -1,0 +1,24 @@
+{
+  "_id": "Ym38Vbb8qWwm8VGL",
+  "_key": "!items!Ym38Vbb8qWwm8VGL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Rupture",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/rupture.webp",
+  "system": {
+    "strength": 2,
+    "source": "Divination",
+    "description": "<p>Choose one figure within 3 squares. The Cast deals 1 base damage for each active condition on that figure. Every condition stays in place. Resolve Fate, armour and Block as for any other Cast.</p>",
+    "effect": {
+      "verb": "cast",
+      "range": 3,
+      "damageFromConditions": true
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

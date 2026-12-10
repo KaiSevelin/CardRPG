@@ -74,10 +74,14 @@ export const FEATURES = [
    * look in the right field. These are what it reads.
    *
    * All six are **+1 and grouped**, which is what keeps them from being the thing that breaks the
-   * ladder: a group caps one bonus per action (core-rules 5), so two features of one approach do
-   * not stack, and a trained tool still adds beside them because a tool is a different half of the
-   * sum. One point is also exactly what the audit found levelling was worth to a check -- these
-   * double that, rather than replacing the arithmetic with a bigger number.
+   * ladder: a group caps one bonus per action (core-rules 5), so two features of one approach **in
+   * the same group** do not stack, and a trained tool still adds beside them because a tool is a
+   * different half of the sum. One point is also exactly what the audit found levelling was worth
+   * to a check -- these double that, rather than replacing the arithmetic with a bigger number.
+   *
+   * **[AMENDED 2026-12-05] *two features of one approach do not stack* used to have no qualifier**,
+   * and it was true only because every feature that bonused an approach was in this one group. The
+   * three below are the other half of that sentence.
    */
   {
     name: "Hard Hands", group: "training",
@@ -104,20 +108,165 @@ export const FEATURES = [
     text: "+1 on Lore checks. Somebody has written this down, and you have read them.",
     bonus: { approach: "lore", value: 1 }
   },
+  /*
+   * **[MOVED 2026-12-05] *Good Name* was in `training` wearing a reputation's text.**
+   *
+   * *People have heard of you, and most of it was good* is **station** -- core-rules 5's *how the
+   * world sees you* -- and not *your practice*. It was raised as an open question in skill-rules 2
+   * when the body half of the other approaches was written, with the note that the mistake was
+   * invisible while station held no other feature and would become real the first time Presence
+   * got a second one.
+   *
+   * **So it moves while the move is still free**, which is what that note asked for: today nothing
+   * else bonuses Presence, so the group is a cap on nothing and the change is a no-op in every
+   * number. The day somebody writes a practised tongue it stops being free, and the two will stack
+   * -- a reputation and a trained mouth are different kinds of help -- where under `training` one
+   * of them would have been blocked for no reason a player could read.
+   *
+   * It is also the first feature in group 6 at all, which is the gap the move closes: a group
+   * nothing is in is a cap on nothing.
+   *
+   * **And the practice column is filled, which took three wrong reasons out of this note.**
+   * **[BUILT 2026-12-06]**
+   *
+   * It read: *a practised Presence feature was written and taken back out. It had no door -- the
+   * six training features are handed over by the twelve backgrounds, which grant exactly one
+   * feature each and are full, and the alternative was a node on the Duellist or Spiritualism run,
+   * which is reward rationing and a re-pin of 5b's curve.* Three claims, and the graph answers no
+   * to all three:
+   *
+   *  - **The door exists and it is not a background.** Five of the six approach features have
+   *    **two** doors -- a background and a **level-7 node** -- and the node's shape is the same
+   *    every time, a `knowHow` beside the feature: *Shadowing* (following someone through a city)
+   *    gives Quiet Worker, *Tumbling* (falling) Light Step, *Stablework* (a horse about to refuse)
+   *    Quick Eye, *The Watch* (standing a watch) Seen Worse. Presence already had both of its
+   *    doors -- Vintner, and *Alley Work*, *a crowd that is about to turn* -- for `Good Name`.
+   *  - **Nothing rations features by Way.** That rule is about masteries and expertises. Shade has
+   *    five nodes that grant a feature, strength seven, mind two, faith one, and now two.
+   *  - **5b's curve does not move.** Its invariant is the mean reward at levels **8 to 11**, and
+   *    every one of those five precedents is at level **7**, outside the band. A dry run of this
+   *    change failed nothing in 5b and nothing in the levelling audit at all.
+   *
+   * **What decided it was the asymmetry between the two approaches that were short a rung.** A
+   * check takes one bonus per group, so Might, Agility, Shadow and Wits each carry +2 of feature
+   * help -- flesh and practice -- while Lore and Presence carried +1. Lore is short **for a stated
+   * reason**: nothing in anybody's flesh has ever taught them what is written down. Presence was
+   * short for no reason at all, once the three above went.
+   *
+   * And *how the world sees you* is not an argument against practice, it is the argument for the
+   * `station` group, which already holds `Good Name`. Refusing a trained mouth on top of that
+   * double-counts the same idea in the one approach whose trained half is the most ordinary
+   * training there is: oratory is taught, in rooms, by other people. The pairing is deliberate --
+   * *Well Read* is the Lore practice and this is its answer.
+   */
   {
-    name: "Good Name", group: "training",
+    name: "Well Spoken", group: "training",
+    text: "+1 on Presence checks. You have said this before, to a worse room.",
+    bonus: { approach: "presence", value: 1 }
+  },
+  {
+    name: "Good Name", group: "station",
     text: "+1 on Presence checks. People have heard of you, and most of it was good.",
     bonus: { approach: "presence", value: 1 }
+  },
+  /*
+   * --- three more, in the group the other six are not ---
+   *
+   * **[BUILT 2026-12-05] The six above are all `training`, and `body` held exactly one feature in
+   * the whole game.**
+   *
+   * Core-rules 5 sorts help by **kind** -- group 1 is *your flesh*, group 2 is *your practice* --
+   * and the stat line those two kinds sit under is the six approaches: core-rules 14 answers *stat
+   * checks and saving throws* with *there are no stats, the six approaches are the stat line*. So
+   * every approach had a practised half and nobody was born with anything. *Strong* was the whole
+   * of `body`, and it is a blow rather than the other half of a stat: *Hard Hands* and *Strong* are
+   * the only two slates in the game that could have been a pair, and they never meet, because one
+   * is read by `collectSkillBonuses` and the other by `collectBonuses`.
+   *
+   * **This is a widening and not a second point, and the group system is the reason.** A bonus in a
+   * group you already fill is worth **nothing** -- `collectSkillBonuses` sorts by value and keeps
+   * one per group, and the loser is shown to the player as blocked. A bonus in a group you do not
+   * fill always lands. So *Hard Hands* and *Heavy Bones* are +1 each and a Might check takes both,
+   * because muscle and practice are different kinds of help; a second *Hard Hands* at +2 would have
+   * been one bigger number in a slot that was already full. That is core-rules 5 read forwards
+   * rather than as a cap, and it is why the ladder on a Might check is now three rungs deep --
+   * flesh, practice, and the thing in your hands, which is the `tool` group and was always there.
+   *
+   * **Three and not six, and the three that are missing are the finding rather than the gap.**
+   *
+   *  - **Lore has no body half, and it is the one clean no on the list.** Nothing in anybody's
+   *    flesh has ever taught them what is written down. An approach whose content is *knowledge,
+   *    arcana, religion, history* is practice all the way through, and a `body` Lore feature would
+   *    be a number with no sentence behind it.
+   *  - **Shadow's is already a tool.** Its content is craft -- deception, disguise, pickpocketing,
+   *    lockpicking (skill-rules 1) -- and the half of going unseen that is not practice is in your
+   *    hands and on your feet, which is the `tool` group doing its job. A small frame is a
+   *    sentence, and this game's word for a sentence with no number is fiction.
+   *  - **Presence has a group and it is not this one.** `station` is *how the world sees you*, it
+   *    holds no feature at all, and *Good Name* -- "people have heard of you" -- is sitting in
+   *    `training` wearing a reputation's text. That is a question about a slate that already ships
+   *    rather than a hole for a new one, so it is raised in skill-rules 2 and not answered here.
+   *
+   * **What a body feature still cannot reach is a passive score**, which is to say a saving throw:
+   * `passiveScore` is the best card of the approach plus 2 plus any **mastery**, and it reads no
+   * slates at all. That is a division rather than an omission and skill-rules 2 now states it: a
+   * feature is help when you **try**, a mastery is what you are when something **happens to you**,
+   * and leveling 4 already prices the second one as its own reward.
+   */
+  {
+    name: "Heavy Bones", group: "body",
+    text: "+1 on Might checks. Not practice -- there is simply more of you than of other people.",
+    bonus: { approach: "might", value: 1 }
+  },
+  {
+    name: "Loose Joints", group: "body",
+    text: "+1 on Agility checks. You bend where other people brace.",
+    bonus: { approach: "agility", value: 1 }
+  },
+  {
+    name: "Sharp Ears", group: "body",
+    text: "+1 on Wits checks. You heard it through a door, and you were not listening.",
+    bonus: { approach: "wits", value: 1 }
+  },
+  /*
+   * **[REOPENED 2026-12-05] Shadow has a body half after all, and *dexterity* is what showed it.**
+   *
+   * The note above refused one: *Shadow's content is craft -- deception, disguise, pickpocketing,
+   * lockpicking -- and the half of going unseen that is not practice is in your hands and on your
+   * feet, which is the `tool` group doing its job.* That is a good argument about **stealth** and a
+   * bad one about **fingers**, and Shadow is where this game keeps the fine motor work: skill-rules
+   * 1 prints *pickpocketing, lockpicking* under it, which is dexterity in every other game's
+   * vocabulary. Steady hands you were born with are flesh, as plainly as heavy bones are.
+   *
+   * So the refusal stands for the half it was about and does not stand for this one. Lore is now
+   * the only approach with no body half, which is the one clean no on the list: nothing in anybody's
+   * flesh has ever taught them what is written down.
+   */
+  {
+    name: "Small Hands", group: "body",
+    text: "+1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed.",
+    bonus: { approach: "shadow", value: 1 }
   },
   {
     name: "Strong", group: "body",
     text: "+1 damage on Strike with Heavy items.",
     bonus: { verb: "strike", value: 1, requiresTag: "heavy" }
   },
+  /*
+   * **[FIXED 2026-12-05] Its text said *Ranged and Thrown* and its field said `ranged`**, and the
+   * tags are not a hierarchy: a Dagger is `light, melee, thrown` and a Spear is `melee, thrown`, so
+   * **no thrown weapon in the catalogue carries `ranged`** and the half of the sentence after the
+   * *and* reached nothing. It had never been noticed because `bonus.range` had no reader until
+   * 2026-11-08 and the reader threw until today (data/actors.mjs) -- a promise nothing could keep,
+   * printed on a shipped feature and granted by the Hunter.
+   *
+   * `rangeOnLine` checks both weapon tags before adjusting Strike range. Good Aim has no narrower
+   * tag requirement, so it applies to both bows and thrown daggers and leaves bare hands alone.
+   */
   {
     name: "Good Aim", group: "training",
     text: "+2 range on Ranged and Thrown items.",
-    bonus: { verb: "strike", range: 2, requiresTag: "ranged" }
+    bonus: { verb: "strike", range: 2 }
   },
   {
     name: "Quick",
@@ -147,6 +296,68 @@ export const FEATURES = [
     name: "Packhorse",
     text: "+20 kg carry allowance.",
     grants: { carry: 20 }
+  },
+  /*
+   * **The first per-character luck in the game.**  **[BUILT 2026-12-05]**
+   *
+   * core-rules 6 has carried the idea as a note for as long as the fate deck has existed -- *later
+   * idea: some features or level-ups replace weak fate cards with better ones* -- and twenty cards
+   * everybody owns identically was the last thing on a character sheet that could not vary.
+   *
+   * **The -2 and not the Miss**, which is a measurement rather than a preference
+   * ([../../../../sim/analysis-2026-12-05.md](../../../../sim/analysis-2026-12-05.md)):
+   *
+   *  - A swapped **-2** is worth **+0.3 / +2.8 / +4.5 / +3.1** win rate on the four published
+   *    encounters, which is a point of stamina almost row for row -- **rung 2** by leveling 5b.
+   *  - A swapped **Miss** is worth **+0.8 / +5.1 / +8.7 / +3.7**, which is hand-size money and
+   *    rung 3 -- and a third of that is its **reshuffle**: a cycle ends when the Miss or the
+   *    Critical is drawn, so the Miss lands 7.16% of the time against the -2's 4.76%. It also
+   *    hands over a third more Criticals, because a deck that stops reshuffling on the Miss runs
+   *    ten and a half draws instead of seven.
+   *  - So the Miss moves three rules at once and the -2 moves one. The -2 is the card to print.
+   *
+   * It carries **no group**, because it is not a bonus: it does not add to an action, it changes
+   * what one card in your deck means, and core-rules 5's groups cap bonuses.
+   *
+   * **It is granted by *Card Sense* on Way of Shade**, which opens the **Gambler** -- the one title
+   * whose declared resource is the fate deck. The node already knows *games of chance, and who is
+   * cheating at them*, so the swap is the same idea with a number on it.
+   *
+   * **[WAS OPEN, SETTLED 2026-12-05]** This used to read *no node grants it and that is
+   * deliberate*, on the grounds that a measured rung 2 would be paid 3 by leveling 4's Feature
+   * row. §5b answers that in its own words about stamina -- *this table sorts rewards by **kind**,
+   * and the measurement belongs to the question of how much to hand out* -- so luck is a feature
+   * slate and rung 3 as a kind, and the price is **scarcity**: one swap per character, ever, which
+   * is now a row in §4. The rung was never the obstacle; the missing row was.
+   */
+  /*
+   * **Morale, which this game answers with cards rather than a number.**  **[BUILT 2026-12-05]**
+   *
+   * There is no Morale approach and there should not be: being frightened here means a **Fear card
+   * in your action deck** (core-rules 8), so being hard to frighten means taking fewer of them.
+   * `steels` is the field and `steeledAgainst` the sum; the three routines that deal an intruder
+   * by an amount all ask it, so this works against a creature card, a trap's rider and a GM's
+   * button alike.
+   *
+   * **Fear and not the other four**, because Fear is the one that has been measured: `AA`-`AD` in
+   * combat_sim.py price a dose of 2 at between nearly nothing in a scrum and savage when the hero
+   * has to close, which is the same shape the swapped Miss has and for the same reason -- a wasted
+   * turn compounds. One card off the worst case is worth having and is not worth two features.
+   *
+   * **What it is NOT is a saving throw.** Presence's passive is printed as *not being cowed* and
+   * `resolveFear` has never offered a save, which is a real gap -- and closing it changes a number
+   * four published scenarios measure, so it wants measuring before it wants writing. This is the
+   * half that can ship without moving anybody else's game.
+   */
+  {
+    name: "Seen Worse",
+    text: "You take one less Fear card. Whatever this is, you have stood in front of worse.",
+    steels: "fear"
+  },
+  {
+    name: "No Worse Than That",
+    text: "Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is.",
+    fate: { softens: -2 }
   }
 ];
 

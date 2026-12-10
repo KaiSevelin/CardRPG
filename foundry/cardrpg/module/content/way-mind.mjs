@@ -193,6 +193,7 @@ export const MIND_POOL = [
      */
     needs: [],
     reaction: "bargain",
+    reactionPriority: 70,  /* the only answer to a failed check */
     description: "<p>It was going to fail. Something intervened, once, because it owes you.</p>",
     effect: {
       timing: "reaction",
@@ -1205,11 +1206,60 @@ export const MIND_POOL = [
   {
     name: "Turn Aside", strength: 2, pool: "mind", source: "Ward Magic",
     reaction: "mend",
+    /* Second: the only other one of the five whose printed text would stop the drop. It has no
+     * mechanism and so it prints the line and the table reads it -- which is still the better
+     * answer to a dying ally than a spell that fires correctly and does something else. */
+    reactionPriority: 63,  /* wants an ally with a Block worth doubling */
     needs: ["an ally's Block counted double for one attack"],
     description: "<p>You do not stop the blow; you make their shield worth twice what it was for "
       + "exactly as long as it takes.</p>",
     effect: { range: 3, timing: "reaction", targets: "oneAlly",
     text: "one ally's Block counts double against this attack" }
+  },
+  /*
+   * --- the two wards on a saving throw, and the trigger they were written for ---
+   *
+   * **[BUILT 2026-12-06]** `save` is the one roll nobody chooses to make, and until today it had
+   * a card reaction and no formula: a Brace could be spent against a **trap**, where the failure
+   * is damage, and nothing at all could be spent against a **condition** landing on you. For the
+   * school whose axis is Reactions that was the obvious hole, and these two are the two shapes a
+   * ward takes everywhere else in this game -- the narrow one that is cheap and the general one
+   * that is not.
+   *
+   * **The narrow one is worth writing down as a rule.** `wardsCondition` names what it answers,
+   * so a formula against fire is a formula against fire: it is strength 1 because it is useless
+   * against nine conditions out of ten, and it is worth preparing anyway because the tenth is the
+   * one that was going to cost you a turn.
+   */
+  {
+    /*
+     * Burning because it is the condition this game prices highest: valued, ticking, and the only
+     * common one whose cost grows with how long it is carried -- Burning 3 for two rounds is six,
+     * which is past the Wound line, and `worthAnswering` reads exactly that.
+     */
+    name: "The Cold Word", strength: 1, pool: "mind", source: "Ward Magic",
+    reaction: "endure",
+    reactionPriority: 51,  /* the narrower gate: one condition, so it goes before the general one */
+    wardsCondition: "burning",
+    needs: [],
+    description: "<p>Reaction: fire does not take. One word said flatly while it is still "
+      + "deciding, and whatever was about to catch does not.</p>",
+    effect: { timing: "reaction", text: "a Burning that would land on you does not" }
+  },
+  {
+    /*
+     * The general one, and dearer for the reason the narrow one is cheap: it answers the save you
+     * actually failed rather than the one you guessed at this morning. Strength 3 puts it beside
+     * *The Mirror*, which is the same trade one trigger over -- a ward that wants only that the
+     * thing was aimed at you.
+     */
+    name: "It Does Not Take", strength: 3, pool: "mind", source: "Ward Magic",
+    reaction: "endure",
+    reactionPriority: 50,  /* the general answer, so it is kept for whatever the narrow one is not */
+    needs: [],
+    description: "<p>Reaction: whatever was about to settle on you does not settle. It works once "
+      + "and then the words are gone until you have slept.</p>",
+    effect: { timing: "reaction", text: "one condition that would land on you does not" }
   },
   {
     name: "The Shut Mouth", strength: 2, pool: "mind", source: "Ward Magic",
@@ -1240,6 +1290,10 @@ export const MIND_POOL = [
      */
     name: "Shake It Off", strength: 2, pool: "mind", source: "Ward Magic",
     reaction: "mend",
+    /* Third: the narrowest gate of the five, which used to put it first. It is the best-working
+     * of the four non-answers -- a real `shake 3` through `resolveShake` -- but shedding Dazed off
+     * a figure that is about to be dropped is not what the trigger asked for. */
+    reactionPriority: 62,  /* does nothing unless something is on them: the narrowest mend */
     needs: [],
     description: "<p>Whatever is on them, off, on the turn it happened rather than on yours. "
       + "Three is enough for anything the game can print.</p>",
@@ -1275,6 +1329,7 @@ export const MIND_POOL = [
   {
     name: "The Mirror", strength: 3, pool: "mind", source: "Ward Magic",
     reaction: "unmake",
+    reactionPriority: 91,  /* wants only that it was aimed at you, and does more: kept for anything */
     needs: ["a Cast that resolves against its own caster"],
     description: "<p>Not stopped. Returned, in full, to the man who sent it &mdash; which is "
       + "worse for him than for you and is the whole reason to prepare this instead of Unmake.</p>",
@@ -1327,6 +1382,14 @@ export const MIND_POOL = [
        * field beside the condition and not a verb: this step's verb is already spoken for. */
       read: 1, readDeck: "target"
     }
+  },
+  {
+    name: "Rupture", strength: 2, pool: "mind", source: "Divination",
+    needs: [],
+    description: "<p>Choose one figure within 3 squares. The Cast deals 1 base damage for each "
+      + "active condition on that figure. Every condition stays in place. Resolve Fate, armour "
+      + "and Block as for any other Cast.</p>",
+    effect: { verb: "cast", range: 3, damageFromConditions: true }
   },
   {
     name: "The Long Look", strength: 3, pool: "mind", source: "Divination",
@@ -1583,6 +1646,7 @@ export const MIND_SIGNATURES = [
      * Spent, on a thing that was never in your hand, is the slate draining until a rest.
      */
     reaction: "unmake",
+    reactionPriority: 92,  /* a Cast you have survived before -- the narrowest gate on the list */
     description: "<p>You have felt this one before. That is the only reason you can stop it: a "
       + "warder's book is a record of what the party has survived &mdash; which is a condition on "
       + "LEARNING it, held by the GM, not something the engine tests.</p>",

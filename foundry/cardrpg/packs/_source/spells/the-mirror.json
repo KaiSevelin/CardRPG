@@ -13,6 +13,7 @@
     "strength": 3,
     "source": "Ward Magic",
     "reaction": "unmake",
+    "reactionPriority": 91,
     "description": "<p>Not stopped. Returned, in full, to the man who sent it &mdash; which is worse for him than for you and is the whole reason to prepare this instead of Unmake.</p>",
     "effect": {
       "timing": "reaction",

@@ -180,6 +180,9 @@ export const CONDITION_LOOKS = {
    * the evidence is in the feet, which is also where it is true -- men who are rallied are men who
    * have not moved. */
   rallied: "Three boot-heels planted in one line on packed earth, every toe facing the same way and the dust between them unbroken. Below the ankle only -- no legs, no banner, nothing in the air.",
+  /* The god's floor under an ally's Health, drawn as the thing that did not give: a post is a
+   * body kept out of frame, and the mark around it is the whole subject. */
+  steadfast: "A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every direction. No rope, no figure, nothing leaning on it.",
 };
 
 /**

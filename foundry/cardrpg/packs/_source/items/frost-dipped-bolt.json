@@ -26,11 +26,12 @@
         "step": {
           "condition": "frozen",
           "duration": 1,
-          "intensity": 1
+          "intensity": 1,
+          "doubleWhen": "frozen"
         }
       }
     ],
     "blurb": "Cold enough that the quiver frosts around it.",
-    "text": "Crossbow. Frozen 1 (1)."
+    "text": "Crossbow. Frozen 1 (1) on a hit, or Frozen 2 (1) if the target is already Frozen."
   }
 }

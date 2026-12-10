@@ -6,6 +6,8 @@
  */
 
 import { CARDRPG } from "../config.mjs";
+import { applyHarm } from "../harm.mjs";
+import { dyingState } from "../dying.mjs";
 import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import {
@@ -206,13 +208,12 @@ const ON_DRAW = { taint: applyTaint, fear: applyFear };
  */
 const FROM_CALLER = ["rage"];
 
-/** Taint: 1 damage ignoring armor. */
+/** Drawn Taint takes Health past armor and costs a slot in either hand. */
 async function applyTaint(actor, card) {
-  const health = Math.max(0, actor.system.health.value - 1);
-  await actor.update({ "system.health.value": health });
+  const { dealt } = await applyHarm(actor, 1);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<p><strong>${actor.name}</strong> draws <em>${card.name}</em>: 1 damage, ignoring armor. `
+    content: `<p><strong>${actor.name}</strong> draws <em>${card.name}</em> and takes ${dealt} damage, ignoring armor. `
       + `No replacement card.</p>`
   });
 }
@@ -374,7 +375,7 @@ export async function spendStamina(actor, n = 1) {
  * not on a shuffle, so a deck that has run out stays run out until somebody rests, and the
  * improvising rule is what a character has instead.
  */
-export async function dealSkillHand(actor) {
+export async function dealSkillHand(actor, { newScene = true } = {}) {
   const deck = deckOf(actor, "skill");
   const hand = deckOf(actor, "skillHand");
   if (!deck || !hand) return { drawn: 0, cleared: 0 };
@@ -387,13 +388,18 @@ export async function dealSkillHand(actor) {
    * played card, and the skill discard comes back on a rest rather than on a shuffle -- so a Doubt
    * costs one scene now and waits to cost another.
    */
-  const stale = [...hand.cards].filter(c => c.type === "doubt");
+  const stale = newScene ? [...hand.cards].filter(c => c.type === "doubt") : [];
   if (stale.length) await discardSkillCards(actor, stale.map(c => c.id));
 
   const size = CARDRPG.defaults.skillHandSize;
   const want = Math.max(0, size - hand.cards.size);
   if (!want) return { drawn: 0, cleared: stale.length };
   const moved = await moveRandom(deck, hand, want);
+  for (const card of moved) {
+    if (drawEffect(card) !== "taint") continue;
+    await applyTaint(actor, card);
+    await discardSkillCards(actor, [card.id]);
+  }
   return { drawn: moved.length, cleared: stale.length };
 }
 
@@ -414,8 +420,13 @@ export async function discardSkillCards(actor, cardIds) {
  * @returns {Promise<Card[]>} the cards that were Spent, for the chat line.
  */
 export async function retireCards(actor, plays) {
+  return (await payActionCards(actor, plays)).spent;
+}
+
+/** Retire these halves and report which cards were actually paid. */
+export async function payActionCards(actor, plays) {
   const hand = deckOf(actor, "actionHand");
-  if (!hand) return [];
+  if (!hand) return { paid: [], spent: [] };
   /*
    * **Outside a fight a played card is not put away at all.**  **[FIXED 2026-11-23]**
    *
@@ -437,7 +448,7 @@ export async function retireCards(actor, plays) {
    * **A half printed Spent is not spent either**, for the one reason Spent exists -- it is out
    * *for the rest of the fight* (core-rules 8), and there is no fight for it to be out of.
    */
-  if (!game.combat?.started) return [];
+  if (!game.combat?.started) return { paid: [], spent: [] };
 
   const spentPile = deckOf(actor, "actionSpent");
   const burns = [];
@@ -451,14 +462,15 @@ export async function retireCards(actor, plays) {
     else discards.push(card.id);
   }
 
-  if (discards.length) await discardCards(actor, discards);
-  if (burns.length) await move(hand, spentPile, burns.map(c => c.id));
+  const discarded = discards.length ? await discardCards(actor, discards) : [];
+  const spent = burns.length ? await move(hand, spentPile, burns.map(c => c.id)) : [];
+  const paid = [...discarded, ...spent].map(card => card.id);
   /*
    * Both halves cost the same 1, whether the card went to the discard or to the Spent pile:
    * core-rules 8 charges for *playing*, and Spent is already a steeper price in cards.
    */
-  await spendStamina(actor, discards.length + burns.length);
-  return burns;
+  await spendStamina(actor, paid.length);
+  return { paid, spent };
 }
 
 /**
@@ -650,6 +662,7 @@ export async function removeWound(actor, { how = "rest" } = {}) {
  * @returns {Promise<object|null>} what the rest did, or null if it was refused.
  */
 export async function rest(actor, { long = false } = {}) {
+  if (dyingState(actor) === "dead") return null;
   const deck = deckOf(actor, "action");
   const spent = deckOf(actor, "actionSpent");
 
@@ -659,29 +672,22 @@ export async function rest(actor, { long = false } = {}) {
     return null;
   }
 
-  const returned = spent?.cards.size ?? 0;
-  if (returned) {
-    /*
-     * Every Spent card comes back. There is no longer a set held out by being Overloaded: that
-     * drawback is two points of stamina now and never touches a card.
-     */
-    await move(spent, deck, spent.cards.map(c => c.id));
-  }
+  const spentCards = [...(spent?.cards ?? [])];
+  const skillSpent = spentCards.filter(card => card.type === "skill");
+  const actionSpent = spentCards.filter(card => card.type !== "skill");
+  await move(spent, deck, actionSpent.map(card => card.id));
+  const returned = actionSpent.filter(card => !spent.cards.has(card.id)).length;
   await deck?.shuffle({ chatNotification: false });
 
-  /*
-   * **And the skill deck, on either rest.** A pile rather than a Spent stack, because the skill
-   * side has no Spent pile: a played skill card goes to the discard and the discard is what a rest
-   * returns (skill-rules 1). Shuffled, because what comes back must not come back in the order it
-   * was played.
-   */
+  /* Catch Breath uses the shared Spent pile. Return its skill cards to their own deck. */
   const skill = deckOf(actor, "skill");
   const skillDiscard = deckOf(actor, "skillDiscard");
-  const relearned = skillDiscard?.cards.size ?? 0;
-  if (relearned && skill) {
-    await move(skillDiscard, skill, skillDiscard.cards.map(c => c.id));
-    await skill.shuffle({ chatNotification: false });
-  }
+  const discardIds = skillDiscard?.cards.map(card => card.id) ?? [];
+  await move(spent, skill, skillSpent.map(card => card.id));
+  await move(skillDiscard, skill, discardIds);
+  const relearned = skillSpent.filter(card => !spent.cards.has(card.id)).length
+    + discardIds.filter(id => !skillDiscard.cards.has(id)).length;
+  if (relearned) await skill.shuffle({ chatNotification: false });
 
   /*
    * **A long rest takes one Wound**, which is the Rests table read literally. A short one does
@@ -716,9 +722,7 @@ export async function rest(actor, { long = false } = {}) {
    * made the new rule apply to none of them. A feature still obeys what it prints.
    */
   const woken = [];
-  /* A ritual that is still being worked on, named separately: *came back* and *one night nearer*
-   * are two different pieces of news and the line below reports them as two. */
-  const working = [];
+  const recovering = [];
   for (const slate of actor.items ?? []) {
     if (!slate.system?.drained) continue;
     const boundary = slate.system.active?.boundary ?? "";
@@ -740,7 +744,7 @@ export async function rest(actor, { long = false } = {}) {
     const togo = (slate.system.nightsLeft ?? 0) - 1;
     if (togo > 0) {
       await slate.update({ "system.nightsLeft": togo });
-      working.push(`${slate.name} (${togo} night${togo === 1 ? "" : "s"} to go)`);
+      recovering.push(`${slate.name} (${togo} long rest${togo === 1 ? "" : "s"} left)`);
       continue;
     }
     await slate.update({
@@ -785,11 +789,8 @@ export async function rest(actor, { long = false } = {}) {
     + `${relearned === 1 ? "" : "s"} back into the skill deck`);
   if (wound) did.push("sheds a <strong>Wound</strong>");
   if (woken.length) did.push(`has <em>${woken.join("</em>, <em>")}</em> ready again`);
-  /* A night of a longer working, which is the one thing a rest gives that is not a thing coming
-   * back. Reported for the same reason everything else here is: a party that cannot see the tally
-   * move cannot tell a three-night ritual from a broken one. */
-  if (working.length) {
-    did.push(`works a night on <em>${working.join("</em>, <em>")}</em>`);
+  if (recovering.length) {
+    did.push(`advances recovery for <em>${recovering.join("</em>, <em>")}</em>`);
   }
 
   const left = actor.system.rest?.tokens ?? 0;

@@ -28,8 +28,11 @@ import os
 import statistics
 
 import combat_sim as cs
+from content_baseline import BASELINE, action_card, action_step, card_costs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+STARTING_HEALTH = BASELINE['defaults']['startingHealth']
+STARTING_HAND = BASELINE['defaults']['handSize']
 
 # --------------------------------------------------------------- translation
 #
@@ -40,39 +43,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # Everything else becomes ('inert', verb), which the engine ignores and the AI scores at its 0.2
 # floor. Those are counted and reported: a career whose granted cards are half unmodelled has a
 # number that means less, and the only honest thing to do with that is print it.
-MODELLED = {'strike', 'cast', 'move', 'defend', 'block', 'ready', 'use', 'heal', 'shake'}
-
 # Reactions the engine resolves. `sidestep` denies a hit outright, `block` cuts 3, `parry` cuts 2
 # in melee, `use` drinks a potion. Anything else falls through to the universal brace, which every
 # card in hand can already do -- so a card carrying one of those is measured with it inert.
 MODELLED_REACTIONS = {'block', 'parry', 'sidestep', 'use'}
-
-
-def step(st):
-    verb, mod, param = st.get('verb'), st.get('mod', 0), st.get('param')
-    if verb == 'strike':
-        return ('strike', mod)
-    if verb == 'cast':
-        # A printed modifier adds to the formula's own and a printed range is a floor, so both
-        # ride the op and the engine settles which of them wins (core-rules 4). The fourth element
-        # is a card that cannot be played without something **Arcane** in hand (*The Sharp Word*).
-        return ('cast', mod, st.get('range') or 0,
-                (st.get('requires') or {}).get('tag') == 'arcane')
-    if verb == 'move':
-        return ('move', param if param is not None else 1)
-    if verb == 'defend':
-        return ('defend',)
-    if verb == 'block':
-        return ('blockn', param if param is not None else 1)
-    if verb == 'ready':
-        return ('ready',)
-    if verb == 'use':
-        return ('use',)
-    if verb == 'heal':
-        return ('heal', param if param is not None else 1)
-    if verb == 'shake':
-        return ('shake', param if param is not None else 1)
-    return ('inert', verb)
 
 
 # --------------------------------------------------------------- formulas
@@ -253,53 +227,45 @@ def prepare(career, defs, sources=None):
     return tuple(ready), unslotted, used, slots
 
 
-def build(card):
-    """A careers.json card as the simulator's (primary, secondary, reaction, copies)."""
-    return ([step(s) for s in card['primary']],
-            [step(s) for s in card['secondary']],
-            card['reaction'], card.get('copies', 1))
+def legacy_step(op):
+    """Use the step projection from the published career runs."""
+    if op[0] == 'strike':
+        return op[:2]
+    if op[0] == 'taunt':
+        return ('inert', None)
+    return op
 
 
-def load():
+def load(legacy_card_rules=False):
     with open(os.path.join(HERE, 'careers.json'), encoding='utf-8') as fh:
         data = json.load(fh)
+    if not legacy_card_rules:
+        data['chassis'] = BASELINE['chassis']
     data['cards_by_name'] = {c['name']: c for c in data['cards']}
     data['spells_by_name'] = {s['name']: s for s in data['spells']}
+    data['legacy_card_rules'] = legacy_card_rules
     return data
 
 
-def strain_of(card):
-    """`{half: n}` for the halves this card strains to play (core-rules 8)."""
-    out = {}
-    for half, key in (('P', 'primary'), ('S', 'secondary')):
-        n = ((card.get('costs') or {}).get(key) or {}).get('strain')
-        if n:
-            out[half] = n
-    return out
-
-
-def deck_for(career, cards, chassis):
-    """A starter chassis plus what this career's nodes granted, and which halves are Spent."""
-    deck = {c['name']: build(c) for c in chassis}
-    spent, strain = {}, {}
-    for c in chassis:
-        if strain_of(c):
-            strain[c['name']] = strain_of(c)
-    for name in career['cards']:
-        card = cards[name]
-        primary, secondary, reaction, copies = build(card)
-        if name in deck:                       # a second copy of something already carried
-            deck[name] = (primary, secondary, reaction, deck[name][3] + copies)
-        else:
+def deck_for(career, cards, chassis, *, legacy_card_rules=False):
+    """Build the career's deck and collect its printed costs."""
+    deck, spent, strain = {}, {}, {}
+    grants = [cards[name] for name in career['cards']]
+    for starter, definitions in ((True, chassis), (False, grants)):
+        for card in definitions:
+            name = card['name']
+            primary, secondary, reaction, copies = action_card(card)
+            if legacy_card_rules:
+                primary = [legacy_step(op) for op in primary]
+                secondary = [legacy_step(op) for op in secondary]
+            if name in deck:
+                copies += deck[name][3]
             deck[name] = (primary, secondary, reaction, copies)
-        halves = ''
-        for half, key in (('P', 'primary'), ('S', 'secondary')):
-            if ((card.get('costs') or {}).get(key) or {}).get('spent'):
-                halves += half
-        if halves:
-            spent[name] = halves
-        if strain_of(card):
-            strain[name] = strain_of(card)
+            spent_halves, strain_cost = card_costs(card)
+            if spent_halves and not (starter and legacy_card_rules):
+                spent[name] = spent_halves
+            if strain_cost:
+                strain[name] = strain_cost
     return deck, spent, strain
 
 
@@ -313,7 +279,7 @@ def coverage(career, cards):
         for half in ('primary', 'secondary'):
             for st in card[half]:
                 steps += 1
-                if st.get('verb') in MODELLED:
+                if action_step(st)[0] not in ('inert', 'taunt'):
                     playable = True
                 else:
                     unmodelled += 1
@@ -422,13 +388,14 @@ def mean(xs):
 
 def run(career, data, encounter, fights, seed, kit=False, chassis='Warrior', magic=False,
         menu=False):
-    deck, spent, strain = deck_for(career, data['cards_by_name'], data['chassis'][chassis])
+    deck, spent, strain = deck_for(career, data['cards_by_name'], data['chassis'][chassis],
+                                   legacy_card_rules=data.get('legacy_card_rules', False))
     opts = dict(
         name=career['title'],
-        hp=12 + career['health'],
-        hand_size=5 + career['handSize'],
+        hp=STARTING_HEALTH + career['health'],
+        hand_size=STARTING_HAND + career['handSize'],
         deck=deck,
-        spent_cards=spent or None,
+        spent_cards=spent,
         strain_cards=strain,
         # A prune is the player spending a reward on their worst card, which is what deck_cut
         # does with deck_cut_random off.
@@ -541,9 +508,11 @@ def main():
     ap.add_argument('--chassis', action='store_true')
     ap.add_argument('--tier', type=int, default=None)
     ap.add_argument('--way', default=None)
+    ap.add_argument('--legacy-card-rules', action='store_true',
+                    help='use the card model from earlier career reports')
     args = ap.parse_args()
 
-    data = load()
+    data = load(args.legacy_card_rules)
     if args.probe:
         probe(data, args.fights, args.seed)
         return
@@ -616,12 +585,12 @@ def main():
             c = r['career']
             print(c['title'].ljust(16) + c['way'].ljust(9)
                   + str(c['tier']).rjust(5) + str(c['level']).rjust(4)
-                  + str(len(c['cards'])).rjust(6) + str(12 + c['health']).rjust(4)
+                  + str(len(c['cards'])).rjust(6) + str(STARTING_HEALTH + c['health']).rjust(4)
                   + ''.join(('%.1f' % w).rjust(14) for w in r[key])
                   + ('%.1f' % r[mkey]).rjust(8))
         print('-' * width)
         print('no career'.ljust(16) + '-'.ljust(9) + '-'.rjust(5) + '1'.rjust(4)
-              + '0'.rjust(6) + '12'.rjust(4)
+              + '0'.rjust(6) + str(STARTING_HEALTH).rjust(4)
               + ''.join(('%.1f' % w).rjust(14) for w in base)
               + ('%.1f' % mean(base)).rjust(8))
         means = [r[mkey] for r in rows]

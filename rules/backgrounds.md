@@ -83,7 +83,7 @@ That is the same failure the player's handbook had in two chapters: a draft the 
 a document nothing was reading against the graph. The catalogue is therefore not kept here, for the
 reason this file already gives about the origin-to-occupation pairing — *a second copy of it here is
 a second thing that can be wrong*. All twelve, with all five of their parts, are printed in the
-handbook's *Where you are from, and what you did before*, generated from the graph and checked
+handbook's *Make a character*, generated from the graph and checked
 against it.
 
 What belongs here is the **template above** and the rules for writing know-how, which is what

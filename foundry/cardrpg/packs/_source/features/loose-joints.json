@@ -1,0 +1,20 @@
+{
+  "_id": "lmBs6WfgnZ0Tc5t5",
+  "_key": "!items!lmBs6WfgnZ0Tc5t5",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Loose Joints",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/loose-joints.webp",
+  "system": {
+    "group": "body",
+    "bonus": {
+      "approach": "agility",
+      "value": 1
+    },
+    "text": "+1 on Agility checks. You bend where other people brace."
+  }
+}

@@ -18,6 +18,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as CONTENT from "../module/content.mjs";
 const { ITEMS, FEATURES } = CONTENT;
+import { contentDocument, contentEntryFor } from "../module/catalogue.mjs";
 import { SPELLS, TEACHINGS, GRAPH, ALL_TACTICS } from "../module/graph.mjs";
 import { CARDRPG } from "../module/config.mjs";
 
@@ -72,6 +73,13 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** A table cell may not contain the character that ends a table cell. */
 const cell = s => plain(s).replace(/\|/g, "/");
+const cap = word => word.charAt(0).toUpperCase() + word.slice(1);
+const triggerLabel = trigger => say(CARDRPG.reactionTriggers[trigger]);
+
+function reachAndArea({ range, area, areaKind }) {
+  return [range > 0 ? `range ${range}` : "", area > 0 ? `${areaKind ? cap(areaKind) : "area"} ${area}` : ""]
+    .filter(Boolean);
+}
 
 /* -------------------------------------------- */
 /*  Items                                       */
@@ -101,7 +109,6 @@ const cell = s => plain(s).replace(/\|/g, "/");
  * is noise rather than information.
  */
 function does(item) {
-  const cap = s => `${String(s)[0].toUpperCase()}${String(s).slice(1)}`;
   /* The numbers first, comma-joined, because a player scanning a long table wants those. */
   const stats = [];
   /*
@@ -113,12 +120,18 @@ function does(item) {
    */
   for (const [verb, line] of Object.entries(item.verbs ?? {})) {
     const number = line?.value !== null && line?.value !== undefined;
-    if (!number && !line?.text) continue;
+    if (!number && !line?.text && !line?.range && !line?.area) continue;
     const head = number ? `${cap(verb)} ${line.value}` : cap(verb);
-    stats.push(!line.text ? head
-      : number ? `${head} (${plain(line.text)})` : `${head}: ${plain(line.text)}`);
+    const note = plain(line.text);
+    const details = reachAndArea(line).filter(detail => !note.toLowerCase().includes(detail.toLowerCase()));
+    if (line.ignores && !new RegExp(`ignores? ${line.ignores} armou?r`, "i").test(note)) {
+      details.push(`ignores ${line.ignores} armour`);
+    }
+    if (note) details.push(note);
+    stats.push(details.length ? `${head} (${details.join(", ")})` : head);
   }
   if (item.armor) stats.push(`Armor ${item.armor}`);
+  if (item.lightRadius) stats.push(`Light: bright to ${item.lightRadius / 2}, dim to ${item.lightRadius} squares`);
   const b = item.bonus;
   if (b && (b.value || b.range)) {
     const what = b.verb ? cap(b.verb) : (b.approach ?? "");
@@ -255,6 +268,28 @@ function featureChapter() {
   return out;
 }
 
+const ritualTime = spell => spell.effect?.timing === "ritual" ? plural(spell.nights, "night") : "";
+
+function spellCosts(spell) {
+  const { kind, cost = {}, wilds } = contentDocument(contentEntryFor(spell)).system;
+  const amounts = [];
+  const perAlly = cost.scale === "perAlly" ? ` ${say(CARDRPG.costScales.perAlly)}` : "";
+  if (cost.health) amounts.push(cost.scale === "halfCurrent"
+    ? "Half your current Health, rounded up" : `${cost.health} Health${perAlly}`);
+  if (cost.taint) amounts.push(`${cost.taint} ${kind === "miracle" ? "body" : "mind"} Taint${perAlly}`);
+  if (cost.strain) amounts.push(cost.scale === "wholeHand" ? "Discard your action hand" : `Strain ${cost.strain}${perAlly}`);
+  if (cost.skillCards) amounts.push(`${plural(cost.skillCards, "skill card")} set aside to prepare`);
+  if (wilds) amounts.push(`${plural(wilds, "Wild card")} into your Fate deck`);
+  return amounts;
+}
+
+function spellTiming(spell) {
+  const timing = spell.effect?.timing;
+  if (!timing || timing === "ritual") return "";
+  const trigger = CARDRPG.reactions[spell.reaction]?.trigger;
+  return trigger ? `Reaction (${triggerLabel(trigger)})` : say(CARDRPG.timings[timing]?.label);
+}
+
 /*
  * **Every teaching, not every spell.**  [FIXED 2026-11-21]
  *
@@ -290,11 +325,22 @@ function spellChapter() {
         + ` **feature${features.length === 1 ? "" : "s"}** rather than a formula: always on, never`
         + " prepared and never cast.", "");
     }
-    out.push(`| ${features.length ? "Teaching" : "Spell"} | Strength | What it does |`,
-      "|---|---|---|");
+    const heading = teachings.some(ritualTime) ? "Strength or ritual time" : "Strength";
+    const showDetails = features.length !== teachings.length;
+    out.push(`| ${features.length ? "Teaching" : "Spell"} | ${heading} |`
+      + `${showDetails ? " Timing and costs |" : ""} What it does |`, showDetails ? "|---|---|---|---|" : "|---|---|---|");
     for (const s of teachings.sort((a, b) => (a.strength ?? 0) - (b.strength ?? 0))) {
-      const cost = s.cost?.health ? ` Costs ${s.cost.health} Health.` : "";
-      out.push(`| **${s.name}** | ${s.strength ?? ""} | ${cell(s.description)}${cost} |`);
+      const time = ritualTime(s);
+      const budget = time ? `${time} (ritual)` : s.strength ?? "";
+      const details = s.kind === "feature" ? [] : [spellTiming(s), ...spellCosts(s)].filter(Boolean);
+      const rules = s.kind === "feature" ? "" : half([s.effect ?? {}], { spell: true });
+      const instruction = cell(s.effect?.text);
+      const description = cell(s.description);
+      const effect = [rules ? `**${cell(rules)}.**` : "",
+        instruction && !description.toLowerCase().includes(instruction.toLowerCase())
+          ? cap(instruction) + (/[.!?]$/.test(instruction) ? "" : ".") : "",
+        description].filter(Boolean).join(" ");
+      out.push(`| **${s.name}** | ${budget} |${showDetails ? ` ${cell(details.join(". ")) || "–"} |` : ""} ${effect} |`);
     }
     out.push("");
   }
@@ -315,21 +361,46 @@ const article = tag => {
   return `${/^[aeiou]/i.test(named) ? "an" : "a"} ${named} item`;
 };
 
-function half(steps) {
+function half(steps, { spell = false } = {}) {
   if (!steps?.length) return "";
   return steps.map(s => {
-    const verb = s.verb ? s.verb[0].toUpperCase() + s.verb.slice(1) : "";
+    if (s.targets === "oneAlly" && s.range === 1) {
+      if (s.verb === "move") return `One adjacent ally may immediately Move ${s.param}`;
+      if (s.verb === "passItem") return "Pass a belt consumable to one adjacent ally";
+    }
+    const verb = s.verb ? say((CARDRPG.verbs[s.verb] ?? CARDRPG.effects[s.verb])?.label) || cap(s.verb) : "";
     const bits = [verb];
-    if (s.mod) bits.push(s.mod > 0 ? `+${s.mod}` : `${s.mod}`);
+    if (s.noDamage) bits.push("(no damage)");
+    if (s.damageFromConditions) bits.push("(1 base damage per active condition)");
+    if (s.followup) bits.push("(Followup)");
+    if (s.shove) bits.push(`(on contact, ${s.shove > 0 ? "push" : "pull"} ${Math.abs(s.shove)})`);
+    if (spell && s.verb === "cast" && s.mod != null && !s.noDamage) bits.push(`${s.mod} base damage`);
+    else if (s.mod) bits.push(s.mod > 0 ? `+${s.mod}` : `${s.mod}`);
     if (s.param !== null && s.param !== undefined) bits.push(String(s.param));
     if (s.ignoresArmour) bits.push("(ignores armour)");
     else if (s.ignores) bits.push(`(ignores ${s.ignores} armour)`);
     if (s.ignoresBlock) bits.push("(ignores Block)");
-    if (s.area) bits.push(`in an area of ${s.area}`);
+    if (s.ignoresCover) bits.push("(ignores cover)");
+    if (s.area) bits.push(`in ${s.areaKind ? cap(s.areaKind) : "an area of"} ${s.area}`);
     if (s.range) bits.push(`at range ${s.range}`);
-    if (s.condition) {
-      bits.push(`→ ${s.condition}${s.duration ? ` (${s.duration})` : ""}`);
+    if (s.targets) bits.push(`(${say(CARDRPG.targets[s.targets]).toLowerCase()})`);
+    if (s.verb === "shake" && s.condition && s.targets === "oneAlly" && s.range === 1) {
+      bits.push(`(${say(CARDRPG.conditions[s.condition].label)} on an adjacent ally)`);
+    } else if (s.condition) {
+      const condition = CARDRPG.conditions[s.condition];
+      const intensity = condition?.valued ? ` ${s.intensity ?? 1}` : "";
+      const name = say(condition?.label) || s.condition;
+      if (s.verb === "shake") bits.push(`(reduce ${name} duration)`);
+      else if (s.verb === "lift") bits.push(`(remove ${name})`);
+      else bits.push(`${s.verb ? "→ " : "applies "}${name}${intensity}${s.duration ? ` (${s.duration})` : ""}`);
     }
+    if (s.resist) {
+      const approach = say(CARDRPG.approaches[s.resist]?.label) || cap(s.resist);
+      const who = s.verb === "swapPlaces" ? "enemy " : "";
+      bits.push(`(${who}${approach} save ${s.dc ?? CARDRPG.difficulties.normal})`);
+    }
+    if (s.lesser) bits.push(`(on a Partial, ${say(CARDRPG.conditions[s.lesser]?.label) || s.lesser})`);
+    if (s.read) bits.push(`Read ${s.read}`);
     /*
       * **What the half cannot be played without.**  **[BUILT 2026-11-27]**
       *
@@ -341,9 +412,41 @@ function half(steps) {
       */
     if (s.requires?.tag) bits.push(`(needs ${article(s.requires.tag)})`);
     if (s.requires?.bothHands) bits.push("(needs both hands)");
-    if (s.when?.needs) bits.push(`when they are ${s.when.needs}`);
-    return bits.filter(Boolean).join(" ");
+    if (s.requiresTarget?.length) {
+      const targets = s.requiresTarget.map(key => say(CARDRPG.conditions[key].label));
+      bits.push(`(only against ${targets.join(" or ")} targets)`);
+    }
+    if (s.doubleWhen) {
+      const condition = say(CARDRPG.conditions[s.doubleWhen].label);
+      bits.push(`(double the ${s.shove ? "shove distance" : "condition intensity"} against ${condition} targets)`);
+    }
+    if (s.passThrough) {
+      const condition = say(CARDRPG.conditions[s.passThrough].label);
+      bits.push(`(may cross one ${condition} enemy’s square, ending in a free square)`);
+    }
+    const when = s.when;
+    if (when?.needs) {
+      const opening = say(CARDRPG.conditions[when.needs]?.label ?? when.needs);
+      const payoff = [];
+      if (when.advantage) payoff.push("gain advantage");
+      if (when.mod) payoff.push(`${when.mod > 0 ? "+" : ""}${when.mod} damage`);
+      if (when.ignoresArmour) payoff.push("ignore armour");
+      if (when.ignoresBlock) payoff.push("ignore Block");
+      if (when.dc) payoff.push(`resistance DC ${when.dc}`);
+      if (when.allyMove) payoff.push(`on a hit, one ally adjacent to the target may immediately Move ${when.allyMove}`);
+      if (when.remove) payoff.push(`end ${opening} on a hit`);
+      if (when.text) payoff.push(when.text);
+      if (payoff.length) bits.push(`(against ${opening} targets, ${payoff.join(", ")})`);
+    }
+    return cap(bits.filter(Boolean).join(" "));
   }).join(", then ");
+}
+
+function actionHalf(card, side) {
+  const text = half(card[side]);
+  const cost = card.costs?.[side];
+  const price = [cost?.spent ? "Spent" : "", cost?.strain ? `Strain ${cost.strain}` : ""].filter(Boolean);
+  return text && price.length ? `${text}. ${price.join(", ")}` : text;
 }
 
 /**
@@ -371,8 +474,8 @@ function signatureDoes(name) {
   if (!e) return { kind: "", does: "" };
   if (isCard(e)) {
     const bits = [];
-    if (e.primary?.length) bits.push(half(e.primary));
-    if (e.secondary?.length) bits.push(half(e.secondary));
+    if (e.primary?.length) bits.push(actionHalf(e, "primary"));
+    if (e.secondary?.length) bits.push(actionHalf(e, "secondary"));
     if (e.reaction) {
       /*
        * **And what the reaction does, when it is the whole card.** Two Signatures print no halves
@@ -383,11 +486,6 @@ function signatureDoes(name) {
       const what = bits.length ? "" : REACTION_TEXT[e.reaction];
       bits.push(`\u26a1 ${say(CARDRPG.reactions[e.reaction]?.label)}`
         + (what ? ` -- ${cell(what)}` : ""));
-    }
-    /* Spent and Strain are the two prices a half can print, and both change the card entirely. */
-    for (const [which, cost] of Object.entries(e.costs ?? {})) {
-      const paid = cost?.spent ? "Spent" : cost?.strain ? `Strain ${cost.strain}` : "";
-      if (paid) bits.push(`${paid} on the ${which}`);
     }
     const note = cell(e.text);
     return { kind: "card", does: [bits.join(" \u00b7 "), note].filter(Boolean).join(". ") };
@@ -406,14 +504,13 @@ function signatureDoes(name) {
    * printed on the spell rather than in the Spends column.
    */
   const bits = [];
-  if (e.strength !== null && e.strength !== undefined) bits.push(`strength ${e.strength}`);
-  const mech = half([e.effect]);
+  const time = ritualTime(e);
+  if (time) bits.push(`ritual, ${time}`);
+  else if (e.strength !== null && e.strength !== undefined) bits.push(`strength ${e.strength}`);
+  const mech = half([e.effect], { spell: true });
   if (mech) bits.push(mech);
   if (e.effect.text) bits.push(cell(e.effect.text));
-  for (const [purse, label] of [["health", "Health"], ["taint", "Taint"],
-    ["skillCards", "skill cards"], ["wilds", "Wild"]]) {
-    if (e.cost?.[purse]) bits.push(`costs ${e.cost[purse]} ${label}`);
-  }
+  bits.push(...spellCosts(e));
   return { kind: "spell",
     does: [bits.join(" \u00b7 "), cell(e.description)].filter(Boolean).join(". ") };
 }
@@ -437,6 +534,7 @@ function actionChapter() {
   const shelves = [
     ["The starter Warrior's deck", CONTENT.WARRIOR_DECK],
     ["The starter Shade's deck", CONTENT.SHADE_DECK],
+    ["The starter Caster's deck", CONTENT.CASTER_DECK],
     ["The common pool, which any Way may draw from", CONTENT.COMMON_POOL],
     ["Way of Strength", [...CONTENT.STRENGTH_POOL, ...CONTENT.STRENGTH_SIGNATURES]],
     ["Way of Shade", [...CONTENT.SHADE_POOL, ...CONTENT.SHADE_SIGNATURES]],
@@ -458,8 +556,16 @@ function actionChapter() {
       const note = cell(c.text || c.description);
       const what = [CONTENT.CARD_BLURBS[c.name] ?? "", note ? `*${note}*` : ""]
         .filter(Boolean).join(" ");
-      out.push(`| **${c.name}** | ${what} | ${cell(half(c.primary)) || "–"} `
-        + `| ${cell(half(c.secondary)) || "–"} | ${c.reaction ? say(CARDRPG.reactions[c.reaction]?.label) : "–"} `
+      let reaction = c.reaction ? say(CARDRPG.reactions[c.reaction]?.label) : "–";
+      if (c.reactionWhen?.needs && c.reactionWhen.reduce) {
+        const opening = say(CARDRPG.conditions[c.reactionWhen.needs].label);
+        reaction += ` (reduce transferred damage by ${c.reactionWhen.reduce} against a ${opening} attacker)`;
+      } else if (c.reaction === "overwatch" && c.reactionWhen?.needs) {
+        const opening = say(CARDRPG.conditions[c.reactionWhen.needs].label);
+        reaction += ` (only when an enemy carrying ${opening} enters the watched ground)`;
+      }
+      out.push(`| **${c.name}** | ${what} | ${cell(actionHalf(c, "primary")) || "–"} `
+        + `| ${cell(actionHalf(c, "secondary")) || "–"} | ${reaction} `
         + `| ${c.copies ?? 1} |`);
     }
     out.push("");
@@ -494,8 +600,10 @@ function actionChapter() {
  * it out of a reference because the vocabulary does not list it would be the wrong kind of tidy.
  */
 export const REACTION_TEXT = {
-  brace: "Reduce the damage, barely. Any card whose own reaction cannot fire is still worth this "
-    + "much, which is deliberately too little to be worth spending a good card on.",
+  brace: "Reduce a serious hit by 1. An eligible upright action card can Brace when its printed reaction cannot answer.",
+  endure: "A prepared ward against something landing on you. It answers a saving throw you have "
+    + "failed, and where a Brace halves what lands, this stops it: a ward that names a condition "
+    + "answers only that one, and a ward that names none answers whatever came.",
   parry: "Turn the blow with what you are already holding. Reduces the damage by your weapon's "
     + "own Defend value, so a sword parries better than a knife.",
   block: "The shield comes up. Reduces the damage by the shield's Defend value and one more for "
@@ -504,8 +612,7 @@ export const REACTION_TEXT = {
     + "Use value, and the item is spent doing it.",
   sidestep: "Step out of reach as they arrive, by the number the card prints. The attack that was "
     + "walking toward you never arrives.",
-  counter: "They walked onto your point. A free Strike at the enemy that just arrived, for your "
-    + "weapon's full value, and it is the only reaction in the game that deals damage.",
+  counter: "Strike the enemy that just arrived using your weapon's Strike value. Spend the reaction card and 1 Stamina in combat.",
   heckle: "A word, at the moment they close. The enemy that just arrived draws fate with "
     + "disadvantage, so the attack it came to make is already spoiled.",
   bodyguard: "The blow meant for your friend arrives at you instead. It is settled before any "
@@ -543,9 +650,7 @@ function reactionRows() {
   return rows.map(([key, rule]) => ({
     key,
     label: say(rule ? rule.label : "CARDRPG.Reaction.Brace"),
-    when: rule ? say(CARDRPG.triggers?.[rule.trigger]?.label
-      ?? `CARDRPG.Trigger.${rule.trigger[0].toUpperCase()}${rule.trigger.slice(1)}`)
-      : say("CARDRPG.Trigger.Hit"),
+    when: triggerLabel(rule?.trigger ?? "hit"),
     text: REACTION_TEXT[key] ?? "",
     on: rule?.spell ? "a prepared spell"
       : key === "brace" ? "any card that cannot answer otherwise"
@@ -659,10 +764,10 @@ function twistChapter() {
   const out = [];
   for (const [heading, deck, note] of [
     ["The twist deck", CONTENT.TWISTS,
-      "Thirty cards, drawn when a check outside a ritual asks for one."],
+      "Thirty cards for the twists that ordinary checks and Challenges bring."],
     ["The ritual twist deck", CONTENT.RITUAL_TWISTS,
-      "Twenty-four cards, and a ritual draws from these instead. Every one of them is the thing "
-      + "you are trying to lift answering back."]
+      "Twenty-four cards for recipe Challenges. Each one is the thing you are trying to lift "
+      + "answering back."]
   ]) {
     const total = deck.reduce((n, t) => n + (t.copies ?? 1), 0);
     out.push(`### ${heading}`, "", note, "",
@@ -712,15 +817,15 @@ export const STAT_ROWS = () => {
       "What you are given, and pruning", "What you have"],
     ["Skill hand", `${d.skillHandSize} cards`, "Refills once a scene, not once a round",
       "Checks, outside a fight"],
-    ["Fate deck", `${fate} cards`, "Nothing. It is the same twenty for everyone", "The fate deck"],
+    ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],
     ["Block", "None", "A Defend, and only for as long as the card says",
       "Armour, Block and getting past them"],
     ["Armour", "What you wear", "Armour, and Corrode takes it off",
       "Armour, Block and getting past them"],
     ["Carrying limit", `${d.carryLimit} kg`, "Some features", "Carrying and equipping"],
-    ["Spell slots", "None", "A Way of Mind or Way of Faith node", "The four Ways"],
+    ["Spell slots", "None", "A Way of Mind or Way of Faith node", "Casting and preparation"],
     ["Rest tokens", `${d.restTokens}`, "Levelling", "Rests"],
-    ["Gold", "What your background gave you", "Spending it", "Items"]
+    ["Gold", "Your character's starting gold", "Spending it", "Items"]
   ];
 };
 
@@ -815,8 +920,13 @@ function originChapter() {
      * A language is the only thing three of them give that the other twelve do not, so it is named
      * inside the cell rather than given a column: an empty cell in twelve rows out of fifteen
      * reads as an omission, which is the trap the items chapter fell into once already.
+     *
+     * **[2026-12-05] And a feature, which three others give and for the same reason.** *The Iron*,
+     * *The Amber* and *Solemn* each put a body on the sheet (nodes.mjs says which and why), so the
+     * cell carries it the way it carries a tongue -- named, not columned.
      */
     const also = [...listOf(n.grants.item),
+      n.grants.feature ? `the ${n.grants.feature} feature` : "",
       n.grants.language ? `the ${n.grants.language} language` : ""].filter(Boolean);
     out.push(`| **${n.name}** | ${cell(n.grants.knowHow)} | ${cell(also.join(", "))} `
       + `| ${cell(opens.join(", "))} |`);

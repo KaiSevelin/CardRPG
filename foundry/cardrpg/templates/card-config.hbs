@@ -98,6 +98,20 @@
                placeholder="&mdash;"
                data-tooltip="Only a valued reaction takes one: Sidestep 2. Leave it empty otherwise.">
       </label>
+      <label class="cr-stat">Reaction opening
+        <select name="system.reactionWhen.needs"
+                data-tooltip="Bodyguard reduces damage against an attacker with this opening. Overwatch fires only when a mover with this opening enters the lane.">
+          <option value="">&mdash;</option>
+          {{#each config.openings}}
+            <option value="{{this}}" {{#if (crEq this ../system.reactionWhen.needs)}}selected{{/if}}>
+              {{localize (lookup (lookup ../config.conditions this) "label")}}
+            </option>
+          {{/each}}
+        </select>
+      </label>
+      <label class="cr-stat">Transferred damage reduction
+        <input type="number" name="system.reactionWhen.reduce" value="{{system.reactionWhen.reduce}}" min="1">
+      </label>
     </section>
 
     <section class="cr-block">

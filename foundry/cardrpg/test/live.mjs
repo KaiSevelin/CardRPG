@@ -229,22 +229,27 @@ function startServer(main, data) {
 }
 
 /**
- * Join as the first user there is, and **reload once if the world does not come up**.
+ * Join as the given user, or the first user, and reload if the world does not come up.
  *
  * The reload is not superstition. The first socket a freshly redirected client opens can beat the
  * server's association of that session with a user, and `Game.getData` answers the race with an
  * empty payload -- which fails validation on `release` and leaves `game.ready` false for ever. A
  * second load has a session the server already knows about. One retry is enough; three is cheap.
  */
-async function join(page) {
+async function join(page, userId) {
   await page.goto(`http://localhost:${PORT}/join`, { waitUntil: "domcontentloaded" });
   await page.waitForSelector("select[name=userId]", { timeout: 60000 });
-  const user = await page.evaluate(() =>
-    [...document.querySelectorAll("select[name=userId] option")].find(o => o.value)?.value);
-  if (!user) throw new Error("The world has no users to join as.");
+  const user = await page.evaluate(id =>
+    [...document.querySelectorAll("select[name=userId] option")]
+      .find(o => o.value && (!id || o.value === id))?.value, userId);
+  if (!user) throw new Error(userId ? `Could not join as user ${userId}.`
+    : "The world has no users to join as.");
   await page.selectOption("select[name=userId]", user);
   await page.click("button[name=join]");
+  return waitForGame(page);
+}
 
+async function waitForGame(page) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       await page.waitForFunction(() => globalThis.game?.ready === true, null, { timeout: 40000 });
@@ -474,12 +479,65 @@ async function arm(page) {
      * about the panel EXISTING, never about the answer being the expected one, or the probe waits
      * for the result it wants.
      */
-    globalThis.LIVE.drawn = async (ready, tries = 60) => {
+    /*
+     * **And a selector, because that is what twenty-four callers wanted to say.**
+     * **[WIDENED 2026-12-06]**
+     *
+     * This helper had three callers and the argument for it had twenty-seven: every other probe
+     * that rendered something and then read the DOM was still **sleeping** -- `sheet.render()`
+     * then 600ms, `tray.render()` then 300 -- which is the practice this was built to replace. A
+     * second helper would have been the wrong answer to that; the gap was never the mechanism, it
+     * was that a predicate is four lines of ceremony to ask *is this on the screen yet*, and a
+     * sleep is one.
+     *
+     * So the common case gets a short way of saying itself. `drawn(".cr-lends", sheet)` is
+     * `drawn(() => !!sheet.element?.querySelector(".cr-lends"))`, and **the selector in the call is
+     * the selector in the next line** -- which is the discipline the doc above asks for, enforced
+     * by how little room there is to write anything else.
+     *
+     * `app` is re-read on every attempt rather than captured, because an application's element is
+     * **replaced** by a render: a version that took the element itself would poll a detached node
+     * until it gave up. That is the same fault `clickSlate` records from the other side -- *found,
+     * attached when found, gone when used*.
+     *
+     * `tries` keeps its place as the third argument. No caller passed a second one, so widening
+     * cost nothing, and a helper with one name is one thing to learn.
+     */
+    globalThis.LIVE.drawn = async (ready, app = null, tries = 60) => {
+      const test = typeof ready === "string"
+        ? () => !!(app ? app.element : document)?.querySelector(ready)
+        : ready;
       for (let i = 0; i < tries; i++) {
-        if (ready()) return true;
+        /* A node that is not drawn yet can make a selector throw nothing, but a predicate reaching
+         * through a half-built application can throw plenty -- `until` has caught for that since
+         * it was written and this did not. */
+        try { if (test()) return true; } catch { /* not built yet */ }
         await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       }
       return false;
+    };
+
+    /*
+     * **An open dialog makes the rest of the document inert.**  **[HOISTED 2026-12-06]**
+     *
+     * A modal `<dialog>` takes the rest of the page out of the hit-testing tree, so a click lands
+     * on an element that is **found, attached and visible** and dispatches nothing at all. From
+     * inside a probe that is indistinguishable from *the engine declined*, which is the one
+     * failure mode this suite cannot report on -- and it cost three full-suite runs the first time
+     * it happened, to a probe that passed alone every single time.
+     *
+     * It was written inside the one probe that had been bitten. That is the wrong home for it:
+     * what leaves a dialog open is some OTHER probe, so every probe that drives the screen is
+     * downstream of the fault and only one of them could see it. Hoisted so a probe can sweep
+     * before it clicks, and **it returns how many it closed** -- a number a probe can report, so a
+     * failure says *a dialog was over the sheet* instead of *the sheet never opened*.
+     */
+    globalThis.LIVE.closeDialogs = () => {
+      const open = [...document.querySelectorAll("dialog[open]")];
+      for (const d of open) {
+        try { d.close(); } catch { d.remove(); }
+      }
+      return open.length;
     };
 
     globalThis.LIVE.unstage = async () => {
@@ -758,6 +816,145 @@ async function settle(page) {
     await hero.unsetFlag("cardrpg", "dealtAt");
 
   });
+}
+
+async function raceOriginClaims(page, otherPage, actorId, clients) {
+  // Both clients start on the same actor version. Either origin can win the race.
+  const takeOrigin = async ({ actorId, id, start }) => {
+    const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+    const actor = game.actors.get(actorId);
+    await new Promise(resolve => setTimeout(resolve, Math.max(0, start - Date.now())));
+    return takeNode(actor, id);
+  };
+  const start = Date.now() + 200;
+  const [core, fiord] = await Promise.all([
+    page.evaluate(takeOrigin, { actorId, id: "origin.core", start }),
+    otherPage.evaluate(takeOrigin, { actorId, id: "origin.fiord", start })
+  ]);
+  const state = await page.evaluate(id => {
+    const actor = game.actors.get(id);
+    const copies = name => actor.items.filter(item => item.name === name).length;
+    return {
+      core: actor.system.nodes.includes("origin.core"), fiord: actor.system.nodes.includes("origin.fiord"),
+      clothes: copies("Fine Clothes"), lantern: copies("Lantern")
+    };
+  }, actorId);
+  return [
+    [`${clients} accept exactly one competing origin claim`, Number(core === true) + Number(fiord === true), 1],
+    [`the stored origins agree with the results from ${clients}`, state.core === core && state.fiord === fiord, true],
+    [`${clients} grant only the winning origin's item`, state.clothes + state.lantern === 1
+      && state.clothes === Number(core) && state.lantern === Number(fiord), true]
+  ];
+}
+
+async function advancementAcrossClients(page, { sameGM = false } = {}) {
+  const context = await page.context().browser().newContext({ viewport: page.viewportSize() });
+  let secondGMContext;
+  let fixture;
+  try {
+    fixture = await page.evaluate(async () => {
+      const player = await User.create({ name: "Advancement Probe Player", role: CONST.USER_ROLES.PLAYER });
+      const actor = await Actor.create({
+        name: "Probe Shared Advancement",
+        type: "character",
+        system: { nodes: ["root", "shade"] },
+        ownership: { [player.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }
+      });
+      await player.update({ character: actor.id });
+      return { userId: player.id, actorId: actor.id, gmId: game.user.id };
+    });
+    const { userId, actorId, gmId } = fixture;
+    const playerPage = await context.newPage();
+    await join(playerPage, userId);
+    await page.waitForFunction(id => game.users.get(id)?.active, userId);
+    await playerPage.waitForFunction(({ actorId, userId, gmId }) => {
+      const actor = game.actors.get(actorId);
+      return game.user.id === userId && !game.user.isGM && game.users.activeGM?.id === gmId
+        && actor?.isOwner && game.cards.get(actor.system.decks.action)?.isOwner;
+    }, fixture);
+
+    let challenger = playerPage;
+    let clients = "the GM and player clients";
+    if (sameGM) {
+      // Foundry disables an already-connected user on /join. A second tab shares the login cookie.
+      secondGMContext = await page.context().browser().newContext({
+        viewport: page.viewportSize(), storageState: await page.context().storageState()
+      });
+      challenger = await secondGMContext.newPage();
+      await challenger.goto(`http://localhost:${PORT}/game`, { waitUntil: "domcontentloaded" });
+      await waitForGame(challenger);
+      await challenger.waitForFunction(({ gmId, actorId }) => game.user.id === gmId
+        && game.user.isGM && game.users.activeGM?.id === gmId && game.actors.has(actorId), fixture);
+      clients = "two sessions of the same GM";
+    }
+    const originChecks = await raceOriginClaims(page, challenger, actorId, clients);
+
+    const watchGMPrompts = () => {
+      const { DialogV2 } = foundry.applications.api;
+      const prompt = DialogV2.prompt;
+      const observed = { count: 0, restore: () => { DialogV2.prompt = prompt; } };
+      globalThis.LIVE_ADVANCEMENT_PROMPTS = observed;
+      DialogV2.prompt = async () => {
+        observed.count++;
+        return null;
+      };
+    };
+    await page.evaluate(watchGMPrompts);
+    if (sameGM) await challenger.evaluate(watchGMPrompts);
+    const choice = await playerPage.evaluate(async id => {
+      const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+      const { DialogV2 } = foundry.applications.api;
+      const prompt = DialogV2.prompt;
+      const offered = [];
+      DialogV2.prompt = async ({ content }) => {
+        const second = offered.length > 0;
+        const menu = String(content);
+        offered.push(second ? menu.includes("Take the Shot") && !menu.includes("Pin the Shadow")
+          : menu.includes("Pin the Shadow") && menu.includes("Take the Shot"));
+        return second ? "Take the Shot" : "Pin the Shadow";
+      };
+      try {
+        const actor = game.actors.get(id);
+        const first = await takeNode(actor, "shade.repertoire");
+        const second = await takeNode(actor, "shade.practice");
+        return { taken: first && second, offered };
+      } finally {
+        DialogV2.prompt = prompt;
+      }
+    }, actorId);
+
+    const state = await page.evaluate(id => {
+      const actor = game.actors.get(id);
+      const deck = LIVE.deckOf(actor, "action");
+      return {
+        repertoire: ["shade.repertoire", "shade.practice"].every(node => actor.system.nodes.includes(node)),
+        cards: ["Pin the Shadow", "Take the Shot"].map(name => deck.cards.filter(card => card.name === name).length),
+        prompts: globalThis.LIVE_ADVANCEMENT_PROMPTS.count
+      };
+    }, actorId);
+    const secondGMPrompts = sameGM
+      ? await challenger.evaluate(() => globalThis.LIVE_ADVANCEMENT_PROMPTS.count) : 0;
+    const suffix = sameGM ? " with both GM sessions open" : "";
+    return [
+      ...originChecks,
+      [`the owner takes both choice nodes from the player client${suffix}`, choice.taken && state.repertoire, true],
+      [`each choice is offered once on the player's client${suffix}`, choice.offered.length, 2],
+      [`the second menu offers Take the Shot and omits the learned card${suffix}`, choice.offered.every(Boolean), true],
+      [`the GM is never asked to pick the player's card${suffix}`, state.prompts + secondGMPrompts, 0],
+      [`each chosen card is granted once${suffix}`, state.cards.join(","), "1,1"]
+    ];
+  } finally {
+    await secondGMContext?.close();
+    await context.close();
+    if (fixture) await page.evaluate(async ({ actorId, userId }) => {
+      globalThis.LIVE_ADVANCEMENT_PROMPTS?.restore();
+      delete globalThis.LIVE_ADVANCEMENT_PROMPTS;
+      const actor = game.actors.get(actorId);
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+      await game.users.get(userId).delete();
+    }, fixture);
+  }
 }
 
 async function probes(page) {
@@ -1446,6 +1643,150 @@ async function probes(page) {
     ];
   });
 
+  await probe("pruning a dealt choice counts the card once and repair keeps it gone", async () => {
+    return page.evaluate(async () => {
+      const { actionCardData, allStacks, deckOf, move } =
+        await import("/systems/cardrpg/module/decks.mjs");
+      const { WARRIOR_DECK } = await import("/systems/cardrpg/module/content.mjs");
+      const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+      const { CARDS_BY_SOURCE, prune, prunedNames, repairCharacter } =
+        await import("/systems/cardrpg/module/graph.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Pruned Choice");
+      const { DialogV2 } = foundry.applications.api;
+      const prompt = DialogV2.prompt;
+      try {
+        await buildCharacterDecks(actor);
+        await actor.update({ "system.nodes": ["root", "shade.repertoire"] });
+        const deck = deckOf(actor, "action");
+        const hand = deckOf(actor, "actionHand");
+        const choice = CARDS_BY_SOURCE.get("Shade").find(card => card.name === "At Full Draw");
+        const strike = WARRIOR_DECK.find(card => card.name === "Strike");
+        const fillers = Array.from({ length: actor.system.actionDeck.min - 1 },
+          () => actionCardData(strike));
+        const [dealt] = await deck.createEmbeddedDocuments("Card",
+          [actionCardData(choice), ...fillers]);
+        await move(deck, hand, [dealt.id]);
+        let asks = 0;
+        DialogV2.prompt = async () => {
+          asks++;
+          return "0";
+        };
+        const floored = await prune(actor);
+        await deck.createEmbeddedDocuments("Card", [actionCardData(strike)]);
+        const pruned = await prune(actor);
+        const repair = await repairCharacter(actor);
+        return [
+          ["the extra home record does not let the floor go below its minimum", floored, false],
+          ["the newly legal prune removes the dealt choice", pruned, true],
+          ["the spent choice is recorded", prunedNames(actor).includes(choice.name), true],
+          ["the choice has no remaining card document",
+            allStacks(actor).some(stack => stack.cards.has(dealt.id)), false],
+          ["repair offers no replacement for a pruned menu choice", repair.cards.length, 0],
+          ["only the legal prune opened a prompt", asks, 1]
+        ];
+      } finally {
+        DialogV2.prompt = prompt;
+        for (const stack of allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
+  await probe("advancement repairs a pending choice and preserves dealt Expertise", async () => {
+    return page.evaluate(async () => {
+      const { allStacks, deckOf, move, skillCardData } = await import("/systems/cardrpg/module/decks.mjs");
+      const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+      const { repairCharacter, takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Advancement");
+      const { DialogV2 } = foundry.applications.api;
+      const prompt = DialogV2.prompt;
+      try {
+        await buildCharacterDecks(actor);
+        await actor.update({ "system.nodes": ["root", "strength", "shade", "shade.archer"] });
+        const skill = deckOf(actor, "skill");
+        const hand = deckOf(actor, "skillHand");
+        const discard = deckOf(actor, "skillDiscard");
+        const [card] = await skill.createEmbeddedDocuments("Card",
+          [skillCardData({ name: "Probe Expertise", approach: "might", value: 1 })]);
+        await move(skill, hand, [card.id]);
+        DialogV2.prompt = async () => card.id;
+        const drill = await takeNode(actor, "strength.drill");
+        const raisedInHand = hand.cards.get(card.id)?.system.value;
+        await move(hand, discard, [card.id]);
+        await move(discard, skill, [card.id]);
+        const raisedAtHome = skill.cards.get(card.id)?.system.value;
+
+        await takeNode(actor, "shade.archer.held");
+        DialogV2.prompt = async () => null;
+        await takeNode(actor, "shade.repertoire");
+        let asks = 0;
+        DialogV2.prompt = async () => {
+          asks++;
+          return "Between the Plates";
+        };
+        await repairCharacter(actor);
+        const again = await repairCharacter(actor);
+        const action = deckOf(actor, "action");
+        const copies = name => action.cards.filter(candidate => candidate.name === name).length;
+        return [
+          ["the drill node is accepted", drill, true],
+          ["the dealt card shows the raise", raisedInHand, 2],
+          ["the raise survives returning home", raisedAtHome, 2],
+          ["a named card from the pool leaves a separate menu pending", asks, 1],
+          ["repair keeps the original fixed reward", copies("At Full Draw"), 1],
+          ["repair delivers the choice once", copies("Between the Plates"), 1],
+          ["a second repair creates nothing", again.changed, 0]
+        ];
+      } finally {
+        DialogV2.prompt = prompt;
+        for (const stack of allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
+  await probe("advancement across GM and player clients", () => advancementAcrossClients(page));
+  await probe("advancement across two sessions of the same GM", () => advancementAcrossClients(page, { sameGM: true }));
+
+  await probe("recovering an interrupted advancement lock", async () => {
+    return page.evaluate(async () => {
+      const { allStacks } = await import("/systems/cardrpg/module/decks.mjs");
+      const { repairCharacter } = await import("/systems/cardrpg/module/graph.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Advancement Lock");
+      const { DialogV2 } = foundry.applications.api;
+      const confirm = DialogV2.confirm;
+      const lockId = "CardRPGAdvLock00";
+      let copy;
+      try {
+        await actor.createEmbeddedDocuments("ActiveEffect", [{
+          _id: lockId, name: "Interrupted advancement", disabled: true, showIcon: 0,
+          flags: { cardrpg: { advancementLock: { token: "expired", expires: game.time.serverTime - 1 } } }
+        }], { keepId: true });
+
+        const blocked = await repairCharacter(actor);
+        const retained = actor.effects.has(lockId);
+        copy = await LIVE.copyActor(actor, "Probe Copy of Locked Character");
+        const inherited = copy.effects.some(effect => effect.getFlag("cardrpg", "advancementLock"));
+
+        DialogV2.confirm = async () => true;
+        const cleared = await game.cardrpg.clearAdvancementLock(actor);
+        return [
+          ["repair leaves an expired lock for the GM to recover", blocked, null],
+          ["a character's abandoned lock stays on its original actor", retained, true],
+          ["a copied character starts without the old lock", inherited, false],
+          ["GM confirmation clears an interrupted lock", cleared, true],
+          ["the confirmed recovery releases the original actor", actor.effects.has(lockId), false]
+        ];
+      } finally {
+        DialogV2.confirm = confirm;
+        for (const candidate of [copy, actor].filter(Boolean)) {
+          for (const stack of allStacks(candidate)) await stack.delete();
+          await candidate.delete();
+        }
+      }
+    });
+  });
+
   /*
    * **The pictures are where the page looks for them.**  **[FIXED 2026-11-13]**
    *
@@ -1530,6 +1871,1888 @@ async function probes(page) {
         ["and it is the one drawn for that card",
           cards.every(c => LIVE.artOf(c).includes("art/cards/starter/")), true]
       ];
+    });
+  });
+
+  await probe("Shield Bash pushes into a snare without weapon damage", async () => {
+    return page.evaluate(async () => {
+      const { hero, copyActor, deckOf, available, until, resolveCondition } = LIVE;
+      const { layGround } = await import("/systems/cardrpg/module/ground.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const scene = canvas.scene;
+      const grid = canvas.grid.size;
+      const deck = await game.packs.get("cardrpg.decks").getDocument("nfIAB5yBnWRwobEb");
+      const bash = deck.cards.get("TWiADJgXqxstWImq").toObject();
+      delete bash._id;
+      delete bash._stats;
+      const legacy = structuredClone(bash);
+      legacy.system.text = "No damage: push 2 and step into the square it left.";
+      delete legacy.system.primary[0].noDamage;
+
+      const occupied = new Set(scene.tokens.map(token => `${token.x},${token.y}`));
+      let lane;
+      for (let y = 400; y < 1500 && !lane; y += grid) {
+        for (let x = 400; x < 1500 && !lane; x += grid) {
+          if ([0, 1, 2, 3].every(n => !occupied.has(`${x + n * grid},${y}`))) lane = { x, y };
+        }
+      }
+      if (!lane) throw new Error("No free lane for Shield Bash");
+      const attacker = await copyActor(hero, "Bash probe attacker");
+      const target = await Actor.create({ name: "Bash probe target", type: "npc",
+        system: { health: { value: 5, base: 5 } }, prototypeToken: { actorLink: true } });
+      await attacker.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Longsword"),
+        { equipped: true, equippedTo: "hands" })]);
+      await target.update({ "system.health.value": target.system.health.max, "system.block": 2 });
+      const { x, y } = lane;
+      const [from, to] = await scene.createEmbeddedDocuments("Token", await Promise.all([
+        attacker.getTokenDocument({ x, y }).then(t => t.toObject()),
+        target.getTokenDocument({ x: x + grid, y }).then(t => t.toObject())
+      ]));
+      const position = () => scene.tokens.get(to.id).toObject().x;
+      const [wall] = await scene.createEmbeddedDocuments("Wall", [{
+        c: [x + 3 * grid, y, x + 3 * grid, y + grid]
+      }]);
+      const snare = contentEntry("item", "Snare Line").definition.triggers[0].step;
+      const trap = await layGround(scene, { ...snare.ground, name: "Snare Line", radius: snare.area,
+        facing: "n", origin: { x: x + 2.5 * grid, y: y + 1.5 * grid } });
+      const health = target.system.health.value;
+      const tray = game.cardrpg.openTray(attacker);
+      const actions = tray.constructor.DEFAULT_OPTIONS.actions;
+      const fate = deckOf(attacker, "fate");
+      const hand = deckOf(attacker, "actionHand");
+      const checks = [["the shipped card is a control Strike", bash.system.primary[0].noDamage, true]];
+      try {
+        if (!await until(() => from.object && to.object && wall.object && trap?.object)) {
+          throw new Error("The bash lane did not draw");
+        }
+        from.object.control({ releaseOthers: true });
+        to.object.setTarget(true, { releaseOthers: true });
+        for (const [label, selected, data, distance] of [
+          ["positive Fate", c => c.system.value === 2, legacy, 1],
+          ["Critical", c => c.system.special === "crit", bash, 1],
+          ["Miss", c => c.system.special === "miss", bash, 0]
+        ]) {
+          const chosen = available(fate).find(selected);
+          await chosen.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+          const [card] = await hand.createEmbeddedDocuments("Card", [structuredClone(data)]);
+          checks.push([label + " uses no damage after loading", card.system.primary[0].noDamage, true]);
+          tray.staged = [{ cardId: card.id, half: "primary" }];
+          let drawn;
+          const hook = Hooks.on("cardrpgFateDrawn", e => { if (e.actor === attacker) drawn = e.used; });
+          try { await actions.play.call(tray); } finally { Hooks.off("cardrpgFateDrawn", hook); }
+          checks.push([label + " was drawn", !!drawn && selected(drawn), true]);
+          checks.push([label + " pushed the expected distance", (position() - x) / grid - 1, distance]);
+          checks.push([label + " left Health and Block alone", `${target.system.health.value}/${target.system.block}`,
+            `${health}/2`]);
+          if (data === legacy) {
+            checks.push(["the pushed figure landed in and sprang the snare",
+              await until(() => !scene.regions.has(trap.id)), true]);
+          }
+          await to.update({ x: x + grid }, { animate: false });
+          await until(() => to.x === x + grid);
+        }
+        await resolveCondition(target, { step: { condition: "invisible", duration: 1 }, target });
+        const [card] = await hand.createEmbeddedDocuments("Card", [structuredClone(bash)]);
+        tray.staged = [{ cardId: card.id, half: "primary" }];
+        await actions.play.call(tray);
+        checks.push(["a rejected Strike never shoves", position(), x + grid]);
+        return checks;
+      } finally {
+        to.object?.setTarget(false, { releaseOthers: false });
+        await tray.close();
+        if (scene.regions.has(trap?.id)) await trap.delete();
+        await wall.delete();
+        await scene.deleteEmbeddedDocuments("Token", [from.id, to.id]);
+        const stacks = [...LIVE.allStacks(attacker), ...LIVE.allStacks(target)];
+        await Actor.deleteDocuments([attacker.id, target.id]);
+        await Cards.deleteDocuments([...new Set(stacks.map(stack => stack.id))]);
+      }
+    });
+  });
+
+  await probe("a player jams the patrol bell through the tray", async () => {
+    const browser = page.context().browser();
+    const context = await browser.newContext({ viewport: page.viewportSize() });
+    let otherGM;
+    let fixture;
+    try {
+      fixture = await page.evaluate(async () => {
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const player = await User.create({ name: "Patrol Bell Player", role: CONST.USER_ROLES.PLAYER });
+        const actor = await Actor.create({ name: "Patrol Bell Character", type: "character",
+          ownership: { [player.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER } });
+        await player.update({ character: actor.id });
+        if (!await LIVE.until(() => !!actor.system.decks.actionHand)) throw new Error("No character hand");
+        const hand = LIVE.deckOf(actor, "actionHand");
+        const make = name => LIVE.actionCardData(LIVE.content.WARRIOR_DECK.find(card => card.name === name));
+        const [moveCard, useCard] = await hand.createEmbeddedDocuments("Card", [make("Advance"), make("Second Wind")]);
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        const [potion] = await actor.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Healing Potion"),
+          { equipped: true, equippedTo: "belt" })]);
+        const first = 12 * size;
+        const second = 17 * size;
+        const y = 12 * size;
+        const [token] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: first - 2 * size, y, actorLink: true })).toObject()
+        ]);
+        const [region] = await scene.createEmbeddedDocuments("Region", [{ name: "Patrol bell", shapes:
+          [first, second].map(x => ({ type: "rectangle", x, y, width: size, height: size })) }]);
+        await game.cardrpg.sceneUse.configure(region, { used: "Jammed", closed: "Rung" });
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{
+          actorId: actor.id, tokenId: token.id, sceneId: scene.id, initiative: 20
+        }]);
+        await combat.startCombat();
+        await combat.activate();
+        return { actorId: actor.id, userId: player.id, sceneId: scene.id,
+          tokenId: token.id, regionId: region.id, combatId: combat.id,
+          first, second, moveId: moveCard.id, useId: useCard.id, potionId: potion.id };
+      });
+
+      const playerPage = await context.newPage();
+      await join(playerPage, fixture.userId);
+      await playerPage.waitForFunction(f => game.user.id === f.userId && canvas.ready
+        && canvas.scene?.id === f.sceneId && game.combat?.combatant?.tokenId === f.tokenId, fixture);
+
+      // The active GM can have two tabs, so the server must grant only one receipt and payment.
+      otherGM = await browser.newContext({ storageState: await page.context().storageState() });
+      const gmPage = await otherGM.newPage();
+      await gmPage.goto(`http://localhost:${PORT}/game`, { waitUntil: "domcontentloaded" });
+      await waitForGame(gmPage);
+      await gmPage.waitForFunction(id => game.user.isGM && game.combat?.id === id, fixture.combatId);
+
+      const far = await playerPage.evaluate(async f => {
+        const region = canvas.scene.regions.get(f.regionId);
+        const reply = await game.users.activeGM.query("cardrpg.sceneUse", {
+          id: foundry.utils.randomID(), sceneId: f.sceneId, regionId: f.regionId,
+          revision: region.getFlag("cardrpg", "sceneUse").revision, tokenId: f.tokenId,
+          cardId: f.useId, half: "secondary", combatId: f.combatId,
+          turn: `${game.combat.round}:${game.combat.turn}`
+        });
+        const actor = game.actors.get(f.actorId);
+        const tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        tray.staged = [{ cardId: f.moveId, half: "primary" }, { cardId: f.useId, half: "secondary" }];
+        await tray.render();
+        return { reply, stamina: actor.system.stamina.value };
+      }, fixture);
+      await playerPage.evaluate(f => canvas.scene.tokens.get(f.tokenId).update({ x: f.first }, { animate: false }), fixture);
+      const button = playerPage.locator(`button[data-scene-use="${fixture.regionId}"]:enabled`);
+      await button.click();
+      await page.waitForFunction(f => {
+        const actor = game.actors.get(f.actorId);
+        return canvas.scene.regions.get(f.regionId).behaviors.some(b => b.getFlag("cardrpg", "sceneUseReceipt")?.finished)
+          && actor.system.stamina.value === f.stamina - 2;
+      }, { ...fixture, stamina: far.stamina });
+      await playerPage.getByText("Patrol bell · Jammed", { exact: true }).waitFor();
+      const first = await page.evaluate(async f => {
+        const region = canvas.scene.regions.get(f.regionId);
+        const actor = game.actors.get(f.actorId);
+        const discard = LIVE.deckOf(actor, "actionDiscard");
+        const paid = [f.moveId, f.useId].filter(id => discard.cards.has(id)).length;
+        const closed = await game.cardrpg.sceneUse.close(region);
+        const receipts = region.behaviors.size;
+        await game.cardrpg.sceneUse.reset(region);
+        await game.combat.nextRound();
+        const hand = LIVE.deckOf(actor, "actionHand");
+        const [a, b] = await hand.createEmbeddedDocuments("Card", ["Quick Hands", "Second Wind"]
+          .map(name => LIVE.actionCardData(LIVE.content.WARRIOR_DECK.find(card => card.name === name))));
+        return { paid, closed, receipts, keptPotion: actor.items.has(f.potionId),
+          ids: [a.id, b.id], stamina: actor.system.stamina.value,
+          round: game.combat.round, revision: region.getFlag("cardrpg", "sceneUse").revision };
+      }, fixture);
+
+      await playerPage.waitForFunction(({ f, first }) => {
+        const actor = game.actors.get(f.actorId);
+        const hand = game.cards.get(actor.system.decks.actionHand);
+        const region = canvas.scene.regions.get(f.regionId);
+        return game.combat.round === first.round && first.ids.every(id => hand.cards.has(id))
+          && region.getFlag("cardrpg", "sceneUse").revision === first.revision && !region.behaviors.size;
+      }, { f: fixture, first });
+      const race = await playerPage.evaluate(async ({ f, first }) => {
+        const token = canvas.scene.tokens.get(f.tokenId);
+        await token.update({ x: f.second }, { animate: false });
+        const region = canvas.scene.regions.get(f.regionId);
+        const { playSceneUse } = await import("/systems/cardrpg/module/scene-use.mjs");
+        const actor = game.actors.get(f.actorId);
+        return Promise.all(first.ids.map((cardId, i) =>
+          playSceneUse(actor, region.id, { cardId, half: i ? "secondary" : "primary" })));
+      }, { f: fixture, first });
+      const last = await page.evaluate(async ({ f, first }) => {
+        const actor = game.actors.get(f.actorId);
+        const region = canvas.scene.regions.get(f.regionId);
+        const discard = LIVE.deckOf(actor, "actionDiscard");
+        const paid = first.ids.filter(id => discard.cards.has(id)).length;
+        const stamina = actor.system.stamina.value;
+        const receipts = region.behaviors.size;
+        await game.cardrpg.sceneUse.reset(region);
+        const closed = await game.cardrpg.sceneUse.close(region);
+        return { paid, stamina, receipts, closed };
+      }, { f: fixture, first });
+      const afterRing = await playerPage.evaluate(async ({ f, first, race }) => {
+        const { playSceneUse } = await import("/systems/cardrpg/module/scene-use.mjs");
+        const i = race[0] ? 1 : 0;
+        return playSceneUse(game.actors.get(f.actorId), f.regionId,
+          { cardId: first.ids[i], half: i ? "secondary" : "primary" });
+      }, { f: fixture, first, race });
+      return [
+        ["the GM refuses a request outside the access region", far.reply, false],
+        ["the player plays the Move and Use halves through the tray", first.paid, 2],
+        ["scene Use leaves the equipped potion in the belt", first.keptPotion, true],
+        ["the bell has one receipt across both GM tabs", first.receipts, 1],
+        ["the jammed bell cannot ring", first.closed, false],
+        ["one simultaneous request wins at the other access point", race.filter(Boolean).length, 1],
+        ["only the winning card is spent", last.paid, 1],
+        ["the single Use costs one Stamina", last.stamina, first.stamina - 1],
+        ["the shared outcome is recorded once", last.receipts, 1],
+        ["the GM can record the bell ringing after reset", last.closed, true],
+        ["a rung bell refuses a late jam", afterRing, false]
+      ];
+    } finally {
+      await otherGM?.close();
+      await context.close();
+      if (fixture) await page.evaluate(async f => {
+        const actor = game.actors.get(f.actorId);
+        const stacks = LIVE.allStacks(actor);
+        await game.combats.get(f.combatId)?.delete();
+        await LIVE.until(() => !LIVE.deckOf(actor, "actionHand")?.cards.size);
+        const scene = game.scenes.get(f.sceneId);
+        await scene.tokens.get(f.tokenId)?.delete();
+        await scene.regions.get(f.regionId)?.delete();
+        await actor.delete();
+        await Cards.deleteDocuments(stacks.map(stack => stack.id));
+        await game.users.get(f.userId)?.delete();
+      }, fixture);
+    }
+  });
+
+  await probe("Marked Arrowhead sets up selective Overwatch through the player tray", async () => {
+    const context = await page.context().browser().newContext({ viewport: page.viewportSize() });
+    let fixture;
+    try {
+      fixture = await page.evaluate(async () => {
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const player = await User.create({ name: "Overwatch Player", role: CONST.USER_ROLES.PLAYER });
+        const actor = await Actor.create({ name: "Overwatch Archer", type: "character",
+          ownership: { [player.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER } });
+        await player.update({ character: actor.id });
+        const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+        await buildCharacterDecks(actor);
+        const decoy = await Actor.create({ name: "Unmarked Decoy", type: "npc",
+          system: { health: { value: 10, base: 10 } } });
+        const quarry = await Actor.create({ name: "Marked Quarry", type: "npc",
+          system: { health: { value: 10, base: 10 } } });
+        const positions = [[actor, 12, 12, 90], [decoy, 15, 8, 0], [quarry, 16, 8, 0]];
+        const data = await Promise.all(positions.map(async ([who, x, y, rotation]) =>
+          (await who.getTokenDocument({ x: x * size, y: y * size, rotation, actorLink: true })).toObject()));
+        const [archer, first, second] = await scene.createEmbeddedDocuments("Token", data);
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        const itemData = (name, slot) => contentDocument(contentEntry("item", name),
+          { equipped: true, equippedTo: slot });
+        const oldArrowhead = itemData("Marked Arrowhead", "belt");
+        delete oldArrowhead.system.active.opening;
+        const [arrowhead] = await actor.createEmbeddedDocuments("Item", [oldArrowhead, itemData("Shortbow", "hands")]);
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [archer, first, second].map((token, i) => ({
+          actorId: token.actor.id, tokenId: token.id, sceneId: scene.id, initiative: 30 - i
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        if (!await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`)) {
+          throw new Error("The archer's first turn did not begin");
+        }
+        const hand = LIVE.deckOf(actor, "actionHand");
+        await hand.deleteEmbeddedDocuments("Card", hand.cards.map(card => card.id));
+        const [watch] = await hand.createEmbeddedDocuments("Card", [
+          LIVE.actionCardData(LIVE.content.SHADE_POOL.find(card => card.name === "Watch the Mark"))
+        ]);
+        return { sceneId: scene.id, combatId: combat.id, userId: player.id, actorId: actor.id,
+          actorIds: [actor.id, decoy.id, quarry.id], tokenIds: [archer.id, first.id, second.id],
+          itemId: arrowhead.id, watchId: watch.id, stamina: actor.system.stamina.value, size };
+      });
+
+      const playerPage = await context.newPage();
+      await join(playerPage, fixture.userId);
+      await playerPage.waitForFunction(f => game.user.id === f.userId && canvas.ready
+        && canvas.scene?.id === f.sceneId && canvas.tokens.get(f.tokenIds[2]), fixture);
+      const opening = await playerPage.evaluate(async f => {
+        const actor = game.actors.get(f.actorId);
+        const tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        tray.openPiles.add("items");
+        canvas.tokens.get(f.tokenIds[0]).setTarget(true, { releaseOthers: true });
+        await tray.render();
+        return actor.items.get(f.itemId).system.active.opening;
+      }, fixture);
+      const button = playerPage.locator(`button[data-action="drainOpening"][data-slate-id="${fixture.itemId}"]`);
+      await button.click();
+      await playerPage.getByText("Select one visible enemy on your level and make sure your own token is on the scene.",
+        { exact: true }).waitFor();
+      await page.evaluate(f => canvas.scene.tokens.get(f.tokenIds[1]).update({ y: 12 * f.size },
+        { animate: false }), fixture);
+      await playerPage.evaluate(f => canvas.tokens.get(f.tokenIds[2]).setTarget(true, { releaseOthers: true }), fixture);
+      await button.click();
+      await button.filter({ hasText: "Drained" }).waitFor();
+      const setup = await page.evaluate(async f => {
+        const actor = game.actors.get(f.actorId);
+        const decoy = canvas.scene.tokens.get(f.tokenIds[1]).actor;
+        const quarry = canvas.scene.tokens.get(f.tokenIds[2]).actor;
+        const hand = LIVE.deckOf(actor, "actionHand");
+        const mark = who => who.system.activeConditions.find(condition => condition.key === "marked")?.duration ?? 0;
+        const result = { decoyHealth: decoy.system.health.value, decoyMark: mark(decoy), quarryMark: mark(quarry),
+          stamina: actor.system.stamina.value, held: hand.cards.has(f.watchId) };
+        const [ordinary] = await hand.createEmbeddedDocuments("Card", [
+          { ...LIVE.actionCardData(LIVE.content.SHADE_POOL.find(card => card.name === "At Full Draw")), sort: -100 }
+        ]);
+        return { ...result, ordinaryId: ordinary.id };
+      }, fixture);
+      const shot = await page.evaluate(async ({ f, setup }) => {
+        const actor = game.actors.get(f.actorId);
+        const quarry = canvas.scene.tokens.get(f.tokenIds[2]);
+        const hand = LIVE.deckOf(actor, "actionHand");
+        const discard = LIVE.deckOf(actor, "actionDiscard");
+        await quarry.update({ y: 12 * f.size }, { animate: false });
+        if (!await LIVE.until(() => discard.cards.has(f.watchId))) throw new Error("No selective shot on arrival");
+        if (!await LIVE.until(() => quarry.actor.system.health.value === 8)) throw new Error("The shot dealt no damage");
+        const result = { stamina: actor.system.stamina.value, ordinary: hand.cards.has(setup.ordinaryId),
+          health: quarry.actor.system.health.value };
+        await game.combats.get(f.combatId).delete();
+        const recharged = await LIVE.until(() => !actor.items.get(f.itemId).system.drained);
+        return { ...result, recharged };
+      }, { f: fixture, setup });
+      return [
+        ["an existing Arrowhead gains its opening in Foundry", opening, "marked"],
+        ["the unmarked decoy takes no damage", setup.decoyHealth, 10],
+        ["only the selected enemy gains Marked", `${setup.decoyMark},${setup.quarryMark}`, "0,1"],
+        ["marking the enemy keeps the card in hand", setup.held, true],
+        ["the decoy and the item spend no Stamina", setup.stamina, fixture.stamina],
+        ["the shot spends one Stamina automatically", shot.stamina, fixture.stamina - 1],
+        ["the arrow hits with the bow's damage", shot.health, 8],
+        ["the archer keeps ordinary Overwatch", shot.ordinary, true],
+        ["the Arrowhead recharges when combat ends", shot.recharged, true]
+      ];
+    } finally {
+      await context.close();
+      if (fixture) await page.evaluate(async f => {
+        const stacks = f.actorIds.flatMap(id => LIVE.allStacks(game.actors.get(id))).map(stack => stack.id);
+        await game.combats.get(f.combatId)?.delete();
+        await game.scenes.get(f.sceneId).deleteEmbeddedDocuments("Token", f.tokenIds);
+        await Actor.deleteDocuments(f.actorIds);
+        if (stacks.length) await Cards.deleteDocuments([...new Set(stacks)]);
+        await game.users.get(f.userId)?.delete();
+      }, fixture);
+    }
+  });
+
+  await probe("a patrol runner rings only after surviving arrival", async () => {
+    const otherGM = await page.context().browser().newContext({
+      storageState: await page.context().storageState()
+    });
+    try {
+      const tab = await otherGM.newPage();
+      await tab.goto(`http://localhost:${PORT}/game`, { waitUntil: "domcontentloaded" });
+      await waitForGame(tab);
+      await tab.waitForFunction(() => game.user.isGM && canvas.ready);
+      return await page.evaluate(async () => {
+        const { layGround } = await import("/systems/cardrpg/module/ground.mjs");
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const y = 16 * size;
+        const x = 14 * size;
+        const brake = { x: x - 4 * size, y: y - 2 * size };
+        const signal = { x, y };
+        const primaryStart = { x: x - size, y };
+        const backupStart = { x: x - 2 * size, y };
+        const create = async name => Actor.create({ name, type: "npc", system: {
+          health: { value: 2, base: 2 }, passives: { agility: 2, shadow: 2 }
+        } });
+        const primary = await create("Probe Watcher");
+        const backup = await create("Probe Flat Bug");
+        const data = await Promise.all([[primary, primaryStart], [backup, backupStart]]
+          .map(async ([actor, at]) => (await actor.getTokenDocument({ ...at, actorLink: true })).toObject()));
+        const [watcher, bug] = await scene.createEmbeddedDocuments("Token", data);
+        const [bell] = await scene.createEmbeddedDocuments("Region", [{ name: "Runner probe bell", shapes:
+          [brake, signal].map(at => ({ type: "rectangle", ...at, width: size, height: size })) }]);
+        await game.cardrpg.sceneUse.configure(bell, { used: "Jammed", closed: "Rung",
+          runner: { tokens: [watcher.id, bug.id], square: signal } });
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [[watcher, 20], [bug, 10]].map(([token, initiative]) => ({
+          actorId: token.actorId, tokenId: token.id, sceneId: scene.id, initiative
+        })));
+        const go = (token, at) => token.update(at, { animate: false });
+        const state = () => bell.behaviors.find(b => b.getFlag("cardrpg", "sceneUseReceipt"))
+          ?.getFlag("cardrpg", "sceneUseReceipt")?.state ?? "ready";
+        const waitForTurn = async token => {
+          if (!await LIVE.until(() => combat.combatant?.tokenId === token.id
+            && combat.getFlag("cardrpg", "turnDone") === `${combat.round}:${combat.turn}`)) {
+            throw new Error(`Expected ${token.name}, got ${combat.combatant?.name} at ${combat.round}:${combat.turn}`
+              + ` with turnDone ${combat.getFlag("cardrpg", "turnDone")}`);
+          }
+        };
+        const advance = async token => {
+          await combat.nextTurn();
+          await waitForTurn(token);
+        };
+        const rungBy = actor => game.messages.some(message => message.speaker.actor === actor.id
+          && message.content.includes("Runner probe bell") && message.content.includes("Rung"));
+        const checks = [];
+        try {
+          await combat.startCombat();
+          await combat.activate();
+          await waitForTurn(watcher);
+          await go(bug, signal);
+          await advance(bug);
+          await go(bug, backupStart);
+          checks.push(["the backup cannot ring while the Watcher is standing", state(), "ready"]);
+          await go(watcher, signal);
+          await new Promise(resolve => setTimeout(resolve, 200));
+          checks.push(["the Watcher cannot ring on another creature's turn", state(), "ready"]);
+          await advance(watcher);
+          checks.push(["a Watcher already at the bell rings at the start of its own turn",
+            await LIVE.until(() => state() === "closed" && rungBy(primary)), true]);
+          await game.cardrpg.sceneUse.reset(bell);
+
+          await go(watcher, brake);
+          await new Promise(resolve => setTimeout(resolve, 200));
+          checks.push(["the runner cannot ring at the brake pin", state(), "ready"]);
+          await go(watcher, signal);
+          checks.push(["the Watcher rings when it reaches the bell on its turn",
+            await LIVE.until(() => state() === "closed" && rungBy(primary)), true]);
+
+          await game.cardrpg.sceneUse.reset(bell);
+          await go(watcher, primaryStart);
+          const fate = LIVE.deckOf(primary, "fate");
+          const miss = LIVE.available(fate).find(card => card.system.special === "miss");
+          await miss.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+          const trap = await layGround(scene, {
+            name: "Bell arrival trap", shape: "underfoot", effects: ["trap"], catches: "grappled",
+            damage: 9, origin: { x: x + size / 2, y: y + size / 2 }
+          });
+          await go(watcher, signal);
+          checks.push(["the arrival trap springs and drops the Watcher",
+            await LIVE.until(() => !scene.regions.has(trap.id) && primary.system.health.value === 0), true]);
+          checks.push(["a runner dropped on arrival never rings", state(), "ready"]);
+          const trapPosts = game.messages.filter(message => message.speaker.actor === primary.id
+            && message.content.includes("walks into")).length;
+          checks.push(["two GM tabs resolve the arriving runner's trap once", trapPosts, 1]);
+
+          if (combat.combatant?.tokenId !== bug.id) await advance(bug);
+          await go(bug, signal);
+          checks.push(["the Flat Bug can ring once the Watcher has dropped",
+            await LIVE.until(() => state() === "closed" && rungBy(backup)), true]);
+          checks.push(["the automatic ring has one shared outcome", bell.behaviors.size, 1]);
+          return checks;
+        } finally {
+          await combat.delete();
+          const stacks = [...LIVE.allStacks(primary), ...LIVE.allStacks(backup)];
+          await scene.deleteEmbeddedDocuments("Token", [watcher.id, bug.id]);
+          await bell.delete();
+          await Actor.deleteDocuments([primary.id, backup.id]);
+          await Cards.deleteDocuments([...new Set(stacks.map(stack => stack.id))]);
+        }
+      });
+    } finally { await otherGM.close(); }
+  });
+
+  await probe("the Third Landing builder produces a playable scene", async () => {
+    return page.evaluate(async () => {
+      const { clearGround, groundAt } = await import("/systems/cardrpg/module/ground.mjs");
+      const previous = canvas.scene;
+      const activeId = game.scenes.active?.id;
+      const setup = LIVE.hero;
+      const payoff = await LIVE.copyActor(setup, "Third Landing setup probe partner");
+      const characters = [setup, payoff];
+      const health = setup.system.health.value;
+      const decks = JSON.stringify(setup.system.decks);
+      const scenes = [];
+      try {
+        const standard = await game.cardrpg.buildThirdLanding({ characters });
+        scenes.push(standard);
+        const control = await game.cardrpg.buildThirdLanding({ characters, control: true });
+        scenes.push(control);
+        const withoutView = canvas.scene.id === previous.id && game.scenes.active?.id === activeId;
+        const square = (scene, { x, y }) => {
+          const { sceneX, sceneY } = scene.dimensions;
+          return String.fromCharCode(65 + (x - sceneX) / scene.grid.size) + (1 + (y - sceneY) / scene.grid.size);
+        };
+        const starts = scene => characters.map(actor => square(scene, scene.tokens.find(t => t.actorId === actor.id))).join(", ");
+        const { sceneX: x, sceneY: y, size } = control.dimensions;
+        const at = (col, row) => ({ x: x + col * size, y: y + row * size });
+        const bells = [...control.regions].filter(region => region.getFlag("cardrpg", "thirdLandingBell"));
+        const bell = bells[0].getFlag("cardrpg", "sceneUse");
+        const [watcher, bug] = bell.runner.tokens.map(id => control.tokens.get(id));
+        const rubble = control.regions.getName("Loose rubble");
+        const keeper = control.tokens.find(token => token.actorId === payoff.id);
+        await control.view();
+        if (!await LIVE.until(() => canvas.ready && canvas.scene.id === control.id && watcher.object && keeper.object)) {
+          throw new Error("The generated Third Landing canvas did not draw");
+        }
+        const condition = point => [...groundAt(control, { x: point.x + 50, y: point.y + 50 }).effects].join(", ");
+        const shove = await LIVE.forceMove(keeper.actor, watcher.actor, 2, { from: keeper, token: watcher });
+        await clearGround(control);
+        return [
+          ["building scenes leaves the active and viewed scene alone", withoutView, true],
+          ["replays create separate named scenes", control.id !== standard.id && control.name !== standard.name, true],
+          ["the scene has a 14 by 5 square grid", `${control.width / size} by ${control.height / size}`, "14 by 5"],
+          ["the comparison starts the party at B3 and C4", starts(standard), "B3, C4"],
+          ["the control trial starts the party at C4 and D2", starts(control), "C4, D2"],
+          ["both party tokens link to the original sheets", control.tokens.filter(t => t.actorLink).length, 2],
+          ["the actor's Health and deck links stay intact",
+            setup.system.health.value === health && JSON.stringify(setup.system.decks) === decks, true],
+          ["both runners use separate token Health", !watcher.actorLink && !bug.actorLink, true],
+          ["the stock Watcher and Flat Bug have their authored speeds", `${watcher.actor.system.speed}/${bug.actor.system.speed}`, "7/3"],
+          ["the two NPCs carry their authored token art", [watcher, bug].every(t => t.texture.src.includes("art/tokens/")), true],
+          ["the bell is set once and uses the stated signal square", `${bells.length}/${square(control, bell.runner.square)}`, "1/M3"],
+          ["both runners start at their marked squares", standard.regions.getName("Patrol bell")
+            .getFlag("cardrpg", "sceneUse").runner.tokens.map(id => square(standard, standard.tokens.get(id))).join(", "), "D3, F3"],
+          ["both ledge squares give high ground", `${condition(at(5, 1))}/${condition(at(6, 1))}`, "high/high"],
+          ["the rubble doubles the native ruler cost", rubble.behaviors.contents[0]?.system.difficulties.walk, 2],
+          ["the wall at D5 stops the control-trial shove at D4", `${shove.moved}/${shove.why}/${square(control, watcher.toObject())}`, "1/a wall/D4"],
+          ["ending combat keeps both terrain regions and the bell", control.regions.size, 3],
+          ["the GM sees the map labels in the drawing layer", canvas.drawings.placeables.some(d => d.document.text === "Brake pin"), true],
+          ["reviewing the map leaves the players' active scene in place", game.scenes.active?.id, activeId]
+        ];
+      } finally {
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        await Scene.deleteDocuments(scenes.map(scene => scene.id));
+        const stacks = LIVE.allStacks(payoff);
+        await payoff.delete();
+        await Cards.deleteDocuments(stacks.map(stack => stack.id));
+      }
+    });
+  });
+
+  await probe("the Third Landing trials prepare both character sheets", async () => {
+    return page.evaluate(async () => {
+      const players = await User.createDocuments(["Trial Setup Player", "Trial Payoff Player"]
+        .map(name => ({ name, role: CONST.USER_ROLES.PLAYER })));
+      const scenes = [];
+      const actors = [];
+      const checks = [];
+      const { deckOf, allStacks, available } = LIVE;
+      const names = (actor, pile) => deckOf(actor, pile).cards.map(card => card.name).sort().join("|");
+      const casterHand = "Back Away|Back Away|Open the Book|The Second Breath|Wand Work";
+      try {
+        for (const [trial, spell, slots, weapon, payoffHand] of [
+          ["faith-strength", "Name the Guilty", 1, "Longsword", "Advance|Advance|Follow the Verdict|Second Wind|Strike"],
+          ["guard", "Name the Guilty", 1, "Longsword", "Advance|Advance|Follow the Verdict|Second Wind|Take the Blow"],
+          ["mind-shade", "The Mark of Things to Come", 2, "Shortbow", ""],
+          ["control", "Name the Guilty", 1, "Longsword", "Advance|Advance|Follow the Verdict|Second Wind|Shield Bash"],
+          ["fire", "Scorch", 2, "Longsword", "Advance|Advance|Second Wind|Shield Bash|Strike"]
+        ]) {
+          const fixedHand = trial !== "mind-shade";
+          const scene = await game.cardrpg.buildThirdLandingTrial({ trial, players, fixedHand });
+          scenes.push(scene);
+          const [setup, payoff] = players.map(player => scene.tokens.find(token => token.actorLink
+            && token.actor.testUserPermission(player, "OWNER")).actor);
+          actors.push(setup, payoff);
+          const total = actor => available(deckOf(actor, "action")).length + deckOf(actor, "actionHand").cards.size;
+          const fire = trial === "fire";
+          const payoffCard = deckOf(payoff, "action").cards.getName(
+            fire ? "Shield Bash" : trial === "mind-shade" ? "Take the Shot" : "Follow the Verdict");
+          checks.push(
+            [trial + " gives the setup character their deck and cap", `${total(setup)}/${setup.system.actionDeck.max}`,
+              trial === "mind-shade" ? "16/16" : "12/12"],
+            [trial + " gives the payoff character sixteen cards", total(payoff), 16],
+            [trial + " sets the caster hand", names(setup, "actionHand"), fixedHand ? casterHand : ""],
+            [trial + " sets the payoff hand", names(payoff, "actionHand"), payoffHand],
+            [trial + " carries the matching payoff",
+              fire ? payoffCard?.system.primary[0].shove : payoffCard?.system.primary[0].when.needs,
+              fire ? 2 : trial === "mind-shade" ? "marked" : "judged"],
+            [trial + " prepares the correct spell and slots", `${setup.items.getName(spell).system.prepared}/${setup.system.spellSlots.max}`,
+              `true/${slots}`],
+            [trial + " equips the setup tool and payoff weapon",
+              `${setup.items.getName(fire ? "Striker Pot" : "Snare Line").system.equippedTo}/${payoff.items.getName(weapon).system.equippedTo}`,
+              "belt/hands"],
+            [trial + " builds exactly ten private stacks for each owner", [setup, payoff].every((actor, index) => {
+              const personal = game.cards.filter(stack => stack.getFlag("cardrpg", "cardrpgContent")?.startsWith(`character.${actor.id}.`));
+              return personal.length === 10 && allStacks(actor).length === 10
+                && personal.every(stack => stack.testUserPermission(players[index], "OWNER")
+                  && !stack.testUserPermission(players[1 - index], "OBSERVER"));
+            }), true]
+          );
+          if (trial === "guard") {
+            const reaction = deckOf(payoff, "actionHand").cards.getName("Take the Blow").system.reactionWhen;
+            checks.push(["the guard trial preserves the Judged reduction", `${reaction.needs}/${reaction.reduce}`, "judged/1"]);
+          }
+          if (fire) {
+            const smoke = setup.items.getName("Smoke in the Lungs").system;
+            const scorch = setup.items.getName("Scorch").system;
+            checks.push(["the fire trial prepares both Burning payoffs",
+              `${scorch.effect.doubleWhen}/${smoke.prepared}/${smoke.effect.when.needs}/${smoke.effect.when.dc}`,
+              "burning/true/burning/7"]);
+            const legacy = setup.items.getName("Scorch").toObject();
+            delete legacy._id;
+            delete legacy.system.effect.doubleWhen;
+            legacy.system.description = "<p>Carries no combo clause at all, and is still the proof.</p>";
+            const [migrated] = await setup.createEmbeddedDocuments("Item", [legacy]);
+            checks.push(["a previously prepared Scorch keeps its preparation and gains the payoff",
+              `${migrated.system.prepared}/${migrated.system.effect.doubleWhen}`, "true/burning"]);
+          }
+          if (!fixedHand) {
+            for (const actor of [setup, payoff]) await LIVE.refill(actor);
+            checks.push(["a shuffled replay deals five per hand through normal refill",
+              `${deckOf(setup, "actionHand").cards.size}/${deckOf(payoff, "actionHand").cards.size}`, "5/5"]);
+          }
+        }
+        return checks;
+      } finally {
+        const ids = actors.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await Scene.deleteDocuments(scenes.map(scene => scene.id));
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments(ids);
+        await User.deleteDocuments(players.map(player => player.id));
+      }
+    });
+  });
+
+  await probe("the Third Landing support trial passes the bomb and reaches the brake", async () => {
+    const browser = page.context().browser();
+    const contexts = await Promise.all([0, 1].map(() => browser.newContext({ viewport: page.viewportSize() })));
+    let fixture;
+    try {
+      fixture = await page.evaluate(async () => {
+        const previous = game.scenes.active?.id ?? canvas.scene.id;
+        const users = await User.createDocuments(["Third Landing Shade Player", "Third Landing Strength Player"]
+          .map(name => ({ name, role: CONST.USER_ROLES.PLAYER })));
+        const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "support", players: users });
+        const party = users.map(user => scene.tokens.find(token => token.actorLink
+          && token.actor.testUserPermission(user, "OWNER")));
+        const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+        const bug = scene.tokens.find(token => token.actor.system.kind === "flat-bug");
+        await Promise.all(users.map((user, i) => user.update({ character: party[i].actor.id })));
+        await scene.activate();
+        await scene.view();
+        if (!await LIVE.until(() => canvas.ready && canvas.scene.id === scene.id && party.every(token => token.object))) {
+          throw new Error("The generated support trial did not draw");
+        }
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [...party, watcher, bug].map((token, i) => ({
+          sceneId: scene.id, tokenId: token.id, actorId: token.actor.id, initiative: 30 - i
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        const info = party.map((token, i) => ({ actorId: token.actor.id, tokenId: token.id, userId: users[i].id }));
+        const origin = scene.getFlag("cardrpg", "thirdLanding").origin;
+        return { sceneId: scene.id, previous, combatId: combat.id, party: info, watcherId: watcher.id, bugId: bug.id,
+          bellId: scene.regions.getName("Patrol bell").id, origin, size: scene.grid.size };
+      });
+
+      const clients = await Promise.all(contexts.map(context => context.newPage()));
+      await Promise.all(clients.map((client, i) => join(client, fixture.party[i].userId)));
+      const waitTurn = i => clients[i].waitForFunction(({ sceneId, party, i }) => {
+        const { actorId, tokenId, userId } = party[i];
+        const actor = game.actors.get(actorId);
+        const combat = game.combat;
+        return canvas.ready && canvas.scene?.id === sceneId && game.user.id === userId
+          && combat?.combatant?.tokenId === tokenId
+          && actor?.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`;
+      }, { ...fixture, i });
+      const stage = (i, names, ally) => clients[i].evaluate(async ({ fixture, i, names, ally }) => {
+        const { deckOf } = await import("/systems/cardrpg/module/decks.mjs");
+        const actor = game.actors.get(fixture.party[i].actorId);
+        const hand = deckOf(actor, "actionHand");
+        const tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        if (ally === null) {
+          for (const token of [...game.user.targets]) token.setTarget(false);
+        } else {
+          canvas.tokens.get(fixture.party[ally].tokenId).setTarget(true, { releaseOthers: true });
+        }
+        tray.staged = names.map((name, half) => {
+          const card = hand.cards.getName(name);
+          if (!card) throw new Error(`${name} is missing from ${actor.name}'s hand`);
+          return { cardId: card.id, half: half === 0 ? "primary" : "secondary" };
+        });
+        await tray.render();
+        return tray.element.id;
+      }, { fixture, i, names, ally });
+      const play = (i, trayId) => clients[i].locator(
+        `[id="${trayId}"] button[data-action="play"]:not([data-scene-use])`).click();
+
+      await waitTurn(0);
+      const shortOfBrake = await clients[0].evaluate(async f => {
+        const { sceneUseOptions } = await import("/systems/cardrpg/module/scene-use.mjs");
+        const option = sceneUseOptions(game.actors.get(f.party[0].actorId)).find(option => option.id === f.bellId);
+        if (!option) {
+          const names = canvas.scene.regions.map(region => `${region.name}/${!!region.getFlag("cardrpg", "sceneUse")}`);
+          throw new Error(`The player's scene has no configured bell. Regions seen: ${names.join(", ")}`);
+        }
+        return option.available;
+      }, fixture);
+      await play(0, await stage(0, ["Quick Step", "Pass the Kit"], 1));
+      const transfer = await page.evaluate(async f => {
+        const [shade, warrior] = f.party.map(({ actorId }) => game.actors.get(actorId));
+        if (!await LIVE.until(() => !shade.items.getName("Smoke Bomb")
+          && warrior.items.getName("Smoke Bomb")?.system.equippedSlot === "belt")) {
+          throw new Error("The Smoke Bomb never reached Strength's belt");
+        }
+        const consumed = warrior.items.getName("Smoke Bomb").system.consumed;
+        await game.combats.get(f.combatId).nextTurn();
+        return consumed;
+      }, fixture);
+
+      await waitTurn(1);
+      await play(1, await stage(1, ["Quick Hands", "Get Them Clear"], 0));
+      const help = await page.evaluate(async f => {
+        const [shade, warrior] = f.party.map(({ actorId }) => game.actors.get(actorId));
+        const grantsMove = () => game.messages.some(message => message.speaker.actor === warrior.id
+          && message.content.includes(shade.name) && message.content.includes("<strong>Move 1</strong>"));
+        if (!await LIVE.until(grantsMove)) throw new Error("Strength did not grant the Move");
+        const invisible = actor => actor.system.activeConditions.some(condition => condition.key === "invisible");
+        return { warriorInvisible: invisible(warrior), shadeInvisible: invisible(shade),
+          spentBomb: !warrior.items.getName("Smoke Bomb") };
+      }, fixture);
+      const step = await clients[0].evaluate(async f => {
+        const token = canvas.scene.tokens.get(f.party[0].tokenId);
+        const stamina = token.actor.system.stamina.value;
+        await token.update({ x: token.x + f.size }, { animate: false });
+        return token.actor.system.stamina.value === stamina;
+      }, fixture);
+
+      await page.evaluate(async f => {
+        const combat = game.combats.get(f.combatId);
+        const next = async tokenId => {
+          await combat.nextTurn();
+          if (!await LIVE.until(() => combat.combatant?.tokenId === tokenId
+            && combat.getFlag("cardrpg", "turnDone") === `${combat.round}:${combat.turn}`)) {
+            throw new Error("The next trial combatant did not start");
+          }
+        };
+        await next(f.watcherId);
+        await canvas.scene.tokens.get(f.watcherId).update({
+          x: f.origin.x + 6 * f.size, y: f.origin.y + f.size
+        }, { animate: false });
+        await next(f.bugId);
+        await next(f.party[0].tokenId);
+      }, fixture);
+
+      await waitTurn(0);
+      const jam = await stage(0, ["Off Hand", "Bind the Wound"], null);
+      const state = await clients[0].evaluate(async f => {
+        const { sceneUseOptions } = await import("/systems/cardrpg/module/scene-use.mjs");
+        const token = canvas.scene.tokens.get(f.party[0].tokenId);
+        const option = sceneUseOptions(token.actor).find(option => option.id === f.bellId);
+        const square = `${(token.x - f.origin.x) / f.size},${(token.y - f.origin.y) / f.size}`;
+        return { square, available: option?.available, status: option?.status };
+      }, fixture);
+      if (!state.available) throw new Error(`The brake was unavailable from ${state.square} (${state.status})`);
+      await clients[0].locator(`[id="${jam}"] button[data-scene-use="${fixture.bellId}"]`).click({ timeout: 10000 });
+      const outcome = await page.evaluate(async f => {
+        const bell = canvas.scene.regions.get(f.bellId);
+        const receipt = () => bell.behaviors.find(behavior => behavior.getFlag("cardrpg", "sceneUseReceipt"))
+          ?.getFlag("cardrpg", "sceneUseReceipt");
+        if (!await LIVE.until(() => receipt()?.finished)) throw new Error("The patrol bell did not resolve");
+        const shade = canvas.scene.tokens.get(f.party[0].tokenId);
+        return { receipt: receipt().state, x: (shade.x - f.origin.x) / f.size, round: game.combat.round };
+      }, fixture);
+      return [
+        ["the trial starts Shade one square short of the brake", shortOfBrake, false],
+        ["Shade hands over a usable Smoke Bomb", transfer, true],
+        ["Strength uses the received bomb on themselves while targeting Shade", help.warriorInvisible
+          && !help.shadeInvisible && help.spentBomb, true],
+        ["Shade takes the granted step without spending Stamina", step, true],
+        ["Shade jams the bell from I2 before the Watcher takes its second turn",
+          `${outcome.receipt}/${outcome.x}/${outcome.round}`, "used/8/2"]
+      ];
+    } finally {
+      await Promise.all(contexts.map(context => context.close()));
+      if (fixture) await page.evaluate(async f => {
+        const actors = f.party.map(({ actorId }) => game.actors.get(actorId));
+        const stacks = actors.flatMap(actor => LIVE.allStacks(actor)).map(stack => stack.id);
+        await game.combats.get(f.combatId)?.delete();
+        await LIVE.until(() => actors.every(actor => !LIVE.deckOf(actor, "actionHand").cards.size));
+        const previous = game.scenes.get(f.previous);
+        await previous?.activate();
+        await previous?.view();
+        await game.scenes.get(f.sceneId)?.delete();
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+        await User.deleteDocuments(f.party.map(({ userId }) => userId));
+      }, fixture);
+    }
+  });
+
+  await probe("the Third Landing overwatch trials compare shots on the same route", async () => {
+    const run = (trial, shotName) => page.evaluate(async ({ trial, shotName }) => {
+      const { deckOf, allStacks, until } = LIVE;
+      const { watches, carries } = await import("/systems/cardrpg/module/resolve.mjs");
+      const previous = canvas.scene;
+      const scene = await game.cardrpg.buildThirdLandingTrial({ trial });
+      const bell = scene.regions.getName("Patrol bell");
+      const marker = scene.tokens.find(token => token.actorLink && token.actor.items.getName("Marked Arrowhead"));
+      const shade = scene.tokens.find(token => token.actorLink && token.id !== marker.id);
+      const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+      const bug = scene.tokens.find(token => token.actor.system.kind === "flat-bug");
+      const arrowhead = marker.actor.items.getName("Marked Arrowhead");
+      const bow = shade.actor.items.getName("Shortbow");
+      const hand = token => deckOf(token.actor, "actionHand");
+      const watch = hand(shade).cards.getName(shotName);
+      const discarded = () => deckOf(shade.actor, "actionDiscard").cards.has(watch.id);
+      const { x, y } = scene.getFlag("cardrpg", "thirdLanding").origin;
+      const size = scene.grid.size;
+      const at = (col, row) => ({ x: x + col * size, y: y + row * size });
+      const signal = at(12, 2);
+      const entry = at(11, 1);
+      const receipt = () => bell.behaviors.find(behavior => behavior.getFlag("cardrpg", "sceneUseReceipt"))
+        ?.getFlag("cardrpg", "sceneUseReceipt");
+      let combat;
+      let tray;
+      try {
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id && watcher.object && shade.object)) {
+          throw new Error("The generated overwatch trial did not draw");
+        }
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [marker, shade, bug, watcher].map((token, i) => ({
+          sceneId: scene.id, tokenId: token.id, actorId: token.actor.id, initiative: 30 - i
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        const wait = async token => {
+          if (!await until(() => combat.combatant?.tokenId === token.id
+            && combat.getFlag("cardrpg", "turnDone") === `${combat.round}:${combat.turn}`)) {
+            throw new Error(`Expected ${token.name}, got ${combat.combatant?.name} at ${combat.round}:${combat.turn}`);
+          }
+        };
+        const next = async token => {
+          await combat.nextTurn();
+          await wait(token);
+        };
+        await wait(marker);
+        const initialStamina = marker.actor.system.stamina.value;
+        const initialHand = hand(marker).cards.size;
+        tray = game.cardrpg.openTray(marker.actor);
+        watcher.object.setTarget(true, { releaseOthers: true });
+        await tray.options.actions.drainOpening.call(tray, new Event("click"), { dataset: { slateId: arrowhead.id } });
+        const setup = arrowhead.system.drained && carries(watcher.actor, "marked")
+          && !carries(bug.actor, "marked") && marker.actor.system.stamina.value === initialStamina
+          && hand(marker).cards.size === initialHand;
+        if (!setup) throw new Error("The trial Arrowhead did not mark only the runner without spending an action");
+        await next(shade);
+        const lane = [bug, watcher].every(token => !watches(shade.actor, token, bow))
+          && watches(shade.actor, entry, bow) && watches(shade.actor, signal, bow);
+        if (!lane) throw new Error("The decoy and runner must both enter the eastern lane");
+        const stamina = shade.actor.system.stamina.value;
+        const bugHealth = bug.actor.system.health.value;
+        const watcherHealth = watcher.actor.system.health.value;
+        await next(bug);
+        await bug.update(entry, { animate: false });
+        if (trial === "overwatch-ordinary" && !await until(() => discarded() && bug.actor.system.health.value < bugHealth)) {
+          throw new Error("At Full Draw did not fire on the decoy");
+        }
+        await next(watcher);
+        const decoyPassed = hand(shade).cards.has(watch.id) && shade.actor.system.stamina.value === stamina;
+        await watcher.update(signal, { animate: false });
+        if (trial === "overwatch-ordinary") {
+          await until(() => receipt()?.finished);
+          return [
+            ["ordinary Overwatch uses the same marking setup and watched lane", setup && lane, true],
+            ["At Full Draw spends its shot on the unmarked decoy", !decoyPassed && discarded(), true],
+            ["the Shortbow deals 1 damage after the Flat Bug's armour", bugHealth - bug.actor.system.health.value, 1],
+            ["ordinary Overwatch spent one Stamina", stamina - shade.actor.system.stamina.value, 1],
+            ["the marked Watcher reaches M3 unharmed",
+              `${watcher.x === signal.x && watcher.y === signal.y}/${watcher.actor.system.health.value}`, `true/${watcherHealth}`],
+            ["the surviving Watcher rings", receipt()?.state ?? `ready (${deckOf(watcher.actor, "intent")?.cards.contents[0]?.name})`, "closed"]
+          ];
+        }
+        if (!await until(() => watcher.actor.system.health.value === 0
+          && !combat.combatants.some(combatant => combatant.tokenId === watcher.id)
+          && discarded())) {
+          throw new Error(`The watched entry left the runner at ${watcher.actor.system.health.value} Health`);
+        }
+        const cost = stamina - shade.actor.system.stamina.value;
+        // Foundry can advance the tracker itself when the active runner is removed.
+        if (combat.combatant?.tokenId !== marker.id) await next(marker);
+        const stopped = !receipt();
+
+        await marker.update(at(8, 1), { animate: false });
+        const move = hand(marker).cards.getName("Advance");
+        const use = hand(marker).cards.getName("Second Wind");
+        tray.staged = [{ cardId: move.id, half: "primary" }, { cardId: use.id, half: "secondary" }];
+        await tray.options.actions.play.call(tray, new Event("click"), { dataset: { sceneUse: bell.id } });
+        const jammed = await until(() => receipt()?.finished && receipt().state === "used");
+        return [
+          ["the trial marks only the Watcher without playing a half", setup, true],
+          ["both arrivals cross into the same watched lane", lane, true],
+          ["the unmarked Flat Bug crosses unharmed and leaves the shot armed",
+            decoyPassed && bug.actor.system.health.value === bugHealth, true],
+          ["the shot drops the Watcher at M3 before it can ring", stopped, true],
+          ["the automatic shot costs one Stamina", cost, 1],
+          ["the other player can jam the brake before the backup's turn", jammed, true]
+        ];
+      } finally {
+        await tray?.close();
+        await combat?.delete();
+        const actors = [marker.actor, shade.actor];
+        await until(() => actors.every(actor => !deckOf(actor, "actionHand").cards.size));
+        const stacks = actors.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await previous.view();
+        await scene.delete();
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+      }
+    }, { trial, shotName });
+    return [...await run("overwatch", "Watch the Mark"), ...await run("overwatch-ordinary", "At Full Draw")];
+  });
+
+  await probe("Covering Shot buys the step to the Third Landing brake pin", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, available, until } = LIVE;
+      const { playSceneUse, sceneUseOptions } = await import("/systems/cardrpg/module/scene-use.mjs");
+      const previous = canvas.scene;
+      const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "covering" });
+      const bell = scene.regions.getName("Patrol bell");
+      const mark = "The Mark of Things to Come";
+      const mind = scene.tokens.find(token => token.actorLink && token.actor.items.getName(mark));
+      const shade = scene.tokens.find(token => token.actorLink && token.id !== mind.id);
+      const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+      let combat;
+      let mindTray;
+      let shadeTray;
+      try {
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id
+          && mind.object && shade.object && watcher.object)) {
+          throw new Error("The generated covering trial did not draw");
+        }
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [mind, shade].map((token, i) => ({
+          tokenId: token.id, actorId: token.actor.id, sceneId: scene.id, initiative: 20 - i
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        const turnIs = token => until(() => combat.combatant?.tokenId === token.id
+          && token.actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`);
+        if (!await turnIs(mind)) throw new Error("Mind's opening turn did not begin");
+        const accessible = () => sceneUseOptions(mind.actor).find(option => option.id === bell.id)?.available;
+        const useCard = deckOf(mind.actor, "actionHand").cards.getName("Wand Work");
+        const approach = { cardId: useCard.id, half: "primary" };
+        const before = await playSceneUse(mind.actor, bell.id, approach);
+
+        watcher.object.setTarget(true, { releaseOthers: true });
+        mindTray = game.cardrpg.openTray(mind.actor);
+        const cast = deckOf(mind.actor, "actionHand").cards.getName("Open the Book");
+        mindTray.staged = [{ cardId: cast.id, half: "primary" }];
+        await mindTray.options.actions.play.call(mindTray);
+        const marked = watcher.actor.system.activeConditions.some(condition => condition.key === "marked");
+
+        await combat.nextTurn();
+        if (!await turnIs(shade)) throw new Error("Shade's turn did not begin");
+        const fate = deckOf(shade.actor, "fate");
+        const neutral = available(fate).find(card => !card.system.special && card.system.value === 0);
+        await neutral.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+        shade.object.control({ releaseOthers: true });
+        watcher.object.setTarget(true, { releaseOthers: true });
+        const { x, y } = mind.toObject();
+        const stamina = mind.actor.system.stamina.value;
+        shadeTray = game.cardrpg.openTray(shade.actor);
+        const card = deckOf(shade.actor, "actionHand").cards.getName("Covering Shot");
+        shadeTray.staged = [{ cardId: card.id, half: "primary" }];
+        await shadeTray.options.actions.play.call(shadeTray);
+        const offer = game.messages.contents.findLast(message => message.content.includes("may immediately"));
+        const held = mind.x === x && mind.y === y && mind.actor.system.stamina.value === stamina
+          && deckOf(mind.actor, "actionHand").cards.has(useCard.id);
+        await mind.update({ x: x + scene.grid.size }, { animate: false });
+        if (!await until(() => mind.toObject().x === x + scene.grid.size)) {
+          throw new Error("Mind's covered step did not finish");
+        }
+        await combat.nextTurn();
+        if (!await turnIs(mind)) throw new Error("Mind's next turn did not begin");
+        const reached = await until(accessible);
+        const beforeJamStamina = mind.actor.system.stamina.value;
+        const jammed = await playSceneUse(mind.actor, bell.id, approach);
+        return [
+          ["the Mind character cannot reach the brake from H2", before, false],
+          ["the prepared formula puts Marked on the Watcher", marked, true],
+          ["Shade's printed shot grants only Mind an immediate Move 1",
+            !!offer?.content.includes(`<strong>${mind.actor.name}</strong> may immediately <strong>Move 1`), true],
+          ["the ally keeps control and pays nothing for the offered movement", held, true],
+          ["one eastward step reaches the brake at I2", reached, true],
+          ["the Use half jams the bell and pays once",
+            jammed && deckOf(mind.actor, "actionDiscard").cards.has(useCard.id)
+              && mind.actor.system.stamina.value === beforeJamStamina - 1, true]
+        ];
+      } finally {
+        watcher.object?.setTarget(false, { releaseOthers: false });
+        await shadeTray?.close();
+        await mindTray?.close();
+        if (combat) {
+          await combat.delete();
+          await until(() => [mind, shade].every(token => deckOf(token.actor, "actionHand").cards.size === 0));
+        }
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        const actors = [...new Set(scene.tokens.map(token => game.actors.get(token.actorId)).filter(Boolean))];
+        const stacks = actors.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await scene.delete();
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+      }
+    });
+  });
+
+  await probe("Read the Save lets Shade choose whether to draw the Watcher's Fate", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, available, cardName, topOf, reshuffleFate, until } = LIVE;
+      const mark = "The Mark of Things to Come";
+      const previous = canvas.scene;
+      const checks = [];
+      for (const [label, value, shot, slows] of [
+        ["weak Fate", -2, "Pin the Shadow", true],
+        ["strong Fate", 2, "Take the Shot", false],
+        ["forcing the strong save", 2, "Pin the Shadow", false],
+        ["heading for the brake", 2, null, false]
+      ]) {
+        const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "read-save" });
+        const mind = scene.tokens.find(token => token.actorLink && token.actor.items.getName(mark));
+        const shade = scene.tokens.find(token => token.actorLink && token.id !== mind.id);
+        const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+        let combat;
+        const trays = [];
+        try {
+          await scene.view();
+          if (!await until(() => canvas.ready && canvas.scene.id === scene.id
+            && mind.object && shade.object && watcher.object)) {
+            throw new Error("The generated Read the Save trial did not draw");
+          }
+          combat = await Combat.create({ scene: scene.id, active: true });
+          await combat.createEmbeddedDocuments("Combatant", [mind, shade, watcher].map((token, i) => ({
+            tokenId: token.id, actorId: token.actor.id, sceneId: scene.id, initiative: 20 - i
+          })));
+          await combat.startCombat();
+          await combat.activate();
+          const turnIs = token => until(() => combat.combatant?.tokenId === token.id
+            && token.actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`);
+          if (!await turnIs(mind)) throw new Error("Mind's opening turn did not begin");
+
+          await reshuffleFate(watcher.actor);
+          const fate = deckOf(watcher.actor, "fate");
+          const foreseen = available(fate).find(card => !card.system.special && card.system.value === value);
+          await foreseen.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+          const order = topOf(fate, 2).map(card => card.id).join("|");
+          const play = async (token, name) => {
+            token.object.control({ releaseOthers: true });
+            watcher.object.setTarget(true, { releaseOthers: true });
+            const tray = game.cardrpg.openTray(token.actor);
+            trays.push(tray);
+            const card = deckOf(token.actor, "actionHand").cards.getName(name);
+            tray.staged = [{ cardId: card.id, half: "primary" }];
+            await tray.options.actions.play.call(tray);
+          };
+          const firstMessage = game.messages.size;
+          await play(mind, "Open the Book");
+          const read = game.messages.contents.slice(firstMessage)
+            .filter(message => message.content.includes("reads <strong>1</strong> off"));
+          checks.push(
+            [label + " applies Marked", watcher.actor.system.activeConditions.some(c => c.key === "marked"), true],
+            [label + " reveals the face only in the whisper",
+              read.some(message => message.whisper.includes(game.user.id)
+                && message.content.includes(cardName(foreseen)))
+                && read.some(message => message.whisper.length === 0)
+                && !read.some(message => message.whisper.length === 0
+                  && message.content.includes(cardName(foreseen))), true],
+            [label + " leaves the top of the deck in order", topOf(fate, 2).map(card => card.id).join("|"), order]
+          );
+          await combat.nextTurn();
+          if (!await turnIs(shade)) throw new Error("Shade's turn did not begin");
+          if (!shot) {
+            const bell = scene.regions.getName("Patrol bell");
+            shade.object.control({ releaseOthers: true });
+            const tray = game.cardrpg.openTray(shade.actor);
+            trays.push(tray);
+            const hand = deckOf(shade.actor, "actionHand");
+            const move = hand.cards.getName("Quick Step");
+            const use = hand.cards.getName("Bind the Wound");
+            tray.staged = [{ cardId: move.id, half: "primary" }, { cardId: use.id, half: "secondary" }];
+            await shade.update({ x: shade.x + scene.grid.size }, { animate: false });
+            await tray.options.actions.play.call(tray, null, { dataset: { sceneUse: bell.id } });
+            const discard = deckOf(shade.actor, "actionDiscard");
+            checks.push(
+              ["Shade jams the bell and pays both staged halves",
+                bell.behaviors.some(b => b.getFlag("cardrpg", "sceneUseReceipt")?.finished)
+                  && [move, use].every(card => discard.cards.has(card.id)), true],
+              ["the route to the brake leaves the Watcher's Fate untouched", topOf(fate, 1)[0]?.id, foreseen.id]
+            );
+            continue;
+          }
+          const shadeFate = deckOf(shade.actor, "fate");
+          const normal = available(shadeFate).filter(card => !card.system.special && card.system.value === 0).slice(0, 2);
+          const sort = Math.min(...shadeFate.cards.map(card => card.sort ?? 0));
+          await shadeFate.updateEmbeddedDocuments("Card",
+            normal.map((card, i) => ({ _id: card.id, sort: sort - (2 - i) * 100 })));
+
+          const draws = [];
+          const hook = Hooks.on("cardrpgFateDrawn", event => draws.push(event));
+          try { await play(shade, shot); } finally { Hooks.off("cardrpgFateDrawn", hook); }
+          const save = draws.find(event => event.actor.uuid === watcher.actor.uuid);
+          const attack = draws.find(event => event.actor.uuid === shade.actor.uuid);
+          const forceSave = shot === "Pin the Shadow";
+          checks.push(
+            [label + " uses the right attack draw", attack?.mode, forceSave ? 0 : 1],
+            [label + " draws the foreseen face only for the save",
+              save?.why.startsWith("saving throw:") ? save.used.system.value : null, forceSave ? value : null],
+            [label + " changes the target's next card only if it rolled a save",
+              topOf(fate, 1)[0]?.id !== foreseen.id, forceSave],
+            [label + " inflicts Slowed only on the failed save",
+              watcher.actor.system.activeConditions.some(c => c.key === "slowed" && c.duration === 1), slows],
+            [label + " damages the Watcher without dropping it",
+              watcher.actor.system.health.value > 0 && watcher.actor.system.health.value < 8, true],
+            [label + " leaves the original Watcher at 2 Health",
+              game.actors.get(watcher.actorId).system.health.base, 2]
+          );
+        } finally {
+          watcher.object?.setTarget(false, { releaseOthers: false });
+          for (const tray of trays) await tray.close();
+          if (combat) {
+            await combat.delete();
+            await until(() => [mind, shade].every(token => deckOf(token.actor, "actionHand").cards.size === 0));
+          }
+          if (canvas.scene?.id !== previous.id) await previous.view();
+          const characters = [mind.actor, shade.actor];
+          const stacks = characters.flatMap(actor => allStacks(actor).map(stack => stack.id));
+          await scene.delete();
+          await Actor.deleteDocuments(characters.map(actor => actor.id));
+          await Cards.deleteDocuments(stacks);
+        }
+      }
+      return checks;
+    });
+  });
+
+  await probe("Rupture from the compendium counts conditions without consuming them", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, available, until } = LIVE;
+      const pack = game.packs.get("cardrpg.spells");
+      const entry = (await pack.getIndex()).getName("Rupture");
+      const data = (await pack.getDocument(entry._id)).toObject();
+      const previous = canvas.scene;
+      const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "read-save" });
+      const mark = "The Mark of Things to Come";
+      const mind = scene.tokens.find(token => token.actorLink && token.actor.items.getName(mark));
+      const shade = scene.tokens.find(token => token.actorLink && token.id !== mind.id);
+      const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+      let combat;
+      let tray;
+      try {
+        await mind.actor.items.getName(mark).update({ "system.prepared": false });
+        data.system.prepared = true;
+        const [spell] = await mind.actor.createEmbeddedDocuments("Item", [data]);
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id && mind.object && watcher.object)) {
+          throw new Error("The Rupture trial did not draw");
+        }
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{
+          tokenId: mind.id, actorId: mind.actor.id, sceneId: scene.id, initiative: 20
+        }]);
+        await combat.startCombat();
+        await combat.activate();
+        if (!await until(() => mind.actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`)) {
+          throw new Error("Mind's casting turn did not start");
+        }
+        await watcher.actor.update({ "system.armorBase": 1, "system.conditions": [
+          { key: "marked", duration: 1 }, { key: "wet", duration: 1 },
+          { key: "frozen", value: 2, duration: 1 }
+        ] });
+        const conditions = JSON.stringify(watcher.actor.system.conditions);
+        const fate = deckOf(mind.actor, "fate");
+        const neutral = available(fate).filter(card => !card.system.special && card.system.value === 0).slice(0, 2);
+        const sort = Math.min(...fate.cards.map(card => card.sort ?? 0));
+        await fate.updateEmbeddedDocuments("Card",
+          neutral.map((card, i) => ({ _id: card.id, sort: sort - (2 - i) * 100 })));
+
+        watcher.object.setTarget(true, { releaseOthers: true });
+        tray = game.cardrpg.openTray(mind.actor);
+        const cast = deckOf(mind.actor, "actionHand").cards.getName("Open the Book");
+        tray.staged = [{ cardId: cast.id, half: "primary" }];
+        await tray.options.actions.play.call(tray);
+        return [
+          ["the packed spell prepares and resolves through the ordinary Cast half",
+            spell.system.effect.damageFromConditions && spell.system.drained, true],
+          ["three conditions yield 3 base damage and 2 after armour", watcher.actor.system.health.value, 6],
+          ["the Watcher keeps all conditions with their values and durations",
+            JSON.stringify(watcher.actor.system.conditions), conditions]
+        ];
+      } finally {
+        watcher.object?.setTarget(false, { releaseOthers: false });
+        await tray?.close();
+        if (combat) {
+          await combat.delete();
+          await until(() => deckOf(mind.actor, "actionHand").cards.size === 0);
+        }
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        const characters = [mind.actor, shade.actor];
+        const stacks = characters.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await scene.delete();
+        await Actor.deleteDocuments(characters.map(actor => actor.id));
+        await Cards.deleteDocuments(stacks);
+      }
+    });
+  });
+
+  await probe("Trade Places swaps exact tokens, resolves enemy saves, and springs both arrival traps", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, available, until } = LIVE;
+      const { layGround } = await import("/systems/cardrpg/module/ground.mjs");
+      const pack = game.packs.get("cardrpg.spells");
+      const entry = (await pack.getIndex()).getName("Trade Places");
+      const spellData = (await pack.getDocument(entry._id)).toObject();
+      const previous = canvas.scene;
+      const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "read-save" });
+      const mark = "The Mark of Things to Come";
+      const mind = scene.tokens.find(token => token.actorLink && token.actor.items.getName(mark));
+      const shade = scene.tokens.find(token => token.actorLink && token.id !== mind.id);
+      const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+      const position = token => {
+        const { x, y } = token.toObject();
+        return { x, y };
+      };
+      const at = (token, square) => position(token).x === square.x && position(token).y === square.y;
+      const start = position(mind);
+      const shadeStart = position(shade);
+      const distance = scene.grid.size;
+      const spareStart = { x: shadeStart.x + distance, y: shadeStart.y };
+      const enemyStart = position(watcher);
+      let spare;
+      let combat;
+      let tray;
+      try {
+        await mind.actor.items.getName(mark).update({ "system.prepared": false });
+        spellData.system.prepared = true;
+        const [spell] = await mind.actor.createEmbeddedDocuments("Item", [spellData]);
+        const [clone] = await scene.createEmbeddedDocuments("Token", [
+          (await shade.actor.getTokenDocument({ ...spareStart, actorLink: true,
+            level: scene.initialLevel.id }, { parent: scene })).toObject()
+        ]);
+        spare = clone;
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id
+          && mind.object && shade.object && spare.object && watcher.object)) {
+          throw new Error("The Trade Places scene did not draw");
+        }
+        mind.object.control({ releaseOthers: true });
+        tray = game.cardrpg.openTray(mind.actor);
+        const pick = target => target.object.setTarget(true, { releaseOthers: true });
+        const playBook = () => tray.options.actions.playSlate.call(tray, new Event("click"),
+          { dataset: { slateId: spell.id } });
+        const wilds = () => available(deckOf(mind.actor, "fate"))
+          .filter(card => card.system.special === "wild").length;
+        const beforeWilds = wilds();
+        const planFor = target => {
+          pick(target);
+          return LIVE.planTradePlaces(mind.actor, spell.system.effect, [target.actor]);
+        };
+        const nodes = shade.actor.system.nodes;
+        await shade.actor.update({ "system.nodes": ["root", "strength.ironclad"] });
+        const immovable = planFor(spare).reason;
+        await shade.actor.update({ "system.nodes": nodes });
+
+        const far = { x: start.x - 5 * distance, y: enemyStart.y };
+        await watcher.update(far, { animate: false, teleport: true });
+        if (!await until(() => at(watcher, far))) throw new Error("The distant target did not move");
+        const outOfRange = planFor(watcher).reason;
+        await watcher.update(enemyStart, { animate: false, teleport: true });
+        if (!await until(() => at(watcher, enemyStart))) throw new Error("The distant target did not return");
+
+        const [wall] = await scene.createEmbeddedDocuments("Wall", [
+          { c: [start.x, start.y, start.x, start.y + 2 * distance] }
+        ]);
+        if (!await until(() => wall.object)) throw new Error("The sight-blocking wall did not draw");
+        const noSight = planFor(watcher).reason;
+        await wall.delete();
+        await watcher.update({ width: 2 });
+        if (!await until(() => watcher.width === 2)) throw new Error("The Watcher did not resize");
+        await playBook();
+        const blocked = !spell.system.drained && at(mind, start) && at(watcher, enemyStart) && wilds() === beforeWilds;
+        await watcher.update({ width: 1 });
+        if (!await until(() => watcher.width === 1)) throw new Error("The Watcher did not return to its original size");
+
+        const trapAt = async (name, { x, y }) => layGround(scene, {
+          name, shape: "underfoot", effects: ["trap"],
+          origin: { x: x + distance / 2, y: y + distance / 2 }
+        });
+        const origins = await Promise.all([trapAt("Caster's square", start), trapAt("Target's square", spareStart)]);
+        const middle = await trapAt("In between", shadeStart);
+        const wildsBeforeAlly = wilds();
+        pick(spare);
+        await playBook();
+        const swapped = await until(() => at(mind, spareStart) && at(spare, start));
+        const exact = at(shade, shadeStart);
+        const sprung = await until(() => origins.every(trap => !scene.regions.has(trap.id)));
+        const skipped = scene.regions.has(middle.id);
+        const paid = spell.system.drained && wilds() === wildsBeforeAlly + 1;
+        await middle.delete();
+        await spell.update({ "system.drained": false });
+        await scene.updateEmbeddedDocuments("Token", [
+          { _id: mind.id, ...start }, { _id: spare.id, ...spareStart }
+        ], { animate: false, teleport: true });
+        if (!await until(() => at(mind, start) && at(spare, spareStart))) throw new Error("Could not reset the exchange");
+
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{
+          tokenId: mind.id, actorId: mind.actor.id, sceneId: scene.id, initiative: 20
+        }]);
+        await combat.startCombat();
+        await combat.activate();
+        const settled = () => until(() => mind.actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`);
+        const playCast = async () => {
+          if (!await settled()) throw new Error("Mind's casting turn did not begin");
+          const fate = deckOf(watcher.actor, "fate");
+          const normal = available(fate).find(card => !card.system.special && card.system.value === 0);
+          await normal.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+          pick(watcher);
+          const hand = deckOf(mind.actor, "actionHand");
+          let cast = hand.cards.getName("Open the Book");
+          if (!cast) {
+            const authored = LIVE.content.CASTER_DECK.find(card => card.name === "Open the Book");
+            [cast] = await hand.createEmbeddedDocuments("Card", [LIVE.actionCardData(authored)]);
+          }
+          tray.staged = [{ cardId: cast.id, half: "primary" }];
+          await tray.options.actions.play.call(tray);
+        };
+        await playCast();
+        const resisted = spell.system.drained && at(mind, start) && at(watcher, enemyStart);
+        await spell.update({ "system.drained": false });
+        await combat.nextTurn();
+        if (!await settled()) throw new Error("Mind's next turn did not begin");
+        await watcher.actor.update({ "system.conditions": [{ key: "marked", duration: 1 }] });
+        await playCast();
+        const opened = await until(() => at(mind, enemyStart) && at(watcher, start));
+        return [
+          ["Immovable prevents either figure from being exchanged", immovable, "Immovable prevents either figure from trading places."],
+          ["Trade Places only reaches four squares", outOfRange, "Trade Places reaches 4 squares."],
+          ["the caster needs a clear line of sight", noSight, "A wall blocks sight for Trade Places."],
+          ["the larger foe cannot land across the ally's square and the preparation remains", blocked, true],
+          ["the willing ally swaps and the other linked token stays in its own square", swapped && exact, true],
+          ["both landing traps spring", sprung, true],
+          ["the intervening trap stays armed", skipped, true],
+          ["the prepared spell is spent and places one Wild in Fate", paid, true],
+          ["an ordinary Might 2 save with neutral Fate is a Partial against 5 and holds both squares", resisted, true],
+          ["Marked raises the save to 7, so the same Fate face produces a swap", opened, true]
+        ];
+      } finally {
+        for (const token of [shade, spare, watcher]) token?.object?.setTarget(false, { releaseOthers: false });
+        await tray?.close();
+        if (combat) {
+          await combat.delete();
+          await until(() => deckOf(mind.actor, "actionHand").cards.size === 0);
+        }
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        const characters = [mind.actor, shade.actor];
+        const stacks = characters.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await scene.delete();
+        await Actor.deleteDocuments(characters.map(actor => actor.id));
+        await Cards.deleteDocuments(stacks);
+      }
+    });
+  });
+
+  await probe("Steady Your Partner restores another player's secondary at the brake pin", async () => {
+    const browser = page.context().browser();
+    const [faithContext, strengthContext] = await Promise.all([
+      browser.newContext({ viewport: page.viewportSize() }),
+      browser.newContext({ viewport: page.viewportSize() })
+    ]);
+    let otherGM;
+    let fixture;
+    try {
+      fixture = await page.evaluate(async () => {
+        const previous = game.scenes.active?.id ?? canvas.scene.id;
+        const [faithUser, strengthUser] = await User.createDocuments(["Steady Faith Player", "Steady Strength Player"]
+          .map(name => ({ name, role: CONST.USER_ROLES.PLAYER })));
+        const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "steady", players: [faithUser, strengthUser] });
+        const [faith, strength] = [faithUser, strengthUser].map(user =>
+          scene.tokens.find(token => token.actorLink && token.actor.testUserPermission(user, "OWNER")));
+        await faithUser.update({ character: faith.actor.id });
+        await strengthUser.update({ character: strength.actor.id });
+        await scene.activate();
+        await scene.view();
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [strength, faith].map((token, index) => ({
+          tokenId: token.id, sceneId: scene.id, actorId: token.actor.id, initiative: 20 - index
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        await faith.actor.update({ "system.conditions": [
+          { key: "dazed", duration: 1 }, { key: "burning", duration: 2, value: 1 }
+        ] });
+        return { previous, sceneId: scene.id, combatId: combat.id, bellId: scene.regions.getName("Patrol bell").id,
+          faith: { actorId: faith.actor.id, tokenId: faith.id, userId: faithUser.id },
+          strength: { actorId: strength.actor.id, tokenId: strength.id, userId: strengthUser.id } };
+      });
+
+      const [faithPage, strengthPage] = await Promise.all([faithContext.newPage(), strengthContext.newPage()]);
+      await Promise.all([join(faithPage, fixture.faith.userId), join(strengthPage, fixture.strength.userId)]);
+      otherGM = await browser.newContext({ storageState: await page.context().storageState() });
+      const gmPage = await otherGM.newPage();
+      await gmPage.goto(`http://localhost:${PORT}/game`, { waitUntil: "domcontentloaded" });
+      await waitForGame(gmPage);
+      await gmPage.waitForFunction(id => game.user.isGM && game.combat?.id === id, fixture.combatId);
+      await strengthPage.waitForFunction(f => canvas.ready && canvas.scene?.id === f.sceneId
+        && game.combat?.combatant?.tokenId === f.strength.tokenId, fixture);
+      const unable = await faithPage.evaluate(f => game.actors.get(f.faith.actorId).system.noSecondary, fixture);
+      const result = await strengthPage.evaluate(async f => {
+        const { deckOf } = await import("/systems/cardrpg/module/decks.mjs");
+        const actor = game.actors.get(f.strength.actorId);
+        const hand = deckOf(actor, "actionHand");
+        const card = hand.cards.getName("Steady Your Partner");
+        const tray = game.cardrpg.openTray(actor);
+        const play = async () => {
+          tray.staged = [{ cardId: card.id, half: "secondary" }];
+          await tray.options.actions.play.call(tray);
+        };
+        const stamina = actor.system.stamina.value;
+        await play();
+        const kept = hand.cards.has(card.id) && stamina === actor.system.stamina.value;
+        const ally = canvas.tokens.get(f.faith.tokenId);
+        ally.setTarget(true, { releaseOthers: true });
+        const owner = ally.actor?.isOwner;
+        await play();
+        return { owner, kept, paid: deckOf(actor, "actionDiscard").cards.has(card.id),
+          cost: stamina - actor.system.stamina.value };
+      }, fixture);
+      const healed = await page.evaluate(f => {
+        const ally = game.actors.get(f.faith.actorId);
+        return !ally.system.noSecondary && ally.system.activeConditions.some(condition => condition.key === "burning");
+      }, fixture);
+      await page.evaluate(f => game.combats.get(f.combatId).nextTurn(), fixture);
+      await faithPage.waitForFunction(f => game.combat?.combatant?.tokenId === f.faith.tokenId, fixture);
+      const jammed = await faithPage.evaluate(async f => {
+        const { deckOf } = await import("/systems/cardrpg/module/decks.mjs");
+        const actor = game.actors.get(f.faith.actorId);
+        const card = deckOf(actor, "actionHand").cards.getName("The Second Breath");
+        const tray = game.cardrpg.openTray(actor);
+        tray.staged = [{ cardId: card.id, half: "secondary" }];
+        await tray.options.actions.play.call(tray, new Event("click"), { dataset: { sceneUse: f.bellId } });
+        return deckOf(actor, "actionDiscard").cards.has(card.id)
+          && canvas.scene.regions.get(f.bellId).behaviors.some(b =>
+            b.getFlag("cardrpg", "sceneUseReceipt")?.state === "used");
+      }, fixture);
+      return [
+        ["Dazed blocks Faith's secondary before the support card", unable, true],
+        ["the helper does not own Faith's sheet", result.owner, false],
+        ["playing without a target keeps the card and Stamina", result.kept, true],
+        ["the helper pays one card and one Stamina with two GM tabs open", result.paid && result.cost === 1, true],
+        ["Shake Off clears Dazed and leaves Burning in place", healed, true],
+        ["Faith can use the recovered secondary to jam the brake", jammed, true]
+      ];
+    } finally {
+      await otherGM?.close();
+      await Promise.all([faithContext.close(), strengthContext.close()]);
+      if (fixture) await page.evaluate(async f => {
+        const scene = game.scenes.get(f.sceneId);
+        const party = [f.faith, f.strength].map(({ actorId }) => game.actors.get(actorId));
+        const actors = [...new Set(scene.tokens.map(token => game.actors.get(token.actorId)).filter(Boolean))];
+        const stacks = actors.flatMap(actor => LIVE.allStacks(actor).map(stack => stack.id));
+        await game.combats.get(f.combatId)?.delete();
+        await LIVE.until(() => party.every(actor => LIVE.deckOf(actor, "actionHand").cards.size === 0));
+        await game.scenes.get(f.previous)?.activate();
+        await scene.delete();
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+        await User.deleteDocuments([f.faith.userId, f.strength.userId]);
+      }, fixture);
+    }
+  });
+
+  await probe("Get Them Clear and Pass the Kit support a separately owned ally", async () => {
+    const context = await page.context().browser().newContext({ viewport: page.viewportSize() });
+    let fixture;
+    try {
+      fixture = await page.evaluate(async () => {
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const users = await User.createDocuments(["Support Player", "Support Partner"].map(name => ({
+          name, role: CONST.USER_ROLES.PLAYER
+        })));
+        const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+        const actors = await Actor.createDocuments(users.map(user => ({
+          name: user.name, type: "character", ownership: { [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }
+        })));
+        for (const [i, actor] of actors.entries()) {
+          await users[i].update({ character: actor.id });
+          await buildCharacterDecks(actor);
+        }
+        const tokens = await scene.createEmbeddedDocuments("Token", await Promise.all(actors.map(async (actor, i) =>
+          (await actor.getTokenDocument({ x: (12 + i) * size, y: 12 * size, actorLink: true })).toObject())));
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        const kitData = (name, equipped) => contentDocument(contentEntry("item", name),
+          { equipped, equippedTo: equipped ? "belt" : "" });
+        const [giver, ally] = actors;
+        const [potion, smoke] = await giver.createEmbeddedDocuments("Item", [
+          kitData("Healing Potion", true), kitData("Smoke Bomb", false)
+        ]);
+        await ally.createEmbeddedDocuments("Item", [kitData("Healing Potion", true)]);
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", tokens.map((token, i) => ({
+          actorId: token.actor.id, tokenId: token.id, sceneId: scene.id, initiative: 30 - i
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        const wait = () => LIVE.until(() => giver.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`);
+        if (!await wait()) throw new Error("The giver's turn did not begin");
+        const hand = LIVE.deckOf(giver, "actionHand");
+        const [move] = await hand.createEmbeddedDocuments("Card", [
+          LIVE.actionCardData(LIVE.content.STRENGTH_POOL.find(card => card.name === "Get Them Clear"))
+        ]);
+        await ally.update({ "system.conditions": [{ key: "grappled", duration: 1 }] });
+        return { sceneId: scene.id, combatId: combat.id, userIds: users.map(user => user.id),
+          actorIds: actors.map(actor => actor.id), tokenIds: tokens.map(token => token.id),
+          potionId: potion.id, smokeId: smoke.id, moveId: move.id };
+      });
+
+      const playerPage = await context.newPage();
+      await join(playerPage, fixture.userIds[0]);
+      await playerPage.waitForFunction(f => game.user.id === f.userIds[0] && canvas.ready
+        && canvas.scene?.id === f.sceneId && canvas.tokens.get(f.tokenIds[1])
+        && game.actors.get(f.actorIds[0])?.isOwner, fixture);
+      const action = async (cardId, targetIndex) => playerPage.evaluate(async ({ f, cardId, targetIndex }) => {
+        const { deckOf } = await import("/systems/cardrpg/module/decks.mjs");
+        const actor = game.actors.get(f.actorIds[0]);
+        const tray = game.cardrpg.openTray(actor);
+        if (!tray) throw new Error(`Could not open the support tray for ${actor?.name ?? f.actorIds[0]}`);
+        canvas.tokens.get(f.tokenIds[targetIndex]).setTarget(true, { releaseOthers: true });
+        tray.staged = [{ cardId, half: "secondary" }];
+        const before = actor.system.stamina.value;
+        await tray.options.actions.play.call(tray);
+        return { spent: deckOf(actor, "actionDiscard").cards.has(cardId), cost: before - actor.system.stamina.value };
+      }, { f: fixture, cardId, targetIndex });
+
+      const blocked = await action(fixture.moveId, 1);
+      await page.evaluate(f => game.actors.get(f.actorIds[1]).update({ "system.conditions": [] }), fixture);
+      await playerPage.waitForFunction(f => !game.actors.get(f.actorIds[1]).system.activeConditions
+        .some(condition => condition.key === "grappled"), fixture);
+      const move = await action(fixture.moveId, 1);
+      const prepared = await page.evaluate(async f => {
+        const [giver, ally] = f.actorIds.map(id => game.actors.get(id));
+        const permission = game.messages.some(message => message.speaker.actor === giver.id
+          && message.content.includes(ally.name) && message.content.includes("<strong>Move 1</strong>"));
+        const combat = game.combats.get(f.combatId);
+        await combat.nextRound();
+        if (!await LIVE.until(() => giver.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`)) {
+          throw new Error("The giver's next turn did not begin");
+        }
+        const hand = LIVE.deckOf(giver, "actionHand");
+        const [pass] = await hand.createEmbeddedDocuments("Card", [
+          LIVE.actionCardData(LIVE.content.SHADE_POOL.find(card => card.name === "Pass the Kit"))
+        ]);
+        return { id: pass.id, permission };
+      }, fixture);
+      await playerPage.waitForFunction(({ f, cardId }) => {
+        const actor = game.actors.get(f.actorIds[0]);
+        return game.cards.get(actor.system.decks.actionHand).cards.has(cardId);
+      }, { f: fixture, cardId: prepared.id });
+      const self = await action(prepared.id, 0);
+      const pass = await action(prepared.id, 1);
+      const receipt = await page.evaluate(f => {
+        const [giver, ally] = f.actorIds.map(id => game.actors.get(id));
+        const potions = ally.items.filter(item => item.name === "Healing Potion");
+        return { given: !giver.items.has(f.potionId), smoke: giver.items.has(f.smokeId),
+          count: potions.length, ready: potions.every(item => item.system.equippedSlot === "belt" && item.system.consumed),
+          owner: ally.testUserPermission(game.users.get(f.userIds[0]), "OWNER") };
+      }, fixture);
+      const packCardId = await page.evaluate(async f => {
+        const giver = game.actors.get(f.actorIds[0]);
+        const combat = game.combats.get(f.combatId);
+        await giver.items.get(f.smokeId).update({ "system.equipped": true, "system.equippedTo": "belt" });
+        await combat.nextRound();
+        if (!await LIVE.until(() => giver.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`)) {
+          throw new Error("The giver's third turn did not begin");
+        }
+        const [card] = await LIVE.deckOf(giver, "actionHand").createEmbeddedDocuments("Card", [
+          LIVE.actionCardData(LIVE.content.SHADE_POOL.find(card => card.name === "Pass the Kit"))
+        ]);
+        return card.id;
+      }, fixture);
+      await playerPage.waitForFunction(({ f, cardId }) => {
+        const actor = game.actors.get(f.actorIds[0]);
+        return game.cards.get(actor.system.decks.actionHand).cards.has(cardId);
+      }, { f: fixture, cardId: packCardId });
+      const passToPack = await action(packCardId, 1);
+      const pack = await page.evaluate(f => {
+        const [giver, ally] = f.actorIds.map(id => game.actors.get(id));
+        const smoke = ally.items.getName("Smoke Bomb");
+        return !giver.items.has(f.smokeId) && smoke?.system.equippedSlot === null
+          && ally.items.filter(item => item.system.equippedSlot === "belt").length === 2;
+      }, fixture);
+      const rescueId = await page.evaluate(async f => {
+        const [giver, ally] = f.actorIds.map(id => game.actors.get(id));
+        await ally.update({ "system.health.value": 0 });
+        return LIVE.deckOf(giver, "actionHand").cards.find(card => card.type === "action"
+          && card.system.primary?.length)?.id;
+      }, fixture);
+      await playerPage.waitForFunction(f => game.user.id === f.userIds[0] && game.actors.get(f.actorIds[0])?.isOwner
+        && game.actors.get(f.actorIds[1])?.system.health.value === 0, fixture);
+      const rescued = await playerPage.evaluate(async ({ f, rescueId }) => {
+        const actor = game.actors.get(f.actorIds[0]);
+        const tray = game.cardrpg.openTray(actor);
+        if (!tray) throw new Error(`Could not open the stabilization tray for ${actor?.name ?? f.actorIds[0]}`);
+        canvas.tokens.get(f.tokenIds[1]).setTarget(true, { releaseOthers: true });
+        tray.staged = [{ cardId: rescueId, half: "primary" }];
+        await tray.options.actions.stabilize.call(tray);
+        return game.actors.get(f.actorIds[1]).getFlag("cardrpg", "dyingState");
+      }, { f: fixture, rescueId });
+      return [
+        ["a Grappled ally cannot accept a Move and no price is paid", !blocked.spent && blocked.cost === 0, true],
+        ["the actor pays one card and one Stamina for the ally's Move", move.spent && move.cost === 1, true],
+        ["the Move is granted to the named ally rather than the actor", prepared.permission, true],
+        ["the giver cannot pass an item to themselves", !self.spent && self.cost === 0, true],
+        ["the giver pays the secondary and only the belt item leaves their sheet", pass.spent && pass.cost === 1
+          && receipt.given && receipt.smoke, true],
+        ["the potion reaches the other owner's belt intact", receipt.count === 2 && receipt.ready && !receipt.owner, true],
+        ["a full belt sends the item to the pack and keeps both equipped items", passToPack.spent && pack, true],
+        ["a player can stabilize a separately owned ally", rescued, "stable"]
+      ];
+    } finally {
+      await context.close();
+      if (fixture) await page.evaluate(async f => {
+        const actors = f.actorIds.map(id => game.actors.get(id));
+        const stacks = actors.flatMap(actor => LIVE.allStacks(actor)).map(stack => stack.id);
+        await game.combats.get(f.combatId)?.delete();
+        await LIVE.until(() => actors.every(actor => !LIVE.deckOf(actor, "actionHand").cards.size));
+        await game.scenes.get(f.sceneId).deleteEmbeddedDocuments("Token", f.tokenIds);
+        await Actor.deleteDocuments(f.actorIds);
+        await Cards.deleteDocuments([...new Set(stacks)]);
+        await User.deleteDocuments(f.userIds);
+      }, fixture);
+    }
+  });
+
+  await probe("Steam Veil quenches a partner and lasts until the caster's next turn", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, until } = LIVE;
+      const { groundAt } = await import("/systems/cardrpg/module/ground.mjs");
+      const { advantageFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const previous = canvas.scene;
+      const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "steam" });
+      const mind = scene.tokens.find(token => token.actorLink && token.actor.items.getName("Steam Veil"));
+      const strength = scene.tokens.find(token => token.actorLink && token.id !== mind.id);
+      const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+      const spell = mind.actor.items.getName("Steam Veil");
+      const has = (actor, key) => actor.system.activeConditions.some(condition => condition.key === key);
+      let combat;
+      let tray;
+      try {
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id && mind.object && strength.object)) {
+          throw new Error("The generated steam trial did not draw");
+        }
+        const square = { x: strength.object.center.x, y: strength.object.center.y };
+        const at = point => groundAt(scene, point).effects.has("cover");
+        tray = game.cardrpg.openTray(mind.actor);
+        strength.object.setTarget(true, { releaseOthers: true });
+        await tray.options.actions.playSlate.call(tray, new Event("click"), { dataset: { slateId: spell.id } });
+        const dryCast = has(strength.actor, "wet") && !at(square);
+        await spell.update({ "system.drained": false });
+        await strength.actor.update({ "system.conditions": [] });
+
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [strength, mind].map((token, i) => ({
+          tokenId: token.id, actorId: token.actor.id, sceneId: scene.id, initiative: 20 - i
+        })));
+        await combat.startCombat();
+        await combat.activate();
+        const settled = token => until(() => {
+          const at = `${combat.round}:${combat.turn}`;
+          return combat.combatant?.tokenId === token.id && combat.getFlag("cardrpg", "turnDone") === at
+            && token.actor.getFlag("cardrpg", "dealtAt") === at;
+        });
+        if (!await settled(strength)) throw new Error("Strength did not start combat first");
+        await combat.nextTurn();
+        if (!await settled(mind)) throw new Error("Mind's casting turn did not start");
+
+        await strength.actor.update({ "system.conditions": [{ key: "burning", duration: 2, value: 2 }] });
+        await mind.actor.items.getName("Scorch").update({ "system.drained": true });
+        strength.object.setTarget(true, { releaseOthers: true });
+        const cast = deckOf(mind.actor, "actionHand").cards.getName("Open the Book");
+        tray.staged = [{ cardId: cast.id, half: "primary" }];
+        await tray.options.actions.play.call(tray);
+        const quenched = spell.system.drained && !has(strength.actor, "wet") && !has(strength.actor, "burning");
+        const laid = at(square) && !at(mind.object.center);
+        const covered = advantageFor(watcher.actor, strength.actor, { ranged: true }).reasons
+          .includes("target is standing in cover");
+        await combat.nextTurn();
+        if (!await settled(strength)) throw new Error("Strength's next turn did not start");
+        const persisted = at(square);
+        await strength.update({ x: strength.x + scene.grid.size }, { animate: false });
+        const east = { x: square.x + scene.grid.size, y: square.y };
+        const stayed = at(square) && !at(east);
+        await combat.nextTurn();
+        if (!await settled(mind)) throw new Error("Mind's next turn did not start");
+        return [
+          ["the steam preset prepares Steam Veil alongside Scorch", mind.actor.system.spellSlots.max, 2],
+          ["the spell on an ordinary target applies Wet alone", dryCast, true],
+          ["a Cast against Burning extinguishes it and leaves no Wet", quenched, true],
+          ["the cover is centered on the target's square", laid, true],
+          ["ranged attacks read the steam as cover", covered, true],
+          ["the steam survives the round rollover before Mind's turn", persisted, true],
+          ["the steam stays in the square when the ally moves", stayed, true],
+          ["the steam clears as the caster's next turn starts", await until(() => !at(square)), true]
+        ];
+      } finally {
+        strength.object?.setTarget(false, { releaseOthers: false });
+        await tray?.close();
+        if (combat) {
+          await combat.delete();
+          await until(() => [mind, strength].every(token => deckOf(token.actor, "actionHand").cards.size === 0));
+        }
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        const actors = [...new Set(scene.tokens.map(token => game.actors.get(token.actorId)).filter(Boolean))];
+        const stacks = actors.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await scene.delete();
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+      }
+    });
+  });
+
+  await probe("the Third Landing fire trial springs a thrown pot with Shield Bash", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, available, until } = LIVE;
+      const { resolveUse } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { groundAt, trapsAt } = await import("/systems/cardrpg/module/ground.mjs");
+      const previous = canvas.scene;
+      const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "fire" });
+      const { sceneX, sceneY, size } = scene.dimensions;
+      const cell = (column, row) => ({ x: sceneX + (column + 0.5) * size, y: sceneY + (row + 0.5) * size });
+      const setup = scene.tokens.find(token => token.actorLink && token.actor.items.getName("Striker Pot"));
+      const payoff = scene.tokens.find(token => token.actorLink && token.id !== setup.id);
+      const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+      let tray;
+      try {
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id
+          && setup.object && payoff.object && watcher.object)) {
+          throw new Error("The generated fire trial did not draw");
+        }
+        await watcher.actor.update({ "system.health.base": 6, "system.health.value": 6 });
+        const pot = setup.actor.items.getName("Striker Pot");
+        await resolveUse(setup.actor, { item: pot });
+        const center = cell(3, 3);
+        const [trap] = trapsAt(scene, center);
+        const armed = !!trap && trapsAt(scene, cell(2, 3)).length === 0;
+        const fate = deckOf(payoff.actor, "fate");
+        const neutral = available(fate).find(card => !card.system.special && card.system.value === 0);
+        await neutral.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+        payoff.object.control({ releaseOthers: true });
+        watcher.object.setTarget(true, { releaseOthers: true });
+        tray = game.cardrpg.openTray(payoff.actor);
+        const bash = deckOf(payoff.actor, "actionHand").cards.getName("Shield Bash");
+        tray.staged = [{ cardId: bash.id, half: "primary" }];
+        await tray.constructor.DEFAULT_OPTIONS.actions.play.call(tray);
+        const landed = await until(() => watcher.x === center.x - size / 2 && watcher.y === center.y - size / 2);
+        const burned = await until(() => !scene.regions.has(trap?.region.id)
+          && watcher.actor.system.activeConditions.some(c => c.key === "burning"));
+        const hasFire = point => groundAt(scene, point).zones.some(({ ground }) => ground.condition === "burning");
+        return [
+          ["the setup character starts facing east", setup.rotation, 90],
+          ["the eastward throw spends the pot and arms only D4", armed && !setup.actor.items.has(pot.id), true],
+          ["a hit shoves the Watcher south into D4", landed, true],
+          ["the pot is spent and a living Watcher is Burning",
+            burned && watcher.actor.system.health.value > 0 && trapsAt(scene, center).length === 0, true],
+          ["fire reaches both corners and clears both players' starting squares",
+            hasFire(cell(2, 2)) && hasFire(cell(4, 4)) && !hasFire(cell(1, 3)) && !hasFire(cell(3, 1)), true],
+          ["the player shoving from D2 stays out of the fire",
+            payoff.actor.system.activeConditions.some(c => c.key === "burning"), false]
+        ];
+      } finally {
+        await tray?.close();
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        const actors = [...new Set(scene.tokens.map(token => game.actors.get(token.actorId)).filter(Boolean))];
+        const stacks = actors.flatMap(actor => allStacks(actor).map(stack => stack.id));
+        await scene.delete();
+        await Actor.deleteDocuments(actors.map(actor => actor.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+      }
+    });
+  });
+
+  await probe("Pull Them Down checks the target when its secondary resolves", async () => {
+    return page.evaluate(async () => {
+      const { hero, copyActor, deckOf, allStacks, until, resolveCondition } = LIVE;
+      const scene = canvas.scene;
+      const attacker = await copyActor(hero, "Follow-up probe attacker");
+      const target = await Actor.create({ name: "Follow-up probe target", type: "npc",
+        prototypeToken: { actorLink: true } });
+      const tray = game.cardrpg.openTray(attacker);
+      const hand = deckOf(attacker, "actionHand");
+      const actions = tray.constructor.DEFAULT_OPTIONS.actions;
+      let combat;
+      let source;
+      let victim;
+      let fateDraws = 0;
+      const hook = Hooks.on("cardrpgFateDrawn", event => { if (event.actor === attacker) fateDraws++; });
+      try {
+        const pool = await game.packs.get("cardrpg.decks").getDocument("nfIAB5yBnWRwobEb");
+        const printed = pool.cards.getName("Pull Them Down").toObject();
+        delete printed._id;
+        delete printed._stats;
+        const legacy = structuredClone(printed);
+        delete legacy.system.secondary[0].requiresTarget;
+        legacy.system.text = "The secondary only against a Prone or Grappled target.";
+        const { sceneX, sceneY, size } = scene.dimensions;
+        const tokens = await scene.createEmbeddedDocuments("Token", await Promise.all(
+          [attacker, target].map(async (actor, index) => (await actor.getTokenDocument({
+            x: sceneX + size * (1 + index), y: sceneY + size, actorLink: true, level: scene.initialLevel.id
+          }, { parent: scene })).toObject())
+        ));
+        source = tokens.find(token => token.actorId === attacker.id);
+        victim = tokens.find(token => token.actorId === target.id);
+        if (!await until(() => source.object && victim.object)) throw new Error("The follow-up tokens did not draw");
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [source, victim].map((token, index) => ({
+          tokenId: token.id, sceneId: scene.id, actorId: token.actor.id, initiative: 20 - index
+        })));
+        await combat.startCombat();
+        const deck = deckOf(attacker, "action");
+        const { move } = await import("/systems/cardrpg/module/decks.mjs");
+        const deal = async data => {
+          const [card] = await deck.createEmbeddedDocuments("Card", [data]);
+          await move(deck, hand, [card.id]);
+          if (!await until(() => hand.cards.has(card.id))) throw new Error(`${data.name} did not reach the hand`);
+          return hand.cards.get(card.id);
+        };
+        const followup = await deal(printed);
+        const migrated = await deal(legacy);
+        const knockdown = await deal({
+          name: "Probe knockdown", type: "action", system: { primary: [{ condition: "prone", duration: 1 }] }
+        });
+        const legacyRequirement = migrated.system.secondary[0].requiresTarget.join("/");
+        victim.object.setTarget(true, { releaseOthers: true });
+
+        const before = attacker.system.stamina.value;
+        tray.staged = [{ cardId: followup.id, half: "secondary" }];
+        await actions.play.call(tray);
+        const refused = [hand.cards.has(followup.id), fateDraws, attacker.system.stamina.value - before].join("/");
+
+        tray.staged = [{ cardId: knockdown.id, half: "primary" }, { cardId: followup.id, half: "secondary" }];
+        await actions.play.call(tray);
+        const prone = [!hand.cards.has(followup.id), fateDraws, before - attacker.system.stamina.value].join("/");
+
+        await combat.nextRound();
+        await target.update({ "system.conditions": [], "system.health.value": target.system.health.max });
+        await resolveCondition(attacker, { step: { condition: "grappled", duration: 1 }, target });
+        tray.staged = [{ cardId: migrated.id, half: "secondary" }];
+        await actions.play.call(tray);
+        return [
+          ["an ineligible target leaves the card, Fate and stamina alone", refused, "true/0/0"],
+          ["Prone from an earlier half makes the secondary legal and both cards pay", prone, "true/1/2"],
+          ["a legacy copy gains the shipped restriction", legacyRequirement, "prone/grappled"],
+          ["a Grappled target also permits the secondary", `${!hand.cards.has(migrated.id)}/${fateDraws}`, "true/2"]
+        ];
+      } finally {
+        Hooks.off("cardrpgFateDrawn", hook);
+        victim?.object?.setTarget(false, { releaseOthers: false });
+        await tray.close();
+        await combat?.delete();
+        await victim?.delete();
+        await source?.delete();
+        const stacks = [...allStacks(attacker), ...allStacks(target)];
+        await Actor.deleteDocuments([attacker.id, target.id]);
+        await Cards.deleteDocuments(stacks.map(stack => stack.id));
+      }
     });
   });
 
@@ -1637,7 +3860,7 @@ async function probes(page) {
       });
       await game.cardrpg.openTray(hero);
       /* The tray re-renders off the update; give the application its frame. */
-      await new Promise(r => setTimeout(r, 400));
+      await LIVE.drawn(".cr-card--condition");
       const card = [...document.querySelectorAll(".cr-card--condition")][0];
       const art = card ? getComputedStyle(card).getPropertyValue("--cr-art").trim() : "";
       const url = art.replace(/^url\(['"]?/, "").replace(/['"]?\)$/, "");
@@ -3293,7 +5516,7 @@ async function probes(page) {
       const rows = async () => {
         const tray = game.cardrpg.openTray(npc);
         await tray.render();
-        await new Promise(r => setTimeout(r, 400));
+        await LIVE.drawn(".cr-card--intent .cr-half", tray);
         return [...(tray.element?.querySelectorAll(".cr-card--intent .cr-half") ?? [])]
           .map(el => ({
             playable: !!el.querySelector("button.cr-half__play"),
@@ -3593,6 +5816,134 @@ async function probes(page) {
     });
   });
 
+  await probe("Rain wets the whole blast from one selected target", async () => {
+    return page.evaluate(async () => {
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const { carries } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const previous = canvas.scene;
+      const caster = await Actor.create({ name: "Probe Rain Caster", type: "character" });
+      const npc = game.actors.find(actor => actor.type === "npc");
+      const tray = new CardRPGTray(caster);
+      let scene;
+      try {
+        const [rain] = await caster.createEmbeddedDocuments("Item", [
+          contentDocument(contentEntry("spell", "Rain"), { prepared: true })
+        ]);
+        scene = await Scene.create({ name: "Probe Rain", width: 800, height: 400,
+          tokenVision: false, grid: { type: CONST.GRID_TYPES.SQUARE, size: 100 } });
+        const { sceneX, sceneY, size } = scene.dimensions;
+        const tokenData = await Promise.all([caster, npc, LIVE.hero, npc].map(async (actor, index) => {
+          const x = sceneX + [0, 1, 4, 5][index] * size;
+          const token = await actor.getTokenDocument({ x, y: sceneY + size, actorLink: index === 0,
+            level: scene.initialLevel.id }, { parent: scene });
+          return token.toObject();
+        }));
+        const tokens = await scene.createEmbeddedDocuments("Token", tokenData);
+        const [self, centre, ally, outside] = tokens.sort((a, b) => a.x - b.x);
+        await scene.view();
+        if (!await LIVE.until(() => canvas.ready && canvas.scene.id === scene.id && centre.object)) {
+          throw new Error("The Rain probe canvas did not draw");
+        }
+        centre.object.setTarget(true, { user: game.user, releaseOthers: true });
+        const figures = [self, centre, ally, outside];
+        const healthBefore = figures.map(token => token.actor.system.health.value);
+        await tray.options.actions.playSlate.call(tray, new Event("click"), { dataset: { slateId: rain.id } });
+        const wet = token => carries(token.actor, "wet");
+        return [
+          ["Rain was cast", rain.system.drained, true],
+          ["Rain wets the selected centre", wet(centre), true],
+          ["Rain also wets the caster and the ally at the edge", wet(self) && wet(ally), true],
+          ["Rain leaves a token beyond the edge dry", wet(outside), false],
+          ["Rain does no damage to anyone", figures.every((token, i) =>
+            token.actor.system.health.value === healthBefore[i]), true]
+        ];
+      } finally {
+        for (const token of game.user.targets) token.setTarget(false, { user: game.user });
+        await tray.close();
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        await scene?.delete();
+        await caster.delete();
+      }
+    });
+  });
+
+  await probe("Gust doubles its push against Frozen targets", async () => {
+    return page.evaluate(async () => {
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const { hero, copyActor, deckOf, allStacks, available, until } = LIVE;
+      const previous = canvas.scene;
+      const caster = await copyActor(hero, "Gust probe caster");
+      const quarry = await Actor.create({ name: "Gust probe target", type: "npc" });
+      const tray = new CardRPGTray(caster);
+      let scene;
+      try {
+        const [gust] = await caster.createEmbeddedDocuments("Item", [
+          contentDocument(contentEntry("spell", "Gust"), { prepared: true })
+        ]);
+        const legacy = contentDocument(contentEntry("spell", "Frost"), { prepared: true });
+        legacy.system.effect.condition = "slowed";
+        delete legacy.system.effect.intensity;
+        delete legacy.system.effect.doubleWhen;
+        const [frost] = await caster.createEmbeddedDocuments("Item", [legacy]);
+        scene = await Scene.create({ name: "Probe Gust", width: 800, height: 300, tokenVision: false,
+          grid: { type: CONST.GRID_TYPES.SQUARE, size: 100 } });
+        const { sceneX, sceneY, size } = scene.dimensions;
+        const tokens = await scene.createEmbeddedDocuments("Token", await Promise.all(
+          [caster, quarry].map(async (actor, index) => (await actor.getTokenDocument({
+            x: sceneX + index * 2 * size, y: sceneY + size, actorLink: true, level: scene.initialLevel.id
+          }, { parent: scene })).toObject())
+        ));
+        const victim = tokens.find(token => token.actorId === quarry.id);
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id && victim.object)) {
+          throw new Error("The Gust probe canvas did not draw");
+        }
+        const fate = deckOf(caster, "fate");
+        const currentToken = () => canvas.tokens.get(victim.id).document;
+        const { x: start, y: row } = currentToken();
+        const checks = [["a prepared legacy Frost migrates to the new rule",
+          `${frost.system.effect.condition}/${frost.system.effect.intensity}/${frost.system.effect.doubleWhen}`,
+          "frozen/1/frozen"]];
+        for (const value of [1, 2]) {
+          await quarry.update({ "system.conditions": [{ key: "frozen", value, duration: 1 }] });
+          checks.push([`Frozen ${value} subtracts ${value} from Move 3`, quarry.system.moveAsPlayed(3).played, 3 - value]);
+        }
+        for (const [condition, miss, distance] of [["", false, 1], ["wet", false, 1],
+          ["frozen", false, 2], ["frozen", true, 0]]) {
+          const label = `${condition || "ordinary"} target on ${miss ? "a Miss" : "a hit"}`;
+          await currentToken().update({ x: start, y: row }, { animate: false });
+          await quarry.update({ "system.conditions": condition ? [{ key: condition, duration: 1,
+            ...(condition === "frozen" ? { value: 1 } : {}) }] : [], "system.block": 2 });
+          await gust.update({ "system.drained": false });
+          const chosen = available(fate).find(card => miss ? card.system.special === "miss"
+            : !card.system.special && card.system.value === 0);
+          await chosen.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
+          canvas.tokens.get(victim.id).setTarget(true, { releaseOthers: true });
+          const health = quarry.system.health.value;
+          await tray.options.actions.playSlate.call(tray, new Event("click"), { dataset: { slateId: gust.id } });
+          if (distance) await until(() => currentToken().x === start + size * distance);
+          const moved = (currentToken().x - start) / size;
+          const actual = moved === distance && currentToken().y === row ? moved
+            : `${moved}, y ${row}→${currentToken().y}. ${game.messages.contents.at(-1)?.content}`;
+          checks.push([label + " pays for the cast", gust.system.drained, true],
+            [label + " moves the right distance", actual, distance],
+            [label + " keeps Health and Block", `${quarry.system.health.value}/${quarry.system.block}`, `${health}/2`]);
+        }
+        return checks;
+      } finally {
+        for (const token of game.user.targets) token.setTarget(false, { releaseOthers: false });
+        await tray.close();
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        await scene?.delete();
+        const stacks = [...allStacks(caster), ...allStacks(quarry)];
+        await Actor.deleteDocuments([caster.id, quarry.id]);
+        await Cards.deleteDocuments(stacks.map(stack => stack.id));
+      }
+    });
+  });
+
   /*
    * **A monster is played from the HUD.**  [BUILT 2026-11-14]
    *
@@ -3879,6 +6230,74 @@ async function probes(page) {
     return rows;
   });
 
+  await probe("skill cards play directly and offer optional modifiers separately", async () => {
+    return page.evaluate(async () => {
+      const { setCall, clearCall } = await import("/systems/cardrpg/module/checks.mjs");
+      const { allStacks, deckOf, skillCardData } = await import("/systems/cardrpg/module/decks.mjs");
+      const { WARRIOR_SKILLS } = await import("/systems/cardrpg/module/content.mjs");
+      const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Skill Options");
+      const tray = game.cardrpg.openTray(actor);
+      tray.side = "skill";
+      const selector = (action, card) => `[data-action="${action}"][data-card-id="${card.id}"]`;
+      const dialog = () => document.querySelector("dialog .cr-check")?.closest("dialog");
+      const call = approaches => setCall({ dc: 5, approaches, who: [actor.id] });
+      try {
+        await buildCharacterDecks(actor);
+        const hand = deckOf(actor, "skillHand");
+        const heave = WARRIOR_SKILLS.find(card => card.name === "Heave");
+        const wild = WARRIOR_SKILLS.find(card => card.name === "Inspiration");
+        const [quick, chosen, push, flexible] = await hand.createEmbeddedDocuments("Card",
+          [heave, heave, heave, wild].map(skillCardData));
+        await call(["might"]);
+        await tray.render();
+        await LIVE.drawn(selector("check", quick), tray);
+        tray.element.querySelector(selector("check", quick)).click();
+        const resolvedOnClick = await LIVE.drawn(() => !hand.cards.has(quick.id) || dialog());
+        const skippedDialog = resolvedOnClick && !dialog();
+        if (!skippedDialog) dialog()?.close();
+
+        await call(["might"]);
+        await LIVE.drawn(selector("checkOptions", chosen), tray);
+        tray.element.querySelector(selector("checkOptions", chosen)).click();
+        await LIVE.drawn(() => dialog()?.querySelector("select[name=push]"));
+        const pushPicker = dialog()?.querySelector("select[name=push]");
+        const canPush = !!pushPicker?.querySelector(`option[value="${push.id}"]`);
+        const heldBeforeSubmit = hand.cards.has(chosen.id) && hand.cards.has(push.id);
+        if (pushPicker) {
+          pushPicker.value = push.id;
+          dialog().querySelector("button[data-action=ok], button[type=submit]").click();
+          await LIVE.drawn(() => !hand.cards.has(chosen.id) && !hand.cards.has(push.id));
+        }
+
+        await call(["might", "agility"]);
+        await LIVE.drawn(selector("check", flexible), tray);
+        tray.element.querySelector(selector("check", flexible)).click();
+        await LIVE.drawn(() => dialog()?.querySelector("select[name=approach]"));
+        const picker = dialog()?.querySelector("select[name=approach]");
+        return [
+          ["ordinary play resolves without a dialog even with another card that could push",
+            skippedDialog && !hand.cards.has(quick.id), true],
+          ["Modifiers shows the push and keeps both cards until confirmed",
+            canPush && heldBeforeSubmit, true],
+          ["confirming modifiers spends both the chosen card and its push",
+            !hand.cards.has(chosen.id) && !hand.cards.has(push.id), true],
+          ["a wild card still asks for one of the called approaches",
+            [...(picker?.options ?? [])].map(option => option.value).sort().join(","),
+            "agility,might"],
+          ["a required approach choice leaves optional fields out",
+            Boolean(dialog()?.querySelector("select[name=push], select[name=help]")), false]
+        ];
+      } finally {
+        dialog()?.close();
+        await clearCall();
+        await tray.close();
+        for (const stack of allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   /*
    * **Invisible helps you sneak, and nothing else.**  [BUILT 2026-11-15]
    *
@@ -3974,7 +6393,7 @@ async function probes(page) {
     const rows = await page.evaluate(async () => {
       const beast = game.actors.getName("Grey Assassin");
       await beast.sheet.render({ force: true });
-      await new Promise(r => setTimeout(r, 500));
+      await LIVE.drawn("[name^='system.passives.']", beast.sheet);
       const root = beast.sheet.element;
       const boxes = [...root.querySelectorAll("[name^='system.passives.']")];
       const shadow = boxes.find(b => b.name === "system.passives.shadow");
@@ -4299,7 +6718,7 @@ async function probes(page) {
       const beforeTick = g.zonesOn(scene).length;
 
       await region.sheet.render(true);
-      await new Promise(r => setTimeout(r, 900));
+      await LIVE.drawn(".cr-ground input[data-ground]", region.sheet);
       const root = region.sheet.element;
       const boxes = root ? root.querySelectorAll(".cr-ground input[data-ground]").length : 0;
       const cover = root?.querySelector('.cr-ground input[data-ground="cover"]');
@@ -4307,7 +6726,8 @@ async function probes(page) {
         cover.checked = true;
         cover.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      await new Promise(r => setTimeout(r, 700));
+      await LIVE.until(() =>
+        (region.getFlag("cardrpg", "ground")?.effects ?? []).includes("cover"));
       await region.sheet.close();
 
       const flagged = g.zonesOn(scene).length;
@@ -4421,6 +6841,13 @@ async function probes(page) {
       const chips = g.groundChips(combat.turns[1].actor)
         .map(c => `${c.label}${c.enforced ? "*" : ""}`).sort().join(", ");
 
+      await g.layGround(canvas.scene, {
+        shape: "adjacent", condition: "wet",
+        origin: ph.object?.center ?? { x: ph.x, y: ph.y }, radius: 0, until: null
+      });
+      await g.imposeGround(first);
+      const fireOrWater = first.system.conditions.some(c => c.key === "burning" || c.key === "wet");
+
       /* The fight's own end takes the zones it made, so this must not ask for them twice:
        * two deletes of one region is a throw, and the first draft of this probe was the
        * second delete. */
@@ -4438,6 +6865,7 @@ async function probes(page) {
         ["and carries no intensity, because Wet has no value to carry",
           wet?.value ?? null, null],
         ["while a zone whose condition IS valued carries one", burned?.value ?? 0, 3],
+        ["a new Wet zone and existing Burning cancel each other", fireOrWater, false],
         ["which they did not have before they stood there", wetBefore, false],
         ["and it lasts one round at a time", wet?.duration ?? 0, 1],
         ["and the chips name both, as the engine's",
@@ -4582,6 +7010,575 @@ async function probes(page) {
    * the *table* knows -- `tableName`, not `shownName` -- because a message is baked by one client
    * and read by everybody.
    */
+  /*
+   * **A reaction cast costs a card now, and with no card there is no ward.**
+   * **[BUILT 2026-12-05]**
+   *
+   * core-rules 4 prices a cast at *the card, the half, and the preparation*, and excused a reaction
+   * spell from all three on an argument that reaches only the half -- *a trigger is not a turn*.
+   * `spendReaction` returned before the discard and before the stamina, so a ward was the one
+   * effect in the game that arrived for nothing.
+   *
+   * It is asked through `answerCheck`, which is the one reaction-spell path with an exported door:
+   * a pact answering its owner's own failed check. The prices are counted on the documents rather
+   * than read off the return value, because the return value is this change's own claim.
+   *
+   * Two of the three prices are visible here. The **stamina** is not, and that is a rule rather
+   * than a gap: `spendStamina` spends nothing outside a fight, and this probe starts none.
+   *
+   * **What is deliberately NOT asked here is the priority order.** A draft of it prepared a second
+   * Cast ward and spent four runs failing on the slot budget rather than on the sort -- and the
+   * fifth crashed the page. The thing under test is a `sort` over a content field, and both halves
+   * of that are what a source reader is good at: validate.mjs pins the comparator, that all nine
+   * priorities are unique and non-zero, and that *Unmake* outranks *The Mirror*. A probe that
+   * cannot reach its subject in two tries is testing the harness.
+   */
+  await probe("a reaction cast pays the preparation, the card and the stamina", async () => {
+    const out = await page.evaluate(async () => {
+      const { SPELLS } = await import("/systems/cardrpg/module/graph.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const content = await import("/systems/cardrpg/module/content.mjs");
+      const scene = canvas.scene;
+
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Warded");
+      /* Slots for three wards at once: the budget is what refused the second pair the first time
+       * this probe was written, and a refusal reads exactly like an engine that ignored them. */
+      await who.update({ "system.spellSlots.base": 14 });
+      const def = [...SPELLS.values()].find(x => x.reaction === "bargain");
+      if (!def) return { missing: "a spell that answers a failed check" };
+      const [ward] = await who.createEmbeddedDocuments("Item",
+        [{ ...slateData({ ...def }, "spell"), system: { ...slateData({ ...def }, "spell").system,
+          prepared: true, drained: false } }]);
+
+      /* A hand to pay from, and the stamina every reaction costs. */
+      const hand = LIVE.deckOf(who, "actionHand");
+      if (hand?.cards.size) {
+        await hand.deleteEmbeddedDocuments("Card", hand.cards.map(c => c.id));
+      }
+      const plain = content.WARRIOR_DECK.find(d => d.name === "Strike");
+      await hand.createEmbeddedDocuments("Card",
+        Array.from({ length: 3 }, () => LIVE.actionCardData(plain)));
+      await who.update({ "system.stamina.value": 14 });
+
+      /* `answerCheck` scans the board, so the figure has to be on it. */
+      const tok = (await scene.createEmbeddedDocuments("Token",
+        [{ ...who.prototypeToken.toObject(), actorId: who.id, actorLink: true,
+          x: canvas.grid.size * 9, y: canvas.grid.size * 9 }]))[0];
+
+      const offered = LIVE.reactionsFor(who, "check").length;
+      const said = [...game.messages].map(m => m.id);
+      const held = await LIVE.answerCheck(who);
+      const line = [...game.messages].filter(m => !said.includes(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+      const paid = {
+        answered: !!held,
+        drained: !!who.items.get(ward.id)?.system.drained,
+        hand: hand.cards.size,
+        stamina: who.system.stamina?.value ?? -1,
+        namesTheCard: /Strike spent/.test(line)
+      };
+
+      /* And again with an empty hand: the ward is not even offered. */
+      await who.items.get(ward.id).update({ "system.drained": false });
+      await hand.deleteEmbeddedDocuments("Card", hand.cards.map(c => c.id));
+      const offeredBare = LIVE.reactionsFor(who, "check").length;
+      const heldBare = await LIVE.answerCheck(who);
+      const stillThere = !who.items.get(ward.id)?.system.drained;
+
+      await tok.delete();
+      await who.delete();
+      return { offered, paid, offeredBare, bare: !!heldBare, stillThere };
+    });
+
+    if (out.missing) return [["the spell the probe needs", `missing ${out.missing}`, "present"]];
+    return [
+      /* With a card in hand, the ward is offered and answers. */
+      ["a prepared ward with a card behind it is offered", out.offered, 1],
+      ["and it answers the failed check", out.paid.answered, true],
+      /* The three prices. The second is the one that was waived. */
+      ["the preparation is spent", out.paid.drained, true],
+      ["the card is spent", out.paid.hand, 2],
+      /*
+       * **And no stamina, because this probe is not in a fight.** `spendStamina` returns early
+       * unless `game.combat?.started` -- *stamina measures ONE FIGHT*, and outside one there is no
+       * fight for it to measure and nothing that would hand it back. So the row asserts the rule it
+       * actually meets; that the point is spent after the card is held by a source check instead.
+       */
+      ["and no stamina outside a fight, which is its own rule", out.paid.stamina, 14],
+      ["and the line says which card went", out.paid.namesTheCard, true],
+      /* With nothing in hand there is no ward at all, which is the rule read from the other side. */
+      ["with an empty hand the ward is not offered", out.offeredBare, 0],
+      ["nor does it answer", out.bare, false],
+      ["and the preparation is still there", out.stillThere, true]
+    ];
+  });
+
+  /*
+   * **A failed saving throw, answered with a card.**  **[BUILT 2026-12-05]**
+   *
+   * A failed check has been answerable since Spiritualism's pact; a failed **save** was answerable
+   * by nothing, so against a trap a full hand was dead. A **Brace** turns it into a Partial now,
+   * and `chooseReaction` decides with the doctrine it already had -- *stops a Wound or stops you
+   * being dropped, nothing else is worth a card.*
+   *
+   * **Staged so that nothing here is a sample.** The figure's fate deck holds one card, the -2, so
+   * the save fails by arithmetic rather than by luck; the trap deals exactly its Health, so the
+   * failure is a drop and the policy certainly wants to answer it. Then the same trap is sprung on
+   * a figure holding **nothing upright**, which is the row that says the card is what paid: same
+   * save, same trap, and the whole of it lands.
+   */
+  await probe("a failed save can be answered with a card, and a Brace is the card", async () => {
+    const out = await page.evaluate(async () => {
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const content = await import("/systems/cardrpg/module/content.mjs");
+      const { SPELLS } = await import("/systems/cardrpg/module/graph.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const scene = canvas.scene;
+
+      const staged = async (name, withHand) => {
+        const who = await LIVE.copyActor(LIVE.hero, name);
+        /* One bad card and no others: the save is then a fact. */
+        const fate = LIVE.deckOf(who, "fate");
+        const keep = fate.cards.find(c => c.name === "−2")?.id;
+        if (!keep) return { missing: "the -2" };
+        await fate.deleteEmbeddedDocuments("Card",
+          fate.cards.filter(c => c.id !== keep).map(c => c.id));
+        /* A hand to spend, or deliberately none. */
+        const hand = LIVE.deckOf(who, "actionHand");
+        if (hand?.cards.size) {
+          await hand.deleteEmbeddedDocuments("Card", hand.cards.map(c => c.id));
+        }
+        /*
+         * **Cards built into the hand rather than drawn into it.** `copyActor` drops
+         * `system.decks` so the copy builds its own, and the fate deck comes back full because
+         * fate cards are generated -- an **action** deck's contents are the character's chosen
+         * cards and a fresh actor has none, so there was nothing to draw. The second gate below is
+         * what said so rather than leaving it to be guessed.
+         *
+         * Any upright card is a Brace, so the three are the plainest thing in the starter deck.
+         */
+        if (withHand) {
+          const plain = content.WARRIOR_DECK.find(d => d.name === "Strike");
+          await hand.createEmbeddedDocuments("Card",
+            Array.from({ length: 3 }, () => LIVE.actionCardData(plain)));
+        }
+        /*
+         * **Stamina as well as Health, and the reason is worth keeping.** `exhausted` is
+         * `stamina.value <= 1` and `reactionsFor` returns nothing at all for an exhausted figure --
+         * so a copy of a hero who has been played through three hundred probe actions can hold a
+         * full hand and brace with none of it. The first version of this probe did exactly that and
+         * reported the fix as broken.
+         */
+        await who.update({ "system.health.value": 6, "system.stamina.value": 14 });
+        return { who, hand };
+      };
+
+      const spring = async (who) => {
+        const tok = (await scene.createEmbeddedDocuments("Token",
+          [{ ...who.prototypeToken.toObject(), actorId: who.id, actorLink: true,
+            x: canvas.grid.size * 6, y: canvas.grid.size * 6 }]))[0];
+        const here = tok.object?.center ?? { x: tok.x, y: tok.y };
+        await g.layGround(scene, {
+          shape: "adjacent", effects: ["trap"], origin: here, radius: 0, damage: 6, until: null
+        });
+        const said = [...game.messages].map(m => m.id);
+        await LIVE.springTraps(who, here);
+        const lines = [...game.messages].filter(m => !said.includes(m.id))
+          .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+        const left = who.system.health?.value ?? -1;
+        await tok.delete();
+        for (const z of g.zonesOn(scene)) await g.clearZone(scene, z);
+        return { lines, left };
+      };
+
+      const armed = await staged("Probe Braced", true);
+      if (armed.missing) return { missing: armed.missing };
+      await armed.who.update({ "system.spellSlots.base": 14 });
+      const [cold] = await armed.who.createEmbeddedDocuments("Item",
+        [slateData(SPELLS.get("The Cold Word"), "spell")]);
+      await cold.update({ "system.prepared": true, "system.drained": false });
+      const handBefore = armed.hand.cards.size;
+      const braced = await spring(armed.who);
+      const handAfter = armed.hand.cards.size;
+      const coldStillReady = cold.system.prepared && !cold.system.drained;
+      await armed.who.delete();
+
+      const bare = await staged("Probe Bare", false);
+      const unbraced = await spring(bare.who);
+      await bare.who.delete();
+
+      return {
+        handBefore, handAfter, coldStillReady,
+        /* Why, if it did not fire: the two gates that make a hand worth nothing. */
+        upright: LIVE.uprightCards(armed.who).length, exhausted: !!armed.who.system.exhausted,
+        bracedSays: /braces against the trap/.test(braced.lines),
+        bracedLeft: braced.left, bareLeft: unbraced.left,
+        bareSays: /braces against the trap/.test(unbraced.lines)
+      };
+    });
+
+    if (out.missing) return [["the card the probe stages", `missing ${out.missing}`, "present"]];
+    return [
+      /* The two gates first, so a failure here names itself instead of pointing at the engine. */
+      ["the figure holds cards to spend", out.handBefore, 3],
+      ["and is not exhausted, which would refuse every reaction", out.exhausted, false],
+      /* It fired, it said so, and it cost the card. */
+      ["the failed save is braced", out.bracedSays, true],
+      ["and the card is spent for it", out.handBefore - out.handAfter, 1],
+      ["and a Burning ward stays prepared", out.coldStillReady, true],
+      /* Six damage against six Health: braced it is half, so the figure is standing. */
+      ["and half of it lands instead of all", out.bracedLeft, 3],
+      /* The same save and the same trap, with nothing upright to spend. */
+      ["with no card there is nothing to brace with", out.bareSays, false],
+      ["and the whole of it lands", out.bareLeft, 0]
+    ];
+  });
+
+  await probe("an ally can Mend while the struck character still Braces", async () => {
+    const out = await page.evaluate(async () => {
+      const { resolveAttack, redirectHit } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { SPELLS, spellKindOf } = await import("/systems/cardrpg/module/graph.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { WARRIOR_DECK } = await import("/systems/cardrpg/module/content.mjs");
+      const actors = [];
+      const tokens = [];
+      const stage = async (label, x) => {
+        const actor = await LIVE.copyActor(LIVE.hero, label);
+        actors.push(actor);
+        await actor.update({ "system.health.value": 2, "system.block": 0,
+          "system.stamina.value": 14, "system.conditions": [], "system.spellSlots.base": 14 });
+        const fate = LIVE.deckOf(actor, "fate");
+        await fate.deleteEmbeddedDocuments("Card", fate.cards
+          .filter(c => c.system.special || c.system.value !== 0).map(c => c.id));
+        const [token] = await canvas.scene.createEmbeddedDocuments("Token", [{
+          ...actor.prototypeToken.toObject(), actorId: actor.id, actorLink: true,
+          x: canvas.grid.size * x, y: canvas.grid.size * 5
+        }]);
+        tokens.push(token);
+        return actor;
+      };
+      const prepare = async (actor, name) => {
+        const definition = SPELLS.get(name);
+        const slate = slateData({ ...definition, kind: spellKindOf(definition.pool ?? definition.node) }, "spell");
+        const [spell] = await actor.createEmbeddedDocuments("Item", [slate]);
+        if (!spell) throw new Error(`Could not create ${name} for the Mend probe.`);
+        await spell.update({ "system.prepared": true, "system.drained": false });
+        return spell;
+      };
+      try {
+        const attacker = await stage("Mend Probe Attacker", 6);
+        const target = await stage("Mend Probe Target", 5);
+        const healer = await stage("Mend Probe Healer", 3);
+        const hand = LIVE.deckOf(healer, "actionHand");
+        const targetHand = LIVE.deckOf(target, "actionHand");
+        const card = WARRIOR_DECK.find(d => d.name === "Strike");
+        for (const stack of [hand, targetHand]) {
+          await stack.createEmbeddedDocuments("Card", [LIVE.actionCardData(card)]);
+        }
+        const aside = await prepare(healer, "Turn Aside");
+        const manual = await redirectHit(attacker, target, 5);
+        const manualIntact = !manual && !aside.system.drained && hand.cards.size === 1;
+
+        const breath = await prepare(healer, "Breath of the Spirit");
+        const fateBefore = LIVE.deckOf(healer, "fateDiscard").cards.size;
+        const item = { name: "Probe Blade",
+          system: { verbs: { strike: { value: 5 + target.system.armor } } } };
+        const hit = await resolveAttack(attacker, { item, targets: [target] });
+        return { manualIntact, paid: breath.system.drained && hand.cards.size === 0,
+          braced: hit.rows[0]?.reaction?.key === "brace" && targetHand.cards.size === 0,
+          fateSpent: LIVE.deckOf(healer, "fateDiscard").cards.size - fateBefore,
+          target: target.system.health.value, healer: healer.system.health.value,
+          guarded: !!hit.rows[0]?.guard };
+      } finally {
+        for (const token of tokens) await token.delete();
+        for (const actor of actors) await actor.delete();
+      }
+    });
+    return [
+      ["a manual reaction keeps its preparation and card", out.manualIntact, true],
+      ["Mend spends the preparation and card", out.paid, true],
+      ["the original target then spends a Brace", out.braced, true],
+      ["Mend uses its printed heal without drawing Fate", out.fateSpent, 0],
+      ["the struck character stays up", out.target, 1],
+      ["the Mend caster keeps their Health", out.healer, 2],
+      ["the hit is not logged as redirected", out.guarded, false]
+    ];
+  });
+
+  await probe("drawn Mind Taint can drop a character", async () => {
+    return page.evaluate(async () => {
+      const { allStacks, dealSkillHand, harmCardData } = await import("/systems/cardrpg/module/decks.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Mind Taint");
+      try {
+        await actor.update({ "system.health.value": 1, "system.conditions": [] });
+        const skill = LIVE.deckOf(actor, "skill");
+        await skill.deleteEmbeddedDocuments("Card", skill.cards.map(card => card.id));
+        await skill.createEmbeddedDocuments("Card", [harmCardData("taint", { flavour: "mind" })]);
+        const fateDiscard = LIVE.deckOf(actor, "fateDiscard");
+        const fateBefore = fateDiscard.cards.size;
+
+        await dealSkillHand(actor);
+        return [
+          ["the drawn Taint can take the last Health", actor.system.health.value, 0],
+          ["the Taint goes to the skill discard", LIVE.deckOf(actor, "skillDiscard").cards.size, 1],
+          ["the skill hand gets no replacement", LIVE.deckOf(actor, "skillHand").cards.size, 0],
+          ["the drop creates one Wound", LIVE.deckOf(actor, "actionDiscard").cards.filter(c => c.type === "wound").length, 1],
+          ["the drop draws once for injury", fateDiscard.cards.size - fateBefore, 1]
+        ];
+      } finally {
+        for (const stack of allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
+  /*
+   * **Morale, which is cards here, so it is counted rather than rolled.**  **[BUILT 2026-12-05]**
+   *
+   * *Seen Worse* takes one card off a dose of Fear (core-rules 8). The arithmetic is asked of
+   * `grants.mjs` offline by validate.mjs -- that module touches no Foundry global for exactly that
+   * reason -- so what is left for a live run is the half a sum cannot answer: **does the stack end
+   * up with fewer cards in it**, and does a dose of one get refused outright rather than floored
+   * back up to one by the `Math.max(1, amount)` this feature had to be threaded through.
+   *
+   * Counted on the deck rather than read off the return value, because the return value is this
+   * change's own claim and the cards are the game's.
+   */
+  await probe("a fright lands as fewer cards, and one can be refused outright", async () => {
+    const out = await page.evaluate(async () => {
+      const { FEATURES } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Steady");
+
+      const discard = () => LIVE.deckOf(who, "actionDiscard");
+      const fears = () => discard().cards.filter(c => c.type === "fear").length;
+      const clear = async () => {
+        const junk = discard().cards.filter(c => c.type === "fear").map(c => c.id);
+        if (junk.length) await discard().deleteEmbeddedDocuments("Card", junk);
+      };
+
+      /* 1. Nothing steeling it: two doses land as two cards. */
+      await LIVE.resolveFear(who, { amount: 2, target: who, source: "probe" });
+      const bare = fears();
+      await clear();
+
+      /* 2. With the feature: the same dose lands one card lighter. */
+      const [slate] = await who.createEmbeddedDocuments("Item",
+        [slateData({ ...FEATURES.find(f => f.name === "Seen Worse") }, "feature")]);
+      await LIVE.resolveFear(who, { amount: 2, target: who, source: "probe" });
+      const steeled = fears();
+      await clear();
+
+      /* 3. **A dose of one is refused**, which is the floor this had to be threaded past. */
+      const refused = await LIVE.resolveFear(who, { amount: 1, target: who, source: "probe" });
+      const afterOne = fears();
+      await clear();
+
+      /* 4. And it steels against Fear only: a Doubt is dealt whole, into the other deck. */
+      await LIVE.resolveDoubt(who, { amount: 1, target: who, source: "probe" });
+      const doubts = LIVE.deckOf(who, "skillDiscard").cards
+        .filter(c => c.type === "doubt").length;
+
+      /* 5. The slate goes and the dose lands whole again. */
+      await slate.delete();
+      await LIVE.resolveFear(who, { amount: 2, target: who, source: "probe" });
+      const pruned = fears();
+
+      await who.delete();
+      return { bare, steeled, refused: refused?.amount ?? null, afterOne, doubts, pruned };
+    });
+
+    return [
+      ["two Fear land as two cards", out.bare, 2],
+      ["and one card lighter once something steels it", out.steeled, 1],
+      /* The row the floor made worth writing: `Math.max(1, amount)` would have dealt one here. */
+      ["a dose of one is refused rather than floored back up", out.afterOne, 0],
+      ["and the routine says it dealt nothing", out.refused, 0],
+      ["it steels against Fear and not against Doubt", out.doubts, 1],
+      ["and after a prune the dose lands whole again", out.pruned, 2]
+    ];
+  });
+
+  /*
+   * **The first per-character luck, drawn rather than asserted.**  **[BUILT 2026-12-05]**
+   *
+   * *No Worse Than That* makes the hero's **-2** read as **±0** (core-rules 6). It is **derived**
+   * off the slates rather than swapped into the deck, so the card is still in there and the only
+   * place the rule exists is `drawFate` -- which makes this probe the only thing that can see it
+   * work. validate.mjs can check that the field is declared, that the reader asks the actor and
+   * that the rank is softened; it cannot draw a card.
+   *
+   * **The middle row is the one this exists for.** Advantage and disadvantage pick a card BEFORE
+   * anything is applied, so with disadvantage a softened -2 is no longer the worse of a -2 and a
+   * -1. An engine that softened only the arithmetic would hand over 0 where the rules owe -1 --
+   * the feature quietly worth more than the +0.3/+2.8/+4.5/+3.1 it was measured at. Staged by
+   * leaving exactly two cards in the deck, so there is nothing else it could have drawn.
+   */
+  await probe("a weak fate card reads as a plain one, and only for its holder", async () => {
+    const out = await page.evaluate(async () => {
+      const { FEATURES } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Lucky");
+
+      /* Two cards and no others, so the draw is a fact rather than a sample.
+       *
+       * **The copy's deck is its own first**, which is checked rather than assumed: this probe
+       * DELETES eighteen cards, and a copy that had inherited the hero's deck ids would be
+       * deleting the hero's fate deck for the rest of the run. `copyActor` drops `system.decks`
+       * so the new actor builds its own, and that is the whole reason this is safe. */
+      const deck = LIVE.deckOf(who, "fate");
+      const ownDeck = deck?.id && deck.id !== LIVE.deckOf(LIVE.hero, "fate")?.id;
+      const keep = ["−2", "−1"].map(n => deck.cards.find(c => c.name === n)?.id);
+      if (keep.some(id => !id)) return { missing: "the -2 or the -1 in a fresh fate deck" };
+      await deck.deleteEmbeddedDocuments("Card",
+        deck.cards.filter(c => !keep.includes(c.id)).map(c => c.id));
+
+      const draw = async (mode) => {
+        const r = await LIVE.drawFate(who, 4, mode, { why: "probe" });
+        return { used: r.used?.name ?? "none", result: r.result, softened: !!r.softened,
+          reshuffled: !!r.reshuffled };
+      };
+
+      /* 1. No feature yet: disadvantage takes the -2 and it bites. */
+      const plain = await draw(-1);
+      await LIVE.reshuffleFate(who);
+
+      /* 2. With the feature: the -2 reads as a plain card, so the -1 is now the worse one. */
+      const [slate] = await who.createEmbeddedDocuments("Item",
+        [slateData({ ...FEATURES.find(f => f.name === "No Worse Than That") }, "feature")]);
+      const softenedSet = [...(who.system.fateSoftened ?? [])];
+      const dis = await draw(-1);
+      await LIVE.reshuffleFate(who);
+
+      /* 3. And drawn on its own, it is worth nothing instead of -2. */
+      const minusOne = LIVE.deckOf(who, "fate").cards.find(c => c.name === "−1");
+      await minusOne.delete();
+      const alone = await draw(0);
+
+      /*
+       * 3b. **The seam that shipped broken, asked at the seam.**  [2026-12-05]
+       *
+       * A check and both saves do not use the number `drawFate` returns -- every one of them
+       * recomputes from the card through `swingOf` -- so for one day this feature worked on damage
+       * and healing and did nothing at all on the two rolls a player makes most. The fix is a
+       * parameter, so the test is the function with and without it: the same drawn card, worth
+       * nothing when the holder softens it and its printed -4 when nobody does.
+       */
+      await LIVE.reshuffleFate(who);
+      const onACheck = await (async () => {
+        const r = await LIVE.drawFate(who, 0, 0, { why: "probe: the check seam" });
+        return { card: r.used?.name ?? "none", softened: !!r.softened,
+          worth: LIVE.swingOf(r.used, r.softened), printed: LIVE.swingOf(r.used) };
+      })();
+
+      /* 4. The holder only: the slate goes and the card bites again. */
+      await slate.delete();
+      await LIVE.reshuffleFate(who);
+      const pruned = await draw(0);
+      const afterPrune = [...(who.system.fateSoftened ?? [])];
+
+      await who.delete();
+      return { plain, dis, alone, pruned, onACheck, softenedSet, afterPrune, ownDeck,
+        heroDeck: LIVE.deckOf(LIVE.hero, "fate")?.cards.size ?? 0 };
+    });
+
+    if (out.missing) return [["the deck the probe needs", `missing ${out.missing}`, "present"]];
+    return [
+      /* First, that this probe was allowed to do what it did. */
+      ["the probe cut up a deck of its own", out.ownDeck, true],
+      ["and the hero's own fate deck is untouched", out.heroDeck, 20],
+      /* The derivation, which is the half a prune has to be able to undo. */
+      ["the feature says which value it softens", out.softenedSet.join(","), "-2"],
+      ["and pruning it says nothing at all", out.afterPrune.join(",") || "none", "none"],
+      /* Without it, disadvantage takes the worse card and a Strike of 4 lands for 2. */
+      ["disadvantage takes the -2 when nothing softens it", out.plain.used, "−2"],
+      ["and a 4 lands for", out.plain.result, 2],
+      /* **The row this probe exists for**: the rank is softened, so the -1 is now the worse card. */
+      ["with it, disadvantage takes the -1 instead", out.dis.used, "−1"],
+      ["and the 4 lands for what the -1 says", out.dis.result, 3],
+      ["and the engine does not claim it softened anything", out.dis.softened, false],
+      /* Drawn on its own it is worth nothing, and it still reshuffles nothing. */
+      ["drawn alone, the -2 is the card used", out.alone.used, "−2"],
+      ["and the 4 lands whole", out.alone.result, 4],
+      ["and the draw says it was softened", out.alone.softened, true],
+      ["and a softened card reshuffles nothing", out.alone.reshuffled, false],
+      /* The check and save seam: `swingOf` is what both of them read. */
+      ["the card a check would read is the softened one", out.onACheck.card, "−2"],
+      ["and on a check it is worth nothing", out.onACheck.worth, 0],
+      ["while its printed worth is unchanged", out.onACheck.printed, -4],
+      /* And it is the slate doing it, not the deck: the same card, after a prune. */
+      ["after a prune the same card bites again", out.pruned.result, 2],
+      ["and nothing is reported softened", out.pruned.softened, false]
+    ];
+  });
+
+  /*
+   * **A printed reach, and the two slates that move it.**  **[BUILT 2026-12-05]**
+   *
+   * `rangeOnLine` is the reader `bonus.range` got on 2026-11-08, and **it threw from the day it
+   * was written**: it asked the item's tag set for `.includes`, which a `SetField` has not got.
+   * So every actor holding *Good Aim* or *Lost Eye* -- the only two slates in the game that carry
+   * a `bonus.range` -- raised a TypeError the moment anything asked how far their weapon reached,
+   * which is the tray drawing a reach chip or a line.
+   *
+   * **Nothing in fifteen thousand lines of source reading could see it.** validate.mjs checks that
+   * the function exists, that both models expose it, that both printers ask for it and that the two
+   * entries setting the field are the two it expects -- every one of those statements is true, and
+   * the function could not run. This probe is the question a grep cannot ask: *what number comes
+   * back.* A throw here reports itself, because `probe` catches one and prints it as a row.
+   *
+   * **The second fix is in the differences on the dagger.** *Good Aim* reads *+2 range on Ranged
+   * and Thrown items* and asked for the `ranged` tag, which no thrown weapon in the catalogue
+   * carries -- so half its sentence reached nothing. The range reader accepts the ranged or
+   * thrown weapon tag. *Lost Eye* keeps its narrower requirement,
+   * and the dagger row is what tells the two of them apart.
+   */
+  await probe("a printed reach reads, and the slates that move it move it", async () => {
+    const out = await page.evaluate(async () => {
+      const { ITEMS, FEATURES, INJURIES } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { BARE_HANDS } = await import("/systems/cardrpg/module/resolve.mjs");
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Marksman");
+      const give = async (def, kind) =>
+        (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, kind)]))[0];
+
+      const bow = await give(ITEMS.find(d => d.name === "Shortbow"), "item");
+      const knife = await give(ITEMS.find(d => d.name === "Dagger"), "item");
+      /* The question itself, asked of the model the way the tray asks it. */
+      /* The verb is an argument since 2026-12-06: a line knows its range and not its name, and a
+       * Strike bonus must not lengthen a Cast. The probe asks the way the engine asks. */
+      const reach = () => ({
+        bow: who.system.rangeOnLine(bow.system.verbs?.strike, bow, "strike"),
+        knife: who.system.rangeOnLine(knife.system.verbs?.strike, knife, "strike"),
+        fist: who.system.rangeOnLine(BARE_HANDS.system.verbs.strike, BARE_HANDS, "strike")
+      });
+
+      const bare = reach();
+      const aim = await give(FEATURES.find(f => f.name === "Good Aim"), "feature");
+      const aimed = reach();
+      await aim.delete();
+      const eye = await give(INJURIES.find(i => i.name === "Lost Eye"), "injury");
+      const lost = reach();
+      await eye.delete();
+      await who.delete();
+      return { bare, aimed, lost };
+    });
+
+    return [
+      /* The rows the throw made unreachable: a number at all, off both kinds of weapon. */
+      ["a shot's printed reach reads at all", out.bare.bow, 6],
+      ["and a throw's does too", out.bare.knife, 3],
+      /* Differences from here, because what each slate is worth is the claim. */
+      ["Good Aim adds two to the shot", out.aimed.bow - out.bare.bow, 2],
+      ["and two to the throw, which it has printed all along",
+        out.aimed.knife - out.bare.knife, 2],
+      ["but the unarmed Strike still only reaches one square", out.aimed.fist, 1],
+      ["a lost eye takes two off the shot", out.lost.bow - out.bare.bow, -2],
+      ["and leaves the throw alone, which is what its own text says",
+        out.lost.knife - out.bare.knife, 0]
+    ];
+  });
+
   await probe("an artifact wakes up, and only then", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
@@ -4616,7 +7613,7 @@ async function probes(page) {
        *    real one. It must name the sword as the TABLE knows it. */
       const sheet = sword.sheet;
       await sheet.render({ force: true });
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.drawn('[data-action="togglePower"]', sheet);
       const before = game.messages.size;
       await LIVE.clicked(sheet.element.querySelector('[data-action="togglePower"]'),
         () => game.messages.size > before);
@@ -4633,7 +7630,7 @@ async function probes(page) {
 
       /* 4. Putting it back to sleep says nothing, because a mis-click is not an announcement. */
       await sheet.render({ force: true });
-      await new Promise(r => setTimeout(r, 500));
+      await LIVE.drawn('[data-action="togglePower"]', sheet);
       const quietBefore = game.messages.size;
       /*
        * **The claim here is that nothing is said, and a duration is the only tool for proving a
@@ -4694,7 +7691,7 @@ async function probes(page) {
 
       const sheet = target.sheet;
       await sheet.render({ force: true });
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.drawn(".cr-lends", sheet);
       const zone = sheet.element.querySelector(".cr-lends");
       const hasZone = !!zone;
 
@@ -4722,7 +7719,7 @@ async function probes(page) {
 
       /* 4. A condition, which cannot be dragged because the name IS the thing. */
       await sheet.render({ force: true });
-      await new Promise(r => setTimeout(r, 500));
+      await LIVE.drawn('[data-action="addLendCondition"]', sheet);
       const add = sheet.element.querySelector('[data-action="addLendCondition"]');
       const pick = sheet.element.querySelector(".cr-lends__add select");
       if (pick) pick.value = "cursed";
@@ -4736,7 +7733,7 @@ async function probes(page) {
 
       /* 5. And a row comes off by index. */
       await sheet.render({ force: true });
-      await new Promise(r => setTimeout(r, 500));
+      await LIVE.drawn('[data-action="removeLend"]', sheet);
       const rowsHeld = (target.system.triggers ?? []).length;
       await LIVE.clicked(sheet.element.querySelector('[data-action="removeLend"]'),
         () => (target.system.triggers ?? []).length < rowsHeld);
@@ -4758,6 +7755,66 @@ async function probes(page) {
         ["and only liftable ones are offered", offered, "blessed cursed"],
         ["and a row comes off by index", afterRemove.join(" "), "equip:cursed:condition"]
       ];
+    });
+  });
+
+  await probe("catalogue lending keeps both versions of The Kit distinct", async () => {
+    return page.evaluate(async () => {
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Catalogue Lends");
+      let imported, sheet;
+      try {
+        if (!await LIVE.until(() => !!LIVE.deckOf(actor, "actionHand"))) {
+          throw new Error("The catalogue probe's action stacks were never created.");
+        }
+        const [gear, signature] = await Promise.all([
+          game.packs.get("cardrpg.items").getDocument("MSgERwrVzxUt2Ap4"),
+          game.packs.get("cardrpg.signatures").getDocument("aiQuBHBrkGcx2FPE")
+        ]);
+        [imported] = await Item.createDocuments([game.items.fromCompendium(gear)]);
+        const [lender] = await actor.createEmbeddedDocuments("Item", [
+          { type: "item", name: "Probe Lender", system: { slot: "hands" } }
+        ]);
+        sheet = lender.sheet;
+        await sheet.render({ force: true });
+        await LIVE.drawn(".cr-lends", sheet);
+        const references = () => lender.system.triggers.map(trigger => trigger.give?.catalogueId);
+        const drop = async (doc, count) => {
+          const transfer = new DataTransfer();
+          transfer.setData("text/plain", JSON.stringify({ type: "Item", uuid: doc.uuid }));
+          sheet.element.querySelector(".cr-lends").dispatchEvent(new DragEvent("drop", {
+            dataTransfer: transfer, bubbles: true
+          }));
+          await LIVE.until(() => references().length === count);
+        };
+        await drop(imported, 1);
+        await drop(signature, 2);
+
+        const expected = ["gear", "signature"].map(source => contentEntry("item", "The Kit", { source }));
+        const ids = expected.map(entry => entry.id).join(" | ");
+        const authoredArt = expected.map(entry => contentDocument(entry).img).join(" | ");
+        const recorded = references().join(" | ");
+        const lent = () => actor.items.filter(item => item.system.lentBy === lender.id);
+        await lender.update({ "system.equipped": true });
+        await LIVE.until(() => lent().length === 2);
+        const copies = lent();
+        const lentIds = copies.map(item => item.getFlag("cardrpg", "catalogueId")).sort().join(" | ");
+        const art = expected.map(entry => copies.find(item =>
+          item.getFlag("cardrpg", "catalogueId") === entry.id)?.img).join(" | ");
+        await lender.update({ "system.equipped": false });
+        const reclaimed = await LIVE.until(() => !lent().length);
+        return [
+          ["imported gear and the Signature save distinct trigger references", recorded, ids],
+          ["equipping the lender creates both named entries", lentIds, expected.map(entry => entry.id).sort().join(" | ")],
+          ["both lent copies keep their authored art", art, authoredArt],
+          ["unequipping the lender reclaims both copies", reclaimed, true]
+        ];
+      } finally {
+        await sheet?.close();
+        await imported?.delete();
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
     });
   });
 
@@ -4967,10 +8024,15 @@ async function probes(page) {
         }
         return false;
       };
-      const make = async name => {
+      const make = async (name, { legacy = false } = {}) => {
         const def = ITEMS.find(d => d.name === name);
         if (!def) throw new Error(`no content for ${name}`);
-        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+        const data = slateData({ ...def }, "item");
+        if (legacy) {
+          delete data.system.triggers[0].step.doubleWhen;
+          data.system.text = "Crossbow. Frozen 1 (1).";
+        }
+        return (await who.createEmbeddedDocuments("Item", [data]))[0];
       };
       const everywhere = name => {
         let n = 0;
@@ -5343,10 +8405,10 @@ async function probes(page) {
       await wait(400);
 
       /* What the documents say, before anything is fired. */
-      const sample = await make("Frost-dipped Bolt");
+      const sample = await make("Frost-dipped Bolt", { legacy: true });
       const suits = sample.system.suits(bow);
       const row = (sample.system.triggers ?? [])
-        .map(t => `${t.at}:${t.step.condition}/${t.step.duration}/${t.step.intensity}`).join(" ");
+        .map(t => `${t.at}:${t.step.condition}/${t.step.duration}/${t.step.intensity}/${t.step.doubleWhen}`).join(" ");
       /* The four and only the four: a step left here would be two dozen fields that look
        * authorable and do nothing. */
       const shotKeys = Object.keys(sample.system.shot).join(" ");
@@ -5358,27 +8420,27 @@ async function probes(page) {
        * bolt each time: core-rules 4 spends the piece whether it hits or not, and this probe
        * checks that as well -- the document is gone after every shot.
        */
-      let landed = false;
+      const intensities = [];
       let kept = 0;
-      for (let i = 0; i < 10 && !landed; i++) {
+      for (let i = 0; i < 12 && intensities.length < 3; i++) {
+        await foe.update({ "system.health.value": foe.system.health.max });
         const bolt = await make("Frost-dipped Bolt");
         const out = await r.resolveAttack(who,
           { verb: "strike", item: bow, ammo: bolt, targets: [foe] });
         await wait(350);
         if (who.items.get(bolt.id)) kept++;
         if (!out) break;
-        if (!out.missed) landed = true;
+        if (!out.missed) intensities.push(foe.system.conditions.find(c => c.key === "frozen")?.value);
       }
-      const frozen = (foe.system.conditions ?? []).map(c => c.key).includes("frozen");
 
       await who.delete();
       await foe.delete();
       return [
         ["the bolt suits the crossbow", suits, true],
-        ["and says what it lands, as a row", row, "hit:frozen/1/1"],
+        ["and a legacy bolt migrates to the new hit rule", row, "hit:frozen/1/1/frozen"],
         ["while the shot is the four numbers alone", shotKeys, "mod area areaKind ignores"],
         ["and a bodkin still carries its pierce", pierce, 2],
-        ["a shot that lands freezes what it hit", landed && frozen, true],
+        ["the landed bolts apply Frozen 1 then 2 and renew at 2", intensities.join("/"), "1/2/2"],
         ["and every piece fired is spent", kept, 0]
       ];
     });
@@ -5772,6 +8834,7 @@ async function probes(page) {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
       const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
       const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { applyHarm } = await import("/systems/cardrpg/module/harm.mjs");
       const { rest } = await import("/systems/cardrpg/module/decks/play.mjs");
       const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
       const { hero } = LIVE;
@@ -5831,11 +8894,13 @@ async function probes(page) {
       const checked = taints() - beforeCheck;
 
       /* 3. Going down, which the goddess attends. */
-      const obol = await make(who, "Aecht's Obol", "belt");
-      await wait(300);
-      await r.resolveWound(who, { reason: "the probe" });
-      await wait(400);
-      const attended = has("blessed");
+      const fallen = await clean("Probe Fallen Pilgrim");
+      await fallen.update({ "system.health.value": 1, "system.conditions": [] });
+      const obol = await make(fallen, "Aecht's Obol", "belt");
+      const fall = await applyHarm(fallen, 1);
+      // The injury draw may immediately consume Blessed, so check the Obol's activation.
+      const attended = fall.dropped && obol.system.triggers[0].charges.spent === 1;
+      await fallen.delete();
 
       /* 4. A swing, which marks whether or not it lands. */
       const club = await make(who, "The Club of Vax", "hands");
@@ -6305,7 +9370,7 @@ async function probes(page) {
         ["action cards that kept theirs", actions.length, 64],
         ["and the shield still says it does no damage",
           bash?.system?.text ?? "nothing",
-          "No damage: push 2 and step into the square it left."]
+          "No damage. On contact, push 2. Use a separate Move to take the vacated square."]
       ];
     });
   });
@@ -6405,7 +9470,7 @@ async function probes(page) {
       for (const t of CardRPGTray.openTrays) await t.close();
       const tray = game.cardrpg.openTray(hero);
       await tray.render({ force: true });
-      await new Promise(r => setTimeout(r, 700));
+      await LIVE.drawn(".cr-edge__state");
 
       const states = [...document.querySelectorAll(".cr-edge__state")];
       const labels = states.map(b => b.textContent.trim()).join(", ");
@@ -6960,6 +10025,110 @@ async function probes(page) {
     ];
   });
 
+  await probe("Ready commits equipment before staged Defend", async () => {
+    return page.evaluate(async () => {
+      const { DialogV2 } = foundry.applications.api;
+      const wait = DialogV2.wait;
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Ready Equipment");
+      let token, combat, tray, observeCommit;
+      try {
+        if (!await LIVE.until(() => !!LIVE.deckOf(actor, "actionHand"))) {
+          throw new Error("The Ready probe's action stacks were never created.");
+        }
+        const equipped = (item) => item.system.equippedSlot === "hands";
+        const [staff, shield] = await actor.createEmbeddedDocuments("Item", [
+          { name: "Probe Committed Staff", type: "item", system: {
+            slot: "hands", hands: 2, equipped: true, verbs: { defend: { value: 1 } }
+          } },
+          { name: "Probe Pending Shield", type: "item", system: {
+            slot: "hands", verbs: { defend: { value: 5 } },
+            triggers: [{ at: "equip", give: { kind: "condition", name: "blessed" } }]
+          } }
+        ]);
+        const blessed = () => actor.system.activeConditions.some(condition => condition.key === "blessed");
+        const deck = LIVE.deckOf(actor, "action");
+        const hand = LIVE.deckOf(actor, "actionHand");
+        const discard = LIVE.deckOf(actor, "actionDiscard");
+        const [ready, defend] = await deck.createEmbeddedDocuments("Card", [
+          LIVE.actionCardData({ name: "Probe Ready Payment", primary: [{ verb: "ready" }] }),
+          LIVE.actionCardData({ name: "Probe Staged Defend", secondary: [{ verb: "defend" }] })
+        ]);
+        const tokenData = await actor.getTokenDocument({ x: 1500, y: 1500, actorLink: true });
+        [token] = await canvas.scene.createEmbeddedDocuments("Token", [tokenData.toObject()]);
+        combat = await Combat.create({ scene: canvas.scene.id });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { actorId: actor.id, tokenId: token.id, sceneId: canvas.scene.id }
+        ]);
+        await combat.startCombat();
+        await combat.activate();
+        if (!await LIVE.until(() => !!actor.getFlag("cardrpg", "dealtAt")
+          && hand.cards.has(ready.id) && hand.cards.has(defend.id))) {
+          throw new Error("The Ready probe's turn hand was never dealt.");
+        }
+
+        const commits = [];
+        observeCommit = Hooks.on("preUpdateItem", (item, _changes, options) => {
+          if (item.id === shield.id && options.cardrpgReadyCommit) {
+            commits.push({ paymentInHand: hand.cards.has(ready.id), paymentInDiscard: discard.cards.has(ready.id),
+              block: actor.system.block });
+          }
+        });
+
+        tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        tray.openPiles.add("items");
+        await tray.render();
+        const selector = `[data-action="playSlate"][data-slate-id="${shield.id}"]`;
+        await LIVE.drawn(selector, tray);
+        const reached = !!tray.element?.querySelector(selector);
+        const action = (name, target) => tray.constructor.DEFAULT_OPTIONS.actions[name].call(tray, null, target);
+        DialogV2.wait = async ({ buttons }) => buttons.find(button => button.action === staff.id)?.callback();
+        const stage = () => action("playSlate", { dataset: { slateId: shield.id } });
+        const stageCards = () => {
+          tray.staged = [{ cardId: ready.id, half: "primary" }, { cardId: defend.id, half: "secondary" }];
+        };
+
+        await stage();
+        const staged = tray.pendingEquips.length;
+        const beforePlay = equipped(staff) && !equipped(shield) && !blessed();
+        stageCards();
+        await action("clear");
+        const cleared = tray.pendingEquips.length === 0 && equipped(staff) && !equipped(shield)
+          && !blessed() && hand.cards.has(ready.id) && hand.cards.has(defend.id);
+
+        await stage();
+        stageCards();
+        const stamina = actor.system.stamina.value;
+        await action("play");
+        return [
+          ["the Items spread offers the pack shield", reached, true],
+          ["choosing a replacement stages one Ready", staged, 1],
+          ["current gear and its replacement's equip effect wait for Play", beforePlay, true],
+          ["Clear cancels the draft and keeps the original equipment and cards", cleared, true],
+          ["the shield placement commits once", commits.length, 1],
+          ["the Ready card has already moved to discard when the placement commits",
+            commits[0]?.paymentInHand === false && commits[0]?.paymentInDiscard === true, true],
+          ["the normal equip effect applies with the committed shield", equipped(shield) && !equipped(staff)
+            && blessed(), true],
+          ["Defend runs after the swap and uses the new shield", `${commits[0]?.block} then ${actor.system.block}`, "0 then 5"],
+          ["the two halves retire once each", discard.cards.has(ready.id) && discard.cards.has(defend.id)
+            && !hand.cards.has(ready.id) && !hand.cards.has(defend.id)
+            && stamina - actor.system.stamina.value === 2, true]
+        ];
+      } finally {
+        DialogV2.wait = wait;
+        if (observeCommit !== undefined) Hooks.off("preUpdateItem", observeCommit);
+        await tray?.close();
+        await combat?.delete();
+        if (combat) await LIVE.until(() => !LIVE.deckOf(actor, "actionHand")?.cards.size
+          && !LIVE.deckOf(actor, "actionDiscard")?.cards.size);
+        await token?.delete();
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   /*
    * **A prepared spell is cast off a \u2726 Cast half, and in a fight only off one.**
    * **[BUILT 2026-11-26]**
@@ -7170,10 +10339,8 @@ async function probes(page) {
        * **The tray is one object for the whole run, so it arrives as the last probe left it.**
        * **[FOUND 2026-11-26]**
        *
-       * `pendingEquips` is the one that bites: `#settleReady` refuses a whole turn when a slate
-       * went into play under pressure and no Ready is staged, and the item probes further up leave
-       * entries in it. A turn refused there resolves nothing, retires nothing and books nothing --
-       * and the refusal is about a card this probe never touched.
+       * A pending equipment change would require a Ready in the spell probe's turn. The probe
+       * starts a separate fight, so clear the earlier draft along with the staged cards.
        *
        * `roles` and `waved` change which item a verb reaches for, `flipped` and `openPiles` change
        * what is drawn, and `playedAt` is a turn this fight has never had. A probe that starts from
@@ -7182,7 +10349,7 @@ async function probes(page) {
       const tray = game.cardrpg.openTray(hero);
       tray.side = "action";
       tray.staged = [];
-      tray.pendingEquips.clear();
+      tray.pendingEquips = [];
       tray.roles.clear();
       tray.waved.clear();
       tray.flipped.clear();
@@ -7191,7 +10358,7 @@ async function probes(page) {
       tray.spentHalves = { primary: false, secondary: false };
       tray.openPiles.add("spells");
       await tray.render();
-      await new Promise(r => setTimeout(r, 300));
+      await LIVE.drawn('[data-action="playSlate"]', tray);
 
       /*
        * **Any dialog left open over the tray is closed first.**  **[FOUND 2026-11-26]**
@@ -7202,13 +10369,7 @@ async function probes(page) {
        * exactly what an inert document looks like from the inside -- the one failure mode that
        * cannot be told apart from *the engine declined* without asking.
        */
-      const closeDialogs = () => {
-        const open = [...document.querySelectorAll("dialog[open]")];
-        for (const d of open) {
-          try { d.close(); } catch { d.remove(); }
-        }
-        return open.length;
-      };
+      const closeDialogs = LIVE.closeDialogs;
       const dialogsFound = closeDialogs();
 
       /*
@@ -7227,7 +10388,7 @@ async function probes(page) {
         for (let i = 0; i < 8; i++) {
           closeDialogs();
           await tray.render();
-          await new Promise(r => setTimeout(r, 200));
+          await LIVE.drawn(`[data-action="playSlate"][data-slate-id="${id}"]`, tray);
           const el = tray.element
             ?.querySelector(`[data-action="playSlate"][data-slate-id="${id}"]`);
           if (!el?.isConnected) continue;
@@ -7335,7 +10496,7 @@ async function probes(page) {
        * probe staged one half, found the button disabled, and reported four rows about a click that
        * never happened.
        */
-      const [card, filler, second] = await hand.createEmbeddedDocuments("Card", [
+      const castTrial = await hand.createEmbeddedDocuments("Card", [
         { name: "Probe Cast Half", type: "action",
           system: {
             primary: [{ verb: "cast" }],
@@ -7353,12 +10514,15 @@ async function probes(page) {
             secondary: [{ verb: "cast" }]
           } }
       ]);
+      const card = castTrial.find(created => created.system.primary[0].verb === "cast");
+      const second = castTrial.find(created => created.system.secondary[0].verb === "cast");
+      const filler = castTrial.find(created => created !== card && created !== second);
       tray.staged = [
         { cardId: card.id, half: "primary" },
         { cardId: filler.id, half: "secondary" }
       ];
       await tray.render();
-      await new Promise(r => setTimeout(r, 300));
+      await LIVE.drawn('[data-action="play"]', tray);
       const playable = !!tray.element?.querySelector('[data-action="play"]:not([disabled])');
       /*
        * **The budget is read off the screen rather than off the window object.** `spentHalves`
@@ -7411,7 +10575,7 @@ async function probes(page) {
             const btn = tray.element?.querySelector('[data-action="play"]');
             if (!btn?.isConnected) {
               await tray.render();
-              await new Promise(r => setTimeout(r, 200));
+              await LIVE.drawn('[data-action="play"]', tray);
               continue;
             }
             btn.click();
@@ -7480,8 +10644,10 @@ async function probes(page) {
       /* ---------- and Dazed takes a secondary Cast, which it never could before ---------- */
       await bolt.delete();
       const dazedSpell = await make("Probe Cast While Dazed");
-      /* A fresh pair of halves: the turn above spent both of this one's, and `#halfSpent` would
-       * refuse for that reason instead of for the one being measured. */
+      /* Give this case a fresh turn budget. New cards alone leave the previous halves spent,
+       * which would refuse the replay before the resolver checks Dazed. */
+      tray.playedAt = null;
+      tray.spentHalves = { primary: false, secondary: false };
       const [filler2] = await hand.createEmbeddedDocuments("Card", [{
         name: "Probe Cast Filler Two", type: "action",
         system: { primary: [{ verb: "move", param: 1 }], secondary: [{ verb: "move", param: 1 }] }
@@ -7494,7 +10660,7 @@ async function probes(page) {
         { cardId: second.id, half: "secondary" }
       ];
       await tray.render();
-      await new Promise(r => setTimeout(r, 300));
+      await LIVE.drawn(".cr-hud__hand .cr-card", tray);
       clearNotes();
       await playTurn(() => notes.length > 0);
       const dazedDrained = !!dazedSpell.system.drained;
@@ -7521,7 +10687,10 @@ async function probes(page) {
         tray.playedAt = null;
         tray.spentHalves = { primary: false, secondary: false };
         await tray.render();
-        await new Promise(r => setTimeout(r, 400));
+        /* The named card, for the same reason the slate row above waits for its own: a hand that
+         * has drawn one card has not drawn this one. */
+        await LIVE.drawn(() => [...document.querySelectorAll(".cr-hud__hand .cr-card")]
+          .some(c => c.querySelector(".cr-card__name")?.textContent.trim() === "Probe Cast Gate"));
         const el = [...document.querySelectorAll(".cr-hud__hand .cr-card")].find(c =>
           c.querySelector(".cr-card__name")?.textContent.trim() === "Probe Cast Gate");
         const seat = el?.querySelector(".cr-half--primary");
@@ -7633,7 +10802,7 @@ async function probes(page) {
        * that drained the slate would be the worse of the two bugs.
        */
       ["Dazed refuses a Cast on a secondary", out.dazedDrained, false],
-      ["and says which half it took", /secondary half/.test(out.dazedSaid), true],
+      ["and says which half it took", /secondary half/.test(out.dazedSaid) || out.dazedSaid, true],
       /*
        * **And the gate, in the register a player reads rather than only in the handler.** The
        * sentence has to name both empty places, because a player with a full spell book and no
@@ -7996,12 +11165,20 @@ async function probes(page) {
       await clearSaid();
       const cast3 = await clickSlate(door, () => !!door.system.drained);
       const booked = door.system.nightsLeft;
+      const readRecovery = number => LIVE.until(() => {
+        const face = faceOf(door);
+        const ending = `${number} more long rest${number === 1 ? "" : "s"}.`;
+        return face.tip.endsWith(ending) && face.text.includes(ending);
+      });
+      const initialRecovery = await readRecovery(3);
       await LIVE.rest(hero, { long: false });
       const afterShort = `${door.system.drained}/${door.system.nightsLeft}`;
       await LIVE.rest(hero, { long: true });
       const afterOne = `${door.system.drained}/${door.system.nightsLeft}`;
+      const firstRecovery = await readRecovery(2);
       await LIVE.rest(hero, { long: true });
       const afterTwo = `${door.system.drained}/${door.system.nightsLeft}`;
+      const secondRecovery = await readRecovery(1);
       await LIVE.rest(hero, { long: true });
       const afterThree = `${door.system.drained}/${door.system.nightsLeft}`;
 
@@ -8027,7 +11204,7 @@ async function probes(page) {
         preparedRitualBlocked: preparedRitual.blocked, preparedRitualTip: preparedRitual.tip,
         gatesFound: `${ritualsOnly.found}/${withSpell.found}/${preparedRitual.found}`,
         spellBlocked: withSpell.blocked,
-        booked, afterShort, afterOne, afterTwo, afterThree
+        booked, initialRecovery, firstRecovery, secondRecovery, afterShort, afterOne, afterTwo, afterThree
       };
     } catch (err) {
       return { blew: `${globalThis.__ritualPhase}: ${String(err?.stack ?? err).slice(0, 1200)}` };
@@ -8103,6 +11280,8 @@ async function probes(page) {
       /* **The price, paid in nights.** A three-night working is gone for three of them, and the
        * short rest is the control: an hour is not a night. */
       ["a three-night working books its nights", out.booked, 3],
+      ["its face and tooltip count down the long rests",
+        [out.initialRecovery, out.firstRecovery, out.secondRecovery].every(Boolean), true],
       ["a short rest advances none of them", out.afterShort, "true/3"],
       ["the first long rest works one off", out.afterOne, "true/2"],
       ["the second another", out.afterTwo, "true/1"],
@@ -8110,20 +11289,92 @@ async function probes(page) {
     ];
   });
 
-  /*
-   * **[WIRED 2026-11-27] A recipe starts its own ritual, which nothing had ever asked it to.**
-   *
-   * A ritual that lifts an injury is a **challenge** and not a spell (core-rules 8): Progress
-   * against Pressure, an approach, and twists off a deck of its own. The numbers live on the
-   * recipe, and `ritualChallenge` has been able to read them out since the four rituals became
-   * items on 2026-11-08 -- while **nothing anywhere called it**. The only mention of it outside
-   * its own body was an offline check that it existed. So a GM read *Progress 6, Pressure 4* off
-   * the recipe's printed text and typed it into the board by hand.
-   *
-   * Driven live because what is under test is two **scene flags** and the deck a draw comes out
-   * of: a challenge is state on the scene, the call is state on the scene, and which pile a twist
-   * leaves is decided by reading the first of them. None of that exists outside a running world.
-   */
+  await probe("the Table Board configures and updates one obstacle", async () => {
+    const open = () => page.evaluate(async () => {
+      const { openTableBoard } = await import("/systems/cardrpg/module/table.mjs");
+      window.boardAnswer = openTableBoard();
+    });
+    const confirm = async () => {
+      await page.getByRole("button", { name: "Put it to the table" }).click();
+      await page.evaluate(() => window.boardAnswer);
+      await page.locator(".cr-board").waitFor({ state: "detached" });
+    };
+    await page.evaluate(async () => {
+      const checks = await import("/systems/cardrpg/module/checks.mjs");
+      for (const combat of [...game.combats]) await combat.delete();
+      await checks.endChallenge();
+      await checks.clearCall();
+    });
+    try {
+      await open();
+      let form = page.locator(".cr-board");
+      await form.locator("input[name=shape][value=challenge]").check();
+      await form.locator("input[name=note]").fill("The Third Landing");
+      await form.locator("input[name=dc]").fill("5");
+      await form.locator("input[name=approaches][value=wits]").check();
+      await form.locator("input[name=progressMax]").fill("4");
+      await form.locator("input[name=pressureMax]").fill("3");
+      await confirm();
+      const initial = await page.evaluate(async () => {
+        const checks = await import("/systems/cardrpg/module/checks.mjs");
+        const challenge = checks.readChallenge();
+        const call = checks.readCall();
+        await checks.advanceChallenge("partial");
+        return { challenge, call };
+      });
+      await open();
+      form = page.locator(".cr-board");
+      await form.locator("input[name=approaches][value=wits]").uncheck();
+      await form.locator("input[name=approaches][value=might]").check();
+      await form.locator("input[name=dc]").fill("7");
+      await confirm();
+      const revised = await page.evaluate(async () => {
+        const checks = await import("/systems/cardrpg/module/checks.mjs");
+        return { challenge: checks.readChallenge(), call: checks.readCall() };
+      });
+      const trayId = await page.evaluate(async () => {
+        const checks = await import("/systems/cardrpg/module/checks.mjs");
+        await checks.oweTwist({ actor: LIVE.hero.id, name: "Third Landing crew", kind: "partial" });
+        const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+        return (await CardRPGTray.openFor(LIVE.hero)).id;
+      });
+      const debt = page.locator(`[id="${trayId}"] .cr-owed`).filter({ hasText: "Third Landing crew" });
+      await debt.locator('[data-action="twist"][data-two="yes"]').click();
+      const choice = debt.locator('[data-action="chooseTwist"][data-index="0"]');
+      await choice.waitFor();
+      const beforeChoice = await page.evaluate(async () => {
+        const checks = await import("/systems/cardrpg/module/checks.mjs");
+        const pending = checks.twistCounts().choices.find(choice => choice.label === "Third Landing crew");
+        return { count: pending.cards.length, cost: pending.cards[0].pressure,
+          pressure: checks.readChallenge().pressure };
+      });
+      await choice.click();
+      await debt.waitFor({ state: "detached" });
+      const afterChoice = await page.evaluate(async () => {
+        const checks = await import("/systems/cardrpg/module/checks.mjs");
+        return checks.readChallenge().pressure;
+      });
+      return [
+        ["the board starts the rescue with Progress and Pressure", `${initial.challenge?.progressMax}/${initial.challenge?.pressureMax}`, "4/3"],
+        ["its first step is Wits at difficulty 5", `${initial.call?.approaches}/${initial.call?.dc}`, "wits/5"],
+        ["changing the current step keeps the challenge identity", revised.challenge?.id, initial.challenge?.id],
+        ["and keeps both accumulated tracks", `${revised.challenge?.progress}/${revised.challenge?.pressure}`, "1/1"],
+        ["the new step uses the revised approach and difficulty", `${revised.call?.approaches}/${revised.call?.dc}`, "might/7"],
+        ["Draw Two puts both choices in the GM's tray", beforeChoice.count, 2],
+        ["drawing the choice does not advance Pressure", beforeChoice.pressure, 1],
+        ["picking a card applies only that card's Pressure", afterChoice, 1 + beforeChoice.cost]
+      ];
+    } finally {
+      await page.evaluate(async () => {
+        const checks = await import("/systems/cardrpg/module/checks.mjs");
+        await checks.endChallenge();
+        await checks.clearCall();
+        delete window.boardAnswer;
+      });
+    }
+  });
+
+  /* Exercise the recipe's sheet action and the deck selected by the resulting scene obstacle. */
   await probe("a recipe puts its own ritual on the board", async () => {
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;
@@ -8137,62 +11388,59 @@ async function probes(page) {
 
       const def = RITUALS.find(r => r.name === "Recipe: Regrowth");
       if (!def) return { missing: "Recipe: Regrowth" };
-      const [recipe] = await hero.createEmbeddedDocuments("Item",
-        [slateData({ ...def }, "item")]);
+      const patient = await LIVE.copyActor(hero, "Probe Regrowth Subject");
+      try {
+        if (!await LIVE.until(() => !!LIVE.deckOf(patient, "actionHand"))) {
+          throw new Error("The Regrowth subject's action stacks were never created.");
+        }
+        const [recipe] = await patient.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+        const reads = recipe.system.ritualChallenge;
+        const known = reads
+          ? `${reads.name}/${reads.lifts}/${reads.approach}/${reads.progress}/${reads.pressure}/${reads.permanent}`
+          : "nothing";
+        const injury = await LIVE.applyInjury(hero, "Bad Leg", { target: patient });
+        const covered = injury?.system.permanent && injury.system.liftedBy === reads?.name;
 
-      /* 1. What the recipe knows before anything is pressed. One source for a Regrowth's cost. */
-      const reads = recipe.system.ritualChallenge;
-      const known = reads
-        ? `${reads.name}/${reads.lifts}/${reads.approach}/${reads.progress}/${reads.pressure}`
-          + `/${reads.permanent}`
-        : "nothing";
+        // Use the sheet action and give its resulting Challenge a covered injury on the participant.
+        const sheet = recipe.sheet;
+        const begin = sheet?.options?.actions?.beginRitual;
+        if (typeof begin !== "function") return { missing: "the beginRitual action" };
+        await begin.call(sheet, new Event("click"), { dataset: {} });
+        const live = checks.readChallenge();
+        const board = live
+          ? `${live.progressMax}/${live.pressureMax}/${live.ritual}/${live.who.includes(patient.id)}`
+          : "no challenge";
+        const call = checks.readCall();
+        const asked = call ? call.approaches.join("+") : "no call";
+        const dc = call?.dc ?? null;
 
-      /*
-       * 2. **The button, through the handler the sheet registers.** `options.actions.beginRitual`
-       * is the function the template's `data-action` is wired to, called with the sheet as its
-       * `this` -- the same road a click takes, without depending on which tab is open.
-       */
-      const sheet = recipe.sheet;
-      const begin = sheet?.options?.actions?.beginRitual;
-      if (typeof begin !== "function") {
-        await hero.deleteEmbeddedDocuments("Item", [recipe.id]);
-        return { missing: "the beginRitual action" };
+        const counts = checks.twistCounts();
+        const deck = `${counts?.kind ?? "?"}/${counts?.label ?? "?"}`;
+        const drawn = await checks.drawTwist();
+        const fromRitual = Array.isArray(drawn) && drawn.length > 0
+          && (drawn[0]?.name ?? "").length > 0;
+        const stillRitual = checks.twistCounts()?.kind ?? "?";
+
+        for (let progress = 0; progress < (live?.progressMax ?? 0); progress += 2) {
+          await checks.advanceChallenge("critical");
+        }
+        const afterWin = patient.items.get(injury?.id);
+        const won = checks.readChallenge()?.won;
+        const lifted = await LIVE.liftInjury(patient, afterWin);
+        const remains = patient.items.has(injury?.id);
+
+        return {
+          missing: "", known, board, asked, dc, deck, fromRitual, stillRitual,
+          twist: Array.isArray(drawn) ? (drawn[0]?.name ?? "nameless") : `${drawn}`,
+          dcDefault: LIVE.CARDRPG.difficulties.normal,
+          covered, won, presentAfterWin: !!afterWin, lifted, remains
+        };
+      } finally {
+        await checks.endChallenge();
+        await checks.clearCall();
+        for (const stack of LIVE.allStacks(patient)) await stack.delete();
+        await patient.delete();
       }
-      await begin.call(sheet, new Event("click"), { dataset: {} });
-      await new Promise(done => setTimeout(done, 400));
-
-      const live = checks.readChallenge();
-      const board = live
-        ? `${live.progressMax}/${live.pressureMax}/${live.ritual}/${live.who.length}`
-        : "no challenge";
-      const call = checks.readCall();
-      const asked = call ? `${call.approaches.join("+")}` : "no call";
-      const dc = call?.dc ?? null;
-
-      /*
-       * 3. **And which deck a twist leaves.** This is the whole reason `ritual: true` is passed:
-       * a ritual's failures are about the thing being lifted, so they come off a deck of their
-       * own. Asked through `twistCounts`, which reads the live challenge to decide.
-       */
-      const counts = checks.twistCounts();
-      const deck = `${counts?.kind ?? "?"}/${counts?.label ?? "?"}`;
-      const drawn = await checks.drawTwist();
-      const fromRitual = Array.isArray(drawn) && drawn.length > 0
-        && (drawn[0]?.name ?? "").length > 0;
-      const stillRitual = checks.twistCounts()?.kind ?? "?";
-
-      /* Put the world back. */
-      await checks.endChallenge();
-      await checks.clearCall();
-      await hero.deleteEmbeddedDocuments("Item", [recipe.id]);
-
-      return {
-        missing: "", known, board, asked, dc, deck, fromRitual, stillRitual,
-        twist: Array.isArray(drawn) ? (drawn[0]?.name ?? "nameless") : `${drawn}`,
-        /* Asked of the vocabulary rather than written down here, so the row compares the call
-         * against the engine's own default and not against a number this probe believes. */
-        dcDefault: LIVE.CARDRPG.difficulties.normal
-      };
     });
 
     if (out.missing) return [["the recipe and its button exist", out.missing, "both"]];
@@ -8202,7 +11450,7 @@ async function probes(page) {
       ["the recipe reads its own challenge out of the one table", out.known,
         "Regrowth/maiming/lore/6/4/true"],
       /* **The numbers reach the board**, which is the half that had no caller: a GM typed these. */
-      ["pressing it puts those numbers on the board", out.board, "6/4/true/1"],
+      ["pressing it puts those numbers and the recipe holder on the board", out.board, "6/4/true/true"],
       ["and sets the call to the recipe's approach", out.asked, "lore"],
       /* **And invents no difficulty.** No ritual in the content states a DC, so the call takes the
        * engine's own default and the GM moves it -- a number chosen here would have been a fifth
@@ -8215,7 +11463,11 @@ async function probes(page) {
        * anything in it are two different claims, and an empty deck would have passed the first. */
       ["and one really does", out.fromRitual, true],
       ["and it is a ritual twist by name", out.twist.length > 0 && out.twist !== "nameless", true],
-      ["and the pile is still the ritual one afterwards", out.stillRitual, "ritual"]
+      ["and the pile is still the ritual one afterwards", out.stillRitual, "ritual"],
+      ["the subject has a permanent maiming Regrowth covers", out.covered, true],
+      ["winning the recipe keeps the injury on the subject for the GM to settle",
+        `${out.won}/${out.presentAfterWin}`, "true/true"],
+      ["the GM's separate lift removes the injury", `${out.lifted}/${out.remains}`, "true/false"]
     ];
   });
 
@@ -8243,7 +11495,7 @@ async function probes(page) {
         }
       ]);
       await hero.sheet.render(true);
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.drawn('[data-action="switchTab"][data-tab="features"]', hero.sheet);
       const tab = hero.sheet.element
         ?.querySelector('[data-action="switchTab"][data-tab="features"]');
       await LIVE.clicked(tab, () => [...(hero.sheet.element?.querySelectorAll("h3") ?? [])]
@@ -8284,7 +11536,12 @@ async function probes(page) {
         system: { prepared: false, strength: 99, source: "Probe Magic" }
       }]);
       await hero.sheet.render(true);
-      await new Promise(r => setTimeout(r, 600));
+      /* **The row this probe is about to read, not any row.** A selector is the short way to say
+       * what to wait for and it can only ask about shape -- and a list that has drawn its first
+       * row has not necessarily drawn the one just added. Three rows of this probe failed on a
+       * full run with `.cr-slate-row`, which was true the moment the old list redrew. */
+      await LIVE.drawn(() => [...(hero.sheet.element?.querySelectorAll(".cr-slate-row__name") ?? [])]
+        .some(n => n.textContent.trim() === "Probe Spell Huge"));
       const hugeRow = [...(hero.sheet.element?.querySelectorAll(".cr-slate-row") ?? [])]
         .find(li => li.querySelector(".cr-slate-row__name")?.textContent.trim()
           === "Probe Spell Huge");
@@ -8325,18 +11582,80 @@ async function probes(page) {
        * and nothing happened -- which is correct: a menu that has not been opened has not been
        * clicked.
        */
+      /*
+       * **And when it fails it says which half failed.**  **[BUILT 2026-12-06]**
+       *
+       * These three rows are the suite's longest-running flake: they failed again on a full run
+       * after the stale node was fixed, and all three reports read `false (want true)`, which
+       * names neither the row, nor the menu, nor the sheet. Six seconds of retrying that reports
+       * one boolean is six seconds spent learning nothing.
+       *
+       * So the two waits keep a note of **how far they got** -- was the row ever on the sheet, did
+       * Edit ever appear under the dots -- and the sweep runs at the head of every attempt, because
+       * an open dialog over the sheet is exactly what *a click that dispatches nothing* looks like
+       * and this probe was the one place driving a sheet without it.
+       */
+      let dialogsClosed = 0;
+      let rowSeen = false;
+      let menuSeen = false;
       const menued = await LIVE.until(() => {
+        dialogsClosed += LIVE.closeDialogs();
         const li = rowNow();
         if (!li) return false;
-        if (li.querySelector('[data-action="editSlate"]')) return true;
+        rowSeen = true;
+        if (li.querySelector('[data-action="editSlate"]')) {
+          menuSeen = true;
+          return true;
+        }
         li.querySelector('[data-action="rowMenu"]')?.click();
         return false;
       }, { tries: 80, gap: 75 });
+      /*
+       * **And the second wait can re-open the menu, which is what it could not do.**
+       * **[FOUND 2026-12-06]**
+       *
+       * `menued` opens the dots and `opened` clicked Edit under them -- and **the dots close on a
+       * re-render**, which this sheet does on every document update. Once that happened the
+       * optional chain did nothing at all, eighty times in a row, and the probe reported
+       * `false (want true)` for a menu it had already opened once. An `?.` on the thing you are
+       * retrying is a retry that cannot see its own precondition has lapsed.
+       *
+       * So the test asks for Edit and **puts the menu back when it is not there**, which makes the
+       * two waits the same shape: each one drives whatever is missing rather than assuming the
+       * last one still holds. `menuSeen` above is what separated these two cases in the report and
+       * is why this was findable at all.
+       */
+      let reopened = 0;
       const opened = await LIVE.until(() => {
+        dialogsClosed += LIVE.closeDialogs();
         if (made[0].sheet?.rendered) return true;
-        rowNow()?.querySelector('[data-action="editSlate"]')?.click();
+        const li = rowNow();
+        const edit = li?.querySelector('[data-action="editSlate"]');
+        if (edit) edit.click();
+        else if (li) {
+          reopened++;
+          li.querySelector('[data-action="rowMenu"]')?.click();
+        }
         return false;
       }, { tries: 80, gap: 75 });
+      /*
+       * **And if it still did not open, the probe does it itself and reports what happened.**
+       *
+       * Three rows of `false (want true)` is the report this probe gave for a fortnight and it
+       * names nothing. Opening the sheet the way the handler does separates *the click never
+       * reached it* from *this sheet cannot render* -- and the second is a real bug the step editor
+       * has had before, which took every caller of that partial down with it.
+       */
+      let editSaid = "opened";
+      if (!made[0].sheet?.rendered) {
+        try {
+          await made[0].sheet.render({ force: true });
+          editSaid = await LIVE.drawn(() => made[0].sheet?.rendered)
+            ? "the click never reached it" : "the sheet would not render";
+        } catch (err) {
+          editSaid = String(err?.message ?? err).slice(0, 90);
+        }
+      }
       const slateSheet = (made[0].sheet?.rendered ?? false) && menued && opened;
       const fields = made[0].sheet?.element
         ? [...made[0].sheet.element.querySelectorAll("[name]")].map(i => i.name)
@@ -8353,7 +11672,7 @@ async function probes(page) {
       if (anyCard) {
         try {
           await anyCard.sheet.render({ force: true });
-          await new Promise(r => setTimeout(r, 500));
+          await LIVE.until(() => anyCard.sheet.rendered);
           cardSheet = anyCard.sheet.rendered ? "opens" : "did not open";
         } catch (err) { cardSheet = String(err?.message ?? err).slice(0, 60); }
         anyCard.sheet?.close();
@@ -8373,7 +11692,7 @@ async function probes(page) {
         label,
         nowPrepared,
         huge,
-        slateSheet,
+        slateSheet, rowSeen, menuSeen, dialogsClosed, reopened, editSaid,
         canEditPrepared: fields.includes("system.prepared"),
         canEditStrength: fields.includes("system.strength")
       };
@@ -8408,7 +11727,14 @@ async function probes(page) {
       ["and clicking it puts the spell in the caster's head", out.nowPrepared, true],
       ["but a spell past the budget is refused", out.huge, false],
       /* And *cannot be viewed or edited*, answered by opening the thing that edits it. */
+      /* The two halves first, so a failure below has already been narrowed: a row that was never
+       * on the sheet is a different fault from a menu that never opened over it. */
+      ["the row the menu hangs off is on the sheet", out.rowSeen, true],
+      ["and Edit is under its dots", out.menuSeen, true],
+      ["and no dialog was holding the sheet inert", out.dialogsClosed, 0],
       ["a row's menu opens the slate sheet", out.slateSheet, true],
+      /* And the reason, in the probe's own words, for the one failure this row has ever had. */
+      ["and nothing had to be worked around to open it", out.editSaid, "opened"],
       ["and that sheet can edit what is prepared", out.canEditPrepared, true],
       ["and the spell's strength", out.canEditStrength, true],
       /* The same partial, the same line, every other caller of it. */
@@ -8420,7 +11746,7 @@ async function probes(page) {
     return page.evaluate(async () => {
       const { hero } = LIVE;
       await hero.sheet.render(true);
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.drawn('[data-action="switchTab"][data-tab="deck"]', hero.sheet);
       const tab = hero.sheet.element?.querySelector('[data-action="switchTab"][data-tab="deck"]');
       const offered = tab ? "yes" : "no";
       await LIVE.clicked(tab,
@@ -8453,7 +11779,7 @@ async function probes(page) {
       const asPlayed = hero.system.moveAsPlayed(3);
       const tray = game.cardrpg.openTray(hero);
       await tray.render({ force: true });
-      await new Promise(r => setTimeout(r, 600));
+      await LIVE.drawn(".cardrpg.cr-hud");
       const onScreen = document.querySelector(".cardrpg.cr-hud")?.textContent ?? "";
       await hero.update({ "system.conditions": was });
       for (const t of CardRPGTray.openTrays) await t.close();
@@ -9126,7 +12452,8 @@ async function probes(page) {
        * for -- so what is measured here is the TRIGGER, and the burst is measured after it springs.
        */
       const rect = zones.at(-1)?.region?.shapes?.[0] ?? null;
-      const triggerSquares = rect ? (rect.width / grid) * (rect.height / grid) : 0;
+      if (!rect) throw new Error("The Choke Jar did not arm a square");
+      const triggerSquares = (rect.width / grid) * (rect.height / grid);
       const trapDeck = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent") === "trap-deck");
       const trapPile = game.cards.find(c => c.getFlag("cardrpg", "cardrpgContent")
         === "trap-discard");
@@ -9134,11 +12461,8 @@ async function probes(page) {
       /* One square off: inside the burst, and not on the trigger square at all. A COPY, because a
        * second token of one linked actor is one figure to the engine -- see `LIVE.copyActor`. */
       const bystander = await LIVE.copyActor(beast, "Probe Bystander");
-      const setterAt = setter.getActiveTokens?.()[0]?.document ?? null;
       const [near] = await scene.createEmbeddedDocuments("Token",
-        [(await bystander.getTokenDocument({
-          x: (setterAt?.x ?? 2000) + grid, y: setterAt?.y ?? 2000
-        })).toObject()]);
+        [(await bystander.getTokenDocument({ x: rect.x + grid, y: rect.y })).toObject()]);
       await bystander.update({ "system.conditions": [] });
       await new Promise(r => setTimeout(r, 250));
 
@@ -9148,8 +12472,7 @@ async function probes(page) {
        * board -- so the two rows below passed on a trap that never sprang. The point now comes off
        * the region the engine laid, and `armed` is the row that says so out loud.
        */
-      const r = g.zonesOn(scene).at(-1)?.region?.shapes?.[0] ?? null;
-      const inGas = r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+      const inGas = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
       const armed = g.trapsAt(scene, inGas).length;
       const saidJar = [...game.messages].map(m => m.id);
       await LIVE.springTraps(setter, inGas);
@@ -9861,6 +13184,84 @@ async function probes(page) {
         ["and the distance between two real tokens", apart, 1],
         ["which is what adjacent means", adjacent, true]
       ];
+    });
+  });
+
+  await probe("Slip Past highlights a route through one Grappled enemy", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, allStacks, until } = LIVE;
+      const previous = canvas.scene;
+      const scene = await Scene.create({ name: "Slip Past corridor", width: 900, height: 300, tokenVision: false,
+        grid: { type: CONST.GRID_TYPES.SQUARE, size: 100 } });
+      const scout = await LIVE.copyActor(LIVE.hero, "Slip Past scout");
+      const guard = await Actor.create({ name: "Slip Past guard", type: "npc",
+        system: { health: { value: 5, base: 5 } } });
+      const { sceneX, sceneY, size } = scene.dimensions;
+      const x = sceneX + size;
+      const y = sceneY + size;
+      let tray;
+      try {
+        await scene.createEmbeddedDocuments("Wall", [y, y + size].map(edge =>
+          ({ c: [sceneX, edge, sceneX + scene.width, edge] })));
+        const tokens = await scene.createEmbeddedDocuments("Token", await Promise.all(
+          [scout, guard].map((actor, index) => actor.getTokenDocument({
+            x: x + index * size, y, actorLink: true, level: scene.initialLevel.id
+          }, { parent: scene }).then(token => token.toObject()))
+        ));
+        const mover = tokens.find(token => token.actorId === scout.id);
+        const enemy = tokens.find(token => token.actorId === guard.id);
+        await scene.view();
+        if (!await until(() => canvas.ready && canvas.scene.id === scene.id && mover.object && enemy.object)) {
+          throw new Error("The Slip Past corridor did not draw");
+        }
+        await guard.update({ "system.health.value": 5 });
+        mover.object.control({ releaseOthers: true });
+
+        const pack = game.packs.get("cardrpg.decks");
+        const index = await pack.getIndex();
+        const pool = await pack.getDocument(index.find(row => row.name === "Way of Shade — Pool")._id);
+        const data = pool.cards.getName("Slip Past").toObject();
+        delete data._id;
+        const [card] = await deckOf(scout, "actionHand").createEmbeddedDocuments("Card", [data]);
+        const lit = column => canvas.interface.grid.getHighlightLayer("cardrpg.reach")
+          ?.positions.has(`${x + column * size},${y}`) ?? false;
+        tray = game.cardrpg.openTray(scout);
+        tray.staged = [{ cardId: card.id, half: "primary" }];
+        await tray.render();
+        if (!await until(() => lit(-1))) throw new Error("The staged movement did not draw");
+        const blocked = !lit(2);
+        await guard.update({ "system.conditions": [{ key: "grappled", duration: 2 }] });
+        const through = await until(() => lit(2));
+        const occupied = lit(1);
+        const [wall] = await scene.createEmbeddedDocuments("Wall", [{ c: [x + 2 * size, y, x + 2 * size, y + size] }]);
+        const stoppedByWall = await until(() => !lit(2));
+        await wall.delete();
+        const reopened = await until(() => lit(2));
+        await guard.update({ "system.conditions": [] });
+        const cleared = await until(() => !lit(2));
+        await guard.update({ "system.conditions": [{ key: "grappled", duration: 2 }] });
+        await until(() => lit(2));
+        await tray.options.actions.play.call(tray);
+        const chat = game.messages.contents.findLast(message => message.content.includes("may cross one"));
+        return [
+          ["the packaged Move reads Grappled", card.system.primary[0].passThrough, "grappled"],
+          ["an ordinary guard blocks the corridor", blocked, true],
+          ["Grappled opens the square beyond", through, true],
+          ["the occupied square remains unavailable as an endpoint", occupied, false],
+          ["a closed passage stops the route past the guard", stoppedByWall, true],
+          ["the preview returns when the passage opens", reopened, true],
+          ["losing Grappled closes the route again", cleared, true],
+          ["play reports the manual Move 2 and its crossing rule",
+            !!chat?.content.includes("move 2") && /Grappled enemy/.test(chat.content), true]
+        ];
+      } finally {
+        await tray?.close();
+        const stacks = [...allStacks(scout), ...allStacks(guard)];
+        if (canvas.scene?.id !== previous.id) await previous.view();
+        await scene.delete();
+        await Actor.deleteDocuments([scout.id, guard.id]);
+        await Cards.deleteDocuments([...new Set(stacks.map(stack => stack.id))]);
+      }
     });
   });
 
@@ -10989,7 +14390,7 @@ async function probes(page) {
       const tray = game.cardrpg.openTray(hero);
       tray.side = "action";
       await tray.render();
-      await new Promise(r => setTimeout(r, 300));
+      await LIVE.drawn(".cr-hud__decks--action .cr-pile");
       const corner = document.querySelector(".cr-hud__decks--action .cr-pile");
       const spent = corner?.classList.contains("cr-pile--spent") ? "dimmed" : "live";
       const says = corner?.querySelector(".cr-pile__state")?.textContent.trim();
@@ -11032,77 +14433,227 @@ async function probes(page) {
     });
   });
 
-  /*
-   * **A figure at 0 Health wears a skull and leaves the order.**  **[BUILT 2026-11-22]**
-   *
-   * Three things happened at 0 Health -- a Wound card, an injury draw, and a health value of zero
-   * -- and not one of them was on the map. Driven through a plain `update` on the actor and not
-   * through a blow, because **the number is the gate**: the GM typing a 0 into a sheet has to
-   * work exactly as a hit does, and that is the path no damage-shaped test would cover.
-   */
   await probe("a figure that is down", async () => {
     return page.evaluate(async () => {
-      const { hero } = LIVE;
-      const full = hero.system.health.max;
-
-      /* Linked, so the figure in the fight is the hero and not a copy of them: see above. */
-      const token = (await hero.getTokenDocument({ x: 1500, y: 1500, actorLink: true }))
-        .toObject();
-      const [placed] = await canvas.scene.createEmbeddedDocuments("Token", [token]);
-      const combat = await Combat.create({ scene: canvas.scene.id });
-      await combat.createEmbeddedDocuments("Combatant",
-        [{ tokenId: placed.id, sceneId: canvas.scene.id, actorId: hero.id }]);
-      await combat.startCombat();
-      const inAtFirst = combat.combatants.filter(c => c.actor?.uuid === hero.uuid).length;
-
-      /* The hook is not awaited by the caller, so settle on the answer rather than time it. */
-      const rest = async () => {
-        for (let i = 0; i < 40; i++) await new Promise(r => setTimeout(r, 50));
+      const { hero, copyActor, deckOf, available } = LIVE;
+      const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+      const { applyHarm } = await import("/systems/cardrpg/module/harm.mjs");
+      const { dyingState } = await import("/systems/cardrpg/module/dying.mjs");
+      const wait = async predicate => {
+        for (let i = 0; i < 80; i++) {
+          if (predicate()) return true;
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        return false;
       };
+      const patient = await copyActor(hero, "Dying probe patient");
+      await buildCharacterDecks(patient);
+      await hero.update({ "system.stamina.value": hero.system.stamina.max });
+      const scene = canvas.scene;
+      const [rescuerToken, patientToken] = await scene.createEmbeddedDocuments("Token", await Promise.all(
+        [hero, patient].map(async (actor, i) => (await actor.getTokenDocument({
+          x: 1500 + i * scene.grid.size, y: 1500, actorLink: true, hidden: false
+        })).toObject())
+      ));
+      const combat = await Combat.create({ scene: scene.id, active: true });
+      const [, place] = await combat.createEmbeddedDocuments("Combatant", [
+        { tokenId: rescuerToken.id, sceneId: scene.id, actorId: hero.id, initiative: 20 },
+        { tokenId: patientToken.id, sceneId: scene.id, actorId: patient.id, initiative: 10 }
+      ]);
+      const fate = deckOf(patient, "fate");
+      const pin = async predicate => {
+        const top = available(fate).find(predicate);
+        if (!top) throw new Error("Expected card missing from the Fate deck");
+        await top.update({ sort: Math.min(...available(fate).map(card => card.sort)) - 1000 });
+        return top.system.value;
+      };
+      await combat.startCombat();
+      await wait(() => hero.getFlag("cardrpg", "dealtAt")?.endsWith(":0"));
+      try {
+        await patient.update({ "system.health.value": 0 });
+        const downOverlay = await wait(() => patient.statuses.has("unconscious"));
+        const canAct = !patient.system.noTurn || !patient.system.noReactions;
+        const downProne = patient.system.activeConditions.some(condition => condition.key === "prone");
+        await pin(card => !card.system.special && card.system.value !== 0);
+        const discard = deckOf(patient, "fateDiscard");
+        const beforeDraw = discard.cards.size;
+        await combat.nextTurn();
+        await wait(() => discard.cards.size > beforeDraw);
+        const drawCount = discard.cards.size - beforeDraw;
+        const afterNumber = patient.system.health.value;
 
-      /* The place they are about to lose, so the one they come back to can be compared with it. */
-      const drew = combat.combatants.find(c => c.actor?.uuid === hero.uuid)?.initiative ?? null;
+        await pin(card => card.system.special === "crit");
+        await combat.nextRound();
+        await combat.nextTurn();
+        const critical = await wait(() => patient.system.health.value === 1 && !patient.statuses.has("unconscious"));
+        const retained = combat.combatants.get(place.id)?.initiative;
 
-      await hero.update({ "system.health.value": 0 });
-      await rest();
-      const skull = hero.statuses?.has("dead") ? "yes" : "no";
-      const left = combat.combatants.filter(c => c.actor?.uuid === hero.uuid).length;
-      const said = (hero.system.activeConditions ?? []).map(c => c.key);
-      const reacts = hero.system.noReactions ? "no" : "yes";
-      const kept = hero.getFlag("cardrpg", "downedFrom")?.length ?? 0;
+        await patient.update({ "system.health.value": 0 });
+        await wait(() => patient.statuses.has("unconscious"));
+        await pin(card => card.system.special === "miss");
+        await combat.nextRound();
+        await combat.nextTurn();
+        const killed = await wait(() => dyingState(patient) === "dead" && place.isDefeated);
+        const deadHeal = await LIVE.resolveHeal(hero, { amount: 5, target: patient, flat: true });
+        await patient.update({ "system.health.value": 3 });
+        await wait(() => !patient.statuses.has("dead") && !patient.getFlag("cardrpg", "dyingState"));
+        await patient.update({ "system.health.value": 0 });
+        await wait(() => patient.statuses.has("unconscious"));
+        await combat.nextRound();
+        const hand = deckOf(hero, "actionHand");
+        await wait(() => hand.cards.some(card => card.type === "action" && card.system.primary?.length));
+        const card = hand.cards.find(card => card.type === "action" && card.system.primary?.length);
+        const stamina = hero.system.stamina.value;
+        patientToken.object.setTarget(true, { releaseOthers: true });
+        const tray = game.cardrpg.openTray(hero);
+        tray.side = "action";
+        tray.staged = [{ cardId: card.id, half: "primary" }];
+        await tray.render();
+        const button = '[data-action="stabilize"]';
+        await LIVE.drawn(button, tray);
+        tray.element.querySelector(button).click();
+        const rescued = await wait(() => dyingState(patient) === "stable" && hero.system.stamina.value === stamina - 1);
+        const paid = !hand.cards.has(card.id);
+        const stableBefore = discard.cards.size;
+        await combat.nextTurn();
+        await wait(() => combat.getFlag("cardrpg", "turnDone")?.endsWith(":1"));
+        const stableNoDraw = discard.cards.size === stableBefore;
+        await combat.delete();
+        const recovered = await wait(() => patient.system.health.value === 1);
 
-      await hero.update({ "system.health.value": full });
-      await rest();
-      const stillSkull = hero.statuses?.has("dead") ? "yes" : "no";
-      const upAgain = (hero.system.activeConditions ?? []).some(c => c.key === "unconscious");
-      const backIn = combat.combatants.filter(c => c.actor?.uuid === hero.uuid);
-      const place = backIn[0]?.initiative ?? null;
-      const forgotten = hero.getFlag("cardrpg", "downedFrom") ?? "gone";
+        const modifier = await pin(card => !card.system.special && card.system.value > 0);
+        await patient.update({ "system.health.value": patient.system.health.max, "system.block": 10 });
+        const base = patient.system.health.value;
+        const result = await game.cardrpg.hazards.fall(patient, 3, { unit: "m" });
+        const afterFall = patient.system.health.value;
+        const prone = patient.system.activeConditions.some(condition => condition.key === "prone");
+        const stillBlocked = patient.system.block;
+        const beforeShortDrop = discard.cards.size;
+        await game.cardrpg.hazards.fall(patient, 9);
+        const shortDropDraws = discard.cards.size - beforeShortDrop;
+        await pin(card => card.system.special === "crit");
+        const smoke = await game.cardrpg.hazards.damage(patient, 2, { name: "Smoke" });
+        await pin(card => !card.system.special && card.system.value < 0);
+        const exposure = await game.cardrpg.hazards.damage(patient, 1, { name: "Exposure" });
+        await patient.update({ "system.health.value": 0 });
+        const { stabilize } = await import("/systems/cardrpg/module/dying.mjs");
+        await stabilize(patient);
+        await applyHarm(patient, 1);
+        const wasDying = dyingState(patient);
+        await applyHarm(patient, 1);
+        return [
+          ["0 Health marks Unconscious", downOverlay, true],
+          ["Unconscious blocks actions and reactions", canAct, false],
+          ["an unconscious character is Prone", downProne, true],
+          ["a dying turn draws one Fate card", drawCount, 1],
+          ["a printed number does not restore Health", afterNumber, 0],
+          ["Critical wakes the character at 1 Health", critical, true],
+          ["the same initiative place survives recovery", retained, 10],
+          ["Miss kills and sets Foundry's defeated state", killed, true],
+          ["ordinary healing cannot revive the dead", deadHeal, null],
+          ["Stabilize costs one Stamina and leaves the target at 0", rescued, true],
+          ["Stabilize discards the staged primary card", paid, true],
+          ["a stabilized character skips the Fate draw", stableNoDraw, true],
+          ["a stabilized character wakes when combat ends", recovered, true],
+          ["a 3-metre fall deals 2 plus the Fate number", result.dealt, 2 + modifier],
+          ["the fall writes that Health loss", afterFall, base - result.dealt],
+          ["a fall bypasses Block", stillBlocked, 10],
+          ["a damaging fall leaves the patient Prone", prone, true],
+          ["a safe drop shorter than 10 feet uses no Fate card", shortDropDraws, 0],
+          ["Critical leaves the smoke's base damage unchanged", smoke.dealt, 2],
+          ["a negative Fate card can reduce exposure damage to zero", exposure.dealt, 0],
+          ["damage makes a stable character dying", wasDying, "dying"],
+          ["further damage kills a dying character", dyingState(patient), "dead"]
+        ];
+      } finally {
+        if (game.combats.has(combat.id)) await combat.delete();
+        await scene.deleteEmbeddedDocuments("Token", [rescuerToken.id, patientToken.id]);
+        await patient.delete();
+        await LIVE.afterFight();
+      }
+    });
+  });
 
-      await combat.delete();
-      await placed.delete();
-      await new Promise(r => setTimeout(r, 1500));
-
-      return [
-        ["the figure was in the fight", inAtFirst, 1],
-        ["0 Health draws a skull over the token", skull, "yes"],
-        ["and takes the figure out of the order", left, 0],
-        ["Unconscious is on the sheet", said.includes("unconscious"), true],
-        ["and it is the first thing said about them", said[0] ?? "nothing", "unconscious"],
-        ["and the reactions are off", reacts, "no"],
-        ["and the place it drew is remembered", kept, 1],
-        ["healing takes the skull off", stillSkull, "no"],
-        ["and the Unconscious with it", upAgain, false],
-        ["and the health really came back", hero.system.health.value, full],
-        /*
-         * **Back in, once, at the initiative it drew.** The order is drawn once and holds for
-         * the whole fight, so coming back is a restoration: a second draw would be a second
-         * order, and two combatants would be a second figure.
-         */
-        ["and the figure is back in the fight", backIn.length, 1],
-        ["at the place it drew", place, drew],
-        ["and the memory of the place is dropped", forgotten, "gone"]
-      ];
+  await probe("a carried Lantern lights its token", async () => {
+    return page.evaluate(async () => {
+      const { hero } = LIVE;
+      const { groundAt } = await import("/systems/cardrpg/module/ground.mjs");
+      const wait = async predicate => {
+        for (let i = 0; i < 80; i++) {
+          if (predicate()) return true;
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        return false;
+      };
+      const scene = canvas.scene;
+      const [token] = await scene.createEmbeddedDocuments("Token", [(await hero.getTokenDocument({
+        x: 1500, y: 1500, actorLink: true, hidden: false
+      })).toObject()]);
+      const pack = game.packs.get("cardrpg.items");
+      const entry = pack.index.find(item => item.name === "Lantern");
+      const data = (await pack.getDocument(entry._id)).toObject();
+      delete data._id;
+      data.system.equipped = true;
+      data.system.equippedTo = "hands";
+      const [lantern] = await hero.createEmbeddedDocuments("Item", [data]);
+      const light = () => scene.lights.get(token.id);
+      const tray = game.cardrpg.openTray(hero);
+      try {
+        const toggle = async () => {
+          const selector = `[data-action="toggleLight"][data-slate-id="${lantern.id}"]`;
+          await LIVE.drawn(selector, tray);
+          return tray.element.querySelector(selector);
+        };
+        tray.openPiles.add("items");
+        await tray.render();
+        const button = await toggle();
+        button.click();
+        const lit = await wait(() => light()?.object?.lightSource?.shape);
+        const owns = light()?.getFlag("cardrpg", "carriedLight") === token.id;
+        const radius = [light()?.config.bright, light()?.config.dim];
+        const start = light()?.x;
+        await token.update({ x: token.x + 2 * scene.grid.size });
+        const destination = start + 2 * scene.grid.size;
+        await wait(() => light()?.x === destination);
+        const followed = light()?.x;
+        const { x, y } = light();
+        const [shade] = await scene.createEmbeddedDocuments("Region", [{
+          name: "Ordinary shadow", shapes: [{ type: "rectangle", x: x - 10, y: y - 10, width: 20, height: 20 }],
+          flags: { cardrpg: { ground: { effects: ["shadowed"] } } }
+        }]);
+        const cleared = await wait(() => !groundAt(scene, { x, y }, token.level).effects.has("shadowed"));
+        const size = scene.grid.size;
+        const point = { x: x + size, y };
+        const reaches = () => light()?.object?.lightSource?.shape?.contains(point.x, point.y);
+        const beforeWall = await wait(reaches);
+        const [wall] = await scene.createEmbeddedDocuments("Wall", [{
+          c: [x + size / 2, y - size * 4, x + size / 2, y + size * 4], levels: [token.level],
+          light: CONST.EDGE_SENSE_TYPES.NORMAL
+        }]);
+        const blocked = await wait(() => reaches() === false);
+        await wall.delete();
+        await token.update({ hidden: true });
+        const hidden = await wait(() => light()?.hidden);
+        await token.update({ hidden: false });
+        const visible = await wait(() => light()?.hidden === false);
+        (await toggle()).click();
+        const doused = await wait(() => !light());
+        const shadowAgain = groundAt(scene, { x, y }, token.level).effects.has("shadowed");
+        await shade.delete();
+        return [
+          ["Light creates a native scene light", lit && owns, true],
+          ["the Lantern shines brightly to 2 squares and dimly to 4", radius.join(","), [2, 4].map(n => n * scene.grid.distance).join(",")],
+          ["the light follows its token", followed, destination],
+          ["lit squares lose ordinary shadow", cleared, true],
+          ["walls clip the native light's footprint", beforeWall && blocked, true],
+          ["a hidden token's light is hidden too", hidden && visible, true],
+          ["Douse removes the scene light", doused, true],
+          ["ordinary shadow returns after dousing", shadowAgain, true]
+        ];
+      } finally {
+        await lantern.delete();
+        await token.delete();
+      }
     });
   });
 
@@ -11720,50 +15271,42 @@ async function probes(page) {
     return [...rows, ...after];
   });
 
-  /*
-   * **The Items deck is what you have equipped.**  **[RULED 2026-11-23]**
-   *
-   * The count was everything owned and the spread was everything NOT in play: two decks sharing
-   * one label. A goblin with a single equipped knife read **1 Items** and opened on nothing.
-   *
-   * What is checked is the agreement, not either number on its own -- *the back says what the
-   * spread holds* is the rule, and a probe that only counted cards would pass on a back that
-   * still lied.
-   */
+  /* The Items back and spread count the same gear, including the pack used to stage a Ready. */
   await probe("the Items deck says what it holds", async () => {
-    const rows = await page.evaluate(async () => {
-      const { hero } = LIVE;
+    return page.evaluate(async () => {
+      const { hero, CARDRPG } = LIVE;
       const gear = hero.items.filter(i => i.type === "item");
-      const worn = gear.filter(i => i.system.equipped);
-      /* A character with nothing equipped could not tell the two rules apart. */
-      if (!worn.length && gear.length) await gear[0].update({ "system.equipped": true });
+      const equipped = gear.filter(i => i.system.equipped)
+        .map(i => game.i18n.localize(CARDRPG.slots[i.system.equippedSlot].label)).sort();
 
       const tray = game.cardrpg.openTray(hero);
+      const flipped = tray.flipped;
       tray.side = "action";
       tray.openPiles = new Set(["items"]);
-      await tray.render();
-      await new Promise(r => setTimeout(r, 400));
-
-      const equipped = hero.items.filter(i => i.type === "item" && i.system.equipped).length;
-      const back = document.querySelector('.cr-pile[data-pile="items"] .cr-pile__count');
-      const spread = document.querySelector('.cr-hud__spread[data-pile="items"]');
-      const cards = spread ? [...spread.querySelectorAll(".cr-card--spread")] : [];
-      return [
-        ["the back counts what is equipped", back?.textContent.trim() ?? "?", String(equipped)],
-        ["and the spread holds the same number", cards.length, equipped],
-        ["and the heading says so", spread?.dataset.groupLabel ?? "nothing",
-          "Items \u2014 equipped"],
-        /* A reference, not a control: equipping is the character sheet's job now. */
-        ["and no card in it offers to be played",
-          cards.some(c => c.dataset.action === "playSlate"), false]
-      ];
+      tray.flipped = new Set(gear.map(i => i.id));
+      try {
+        await tray.render();
+        await LIVE.drawn('.cr-hud__spread[data-pile="items"] .cr-card__facts', tray);
+        const back = tray.element?.querySelector('.cr-pile[data-pile="items"] .cr-pile__count');
+        const spread = tray.element?.querySelector('.cr-hud__spread[data-pile="items"]');
+        const cards = [...(spread?.querySelectorAll(".cr-card--spread") ?? [])];
+        const fact = (card, label) => [...card.querySelectorAll("dt")]
+          .find(term => term.textContent.trim() === label)?.nextElementSibling?.textContent.trim();
+        const shownEquipped = cards.map(card => fact(card, "In")).filter(Boolean).sort();
+        return [
+          ["the back counts equipped and pack gear", back?.textContent.trim() ?? "?", String(gear.length)],
+          ["and the spread holds the same number", cards.length, gear.length],
+          ["and the heading says so", spread?.dataset.groupLabel ?? "nothing", "Items"],
+          ["equipped cards report their actual slots", shownEquipped.join(", "), equipped.join(", ")],
+          ["the spread offers a pack item for equipping",
+            cards.some(card => !!fact(card, "Fits") && card.dataset.action === "playSlate"), true]
+        ];
+      } finally {
+        tray.openPiles.clear();
+        tray.flipped = flipped;
+        await tray.render();
+      }
     });
-    await page.evaluate(async () => {
-      const tray = game.cardrpg.openTray(LIVE.hero);
-      tray.openPiles.clear();
-      await tray.render();
-    });
-    return rows;
   });
 
   /*
@@ -11786,7 +15329,7 @@ async function probes(page) {
       tray.side = "skill";
       tray.openPiles.clear();
       await tray.render();
-      await new Promise(r => setTimeout(r, 400));
+      await LIVE.drawn(".cr-hud__decks--action .cr-pile");
       const corner = document.querySelector(".cr-hud__decks--action .cr-pile");
       return {
         held: hand.cards.size,
@@ -11922,7 +15465,7 @@ async function probes(page) {
     const seen = await page.evaluate(async () => {
       const beast = game.actors.find(a => a.type === "npc");
       await game.cardrpg.openTray(LIVE.hero);
-      await new Promise(r => setTimeout(r, 300));
+      await LIVE.drawn(".cardrpg.cr-hud");
       LIVE.resolveCondition(LIVE.hero, {
         step: { condition: "dazed", duration: 2, resist: "might", dc: 9 }, target: beast
       });

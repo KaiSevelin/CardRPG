@@ -4,7 +4,7 @@
   "description": "Validation tooling for the Card RPG Foundry system, and the one runtime library it vendors. There is still no build step: cytoscape is here so it can be updated and copied into lib/, which is the copy that actually ships.",
   "type": "module",
   "scripts": {
-    "test": "node test/validate.mjs",
+    "test": "node test/validate.mjs && node --test test/scene-obstacle.mjs test/check-fate.mjs test/conditions.mjs test/advancement.mjs test/harm.mjs test/equipment.mjs",
     "live": "node test/live.mjs",
     "build": "npm run packs && npm run art-list && npm run art-prompts && npm run handbook && npm run book",
     "packs": "node test/build-packs.mjs",

@@ -1,0 +1,30 @@
+{
+  "_id": "1ugGdYwwHXKrm9Vp",
+  "_key": "!items!1ugGdYwwHXKrm9Vp",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Trade Places",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/shadow/trade-places.webp",
+  "system": {
+    "strength": 2,
+    "source": "Shadow Magic",
+    "wilds": 1,
+    "description": "<p>Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.</p>",
+    "effect": {
+      "verb": "swapPlaces",
+      "range": 4,
+      "resist": "might",
+      "dc": 5,
+      "when": {
+        "needs": "marked",
+        "dc": 7
+      }
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

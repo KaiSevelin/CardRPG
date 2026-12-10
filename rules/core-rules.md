@@ -56,6 +56,23 @@ Any card whose printed reaction cannot fire — the wrong trigger, or a drawback
 > card with any real reaction live will never fall back to it. Its job is that **no card in your hand
 > is ever completely dead** — which is also why nothing can block it (section 10). The one time it is
 > the right play is the one that matters: the hit that would otherwise kill you, by exactly one.
+
+**And a Brace can answer a failed trap save.** It turns the **Fail into a Partial**, halving the
+damage and avoiding the trap card's additional effect. It is available to anybody holding a card.
+
+> **[BUILT 2026-12-05] A save was the one roll nothing could answer.**
+>
+> A failed **check** has been answerable since Spiritualism's pact was written — *a god intervenes
+> once and a Fail becomes a Partial* — and a failed **save** was answerable by nothing. So the one
+> roll a player never chose to make was also the only one they could not spend anything on, which is
+> backwards: against a trap, every card in a full hand was dead.
+>
+> **A Brace rather than a new card**, because the Brace rule already says what it is for and against
+> a save it was not doing it. It costs what every reaction costs — the card, and the stamina — and
+> the engine spends it against a trap when the Fail would drop you to 0 Health and the Partial
+> keeps you standing.
+>
+> Section 4 covers when a Brace answers a failed save against a condition.
 > Raising it to 2 would put it in competition with Parry and Block and flatten the choice, so it
 > stays at 1.
 
@@ -273,27 +290,26 @@ your hand can offer fires, the card goes to your **discard**, and play continues
 
 | Trigger | What fires on it |
 |---|---|
-| **you are hit** | Parry, Block, Brace, Use — and *Bodyguard*, which is this trigger seen from one square over |
+| **you are hit** | Parry, Block, Brace, Use — and *Bodyguard* or *Mend* when an ally answers the hit |
 | **an enemy ends its move next to you** | Sidestep, Counter |
+| **a roll you did not choose fails** | Brace, on a failed **saving throw** — and a pact, on a failed **check** |
 
 **A third exists, only a prepared spell may use it, and Way of Mind's Ward Magic is already built on
 it** — *a ✦ Cast is made against you or within your reach*. Nothing drawn from a deck gets it. What
 lets this one fire by itself is that each warding formula prints its own gate, readable **before**
 anything is drawn. See *Reaction spells, and the one that counters* in section 4.
 
-**A reaction fires when the hit is serious, and the rules already say twice what that means:** when
-it stops a **Wound** (5 or more past armour, section 8) or stops you being **dropped** to 0. Nothing
-less is worth a card. A scratch is a scratch, and a hand spent on scratches is a hand you do not have
-when the blow lands.
+**A reduction answers a serious hit** if it prevents a **Wound** or keeps you above **0 Health**.
+Measure the Health the blow would actually take, including any Health floor (section 8). A scratch
+is a scratch, and a hand spent on scratches is a hand you do not have when the blow lands.
 
 Two things are true of every reaction in the game:
 
 - **A reaction never draws fate.** A Parry is your item's *Defend* value, a Brace is 1, a Counter is
-  your item's *Strike* value. Flat, every one of them — which is what lets the rule above be written
-  down at all: a threshold has no meaning against a number nobody has drawn yet.
-- **A reaction's damage is not itself a trigger.** A Counter hits, and nothing answers it. A reaction
-  answering a reaction is where *one per trigger* stops meaning anything, and this is a cleaner floor
-  under it than counting how deep the answers go.
+  your item's *Strike* value, and a healing Mend restores its printed value up to the ally's maximum
+  Health. Flat, every one of them.
+- **A reaction's damage is not itself a trigger.** A Counter or Overwatch hit can still cause a Wound
+  and, if the target drops to 0, the target makes the injury draw (section 8).
 
 > **Facing, and the held shot.**  **[BUILT 2026-11-09]**
 >
@@ -323,7 +339,7 @@ Two things are true of every reaction in the game:
 > tags would have taken two requirements to say one thing and would have excluded the knife the
 > first of these cards was written for.
 >
-> **A wall stops it, and this is the only rule in the game that asks the grid about one.**
+> **A wall stops a held shot.**
 > Cover stays declared for the reason the cover section gives, and none of that reason is about
 > walls: a full obstacle carries no disadvantage at all, it *blocks the line and you cannot target
 > through it*, which is a gate and not a modifier, so switching it on moves no number anybody has
@@ -338,6 +354,10 @@ Two things are true of every reaction in the game:
 > It also decides something the arc alone could not. A figure crossing the lane from behind a
 > pillar is **entering** the ground you watch at the moment it steps into the open, so a held shot
 > answers somebody leaving cover, which is what a held shot is for.
+>
+> **Watch the Mark** answers only an enemy who carries **Marked** when they enter the watched
+> ground. When both forms of Overwatch are armed in the shooter's hand, the selective shot fires
+> first against a Marked enemy.
 >
 > And the Archer's Tactic has been **called Overwatch** since that title was written, promising
 > *when an enemy ends its movement in your line of sight and within range, Strike it as a reaction*
@@ -418,32 +438,29 @@ promised to play; the sideways row is where a commitment is made.
 stack on the same hit, and a whole hand is never thrown at one attack.
 
 - There is **no limit per round**. React to every attack in the round if you can afford the cards — your hand size and the exhaustion it buys are the only limit.
-- **Several characters may each react to the same trigger.** One hit can be intercepted by a Bodyguard *and* Braced by whoever ends up taking it.
+- **Several characters may each react to the same trigger.** An ally can Mend the target of a hit,
+  and the target can still Brace.
 
-**Order of resolution.** When more than one reaction applies to the same trigger, they resolve in two
-steps, because some reactions change *who* is being hit:
+**Order of resolution.** When more than one reaction applies to a hit, resolve them in this order.
 
 1. **Redirection** — reactions that change the target or the path of an action, such as *Bodyguard*
-   (take a hit meant for an adjacent ally). These resolve **first**, in initiative order.
-2. **Reduction** — reactions that answer how much an action does: Parry, Block and Brace, and
-   **Use**, which belongs to this step by trading the reduction away rather than adding to it. These
-   resolve **afterwards**, for whoever is the target now.
+   (take a hit meant for an adjacent ally). Resolve a deflection first, then check Bodyguards in
+   initiative order. A Bodyguard steps in when the blow would drop the ally.
+2. **Mend** — if the blow still threatens to drop its original target, the first eligible ally in
+   initiative order can Mend within the spell's range. Resolve the spell before the target reacts.
+3. **Reduction** — check Parry, Block and Brace for whoever takes the hit. **Use** can be chosen in
+   place of a reduction and resolves after damage.
 
 So an ally throws themselves in front of a blow before anything of yours is spent on it — and if they
 do, you have spent nothing.
 
-**Both steps happen after the draw**, because Parry fires on *being hit* and Brace on *taking
+**These steps happen after the draw**, because Parry fires on *being hit* and Brace on *taking
 damage*. A **Miss costs the defender nothing**: nothing arrived, so nothing answered it. That is the
 same shape as a piece of ammunition being gone whether the shot lands or misses — one of them is
 spent on the attempt and the other is not, and which is which follows from who the trigger belongs to.
 
-**A Bodyguard steps in when the blow would drop the ally**, which is the same measure of *serious*
-the reduction step uses. Among those who could, the first in **initiative order** takes it.
-
-**One reaction still means one.** The limit covers both steps: a Bodyguard who intercepts a hit has
-used its reaction for that trigger and can't also Brace against it. **Sidestep** and **Counter** sit
-outside this order entirely — they neither redirect nor reduce, they fire on the other trigger, and
-there is no damage yet for either to be measured against.
+**One reaction still means one.** A Bodyguard who intercepts a hit has used their reaction for that
+trigger and can't also Brace. **Sidestep** and **Counter** answer an enemy's arrival.
 
 **The arrival trigger has two answers and you still get one**, so it has an order of its own:
 **Sidestep, then Heckle, then Counter.** One reaction answers an arrival, so the order is the
@@ -721,7 +738,12 @@ two-hander while holding a sword *and* a shield means putting one of them away f
 its own Ready.
 
 Two things cost nothing: **the belt**, either way, and **drawing off your back**, because that Ready
-was already paid.
+was already paid. Drawing into Hands still needs room. Moving an item from Belt into Hands uses
+the Hands rule.
+
+**During combat you can choose a gear change in advance.** Your current equipment stays in use
+until you play the Ready that pays for the change. You can cancel the planned change before you play
+it. Between fights, equipping is free.
 
 This is why the second weapon you bring matters less than the hand you have free to take it in —
 and why what you sling before the fight is a real decision.
@@ -802,11 +824,29 @@ holds unchanged: the spell stays in its slot, used up, and a long rest is what p
 half is a price on top of that and not a replacement for it — a cast in a fight costs a card, a
 half and the preparation, and a cast in a corridor costs the preparation.
 
-**A reaction spell is excused, and it always was.** *Reaction spells* below says why in one line:
-it costs no half because it was never in your hand to play. It fires on a trigger, and a trigger is
-not a turn. That is the only exception, and it is tested by the **printed timing** rather than by
-whose turn it is — an ordinary spell cast on the enemy's turn would be the same free cast, one turn
-over.
+**A reaction spell is excused the half, and nothing else.**  **[RULED 2026-12-05]**
+
+It costs no **half**, because it was never in your hand to play: it fires on a trigger, and a
+trigger is not a turn. It still costs **the card and the preparation**, the same as any other cast.
+
+> **The excuse used to cover all three prices and the argument only reaches one.** *A trigger is not
+> a turn* is about the **half** — the two-halves turn is the thing a trigger sits outside. The card
+> and the point of stamina have nothing to do with whose turn it is, and a **card** reaction already
+> pays exactly that way: the card, not the half, because a reaction is the cheap way out of an
+> expensive card (section 3). So a reaction cast was the one effect in the game that arrived for
+> nothing, in a game whose rule is that an effect is a card you played.
+>
+> **Any card in your hand pays for it**, which is the Brace ruling one verb over: any card can
+> answer a hit, and **the card is the act while the spell is the quality of the answer**. A Brace
+> halves a trap's damage; a ward clears what it was prepared for. Both cost you the card.
+>
+> **A caster holding nothing has no wards**, which is the same rule from the other side: no card in
+> your hand is dead, and no card in your hand is also no answer. It is also what hands the player
+> back the one control an automatic reaction relies on — *turn the card sideways and it is never
+> offered* — which a free reaction spell never had.
+>
+> The timing is still tested by the **printed timing** rather than by whose turn it is: an ordinary
+> spell cast on the enemy's turn would be a free half, one turn over.
 
 **What the card half adds, and the one rule about it: a ✦ Cast half can make a spell better and
 never different.**
@@ -846,8 +886,8 @@ never different.**
 
 #### A ritual is the work of a night  **[RULED 2026-11-27]**
 
-**A ritual is not cast in a fight, and it is not cast off a card half either.** It is read out of
-your book, out of combat, and what it costs is **nights**.
+**Cast a spellbook ritual from your book during downtime.** Its printed time is measured in
+**nights**, and any other listed spell costs still apply.
 
 Seventeen spells are rituals and every one of them prints the word **ritual** where the rest print
 a strength. That is not a missing number: a strength is a **slot cost**, and a ritual never
@@ -870,9 +910,10 @@ book on the night and do the work.
   may cast (*Casting costs a half*, above) and a ritual is never on it.
 - **Never prepared.** Preparing is *putting a spell in your head for the day*, and a ritual is not
   in your head: it is on the page. The Prepare button refuses one and says why.
-- **Nights are the price, and a long rest is a night.** A long rest is *a night's sleep* (§8), so a
-  rest is what a ritual's nights are spent on: a one-night working is back by morning, and *The
-  Door Home* is three nights and is gone for three of them. The rest says how many are left.
+- **The GM accounts for the time in the story.** In Foundry, clicking the ritual in the spellbook
+  resolves its effect and starts recovery. Each long rest clears one of the printed nights from
+  the recovery counter. A one-night ritual is available after one long rest, and *The Door Home*
+  is available after three.
 
 **Nights run from one to three.** One for most of them: a pot that keeps, a door that opens, a
 grave that stays quiet. Two for the ones that take a real sitting &mdash; a chart of the coming
@@ -895,11 +936,8 @@ the greater names to the circle.
 > that are standing in for nothing*). The floor is 0 now, and the number that means something is
 > the nights. A ritual's price was always time; there was simply nowhere to write it down.
 
-> **A ritual that lifts an injury is a different thing with the same name**, and §8 has it: a
-> **Regrowth**, a **Quieting**, an **Unbinding**, a **Cleansing** and the three lesser ones are
-> **challenges** run off a **recipe**, not spells at all. A recipe is an item, anyone literate can
-> use one, and the GM can now start the challenge from the recipe itself rather than copying its
-> Progress and Pressure onto the board by hand.
+> **[Recipe Challenges](#recipe-challenges)** are how a party performs Regrowth, Quieting,
+> Unbinding, Cleansing, and the lesser workings. The GM can start one from the recipe item.
 
 > **[CLOSED 2026-11-27] A caster's deck was not dense enough in ✦ Cast, and now there is a deck
 > for it.** A fighter has a Strike in hand almost always — 9 of the Warrior's 16 cards print one,
@@ -985,9 +1023,10 @@ condition blocks nothing for them, which is a narrower thing than not having it.
 #### Reaction spells, and the one that counters  **[BUILT 2026-11-07]**
 
 A prepared spell may be a **reaction**. It costs no half, because it was never in your hand to play
-— it is in your head, and it fires on a trigger the way a card's ⚡ row does. A miracle already works
-this way, and it is a counter in everything but its name: *The Silent Hour* (The Grey, strength 2),
-*"Reaction, adjacent only: an enemy's action does not happen."*
+— it is in your head, and it fires on a trigger the way a card's ⚡ row does. It does cost **a card
+and the preparation**: see *A reaction spell is excused the half, and nothing else* above. A miracle
+already works this way, and it is a counter in everything but its name: *The Silent Hour* (The Grey,
+strength 2), *"Reaction, adjacent only: an enemy's action does not happen."*
 
 Which answers the question a Way of Mind player will ask first. **Can a spell be countered?** It
 already can: **Ward Magic** is a school of eight formulas built on exactly this trigger, four of
@@ -996,14 +1035,126 @@ survived before, *The Mirror* turns one back on its own caster, *The Standing Wa
 on the field including yours, and the title feature *The Standing Guard* grants an extra reaction
 each round usable only against a Cast.
 
-- **Never a drawn card.** Simulation settled this for dispels and the reasoning transfers whole: a
-  one-of-sixteen card is in hand 31% of turns and must coincide with its trigger, so it is played
-  **0.22 times a fight at best** ([../sim/](../sim/)). A counter that is usually not in your hand is
-  not a counter — and Ward Magic is the school that finding vindicated.
+- **Never a drawn card** — which is about **where a counter lives**, not about what it costs.
+  Simulation settled this for dispels and the reasoning transfers whole: a one-of-sixteen card is in
+  hand 31% of turns and must coincide with its trigger, so it is played **0.22 times a fight at
+  best** ([../sim/](../sim/)). A counter that is usually not in your hand is not a counter — and
+  Ward Magic is the school that finding vindicated. **[2026-12-05]** The counter still lives in the
+  book and is there every fight; what it spends is **any** card rather than one named card, so the
+  0.22 arithmetic never applies to it. *That* was the finding — one card in sixteen — and paying a
+  price out of a full hand is a different question from holding the one card that is the answer.
 - **The trigger is the third in the game and the only one it gets.** Section 3 holds to two because
   an automatic reaction has to be decidable without asking you, and this one is: every gate Ward
   Magic prints is knowable **before anything is drawn** — whether you have survived this Cast
   before, whether it is aimed at you, or no gate at all.
+- **Two that could both answer: the higher **priority** goes first.**  **[BUILT 2026-12-05]** Every
+  reaction spell carries a number, printed on its slate, and they are **unique** — so when *Unmake*
+  and *The Mirror* are both prepared and an enemy casts, which one answers is a rule rather than an
+  accident of which you learned first. **One card apiece**, so a caster fires as many wards as they
+  have cards to pay with.
+- **And the ordering rule is per trigger, because each trigger selects for something different.**
+  **[RE-SCORED 2026-12-06]** A Cast is ordered **narrower gate first**: *Unmake* wants a Cast you
+  have survived before and goes ahead of *The Mirror*, which wants only that it was aimed at you
+  and does more — so the conditional answer is spent and the general one is still there for the
+  next cast. A **mend** is not: it is only ever offered when an ally is about to be **dropped**,
+  because that is the one half of *does this stop a Wound or stop you being dropped* that the event
+  can be. At that moment the question is not which gate is narrower but **which spell answers the
+  thing that is happening**, and only one of the five does. So *Breath of the Spirit* leads, then
+  *Turn Aside* — the only other one whose printed text would keep the body up — then the three that
+  do something else, however well they do it.
+
+> **The five were scored the other way round for a day, and the mistake is worth keeping.** They
+> were ordered by narrowness, which is the Cast's rule applied where it does not belong: it put the
+> spell that fires least often at the top and the only answer to a dying ally at the bottom. A
+> general rule copied from the trigger next door is the easiest wrong thing to write, and the
+> symptom was invisible until each spell ran its **own** effect instead of adding a number to
+> Health.
+- **A ward can be held back**, which is the control a card reaction has always had. Turning a card
+  sideways means *never offer this*; a prepared spell had nothing of the kind, and un-preparing one
+  costs a long rest to undo. **Held back** is the sideways card for a thing that is not a card:
+  free, reversible at any time, and shown on the slate so a ward that will not answer cannot be
+  mistaken for one that will.
+
+#### A failed saving throw can be answered  **[BUILT 2026-12-06]**
+
+A **saving throw** is the one roll nobody chooses to make: something is landing on you and the only
+question is whether it sticks. Until today a failed one could be answered against a **trap**, where
+what you failed is damage, and against nothing else — so a character could be Halted for a whole
+turn holding five cards and spend none of them.
+
+- **Any card braces it, and a Fail becomes a Partial.** The same conversion a braced trap already
+  gets, and the same sentence the Brace has always been for: *no card in your hand is dead*. Half
+  the duration, or the lesser condition if one is printed.
+- **A prepared ward stops it outright**, which is the difference between the generic answer and the
+  specific one. **Ward Magic** has two: *The Cold Word* (strength 1) answers **Burning** and nothing
+  else, and *It Does Not Take* (strength 3) answers whatever came. A ward that names a condition is
+  cheap because it is useless nine times in ten; one that names none is dear for the same reason in
+  reverse.
+- **The ward is spent like every other reaction** — a card out of your hand, its point of stamina,
+  and the preparation drained until a long rest.
+
+> **What makes a condition worth a card is the same two events as a blow.**  **[RULED 2026-12-06]**
+>
+> Reactions resolve by themselves, so there has to be a policy, and the one the game already has is
+> *does this stop a Wound or stop you being dropped*. A condition is neither of those on its face,
+> so it is measured into them:
+>
+> - **A turn.** A condition that takes your turn is worth answering, and one that takes a half is
+>   worth answering when it takes two of them. *Halted* is a turn by itself; *Dazed (4)* is two
+>   halves and a Brace gives one back. **Anything less is a scratch** — the same thing the damage
+>   half says about two points.
+> - **A Wound's worth.** A condition that ticks is a Wound paid in instalments: *Burning 3* for two
+>   rounds is six, and six is past the line. *Burning 1* for two rounds is two, and nobody should
+>   spend a card on it.
+>
+> Both are read off what the condition already declares, so a new condition is priced by being
+> written rather than by anything being added here. And both measure **the difference the reaction
+> makes**, not the condition — which is what stops a card being spent to turn Dazed (2) into
+> Dazed (1).
+- **And the price is measured: it is real, and it is small.**  **[MEASURED 2026-12-06]** One of
+  the nine reaction spells can be simulated — *The Close Work*, the `deflect`, because the other
+  eight need a party or an enemy caster that the simulator has neither of
+  ([../sim/analysis-2026-12-06.md](../sim/analysis-2026-12-06.md)). Against five goblin spears the
+  formula is worth **+21 points of win rate** and the whole price is **2.3** of them — a tenth of
+  what the strongest of the nine buys. A second card costs another 1.2, so the dial measures
+  something rather than nothing.
+- **And the price is the card, which is one thing and not two.**  **[RULED 2026-12-06]** The spell
+  charges **no stamina**. A card played costs a point of stamina, one per card, and a reaction is a
+  card played — so the stamina is the card's, the same point a Block or a Brace costs, and the only
+  thing the spell itself spends is **the preparation**. Separating the two in the simulator is an
+  isolate and not a pair of rules, and what it shows is worth knowing: of the 2.3 points that card
+  costs you, **1.7 is its stamina and 0.7 is the card**. The stamina is dearer because it is the
+  resource every *other* reaction already spends — a Block, a Parry and a Brace each cost one, so
+  the point is paid again every time a later blow finds you one short.
+
+> **[MEASURED 2026-12-06] The gate, not the price, is what makes a reaction spell worth
+> preparing — and it is a far bigger lever.**
+>
+> The same ward at the same price is worth **+1.3 points against three goblin spears and +19
+> against five**. Against three it fires **once every seven fights**, because a spear against
+> Leather is two points and a reaction is offered when a blow would **Wound or drop** you. The
+> published encounter is the one field where a reaction spell does almost nothing, which is worth
+> knowing before reading a ward's price and concluding it is not worth a slot.
+>
+> This is true of every reaction in the game and not only of a prepared one: *does this stop a
+> Wound or stop you being dropped* is the whole doctrine (section 3), and against small enemies it
+> is a door that rarely opens. It is also the right way round — a reaction that answered every
+> scratch would spend your hand on nothing — but the consequence is that a reaction's worth is a
+> property of **who you are fighting** rather than of the reaction.
+> **[RULED 2026-12-05] A Cast has no threshold, and the formula's own gate is the policy.**
+>
+> Every other reaction is decided by one question — *does this stop a Wound or stop you being
+> dropped* — which is two events the rules name and a number the engine can read **after** the fate
+> draw. A Cast offers neither: nothing has been drawn, and what the spell is about to do is not a
+> number yet. There is no honest global threshold to write, and a tuned one is the thing that rule
+> exists to avoid.
+>
+> So **the printed gate is the whole gate** — a Cast you have survived before, a Cast aimed at you,
+> or none — and when two wards could both answer, **priority** decides which (above). The same is
+> true of a **failed check**: what a stumble cost is the table's business and not a number, so a
+> pact answers the first one it can and *once per pact per fight* is the price. Both are the content
+> deciding where the engine cannot, which is the right way round.
+
 - **The gate is per formula, not one global threshold.** Every other reaction resolves *after* the
   fate draw, which is what makes *stops a Wound or stops you being dropped* a number at all. A
   counter must fire **before** the draw or it is not countering, it is reducing — so it cannot use
@@ -1245,7 +1396,8 @@ This is the same principle the fate deck already uses for advantage — two sour
 give one — applied to numbers. Bonuses have to come from **different kinds** of help: muscle and a
 tool, not two kinds of muscle.
 
-Fate is drawn for **damage and healing**. Movement, Ready and Defend never draw fate.
+Fate is drawn for **damaging and healing actions**. Reactions use flat values (section 3).
+Movement, Ready and Defend never draw fate.
 
 **One draw per action, not per target.** An action that hits several creatures — any Area — draws fate **once** and applies the same result to everyone it hits. A Critical doubles the damage to all of them; a Miss means the whole attack does nothing.
 
@@ -1462,7 +1614,37 @@ that has seen *Misfire* knows it is out of the deck for a while.
 - **The reshuffle on Miss and Critical is load-bearing.** It means the order of a fate deck is never
   reliable for long, which is what keeps anything that *looks at or rearranges* a fate deck — a
   divination, a feature, a blessing — from banking two good draws. You can aim one.
-- Later idea: some features or level-ups replace weak fate cards with better ones.
+- **A feature can soften one weak card, and one does.** *No Worse Than That* makes your **−2**
+  read as **±0**. It is granted by **Card Sense** on Way of Shade, the node that opens the
+  **Gambler** — the one title whose resource is the fate deck itself. This is the whole of per-character luck so far — twenty identical cards was the
+  last thing on a character sheet that could not vary — and it is the **−2** rather than the Miss
+  on purpose.
+
+> **[BUILT 2026-12-05] Why the −2 and not the Miss**, measured before it was written
+> ([../sim/analysis-2026-12-05.md](../sim/analysis-2026-12-05.md)).
+>
+> | swapped for a plain card | 3 spears | 4 spears | 5 spears | 4 mixed |
+> |---|---|---|---|---|
+> | **the −2** | +0.3 | +2.8 | +4.5 | +3.1 |
+> | the Miss | +0.8 | +5.1 | +8.7 | +3.7 |
+>
+> The −2 is a point of stamina almost row for row, which is **rung 2**; the Miss is hand-size money
+> at rung 3. But the reason only one of them is printed is the paragraph above this one.
+>
+> **A third of what the Miss costs you is the reshuffle, not the card.** A cycle ends when the Miss
+> or the Critical is drawn, so the Miss lands **7.16%** of the time where the −2 — an equally weak
+> card, and not a swing card — lands **4.76%**. Take the Miss out and the deck reshuffles 9.5 times
+> per 100 draws instead of 14.3, which also hands over **a third more Criticals**. One swap, three
+> rules moved.
+>
+> **So the readout above survives.** *Exactly one Miss and one Critical sit in the deck between
+> reshuffles* is still true of a softened deck: the −2 stays physically in the deck and is neither
+> of them. A swapped **Miss** would make `2/k` false, and that is the sentence it would cost.
+>
+> **And the card is not replaced — it is read differently.** The −2 is still in your deck and still
+> reshuffles nothing; what the feature changes is what it means when it turns up, which is why a
+> **prune** gives it its teeth back. A fate card softened this way prints a line saying so, because
+> it is the one case where the number does not follow from the card on the table.
 
 ### Advantage and disadvantage
 
@@ -1579,6 +1761,11 @@ because nothing else has a reading between a candle and a dragon, and *Dazed 3* 
 - **A Partial shortens a burn; it does not cool one.** Only the duration halves.
 - **A second application takes the max of each number** — the longer duration and the fiercer
   intensity, independently. A candle thrown after a dragon leaves the dragon's fire burning.
+
+Cards, ground and auras use the same cancellation and refresh rules. Burning cancels Wet or
+Frozen, and Wet or Frozen cancels Burning. The incoming condition is spent removing its opposites.
+When the same condition is reapplied, its clock restarts from the latest application and any
+supplied bonus replaces the old one.
 
 > **Poisoned is the one whose scale starts at 0.** *Poisoned 0* is Dazed and nothing else — a sickness
 > that slows your hands without killing you — and every rung above it adds that many damage a turn on
@@ -1717,10 +1904,10 @@ lesser version of it, and its text says *until your next turn*.
 | **Heckled** | You draw fate with **disadvantage**. The only condition that touches the fate deck rather than the body or the board, and nobody but a Bard applies it. |
 | **Invisible** | Enemies can't target you. Ends early if you Strike or Cast at an enemy. |
 | **Burning** | **Burning N:** take N damage at the start of your turn. It meets neither armor nor Block. **Fire cancels water in either state:** neither Burning nor **Wet**, and neither Burning nor **Frozen**, lands on a target already carrying the other — whichever arrives second ends the first without itself landing. A wet target steams; a frozen one thaws. |
-| **Frozen** | **Frozen N:** all Move values are **reduced by N**, to a minimum of 0. You still play both halves and keep your reactions. Cancels with Burning. |
+| **Frozen** | **Frozen N:** all Move values are **reduced by N**, to a minimum of 0. You still play both halves and keep your reactions. Cancels with Burning. Frost and Frost-dipped Bolt double their printed intensity against a Frozen target. Gust doubles its printed push. Shatter adds +2 damage and ends Frozen on a hit. |
 | **Poisoned** | **Poisoned N:** you are **Dazed** — no secondary — **and** take N damage at the start of your turn, past armor and Block. **N may be 0**, which is the sickness with nothing behind it. Water does nothing for it. |
 | **Prone** | Melee Strikes against you have advantage. Standing up costs Move 1. |
-| **Unconscious** | At 0 Health. No turns, no reactions, Prone. Dying until treated (section 8). |
+| **Unconscious** | At 0 Health. You cannot act or react and are Prone. Characters keep their initiative place for dying draws (section 8). |
 | **Grappled** | Blocks 👣 Move (see section 10). |
 | **Silenced** | Blocks ✦ Cast — you cannot speak, and casting needs speech (section 4). |
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the disarmed item. You cannot simply draw another: Ready is the verb it takes away. |
@@ -2167,9 +2354,9 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > that replaces itself costs almost nothing at all — dilution cannot bite until the draw pile
 > empties, which is why a Wound measures at −0.7 against the published encounters and actually
 > *helps* a hero who is being hit hard enough. The skill discard comes back only on a **rest**
-> (skill-rules §1), so one **Doubt** is paid for across a session and costs more than two Fear
-> ever will. Measured: one Doubt turns **11.6 points more of every call into an improvise**, where
-> two Fear cost 2.5 points of a combat win rate.
+> (skill-rules §1), so one **Doubt** can affect multiple scenes. Shuffling one Doubt into the
+> base deck increases the chance a fresh hand has no card for the called approach by **2.9
+> percentage points**. In a hand that contains the Doubt, the increase is **11.6 points**.
 >
 > After the deck, the replacement. Anything meant to be felt inside one fight has to take the slot
 > with it like Taint, or refuse to leave, or cost a Spend to be rid of. And a kind whose price is
@@ -2187,9 +2374,11 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 └───────────────────────┘
 ```
 
-- **You gain 1 Wound** when:
-  - you take **5 or more damage from a single hit** (after armor), or
-  - you drop to **0 Health** (you fall Unconscious, see below).
+- **You gain 1 Wound** when a single hit takes **5 or more Health** or drops you to **0 Health**.
+  Count the Health you actually lose after armor, Block, reactions and any Health floor. This
+  includes hits from Counter and Overwatch. A hit that meets both criteria gives one Wound.
+- **Condition ticks, ground damage, traps and Taint** give a Wound only if they drop you to
+  **0 Health**.
 - The Wound goes into your action **discard pile**. It comes back when you Catch Breath or after the combat.
 - **When drawn:** it takes up a slot in your hand. It can't be played, not even for Brace. At the end of your turn, discard it.
 - **Wounds stay** between fights. Removing one:
@@ -2231,12 +2420,9 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > It surfaced from a long way off — a career balance pass asking why **Executioner** measured as
 > paid in neither the combat nor the out-of-fight ledger.
 >
-> **The two events are wired, at the three places a character can lose Health.** A hit of five or
-> more past armour, and dropping to nought: from a blow, from a condition tick (*burning to death is
-> still dropping*), and from a fast dose of Taint. A tick cannot fire the first event and should not
-> — a tick is not a hit, it meets neither armour nor Block, and its bands are tight because of that.
-> And a single blow that both deals five and drops you gives **one** Wound, because the rule above
-> says *you gain 1 Wound when* and then lists two triggers.
+> Both rules measure Health loss. For example, a hit can still cause a Wound if Steadfast holds you
+> at 1 Health, provided the hit took at least 5 Health. Burning can also drop you to 0 and give you
+> a Wound and an injury draw.
 >
 > ### An NPC cannot be wounded, and the reason is in the rules  *(reversed 2026-12-01 — see below)*
 >
@@ -2405,8 +2591,8 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   it straight into your **hand**, where it resolves at once for 1 past armor and a hand one card
   short. A curse that strikes you down in the temple and a rot that takes a month are the same card
   in a different pile.
-- Taint goes into your discard pile, just like Wounds.
-- **When drawn:** resolve it at once: take 1 damage (ignores armor) and discard it. You don't draw a replacement, so your hand is one card short.
+- **When drawn**, take 1 damage immediately, ignoring armor. Put body Taint in your **action
+  discard** and mind Taint in your **skill discard**. Draw no replacement.
 - **Taint survives rests.** Only these remove it:
   - a **cure**: priest magic, a rare potion or a special item;
   - **Cleansing**: a downtime challenge (Lore, Progress 4) with a healer or a temple.
@@ -2446,6 +2632,35 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 - **Fear does not last**, and it is the only intruder with no removal line. It is spent the moment
   it is drawn, and any still sitting in your deck when the fight ends go with it — a fright nobody
   is owed any more. Nothing cures it because nothing has to.
+- **A feature can take one card off the dose.** *Seen Worse* makes you take **one less Fear**: a
+  dose of 1 is refused outright and a dose of 2 lands as 1. It is granted by **The Watch** on Way
+  of Strength, the node that opens the **Guardian** — and a figure whose claim is that they hold a
+  doorway is the one a fright costs most, since Fear is a square you give up. It is the only thing in the game that
+  refuses an intruder, and it works wherever one is dealt — a creature card, a trap's rider, a GM's
+  button — because all three go through the same count.
+
+> **[BUILT 2026-12-05] Morale is cards here, so a feature answers it in cards.**
+>
+> There is no Morale approach and there should not be one. Being frightened in this game means **a
+> card in your deck**, and the five intruders that are dealt by an amount — Fear, Doubt, Rage,
+> Compulsion, Confusion — are the whole of what being shaken costs you. So *being hard to frighten*
+> is **taking fewer of them**, which is a thing the engine can do exactly, because the engine is
+> what puts them there.
+>
+> **One card per feature, and scarcity is the price**, the way it is for stamina. What a second one
+> would be worth has not been measured, and Fear is the only one of the five that has: a dose of 2
+> is nearly free in a scrum and savage when the hero has to close
+> ([../sim/analysis-2026-11-01.md](../sim/analysis-2026-11-01.md) and the `AA`–`AD` scenarios),
+> which is the same shape a wasted swing has and for the same reason — lost tempo compounds.
+>
+> **[OPEN] Fear has no saving throw, and Presence's passive is already printed as *not being
+> cowed*** (skill-rules §2). That is the other way to answer morale and the better-looking one, and
+> it is not built: a save would change a number four published scenarios measure, so it wants
+> measuring before it wants writing. A feature is opt-in content; a save is a rule for everybody.
+>
+> **And *Steady* still refuses a condition in prose.** *You don't become Dazed* has no reader
+> anywhere in the engine — a different family from this one, since a condition is not dealt as a
+> card, and the same shape of job. Still open.
 
 > **Why it is the one intruder that costs no cards.** It is the first kind of harm in the game
 > whose price depends on the shape of the fight rather than on its size. Dilution is a tax on
@@ -2516,26 +2731,21 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   the GM says so — the thing you could not unsee is explained, the accusation is answered. That is
   Bound Taint's shape rather than a cure's: what lifts it is named by what caused it.
 
-> **[MEASURED 2026-11-08] One Doubt is the most expensive card in this section, and not for the
-> reason it looks like.**
+> **[MEASURED 2026-11-08] Doubt makes it harder to answer a called approach.**
 >
 > A check is one card out of a hand of four (skill-rules §2), so this is arithmetic rather than a
 > simulation: every hand the fifteen-card starter deck can produce, enumerated, against each of the
 > six approaches. `sim/skill_hand.py`.
 >
-> | | reach | with 1 Doubt | with 2 | shutout | with 1 | with 2 |
+> | What the hand was drawn from | reach, 0 Doubt | 1 | 2 | shutout, 0 Doubt | 1 | 2 |
 > |---|---|---|---|---|---|---|
-> | mean of the six approaches | 0.895 | 0.730 | 0.530 | **33.5%** | **45.1%** | **59.7%** |
+> | Doubt shuffled into the deck | 0.895 | 0.854 | 0.816 | **33.5%** | **36.4%** | **39.1%** |
+> | Doubt already in the hand | 0.895 | 0.730 | 0.530 | **33.5%** | **45.1%** | **59.7%** |
 >
-> **The reach barely moves and it does not matter.** Losing 0.165 of a point of card value is 2.2
-> points of success chance in this project's unit, which is less than a tool. The cost is the
-> **shutout**: the share of calls where you hold no card of that approach at all and must
-> improvise — value 0 *with disadvantage*, which is not a smaller number but a different and much
-> worse kind of turn. One Doubt moves that from 33.5% to **45.1%**, and two take it past half.
->
-> So the ranking across the whole section is: one Doubt costs more than two Fear (2.5 points of a
-> combat win rate) and more than a Wound (−0.7), because the skill discard returns on a rest and
-> the action deck returns every Catch Breath. **The deck was the dial all along.**
+> Reach averages the best card value across all hands, counting an unavailable approach as zero.
+> A **shutout** means the hand has no card for the called approach. The fatigue rule allows
+> improvising once the skill hand and draw deck are both empty. The change in check success
+> depends on the difficulty and the fate draw.
 >
 > **And the baseline is a finding of its own.** A Warrior already holds nothing for the called
 > approach **33.5%** of the time, and 52.4% of the time when the call is Presence. That is not a
@@ -2827,29 +3037,25 @@ the Way graphs is which nodes offer what, not the rule.
 
 ### Unconscious and death
 
-- Health **never goes below 0**. Damage beyond that is lost.
-- At **0 Health** you are **Unconscious**: you fall Prone, take no turns, and can't play reactions. You also gain 1 Wound.
-- **You come out of the initiative order while you are down, and healing puts you back into it
-  at the place you drew.**  **[RULED 2026-11-22]** *Takes no turns* was a line somebody at the
-  table had to remember every round, and a figure that cannot act does not belong in a list of
-  who acts next. But the place is still yours: the order is drawn once and holds for the whole
-  fight (§3), so you did not leave the fight, you stopped being able to act in it. **No second
-  draw** — a second draw would be a second order. On the map the figure wears a **skull** for as
-  long as they are down.
-- You are **dying**. You die if either of these happens:
-  1. you take **any further damage** while at 0 Health, or
-  2. you are **not treated** before the end of your next turn.
-- **Treatment** (any one of these):
-  - any **healing**: Health goes above 0 and you wake up;
-  - **Stabilize**: an adjacent ally plays any card for its **primary** to stabilize you instead of using its effect. You stay at 0 Health and Unconscious, but you're no longer dying. After the combat you wake up with 1 Health;
-  - a potion poured into your mouth by an adjacent ally (a **Use** action).
-- A stabilized character who takes damage again is dying again.
-- **NPCs** die at 0 Health unless the GM decides otherwise (e.g. to take a prisoner).
+- Health **never goes below 0**. A condition such as **Steadfast** can set a higher floor.
+- Dropping from positive Health to **0 Health** makes you **Unconscious** and gives you one Wound.
+  While Unconscious, you are Prone and cannot act or play reactions.
+- A **dying character** keeps their place in initiative. At the start of their turn, draw **one
+  Fate card**. **Miss** means death. **Critical** restores **1 Health** and the character can
+  take the turn. All other faces leave them Unconscious and they pass. Outside combat, the GM
+  gives the party one round to act before each draw while the character remains dying.
+- **Stabilize** an adjacent dying ally by discarding an action card and spending **1 Stamina**
+  and your **primary**. They remain Unconscious at 0 Health and stop making dying draws. A
+  stabilized character wakes with **1 Health** when combat ends, or once the immediate danger
+  has passed outside combat. Healing can wake them sooner.
+- Further damage kills a dying character. Damage to a stabilized character makes them dying
+  again. One instance of damage can only do one of those things.
+- **NPCs** die at 0 Health unless the GM decides otherwise, such as when they are taken prisoner.
 
 #### The injury draw  **[BUILT 2026-11-08]**
 
-**When you fall Unconscious, draw a fate card.** This is the only moment in the game that can
-change a character permanently.
+**When you drop from positive Health to 0, draw a fate card for injury.** This is the only moment
+in the game that can change a character permanently.
 
 | The card | What it leaves |
 |---|---|
@@ -2969,12 +3175,16 @@ still lifts **one**, so three maimings is three rituals.
 > one thing that does.* Keeping it is what stops four rituals becoming a laundry service. The four
 > that lift are a service; this one is a story, and it is the GM's.
 
-##### A ritual is a challenge, not a cast
+##### Recipe Challenges
 
 Lifting an injury is a **downtime challenge** (skill-rules.md §3, §6) with a Progress track and a
 Pressure track. It is not a check, and the world document is what decided that: **Ritual Magic's**
 price is *"Time, and a recipe that can go wrong"* (specializations.md), which is those two tracks in
 the words it took to say it. Pressure filling is the recipe going wrong.
+
+In Foundry the GM opens the recipe and selects **Begin the ritual**. The Table Board gets the
+recipe's tracks and first check. Draw any twists for the Challenge from the ritual deck. When
+Progress fills, the board records the win and the GM applies the recipe's result to the subject.
 
 **The gate is the recipe, not the caster** &mdash; *"anyone literate can do it."* A party cannot be
 locked out of mending a character because nobody levelled the right way, and what the GM hands out
@@ -3105,8 +3315,7 @@ instead is the recipe, which is a thing you find.
 >
 > **Hollow Eyes has a number from the other instrument.** Two Doubt take the **shutout** rate
 > &mdash; the share of an approach's calls with no card that can answer them &mdash; from 33.5% to
-> **59.7%** (skill-rules.md §1). A fight simulator cannot see the skill deck at all, which is why
-> that instrument exists.
+> **39.1%** when shuffled into the base deck, or **59.7%** once both are in hand (skill-rules.md §1).
 >
 > **Four have no number, each for a stated reason.** *The Eager Hand* strikes your allies and the
 > simulator models **one hero**, so it would resolve as a free extra Strike and measure as a
@@ -3782,6 +3991,24 @@ shielding your target, not a flat plus.
 > character for the same thing, which only adds power to the axis that already has the most. It is what the **ground** resource a specialization pays in
 actually buys ([leveling.md](leveling.md) §5a.1).
 
+### Falling and environmental damage
+
+A fall deals **2 Health per 10 feet (3 metres)** actually fallen. Count full increments. A short
+drop onto a safe surface needs no damage draw. If the landing is itself dangerous, the GM can
+call it a separate hazard. A shove over an exposed edge can cause a fall, and a handhold or
+secured rope can stop one.
+
+For a fall, drowning, smoke or exposure, draw **one Fate card** from the affected figure's
+deck when they take the damage. **Add the printed number** to the base damage and stop at 0.
+Miss, Critical and Wild leave the base damage as printed. Their usual deck effects still apply.
+Environmental damage ignores armor and Block. A fall that deals damage leaves the figure Prone.
+Use the ordinary Wound and injury rules if the damage drops a figure to 0.
+
+For ongoing danger, tell the players the base damage, when it applies and what ends their
+exposure. A submerged passage might deal 2 Health each turn after a chance to reach air. Choking
+smoke might deal 1 Health each turn inside it. Severe cold might deal 2 Health for an exposed
+leg of travel. Adjust the base to the danger at hand and draw separately for each exposure.
+
 ### Forced movement
 
 A push, a pull or a throw moves a figure a stated number of squares in a straight line. The **mover**
@@ -3807,10 +4034,9 @@ was.
 > **`immovable` is the one thing that refuses it**, and that completes the Ironclad's *Immovable*:
 > *forced movement never moves you, and difficult ground costs you nothing* now holds both halves.
 >
-> **What is a card's and what is a person's** stays where it was. *Shield Bash* is **push 2 and
-> step into the square it left**, a straight line with exactly one reading, so it carries
-> `shove: 2`. *Undertow* moves everything in its area **1 square you choose**, which is a judgement
-> about the map, so it stays prose — and its own description already said so.
+> *Shield Bash* draws Fate for a Strike without damage. On contact it **pushes 2**. The striker
+> can use a separate Move to step into the vacated square. *Undertow* moves everything in its area
+> **1 square you choose**, so the caster chooses each direction.
 >
 > **[BUILT 2026-11-16] *It can set off a Sidestep* works, and proving it fixed the arrival hook
 > for everything else.** A shove updates the token, so the arrival machinery runs on it exactly as

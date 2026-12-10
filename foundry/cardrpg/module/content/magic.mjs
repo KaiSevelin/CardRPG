@@ -204,13 +204,7 @@ export const RITUALS = [
 /* -------------------------------------------- */
 
 /**
- * Four Elemental formulas, and they are here for one reason: they are the combo mechanic running.
- * Rain sets the opening, and the other three read it in the three different ways a `when` clause is
- * allowed to (data/cards.mjs) -- more damage, a harder save, and nothing at all.
- *
- * Together they cost 6 spell slots, which is three times what a first Way of Mind node grants
- * (core-rules 4). That is the honest price of a combo and the reason slot progression is a reward
- * worth having: the pair is what the extra slots are FOR.
+ * The Elemental formulas share their setups with ammunition, consumables, and allies.
  */
 export const FORMULAS = [
   {
@@ -222,6 +216,16 @@ export const FORMULAS = [
       range: 4, area: 3, areaKind: "blast",
       condition: "wet", duration: 1,
       text: "no damage"
+    }
+  },
+  {
+    name: "Steam Veil", strength: 1, kind: "formula", source: "Elemental Magic", element: "water",
+    description: "<p>Choose one figure within 3 squares. Apply Wet for one round. If it cancels "
+      + "Burning, the target's square provides cover to anyone standing there until the start "
+      + "of your next turn.</p>",
+    effect: {
+      range: 3, condition: "wet", duration: 1,
+      ground: { shape: "underfoot", effects: ["cover"], onCancel: "burning" }
     }
   },
   {
@@ -241,40 +245,36 @@ export const FORMULAS = [
   },
   {
     name: "Frost", strength: 1, kind: "formula", source: "Elemental Magic", element: "frost",
-    description: "<p>One target, one round, no damage. Against a Wet target the water is already "
-      + "there to freeze, so the save goes from Normal to Heroic and nothing else changes.</p>",
+    description: "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is "
+      + "already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
     effect: {
       range: 3,
-      condition: "slowed", duration: 1, resist: "agility", dc: 5,
-      /* **Wet, which is exactly what ice that did not hold is.** The card's own combo clause reads
-       * Wet, so a Frost that half-landed sets up the next Frost -- or the Lightning beside it in
-       * the same school, which reads Wet for +2 and a Heroic save. The one pick in this pass whose
-       * payoff is in the caster's own hand. */
+      condition: "frozen", intensity: 1, duration: 1, resist: "agility", dc: 5,
       lesser: "wet",
-      when: { needs: "wet", dc: 9 }
+      when: { needs: "wet", dc: 9 },
+      doubleWhen: "frozen"
     }
   },
   {
+    name: "Gust", strength: 1, kind: "formula", source: "Elemental Magic", element: "storm",
+    description: "<p>On a hit, push the target one square. A Frozen target slides two squares. "
+      + "The cast deals no damage.</p>",
+    effect: { verb: "cast", range: 3, noDamage: true, shove: 1, doubleWhen: "frozen" }
+  },
+  {
     name: "Scorch", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
-    description: "<p>Carries no combo clause at all, and is still the proof that an opening is not "
-      + "always worth having: water and fire cancel, so a Wet target takes the Cast and sheds the "
-      + "Burning. The interaction is on Burning, where the rules put it.</p>",
-    /*
-     * **[FIXED 2026-11-27] `intensity: 1` was missing, so Scorch burned for nothing.**
-     *
-     * Burning is a `valued` condition: `intensity` is how fiercely it burns and `duration` is how
-     * long. This step carried the duration and not the value, so the engine applied **Burning (0)**
-     * and the formula dealt **no damage at all** -- an Elemental Magic attack spell that did
-     * nothing but set a timer.
-     *
-     * Three documents disagreed with it and none of them was read: way-cards 3.4 prints *Burning
-     * (1)*, the handbook's formula table prints *Burning 1 (1)*, and conditions.md 6 lists Scorch
-     * under Burning at **1**. The validator had a check for the opposite mistake -- an intensity on
-     * a condition that has no value -- whose own comment says it exists to stop *a THIRD arriving
-     * quietly*, and the mirror of it did not exist. It does now, and it sweeps `FORMULAS` too,
-     * which the first version did not look at at all.
-     */
-    effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1 }
+    description: "<p>Apply Burning 1 for one round, or Burning 2 if the target is "
+      + "already Burning. Wet and Frozen cancel the new Burning.</p>",
+    effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1, doubleWhen: "burning" }
+  },
+  {
+    name: "Smoke in the Lungs", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
+    description: "<p>Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. "
+      + "On a failure, it is Dazed for one round and loses its secondary.</p>",
+    effect: {
+      range: 3, condition: "dazed", duration: 1, resist: "might", dc: 5,
+      when: { needs: "burning", dc: 7 }
+    }
   }
 ];
 
@@ -287,11 +287,8 @@ export const FORMULAS = [
  * difficulty table. A mixed group is a tier harder than a uniform one of the same size.
  */
 /**
- * The one Shadow Magic formula the documents specify, here because `wilds` would otherwise be a
- * field with nothing in it. Its teleport is a sentence: **movement is manual everywhere in this
- * engine** (core-rules 12), so a step across the room is adjudicated exactly as a Move 3 is.
- *
- * What is NOT a sentence is the price, and that is the point of carrying it.
+ * Shadow Magic puts a Wild in the caster's Fate deck for each cast.
+ * Step Through leaves the choice of a shadowed square to the table.
  */
 export const SHADOW_FORMULAS = [
   {
@@ -302,5 +299,14 @@ export const SHADOW_FORMULAS = [
       + "dark leaves something of the dark in you: a <strong>Wild</strong> card joins your fate "
       + "deck, and it does not leave until you have slept.</p>",
     effect: { text: "teleport to any shadowed square you can see" }
+  },
+  {
+    name: "Trade Places", strength: 2, kind: "formula", source: "Shadow Magic", wilds: 1,
+    needs: ["a Wild that leaves the fate deck when you sleep"],
+    description: "<p>Choose one visible figure within 4 squares on your level. Swap positions "
+      + "with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while "
+      + "Marked. Both figures must fit and either figure's Immovable prevents the swap. Each "
+      + "arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.</p>",
+    effect: { verb: "swapPlaces", range: 4, resist: "might", dc: 5, when: { needs: "marked", dc: 7 } }
   }
 ];

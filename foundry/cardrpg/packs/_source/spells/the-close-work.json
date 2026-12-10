@@ -13,6 +13,7 @@
     "strength": 2,
     "source": "The Grey",
     "reaction": "deflect",
+    "reactionPriority": 80,
     "description": "<p>You move his arm. The man behind him takes it, and neither of them understands what happened.</p>",
     "effect": {
       "timing": "reaction",

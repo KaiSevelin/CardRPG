@@ -13,6 +13,7 @@
     "strength": 2,
     "source": "Spiritualism",
     "reaction": "bargain",
+    "reactionPriority": 70,
     "description": "<p>It was going to fail. Something intervened, once, because it owes you.</p>",
     "effect": {
       "timing": "reaction",

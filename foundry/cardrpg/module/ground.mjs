@@ -24,6 +24,8 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { carriedLightReaches } from "./lights.mjs";
+import { renewConditions } from "./conditions.mjs";
 
 /** Where our half of a Region lives. Everything else about it is Foundry's. */
 export const FLAG = "ground";
@@ -53,7 +55,7 @@ export function zonesOn(scene) {
  * honest about the rest: a shape we did not make and cannot measure is reported as not containing
  * anything rather than as containing everything.
  */
-function inside(region, point) {
+export function regionContainsPoint(region, point) {
   const live = region.object;
   if (live && typeof live.testPoint === "function") return live.testPoint(point);
   return (region.shapes ?? []).some(s => s.type === "rectangle"
@@ -70,16 +72,20 @@ function inside(region, point) {
  * standing in a fire, and a rule that added them would make two cards worth more than the sum of
  * what either says.
  */
-export function groundAt(scene, point) {
+export function groundAt(scene, point, level = globalThis.canvas?.level?.id) {
   const answer = { effects: new Set(), damage: 0, zones: [] };
   if (!scene || !point) return answer;
   for (const { region, ground } of zonesOn(scene)) {
-    if (!inside(region, point)) continue;
+    if (!regionContainsPoint(region, point)) continue;
     answer.zones.push({ region, ground });
     for (const key of ground.effects ?? []) {
       if (key in CARDRPG.groundEffects) answer.effects.add(key);
     }
     answer.damage = Math.max(answer.damage, ground.damage ?? 0);
+  }
+  if (answer.effects.has("shadowed") && carriedLightReaches(scene, point, level)
+      && !answer.zones.some(({ ground }) => ground.fromCard && ground.effects?.includes("shadowed"))) {
+    answer.effects.delete("shadowed");
   }
   /* Answered before it is returned, so a module can add a property, take one away, or declare a
    * square it owns without patching every reader. */
@@ -121,7 +127,7 @@ export function groundFor(actor, which = null) {
   const here = groundAt(doc.parent ?? canvas?.scene, {
     x: doc.x + (size * (doc.width ?? 1)) / 2,
     y: doc.y + (size * (doc.height ?? 1)) / 2
-  });
+  }, doc.level);
   const blind = new Set(actor?.system?.ignoresGround ?? []);
   const ignored = new Set([...here.effects].filter(key => blind.has(key)));
   for (const key of ignored) here.effects.delete(key);
@@ -236,7 +242,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
    * else in this file.
    */
   lasts = 0,
-  intensity = null, origin = null, radius = 1, facing = "", until = null, by = "", name = "",
+  intensity = null, origin = null, radius = 1, facing = "", until = null, nextTurn = null, by = "", name = "",
   /* **Whether a trap here springs once.** See the step schema: *Set* says *the first* enemy and
    * *Spoil the Ground* says it *stays* one, and this is that difference. */
   once = true } = {}) {
@@ -249,7 +255,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
     color: CARDRPG.groundColor ?? "#5a7d9a",
     flags: { cardrpg: { [FLAG]: {
       effects: [...(effects ?? [])], damage, condition, catches, burst, lasts, intensity,
-      until, by, once: !!once,
+      until, ...(nextTurn ? { nextTurn } : {}), by, once: !!once,
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
        *
@@ -287,8 +293,9 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
  * person has to draw -- in which case the caller's chat line says so, which is what the tray has
  * always done.
  */
-export async function layStepGround(actor, step, { by = "", facing = "" } = {}) {
-  const token = actor?.getActiveTokens?.()[0] ?? null;
+export async function layStepGround(actor, step, { by = "", facing = "", at = actor } = {}) {
+  const aimed = at !== actor ? [...(game.user?.targets ?? [])].find(token => token.actor === at) : null;
+  const token = aimed ?? at?.getActiveTokens?.()[0] ?? null;
   const scene = token?.scene ?? canvas?.scene ?? null;
   const g = step?.ground ?? {};
   /*
@@ -307,10 +314,17 @@ export async function layStepGround(actor, step, { by = "", facing = "" } = {}) 
   const origin = from && thrown > 0 && lob
     ? { x: from.x + lob[0] * thrown * grid, y: from.y + lob[1] * thrown * grid }
     : from;
-  const round = game.combat?.round ?? null;
-  const until = Number.isInteger(step?.duration) && Number.isInteger(round)
-    ? round + step.duration - 1
+  const combat = game.combat;
+  const round = combat?.round ?? null;
+  const caster = g.onCancel && combat?.started
+    ? combat.combatants.find(entry => entry.actor?.uuid === actor.uuid)
     : null;
+  const nextTurn = caster
+    ? { combatId: combat.id, combatantId: caster.id, round, index: combat.turn }
+    : null;
+  // The round fallback clears the zone if Foundry skips the caster's turn after they drop.
+  const until = nextTurn ? round + 1
+    : Number.isInteger(step?.duration) && Number.isInteger(round) ? round + step.duration - 1 : null;
   const named = (g.effects ?? [])
     .map(key => game.i18n.localize(CARDRPG.groundEffects[key] ?? key)).join(", ");
   const region = await layGround(scene, {
@@ -318,7 +332,7 @@ export async function layStepGround(actor, step, { by = "", facing = "" } = {}) 
     effects: g.effects,
     damage: g.damage ?? null,
     once: g.once,
-    condition: step?.condition ?? "",
+    condition: g.onCancel ? "" : step?.condition ?? "",
     catches: g.catches ?? "",
     burst: g.burst ?? 0,
     /* A trap's `duration` is the clock on what it releases, not on the trap: the three rounds a
@@ -333,6 +347,7 @@ export async function layStepGround(actor, step, { by = "", facing = "" } = {}) 
      * longer floors at 1: `underfoot` ignores it entirely and a radius of 0 is what a bear trap is. */
     radius: step?.area ?? 1,
     until,
+    nextTurn,
     by: by || actor?.name || "",
     name: `${named || g.shape} (${by || actor?.name || ""})`
   });
@@ -375,10 +390,15 @@ export async function setGround(region, { effects = [], damage = null, once = tr
  * begins whoever was looking. `until: null` is all fight and survives every round; what takes
  * those is the fight ending.
  */
-export async function expireGround(scene, round) {
+export async function expireGround(scene, round, turn = null) {
   if (!scene || !Number.isInteger(round)) return 0;
   const done = zonesOn(scene)
-    .filter(({ ground }) => Number.isInteger(ground.until) && round > ground.until)
+    .filter(({ ground }) => {
+      if (!turn) return Number.isInteger(ground.until) && round > ground.until;
+      const made = ground.nextTurn;
+      return made?.combatId === turn.combatId && made.combatantId === turn.combatantId
+        && (round > made.round || (round === made.round && turn.index !== made.index));
+    })
     .map(({ region }) => region.id);
   if (done.length) await scene.deleteEmbeddedDocuments("Region", done);
   return done.length;
@@ -470,91 +490,16 @@ export async function clearZone(scene, regionId) {
   return true;
 }
 
-/**
- * **How a condition lands on a pile of conditions, written once.**  **[BUILT 2026-12-02]**
- *
- * The rule is one sentence -- *a second application refreshes rather than stacks: the longer
- * duration wins, and for a valued condition so does the fiercer value, each taken independently,
- * because that is the only version with no order of arrival in it. A candle after a dragon leaves
- * the dragon's fire* -- and it was written out twice, here for a zone and in `resolveCondition`
- * for a card. An aura would have been the third, which is the copy that made this a function.
- *
- * The comment below already said the quiet part out loud: *the refresh rule is the one thing that
- * must not drift between the two, so it is named in both.* Naming a rule in two places is the best
- * anybody can do without a function. This is the function.
- *
- * **A refresh restarts the clock as well as the count.** `round` is the round it landed in and
- * `creatorId` is whose turn the duration hangs off -- blank for a thing you are standing in or
- * standing next to, which ticks on the victim's own turn (combat.mjs), and the applier's id for a
- * card, or a condition re-applied on its creator's own turn would tick at the end of that turn.
- *
- * **And a refresh takes the new bonus.** The zone case has never had one and the card case dropped
- * it, which was invisible because the only step that carries a bonus onto a timed condition is
- * *The Hundred Names* and it is `targets: "self"` -- so the bug was *Imbued refreshed by a second
- * god keeps the first god's gift*. An aura's whole payload is its bonus, so it could not stay
- * dropped. There is no max to take here the way there is for a value: a bonus is a verb and a
- * number together, and halves of two different bonuses are not a bonus.
- *
- * Mutates the array it is handed and returns it, because every caller is building one update out
- * of it.
- */
-export function refreshCondition(conditions, landed, { creatorId = "", round = null } = {}) {
-  const already = conditions.find(c => c.key === landed.key);
-  if (!already) {
-    conditions.push({ ...landed, creatorId, round });
-    return conditions;
-  }
-  already.duration = Math.max(already.duration ?? 0, landed.duration);
-  if (landed.value) already.value = Math.max(already.value ?? 0, landed.value);
-  if (landed.bonus) already.bonus = landed.bonus;
-  already.creatorId = creatorId;
-  already.round = round;
-  return conditions;
-}
-
-/**
- * **The condition a zone puts on whoever is standing in it.**  [BUILT 2026-11-16] Phase 2.
- *
- * *The Standing Flood* is deep water and everything in it is **Wet (2)**: the condition is the
- * zone's, not an attack's, so there is nobody to resist and nothing to draw against. You are
- * either in the water or you are not.
- *
- * **It refreshes rather than stacks**, on exactly the terms `resolveCondition` already uses -- the
- * longer duration wins and so does the fiercer value, each taken independently, because that is
- * the only version with no order of arrival in it. A candle after a dragon leaves the dragon's
- * fire.
- *
- * **One round at a time, with no creator.** A blank `creatorId` ticks on the victim's own turn
- * (combat.mjs), which is what a zone wants: stand in the water and it is renewed under you every
- * turn, walk out and it is gone by your next one. A zone that handed out a five-round condition
- * would be a puddle you carry around.
- *
- * Written here rather than through `resolveCondition` because the resolver imports this module,
- * and a cycle to save nine lines is a bad trade. **What is no longer written twice is the refresh
- * itself**: `refreshCondition` above is what *named in both* was standing in for.
- */
+/** Renew the conditions from regions under the figure, without a saving throw. */
 export async function imposeGround(actor, which = null) {
   if (!actor?.update) return [];
   /* `which` is the figure that arrived, when the caller knows: an actor with two tokens on the
    * board cannot say which square to read, and the arrival hook always knows. */
-  const standing = groundFor(actor, which).zones
+  const effects = groundFor(actor, which).zones
     .map(({ ground }) => ground)
-    .filter(ground => ground.condition && ground.condition in CARDRPG.conditions);
-  if (!standing.length) return [];
-
-  const conditions = actor.system.toObject?.().conditions
-    ?? (actor.system.conditions ?? []).map(c => ({ ...c }));
-  const landed = [];
-  for (const ground of standing) {
-    const key = ground.condition;
-    const valued = CARDRPG.conditions[key]?.valued;
-    refreshCondition(conditions, {
-      key, duration: 1, value: valued ? Math.max(0, ground.intensity ?? 1) : null
-    }, { round: game.combat?.round ?? null });
-    landed.push(key);
-  }
-  await actor.update({ "system.conditions": conditions });
-  return landed;
+    .filter(ground => ground.condition && ground.condition in CARDRPG.conditions)
+    .map(({ condition, intensity }) => ({ key: condition, value: intensity }));
+  return renewConditions(actor, effects);
 }
 
 /**

@@ -24,12 +24,11 @@ import { compilePack, extractPack } from "@foundryvtt/foundryvtt-cli";
 
 import * as content from "../module/content.mjs";
 import {
-  POOL, SPELLS, SIGNATURES, TEACHINGS, teachingKind, slateFieldsOf, spellKindOf
-} from "../module/graph.mjs";
+  CATALOGUE, contentEntry, contentEntryFor, contentDocument
+} from "../module/catalogue.mjs";
 import { expandRoster } from "../module/monsters.mjs";
-import { slateData } from "../module/setup.mjs";
 import {
-  actionCardData, skillCardData, twistCardData, critCardData, trapCardData, npcCardData,
+  actionCardData, twistCardData, critCardData, trapCardData, npcCardData,
   artIn, backOf,
   fateArt
 }
@@ -104,44 +103,31 @@ export function fileSlug(name) {
 /* -------------------------------------------- */
 
 /**
- * One Item, in the shape the setup routine builds -- `slateData`, the same function, rather than a
- * second spelling of it. A pack whose documents are shaped differently from a world's documents is
- * a pack that works until somebody drags one out.
+ * One Item document with the stable identity of its compendium placement.
  */
-function itemDoc(entry, type, pack) {
-  const _id = id16(`${pack}:${entry.name}`);
+function itemDoc(entry, pack) {
+  const data = contentDocument(entry);
+  // Shipped top-level Item records omitted the category; preserve their serialized shape.
+  if (entry.kind === "item") delete data.system.kind;
+  const _id = id16(`${pack}:${data.name}`);
   return {
     _id, _key: `!items!${_id}`, _stats: { ...STATS },
-    ...slateData(slateOf(entry, type), type)
+    ...data
   };
 }
 
-/**
- * A content entry as the document's own fields: the graph's fields stripped by `slateFieldsOf`,
- * and a spell's Way put back as its `kind`.
- *
- * **A spell in a pack arrives unprepared, like a spell a node hands over.** `slotCost` is zero
- * while a formula is still in the book, so a strength-4 formula dragged onto a caster with three
- * slots costs nothing and breaks nothing -- the book holds what the budget cannot, and preparing
- * it is the player's decision rather than the compendium's.
- */
-function slateOf(entry, type) {
-  const fields = slateFieldsOf(entry);
-  if (type !== "spell") return fields;
-  /*
-   * The Way, from whichever the entry carries: a pool spell names its pool, a Signature its node,
-   * and the five formulas written before either existed carry `kind: "formula"` themselves.
-   *
-   * `entry.kind` is only usable when it IS a Way. On a Signature it is the discriminator -- the
-   * string "spell" -- and taking it at face value would file twenty-three miracles and formulas
-   * as a `kind` the schema's choices do not include.
-   */
-  const declared = entry.kind === "formula" || entry.kind === "miracle" ? entry.kind : null;
-  return {
-    ...fields,
-    kind: declared ?? spellKindOf(entry.pool ?? entry.node),
-    prepared: false
-  };
+const ACTOR_ITEM_SOURCES = {
+  item: ["gear", "npcGear", "naturalWeapon", "ritual", "teaching", "signature"],
+  feature: ["plainFeature", "teaching", "signature"]
+};
+
+/** A roster name refers to ordinary gear or a learned feature before it refers to a Signature. */
+function actorEntry(kind, name) {
+  for (const source of ACTOR_ITEM_SOURCES[kind]) {
+    const entry = contentEntry(kind, name, { source });
+    if (entry) return entry;
+  }
+  return null;
 }
 
 /**
@@ -160,13 +146,13 @@ function actorDoc(def, pack) {
     [def.features ?? [], "feature", false]
   ]) {
     for (const name of names) {
-      const source = SLATE_SOURCES.get(name);
-      if (!source) {
-        FAULTS.push(`${def.name} carries "${name}", which is in no content table`);
+      const entry = actorEntry(type, name);
+      if (!entry) {
+        FAULTS.push(`${def.name} carries "${name}", which is in no ${type} content table`);
         continue;
       }
       const childId = id16(`${pack}:${def.name}:${name}`);
-      const data = slateData(source.entry, source.type);
+      const data = contentDocument(entry);
       items.push({
         _id: childId,
         _key: `!actors.items!${_id}.${childId}`,
@@ -255,63 +241,34 @@ function cardsDoc({ name, back, build, list }, pack) {
 
 const FAULTS = [];
 
-/**
- * Every slate in the game, by name, with the document type it becomes.
- *
- * The classification is **asked of `graph.mjs`**, not decided here: `POOL` is what a node may hand
- * over as a card, `SPELLS` as a spell, and a Signature carries its own `kind`. A second opinion
- * about whether *Step Through* is a spell or a card is a second rule, and two rules drift.
- */
-/*
- * **The features a school teaches**, which are not Signatures and not in `FEATURES`.
- *
- * Eight pool entries: all seven of Tattoo Magic and one of Asceticism's two renunciations (the
- * other, *Graven Strength*, is a Signature and goes in its own pack). They were in the spells pack
- * until the law moved them, and a slate in no pack is a slate a GM cannot drag onto a sheet.
- */
-const SIGNATURE_NAMES = new Set(SIGNATURES.map(s => s.name));
-const TAUGHT_FEATURES = TEACHINGS.filter(t =>
-  teachingKind(t) === "feature" && !SIGNATURE_NAMES.has(t.name));
+const entriesFrom = (...sources) => sources.flatMap(source =>
+  CATALOGUE.filter(entry => entry.source === source));
+const ITEMS = entriesFrom("gear", "npcGear", "naturalWeapon", "ritual");
+const TEACHINGS = entriesFrom("teaching");
+const FEATURES = [...entriesFrom("plainFeature"), ...TEACHINGS.filter(entry => entry.kind === "feature")];
+const SPELLS = TEACHINGS.filter(entry => entry.kind === "spell");
+const INJURIES = entriesFrom("injury");
+const SIGNATURES = entriesFrom("signature");
 
-const SLATE_SOURCES = new Map();
+/** Record same-kind names that the catalogue distinguishes by their authored source. */
+const knownSlates = new Map();
 export const SLATE_CLASHES = [];
-for (const [table, list, type] of [
-  ["ITEMS", content.ITEMS, "item"], ["NPC_GEAR", content.NPC_GEAR, "item"],
-  ["NATURAL_WEAPONS", content.NATURAL_WEAPONS, "item"],
-  ["FEATURES", content.FEATURES, "feature"],
-  ["INJURIES", content.INJURIES, "injury"],
-  ["RITUALS", content.RITUALS, "item"],
-  ["TAUGHT_FEATURES", TAUGHT_FEATURES, "feature"],
-  ["SPELLS", [...SPELLS.values()], "spell"],
-  ["SIGNATURES", SIGNATURES.filter(s => s.kind !== "card"), s => s.kind]
-]) {
-  for (const entry of list) {
-    const resolved = typeof type === "function" ? type(entry) : type;
-    const had = SLATE_SOURCES.get(entry.name);
-    /* The same object twice is one slate seen through two tables, not two slates: `SPELLS` is
-     * built from the Signatures among others, so every Signature spell appears in both. */
-    if (had?.entry === entry) continue;
-    if (had) {
-      /*
-       * **Two slates of one name, and whichever was declared first wins.** That is a coin flip
-       * dressed as a rule, so it is recorded rather than resolved: an actor carrying the name gets
-       * one of them and a GM dragging from a pack gets the other. `The Kit` is the live case --
-       * the catalogue's Tool and the Burglar's Signature, same name, different text.
-       */
-      if (had.type === resolved) {
-        SLATE_CLASHES.push(`${entry.name}: ${had.table} and ${table}, both ${resolved}`);
-      }
-      continue;
-    }
-    SLATE_SOURCES.set(entry.name, { entry, type: resolved, table });
+for (const entry of [...ITEMS, ...FEATURES, ...INJURIES, ...SPELLS, ...SIGNATURES]) {
+  if (entry.kind === "card") continue;
+  const { name } = entry.definition;
+  const key = `${entry.kind}:${name}`;
+  const other = knownSlates.get(key);
+  if (other) {
+    SLATE_CLASHES.push(`${name}: ${other.source} and ${entry.source}, both ${entry.kind}`);
+  } else {
+    knownSlates.set(key, entry);
   }
 }
 
 const expand = (defs, build) => defs.flatMap(def =>
   Array.from({ length: def.copies ?? 1 }, () => build(def)));
 
-/** The Signatures that are spells, so the spell pack can leave them to the Signature pack. */
-const SIGNATURE_SPELLS = new Set(SIGNATURES.filter(s => s.kind === "spell").map(s => s.name));
+const authoredCardData = def => contentDocument(contentEntryFor(def));
 
 const CREATURES = expandRoster(content.ROSTER, content.VARIANTS);
 
@@ -333,27 +290,15 @@ const PACK_PLAN = [
   },
   {
     name: "items", label: "Items", type: "Item", folder: "Card RPG",
-    docs: () => [
-      ...content.ITEMS.map(i => itemDoc(i, "item", "items")),
-      ...content.NPC_GEAR.map(i => itemDoc(i, "item", "items")),
-      ...content.NATURAL_WEAPONS.map(i => itemDoc(i, "item", "items")),
-      // The four ritual recipes. A recipe is a thing you find, which is what makes it an item:
-      // the gate on lifting a permanent injury is the recipe rather than the caster.
-      ...content.RITUALS.map(r => itemDoc(r, "item", "items"))
-    ]
+    docs: () => ITEMS.map(entry => itemDoc(entry, "items"))
   },
   {
     name: "features", label: "Features", type: "Item", folder: "Card RPG",
-    docs: () => [
-      ...content.FEATURES.map(f => itemDoc(f, "feature", "features")),
-      ...TAUGHT_FEATURES.map(f => itemDoc(f, "feature", "features"))
-    ]
+    docs: () => FEATURES.map(entry => itemDoc(entry, "features"))
   },
   {
     name: "spells", label: "Formulas and Miracles", type: "Item", folder: "Card RPG",
-    docs: () => [...SPELLS.values()]
-      .filter(s => !SIGNATURE_SPELLS.has(s.name))
-      .map(s => itemDoc(s, "spell", "spells"))
+    docs: () => SPELLS.map(entry => itemDoc(entry, "spells"))
   },
   /*
    * **The GM draws from this one.** ideas.md says which injury you take is picked *"from an injury
@@ -362,7 +307,7 @@ const PACK_PLAN = [
    */
   {
     name: "injuries", label: "Injuries", type: "Item", folder: "Card RPG",
-    docs: () => content.INJURIES.map(i => itemDoc(i, "injury", "injuries"))
+    docs: () => INJURIES.map(entry => itemDoc(entry, "injuries"))
   },
   /*
    * **A title's own content, in its own pack.** A Signature is not a thing a shop sells or a
@@ -377,8 +322,8 @@ const PACK_PLAN = [
    */
   {
     name: "signatures", label: "Signatures", type: "Item", folder: "Card RPG",
-    docs: () => SIGNATURES.filter(s => s.kind !== "card")
-      .map(s => itemDoc(s, s.kind, "signatures"))
+    docs: () => SIGNATURES.filter(entry => entry.kind !== "card")
+      .map(entry => itemDoc(entry, "signatures"))
   },
   {
     name: "decks", label: "Decks", type: "Cards", folder: "Card RPG",
@@ -402,21 +347,21 @@ const PACK_PLAN = [
         build: actionCardData, list: expand(content.SHADE_DECK, d => d) },
       { name: "Starter Caster — Action Deck", back: "action",
         build: actionCardData, list: expand(content.CASTER_DECK, d => d) },
-      { name: "The Common Pool", back: "action", build: actionCardData,
+      { name: "The Common Pool", back: "action", build: authoredCardData,
         list: expand(content.COMMON_POOL, d => d) },
-      { name: "Way of Shade — Pool", back: "action", build: actionCardData,
+      { name: "Way of Shade — Pool", back: "action", build: authoredCardData,
         list: expand(content.SHADE_POOL, d => d) },
-      { name: "Way of Strength — Pool", back: "action", build: actionCardData,
+      { name: "Way of Strength — Pool", back: "action", build: authoredCardData,
         list: expand(content.STRENGTH_POOL, d => d) },
-      { name: "Way of Mind — Pool", back: "action", build: actionCardData,
+      { name: "Way of Mind — Pool", back: "action", build: authoredCardData,
         list: expand(content.MIND_CARDS, d => d) },
-      { name: "Way of Faith — Pool", back: "action", build: actionCardData,
+      { name: "Way of Faith — Pool", back: "action", build: authoredCardData,
         list: expand(content.FAITH_CARDS, d => d) },
-      { name: "Way Cards", back: "action", build: actionCardData,
+      { name: "Way Cards", back: "action", build: authoredCardData,
         list: expand(content.WAY_CARDS, d => d) },
-      { name: "Signature Cards", back: "action", build: actionCardData,
-        list: [...POOL.values()].filter(c => SIGNATURES.some(s => s.name === c.name)) },
-      { name: "Skill Cards", back: "skill", build: skillCardData, list: content.WARRIOR_SKILLS },
+      { name: "Signature Cards", back: "action", build: contentDocument,
+        list: SIGNATURES.filter(entry => entry.kind === "card") },
+      { name: "Skill Cards", back: "skill", build: authoredCardData, list: content.WARRIOR_SKILLS },
       { name: "Wild Magic", back: "wild", build: actionCardData, list: content.WILD_MAGIC },
       { name: "The Fate Deck", back: "fate", build: c => c, list: content.fateCards("", fateArt) },
       /* The back is applied by the row above (`back: "fate"`); the FACES are the resolver's,

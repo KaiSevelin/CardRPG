@@ -132,8 +132,9 @@ const ART = Object.fromEntries(
 
 const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Bold and italic, in that order so `**x**` is not read as two italics. */
+/** Local links and emphasis. */
 const inline = s => escape(s)
+  .replace(/\[([^\[\]]+)\]\((#[a-z0-9][a-z0-9-]*)\)/g, '<a href="$2">$1</a>')
   .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
   .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
 
@@ -241,6 +242,8 @@ function render(md) {
   const lines = md.split(/\r?\n/);
   const out = [];
   const toc = [];
+  const headingIds = new Set();
+  const parents = [];
   let para = [];
   let chapter = null;
 
@@ -270,8 +273,16 @@ function render(md) {
     if (heading) {
       flush();
       const level = heading[1].length;
-      const id = anchor(heading[2]);
-      if (level === 2) toc.push({ id, text: heading[2] });
+      const base = anchor(heading[2]);
+      let id = base;
+      for (let suffix = 1; headingIds.has(id); suffix++) id = `${base}-${suffix}`;
+      headingIds.add(id);
+      if (level >= 2) {
+        while (parents.at(-1)?.level >= level) parents.pop();
+        const entry = { id, text: heading[2], level, children: [] };
+        (parents.at(-1)?.children ?? toc).push(entry);
+        parents.push(entry);
+      }
       out.push(`<h${level} id="${id}">${inline(heading[2])}</h${level}>`);
       continue;
     }
@@ -343,8 +354,15 @@ function useRealIcons(html) {
   return { html: out, swapped };
 }
 
+function subsectionLinks(entries) {
+  return `<ul>${entries.map(entry => `<li><a href="#${entry.id}">${inline(entry.text)}</a>`
+    + `${entry.children.length ? subsectionLinks(entry.children) : ""}</li>`).join("\n")}</ul>`;
+}
+
 function page({ body, toc }) {
-  const nav = toc.map(t => `<li><a href="#${t.id}">${escape(t.text)}</a></li>`).join("\n");
+  const nav = toc.map(entry => `<li><a href="#${entry.id}">${inline(entry.text)}</a>`
+    + (entry.children.length ? `<details><summary aria-label="Sections in ${escape(entry.text).replaceAll('"', '&quot;')}">Sections</summary>`
+      + `${subsectionLinks(entry.children)}</details>` : "") + "</li>").join("\n");
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -359,10 +377,12 @@ function page({ body, toc }) {
 <body>
 <a class="skip" href="#main">Skip to the handbook</a>
 <nav id="toc" aria-label="Contents">
-<h2 class="toc__title">Contents</h2>
+<details class="toc__book" open>
+<summary class="toc__title">Contents</summary>
 <ol>
 ${nav}
 </ol>
+</details>
 </nav>
 <main id="main">
 ${body}
@@ -385,6 +405,10 @@ ${body}
 <p class="artview__name"></p>
 </dialog>
 <script>
+/* Leave the contents visible without JavaScript and start collapsed on smaller screens. */
+const contents = document.querySelector(".toc__book");
+if (matchMedia("(width < 72rem)").matches) contents.open = false;
+
 /* Marks the section being read, so the contents list says where you are. Progressive: with no
    script the page is the whole document and every link still works. */
 const marks = [...document.querySelectorAll("main h2[id]")];
