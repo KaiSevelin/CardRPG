@@ -330,6 +330,31 @@ async function arm(page) {
      * `until` answers false rather than throwing, so a probe can say *the sheet never opened* in
      * its own words instead of reporting whatever the missing thing made it read.
      */
+    /*
+     * **Created documents, in the order they were asked for.**  **[BUILT 2026-12-10]**
+     *
+     * Foundry does not promise that a batch create returns its documents in request order,
+     * and in full runs it sometimes did not. Every probe that wrote `const [a, b] = await
+     * ...createEmbeddedDocuments(...)` then held the wrong documents a few runs in ten: the
+     * hero's combatant on the patient's token, the staff where the shield should be, the
+     * Quick Hands id under the Second Wind's name. The probes failed somewhere different each
+     * run and passed on their own, which read as timing for a long while. third-landing.mjs
+     * says the same about its decks, and its region builder was caught by it here too.
+     *
+     * `key` matches each result to its input: a field both carry (`name`, `actorId`,
+     * `tokenId`), or `xy` for twin tokens of one actor. Equal keys are interchangeable.
+     */
+    globalThis.LIVE.createInOrder = async (key, parent, type, data) => {
+      const made = type === null ? await parent.createDocuments(data)
+        : await parent.createEmbeddedDocuments(type, data);
+      const keyOf = key === "xy" ? d => `${Math.round(d.x)}:${Math.round(d.y)}` : d => d?.[key];
+      const pool = [...made];
+      return data.map(d => {
+        const at = pool.findIndex(doc => keyOf(doc) === keyOf(d));
+        if (at < 0) throw new Error(`createInOrder: nothing was created for ${key} ${keyOf(d)}`);
+        return pool.splice(at, 1)[0];
+      });
+    };
     globalThis.LIVE.until = async (test, { tries = 60, gap = 50 } = {}) => {
       for (let i = 0; i < tries; i++) {
         try { if (test()) return true; } catch { /* a node that is not drawn yet */ }
@@ -599,7 +624,25 @@ async function probe(name, fn, { settle: wanted = true } = {}) {
     const rows = await fn();
     for (const [label, got, want] of rows) check(label, got, want);
   } catch (err) {
-    check(name, `threw: ${String(err.message ?? err).split("\n")[0]}`, "no throw");
+    /*
+     * **And what it was waiting for, and what was open.**  **[ADDED 2026-12-10]** A
+     * Playwright timeout's first line names the method and not the locator, which is in the
+     * call log (with terminal colours). A dialog still open from an earlier probe is the other
+     * usual suspect for a click that never lands.
+     */
+    const lines = String(err.message ?? err).replace(/\u001b\[[0-9;]*m/g, "").split("\n");
+    const waited = lines.find(line => /^\s*- waiting for /.test(line))?.trim().slice(2) ?? "";
+    const open = PAGE ? await PAGE.evaluate(() => [...new Set(document.querySelectorAll(
+      "dialog[open], .application.dialog"))].map(d =>
+      d.querySelector(".window-title")?.textContent?.trim() || d.id || d.tagName))
+      .catch(() => []) : [];
+    const on = waited ? ` (${waited})` : "";
+    /* And where in the engine a page error came from, when it did. */
+    const frame = lines.find(line => /systems\/cardrpg\/module\//.test(line))?.trim()
+      .replace(/https?:\/\/[^/]+\/systems\/cardrpg\//, "") ?? "";
+    const where = frame ? ` <${frame}>` : "";
+    const seen = open.length ? ` [open: ${open.join(" | ")}]` : "";
+    check(name, `threw: ${lines[0]}${where}${on}${seen}`, "no throw");
   }
 }
 
@@ -1617,6 +1660,13 @@ async function probes(page) {
       const model = deck.cards.contents.find(c => c.type === "action");
       const data = model.toObject();
       delete data._id;
+      /*
+       * **Undrawn, whatever the model was.**  **[FIXED 2026-12-10]** The model is the deck's
+       * first action card, and when the deal had lent it to the hand its record says `drawn`.
+       * The copy inherited that, `available` rightly skips a drawn record, and the prune
+       * dialog never offered the card -- in whichever runs the deal happened to take the model.
+       */
+      data.drawn = false;
       data.name = "The Order's Shield";
       for (const face of data.faces ?? []) face.name = "The Order's Shield";
       await Card.create(data, { parent: deck });
@@ -1904,7 +1954,7 @@ async function probes(page) {
         { equipped: true, equippedTo: "hands" })]);
       await target.update({ "system.health.value": target.system.health.max, "system.block": 2 });
       const { x, y } = lane;
-      const [from, to] = await scene.createEmbeddedDocuments("Token", await Promise.all([
+      const [from, to] = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
         attacker.getTokenDocument({ x, y }).then(t => t.toObject()),
         target.getTokenDocument({ x: x + grid, y }).then(t => t.toObject())
       ]));
@@ -1986,7 +2036,7 @@ async function probes(page) {
         if (!await LIVE.until(() => !!actor.system.decks.actionHand)) throw new Error("No character hand");
         const hand = LIVE.deckOf(actor, "actionHand");
         const make = name => LIVE.actionCardData(LIVE.content.WARRIOR_DECK.find(card => card.name === name));
-        const [moveCard, useCard] = await hand.createEmbeddedDocuments("Card", [make("Advance"), make("Second Wind")]);
+        const [moveCard, useCard] = await LIVE.createInOrder("name", hand, "Card", [make("Advance"), make("Second Wind")]);
         const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
         const [potion] = await actor.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Healing Potion"),
           { equipped: true, equippedTo: "belt" })]);
@@ -2056,7 +2106,7 @@ async function probes(page) {
         await game.cardrpg.sceneUse.reset(region);
         await game.combat.nextRound();
         const hand = LIVE.deckOf(actor, "actionHand");
-        const [a, b] = await hand.createEmbeddedDocuments("Card", ["Quick Hands", "Second Wind"]
+        const [a, b] = await LIVE.createInOrder("name", hand, "Card", ["Quick Hands", "Second Wind"]
           .map(name => LIVE.actionCardData(LIVE.content.WARRIOR_DECK.find(card => card.name === name))));
         return { paid, closed, receipts, keptPotion: actor.items.has(f.potionId),
           ids: [a.id, b.id], stamina: actor.system.stamina.value,
@@ -2147,13 +2197,13 @@ async function probes(page) {
         const positions = [[actor, 12, 12, 90], [decoy, 15, 8, 0], [quarry, 16, 8, 0]];
         const data = await Promise.all(positions.map(async ([who, x, y, rotation]) =>
           (await who.getTokenDocument({ x: x * size, y: y * size, rotation, actorLink: true })).toObject()));
-        const [archer, first, second] = await scene.createEmbeddedDocuments("Token", data);
+        const [archer, first, second] = await LIVE.createInOrder("actorId", scene, "Token", data);
         const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
         const itemData = (name, slot) => contentDocument(contentEntry("item", name),
           { equipped: true, equippedTo: slot });
         const oldArrowhead = itemData("Marked Arrowhead", "belt");
         delete oldArrowhead.system.active.opening;
-        const [arrowhead] = await actor.createEmbeddedDocuments("Item", [oldArrowhead, itemData("Shortbow", "hands")]);
+        const [arrowhead] = await LIVE.createInOrder("name", actor, "Item", [oldArrowhead, itemData("Shortbow", "hands")]);
         const combat = await Combat.create({ scene: scene.id, active: true });
         await combat.createEmbeddedDocuments("Combatant", [archer, first, second].map((token, i) => ({
           actorId: token.actor.id, tokenId: token.id, sceneId: scene.id, initiative: 30 - i
@@ -2272,7 +2322,7 @@ async function probes(page) {
         const backup = await create("Probe Flat Bug");
         const data = await Promise.all([[primary, primaryStart], [backup, backupStart]]
           .map(async ([actor, at]) => (await actor.getTokenDocument({ ...at, actorLink: true })).toObject()));
-        const [watcher, bug] = await scene.createEmbeddedDocuments("Token", data);
+        const [watcher, bug] = await LIVE.createInOrder("actorId", scene, "Token", data);
         const [bell] = await scene.createEmbeddedDocuments("Region", [{ name: "Runner probe bell", shapes:
           [brake, signal].map(at => ({ type: "rectangle", ...at, width: size, height: size })) }]);
         await game.cardrpg.sceneUse.configure(bell, { used: "Jammed", closed: "Rung",
@@ -2578,7 +2628,9 @@ async function probes(page) {
         const option = sceneUseOptions(game.actors.get(f.party[0].actorId)).find(option => option.id === f.bellId);
         if (!option) {
           const names = canvas.scene.regions.map(region => `${region.name}/${!!region.getFlag("cardrpg", "sceneUse")}`);
-          throw new Error(`The player's scene has no configured bell. Regions seen: ${names.join(", ")}`);
+          /* Which scene, because the names are the same on every generated trial. */
+          const where = `viewing ${canvas.scene?.id}, trial ${f.sceneId}, active ${game.scenes.active?.id}`;
+          throw new Error(`The player's scene has no configured bell (${where}). Regions seen: ${names.join(", ")}`);
         }
         return option.available;
       }, fixture);
@@ -3260,7 +3312,7 @@ async function probes(page) {
     try {
       fixture = await page.evaluate(async () => {
         const previous = game.scenes.active?.id ?? canvas.scene.id;
-        const [faithUser, strengthUser] = await User.createDocuments(["Steady Faith Player", "Steady Strength Player"]
+        const [faithUser, strengthUser] = await LIVE.createInOrder("name", User, null, ["Steady Faith Player", "Steady Strength Player"]
           .map(name => ({ name, role: CONST.USER_ROLES.PLAYER })));
         const scene = await game.cardrpg.buildThirdLandingTrial({ trial: "steady", players: [faithUser, strengthUser] });
         const [faith, strength] = [faithUser, strengthUser].map(user =>
@@ -3364,24 +3416,24 @@ async function probes(page) {
       fixture = await page.evaluate(async () => {
         const scene = canvas.scene;
         const size = canvas.grid.size;
-        const users = await User.createDocuments(["Support Player", "Support Partner"].map(name => ({
+        const users = await LIVE.createInOrder("name", User, null, ["Support Player", "Support Partner"].map(name => ({
           name, role: CONST.USER_ROLES.PLAYER
         })));
         const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
-        const actors = await Actor.createDocuments(users.map(user => ({
+        const actors = await LIVE.createInOrder("name", Actor, null, users.map(user => ({
           name: user.name, type: "character", ownership: { [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }
         })));
         for (const [i, actor] of actors.entries()) {
           await users[i].update({ character: actor.id });
           await buildCharacterDecks(actor);
         }
-        const tokens = await scene.createEmbeddedDocuments("Token", await Promise.all(actors.map(async (actor, i) =>
+        const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all(actors.map(async (actor, i) =>
           (await actor.getTokenDocument({ x: (12 + i) * size, y: 12 * size, actorLink: true })).toObject())));
         const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
         const kitData = (name, equipped) => contentDocument(contentEntry("item", name),
           { equipped, equippedTo: equipped ? "belt" : "" });
         const [giver, ally] = actors;
-        const [potion, smoke] = await giver.createEmbeddedDocuments("Item", [
+        const [potion, smoke] = await LIVE.createInOrder("name", giver, "Item", [
           kitData("Healing Potion", true), kitData("Smoke Bomb", false)
         ]);
         await ally.createEmbeddedDocuments("Item", [kitData("Healing Potion", true)]);
@@ -3404,8 +3456,12 @@ async function probes(page) {
       });
 
       const playerPage = await context.newPage();
+      /* A timeout names the step it was on [2026-12-10]: five waits shared one message. */
+      const waitStep = (label, ...args) => playerPage.waitForFunction(...args).catch(err => {
+        throw new Error(`${label}: ${String(err.message).split("\n")[0]}`);
+      });
       await join(playerPage, fixture.userIds[0]);
-      await playerPage.waitForFunction(f => game.user.id === f.userIds[0] && canvas.ready
+      await waitStep("player joined the scene", f => game.user.id === f.userIds[0] && canvas.ready
         && canvas.scene?.id === f.sceneId && canvas.tokens.get(f.tokenIds[1])
         && game.actors.get(f.actorIds[0])?.isOwner, fixture);
       const action = async (cardId, targetIndex) => playerPage.evaluate(async ({ f, cardId, targetIndex }) => {
@@ -3422,7 +3478,7 @@ async function probes(page) {
 
       const blocked = await action(fixture.moveId, 1);
       await page.evaluate(f => game.actors.get(f.actorIds[1]).update({ "system.conditions": [] }), fixture);
-      await playerPage.waitForFunction(f => !game.actors.get(f.actorIds[1]).system.activeConditions
+      await waitStep("the ally is no longer Grappled", f => !game.actors.get(f.actorIds[1]).system.activeConditions
         .some(condition => condition.key === "grappled"), fixture);
       const move = await action(fixture.moveId, 1);
       const prepared = await page.evaluate(async f => {
@@ -3440,7 +3496,7 @@ async function probes(page) {
         ]);
         return { id: pass.id, permission };
       }, fixture);
-      await playerPage.waitForFunction(({ f, cardId }) => {
+      await waitStep("Pass the Kit reached the hand", ({ f, cardId }) => {
         const actor = game.actors.get(f.actorIds[0]);
         return game.cards.get(actor.system.decks.actionHand).cards.has(cardId);
       }, { f: fixture, cardId: prepared.id });
@@ -3466,7 +3522,7 @@ async function probes(page) {
         ]);
         return card.id;
       }, fixture);
-      await playerPage.waitForFunction(({ f, cardId }) => {
+      await waitStep("the pack card reached the hand", ({ f, cardId }) => {
         const actor = game.actors.get(f.actorIds[0]);
         return game.cards.get(actor.system.decks.actionHand).cards.has(cardId);
       }, { f: fixture, cardId: packCardId });
@@ -3483,7 +3539,7 @@ async function probes(page) {
         return LIVE.deckOf(giver, "actionHand").cards.find(card => card.type === "action"
           && card.system.primary?.length)?.id;
       }, fixture);
-      await playerPage.waitForFunction(f => game.user.id === f.userIds[0] && game.actors.get(f.actorIds[0])?.isOwner
+      await waitStep("the player sees the ally at 0 Health", f => game.user.id === f.userIds[0] && game.actors.get(f.actorIds[0])?.isOwner
         && game.actors.get(f.actorIds[1])?.system.health.value === 0, fixture);
       const rescued = await playerPage.evaluate(async ({ f, rescueId }) => {
         const actor = game.actors.get(f.actorIds[0]);
@@ -5109,7 +5165,7 @@ async function probes(page) {
       const shared = npc.system.decks?.intent ?? null;
       if (!shared) return [["and it has an intent deck wired", false, true]];
 
-      const [one, two] = await scene.createEmbeddedDocuments("Token", [
+      const [one, two] = await LIVE.createInOrder("xy", scene, "Token", [
         (await npc.getTokenDocument({ x: 1500, y: 1500 })).toObject(),
         (await npc.getTokenDocument({ x: 1600, y: 1500 })).toObject()
       ]);
@@ -5432,8 +5488,15 @@ async function probes(page) {
       const byArea = await LIVE.resolveAttack(hero,
         { verb: "strike", item: weapon, targets: [npc], step: { area: 1 } });
 
-      /* And the advantage half, read off the attacker rather than the target. */
-      await npc.update({ "system.conditions": [] });
+      /*
+       * And the advantage half, read off the attacker rather than the target.
+       *
+       * **With the Health put back first.**  **[FIXED 2026-12-10]** The two blows above can
+       * leave the creature at 0, and a figure at 0 is derived Unconscious AND Prone since
+       * `downedConditions` in data/actors.mjs. A melee swing at a Prone target has advantage,
+       * so this read `target is Prone` and blamed Invisible for it.
+       */
+      await npc.update({ "system.conditions": [], "system.health.value": hpNpc });
       await LIVE.resolveCondition(hero, {
         step: { condition: "invisible", duration: 2 }, target: hero
       });
@@ -6247,7 +6310,7 @@ async function probes(page) {
         const hand = deckOf(actor, "skillHand");
         const heave = WARRIOR_SKILLS.find(card => card.name === "Heave");
         const wild = WARRIOR_SKILLS.find(card => card.name === "Inspiration");
-        const [quick, chosen, push, flexible] = await hand.createEmbeddedDocuments("Card",
+        const [quick, chosen, push, flexible] = await LIVE.createInOrder("name", hand, "Card",
           [heave, heave, heave, wild].map(skillCardData));
         await call(["might"]);
         await tray.render();
@@ -9367,7 +9430,9 @@ async function probes(page) {
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."],
-        ["action cards that kept theirs", actions.length, 64],
+        /* 63 since *Pull Them Down* traded its sentence for `requiresTarget` [2026-12-10]:
+         * the Prone-or-Grappled limit is now a field the resolver enforces, not text. */
+        ["action cards that kept theirs", actions.length, 63],
         ["and the shield still says it does no damage",
           bash?.system?.text ?? "nothing",
           "No damage. On contact, push 2. Use a separate Move to take the vacated square."]
@@ -10036,7 +10101,7 @@ async function probes(page) {
           throw new Error("The Ready probe's action stacks were never created.");
         }
         const equipped = (item) => item.system.equippedSlot === "hands";
-        const [staff, shield] = await actor.createEmbeddedDocuments("Item", [
+        const [staff, shield] = await LIVE.createInOrder("name", actor, "Item", [
           { name: "Probe Committed Staff", type: "item", system: {
             slot: "hands", hands: 2, equipped: true, verbs: { defend: { value: 1 } }
           } },
@@ -10049,7 +10114,7 @@ async function probes(page) {
         const deck = LIVE.deckOf(actor, "action");
         const hand = LIVE.deckOf(actor, "actionHand");
         const discard = LIVE.deckOf(actor, "actionDiscard");
-        const [ready, defend] = await deck.createEmbeddedDocuments("Card", [
+        const [ready, defend] = await LIVE.createInOrder("name", deck, "Card", [
           LIVE.actionCardData({ name: "Probe Ready Payment", primary: [{ verb: "ready" }] }),
           LIVE.actionCardData({ name: "Probe Staged Defend", secondary: [{ verb: "defend" }] })
         ]);
@@ -11336,7 +11401,16 @@ async function probes(page) {
         const checks = await import("/systems/cardrpg/module/checks.mjs");
         await checks.oweTwist({ actor: LIVE.hero.id, name: "Third Landing crew", kind: "partial" });
         const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
-        return (await CardRPGTray.openFor(LIVE.hero)).id;
+        /*
+         * **Unpinned, because the debt row lives in the scene area.**  **[FIXED 2026-12-10]**
+         * `openFor` hands back the actor's cached tray, closed or not, and a cached tray keeps
+         * the side an earlier probe pinned. Pinned to action it drew no scene area, and Draw
+         * Two never appeared: in every full run, and never on its own.
+         */
+        const tray = CardRPGTray.openFor(LIVE.hero);
+        tray.side = null;
+        await tray.render();
+        return tray.id;
       });
       const debt = page.locator(`[id="${trayId}"] .cr-owed`).filter({ hasText: "Third Landing crew" });
       await debt.locator('[data-action="twist"][data-two="yes"]').click();
@@ -11484,7 +11558,7 @@ async function probes(page) {
       await hero.update({ "system.spellSlots.base": 3 });
       /* Two spells, because the interesting states are a pair: one in the head and one in the
        * book, which is also what the list's order is about. */
-      const made = await hero.createEmbeddedDocuments("Item", [
+      const made = await LIVE.createInOrder("name", hero, "Item", [
         {
           name: "Probe Spell Prepared", type: "spell",
           system: { prepared: true, strength: 1, source: "Probe Magic", cost: { health: 2 } }
@@ -14450,13 +14524,13 @@ async function probes(page) {
       await buildCharacterDecks(patient);
       await hero.update({ "system.stamina.value": hero.system.stamina.max });
       const scene = canvas.scene;
-      const [rescuerToken, patientToken] = await scene.createEmbeddedDocuments("Token", await Promise.all(
+      const [rescuerToken, patientToken] = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all(
         [hero, patient].map(async (actor, i) => (await actor.getTokenDocument({
           x: 1500 + i * scene.grid.size, y: 1500, actorLink: true, hidden: false
         })).toObject())
       ));
       const combat = await Combat.create({ scene: scene.id, active: true });
-      const [, place] = await combat.createEmbeddedDocuments("Combatant", [
+      const [, place] = await LIVE.createInOrder("tokenId", combat, "Combatant", [
         { tokenId: rescuerToken.id, sceneId: scene.id, actorId: hero.id, initiative: 20 },
         { tokenId: patientToken.id, sceneId: scene.id, actorId: patient.id, initiative: 10 }
       ]);
@@ -15678,7 +15752,7 @@ async function probes(page) {
       const sharedFate = npc.system.decks.fate;
       const sharedHeld = game.cards.get(sharedDeck).cards.size;
 
-      const [one, two] = await scene.createEmbeddedDocuments("Token", [
+      const [one, two] = await LIVE.createInOrder("xy", scene, "Token", [
         (await npc.getTokenDocument({ x: 1500, y: 1700 })).toObject(),
         (await npc.getTokenDocument({ x: 1600, y: 1700 })).toObject()
       ]);

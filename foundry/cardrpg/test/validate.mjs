@@ -11145,9 +11145,9 @@ check("intent prompts with a near twin",
   nearTwins.filter(p => p.group === "NPC intent cards").map(p => p.file).join(", ") || "none",
   "none");
 /* Every piece is a row, so nothing is quietly left out of the brief. */
-/* `[ ✓✗]`: a refused piece is still a row, and leaving it out of this set would report it
- * missing from the brief it is actually printed in. */
-const listed = new Set([...artList.matchAll(/^\| [ ✓✗] \| \*\*(.+?)\*\* \|/gm)]
+/* `[ ✓✗↻]`: a refused piece is still a row, and leaving it out of this set would report it
+ * missing from the brief it is actually printed in. So is one marked for a reshoot. */
+const listed = new Set([...artList.matchAll(/^\| [ ✓✗↻] \| \*\*(.+?)\*\* \|/gm)]
   .map(m => m[1]));
 check("pieces missing from the art list",
   artable.filter(e => !listed.has(e.name)).map(e => e.name).slice(0, 5).join(", ") || "none",
@@ -11527,7 +11527,7 @@ check("and it counts them off the content rather than in prose",
  * below would be the wrong rule for it.
  */
 const faceRows = [...artList.matchAll(
-  /^\| [ ✓✗] \| \*\*(.+?)\*\* \|([^|]*)\| `([^`]+)` \|/gm)]
+  /^\| [ ✓✗↻] \| \*\*(.+?)\*\* \|([^|]*)\| `([^`]+)` \|/gm)]
   .map(m => ({ name: m[1], brief: m[2], path: m[3] }))
   .filter(r => !r.path.startsWith("backs/"));
 const briefs = faceRows.map(r => r.brief);
@@ -14151,6 +14151,28 @@ check("and the log is a record, not a source",
 check("and so is the failure log, for the same reason",
   fs.readFileSync(path.join(root, ".gitignore"), "utf8").includes("art-failures.log")
     ? "ignored" : "committed", "ignored");
+
+/*
+ * **Pieces failed by eye** (art-reshoot.mjs). **[ADDED 2026-12-10]** A mark names a piece by its
+ * ledger key and the picture by its hash. A mark on a key the ledger does not have would never be
+ * redrawn, and a mark whose hash no longer matches is about a picture that is gone: the shooter
+ * removes its own, so one left behind means a file was replaced by hand, and the line is deleted.
+ */
+const { ledger: artLedger } = await import("./art-prompts.mjs");
+const reshoot = await import("./art-reshoot.mjs");
+const reshootMarks = Object.entries(reshoot.marks());
+check("reshoot marks on pieces the book does not have",
+  reshootMarks.filter(([k]) => !artLedger.some(p => p.key === k)).map(([k]) => k).join(", ") || "none",
+  "none");
+check("reshoot marks about a picture since replaced",
+  reshootMarks.filter(([k]) => !reshoot.liveMark(k)).map(([k]) => k).join(", ") || "none",
+  "none");
+check("and every mark says why",
+  reshootMarks.filter(([, m]) => !m.why?.trim()).map(([k]) => k).join(", ") || "none", "none");
+check("the art list shows every reshoot",
+  [...artList.matchAll(/^\| ↻ \|/gm)].length, reshootMarks.length);
+check("and the shooter redraws them with --failed",
+  /const marked = liveMark\(piece\.key, target\);/.test(shootSource) ? "yes" : "no", "yes");
 
 /*
  * **The shoot reads its own record before it spends, which for forty-nine refusals it did not.**

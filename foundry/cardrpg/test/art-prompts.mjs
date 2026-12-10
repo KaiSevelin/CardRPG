@@ -988,7 +988,29 @@ const FAMILY = {
   Potion: "vessel", Poison: "vessel", Consumable: "vessel",
   Ammunition: "ammunition", Weapon: "edge", Armor: "plate", Shield: "plate"
 };
+/*
+ * **Unless the price is not a statement about the material.**  **[CHANGED 2026-12-10]**
+ *
+ * Two places the scale said something false, both found in the first shoot after it:
+ *
+ *   - A Wonder, Relic or Power costs what its magic is worth. Read as a material tier, that
+ *     put *gold, gilt and gems* on the Ring of the Ox (black iron), the Wolf Peak Censer
+ *     (pierced iron), the Club of Vax (oak and iron), the Staff of the Spoken Word (ash) and a
+ *     Sword of the Crowned whose blurb opens *a plain soldier's sword*. The blurb is already in
+ *     the SUBJECT line and says what the thing is made of; the scale only contradicted it.
+ *   - `Consumable` is not a vessel. Every trap, stone, cord and clay ball in the shelf was
+ *     told it was *green glass, cork and sealing wax*, and the Bear Trap, Snare Line, Spike
+ *     Board and Hush Stone came back with a stoppered bottle and wax seals beside them. The
+ *     vessel line is kept for what the name or the blurb says is one.
+ *
+ * Both answer null, and the caller prints no MADE OF line: the same answer natural weapons
+ * get above, for the same reason -- the price is not about what it is made of.
+ */
+const PRICED_BY_MAGIC = new Set(["Wonder", "Relic", "Power"]);
+const VESSEL = /\b(flask|vial|phial|bottle|jar|pot|draught|potion|tincture|salve|ointment|oil|brew|brewer|brewed|stoppered|cork|corked|gourd|dose|drink)\b/i;
 function materialOf(entry) {
+  if (PRICED_BY_MAGIC.has(entry.kind)) return null;
+  if (entry.kind === "Consumable" && !VESSEL.test(`${entry.name} ${entry.blurb ?? ""}`)) return null;
   const v = entry.value ?? 0;
   const tier = v <= 10 ? 0 : v <= 100 ? 1 : v <= 600 ? 2 : 3;
   const family = FAMILY[entry.kind]
@@ -2950,7 +2972,7 @@ for (const group of GROUPS) {
       /* Natural weapons are grown, not bought: a mandible has a `value` the way a sword does and
        * it means nothing about what it is made of. Chitin is chitin at any price. */
       ...(group.dir.startsWith("items") && group.dir !== "items/natural"
-        && entry.value !== undefined
+        && entry.value !== undefined && materialOf(entry)
         ? ["", materialOf(entry)]
         : [])
     ].join("\n");

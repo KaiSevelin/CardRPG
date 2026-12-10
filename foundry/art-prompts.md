@@ -9771,8 +9771,6 @@ File: `items/accusers-ring.webp`
 SUBJECT. "Accuser's Ring" — Wonder · It is cold on the finger that points. · One enemy within 3 is Judged (1).
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
 
 ### Aecht's Obol
@@ -9783,8 +9781,6 @@ File: `items/aechts-obol.webp`
 SUBJECT. "Aecht's Obol" — Power · When you go down, you are Blessed. Once per long rest. · A silver coin worn smooth, with a skull on both faces and no denomination.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
 
 ### Amulet of the Mended Thread
@@ -9795,8 +9791,6 @@ File: `items/amulet-of-the-mended-thread.webp`
 SUBJECT. "Amulet of the Mended Thread" — Wonder · A knotted thread in amber. The knot is tied, not drawn. · When you would drop to 0 Health, drop to 1 instead.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 800gp -- gold, gilt and gems.
 ```
 
 ### Antidote
@@ -9867,8 +9861,6 @@ File: `items/bear-trap.webp`
 SUBJECT. "Bear Trap" — Consumable · Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 40gp -- green glass, cork and sealing wax.
 ```
 
 ### Beggar's Bowl
@@ -9879,8 +9871,6 @@ File: `items/beggars-bowl.webp`
 SUBJECT. "Beggar's Bowl" — Wonder · Whatever is dropped in it stops being anybody's. · Lift Blessed or Cursed from anyone adjacent.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
 
 ### Black Lotus
@@ -9903,8 +9893,6 @@ File: `items/blade-of-the-eager-hand.webp`
 SUBJECT. "Blade of the Eager Hand" — Wonder · It wants to be swung and it is not fussy about at what.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 0gp -- tin, bone or fired clay.
 ```
 
 ### Blade Venom
@@ -9927,8 +9915,6 @@ File: `items/blood-tax-seal.webp`
 SUBJECT. "Blood-Tax Seal" — Wonder · Cast +1. The first Cast of each fight puts 1 Taint in your deck. · Red wax over a thumbprint that is not yours, set in a ring of plain iron.
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 450gp -- silver, worked bronze and fine leather.
 ```
 
 ### Blunt Head
@@ -9963,8 +9949,6 @@ File: `items/boots-of-the-long-step.webp`
 SUBJECT. "Boots of the Long Step" — Wonder · The soles are never quite worn in the same places twice. · Teleport to any square you can see within 6.
 
 Draw worn unevenly, and the wear is the subject.
-
-MADE OF. 450gp -- silver, worked bronze and fine leather.
 ```
 
 ### Bottle of Borrowed Pain
@@ -10023,8 +10007,6 @@ File: `items/burst-skin.webp`
 SUBJECT. "Burst Skin" — Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 15gp -- green glass, cork and sealing wax.
 ```
 
 ### Cairn Stone
@@ -10035,8 +10017,6 @@ File: `items/cairn-stone.webp`
 SUBJECT. "Cairn Stone" — Wonder · Set it down: its square is high ground for the rest of the fight. · Set it down and the ground agrees to be taller.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 450gp -- silver, worked bronze and fine leather.
 ```
 
 ### Caltrops
@@ -10047,8 +10027,6 @@ File: `items/caltrops.webp`
 SUBJECT. "Caltrops" — Consumable
 
 Draw four iron spikes welded so that one always points up, several of them scattered where they fell, seen from low down and close so the upward point is at eye level.
-
-MADE OF. 12gp -- green glass, cork and sealing wax.
 ```
 
 ### Chalked Shaft
@@ -10071,8 +10049,6 @@ File: `items/chitin-gorget.webp`
 SUBJECT. "Chitin Gorget" — Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells faintly of the hive.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 650gp -- gold, gilt and gems.
 ```
 
 ### Choke Jar
@@ -10131,8 +10107,6 @@ File: `items/cloak-of-nettles.webp`
 SUBJECT. "Cloak of Nettles" — Wonder · When somebody attacks you, they are Off-Balance (1), no save. Twice a fight. · Green-grey and perfectly ordinary until somebody reaches through it.
 
 Draw cloth with weight in it, hung from one point.
-
-MADE OF. 600gp -- fine wool, linen lining and silver clasps.
 ```
 
 ### Cloak of the Grey
@@ -10143,8 +10117,6 @@ File: `items/cloak-of-the-grey.webp`
 SUBJECT. "Cloak of the Grey" — Wonder · It is the colour of whatever is behind it. · Become Invisible (1).
 
 Draw cloth with weight in it, hung from one point.
-
-MADE OF. 500gp -- fine wool, linen lining and silver clasps.
 ```
 
 ### Company Standard
@@ -10167,8 +10139,6 @@ File: `items/couriers-boots.webp`
 SUBJECT. "Courier's Boots" — Wonder · While worn, Light Feet is in your deck. · Thin soles, and no dust on them however far you have come.
 
 Draw worn unevenly, and the wear is the subject.
-
-MADE OF. 650gp -- gold, gilt and gems.
 ```
 
 ### Cracked Spyglass
@@ -10179,8 +10149,6 @@ File: `items/cracked-spyglass.webp`
 SUBJECT. "Cracked Spyglass" — Wonder · Foresee one extra type at the start of a fight. · The crack does not matter. What you see through it has not happened yet.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 150gp -- silver, worked bronze and fine leather.
 ```
 
 ### Crossbow
@@ -10203,8 +10171,6 @@ File: `items/crown-of-the-quiet-mind.webp`
 SUBJECT. "Crown of the Quiet Mind" — Wonder · Thin gold. Nothing in your head hurries while it is on.
 
 Draw shaped to a skull, the hollow drawn most carefully.
-
-MADE OF. 1400gp -- gold, gilt and gems.
 ```
 
 ### Dagger
@@ -10227,8 +10193,6 @@ File: `items/deep-pockets.webp`
 SUBJECT. "Deep Pockets" — Wonder
 
 Draw a coat laid out flat and open with one pocket turned inside out, its linen lining pulled into a long sack plainly deeper than the coat it came out of, a small silver clasp still on the pocket's edge. Drawn square on and wider than it is tall, the cloth's own folds the only dark in it and nothing hanging anywhere.
-
-MADE OF. 400gp -- fine wool, linen lining and silver clasps.
 ```
 
 ### Discriminating Wand
@@ -10239,8 +10203,6 @@ File: `items/discriminating-wand.webp`
 SUBJECT. "Discriminating Wand" — Wonder · Your Blasts count as Aimed. · It knows whose side everyone is on, which is more than most people do.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 1100gp -- gold, gilt and gems.
 ```
 
 ### Doubled Components
@@ -10311,8 +10273,6 @@ File: `items/drowned-bell.webp`
 SUBJECT. "Drowned Bell" — Wonder · It rings wet. There is no water in it. · Everything within 2 is Wet (1).
 
 Draw hung at the hip, the strap cut off at the frame.
-
-MADE OF. 400gp -- silver, worked bronze and fine leather.
 ```
 
 ### Drowsing Oil
@@ -10347,8 +10307,6 @@ File: `items/far-sight-monocle.webp`
 SUBJECT. "Far-sight Monocle" — Wonder · Your Ranged items' range is doubled. · Ground by somebody who had opinions about distance.
 
 Draw shaped to a skull, the hollow drawn most carefully.
-
-MADE OF. 700gp -- gold, gilt and gems.
 ```
 
 ### Fine Clothes
@@ -10395,8 +10353,6 @@ File: `items/firepot.webp`
 SUBJECT. "Firepot" — Consumable · Pitch and naphtha in a clay shell. It keeps burning.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 45gp -- green glass, cork and sealing wax.
 ```
 
 ### Flask of Ink
@@ -10431,8 +10387,6 @@ File: `items/focus-pendant.webp`
 SUBJECT. "Focus Pendant" — Power · Jeweller's work. The stone is not the point; the setting is.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 400gp -- silver, worked bronze and fine leather.
 ```
 
 ### Frost-dipped Bolt
@@ -10455,8 +10409,6 @@ File: `items/gag-of-the-nine.webp`
 SUBJECT. "Gag of the Nine" — Wonder · Nine knots in a cord. Somebody counted them out loud, once. · One enemy within 3 is Silenced (1), resist Lore 5.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 700gp -- gold, gilt and gems.
 ```
 
 ### Gambler's Coin
@@ -10467,8 +10419,6 @@ File: `items/gamblers-coin.webp`
 SUBJECT. "Gambler's Coin" — Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own fate deck.
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 600gp -- silver, worked bronze and fine leather.
 ```
 
 ### Gaming Set
@@ -10491,8 +10441,6 @@ File: `items/gauntlet-of-the-open-palm.webp`
 SUBJECT. "Gauntlet of the Open Palm" — Wonder · Beautifully made, and it will not close.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 0gp -- tin, bone or fired clay.
 ```
 
 ### Gorget of the Turned Blade
@@ -10503,8 +10451,6 @@ File: `items/gorget-of-the-turned-blade.webp`
 SUBJECT. "Gorget of the Turned Blade" — Wonder · Three old cuts in it, none of them deep. · Block 3 as a reaction.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 450gp -- silver, worked bronze and fine leather.
 ```
 
 ### Grapnel Bolt
@@ -10659,8 +10605,6 @@ File: `items/helm-of-the-watchful.webp`
 SUBJECT. "Helm of the Watchful" — Wonder · You are never surprised and cannot be Dazed. · Nothing comes at you from a side you were not already watching.
 
 Draw shaped to a skull, the hollow drawn most carefully.
-
-MADE OF. 1500gp -- gold, gilt and gems.
 ```
 
 ### Hollow Bolt
@@ -10683,8 +10627,6 @@ File: `items/hollow-boots.webp`
 SUBJECT. "Hollow Boots" — Wonder · They sound like a far larger man coming. · Shove an adjacent enemy 2 squares.
 
 Draw worn unevenly, and the wear is the subject.
-
-MADE OF. 350gp -- silver, worked bronze and fine leather.
 ```
 
 ### Holy Symbol
@@ -10695,8 +10637,6 @@ File: `items/holy-symbol.webp`
 SUBJECT. "Holy Symbol" — Power · Whose, and how openly, is the only question that matters in Firma.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 10gp -- tin, bone or fired clay.
 ```
 
 ### Hooked Gauntlet
@@ -10707,8 +10647,6 @@ File: `items/hooked-gauntlet.webp`
 SUBJECT. "Hooked Gauntlet" — Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), resist Might 5.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 600gp -- silver, worked bronze and fine leather.
 ```
 
 ### Hourglass Charm
@@ -10719,8 +10657,6 @@ File: `items/hourglass-charm.webp`
 SUBJECT. "Hourglass Charm" — Wonder · The sand has not moved since you found it. · Swap your place in the initiative order with a willing ally.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 550gp -- silver, worked bronze and fine leather.
 ```
 
 ### Hunting Traps
@@ -10743,8 +10679,6 @@ File: `items/hush-stone.webp`
 SUBJECT. "Hush Stone" — Consumable · A palm of grey stone with a prayer cut into the underside, face down.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 90gp -- green glass, cork and sealing wax.
 ```
 
 ### Iron Stake
@@ -10827,8 +10761,6 @@ File: `items/locked-casket.webp`
 SUBJECT. "Locked Casket" — Wonder · Holds one secret. Nobody but you may learn it, by any means. · No hinge, no seam, and a keyhole that is not for a key.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
 
 ### Lockpicks
@@ -10875,8 +10807,6 @@ File: `items/loose-cobble.webp`
 SUBJECT. "Loose Cobble" — Wonder · Set it down. The first enemy to enter its square is Off-Balance (1). · It was part of a street once and has not forgiven anyone.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 300gp -- silver, worked bronze and fine leather.
 ```
 
 ### Mace
@@ -10911,8 +10841,6 @@ File: `items/mantle-of-the-unburdened.webp`
 SUBJECT. "Mantle of the Unburdened" — Wonder · You are never Burdened or Overloaded, whatever you carry. · Everything you carry belongs to the cloak while you wear it.
 
 Draw cloth with weight in it, hung from one point.
-
-MADE OF. 900gp -- velvet, fur and gold thread.
 ```
 
 ### Marching Boots
@@ -10935,8 +10863,6 @@ File: `items/marked-arrowhead.webp`
 SUBJECT. "Marked Arrowhead" — Wonder · It has not been fired. It does not need to be. · One enemy you can see is Marked (1).
 
 Draw hung at the hip, the strap cut off at the frame.
-
-MADE OF. 350gp -- silver, worked bronze and fine leather.
 ```
 
 ### Marshal's Field Colours
@@ -10995,8 +10921,6 @@ File: `items/mnemonic-stone.webp`
 SUBJECT. "Mnemonic Stone" — Wonder · One extra skill card in your skill deck, of any approach you already have. · Worn smooth by a thumb that was trying to remember something.
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 800gp -- gold, gilt and gems.
 ```
 
 ### Moth-wing Fletching
@@ -11067,8 +10991,6 @@ File: `items/pact-iron.webp`
 SUBJECT. "Pact Iron" — Wonder · Cold iron takes a debt and holds it for a while. · One Taint card is set aside for the rest of the fight.
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 1600gp -- gold, gilt and gems.
 ```
 
 ### Philtre of Borrowed Courage
@@ -11115,8 +11037,6 @@ File: `items/pilgrims-shoes.webp`
 SUBJECT. "Pilgrim's Shoes" — Wonder · One extra rest token on every long rest. · Worn by somebody who got where they were going.
 
 Draw worn unevenly, and the wear is the subject.
-
-MADE OF. 90gp -- wrought iron, brass or horn.
 ```
 
 ### Pilgrim's Token
@@ -11127,8 +11047,6 @@ File: `items/pilgrims-token.webp`
 SUBJECT. "Pilgrim's Token" — Power · Tin, stamped at a shrine. Worth nothing and proof of everything.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 3gp -- tin, bone or fired clay.
 ```
 
 ### Plate
@@ -11235,8 +11153,6 @@ File: `items/quartermasters-belt.webp`
 SUBJECT. "Quartermaster's Belt" — Wonder · Everything hangs lighter on it. Nobody knows why and nobody asks twice.
 
 Draw hung at the hip, the strap cut off at the frame.
-
-MADE OF. 300gp -- silver, worked bronze and fine leather.
 ```
 
 ### Reaver's Edge
@@ -11247,8 +11163,6 @@ File: `items/reavers-edge.webp`
 SUBJECT. "Reaver's Edge" — Wonder · It eats what it meets, slowly, and starts with the armour.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 1300gp -- gold, gilt and gems.
 ```
 
 ### Reliquary Band
@@ -11259,8 +11173,6 @@ File: `items/reliquary-band.webp`
 SUBJECT. "Reliquary Band" — Power · A splinter of someone's finger under glass.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 350gp -- silver, worked bronze and fine leather.
 ```
 
 ### Repair Kit
@@ -11295,8 +11207,6 @@ File: `items/ring-of-the-open-hand.webp`
 SUBJECT. "Ring of the Open Hand" — Power · You may Cast without a free hand. · Plain silver, worn thin. The gesture is already in it.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 600gp -- silver, worked bronze and fine leather.
 ```
 
 ### Ring of the Ox
@@ -11307,8 +11217,6 @@ File: `items/ring-of-the-ox.webp`
 SUBJECT. "Ring of the Ox" — Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy for its size, and warm.
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 900gp -- gold, gilt and gems.
 ```
 
 ### Screaming Shaft
@@ -11343,8 +11251,6 @@ File: `items/serpents-tooth-ring.webp`
 SUBJECT. "Serpent's Tooth Ring" — Wonder · A fang set as a stone, still wet at the root. · One adjacent enemy is Poisoned 1 (2).
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 850gp -- gold, gilt and gems.
 ```
 
 ### Sessyfyn's Tear
@@ -11355,8 +11261,6 @@ File: `items/sessyfyns-tear.webp`
 SUBJECT. "Sessyfyn's Tear" — Relic · Obligation: a permanent Miss AND a permanent Critical in your fate deck. · Seawater that has not dried in four hundred years. · Any one fate draw on the field is drawn again.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 3000gp -- gold, gilt and gems.
 ```
 
 ### Shortbow
@@ -11415,8 +11319,6 @@ File: `items/smoke-bomb.webp`
 SUBJECT. "Smoke Bomb" — Consumable · A waxed clay ball, heavier than it looks.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 40gp -- green glass, cork and sealing wax.
 ```
 
 ### Snare Line
@@ -11427,8 +11329,6 @@ File: `items/snare-line.webp`
 SUBJECT. "Snare Line" — Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 25gp -- green glass, cork and sealing wax.
 ```
 
 ### Spear
@@ -11451,8 +11351,6 @@ File: `items/spike-board.webp`
 SUBJECT. "Spike Board" — Consumable · A plank, and the nails driven through it from the other side.
 
 Draw used up in the open: cloth, wax or powder, half gone.
-
-MADE OF. 30gp -- green glass, cork and sealing wax.
 ```
 
 ### Staff of Healing
@@ -11475,8 +11373,6 @@ File: `items/staff-of-the-spoken-word.webp`
 SUBJECT. "Staff of the Spoken Word" — Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, and worn smooth in two places by somebody else's hands.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 1800gp -- gold, gilt and gems.
 ```
 
 ### Striker Pot
@@ -11499,8 +11395,6 @@ File: `items/surgeons-pin.webp`
 SUBJECT. "Surgeon's Pin" — Wonder · Silver, and it has closed worse than this. · Remove one Wound from an ally.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 900gp -- gold, gilt and gems.
 ```
 
 ### Surveyor's Chain
@@ -11511,8 +11405,6 @@ File: `items/surveyors-chain.webp`
 SUBJECT. "Surveyor's Chain" — Wonder · In a challenge, your first Progress each scene is free. · Sixty-six feet of brass links that measure what matters rather than what is there.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 600gp -- silver, worked bronze and fine leather.
 ```
 
 ### Sword of the Closed Hand
@@ -11523,8 +11415,6 @@ File: `items/sword-of-the-closed-hand.webp`
 SUBJECT. "Sword of the Closed Hand" — Wonder · The wrapping is somebody else's hand, and it has been there a long time.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 0gp -- tin, bone or fired clay.
 ```
 
 ### Sword of the Crowned
@@ -11535,8 +11425,6 @@ File: `items/sword-of-the-crowned.webp`
 SUBJECT. "Sword of the Crowned" — Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A plain soldier's sword. Somebody has filed a notch into the pommel for a stone that is not there.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 2000gp -- gold, gilt and gems.
 ```
 
 ### The Black Lantern
@@ -11547,8 +11435,6 @@ File: `items/the-black-lantern.webp`
 SUBJECT. "The Black Lantern" — Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell because of how much less you can see.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 3500gp -- gold, gilt and gems.
 ```
 
 ### The Bog-Iron Edge
@@ -11559,8 +11445,6 @@ File: `items/the-bog-iron-edge.webp`
 SUBJECT. "The Bog-Iron Edge" — Relic · Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is rusting too, and it will not be mended — the GM lowers its Strike by 1 at the end of every third fight you draw it in. · Dug out of the bog that used to be a pine forest, and smelted by somebody in a hurry.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 3400gp -- gold, gilt and gems.
 ```
 
 ### The Club of Vax
@@ -11571,8 +11455,6 @@ File: `items/the-club-of-vax.webp`
 SUBJECT. "The Club of Vax" — Wonder · Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight. · Oak and iron, and the spikes are set in the pattern of his sign.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 700gp -- gold, gilt and gems.
 ```
 
 ### The Hungry Blade
@@ -11583,8 +11465,6 @@ File: `items/the-hungry-blade.webp`
 SUBJECT. "The Hungry Blade" — Relic · Obligation: a bound Taint the first round of each fight it does not kill.
 
 Draw a heavy sword lying flat and alone, its edge rounded blunt down the whole length with no bevel ground into it anywhere, the steel dark and close-grained like a bar stock that was never meant to cut. Nothing on the blade: no mark, no stain, no blood, no wound and no person in the frame.
-
-MADE OF. 4000gp -- gold, gilt and gems.
 ```
 
 ### The Kit
@@ -11607,8 +11487,6 @@ File: `items/the-mourning-blade.webp`
 SUBJECT. "The Mourning Blade" — Relic · Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient. · Somebody carried this at a funeral and did not put it down afterwards.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 3600gp -- gold, gilt and gems.
 ```
 
 ### The Pale Crown
@@ -11619,8 +11497,6 @@ File: `items/the-pale-crown.webp`
 SUBJECT. "The Pale Crown" — Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 5000gp -- gold, gilt and gems.
 ```
 
 ### The Purple's Alembic
@@ -11643,8 +11519,6 @@ File: `items/the-quenched-blade.webp`
 SUBJECT. "The Quenched Blade" — Wonder · Quenched in something that is still angry about it.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 2000gp -- gold, gilt and gems.
 ```
 
 ### The Questioning Sword
@@ -11655,8 +11529,6 @@ File: `items/the-questioning-sword.webp`
 SUBJECT. "The Questioning Sword" — Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a language you do not read yet.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 1500gp -- gold, gilt and gems.
 ```
 
 ### The Rotted Edge
@@ -11667,8 +11539,6 @@ File: `items/the-rotted-edge.webp`
 SUBJECT. "The Rotted Edge" — Relic · Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at the end of every fight you drew it in. · The steel is sound. Everything the steel has touched is not.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 3800gp -- gold, gilt and gems.
 ```
 
 ### The Scrivener's Knife
@@ -11679,8 +11549,6 @@ File: `items/the-scriveners-knife.webp`
 SUBJECT. "The Scrivener's Knife" — Wonder · For cutting out what should not have been written. · Prune one card from your action deck for the rest of the day.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 1200gp -- gold, gilt and gems.
 ```
 
 ### The Sword of Saag et Haar
@@ -11691,8 +11559,6 @@ File: `items/the-sword-of-saag-et-haar.webp`
 SUBJECT. "The Sword of Saag et Haar" — Relic · Strike 4. Obligation: the necromancer king knows where it is, and has always known. · The notches are not kills. Somebody has been counting something else.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 4200gp -- gold, gilt and gems.
 ```
 
 ### The Unquiet Quiver
@@ -11703,8 +11569,6 @@ File: `items/the-unquiet-quiver.webp`
 SUBJECT. "The Unquiet Quiver" — Relic · Every piece of magical ammunition you fire returns to it when the fight ends. Obligation: it will not hold ordinary arrows, and you may carry no other quiver. · It rattles when there is nothing in it.
 
 Draw worn through at the one spot a thumb has found.
-
-MADE OF. 4500gp -- gold, gilt and gems.
 ```
 
 ### Thunder-shot
@@ -11727,8 +11591,6 @@ File: `items/thunderstone.webp`
 SUBJECT. "Thunderstone" — Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), resist Might 7.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 650gp -- gold, gilt and gems.
 ```
 
 ### Tincture of the Clear Eye
@@ -11751,8 +11613,6 @@ File: `items/tinkers-thimble.webp`
 SUBJECT. "Tinker's Thimble" — Wonder · Strain costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it.
 
 Draw one hand's worth of object, drawn close and large.
-
-MADE OF. 80gp -- wrought iron, brass or horn.
 ```
 
 ### Token of the Soot Club
@@ -11763,8 +11623,6 @@ File: `items/token-of-the-soot-club.webp`
 SUBJECT. "Token of the Soot Club" — Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 0gp -- tin, bone or fired clay.
 ```
 
 ### Tower Shield
@@ -11811,8 +11669,6 @@ File: `items/vagrants-charm.webp`
 SUBJECT. "Vagrant's Charm" — Wonder · You are never Exhausted. · A knot of road-dust and hair. Its owner never sat down.
 
 Draw hung on a cord and drawn hanging, turned off square.
-
-MADE OF. 950gp -- gold, gilt and gems.
 ```
 
 ### Wand of the Open Guard
@@ -11823,8 +11679,6 @@ File: `items/wand-of-the-open-guard.webp`
 SUBJECT. "Wand of the Open Guard" — Wonder · Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest. · Hazel, and worn where a thumb has rubbed it going out of a door.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
 
 ### Warden's Seal
@@ -11835,8 +11689,6 @@ File: `items/wardens-seal.webp`
 SUBJECT. "Warden's Seal" — Power · A tower in relief, worn smooth by thumbs that are not yours.
 
 Draw an object with more inside it than its size allows.
-
-MADE OF. 500gp -- silver, worked bronze and fine leather.
 ```
 
 ### Warhammer
@@ -11871,8 +11723,6 @@ File: `items/whetstone-of-the-last-edge.webp`
 SUBJECT. "Whetstone of the Last Edge" — Wonder · It takes something back out of a blade that has given everything. · One Spent card returns to your discard.
 
 Draw set down on nothing, carried a long way among other things.
-
-MADE OF. 60gp -- wrought iron, brass or horn.
 ```
 
 ### Whistling Shaft
@@ -11895,8 +11745,6 @@ File: `items/winter-cloak.webp`
 SUBJECT. "Winter Cloak" — Wonder · The hem is always a little frozen, in any season. · Everything adjacent to you is Slowed (1).
 
 Draw cloth with weight in it, hung from one point.
-
-MADE OF. 750gp -- velvet, fur and gold thread.
 ```
 
 ### Wolf Peak Censer
@@ -11907,8 +11755,6 @@ File: `items/wolf-peak-censer.webp`
 SUBJECT. "Wolf Peak Censer" — Wonder · Every enemy within 1 is Slowed while you hold it. · Pierced iron on a short chain, and the coals in it have never gone out.
 
 Draw held, or just set down, the grip polished by gripping.
-
-MADE OF. 800gp -- gold, gilt and gems.
 ```
 
 ### Wooden Shield
@@ -12139,8 +11985,6 @@ File: `items/npc/tarnkappe.webp`
 SUBJECT. "Tarnkappe" — Wonder ·  · Become Invisible (1).
 
 Draw a small grey cap, shapeless and greasy with age, lying where it was dropped -- and the patch of ground beneath it not quite as present as the ground around it.
-
-MADE OF. 0gp -- tin, bone or fired clay.
 ```
 
 ### Troll Club

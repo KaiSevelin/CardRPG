@@ -124,11 +124,24 @@ export async function buildThirdLanding({ characters = [], control = false,
       width: GRID_SIZE, height: GRID_SIZE });
     await scene.createEmbeddedDocuments("Drawing", drawingsFrom(origin, starts));
     await scene.createEmbeddedDocuments("Wall", wallsFrom(origin));
-    const [ledge, rubble, bell] = await scene.createEmbeddedDocuments("Region", [
+    /*
+     * **Found by name, not by position.**  **[FIXED 2026-12-10]** These were destructured in
+     * request order, and in some live runs the bell's scene-use settings landed on the Loose
+     * rubble while the bell was left with none: the builder then failed reading `runner`, and a
+     * player's tray offered no bell to jam. The client returns whatever order the server
+     * reports, and nothing promises that is the order asked for.
+     */
+    const made = await scene.createEmbeddedDocuments("Region", [
       { name: "Inspection ledge", shapes: [shape("F2"), shape("G2")] },
       { name: "Loose rubble", shapes: [shape("I3")] },
       { name: "Patrol bell", shapes: BELL_ACCESS.map(shape), flags: { cardrpg: { thirdLandingBell: true } } }
     ]);
+    const region = name => {
+      const found = made.find(doc => doc.name === name);
+      if (!found) throw new Error(`The Third Landing region ${name} was not created.`);
+      return found;
+    };
+    const [ledge, rubble, bell] = ["Inspection ledge", "Loose rubble", "Patrol bell"].map(region);
     await setGround(ledge, { effects: ["high"] });
     await setGround(rubble, { effects: ["difficult"] });
 

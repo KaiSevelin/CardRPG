@@ -19,6 +19,10 @@
  *   - **refused** -- an image model would not draw the brief (`ART_REFUSED` in art.mjs). A state,
  *                    not a gap: without it a blocked piece looks pending for ever.
  *   - **pending** -- nobody has got to it yet.
+ *
+ * And one that is a kind of *drawn*: **reshoot** (`↻`), a file that is there and was failed by eye
+ * (art-reshoot.mjs). It still counts as drawn, because the game shows it; the mark says the
+ * picture is to be replaced, not that it is missing.
  */
 
 import fs from "node:fs";
@@ -28,6 +32,7 @@ import * as content from "../module/content.mjs";
 import { expandRoster } from "../module/monsters.mjs";
 import { DELIVERY, slug, SHELVES, ART_REFUSED } from "../module/art.mjs";
 import { backOf } from "../module/decks.mjs";
+import { liveMark } from "./art-reshoot.mjs";
 
 const root = path.join(import.meta.dirname, "..");
 const OUT = path.join(root, "..", "art-list.md");
@@ -618,15 +623,16 @@ const onDisk = (group, entry) =>
 const refusedNames = new Set(Object.keys(ART_REFUSED));
 const state = (group, entry) => onDisk(group, entry) ? "drawn"
   : refusedNames.has(entry.name) ? "refused" : "pending";
+const marked = (group, entry) => Boolean(liveMark(`${group.dir}/${slug(entry.name)}`));
 
 let drawn = Object.keys(content.DECK_BACKS).filter(k => backOf(k)).length;
-let refused = 0, pending = 0;
+let refused = 0, pending = 0, reshoot = 0;
 const refusedRows = [];
 for (const group of GROUPS) {
   total += group.list.length;
   for (const entry of group.list) {
     const s = state(group, entry);
-    if (s === "drawn") drawn++;
+    if (s === "drawn") { drawn++; if (marked(group, entry)) reshoot++; }
     else if (s === "refused") { refused++; refusedRows.push([group, entry]); }
     else pending++;
   }
@@ -644,6 +650,7 @@ push(
   "# Art list",
   "",
   `**${total} pieces**, of which **${drawn}** are drawn`
+  + `${reshoot ? ` (**${reshoot}** of them marked for a reshoot, \u21bb below)` : ""}`
   + `${refused ? `, **${refused}** refused` : ""}`
   /*
    * **Always, including zero.** This read `${pending ? ... : ""}` and vanished when the queue
@@ -829,7 +836,8 @@ for (const group of GROUPS) {
     "|---|---|---|---|"
   );
   for (const entry of [...group.list].sort((a, b) => a.name.localeCompare(b.name))) {
-    const mark = { drawn: "✓", refused: "✗", pending: " " }[state(group, entry)];
+    const mark = marked(group, entry) ? "↻"
+      : { drawn: "✓", refused: "✗", pending: " " }[state(group, entry)];
     push(`| ${mark} | **${entry.name}** | ${cell(describe(entry) || "") || "—"} `
       + `| \`${group.dir}/${slug(entry.name)}.webp\` |`);
   }
@@ -914,6 +922,6 @@ if (undeclared.length) {
 if (process.argv[1] && process.argv[1].endsWith("art-list.mjs")) {
   fs.writeFileSync(OUT, lines.join("\n") + "\n", "utf8");
   console.log(`wrote ${path.relative(process.cwd(), OUT)}: ${total} pieces, ${drawn} drawn, `
-    + `${refused} refused, ${pending} to shoot`);
+    + `${reshoot} marked for a reshoot, ${refused} refused, ${pending} to shoot`);
   for (const name of undeclared) console.log(`  stale refusal: ${name}`);
 }

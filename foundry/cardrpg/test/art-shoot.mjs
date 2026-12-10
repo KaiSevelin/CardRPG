@@ -30,6 +30,7 @@ import { execFileSync } from "node:child_process";
 import { ledger } from "./art-prompts.mjs";
 import { DELIVERY } from "./art-list.mjs";
 import { score, report } from "./art-gate.mjs";
+import { liveMark, unmark, ART_DIR } from "./art-reshoot.mjs";
 
 const root = path.join(import.meta.dirname, "..");
 
@@ -100,11 +101,19 @@ const kindOf = piece => piece.back ? "back" : piece.token ? "token"
  * same command, and exactly what is still wrong is what gets drawn.
  *
  * A piece with no file yet is included too -- never drawn is not drawn right.
+ *
+ * **And so is a piece failed by eye** (art-reshoot.mjs): a mark whose hash still matches the file
+ * is a verdict the gate could not reach, and it counts the same as one the gate did reach.
  */
 function stillWrong(pieces) {
   return pieces.filter(piece => {
     const target = path.join(outDir, piece.file);
     if (!fs.existsSync(target)) return true;
+    const marked = liveMark(piece.key, target);
+    if (marked) {
+      console.log(`  marked ${piece.key} -- ${marked.why}`);
+      return true;
+    }
     try {
       return !score(target, { kind: kindOf(piece), size: piece.size }).ok;
     } catch (err) {
@@ -404,6 +413,10 @@ async function shoot(piece) {
 
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, Buffer.from(b64, "base64"));
+  /* The mark was about the picture just overwritten; the new one answers to the gate below. Not
+   * under `--out`, which overwrote nothing the mark was about. */
+  if (path.resolve(target) === path.resolve(ART_DIR, piece.file) && unmark(piece.key))
+    console.log(`  unmarked ${piece.key} -- its marked picture is replaced`);
 
   const used = body.usage ?? {};
   const cost = (used.output_tokens ?? 0) * RATE.imageOut + (used.input_tokens ?? 0) * RATE.textIn;

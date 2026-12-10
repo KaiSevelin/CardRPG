@@ -1,0 +1,161 @@
+{
+  "about": "Pieces failed by eye after passing the gate. Read by test/art-reshoot.mjs; a mark lapses when its picture is replaced. `node test/art-shoot.mjs --all --failed` redraws them.",
+  "marks": {
+    "cards/shade/covering-shot": {
+      "sha256": "e7557a9f71fe7db5",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "cards/shade/pass-the-kit": {
+      "sha256": "58f5278e8903f2d0",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "cards/shade/slip-past": {
+      "sha256": "5b5151a5f85847a8",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "cards/shade/watch-the-mark": {
+      "sha256": "13846664d3e09228",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "cards/strength/get-them-clear": {
+      "sha256": "1de3c2d315f36ca2",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "cards/strength/shatter": {
+      "sha256": "e41eb8436ae50e05",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "cards/strength/steady-your-partner": {
+      "sha256": "eeeea684824a3d6a",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "conditions/steadfast": {
+      "sha256": "ba6070257e416573",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it. Also a square block where the brief asks for a mooring post."
+    },
+    "items/aechts-obol": {
+      "sha256": "e916ee86d6d4b780",
+      "why": "wrong material: drawn from the MADE OF line \"500gp -- silver, worked bronze and fine leather.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/bear-trap": {
+      "sha256": "76a741e9cb8034a6",
+      "why": "wrong material: drawn from the MADE OF line \"40gp -- green glass, cork and sealing wax.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/blood-tax-seal": {
+      "sha256": "9ab37560974ec128",
+      "why": "wrong material: drawn from the MADE OF line \"450gp -- silver, worked bronze and fine leather.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/burst-skin": {
+      "sha256": "5db136a7196fcdab",
+      "why": "wrong material: drawn from the MADE OF line \"15gp -- green glass, cork and sealing wax.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/chitin-gorget": {
+      "sha256": "286b71512e0f1acc",
+      "why": "wrong material: drawn from the MADE OF line \"650gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/cloak-of-nettles": {
+      "sha256": "85e0d9816c60998a",
+      "why": "wrong material: drawn from the MADE OF line \"600gp -- fine wool, linen lining and silver clasps.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/couriers-boots": {
+      "sha256": "cefaf5ee40fcb2d0",
+      "why": "wrong material: drawn from the MADE OF line \"650gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/hush-stone": {
+      "sha256": "b55c27a0a91c0cf1",
+      "why": "wrong material: drawn from the MADE OF line \"90gp -- green glass, cork and sealing wax.\", which contradicted the item's own brief and is no longer in its prompt. The prayer is also face up; the brief says face down."
+    },
+    "items/ring-of-the-ox": {
+      "sha256": "a5f8bd2c1be1ffec",
+      "why": "wrong material: drawn from the MADE OF line \"900gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/snare-line": {
+      "sha256": "30c8c948c699a90d",
+      "why": "wrong material: drawn from the MADE OF line \"25gp -- green glass, cork and sealing wax.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/spike-board": {
+      "sha256": "eeabc0448626a46e",
+      "why": "wrong material: drawn from the MADE OF line \"30gp -- green glass, cork and sealing wax.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/staff-of-the-spoken-word": {
+      "sha256": "c749d6bbc8c89e78",
+      "why": "wrong material: drawn from the MADE OF line \"1800gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/striker-pot": {
+      "sha256": "2e994872d8882929",
+      "why": "the pot itself is missing: only scorch marks and glass shards. Its prompt is unchanged, so this is a re-roll."
+    },
+    "items/sword-of-the-closed-hand": {
+      "sha256": "914978abdb4c6622",
+      "why": "wrong material: drawn from the MADE OF line \"0gp -- tin, bone or fired clay.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/sword-of-the-crowned": {
+      "sha256": "a30ab8d4b76bdd36",
+      "why": "wrong material: drawn from the MADE OF line \"2000gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/the-bog-iron-edge": {
+      "sha256": "508433821df346dd",
+      "why": "wrong material: drawn from the MADE OF line \"3400gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/the-club-of-vax": {
+      "sha256": "9445df3df5c3c342",
+      "why": "wrong material: drawn from the MADE OF line \"700gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/the-mourning-blade": {
+      "sha256": "a66646dc32b67dd7",
+      "why": "wrong material: drawn from the MADE OF line \"3600gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/the-questioning-sword": {
+      "sha256": "f453d0a6cc77a58d",
+      "why": "wrong material: drawn from the MADE OF line \"1500gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/the-rotted-edge": {
+      "sha256": "801aebc358983306",
+      "why": "wrong material: drawn from the MADE OF line \"3800gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/the-sword-of-saag-et-haar": {
+      "sha256": "433cfaefe7fad868",
+      "why": "wrong material: drawn from the MADE OF line \"4200gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/token-of-the-soot-club": {
+      "sha256": "593fed2f69eb7994",
+      "why": "wrong material: drawn from the MADE OF line \"0gp -- tin, bone or fired clay.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/wand-of-the-open-guard": {
+      "sha256": "bff640a9c1f479af",
+      "why": "wrong material: drawn from the MADE OF line \"500gp -- silver, worked bronze and fine leather.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "items/wolf-peak-censer": {
+      "sha256": "176108dbdf0e7e0d",
+      "why": "wrong material: drawn from the MADE OF line \"800gp -- gold, gilt and gems.\", which contradicted the item's own brief and is no longer in its prompt."
+    },
+    "spells/elemental/gust": {
+      "sha256": "44beef163a48d4e7",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "spells/elemental/smoke-in-the-lungs": {
+      "sha256": "1acbb6b29d8f25a6",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "spells/elemental/steam-veil": {
+      "sha256": "3a0efc0809c05701",
+      "why": "off style, the furthest of the fifteen: flat cartoon line art, not the house sepia ink wash."
+    },
+    "spells/mind/it-does-not-take": {
+      "sha256": "5789d95781ccc300",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "spells/mind/rupture": {
+      "sha256": "ea34d3ef2d03e2b1",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    },
+    "spells/mind/the-cold-word": {
+      "sha256": "cc7a6494394df7cf",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it. Also hard to read at card size."
+    },
+    "spells/shadow/trade-places": {
+      "sha256": "bf28fb7ed150645f",
+      "why": "off style: saturated and painterly, warmer and more orange than the house sepia ink wash. The gate has no saturation ceiling to catch it."
+    }
+  }
+}
