@@ -1007,6 +1007,17 @@ const FAMILY = {
  * get above, for the same reason -- the price is not about what it is made of.
  */
 const PRICED_BY_MAGIC = new Set(["Wonder", "Relic", "Power"]);
+/*
+ * **And unless the picture is not of the thing at all.**  **[CHANGED 2026-12-10]**
+ *
+ * A direction that draws what an item leaves behind has no object in it to be made of anything.
+ * The Striker Pot is drawn as its scorch -- *nothing whole*, shards that *read as brown, not as
+ * glass* -- and its name still says `pot`, so it kept *green glass, cork and sealing wax*, and
+ * the reshoot of 2026-12-10 came back with a cork and a wax seal lying in the burn. Named here
+ * rather than inferred: the other fourteen overridden items draw the object, and for them the
+ * line is right.
+ */
+const DRAWS_THE_AFTERMATH = new Set(["items/striker-pot"]);
 const VESSEL = /\b(flask|vial|phial|bottle|jar|pot|draught|potion|tincture|salve|ointment|oil|brew|brewer|brewed|stoppered|cork|corked|gourd|dose|drink)\b/i;
 function materialOf(entry) {
   if (PRICED_BY_MAGIC.has(entry.kind)) return null;
@@ -2082,6 +2093,7 @@ export const DIRECTION = {
    * against a 1% ceiling and on `in window` at 56.7%: the green glass in the MADE OF line, which
    * is generated from the price and is also not editable from here. Soot is the honest answer to
    * that rather than a dodge -- glass that has been through a naphtha fire is not green any more.
+   * **[2026-12-10]** It is editable now: `DRAWS_THE_AFTERMATH` drops the line for this piece.
    */
   "items/striker-pot":
     "the scorch it leaves and nothing that could make one: a black ring burnt into flagstones, "
@@ -2972,7 +2984,7 @@ for (const group of GROUPS) {
       /* Natural weapons are grown, not bought: a mandible has a `value` the way a sword does and
        * it means nothing about what it is made of. Chitin is chitin at any price. */
       ...(group.dir.startsWith("items") && group.dir !== "items/natural"
-        && entry.value !== undefined && materialOf(entry)
+        && entry.value !== undefined && !DRAWS_THE_AFTERMATH.has(key) && materialOf(entry)
         ? ["", materialOf(entry)]
         : [])
     ].join("\n");

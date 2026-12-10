@@ -1,10 +1,12 @@
 /**
- * **Pieces a person has failed by eye, which the gate passed and cannot be taught to fail.**
+ * **Pieces a person has failed by eye, for what the gate cannot measure.**
  *
- * The gate measures a picture's layout and its palette band. It cannot tell a gilt ring from a
- * black iron one, or a sepia wash from a saturated painterly piece that happens to stay inside the
- * warm hues. **[ADDED 2026-12-10]** The review of the Third Landing shelf found thirty-nine such
- * pieces: fifteen drawn in another hand, and twenty-four items drawn from a MADE OF line that
+ * The gate measures a picture's layout and its palette. It cannot tell a gilt ring from a black
+ * iron one, or a sepia wash from a painterly piece that stays under its saturation ceiling --
+ * which fourteen of the fifteen off-style pieces below are not, and `gust` is.
+ *
+ * **[ADDED 2026-12-10]** The review of the Third Landing shelf found thirty-nine such pieces:
+ * fifteen drawn in another hand, and twenty-four items drawn from a MADE OF line that
  * contradicted their own brief (fixed in `materialOf`, art-prompts.mjs, the same day).
  *
  * `art-reshoot.json` holds them, keyed by ledger key. **A mark carries the hash of the picture it

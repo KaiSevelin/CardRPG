@@ -63,6 +63,7 @@ const RULES = [
   [/not 1024x/, "wrong size"],
   [/outside the warm palette/, "cool: off-palette hue"],
   [/grey mid tones/, "grey: desaturated mid tones"],
+  [/mean saturation/, "saturation: a painting, not a wash"],
   [/no true black/, "black: no true black"],
   [/no bare paper/, "paper: no bare paper"],
   [/inside the name panel/, "quietTop: ink under the name panel"],

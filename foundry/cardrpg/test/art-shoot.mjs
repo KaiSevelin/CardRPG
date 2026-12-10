@@ -274,11 +274,11 @@ function logVerdict(piece, verdict, prompt) {
     kind: verdict.kind,
     ok: verdict.ok,
     faults: verdict.faults,
-    /* The eight rules the gate can fail a piece on, so a run can be grouped by which one bit. */
+    /* The nine rules the gate can fail a piece on, so a run can be grouped by which one bit. */
     m: {
       quietTop: round(verdict.quietTop), inWindow: round(verdict.inWindow),
       black: round(verdict.black), paper: round(verdict.paper),
-      cool: round(verdict.cool), grey: round(verdict.grey),
+      cool: round(verdict.cool), grey: round(verdict.grey), saturation: round(verdict.saturation),
       edgeGrain: round(verdict.edgeGrain), opaque: round(verdict.opaque),
       symmetry: round(verdict.symmetry)
     },

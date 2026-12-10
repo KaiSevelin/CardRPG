@@ -11383,8 +11383,6 @@ File: `items/striker-pot.webp`
 SUBJECT. "Striker Pot" — Consumable
 
 Draw the scorch it leaves and nothing that could make one: a black ring burnt into flagstones, the stone cracked pale at its centre, and a few thick shards pushed out to the edge of the burn. No flame, no smoke, no fuse, no wheel, no spring -- nothing assembled, nothing whole and nothing that could be lit. The shards are dulled right through with soot and read as brown, not as glass.
-
-MADE OF. 55gp -- green glass, cork and sealing wax.
 ```
 
 ### Surgeon's Pin

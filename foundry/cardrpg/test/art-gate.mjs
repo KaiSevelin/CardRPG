@@ -18,6 +18,7 @@
  * | generous untouched paper | some pixels over L86 |
  * | warm throughout, no cool hue | almost nothing in the cyan-to-violet hues |
  * | never neutral grey | few desaturated mid tones |
+ * | a sepia ink wash, never a saturated painting | a ceiling on mean saturation |
  * | full bleed, no mat or margin | no pale, even ring at the edge |
  *
  * It shells out to ImageMagick, which the suite does not need and this does: `npm test` must run
@@ -56,6 +57,27 @@ export const GATE = {
   minPaper: 0.05,       // fraction over L86
   maxCool: 0.01,        // fraction outside the warm band (0-60 deg) at visible saturation
   maxGrey: 0.20,        // fraction of desaturated mid tones
+  /*
+   * **A ceiling on mean HSL saturation, set between two measured groups.**  [ADDED 2026-12-10]
+   *
+   * Fifteen pieces of the Third Landing shelf came back saturated, orange and painterly, and every
+   * rule above passed them: their hues are warm, so `maxCool` has nothing to say, and a saturated
+   * picture is the opposite of a grey one. Measured over every card, back and panel on disk:
+   *
+   * - the 769 accepted pieces: median 38, 99th percentile 53, highest 59.9 (`features/quick`)
+   * - fourteen of the fifteen off-style pieces: 62.7 (`conditions/steadfast`) to 84
+   *
+   * 0.61 is between the two. **It cannot go lower, and the reason is the paper.** HSL saturation
+   * runs high on a pale warm tone, so a cream page counts as colour and the most saturated
+   * accepted piece is a sepia figure on a great deal of bare paper -- the capsule's own ask.
+   * Chroma, mid tones only, the paper alone and the share of strong colour were all measured as
+   * replacements on 2026-12-10 and every one of them separated worse, so the plain mean stays.
+   *
+   * **What it does not catch:** `spells/elemental/gust` at 55.1, inside the accepted range on
+   * every measure tried. That one is failed by eye (art-reshoot.json), which is where a verdict
+   * the numbers cannot reach belongs. This rule is for gross drift, not the borderline.
+   */
+  maxSaturation: 0.61,
   inkAt: 0.30,          // "carrying ink": darker than this lightness
   inkRow: 0.02,         // ...on at least this fraction of a row
   minEdgeGrain: 2.0,    // variation along the outermost pixels: a mat has none at all
@@ -75,7 +97,7 @@ export function measure(file, { token = false } = {}) {
   const raw = execFileSync("magick", [file, ...(token ? ["-background", "white", "-flatten"] : []),
     "-resize", `${W}x${H}!`, "-depth", "8", "rgb:-"], { maxBuffer: 1 << 28 });
 
-  let black = 0, paper = 0, cool = 0, grey = 0, n = 0;
+  let black = 0, paper = 0, cool = 0, grey = 0, sat = 0, n = 0;
   let mass = 0, massRow = 0, firstInk = -1, drawn = 0, inWindow = 0;
   let ring = 0, ringN = 0, inner = 0, innerN = 0;
   const ringVals = [];
@@ -92,6 +114,7 @@ export function measure(file, { token = false } = {}) {
         hue *= 60; if (hue < 0) hue += 360;
       }
       n++;
+      sat += s;
       if (l < 0.14) black++;
       if (l > 0.86) paper++;
       /* Not a COOL band but an OFF-PALETTE one. The old test ran 140-290 degrees, cyan to
@@ -138,7 +161,7 @@ export function measure(file, { token = false } = {}) {
     quietTop: firstInk < 0 ? 1 : firstInk / H,
     massAt: mass ? massRow / mass / H : 1,
     inWindow: drawn ? inWindow / drawn : 0,
-    black: black / n, paper: paper / n, cool: cool / n, grey: grey / n,
+    black: black / n, paper: paper / n, cool: cool / n, grey: grey / n, saturation: sat / n,
     ringMean, ringSd, edgeStep
   };
 }
@@ -183,6 +206,10 @@ export function score(file, { kind = "card", size = "1024x1536" } = {}) {
   if (!token) {
     if (m.cool > GATE.maxCool) faults.push(`${pc(m.cool)} of it is outside the warm palette`);
     if (m.grey > GATE.maxGrey) faults.push(`grey mid tones on ${pc(m.grey)}`);
+    if (m.saturation > GATE.maxSaturation) {
+      faults.push(`mean saturation ${pc(m.saturation)}, over ${pc(GATE.maxSaturation)}: `
+        + "a saturated painting, not the sepia wash");
+    }
   }
   if (m.black < GATE.minBlack) faults.push(`no true black (${pc(m.black)} under L14)`);
 
