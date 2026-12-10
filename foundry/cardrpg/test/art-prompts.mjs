@@ -2101,6 +2101,21 @@ export const DIRECTION = {
     + "burn. No flame, no smoke, no fuse, no wheel, no spring -- nothing assembled, nothing whole "
     + "and nothing that could be lit. The shards are dulled right through with soot and read as "
     + "brown, not as glass",
+  /*
+   * **Drawn face up twice, so the face-down is now the whole of the direction.**
+   * **[WRITTEN 2026-12-10]**
+   *
+   * The blurb says *a prayer cut into the underside, face down*, and both attempts put the carving
+   * on top -- the consumable motif under it, *used up in the open: cloth, wax or powder*, set the
+   * stone on an opened cloth like a thing on display, and a carved face is the interesting side.
+   * So the direction keeps the prayer out of sight and gives the eye one line of it at the rim,
+   * which is how a reader knows it is there, and puts nothing else in the frame to unwrap.
+   */
+  "items/hush-stone":
+    "a palm of grey stone lying face down on bare boards, the prayer cut into its underside and "
+    + "pressed out of sight against the wood -- only the end of one cut line shows, where it runs "
+    + "out at the rim. The top is plain, worn smooth, uncarved. Nothing else on the boards: no "
+    + "cloth, no wrapping, no wax, no powder",
 
   "cards/skill/heave":
     "a load shifting at last -- shoulder into it, feet skidding, the thing finally moving",

@@ -10676,9 +10676,9 @@ MADE OF. 15gp -- wrought iron, brass or horn.
 File: `items/hush-stone.webp`
 
 ```text
-SUBJECT. "Hush Stone" — Consumable · A palm of grey stone with a prayer cut into the underside, face down.
+SUBJECT. "Hush Stone" — Consumable
 
-Draw used up in the open: cloth, wax or powder, half gone.
+Draw a palm of grey stone lying face down on bare boards, the prayer cut into its underside and pressed out of sight against the wood -- only the end of one cut line shows, where it runs out at the rim. The top is plain, worn smooth, uncarved. Nothing else on the boards: no cloth, no wrapping, no wax, no powder.
 ```
 
 ### Iron Stake
@@ -13575,7 +13575,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**371 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**370 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **12 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13583,7 +13583,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
-| **12** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+7 |
+| **11** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+6 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |
