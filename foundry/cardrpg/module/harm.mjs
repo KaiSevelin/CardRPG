@@ -11,11 +11,16 @@ export function registerDownTrigger(trigger) {
   downTrigger = trigger;
 }
 
-/** Apply post-defense damage. Hits can wound at five damage. Every real drop can wound. */
+/**
+ * Apply post-defense damage. **Five or more Health lost at once is a Wound, whatever it came from**,
+ * and every real drop is one.  **[RULED 2026-12-11]** It used to be hits only, with condition
+ * ticks, ground, traps and falls wounding only when they dropped you; now one Burning tick of 5,
+ * one trap or one fall counts exactly as a blow does. `hit` only names it.
+ */
 export async function applyHarm(target, amount, { hit = false, injuryMode = 0, update } = {}) {
   const loss = await hurt(target, amount, { update });
   const woundReason = loss.dropped ? DROPPED
-    : hit && loss.dealt >= CARDRPG.defaults.woundAt ? "a heavy blow" : "";
+    : loss.dealt >= CARDRPG.defaults.woundAt ? (hit ? "a heavy blow" : "five or more at once") : "";
   if (woundReason) await resolveWound(target, { reason: woundReason, injuryMode });
   return { ...loss, woundReason };
 }

@@ -212,7 +212,7 @@ WEAPONS = {
     # So the first measurement of a character with empty hands was of somebody who could not act,
     # where the game gives them a punch. **Light on purpose**, and that is the whole balance of it:
     # Strong is +1 on a *heavy* Strike, so the fist gets nothing from it.
-    'none':     dict(strike=1, rng=1, heavy=False, kg=0),
+    'none':     dict(strike=0, rng=1, heavy=False, kg=0),
 }
 
 
@@ -460,7 +460,7 @@ BREATH_RECOVERY = DEFAULTS['breathRecovery']
 # What Overloaded takes off your stamina (core-rules 4, 8). Two, which is what it used to take off
 # the deck -- the number is unchanged, the currency is not.
 OVERLOADED_STAMINA = DEFAULTS['overloadedStamina']
-BRACE = DEFAULTS['brace']
+# There is no Brace (2026-12-11): a card whose reaction cannot answer is kept.
 
 # **What a point of the hero's own Health costs them**, hurt and whole. Two things spend it: a
 # formula with a printed Health price, and a Blast that catches the caster (core-rules 11).
@@ -2411,27 +2411,32 @@ class Game:
             self.s['react_use'] += 1
             self.log(f"  Warrior reacts: drinks potion +{gain}")
         if d > 0 and w['hand'] and not w['exhausted'] and self.can_react():
+            # **Every reaction that answers a serious hit fires, and they stack.**  [RULED 2026-12-11]
+            #
+            # The engine's `chooseReactions`: a hit that would Wound or drop is answered by every
+            # upright Block and Parry, and the reductions add. A Block is the shield's Defend (2,
+            # no "+1 for being a shield" any more) and a Parry the Longsword's Defend (1), which is
+            # what the engine reads off the items. There is no Brace: a card whose reaction cannot
+            # answer is kept. `reserve` is the hand the hero keeps for their own turn -- the cards
+            # a player turns sideways -- and a lethal blow overrides it.
             lethal = w['hp'] - d <= 0
-            spare = len(w['hand']) - (0 if lethal else reserve)
-            if spare > 0:
-                def reduction(c):
-                    r = self.cards[c][2]
-                    if r == 'block':
-                        return 3, 'block'
-                    if r == 'parry' and melee:
-                        return 2, 'parry'
-                    return BRACE, 'brace'
-                # A seventh site that compared 'Wound' by name. DEAD was introduced for the other
-                # six on 2026-11-08 and this one was missed, so a Compulsion could be spent as a
-                # brace -- a card that cannot be played, played.
-                bracers = [c for c in w['hand'] if c not in DEAD]
-                if not bracers:
-                    bracers = None
-                card = max(bracers, key=lambda c: (min(reduction(c)[0], d), -self.keep(c))) if bracers \
-                    else None
-                reduction_amount, kind = reduction(card) if card else (0, None)
-                cut = min(reduction_amount, d)
-                if card and (cut >= 2 or lethal or (w['hp'] - d <= 3)):
+            serious = lethal or d >= WOUND_AT
+            def reduction(c):
+                r = self.cards[c][2]
+                if r == 'block':
+                    return 2, 'block'
+                if r == 'parry' and melee:
+                    return 1, 'parry'
+                return 0, None
+            if serious:
+                answering = [c for c in w['hand'] if c not in DEAD and reduction(c)[0] > 0]
+                answering.sort(key=lambda c: (-reduction(c)[0], -self.keep(c)))
+                spare = len(w['hand']) - (0 if lethal else reserve)
+                for card in answering[:max(0, spare)]:
+                    if d <= 0 or self.out_of_stamina():
+                        break
+                    amount, kind = reduction(card)
+                    cut = min(amount, d)
                     w['hand'].remove(card)
                     w['discard'].append(card)
                     self.spend_stamina()
@@ -2651,7 +2656,7 @@ def run_scenario(cfg, fights, seed):
         timeouts += r is None
         for k in ('rounds', 'hp_left', 'catch_breath', 'exhausted_turns', 'dazed_turns', 'daze_applied',
               'tick_damage', 'shaken', 'shaken_off', 'lifted', 'cancelled',
-                  'react_block', 'react_parry', 'react_brace', 'react_use', 'react_sidestep',
+                  'react_block', 'react_parry', 'react_use', 'react_sidestep',
                   # The ward's four: how often it answered, what it kept off the hero, what it put
                   # on the other side, and how often that finished somebody.
                   'react_ward', 'prevented_ward', 'ward_dealt', 'ward_killed',
@@ -2824,7 +2829,7 @@ def report(res):
     print(f"damage taken {mean(a['dmg_taken']):.1f}   prevented: armor {mean(a['prevented_armor']):.1f},"
           f" shield-up {mean(a['prevented_shieldup']):.1f}, reactions {mean(a['prevented_react']):.1f}")
     print(f"reactions/fight: block {mean(a['react_block']):.2f} parry {mean(a['react_parry']):.2f}"
-          f" brace {mean(a['react_brace']):.2f} potion {mean(a['react_use']):.2f}")
+          f" potion {mean(a['react_use']):.2f}")
     # Only for a scenario that prepared one: every other row would print four zeroes, and a line of
     # zeroes on every report is a line nobody reads.
     if res['cfg'].wards:

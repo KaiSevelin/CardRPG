@@ -1,6 +1,6 @@
 # Art prompts
 
-**912 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**913 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 901 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 902 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9471,7 +9471,7 @@ Draw what is left behind and never the person -- the thing that compensates, the
 
 ## Features
 
-**22 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
+**23 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
 
 Always on, so this picture sits on a character's sheet for their whole life. A quality rather than an action.
 
@@ -9581,6 +9581,18 @@ SUBJECT. "Arcane Focus" — +1 to all Cast values.
 Draw an object with more inside it than its size allows.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Bare-Knuckle
+
+File: `features/bare-knuckle.webp`
+
+```text
+SUBJECT. "Bare-Knuckle" — Your bare-handed Strike is 1 rather than 0. You have done this in the street before.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Good Aim
@@ -13735,7 +13747,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**374 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**375 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13756,7 +13768,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
-| **75** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+70 |
+| **76** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+71 |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
 | **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/hard-hands` `features/light-step` `features/quick-eye` `features/quiet-worker` …+2 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |

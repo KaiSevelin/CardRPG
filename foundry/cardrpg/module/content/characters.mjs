@@ -253,6 +253,16 @@ export const FEATURES = [
     bonus: { verb: "strike", value: 1, requiresTag: "heavy" }
   },
   /*
+   * **The fist that counts for something** (rules review B15). Bare hands Strike 0 for everybody
+   * else; the Street Fighter's hands are 1, which is what that Signature's own text has always
+   * assumed. No group: it is what a title teaches you, not a thing an object can lend.
+   */
+  {
+    name: "Bare-Knuckle",
+    text: "Your bare-handed Strike is 1 rather than 0. You have done this in the street before.",
+    bonus: { verb: "strike", value: 1, requiresTag: "bare" }
+  },
+  /*
    * **[FIXED 2026-12-05] Its text said *Ranged and Thrown* and its field said `ranged`**, and the
    * tags are not a hierarchy: a Dagger is `light, melee, thrown` and a Spear is `melee, thrown`, so
    * **no thrown weapon in the catalogue carries `ranged`** and the half of the sentence after the

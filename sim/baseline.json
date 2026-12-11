@@ -998,7 +998,6 @@
   "breathRecovery": 2,
   "overloadedStamina": 2,
   "carryLimit": 40,
-  "woundAt": 5,
-  "brace": 1
+  "woundAt": 5
  }
 }

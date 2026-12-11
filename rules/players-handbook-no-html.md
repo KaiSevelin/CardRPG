@@ -87,7 +87,7 @@ Fate and double it to **+2** for the check. Your total is **5**, so you spot the
 [Checks](#17-checks-outside-a-fight) for choosing an approach, helping, and handling a Partial.
 
 In combat, play one card's **primary** and a different card's **secondary**, in either order.
-Each costs 1 Stamina. Upright cards left in your hand can answer triggers automatically. Follow
+Each costs 1 Stamina. Cards you keep upright answer triggers automatically. Follow
 [Two rounds, played out](#8-two-rounds-played-out) to see a Strike, a Block reaction, and a heal.
 See [Two players investigate a tunnel](#two-players-investigate-a-tunnel) for a scene run as a Challenge.
 Keep the [Quick reference](#30-quick-reference) nearby during play.
@@ -417,8 +417,9 @@ A card carries three lines, and *Heavy Swing* has all three:
 **You can never use both halves of the same card.** A turn is one card's primary and a *different*
 card's secondary.
 
-An upright action card whose printed reaction cannot answer a hit can still **Brace** for
-1 damage reduction if you can react. Wounds and other unplayable cards cannot Brace.
+Every action card prints a reaction. An upright card whose reaction cannot answer what just
+happened, such as a Parry against an arrow, is simply kept. Wounds and other unplayable cards never
+react.
 
 ### The six verbs
 
@@ -448,10 +449,11 @@ An upright action card whose printed reaction cannot answer a hit can still **Br
   before your turn.
 - Play **one card for its primary** and **a different card for its secondary**, in either order.
 - Both normally go to your discard pile and each costs **1 Stamina**.
-- The rest of your hand stays in front of you, ready to react.
+- The rest of your hand turns sideways when your turn ends. Stand a card back up if you mean it
+  to react before your next round.
 
 You can Strike twice by playing two different cards with Strike halves. Use a different weapon
-for the second Strike, or use your bare hands. A secondary marked **Followup** uses the weapon
+for the second Strike, or use your bare hands: **Strike 0**, so only the fate card does damage. A secondary marked **Followup** uses the weapon
 from your primary Strike and must be played after it.
 
 A half marked **Spent** sends its card to the Spent pile until a rest. **Strain N** asks you to
@@ -519,8 +521,11 @@ same one as before: Archer, Goblin, Warrior. The numbers below are that order re
 new one. What is new each round is the intents, and this round they are **Find the Joint** for
 the goblin and **Loose** again for the archer.
 
-The Warrior stands his cards upright and refills to five at the start of the round. That puts
-**Shield Up** back in play before either enemy acts.
+The Warrior's hand stands back up at the start of the round, and he refills to five: *Strike,
+Shield Up, Advance, Lunge, Quick Hands*. Then he decides what stays upright. Every upright card
+whose reaction can answer a hit will fire, and what they take off adds up, so an upright *Strike*
+and *Lunge* would Parry beside the shield and be gone before his own turn. He turns *Strike*,
+*Lunge* and *Quick Hands* sideways and leaves **Shield Up** and *Advance* standing.
 
 **1. The Archer** looses again: **3**, fate **−1**, total **2**. Armour takes 1, so **1 damage**.
 Warrior at **6**.
@@ -529,14 +534,16 @@ Warrior at **6**.
 it is thickest, **ignoring 2 armour**. The Warrior's armour is 1, so all of it counts for nothing.
 Spear **3**, fate **+2**, total **5**, and no armour stands in the way: **5 incoming**.
 
-**That is a Wound**, and a Wound is serious, so the hand is asked. The best answer in it is
-**Shield Up** as a **Block**: the Wooden Shield's Defend is 2, and one more for being a shield, so
-it takes **3** off. **2 damage** gets through, and because 2 is under the Wound line, **the Wound
-never happens**. Shield Up goes to the discard. Warrior at **4**.
+**That is a Wound**, and a Wound is serious, so the upright cards answer. **Shield Up** reacts
+with a **Block**: the Wooden Shield's Defend is 2, so it takes **2** off. **3 damage** gets through,
+and because 3 is under the Wound line, **the Wound never happens**. Shield Up goes to the discard
+and the reaction costs a point of Stamina. *Advance* stays where it is: its Sidestep answers an
+enemy arriving, and the goblin was already there. Warrior at **3**.
 
 That is the whole of the reaction rule in one blow. Nothing answered the 1s, 2s and 3s, because a
-reaction fires only when it **changes the outcome**: when it stops a Wound, or stops you being
-dropped. A hand spent on scratches is a hand you do not have for this.
+defensive reaction answers only a **serious** hit: one that would Wound you or drop you. When a hit
+is serious, **every** upright card that can answer it fires and their reductions add up, which is
+why the cards you want for your own turn go sideways first.
 
 **3. The Warrior** refills to five: *Strike, Advance, Lunge, Quick Hands, Second Wind*.
 
@@ -545,12 +552,12 @@ dropped. A hand spent on scratches is a hand you do not have for this.
   Through**: double the damage, **8**. The goblin is down. The fate deck shuffles, because a
   Critical always does.
 - **Secondary: Second Wind**, for its **Use**, the Healing Potion. Use **4**, fate **+0**,
-  **4 Health back**, and the potion is spent doing it. Warrior at **8**.
+  **4 Health back**, and the potion is spent doing it. Warrior at **7**.
 
 *Second Wind* is printed **Spent** on its primary and he played the secondary, so it is only
 discarded. A cost on one half is not a cost on the other.
 
-**Where the fight stands.** The Warrior has **8 of 12 Health** and **9 of 14 Stamina**. He has
+**Where the fight stands.** The Warrior has **7 of 12 Health** and **9 of 14 Stamina**. He has
 three cards in hand, five in the discard and eight to draw. The Archer is still six squares away.
 The next choice is whether to close the distance or spend a turn getting Stamina back.
 
@@ -558,26 +565,32 @@ The next choice is whether to close the distance or spend a turn getting Stamina
 
 ## 9. Reactions
 
-**Reactions resolve by themselves. You are not asked.** When a trigger happens, the best reaction
-your hand can offer fires, that card goes to your discard, and play continues.
+**Reactions resolve by themselves. You are not asked.** When a trigger happens, every upright card
+whose reaction answers it fires, those cards go to your discard, and play continues. Their effects
+add up: a Parry and a Block against the same hit take both their values off.
 
 An ordinary defensive reaction answers a **serious hit**, one that would deal a Wound or drop you
 to 0 Health. Other reactions follow their own triggers.
 
 ### Every reaction, and what it does
 
-Being hit is the common trigger. An eligible upright card can Brace when its printed reaction
-cannot answer that hit. Reactions can also answer an enemy arriving, entering a watched lane,
-an ally being hit, a spell being cast, or a failed check or save.
+Being hit is the common trigger. An upright card whose printed reaction cannot answer is kept.
+Reactions can also answer an enemy arriving, entering a watched lane, an ally being hit, a spell
+being cast, or a failed check or save.
+
+**An arrival is answered in an order: every Counter, then every Sidestep, then one Heckle.** The
+enemy is next to you the moment it arrives, so every set spear strikes first, and if that drops it
+nothing else is spent. Then every Sidestep steps, as one step as far as their numbers add up to. A
+Heckle fires only if nobody stepped away, since a spoiled attack that no longer reaches you is a
+card spent for nothing.
 
 
 | Reaction | Fires when | What it does | Printed on |
 |---|---|---|---|
-| **Endure** | a saving throw you have failed | A prepared ward against something landing on you. It answers a saving throw you have failed, and where a Brace halves what lands, this stops it: a ward that names a condition answers only that one, and a ward that names none answers whatever came. | a prepared spell |
+| **Endure** | a saving throw you have failed | A prepared ward against something landing on you. It answers a saving throw you have failed, and it is the only thing that does: it stops the effect outright. A ward that names a condition answers only that one, and a ward that names none answers whatever came. | a prepared spell |
 | **Overwatch** | an enemy walks into the ground you are watching | A held shot, loosed at the first enemy to walk into the ground you are watching: your weapon's own range, through a sixty degree arc on the way you are facing, and no further than you can see. The weapon decides what arrives, so a thrown knife and a musket are the same card and nothing like each other. | 4 cards |
-| **Brace** | you are hit | Reduce a serious hit by 1. An eligible upright action card can Brace when its printed reaction cannot answer. | any card that cannot answer otherwise |
 | **Parry** | you are hit | Turn the blow with what you are already holding. Reduces the damage by your weapon's own Defend value, so a sword parries better than a knife. | 11 cards |
-| **Block** | you are hit | The shield comes up. Reduces the damage by the shield's Defend value and one more for being a shield, which is the best answer to a hit in the game. | 6 cards |
+| **Block** | you are hit | The shield comes up. Reduces the damage by the shield's Defend value. With no shield equipped there is nothing to raise, and the card is kept. | 6 cards |
 | **Use** | you are hit | Something off your belt, drunk or broken open as the blow lands. Heals you by the item's Use value, and the item is spent doing it. | 7 cards |
 | **Deflect** | you are hit | You move the attacker's arm, and one of their own takes the blow instead. It has to be a serious one, and it has to be somebody standing next to them. | a prepared spell |
 | **Sidestep** | an enemy ends its move next to you | Step out of reach as they arrive, by the number the card prints. The attack that was walking toward you never arrives. | 18 cards |
@@ -621,13 +634,13 @@ shot, facing never comes up.
 **A reaction spell** fires on its printed trigger. It uses an upright card from your hand, spends
 1 Stamina in combat, and uses up its preparation until a long rest. It takes no turn half.
 
-**Stunned takes all of them, Brace included.** So does being Unconscious, and so does being
+**Stunned takes all of them.** So does being Unconscious, and so does being
 Exhausted. *You cannot play reactions* has no exception in it.
 
 Three things are always true:
 
-- **A reaction never draws fate.** A Parry is your weapon's Defend value, a Brace is 1, a Counter is
-  your weapon's Strike value. Flat, every time.
+- **A reaction never draws fate.** A Parry is your weapon's Defend value, a Block your shield's,
+  a Counter your weapon's Strike value. Flat, every time.
 - **A reaction's damage is not itself a trigger.** A Counter hits, and nothing answers it.
 - **Reacting is never free.** Every card you react with is one more card off your deck at the next
   refill, and that brings exhaustion closer.
@@ -660,7 +673,8 @@ Always in this order:
 5. **Fate**, draw one card from your fate deck and apply it.
 6. **Their defences**, subtract **armour**, then **Block**. Never below 0.
 
-**Strike and healing normally draw Fate.** Move, Ready and Defend resolve at their stated values.
+**Strike, a damaging Cast and healing draw Fate.** Move, Ready and Defend resolve at their stated
+values, and so does a Cast that only lays a condition, which its save decides instead.
 Checks, saves and special procedures such as injury draws give their own instructions.
 
 **One draw per action, not per target.** An attack that hits several creatures draws once and
@@ -689,7 +703,7 @@ Twenty cards, yours alone.
 | +0 | 8 | |
 | +1 | 4 | |
 | +2 | 1 | |
-| **Critical** | 1 | On an attack, draw from the critical deck. On anything else, double the value. Shuffle afterwards. |
+| **Critical** | 1 | On an attack or a damaging Cast, draw from the critical deck. On anything else, double the value. Shuffle afterwards. |
 
 **Advantage** means draw two and take the better; **disadvantage**, draw two and take the worse. Two
 sources of advantage still give one. If both advantage and disadvantage apply, they cancel and
@@ -815,9 +829,21 @@ If the square you want to step into is rubble, you need **Move 2** to reach it.
 ## 14. Conditions
 
 A timed condition ticks at the **end of its creator's turn**, starting with their next turn. A
-condition with duration 1 lasts through that turn. **Burning N**, **Frozen N**, and **Poisoned N**
-also print an intensity, which is the strength of the effect. Use the condition's duration to
-track how long that effect lasts.
+condition with duration 1 lasts through that turn. A condition nobody created (a trap, the ground,
+an item), or one whose creator has left the fight, ticks at the end of **your own** turn instead.
+**Burning N**, **Frozen N**, and **Poisoned N** also print an intensity, which is the strength of
+the effect, and the number in brackets is how long it lasts: **Poisoned 1 (2)** is intensity 1 for
+2 rounds.
+
+**Landing it.** A condition with a save lands on a **Fail**. On a **Partial** its duration is
+halved, rounding down, and one halved to 0 does not land; the intensity is kept. A card that prints
+*on a Partial, X* lands X instead. A condition printed on a Strike or a damaging Cast needs a
+**hit** first, which is any fate draw except a Miss, even one that armour takes to 0, and then the
+failed save.
+
+**Landing it again.** If you already have it, the durations **add**, up to **3** (a card that
+prints more still lasts its own length), and the intensity becomes the **higher** of the two. A
+condition that ground or an aura renews every round keeps the longer duration rather than adding.
 
 | Condition | Effect |
 |---|---|
@@ -840,9 +866,12 @@ track how long that effect lasts.
 | **Burdened / Overloaded** | See *Carrying*. |
 | **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
 
-**Shake Off** spends a condition's duration rather than waiting for it. **Wet**, **Off-Balance**,
-**Marked**, and **Judged** are openings for other cards and cannot be shaken off. Off-Balance
-also sets Block to 0.
+**Shake Off N** takes N off the duration of the **last** condition put on you that can be shaken
+off, and it ends at 0. What is left over is lost: it never carries on to the next condition. A card
+that names a condition (*Shake Off 1, Compelled only*) reaches that one alone. **Lift** removes one
+named condition outright, whatever its duration. **Wet**, **Off-Balance**, **Marked**, and
+**Judged** are openings for other cards and can be neither shaken off nor lifted. Off-Balance also
+sets Block to 0.
 
 ---
 
@@ -1203,7 +1232,7 @@ stat block gives no value for the approach. Add its elite bonus if it has one.
 **A saving throw starts from your passive score** in the approach the effect names. Draw fate,
 double its value, and compare the total with the difficulty. Success stops the effect and a Partial
 reduces it as the effect describes. Condition saves can draw with advantage or disadvantage from
-conditions on you. A trap uses your higher Agility or Shadow passive and a normal fate draw.
+conditions on you. A trap uses your higher Agility or Shadow passive, and doubles fate like any save.
 A save costs no skill card.
 
 ### Opposed checks
@@ -1266,8 +1295,8 @@ overshoot looks like here.
 The GM may say a step **needs** a particular approach. That is when the right card in the right hand
 matters, and when the party has to plan as a group rather than as four people taking turns.
 
-**Catch Breath in a challenge.** Instead of a check you may take a breath, which costs the party
-**Pressure +1**, because a breath is time the other side also gets: the guard changes shift, the
+**Regroup.** Instead of a check you may regroup, which costs the party **Pressure +1**, because
+the time you take is time the other side also gets: the guard changes shift, the
 duke grows impatient. Then shuffle your skill discard back into your skill deck, set **1** card of
 your choice aside as Spent until your next rest, and draw up to hand size.
 
@@ -1340,11 +1369,11 @@ square, resolve the trap before continuing their move.
    triggers it. Each figure caught makes its own save.
 2. **Use the trap's effect.** For a damage-only trap, draw one [trap card](#the-trap-deck) for
    the whole trigger.
-3. **Save against Normal 5.** Add one Fate draw to the higher of your Agility and Shadow passives.
+3. **Save against Normal 5.** Draw fate, double it, and add it to the higher of your Agility and
+   Shadow passives, as every save does.
    A Success or Critical avoids the damage and the triggered condition. A Partial halves damage,
    rounded down. A Fail deals the listed damage and applies the triggered condition, if any.
-   Damage bypasses armour and Block. An eligible Brace can turn a Fail into a Partial if that
-   keeps you above 0 Health.
+   Damage bypasses armour and Block. Nothing in your hand answers a failed trap save.
 4. **Mark it sprung.** A one-use trap is spent even if everyone avoided it. A persistent trap
    stays armed. Fire or gas the trap leaves behind follows the rules for the space it occupies.
 
@@ -1432,11 +1461,12 @@ card in hand prevents it.
 
 ### Wounds
 
-**You gain 1 Wound when** you take **5 or more damage from a single hit** (after armour), or when you
-drop to **0 Health**.
+**You gain 1 Wound when** you lose **5 or more Health at once**, or when you drop to **0 Health**.
+Count what you actually lose, after armour, Block and reactions, and count it from any one source:
+a hit, one condition tick, one trap, one fall. A blow that does both gives one Wound.
 
 A Wound is a card. It goes into your action discard and comes back around like any other. When you
-draw one it takes a slot in your hand, cannot be played, not even for Brace, and is discarded at
+draw one it takes a slot in your hand, cannot be played or react, and is discarded at
 the end of your turn. Wounds stay between fights.
 
 Removing one: a long rest takes off 1; a **Lore check (Normal 5)** with a Healer's Kit takes off 1,
@@ -2320,7 +2350,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Street Fighter** -- ***Get a Grip*** (card): Applies Grappled (2) (Might save 5) · Move 1. No save at all if both your hands are empty.
 
-**Bare hands on purpose.** With both hands empty the Signature Grapples with **no save** and *The Alley* forbids the enemy to walk away, which together hold one target still for as long as you want it held. It spends **a weapon's value**, and that is the whole of it: the engine walks the equipped list, finds nothing and hands over bare hands at **Strike 1**, so a Street Fighter playing to their own Tactic punches for one where a Longsword would have been three.
+**Bare hands on purpose.** With both hands empty the Signature Grapples with **no save** and *The Alley* forbids the enemy to walk away, which together hold one target still for as long as you want it held. It spends **a weapon's value**, and that is the whole of it: the engine walks the equipped list, finds nothing and hands over bare hands, which are **Strike 0** for anybody else and **Strike 1** for the title's own *Bare-Knuckle* -- so a Street Fighter playing to their own Tactic punches for one where a Longsword would have been three.
 
 **Bodyguard** -- ***Interpose*** (card): Defend · Move 1 · ⚡ Bodyguard. Take a hit meant for an adjacent ally.
 
@@ -3050,6 +3080,7 @@ Permanent traits. A feature is never shuffled and never spent: it is simply true
 | **Sharp Ears** | +1 on Wits checks. You heard it through a door, and you were not listening. |
 | **Small Hands** | +1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed. |
 | **Strong** | +1 damage on Strike with Heavy items. |
+| **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. |
 | **Good Aim** | +2 range on Ranged and Thrown items. |
 | **Quick** | Hand size +1. |
 | **Tough** | +4 max Health. |
@@ -3399,7 +3430,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Catch Breath | Spend the whole turn to recover **2 Stamina**, up to your maximum. |
 | [Strike](#10-resolving-an-action) | Weapon + card + bonuses + Fate, then subtract armour and Block. |
 | [Movement](#13-movement-range-and-terrain) | Diagonals cost 1. Difficult ground costs 2. Cover gives ranged attacks and casts disadvantage. |
-| [Brace](#9-reactions) | An eligible upright card reduces a serious hit by **1** when you can react. |
+| [Reactions](#9-reactions) | Every upright card whose reaction answers fires, and their effects add up. A card that cannot answer is kept. |
 | [Conditions](#14-conditions) | Duration ticks at the end of the creator's turns. Duration **1** lasts through their next turn. |
 
 ### Checks and challenges at a glance
@@ -3410,14 +3441,14 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | [Check](#one-check-start-to-finish) | Skill card + applicable bonuses + **twice** the Fate card's number. |
 | Difficulty and Partial | Easy **3**, Normal **5**, Hard **7**, Heroic **9**. A Partial is **1–4** below the difficulty. |
 | [Passives and saves](#passive-scores-and-saves) | Passive is best matching skill card in the whole deck + **2** + Mastery. A save adds **twice** the Fate number. |
-| [Traps](#searching-and-dealing-with-traps) | Use the higher Agility or Shadow passive and add Fate once against **Normal 5**. A Partial halves damage. |
+| [Traps](#searching-and-dealing-with-traps) | Use the higher Agility or Shadow passive and add **twice** the Fate number against **Normal 5**. A Partial halves damage. |
 | [Challenge](#challenges) | Advance Progress before Pressure fills. A Partial or Fail can bring a twist as well as Pressure. |
 
 ### Health, gear, and magic at a glance
 
 | Rule | At the table |
 |---|---|
-| [Wound](#wounds) | Take one from a hit that deals **5+ damage**, or when you drop to **0 Health**. |
+| [Wound](#wounds) | Take one when any one source takes **5+ Health** at once, after armour, Block and reactions, or when you drop to **0 Health**. |
 | [At 0 Health](#0-health) | Draw for injury on the drop. Draw again each turn while dying. Miss kills and Critical restores **1 Health**. |
 | Stabilize | An adjacent ally discards a card and spends their primary and **1 Stamina** in combat. Skip dying draws while stabilized. |
 | [Falling](#falls-and-exposure) | **2 damage per full 10 feet (3 metres)** plus the signed Fate number. Special faces add **0** damage. |

@@ -179,3 +179,37 @@ test("an allied Wet aura cancels a recipient's Burning without erasing other con
   assert.deepEqual(target.system.conditions, [marked]);
   assert.equal(target.updates.length, 1);
 });
+
+/*
+ * **A condition applied again adds its duration, to a ceiling of 3.**  **[RULED 2026-12-11]**
+ * Intensity takes the higher and does not add; ground and auras renew rather than add.
+ */
+test("a second application adds its duration, to a ceiling of three", async () => {
+  const { applyCondition, DURATION_CEILING } = await import("../module/conditions.mjs");
+  const one = [{ key: "dazed", duration: 1 }];
+  assert.equal(applyCondition(one, { key: "dazed", duration: 1 }).conditions[0].duration, 2);
+  const two = [{ key: "dazed", duration: 2 }];
+  assert.equal(applyCondition(two, { key: "dazed", duration: 2 }).conditions[0].duration, DURATION_CEILING);
+  assert.equal(DURATION_CEILING, 3);
+});
+
+test("a fresh application is never cut short by the ceiling", async () => {
+  const { applyCondition } = await import("../module/conditions.mjs");
+  const left = [{ key: "compelled", duration: 3 }];
+  assert.equal(applyCondition(left, { key: "compelled", duration: 3 }).conditions[0].duration, 3);
+});
+
+test("intensity takes the higher and does not add", async () => {
+  const { applyCondition } = await import("../module/conditions.mjs");
+  const burning = [{ key: "burning", duration: 1, value: 2 }];
+  const after = applyCondition(burning, { key: "burning", duration: 1, value: 1 }).conditions[0];
+  assert.equal(after.value, 2);
+  assert.equal(after.duration, 2);
+});
+
+test("ground and auras renew rather than add", async () => {
+  const { applyCondition } = await import("../module/conditions.mjs");
+  const standing = [{ key: "rallied", duration: 1 }];
+  assert.equal(applyCondition(standing, { key: "rallied", duration: 1 }, { renew: true })
+    .conditions[0].duration, 1);
+});

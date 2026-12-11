@@ -710,8 +710,9 @@ async function advanceOnce(scene, move) {
 }
 
 /**
- * Catch Breath in a challenge (skill-rules 3): the skill side's version, and it is not the combat
- * one.
+ * **Regroup** (skill-rules 3): the skill side's breather, and it is not the combat Catch Breath.
+ * It was called Catch Breath too until the rules review (C7) gave it its own name, so the code
+ * still says `catchBreath...` and `breathe` where only players would have read the difference.
  *
  * Four steps in the order the rules give them, and the first is the price: **Pressure +1**, because
  * the other side gets the time you took. Then the discard comes back, one card of your choice is
@@ -729,10 +730,10 @@ export async function catchBreathInChallenge(actor, spentCardId = null) {
   const scope = checkScope(scene);
   if (isActiveGM()) return inTurn(() => catchBreathOnce(actor, spentCardId, scope, scene));
   const gm = game.users?.activeGM;
-  if (!gm) return ui.notifications.warn("A GM must be connected to record Catch Breath.");
+  if (!gm) return ui.notifications.warn("A GM must be connected to record a Regroup.");
   return ChatMessage.create({
     whisper: [gm.id, game.user.id],
-    content: "<p>Catch Breath requested.</p>",
+    content: "<p>Regroup requested.</p>",
     flags: { cardrpg: { breathRequest: { actor: actor.id, spentCardId, scope } } }
   });
 }
@@ -764,7 +765,7 @@ async function catchBreathOnce(actor, spentCardId, scope, scene) {
   await advanceOnce(scene, { progress: 0, pressure: 1 });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>Catch Breath</strong> &mdash; `
+    content: `<div class="cardrpg"><p><strong>Regroup</strong> &mdash; `
       + `${returned} back into the skill deck, ${drawn} drawn, and the other side got the time.`
       + "</p></div>"
   });
@@ -942,7 +943,7 @@ export function registerCheckHooks() {
       return inTurn(async () => {
         const done = await catchBreathOnce(actor, breath.spentCardId, breath.scope, scene);
         if (!done) await ChatMessage.create({
-          whisper: [user.id], content: "<p>Catch Breath could not be completed. The challenge or card may have changed.</p>"
+          whisper: [user.id], content: "<p>Regroup could not be completed. The challenge or card may have changed.</p>"
         });
       });
     }

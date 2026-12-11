@@ -103,7 +103,7 @@ Every card also carries an **edge**: a line of prose that happens when the card 
   chance of holding nothing for the called approach averages **33.5%**. Shuffling in one Doubt
   raises it to **36.4%**. If the hand contains that Doubt, the rate is **45.1%**. These figures
   come from enumerating the possible hands in `sim/skill_hand.py`.
-- Inside a challenge you can't rest, but you can **Catch Breath** (section 3).
+- Inside a challenge you can't rest, but you can **Regroup** (section 3).
 
 ---
 
@@ -800,9 +800,10 @@ Each round, every character may take **one** action: a check, a help, or somethi
 
 The GM can make some steps **require** a specific approach ("the gate guard needs Presence or Shadow"). Then the right card in the right hand matters, and players have to plan as a group.
 
-### Catch Breath in a challenge
+### Regroup
 
-Instead of a check, a character may **Catch Breath**:
+Instead of a check, a character may **Regroup**. (It was called Catch Breath; that name now means
+only the fight's +2 Stamina, so the two are never confused.)
 1. **Pressure +1.** The other side gets time: the guards change shifts, the duke grows impatient.
 2. Shuffle your skill discard pile into your skill deck.
 3. Set aside **1** card of your choice from it as **Spent** until your next rest.

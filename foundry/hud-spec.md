@@ -995,12 +995,12 @@ Differences from the combat tray:
 
 ```
 ┌─ Into the baron's manor ─────────────────────────────────────────┐
-│ Progress 3/5 [#####....]  Pressure 2/3 [######.]  Catch Breath × │
+│ Progress 3/5 [#####....]  Pressure 2/3 [######.]  Regroup ×      │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-- **Catch Breath appears on the track, not on the deck**, because in a challenge it is a Pressure
-  cost rather than a turn: Pressure +1, your discard comes back, one card of your choice is set
+- **Regroup appears on the track, not on the deck**, because it is a Pressure cost rather than a
+  turn (it was the challenge's Catch Breath until the rules review gave it its own name): Pressure +1, your discard comes back, one card of your choice is set
   aside as Spent, and you draw up to hand size. The choice is the player's, the way a prune is.
 - **The Table Board sets the first check and the tracks together.** Updating the current check
   keeps the tracks. A recipe starts a ritual through the same scene obstacle.

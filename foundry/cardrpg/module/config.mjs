@@ -1026,8 +1026,10 @@ CARDRPG.reactionTriggers = {
  * that prints a better Parry is content.
  */
 CARDRPG.reactions = {
-  parry: { label: "CARDRPG.Reaction.Parry", kind: "reduce", trigger: "hit", melee: true, bonus: 0 },
-  block: { label: "CARDRPG.Reaction.Block", kind: "reduce", trigger: "hit", needsTag: "shield", bonus: 1 },
+  parry: { label: "CARDRPG.Reaction.Parry", kind: "reduce", trigger: "hit", melee: true },
+  /* The shield's Defend, nothing added.  **[RULED 2026-12-11]** It was Defend + 1 "for being a
+   * shield", which made one shield block 2 as a stance and 3 as a reaction. */
+  block: { label: "CARDRPG.Reaction.Block", kind: "reduce", trigger: "hit", needsTag: "shield" },
   sidestep: { label: "CARDRPG.Reaction.Sidestep", kind: "other", trigger: "arrival", valued: true },
   /*
    * The only reaction that answers by dealing damage, and the only one with a weapon requirement:
@@ -1790,13 +1792,10 @@ CARDRPG.defaults = {
 
   // Exactly the Exhausted threshold (core-rules 8): breathing buys one turn that is not Exhausted.
   breathRecovery: 2,
-  woundAt: 5,
-  /*
-   * What Brace takes off, and the floor under every reaction: any upright card in your hand stops
-   * this much (core-rules 3). A number here rather than in the resolver, because it is the one
-   * reaction with no item behind it to read a value from.
-   */
-  brace: 1
+  /* A Wound when one source takes this much Health at once, after armour, Block and reactions --
+   * a hit, a tick, a trap or a fall alike.  **[RULED 2026-12-11]** (There is no Brace now, and no
+   * default for it: every reaction reads its number off an item or its card.) */
+  woundAt: 5
 };
 
 /* -------------------------------------------- */

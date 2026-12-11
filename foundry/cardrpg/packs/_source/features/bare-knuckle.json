@@ -1,0 +1,20 @@
+{
+  "_id": "EH5c3uHzwVahaawG",
+  "_key": "!items!EH5c3uHzwVahaawG",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Bare-Knuckle",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/bare-knuckle.webp",
+  "system": {
+    "bonus": {
+      "verb": "strike",
+      "value": 1,
+      "requiresTag": "bare"
+    },
+    "text": "Your bare-handed Strike is 1 rather than 0. You have done this in the street before."
+  }
+}

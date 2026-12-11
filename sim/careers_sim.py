@@ -43,9 +43,10 @@ STARTING_HAND = BASELINE['defaults']['handSize']
 # Everything else becomes ('inert', verb), which the engine ignores and the AI scores at its 0.2
 # floor. Those are counted and reported: a career whose granted cards are half unmodelled has a
 # number that means less, and the only honest thing to do with that is print it.
-# Reactions the engine resolves. `sidestep` denies a hit outright, `block` cuts 3, `parry` cuts 2
-# in melee, `use` drinks a potion. Anything else falls through to the universal brace, which every
-# card in hand can already do -- so a card carrying one of those is measured with it inert.
+# Reactions the engine resolves. `sidestep` denies a hit outright, `block` cuts the shield's Defend,
+# `parry` the weapon's in melee, and on a serious hit every one in hand fires and they add; `use`
+# drinks a potion. There is no Brace (2026-12-11): a card carrying a reaction not listed here is
+# measured with it inert, which is what the engine does with one that cannot answer -- it is kept.
 MODELLED_REACTIONS = {'block', 'parry', 'sidestep', 'use'}
 
 

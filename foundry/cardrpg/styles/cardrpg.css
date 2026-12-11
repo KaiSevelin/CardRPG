@@ -1813,6 +1813,21 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 
+/* A check or a save counts the card twice, and the reveal says so in its corner (rules review C10). */
+.cardrpg .cr-fate__double {
+  position: absolute;
+  top: 0.35em;
+  right: 0.35em;
+  font-size: clamp(0.6rem, 2vh, 1.1rem);
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--cardrpg-group-6);
+  color: var(--cardrpg-paper);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
 /* A swing is worth seeing coming: the two cards that reshuffle the deck wear its edge colour. */
 .cardrpg .cr-fate--crit { border-color: var(--cardrpg-group-6); border-width: 2px; }
 .cardrpg .cr-fate--miss { border-color: var(--cardrpg-harm-edge); border-width: 2px; }

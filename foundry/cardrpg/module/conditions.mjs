@@ -1,7 +1,24 @@
 import { CARDRPG } from "./config.mjs";
 
-/** Apply one condition to stored records. An opposing condition absorbs the incoming effect. */
-export function applyCondition(conditions, incoming, { creatorId = "", round = null } = {}) {
+/**
+ * **How long a condition can be stacked to.**  **[RULED 2026-12-11]**
+ *
+ * A second application **adds** its duration to what is left, where it used to take the larger of
+ * the two. Adding is what makes a second Taunt worth playing; the ceiling is what stops three of
+ * them keeping one character Compelled for the rest of the fight, and Halted -- a whole lost turn
+ * -- from becoming a lock. Three is the longest duration any card prints, so no single card is
+ * ever cut short by it.
+ */
+export const DURATION_CEILING = 3;
+
+/**
+ * Apply one condition to stored records. An opposing condition absorbs the incoming effect.
+ *
+ * `renew` is for ground and auras, which re-apply a one-round condition every round to whoever
+ * is standing in them: that is the same condition **continuing**, not a second one arriving, so it
+ * keeps the larger duration rather than adding -- or standing in a fire would grow its own clock.
+ */
+export function applyCondition(conditions, incoming, { creatorId = "", round = null, renew = false } = {}) {
   const opposes = CARDRPG.conditions[incoming.key]?.cancels ?? [];
   const cancelled = conditions.filter(condition => opposes.includes(condition.key))
     .map(condition => condition.key);
@@ -18,9 +35,16 @@ export function applyCondition(conditions, incoming, { creatorId = "", round = n
   }
 
   const existing = conditions[index];
+  const had = existing.duration ?? 0;
+  /* Never shorter than the incoming application on its own, so a card printing (3) onto a
+   * leftover (1) is still a fresh (3) rather than something the ceiling clipped. Intensity takes
+   * the higher below and does not add: piling on lengthens a condition, it does not strengthen it. */
+  const duration = renew
+    ? Math.max(had, incoming.duration)
+    : Math.max(incoming.duration, Math.min(DURATION_CEILING, had + incoming.duration));
   const refreshed = {
     ...existing,
-    duration: Math.max(existing.duration ?? 0, incoming.duration),
+    duration,
     creatorId,
     round
   };
@@ -44,7 +68,7 @@ export async function renewConditions(actor, effects) {
       value: CARDRPG.conditions[key]?.valued ? Math.max(0, value ?? 1) : null,
       ...(bonus ? { bonus } : {})
     };
-    const result = applyCondition(conditions, incoming, { round });
+    const result = applyCondition(conditions, incoming, { round, renew: true });
     conditions = result.conditions;
     if (!result.cancelled.length) landed.push(key);
   }

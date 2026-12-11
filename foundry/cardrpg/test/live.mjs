@@ -2265,7 +2265,10 @@ async function probes(page) {
         const discard = LIVE.deckOf(actor, "actionDiscard");
         await quarry.update({ y: 12 * f.size }, { animate: false });
         if (!await LIVE.until(() => discard.cards.has(f.watchId))) throw new Error("No selective shot on arrival");
-        if (!await LIVE.until(() => quarry.actor.system.health.value === 8)) throw new Error("The shot dealt no damage");
+        /* Every Overwatch card fires now (2026-12-11), so the ordinary one follows the selective
+         * one, and combat is not ended until both have landed. */
+        if (!await LIVE.until(() => discard.cards.has(setup.ordinaryId))) throw new Error("No ordinary shot after it");
+        if (!await LIVE.until(() => quarry.actor.system.health.value === 6)) throw new Error("The shots dealt no damage");
         const result = { stamina: actor.system.stamina.value, ordinary: hand.cards.has(setup.ordinaryId),
           health: quarry.actor.system.health.value };
         await game.combats.get(f.combatId).delete();
@@ -2278,9 +2281,9 @@ async function probes(page) {
         ["only the selected enemy gains Marked", `${setup.decoyMark},${setup.quarryMark}`, "0,1"],
         ["marking the enemy keeps the card in hand", setup.held, true],
         ["the decoy and the item spend no Stamina", setup.stamina, fixture.stamina],
-        ["the shot spends one Stamina automatically", shot.stamina, fixture.stamina - 1],
-        ["the arrow hits with the bow's damage", shot.health, 8],
-        ["the archer keeps ordinary Overwatch", shot.ordinary, true],
+        ["each shot spends one Stamina automatically", shot.stamina, fixture.stamina - 2],
+        ["each arrow hits with the bow's damage", shot.health, 6],
+        ["the ordinary Overwatch fires as well, and stacks", shot.ordinary, false],
         ["the Arrowhead recharges when combat ends", shot.recharged, true]
       ];
     } finally {
@@ -7497,20 +7500,18 @@ async function probes(page) {
   });
 
   /*
-   * **A failed saving throw, answered with a card.**  **[BUILT 2026-12-05]**
+   * **A failed saving throw is not answered from the hand.**  **[RULED 2026-12-11]**
    *
-   * A failed check has been answerable since Spiritualism's pact; a failed **save** was answerable
-   * by nothing, so against a trap a full hand was dead. A **Brace** turns it into a Partial now,
-   * and `chooseReaction` decides with the doctrine it already had -- *stops a Wound or stops you
-   * being dropped, nothing else is worth a card.*
+   * A Brace used to turn a failed trap save into a Partial off any upright card. There is no Brace
+   * now: a failed save is answered by a prepared Endure ward and by nothing in the hand.
    *
    * **Staged so that nothing here is a sample.** The figure's fate deck holds one card, the -2, so
    * the save fails by arithmetic rather than by luck; the trap deals exactly its Health, so the
-   * failure is a drop and the policy certainly wants to answer it. Then the same trap is sprung on
-   * a figure holding **nothing upright**, which is the row that says the card is what paid: same
-   * save, same trap, and the whole of it lands.
+   * failure is a drop -- the strongest case there is for spending a card, and none is spent. The
+   * same trap on a figure holding nothing upright lands the same, which is the row that says the
+   * hand made no difference.
    */
-  await probe("a failed save can be answered with a card, and a Brace is the card", async () => {
+  await probe("a failed trap save is not answered from the hand", async () => {
     const out = await page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
       const content = await import("/systems/cardrpg/module/content.mjs");
@@ -7538,7 +7539,7 @@ async function probes(page) {
          * cards and a fresh actor has none, so there was nothing to draw. The second gate below is
          * what said so rather than leaving it to be guessed.
          *
-         * Any upright card is a Brace, so the three are the plainest thing in the starter deck.
+         * Three plain Strikes: their Parry answers a hit, and a trap is not one.
          */
         if (withHand) {
           const plain = content.WARRIOR_DECK.find(d => d.name === "Strike");
@@ -7605,19 +7606,18 @@ async function probes(page) {
       /* The two gates first, so a failure here names itself instead of pointing at the engine. */
       ["the figure holds cards to spend", out.handBefore, 3],
       ["and is not exhausted, which would refuse every reaction", out.exhausted, false],
-      /* It fired, it said so, and it cost the card. */
-      ["the failed save is braced", out.bracedSays, true],
-      ["and the card is spent for it", out.handBefore - out.handAfter, 1],
+      /* Nothing in the hand answered it, nothing was spent, and all of it landed. */
+      ["nothing braces the failed save", out.bracedSays, false],
+      ["and no card is spent", out.handBefore - out.handAfter, 0],
       ["and a Burning ward stays prepared", out.coldStillReady, true],
-      /* Six damage against six Health: braced it is half, so the figure is standing. */
-      ["and half of it lands instead of all", out.bracedLeft, 3],
-      /* The same save and the same trap, with nothing upright to spend. */
-      ["with no card there is nothing to brace with", out.bareSays, false],
-      ["and the whole of it lands", out.bareLeft, 0]
+      ["and the whole of it lands", out.bracedLeft, 0],
+      /* The same save and the same trap, with nothing upright: the same outcome. */
+      ["with no cards it lands the same", out.bareLeft, 0],
+      ["and nothing says otherwise", out.bareSays, false]
     ];
   });
 
-  await probe("an ally can Mend while the struck character still Braces", async () => {
+  await probe("an ally can Mend while the struck character still Parries", async () => {
     const out = await page.evaluate(async () => {
       const { resolveAttack, redirectHit } = await import("/systems/cardrpg/module/resolve.mjs");
       const { SPELLS, spellKindOf } = await import("/systems/cardrpg/module/graph.mjs");
@@ -7651,6 +7651,11 @@ async function probes(page) {
       try {
         const attacker = await stage("Mend Probe Attacker", 6);
         const target = await stage("Mend Probe Target", 5);
+        /* A Parry reads the weapon's Defend, so the target holds a Longsword (Defend 1) rather
+         * than whatever the copied hero happened to carry. Brace never needed one. */
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        await target.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Longsword"),
+          { equipped: true, equippedTo: "hands" })]);
         const healer = await stage("Mend Probe Healer", 3);
         const hand = LIVE.deckOf(healer, "actionHand");
         const targetHand = LIVE.deckOf(target, "actionHand");
@@ -7668,7 +7673,7 @@ async function probes(page) {
           system: { verbs: { strike: { value: 5 + target.system.armor } } } };
         const hit = await resolveAttack(attacker, { item, targets: [target] });
         return { manualIntact, paid: breath.system.drained && hand.cards.size === 0,
-          braced: hit.rows[0]?.reaction?.key === "brace" && targetHand.cards.size === 0,
+          braced: (hit.rows[0]?.reactions ?? []).some(r => r.key === "parry") && targetHand.cards.size === 0,
           fateSpent: LIVE.deckOf(healer, "fateDiscard").cards.size - fateBefore,
           target: target.system.health.value, healer: healer.system.health.value,
           guarded: !!hit.rows[0]?.guard };
@@ -7680,7 +7685,7 @@ async function probes(page) {
     return [
       ["a manual reaction keeps its preparation and card", out.manualIntact, true],
       ["Mend spends the preparation and card", out.paid, true],
-      ["the original target then spends a Brace", out.braced, true],
+      ["the original target then Parries with its Strike", out.braced, true],
       ["Mend uses its printed heal without drawing Fate", out.fateSpent, 0],
       ["the struck character stays up", out.target, 1],
       ["the Mend caster keeps their Health", out.healer, 2],
@@ -15867,14 +15872,18 @@ async function probes(page) {
        * flies, and the caption goes with it. */
       let caption = "";
       let name = "";
+      let badge = "";
+      let special = false;
       for (let i = 0; i < 40 && !caption; i++) {
         const node = document.querySelector("#cr-fateshow .cr-fate");
         caption = node?.querySelector(".cr-fate__why")?.textContent ?? "";
         name = node?.querySelector(".cr-fate__name")?.textContent ?? "";
+        badge = node?.querySelector(".cr-fate__double")?.textContent ?? "";
+        special = /cr-fate--(miss|crit|wild)/.test(node?.className ?? "");
         if (!caption) await new Promise(r => setTimeout(r, 100));
       }
       await beast.update({ "system.conditions": [] }).catch(() => null);
-      return { caption, name, beast: beast.name };
+      return { caption, name, beast: beast.name, badge, special };
     });
     await page.waitForFunction(
       () => document.querySelectorAll("#cr-fateshow .cr-fate").length === 0,
@@ -15885,7 +15894,10 @@ async function probes(page) {
        * are the same picture. */
       ["and it says who drew it", seen.caption.startsWith(seen.beast), true],
       ["and what the draw was for", /saving throw: /.test(seen.caption), true],
-      ["and the condition it was against", /Dazed/.test(seen.caption), true]
+      ["and the condition it was against", /Dazed/.test(seen.caption), true],
+      /* Rules review C10: a save counts the card twice and the reveal says so in its corner. A
+       * Miss or a Critical decides the save outright, so it wears no badge. */
+      ["and a save's card says it counts twice", seen.badge, seen.special ? "" : "\u00d72"]
     ];
   });
 

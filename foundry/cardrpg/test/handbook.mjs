@@ -594,20 +594,17 @@ function actionChapter() {
  * it is checked against the config in both directions, so a reaction added without a line fails
  * and a line naming no reaction fails.
  *
- * **Brace is in the table and not in the config**, which is a real asymmetry rather than an
- * oversight: it is the fallback in `reactionsFor` for a card whose own reaction cannot fire, and
- * its value is `CARDRPG.defaults.brace`. It is also the reaction a player meets most, so leaving
- * it out of a reference because the vocabulary does not list it would be the wrong kind of tidy.
+ * **There is no Brace row.**  **[RULED 2026-12-11]** Brace was the fallback for a card whose own
+ * reaction could not fire; there is no fallback now, and such a card is simply kept.
  */
 export const REACTION_TEXT = {
-  brace: "Reduce a serious hit by 1. An eligible upright action card can Brace when its printed reaction cannot answer.",
   endure: "A prepared ward against something landing on you. It answers a saving throw you have "
-    + "failed, and where a Brace halves what lands, this stops it: a ward that names a condition "
-    + "answers only that one, and a ward that names none answers whatever came.",
+    + "failed, and it is the only thing that does: it stops the effect outright. A ward that names a "
+    + "condition answers only that one, and a ward that names none answers whatever came.",
   parry: "Turn the blow with what you are already holding. Reduces the damage by your weapon's "
     + "own Defend value, so a sword parries better than a knife.",
-  block: "The shield comes up. Reduces the damage by the shield's Defend value and one more for "
-    + "being a shield, which is the best answer to a hit in the game.",
+  block: "The shield comes up. Reduces the damage by the shield's Defend value. With no shield "
+    + "equipped there is nothing to raise, and the card is kept.",
   use: "Something off your belt, drunk or broken open as the blow lands. Heals you by the item's "
     + "Use value, and the item is spent doing it.",
   sidestep: "Step out of reach as they arrive, by the number the card prints. The attack that was "
@@ -629,7 +626,7 @@ export const REACTION_TEXT = {
     + "are the same card and nothing like each other."
 };
 
-/** Every reaction in the order config lists them, with Brace first because it is the common one. */
+/** Every reaction, grouped by what sets it off. */
 function reactionRows() {
   const carriers = new Map();
   for (const list of Object.values(CONTENT)) {
@@ -644,17 +641,15 @@ function reactionRows() {
    * is *what just happened*, and config lists them by the order they were built.
    */
   const ORDER = ["hit", "arrival", "allyHit", "cast", "check"];
-  const rows = [["brace", null]];
+  const rows = [];
   for (const [key, rule] of Object.entries(CARDRPG.reactions)) rows.push([key, rule]);
   rows.sort((a, b) => ORDER.indexOf(a[1]?.trigger ?? "hit") - ORDER.indexOf(b[1]?.trigger ?? "hit"));
   return rows.map(([key, rule]) => ({
     key,
-    label: say(rule ? rule.label : "CARDRPG.Reaction.Brace"),
+    label: say(rule.label),
     when: triggerLabel(rule?.trigger ?? "hit"),
     text: REACTION_TEXT[key] ?? "",
-    on: rule?.spell ? "a prepared spell"
-      : key === "brace" ? "any card that cannot answer otherwise"
-        : plural(carriers.get(key) ?? 0, "card")
+    on: rule?.spell ? "a prepared spell" : plural(carriers.get(key) ?? 0, "card")
   }));
 }
 

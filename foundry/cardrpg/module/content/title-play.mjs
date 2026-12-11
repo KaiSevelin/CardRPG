@@ -87,8 +87,9 @@ export const TITLE_PLAY = [
       + "save** and *The Alley* forbids the enemy to walk away, which together hold one target "
       + "still for as long as you want it held. It spends **a weapon's value**, and that is "
       + "the whole of it: the engine walks the equipped list, finds nothing and hands over bare "
-      + "hands at **Strike 1**, so a Street Fighter playing to their own Tactic punches for one "
-      + "where a Longsword would have been three." },
+      + "hands, which are **Strike 0** for anybody else and **Strike 1** for the title's own "
+      + "*Bare-Knuckle* -- so a Street Fighter playing to their own Tactic punches for one where a "
+      + "Longsword would have been three." },
   { title: "Bodyguard",
     text: "**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally and "
       + "*Never Leave Them* moves you with them for free and through figures, so the pair never "

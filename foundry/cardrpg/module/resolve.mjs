@@ -115,8 +115,12 @@ export function requireText(requires) {
  * resolver falls back to, frozen so nothing can batter or edit them.
  *
  * **Light on purpose**, and that is the whole balance of it: Strong is +1 on a *heavy* Strike, so
- * the fist gets nothing from it. A sword in the first Strike of a turn is 3 and a +1; the second,
- * with the sword already swung, is a flat 1.
+ * the fist gets nothing from it.
+ *
+ * **Strike 0.**  **[RULED 2026-12-11]** Rules review B15: a fist does nothing the fate card does
+ * not, so an untrained punch is a draw and nothing else. The `bare` tag is what *Bare-Knuckle* (the
+ * Street Fighter's feature) reads to make it 1, through the same `requiresTag` bonus Strong uses --
+ * so there is no second path for it, and a sword is never touched by it.
  *
  * It carries no `valueFor`, so `resolveAttack` falls through to the printed line -- which is right,
  * since the thing `valueFor` exists for is a weapon that has been battered down, and a fist is not
@@ -127,8 +131,8 @@ export const BARE_HANDS = Object.freeze({
   name: "Bare hands",
   type: "item",
   system: Object.freeze({
-    tags: new Set(["light", "melee"]),
-    verbs: Object.freeze({ strike: Object.freeze({ value: 1, range: 1 }) }),
+    tags: new Set(["light", "melee", "bare"]),
+    verbs: Object.freeze({ strike: Object.freeze({ value: 0, range: 1 }) }),
     availableVerbs: Object.freeze(["strike"]),
     allowedSlots: Object.freeze(["hands"]),
     /* Equipped and in the hands, because that is exactly where they are. The slot matters: a
@@ -963,7 +967,7 @@ export function conditionSway(actor, { approach = "" } = {}) {
  * @returns {{mode: number, reasons: string[]}}
  */
 export function advantageFor(actor, target, {
-  ranged = false, area = false, when = null, ignoresCover = false
+  ranged = false, area = false, cast = false, when = null, ignoresCover = false
 } = {}) {
   const reasons = [];
   let advantage = false;
@@ -1006,11 +1010,18 @@ export function advantageFor(actor, target, {
     reasons.push(`target is ${label}`);
   }
 
-  // Ranged or Area while an enemy is adjacent. Adjacency needs the canvas, so this is the GM's
-  // call when tokens aren't placed -- the tray offers a manual override.
-  if ((ranged || area) && actorHasAdjacentEnemy(actor)) {
+  /*
+   * Ranged, Area or **any offensive Cast** while an enemy is adjacent. Adjacency needs the canvas,
+   * so this is the GM's call when tokens aren't placed -- the tray offers a manual override.
+   *
+   * **[WIDENED 2026-12-11]** A Cast reaching this function is a Cast at somebody (rules review C6):
+   * one that draws fate draws it with disadvantage here, and one that only lays a condition gives
+   * its target advantage on the save instead (`resolveCondition`'s `cast`).
+   */
+  if ((ranged || area || cast) && actorHasAdjacentEnemy(actor)) {
     disadvantage = true;
-    reasons.push("ranged or area with an enemy adjacent");
+    reasons.push(cast && !ranged && !area ? "casting with an enemy adjacent"
+      : "ranged or area with an enemy adjacent");
   }
 
   /*
@@ -1285,11 +1296,12 @@ export async function resolveTradePlaces(actor, step, plan) {
     const resist = step.resist || "might";
     const score = passiveScore(target.actor, resist);
     const sway = conditionSway(target.actor, { approach: resist });
-    const { result, outcome } = await resolveFateCheck(target.actor, {
+    const { used, swing, result, outcome } = await resolveFateCheck(target.actor, {
       score, dc, mode: checkDrawMode(sway.advantage, sway.disadvantage), why: "saving throw: Trade Places"
     });
     const approach = game.i18n.localize(CARDRPG.approaches[resist].label);
-    await say(`<strong>${escape(target.name)}</strong> rolls ${result} against ${approach} ${dc} for Trade Places `
+    await say(`<strong>${escape(target.name)}</strong> rolls ${score} ${fateWorth(used, swing)} = ${result} `
+      + `against ${approach} ${dc} for Trade Places `
       + (outcome === "fail" ? "and fails." : "and holds position."));
     if (outcome !== "fail") return false;
     // The positions and terrain may have changed while the save and chat were resolving.
@@ -1381,7 +1393,12 @@ function actorHasAdjacentEnemy(actor) {
 /* -------------------------------------------- */
 
 /**
- * Lift: remove a condition that has no duration to spend (core-rules 7).
+ * Lift: remove one named condition outright, whatever its duration (core-rules 7).
+ *
+ * **Whatever its duration since 2026-12-11** (rules review B13): Lift was only the keyword for a
+ * condition with no duration to spend, which left a card that should simply end Grappled spending
+ * a Shake Off on it instead. An opening and Unconscious still cannot be lifted -- the one is the
+ * clock other cards are waiting on, the other is your Health.
  *
  * Shake Off spends duration and these have none, so they needed the other keyword. For a fate
  * condition that means two things at once -- the marker comes off the character AND the temporary
@@ -1394,7 +1411,7 @@ function actorHasAdjacentEnemy(actor) {
  * function takes the one that says what it does -- the same cure `range`/`reach` needed.
  */
 export async function liftCondition(actor, { target, key }) {
-  if (!target || !CARDRPG.liftable(key)) {
+  if (!target || !(CARDRPG.liftable(key) || CARDRPG.shakeable(key))) {
     ui.notifications.warn(`${target?.name ?? "That target"} has nothing of that kind to lift.`);
     return null;
   }
@@ -2259,10 +2276,23 @@ export async function resolveRepairCheck(actor,
 }
 
 /**
+ * The condition a Shake Off reaches: the **last** shakeable one put on the target, narrowed to
+ * `only` when the card names one (rules review B13). `null` when there is nothing to shake.
+ *
+ * Stored conditions keep the order they landed in, and a re-application renews in place, so the
+ * end of the list is the newest. Derived entries (down, Burdened, a tattoo) are never shakeable.
+ */
+export function lastShakeable(target, only = null) {
+  return (target?.system?.activeConditions ?? target?.system?.conditions ?? [])
+    .filter(c => CARDRPG.shakeable(c.key) && (!only || c.key === only)).at(-1) ?? null;
+}
+
+/**
  * Shake Off N: take N off one condition's duration, and remove it at 0 (core-rules 7).
  *
- * The condition is chosen by the caller, because which one to shed is the whole decision -- a turn
- * where the engine picks for you is a turn you did not play. Everything else here is arithmetic.
+ * **The last shakeable condition, not a choice** (rules review B13): `lastShakeable` names it and
+ * the caller passes its key. What is left over after it ends is lost -- N never carries on to the
+ * next condition. Everything else here is arithmetic.
  *
  * A targeted counter -- a spell that answers one named condition and nothing else -- is this with
  * the caller's list already narrowed to one key, so there is no second mechanism for it.
@@ -2675,18 +2705,17 @@ function readyReactionSpell(slate) {
  * this hit. Legality is read rather than assumed -- Stunned takes every reaction, Plate takes the
  * Sidestep, a Parry answers melee only, a Block wants a shield -- so none of it is a case here.
  *
- * **Brace is the floor under every upright card** whose printed reaction cannot fire. That is the
- * rule's own stated purpose ("no card in your hand is dead"), and it is why a hand of three Strikes
- * can still answer an arrow: core-rules 3 says Brace belongs to a card *without* a printed reaction, which
- * was written to stop a Parry choosing the worse of its two options -- something the policy below
- * does by taking the best number anyway.
+ * **There is no Brace.**  **[RULED 2026-12-11]** Every action card prints one of eight reactions,
+ * and a card whose reaction cannot answer *this* trigger -- a Parry against an arrow, a Block with
+ * no shield -- is simply **kept**: it stays upright in the hand, unspent, exactly as a card turned
+ * sideways does. The floor that used to sit under every card is gone because no card needs it.
  *
  * @returns {object[]} `{key, card, item?, reduce, heal?}`
  */
 export function reactionsFor(actor, trigger, { melee = false, against = "", eligibleSpell = null,
   attacker = null, mover = null } = {}) {
-  // Stunned and Unconscious take Brace too: "you can't play reactions" has no exception, which is
-  // why this is tested here and not through `blockedReactions`, which names what gear takes.
+  // Stunned and Unconscious take every reaction: "you can't play reactions" has no exception, which
+  // is why this is tested here and not through `blockedReactions`, which names what gear takes.
   if (!canReact(actor)) return [];
 
   const off = actor.system.blockedReactions ?? new Set();
@@ -2730,7 +2759,7 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
     const rule = slate.system.reaction ? CARDRPG.reactions[slate.system.reaction] : null;
     if (!rule?.spell || rule.trigger !== trigger || off.has(slate.system.reaction)) continue;
     /* One option and not one per card: every card pays the same price, so which card is spent is
-     * not a decision worth offering -- the same reason a Brace is worth the same off any of them. */
+     * not a decision worth offering. */
     wards.push(slate);
   }
   /*
@@ -2779,11 +2808,13 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
     let printed = null;
 
     if (live && (key === "parry" || key === "block")) {
-      // The item is the value: a Parry is worth your sword's Defend line, a Block your shield's
-      // and one more for being a shield (starter-cards: Reactions).
+      // The item is the value: a Parry is worth your weapon's Defend line and a Block your shield's,
+      // nothing more. **[RULED 2026-12-11]** The Block used to add one "for being a shield", so one
+      // Wooden Shield blocked 2 as a stance and 3 as a reaction; now every Block reads the same
+      // number off the item, and with no shield equipped there is nothing to read and the card is kept.
       const item = equipped.find(i => (i.system.verbs?.defend?.value ?? 0) > 0
         && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
-      if (item) printed = { key, card, item, reduce: item.system.verbs.defend.value + (rule.bonus ?? 0) };
+      if (item) printed = { key, card, item, reduce: item.system.verbs.defend.value };
     } else if (live && key === "use") {
       const belt = withinReach(actor).find(i => isUsable(i));
       if (belt) printed = { key, card, item: belt, reduce: 0, heal: belt.system.verbs.use.value ?? 0 };
@@ -2822,23 +2853,9 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
       printed = { key, card, reduce, param: rule.valued ? (card.system.reactionParam ?? 1) : 1 };
     }
 
+    /* Nothing printed could answer -- wrong trigger, no shield, a drawback took it -- so the card
+     * is kept. A failed save is answered by a prepared Endure ward and by nothing in the hand. */
     if (printed) options.push(printed);
-    /*
-     * Nothing printed fired -- wrong trigger, no shield, a drawback took it -- so the card is a
-     * Brace.
-     *
-     * **[WIDENED 2026-12-05] A hit used to be the only thing a Brace answered**, and the rule's own
-     * stated purpose is *no card in your hand is dead*. Against a **saving throw** every card in
-     * every hand was dead: the trap went off, the save failed, and there was nothing at all to
-     * spend. That is the one roll in the game a player never chose to make, which makes it the
-     * place a held card is worth the most rather than the least.
-     *
-     * The `reduce` is handed in by the caller for a save, because what a Brace is worth there is
-     * *half of whatever this particular trap deals* rather than the flat point a hit is worth. The
-     * caller knows that number and this function does not.
-     */
-    else if (trigger === "hit") options.push({ key: "brace", card, reduce: CARDRPG.defaults.brace });
-    else if (trigger === "save") options.push({ key: "brace", card, reduce: 0 });
   }
   return options;
 }
@@ -2957,7 +2974,8 @@ export function worthAnswering({ incoming = 0, health = 0, reduce = 0, floor = 0
   const before = previewHarm(health, incoming, floor);
   const after = previewHarm(health, incoming - reduce, floor);
   if (before.dropped && !after.dropped) return "stops the drop";
-  if (hit && before.dealt >= CARDRPG.defaults.woundAt && after.dealt < CARDRPG.defaults.woundAt) {
+  /* Any source, not only a hit (2026-12-11): five at once is a Wound whatever it came from. */
+  if (before.dealt >= CARDRPG.defaults.woundAt && after.dealt < CARDRPG.defaults.woundAt) {
     return "stops a Wound";
   }
   return "";
@@ -3016,6 +3034,51 @@ export function chooseReaction(options, { incoming = 0, health = 0, floor = 0,
 }
 
 /**
+ * **Is this hit serious?** The handbook's own word for the one hit a defensive reaction answers:
+ * one that would deal a **Wound** or **drop** you, measured on what would actually be lost. Returns
+ * the reason, or "" for a scratch.  **[RULED 2026-12-11]** (chapter 9 over chapter 8).
+ */
+export function seriousHit({ incoming = 0, health = 0, floor = 0 } = {}) {
+  if (incoming <= 0) return "";
+  const harm = previewHarm(health, incoming, floor);
+  if (harm.dropped) return "it would drop you";
+  if (harm.dealt >= CARDRPG.defaults.woundAt) return "it would Wound you";
+  return "";
+}
+
+/**
+ * **Every reaction that answers the hit fires, and they stack.**  **[RULED 2026-12-11]**
+ *
+ * It used to be one reaction per trigger -- the best -- and Parry and Brace never stacked. Now a
+ * serious hit is answered by **every** upright card whose printed reaction can reduce it, and the
+ * reductions add: a Parry for the sword's Defend and a Block for the shield's, from two cards, take
+ * both off. The control that matters is unchanged and is still not a setting: **turn a card
+ * sideways and it is never offered.**
+ *
+ * The gate stays the handbook's: a defensive reaction answers a **serious** hit, one that would
+ * Wound or drop you, and a scratch spends nothing. A **Use** is not a reduction -- it is drunk after
+ * the blow -- so it keeps its own test, and one fires at most, since one belt item is drunk once.
+ */
+export function chooseReactions(options, { incoming = 0, health = 0, floor = 0 } = {}) {
+  if (!options?.length || incoming <= 0) return [];
+  const chosen = [];
+  const because = seriousHit({ incoming, health, floor });
+  if (because) {
+    for (const option of options) {
+      if (option.key === "use" || CARDRPG.reactions[option.key]?.kind !== "reduce") continue;
+      if ((option.reduce ?? 0) > 0) chosen.push({ ...option, because });
+    }
+  }
+  /* Judged on what still gets through once the reductions have fired: a potion is drunk against
+   * the blow you actually took, not the one your shield already stopped. */
+  const through = incoming - chosen.reduce((sum, option) => sum + (option.reduce ?? 0), 0);
+  const drink = chooseReaction(options.filter(option => option.key === "use"),
+    { incoming: through, health, floor });
+  if (drink) chosen.push(drink);
+  return chosen;
+}
+
+/**
  * Spend the card. A reaction always goes to the **discard**, never to the Spent pile: `costs` holds
  * `primary` and `secondary` only, so a card printed Spent on a half is still only discarded when it
  * answers a hit -- which means a reaction is the cheap way out of an expensive card, and core-rules 3 says so.
@@ -3035,7 +3098,7 @@ function paidWith(choice) {
 
 async function spendReaction(actor, choice) {
   if (!choice?.card || !canReact(actor)
-    || (actor.system.blockedReactions?.has(choice.key) && choice.key !== "brace")
+    || actor.system.blockedReactions?.has(choice.key)
     || !uprightCards(actor).some(card => card.id === choice.card.id)) return null;
 
   const slate = choice.slate && (actor.items ?? []).find(item => item.id === choice.slate.id);
@@ -3139,13 +3202,10 @@ export async function redirectHit(attacker, target, incoming) {
     if (redirects(option)) return away === 1;
     return away <= (option.slate?.system?.effect?.range ?? 1);
   };
-  const shake = (target.system.conditions ?? [])
-    .filter(c => CARDRPG.shakeable(c.key))
-    .sort((a, b) => (b.duration ?? 1) - (a.duration ?? 1))[0];
   const canMend = slate => {
     const step = slate.system.effect;
     if (step?.verb === "heal") return step.param > 0 && target.system.health.value < target.system.health.max;
-    if (step?.verb === "shake") return !!shake;
+    if (step?.verb === "shake") return !!lastShakeable(target, step.condition);
     return !!step?.condition && !step.resist;
   };
   const allies = canvas?.ready
@@ -3187,7 +3247,7 @@ export async function redirectHit(attacker, target, incoming) {
     if (step?.verb === "heal") {
       did = await resolveHeal(who, { amount, target, source: option.slate.name, flat: true });
     } else if (step?.verb === "shake") {
-      did = await resolveShake(who, { amount, target, key: shake.key });
+      did = await resolveShake(who, { amount, target, key: lastShakeable(target, step.condition)?.key });
     } else {
       did = await resolveCondition(who, { step, target });
     }
@@ -3206,7 +3266,9 @@ export async function redirectHit(attacker, target, incoming) {
  * of the enemy that arrived, because a step that leaves you adjacent spends a card for nothing.
  */
 export async function sidestep(actor, enemy, option) {
-  if (!option) return null;
+  /* One card or several: several Sidesteps are one step, as far as their numbers add up to. */
+  const options = (Array.isArray(option) ? option : [option]).filter(Boolean);
+  if (!options.length) return null;
 
   const token = actor.getActiveTokens()[0];
   const from = enemy?.getActiveTokens?.()[0];
@@ -3217,8 +3279,8 @@ export async function sidestep(actor, enemy, option) {
     .filter(t => t.id !== token.id)
     .map(t => `${t.x},${t.y}`));
 
-  // How far, which is one square unless the card printed a number (`Roll With It`: Sidestep 2).
-  const span = Math.max(1, option.param ?? 1);
+  // How far: one square a card unless the card printed a number (`Roll With It`: Sidestep 2).
+  const span = options.reduce((sum, o) => sum + Math.max(1, o.param ?? 1), 0);
   const legal = [];
   for (let dx = -span; dx <= span; dx++) {
     for (let dy = -span; dy <= span; dy++) {
@@ -3233,17 +3295,21 @@ export async function sidestep(actor, enemy, option) {
   if (!legal.length) return null;           // cornered, and the card stays in hand
 
   const to = legal[Math.floor(Math.random() * legal.length)];
-  const choice = await spendReaction(actor, option);
-  if (!choice) return null;
+  const paid = [];
+  for (const one of options) {
+    const choice = await spendReaction(actor, one);
+    if (choice) paid.push(choice);
+  }
+  if (!paid.length) return null;
   await token.document.update({ x: to.x, y: to.y });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sidesteps `
       + `${enemy.name}${span > 1 ? ` ${span} squares` : ""}, spending `
-      + `<em>${cardName(choice.card)}</em>. The reach is broken.</p></div>`
+      + `${paid.map(c => `<em>${cardName(c.card)}</em>`).join(" and ")}. The reach is broken.</p></div>`
   });
-  return { card: cardName(choice.card), to };
+  return { card: cardName(paid[0].card), cards: paid.map(c => cardName(c.card)), to };
 }
 
 /**
@@ -3255,8 +3321,8 @@ export async function sidestep(actor, enemy, option) {
  * value" and a Duellist's Parry "also Strikes for 1".
  *
  * **A reaction's damage is not itself a trigger.** Nothing is offered against this hit -- the
- * arriving enemy does not Brace -- because a reaction answering a reaction is where one-per-trigger
- * stops meaning anything, and a rule is a better floor than a recursion counter.
+ * arriving enemy does not Parry it -- because a reaction answering a reaction never ends, and a
+ * rule is a better floor than a recursion counter.
  */
 async function reactionStrike(actor, enemy, option) {
   const choice = await spendReaction(actor, option);
@@ -3291,33 +3357,37 @@ export async function counter(actor, enemy, option) {
 }
 
 /**
- * The arrival trigger has two possible answers and you get **one** reaction, so it needs an order.
+ * **An arrival is answered by every card that can answer it.**  **[RULED 2026-12-11]**
  *
- * **A Sidestep goes first, because stepping out of reach denies the attack and countering does
- * not** -- the Strike that was coming finds nobody, where a counter trades damage for damage. A
- * player who would rather set their spear turns the Advance sideways, which is the whole of how
- * this is overridden; there is no setting for it.
+ * It used to be one reaction, chosen in an order. Now every upright card whose reaction answers
+ * an arrival fires -- but *answers* is read honestly, because three answers undo each other:
+ *
+ *  1. **Every Counter strikes**, because the enemy is next to you the moment it arrives, and two
+ *     set spears are two blows. If they drop it, nothing else is needed and nothing else is spent.
+ *  2. **Every Sidestep steps, as one step**: their distances add, so two Sidestep 1 cards carry you
+ *     two squares. Stepping out of reach denies the attack that was coming.
+ *  3. **One Heckle**, and only if you did not step away: a spoiled draw on an attack that no longer
+ *     reaches you is a card spent for nothing, and two disadvantages are still one.
  */
 export async function answerArrival(actor, enemy) {
   const options = reactionsFor(actor, "arrival");
   if (!options.length) return null;
+  const answered = [];
 
-  const step = options.find(o => o.key === "sidestep");
-  const stepped = step ? await sidestep(actor, enemy, step) : null;
-  if (stepped) return stepped;
+  for (const set of options.filter(o => o.key === "counter")) {
+    if ((enemy?.system?.health?.value ?? 0) <= 0) break;
+    const struck = await counter(actor, enemy, set);
+    if (struck) answered.push(struck);
+  }
+  if (enemy && (enemy.system?.health?.value ?? 0) <= 0) return answered[0] ?? null;
 
-  /*
-   * Then the heckle, and then the counter. One reaction answers an arrival, so the order IS the
-   * policy -- and the policy core-rules 3 states is about not being Wounded and not being dropped,
-   * which makes mitigation outrank retaliation. Stepping out of reach denies the attack; spoiling
-   * the draw blunts it; the counter does neither and hits back instead.
-   */
+  const steps = options.filter(o => o.key === "sidestep");
+  const stepped = steps.length ? await sidestep(actor, enemy, steps) : null;
+  if (stepped) return answered[0] ?? stepped;
+
   const heckling = options.find(o => o.key === "heckle");
   const heckled = heckling ? await heckle(actor, enemy, heckling) : null;
-  if (heckled) return heckled;
-
-  const set = options.find(o => o.key === "counter");
-  return set ? await counter(actor, enemy, set) : null;
+  return answered[0] ?? heckled ?? null;
 }
 
 /**
@@ -3359,10 +3429,12 @@ export async function answerWatch(mover, point, from = null) {
   const watchers = canvas.tokens.placeables
     .map(placed => placed.actor)
     .filter(who => who && who.id !== mover.id && who.type !== mover.type)
-    .map(who => {
+    .flatMap(who => {
+      /* Every Overwatch card in the hand fires, selective ones first (`reactionWhen`). */
       const options = reactionsFor(who, "watch", { mover });
-      const shot = options.find(option => option.card.system.reactionWhen?.needs) ?? options[0];
-      return { who, shot };
+      options.sort((a, b) => Number(!!b.card.system.reactionWhen?.needs)
+        - Number(!!a.card.system.reactionWhen?.needs));
+      return options.map(shot => ({ who, shot }));
     })
     /*
      * Entering the lane, not standing in it. A watcher who covered the square the mover came from
@@ -3374,8 +3446,14 @@ export async function answerWatch(mover, point, from = null) {
       && !(from && watches(who, from, shot.item)))
     .sort((a, b) => place(a.who) - place(b.who));
   if (!watchers.length) return null;
-  const { who, shot } = watchers[0];
-  return overwatchShot(who, mover, shot);
+  /* **Every watcher, every card.**  **[RULED 2026-12-11]** It was the first watcher's one shot. */
+  let first = null;
+  for (const { who, shot } of watchers) {
+    if ((mover.system?.health?.value ?? 0) <= 0) break;
+    const fired = await overwatchShot(who, mover, shot);
+    first ??= fired;
+  }
+  return first;
 }
 
 
@@ -4521,7 +4599,7 @@ export async function resolveAttack(actor, {
   // One draw for the whole action, aimed where the player aimed it.
   const first = aim ?? targets[0] ?? null;
   const { mode, reasons } = advantageFor(actor, first, {
-    ranged, area, when, ignoresCover: effect === "ignoresCover"
+    ranged, area, cast: verb === "cast", when, ignoresCover: effect === "ignoresCover"
   });
   const fate = await drawFate(actor, step.noDamage ? 0 : before, mode,
     { why: item ? `${verb} with ${item.name}` : verb });
@@ -4640,9 +4718,9 @@ export async function resolveAttack(actor, {
     };
 
     /*
-     * Reactions, in the two steps core-rules 3 gives, and both AFTER the draw: Parry fires on "you
-     * are hit" and Brace on "you take damage", so a Miss costs the defender nothing -- `incoming`
-     * is 0 on a Miss, which is the whole of that rule.
+     * Reactions, in the two steps core-rules 3 gives, and both AFTER the draw: a reduction fires on
+     * a serious hit, so a Miss costs the defender nothing -- `incoming` is 0 on a Miss, which is the
+     * whole of that rule.
      *
      * 1. REDIRECTION changes who is being hit, so it goes first; the original target is never
      *    asked to spend a card against a blow an ally has already taken for them.
@@ -4661,8 +4739,8 @@ export async function resolveAttack(actor, {
       coveredTargets.push(taker);
     }
 
-    // 2. REDUCTION, to whoever is the target now. One reaction per trigger covers both steps, so a
-    //    Bodyguard that just intercepted cannot also Brace -- it has spent its card.
+    // 2. REDUCTION, to whoever is the target now. A blow a Bodyguard took is the Bodyguard's: the
+    //    original target is not asked, and the Bodyguard has spent the card that stepped in.
     const { armor, block, combo, pierced, rounded, hadArmor, hadBlock, incoming } = against(taker);
     /*
      * **A step that goes round Block is not offered a shield to go round.**
@@ -4674,12 +4752,18 @@ export async function resolveAttack(actor, {
      */
     const answers = reactionsFor(taker, "hit", { melee: !ranged })
       .filter(option => !(rounded && option.key === "block"));
-    const reaction = (missed || guard?.actor)
-      ? null
-      : await spendReaction(taker, chooseReaction(answers,
-        { incoming, health: taker.system.health.value, floor: healthFloor(taker) }));
+    const chosen = (missed || guard?.actor)
+      ? []
+      : chooseReactions(answers,
+        { incoming, health: taker.system.health.value, floor: healthFloor(taker) });
+    const spent = [];
+    for (const option of chosen) {
+      const paid = await spendReaction(taker, option);
+      if (paid) spent.push(paid);
+    }
+    const reduced = spent.filter(r => r.key !== "use").reduce((sum, r) => sum + (r.reduce ?? 0), 0);
 
-    const damage = Math.max(0, incoming - (guard?.reduce ?? reaction?.reduce ?? 0));
+    const damage = Math.max(0, incoming - (guard?.actor ? (guard.reduce ?? 0) : reduced));
 
     // A Defend secondary or reaction covers one attack, so it is spent whatever it stopped; a
     // primary holds until the start of the defender's next turn and is cleared there instead.
@@ -4723,18 +4807,18 @@ export async function resolveAttack(actor, {
       wound: !!woundReason,
       guard: guard?.actor ? { name: guard.actor.name, forName: target.name, card: guard.card,
         reduce: guard.reduce } : null,
-      reaction: reaction
-        ? { key: reaction.key, card: cardName(reaction.card), reduce: reaction.reduce ?? 0,
-          item: reaction.item?.name ?? null, because: reaction.because }
-        : null
+      reactions: spent.map(reaction => ({ key: reaction.key, card: cardName(reaction.card),
+        reduce: reaction.key === "use" ? 0 : (reaction.reduce ?? 0),
+        item: reaction.item?.name ?? null, because: reaction.because }))
     });
 
     /*
      * A stopper is drunk once the blow has landed, which is what makes Use a real alternative to
      * reducing rather than a second reduction: you take the hit in full and answer the next one.
      */
-    if (!dropped && reaction?.key === "use" && reaction.item) {
-      await resolveUse(taker, { item: reaction.item, target: taker, flat: true });
+    const drink = spent.find(reaction => reaction.key === "use");
+    if (!dropped && drink?.item) {
+      await resolveUse(taker, { item: drink.item, target: taker, flat: true });
     }
   }
 
@@ -4903,7 +4987,6 @@ export async function resolveAttack(actor, {
 
 /** A reaction's name, including the one that is never printed on a card. */
 function reactionName(key) {
-  if (key === "brace") return game.i18n.localize("CARDRPG.Reaction.Brace");
   return game.i18n.localize(CARDRPG.reactions[key]?.label ?? key);
 }
 
@@ -4986,16 +5069,17 @@ async function attackCard(actor, info) {
       + (row.pierced ? ` (${row.pierced} armor ignored)` : "")
       + (row.block ? ` &minus; ${row.block} Block` : "")
       + (row.rounded ? ` (${row.rounded} Block ignored)` : "")
-      + (row.reaction?.reduce ? ` &minus; ${row.reaction.reduce} ${reactionName(row.reaction.key)}` : "")
+      + (row.reactions ?? []).filter(r => r.reduce)
+        .map(r => ` &minus; ${r.reduce} ${reactionName(r.key)}`).join("")
       + ` = <strong>${row.dealt}</strong> damage`
       + (row.wound ? ` &mdash; <em>a Wound</em>` : "")
       + (row.down ? ` &mdash; <strong>down</strong>` : "") + `</p>`);
 
-    if (row.reaction) {
-      parts.push(`<p class="cr-note">${reactionName(row.reaction.key)} `
-        + `&mdash; <em>${row.reaction.card}</em> spent`
-        + (row.reaction.item ? ` with ${row.reaction.item}` : "")
-        + `; ${row.reaction.because}.</p>`);
+    for (const reaction of row.reactions ?? []) {
+      parts.push(`<p class="cr-note">${reactionName(reaction.key)} `
+        + `&mdash; <em>${reaction.card}</em> spent`
+        + (reaction.item ? ` with ${reaction.item}` : "")
+        + `; ${reaction.because}.</p>`);
     }
 
     /*
@@ -5279,6 +5363,21 @@ export const PARTIAL_FLOOR = -4;
  * The flag is a parameter rather than a lookup because this function is deliberately ignorant of
  * actors -- it takes a card and returns a number -- and `drawFate` has already done the asking.
  */
+/**
+ * **The fate card as a check or save line prints it**: `+1 ×2 = +2`, the special's own label for
+ * a Miss or a Critical, `+0` for a blank, and a dash when nothing was drawn. One function, because
+ * the skill check printed the doubling and the saves printed the bare face, and a table reading
+ * `+1` on a save had no way to know it had counted as two (rules review C10).
+ */
+export function fateWorth(used, swing) {
+  if (!used) return "\u2014";
+  const special = used.system?.special ?? "";
+  if (special) return used.system?.label ?? special;
+  const value = used.system?.value ?? 0;
+  const signed = n => `${n >= 0 ? "+" : ""}${n}`;
+  return value ? `${signed(value)} \u00d7${CHECK_SWING} = ${signed(swing)}` : signed(value);
+}
+
 export function swingOf(used, softened = false) {
   const special = used?.system?.special ?? "";
   if (special) return 0;
@@ -5298,7 +5397,7 @@ function checkDrawMode(advantage, disadvantage) {
 
 /** Draw and score one check or save. The caller supplies the score and the consequences. */
 export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" }) {
-  const { used, softened = false } = await drawFate(actor, score, mode, { why });
+  const { used, softened = false } = await drawFate(actor, score, mode, { why, doubled: true });
   const special = used?.system?.special ?? "";
   const swing = swingOf(used, softened);
   // Unlike damage, a check keeps negative totals and lets the special decide the outcome.
@@ -5511,10 +5610,7 @@ export async function resolveCheck(actor, {
       ...(helped ? { helper: helper.ally, helperName: helper.allyName } : {}) } },
     content: `<div class="cardrpg"><p>${chain.join(" &middot; ")}</p>`
       + `<p>Fate${draw > 0 ? " with advantage" : draw < 0 ? " with disadvantage" : ""}`
-      + `: <strong>${used ? (special
-        || `${used.system.value >= 0 ? "+" : ""}${used.system.value}`
-          + `${used.system.value ? ` \u00d7${CHECK_SWING} = ${swing >= 0 ? "+" : ""}${swing}` : ""}`)
-        : "\u2014"}</strong>`
+      + `: <strong>${used ? (special || fateWorth(used, swing)) : "\u2014"}</strong>`
       + ` &rarr; ${result} against ${dc}</p>`
       + `<p><strong>${label}</strong>`
       + (outcome === "partial" ? " &mdash; you do it, and it costs something. Draw a twist."
@@ -5810,44 +5906,17 @@ export async function springTraps(actor, point) {
     for (const figure of inBurst) {
       const { approach, score } = bestPassive(figure, TRAP_RESISTS);
       // Traps use a normal draw and the better of the two resistance scores.
-      const { used, result, outcome } = await resolveFateCheck(figure, { score, dc, why: "a trap" });
+      const { used, swing, result, outcome } = await resolveFateCheck(figure, { score, dc, why: "a trap" });
       const clear = outcome === "critical" || outcome === "success";
       let partial = outcome === "partial";
 
       /*
-       * **A failed save may be braced, and the policy that decides is the one that already
-       * exists.**  **[BUILT 2026-12-05]**
+       * **A failed trap save is not answered from the hand.**  **[RULED 2026-12-11]**
        *
-       * A failed **check** has been answerable since Spiritualism's pact was built -- *a god
-       * intervenes once and a Fail becomes a Partial* -- and a failed **save** was answerable by
-       * nothing, which left the whole *Interpose* and *Turn Aside* family unable to reach the one
-       * roll nobody chose to make. A Brace is the answer rather than new content, because
-       * `reactionsFor` already says what a Brace is for: *no card in your hand is dead.*
-       *
-       * **A Fail becomes a Partial**, which is the conversion the failed check already uses and the
-       * band this function already computes -- so a braced trap deals half and its face does not
-       * bite (the `!partial` gate below is what says so).
-       *
-       * A trap wounds on a drop, so Brace only fires if halving the damage keeps the figure up.
-       * The same Health floor applies when choosing the reaction and when the trap hits.
+       * A Brace used to turn the Fail into a Partial here. There is no Brace now: a failed save is
+       * answered by a prepared **Endure** ward and by nothing else, which makes answering a save the
+       * casters' part of the party -- and a trap's failure is damage, which no ward names.
        */
-      if (!clear && !partial && toll > 0) {
-        const saved = toll - Math.floor(toll / 2);
-        const held = chooseReaction(
-          reactionsFor(figure, "save").filter(o => o.key === "brace")
-            .map(o => ({ ...o, reduce: saved })),
-          { incoming: toll, health: figure.system.health?.value ?? 0,
-            floor: healthFloor(figure), hit: false });
-        if (held && await spendReaction(figure, held)) {
-          partial = true;
-          await ChatMessage.create({
-            speaker: ChatMessage.getSpeaker({ actor: figure }),
-            content: `<div class="cardrpg"><p><strong>${figure.name}</strong> braces against the `
-              + `trap &mdash; <em>${cardName(held.card) || "a card"}</em> spent, and a Fail becomes `
-              + `a <strong>Partial</strong>.</p></div>`
-          });
-        }
-      }
       const damage = clear ? 0 : (partial ? Math.floor(toll / 2) : toll);
       const dealt = damage > 0 ? (await applyHarm(figure, damage)).dealt : 0;
 
@@ -5888,7 +5957,7 @@ export async function springTraps(actor, point) {
         : partial ? `and takes <strong>${dealt}</strong>, half of it`
           : `and takes <strong>${dealt}</strong>`;
       rows.push(`<p><strong>${figure.name}</strong> resists with ${named} ${score}`
-        + `${used ? ` ${used.system.label ?? ""}` : ""} = ${result} against ${dc}: ${says}.`
+        + `${used ? ` ${fateWorth(used, swing)}` : ""} = ${result} against ${dc}: ${says}.`
         + `${ground.catches
           ? (clear || partial ? " It does not close on them."
             : ` It closes: <strong>${game.i18n.localize(
@@ -5994,7 +6063,9 @@ export async function springTraps(actor, point) {
  * else cast. The provenance question `lentBy` answers for a document, answered here for a
  * condition, by the field that was already carrying it for the Graven line.
  */
-export async function resolveCondition(actor, { step, target, creatorId = null, announce = true }) {
+export async function resolveCondition(actor, {
+  step, target, creatorId = null, announce = true, cast = false
+}) {
   const key = step.condition;
   if (!key || !target) return null;
   if (key === "unconscious") {
@@ -6055,8 +6126,14 @@ export async function resolveCondition(actor, { step, target, creatorId = null, 
      * so the narrowing costs nothing to pass.
      */
     const carried = conditionSway(target, { approach: step.resist });
-    const draw = checkDrawMode(carried.advantage, carried.disadvantage);
-    const { used, result, outcome } = await resolveFateCheck(target, {
+    /*
+     * **A save-only Cast from a caster with an enemy adjacent is easier to resist** (rules review
+     * C6): the same disadvantage a damaging Cast draws its fate with, given to the side that draws.
+     */
+    const crowded = cast && target !== actor && actorHasAdjacentEnemy(actor);
+    if (crowded) carried.labels.push("the caster has an enemy adjacent");
+    const draw = checkDrawMode(carried.advantage || crowded, carried.disadvantage);
+    const { used, swing, result, outcome } = await resolveFateCheck(target, {
       score, dc, mode: draw, why: `saving throw: ${label(key)}`
     });
 
@@ -6108,11 +6185,10 @@ export async function resolveCondition(actor, { step, target, creatorId = null, 
      * and nothing measured the condition. A character could be Halted for a turn with a full hand
      * and no way to spend any of it.
      *
-     * **Two strengths, and they are the two kinds of answer this game already has.** A card is the
-     * generic one and buys a Partial, which is what a Brace buys everywhere else. A prepared
-     * **ward** is the specific one and stops the condition outright, which is what *immunity to a
-     * named condition* means and why it belongs on something you prepared this morning rather
-     * than on a card you happened to hold.
+     * **One answer, the ward.**  **[RULED 2026-12-11]** A card in the hand used to Brace this into
+     * a Partial; there is no Brace now, so a prepared **Endure** ward is the only thing that
+     * answers a failed save, and it stops the condition outright -- which is what *immunity to a
+     * named condition* means and why it belongs on something you prepared this morning.
      *
      * `chooseReaction` decides, unchanged, because its doctrine is the thing that must not be
      * written twice -- and the condition arm of `worthAnswering` is what lets it read a Halted and
@@ -6137,9 +6213,7 @@ export async function resolveCondition(actor, { step, target, creatorId = null, 
         { condition: landed });
       if (held && await spendReaction(target, held)) {
         landed = held.leaves ?? null;
-        answered = held.slate
-          ? `<em>${held.slate.name}</em>${paidWith(held)} was ready for it, so `
-          : `<em>${cardName(held.card) || "a card"}</em> braces it, so `;
+        answered = `<em>${held.slate?.name ?? "a ward"}</em>${paidWith(held)} was ready for it, so `;
       }
     }
 
@@ -6154,7 +6228,7 @@ export async function resolveCondition(actor, { step, target, creatorId = null, 
       ? ` \u2014 ${draw > 0 ? "advantage" : draw < 0 ? "disadvantage" : "advantage and disadvantage cancel"}`
         + ` (${carried.labels.join(", ")})`
       : "";
-    line = `resists with ${approach} ${score}${used ? ` ${used.system.label ?? ""}` : ""} `
+    line = `resists with ${approach} ${score}${used ? ` ${fateWorth(used, swing)}` : ""} `
       + `= ${result} against ${dc}${why}${swayed}: `
       + (answered ? `${answered}` : "")
       + (landed ? `<strong>${named(landed)}</strong>` : "<strong>nothing</strong>");

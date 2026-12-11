@@ -303,7 +303,8 @@ for (const [reaction, fire, health, hit, blockPersists, left] of [
   });
 }
 
-test("a heavy dose of fast Taint leaves a Wound only if the figure drops", async t => {
+/* Five or more at once is a Wound from any source (2026-12-11), Taint included. */
+test("a heavy dose of fast Taint leaves a Wound, as five at once from anything does", async t => {
   const { figure, draws } = fixture(t);
   const { actor, slots } = figure("scout", { health: 9 });
 
@@ -311,14 +312,15 @@ test("a heavy dose of fast Taint leaves a Wound only if the figure drops", async
 
   assert.equal(result.dealt, 6);
   assert.equal(actor.system.health.value, 3);
-  assert.equal(wounds(slots).length, 0);
+  assert.equal(wounds(slots).length, 1);
   assert.deepEqual(draws, []);
 });
 
 test("reaction eligibility uses actual Health loss through Steadfast", () => {
   assert.equal(worthAnswering({ incoming: 7, health: 1, floor: 1, reduce: 7 }), "");
   assert.equal(worthAnswering({ incoming: 6, health: 6, floor: 1, reduce: 2 }), "stops a Wound");
-  assert.equal(worthAnswering({ incoming: 6, health: 8, reduce: 2, hit: false }), "");
+  /* Not only a hit any more: six from anything is a Wound, and taking two off stops it. */
+  assert.equal(worthAnswering({ incoming: 6, health: 8, reduce: 2, hit: false }), "stops a Wound");
 });
 
 test("a healing item used as a reaction uses its printed heal", async t => {

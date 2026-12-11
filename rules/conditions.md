@@ -304,9 +304,11 @@ explanation was invented for a single-seed difference that was not there (§9 of
 **A Partial shortens a burn; it does not cool one.** Intensity rides through the saving throw
 untouched and only the duration halves. One save still covers both numbers.
 
-**A second application takes the max of each number independently** — the longer duration *and* the
-fiercer intensity. That is the only version with no order of arrival in it: a candle thrown after a
-dragon leaves the dragon's fire burning.
+**A second application adds the durations, up to 3, and keeps the fiercer intensity.**
+**[CHANGED 2026-12-11]** It was the max of each number; the rules review (B6) let a repeated
+condition grow without letting it run forever. A fresh application that prints more than 3 keeps its
+own length, and ground or an aura that renews a condition each round keeps the longer duration and
+never adds. A candle thrown after a dragon still leaves the dragon's fire burning.
 
 ---
 
@@ -318,7 +320,7 @@ Three things that a scale invites and that this list refuses:
 |---|---|
 | **A ladder of named steps** — Warm, Burning, Immolated | three icons, three entries and three sets of rules for one continuous thing. The number is strictly better |
 | **Intensity on everything** | eighteen of twenty cannot use it, and they would all pay the reading cost |
-| **Stacking** — two Burnings making a bigger one | an effect whose value grows by being applied again has no ceiling. Max-of-each has one, and it is the printed number |
+| **Stacking intensity** — two Burnings making a hotter one | an effect whose value grows by being applied again has no ceiling. Intensity takes the higher; only the duration adds, and it stops at 3 |
 
 ---
 
@@ -692,7 +694,9 @@ a fifth flag that could drift (§5).
 
 ### 9.3 Lift, and the five ways out
 
-> **Shake Off spends a duration. Lift removes what has no duration to spend.**
+> **Shake Off spends a duration. Lift removes one named condition, whatever its duration.**
+> (It was *what has no duration to spend* until the rules review, B13; Shake Off now always takes
+> the **last** shakeable condition, with nothing carried over.)
 
 Blessed and Cursed had **no** way out but the draw, which is the gap the question *"can everything be
 dispelled?"* actually finds. A curse is about **sixteen fate draws** long on average — the temporary

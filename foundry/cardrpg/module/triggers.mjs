@@ -247,8 +247,18 @@ export async function reclaim(actor, slate) {
       if (card) await card.delete();
     }
   }
-  /* Through `liftCondition`, which takes the temporary fate card out with it. */
-  for (const key of conditions) await liftCondition(actor, { target: actor, key });
+  /*
+   * Through `liftCondition`, which takes the temporary fate card out with it.
+   *
+   * **Only what has no clock of its own.**  **[2026-12-11]** Lift reaches any condition since the
+   * rules review (B13), and this loop relied on it refusing the timed ones: a Smoke Bomb's
+   * Invisible (1) names the bomb as its creator, the bomb is spent the moment it is thrown, and
+   * the smoke went with the clay. A timed condition an item caused runs out on its clock; what an
+   * item *lends* -- a curse, a blessing -- is what putting the item down takes back.
+   */
+  for (const key of conditions.filter(k => CARDRPG.liftable(k))) {
+    await liftCondition(actor, { target: actor, key });
+  }
   return slates.length + cardIds.length + conditions.length;
 }
 

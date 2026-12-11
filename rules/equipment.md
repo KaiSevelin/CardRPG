@@ -290,7 +290,7 @@ discipline the magic schools' prices got.
 | **Lance** | 1 hand | Heavy, Melee | 1 | 3 | 30 g | **5** — **needs a mount** | cavalry |
 | **Trident** | 1 hand, Back | Melee | 1 | 2 | 18 g | 3, **reach 2** | gladiators |
 | **Net** | Belt, 1 hand | Light, Thrown | 1 | 1 | 5 g | — · range 3: **Grappled (1)**, resist ✊ 5 | gladiators |
-| **Bare hands** | — | Light, Melee | 0 | 0 | — | 1 | unarmed specialists |
+| **Bare hands** | — | Light, Melee | 0 | 0 | — | 0 (1 with *Bare-Knuckle*) | unarmed specialists |
 
 **Reach is what a polearm sells, and it has a field of its own now — it did not before.** This
 paragraph used to say the rules already had the field, and they did not: `range` was carrying both
@@ -301,8 +301,9 @@ engine (§12). A melee weapon with **reach 2 or 3** strikes from behind the fron
 of a formation.
 
 **Bare hands are on the list because three things already read them**: Asceticism's *Empty Hand* and
-*Nothing to Carry*, and the Street Fighter's *The Alley*, which all reward holding nothing. Strike 1
-is the floor they are measured against.
+*Nothing to Carry*, and the Street Fighter's *The Alley*, which all reward holding nothing. **Strike
+0**: a fist does what the fate card does and nothing more. The Street Fighter's *Bare-Knuckle* makes
+it 1, and that is the floor those three are measured against.
 
 ---
 

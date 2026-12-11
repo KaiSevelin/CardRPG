@@ -1302,7 +1302,7 @@ export const NODES = [
     id: "strength.street-fighter", name: "Street Fighter", after: ["strength.glad.alley"],
     title: "Street Fighter", axis: "Control", resource: "a weapon's value",
     signature: "Get a Grip", tactic: "The Alley",
-    grants: { card: "Get a Grip" },
+    grants: { card: "Get a Grip", feature: "Bare-Knuckle" },
     lore:
       "No lance, no line, no crowd. The Street Fighter wins in an alley against somebody better "
       + "equipped, which is a different skill from winning a battle.\n\nThe resource is **a weapon's "

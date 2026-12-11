@@ -299,7 +299,7 @@
   "CARDRPG.Challenge.Won": "Progress full: you succeed, and the pressure left over is how cleanly.",
   "CARDRPG.Challenge.Lost": "Pressure full: it fails or it changes. This should open a new situation, not close the road.",
   "CARDRPG.Challenge.NotInOne": "There is no challenge running.",
-  "CARDRPG.Challenge.Breathe": "Catch Breath",
+  "CARDRPG.Challenge.Breathe": "Regroup",
   "CARDRPG.Challenge.BreatheBody": "Pressure +1, your discard comes back, and you draw up to hand size. One card of your choice is set aside as Spent until your next rest.",
   "CARDRPG.Challenge.SetAside": "Set aside",
   "CARDRPG.Challenge.NoneAside": "nothing",

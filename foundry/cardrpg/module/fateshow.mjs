@@ -131,7 +131,7 @@ function parkPlace(slot) {
  * everything a player needs, and a missing face costs the reveal nothing. That is why this does
  * not wait for art or refuse without it.
  */
-function faceOf(card, caption = "") {
+function faceOf(card, caption = "", doubled = false) {
   const name = card.faces?.[0]?.name ?? card.name ?? "";
   const art = card.faces?.[0]?.img ?? "";
   const node = document.createElement("div");
@@ -164,6 +164,20 @@ function faceOf(card, caption = "") {
   label.className = "cr-fate__name";
   label.textContent = name;
   node.appendChild(label);
+
+  /*
+   * **And a check or a save says the card counts twice.**  **[BUILT 2026-12-11]** Rules review C10:
+   * the `+1` on the face is worth +2 on a check or a saving throw and +1 everywhere else, and a
+   * table reading the reveal could not tell which. A plain card only: a Miss or a Critical decides
+   * the result outright, so there is nothing for it to double.
+   */
+  if (doubled && !card.system?.special) {
+    const badge = document.createElement("span");
+    badge.className = "cr-fate__double";
+    badge.textContent = "\u00d72";
+    badge.title = "A check or a save: this card counts twice.";
+    node.appendChild(badge);
+  }
 
   /*
    * **And who drew it, and what for.**  **[BUILT 2026-11-23]**
@@ -211,7 +225,7 @@ function clear(node, slot) {
  * flight can be disturbed by another arriving. A flex row would have been shorter and the second
  * draw of a turn would have shoved the first out of its parked place while it sat there.
  */
-function reveal({ drawn, used, caption = "" }) {
+function reveal({ drawn, used, caption = "", doubled = false }) {
   const host = layer();
   const height = Math.round(window.innerHeight * REVEAL_HEIGHT);
   const width = Math.round(height * cardRatio(host));
@@ -222,7 +236,7 @@ function reveal({ drawn, used, caption = "" }) {
 
   const kept = used ?? drawn[0];
   const nodes = drawn.map((card, i) => {
-    const node = faceOf(card, caption);
+    const node = faceOf(card, caption, doubled);
     place(node, { left: left0 + i * (width + GAP), top, width, height });
     node.classList.add("cr-fate--dealt");
     host.appendChild(node);
@@ -302,7 +316,7 @@ let waiting = Promise.resolve();
 let pending = 0;
 const QUEUE_MAX = 3;
 
-export function showFate({ drawn = [], used = null, actor = null, why = "" } = {}) {
+export function showFate({ drawn = [], used = null, actor = null, why = "", doubled = false } = {}) {
   if (!drawn.length) return;
   if (pending >= QUEUE_MAX) return;
   pending++;
@@ -322,7 +336,7 @@ export function showFate({ drawn = [], used = null, actor = null, why = "" } = {
    * wrong about it.
    */
   waiting = waiting
-    .then(() => reveal({ drawn, used, caption }))
+    .then(() => reveal({ drawn, used, caption, doubled }))
     /* A reveal that throws must never take the action down with it: the draw has already happened
      * and the number is already real. It also must not break the chain, or every later draw in the
      * session goes unshown -- which is why this sits inside the link rather than around it. */

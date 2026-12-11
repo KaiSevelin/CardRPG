@@ -85,12 +85,14 @@ export async function drawWildMagic(actor) {
  * @param {number} mode       +1 advantage, -1 disadvantage, 0 normal.
  * @param {object} [opts]
  * @param {string} [opts.why] What the draw is for, for the reveal and the record.
+ * @param {boolean} [opts.doubled] A check or a save, where the card counts twice: the reveal marks
+ *   it, so the table can see the number is worth double before the line says so (rules review C10).
  * @returns {Promise<object>} { result, drawn, used, reshuffled }
  */
 /* Nothing to soften, shared rather than built on every draw of every fight. */
 const EMPTY_SOFT = new Set();
 
-export async function drawFate(actor, value, mode = 0, { why = "", reveal = true } = {}) {
+export async function drawFate(actor, value, mode = 0, { why = "", reveal = true, doubled = false } = {}) {
   const deck = deckOf(actor, "fate");
   const discard = deckOf(actor, "fateDiscard");
   if (!deck) return { result: value, rank: 0, drawn: [], used: null, reshuffled: false };
@@ -170,7 +172,7 @@ export async function drawFate(actor, value, mode = 0, { why = "", reveal = true
    */
   const softened = softens(used);
   const usedRank = rank(used);
-  if (reveal) Hooks.callAll("cardrpgFateDrawn", { actor, drawn, used, mode, why, softened });
+  if (reveal) Hooks.callAll("cardrpgFateDrawn", { actor, drawn, used, mode, why, softened, doubled });
 
   /* A plain card is `value + 0`, floored where every other fate result is floored. */
   const result = softened

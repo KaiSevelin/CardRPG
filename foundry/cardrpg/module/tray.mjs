@@ -37,7 +37,7 @@ import {
   cardsToSift, binSifted
 } from "./decks.mjs";
 import {
-  resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake, areaTargets,
+  resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake, lastShakeable, areaTargets,
   signatureStep,
   applyRage,
   reachableAmmo, isUsable,
@@ -3227,7 +3227,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /**
-   * Catch Breath inside a challenge (skill-rules 3), which is not the combat one.
+   * Regroup inside a challenge (skill-rules 3), which is not the combat Catch Breath.
    *
    * Pressure +1, the discard comes back, **one card of your choice** is set aside as Spent, and you
    * draw up to hand size. The choice is the player's and the dialog asks for it, the same way a
@@ -4341,8 +4341,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         });
         const contact = attack && !attack.missed;
         if (step.noDamage && !contact) return;
-        // A condition printed on the same step rides in with the attack.
-        if (step.condition) {
+        /*
+         * A condition printed on the same step rides in with the attack -- **and only if it hit.**
+         * **[RULED 2026-12-11]** A condition carried by a Strike or a Cast needs both: the hit (any
+         * draw but a Miss, even one armour takes to nothing) and then the failed save, which
+         * `resolveCondition` asks for when the step prints one. It used to land on a Miss too.
+         */
+        if (step.condition && contact) {
           for (const target of targets) await resolveCondition(actor, { step, target });
         }
         if (step.shove && contact) await this.#shove(step, targets);
@@ -4380,36 +4385,20 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
       case "shake": {
         /*
-         * Shedding a condition is a decision, so the player picks which one; the engine only ever
-         * narrows the list to what core-rules 7 allows to be shaken at all.
+         * **The last shakeable condition** (rules review B13): no dialog, because the rule names
+         * which one. Openings, Cursed, Unconscious and Burdened never count (core-rules 7).
          *
          * `step.condition` on a shake half means "this one only" rather than "apply this" -- that is
          * how a targeted counter is written (way-cards 3.6). It needs no field of its own, and it
          * means a narrow spell cannot be played as a wide one by mistake.
          */
         const who = targets[0] ?? actor;
-        const options = (who.system.activeConditions ?? [])
-          .filter(c => CARDRPG.shakeable(c.key))
-          .filter(c => !step.condition || c.key === step.condition);
-        if (!options.length) {
+        const last = lastShakeable(who, step.condition);
+        if (!last) {
           ui.notifications.info(`${who.name} has nothing to shake off.`);
           break;
         }
-        const key = options.length === 1 ? options[0].key : await foundry.applications.api.DialogV2.wait({
-          window: { title: `Shake Off ${step.param ?? 1}` },
-          content: `<div class="cardrpg"><p>Which condition does `
-            + `${who.name} shake off?</p></div>`,
-          buttons: [
-            ...options.map(c => ({
-              action: c.key,
-              label: `${game.i18n.localize(CARDRPG.conditions[c.key]?.label ?? c.key)} (${c.duration})`
-            })),
-            { action: "cancel", label: "None", callback: () => null }
-          ],
-          modal: true,
-          rejectClose: false
-        });
-        if (key) await resolveShake(actor, { amount: step.param ?? 1, target: who, key });
+        await resolveShake(actor, { amount: step.param ?? 1, target: who, key: last.key });
         break;
       }
 
@@ -4728,7 +4717,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           const affected = step.area && step.areaKind
             ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor }) ?? targets
             : targets;
-          for (const target of affected) await resolveCondition(actor, { step, target });
+          /* A spell's condition is a Cast, which an adjacent enemy makes easier to resist (C6). */
+          const cast = source?.type === "spell";
+          for (const target of affected) await resolveCondition(actor, { step, target, cast });
           return;
         }
         /*

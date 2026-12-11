@@ -221,8 +221,8 @@ If one side has clearly caught the other — an ambush, a sprung trap, a charge 
 >
 > *A weapon serves one Strike a turn* is the right rule and it was already built, but nothing had
 > said what the second Strike reaches for when there is no second weapon: the engine walks down the
-> equipped list and, finding nothing, hands over **bare hands** — Strike 1, and the card's own
-> &minus;1 takes it to **nothing at all**. So *Off-Hand Blow*, the card the note below names as the
+> equipped list and, finding nothing, hands over **bare hands** — Strike 0 (1 with *Bare-Knuckle*),
+> and the card's own &minus;1 leaves **nothing at all**. So *Off-Hand Blow*, the card the note below names as the
 > answer to this question and the first ordinary card any fighter is handed, resolved its secondary
 > to a punch for anyone carrying a single greatsword, halberd or musket. Measured on the starter
 > Warrior: a Longsword face of 5 against a fist of 0.
@@ -454,23 +454,22 @@ stack on the same hit, and a whole hand is never thrown at one attack.
 So an ally throws themselves in front of a blow before anything of yours is spent on it — and if they
 do, you have spent nothing.
 
-**These steps happen after the draw**, because Parry fires on *being hit* and Brace on *taking
-damage*. A **Miss costs the defender nothing**: nothing arrived, so nothing answered it. That is the
+**These steps happen after the draw**, because a reduction fires on *a serious hit*. A **Miss costs the defender nothing**: nothing arrived, so nothing answered it. That is the
 same shape as a piece of ammunition being gone whether the shot lands or misses — one of them is
 spent on the attempt and the other is not, and which is which follows from who the trigger belongs to.
 
-**One reaction still means one.** A Bodyguard who intercepts a hit has used their reaction for that
-trigger and can't also Brace. **Sidestep** and **Counter** answer an enemy's arrival.
+**Every reaction that answers fires, and they stack.**  **[RULED 2026-12-11]** It used to be one
+reaction per trigger. Now every upright card whose printed reaction answers the trigger fires: a
+serious hit is answered by every Parry and Block in the hand, and their reductions add. A Bodyguard
+who intercepts a hit has taken it, so the original target is not asked. **There is no Brace**: a
+card whose reaction cannot answer is kept, exactly as a card turned sideways is.
 
-**The arrival trigger has two answers and you still get one**, so it has an order of its own:
-**Sidestep, then Heckle, then Counter.** One reaction answers an arrival, so the order is the
-policy: **mitigation outranks retaliation**, because the threshold above is *stops a Wound* or
-*stops you being dropped* and a counter does neither. Stepping out of reach denies the attack;
-spoiling the draw blunts it; hitting back leaves it untouched.
-
-**Sidestep first.** Stepping out of reach *denies* the attack — the Strike that was coming finds
-nobody — where a Counter trades damage for damage and you are still standing there. Someone who
-would rather set their spear turns the other card sideways; that is the whole of the override.
+**An arrival has three kinds of answer, and they come in an order:**
+**Every Counter, then every Sidestep, then one Heckle.** The enemy is adjacent the moment it
+arrives, so every set spear strikes; if that drops it, nothing else is spent. Then every Sidestep
+steps, as one step as far as their numbers add up to, because stepping out of reach denies the
+attack. A Heckle fires only if nobody stepped: a spoiled draw on an attack that no longer reaches
+you is a card for nothing, and two disadvantages are still one.
 
 Why: the card economy is already the cost of reacting, so reactions don't need a second budget to
 track. Capping it per trigger is what keeps a big hit frightening — a lethal blow spends **one** of
@@ -1162,8 +1161,8 @@ turn holding five cards and spend none of them.
   Cast-answering spell owes the same: a gate that can be read off the table with nothing drawn.
 
 **And the Cast trigger has no order, which the other two do.** A hit resolves redirection before
-reduction, and an arrival resolves Sidestep, then Heckle, then Counter (section 3). One reaction
-still answers one Cast — but *several characters may each answer the same trigger*, and two warders
+reduction, and an arrival resolves every Counter, then every Sidestep, then one Heckle (section 3).
+One ward still answers one Cast — but *several characters may each answer the same trigger*, and two warders
 in one party can both reach for it. **Prevention outranks redirection**: a Cast that does not
 resolve has nothing left to aim anywhere, so *Unmake* and *The Standing Ward* resolve before *The
 Mirror*. If an ally unmakes it, your Mirror is unspent — the same courtesy the redirection step
@@ -1758,14 +1757,20 @@ for two turns. **Duration says how long; intensity says how hard.** Nothing else
 because nothing else has a reading between a candle and a dragon, and *Dazed 3* would mean nothing
 ([conditions.md](conditions.md) §2). Two rules cover the second number and there are no others:
 
-- **A Partial shortens a burn; it does not cool one.** Only the duration halves.
-- **A second application takes the max of each number** — the longer duration and the fiercer
-  intensity, independently. A candle thrown after a dragon leaves the dragon's fire burning.
+- **A Partial shortens a burn; it does not cool one.** Only the duration halves, rounding down, and
+  a condition halved to 0 does not land.
+- **A second application adds the durations, up to 3, and keeps the fiercer intensity.** A fresh
+  application that prints more than 3 still lasts its own length; the ceiling only stops the adding.
+  A candle thrown after a dragon leaves the dragon's fire burning, a little longer.
+  **[CHANGED 2026-12-11]** This was *the max of each number*; the rules review (B6) made repeating a
+  condition worth something without letting it run forever.
 
 Cards, ground and auras use the same cancellation and refresh rules. Burning cancels Wet or
 Frozen, and Wet or Frozen cancels Burning. The incoming condition is spent removing its opposites.
-When the same condition is reapplied, its clock restarts from the latest application and any
-supplied bonus replaces the old one.
+When the same condition is reapplied, its durations add as above and any supplied bonus replaces
+the old one. **Ground and auras renew rather than reapply**: the zone or aura that keeps a condition
+on you each round keeps the longer duration and never adds, or standing in smoke would stack it to
+the ceiling every round.
 
 > **Poisoned is the one whose scale starts at 0.** *Poisoned 0* is Dazed and nothing else — a sickness
 > that slows your hands without killing you — and every rung above it adds that many damage a turn on
@@ -1919,7 +1924,11 @@ lesser version of it, and its text says *until your next turn*.
 ### Shake Off
 
 A condition's duration can run longer than a turn, and until now nothing in the game could shorten
-one. **Shake Off N** takes **N off one condition's duration.** At 0 it ends.
+one. **Shake Off N** takes **N off the duration of the last condition put on you that can be shaken
+off.** At 0 it ends, and what is left of N is lost: it never carries on to the next one. A card that
+names a condition (*Shake Off 1, Compelled only*) reaches that one alone. **[CHANGED 2026-12-11]**
+It was *one condition of your choice*; the rules review (B13) made it a rule, so a reaction and a
+turn shake off the same thing.
 
 > **A dispel pays in the number the condition already has.** It does not remove conditions, it
 > *spends* their duration — so a **(1)** is shrugged away by the cheapest card and a **(3)** takes
@@ -1963,7 +1972,9 @@ and Grappled (2) picks, and picking is the interesting part.
 
 #### Lift
 
-**Shake Off spends a duration. Lift removes what has no duration to spend.**
+**Shake Off spends a duration. Lift removes one named condition outright, whatever its duration**
+(the rules review, B13, widened it from *what has no duration to spend*). Openings and Unconscious
+can be neither shaken off nor lifted.
 
 **Blessed** and **Cursed** have no clock — they last until the card they put in your fate deck is
 drawn — so nothing could take them off. **Lift** does: the marker comes off the character *and* the
@@ -2102,8 +2113,8 @@ anyway. **Both hands** means two hands occupied **now** — a slung greatsword i
 back, so *Two-Hand It* is dead with a shield up, which is what its own **Ready** secondary is for.
 
 **4. An opening is not used up. The duration is the window, and the window is the whole round.**
-Conditions tick at the start of the **creator's** turn, so an opening you lay down on your turn lasts
-through everybody else's and expires when you come round again. **One setup, one round, the whole
+Conditions tick at the end of the **creator's** turn, never the turn they were applied, so an
+opening you lay down on your turn lasts through everybody else's and expires as your next turn ends. **One setup, one round, the whole
 party.** The mage's rain is the archer's rain.
 
 > **Openings are the only place in these rules where two players' cards combine.** Fights are
@@ -2374,13 +2385,15 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 └───────────────────────┘
 ```
 
-- **You gain 1 Wound** when a single hit takes **5 or more Health** or drops you to **0 Health**.
-  Count the Health you actually lose after armor, Block, reactions and any Health floor. This
-  includes hits from Counter and Overwatch. A hit that meets both criteria gives one Wound.
-- **Condition ticks, ground damage, traps and Taint** give a Wound only if they drop you to
-  **0 Health**.
+- **You gain 1 Wound** when any one source takes **5 or more Health** at once or drops you to
+  **0 Health**. Count the Health you actually lose after armor, Block, reactions and any Health
+  floor. This includes hits from Counter and Overwatch. A blow that meets both criteria gives one
+  Wound.
+- **[RULED 2026-12-11] Any source, not only a hit.** A condition tick, ground damage, a trap, a fall
+  or Taint that takes 5 or more at once is a Wound exactly as a blow is. They used to Wound only
+  when they dropped you.
 - The Wound goes into your action **discard pile**. It comes back when you Catch Breath or after the combat.
-- **When drawn:** it takes up a slot in your hand. It can't be played, not even for Brace. At the end of your turn, discard it.
+- **When drawn:** it takes up a slot in your hand. It can't be played and never reacts. At the end of your turn, discard it.
 - **Wounds stay** between fights. Removing one:
   - **long rest:** remove 1 Wound;
   - **treatment:** a Lore check (Normal 5) with a Healer's Kit removes 1 Wound. Once per patient per day;
@@ -3354,9 +3367,9 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Taint** | – | – (needs a cure) |
 
 - **Rest tokens:** each character has a limited number, starting at **1**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).
-- You can't take a short rest in the middle of a combat or a challenge. There you **Catch Breath** instead, and it always costs something:
-  - **In combat:** your whole turn, so no damage and no movement (see above).
-  - **In a challenge:** the other side gets time (see skill rules).
+- You can't take a short rest in the middle of a combat or a challenge, and what you do instead always costs something:
+  - **In combat:** you **Catch Breath**, which is your whole turn, so no damage and no movement (see above).
+  - **In a challenge:** you **Regroup**, and the other side gets time (see skill rules).
 
 ---
 
@@ -4368,7 +4381,7 @@ Settled since draft 0.1:
 | Was open | Decision |
 |---|---|
 | Skill deck for out-of-combat play | Written: [skill-rules.md](skill-rules.md) draft 0.2. |
-| Condition timing | Ticks at the start of the **creator's** turn, so a duration-1 condition always costs the victim exactly one turn (section 7). |
+| Condition timing | Ticks at the end of the **creator's** turn, never on the turn it was applied, so a duration-1 condition always costs the victim exactly one turn (section 7). |
 | How Block works and how long it lasts | Section 4, *Block*. |
 | Stat checks and saving throws | There are no stats. The six **approaches** are the stat line, and a **passive score** turns a deck into a number when one is needed. See *Saving throws* in [skill-rules.md](skill-rules.md) §2. |
 | How to tune NPC damage against armor | Section 9, *NPC gear and the armor rule*. |
