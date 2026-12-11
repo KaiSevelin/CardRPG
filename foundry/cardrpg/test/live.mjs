@@ -2474,6 +2474,80 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **The compendium macro, run the way a GM runs it.**  **[ADDED 2026-12-11]** The macro is one
+   * line calling `openThirdLanding`, so what is tested here is that the line is in the pack, that
+   * it opens the dialog, and that the dialog's two roads each build a map -- chosen with real menu
+   * picks and a real click, because a form that reads a field by the wrong name builds nothing.
+   */
+  await probe("the Third Landing macro builds a map from its dialog", async () => {
+    const start = () => page.evaluate(async () => {
+      const pack = game.packs.get("cardrpg.macros");
+      const macro = (await pack.getDocuments()).find(m => m.name === "The Third Landing");
+      LIVE.macroRun = { before: new Set(game.scenes.map(s => s.id)), previous: canvas.scene.id,
+        active: game.scenes.active?.id };
+      if (!macro) return { found: false };
+      const img = await fetch(macro.img).then(r => r.ok, () => false);
+      macro.execute();
+      return { found: true, command: macro.command, type: macro.type, img };
+    });
+    const dialog = page.locator(".application.dialog", { hasText: "Build two trial characters" });
+    const built = () => page.evaluate(async () => {
+      const { until } = LIVE;
+      const { before, previous, active } = LIVE.macroRun;
+      const fresh = () => game.scenes.filter(s => !before.has(s.id));
+      await until(() => fresh().length && canvas.ready && canvas.scene.id === fresh()[0].id);
+      const scene = fresh()[0];
+      const bell = scene?.regions.find(r => r.getFlag("cardrpg", "thirdLandingBell"))?.getFlag("cardrpg", "sceneUse");
+      const party = scene?.tokens.filter(t => t.actorLink).map(t => t.actor) ?? [];
+      return { id: scene?.id, name: scene?.name, viewed: canvas.scene.id === scene?.id,
+        activeKept: game.scenes.active?.id === active, previous,
+        runners: bell?.runner?.tokens.length ?? 0, party: party.map(a => a.id),
+        partyNames: party.map(a => a.name), mark: party.some(a => a.items.getName("The Mark of Things to Come")) };
+    });
+    const cleanup = (result, { deleteParty }) => page.evaluate(async ({ result, deleteParty }) => {
+      await game.scenes.get(result.previous)?.view();
+      await game.scenes.get(result.id)?.delete();
+      if (deleteParty) {
+        const actors = result.party.map(id => game.actors.get(id)).filter(Boolean);
+        const stacks = actors.flatMap(actor => LIVE.allStacks(actor).map(stack => stack.id));
+        await Actor.deleteDocuments(actors.map(a => a.id));
+        await Cards.deleteDocuments([...new Set(stacks)]);
+      }
+    }, { result, deleteParty });
+
+    const macro = await start();
+    if (!macro.found) return [["the Macros compendium holds The Third Landing", false, true]];
+    await dialog.waitFor();
+    const trials = await dialog.locator('select[name="trial"] option').count();
+    await dialog.locator('select[name="trial"]').selectOption("read-save");
+    await dialog.getByRole("button", { name: "Build the map" }).click();
+    const trial = await built();
+    await cleanup(trial, { deleteParty: true });
+
+    await start();
+    await dialog.waitFor();
+    const heroId = await page.evaluate(() => LIVE.hero.id);
+    await dialog.locator('input[name="party"][value="world"]').check();
+    await dialog.locator('select[name="first"]').selectOption(heroId);
+    await dialog.getByRole("button", { name: "Build the map" }).click();
+    const world = await built();
+    await cleanup(world, { deleteParty: false });
+
+    return [
+      ["the Macros compendium holds The Third Landing", macro.found, true],
+      ["it is a script that calls the system", `${macro.type}/${macro.command}`, "script/game.cardrpg.openThirdLanding();"],
+      ["and its icon loads", macro.img, true],
+      ["the dialog offers every trial", trials, 12],
+      ["a trial run builds a scene and opens it for the GM", `${/^The Third Landing/.test(trial.name)}/${trial.viewed}`, "true/true"],
+      ["without changing the players' active scene", trial.activeKept, true],
+      ["with both runners on the bell", trial.runners, 2],
+      ["and the chosen trial's two characters", `${trial.party.length}/${trial.mark}`, "2/true"],
+      ["a world-character run places the chosen character", world.party.join(), heroId],
+      ["and builds the bell too", world.runners, 2]
+    ];
+  });
+
   await probe("the Third Landing trials prepare both character sheets", async () => {
     return page.evaluate(async () => {
       const players = await User.createDocuments(["Trial Setup Player", "Trial Payoff Player"]

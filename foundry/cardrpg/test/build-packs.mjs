@@ -395,8 +395,30 @@ const PACK_PLAN = [
         build: c => npcCardData(c, { kind: "", creature: "Intent", back: backOf("npc") }),
         list: content.INTENTS }
     ].map(deck => cardsDoc(deck, "decks"))
+  },
+  {
+    name: "macros", label: "Macros", type: "Macro", folder: "Card RPG",
+    docs: () => MACROS.map(macro => macroDoc(macro, "macros"))
   }
 ];
+
+/*
+ * **Macros, each one line calling the system.**  **[BUILT 2026-12-11]**
+ *
+ * A macro imported into a world is a copy, and a copy of forty lines of setup script is forty
+ * lines that never get the next fix. So the logic lives in the system, reachable from
+ * `game.cardrpg`, and the macro only names it: import it once and it stays current.
+ */
+const MACROS = [
+  { name: "The Third Landing", img: "systems/cardrpg/art/tokens/scrip-watcher.webp",
+    command: "game.cardrpg.openThirdLanding();" }
+];
+
+function macroDoc({ name, img, command }, pack) {
+  const _id = id16(`${pack}:${name}`);
+  return { _id, _key: `!macros!${_id}`, _stats: { ...STATS },
+    name, type: "script", scope: "global", img, command };
+}
 
 /* -------------------------------------------- */
 /*  Writing                                     */

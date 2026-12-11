@@ -15562,11 +15562,11 @@ const packs = await import("./build-packs.mjs");
  * looking at different files. */
 const planned = packs.planDocuments();
 
-check("compendium packs", planned.length, 8);
+check("compendium packs", planned.length, 9);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
   "creatures:112 characters:1 items:221 features:31 spells:141 injuries:14 signatures:31 "
-  + "decks:18");
+  + "decks:18 macros:1");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -15610,7 +15610,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 569);
+check("documents the stamp sweep read", everyPackDoc.length, 570);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 check("and children beneath them", everyPackChild.length, 467);
 
@@ -15790,7 +15790,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1036);
+check("documents the text sweep read", storedDocs.length, 1037);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -15838,7 +15838,9 @@ const packedFromContent = {
     .filter(s => !graph.SIGNATURES.some(g => g.kind === "spell" && g.name === s.name)).length,
   injuries: content.INJURIES.length,
   signatures: graph.SIGNATURES.filter(s => s.kind !== "card").length,
-  decks: 18
+  decks: 18,
+  /* No table behind this one: each macro is a line in build-packs.mjs, checked below. */
+  macros: 1
 };
 /*
  * And the features count as a literal beside the derivation. This check's own comment says why -- *a
@@ -15885,7 +15887,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 569);
+  planned.reduce((n, p) => n + p.docs.length, 0), 570);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -15919,7 +15921,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1036);
+check("ids the rule actually read", everyId.size, 1037);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -15951,7 +15953,7 @@ check("and for a known deck", packs.id16("decks:The Fate Deck"), "OIECs88iccWHuh
  * a pack that opens and is missing things, which is why the builder round-trips every pack through
  * Foundry's own packer and reads it back rather than trusting the scheme.
  */
-const COLLECTION = { Actor: "actors", Item: "items", Cards: "cards" };
+const COLLECTION = { Actor: "actors", Item: "items", Cards: "cards", Macro: "macros" };
 const EMBEDDED = { Actor: "items", Cards: "cards" };
 const keyFaults = [];
 for (const pack of planned) {
@@ -15978,7 +15980,22 @@ check("comparing what came back with what went in",
  */
 check("packs declared in the manifest",
   (manifest.packs ?? []).map(p => p.name).join(", "),
-  "creatures, characters, items, features, spells, injuries, signatures, decks");
+  "creatures, characters, items, features, spells, injuries, signatures, decks, macros");
+/*
+ * **A compendium macro calls the system, and what it calls has to be there.**  **[ADDED 2026-12-11]**
+ *
+ * Each macro is one line naming a `game.cardrpg` function, so the logic stays in the system and a
+ * world's imported copy never goes stale. The price is that a renamed function leaves a macro that
+ * fails only when a GM clicks it, at the table; so every name a macro calls is looked for in the
+ * API object `cardrpg.mjs` builds.
+ */
+const macroDocs = planned.find(p => p.name === "macros")?.docs ?? [];
+check("compendium macros calling something the system does not expose",
+  macroDocs.flatMap(m => [...m.command.matchAll(/game\.cardrpg\.(\w+)\(/g)].map(c => c[1])
+    .filter(fn => !new RegExp(`^\\s+${fn},$`, "m").test(entry))
+    .map(fn => `${m.name}: ${fn}`)).join(", ") || "none", "none");
+check("and every macro calls one", macroDocs.filter(m => !/game\.cardrpg\.\w+\(/.test(m.command))
+  .map(m => m.name).join(", ") || "none", "none");
 const onDiskPacks = fs.readdirSync(path.join(root, "packs"))
   .filter(f => !f.startsWith("_") && fs.statSync(path.join(root, "packs", f)).isDirectory());
 check("declared packs with no directory",
@@ -16022,7 +16039,9 @@ check("and every pack is in the manifest's folder",
 const registeredSubtypes = {
   Actor: Object.keys(manifest.documentTypes?.Actor ?? {}),
   Item: Object.keys(manifest.documentTypes?.Item ?? {}),
-  Cards: ["deck", "hand", "pile"]
+  Cards: ["deck", "hand", "pile"],
+  /* Core's own two, not the manifest's: a system does not register Macro subtypes. */
+  Macro: ["script", "chat"]
 };
 const typeFaults = new Set();
 for (const pack of planned) {
@@ -16050,7 +16069,8 @@ check("subtypes the rule read",
     ...p.docs.flatMap(d => (d.cards ?? []).map(c => `Card/${c.type}`))
   ]))].sort().join(", "),
   "Actor/character, Actor/npc, Card/action, Card/crit, Card/fate, Card/npc, Card/skill, "
-  + "Card/trap, Card/twist, Cards/deck, Item/feature, Item/injury, Item/item, Item/spell");
+  + "Card/trap, Card/twist, Cards/deck, Item/feature, Item/injury, Item/item, Item/spell, "
+  + "Macro/script");
 
 /*
  * **And a packed document carries nothing the schema will drop.** This is the sweep the item
@@ -18721,7 +18741,7 @@ check("the macro API", api.join(", "), "config, sceneUse, hazards, dying, openTr
 const apiShorthand = [...apiBlock.matchAll(/^ {4}([a-zA-Z]+),$/gm)].map(m => m[1]);
 check("and the shorthand members beside them", apiShorthand.join(", "),
   "createStarterContent, rebuildWorldContent, repairCharacters, clearAdvancementLock, decks, buildMonster, "
-  + "buildThirdLanding, buildThirdLandingTrial, endTransformation");
+  + "buildThirdLanding, buildThirdLandingTrial, openThirdLanding, endTransformation");
 
 const { THIRD_LANDING_ROWS } = await import("../module/third-landing.mjs");
 const encounterGuide = fs.readFileSync(path.join(root, "../third-landing-playtest.md"), "utf8");

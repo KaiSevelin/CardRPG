@@ -308,3 +308,100 @@ export async function buildThirdLandingTrial({ trial = "faith-strength", players
     throw error;
   }
 }
+
+/*
+ * **The setup dialog the compendium macro opens.**  **[BUILT 2026-12-11]**
+ *
+ * The playtest guide set the scene up with a script a GM pasted into a macro and edited by hand:
+ * account names typed into `getName`, a trial key from a list in prose. A typo there is an
+ * exception in the console at the start of a session. So the choices are menus of what the world
+ * actually holds, and the macro in the Macros compendium is one line calling this -- a macro
+ * imported into a world is a copy that never updates, and a one-line call cannot go stale.
+ */
+const trialKit = preset => [...(preset.spells ?? []), ...(preset.adds ?? []), preset.belt]
+  .filter(Boolean).join(", ");
+
+/** Each trial as a menu line: its key, and what the two characters carry into it. */
+export const THIRD_LANDING_TRIALS = Object.freeze([...TRIALS].map(([key, [setup, payoff]]) => ({
+  key, label: `${key}: ${setup.name} (${trialKit(setup)}) and ${payoff.name} (${trialKit(payoff) || payoff.weapon})`
+})));
+
+export async function openThirdLanding() {
+  if (!game.user.isGM) {
+    ui.notifications.warn("Only a GM can build The Third Landing.");
+    return null;
+  }
+  const esc = foundry.utils.escapeHTML;
+  const option = (value, label, selected = false) =>
+    `<option value="${esc(value)}"${selected ? " selected" : ""}>${esc(label)}</option>`;
+  const players = game.users.filter(user => !user.isGM);
+  const heroes = game.actors.filter(actor => actor.type === "character")
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const playerMenu = name => `<select name="${name}">${option("", "Nobody: a GM dry run")}${
+    players.map(user => option(user.id, user.name)).join("")}</select>`;
+  const heroMenu = name => `<select name="${name}">${option("", "None")}${
+    heroes.map(actor => option(actor.id, actor.name)).join("")}</select>`;
+
+  const choice = await foundry.applications.api.DialogV2.prompt({
+    window: { title: "The Third Landing" },
+    position: { width: 520 },
+    content: `<div class="cardrpg cr-thirdlanding">
+      <p>Builds a new map with the walls, ledge, rubble, the two runners and the bell. It opens
+        for you only: activate it when the players are ready.</p>
+      <label><input type="radio" name="party" value="trial" checked>
+        Build two trial characters</label>
+      <fieldset><legend>Trial characters</legend>
+        <label>Trial <select name="trial">${THIRD_LANDING_TRIALS
+          .map(t => option(t.key, t.label, t.key === "faith-strength")).join("")}</select></label>
+        <label>Setup player ${playerMenu("setup")}</label>
+        <label>Payoff player ${playerMenu("payoff")}</label>
+        <label><input type="checkbox" name="fixedHand">
+          Deal the prepared opening hands (a demonstration, not a game)</label>
+      </fieldset>
+      <label><input type="radio" name="party" value="world">
+        Use characters already in this world</label>
+      <fieldset><legend>World characters</legend>
+        <label>Setup character ${heroMenu("first")}</label>
+        <label>Payoff character ${heroMenu("second")}</label>
+        <label><input type="checkbox" name="control">
+          Control starting positions (the Shield Bash and Snare Line trial)</label>
+      </fieldset>
+    </div>`,
+    ok: {
+      label: "Build the map",
+      callback: (event, button) => {
+        const f = button.form.elements;
+        return {
+          party: f.party.value, trial: f.trial.value, fixedHand: f.fixedHand.checked,
+          setup: f.setup.value, payoff: f.payoff.value,
+          first: f.first.value, second: f.second.value, control: f.control.checked
+        };
+      }
+    },
+    rejectClose: false
+  });
+  if (!choice) return null;
+
+  try {
+    let scene;
+    if (choice.party === "trial") {
+      const chosen = [choice.setup, choice.payoff].filter(Boolean);
+      if (chosen.length === 1) throw new Error("Choose both players, or neither for a GM dry run.");
+      if (chosen.length === 2 && chosen[0] === chosen[1]) throw new Error("Choose two different players.");
+      scene = await buildThirdLandingTrial({ trial: choice.trial, fixedHand: choice.fixedHand,
+        players: chosen.map(id => game.users.get(id)) });
+    } else {
+      const chosen = [choice.first, choice.second].filter(Boolean);
+      if (chosen.length === 2 && chosen[0] === chosen[1]) throw new Error("Choose two different characters.");
+      scene = await buildThirdLanding({ control: choice.control,
+        characters: chosen.map(id => game.actors.get(id)) });
+    }
+    await scene.view();
+    ui.notifications.info(`${scene.name} is ready. Activate it when the players are ready to enter.`);
+    return scene;
+  } catch (error) {
+    ui.notifications.error(error.message);
+    console.error(error);
+    return null;
+  }
+}

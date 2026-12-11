@@ -31,7 +31,7 @@ import { registerDownTrigger } from "./module/harm.mjs";
 /* The reachable squares come off the board when the board changes under them; see board.mjs. */
 import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
-import { buildThirdLanding, buildThirdLandingTrial } from "./module/third-landing.mjs";
+import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
 import { registerTableBoard } from "./module/table.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
@@ -402,6 +402,7 @@ Hooks.once("ready", async () => {
     buildMonster,
     buildThirdLanding,
     buildThirdLandingTrial,
+    openThirdLanding,
     /*
      * **A Cleansing, and the cure that is the other road.**  **[BUILT 2026-11-24]**
      *

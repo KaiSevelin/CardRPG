@@ -1,0 +1,14 @@
+{
+  "_id": "mcVADUKrKFJEGqm3",
+  "_key": "!macros!mcVADUKrKFJEGqm3",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Third Landing",
+  "type": "script",
+  "scope": "global",
+  "img": "systems/cardrpg/art/tokens/scrip-watcher.webp",
+  "command": "game.cardrpg.openThirdLanding();"
+}

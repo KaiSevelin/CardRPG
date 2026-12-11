@@ -245,6 +245,10 @@ the landing. Remove the spell's Wild manually when the caster sleeps.
 
 ## Foundry setup
 
+The quickest way is the **The Third Landing** macro in the system's **Macros** compendium. As GM, import it to the hotbar or run it straight from the compendium. It opens a dialog with two options. You can build two trial characters, choosing the trial and the setup and payoff players. Or you can place characters already in the world. Either way it builds the map and opens it for you alone. Leave both players as **Nobody** for a GM dry run. Errors appear as a notification and leave nothing half-built.
+
+The scripts below do the same thing by hand.
+
 Run the trial macro as GM. It creates fresh characters with their personal stacks, paired loadouts, and a new scene with the runners and bell ready. Activate the scene when the players are ready to enter. If you also run the rescue Challenge, build the world's skill and Twist content using the [manual test plan](manual-test-plan.md#setting-up).
 
 ```js
