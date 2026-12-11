@@ -24,6 +24,11 @@
       "fast",
       "wits"
     ],
+    "signature": {
+      "condition": "poisoned",
+      "intensity": 1,
+      "duration": 2
+    },
     "passives": {
       "might": 3,
       "agility": 5,

@@ -25,6 +25,11 @@
       "summon",
       "feral"
     ],
+    "signature": {
+      "condition": "burning",
+      "intensity": 3,
+      "duration": 2
+    },
     "tactics": [
       "brute",
       "sniper"

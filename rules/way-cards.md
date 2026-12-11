@@ -2056,6 +2056,7 @@ rounds wastes it entirely, and that is the risk the priest takes when they cast 
 |---|---|---|
 | ✦ **The Silent Hour** | 2 | ⚡ Reaction, adjacent: an enemy's action **does not happen**. |
 | **Grey Judgement** | 2 | A **Judged** adjacent enemy acts **last** in the round, whatever its initiative. |
+| **A Hand on the Shoulder** | 1 | Adjacent: **Marked (2)**. No save. Faith's one way to Shade's opening, and it lasts two rounds because The Grey has to touch. |
 | **The Close Work** | 2 | ⚡ Reaction, adjacent: an adjacent enemy's Strike hits **the nearest other enemy** instead. |
 | **The Grey Hour** | 4 | ⚡ Reaction, adjacent: an adjacent enemy's **whole turn** does not happen. |
 | **The Silent Knife** | 5 | Adjacent only. One enemy is **dead**. No save, no fate draw, no roll of any kind. |
@@ -2193,7 +2194,7 @@ handed homework. One row per Way:
 | **Strength** | Off-Balance — *Shoulder Check* | 3, one per band | balanced |
 | **Shade** | Marked — *Call the Shot*, at any range | 3 | balanced |
 | **Mind** | Wet — *Rain*; plus Off-Balance and Marked for others | 3 of Wet | balanced, and the only Way that sets for every other |
-| **Faith** | Judged — *Name the Guilty* or *The Writ*; plus Wet — *Undertow* | *Follow the Verdict* for a Strike and *Take the Blow* for Bodyguard, plus three miracle follow-ups described in prose | choose whether to name the target to finish or the attacker to defend against |
+| **Faith** | Judged — *Name the Guilty* or *The Writ*; plus Wet — *Undertow*, and Marked — *A Hand on the Shoulder* | *Follow the Verdict* for a Strike and *Take the Blow* for Bodyguard, plus three miracle follow-ups described in prose | choose whether to name the target to finish or the attacker to defend against |
 
 The Strength and Shade card menus offer combo pieces behind their Way titles. Elemental Magic
 teaches Wet payoffs, and a Faith character who sets Judged can pair with a Strength character who

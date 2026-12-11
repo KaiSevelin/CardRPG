@@ -160,6 +160,7 @@ export const MONSTERS = [
     system: {
       health: { value: 16, base: 16 }, kind: "armored-slug", armorBase: 4, speed: 1,
       capabilities: ["legs", "spray", "feral"],
+      signature: { condition: "burning", intensity: 1, duration: 2 },
       tactics: ["sniper"], targetPriority: "nearest"
     },
     equipped: ["Acid Spray"],
@@ -453,6 +454,7 @@ export const MONSTERS = [
     system: {
       health: { value: 8, base: 8 }, kind: "keres", armorBase: 0, speed: 6,
       capabilities: ["legs", "venom", "pack", "feral"],
+      signature: { condition: "poisoned", intensity: 1, duration: 2 },
       tactics: ["packTactics", "skirmisher"], targetPriority: "weakest"
     },
     equipped: ["Claws"],
@@ -567,6 +569,7 @@ export const MONSTERS = [
     system: {
       health: { value: 50, base: 50 }, kind: "dragon", armorBase: 5, speed: 6,
       capabilities: ["flight", "spray", "brute", "caster", "wits"],
+      signature: { condition: "burning", intensity: 3, duration: 2 },
       tactics: ["brute"], targetPriority: "nearest"
     },
     /* No focus: a dragon is not casting THROUGH anything. The hidden folk shoot elf-bolts and
@@ -584,6 +587,7 @@ export const MONSTERS = [
     system: {
       health: { value: 34, base: 34 }, kind: "lindworm", armorBase: 3, speed: 4,
       capabilities: ["legs", "spray", "brute", "feral"],
+      signature: { condition: "burning", intensity: 2, duration: 2 },
       tactics: ["brute", "ambusher"], targetPriority: "nearest"
     },
     equipped: ["Dragon Jaws", "Acid Spray"],
@@ -612,6 +616,7 @@ export const MONSTERS = [
     system: {
       health: { value: 22, base: 22 }, kind: "wyvern", armorBase: 2, speed: 8,
       capabilities: ["flight", "venom", "fast", "feral"],
+      signature: { condition: "poisoned", intensity: 2, duration: 2 },
       tactics: ["skirmisher"], targetPriority: "weakest"
     },
     equipped: ["Claws"],
@@ -712,7 +717,7 @@ export const MONSTERS = [
     name: "Flagellant", type: "npc",
     system: {
       health: { value: 10, base: 10 }, kind: "flagellant", armorBase: 0, speed: 4,
-      capabilities: ["legs", "pack", "feral"],
+      capabilities: ["legs", "pack", "feral", "zealot"],
       /* **The Church's most committed**, and the derivation reads `feral` as *cannot be reasoned
        * with*, which is the right shape and far too cheap a number: being unable to reason with
        * this one is the point of it. */
@@ -729,7 +734,7 @@ export const MONSTERS = [
     name: "Holy Shield", type: "npc",
     system: {
       health: { value: 18, base: 18 }, kind: "holy-shield", armorBase: 4, speed: 3,
-      capabilities: ["legs", "brute", "shelter", "drilled"],
+      capabilities: ["legs", "brute", "shelter", "drilled", "zealot"],
       tactics: ["shieldWall", "bodyguard"], targetPriority: "nearest"
     },
     equipped: ["Longsword", "Kite Shield", "Plate", "Great Helm"],
@@ -756,6 +761,7 @@ export const MONSTERS = [
     system: {
       health: { value: 10, base: 10 }, kind: "grey-assassin", armorBase: 1, speed: 6,
       capabilities: ["legs", "stealth", "venom", "fast", "wits"],
+      signature: { condition: "poisoned", intensity: 1, duration: 2 },
       /* The roster's one creature whose profession is this. `stealth` is a capability a bandit
        * also has; a sect that has trained for it since the Rote was a state is not a bandit. */
       passives: { shadow: 7 },
@@ -897,6 +903,7 @@ export const MONSTERS = [
     system: {
       health: { value: 24, base: 24 }, kind: "djinn", armorBase: 1, speed: 6,
       capabilities: ["flight", "caster", "spray", "wits"],
+      signature: { condition: "burning", intensity: 2, duration: 2 },
       tactics: ["sniper", "skirmisher"], targetPriority: "leader"
     },
     equipped: ["Demon's Sigil", "Fire Spray"],
@@ -1027,6 +1034,7 @@ export const MONSTERS = [
     system: {
       health: { value: 65, base: 65 }, kind: "winter-lady", armorBase: 4, speed: 5,
       capabilities: ["legs", "spray", "caster", "commander", "stealth", "wits"],
+      signature: { condition: "frozen", intensity: 2, duration: 2 },
       tactics: ["sniper", "ambusher"], targetPriority: "caster"
     },
     equipped: ["Killing Frost", "Elf-Bolt"],
@@ -1067,6 +1075,7 @@ export const MONSTERS = [
     system: {
       health: { value: 68, base: 68 }, kind: "baal-fagor", armorBase: 5, speed: 5,
       capabilities: ["flight", "spray", "brute", "caster", "summon", "feral"],
+      signature: { condition: "burning", intensity: 3, duration: 2 },
       tactics: ["brute", "sniper"], targetPriority: "leader"
     },
     equipped: ["Burning Grasp", "Fire Spray", "Demon's Sigil"],
@@ -1093,6 +1102,7 @@ export const MONSTERS = [
     system: {
       health: { value: 55, base: 55 }, kind: "cat-god", armorBase: 4, speed: 9,
       capabilities: ["legs", "fast", "stealth", "venom", "reach", "wits"],
+      signature: { condition: "poisoned", intensity: 2, duration: 2 },
       tactics: ["ambusher", "skirmisher"], targetPriority: "weakest"
     },
     equipped: ["Grasping Claws"],
@@ -1323,6 +1333,9 @@ export const VARIANTS = {
     {
       name: "Skaah Bloated", kind: "skaah-bloated",
       health: 20, armour: -1, speed: -1, caps: ["+spray"], gear: ["Acid Spray"],
+      /* What it leaks, so the spray it gained carries something: acid is Burning here, as the
+       * Lindworm's and the Armored Slug's are and as *Flesh of the Earth* is. */
+      signature: { condition: "burning", intensity: 1, duration: 2 },
       note: "full, low and leaking: it is going to come down somewhere"
     }
   ],
@@ -1489,6 +1502,8 @@ export const VARIANTS = {
       name: "The Unseen", kind: "unseen",
       /* No `bodyguard`: that is a drilled tactic and this is `wits`. It waits; it does not hold. */
       health: 2, armour: 1, caps: ["-venom"], tactics: ["-skirmisher"],
+      /* And the poison goes with the venom: the base Grey Assassin carries one now. */
+      signature: null,
       gear: ["Dagger", "Leather Armor"], priority: "caster",
       note: "an order of assassins that walks the church's path, which it considers a distinction",
       look: "a western monastic at a glance -- plain habit, cord belt, hood up, hands inside the "

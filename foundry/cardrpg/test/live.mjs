@@ -5620,6 +5620,172 @@ async function probes(page) {
    * else in the suite reads that stack, and an empty intent with a full deck is exactly the state
    * a round draws from, so this is the state before rather than a dirty one.
    */
+  /*
+   * **Marked runs both ways now.**  **[BUILT 2026-12-11]**
+   *
+   * Every reader of Marked was a player's card, so no creature set one. *Single It Out* is a
+   * commander pointing a character out and *Close on the Mark* is its pack closing in, and the
+   * Grey's *A Hand on the Shoulder* is Faith's first Mark. The steps are the content's own, played
+   * through the engine's own functions: the validator already holds the pack to the content, and
+   * what it cannot see is whether a condition laid BY a creature ON a character is one the
+   * advantage rule then reads.
+   */
+  await probe("a creature Marks a character, and its pack closes with advantage", async () => {
+    return page.evaluate(async () => {
+      const { hero, content, resolveCondition, advantageFor, carries } = LIVE;
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc || !hero) return [["the world has a creature and a hero", false, true]];
+      const intent = name => content.INTENTS.find(c => c.name === name);
+      const point = intent("Single It Out")?.sequence?.[1];
+      const close = intent("Close on the Mark")?.sequence?.find(st => st.when);
+      const touch = content.FAITH_POOL.find(s => s.name === "A Hand on the Shoulder")?.effect;
+      if (!point || !close || !touch) return [["the three pieces are in the content", false, true]];
+
+      const heroWas = foundry.utils.duplicate(hero.system.conditions ?? []);
+      const npcWas = foundry.utils.duplicate(npc.system.conditions ?? []);
+      const since = new Set(game.messages.map(m => m.id));
+      const clear = async () => {
+        await hero.update({ "system.conditions": heroWas });
+        await npc.update({ "system.conditions": npcWas });
+      };
+      try {
+        await hero.update({ "system.conditions": [] });
+        await npc.update({ "system.conditions": [] });
+        const before = advantageFor(npc, hero, { when: close.when });
+
+        await resolveCondition(npc, { step: point, target: hero });
+        const marked = (hero.system.conditions ?? []).find(c => c.key === "marked");
+        const after = advantageFor(npc, hero, { when: close.when });
+
+        await resolveCondition(hero, { step: touch, target: npc });
+        const touched = (npc.system.conditions ?? []).find(c => c.key === "marked");
+
+        return [
+          ["the commander's second step is a Mark", point.condition, "marked"],
+          ["and the character carries it", carries(hero, "marked"), true],
+          ["for one round", marked?.duration, 1],
+          ["the pack had no advantage before it", before.reasons.some(r => /Marked/.test(r)), false],
+          ["and has it against the Marked character", after.reasons.some(r => /Marked/.test(r)), true],
+          ["the Grey's touch Marks the creature", carries(npc, "marked"), true],
+          ["for two rounds", touched?.duration, 2]
+        ];
+      } finally {
+        await clear();
+        const said = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (said.length) await ChatMessage.deleteDocuments(said);
+      }
+    });
+  });
+
+  /*
+   * **Judged, both sides of the table, and the breaths that carry something.**  **[BUILT 2026-12-11]**
+   *
+   * Three things the validator can count and cannot run. The Church's pair, played through the
+   * engine's own functions as the Horde's is above. The Accuser's Ring on a real board, because
+   * its whole difference from the Arrowhead is a distance and distance needs tokens. And a built
+   * Wyvern and Dragon, because the statblock reaches a deck through `capsOf` at setup and a
+   * signature the setup did not hand over is a sting that draws a plain Strike.
+   */
+  await probe("the Church judges, the ring reaches three squares, and a breath carries", async () => {
+    return page.evaluate(async () => {
+      const { hero, content, resolveCondition, advantageFor, carries, deckOf } = LIVE;
+      const rows = [];
+      const since = new Set(game.messages.map(m => m.id));
+      const made = { actors: [], tokens: [] };
+      const heroWas = foundry.utils.duplicate(hero.system.conditions ?? []);
+      try {
+        /* -- the Church's pair -- */
+        const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        const npcWas = foundry.utils.duplicate(npc.system.conditions ?? []);
+        const intent = name => content.INTENTS.find(c => c.name === name);
+        const accuse = intent("Accuse")?.sequence?.[1];
+        const scourge = intent("Scourge the Accused")?.sequence?.find(st => st.when);
+        await hero.update({ "system.conditions": [] });
+        const before = advantageFor(npc, hero, { when: scourge.when });
+        await resolveCondition(npc, { step: accuse, target: hero });
+        const after = advantageFor(npc, hero, { when: scourge.when });
+        rows.push(
+          ["a zealot's accusation Judges the character", carries(hero, "judged"), true],
+          ["the flagellants had no advantage before it", before.reasons.some(r => /Judged/.test(r)), false],
+          ["and have it against the accused", after.reasons.some(r => /Judged/.test(r)), true]);
+        await hero.update({ "system.conditions": heroWas });
+        await npc.update({ "system.conditions": npcWas });
+
+        /* -- the breaths and stings, built from the roster -- */
+        const { buildMonster } = await import("/systems/cardrpg/module/setup.mjs");
+        for (const [name, card, condition] of [["Wyvern", "Envenom", "poisoned"],
+          ["Dragon", "Foul the Air", "burning"]]) {
+          const existed = !!game.actors.getName(name);
+          const beast = await buildMonster(name);
+          if (!existed && beast) made.actors.push(beast.id);
+          const names = (deckOf(beast, "action")?.cards ?? []).map(c => c.name);
+          rows.push([`a built ${name} carries ${condition}`, beast?.system.signature?.condition, condition],
+            [`and draws ${card}`, names.includes(card), true]);
+        }
+
+        /* -- the ring, on the board -- */
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        const { playOpeningItem } = await import("/systems/cardrpg/module/opening-item.mjs");
+        const accuser = await Actor.create({ name: "Ring Accuser", type: "character" });
+        const quarry = await Actor.create({ name: "Ring Quarry", type: "npc",
+          system: { health: { value: 10, base: 10 } } });
+        const distant = await Actor.create({ name: "Ring Bystander", type: "npc",
+          system: { health: { value: 10, base: 10 } } });
+        made.actors.push(accuser.id, quarry.id, distant.id);
+        const [ring] = await accuser.createEmbeddedDocuments("Item", [contentDocument(
+          contentEntry("item", "Accuser's Ring"), { equipped: true, equippedTo: "fingers" })]);
+        /* A ring made before it applied anything, as one in an existing world was. */
+        const oldRing = contentDocument(contentEntry("item", "Accuser's Ring"), {});
+        delete oldRing.system.active.opening;
+        delete oldRing.system.active.range;
+        const [older] = await quarry.createEmbeddedDocuments("Item", [oldRing]);
+        rows.push(["an existing ring gains its opening and reach in Foundry",
+          `${older.system.active.opening},${older.system.active.range}`, "judged,3"]);
+        /* Two figures rather than one that moves, and both inside the scene's 38 by 19 squares:
+         * a figure placed off the map is clamped onto its edge, and a probe about reach should
+         * not also be a probe about where Foundry puts things. */
+        const data = await Promise.all([[accuser, 20, 14], [distant, 24, 14], [quarry, 20, 17]]
+          .map(async ([who, x, y]) =>
+            (await who.getTokenDocument({ x: x * size, y: y * size, actorLink: true })).toObject()));
+        const [from, away, to] = await LIVE.createInOrder("actorId", scene, "Token", data);
+        made.tokens.push(from.id, away.id, to.id);
+        await LIVE.until(() => canvas.tokens.get(to.id) && canvas.tokens.get(away.id));
+        canvas.tokens.get(away.id).setTarget(true, { releaseOthers: true });
+        const warned = [];
+        const warn = ui.notifications.warn;
+        ui.notifications.warn = (message, ...rest) => { warned.push(String(message)); return warn.call(ui.notifications, message, ...rest); };
+        let far, near, farJudged;
+        try {
+        far = await playOpeningItem(accuser, ring);
+        farJudged = carries(distant, "judged");
+        canvas.tokens.get(to.id).setTarget(true, { releaseOthers: true });
+        near = await playOpeningItem(accuser, ring);
+        } finally { ui.notifications.warn = warn; }
+        const judged = (quarry.system.conditions ?? []).find(c => c.key === "judged");
+        rows.push(
+          ["the ring carries the Judged opening", ring.system.active.opening, "judged"],
+          ["and reaches three squares", ring.system.active.range, 3],
+          ["four squares away, it refuses", `${far},${farJudged}`, "false,false"],
+          ["and says how far it reaches", warned[0] ?? "nothing", "Accuser's Ring reaches 3 squares. Select an enemy within that."],
+          ["three squares away, it Judges", `${near},${judged?.duration ?? 0}`, "true,1"],
+          ["and the ring is drained", accuser.items.get(ring.id).system.drained, true],
+          ["with nothing else refused", warned.slice(1).join(" | ") || "none", "none"]);
+        game.user.targets.forEach(t => t.setTarget(false, { releaseOthers: false }));
+        return rows;
+      } finally {
+        await hero.update({ "system.conditions": heroWas });
+        if (made.tokens.length) await canvas.scene.deleteEmbeddedDocuments("Token", made.tokens);
+        const stacks = made.actors.flatMap(id => LIVE.allStacks(game.actors.get(id))).map(st => st.id);
+        if (made.actors.length) await Actor.deleteDocuments(made.actors);
+        if (stacks.length) await Cards.deleteDocuments([...new Set(stacks)]);
+        const said = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (said.length) await ChatMessage.deleteDocuments(said);
+      }
+    });
+  });
+
   await probe("a Dazed creature loses the second step of its intent", async () => {
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");

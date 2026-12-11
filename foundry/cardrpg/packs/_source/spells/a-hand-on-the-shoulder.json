@@ -1,0 +1,24 @@
+{
+  "_id": "elSKlmO4iW1i5uwA",
+  "_key": "!items!elSKlmO4iW1i5uwA",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "A Hand on the Shoulder",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/faith/a-hand-on-the-shoulder.webp",
+  "system": {
+    "strength": 1,
+    "source": "The Grey",
+    "description": "<p>Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for two rounds. No save: nobody feels it until the knives arrive.</p>",
+    "effect": {
+      "range": 1,
+      "condition": "marked",
+      "duration": 2
+    },
+    "kind": "miracle",
+    "prepared": false
+  }
+}

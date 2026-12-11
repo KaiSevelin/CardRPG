@@ -24,6 +24,11 @@
       "caster",
       "wits"
     ],
+    "signature": {
+      "condition": "burning",
+      "intensity": 3,
+      "duration": 2
+    },
     "tactics": [
       "brute"
     ],

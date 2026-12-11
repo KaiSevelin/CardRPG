@@ -3550,7 +3550,7 @@ missing, and the honest fix for a missing capability is a capability.
 tunnel, and fourteen cards ask for it &mdash; eleven directly, and three through `flight`, `burrow`
 or `swim`, which are ways of moving and so grant it. The reason to bother deriving it at all is the
 Horde's Queen: she has none of the four, so she is the one creature who cannot draw *Close In*, and
-hers is the seven-card deck. A card whose text moves the creature and whose requirements do not say
+hers is the smallest deck, eight cards since *Single It Out* gave every commander a Mark. A card whose text moves the creature and whose requirements do not say
 so is a card she walks somewhere on no legs with.
 
 > **And one card says *moves* and asks for nothing.** *Order* spends the commander's turn moving

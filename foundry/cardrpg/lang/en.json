@@ -400,6 +400,7 @@
   "CARDRPG.Capability.Caster": "Caster",
   "CARDRPG.Capability.Transport": "Carries others",
   "CARDRPG.Capability.Shelter": "Shelters others",
+  "CARDRPG.Capability.Zealot": "Zealot",
   "CARDRPG.Capability.Drilled": "Fights in a line",
   "CARDRPG.Capability.Feral": "Feral",
   "CARDRPG.Capability.Wits": "Has wits",

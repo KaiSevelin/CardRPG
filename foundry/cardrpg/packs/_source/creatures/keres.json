@@ -23,6 +23,11 @@
       "pack",
       "feral"
     ],
+    "signature": {
+      "condition": "poisoned",
+      "intensity": 1,
+      "duration": 2
+    },
     "tactics": [
       "packTactics",
       "skirmisher"

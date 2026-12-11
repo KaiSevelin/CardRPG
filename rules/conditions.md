@@ -583,8 +583,8 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Cursed** | *The Evil Eye* (Glamour) |
 | **Wet** | *Rain* (Elemental) · *Undertow* (Sessyfyn) |
 | **Off-Balance** | *Shoulder Check* (Strength) · *Slick* (Poison) · *Taste of the Rot* (The Purple) |
-| **Marked** | *Call the Shot* (Shade) · *The Mark of Things to Come* (Divination) |
-| **Judged** | *Name the Guilty* (The Eternal God) |
+| **Marked** | *Call the Shot* (Shade) · *The Mark of Things to Come* (Divination) · *A Hand on the Shoulder* (The Grey) &middot; NPC: *Single It Out* (`commander`) |
+| **Judged** | *Name the Guilty* (The Eternal God) · *The Writ* (Inquisitor) · *Accuser's Ring* &middot; NPC: *Accuse* (`zealot` with `drilled`) |
 | **Unconscious** | 0 Health, and nothing else |
 | **Burdened** / **Overloaded** | carried weight |
 | **Silenced** | *The Shut Mouth* (Ward) |

@@ -870,9 +870,9 @@ of them. Off-Balance also reduces Block to 0.
 | Set this | And these want it |
 |---|---|
 | **Off-Balance** | **Hammerblow** strikes at **+2**. **Sweep the Leg** goes from Normal to **Heroic** to save against, and **Overbear** from Normal to **Hard**. Goblins know it too: **Worry It** ignores armour against an off-balance target |
-| **Marked** | **Between the Plates** ignores armour. **Take the Shot** draws with **advantage**. **Pin the Shadow** and **Trade Places** go from Normal to **Hard**. **Covering Shot** lets one ally next to the enemy immediately **Move 1** on a hit. **Watch the Mark** fires automatically when a Marked enemy enters the watched ground |
+| **Marked** | **Between the Plates** ignores armour. **Take the Shot** draws with **advantage**. **Pin the Shadow** and **Trade Places** go from Normal to **Hard**. **Covering Shot** lets one ally next to the enemy immediately **Move 1** on a hit. **Watch the Mark** fires automatically when a Marked enemy enters the watched ground. The Horde knows it too: a commander's **Single It Out** Marks you, and its pack's **Close on the Mark** strikes a Marked target with **advantage** |
 | **Wet** | **Lightning** hits for **2** more and goes from Hard to **Heroic**. **Frost** goes from Normal to **Heroic** |
-| **Judged** | **Follow the Verdict** gives a Strike **advantage**. **Take the Blow** reduces damage transferred by Bodyguard by **1** when the attacker is Judged. Faith also has miracles the GM resolves from their descriptions, including **The Weight of It** and **Grey Judgement** |
+| **Judged** | **Follow the Verdict** gives a Strike **advantage**. **Take the Blow** reduces damage transferred by Bodyguard by **1** when the attacker is Judged. Faith also has miracles the GM resolves from their descriptions, including **The Weight of It** and **Grey Judgement**. The Church knows it too: a Holy Shield will **Accuse** you, and Flagellants **Scourge the Accused** with **advantage** |
 
 A Warrior can take **A Just Cause** for **Follow the Verdict** or choose **Take the Blow** from
 **What You Lean On**. An adjacent ally can trigger Bodyguard when a hit would drop them. Keep
@@ -885,7 +885,8 @@ With **Watch the Mark**, face the approach and keep the card upright. An enemy c
 triggers the shot when they enter your watched ground. The shot spends the card and 1 Stamina.
 If you also have ordinary Overwatch armed, use **Watch the Mark** first against a Marked enemy.
 Either partner can set this up by draining a worn **Marked Arrowhead** to give one visible enemy
-**Marked (1)** without spending a card half or Stamina. It recharges when combat ends.
+**Marked (1)** without spending a card half or Stamina. It recharges when combat ends. The
+**Accuser's Ring** does the same for Judged, on an enemy within 3 squares.
 
 **Read the Save.** **The Mark of Things to Come** applies Marked and lets you look at the
 target's next Fate card. Tell your partner what you saw. **Pin the Shadow** slows a Marked target
@@ -893,6 +894,10 @@ if it fails a Hard Agility save. If the read points to a pass,
 **Take the Shot** gives your partner advantage on their own Fate draw, or they can move toward
 the objective. Check the target's save score as well as the card. Another draw or a reshuffle
 can make the read stale.
+
+**The Grey's touch.** A priest of The Grey can set it too: **A Hand on the Shoulder** Marks an
+adjacent enemy for two rounds, with no save. It costs the walk up to the enemy, and it gives the
+party a second round to use it.
 
 Shade can learn both shots. **What You Favour** and **What You Practise** each cost one level
 and teach one Shade card you do not already have. Both open after **Shade**, and you can take
@@ -3340,6 +3345,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Unnamed Grave** | 1 night (ritual) | – | One burial nobody can find, name or ask after. A night, a shovel, and no words said over it. There is no grave to find: no trace, no name, and nothing that can be asked about it. |
+| **A Hand on the Shoulder** | 1 | – | **At range 1 applies Marked (2).** Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for two rounds. No save: nobody feels it until the knives arrive. |
 | **Grey Judgement** | 2 | – | **At range 1.** A Judged adjacent enemy acts last this round. A Judged adjacent enemy acts last in the round, whatever its initiative. |
 | **The Close Work** | 2 | Reaction (you are hit) | Adjacent: an enemy's Strike hits the nearest other enemy instead. You move his arm. The man behind him takes it, and neither of them understands what happened. |
 | **The Silent Hour** | 2 | Reaction | **At range 1 applies Dazed (1).** Reaction, adjacent only: an enemy's action does not happen. Close enough to touch, which is where the knife is. |

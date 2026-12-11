@@ -1,6 +1,7 @@
 import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
 import { carries, resolveCondition, tokenLineBlocked } from "./resolve.mjs";
+import { squaresBetween } from "./board.mjs";
 
 const QUERY = "cardrpg.openingItem";
 const CLAIM = "CardRPGMarkLock0";
@@ -15,6 +16,18 @@ function visibleEnemy(source, target) {
     && !tokenLineBlocked(source, target);
 }
 
+/**
+ * **Within the item's reach**, when it has one. The Arrowhead has none and reaches anyone it can
+ * see; the Accuser's Ring reaches three squares. Asked on both sides of the query, like sight, so
+ * a player's client cannot talk the GM's into a longer reach.
+ */
+function inReach(item, source, target) {
+  const range = item?.system.active?.range;
+  if (!range) return true;
+  const away = squaresBetween(source, target);
+  return away !== null && away <= range;
+}
+
 function validate({ sceneId, sourceId, targetId, itemId }, user) {
   const scene = canvas?.scene;
   if (!canvas?.ready || scene?.id !== sceneId) return null;
@@ -25,7 +38,8 @@ function validate({ sceneId, sourceId, targetId, itemId }, user) {
     return null;
   }
   const item = actor.items.get(itemId);
-  return isOpeningItem(item) && !item.system.drained ? { actor, target, item } : null;
+  return isOpeningItem(item) && !item.system.drained && inReach(item, source, target)
+    ? { actor, target, item } : null;
 }
 
 async function drainOpeningItem(request, user) {
@@ -91,6 +105,10 @@ export async function playOpeningItem(actor, item) {
   if (!canvas?.ready || !scene || source?.parent !== scene || target?.parent !== scene
       || !visibleEnemy(source, target)) {
     ui.notifications.warn("Select one visible enemy on your level and make sure your own token is on the scene.");
+    return false;
+  }
+  if (!inReach(item, source, target)) {
+    ui.notifications.warn(`${item.name} reaches ${item.system.active.range} squares. Select an enemy within that.`);
     return false;
   }
 

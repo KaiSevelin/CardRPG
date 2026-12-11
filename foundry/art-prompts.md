@@ -1,6 +1,6 @@
 # Art prompts
 
-**897 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**902 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 886 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 891 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -1017,7 +1017,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 
 ## NPC intent cards
 
-**45 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/npc/`.
+**49 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/npc/`.
 
 Face-up on the table during a fight, and seen behind a goblin, a troll and a dragon alike. Draw the **shape of the move**, never a portrait of who is making it: *Close In* is a thing closing in.
 
@@ -1134,6 +1134,16 @@ Use the full range, both ends of it:
 
 </details>
 
+### Accuse
+
+File: `cards/npc/accuse.webp`
+
+```text
+SUBJECT. "Accuse" — Strike, range 6 Judged (1) · Strike, and name the target before the Church: it is Judged, hit or miss.
+
+Draw the instant a blow lands, the weapon already through -- never wound up, never posing; seen, and found wanting.
+```
+
 ### Bear It Down
 
 File: `cards/npc/bear-it-down.webp`
@@ -1218,6 +1228,16 @@ File: `cards/npc/close-in.webp`
 SUBJECT. "Close In" — Move, Strike · Move your speed, then Strike.
 
 Draw the gap itself: a dark mass filling one side of the frame, a braced human boot at the other, and between them a narrow strip of trodden ground with the mass's shadow already across it. The subject is the strip, and there is less of it than there was.
+```
+
+### Close on the Mark
+
+File: `cards/npc/close-on-the-mark.webp`
+
+```text
+SUBJECT. "Close on the Mark" — Move, Strike · Move your speed and Strike; against a Marked target, with advantage.
+
+Draw ground covered -- weight forward, the last footfall still behind; the blow landing, against a target already Marked -- singled out of a crowd.
 ```
 
 ### Drag Down
@@ -1446,6 +1466,16 @@ SUBJECT. "Round the Guard" — Strike ignores Block · Strike before the shield 
 Draw a shield still coming across and already too late, the gap between its edge and the body closing on nothing.
 ```
 
+### Scourge the Accused
+
+File: `cards/npc/scourge-the-accused.webp`
+
+```text
+SUBJECT. "Scourge the Accused" — Strike · Strike; against a Judged target, with advantage.
+
+Draw the blow landing, against a target already Judged -- seen, and found wanting.
+```
+
 ### Set and Wait
 
 File: `cards/npc/set-and-wait.webp`
@@ -1464,6 +1494,16 @@ File: `cards/npc/shelter.webp`
 SUBJECT. "Shelter" — Defend · Allies within 1 cannot be targeted at range while you stand.
 
 Draw a dark bulk stood square to throw a shadow that a human figure is standing inside -- cover from above and from far off, not from the thing in front.
+```
+
+### Single It Out
+
+File: `cards/npc/single-it-out.webp`
+
+```text
+SUBJECT. "Single It Out" — Strike, range 6 Marked (1) · Strike, and point the target out to the rest: it is Marked, hit or miss.
+
+Draw the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd.
 ```
 
 ### Spoil the Ground
@@ -7976,7 +8016,7 @@ Draw a shape held in the air between the hands, half-finished and still forming;
 
 ## Miracles — Way of Faith pool
 
-**54 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/faith/`.
+**55 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/faith/`.
 
 A lesser miracle. Quiet, domestic in scale, and the light comes from outside the frame.
 
@@ -8064,6 +8104,18 @@ Use the full range, both ends of it:
 ```
 
 </details>
+
+### A Hand on the Shoulder
+
+File: `spells/faith/a-hand-on-the-shoulder.webp`
+
+```text
+SUBJECT. "A Hand on the Shoulder" — strength 1 · range 1 Marked (2)
+
+Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for two rounds. No save: nobody feels it until the knives arrive.
+
+Draw singled out of a crowd.
+```
 
 ### A Word for You
 
@@ -13575,9 +13627,9 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**370 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**374 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
-**12 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
+**13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
 Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and regenerating. The row shrinks or disappears when it is done.
 
@@ -13594,6 +13646,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
+| **2** | 2 | the blow landing, against a target already Judged -- seen, and found wanting | `cards/common/follow-the-verdict` `cards/npc/scourge-the-accused` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **75** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+70 |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
@@ -13610,6 +13663,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | pulled toward something against the will | `cards/starter/taunt` `signatures/strength/play-to-the-crowd` |
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
+| **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
 | **28** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/cursed` …+23 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |

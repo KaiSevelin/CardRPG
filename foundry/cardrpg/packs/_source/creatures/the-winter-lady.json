@@ -25,6 +25,11 @@
       "stealth",
       "wits"
     ],
+    "signature": {
+      "condition": "frozen",
+      "intensity": 2,
+      "duration": 2
+    },
     "tactics": [
       "sniper",
       "ambusher"

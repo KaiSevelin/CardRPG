@@ -23,6 +23,7 @@ const frostSpell = FORMULAS.find(formula => formula.name === "Frost");
 const scorchSpell = FORMULAS.find(formula => formula.name === "Scorch");
 const frostDippedBolt = ITEMS.find(item => item.name === "Frost-dipped Bolt");
 const markedArrowhead = ITEMS.find(item => item.name === "Marked Arrowhead");
+const accusersRing = ITEMS.find(item => item.name === "Accuser's Ring");
 const lantern = ITEMS.find(item => item.name === "Lantern");
 
 /* -------------------------------------------- */
@@ -39,7 +40,10 @@ function activeField() {
     text: new fields.StringField({ required: false, blank: true, initial: "" }),
     turns: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
     boundary: pick(CARDRPG.recharges),
-    opening: pick(CARDRPG.openings)
+    opening: pick(CARDRPG.openings),
+    /* How far the opening reaches, in squares. Null is anyone you can see, the Arrowhead's
+     * reach; the Accuser's Ring is 3. */
+    range: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null })
   });
 }
 
@@ -546,6 +550,12 @@ export class ItemSlateData extends SlateData {
     if (source.blurb === markedArrowhead.blurb && source.active?.text === markedArrowhead.active.text
         && source.active.boundary === markedArrowhead.active.boundary && source.active.opening == null) {
       source.active.opening = markedArrowhead.active.opening;
+    }
+    /* The ring's copies in existing worlds were made before it applied anything. */
+    if (source.blurb === accusersRing.blurb && source.active?.text === accusersRing.active.text
+        && source.active.opening == null) {
+      source.active.opening = accusersRing.active.opening;
+      source.active.range = accusersRing.active.range;
     }
     if (source.ammoFor?.includes("crossbow") && (source.text === oldText || source.blurb === frostDippedBolt.blurb)) {
       const hit = source.triggers?.find(row => row.at === "hit" && row.step?.condition === "frozen");

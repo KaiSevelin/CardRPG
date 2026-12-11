@@ -17,7 +17,9 @@
     "group": "wonder",
     "active": {
       "text": "One enemy within 3 is Judged (1).",
-      "boundary": "combat"
+      "boundary": "combat",
+      "opening": "judged",
+      "range": 3
     }
   }
 }

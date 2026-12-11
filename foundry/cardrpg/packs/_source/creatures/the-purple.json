@@ -23,6 +23,11 @@
       "venom",
       "wits"
     ],
+    "signature": {
+      "condition": "poisoned",
+      "intensity": 1,
+      "duration": 2
+    },
     "passives": {
       "might": 4,
       "agility": 4,

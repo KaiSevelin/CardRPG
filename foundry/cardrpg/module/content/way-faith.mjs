@@ -409,6 +409,28 @@ export const FAITH_POOL = [
   },
   {
     /*
+     * **Faith's way to Marked, and it went to the god whose whole register it is.**
+     * **[BUILT 2026-12-11]**
+     *
+     * Every Way sets its own opening and may set another Way's through one school or god
+     * (way-cards 1.6): Divination Marks for Mind, the Poison school knocks Off Balance, Sessyfyn
+     * leaves things Wet. Faith had Judged and Wet and no Mark, and the Grey is the obvious door --
+     * an assassin cult choosing who dies next is what Marked is a picture of.
+     *
+     * **Adjacent, because every miracle of The Grey is**, and the obedience is the price: *Name the
+     * Guilty* lays its opening from six squares away, and this one has to be close enough to touch.
+     * So it lasts **two** rounds rather than one, which is what the risk buys -- a priest who walked
+     * up to the thing has paid for the party's second round of it.
+     *
+     * No save, for the reason Name the Guilty has none: an opening is never resisted.
+     */
+    name: "A Hand on the Shoulder", strength: 1, pool: "faith", source: "The Grey", needs: [],
+    description: "<p>Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for "
+      + "two rounds. No save: nobody feels it until the knives arrive.</p>",
+    effect: { range: 1, condition: "marked", duration: 2 }
+  },
+  {
+    /*
      * **The Taint came OUT of the field when the field started working.** [FIXED 2026-11-21]
      *
      * `cost.taint` was written here beside a note saying the trigger stays prose, which was safe

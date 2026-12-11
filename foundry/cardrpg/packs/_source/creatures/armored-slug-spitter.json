@@ -23,6 +23,11 @@
       "feral",
       "ranged"
     ],
+    "signature": {
+      "condition": "burning",
+      "intensity": 1,
+      "duration": 2
+    },
     "tactics": [
       "sniper"
     ],

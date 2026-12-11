@@ -20,7 +20,8 @@
     "capabilities": [
       "legs",
       "pack",
-      "feral"
+      "feral",
+      "zealot"
     ],
     "passives": {
       "might": 3,

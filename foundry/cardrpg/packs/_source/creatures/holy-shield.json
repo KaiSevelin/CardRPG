@@ -21,7 +21,8 @@
       "legs",
       "brute",
       "shelter",
-      "drilled"
+      "drilled",
+      "zealot"
     ],
     "tactics": [
       "shieldWall",

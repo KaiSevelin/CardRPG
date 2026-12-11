@@ -319,6 +319,53 @@ export const INTENTS = [
   },
   {
     /*
+     * **And Marked, which the monster side could neither set nor read.**  **[BUILT 2026-12-11]**
+     *
+     * Every reader of Marked was a player's card, so a creature had no reason to set one and no
+     * creature did. This is the pair *Take the Legs* and *Worry It* already are for Off Balance,
+     * split across two capabilities on purpose: a `commander` points and a `pack` runs it down.
+     * The Horde is the picture -- one of them sees you and all of them know -- and the Mantiss,
+     * the Five Legs and the Terror Fly command the Scrips and the Flat Bugs that do the closing.
+     *
+     * The Mark is the second step, which is the secondary half, where a setter goes (way-cards
+     * 1.6). It lands whether the blow does or not: pointing at somebody is not an attack.
+     */
+    name: "Single It Out", needs: ["commander"],
+    text: "Strike, and point the target out to the rest: it is Marked, hit or miss.",
+    sequence: [{ verb: "strike" }, { condition: "marked", duration: 1, range: 6 }]
+  },
+  {
+    /*
+     * The reader, and advantage rather than a bypass. Intent is drawn once per type, so five
+     * Scrips act on this card at once (core-rules 3); advantage on five attacks is a band, where
+     * five armour bypasses was the arithmetic that kills a hero in Plate.
+     */
+    name: "Close on the Mark", needs: ["pack", "move"],
+    text: "Move your speed and Strike; against a Marked target, with advantage.",
+    sequence: [{ verb: "move" }, { verb: "strike", when: { needs: "marked", advantage: true } }]
+  },
+  {
+    /*
+     * **And Judged, which no creature touched at all.**  **[BUILT 2026-12-11]**
+     *
+     * The same pair as *Single It Out* and *Close on the Mark*, held by the Church instead of the
+     * Horde: the knight names the accused and the flagellants carry the sentence out. `zealot`
+     * with `drilled` is the Holy Shield and the Holy Sword; `zealot` with `pack` is the Flagellant
+     * and the Ecstatic. The Judgement is the second step, the secondary half, and it lands hit or
+     * miss: an accusation is not an attack.
+     */
+    name: "Accuse", needs: ["zealot", "drilled"],
+    text: "Strike, and name the target before the Church: it is Judged, hit or miss.",
+    sequence: [{ verb: "strike" }, { condition: "judged", duration: 1, range: 6 }]
+  },
+  {
+    /* Advantage and not +2, for the reason *Close on the Mark* gives: a pack acts on one card. */
+    name: "Scourge the Accused", needs: ["zealot", "pack"],
+    text: "Strike; against a Judged target, with advantage.",
+    sequence: [{ verb: "strike", when: { needs: "judged", advantage: true } }]
+  },
+  {
+    /*
      * The other axis, which was thinner still: one intent in thirty-seven went round a shield.
      * `fast` rather than `wits` because this is about being quicker than the arm holding it, and
      * because Block is a smaller number than armour -- going round one is worth less than going

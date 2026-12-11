@@ -1313,7 +1313,13 @@ export const ITEMS = [
     name: "Accuser's Ring", slot: "fingers", weight: 0, value: 500,
     kind: "Wonder", group: "wonder",
     blurb: "It is cold on the finger that points.",
-    active: { text: "One enemy within 3 is Judged (1).", boundary: "combat" }
+    /*
+     * **It said Judged and applied nothing.**  **[FIXED 2026-12-11]** The text was prose the table
+     * had to remember, while the Marked Arrowhead beside it drained into a real Mark. The same
+     * field now, and a range, because the ring's whole difference from the arrow is that it has
+     * to be close: three squares, where the arrowhead reaches anything you can see.
+     */
+    active: { text: "One enemy within 3 is Judged (1).", boundary: "combat", opening: "judged", range: 3 }
   },
   {
     name: "Beggar's Bowl", slot: "pack", weight: 1, value: 500,

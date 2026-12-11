@@ -28,6 +28,11 @@
       "bodyguard"
     ],
     "targetPriority": "nearest",
+    "signature": {
+      "condition": "burning",
+      "intensity": 1,
+      "duration": 2
+    },
     "passive": 7,
     "passives": {
       "might": 7,

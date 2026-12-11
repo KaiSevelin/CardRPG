@@ -901,6 +901,174 @@
       }
     },
     {
+      "_id": "gwbPNxWExte4RTWV",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.gwbPNxWExte4RTWV",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 2400,
+      "name": "Single It Out",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Single It Out",
+          "img": "systems/cardrpg/art/cards/npc/single-it-out.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "verb": "strike"
+          },
+          {
+            "condition": "marked",
+            "duration": 1,
+            "range": 6
+          }
+        ],
+        "needs": [
+          "commander"
+        ],
+        "only": [],
+        "text": "Strike, and point the target out to the rest: it is Marked, hit or miss."
+      }
+    },
+    {
+      "_id": "TY0r9JGuVZ5OoBaX",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.TY0r9JGuVZ5OoBaX",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 2500,
+      "name": "Close on the Mark",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Close on the Mark",
+          "img": "systems/cardrpg/art/cards/npc/close-on-the-mark.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "verb": "move"
+          },
+          {
+            "verb": "strike",
+            "when": {
+              "needs": "marked",
+              "advantage": true
+            }
+          }
+        ],
+        "needs": [
+          "pack",
+          "move"
+        ],
+        "only": [],
+        "text": "Move your speed and Strike; against a Marked target, with advantage."
+      }
+    },
+    {
+      "_id": "JZIjEQ21KQ0ozdAD",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.JZIjEQ21KQ0ozdAD",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 2600,
+      "name": "Accuse",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Accuse",
+          "img": "systems/cardrpg/art/cards/npc/accuse.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "verb": "strike"
+          },
+          {
+            "condition": "judged",
+            "duration": 1,
+            "range": 6
+          }
+        ],
+        "needs": [
+          "zealot",
+          "drilled"
+        ],
+        "only": [],
+        "text": "Strike, and name the target before the Church: it is Judged, hit or miss."
+      }
+    },
+    {
+      "_id": "FVHShqcsMBnRWlp7",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.FVHShqcsMBnRWlp7",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 2700,
+      "name": "Scourge the Accused",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Scourge the Accused",
+          "img": "systems/cardrpg/art/cards/npc/scourge-the-accused.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "verb": "strike",
+            "when": {
+              "needs": "judged",
+              "advantage": true
+            }
+          }
+        ],
+        "needs": [
+          "zealot",
+          "pack"
+        ],
+        "only": [],
+        "text": "Strike; against a Judged target, with advantage."
+      }
+    },
+    {
       "_id": "r6TSiEnams1O82BL",
       "_key": "!cards.cards!89Gj8hxxjlCUI77W.r6TSiEnams1O82BL",
       "_stats": {
@@ -908,7 +1076,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2400,
+      "sort": 2800,
       "name": "Round the Guard",
       "type": "npc",
       "face": 0,
@@ -945,7 +1113,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2500,
+      "sort": 2900,
       "name": "Bring It Down",
       "type": "npc",
       "face": 0,
@@ -982,7 +1150,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2600,
+      "sort": 3000,
       "name": "Swarm",
       "type": "npc",
       "face": 0,
@@ -1023,7 +1191,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2700,
+      "sort": 3100,
       "name": "Drag Down",
       "type": "npc",
       "face": 0,
@@ -1061,7 +1229,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2800,
+      "sort": 3200,
       "name": "Envenom",
       "type": "npc",
       "face": 0,
@@ -1099,7 +1267,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2900,
+      "sort": 3300,
       "name": "Foul the Air",
       "type": "npc",
       "face": 0,
@@ -1138,7 +1306,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3000,
+      "sort": 3400,
       "name": "Bear It Down",
       "type": "npc",
       "face": 0,
@@ -1179,7 +1347,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3100,
+      "sort": 3500,
       "name": "Rattle",
       "type": "npc",
       "face": 0,
@@ -1215,7 +1383,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3200,
+      "sort": 3600,
       "name": "Feed",
       "type": "npc",
       "face": 0,
@@ -1254,7 +1422,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3300,
+      "sort": 3700,
       "name": "Go Under",
       "type": "npc",
       "face": 0,
@@ -1290,7 +1458,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3400,
+      "sort": 3800,
       "name": "Submerge",
       "type": "npc",
       "face": 0,
@@ -1326,7 +1494,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3500,
+      "sort": 3900,
       "name": "Stoop",
       "type": "npc",
       "face": 0,
@@ -1365,7 +1533,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3600,
+      "sort": 4000,
       "name": "Fade",
       "type": "npc",
       "face": 0,
@@ -1407,7 +1575,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3700,
+      "sort": 4100,
       "name": "Lie Still",
       "type": "npc",
       "face": 0,
@@ -1439,7 +1607,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3800,
+      "sort": 4200,
       "name": "Order",
       "type": "npc",
       "face": 0,
@@ -1471,7 +1639,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 3900,
+      "sort": 4300,
       "name": "Call More",
       "type": "npc",
       "face": 0,
@@ -1503,7 +1671,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4000,
+      "sort": 4400,
       "name": "Work the Weave",
       "type": "npc",
       "face": 0,
@@ -1539,7 +1707,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4100,
+      "sort": 4500,
       "name": "Carry",
       "type": "npc",
       "face": 0,
@@ -1576,7 +1744,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4200,
+      "sort": 4600,
       "name": "Shelter",
       "type": "npc",
       "face": 0,
@@ -1612,7 +1780,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4300,
+      "sort": 4700,
       "name": "The Hive Obeys",
       "type": "npc",
       "face": 0,
@@ -1646,7 +1814,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4400,
+      "sort": 4800,
       "name": "Open the Hold",
       "type": "npc",
       "face": 0,
@@ -1681,7 +1849,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4500,
+      "sort": 4900,
       "name": "Carry It Off",
       "type": "npc",
       "face": 0,

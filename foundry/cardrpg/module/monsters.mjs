@@ -124,8 +124,14 @@ export function applyVariant(base, delta) {
       capabilities: edit(system.capabilities, delta.caps),
       tactics: edit(system.tactics, delta.tactics),
       targetPriority: delta.priority ?? system.targetPriority,
-      ...(delta.signature || system.signature
-        ? { signature: delta.signature ?? system.signature } : {})
+      /* A variant may also say `signature: null` to DROP the base's: The Unseen takes `-venom`,
+       * and a poison it has no sting to deliver is a line on its sheet that does nothing. */
+      ...(() => {
+        const signature = "signature" in delta ? delta.signature : system.signature;
+        /* Written out as undefined to drop it, because `...system` above has already copied the
+         * base's in; an absent key would leave that copy standing. */
+        return signature ? { signature } : "signature" in delta ? { signature: undefined } : {};
+      })()
     },
     equipped: delta.gear ?? base.equipped ?? [],
     note: delta.note ?? base.note ?? "",

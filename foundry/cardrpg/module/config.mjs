@@ -1612,6 +1612,16 @@ CARDRPG.capabilities = {
   transport: "CARDRPG.Capability.Transport",
   shelter: "CARDRPG.Capability.Shelter",
   /*
+   * **`zealot`: it fights for a church, and a church accuses.**  **[BUILT 2026-12-11]**
+   *
+   * Judged was the one opening no creature could set or read, and the creatures it belongs to
+   * were already in the bestiary: the Church of the Eternal God's Holy Shield, its spearhead, and
+   * the Flagellants, its most committed. Neither a temperament nor a weapon says *this one names
+   * the guilty*, and core-rules 3 closes the creature-only budget at three -- *the honest fix for
+   * a missing capability is a capability* -- so it is one.
+   */
+  zealot: "CARDRPG.Capability.Zealot",
+  /*
    * `terrify` is the only capability that reaches a player's HAND, and it exists because holding
    * reactions had no counter. core-rules 3 calls turning your whole hand sideways "a character
    * playing for their turns rather than their skin" and means it -- but against an enemy that can

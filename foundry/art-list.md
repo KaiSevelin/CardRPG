@@ -1,6 +1,6 @@
 # Art list
 
-**897 pieces**, of which **897** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**902 pieces**, of which **897** are drawn and **5** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 886 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 891 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -154,10 +154,11 @@ Six cards every Way draws on, so each one is seen by every character in the game
 
 Face-up on the table during a fight, which makes them the art players stare at longest. **One pool, and every creature in the world draws the subset it has earned** (core-rules 9) — so a picture here is seen behind a goblin, a troll and a dragon, and wants to be the SHAPE of the move rather than a portrait of whoever is making it. *Close In* is a thing closing in.
 
-**45 pieces**, 45 wired up. Suggested path: `cardrpg/art/cards/npc/`
+**49 pieces**, 45 wired up. Suggested path: `cardrpg/art/cards/npc/`
 
 | | Name | What it is | File |
 |---|---|---|---|
+|   | **Accuse** | Strike, range 6 Judged (1) · Strike, and name the target before the Church: it is Judged, hit or miss. | `cards/npc/accuse.webp` |
 | ✓ | **Bear It Down** | Grappled (2) · No blow: it simply has you. Resist or be Grappled. | `cards/npc/bear-it-down.webp` |
 | ✓ | **Bring It Down** | Strike ignores armour · Strike a door, a wall or a held position, ignoring its armour entirely. | `cards/npc/bring-it-down.webp` |
 | ✓ | **Bull Through** | Move, Strike · Move your speed through a figure in the way, pushing it aside, then Strike. | `cards/npc/bull-through.webp` |
@@ -166,6 +167,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Carry It Off** | Move · Move your speed, take hold of a figure already down, and leave with it. The Horde eats what it wins. | `cards/npc/carry-it-off.webp` |
 | ✓ | **Charge** | Move, Strike +1 · Move double your speed in a straight line, then Strike. The distance is the damage. | `cards/npc/charge.webp` |
 | ✓ | **Close In** | Move, Strike · Move your speed, then Strike. | `cards/npc/close-in.webp` |
+|   | **Close on the Mark** | Move, Strike · Move your speed and Strike; against a Marked target, with advantage. | `cards/npc/close-on-the-mark.webp` |
 | ✓ | **Drag Down** | Strike Grappled (1) · Strike; on a hit the target is Grappled and goes nowhere. | `cards/npc/drag-down.webp` |
 | ✓ | **Envenom** | Strike · Strike; on a hit it carries whatever you carry. | `cards/npc/envenom.webp` |
 | ✓ | **Fade** | Move, Strike Invisible (1) · Move your speed and become Hidden. You were never standing there. | `cards/npc/fade.webp` |
@@ -188,8 +190,10 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Prise It Open** | Strike Exposed (1) · Get into the harness and lever. Exposed: their armour counts 0 for a turn. | `cards/npc/prise-it-open.webp` |
 | ✓ | **Rattle** | Strike · Strike, and the target discards one card out of their hand — their choice. | `cards/npc/rattle.webp` |
 | ✓ | **Round the Guard** | Strike ignores Block · Strike before the shield comes across. Block does not answer this. | `cards/npc/round-the-guard.webp` |
+|   | **Scourge the Accused** | Strike · Strike; against a Judged target, with advantage. | `cards/npc/scourge-the-accused.webp` |
 | ✓ | **Set and Wait** | Defend · Defend, and keep a reaction for whoever comes. | `cards/npc/set-and-wait.webp` |
 | ✓ | **Shelter** | Defend · Allies within 1 cannot be targeted at range while you stand. | `cards/npc/shelter.webp` |
+|   | **Single It Out** | Strike, range 6 Marked (1) · Strike, and point the target out to the rest: it is Marked, hit or miss. | `cards/npc/single-it-out.webp` |
 | ✓ | **Spoil the Ground** | Ready · Nothing at anybody: one square within reach is a trap now, and stays one. | `cards/npc/spoil-the-ground.webp` |
 | ✓ | **Spray** | Strike · Strike everything in the area, at range. Whatever you breathe, you breathe it on your own kind too. | `cards/npc/spray.webp` |
 | ✓ | **Stoop** | Move, Strike · Arrive from above: move twice your speed, then Strike. | `cards/npc/stoop.webp` |
@@ -792,10 +796,11 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 
 Twelve gods' lesser miracles, handed over by minor nodes.
 
-**54 pieces**, 54 wired up. Suggested path: `cardrpg/art/spells/faith/`
+**55 pieces**, 54 wired up. Suggested path: `cardrpg/art/spells/faith/`
 
 | | Name | What it is | File |
 |---|---|---|---|
+|   | **A Hand on the Shoulder** | strength 1 · range 1 Marked (2) | `spells/faith/a-hand-on-the-shoulder.webp` |
 | ✓ | **A Word for You** | strength 1 · range 3 Blessed | `spells/faith/a-word-for-you.webp` |
 | ✓ | **A Word Withdrawn** | strength 1 · Lift range 3 Blessed or Cursed | `spells/faith/a-word-withdrawn.webp` |
 | ✓ | **Alone on the Road** | strength 1 · Heal 2 at the start of your turn | `spells/faith/alone-on-the-road.webp` |
