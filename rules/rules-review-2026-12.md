@@ -374,6 +374,31 @@ and offered for commit on its own:
    passed **1465 of 1465**, so the miss looks intermittent, but it was not identified.
 4. **Docs and art.** `conditions.md` and `core-rules.md` drift (C9); the critical deck renamed and
    re-directed (A4), then shot.
+   **BUILT 2026-12-11**, all but the shoot.
+   - **C9.** `conditions.md` counts twenty-eight conditions and lists Rallied and Steadfast in §1,
+     with the five missing flag rows in §5. Intensity is three, not two. The removal table adds
+     Graven's *nothing* and Shake Off's 18. Overloaded costs Stamina. *The Weak Spot* is 2 in 12,
+     and the open question about a consumable Shake Off is closed by the Antidote. `core-rules.md`
+     now says twenty-eight, names Halted as the one "hold person", and lists Judged's readers.
+     Exposed's comment in `config.mjs` says 0.
+   - **A4.** The seven faces are renamed so they fit a spell as well as a blade:
+
+     | Was | Now |
+     |---|---|
+     | Through and Through | **Full Force** |
+     | Find the Gap | **The Weak Spot** |
+     | Off the Feet | **Thrown Off** |
+     | Driven Down | **Stopped Cold** |
+     | Stove In | **The Armour Gives** |
+     | Turn the Edge | **The Weapon Gives** |
+     | Both | **Twice Over** |
+
+     The art directions keep the cause out of frame. The old pictures moved to the new paths, so
+     a world still shows one, and all seven are marked for a reshoot in `test/art-reshoot.json`.
+     `node test/art-shoot.mjs --all --failed` redraws them. A world's critical deck picks up the
+     new names on its next setup run, as it does any content change.
+
+   Validator, 93 node tests, sim regressions and 1465 of 1465 live checks pass.
 
 **Every question was answered by the designer on 2026-12-11.** R1–R2, A2–A7, B5–B17, C1, C3, C5–C8.
 

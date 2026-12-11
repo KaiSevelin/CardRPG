@@ -292,7 +292,7 @@ export const INTENTS = [
      *
      * **It is also the only thing in the game besides the Critical that applies Exposed, and no
      * player card may join it** (2026-11-08 decision; conditions.md 9). A player's route to Exposed
-     * is *Find the Gap* out of the critical deck and nothing else, which is what keeps a condition
+     * is *The Weak Spot* out of the critical deck and nothing else, which is what keeps a condition
      * that takes a whole defence to nothing on the far side of a 5% draw rather than on a schedule.
      * The validator pins the applier list both ways round.
      */

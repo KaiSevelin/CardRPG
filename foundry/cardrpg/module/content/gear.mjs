@@ -623,8 +623,8 @@ export const ITEMS = [
   },
 
   /* ---- the two verbs the critical deck had to itself -----------------------
-   * **`corrode` and `blunt` existed on two faces and nothing else in the game.** *Stove In* eats
-   * a point of armour and *Turn the Edge* takes a point off a weapon, and for as long as they have
+   * **`corrode` and `blunt` existed on two faces and nothing else in the game.** *The Armour Gives* eats
+   * a point of armour and *The Weapon Gives* takes a point off a weapon, and for as long as they have
    * existed the only way to meet either was to be critically hit. These two put them on gear, and
    * the ladder between them and the deck is the whole of the pricing argument:
    *

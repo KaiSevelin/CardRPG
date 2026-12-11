@@ -23,19 +23,21 @@ turn it was applied, so **`duration: 1` means *through the creator's next turn**
 > with `brute` exactly **2** run in packs. The clock starts when the creator's turn ends and stops
 > when their next one does, which is what makes setup and payoff a thing one creature can do.
 
-**Three of the twenty-one carry a second number.** A `valued` condition has an **intensity** as well
+**Three of the twenty-eight carry a second number.** A `valued` condition has an **intensity** as well
 as a duration, printed before it: **Burning 3 (2)** is three damage a turn for two turns. Only fire,
 poison and ice have it, and that is the whole policy — §2 says why.
 
 ---
 
-## 1. The twenty-one
+## 1. The twenty-eight
 
 Four kinds, and the kind is what tells you how to write for it.
 
-### 1.1 Subtractions — fourteen
+### 1.1 Timed conditions — twenty
 
-These take something away. They are the fighter's vocabulary.
+Most of these take something away, and they are the fighter's vocabulary. Four give instead:
+**Graven**, **Imbued**, **Rallied** and **Steadfast** are what a tattoo, a god, a banner and a
+priest put on you, and they are timed and written the same way.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
@@ -56,6 +58,8 @@ These take something away. They are the fighter's vocabulary.
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
+| **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
+| **Steadfast** | `steadfast` | griffin-shield | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
 
 **Invisible is the odd one** — it subtracts from everybody *else*, which is why it is the only
@@ -166,7 +170,7 @@ the card that reads it, never here ([core-rules.md](core-rules.md) §7,
 > sources add, since they cannot add past nothing.
 >
 > **[DECIDED 2026-11-08] No player card applies Exposed, and none is going to.** A player's route
-> to it is *Find the Gap* out of the critical deck: one card in twenty, on a Critical, and the deck
+> to it is *The Weak Spot* out of the critical deck: two cards in twelve, on a Critical, and the deck
 > is drawn by whichever side scored one. The Way most obviously owed a card was Strength --
 > levering a harness open is weight rather than finesse, and Shade already has the three that go
 > through and around armour without needing it opened first -- and that is exactly the card not to
@@ -222,7 +226,7 @@ Nobody applies these. They are computed from carried weight and last until you d
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
 | **Burdened** | `burdened` | weight-crush | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. |
-| **Overloaded** | `overloaded` | weight | Over half again your limit: Burdened, and 2 random cards are Spent. |
+| **Overloaded** | `overloaded` | weight | Over half again your limit: Burdened, and 2 off your maximum Stamina while it lasts. |
 
 **These are the openings nobody has to set.** They are permanent properties of a build rather than
 something arranged in a fight, so a card that is brutal against an **Overloaded** target needs no
@@ -231,18 +235,18 @@ rather than combo material ([way-cards.md](way-cards.md) §1.6).
 
 ---
 
-## 2. Intensity, and why only two have it
+## 2. Intensity, and why only three have it
 
 > **A condition carries an intensity only when the fiction has a reading between "a candle" and
-> "a dragon". Two do. Everything else is binary.**
+> "a dragon". Three do: fire, ice and poison. Everything else is binary.**
 
 **Dazed 3 means nothing.** Nor does Prone 2, Grappled 4 or Marked 2 — you are either holding a
 secondary or you are not, either on the floor or not, either the one they are aiming at or not. And a
 second number is a cost **every** condition pays: two figures to read on a token the size of a
-thumbnail and a player asking which is which. Paying that for eighteen entries that cannot use it is
-the whole of the argument against a general scale.
+thumbnail and a player asking which is which. Paying that for twenty-five entries that cannot use it
+is the whole of the argument against a general scale.
 
-Fire and ice have the thing the other eighteen do not: a continuum nobody can round off. A candle, a
+Fire, ice and poison have the thing the other twenty-five do not: a continuum nobody can round off. A candle, a
 torch, a burning building and dragonfire are not *longer* fires, they are **fiercer** ones — and the
 duration-only version could not tell them apart, because it priced fire entirely by how long it
 lasted:
@@ -416,6 +420,11 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 | `silenced` | `magic-swirl` | |
 | `disarmed` | `school-bag` | |
 | `compelled` | | |
+| `heckled` | | `drawsWithDisadvantage` |
+| `graven` | | `noDuration`, `permanent` |
+| `imbued` | | |
+| `rallied` | | |
+| `steadfast` | | `floorsHealth` → 1 |
 | `blessed` | | `noDuration` |
 | `cursed` | | `noDuration` |
 | `burdened` | | `noDuration`, `derived`, `halvesMove` |
@@ -566,7 +575,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 
 | Condition | Applied by |
 |---|---|
-| **Exposed** | **the critical deck**: *Find the Gap*, 2 cards in 10, either side &middot; NPC: *Prise It Open* (`brute`). **Nothing else, and no player card** &mdash; decided 2026-11-08 and pinned both ways round |
+| **Exposed** | **the critical deck**: *The Weak Spot*, 2 cards in 12, either side &middot; NPC: *Prise It Open* (`brute`). **Nothing else, and no player card** &mdash; decided 2026-11-08 and pinned both ways round |
 | **Dazed** | *Dirty Trick* (goblin) · *Mock* (Shade) · *Wrong Face* (Glamour) · *Grave Chill* (Necromancy) · *Smoke in the Lungs* (Elemental) |
 | **Slowed** | *Set* (Trapmaker) · *Pin the Shadow* (Shade) |
 | **Stunned** | *Lightning* (Elemental) |
@@ -711,18 +720,20 @@ the first would leave a Miss in there that nothing would ever account for.
 
 | How it ends | How many | Which |
 |---|---|---|
-| **Shake Off** | **12** | the timed subtractions |
+| **Shake Off** | **18** | the timed conditions, Graven aside |
 | **Lift** | **2** | Blessed, Cursed |
 | **Drop weight** — free, any time, never an action | **2** | Burdened, Overloaded |
 | **The clock**, *by design* | **4** | the four openings |
 | **Health above 0** | **1** | Unconscious |
+| **Nothing**, by design | **1** | Graven: ink does not wash off |
 
 `test/validate.mjs` checks each bucket's size and that they add to the whole list, so a condition in
 no bucket — or in two — fails. That is a stronger check than the one in §9.1: that one asks whether an
 answer is *written down*, this one asks whether the rules actually provide one.
 
-**Fourteen of twenty-one come off to a card.** The seven that do not each answer to something that is
-not a card, and only the openings have nothing that will hurry them at all. That is deliberate: an
+**Twenty of twenty-eight come off to a card.** The eight that do not each answer to something that
+is not a card, or to nothing at all in Graven's case, and only the openings have nothing that will
+hurry them. That is deliberate: an
 opening is cheap to set and worth little alone, and letting an enemy spend one secondary to undo the
 party's whole combo would make combos unplayable. **Marked and Judged are the purest case** — they
 are *calls*, not states (§1.2), and you cannot wash off somebody's opinion of you.
@@ -775,9 +786,10 @@ condition is.
   — and that was a decision rather than an oversight, so it is left alone. But it is the one lever
   nobody has pulled, and it would make focusing a caster down worth doing for a reason other than
   damage.
-- **[OPEN]** Whether a **consumable** should ever shake off. A potion that does it makes **gold** the
-  counter to half the content, which is why none exists; the counter-argument is that a party with no
-  Ward mage and no priest has no answer at all.
+- **[CLOSED 2026-12-11]** Whether a **consumable** should ever shake off. **One does, narrowly**: the
+  **Antidote** (35 gold) is *Shake Off 2, Poisoned only*. Gold buys an answer to one condition and
+  not to half the content, which was the worry, and a party with no Ward mage and no priest has
+  something against the commonest sickness.
 - **[CLOSED 2026-11-28]** Whether **Invisible** should stop targeting rather than hand out
   advantage. **It stops targeting**, which is what §1.1 had always printed; the advantage went
   with it, and an **area** is the exception. That also collected the thing waiting on it: the

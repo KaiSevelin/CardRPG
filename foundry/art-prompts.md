@@ -3706,14 +3706,14 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 
 **7 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/crit/`.
 
-Turned face up the instant a Critical lands and read out to the table, so it is the one card here with no back and the one with an audience. **Draw what the hit DID, never the hit**: the gap in the armour, not the thrust that found it. The blow is on a hundred other cards in this book and the aftermath is on none of them.
+Turned face up the instant a Critical lands and read out to the table, so it is the one card here with no back and the one with an audience. **Draw what the hit DID, never the hit, and never what made it**: the same card turns up for a sword, an arrow and a spell, so the gap in the armour is drawn and the thing that found it is not. The blow is on a hundred other cards in this book and the aftermath is on none of them.
 
 <details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
 
 ```text
 A single illustration for a playing card in a tabletop fantasy RPG.
 
-THIS GROUP. Turned face up the instant a Critical lands and read out to the table, so it is the one card here with no back and the one with an audience. **Draw what the hit DID, never the hit**: the gap in the armour, not the thrust that found it. The blow is on a hundred other cards in this book and the aftermath is on none of them.
+THIS GROUP. Turned face up the instant a Critical lands and read out to the table, so it is the one card here with no back and the one with an audience. **Draw what the hit DID, never the hit, and never what made it**: the same card turns up for a sword, an arrow and a spell, so the gap in the armour is drawn and the thing that found it is not. The blow is on a hundred other cards in this book and the aftermath is on none of them.
 
 FORMAT.
 - Portrait, aspect ratio exactly 2:3, 1024 x 1536.
@@ -3792,86 +3792,86 @@ Use the full range, both ends of it:
 
 </details>
 
-### Both
+### Full Force
 
-File: `cards/crit/both.webp`
+File: `cards/crit/full-force.webp`
 
 ```text
-SUBJECT. "Both" — Draw two others and take both.
+SUBJECT. "Full Force" — Double the damage, as a Critical always did.
 
-Draw one helm broken twice over in the same frame -- the crown stove flat AND the cheek-plate torn away at the hinge -- so that the picture is plainly two things and not one. Empty, lying on the ground, no head in it. Not two helms: one helm, twice.
+Draw the far side of the hit: a breastplate standing on its own with a hole punched clean through it, the steel peeled outward in a star round the hole and scorched at the rim, so it could as easily have been fire as a point. Drawn from BEHIND the plate, and nothing of whoever was wearing it. No weapon, no arm, no blood.
 
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Levantine appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Slavic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Driven Down
+### Stopped Cold
 
-File: `cards/crit/driven-down.webp`
+File: `cards/crit/stopped-cold.webp`
 
 ```text
-SUBJECT. "Driven Down" — Halted (1) · Halted: their next turn does not happen. Not doubled.
+SUBJECT. "Stopped Cold" — Halted (1) · Halted: their next turn does not happen. Not doubled.
 
 Draw a round shield driven edge-first into the earth and pinned flat there, the rim bitten in deep and the dirt heaped up against it, as though something very heavy came down on it. Wood, iron and mud, and nothing else -- no figure, and no weapon above it.
 
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Find the Gap
+### The Armour Gives
 
-File: `cards/crit/find-the-gap.webp`
+File: `cards/crit/the-armour-gives.webp`
 
 ```text
-SUBJECT. "Find the Gap" — Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled.
+SUBJECT. "The Armour Gives" — Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled.
 
-Draw a riveted mail shirt laid out on bare ground with its rings sprung apart in a hand-sized hole, the cut links curled back and the quilted padding beneath showing through the gap. The garment ALONE and empty -- no body in it or near it, no blade, no wound, no skin.
+Draw a steel pauldron lying on a smith's bench with its rim buckled inward and a crack running back from the edge, the metal round the crack gone dull and blistered as though it had been struck and scorched at once. Waiting to be mended; no figure, and nothing that did it.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Off the Feet
+### The Weak Spot
 
-File: `cards/crit/off-the-feet.webp`
+File: `cards/crit/the-weak-spot.webp`
 
 ```text
-SUBJECT. "Off the Feet" — Off Balance (1) · Off Balance: their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled.
+SUBJECT. "The Weak Spot" — Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled.
 
-Draw weight in the wrong place.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+Draw a riveted mail shirt laid out on bare ground with its rings sprung apart in a hand-sized hole, the links curled back -- some cut, some blackened, as though a point or a spark could equally have found it -- and the quilted padding beneath showing through the gap. The garment ALONE and empty -- no body in it or near it, no blade, no wound, no skin.
 ```
 
-### Stove In
+### The Weapon Gives
 
-File: `cards/crit/stove-in.webp`
+File: `cards/crit/the-weapon-gives.webp`
 
 ```text
-SUBJECT. "Stove In" — Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled.
+SUBJECT. "The Weapon Gives" — Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled.
 
-Draw metal giving way.
+Draw a weapon laid across a whetstone with a bite taken out of its edge, the steel round the notch gone blue and rimed with frost at the same time, as if no smith could say what did it. One weapon, no hand on it, nobody in frame.
 
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Through and Through
+### Thrown Off
 
-File: `cards/crit/through-and-through.webp`
+File: `cards/crit/thrown-off.webp`
 
 ```text
-SUBJECT. "Through and Through" — Double the damage, as a Critical always did.
+SUBJECT. "Thrown Off" — Off Balance (1) · Off Balance: their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled.
 
-Draw the far side of the hit: a blade's point standing clean out through the back of a breastplate, the steel peeled outward in a star around it. Drawn from BEHIND the plate, and nothing of whoever was wearing it. No swing, no arm, no blood.
+Draw two long skid-marks gouged through wet earth and ending at a single boot lying on its side, the ground around it churned as if the footing went all at once. Empty: no figure, no weapon, no flash of anything. The subject is the footing that was lost.
 
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Turn the Edge
+### Twice Over
 
-File: `cards/crit/turn-the-edge.webp`
+File: `cards/crit/twice-over.webp`
 
 ```text
-SUBJECT. "Turn the Edge" — Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled.
+SUBJECT. "Twice Over" — Draw two others and take both.
 
-Draw an edge rolled over and gone dull, the steel pushed out of true and bright where it was.
+Draw one helm broken twice over in the same frame -- the crown stove flat AND the cheek-plate scorched black and torn away at the hinge -- so that the picture is plainly two things and not one. Empty, lying on the ground, no head in it. Not two helms: one helm, twice.
 
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Northwest European appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ## The trap deck
@@ -13757,7 +13757,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**374 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**372 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13812,7 +13812,6 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | — | hung at the hip, the strap cut off at the frame | `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **3** | — | armour as worn metal and strap, not as a costume | `items/leather-armor` `items/light-helm` `items/mail-shirt` |
 | **2** | — | a shape held in the air between the hands, half-finished and still forming; a weapon coming to hand, caught between carried and held | `cards/caster-starter/hand-and-word` `cards/faith/answer-the-call` |
-| **2** | — | weight in the wrong place | `cards/crit/off-the-feet` `cards/trap/off-the-lip` |
 | **2** | — | scribed and calibrated, unreadable to anybody not taught it | `items/fire-wand` `items/staff-of-healing` |
 
 ## Directions that match no piece

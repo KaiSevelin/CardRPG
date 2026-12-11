@@ -1,6 +1,6 @@
 # Art list
 
-**914 pieces**, of which **912** are drawn and **2** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**914 pieces**, of which **912** are drawn (**7** of them marked for a reshoot, ↻ below) and **2** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -404,13 +404,13 @@ Turned face up in front of four people who have been working toward this for a s
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Both** | Draw two others and take both. | `cards/crit/both.webp` |
-| ✓ | **Driven Down** | Halted (1) · Halted: their next turn does not happen. Not doubled. | `cards/crit/driven-down.webp` |
-| ✓ | **Find the Gap** | Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled. | `cards/crit/find-the-gap.webp` |
-| ✓ | **Off the Feet** | Off Balance (1) · Off Balance: their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled. | `cards/crit/off-the-feet.webp` |
-| ✓ | **Stove In** | Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled. | `cards/crit/stove-in.webp` |
-| ✓ | **Through and Through** | Double the damage, as a Critical always did. | `cards/crit/through-and-through.webp` |
-| ✓ | **Turn the Edge** | Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled. | `cards/crit/turn-the-edge.webp` |
+| ↻ | **Full Force** | Double the damage, as a Critical always did. | `cards/crit/full-force.webp` |
+| ↻ | **Stopped Cold** | Halted (1) · Halted: their next turn does not happen. Not doubled. | `cards/crit/stopped-cold.webp` |
+| ↻ | **The Armour Gives** | Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled. | `cards/crit/the-armour-gives.webp` |
+| ↻ | **The Weak Spot** | Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled. | `cards/crit/the-weak-spot.webp` |
+| ↻ | **The Weapon Gives** | Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled. | `cards/crit/the-weapon-gives.webp` |
+| ↻ | **Thrown Off** | Off Balance (1) · Off Balance: their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled. | `cards/crit/thrown-off.webp` |
+| ↻ | **Twice Over** | Draw two others and take both. | `cards/crit/twice-over.webp` |
 
 ## The trap deck
 

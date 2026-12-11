@@ -346,7 +346,7 @@ CARDRPG.conditions = {
    * holds. That is also what separates it from Grappled, which blocks the Move half outright.
    */
   /**
- * **Exposed N: armour counts N less while it lasts.**
+ * **Exposed: armour counts 0 while it lasts.** (It was *armour counts N less* once; see below.)
  *
  * The alternative to a card that ignores armour, and a better one for a reason the measurements
  * made plain. A piercing **card** is a flag on one step: it fires or it does not, it is invisible

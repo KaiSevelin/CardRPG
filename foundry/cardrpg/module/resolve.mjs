@@ -1514,7 +1514,7 @@ export async function liftCondition(actor, { target, key }) {
  * others -- all mechanisms the game already had, which is the test a new deck has to pass.
  *
  * **Attacks only.** A Critical on a check or a heal still simply doubles: `FateCardData#apply` is
- * untouched and this is a layer over the attack path. A Lore check that drew *Off the Feet* would
+ * untouched and this is a layer over the attack path. A Lore check that drew *Thrown Off* would
  * be a deck reaching somewhere it has no business.
  *
  * **No deck is no error.** A world built before this deck existed, or a GM who would rather not
@@ -1525,7 +1525,7 @@ export async function liftCondition(actor, { target, key }) {
  * to print, and the condition steps to apply **once the damage is done**.
  *
  * **The riders are returned rather than applied, which is the one ordering rule here.** They used
- * to land inside this function, before `resolveAttack` read the target's armour, so *Find the Gap*
+ * to land inside this function, before `resolveAttack` read the target's armour, so *The Weak Spot*
  * stripped the armour off the very hit that found the gap: the card both gave up its doubling and
  * collected the whole benefit immediately, on one target, once. That made the crit deck the only
  * thing in the game that applied a condition before its own damage -- the tray applies a step's
@@ -4673,7 +4673,7 @@ export async function resolveAttack(actor, {
    *
    * `fate.result` has the doubling baked in by `FateCardData#apply`, and that is right for a check
    * and a heal -- only an attack asks the deck what the critical did. So a face that is not
-   * *Through and Through* resolves at the value the attack would have had, and the card's own
+   * *Full Force* resolves at the value the attack would have had, and the card's own
    * effect is what it bought instead.
    */
   const landed = critical && !crit.doubles ? before : fate.result;
@@ -4963,8 +4963,8 @@ export async function resolveAttack(actor, {
    * **And the weapon's own rows at `crit`, beside the deck's.**  **[BUILT 2026-12-03]**
    *
    * *Reaver's Edge* has printed *on a Critical, Corrode 1* since it was written and nothing
-   * anywhere did it: `corrode` and `blunt` existed on two faces of the critical deck -- *Stove In*
-   * and *Turn the Edge* -- and on nothing else in the game. The moment that was missing is this
+   * anywhere did it: `corrode` and `blunt` existed on two faces of the critical deck -- *The Armour Gives*
+   * and *The Weapon Gives* -- and on nothing else in the game. The moment that was missing is this
    * one, and the content for it was already in the catalogue at 1300 gold.
    *
    * **The first target, which is the deck's rule rather than the trigger list's.** A `hit` row
@@ -5037,7 +5037,7 @@ async function attackCard(actor, info) {
   /*
    * **What the critical deck said, printed whether it doubled or not.**
    *
-   * A face that is not *Through and Through* changes the number the attack resolves at, so the
+   * A face that is not *Full Force* changes the number the attack resolves at, so the
    * line has to say both: what was drawn, and that the hit was not doubled. A total that silently
    * stopped being double would be the one thing a player reads and cannot account for.
    */

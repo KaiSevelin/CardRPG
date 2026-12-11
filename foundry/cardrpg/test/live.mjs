@@ -9408,7 +9408,7 @@ async function probes(page) {
       const afterCrit = mail.system.armorNow;
       /*
        * **Eaten, and possibly twice over.**  One of the twelve faces of the critical deck is
-       * *Stove In*, which corrodes a point itself -- so a critical that draws it eats one for the
+       * *The Armour Gives*, which corrodes a point itself -- so a critical that draws it eats one for the
        * deck and one for the sword, and the mail goes from 2 to 0 in a single blow. That is
        * correct and it is why this cannot be an equality: the first version of this probe asserted
        * exactly 1, passed on its own, and failed in a full run the moment the deck drew its own

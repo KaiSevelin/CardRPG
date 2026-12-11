@@ -453,7 +453,9 @@ if (!fs.existsSync(specPath)) {
     "blocks", "blocksSecondary", "blocksTurn", "blocksReactions", "halvesMove", "reducesMove",
     /* The two that ZERO a defence rather than reducing it, added with Exposed. */
     "zeroesArmour", "zeroesBlock",
-    "noDuration", "derived", "opening", "cancels", "valued", "damagePerTurn"
+    "noDuration", "derived", "opening", "cancels", "valued", "damagePerTurn",
+    /* Heckled, Graven and Steadfast's, which the table left out until the C9 sweep (2026-12-11). */
+    "drawsWithDisadvantage", "permanent", "floorsHealth"
   ]);
   const stray = [...new Set([...flagTable.matchAll(/`([A-Za-z]+)`/g)].map(m => m[1]))]
     .filter(k => !conditions.has(k) && !flags.has(k)).sort();
@@ -2640,7 +2642,7 @@ check("hidden rows that do something when they wake",
 /*
  * **The two verbs the critical deck had to itself.**  **[BUILT 2026-12-03]**
  *
- * `corrode` and `blunt` existed on two faces -- *Stove In* and *Turn the Edge* -- and on nothing
+ * `corrode` and `blunt` existed on two faces -- *The Armour Gives* and *The Weapon Gives* -- and on nothing
  * else in the game, so the only way to meet either was to be critically hit. Three items share
  * them now, and the ladder between them is the pricing: **on a critical** at 1300 gold, **twice a
  * fight and only at whoever swung** at 650, and **every landed Strike** as a relic, which is the
@@ -2651,7 +2653,7 @@ const gearVerb = v => content.ITEMS
   .map(i => `${i.name}@${(i.triggers ?? []).find(t => t.step?.verb === v).at}`);
 check("the faces that had them first",
   content.CRIT_EFFECTS.filter(f => ["corrode", "blunt"].includes(f.effect?.verb))
-    .map(f => f.name).join(", "), "Stove In, Turn the Edge");
+    .map(f => f.name).join(", "), "The Armour Gives, The Weapon Gives");
 check("items that eat armour", gearVerb("corrode").join(", "),
   "The Bog-Iron Edge@hit, Reaver's Edge@crit");
 check("items that take an edge off", gearVerb("blunt").join(", "), "Chitin Gorget@defend");
@@ -4059,8 +4061,8 @@ check("writers of a condition that stamp the round",
  *
  * This was the one exception in the game: the tray applies a step's printed condition after
  * `resolveAttack` returns and ammunition's lands at the bottom of it, while the critical deck
- * applied its own inside `drawCritEffect`, before the target's armour had been read. So *Find the
- * Gap* stripped the armour off the very hit that found the gap -- the face gave up its doubling
+ * applied its own inside `drawCritEffect`, before the target's armour had been read. So *The Weak
+ * Spot* stripped the armour off the very hit that found the gap -- the face gave up its doubling
  * and collected the whole benefit immediately, which is not the trade the deck was written as.
  *
  * Pinned by position, because that is what the rule is: the index of the application against the
@@ -4465,7 +4467,7 @@ const setupSource = fs.readFileSync(path.join(root, "module/setup.mjs"), "utf8")
  *
  * `makeCards` used to find a stack by its tag and hand it back untouched, so a world built once
  * never saw a content change again: the critical deck gained two faces and kept ten cards, and
- * *Find the Gap* kept wording the engine had stopped using. The only advice was *start a new
+ * *The Weak Spot* kept wording the engine had stopped using. The only advice was *start a new
  * world*, which is not advice -- it is a missing feature with a workaround.
  *
  * There is no per-card identity to diff against, so the only exact way to apply a change is to
@@ -4492,7 +4494,7 @@ for (const [label, input, want] of [
 ]) {
   check(`a deck where ${label}`, resyncPlan(input), want);
 }
-/* And the signature is the card DATA, not a count or a list of names: *Find the Gap* kept its name
+/* And the signature is the card DATA, not a count or a list of names: *The Weak Spot* kept its name
  * and its one copy while the sentence on it changed twice. */
 check("the record is of what the cards say, not how many",
   /function signature\(cards\) \{\s*\n\s*return JSON\.stringify\(cards\);/.test(setupSource)
@@ -14204,8 +14206,11 @@ check("western ancestries among them, which had nearly vanished",
    *
    * **93 of 279 the same day: 33.3%.** The three that followed -- the luck swap, the fourth body
    * half and the first slate that refuses a fright -- cast two, which is a third of a point on a
-   * denominator of 279 and the ratio holding for the fourth shelf in a row. */
-  castLines.filter(m => EURO.has(m[2])).length, 95);
+   * denominator of 279 and the ratio holding for the fourth shelf in a row.
+   *
+   * **97 of 292 since the critical deck's faces were renamed [2026-12-11]: 33.2%, against 32.5%.**
+   * A cast is drawn by the piece's key, so seven new keys drew seven new people; the ratio held. */
+  castLines.filter(m => EURO.has(m[2])).length, 97);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -14349,8 +14354,8 @@ check("and effects with none", (() => {
  * `spells/mind/the-mended-seam` has no hand-written direction, so its generated description went
  * out as the prompt, hole and all -- that is the one that was paid for. `exposed` is reached by
  * exactly one art piece, `cards/npc/prise-it-open`, and that piece HAS a direction, so its
- * description was built, counted, and then thrown away in favour of the written one. (*Find the
- * Gap* also carries the condition, and is a critical-deck face: criticals take no art, so it
+ * description was built, counted, and then thrown away in favour of the written one. (*The Weak
+ * Spot* also carries the condition, and is a critical-deck face: criticals take no art, so it
  * never reached the generator at all.)
  *
  * Which is the counter being right. A hole in the vocabulary is worth reporting even where
@@ -15039,11 +15044,11 @@ const appliersOf = key => {
   return [...new Set(out)].sort();
 };
 check("everything in the game that applies Exposed", appliersOf("exposed").join(" | "),
-  "CRIT_EFFECTS: Find the Gap | INTENTS: Prise It Open | TRAP_FACES: A Strap Gone");
+  "CRIT_EFFECTS: The Weak Spot | INTENTS: Prise It Open | TRAP_FACES: A Strap Gone");
 /* And the deck face is the half a player can ever be the source of, which is the point of it. */
 check("and the player's only route to it", content.CRIT_EFFECTS
   .filter(f => f.effect?.condition === "exposed").map(f => f.name).sort().join(", "),
-  "Find the Gap");
+  "The Weak Spot");
 
 /*
  * --- gear is spent, not deleted ----------------------------------------------------------------
@@ -15126,7 +15131,7 @@ check("and the copies that still double",
   content.CRIT_EFFECTS.filter(f => f.doubles).reduce((n, f) => n + (f.copies ?? 0), 0), 4);
 check("and the two that leave a permanent mark",
   content.CRIT_EFFECTS.filter(f => f.effect?.verb).map(f => `${f.name} (${f.effect.verb})`)
-    .join(", "), "Stove In (corrode), Turn the Edge (blunt)");
+    .join(", "), "The Armour Gives (corrode), The Weapon Gives (blunt)");
 
 /*
  * **And which weapon a Blunt takes: the best, and a tie to the first.**
@@ -23203,7 +23208,7 @@ check("and cards cut from them", trapFaces.reduce((n, d) => n + (d.copies ?? 1),
 /*
  * **Four of the twelve do nothing but the damage**, which is the old rule kept as a face rather
  * than deleted: a third of sprung traps read exactly as they did before this deck existed. It is
- * the same shape *Through and Through* has in the critical deck, and the same argument -- the
+ * the same shape *Full Force* has in the critical deck, and the same argument -- the
  * common answer is a good answer and a poor ONLY answer.
  */
 check("the face that is the old rule",
@@ -23267,7 +23272,7 @@ check("trap faces that ask for a second save",
 
 /*
  * **One face per sprung trap, and the loop the critical deck has is deliberately absent.**
- * `drawCritEffect` runs a `draws` loop for *Both*; this does not, because a trap is one event.
+ * `drawCritEffect` runs a `draws` loop for *Twice Over*; this does not, because a trap is one event.
  */
 check("the trap draw turns one face over",
   /const \[face\] = await moveRandom\(deck, discard, 1\);/.test(resolveSource) ? "yes" : "no", "yes");

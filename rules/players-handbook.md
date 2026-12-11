@@ -576,8 +576,8 @@ why the cards you want for your own turn go sideways first.
 **3. The Warrior** refills to five: *Strike, Advance, Lunge, Quick Hands, Second Wind*.
 
 - **Primary: Strike** at the Goblin, on 1 Health. Base **3** plus **1** for Strong is **4**, and
-  the fate card is a **Critical**. So he draws from the critical deck and turns up **Through and
-  Through**: double the damage, **8**. The goblin is down. The fate deck shuffles, because a
+  the fate card is a **Critical**. So he draws from the critical deck and turns up **Full
+  Force**: double the damage, **8**. The goblin is down. The fate deck shuffles, because a
   Critical always does.
 - **Secondary: Second Wind**, for its **Use**, the Healing Potion. Use **4**, fate **+0**,
   **4 Health back**, and the potion is spent doing it. Warrior at **7**.
@@ -767,13 +767,13 @@ table, read out face up.
 
 | Face | Copies | What it does |
 |---|---|---|
-| **Through and Through** | 4 | Double the damage. |
-| **Find the Gap** | 2 | **Exposed**, their armour counts 0 until the end of your next turn. Not this hit, and not doubled. |
-| **Off the Feet** | 2 | **Off-Balance**, their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled. |
-| **Driven Down** | 1 | **Halted**, their next turn does not happen. Not doubled. |
-| **Stove In** | 1 | Their armour is one point worse until it is repaired. Permanent. Not doubled. |
-| **Turn the Edge** | 1 | Their weapon strikes for one less until it is repaired. Permanent. Not doubled. |
-| **Both** | 1 | Draw two others and take both. |
+| **Full Force** | 4 | Double the damage. |
+| **The Weak Spot** | 2 | **Exposed**, their armour counts 0 until the end of your next turn. Not this hit, and not doubled. |
+| **Thrown Off** | 2 | **Off-Balance**, their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled. |
+| **Stopped Cold** | 1 | **Halted**, their next turn does not happen. Not doubled. |
+| **The Armour Gives** | 1 | Their armour is one point worse until it is repaired. Permanent. Not doubled. |
+| **The Weapon Gives** | 1 | Their weapon strikes for one less until it is repaired. Permanent. Not doubled. |
+| **Twice Over** | 1 | Draw two others and take both. |
 
 A Critical on an attack gets at least **1 damage** through armour and Block together: the floor is
 on what is left after both have come off.

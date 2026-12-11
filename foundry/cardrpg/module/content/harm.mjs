@@ -321,19 +321,19 @@ export const HARM_FACES = [
  *
  * So a Critical now draws, and doubling is one face of seven. The other six are mechanisms this
  * game already has, which is the test a new deck has to pass -- a deck that needed new rules
- * would be a fourth name for something. *Stove In* and *Turn the Edge* are the newest pair and
+ * would be a fourth name for something. *The Armour Gives* and *The Weapon Gives* are the newest pair and
  * they pass it too: Corrode was built for acid and had no other applier, and Blunt is Corrode one
  * printed number over:
  *
  * | Face | Is | Copies |
  * |---|---|---|
- * | *Through and Through* | the old behaviour, doubled | **4** |
- * | *Find the Gap* | **Exposed** -- armour counts 0, from after this hit | 2 |
- * | *Off the Feet* | **Off-Balance** -- Block counts 0, from after this hit | 2 |
- * | *Driven Down* | **Halted** -- the next turn does not happen | 1 |
- * | *Stove In* | **Corrode 1** -- their armour is a point worse, for good | 1 |
- * | *Turn the Edge* | **Blunt 1** -- their weapon strikes for a point less, for good | 1 |
- * | *Both* | draw two others and take both | 1 |
+ * | *Full Force* | the old behaviour, doubled | **4** |
+ * | *The Weak Spot* | **Exposed** -- armour counts 0, from after this hit | 2 |
+ * | *Thrown Off* | **Off-Balance** -- Block counts 0, from after this hit | 2 |
+ * | *Stopped Cold* | **Halted** -- the next turn does not happen | 1 |
+ * | *The Armour Gives* | **Corrode 1** -- their armour is a point worse, for good | 1 |
+ * | *The Weapon Gives* | **Blunt 1** -- their weapon strikes for a point less, for good | 1 |
+ * | *Twice Over* | draw two others and take both | 1 |
  *
  * **Four of twelve still double**, which is the number that matters: a Critical remains the card
  * you want, and eight times in twelve it buys something a doubled number could not. Exposed and Off
@@ -354,7 +354,7 @@ export const HARM_FACES = [
  * [MEASURED 2026-11-09, 2500 fights a cell.]
  *
  * **Attacks only.** A Critical on a check or a heal still simply doubles: `apply` is untouched,
- * and this deck is about what a critical hit does to a body. A Lore check that drew *Off the Feet*
+ * and this deck is about what a critical hit does to a body. A Lore check that drew *Thrown Off*
  * would be a deck reaching somewhere it has no business.
  *
  * **Both draws two OTHERS**, so it cannot find itself. One sentence rather than a recursion rule,
@@ -362,23 +362,23 @@ export const HARM_FACES = [
  */
 export const CRIT_EFFECTS = [
   {
-    name: "Through and Through", copies: 4, doubles: true,
+    name: "Full Force", copies: 4, doubles: true,
     text: "Double the damage, as a Critical always did."
   },
   {
-    name: "Find the Gap", copies: 2,
+    name: "The Weak Spot", copies: 2,
     effect: { condition: "exposed", duration: 1 },
     text: "Exposed: their armour counts 0 until the end of your next turn. "
       + "Not this hit, and not doubled."
   },
   {
-    name: "Off the Feet", copies: 2,
+    name: "Thrown Off", copies: 2,
     effect: { condition: "offBalance", duration: 1 },
     text: "Off Balance: their Block counts 0 until the end of your next turn, and it is an "
       + "opening. Not this hit, and not doubled."
   },
   {
-    name: "Driven Down", copies: 1,
+    name: "Stopped Cold", copies: 1,
     effect: { condition: "halted", duration: 1 },
     text: "Halted: their next turn does not happen. Not doubled."
   },
@@ -387,23 +387,23 @@ export const CRIT_EFFECTS = [
    * being re-cut: every other face here is spent by the end of the round after it, and a critical
    * hit that leaves a mark on the gear is a different kind of memorable.
    *
-   * They are one copy each, like *Driven Down*, because permanence is worth more than it measures.
+   * They are one copy each, like *Stopped Cold*, because permanence is worth more than it measures.
    * Nothing here can take a number below 0 and nothing here destroys an item: a breastplate at
    * armour 0 is still a breastplate and still repairable, which is what keeps these from being a
    * way to delete 300 gold of plate with a lucky card (core-rules 8).
    */
   {
-    name: "Stove In", copies: 1,
+    name: "The Armour Gives", copies: 1,
     effect: { verb: "corrode", param: 1 },
     text: "Their armour is 1 worse until it is repaired. Permanent, and not doubled."
   },
   {
-    name: "Turn the Edge", copies: 1,
+    name: "The Weapon Gives", copies: 1,
     effect: { verb: "blunt", param: 1 },
     text: "Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled."
   },
   {
-    name: "Both", copies: 1, draws: 2,
+    name: "Twice Over", copies: 1, draws: 2,
     text: "Draw two others and take both."
   }
 ];

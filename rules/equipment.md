@@ -1069,8 +1069,8 @@ with, and that is the point of waking it at all.
 
 #### 9.13 The two the critical deck had to itself
 
-**⚗ Corrode and ⛏ Blunt existed on two faces and nowhere else in the game.** *Stove In* eats a point
-of armour, *Turn the Edge* takes a point off a weapon, and for as long as both have existed the only
+**⚗ Corrode and ⛏ Blunt existed on two faces and nowhere else in the game.** *The Armour Gives* eats a point
+of armour, *The Weapon Gives* takes a point off a weapon, and for as long as both have existed the only
 way to meet either was to be critically hit. Three items share them now, and the ladder between them
 is the whole of the pricing:
 

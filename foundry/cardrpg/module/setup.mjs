@@ -33,7 +33,7 @@ const FLAG = "cardrpgContent";
  *
  * Without it, `makeCards` found a stack by its tag and handed it back untouched, so **a world
  * built once never saw a content change again**: the critical deck gained two faces and kept ten
- * cards, and *Find the Gap* kept wording the engine had stopped using. The only advice was *start
+ * cards, and *The Weak Spot* kept wording the engine had stopped using. The only advice was *start
  * a new world*, which is not advice, it is a missing feature.
  */
 const BUILT = "cardrpgBuilt";
@@ -55,7 +55,7 @@ function stamp(tag, cards = null) {
  * **What a stack should hold, as one string.**
  *
  * The card data itself rather than a count or a list of names, because the changes that need
- * noticing are not all changes of number: *Find the Gap* kept its name and its one copy while the
+ * noticing are not all changes of number: *The Weak Spot* kept its name and its one copy while the
  * sentence on it changed twice. Content order is deterministic (`expand` walks the list), so this
  * is stable between runs and differs the moment any card does.
  */

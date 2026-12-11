@@ -389,8 +389,8 @@ def foe_damage(gd, fallback):
     """**What a creature hits for right now**, which is not always what its profile prints.
 
     The profile's own `dmg` if it has one and the scenario's goblin damage if it does not -- a
-    spear and a bow are *the* goblin and carry no number of their own -- less whatever Turn the
-    Edge has taken off it. `fallback` is `cfg.goblin_dmg` and is passed rather than reached for,
+    spear and a bow are *the* goblin and carry no number of their own -- less whatever The Weapon
+    Gives has taken off it. `fallback` is `cfg.goblin_dmg` and is passed rather than reached for,
     because this is read from the planner as well as from the creature's turn.
 
     It exists because `daze_worth` read `cfg.goblin_dmg` for every creature on the board, so an
@@ -951,7 +951,7 @@ class Sim:
                     # hero as a DEFENDER and none of its cost to the hero as an attacker.
                     #
                     # The doubling half is modelled and the rider half is not: a goblin has no
-                    # armour to Stove In, no Block to take, and nothing here reads a condition on a
+                    # armour to The Armour Gives, no Block to take, and nothing here reads a condition on a
                     # goblin. So these figures understate what the hero GETS from the deck and are
                     # honest about what it COSTS them, which is the safe direction for a number
                     # used to decide a weighting.
@@ -962,9 +962,9 @@ class Sim:
                         if rider == 'blunt':
                             target[2]['blunted'] = target[2].get('blunted', 0) + 1
                         # **The other two faces that beat armour, which landed on nothing until
-                        # 2026-11-28.** *Find the Gap* is 2 cards in 12 and *Stove In* is 1, and
+                        # 2026-11-28.** *The Weak Spot* is 2 cards in 12 and *The Armour Gives* is 1, and
                         # the comment above has said since 2026-11-09 that a goblin has *no armour
-                        # to Stove In, no Block to take, and nothing here reads a condition on a
+                        # to The Armour Gives, no Block to take, and nothing here reads a condition on a
                         # goblin*. Two of those three have stopped being true: a goblin carries
                         # armour in three of the six profiles, and carries conditions now. Exposed
                         # goes on after the blow it arrived with, on the hero's clock, like every
@@ -1732,7 +1732,7 @@ class Game:
             self.s['fate_' + card.lower()] += 1
 
     def armour_now(self):
-        """What the coat is worth this instant, after the feature and after Stove In.
+        """What the coat is worth this instant, after the feature and after The Armour Gives.
 
         One place, because there are two readers: a hit arriving, and a Blast of the hero's own
         that catches them. A number computed twice is a number that disagrees with itself.
@@ -1741,7 +1741,7 @@ class Game:
         # *Nothing Gets Through*: while Overloaded, armour counts double. Overloaded is not free --
         # the hero is Slowed and two cards are Spent for the fight -- so this reads both prices.
         armor = cfg.armor * 2 if (cfg.armor_doubles_overloaded and self.overloaded) else cfg.armor
-        return max(0, armor - self.armor_lost)   # Stove In, and it does not come back
+        return max(0, armor - self.armor_lost)   # The Armour Gives, and it does not come back
 
     # --- card valuation
     def board(self):
@@ -2354,7 +2354,7 @@ class Game:
         # trade now rather than a discount, and it is only worth drawing because `duration: 1`
         # reaches the attacker's own next turn.
         #
-        # *Driven Down* -- Halted, the next turn does not happen -- is drawn and its damage half
+        # *Stopped Cold* -- Halted, the next turn does not happen -- is drawn and its damage half
         # resolved, but the lost turn is NOT modelled: nothing in this file skips a turn from a
         # condition. So these figures still understate the deck by one card in ten, and
         # understating is the right direction for a number used to decide whether to ship it.
@@ -2463,10 +2463,10 @@ class Game:
             if key in ('corrode', 'blunt'):
                 self.s['gear_' + key] += 1
             if key == 'corrode':
-                # Stove In: a point off the armour, for the rest of the fight.
+                # The Armour Gives: a point off the armour, for the rest of the fight.
                 self.armor_lost = min(cfg.armor, self.armor_lost + 1)
             elif key == 'blunt':
-                # Turn the Edge: a point off what the hero strikes for, for the rest of the fight.
+                # The Weapon Gives: a point off what the hero strikes for, for the rest of the fight.
                 self.blunt_lost = min(WEAPONS[self.w['weapon']]['strike'],
                                       self.blunt_lost + 1)
             else:
@@ -2591,7 +2591,7 @@ class Game:
             elif kind in ('strike', 'rock'):
                 dist = cheb(g['pos'], wp())
                 others = {o['pos'] for o in self.alive() if o is not g}
-                # Turn the Edge is subtracted in both branches, by `foe_damage` for a Strike and
+                # The Weapon Gives is subtracted in both branches, by `foe_damage` for a Strike and
                 # by hand for a rock -- a blunted goblin throws the same rock, and the rock's 1 is
                 # the card's number rather than the creature's, so it does not come through the
                 # profile. This used to be one shared line below; it moved up here when

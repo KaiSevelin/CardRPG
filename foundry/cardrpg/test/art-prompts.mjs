@@ -156,7 +156,7 @@ const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|nodes\/ti
  * *Lockpicks* and *The Red Hour* were refused twelve times each with the model following the
  * sentence that was overridden rather than the one overriding it.
  *
- * `cards/crit/find-the-gap` is here because it was refused as `sexual` at the output stage, and
+ * `cards/crit/the-weak-spot` is here because it was refused as `sexual` at the output stage, and
  * the three clauses are the refusal: *their armour counts 0*, a motif about a plate swung away
  * with *the gap under it open*, and a cast line opening *if any bare skin shows*. The direction
  * was rewritten to a mail shirt on the ground with nobody in it; leaving the cast line under it
@@ -165,7 +165,7 @@ const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|nodes\/ti
  * A key belongs here only while its direction genuinely forbids a person -- the suite counts the
  * cast lines, so dropping one shows up as a number rather than as nothing.
  */
-const NO_PERSON = new Set(["cards/crit/find-the-gap",
+const NO_PERSON = new Set(["cards/crit/the-weak-spot",
   /* Refused with a cast line that opens *if any bare skin shows*, under a direction that
    * now says there is nobody in the frame at all. Vulpet is NOT here: it keeps its figure,
    * and keeping the casting is the whole reason that shelf has one. */
@@ -1191,14 +1191,33 @@ export const DIRECTION = {
    * pictures. Naming wood, iron and mud is the fix, and it is also the shelf's own rule: draw the
    * damage, and the damage here is to the tempo rather than to a body.
    */
-  "cards/crit/driven-down":
+  "cards/crit/stopped-cold":
     "a round shield driven edge-first into the earth and pinned flat there, the rim bitten in "
     + "deep and the dirt heaped up against it, as though something very heavy came down on it. "
     + "Wood, iron and mud, and nothing else -- no figure, and no weapon above it",
-  "cards/crit/find-the-gap":
+  /*
+   * **The critical deck is every Critical's now, a spell's as well as a sword's** (rules review A4,
+   * 2026-12-11). The seven faces were renamed so the words fit a bolt as well as a blade, and these
+   * directions keep the CAUSE out of frame: each draws a damage that steel, fire or a word could
+   * equally have done, which is the only way one card can answer all three.
+   */
+  "cards/crit/the-weak-spot":
     "a riveted mail shirt laid out on bare ground with its rings sprung apart in a hand-sized "
-    + "hole, the cut links curled back and the quilted padding beneath showing through the gap. "
+    + "hole, the links curled back -- some cut, some blackened, as though a point or a spark could "
+    + "equally have found it -- and the quilted padding beneath showing through the gap. "
     + "The garment ALONE and empty -- no body in it or near it, no blade, no wound, no skin",
+  "cards/crit/thrown-off":
+    "two long skid-marks gouged through wet earth and ending at a single boot lying on its side, "
+    + "the ground around it churned as if the footing went all at once. Empty: no figure, no "
+    + "weapon, no flash of anything. The subject is the footing that was lost",
+  "cards/crit/the-armour-gives":
+    "a steel pauldron lying on a smith's bench with its rim buckled inward and a crack running "
+    + "back from the edge, the metal round the crack gone dull and blistered as though it had been "
+    + "struck and scorched at once. Waiting to be mended; no figure, and nothing that did it",
+  "cards/crit/the-weapon-gives":
+    "a weapon laid across a whetstone with a bite taken out of its edge, the steel round the notch "
+    + "gone blue and rimed with frost at the same time, as if no smith could say what did it. "
+    + "One weapon, no hand on it, nobody in frame",
   /*
    * **Four of the graph's pieces were refused, and all four for the same reason.**
    * [REFUSED 2026-11-13]
@@ -1229,13 +1248,15 @@ export const DIRECTION = {
     "a priest in a plain travelling cassock crouched on a doorstep in the rain, setting down a "
     + "covered bowl and a folded blanket. The door is shut and the street behind them is empty. "
     + "They are leaving, not asking. Nothing sharp, and nobody else in the picture",
-  "cards/crit/through-and-through":
-    "the far side of the hit: a blade's point standing clean out through the back of a "
-    + "breastplate, the steel peeled outward in a star around it. Drawn from BEHIND the plate, "
-    + "and nothing of whoever was wearing it. No swing, no arm, no blood",
-  "cards/crit/both":
+  "cards/crit/full-force":
+    "the far side of the hit: a breastplate standing on its own with a hole punched clean through "
+    + "it, the steel peeled outward in a star round the hole and scorched at the rim, so it could "
+    + "as easily have been fire as a point. Drawn from BEHIND the plate, and nothing of whoever "
+    + "was wearing it. No weapon, no arm, no blood",
+  "cards/crit/twice-over":
     "one helm broken twice over in the same frame -- the crown stove flat AND the cheek-plate "
-    + "torn away at the hinge -- so that the picture is plainly two things and not one. Empty, "
+    + "scorched black and torn away at the hinge -- so that the picture is plainly two things and "
+    + "not one. Empty, "
     + "lying on the ground, no head in it. Not two helms: one helm, twice",
   "cards/twist/noise":
     "a lantern turned toward the viewer from a dark doorway, the shutter half open, somebody "
@@ -2638,7 +2659,7 @@ export const FRAME = {
   "nodes/origin": "Shown in the level-up pane beside the description, while a player is still deciding who they are. **Draw the PLACE and nobody in it** -- every character who takes this origin shares the picture, so a figure in the frame is somebody else's character. Somewhere a person could be standing, with nobody standing in it.",
   "nodes/background": "Shown in the level-up pane beside the description. **Draw the WORK, not the worker**: the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face -- this picture belongs to everybody who was ever a Soldier. The trained tool it issues is a good place to start and a dull place to stop.",
   "nodes/title": "Shown in the level-up pane while a player decides whether to spend a level on becoming this. **This is the one shelf here whose subject is a person, so draw the figure** -- and draw them doing the thing the title is about, not posing as it. The axis and resource in the subject line are what separate two titles whose prose reads alike; let the pictures differ the way those sentences do.",
-  "cards/crit": "Turned face up the instant a Critical lands and read out to the table, so it is the one card here with no back and the one with an audience. **Draw what the hit DID, never the hit**: the gap in the armour, not the thrust that found it. The blow is on a hundred other cards in this book and the aftermath is on none of them.",
+  "cards/crit": "Turned face up the instant a Critical lands and read out to the table, so it is the one card here with no back and the one with an audience. **Draw what the hit DID, never the hit, and never what made it**: the same card turns up for a sword, an arrow and a spell, so the gap in the armour is drawn and the thing that found it is not. The blow is on a hundred other cards in this book and the aftermath is on none of them.",
   "cards/fate": "Read in a row at tiny size with an enormous number printed over it, so **this is a ground and not a scene**: no object, no figure, no place, nothing the eye has to resolve. Brush, wash and bare paper. How much ink it carries is the whole of what it says \u2014 Zero is nearly empty and Critical is the heaviest mark in the deck.",
   "cards/shade": "A Way of Shade card: low light, cover, and the moment before being noticed.",
   "cards/strength": "A Way of Strength card: mass, leverage, and weight already moving.",

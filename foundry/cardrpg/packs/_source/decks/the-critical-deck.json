@@ -10,21 +10,21 @@
   "type": "deck",
   "cards": [
     {
-      "_id": "PiaoHJMFgy63MAO4",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.PiaoHJMFgy63MAO4",
+      "_id": "pjO1pdfuVTNgVige",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.pjO1pdfuVTNgVige",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 100,
-      "name": "Through and Through",
+      "name": "Full Force",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Through and Through",
-          "img": "systems/cardrpg/art/cards/crit/through-and-through.webp"
+          "name": "Full Force",
+          "img": "systems/cardrpg/art/cards/crit/full-force.webp"
         }
       ],
       "system": {
@@ -34,21 +34,21 @@
       }
     },
     {
-      "_id": "df4XjWIAT57q9rzj",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.df4XjWIAT57q9rzj",
+      "_id": "UYOsXNpjLPmT9y6e",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.UYOsXNpjLPmT9y6e",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 200,
-      "name": "Through and Through",
+      "name": "Full Force",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Through and Through",
-          "img": "systems/cardrpg/art/cards/crit/through-and-through.webp"
+          "name": "Full Force",
+          "img": "systems/cardrpg/art/cards/crit/full-force.webp"
         }
       ],
       "system": {
@@ -58,21 +58,21 @@
       }
     },
     {
-      "_id": "ozXmrtA05vAFNmga",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.ozXmrtA05vAFNmga",
+      "_id": "P2hDUfyvRUulGTnp",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.P2hDUfyvRUulGTnp",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 300,
-      "name": "Through and Through",
+      "name": "Full Force",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Through and Through",
-          "img": "systems/cardrpg/art/cards/crit/through-and-through.webp"
+          "name": "Full Force",
+          "img": "systems/cardrpg/art/cards/crit/full-force.webp"
         }
       ],
       "system": {
@@ -82,21 +82,21 @@
       }
     },
     {
-      "_id": "4QltWq5s37DJAhMm",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.4QltWq5s37DJAhMm",
+      "_id": "2P2X5MJnc1SemQjf",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.2P2X5MJnc1SemQjf",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 400,
-      "name": "Through and Through",
+      "name": "Full Force",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Through and Through",
-          "img": "systems/cardrpg/art/cards/crit/through-and-through.webp"
+          "name": "Full Force",
+          "img": "systems/cardrpg/art/cards/crit/full-force.webp"
         }
       ],
       "system": {
@@ -106,21 +106,21 @@
       }
     },
     {
-      "_id": "nyKsWTt5TfUO3LPQ",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.nyKsWTt5TfUO3LPQ",
+      "_id": "zo1ZVGUbwM2KgLxg",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.zo1ZVGUbwM2KgLxg",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 500,
-      "name": "Find the Gap",
+      "name": "The Weak Spot",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Find the Gap",
-          "img": "systems/cardrpg/art/cards/crit/find-the-gap.webp"
+          "name": "The Weak Spot",
+          "img": "systems/cardrpg/art/cards/crit/the-weak-spot.webp"
         }
       ],
       "system": {
@@ -134,21 +134,21 @@
       }
     },
     {
-      "_id": "Wm0mmFcHnDoFp3IR",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.Wm0mmFcHnDoFp3IR",
+      "_id": "aYxdCz2jWcKERgiJ",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.aYxdCz2jWcKERgiJ",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 600,
-      "name": "Find the Gap",
+      "name": "The Weak Spot",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Find the Gap",
-          "img": "systems/cardrpg/art/cards/crit/find-the-gap.webp"
+          "name": "The Weak Spot",
+          "img": "systems/cardrpg/art/cards/crit/the-weak-spot.webp"
         }
       ],
       "system": {
@@ -162,21 +162,21 @@
       }
     },
     {
-      "_id": "bHsvx3uzEvL9Vf0a",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.bHsvx3uzEvL9Vf0a",
+      "_id": "hkTL1g24GEWqHQGB",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.hkTL1g24GEWqHQGB",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 700,
-      "name": "Off the Feet",
+      "name": "Thrown Off",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Off the Feet",
-          "img": "systems/cardrpg/art/cards/crit/off-the-feet.webp"
+          "name": "Thrown Off",
+          "img": "systems/cardrpg/art/cards/crit/thrown-off.webp"
         }
       ],
       "system": {
@@ -190,21 +190,21 @@
       }
     },
     {
-      "_id": "FvNVZppIihJVF3xF",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.FvNVZppIihJVF3xF",
+      "_id": "islZu0JbfAEw4AQC",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.islZu0JbfAEw4AQC",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 800,
-      "name": "Off the Feet",
+      "name": "Thrown Off",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Off the Feet",
-          "img": "systems/cardrpg/art/cards/crit/off-the-feet.webp"
+          "name": "Thrown Off",
+          "img": "systems/cardrpg/art/cards/crit/thrown-off.webp"
         }
       ],
       "system": {
@@ -218,21 +218,21 @@
       }
     },
     {
-      "_id": "TQBj3V4LV8MBj7I0",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.TQBj3V4LV8MBj7I0",
+      "_id": "MQvWQWeXwaqV4M2B",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.MQvWQWeXwaqV4M2B",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 900,
-      "name": "Driven Down",
+      "name": "Stopped Cold",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Driven Down",
-          "img": "systems/cardrpg/art/cards/crit/driven-down.webp"
+          "name": "Stopped Cold",
+          "img": "systems/cardrpg/art/cards/crit/stopped-cold.webp"
         }
       ],
       "system": {
@@ -246,21 +246,21 @@
       }
     },
     {
-      "_id": "GcTSYOpB1QFslmpw",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.GcTSYOpB1QFslmpw",
+      "_id": "M64SDCxp0VGnseqX",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.M64SDCxp0VGnseqX",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1000,
-      "name": "Stove In",
+      "name": "The Armour Gives",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Stove In",
-          "img": "systems/cardrpg/art/cards/crit/stove-in.webp"
+          "name": "The Armour Gives",
+          "img": "systems/cardrpg/art/cards/crit/the-armour-gives.webp"
         }
       ],
       "system": {
@@ -274,21 +274,21 @@
       }
     },
     {
-      "_id": "4DhkHMJJERFgEh8C",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.4DhkHMJJERFgEh8C",
+      "_id": "rst6D7wl9uCaf71A",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.rst6D7wl9uCaf71A",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1100,
-      "name": "Turn the Edge",
+      "name": "The Weapon Gives",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Turn the Edge",
-          "img": "systems/cardrpg/art/cards/crit/turn-the-edge.webp"
+          "name": "The Weapon Gives",
+          "img": "systems/cardrpg/art/cards/crit/the-weapon-gives.webp"
         }
       ],
       "system": {
@@ -302,21 +302,21 @@
       }
     },
     {
-      "_id": "pmUqokDwgilTB9Fw",
-      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.pmUqokDwgilTB9Fw",
+      "_id": "52LHO8Y2LasP4UhM",
+      "_key": "!cards.cards!r0pa2MHw4SZlvFVo.52LHO8Y2LasP4UhM",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1200,
-      "name": "Both",
+      "name": "Twice Over",
       "type": "crit",
       "face": 0,
       "faces": [
         {
-          "name": "Both",
-          "img": "systems/cardrpg/art/cards/crit/both.webp"
+          "name": "Twice Over",
+          "img": "systems/cardrpg/art/cards/crit/twice-over.webp"
         }
       ],
       "system": {

@@ -944,12 +944,12 @@
  "moveIcon": "boot-prints",
  "criticals": [
   {
-   "name": "Through and Through",
+   "name": "Full Force",
    "copies": 4,
    "doubles": true
   },
   {
-   "name": "Find the Gap",
+   "name": "The Weak Spot",
    "copies": 2,
    "effect": {
     "condition": "exposed",
@@ -957,7 +957,7 @@
    }
   },
   {
-   "name": "Off the Feet",
+   "name": "Thrown Off",
    "copies": 2,
    "effect": {
     "condition": "offBalance",
@@ -965,7 +965,7 @@
    }
   },
   {
-   "name": "Driven Down",
+   "name": "Stopped Cold",
    "copies": 1,
    "effect": {
     "condition": "halted",
@@ -973,7 +973,7 @@
    }
   },
   {
-   "name": "Stove In",
+   "name": "The Armour Gives",
    "copies": 1,
    "effect": {
     "verb": "corrode",
@@ -981,7 +981,7 @@
    }
   },
   {
-   "name": "Turn the Edge",
+   "name": "The Weapon Gives",
    "copies": 1,
    "effect": {
     "verb": "blunt",
@@ -989,7 +989,7 @@
    }
   },
   {
-   "name": "Both",
+   "name": "Twice Over",
    "copies": 1,
    "draws": 2
   }

@@ -1425,13 +1425,13 @@ Twelve cards, seven faces:
 
 | Face | Copies | What it does |
 |---|---|---|
-| **Through and Through** | 4 | Double the damage, as a Critical always did. |
-| **Find the Gap** | 2 | **Exposed** &mdash; their armour counts **0** until the end of your next turn. Not doubled, and not this hit. |
-| **Off the Feet** | 2 | **Off-Balance** &mdash; their Block counts **0** until the end of your next turn, and it is an opening. Not doubled, and not this hit. |
-| **Driven Down** | 1 | **Halted** &mdash; their next turn does not happen. Not doubled. |
-| **Stove In** | 1 | **Corrode 1** &mdash; their armour is a point worse until it is repaired. Permanent. Not doubled. |
-| **Turn the Edge** | 1 | **Blunt 1** &mdash; their weapon strikes for a point less until it is repaired. Permanent. Not doubled. |
-| **Both** | 1 | Draw two **others** and take both. |
+| **Full Force** | 4 | Double the damage, as a Critical always did. |
+| **The Weak Spot** | 2 | **Exposed** &mdash; their armour counts **0** until the end of your next turn. Not doubled, and not this hit. |
+| **Thrown Off** | 2 | **Off-Balance** &mdash; their Block counts **0** until the end of your next turn, and it is an opening. Not doubled, and not this hit. |
+| **Stopped Cold** | 1 | **Halted** &mdash; their next turn does not happen. Not doubled. |
+| **The Armour Gives** | 1 | **Corrode 1** &mdash; their armour is a point worse until it is repaired. Permanent. Not doubled. |
+| **The Weapon Gives** | 1 | **Blunt 1** &mdash; their weapon strikes for a point less until it is repaired. Permanent. Not doubled. |
+| **Twice Over** | 1 | Draw two **others** and take both. |
 
 > **The last two are the only faces that do not wear off**, which is why the deck grew by two rather
 > than being re-cut, and why they are one copy each. Everything else here is spent by the end of the
@@ -1445,10 +1445,10 @@ Twelve cards, seven faces:
 >
 > | | 3 spears | 5 spears | 2 spear 2 bow |
 > |---|---|---|---|
-> | *Stove In*, armour 1 | 0.025 | 0.062 | 0.066 |
-> | *Stove In*, armour 4 | 0.023 | 0.081 | 0.073 |
-> | *Turn the Edge*, armour 1 | 0.028 | 0.061 | 0.063 |
-> | *Turn the Edge*, armour 4 | 0.022 | 0.067 | 0.076 |
+> | *The Armour Gives*, armour 1 | 0.025 | 0.062 | 0.066 |
+> | *The Armour Gives*, armour 4 | 0.023 | 0.081 | 0.073 |
+> | *The Weapon Gives*, armour 1 | 0.028 | 0.061 | 0.063 |
+> | *The Weapon Gives*, armour 4 | 0.022 | 0.067 | 0.076 |
 >
 > So a hero in the hardest published encounter loses a point of armour to this about **once in
 > twelve fights**, and a point off their weapon about as often. That is an **event**, not an
@@ -1461,7 +1461,7 @@ armour and Block are read, because that is what the face changes about *this* bl
 is applied once the damage is done, so **the hit that found the gap still meets the armour the
 target is wearing** &mdash; the gap is what the *next* attack walks through.
 
-> **[CHANGED 2026-11-09] It used to land before the armour read**, which made *Find the Gap* take
+> **[CHANGED 2026-11-09] It used to land before the armour read**, which made *The Weak Spot* take
 > the armour off the very hit that found it: the face gave up its doubling and collected the whole
 > benefit immediately, on one target, once. That made this deck **the only thing in the game that
 > applied a condition before its own damage** &mdash; the tray applies a step's printed condition
@@ -1482,7 +1482,7 @@ it is never face down in front of anybody &mdash; the same reason a hand, a disc
 have none. A back for it would be a picture nobody would ever see.
 
 **Attacks only.** A Critical on a check or a heal simply doubles, as before. This deck is about what
-a critical *hit* did to a body; a Lore check that drew *Off the Feet* would be a deck reaching
+a critical *hit* did to a body; a Lore check that drew *Thrown Off* would be a deck reaching
 somewhere it has no business.
 
 **Both sides draw from it.** One deck for the table, not two tunings of one rule &mdash; and that is
@@ -1541,14 +1541,14 @@ what the measurement below is about.
 > > archer cell from +1.9 to +0.4.
 > >
 > > What was still not modelled was the **rider** on the hero's own draw: a goblin had no armour
-> > to Stove In, no Block to take and nothing in the simulator read a condition on a goblin. So
+> > to The Armour Gives, no Block to take and nothing in the simulator read a condition on a goblin. So
 > > these figures understate what the deck **gives** the hero and are honest about what it
 > > **costs** them, which is the safe direction for a number used to settle a weighting.
 > >
 > > **[CLOSED 2026-11-28] Two of those three have stopped being true.** A creature carries
 > > armour in three of the simulator's six profiles and carries conditions now, so the hero's
-> > *Find the Gap* lands an Exposed and *Stove In* corrodes — 3 of the 12 faces, where before
-> > only *Turn the Edge* did anything. The Block half stays unmodelled because it is not a gap:
+> > *The Weak Spot* lands an Exposed and *The Armour Gives* corrodes — 3 of the 12 faces, where before
+> > only *The Weapon Gives* did anything. The Block half stays unmodelled because it is not a gap:
 > > a goblin has no Block to take. The figures above are **unchanged**, because the rows that
 > > carry them are measured against goblins in rags and an Exposed on armour 0 is worth
 > > nothing — which is the proportionality the condition was chosen for.
@@ -1777,7 +1777,7 @@ the ceiling every round.
 > top. **Poisoned N is Burning N plus Dazed**, which is why it costs one rung more than Burning does
 > for the same number, and why the bottom rung exists at all: Burning has nothing to be at 0.
 
-> **The complete list is [conditions.md](conditions.md)** — all nineteen with their engine keys,
+> **The complete list is [conditions.md](conditions.md)** — all twenty-eight with their engine keys,
 > their flags, what the system actually enforces and what in the content applies each one. This
 > section is the **rule**; that document is the **reference**, and the validator keeps it in step with
 > the engine. Effects are repeated here because a rule you have to follow a link for is a rule nobody
@@ -1858,9 +1858,9 @@ reason §7 lets a setup be cheap. Which one is not a free choice:
   three payoff cards are all Shade; **Off Balance** for the physical ones (Prone, Disarmed, Stunned),
   whose three are all Strength. A setup lands where the deck that caused it can spend it.
 - **Never an opening nothing reads.** An opening with no payoff card is worth exactly nothing, so
-  handing one out as a Partial is a result that only looks like it paid. **Judged** is that opening
-  today: two cards set it and nothing reads it. The suite counts the readers and refuses a Partial
-  that pays into a zero.
+  handing one out as a Partial is a result that only looks like it paid. **Judged** was that opening
+  until 2026-12-11, and it has readers now: *Follow the Verdict*, *Take the Blow* and the Church's
+  *Scourge the Accused*. The suite counts the readers and refuses a Partial that pays into a zero.
 - **It is not free value, and that is measured.** Off Balance zeroes Block and **no creature in the
   roster has any** (0 of 75), so a lesser opening pays through a payoff card rather than by itself.
 
@@ -1883,10 +1883,11 @@ lesser version of it, and its text says *until your next turn*.
 
 **Unconscious is never applied this way.** It means 0 Health and nothing else (section 8).
 
-> **There is no "hold person".** Nothing in the list below takes a whole turn away — Dazed costs you a
-> secondary, Stunned your reactions, Grappled your feet. All three at once is as held as this game
-> gets, and you still have a primary. That is deliberate: a turn where you do nothing is the dullest
-> thing a fight can hand you.
+> **There is one "hold person", and only one.** **Halted** takes a whole turn away: the turn does
+> not happen. Everything else in the list leaves you a turn &mdash; Dazed costs you a secondary,
+> Stunned your reactions, Grappled your feet, and all three at once still leaves you a primary.
+> Halted comes from two places only, the critical deck's *Stopped Cold* and the Grey's *The Grey
+> Hour*, with a save, and it always lasts one turn, because a turn where you do nothing is the dullest thing a fight can hand you.
 
 > **Frozen at a value above your Move is not an exception to this.** You cannot cross the room, and
 > you still draw a hand, play a primary and a secondary and keep every reaction — a *Move 2, then
@@ -4259,8 +4260,8 @@ again would be a second trap in the same square.
 > told by a card that he set something else. One deck can therefore serve every trap in the world.
 >
 > **Four of the twelve are the old rule, kept as a face rather than deleted.** A third of sprung
-> traps read exactly as they did before this deck existed — the same shape *Through and
-> Through* has in the critical deck, and the same reason: the common answer is a good answer and a
+> traps read exactly as they did before this deck existed — the same shape *Full
+> Force* has in the critical deck, and the same reason: the common answer is a good answer and a
 > poor *only* answer.
 >
 > **Nothing here is new vocabulary.** Six conditions, every one already carrying a rule the engine
