@@ -1,6 +1,6 @@
 # Art list
 
-**912 pieces**, of which **897** are drawn and **15** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**912 pieces**, of which **912** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -154,23 +154,23 @@ Six cards every Way draws on, so each one is seen by every character in the game
 
 Face-up on the table during a fight, which makes them the art players stare at longest. **One pool, and every creature in the world draws the subset it has earned** (core-rules 9) — so a picture here is seen behind a goblin, a troll and a dragon, and wants to be the SHAPE of the move rather than a portrait of whoever is making it. *Close In* is a thing closing in.
 
-**55 pieces**, 45 wired up. Suggested path: `cardrpg/art/cards/npc/`
+**55 pieces**, 55 wired up. Suggested path: `cardrpg/art/cards/npc/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Accuse** | Strike, range 6 Judged (1) · Strike, and name the target before the Church: it is Judged, hit or miss. | `cards/npc/accuse.webp` |
+| ✓ | **Accuse** | Strike, range 6 Judged (1) · Strike, and name the target before the Church: it is Judged, hit or miss. | `cards/npc/accuse.webp` |
 | ✓ | **Bear It Down** | Grappled (2) · No blow: it simply has you. Resist or be Grappled. | `cards/npc/bear-it-down.webp` |
 | ✓ | **Bring It Down** | Strike ignores armour · Strike a door, a wall or a held position, ignoring its armour entirely. | `cards/npc/bring-it-down.webp` |
 | ✓ | **Bull Through** | Move, Strike · Move your speed through a figure in the way, pushing it aside, then Strike. | `cards/npc/bull-through.webp` |
 | ✓ | **Call More** | Something arrives at the edge of the scene. The GM says what and how much. | `cards/npc/call-more.webp` |
-|   | **Call the Storm** | Cast · Cast; against a Wet target, 2 more. | `cards/npc/call-the-storm.webp` |
+| ✓ | **Call the Storm** | Cast · Cast; against a Wet target, 2 more. | `cards/npc/call-the-storm.webp` |
 | ✓ | **Carry** | Move · A willing ally rides: it moves with you, and may still act when you stop. | `cards/npc/carry.webp` |
 | ✓ | **Carry It Off** | Move · Move your speed, take hold of a figure already down, and leave with it. The Horde eats what it wins. | `cards/npc/carry-it-off.webp` |
 | ✓ | **Charge** | Move, Strike +1 · Move double your speed in a straight line, then Strike. The distance is the damage. | `cards/npc/charge.webp` |
 | ✓ | **Close In** | Move, Strike · Move your speed, then Strike. | `cards/npc/close-in.webp` |
-|   | **Close on the Mark** | Move, Strike · Move your speed and Strike; against a Marked target, with advantage. | `cards/npc/close-on-the-mark.webp` |
+| ✓ | **Close on the Mark** | Move, Strike · Move your speed and Strike; against a Marked target, with advantage. | `cards/npc/close-on-the-mark.webp` |
 | ✓ | **Drag Down** | Strike Grappled (1) · Strike; on a hit the target is Grappled and goes nowhere. | `cards/npc/drag-down.webp` |
-|   | **Drag Under** | Strike Wet (1) · Strike; on a hit the target is Wet. A Grappled target is pulled under: +2. | `cards/npc/drag-under.webp` |
+| ✓ | **Drag Under** | Strike Wet (1) · Strike; on a hit the target is Wet. A Grappled target is pulled under: +2. | `cards/npc/drag-under.webp` |
 | ✓ | **Envenom** | Strike · Strike; on a hit it carries whatever you carry. | `cards/npc/envenom.webp` |
 | ✓ | **Fade** | Move, Strike Invisible (1) · Move your speed and become Hidden. You were never standing there. | `cards/npc/fade.webp` |
 | ✓ | **Feed** | Strike, Heal · Strike an adjacent figure and heal what you took out of it. | `cards/npc/feed.webp` |
@@ -182,34 +182,34 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Hold the Line** | Defend, Block 1 range 1 · Defend, and an ally adjacent to you gains Block 1. | `cards/npc/hold-the-line.webp` |
 | ✓ | **Knock It Down** | Strike Prone (1) · Strike with the whole weight of you; on a hit the target is Prone. | `cards/npc/knock-it-down.webp` |
 | ✓ | **Lash Out** | Strike blast 1 · Strike every figure adjacent to you, friend or not. | `cards/npc/lash-out.webp` |
-|   | **Lay It On** | range 6 · No blow: what you carry, laid on one figure within 6. Presence 5 resists. | `cards/npc/lay-it-on.webp` |
+| ✓ | **Lay It On** | range 6 · No blow: what you carry, laid on one figure within 6. Presence 5 resists. | `cards/npc/lay-it-on.webp` |
 | ✓ | **Lie Still** | Nothing at all, and the next Strike you make cannot be answered by a reaction. | `cards/npc/lie-still.webp` |
 | ✓ | **Long Arm** | Strike · Strike at reach without closing, and stay where you are. | `cards/npc/long-arm.webp` |
 | ✓ | **Loose** | Strike · Strike at your weapon's range. | `cards/npc/loose.webp` |
 | ✓ | **Open the Hold** | The belly splits along the seam: whatever it was carrying is on the ground beside it, and may act this round. | `cards/npc/open-the-hold.webp` |
 | ✓ | **Order** | An ally within sight acts again, or moves its speed. You do nothing yourself. | `cards/npc/order.webp` |
 | ✓ | **Pick the Soft One** | Move, Strike ignores Block · Move your speed and Strike whoever is least ready for it, round the shield rather than through it: Block does not answ... | `cards/npc/pick-the-soft-one.webp` |
-|   | **Pile On** | Strike · Strike; against a Grappled target, +1. | `cards/npc/pile-on.webp` |
+| ✓ | **Pile On** | Strike · Strike; against a Grappled target, +1. | `cards/npc/pile-on.webp` |
 | ✓ | **Press** | Strike, Strike -1 · Strike, and Strike again at −1. Nothing clever, twice. | `cards/npc/press.webp` |
 | ✓ | **Prise It Open** | Strike Exposed (1) · Get into the harness and lever. Exposed: their armour counts 0 for a turn. | `cards/npc/prise-it-open.webp` |
 | ✓ | **Rattle** | Strike · Strike, and the target discards one card out of their hand — their choice. | `cards/npc/rattle.webp` |
 | ✓ | **Round the Guard** | Strike ignores Block · Strike before the shield comes across. Block does not answer this. | `cards/npc/round-the-guard.webp` |
-|   | **Scourge the Accused** | Strike · Strike; against a Judged target, with advantage. | `cards/npc/scourge-the-accused.webp` |
+| ✓ | **Scourge the Accused** | Strike · Strike; against a Judged target, with advantage. | `cards/npc/scourge-the-accused.webp` |
 | ✓ | **Set and Wait** | Defend · Defend, and keep a reaction for whoever comes. | `cards/npc/set-and-wait.webp` |
 | ✓ | **Shelter** | Defend · Allies within 1 cannot be targeted at range while you stand. | `cards/npc/shelter.webp` |
-|   | **Single It Out** | Strike, range 6 Marked (1) · Strike, and point the target out to the rest: it is Marked, hit or miss. | `cards/npc/single-it-out.webp` |
+| ✓ | **Single It Out** | Strike, range 6 Marked (1) · Strike, and point the target out to the rest: it is Marked, hit or miss. | `cards/npc/single-it-out.webp` |
 | ✓ | **Spoil the Ground** | Ready · Nothing at anybody: one square within reach is a trap now, and stays one. | `cards/npc/spoil-the-ground.webp` |
 | ✓ | **Spray** | Strike · Strike everything in the area, at range. Whatever you breathe, you breathe it on your own kind too. | `cards/npc/spray.webp` |
 | ✓ | **Stoop** | Move, Strike · Arrive from above: move twice your speed, then Strike. | `cards/npc/stoop.webp` |
 | ✓ | **Strike and Step** | Strike, Move · Strike, then move your speed away. | `cards/npc/strike-and-step.webp` |
-|   | **Strike the Sick** | Strike · Strike; against a Poisoned target, with advantage. | `cards/npc/strike-the-sick.webp` |
+| ✓ | **Strike the Sick** | Strike · Strike; against a Poisoned target, with advantage. | `cards/npc/strike-the-sick.webp` |
 | ✓ | **Submerge** | Move · Go under the water. Next round you surface anywhere along it. | `cards/npc/submerge.webp` |
 | ✓ | **Swarm** | Move, Strike +1 · Move, then Strike at +1 for each ally already adjacent to your target. | `cards/npc/swarm.webp` |
 | ✓ | **Take Stock** | Shake 1 · Nothing this round, and shake one condition off. | `cards/npc/take-stock.webp` |
 | ✓ | **Take the Legs** | Move, Strike Off Balance (1) · Move and Strike low; on a hit the target is Off Balance. | `cards/npc/take-the-legs.webp` |
 | ✓ | **The Hive Obeys** | Three allies within sight each move their speed, or one of them acts twice. She does nothing herself but decide. | `cards/npc/the-hive-obeys.webp` |
 | ✓ | **Thrash** | Strike blast 1, Move · Strike every figure adjacent to you, then move your speed away from all of them. | `cards/npc/thrash.webp` |
-|   | **Trample** | Move, Strike · Move your speed and Strike; against a Prone target, +2. | `cards/npc/trample.webp` |
+| ✓ | **Trample** | Move, Strike · Move your speed and Strike; against a Prone target, +2. | `cards/npc/trample.webp` |
 | ✓ | **Where It Is Held** | Strike ignores armour · A hand already on the strap. Armour does not apply: it is not holding anything on. | `cards/npc/where-it-is-held.webp` |
 | ✓ | **Work the Weave** | Cast · Cast one from your own short list. | `cards/npc/work-the-weave.webp` |
 | ✓ | **Worry It** | Strike ignores armour vs Off Balance · Tear at a target already off balance, and armour does not come into it. | `cards/npc/worry-it.webp` |
@@ -218,7 +218,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 
 The minor-node cards of a built Way.
 
-**25 pieces**, 24 wired up. Suggested path: `cardrpg/art/cards/shade/`
+**25 pieces**, 25 wired up. Suggested path: `cardrpg/art/cards/shade/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -230,7 +230,7 @@ The minor-node cards of a built Way.
 | ✓ | **Cut and Run** | Strike, Move 2 · / Move 1 | `cards/shade/cut-and-run.webp` |
 | ✓ | **Find the Seam** | Strike -1 ignores armour · / Move 1 · Armour does not apply. A point weaker than a plain Strike. | `cards/shade/find-the-seam.webp` |
 | ✓ | **Half-Hilt** | Strike ignores 2 armor · / Move 1 · Ignores 2 armour. Reversed grip, straight into the gap. | `cards/shade/half-hilt.webp` |
-|   | **Held for the Knife** | Strike · / Move 1 | `cards/shade/held-for-the-knife.webp` |
+| ✓ | **Held for the Knife** | Strike · / Move 1 | `cards/shade/held-for-the-knife.webp` |
 | ✓ | **Inside the Guard** | Move 2 · / Strike -2 ignores Block · Secondary only, after a Strike with the same light blade. Answers no raised shield. | `cards/shade/inside-the-guard.webp` |
 | ✓ | **Light Feet** | Move 3 · / Move 2 · Ignoring difficult ground. | `cards/shade/light-feet.webp` |
 | ✓ | **Mock** | Dazed (1) · / Move 1 | `cards/shade/mock.webp` |
@@ -252,7 +252,7 @@ The minor-node cards of a built Way.
 
 The minor-node cards of a built Way.
 
-**24 pieces**, 23 wired up. Suggested path: `cardrpg/art/cards/strength/`
+**24 pieces**, 24 wired up. Suggested path: `cardrpg/art/cards/strength/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -268,7 +268,7 @@ The minor-node cards of a built Way.
 | ✓ | **On the Rest** | Ready · / Move 1 · A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the b... | `cards/strength/on-the-rest.webp` |
 | ✓ | **Overbear** | Grappled (2) · / Move 1 | `cards/strength/overbear.webp` |
 | ✓ | **Pull Them Down** | Strike · / Strike -1 | `cards/strength/pull-them-down.webp` |
-|   | **Put Them Down** | Strike · / Move 1 | `cards/strength/put-them-down.webp` |
+| ✓ | **Put Them Down** | Strike · / Move 1 | `cards/strength/put-them-down.webp` |
 | ✓ | **Roar** | Compelled (1) · / Move 1 · Every adjacent enemy. | `cards/strength/roar.webp` |
 | ✓ | **Shatter** | Strike · / Ready | `cards/strength/shatter.webp` |
 | ✓ | **Shield Bash** | Strike · / Move 1 · No damage. On contact, push 2. Use a separate Move to take the vacated square. | `cards/strength/shield-bash.webp` |
@@ -804,11 +804,11 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 
 Twelve gods' lesser miracles, handed over by minor nodes.
 
-**57 pieces**, 54 wired up. Suggested path: `cardrpg/art/spells/faith/`
+**57 pieces**, 57 wired up. Suggested path: `cardrpg/art/spells/faith/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **A Hand on the Shoulder** | strength 1 · range 1 Marked (2) | `spells/faith/a-hand-on-the-shoulder.webp` |
+| ✓ | **A Hand on the Shoulder** | strength 1 · range 1 Marked (2) | `spells/faith/a-hand-on-the-shoulder.webp` |
 | ✓ | **A Word for You** | strength 1 · range 3 Blessed | `spells/faith/a-word-for-you.webp` |
 | ✓ | **A Word Withdrawn** | strength 1 · Lift range 3 Blessed or Cursed | `spells/faith/a-word-withdrawn.webp` |
 | ✓ | **Alone on the Road** | strength 1 · Heal 2 at the start of your turn | `spells/faith/alone-on-the-road.webp` |
@@ -846,8 +846,8 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Planted Word** | strength 1 · one enemy type cannot play reactions, for as long as you spend a secondary each round | `spells/faith/the-planted-word.webp` |
 | ✓ | **The Poisoned Well** | strength 4 · Tainting 1 blast 3 fast | `spells/faith/the-poisoned-well.webp` |
 | ✓ | **The Sea Decides** | strength 5 · shuffle every fate deck on the field into one; everyone draws from it | `spells/faith/the-sea-decides.webp` |
-|   | **The Sea Takes Back** | strength 1 · Cast +1 range 3 | `spells/faith/the-sea-takes-back.webp` |
-|   | **The Second Dose** | strength 1 · range 1 Poisoned 1 (2) | `spells/faith/the-second-dose.webp` |
+| ✓ | **The Sea Takes Back** | strength 1 · Cast +1 range 3 | `spells/faith/the-sea-takes-back.webp` |
+| ✓ | **The Second Dose** | strength 1 · range 1 Poisoned 1 (2) | `spells/faith/the-second-dose.webp` |
 | ✓ | **The Second Face** | strength 1 · Spent: read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
 | ✓ | **The Second Thought** | strength 1 · range 3 Dazed (1) | `spells/faith/the-second-thought.webp` |
 | ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armor as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |

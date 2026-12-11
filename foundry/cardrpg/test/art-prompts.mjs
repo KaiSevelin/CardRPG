@@ -1480,6 +1480,13 @@ export const DIRECTION = {
     "something laid on a person from a distance and not by any hand: a human figure seen from "
     + "behind and half-turned, a thread of shadow settling across the shoulders from somewhere "
     + "out of frame. The cause is never in the picture, only where it lands",
+  /* Held 2026-12-11: the fallback asked for the blow landing, and a flogging is what came back.
+   * The card is the closing-in, not the lash -- so the picture stops a step short of it. */
+  "cards/npc/scourge-the-accused":
+    "the moment before, not the blow: one person standing alone in an emptied square, and the "
+    + "long shadows of hooded penitents falling across the cobbles toward them from three sides. "
+    + "Knotted cords hang slack at the penitents' belts; nobody has raised a hand yet. The "
+    + "accused is whole and unmarked, looking at the nearest hood",
   "cards/npc/feed":
     "something taken out rather than put in: a mark at a human throat and a dry pallor spreading "
     + "from it, whatever is above it reading only as a stillness",
