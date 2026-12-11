@@ -1,0 +1,28 @@
+{
+  "_id": "Hw0m88X1n11Sa35w",
+  "_key": "!items!Hw0m88X1n11Sa35w",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Second Dose",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/faith/the-second-dose.webp",
+  "system": {
+    "strength": 1,
+    "source": "The Purple",
+    "description": "<p>One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. Might 5 resists. The second dose is the one that was meant.</p>",
+    "effect": {
+      "range": 1,
+      "condition": "poisoned",
+      "intensity": 1,
+      "duration": 2,
+      "resist": "might",
+      "dc": 5,
+      "doubleWhen": "poisoned"
+    },
+    "kind": "miracle",
+    "prepared": false
+  }
+}

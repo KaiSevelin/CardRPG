@@ -1,6 +1,6 @@
 # Art prompts
 
-**902 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**912 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 891 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 901 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -1017,7 +1017,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 
 ## NPC intent cards
 
-**49 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/npc/`.
+**55 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/npc/`.
 
 Face-up on the table during a fight, and seen behind a goblin, a troll and a dragon alike. Draw the **shape of the move**, never a portrait of who is making it: *Close In* is a thing closing in.
 
@@ -1184,6 +1184,16 @@ SUBJECT. "Call More" — Something arrives at the edge of the scene. The GM says
 Draw the edge of the scene filling up: shapes arriving along the far dark border of the frame, indistinct, numerous, and nearer than they were.
 ```
 
+### Call the Storm
+
+File: `cards/npc/call-the-storm.webp`
+
+```text
+SUBJECT. "Call the Storm" — Cast · Cast; against a Wet target, 2 more.
+
+Draw the shape forming between the hands, against a target already Wet -- soaked through.
+```
+
 ### Carry
 
 File: `cards/npc/carry.webp`
@@ -1248,6 +1258,16 @@ File: `cards/npc/drag-down.webp`
 SUBJECT. "Drag Down" — Strike Grappled (1) · Strike; on a hit the target is Grappled and goes nowhere.
 
 Draw a human arm and shoulder being pulled downward out of frame, fingers still open, the ground coming up to meet them. Something has hold and is not letting go.
+```
+
+### Drag Under
+
+File: `cards/npc/drag-under.webp`
+
+```text
+SUBJECT. "Drag Under" — Strike Wet (1) · Strike; on a hit the target is Wet. A Grappled target is pulled under: +2.
+
+Draw the blow landing, against a target already Grappled -- held, and not letting go; soaked through.
 ```
 
 ### Envenom
@@ -1360,6 +1380,16 @@ SUBJECT. "Lash Out" — Strike blast 1 · Strike every figure adjacent to you, f
 Draw a ring driven outward from one point: dust, a dropped human blade and a torn cloak all moving away from the centre at once, nothing in the frame aimed at anything.
 ```
 
+### Lay It On
+
+File: `cards/npc/lay-it-on.webp`
+
+```text
+SUBJECT. "Lay It On" — range 6 · No blow: what you carry, laid on one figure within 6. Presence 5 resists.
+
+Draw something laid on a person from a distance and not by any hand: a human figure seen from behind and half-turned, a thread of shadow settling across the shoulders from somewhere out of frame. The cause is never in the picture, only where it lands.
+```
+
 ### Lie Still
 
 File: `cards/npc/lie-still.webp`
@@ -1424,6 +1454,16 @@ File: `cards/npc/pick-the-soft-one.webp`
 SUBJECT. "Pick the Soft One" — Move, Strike ignores Block · Move your speed and Strike whoever is least ready for it, round the shield rather than through it: Block does not answer this.
 
 Draw a blow arriving past a raised human shield instead of against it -- the guard still whole, still high, facing the wrong way, and the strike already behind it and in.
+```
+
+### Pile On
+
+File: `cards/npc/pile-on.webp`
+
+```text
+SUBJECT. "Pile On" — Strike · Strike; against a Grappled target, +1.
+
+Draw the blow landing, against a target already Grappled -- held, and not letting go.
 ```
 
 ### Press
@@ -1546,6 +1586,16 @@ SUBJECT. "Strike and Step" — Strike, Move · Strike, then move your speed away
 Draw one frame holding two moments: the dust of a blow still hanging in the air where something was, and a dark shape already a clear pace beyond it. Hit, then gone, read left to right.
 ```
 
+### Strike the Sick
+
+File: `cards/npc/strike-the-sick.webp`
+
+```text
+SUBJECT. "Strike the Sick" — Strike · Strike; against a Poisoned target, with advantage.
+
+Draw the blow landing, against a target already Poisoned -- colour draining out.
+```
+
 ### Submerge
 
 File: `cards/npc/submerge.webp`
@@ -1612,6 +1662,16 @@ SUBJECT. "Thrash" — Strike blast 1, Move · Strike every figure adjacent to yo
 Draw one full circle of motion: a blurred sweep running all the way around a single point, grit and dust flung to the frame's edges, and the centre of it already empty.
 ```
 
+### Trample
+
+File: `cards/npc/trample.webp`
+
+```text
+SUBJECT. "Trample" — Move, Strike · Move your speed and Strike; against a Prone target, +2.
+
+Draw ground covered -- weight forward, the last footfall still behind; the blow landing, against a target already Prone -- down, and the ground very close.
+```
+
 ### Where It Is Held
 
 File: `cards/npc/where-it-is-held.webp`
@@ -1644,7 +1704,7 @@ Draw a body already down and the ground churned where it is being worked at, the
 
 ## Way of Shade — pool
 
-**24 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/shade/`.
+**25 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/shade/`.
 
 A Way of Shade card: low light, cover, and the moment before being noticed.
 
@@ -1825,6 +1885,18 @@ File: `cards/shade/half-hilt.webp`
 SUBJECT. "Half-Hilt" — Strike ignores 2 armor · / Move 1 · Ignores 2 armour. Reversed grip, straight into the gap.
 
 Draw a knife held reversed and close, the pommel at the heel of the hand, driven short and straight where a long swing could not go.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Held for the Knife
+
+File: `cards/shade/held-for-the-knife.webp`
+
+```text
+SUBJECT. "Held for the Knife" — Strike · / Move 1
+
+Draw the blow landing, against a target already Grappled -- held, and not letting go.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -2023,7 +2095,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 
 ## Way of Strength — pool
 
-**23 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/strength/`.
+**24 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/strength/`.
 
 A Way of Strength card: mass, leverage, and weight already moving.
 
@@ -2254,6 +2326,18 @@ SUBJECT. "Pull Them Down" — Strike · / Strike -1
 Draw a fistful of somebody else's collar and harness, hauled downward and sideways, their knees already going. The grip is the subject and the face above it is cropped out.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Northwest European appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Put Them Down
+
+File: `cards/strength/put-them-down.webp`
+
+```text
+SUBJECT. "Put Them Down" — Strike · / Move 1
+
+Draw the blow landing, against a target already Prone -- down, and the ground very close.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Roar
@@ -8016,7 +8100,7 @@ Draw a shape held in the air between the hands, half-finished and still forming;
 
 ## Miracles — Way of Faith pool
 
-**55 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/faith/`.
+**57 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/faith/`.
 
 A lesser miracle. Quiet, domestic in scale, and the light comes from outside the frame.
 
@@ -8555,6 +8639,30 @@ SUBJECT. "The Sea Decides" — strength 5 · shuffle every fate deck on the fiel
 Every fate deck on the field, shuffled into one. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### The Sea Takes Back
+
+File: `spells/faith/the-sea-takes-back.webp`
+
+```text
+SUBJECT. "The Sea Takes Back" — strength 1 · Cast +1 range 3
+
+Cast 1 at range 3, and 3 against a Wet target: the water already on them remembers where it came from.
+
+Draw the shape forming between the hands, the one that found its moment, landing 3 squares from the one who threw it, against a target already Wet -- soaked through.
+```
+
+### The Second Dose
+
+File: `spells/faith/the-second-dose.webp`
+
+```text
+SUBJECT. "The Second Dose" — strength 1 · range 1 Poisoned 1 (2)
+
+One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. Might 5 resists. The second dose is the one that was meant.
+
+Draw colour draining out.
 ```
 
 ### The Second Face
@@ -13627,9 +13735,9 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**374 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**376 prompts in 50 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
-**13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
+**14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
 Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and regenerating. The row shrinks or disappears when it is done.
 
@@ -13647,6 +13755,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
 | **2** | 2 | the blow landing, against a target already Judged -- seen, and found wanting | `cards/common/follow-the-verdict` `cards/npc/scourge-the-accused` |
+| **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **75** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+70 |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |

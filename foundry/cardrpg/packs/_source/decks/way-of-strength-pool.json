@@ -289,6 +289,47 @@
       }
     },
     {
+      "_id": "7q8RG3krTmjs009T",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.7q8RG3krTmjs009T",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 800,
+      "name": "Put Them Down",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Put Them Down",
+          "img": "systems/cardrpg/art/cards/strength/put-them-down.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "strike",
+            "when": {
+              "needs": "prone",
+              "mod": 2
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "move",
+            "param": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
       "_id": "TZbyboOxskpHnxSZ",
       "_key": "!cards.cards!nfIAB5yBnWRwobEb.TZbyboOxskpHnxSZ",
       "_stats": {
@@ -296,7 +337,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 800,
+      "sort": 900,
       "name": "Shatter",
       "type": "action",
       "face": 0,
@@ -340,7 +381,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 900,
+      "sort": 1000,
       "name": "Sweep the Leg",
       "type": "action",
       "face": 0,
@@ -386,7 +427,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1000,
+      "sort": 1100,
       "name": "Overbear",
       "type": "action",
       "face": 0,
@@ -430,7 +471,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1100,
+      "sort": 1200,
       "name": "Shield Wall",
       "type": "action",
       "face": 0,
@@ -471,7 +512,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1200,
+      "sort": 1300,
       "name": "Two-Hand It",
       "type": "action",
       "face": 0,
@@ -511,7 +552,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1300,
+      "sort": 1400,
       "name": "Follow Through",
       "type": "action",
       "face": 0,
@@ -551,7 +592,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1400,
+      "sort": 1500,
       "name": "The Whole Arc",
       "type": "action",
       "face": 0,
@@ -593,7 +634,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1500,
+      "sort": 1600,
       "name": "Off Their Feet",
       "type": "action",
       "face": 0,
@@ -634,7 +675,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1600,
+      "sort": 1700,
       "name": "Heave",
       "type": "action",
       "face": 0,
@@ -672,7 +713,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1700,
+      "sort": 1800,
       "name": "Armoured Advance",
       "type": "action",
       "face": 0,
@@ -711,7 +752,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1800,
+      "sort": 1900,
       "name": "Pull Them Down",
       "type": "action",
       "face": 0,
@@ -752,7 +793,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1900,
+      "sort": 2000,
       "name": "Beat the Blade",
       "type": "action",
       "face": 0,
@@ -794,7 +835,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2000,
+      "sort": 2100,
       "name": "Roar",
       "type": "action",
       "face": 0,
@@ -839,7 +880,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2100,
+      "sort": 2200,
       "name": "Walk It Off",
       "type": "action",
       "face": 0,
@@ -886,7 +927,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2200,
+      "sort": 2300,
       "name": "Nothing Held Back",
       "type": "action",
       "face": 0,
@@ -924,7 +965,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2300,
+      "sort": 2400,
       "name": "Call It",
       "type": "action",
       "face": 0,

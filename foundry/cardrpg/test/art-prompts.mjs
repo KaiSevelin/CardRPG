@@ -1470,6 +1470,16 @@ export const DIRECTION = {
     "a hand that has stopped obeying: one small puncture at the knuckle, a dark line already "
     + "past the wrist and climbing, the fingers curling on their own. The wound is nothing -- "
     + "what is spreading out of it is the whole picture",
+  /*
+   * **Its own line, because the fallback asks for a person.**  [2026-12-11] *Lay It On* has no
+   * verb for a motif to catch, so it fell to *the quality itself as one human moment* -- which is
+   * *Foul the Air*'s line word for word, and on this shelf the actor is never drawn. What it lays
+   * on is the picture: a curse, a frost or a fire, arriving from out of frame.
+   */
+  "cards/npc/lay-it-on":
+    "something laid on a person from a distance and not by any hand: a human figure seen from "
+    + "behind and half-turned, a thread of shadow settling across the shoulders from somewhere "
+    + "out of frame. The cause is never in the picture, only where it lands",
   "cards/npc/feed":
     "something taken out rather than put in: a mark at a human throat and a dry pallor spreading "
     + "from it, whatever is above it reading only as a stillness",

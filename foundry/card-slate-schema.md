@@ -70,7 +70,7 @@ schema too, so a face can render without a second convention.
 > card half all follow, because they are the timing's flags. A `nights` on a step would have been
 > a fourth place to say *this is a ritual*.
 
-**Of 503 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
+**Of 516 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
 when played. `case ""` in the tray broke out of a switch that
 is the end of the method: no effect, no prompt, not a line in chat. The branch below it already
 announced any verb the engine did not recognise, so the arrangement was exactly backwards `-` **a

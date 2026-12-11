@@ -420,6 +420,47 @@
       }
     },
     {
+      "_id": "3mqTVGbqzWQehUSe",
+      "_key": "!cards.cards!NHP0PBXJoAQv67Vk.3mqTVGbqzWQehUSe",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1100,
+      "name": "Held for the Knife",
+      "type": "action",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Held for the Knife",
+          "img": "systems/cardrpg/art/cards/shade/held-for-the-knife.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/action.webp"
+      },
+      "system": {
+        "primary": [
+          {
+            "verb": "strike",
+            "when": {
+              "needs": "grappled",
+              "advantage": true
+            }
+          }
+        ],
+        "secondary": [
+          {
+            "verb": "move",
+            "param": 1
+          }
+        ],
+        "reaction": "",
+        "costs": {}
+      }
+    },
+    {
       "_id": "bH7x0HCZ4T7t1mPo",
       "_key": "!cards.cards!NHP0PBXJoAQv67Vk.bH7x0HCZ4T7t1mPo",
       "_stats": {
@@ -427,7 +468,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1100,
+      "sort": 1200,
       "name": "Covering Shot",
       "type": "action",
       "face": 0,
@@ -471,7 +512,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1200,
+      "sort": 1300,
       "name": "Pin the Shadow",
       "type": "action",
       "face": 0,
@@ -520,7 +561,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1300,
+      "sort": 1400,
       "name": "Cut and Run",
       "type": "action",
       "face": 0,
@@ -561,7 +602,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1400,
+      "sort": 1500,
       "name": "Light Feet",
       "type": "action",
       "face": 0,
@@ -600,7 +641,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1500,
+      "sort": 1600,
       "name": "Slip Past",
       "type": "action",
       "face": 0,
@@ -638,7 +679,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1600,
+      "sort": 1700,
       "name": "Slip the Knot",
       "type": "action",
       "face": 0,
@@ -676,7 +717,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1700,
+      "sort": 1800,
       "name": "Second Knife",
       "type": "action",
       "face": 0,
@@ -720,7 +761,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1800,
+      "sort": 1900,
       "name": "Inside the Guard",
       "type": "action",
       "face": 0,
@@ -764,7 +805,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1900,
+      "sort": 2000,
       "name": "Mock",
       "type": "action",
       "face": 0,
@@ -805,7 +846,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2000,
+      "sort": 2100,
       "name": "Sleight",
       "type": "action",
       "face": 0,
@@ -844,7 +885,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2100,
+      "sort": 2200,
       "name": "Vanish",
       "type": "action",
       "face": 0,
@@ -887,7 +928,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2200,
+      "sort": 2300,
       "name": "Count the Odds",
       "type": "action",
       "face": 0,
@@ -925,7 +966,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2300,
+      "sort": 2400,
       "name": "Scout Ahead",
       "type": "action",
       "face": 0,
@@ -964,7 +1005,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 2400,
+      "sort": 2500,
       "name": "Smoke and Go",
       "type": "action",
       "face": 0,

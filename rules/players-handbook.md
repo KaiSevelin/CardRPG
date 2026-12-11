@@ -871,7 +871,7 @@ of them. Off-Balance also reduces Block to 0.
 |---|---|
 | **Off-Balance** | **Hammerblow** strikes at **+2**. **Sweep the Leg** goes from Normal to **Heroic** to save against, and **Overbear** from Normal to **Hard**. Goblins know it too: **Worry It** ignores armour against an off-balance target |
 | **Marked** | **Between the Plates** ignores armour. **Take the Shot** draws with **advantage**. **Pin the Shadow** and **Trade Places** go from Normal to **Hard**. **Covering Shot** lets one ally next to the enemy immediately **Move 1** on a hit. **Watch the Mark** fires automatically when a Marked enemy enters the watched ground. The Horde knows it too: a commander's **Single It Out** Marks you, and its pack's **Close on the Mark** strikes a Marked target with **advantage** |
-| **Wet** | **Lightning** hits for **2** more and goes from Hard to **Heroic**. **Frost** goes from Normal to **Heroic** |
+| **Wet** | **Lightning** hits for **2** more and goes from Hard to **Heroic**. **Frost** goes from Normal to **Heroic**. **Sessyfyn**'s **The Sea Takes Back** hits for **2** more. Swimmers know it too: **Drag Under** leaves you Wet, and a Naga's **Call the Storm** hits a Wet target for **2** more |
 | **Judged** | **Follow the Verdict** gives a Strike **advantage**. **Take the Blow** reduces damage transferred by Bodyguard by **1** when the attacker is Judged. Faith also has miracles the GM resolves from their descriptions, including **The Weight of It** and **Grey Judgement**. The Church knows it too: a Holy Shield will **Accuse** you, and Flagellants **Scourge the Accused** with **advantage** |
 
 A Warrior can take **A Just Cause** for **Follow the Verdict** or choose **Take the Blow** from
@@ -930,6 +930,15 @@ costs Move 1 and Grappled means you cannot Move at all.
 Grappled target. It can follow your own primary or a partner's play that put the target in either
 condition.
 
+**Hold them for the knife.** **Held for the Knife** strikes a Grappled target with **advantage**:
+one partner holds with **Get a Grip** or **Overbear**, and the other stabs. Monsters do it too: a pack
+will **Pile On** a Grappled character at **+1**, and a swimmer that has you held will **Drag Under**
+for **2** more.
+
+**Follow up on a fall.** **Put Them Down** strikes a Prone target for **2** more, on top of the
+advantage every melee Strike already has against Prone. A brute will **Trample** a Prone
+character the same way.
+
 **Slip Past a held enemy.** During **Slip Past**'s Move 2, you may cross one Grappled enemy's
 square. Pay the normal movement cost and finish in a free square. A partner can hold a foe in a
 doorway while you move through to support someone on the other side.
@@ -939,6 +948,11 @@ the target is already Frozen. Each uses its printed value, so a second follow-up
 again. **Gust** pushes 1 square on a hit, or 2 against a Frozen target. Move 3 becomes Move 2 under
 Frozen 1 and Move 1 under Frozen 2. **Shatter** adds **2 damage** with a heavy weapon and ends
 Frozen if the Strike hits. Choose it when the damage matters more than keeping the target slow.
+
+**Follow up on poison.** **The Purple**'s **The Second Dose** applies **Poisoned 1**, or **Poisoned 2**
+if the target is already Poisoned, so it is worth more after a blade venom or a Poison spell.
+Venomous creatures pay it off as well: **Strike the Sick** has **advantage** against a Poisoned
+target.
 
 **Follow up on fire.** A **Striker Pot**, a **Firepot**, or a partner's spell can leave a target
 **Burning**. **Scorch** applies Burning 1, or Burning 2 if the target is already Burning.
@@ -2717,6 +2731,7 @@ do not hold them: they are simply true once the node is yours.
 | **Steady Your Partner** | Catch their eye and give them a moment to get their bearings. | Move 2 | Shake Off 1 at range 1 (one ally) (Dazed on an adjacent ally) | – | 1 |
 | **Get Them Clear** | Keep the way open while your partner takes the step. | Defend | One adjacent ally may immediately Move 1 | – | 1 |
 | **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +2 damage) | Move 1 | – | 1 |
+| **Put Them Down** | They are already on the ground. This is the blow that keeps them there. | Strike (against Prone targets, +2 damage) | Move 1 | – | 1 |
 | **Shatter** | One heavy blow breaks the ice binding the foe and drives the fragments inward. | Strike (needs a Heavy item) (against Frozen targets, +2 damage, end Frozen on a hit) | Ready | – | 1 |
 | **Sweep the Leg** | Take the feet from under somebody who has already lost their footing. | Strike → Prone (1) (Agility save 5) (on a Partial, Off-Balance) (against Off-Balance targets, resistance DC 9) | Move 1 | – | 1 |
 | **Overbear** | Get hold of them while they are going down, and do not let go. | Applies Grappled (2) (Might save 5) (against Off-Balance targets, resistance DC 7) | Move 1 | – | 1 |
@@ -2756,6 +2771,7 @@ do not hold them: they are simply true once the node is yours.
 | **Round the Shield** | A knife thrown at the one angle a shield was never going to cover. *A thrown knife that answers neither a raised shield nor cover. Range 3.* | Strike -1 (ignores Block) (ignores cover) at range 3 (needs a Light item) | Move 1 | – | 1 |
 | **Between the Plates** | A gap you marked earlier, and a point that fits it. | Strike (against Marked targets, ignore armour) | Move 1 | – | 1 |
 | **Take the Shot** | You have been waiting for this, and the waiting is what makes it land. | Strike +1 (needs a Ranged item) (against Marked targets, gain advantage) | Move 2 | – | 1 |
+| **Held for the Knife** | Somebody else has their arms. The blade goes where the arms cannot. | Strike (against Grappled targets, gain advantage) | Move 1 | – | 1 |
 | **Covering Shot** | The arrow keeps their eyes on you long enough for a friend to slip past. | Strike (needs a Ranged item) (against Marked targets, on a hit, one ally adjacent to the target may immediately Move 1) | Move 1 | – | 1 |
 | **Pin the Shadow** | Put something through cloth and leg together. | Strike → Slowed (1) (Agility save 5) (on a Partial, Marked) (needs a Ranged item) (against Marked targets, resistance DC 7) | Move 1 | – | 1 |
 | **Cut and Run** | Open them up and be gone before they decide what to do about it. | Strike, then Move 2 | Move 1 | – | 1 |
@@ -3292,6 +3308,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
+| **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +2 damage).** Cast 1 at range 3, and 3 against a Wet target: the water already on them remembers where it came from. |
 | **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet, and everything in it moved a square you choose. Moving figures is a sentence the table applies, so this card is complete. |
 | **The Turning Tide** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. |
 | **The Tide Knows** | 2 | – | **At range 3 (one ally).** An ally draws fate twice on their next action and keeps both. The sea is not fair. |
@@ -3356,6 +3373,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
+| **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (Might save 5) (double the condition intensity against Poisoned targets).** One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. Might 5 resists. The second dose is the one that was meant. |
 | **Taste of the Rot** | 1 | – | **Cast 1 base damage at range 1 → Off-Balance (1).** On a Miss, 1 Taint for the caster. One adjacent enemy: 1 damage and Off-Balance, no save. A Miss costs you a Taint, which is the god being paid whether or not it worked. |
 | **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Slow, and still there next week. A disease rather than a poison, which is the distinction the whole cult is built on. |
 | **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always. |

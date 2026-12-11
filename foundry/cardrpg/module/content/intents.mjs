@@ -364,6 +364,59 @@ export const INTENTS = [
     text: "Strike; against a Judged target, with advantage.",
     sequence: [{ verb: "strike", when: { needs: "judged", advantage: true } }]
   },
+
+  /*
+   * --- the payoffs a creature had for nothing it did ------------------------------------------
+   *
+   * **[BUILT 2026-12-11]** The audit of who sets and who reads every condition found the monster
+   * side reading two things -- Off Balance and, since this morning, Marked and Judged -- while
+   * its own cards put people on the ground, held them and poisoned them. A setter with no reader
+   * on its own side is a card that helps only whoever happens to be fighting beside it, and on
+   * the monster side that is usually nobody.
+   */
+  {
+    /* The water, and what is in it: a swimmer that has you in its coils pulls you under. */
+    name: "Drag Under", needs: ["swim"],
+    text: "Strike; on a hit the target is Wet. A Grappled target is pulled under: +2.",
+    sequence: [{ verb: "strike", condition: "wet", duration: 1, when: { needs: "grappled", mod: 2 } }]
+  },
+  {
+    /* The Naga, and only the Naga today: it swims, it casts, and the water it leaves is the
+     * one thing Lightning was ever written to read. */
+    name: "Call the Storm", needs: ["swim", "caster"],
+    text: "Cast; against a Wet target, 2 more.",
+    sequence: [{ verb: "cast", when: { needs: "wet", mod: 2 } }]
+  },
+  {
+    /* +1 rather than +2 or advantage: a pack acts on one card, and the hold is somebody else's. */
+    name: "Pile On", needs: ["pack"],
+    text: "Strike; against a Grappled target, +1.",
+    sequence: [{ verb: "strike", when: { needs: "grappled", mod: 1 } }]
+  },
+  {
+    name: "Strike the Sick", needs: ["venom"],
+    text: "Strike; against a Poisoned target, with advantage.",
+    sequence: [{ verb: "strike", when: { needs: "poisoned", advantage: true } }]
+  },
+  {
+    /* No `brute` creature runs in a pack, so the number is safe at the standard band. */
+    name: "Trample", needs: ["brute", "move"],
+    text: "Move your speed and Strike; against a Prone target, +2.",
+    sequence: [{ verb: "move" }, { verb: "strike", when: { needs: "prone", mod: 2 } }]
+  },
+  {
+    /*
+     * **The casters' own condition, which nothing delivered.**  **[BUILT 2026-12-11]**
+     *
+     * The Goblin Shaman and the Mole Man Priest carry Cursed and no card said `signature: true`
+     * for a caster, so the curse never landed -- the gap the validator named as open when the
+     * breaths were given theirs. A curse is resisted, so this saves, and on Presence because it
+     * is laid on the mind; a dragon or a djinn that draws it lays its fire the same way.
+     */
+    name: "Lay It On", needs: ["caster", "signature"],
+    text: "No blow: what you carry, laid on one figure within 6. Presence 5 resists.",
+    sequence: [{ signature: true, range: 6, resist: "presence", dc: 5 }]
+  },
   {
     /*
      * The other axis, which was thinner still: one intent in thirty-seven went round a shield.

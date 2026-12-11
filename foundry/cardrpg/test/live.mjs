@@ -5786,6 +5786,86 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **The other conditions pay off: Grappled, Poisoned, Wet, and a caster's curse.**  **[BUILT 2026-12-11]**
+   *
+   * Each new card reads a condition something else already sets, so what the validator cannot see
+   * is whether the engine's own reader agrees: `advantageFor` for the advantage clauses, and
+   * `effectMagnitude` for a second dose that lands twice as hard. And two built creatures, because
+   * a Naga's swim and a Shaman's curse reach a deck only through `capsOf` at setup.
+   */
+  await probe("Grappled, Poisoned and Wet pay off, and a caster lays its curse", async () => {
+    return page.evaluate(async () => {
+      const { hero, content, advantageFor } = LIVE;
+      const { effectMagnitude } = await import("/systems/cardrpg/module/resolve.mjs");
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc || !hero) return [["the world has a creature and a hero", false, true]];
+      const rows = [];
+      const made = [];
+      const since = new Set(game.messages.map(m => m.id));
+      const heroWas = foundry.utils.duplicate(hero.system.conditions ?? []);
+      const npcWas = foundry.utils.duplicate(npc.system.conditions ?? []);
+      const lay = (key) => [{ key, duration: 2, intensity: 1 }];
+      const named = (list, name) => list.find(c => c.name === name);
+      try {
+        const knife = named(content.SHADE_POOL, "Held for the Knife")?.primary?.[0];
+        const sick = named(content.INTENTS, "Strike the Sick")?.sequence?.[0];
+        const dose = named(content.FAITH_POOL, "The Second Dose")?.effect;
+        if (!sick || !dose) return [["the pieces are in the content", false, true]];
+
+        await hero.update({ "system.conditions": [] });
+        await npc.update({ "system.conditions": [] });
+        const sickBefore = advantageFor(npc, hero, { when: sick.when });
+        const doseBefore = effectMagnitude(dose, dose.intensity, npc);
+        await hero.update({ "system.conditions": lay("poisoned") });
+        const sickAfter = advantageFor(npc, hero, { when: sick.when });
+        await npc.update({ "system.conditions": lay("poisoned") });
+        const doseAfter = effectMagnitude(dose, dose.intensity, npc);
+        rows.push(
+          ["a venomous creature has no edge on a clean character", sickBefore.reasons.some(r => /Poisoned/.test(r)), false],
+          ["and strikes a Poisoned one with advantage", sickAfter.reasons.some(r => /Poisoned/.test(r)), true],
+          ["the Purple's dose lands once on a clean creature", doseBefore, 1],
+          ["and twice on a Poisoned one", doseAfter, 2]);
+
+        if (knife) {
+          await npc.update({ "system.conditions": [] });
+          const knifeBefore = advantageFor(hero, npc, { when: knife.when });
+          await npc.update({ "system.conditions": lay("grappled") });
+          const knifeAfter = advantageFor(hero, npc, { when: knife.when });
+          rows.push(
+            ["the knife has no edge on a free creature", knifeBefore.reasons.some(r => /Grappled/.test(r)), false],
+            ["and has advantage on a Grappled one", knifeAfter.reasons.some(r => /Grappled/.test(r)), true]);
+        } else rows.push(["Held for the Knife is in the Shade pool", false, true]);
+
+        /* `buildMonster` hands back a creature the world already holds, deck and all, and the
+         * smoke world has a Shaman dealt before its curse had a card. So the deck read is the one
+         * setup deals from the actor's own statblock -- the same `deckFor` call, on real data. */
+        const { buildMonster } = await import("/systems/cardrpg/module/setup.mjs");
+        const { deckFor } = await import("/systems/cardrpg/module/monsters.mjs");
+        for (const [name, cards] of [["Naga", ["Drag Under", "Call the Storm"]],
+          ["Goblin Shaman", ["Lay It On"]], ["Mole Man Priest", ["Lay It On"]]]) {
+          const existed = !!game.actors.getName(name);
+          const beast = await buildMonster(name);
+          if (!existed && beast) made.push(beast.id);
+          const names = deckFor(beast?.system.capabilities ?? [], content.INTENTS, beast?.system.kind,
+            { signature: beast?.system.signature?.condition ?? "" }).map(c => c.name);
+          for (const card of cards) rows.push([`a built ${name} draws ${card}`, names.includes(card), true]);
+        }
+        const shaman = game.actors.getName("Goblin Shaman");
+        rows.push(["and the Shaman's curse is Cursed", shaman?.system.signature?.condition, "cursed"]);
+        return rows;
+      } finally {
+        await hero.update({ "system.conditions": heroWas });
+        await npc.update({ "system.conditions": npcWas });
+        const stacks = made.flatMap(id => LIVE.allStacks(game.actors.get(id))).map(st => st.id);
+        if (made.length) await Actor.deleteDocuments(made);
+        if (stacks.length) await Cards.deleteDocuments([...new Set(stacks)]);
+        const said = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (said.length) await ChatMessage.deleteDocuments(said);
+      }
+    });
+  });
+
   await probe("a Dazed creature loses the second step of its intent", async () => {
     return page.evaluate(async () => {
       const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");

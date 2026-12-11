@@ -630,7 +630,7 @@ if (faithFrom < 0 || faithTo < 0) {
   const free = [...gods].filter(([, g]) => !g.obedience).map(([n]) => n);
   check("gods that state no Obedience", free.length ? free.join(", ") : "none", "none");
   check("miracles written in total",
-    [...gods.values()].reduce((n, g) => n + g.miracles, 0), 66);
+    [...gods.values()].reduce((n, g) => n + g.miracles, 0), 68);
 
   /*
    * Every god reaches 4 and 5 except The First, whose Obedience caps its spell slots at 3 and so
@@ -1232,7 +1232,8 @@ check("step keys not in stepField", strayKeys.size ? [...strayKeys].join(", ") :
 const clauses = steps.filter(step => step?.when?.needs);
 /* 4 to 5 on 2026-12-11: *Close on the Mark*, the monster side's first reader of Marked. */
 /* 5 to 6 the same day: *Scourge the Accused*, the Church's reader of Judged. */
-check("combo clauses found", clauses.length, 6);
+/* 6 to 11 the same day: the readers of Grappled, Poisoned, Prone and Wet, both sides. */
+check("combo clauses found", clauses.length, 11);
 
 const openings = new Set(
   [...configSource.matchAll(/^  ([a-zA-Z]+): \{[^}]*opening: true/gm)].map(m => m[1])
@@ -2566,7 +2567,10 @@ const applies = key => [...content.ITEMS, ...content.INTENTS, ...content.CRIT_EF
   ...content.TRAP_FACES, ...content.COMMON_POOL, ...content.WAY_CARDS]
   .filter(e => JSON.stringify(e).includes(`"${key}"`)).map(e => e.name);
 check("what silences anybody", applies("silenced").join(", ") || "nothing", "Hush Stone");
-check("and what makes a square wet", applies("wet").join(", ") || "nothing", "Burst Skin");
+/* Burst Skin is still the only thing that makes a SQUARE wet; the two swimmers since
+ * 2026-12-11 name Wet on a figure, *Drag Under* setting it and *Call the Storm* reading it. */
+check("and what makes a square wet", applies("wet").join(", ") || "nothing",
+  "Burst Skin, Drag Under, Call the Storm");
 /*
  * **The two traps use both halves of `once`, which nothing had before.** *Set* and *Spoil the
  * Ground* disagree about it by design -- *the **first** enemy to enter* against *a trap now, **and
@@ -5711,7 +5715,7 @@ const unbuiltSpells = nodes.filter(n => n.grants?.spell)
   .map(n => `${n.id}: ${n.grants.spell}`);
 check("formulas granted but never built",
   unbuiltSpells.length ? unbuiltSpells.join(", ") : "none", "none");
-check("formulas a node can hand over", graph.SPELLS.size, 165);
+check("formulas a node can hand over", graph.SPELLS.size, 167);
 /*
  * And the nine that a node hands over as features instead. `teachingKind` is asked rather than
  * `kind` read, because `kind` on content carries two vocabularies: the slate type on a Signature,
@@ -6248,7 +6252,7 @@ const needsVocabulary = new Set(CARDRPG.intentNeeds);
 const intentsSwept = content.INTENTS;
 /* 43 to 45 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("intents the needs sweep read", intentsSwept.length, 49);
+check("intents the needs sweep read", intentsSwept.length, 55);
 check("needs no vocabulary has",
   [...new Set(intentsSwept.flatMap(i =>
     (i.needs ?? []).filter(n => !needsVocabulary.has(n))))].sort().join(", ") || "none", "none");
@@ -7979,8 +7983,10 @@ const pools = {
   shade: content.SHADE_POOL, strength: content.STRENGTH_POOL, mind: content.MIND_POOL,
   faith: content.FAITH_POOL
 };
-check("Shade's pool", pools.shade.length, 24);
-check("Strength's pool", pools.strength.length, 23);
+/* 24 to 25 on 2026-12-11: *Held for the Knife*, the payoff Grappled never had. */
+check("Shade's pool", pools.shade.length, 25);
+/* 23 to 24 the same day: *Put Them Down*, Prone's. */
+check("Strength's pool", pools.strength.length, 24);
 /*
  * Mind's pool is formulas rather than cards, and it is **seventy**, which is a different kind of
  * list from the other two Ways: a Way pool is a dozen cards and this is twelve SCHOOLS, each with
@@ -7995,7 +8001,8 @@ check("the schools Mind's pool draws on",
   [...new Set(pools.mind.map(f => f.source))].sort().join(", "), "Asceticism, Blood Magic, Demonology, Divination, Elemental Magic, Glamour, Household Magic, Necromancy, Poison, Shadow Magic, Spiritualism, Tattoo Magic, Ward Magic");
 /* And Faith's, which had no check at all while it had sixteen entries. */
 /* 54 to 55 on 2026-12-11: *A Hand on the Shoulder*, The Grey's Mark and Faith's first. */
-check("Faith's pool", pools.faith.length, 55);
+/* 55 to 57 the same day: *The Sea Takes Back* (Sessyfyn) and *The Second Dose* (The Purple). */
+check("Faith's pool", pools.faith.length, 57);
 check("the gods Faith's pool draws on", new Set(pools.faith.map(f => f.source)).size, 12);
 
 /*
@@ -8060,7 +8067,7 @@ const spellTables = (() => {
 
 /* A parser that matched nothing would say every list below was complete. */
 /* 145 with a number, plus the one ritual, which is the row the exception below is about. */
-check("rows read out of way-cards 3.4 and 3.5", spellTables.length, 169);
+check("rows read out of way-cards 3.4 and 3.5", spellTables.length, 171);
 check("and the schools and gods they fall under",
   new Set(spellTables.map(r => r.group)).size, 25);
 check("twelve of them are schools",
@@ -8123,10 +8130,10 @@ check("ritual rows whose nights disagree with the slate",
 const everySpell = new Map([...content.MIND_POOL, ...content.FAITH_POOL, ...content.FORMULAS,
   ...content.SHADOW_FORMULAS, ...signatureExports.filter(s => s.kind !== "card" && s.source)]
   .map(s => [s.name, s]));
-check("teachings built in all", everySpell.size, 175);
+check("teachings built in all", everySpell.size, 177);
 /* And the split, so neither half can quietly become the whole. */
 check("of which formulas and miracles",
-  [...everySpell.values()].filter(t => graph.teachingKind(t) === "spell").length, 165);
+  [...everySpell.values()].filter(t => graph.teachingKind(t) === "spell").length, 167);
 check("and features a school teaches",
   [...everySpell.values()].filter(t => graph.teachingKind(t) === "feature")
     .map(t => t.name).sort().join(", "),
@@ -8286,7 +8293,7 @@ check("and the school node that hands over a feature by name",
   "Graven Strength");
 check("and no two of them hand over the same one", new Set(spellGrants).size, spellGrants.length);
 const onNoNode = [...everySpell.keys()].filter(name => !spellGrants.includes(name));
-check("spells no node in the graph hands over", onNoNode.length, 110);
+check("spells no node in the graph hands over", onNoNode.length, 112);
 /* The First is the one source a character can be handed entire, because its ladder stops at 3. */
 const complete = [...ladders.keys()].filter(src =>
   [...everySpell.values()].filter(s => s.source === src)
@@ -9253,10 +9260,10 @@ const listsOf = way => listsBySource
   .filter(([src]) => nodes.find(n => n.title === src)?.id.startsWith(way));
 check("mean list size, mind against faith",
   ["mind", "faith"].map(w => avg(listsOf(w).map(([, l]) => l.length)).toFixed(1)).join(" / "),
-  "8.3 / 5.6");
+  "8.3 / 5.8");
 check("and mean list weight in slots",
   ["mind", "faith"].map(w => avg(listsOf(w)
-    .map(([, l]) => l.reduce((a, s) => a + s.strength, 0))).toFixed(1)).join(" / "), "18.1 / 14.3");
+    .map(([, l]) => l.reduce((a, s) => a + s.strength, 0))).toFixed(1)).join(" / "), "18.1 / 14.4");
 /* **The slot weight fell while the lists grew**, which is the ten rituals arriving: a ritual is
  * strength 0, so a list that gained one got longer and no heavier. The two numbers moving in
  * opposite directions is the whole of what a ritual costs said arithmetically. [2026-11-27] */
@@ -9349,7 +9356,7 @@ check("two choices from Shade and one from each other pool",
  * fence it the way a spell's strength fences a formula. */
 check("cards a martial menu offers",
   [...graph.CARDS_BY_SOURCE].map(([k, v]) => `${k} ${v.length}`).join(", "),
-  "Shade 24, Warrior 22, Scholar 6, Sworn 6");
+  "Shade 25, Warrior 23, Scholar 6, Sworn 6");
 for (const [node, name] of [["strength.repertoire", "Get Them Clear"], ["shade.repertoire", "Pass the Kit"]]) {
   const menu = byId.get(node)?.grants?.choose?.from;
   check(`${name} is offered by the levelling graph`, graph.CARDS_BY_SOURCE.get(menu)?.some(c => c.name === name), true);
@@ -9406,7 +9413,7 @@ const choosableCards = new Set(cardMenus
 const poolCards = [...content.COMMON_POOL, ...content.SHADE_POOL, ...content.STRENGTH_POOL];
 const unreachableCards = poolCards.map(c => c.name)
   .filter(name => !namedCards.has(name) && !choosableCards.has(name));
-check("pool cards in total", poolCards.length, 56);
+check("pool cards in total", poolCards.length, 58);
 check("cards no node can hand over at all",
   unreachableCards.length ? unreachableCards.sort().join(", ") : "none",
   "Blade and Word, Dig In, Nothing Held Back, Off-Hand Blow, Press");
@@ -9420,7 +9427,7 @@ check("and all of them are one of the two declared cases",
   }), true);
 /* Which is a different number from before, and it is the one the last pass pinned at ninety-five. */
 check("spells reachable only through a choice",
-  [...graph.SPELLS.keys()].filter(n => !namedByNodes.includes(n)).length, 100);
+  [...graph.SPELLS.keys()].filter(n => !namedByNodes.includes(n)).length, 102);
 
 /*
  * **Every piece of gear a node promises exists, and arrives.**  [BUILT 2026-11-14]
@@ -9600,7 +9607,7 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  * field nothing read. Three pieces left this count because the count was wrong, which is the one
  * reason it is allowed to fall.
  */
-check("content the engine does everything for", workingCards, 132);
+check("content the engine does everything for", workingCards, 136);
 check("content with a named gap", audited.filter(c => c.needs.length).length, 119);
 
 /*
@@ -10365,7 +10372,7 @@ check("the staged step's own range is preferred to the weapon's",
     "rangeOnLine(line, item, step.verb)"]), "in order");
 check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 15);
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 16);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -10604,7 +10611,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("pieces of content that take art", artable.length, 891);
+check("pieces of content that take art", artable.length, 901);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11168,7 +11175,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 902);
+  + backs.filter(([k]) => backOfLive(k)).length, 912);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11194,7 +11201,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 902);
+check("art paths the game would hand Foundry", artable.length + backs.length, 912);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11544,7 +11551,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 891);
+check("briefs the check actually read", briefs.length, 901);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14062,7 +14069,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
 /* 233: Blood Magic dropped its cast line with its refusal -- the rewrite put a stone basin in
  * the frame and nobody at all, and a line opening *if any bare skin shows* under a direction
  * saying there is no skin is the contradiction the refusal was made of. */
-check("cards, signatures and features given an assigned person", castLines.length, 289);
+check("cards, signatures and features given an assigned person", castLines.length, 291);
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -14412,7 +14419,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 891);
+check("file paths in the brief", rows.length, 901);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -14699,7 +14706,7 @@ for (const entry of everyEntry) {
 }
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
-check("steps the timing audit read", everyStep.length, 503);
+check("steps the timing audit read", everyStep.length, 516);
 check("condition counts supply base damage on single-target attacks",
   everyStep.filter(({ st }) => st.damageFromConditions
     && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
@@ -14836,7 +14843,7 @@ for (const { reactionWhen } of everyEntry) {
 }
 check("payoffs that read each opening",
   CARDRPG.openings.map(o => `${o} ${openingReaders[o] ?? 0}`).join(", "),
-  "wet 2, offBalance 4, marked 7, judged 3");
+  "wet 4, offBalance 4, marked 7, judged 3");
 check("no Partial pays an opening nothing reads", everyStep
   .filter(({ st }) => st.lesser && CARDRPG.openings.includes(st.lesser)
     && !openingReaders[st.lesser])
@@ -15568,7 +15575,7 @@ const planned = packs.planDocuments();
 check("compendium packs", planned.length, 9);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
-  "creatures:112 characters:1 items:221 features:31 spells:142 injuries:14 signatures:31 "
+  "creatures:112 characters:1 items:221 features:31 spells:144 injuries:14 signatures:31 "
   + "decks:18 macros:1");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
@@ -15613,11 +15620,12 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 571);
+check("documents the stamp sweep read", everyPackDoc.length, 573);
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +2 on 2026-12-11: *Single It Out* and *Close on the Mark*. */
 /* +2 the same day: *Accuse* and *Scourge the Accused*. */
-check("and children beneath them", everyPackChild.length, 471);
+/* +8 the same day: six intents and two Way cards. */
+check("and children beneath them", everyPackChild.length, 479);
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -15795,14 +15803,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1042);
+check("documents the text sweep read", storedDocs.length, 1052);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:63 Card/crit:12 Card/npc:49 Card/trap:12 Item/feature:29 Item/injury:14 Item/item:90");
+})(), "Card/action:63 Card/crit:12 Card/npc:55 Card/trap:12 Item/feature:29 Item/injury:14 Item/item:90");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -15892,7 +15900,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 571);
+  planned.reduce((n, p) => n + p.docs.length, 0), 573);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -15926,7 +15934,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1042);
+check("ids the rule actually read", everyId.size, 1052);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -22588,10 +22596,13 @@ for (const intent of content.INTENTS ?? []) {
     if (step?.when?.needs) comboSteps.push([intent.name, step.when]);
   }
 }
-check("cards with a when clause", comboSteps.length, 16);
+check("cards with a when clause", comboSteps.length, 24);
 check("and conditions a when clause reads",
   [...new Set(comboSteps.map(([, w]) => w.needs))].sort().join(", "),
-  "burning, frozen, judged, marked, offBalance, wet");
+  /* Grappled, Poisoned and Prone joined on 2026-12-11. They are real conditions rather than
+   * openings, so these are ordinary card text in the sense way-cards 1.6 means -- the shape
+   * *Shatter* and *Smoke in the Lungs* already had for Frozen and Burning. */
+  "burning, frozen, grappled, judged, marked, offBalance, poisoned, prone, wet");
 const comboUnnamed = [...new Set(comboSteps.map(([name]) => name))]
   .filter(name => !comboSection.includes(`**${name}**`));
 check("combo cards the handbook does not name",
@@ -26974,7 +26985,7 @@ check("a creature drawing off its own deck says so in the round's report",
 check("and the label that could not tell two decks apart is gone",
   /kinds\.filter/.test(combatSource) ? "still there" : "gone", "gone");
 
-check("cards in the intent pool", content.INTENTS.length, 49);
+check("cards in the intent pool", content.INTENTS.length, 55);
 check("bases in the roster", content.ROSTER.length, 75);
 check("creatures the variants expand them into", everyCreature.length, 112);
 check("and the rest of the world, tagged but not numbered", content.MONSTER_TAGS.length, 0);
@@ -27093,7 +27104,8 @@ check("and the card schema declares it",
 const movers = content.INTENTS.filter(c => c.sequence.some(s => s.verb === "move"));
 check("cards that move the creature", movers.map(c => c.name).sort().join(", "),
   "Bull Through, Carry, Carry It Off, Charge, Close In, Close on the Mark, Fade, Give Ground, " +
-  "Go Under, Pick the Soft One, Stoop, Strike and Step, Submerge, Swarm, Take the Legs, Thrash");
+  "Go Under, Pick the Soft One, Stoop, Strike and Step, Submerge, Swarm, Take the Legs, Thrash, " +
+  "Trample");
 check("and not one of them can be drawn without being able to",
   movers.filter(c => !monsters.capsOf(c.needs).has("move")).map(c => c.name).join(", "), "");
 /* Three of those fourteen never mention `move` in `needs` and do not need to: Stoop asks for flight,
@@ -27121,8 +27133,9 @@ check("and the smallest deck in the roster",
 /* 16 to 17 on 2026-12-01: the Land Jelly picked up *Bear It Down*, which is what a card gated on
  * a capability does -- it joins every creature that already qualifies, without anybody revisiting
  * them. That is the pool's whole design and this is the pin that notices. */
+/* 17 to 18 on 2026-12-11, the payoffs joining whoever already qualified. */
 check("the largest",
-  Math.max(...everyCreature.map(c => deckOfCreature(c).length)), 17);
+  Math.max(...everyCreature.map(c => deckOfCreature(c).length)), 18);
 /* The Queen is the only creature in the world that cannot move, so she is the only one who proves
  * the derivation does anything. Without her, `needs: ["move"]` and `needs: []` are the same card. */
 const legless = everyCreature.filter(c => !monsters.capsOf(c.system.capabilities).has("move"));
@@ -27342,7 +27355,7 @@ check("intent cards no creature can earn",
   "none");
 /* And the sweep had intents to look at, so an empty pool cannot pass it. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("intents the sweep read", content.INTENTS.length, 49);
+check("intents the sweep read", content.INTENTS.length, 55);
 /* The three capabilities that strand them, from the other end: nothing in the roster has one. */
 check("capabilities the config offers that no creature has",
   Object.keys(CARDRPG.capabilities).filter(k => !creatureCaps.has(k)).sort().join(", ")
@@ -27634,18 +27647,24 @@ check("spray or venom creatures with nothing to carry",
     && !c.system.signature?.condition).map(c => c.name).join(", ") || "none", "none");
 /*
  * And the converse: a condition with nothing to deliver it is a line on a sheet that does nothing.
- * *Envenom* and *Foul the Air* are the only cards that carry a creature's own condition, and they
- * ask for `venom` and `spray`.
+ * The deliverers are read off the cards rather than listed -- every intent with a `signature: true`
+ * step, and the capabilities it asks for besides `signature` -- so a fourth one counts the day it
+ * is written.
  *
- * **[OPEN] The two casters are the gap this found, and it predates it.** The Goblin Shaman and the
- * Mole Man Priest carry Cursed, and no caster card says `signature: true`, so their curse has never
- * landed. The fix is a caster intent that carries it -- *a curse, resisted* is the obvious shape --
- * and until it exists the pin names them rather than hiding them.
+ * **It found two the day it was written.** The Goblin Shaman and the Mole Man Priest carried
+ * Cursed and no caster card said `signature: true`, so their curse had never landed. *Lay It On*
+ * is that card, the same day.
  */
+const deliverers = content.INTENTS.filter(c => c.sequence.some(st => st.signature))
+  .map(c => c.needs.filter(n => n !== "signature"));
 check("and creatures carrying a condition nothing delivers",
   everyCreature.filter(c => c.system.signature?.condition
-    && !["spray", "venom"].some(x => (c.system.capabilities ?? []).includes(x)))
-    .map(c => c.name).join(", ") || "none", "Goblin Shaman, Mole Man Priest");
+    && !deliverers.some(needs => needs.every(n =>
+      monsters.capsOf(c.system.capabilities, { signature: c.system.signature.condition }).has(n))))
+    .map(c => c.name).join(", ") || "none", "none");
+check("and the cards that deliver one",
+  content.INTENTS.filter(c => c.sequence.some(st => st.signature)).map(c => c.name).sort().join(", "),
+  "Envenom, Foul the Air, Lay It On");
 check("and what the breaths and stings carry",
   ["burning", "frozen", "poisoned"].map(k => `${k} ${everyCreature.filter(c =>
     c.system.signature?.condition === k).length}`).join(", "), "burning 9, frozen 1, poisoned 9");

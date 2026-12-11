@@ -353,6 +353,17 @@ export const FAITH_POOL = [
     effect: { range: 3, condition: "blessed" }
   },
   {
+    /*
+     * **Wet's payoff, outside the school that sets it.**  **[BUILT 2026-12-11]** Every reader of
+     * Wet was Elemental -- *Lightning* and *Frost* -- so a party without that mage got nothing
+     * from *Undertow* or a Burst Skin. The sea's own god reads the water her *Undertow* leaves.
+     */
+    name: "The Sea Takes Back", strength: 1, pool: "faith", source: "Sessyfyn", needs: [],
+    description: "<p>Cast 1 at range 3, and 3 against a Wet target: the water already on them "
+      + "remembers where it came from.</p>",
+    effect: { verb: "cast", range: 3, mod: 1, when: { needs: "wet", mod: 2 } }
+  },
+  {
     name: "Undertow", strength: 2, pool: "faith", source: "Sessyfyn", needs: [],
     description: "<p>Wet, and everything in it moved a square you choose. Moving figures is a "
       + "sentence the table applies (core-rules 11), so this card is complete.</p>",
@@ -444,6 +455,20 @@ export const FAITH_POOL = [
      * a real mechanism -- *The Kingmaker's Draught* wants its mirror image, a price REFUNDED when
      * the target dies -- and the two of them are the same piece of work from opposite ends.
      */
+    /*
+     * **Poisoned had a dozen setters and no payoff at all.**  **[BUILT 2026-12-11]** The god of
+     * poisons is the one to read it, and *Scorch*'s shape is the one to read it with: the dose
+     * doubles on a target already carrying one. Adjacent, like *Taste of the Rot* beside it.
+     */
+    name: "The Second Dose", strength: 1, pool: "faith", source: "The Purple", needs: [],
+    description: "<p>One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already "
+      + "Poisoned. Might 5 resists. The second dose is the one that was meant.</p>",
+    effect: {
+      range: 1, condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5,
+      doubleWhen: "poisoned"
+    }
+  },
+  {
     name: "Taste of the Rot", strength: 1, pool: "faith", source: "The Purple",
     needs: ["a price charged only when the action misses"],
     description: "<p>One adjacent enemy: 1 damage and Off-Balance, no save. A Miss costs you a "

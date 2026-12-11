@@ -152,6 +152,17 @@ export const SHADE_POOL = [
     secondary: [{ verb: "move", param: 2 }]
   },
   {
+    /*
+     * **Grappled had five setters and nothing that wanted it.**  **[BUILT 2026-12-11]**
+     * The Street Fighter's *Get a Grip* and Strength's *Overbear* hold somebody still, and the
+     * party combo that should follow -- one holds, one stabs -- was not on any card. Advantage,
+     * because a held man cannot turn the blade, and a different Way from the holders on purpose.
+     */
+    name: "Held for the Knife", copies: 1, pool: "shade", needs: [],
+    primary: [{ verb: "strike", when: { needs: "grappled", advantage: true } }],
+    secondary: [{ verb: "move", param: 1 }]
+  },
+  {
     name: "Covering Shot", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", requires: { tag: "ranged" },

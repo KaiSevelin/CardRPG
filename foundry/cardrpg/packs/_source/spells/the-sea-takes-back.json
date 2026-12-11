@@ -1,0 +1,28 @@
+{
+  "_id": "pqH7GVWaUkxHql2c",
+  "_key": "!items!pqH7GVWaUkxHql2c",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Sea Takes Back",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/faith/the-sea-takes-back.webp",
+  "system": {
+    "strength": 1,
+    "source": "Sessyfyn",
+    "description": "<p>Cast 1 at range 3, and 3 against a Wet target: the water already on them remembers where it came from.</p>",
+    "effect": {
+      "verb": "cast",
+      "range": 3,
+      "mod": 1,
+      "when": {
+        "needs": "wet",
+        "mod": 2
+      }
+    },
+    "kind": "miracle",
+    "prepared": false
+  }
+}

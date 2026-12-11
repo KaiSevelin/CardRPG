@@ -1231,6 +1231,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Steady Your Partner** | 👣 Move 2 | Shake Off 1 round of **Dazed** from an adjacent ally | – | – |
 | **Get Them Clear** | 🛡 Defend | One adjacent ally may immediately **Move 1** under their normal movement rules | – | – |
 | **Hammerblow** | ⚔ Strike — **+2** vs **Off-Balance** | 👣 Move 1 | – | – |
+| **Put Them Down** | ⚔ Strike — **+2** vs **Prone** | 👣 Move 1 | – | – |
 | **Shatter** | ⚔ Heavy Strike, **+2** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
 | **Sweep the Leg** | ⚔ Strike · **Prone (1)**, resist 🌀 5 — **9** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Overbear** | **Grappled (2)**, resist ✊ 5 — **7** vs **Off-Balance** | 👣 Move 1 | – | – |
@@ -1303,6 +1304,7 @@ weaker rather than stronger.
 | **Call the Shot** | ⚔ Strike | **Marked (1)** on any enemy you can see | – | – |
 | **Between the Plates** | ⚔ Strike — vs **Marked**, ignores armor | 👣 Move 1 | – | – |
 | **Take the Shot** | ◎ ⚔ Strike +1 — ⊕ vs **Marked** | 👣 Move 2 | – | – |
+| **Held for the Knife** | ⚔ Strike — ⊕ vs **Grappled** | 👣 Move 1 | – | – |
 | **Covering Shot** | ◎ ⚔ Strike. On a hit against **Marked**, one ally adjacent to the enemy may immediately Move 1 | 👣 Move 1 | – | – |
 | **Pass the Kit** | 👣 Move 2 | Give one belt consumable to an adjacent ally. It goes to an empty belt slot or their pack | – | – |
 | **Pin the Shadow** | ◎ ⚔ Strike · **Slowed (1)**, resist 🌀 5 — **7** vs **Marked** | 👣 Move 1 | – | – |
@@ -1968,6 +1970,7 @@ and the heaviest to keep, because a healer who may not wear armour stands where 
 | Miracle | Str | Effect |
 |---|---|---|
 | ✦ **The Tide Knows** | 2 | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
+| **The Sea Takes Back** | 1 | ◎3: Cast **1**, or **3** against a **Wet** target. |
 | **Undertow** | 2 | ✸ Blast 2, ◎3: **Wet (1)**, and every target is moved 1 square you choose. |
 | **The Turning Tide** | 2 | ⚡ Reaction: an ally redraws a fate card and must keep the second. **A temporary Miss joins your own fate deck.** |
 | **The Spring Tide** | 4 | Until your next turn, **every ally** draws fate twice and keeps both. |
@@ -2075,6 +2078,7 @@ everything on the board.
 | Miracle | Str | Effect |
 |---|---|---|
 | ✦ **The First Taste** | 2 | **Tainting 2** on one adjacent enemy. You gain **1 Taint** yourself. |
+| **The Second Dose** | 1 | One adjacent enemy: **Poisoned 1 (2)**, or **Poisoned 2** if already Poisoned. Might 5 resists. |
 | **Taste of the Rot** | 1 | One adjacent enemy: 1 damage and **Off-Balance (1)**, no save. You gain **1 Taint** on a Miss. |
 | **The Brewer's Tithe** | 2 | ☣ **Tainting 2, slow** on one adjacent enemy — a disease, not a poison, and it is still there next week. |
 | **The Poisoned Well** | 4 | ✸ Blast 3 · ☣ **Tainting 1, fast** on everything in it. |
