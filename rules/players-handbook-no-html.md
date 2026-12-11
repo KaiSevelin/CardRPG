@@ -8,6 +8,19 @@ Rules for making a character, playing a session, and looking up the cards and sp
 
 ### Welcome to Firma
 
+**Card RPG** is a role-playing game set on Firma, a world of high fantasy, and everything in it is
+played with cards: what you do in a fight, the skills you lean on, your luck, the items you carry
+and the spells you know.
+
+There are no classes. Advancement is open, a single shared map of everything a character can
+learn, and it runs in four main directions called the **Ways**: **Strength** for weapons and
+armour, **Shade** for stealth and cunning, **Mind** for magic, and **Faith** for the gods. You can
+follow one Way or walk between them.
+
+Every character is human, but where they come from matters. Your **origin** and your
+**occupation** set your first skills, know-how and gear, so a sailor from the Fiord and a guild
+apprentice of Furnace stock start out built differently.
+
 On Firma, war has raged for a thousand years. An insectoid army called the **Horde** came out of
 the sky and drove humanity into isolated territories, each one kept safe by a ward that the blood
 mages renew every year with human sacrifice.
