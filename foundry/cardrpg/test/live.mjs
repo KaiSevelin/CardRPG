@@ -1502,6 +1502,75 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **Starting gold, and the same spell in two slots.**  [BUILT 2026-12-11, rules review B17, C8]
+   *
+   * Both were built with checks and a node test and no live probe, so neither had been run in a
+   * world. A fresh character takes an origin and an occupation and must be paid their gold once;
+   * then a Mind node gives it two slots, and the sheet's own two buttons -- the handlers the sheet
+   * registers, called the way a click calls them -- prepare one strength-1 formula twice. Two
+   * casts later the slate is drained, and a long rest gives both copies back.
+   */
+  await probe("starting gold and a spell prepared twice", async () => {
+    return page.evaluate(async () => {
+      const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const actor = await Actor.create({ name: "Probe Purse and Copies", type: "character",
+        system: { nodes: ["root"] } });
+      try {
+        await LIVE.until(() => !!LIVE.deckOf(actor, "skill") && !!LIVE.deckOf(actor, "action"));
+        const before = actor.system.cash?.gold ?? 0;
+        await takeNode(actor, "origin.core");
+        await takeNode(actor, "background.vintner");
+        const paid = (actor.system.cash?.gold ?? 0) - before;
+        await takeNode(actor, "background.vintner");
+        const again = (actor.system.cash?.gold ?? 0) - before;
+
+        await takeNode(actor, "mind");
+        const slots = actor.system.spellSlots?.max ?? 0;
+        const [frost] = await actor.createEmbeddedDocuments("Item", [
+          contentDocument(contentEntry("spell", "Frost"), { prepared: false })
+        ]);
+        const actions = actor.sheet?.options?.actions ?? {};
+        const click = async (name) => {
+          await actions[name]?.call(actor.sheet, new Event("click"), { dataset: { slateId: frost.id } });
+          await new Promise(res => setTimeout(res, 150));
+        };
+        await click("togglePrepared");
+        await click("prepareAgain");
+        const twice = `${frost.system.prepared}/${frost.system.copies}/${frost.system.slotCost}`;
+        await click("prepareAgain");
+        const thirdRefused = frost.system.copies;
+
+        const first = await LIVE.payToCast(actor, frost);
+        const afterOne = `${frost.system.copiesUsed}/${frost.system.drained}`;
+        await click("togglePrepared");
+        const heldWhileSpent = `${frost.system.prepared}/${frost.system.copies}`;
+        const second = await LIVE.payToCast(actor, frost);
+        const afterTwo = `${frost.system.copiesUsed}/${frost.system.drained}`;
+        const third = await LIVE.payToCast(actor, frost);
+
+        await LIVE.rest(actor, { long: true });
+        const rested = `${frost.system.copiesUsed}/${frost.system.drained}/${frost.system.copies}`;
+        return [
+          ["The Core and the Vintner pay their gold", paid, 20],
+          ["and taking the occupation again pays nothing", again, 20],
+          ["the Mind node gives two slots", slots, 2],
+          ["Prepare and Prepare another put Frost in both", twice, "true/2/2"],
+          ["and a third copy is refused for want of a slot", thirdRefused, 2],
+          ["the first cast spends a copy and leaves the spell ready", `${first}/${afterOne}`, "true/1/false"],
+          ["and nothing goes back in the book while a copy is spent", heldWhileSpent, "true/2"],
+          ["the second cast drains it", `${second}/${afterTwo}`, "true/0/true"],
+          ["and a third is refused", third, false],
+          ["a long rest gives both copies back", rested, "0/false/2"]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   /** **Hand size is capped at seven**, and the sheet is told what the cap ate. */
   await probe("the hand size cap", async () => {
     return page.evaluate(async () => {
