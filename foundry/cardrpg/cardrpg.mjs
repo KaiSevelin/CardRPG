@@ -5,6 +5,7 @@
  * Design docs live beside this folder in foundry/ and rules/.
  */
 
+import { renameRetiredCards } from "./module/renames.mjs";
 import { CARDRPG } from "./module/config.mjs";
 import { registerSheets } from "./module/sheets.mjs";
 import {
@@ -372,6 +373,8 @@ function registerSettings() {
 Hooks.once("ready", async () => {
   /* One listener for every enriched button we will ever render, in journals, chat or a tooltip. */
   registerEnricherClicks();
+  /* Cards the game has renamed since this world was built (renames.mjs). The active GM only. */
+  renameRetiredCards().catch(err => console.error("cardrpg | renaming retired cards failed", err));
 
   // Exposed so the setup routine can be run from a macro or the console.
   game.cardrpg = {

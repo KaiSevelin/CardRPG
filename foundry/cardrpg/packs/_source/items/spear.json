@@ -18,7 +18,8 @@
     "hands": 1,
     "tags": [
       "melee",
-      "thrown"
+      "thrown",
+      "medium"
     ],
     "weight": 2,
     "value": 8,

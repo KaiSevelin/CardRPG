@@ -14,7 +14,7 @@
     "source": "Ward Magic",
     "reaction": "mend",
     "reactionPriority": 62,
-    "description": "<p>Whatever is on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.</p>",
+    "description": "<p>The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.</p>",
     "effect": {
       "verb": "shake",
       "param": 3,

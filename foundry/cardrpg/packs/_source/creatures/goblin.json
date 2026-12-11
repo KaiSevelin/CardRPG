@@ -56,7 +56,8 @@
         ],
         "hands": 1,
         "tags": [
-          "melee"
+          "melee",
+          "medium"
         ],
         "weight": 2,
         "value": 0,

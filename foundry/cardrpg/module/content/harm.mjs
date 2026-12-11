@@ -447,7 +447,7 @@ export const TRAP_FACES = [
   {
     name: "Caught by the Ankle", copies: 2,
     effect: { condition: "grappled", duration: 2 },
-    text: "Grappled: you are held where you stand and cannot move until you are out of it."
+    text: "Grappled (2): you are held where you stand and cannot move until you are out of it."
   },
   {
     name: "Off the Lip", copies: 2,
@@ -456,18 +456,20 @@ export const TRAP_FACES = [
   },
   {
     name: "Something on the Teeth", copies: 1,
-    effect: { condition: "poisoned", value: 1 },
-    text: "Poisoned 1: whoever set it did not trust the drop to be enough."
+    /* `intensity`, which is the field the engine reads (`value` was dropped in silence), and a
+     * duration like every other face (rules review C5). */
+    effect: { condition: "poisoned", intensity: 1, duration: 1 },
+    text: "Poisoned 1 (1): whoever set it did not trust the drop to be enough."
   },
   {
     name: "Fouled in the Line", copies: 1,
     effect: { condition: "slowed", duration: 1 },
-    text: "Slowed: you walk out of it, but not quickly."
+    text: "Slowed (1): you walk out of it, but not quickly."
   },
   {
     name: "It Keeps the Blade", copies: 1,
     effect: { condition: "disarmed", duration: 1 },
-    text: "Disarmed: you got your hands free and left something behind."
+    text: "Disarmed (1): you got your hands free and left something behind."
   },
   {
     name: "A Strap Gone", copies: 1,

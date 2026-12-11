@@ -119,7 +119,7 @@ export const NODES = [
    */
   {
     id: "origin.core", name: "The Core", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "courts, clerks and who outranks whom", item: "Fine Clothes" },
+    grants: { gold: 8, knowHow: "courts, clerks and who outranks whom", item: "Fine Clothes" },
     lore:
       "Born on the mesa or in the satellite cities under it: Geistburg, a dozen corrupt noble "
       + "houses and a powerless man still titled emperor. You grew up knowing which of them to be "
@@ -129,7 +129,7 @@ export const NODES = [
   },
   {
     id: "origin.fiord", name: "The Fiord", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "boats, tides and harbour business", item: "Lantern" },
+    grants: { gold: 6, knowHow: "boats, tides and harbour business", item: "Lantern" },
     lore:
       "Black Harbour, the fishing villages, or one of the islands close enough in to count. The sea "
       + "cuts so deep inland here that the ring runs through water, and six enormous lighthouses mark "
@@ -139,7 +139,7 @@ export const NODES = [
   },
   {
     id: "origin.ruby", name: "The Ruby", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "wine, trade and a good table", item: "Signet Ring" },
+    grants: { gold: 10, knowHow: "wine, trade and a good table", item: "Signet Ring" },
     lore:
       "Warm hills in the south-east, wine and fruit, winter palaces the rich no longer visit. A "
       + "voted council governs from Tanto and nobody especially minds what you believe or who you "
@@ -149,7 +149,7 @@ export const NODES = [
   },
   {
     id: "origin.iron", name: "The Iron", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "deserts, caravans and what water is worth", item: "Travelling Cloak",
+    grants: { gold: 5, knowHow: "deserts, caravans and what water is worth", item: "Travelling Cloak",
       feature: "Heavy Bones" },
     lore:
       "The northern half of the Hyena Desert, or the mineral mountains above it. Sammel is the only "
@@ -160,7 +160,7 @@ export const NODES = [
   },
   {
     id: "origin.amber", name: "The Amber", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "forests, tracking and living rough", item: "Travelling Cloak",
+    grants: { gold: 2, knowHow: "forests, tracking and living rough", item: "Travelling Cloak",
       feature: "Loose Joints" },
     lore:
       "The far east, the second largest district and the one that was never entirely tamed. Dragons "
@@ -171,7 +171,7 @@ export const NODES = [
   },
   {
     id: "origin.furnace", name: "Furnace Stock", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "machinery, guilds and how a thing was made", item: "Lantern", language: "Valgar" },
+    grants: { gold: 5, knowHow: "machinery, guilds and how a thing was made", item: "Lantern", language: "Valgar" },
     lore:
       "You were not born in the Furnace District -- nobody has been for a generation. You were born "
       + "into what came out of it: the engineering guilds its refugees founded in every surviving "
@@ -182,7 +182,7 @@ export const NODES = [
   },
   {
     id: "origin.wolfpeak", name: "Wolf Peak", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "fire, powder and the discipline of a closed order", item: "Flask of Oil", language: "Perga" },
+    grants: { gold: 3, knowHow: "fire, powder and the discipline of a closed order", item: "Flask of Oil", language: "Perga" },
     lore:
       "A monastery cut into the steep flank of a dormant volcano north of the Amber: terraces, "
       + "stairs and bell towers stepped up the black scree, never once taken. The roads to the "
@@ -194,7 +194,7 @@ export const NODES = [
   },
   {
     id: "origin.saag", name: "Saag et Haar", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "the dead, tyranny and keeping very quiet", item: "Antidote", language: "Veche" },
+    grants: { gold: 1, knowHow: "the dead, tyranny and keeping very quiet", item: "Antidote", language: "Veche" },
     lore:
       "What is left of Seetch, the realm of the necromancer kings, south of the Hyena Desert. The "
       + "greatest of them, Fahlas, still rules it after four hundred years and has become a minor "
@@ -211,7 +211,7 @@ export const NODES = [
      * cost than a slightly longer label. */
     id: "origin.echterhof", name: "Echterhof-born", after: ["root"], free: true,
     exclusive: "origin",
-    grants: { knowHow: "vampires, guest law and whose turn it is", item: "Fine Clothes" },
+    grants: { gold: 8, knowHow: "vampires, guest law and whose turn it is", item: "Fine Clothes" },
     lore:
       "A city in the middle of Horde territory held by Strigoi princes. At dusk the shutters go "
       + "up street by street, lamps are left burning in the windows so that whatever walks can see "
@@ -229,7 +229,7 @@ export const NODES = [
      * Everything else about the Horde is a thing that happens to you; this is a childhood.
      */
     id: "origin.xtchaargh", name: "Xtchaargh", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "the Horde: its hives, its castes and what it will bargain for", item: "Travelling Cloak" },
+    grants: { gold: 0, knowHow: "the Horde: its hives, its castes and what it will bargain for", item: "Travelling Cloak" },
     lore:
       "The Summer Village: a quarter of ordinary houses and a square, walled into the middle of a "
       + "hive's chaotic tunnels and chambers of chewed earth.\n\nXtchaargh is the only hive that "
@@ -241,7 +241,7 @@ export const NODES = [
   {
     id: "origin.triple", name: "The Triple Enclave", after: ["root"], free: true,
     exclusive: "origin",
-    grants: { knowHow: "dreamwort, the Dream Guild and which duke is owed what", item: "Flask of Ink" },
+    grants: { gold: 8, knowHow: "dreamwort, the Dream Guild and which duke is owed what", item: "Flask of Ink" },
     lore:
       "Three walled towns on the western slopes of the Spear Mountains, each ringed around its own "
       + "castle, with a waterfall falling over the wall of the highest of them.\n\nFarsight is run "
@@ -252,7 +252,7 @@ export const NODES = [
   },
   {
     id: "origin.regensburg", name: "Regensburg", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "drill, rank and the business of holding a wall", item: "Light Helm" },
+    grants: { gold: 4, knowHow: "drill, rank and the business of holding a wall", item: "Light Helm" },
     lore:
       "Three concentric walls ten metres high in a valley of the Spear Mountains, each ring cut "
       + "again into sections by more walls: a city built to be lost one street at a time.\n\nIt "
@@ -262,7 +262,7 @@ export const NODES = [
   },
   {
     id: "origin.solemn", name: "Solemn", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "witches, the Primal Mother and ground that is thin", item: "Healing Potion",
+    grants: { gold: 0, knowHow: "witches, the Primal Mother and ground that is thin", item: "Healing Potion",
       feature: "Sharp Ears" },
     lore:
       "A white limestone island south-east of the Ruby, with a walled city of towers and spires at "
@@ -274,7 +274,7 @@ export const NODES = [
   },
   {
     id: "origin.kelpbay", name: "Kelp Bay", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern",
+    grants: { gold: 6, knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern",
       feature: "Small Hands" },
     lore:
       "Cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the "
@@ -286,7 +286,7 @@ export const NODES = [
   },
   {
     id: "origin.hyrlock", name: "Hyrlock", after: ["root"], free: true, exclusive: "origin",
-    grants: { knowHow: "blood magic, castes and what the tax is really for", item: "Signet Ring" },
+    grants: { gold: 6, knowHow: "blood magic, castes and what the tax is really for", item: "Signet Ring" },
     lore:
       "The Red Tower, fifty metres of it at the top of Mander Cliff, over a terraced city on an "
       + "island a week's sailing from anywhere.\n\nEvery district and enclave on Firma pays "
@@ -355,6 +355,7 @@ export const NODES = [
     id: "background.soldier", name: "Soldier", after: ["origin.core", "origin.fiord", "origin.iron", "origin.amber",
       "origin.wolfpeak", "origin.echterhof", "origin.regensburg", "origin.triple"], free: true, exclusive: "background",
     grants: {
+      gold: 4,
       skill: ["Soldier's Learning", "Set Your Feet"],
       feature: "Steady", training: "armour and its repair", item: ["Repair Kit", "Spear", "Leather Armor"],
       knowHow: "military matters, soldiers and camps"
@@ -369,6 +370,7 @@ export const NODES = [
     id: "background.urchin", name: "Street Urchin", after: ["origin.core", "origin.fiord", "origin.iron", "origin.saag",
       "origin.echterhof", "origin.kelpbay", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
+      gold: 0,
       skill: ["Out of the Light", "Quick Hands"],
       feature: "Light Step", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "streets, alleys and the poor of big cities"
@@ -383,6 +385,7 @@ export const NODES = [
     id: "background.acolyte", name: "Acolyte", after: ["origin.core", "origin.fiord", "origin.amber", "origin.wolfpeak",
       "origin.saag", "origin.solemn", "origin.triple", "origin.hyrlock"], free: true, exclusive: "background",
     grants: {
+      gold: 3,
       skill: ["The Loud Voice", "Sharp Eyes"],
       feature: "Well Read", training: "treating wounds", item: ["Healer's Kit", "Mace"],
       knowHow: "temples, rituals and clergy"
@@ -398,6 +401,7 @@ export const NODES = [
     id: "background.sailor", name: "Sailor", after: ["origin.fiord", "origin.ruby", "origin.amber", "origin.kelpbay",
       "origin.hyrlock", "origin.solemn"], free: true, exclusive: "background",
     grants: {
+      gold: 8,
       skill: ["Keep Your Footing", "Heave"],
       feature: "Quick", training: "rope and climbing", item: ["Climbing Rope", "Dagger"],
       knowHow: "ships, harbours and the sea"
@@ -411,6 +415,7 @@ export const NODES = [
   {
     id: "background.miner", name: "Miner", after: ["origin.iron", "origin.furnace", "origin.saag", "origin.wolfpeak"], free: true, exclusive: "background",
     grants: {
+      gold: 5,
       skill: ["Break It", "Set Your Feet"],
       feature: "Hard Hands", training: "traps", item: ["Hunting Traps", "Mace"],
       knowHow: "stone, tunnels and what is under the ground"
@@ -425,6 +430,7 @@ export const NODES = [
     id: "background.caravan", name: "Caravan Guard", after: ["origin.core", "origin.ruby", "origin.iron", "origin.amber",
       "origin.regensburg", "origin.triple"], free: true, exclusive: "background",
     grants: {
+      gold: 4,
       skill: ["Sharp Eyes", "Keep Your Footing"],
       feature: "Alert", training: "armour and its repair", item: ["Repair Kit", "Shortbow", "Leather Armor"],
       knowHow: "roads, caravans and the country between towns"
@@ -439,6 +445,7 @@ export const NODES = [
   {
     id: "background.vintner", name: "Vintner", after: ["origin.core", "origin.fiord", "origin.ruby", "origin.kelpbay"], free: true, exclusive: "background",
     grants: {
+      gold: 12,
       skill: ["The Loud Voice", "Quick Hands"],
       feature: "Good Name", training: "games of chance", item: ["Gaming Set", "Dagger"],
       knowHow: "merchants, prices and a bad bargain"
@@ -452,6 +459,7 @@ export const NODES = [
   {
     id: "background.forester", name: "Forester", after: ["origin.amber", "origin.furnace", "origin.wolfpeak", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
+      gold: 3,
       skill: ["Out of the Light", "Sharp Eyes"],
       feature: "Good Aim", training: "traps", item: ["Hunting Traps", "Shortbow"],
       knowHow: "game, snares and what has passed this way"
@@ -467,6 +475,7 @@ export const NODES = [
     id: "background.guild", name: "Guild Apprentice", after: ["origin.core", "origin.ruby", "origin.iron", "origin.furnace",
       "origin.regensburg", "origin.hyrlock", "origin.solemn"], free: true, exclusive: "background",
     grants: {
+      gold: 4,
       skill: ["Break It", "Sharp Eyes"],
       feature: "Quick Eye", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "workshops, apprentices and a master's temper"
@@ -481,6 +490,7 @@ export const NODES = [
     id: "background.healer", name: "Hedge Healer", after: ["origin.fiord", "origin.ruby", "origin.iron", "origin.amber",
       "origin.echterhof", "origin.solemn", "origin.triple"], free: true, exclusive: "background",
     grants: {
+      gold: 2,
       skill: ["Soldier's Learning", "Inspiration"],
       feature: "Quiet Worker", training: "treating wounds", item: ["Healer's Kit", "Dagger"],
       knowHow: "sickness, herbs and a village with no physician"
@@ -495,6 +505,7 @@ export const NODES = [
     id: "background.sharp", name: "Card Sharp", after: ["origin.core", "origin.ruby", "origin.iron", "origin.echterhof",
       "origin.kelpbay", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
+      gold: 12,
       skill: ["Quick Hands", "Sharp Eyes"],
       feature: "Tough", training: "games of chance", item: ["Gaming Set", "Dagger"],
       knowHow: "gambling houses, marks and a crooked table"
@@ -510,6 +521,7 @@ export const NODES = [
       "origin.furnace", "origin.saag", "origin.kelpbay", "origin.hyrlock",
       "origin.xtchaargh", "origin.regensburg"], free: true, exclusive: "background",
     grants: {
+      gold: 5,
       skill: ["Heave", "Set Your Feet"],
       feature: "Packhorse", training: "rope and climbing", item: ["Climbing Rope", "Mace"],
       knowHow: "loads, markets and what a thing weighs"
@@ -710,8 +722,8 @@ export const NODES = [
   {
     id: "shade.cutpurse", name: "Cutpurse", after: ["shade.thief.fence"], title: "Cutpurse",
     axis: "Deck shape", resource: "deck size",
-    signature: "Lift", tactic: "Light Fingers",
-    grants: { card: "Lift" },
+    signature: "Up the Sleeve", tactic: "Light Fingers",
+    grants: { card: "Up the Sleeve" },
     lore:
       "A crowd specialist. The Cutpurse works in markets, processions and the press at a "
       + "city gate, and the whole trade is to be the least interesting person "

@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "fire",
-    "description": "<p>Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.</p>",
+    "description": "<p>One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.</p>",
     "effect": {
       "range": 3,
       "condition": "dazed",

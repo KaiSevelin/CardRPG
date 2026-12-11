@@ -60,7 +60,8 @@
         "hands": 1,
         "tags": [
           "melee",
-          "thrown"
+          "thrown",
+          "medium"
         ],
         "weight": 2,
         "value": 8,
@@ -94,7 +95,8 @@
         ],
         "hands": 1,
         "tags": [
-          "shield"
+          "shield",
+          "medium"
         ],
         "weight": 3,
         "value": 10,

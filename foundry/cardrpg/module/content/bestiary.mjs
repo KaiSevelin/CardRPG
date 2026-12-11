@@ -394,6 +394,27 @@ export const MONSTERS = [
       + "it was buried in, the wound that killed it still open and not bleeding. The face is "
       + "intact and recognisable, which is the worst thing about it"
   },
+  /*
+   * **What a necromancer raises**  **[BUILT 2026-12-11]**. *Call the Unquiet* and *The Risen Rank*
+   * conjured a figure with no stat block (`creature: ""`), so the table settled one every time; the
+   * rules review (B14) ruled that a conjured figure **is** a monster document. A body, not a
+   * Revenant: no purpose of its own, no armour, and gone when the fight or the round ends.
+   */
+  {
+    name: "Risen Corpse", type: "npc",
+    system: {
+      health: { value: 6, base: 6 }, kind: "risen", armorBase: 0, speed: 3,
+      /* It does not hit back so much as hold on: the nearest living thing, grabbed and kept. That
+       * is what keeps it from being a small Revenant, which goes for whoever hit it last. */
+      capabilities: ["legs", "grapple", "feral"],
+      tactics: ["grappler"], targetPriority: "nearest"
+    },
+    equipped: ["Claws"],
+    note: "it does not know it died, and it will stop when the fight does",
+    look: "a body that was lying on the field a minute ago, standing up badly: the clothes it fell "
+      + "in, the wound that dropped it, eyes open and looking at nothing. It moves like a puppet "
+      + "with half its strings cut"
+  },
   {
     name: "Strigoi", type: "npc",
     system: {

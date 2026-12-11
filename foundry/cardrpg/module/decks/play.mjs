@@ -724,7 +724,8 @@ export async function rest(actor, { long = false } = {}) {
   const woken = [];
   const recovering = [];
   for (const slate of actor.items ?? []) {
-    if (!slate.system?.drained) continue;
+    /* A spell prepared twice and cast once is not drained, and its spent copy still comes back. */
+    if (!slate.system?.drained && !slate.system?.copiesUsed) continue;
     const boundary = slate.system.active?.boundary ?? "";
     const back = slate.type === "spell"
       ? long
@@ -748,7 +749,8 @@ export async function rest(actor, { long = false } = {}) {
       continue;
     }
     await slate.update({
-      "system.drained": false, "system.drainedFor": null, "system.nightsLeft": null
+      "system.drained": false, "system.drainedFor": null, "system.nightsLeft": null,
+      ...(slate.type === "spell" ? { "system.copiesUsed": 0 } : {})
     });
     woken.push(slate.name);
   }

@@ -15,12 +15,14 @@
     "cost": {
       "skillCards": 5
     },
-    "description": "<p>Three rounds of three, no save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.</p>",
+    "description": "<p>Three rounds of three against a Heroic Might save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.</p>",
     "effect": {
       "condition": "poisoned",
       "intensity": 3,
       "duration": 3,
-      "text": "no save. If it dies while poisoned, set aside no skill cards for this formula"
+      "resist": "might",
+      "dc": 9,
+      "text": "if it dies while poisoned, set aside no skill cards for this formula"
     },
     "kind": "formula",
     "prepared": false

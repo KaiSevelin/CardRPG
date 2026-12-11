@@ -594,6 +594,19 @@ test("concurrent occupation purchases deliver the named starter skill copies onc
   assert.equal(items("Spear", "item").length, 0);
 });
 
+test("an origin and an occupation pay their starting gold once, and a repair only names it", async t => {
+  const { actor } = fixture(t, []);
+  assert.equal(await takeNode(actor, "origin.core"), true);
+  assert.equal(await takeNode(actor, "background.vintner"), true);
+  /* The Core prints 8 and the Vintner 12 (rules review B17). */
+  assert.equal(actor.system.cash?.gold, 20);
+  await takeNode(actor, "background.vintner");
+  assert.equal(actor.system.cash.gold, 20);
+  const repair = await repairCharacter(actor);
+  assert.equal(actor.system.cash.gold, 20);
+  assert.equal(repair.changed, 0);
+});
+
 test("repair leaves ambiguous legacy starter skill copies alone", async t => {
   const { actor, cards, seedCard, seedItem } = fixture(t, ["origin.core", "background.soldier"]);
   for (const name of ["Fine Clothes", "Repair Kit", "Spear", "Leather Armor"]) seedItem(name);

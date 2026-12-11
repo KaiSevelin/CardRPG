@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "The Eternal God",
-    "description": "<p>Ends Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot (way-cards 3.6).</p>",
+    "description": "<p>Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot (way-cards 3.6).</p>",
     "effect": {
       "verb": "shake",
       "param": 1,

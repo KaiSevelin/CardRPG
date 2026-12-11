@@ -43,7 +43,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {},
         "text": "While you are the furthest forward of your party, Foresee one extra type."
       }
@@ -119,7 +119,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {
           "primary": {
             "spent": true
@@ -129,21 +129,21 @@
       }
     },
     {
-      "_id": "ZI4HSqgT5cY2o5MM",
-      "_key": "!cards.cards!DqkrIjHJLCtUsdZi.ZI4HSqgT5cY2o5MM",
+      "_id": "WdfL5xwRdhaccQ5E",
+      "_key": "!cards.cards!DqkrIjHJLCtUsdZi.WdfL5xwRdhaccQ5E",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 400,
-      "name": "Lift",
+      "name": "Up the Sleeve",
       "type": "action",
       "face": 0,
       "faces": [
         {
-          "name": "Lift",
-          "img": "systems/cardrpg/art/signatures/shade/lift.webp"
+          "name": "Up the Sleeve",
+          "img": "systems/cardrpg/art/signatures/shade/up-the-sleeve.webp"
         }
       ],
       "back": {
@@ -161,7 +161,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {},
         "text": "On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good."
       }
@@ -206,7 +206,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {}
       }
     },
@@ -251,7 +251,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {},
         "text": "Place a trap on an adjacent square."
       }
@@ -333,7 +333,7 @@
         ],
         "reaction": "heckle",
         "costs": {},
-        "text": "An enemy arriving next to you draws fate with disadvantage until your next turn."
+        "text": "An enemy arriving next to you draws fate with disadvantage until the end of your next turn."
       }
     },
     {
@@ -369,7 +369,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {},
         "text": "Draw two fate cards -- both apply, added together. Variance, not advantage."
       }
@@ -412,7 +412,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {}
       }
     },
@@ -453,7 +453,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {},
         "text": "Blast instead of Aimed, if you did not Move this turn."
       }
@@ -491,7 +491,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {},
         "text": "On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary."
       }
@@ -533,7 +533,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {},
         "text": "Advantage if you moved at least 2. Needs the mount."
       }
@@ -571,7 +571,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {
           "primary": {
             "spent": true
@@ -616,7 +616,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {},
         "text": "When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once."
       }
@@ -657,7 +657,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {},
         "text": "No save at all if both your hands are empty."
       }
@@ -774,7 +774,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {},
         "text": "No save, at range 6. Being named is not something you resist, and the whole field may act on it."
       }
@@ -857,7 +857,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {},
         "text": "Only if you did not move this round. Stillness is the whole of the order's method."
       }
@@ -896,7 +896,7 @@
             "param": 2
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {
           "primary": {
             "strain": 1

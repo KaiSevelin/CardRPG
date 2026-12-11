@@ -22,13 +22,13 @@ export const ITEMS = [
     verbs: { strike: verb(2, { range: 3, text: "range 3 thrown" }) }
   },
   {
-    name: "Shortbow", ammo: "bow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged"],
+    name: "Shortbow", ammo: "bow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
     weight: 1, value: 25, kind: "Weapon",
     blurb: "Horn and sinew, strung short for close country.",
     verbs: { strike: verb(2, { range: 6 }) }
   },
   {
-    name: "Staff of Healing", slot: "hands", fits: ["back"], hands: 2, tags: ["arcane", "melee"],
+    name: "Staff of Healing", slot: "hands", fits: ["back"], hands: 2, tags: ["arcane", "melee", "medium"],
     weight: 2, value: 0, kind: "Implement", group: "make",
     blurb: "Pale wood, warm to the touch.",
     verbs: { strike: verb(1), cast: verb(3, { range: 2, text: "Heal 3" }), defend: verb(1) }
@@ -41,7 +41,7 @@ export const ITEMS = [
     verbs: { cast: verb(2, { range: 4, area: 1, areaKind: "blast" }) }
   },
   {
-    name: "Wooden Shield", slot: "hands", fits: ["back"], hands: 1, tags: ["shield"],
+    name: "Wooden Shield", slot: "hands", fits: ["back"], hands: 1, tags: ["shield", "medium"],
     weight: 3, value: 10, kind: "Shield",
     blurb: "Banded oak, scarred across the face.",
     verbs: { strike: verb(1), defend: verb(2) }
@@ -73,7 +73,7 @@ export const ITEMS = [
    * the same discipline the magic schools' prices got (rules/equipment.md 2).
    */
   {
-    name: "Arming Sword", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
+    name: "Arming Sword", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "medium"],
     weight: 1, value: 12, kind: "Weapon",
     blurb: "A plain single-handed blade. Every town has a smith who makes them.",
     verbs: { strike: verb(3), defend: verb(1) }
@@ -103,7 +103,7 @@ export const ITEMS = [
     verbs: { strike: verb(4, { ignores: 1, text: "ignores 1 armor" }) }
   },
   {
-    name: "Spear", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "thrown"],
+    name: "Spear", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "thrown", "medium"],
     weight: 2, value: 8, kind: "Weapon",
     blurb: "The cheapest thing that keeps a man at arm's length.",
     verbs: { strike: verb(3, { range: 3, text: "range 3 thrown" }) }
@@ -129,7 +129,7 @@ export const ITEMS = [
     verbs: { strike: verb(5, { text: "needs a mount" }) }
   },
   {
-    name: "Trident", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
+    name: "Trident", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "heavy"],
     weight: 2, value: 18, kind: "Weapon",
     blurb: "Arena work. The crowd likes the shape of it.",
     verbs: { strike: verb(3, { reach: 2, text: "reach 2" }) }
@@ -138,7 +138,7 @@ export const ITEMS = [
     name: "Net", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "thrown"],
     weight: 1, value: 5, kind: "Weapon",
     blurb: "Weighted at the edges. The other half of a trident.",
-    verbs: { strike: verb(0, { range: 3, text: "Grappled (1), resist Might 5" }) }
+    verbs: { strike: verb(0, { range: 3, text: "Grappled (1) (Might save 5)" }) }
   },
 
   /* ---- bows and crossbows ---- */
@@ -150,7 +150,7 @@ export const ITEMS = [
     verbs: { strike: verb(3, { range: 10 }) }
   },
   {
-    name: "Crossbow", ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged"],
+    name: "Crossbow", ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
     weight: 3, value: 60, kind: "Weapon",
     blurb: "Anyone can be taught one in a week, which is why lords dislike them.",
     verbs: { strike: verb(4, { ignores: 1, range: 8, text: "ignores 1 armor; Ready to reload" }) }
@@ -164,7 +164,7 @@ export const ITEMS = [
 
   /* ---- firearms: matchlocks, and the reason plate stopped being worth its weight ---- */
   {
-    name: "Matchlock Pistol", ammo: "firearm", slot: "hands", fits: ["belt"], hands: 1, tags: ["ranged"],
+    name: "Matchlock Pistol", ammo: "firearm", slot: "hands", fits: ["belt"], hands: 1, tags: ["ranged", "medium"],
     weight: 1, value: 70, kind: "Weapon",
     blurb: "One hand, so it goes beside a sword. A brace of them is two shots before a reload.",
     verbs: { strike: verb(3, { ignores: 2, range: 4, text: "ignores 2 armor; Ready to reload" }) }
@@ -357,7 +357,7 @@ export const ITEMS = [
   },
   {
     name: "Sword of the Crowned", slot: "hands", hands: 1, weight: 3, value: 2000,
-    kind: "Wonder", group: "wonder", tags: ["melee"],
+    kind: "Wonder", group: "wonder", tags: ["melee", "medium"],
     blurb: "A plain soldier's sword. Somebody has filed a notch into the pommel for a stone that "
       + "is not there.",
     verbs: { strike: { value: 4 } },
@@ -386,7 +386,7 @@ export const ITEMS = [
    */
   {
     name: "The Sword of Saag et Haar", slot: "hands", hands: 1, weight: 3, value: 4200,
-    kind: "Relic", group: "wonder", tags: ["melee"],
+    kind: "Relic", group: "wonder", tags: ["melee", "medium"],
     identified: false, unidentifiedName: "a sword with four hundred years of notches",
     blurb: "The notches are not kills. Somebody has been counting something else.",
     verbs: { strike: verb(4) },
@@ -412,7 +412,7 @@ export const ITEMS = [
      * the row is once a fight. A party that wakes it has been given something to be careful with.
      */
     name: "The Mourning Blade", slot: "hands", hands: 1, weight: 2, value: 3600,
-    kind: "Relic", group: "wonder", tags: ["melee"], ammo: "blade",
+    kind: "Relic", group: "wonder", tags: ["melee", "medium"], ammo: "blade",
     identified: false, unidentifiedName: "a black-hilted sword, very plain",
     blurb: "Somebody carried this at a funeral and did not put it down afterwards.",
     verbs: { strike: verb(3), defend: verb(1) },
@@ -614,7 +614,7 @@ export const ITEMS = [
      * No `ammo: "blade"`, for the reason the Mace has none: there is no edge on it.
      */
     name: "The Club of Vax", slot: "hands", hands: 1, weight: 3, value: 700,
-    kind: "Wonder", group: "wonder", tags: ["melee"],
+    kind: "Wonder", group: "wonder", tags: ["melee", "heavy"],
     blurb: "Oak and iron, and the spikes are set in the pattern of his sign.",
     text: "Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight.",
     verbs: { strike: verb(3) },
@@ -645,7 +645,7 @@ export const ITEMS = [
      * built the trains and the sea defences left no object behind.
      */
     name: "The Bog-Iron Edge", slot: "hands", hands: 1, weight: 2, value: 3400,
-    kind: "Relic", group: "wonder", tags: ["melee"], ammo: "blade",
+    kind: "Relic", group: "wonder", tags: ["melee", "medium"], ammo: "blade",
     blurb: "Dug out of the bog that used to be a pine forest, and smelted by somebody in a hurry.",
     text: "Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is "
       + "rusting too, and it will not be mended \u2014 the GM lowers its Strike by 1 at the end of "
@@ -688,7 +688,7 @@ export const ITEMS = [
    */
   {
     name: "The Rotted Edge", slot: "hands", hands: 1, weight: 2, value: 3800,
-    kind: "Relic", group: "wonder", tags: ["melee"],
+    kind: "Relic", group: "wonder", tags: ["melee", "medium"],
     blurb: "The steel is sound. Everything the steel has touched is not.",
     verbs: { strike: { value: 3 } },
     triggers: [{ at: "hit", step: { verb: "tainting", param: 1 } }],
@@ -735,7 +735,7 @@ export const ITEMS = [
   },
   {
     name: "The Questioning Sword", slot: "hands", hands: 1, weight: 3, value: 1500,
-    kind: "Wonder", group: "wonder", tags: ["melee"],
+    kind: "Wonder", group: "wonder", tags: ["melee", "medium"],
     blurb: "It has a name etched the length of the fuller, in a language you do not read yet.",
     verbs: { strike: { value: 3 } },
     text: "While held, The Long Study is in your skill deck. It asks, and you find you knew.",
@@ -1054,7 +1054,7 @@ export const ITEMS = [
         burst: 0 },
       area: 3,
       text: "Three squares in front of you. The first figure into any of them is Grappled unless "
-        + "they resist with Agility or Shadow. Turn to aim it."
+        + "they make an Agility or Shadow save. Turn to aim it."
     } }]
   },
   {
@@ -1087,7 +1087,7 @@ export const ITEMS = [
       ground: { shape: "underfoot", effects: ["trap"], damage: 0, once: true,
         catches: "silenced", burst: 1, range: 2 },
       text: "No damage. Tread on it and everyone in the three-by-three block around it is "
-        + "Silenced unless they resist with Agility or Shadow."
+        + "Silenced unless they make an Agility or Shadow save."
     } }]
   },
   {
@@ -1155,7 +1155,7 @@ export const ITEMS = [
     bonus: { verb: "strike", value: 1 }
   },
   {
-    name: "Masterwork Crossbow", ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged"],
+    name: "Masterwork Crossbow", ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
     weight: 3, value: 300, kind: "Make", group: "make",
     // The best thing in the catalogue and not magic: it buys back the Ready.
     blurb: "A steel prod and a goat's-foot lever. It reloads in the hand.",
@@ -1797,7 +1797,7 @@ export const ITEMS = [
      * Strike 4 in one hand and no price, like every curse here: nobody sells one.
      */
     name: "Sword of the Closed Hand", slot: "hands", hands: 1,
-    tags: ["melee"],
+    tags: ["melee", "medium"],
     weight: 3, value: 0, kind: "Wonder", group: "wonder",
     identified: false, unidentifiedName: "a well-kept sword with a wrapped grip",
     blurb: "The wrapping is somebody else's hand, and it has been there a long time.",
@@ -2046,12 +2046,12 @@ export const NPC_GEAR = [
     verbs: { cast: verb(4, { range: 4 }) }
   },
   {
-    name: "Goblin Spear", slot: "hands", fits: ["back"], hands: 1, tags: ["melee"],
+    name: "Goblin Spear", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "medium"],
     weight: 2, value: 0, npcGear: true, kind: "Weapon",
     verbs: { strike: verb(3) }
   },
   {
-    name: "Goblin Shortbow", ammo: "bow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged"],
+    name: "Goblin Shortbow", ammo: "bow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
     weight: 1, value: 0, npcGear: true, kind: "Weapon",
     verbs: { strike: verb(3, { range: 6 }) }
   },
@@ -2070,7 +2070,7 @@ export const NPC_GEAR = [
     verbs: { cast: verb(3, { range: 4 }) }
   },
   {
-    name: "Mole Pick", slot: "hands", hands: 1, tags: ["melee", "natural"],
+    name: "Mole Pick", slot: "hands", hands: 1, tags: ["melee", "natural", "heavy"],
     weight: 2, value: 0, npcGear: true, kind: "Weapon",
     verbs: { strike: verb(4, { ignores: 1 }) }
   },
@@ -2126,7 +2126,7 @@ export const NATURAL_WEAPONS = [
   },
   /* The two the undead are born with -- or rather the two they get back. */
   {
-    name: "Draining Bite", slot: "hands", hands: 0, tags: ["melee", "natural"],
+    name: "Draining Bite", slot: "hands", hands: 0, tags: ["melee", "natural", "medium"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(4) }
   },
@@ -2137,7 +2137,7 @@ export const NATURAL_WEAPONS = [
   },
   /* The Winter Lady's, and the only cold thing in a catalogue of fire and acid. */
   {
-    name: "Killing Frost", slot: "hands", hands: 0, tags: ["ranged", "natural"],
+    name: "Killing Frost", slot: "hands", hands: 0, tags: ["ranged", "natural", "medium"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(7, { range: 5, area: 2, ignores: 3 }) }
   },
@@ -2161,12 +2161,12 @@ export const NATURAL_WEAPONS = [
     verbs: { strike: verb(6, { reach: 2 }) }
   },
   {
-    name: "Thrown Stone", slot: "hands", hands: 0, tags: ["ranged", "natural"],
+    name: "Thrown Stone", slot: "hands", hands: 0, tags: ["ranged", "natural", "light"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(5, { range: 5, ignores: 1 }) }
   },
   {
-    name: "Mandibles", slot: "hands", hands: 0, tags: ["melee", "natural"],
+    name: "Mandibles", slot: "hands", hands: 0, tags: ["melee", "natural", "light"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(3) }
   },
@@ -2176,12 +2176,12 @@ export const NATURAL_WEAPONS = [
     verbs: { strike: verb(5) }
   },
   {
-    name: "Claws", slot: "hands", hands: 0, tags: ["melee", "natural"],
+    name: "Claws", slot: "hands", hands: 0, tags: ["melee", "natural", "light"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(4) }
   },
   {
-    name: "Sting", slot: "hands", hands: 0, tags: ["melee", "natural"],
+    name: "Sting", slot: "hands", hands: 0, tags: ["melee", "natural", "medium"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(2) }
   },
@@ -2197,24 +2197,24 @@ export const NATURAL_WEAPONS = [
     verbs: { strike: verb(7, { reach: 2, ignores: 2 }) }
   },
   {
-    name: "Grasping Claws", slot: "hands", hands: 0, tags: ["melee", "natural"],
+    name: "Grasping Claws", slot: "hands", hands: 0, tags: ["melee", "natural", "medium"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(5, { reach: 2 }) }
   },
   {
-    name: "Acid Spray", slot: "hands", hands: 0, tags: ["ranged", "natural"],
+    name: "Acid Spray", slot: "hands", hands: 0, tags: ["ranged", "natural", "medium"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(4, { range: 3, area: 1, ignores: 2 }) }
   },
   {
-    name: "Fire Spray", slot: "hands", hands: 0, tags: ["ranged", "natural"],
+    name: "Fire Spray", slot: "hands", hands: 0, tags: ["ranged", "natural", "medium"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(5, { range: 4, area: 2, ignores: 1 }) }
   },
   {
     /* Harmless means harmless: the world says so of Scrips and Processors, and a creature the
      * party can ignore is a creature the party has to decide to ignore. */
-    name: "Nip", slot: "hands", hands: 0, tags: ["melee", "natural"],
+    name: "Nip", slot: "hands", hands: 0, tags: ["melee", "natural", "light"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(1) }
   }

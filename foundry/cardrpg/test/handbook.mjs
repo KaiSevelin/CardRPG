@@ -124,6 +124,9 @@ function does(item) {
     const head = number ? `${cap(verb)} ${line.value}` : cap(verb);
     const note = plain(line.text);
     const details = reachAndArea(line).filter(detail => !note.toLowerCase().includes(detail.toLowerCase()));
+    /* **Every weapon prints its reach** (rules review B14): 1 unless it says more, and a melee
+     * Strike with no reach printed was a reader left to guess what *within reach* meant. */
+    if (verb === "strike" && !line.range && !/\breach\b/i.test(note)) details.unshift(`reach ${line.reach ?? 1}`);
     if (line.ignores && !new RegExp(`ignores? ${line.ignores} armou?r`, "i").test(note)) {
       details.push(`ignores ${line.ignores} armour`);
     }
@@ -246,10 +249,14 @@ function itemChapter() {
   for (const kind of kinds) {
     const rows = ITEMS.filter(i => i.kind === kind && !(i.name in GM_ITEMS));
     out.push(`### ${kind}${rows.length === 1 ? "" : "s"}`, "");
-    out.push("| Item | Slot | Weight | Gold | What it does | What it is |",
-      "|---|---|---|---|---|---|");
+    /* **A Class column wherever a row can Strike** (rules review B11): Light, Medium or Heavy. */
+    const armed = rows.some(i => i.verbs?.strike);
+    const classOf = i => cap(CARDRPG.weaponClasses.find(k => (i.tags ?? []).includes(k)) ?? "");
+    out.push(`| Item | Slot |${armed ? " Class |" : ""} Weight | Gold | What it does | What it is |`,
+      `|---|---|${armed ? "---|" : ""}---|---|---|---|`);
     for (const i of rows) {
       out.push(`| **${i.name}** | ${i.slot ?? ""}${i.hands ? ` (${i.hands}h)` : ""} `
+        + `${armed ? `| ${i.verbs?.strike ? classOf(i) : "–"} ` : ""}`
         + `| ${i.weight ?? 0} | ${i.value ?? 0} | ${cell(does(i))} | ${cell(i.blurb)} |`);
     }
     out.push("");
@@ -411,6 +418,7 @@ function half(steps, { spell = false } = {}) {
       * a Signature is the worst place of all to leave it out.
       */
     if (s.requires?.tag) bits.push(`(needs ${article(s.requires.tag)})`);
+    if (s.requires?.offHand) bits.push("(off-hand: not with a Heavy weapon in hand)");
     if (s.requires?.bothHands) bits.push("(needs both hands)");
     if (s.requiresTarget?.length) {
       const targets = s.requiresTarget.map(key => say(CARDRPG.conditions[key].label));
@@ -432,7 +440,12 @@ function half(steps, { spell = false } = {}) {
       if (when.mod) payoff.push(`${when.mod > 0 ? "+" : ""}${when.mod} damage`);
       if (when.ignoresArmour) payoff.push("ignore armour");
       if (when.ignoresBlock) payoff.push("ignore Block");
-      if (when.dc) payoff.push(`resistance DC ${when.dc}`);
+      /* The raised save is written the way the save itself is (rules review C2): one phrasing,
+       * `(Might save 9 against Off-Balance targets)`, rather than a *resistance DC* nothing defined. */
+      if (when.dc) {
+        const approach = say(CARDRPG.approaches[s.resist]?.label) || cap(s.resist ?? "");
+        bits.push(`(${approach} save ${when.dc} against ${opening} targets)`);
+      }
       if (when.allyMove) payoff.push(`on a hit, one ally adjacent to the target may immediately Move ${when.allyMove}`);
       if (when.remove) payoff.push(`end ${opening} on a hit`);
       if (when.text) payoff.push(when.text);
@@ -465,7 +478,7 @@ const isCard = e => !!(e.primary?.length || e.secondary?.length || e.reaction);
  * 6 features and 1 item**, so there was no one chapter to send anybody to.
  *
  * **The card branch has to print `text` as well as the steps**, and that is not a nicety: the
- * Assassin's *One Opening*, the Cutpurse's *Lift* and the Gambler's *Double or Nothing* are all
+ * Assassin's *One Opening*, the Cutpurse's *Up the Sleeve* and the Gambler's *Double or Nothing* are all
  * `Strike / Move 1` and nothing else. Their whole difference is the sentence. Rendering the steps
  * alone would have printed three different titles as the same card.
  */
@@ -609,7 +622,7 @@ export const REACTION_TEXT = {
     + "Use value, and the item is spent doing it.",
   sidestep: "Step out of reach as they arrive, by the number the card prints. The attack that was "
     + "walking toward you never arrives.",
-  counter: "Strike the enemy that just arrived using your weapon's Strike value. Spend the reaction card and 1 Stamina in combat.",
+  counter: "Strike the enemy that just arrived using your weapon's Strike value.",
   heckle: "A word, at the moment they close. The enemy that just arrived draws fate with "
     + "disadvantage, so the attack it came to make is already spoiled.",
   bodyguard: "The blow meant for your friend arrives at you instead. It is settled before any "
@@ -820,7 +833,7 @@ export const STAT_ROWS = () => {
     ["Carrying limit", `${d.carryLimit} kg`, "Some features", "Carrying and equipping"],
     ["Spell slots", "None", "A Way of Mind or Way of Faith node", "Casting and preparation"],
     ["Rest tokens", `${d.restTokens}`, "Levelling", "Rests"],
-    ["Gold", "Your character's starting gold", "Spending it", "Items"]
+    ["Gold", "What your origin and occupation give", "Spending it", "Items"]
   ];
 };
 
@@ -905,8 +918,8 @@ const listOf = v => (Array.isArray(v) ? v : [v]).filter(Boolean);
 
 function originChapter() {
   const occupations = freeNodes("background");
-  const out = ["| Origin | Know-how, which is advantage | It also gives | Occupations it opens |",
-    "|---|---|---|---|"];
+  const out = ["| Origin | Know-how, which is advantage | It also gives | Gold "
+    + "| Occupations it opens |", "|---|---|---|---|---|"];
   const opened = [];
   for (const n of freeNodes("origin")) {
     const opens = occupations.filter(o => o.after.includes(n.id)).map(o => o.name);
@@ -924,7 +937,7 @@ function originChapter() {
       n.grants.feature ? `the ${n.grants.feature} feature` : "",
       n.grants.language ? `the ${n.grants.language} language` : ""].filter(Boolean);
     out.push(`| **${n.name}** | ${cell(n.grants.knowHow)} | ${cell(also.join(", "))} `
-      + `| ${cell(opens.join(", "))} |`);
+      + `| ${n.grants.gold ?? 0} | ${cell(opens.join(", "))} |`);
   }
   out.push("");
   /*
@@ -940,13 +953,22 @@ function originChapter() {
 
 function occupationChapter() {
   const out = ["| Occupation | Skill cards | Feature | Trained with "
-    + "| Know-how, which is advantage | Gear |", "|---|---|---|---|---|---|"];
+    + "| Know-how, which is advantage | Gear | Gold |", "|---|---|---|---|---|---|---|"];
   for (const n of freeNodes("background")) {
     out.push(`| **${n.name}** | ${cell(listOf(n.grants.skill).join(", "))} `
       + `| ${cell(n.grants.feature)} | ${cell(n.grants.training)} `
-      + `| ${cell(n.grants.knowHow)} | ${cell(listOf(n.grants.item).join(", "))} |`);
+      + `| ${cell(n.grants.knowHow)} | ${cell(listOf(n.grants.item).join(", "))} `
+      + `| ${n.grants.gold ?? 0} |`);
   }
   out.push("");
+  /* Stated from the numbers, so the range cannot drift from them (B17). */
+  const origins = freeNodes("origin");
+  const sums = origins.flatMap(o => freeNodes("background").filter(b => b.after.includes(o.id))
+    .map(b => (o.grants.gold ?? 0) + (b.grants.gold ?? 0)));
+  out.push(`**Starting gold** is your origin's gold plus your occupation's, from `
+    + `${Math.min(...sums)} to ${Math.max(...sums)}. The places and trades with money in them give `
+    + "more, and the ones whose kit is already worth a lot give less. Nobody starts able to buy a "
+    + "Healing Potion.", "");
   return out;
 }
 

@@ -59,7 +59,8 @@
         ],
         "hands": 1,
         "tags": [
-          "ranged"
+          "ranged",
+          "medium"
         ],
         "weight": 1,
         "value": 70,
@@ -95,7 +96,8 @@
         ],
         "hands": 1,
         "tags": [
-          "melee"
+          "melee",
+          "medium"
         ],
         "weight": 1,
         "value": 12,

@@ -19,6 +19,8 @@
       "condition": "burning",
       "intensity": 1,
       "duration": 2,
+      "resist": "agility",
+      "dc": 5,
       "text": "and Corrode 1: it eats the armour as well as the man"
     },
     "kind": "formula",

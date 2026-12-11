@@ -15,7 +15,8 @@
     "weight": 2,
     "value": 3400,
     "tags": [
-      "melee"
+      "melee",
+      "medium"
     ],
     "ammo": "blade",
     "blurb": "Dug out of the bog that used to be a pine forest, and smelted by somebody in a hurry.",

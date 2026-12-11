@@ -116,7 +116,7 @@
         }
       ],
       "system": {
-        "text": "Grappled: you are held where you stand and cannot move until you are out of it.",
+        "text": "Grappled (2): you are held where you stand and cannot move until you are out of it.",
         "effect": {
           "condition": "grappled",
           "duration": 2
@@ -142,7 +142,7 @@
         }
       ],
       "system": {
-        "text": "Grappled: you are held where you stand and cannot move until you are out of it.",
+        "text": "Grappled (2): you are held where you stand and cannot move until you are out of it.",
         "effect": {
           "condition": "grappled",
           "duration": 2
@@ -220,10 +220,11 @@
         }
       ],
       "system": {
-        "text": "Poisoned 1: whoever set it did not trust the drop to be enough.",
+        "text": "Poisoned 1 (1): whoever set it did not trust the drop to be enough.",
         "effect": {
           "condition": "poisoned",
-          "value": 1
+          "intensity": 1,
+          "duration": 1
         }
       }
     },
@@ -246,7 +247,7 @@
         }
       ],
       "system": {
-        "text": "Slowed: you walk out of it, but not quickly.",
+        "text": "Slowed (1): you walk out of it, but not quickly.",
         "effect": {
           "condition": "slowed",
           "duration": 1
@@ -272,7 +273,7 @@
         }
       ],
       "system": {
-        "text": "Disarmed: you got your hands free and left something behind.",
+        "text": "Disarmed (1): you got your hands free and left something behind.",
         "effect": {
           "condition": "disarmed",
           "duration": 1

@@ -99,7 +99,8 @@ test("Follow the Verdict can Strike any target and gains advantage against Judge
   const [strike] = card.primary;
   assert.deepEqual(strike, { verb: "strike", when: { needs: "judged", advantage: true } });
   assert.deepEqual(card.secondary, [{ verb: "move", param: 1 }]);
-  assert.equal(card.reaction, undefined);
+  /* Every action card prints a reaction now (rules review E), and this one stands in front. */
+  assert.equal(card.reaction, "bodyguard");
 
   const target = { system: { activeConditions: [] } };
   const attackMode = () => advantageFor(actor, target, { when: strike.when }).mode;
@@ -208,7 +209,8 @@ test("Frost doubles the printed intensity against Frozen and refreshes at 2", as
 });
 
 test("Scorch applies Burning 1, then refreshes at Burning 2 without compounding", async t => {
-  const { actor } = fixture(t, []);
+  /* Scorch has an Agility save 5 now (rules review C1), so the target fails it three times. */
+  const { actor } = fixture(t, [0, 0, 0], { passive: 0 });
   const { effect } = FORMULAS.find(formula => formula.name === "Scorch");
   for (const intensity of [1, 2, 2]) {
     const burning = await resolveCondition(actor, { target: actor, step: effect });

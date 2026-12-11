@@ -347,6 +347,31 @@ and offered for commit on its own:
 3. **Content.** The approved reactions, saves and No save (C1–C3), weapon classes and reach (B11,
    B14), starting gold (B17), *Up the Sleeve* (B12), *Bare-Knuckle* (B15), the conditions table
    (B10), the fate and Wild Magic decks in the book (B1–B3), trap durations (C5), prose fixes (C4).
+   **BUILT 2026-12-11**, with C8 and the B18 ports from core. What it settled along the way:
+   - **All 124 action cards print a reaction**, the 85 of section E as approved.
+   - **Saves.** Every offensive spell that costs the target something has a save. *The Crooked
+     Word* stays No save, because Off-Balance is an opening and C1's test makes an opening No save.
+     *The Kingmaker's Draught* gained a Might save 9, because what it does costs the target on its
+     own. Its old "no save" line is gone.
+   - **Weapon classes.** Every weapon is Light, Medium or Heavy. Trident, *The Club of Vax* and the
+     Mole Pick are Heavy, so an off-hand card refuses beside them. The two NPC weapons' art briefs
+     were rewritten so they stop reading as twins, and their drawn art is unchanged.
+   - **Conjure.** *The Risen Rank* and *Call the Unquiet* raise a new creature, the **Risen
+     Corpse** (6 Health, a feral grappler). *The Grave's Bargain* stays open. Its art is queued.
+   - **Starting gold** is printed on every origin (0–10) and occupation (0–12), and a character
+     starts with the sum, 0 to 22 across the pairs the graph allows. It is a node reward written
+     with its record in one update, so a retried take never pays twice. A repair only names it for
+     review, since a character from before may have been given coin by hand.
+   - **The same spell in more than one slot** (C8b) is a count of copies on the spell. Each copy is
+     one cast, the last one drains it, a long rest refills them, and the sheet has **Prepare
+     another**. Fagar's once-per-fight is still a rule the priest keeps, not one the engine enforces.
+   - **Facing** is turned on your own turn, freely, and held until the next. That timing was
+     missing (C8), and this is the plainest rule that fits a token you rotate.
+   - The Way gives its starter deck. A Faith deck of its own is in `ideas.md`.
+
+   Validator, 93 node tests and sim regressions pass. The first live run had **1464 of 1465** and
+   its failing check did not show in the part of the output that was kept. The run straight after
+   passed **1465 of 1465**, so the miss looks intermittent, but it was not identified.
 4. **Docs and art.** `conditions.md` and `core-rules.md` drift (C9); the critical deck renamed and
    re-directed (A4), then shot.
 

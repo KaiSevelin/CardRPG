@@ -96,20 +96,26 @@ Keep the [Quick reference](#30-quick-reference) nearby during play.
 
 ## 2. Make a character
 
-1. Pick an **origin**. It gives you know-how, gear, and sometimes a language.
+1. Pick an **origin**. It gives you know-how, gear, gold, and sometimes a language or a
+   feature.
 2. Pick an **occupation** from the ones your origin opens. Take its skill cards, feature,
-   training, know-how, and kit. Origin and occupation cost no levels.
+   training, know-how, kit and gold. Origin and occupation cost no levels. Your starting gold is
+   the two amounts added together.
 3. Choose a [Way](#3-the-four-ways) when you spend your first level. Any occupation can lead to
-   any of the four.
+   any of the four. **Your Way gives you its starter action deck:** Strength the
+   [Warrior's](#the-starter-warriors-deck), Shade the [Shade's](#the-starter-shades-deck), and Mind
+   and Faith the [Caster's](#the-starter-casters-deck).
 4. Check [your starting numbers](#5-your-numbers) and decks. [Equip](#21-carrying-and-equipping)
-   the gear you plan to use first and put the rest in your pack. If you have spell slots, choose
-   what to prepare before the fight.
+   the gear you plan to use first and put the rest in your pack. A new character has no spell
+   slots: the first come with a first Way of Mind or Way of Faith node, and from then on you choose
+   what to prepare before each fight.
 
 **Example.** A **Furnace Stock Guild Apprentice** gets a Lantern and learns Valgar. The
 occupation adds *Break It* and *Sharp Eyes* to the skill deck and gives **Quick Eye**, training
 with lockpicks, know-how about workshops, a set of lockpicks, and a dagger. Equip the dagger for
-a fight and bring the Lantern into your other hand when you need its light. Choose a Way when
-your first level is available.
+a fight and bring the Lantern into your other hand when you need its light. Furnace Stock gives 5
+gold and Guild Apprentice 4, so they start with 9. Choose a Way when your first level is
+available; if it is Shade, the Shade starter deck is theirs.
 
 ### Origin
 
@@ -126,23 +132,23 @@ teach one.
 
 <!-- generated: origins -->
 
-| Origin | Know-how, which is advantage | It also gives | Occupations it opens |
-|---|---|---|---|
-| **The Core** | courts, clerks and who outranks whom | Fine Clothes | Soldier, Street Urchin, Acolyte, Caravan Guard, Vintner, Guild Apprentice, Card Sharp, Porter |
-| **The Fiord** | boats, tides and harbour business | Lantern | Soldier, Street Urchin, Acolyte, Sailor, Vintner, Hedge Healer, Porter |
-| **The Ruby** | wine, trade and a good table | Signet Ring | Sailor, Caravan Guard, Vintner, Guild Apprentice, Hedge Healer, Card Sharp, Porter |
-| **The Iron** | deserts, caravans and what water is worth | Travelling Cloak, the Heavy Bones feature | Soldier, Street Urchin, Miner, Caravan Guard, Guild Apprentice, Hedge Healer, Card Sharp, Porter |
-| **The Amber** | forests, tracking and living rough | Travelling Cloak, the Loose Joints feature | Soldier, Acolyte, Sailor, Caravan Guard, Forester, Hedge Healer |
-| **Furnace Stock** | machinery, guilds and how a thing was made | Lantern, the Valgar language | Miner, Forester, Guild Apprentice, Porter |
-| **Wolf Peak** | fire, powder and the discipline of a closed order | Flask of Oil, the Perga language | Soldier, Acolyte, Miner, Forester |
-| **Saag et Haar** | the dead, tyranny and keeping very quiet | Antidote, the Veche language | Street Urchin, Acolyte, Miner, Porter |
-| **Echterhof-born** | vampires, guest law and whose turn it is | Fine Clothes | Soldier, Street Urchin, Hedge Healer, Card Sharp |
-| **Xtchaargh** | the Horde: its hives, its castes and what it will bargain for | Travelling Cloak | Street Urchin, Forester, Card Sharp, Porter |
-| **The Triple Enclave** | dreamwort, the Dream Guild and which duke is owed what | Flask of Ink | Soldier, Acolyte, Caravan Guard, Hedge Healer |
-| **Regensburg** | drill, rank and the business of holding a wall | Light Helm | Soldier, Caravan Guard, Guild Apprentice, Porter |
-| **Solemn** | witches, the Primal Mother and ground that is thin | Healing Potion, the Sharp Ears feature | Acolyte, Sailor, Guild Apprentice, Hedge Healer |
-| **Kelp Bay** | docks, cartels and who is worth trusting on a bad night | Lantern, the Small Hands feature | Street Urchin, Sailor, Vintner, Card Sharp, Porter |
-| **Hyrlock** | blood magic, castes and what the tax is really for | Signet Ring | Acolyte, Sailor, Guild Apprentice, Porter |
+| Origin | Know-how, which is advantage | It also gives | Gold | Occupations it opens |
+|---|---|---|---|---|
+| **The Core** | courts, clerks and who outranks whom | Fine Clothes | 8 | Soldier, Street Urchin, Acolyte, Caravan Guard, Vintner, Guild Apprentice, Card Sharp, Porter |
+| **The Fiord** | boats, tides and harbour business | Lantern | 6 | Soldier, Street Urchin, Acolyte, Sailor, Vintner, Hedge Healer, Porter |
+| **The Ruby** | wine, trade and a good table | Signet Ring | 10 | Sailor, Caravan Guard, Vintner, Guild Apprentice, Hedge Healer, Card Sharp, Porter |
+| **The Iron** | deserts, caravans and what water is worth | Travelling Cloak, the Heavy Bones feature | 5 | Soldier, Street Urchin, Miner, Caravan Guard, Guild Apprentice, Hedge Healer, Card Sharp, Porter |
+| **The Amber** | forests, tracking and living rough | Travelling Cloak, the Loose Joints feature | 2 | Soldier, Acolyte, Sailor, Caravan Guard, Forester, Hedge Healer |
+| **Furnace Stock** | machinery, guilds and how a thing was made | Lantern, the Valgar language | 5 | Miner, Forester, Guild Apprentice, Porter |
+| **Wolf Peak** | fire, powder and the discipline of a closed order | Flask of Oil, the Perga language | 3 | Soldier, Acolyte, Miner, Forester |
+| **Saag et Haar** | the dead, tyranny and keeping very quiet | Antidote, the Veche language | 1 | Street Urchin, Acolyte, Miner, Porter |
+| **Echterhof-born** | vampires, guest law and whose turn it is | Fine Clothes | 8 | Soldier, Street Urchin, Hedge Healer, Card Sharp |
+| **Xtchaargh** | the Horde: its hives, its castes and what it will bargain for | Travelling Cloak | 0 | Street Urchin, Forester, Card Sharp, Porter |
+| **The Triple Enclave** | dreamwort, the Dream Guild and which duke is owed what | Flask of Ink | 8 | Soldier, Acolyte, Caravan Guard, Hedge Healer |
+| **Regensburg** | drill, rank and the business of holding a wall | Light Helm | 4 | Soldier, Caravan Guard, Guild Apprentice, Porter |
+| **Solemn** | witches, the Primal Mother and ground that is thin | Healing Potion, the Sharp Ears feature | 0 | Acolyte, Sailor, Guild Apprentice, Hedge Healer |
+| **Kelp Bay** | docks, cartels and who is worth trusting on a bad night | Lantern, the Small Hands feature | 6 | Street Urchin, Sailor, Vintner, Card Sharp, Porter |
+| **Hyrlock** | blood magic, castes and what the tax is really for | Signet Ring | 6 | Acolyte, Sailor, Guild Apprentice, Porter |
 
 Every origin keeps at least 4 of the 12 occupations open, and none keeps more than 8. So the place never decides your character for you, and it never fails to narrow it either.
 
@@ -166,20 +172,22 @@ the level-up pane shows you the same thing while you are making the character.
 
 <!-- generated: occupations -->
 
-| Occupation | Skill cards | Feature | Trained with | Know-how, which is advantage | Gear |
-|---|---|---|---|---|---|
-| **Soldier** | Soldier's Learning, Set Your Feet | Steady | armour and its repair | military matters, soldiers and camps | Repair Kit, Spear, Leather Armor |
-| **Street Urchin** | Out of the Light, Quick Hands | Light Step | lockpicks | streets, alleys and the poor of big cities | Lockpicks, Dagger |
-| **Acolyte** | The Loud Voice, Sharp Eyes | Well Read | treating wounds | temples, rituals and clergy | Healer's Kit, Mace |
-| **Sailor** | Keep Your Footing, Heave | Quick | rope and climbing | ships, harbours and the sea | Climbing Rope, Dagger |
-| **Miner** | Break It, Set Your Feet | Hard Hands | traps | stone, tunnels and what is under the ground | Hunting Traps, Mace |
-| **Caravan Guard** | Sharp Eyes, Keep Your Footing | Alert | armour and its repair | roads, caravans and the country between towns | Repair Kit, Shortbow, Leather Armor |
-| **Vintner** | The Loud Voice, Quick Hands | Good Name | games of chance | merchants, prices and a bad bargain | Gaming Set, Dagger |
-| **Forester** | Out of the Light, Sharp Eyes | Good Aim | traps | game, snares and what has passed this way | Hunting Traps, Shortbow |
-| **Guild Apprentice** | Break It, Sharp Eyes | Quick Eye | lockpicks | workshops, apprentices and a master's temper | Lockpicks, Dagger |
-| **Hedge Healer** | Soldier's Learning, Inspiration | Quiet Worker | treating wounds | sickness, herbs and a village with no physician | Healer's Kit, Dagger |
-| **Card Sharp** | Quick Hands, Sharp Eyes | Tough | games of chance | gambling houses, marks and a crooked table | Gaming Set, Dagger |
-| **Porter** | Heave, Set Your Feet | Packhorse | rope and climbing | loads, markets and what a thing weighs | Climbing Rope, Mace |
+| Occupation | Skill cards | Feature | Trained with | Know-how, which is advantage | Gear | Gold |
+|---|---|---|---|---|---|---|
+| **Soldier** | Soldier's Learning, Set Your Feet | Steady | armour and its repair | military matters, soldiers and camps | Repair Kit, Spear, Leather Armor | 4 |
+| **Street Urchin** | Out of the Light, Quick Hands | Light Step | lockpicks | streets, alleys and the poor of big cities | Lockpicks, Dagger | 0 |
+| **Acolyte** | The Loud Voice, Sharp Eyes | Well Read | treating wounds | temples, rituals and clergy | Healer's Kit, Mace | 3 |
+| **Sailor** | Keep Your Footing, Heave | Quick | rope and climbing | ships, harbours and the sea | Climbing Rope, Dagger | 8 |
+| **Miner** | Break It, Set Your Feet | Hard Hands | traps | stone, tunnels and what is under the ground | Hunting Traps, Mace | 5 |
+| **Caravan Guard** | Sharp Eyes, Keep Your Footing | Alert | armour and its repair | roads, caravans and the country between towns | Repair Kit, Shortbow, Leather Armor | 4 |
+| **Vintner** | The Loud Voice, Quick Hands | Good Name | games of chance | merchants, prices and a bad bargain | Gaming Set, Dagger | 12 |
+| **Forester** | Out of the Light, Sharp Eyes | Good Aim | traps | game, snares and what has passed this way | Hunting Traps, Shortbow | 3 |
+| **Guild Apprentice** | Break It, Sharp Eyes | Quick Eye | lockpicks | workshops, apprentices and a master's temper | Lockpicks, Dagger | 4 |
+| **Hedge Healer** | Soldier's Learning, Inspiration | Quiet Worker | treating wounds | sickness, herbs and a village with no physician | Healer's Kit, Dagger | 2 |
+| **Card Sharp** | Quick Hands, Sharp Eyes | Tough | games of chance | gambling houses, marks and a crooked table | Gaming Set, Dagger | 12 |
+| **Porter** | Heave, Set Your Feet | Packhorse | rope and climbing | loads, markets and what a thing weighs | Climbing Rope, Mace | 5 |
+
+**Starting gold** is your origin's gold plus your occupation's, from 0 to 22. The places and trades with money in them give more, and the ones whose kit is already worth a lot give less. Nobody starts able to buy a Healing Potion.
 
 <!-- /generated: occupations -->
 
@@ -233,9 +241,11 @@ Its titles are in *Specializations*, with the Tactic each one carries.
 
 ### Way of Mind
 
-**Mind studies.** Its spells are **formulas**: learned once, paid for once in your own substance, and
-then yours. A first Way of Mind node grants **2 spell slots**. A prepared spell occupies slots
-equal to its Strength.
+**Mind studies.** Its spells are **formulas**, learned out of books from any school you have
+studied, and the price is paid in your own body: several schools charge Health for a cast, or put a
+Wild in your fate deck. A first Way of Mind node grants **2 spell slots**. A prepared spell occupies
+slots equal to its strength, which is its size from 1 to 5 and has nothing to do with the Way of
+Strength.
 
 **Strong at** answers nobody else has. It puts conditions on people, changes the ground they are
 standing on, hits several enemies at once, reaches further than a weapon does, raises the dead and
@@ -255,8 +265,11 @@ miracle belongs to Way of Faith, including the priests who are only lightly magi
 
 ### Way of Faith
 
-**Faith asks.** Its spells are **miracles**: granted rather than learned, and paid for every single
-time you ask. A first Way of Faith node also grants 2 spell slots.
+**Faith asks.** Its spells are **miracles**, received from the god you swore to rather than studied,
+so there are fewer of them to choose from, and the god's **Obedience** binds you for life. A
+miracle is prepared and spent exactly as a formula is, into slots and back on a long rest, and some
+print a price of their own the way some formulas do. A first Way of Faith node also grants 2 spell
+slots.
 
 **Everything priestly is here**, and nowhere else. A priest's list is their god's list, and there
 are twelve: **the Eternal God** and **the Eternal Spirit**; **Sessyfyn**, **Valtor**, **Fagar**,
@@ -279,8 +292,8 @@ as well. Six is the most anybody can carry: all five of the Five, and one order.
 somebody, and because a miracle is granted rather than learned it does not have to be studied first.
 Its gods give standing benefits that are simply true of you from the day you swear.
 
-**Weak at** flexibility, in every direction at once. A miracle is paid for **every single time** you
-ask, not once when you learn it. Its slots are as few as Mind's. **Silenced** shuts it off the same
+**Weak at** flexibility, in every direction at once. Its list is its god's, and a god gives fewer
+miracles than a scholar can find formulas. Its slots are as few as Mind's. **Silenced** shuts it off the same
 way. And the Obedience you took on is permanent: it is a restriction on how you may behave for the
 rest of the character's life, and you carry every one you have sworn, while the doors you closed
 swearing the first oath never reopen.
@@ -346,7 +359,7 @@ Stamina on your sheet or with counters.
 
 | | What it is |
 |---|---|
-| **Action deck** | 12–20 cards. Your options in a fight. Stamina determines how many you can play. |
+| **Action deck** | 12–20 cards. Your options in a fight, starting with your Way's starter deck. Stamina determines how many you can play. |
 | **Skill deck** | Starts with 15 cards plus the two from your occupation. Spend them on checks. |
 | **Fate deck** | Starts with 20 cards. Your character's own luck. |
 | **Items** | Everything you own. Only **equipped** items can be used. |
@@ -399,7 +412,7 @@ deck you have left.
 | **Carrying limit** | 40 kg | Some features | *Carrying and equipping* |
 | **Spell slots** | None | A Way of Mind or Way of Faith node | *Casting and preparation* |
 | **Rest tokens** | 1 | Levelling | *Rests* |
-| **Gold** | Your character's starting gold | Spending it | *Items* |
+| **Gold** | What your origin and occupation give | Spending it | *Items* |
 
 <!-- /generated: stats -->
 
@@ -445,11 +458,18 @@ react.
 ## 7. A round
 
 1. Everyone draws one fate card for initiative, once per fight. **Highest acts first** (Miss is
-   lowest, Critical highest), and ties are redrawn until the order settles. The order then holds for
-   the whole fight.
-2. The GM draws one intent card per kind of enemy, face down.
-3. At the start of the round, draw back up to your hand size and stand your cards upright.
+   lowest, Critical highest, a Wild counts as +0), and ties are redrawn until the order settles. The
+   order then holds for the whole fight. A Miss or Critical drawn here reshuffles that deck like any
+   other. Creatures draw from their own fate deck: one per kind of creature, shared by every
+   creature of that kind.
+2. At the start of the round, draw back up to your hand size and stand your cards upright.
+3. The GM draws one intent card per kind of enemy, face down.
 4. Each character takes a turn in order.
+
+**Surprise.** When one side has clearly caught the other (an ambush, a sprung trap, a charge into
+a camp that did not see it coming), the GM may rule a surprise. The side that sprang it takes a
+full round of turns before the other side acts at all, and then the normal order begins. This is
+the GM's call, and it replaces the initiative draw for round 1.
 
 ### Your turn
 
@@ -577,6 +597,10 @@ The next choice is whether to close the distance or spend a turn getting Stamina
 whose reaction answers it fires, those cards go to your discard, and play continues. Their effects
 add up: a Parry and a Block against the same hit take both their values off.
 
+**A reaction costs 1 Stamina in combat**, the same point playing the card would have cost, and
+every reaction in this chapter pays it. That is the whole of the price; nothing below charges it a
+second time.
+
 An ordinary defensive reaction answers a **serious hit**, one that would deal a Wound or drop you
 to 0 Health. Other reactions follow their own triggers.
 
@@ -597,15 +621,15 @@ card spent for nothing.
 | Reaction | Fires when | What it does | Printed on |
 |---|---|---|---|
 | **Endure** | a saving throw you have failed | A prepared ward against something landing on you. It answers a saving throw you have failed, and it is the only thing that does: it stops the effect outright. A ward that names a condition answers only that one, and a ward that names none answers whatever came. | a prepared spell |
-| **Overwatch** | an enemy walks into the ground you are watching | A held shot, loosed at the first enemy to walk into the ground you are watching: your weapon's own range, through a sixty degree arc on the way you are facing, and no further than you can see. The weapon decides what arrives, so a thrown knife and a musket are the same card and nothing like each other. | 4 cards |
-| **Parry** | you are hit | Turn the blow with what you are already holding. Reduces the damage by your weapon's own Defend value, so a sword parries better than a knife. | 11 cards |
-| **Block** | you are hit | The shield comes up. Reduces the damage by the shield's Defend value. With no shield equipped there is nothing to raise, and the card is kept. | 6 cards |
-| **Use** | you are hit | Something off your belt, drunk or broken open as the blow lands. Heals you by the item's Use value, and the item is spent doing it. | 7 cards |
+| **Overwatch** | an enemy walks into the ground you are watching | A held shot, loosed at the first enemy to walk into the ground you are watching: your weapon's own range, through a sixty degree arc on the way you are facing, and no further than you can see. The weapon decides what arrives, so a thrown knife and a musket are the same card and nothing like each other. | 15 cards |
+| **Parry** | you are hit | Turn the blow with what you are already holding. Reduces the damage by your weapon's own Defend value, so a sword parries better than a knife. | 30 cards |
+| **Block** | you are hit | The shield comes up. Reduces the damage by the shield's Defend value. With no shield equipped there is nothing to raise, and the card is kept. | 13 cards |
+| **Use** | you are hit | Something off your belt, drunk or broken open as the blow lands. Heals you by the item's Use value, and the item is spent doing it. | 19 cards |
 | **Deflect** | you are hit | You move the attacker's arm, and one of their own takes the blow instead. It has to be a serious one, and it has to be somebody standing next to them. | a prepared spell |
-| **Sidestep** | an enemy ends its move next to you | Step out of reach as they arrive, by the number the card prints. The attack that was walking toward you never arrives. | 18 cards |
-| **Counter** | an enemy ends its move next to you | Strike the enemy that just arrived using your weapon's Strike value. Spend the reaction card and 1 Stamina in combat. | 1 card |
-| **Heckle** | an enemy ends its move next to you | A word, at the moment they close. The enemy that just arrived draws fate with disadvantage, so the attack it came to make is already spoiled. | 1 card |
-| **Bodyguard** | an ally within reach is hit | The blow meant for your friend arrives at you instead. It is settled before any other answer, because stepping in front of somebody has to happen first. | 3 cards |
+| **Sidestep** | an enemy ends its move next to you | Step out of reach as they arrive, by the number the card prints. The attack that was walking toward you never arrives. | 31 cards |
+| **Counter** | an enemy ends its move next to you | Strike the enemy that just arrived using your weapon's Strike value. | 8 cards |
+| **Heckle** | an enemy ends its move next to you | A word, at the moment they close. The enemy that just arrived draws fate with disadvantage, so the attack it came to make is already spoiled. | 15 cards |
+| **Bodyguard** | an ally within reach is hit | The blow meant for your friend arrives at you instead. It is settled before any other answer, because stepping in front of somebody has to happen first. | 11 cards |
 | **Mend** | an ally within reach is hit | Help reaches an ally on the turn they were hit rather than on yours, which is most of what makes it worth a prepared slot. | a prepared spell |
 | **Unmake** | a spell is cast | You have felt this spell before, and that is the only reason you can stop it. | a prepared spell |
 | **Hold to the Bargain** | a check fails | A check you had just failed is intervened in, once, by something that owes you. | a prepared spell |
@@ -616,8 +640,10 @@ card spent for nothing.
 
 **Which way you are pointing matters for exactly one thing, and this is it.** Turn your figure and
 you are watching the ground in front of it: your weapon's own range, through a narrow arc of
-**sixty degrees**, thirty either side of the way you face. On the board that is **one square at one
-pace, three from two paces out, and five from four**, so it is a lane rather than a quadrant.
+**sixty degrees**, thirty either side of the way you face. On the board that is **one square wide at
+one pace, three wide at two and three paces, and five wide at four**, so it is a lane rather than a
+quadrant. **You turn your figure on your own turn**, as often as you like and for nothing, and it
+keeps that facing until your next turn.
 
 A held shot answers the first enemy to **walk into** that lane. Not one standing in it already, and
 not one shuffling about inside it: the lane is about the step that crosses into it, the same way an
@@ -634,15 +660,16 @@ you, and it is because a held shot is the only attack that aims itself.
 So a held shot answers somebody **stepping out of cover**, which is most of what you will use it
 for. Walking into the open is walking into the lane.
 
-**Only one shot answers a step.** The first watcher in initiative order looses, spends their card,
-and that is the step dealt with. Four archers watching the same gap do not all fire into it.
+**Every watcher fires.** Each watcher whose lane the step crosses looses every shot they are
+holding, in initiative order, until the mover is down. Four archers watching the same gap all fire
+into it, which is what watching a gap together is for.
 
 Nothing else in the game asks which way you are pointing. A Parry answers a blow from anywhere, a
 Sidestep is away rather than backward, and reach is a circle. If nobody at your table is holding a
 shot, facing never comes up.
 
-**A reaction spell** fires on its printed trigger. It uses an upright card from your hand, spends
-1 Stamina in combat, and uses up its preparation until a long rest. It takes no turn half.
+**A reaction spell** fires on its printed trigger. It uses an upright card from your hand, pays
+the reaction's Stamina, and uses up one preparation until a long rest. It takes no turn half.
 
 **Stunned takes all of them.** So does being Unconscious, and so does being
 Exhausted. *You cannot play reactions* has no exception in it.
@@ -703,19 +730,25 @@ out.
 
 ## 11. The fate deck
 
-Twenty cards, yours alone.
+Twenty cards, yours alone. Every creature draws from a fate deck too: one per kind of creature,
+shared by every creature of that kind, so the goblins are all drawing from the same twenty.
 
 | Card | Count | Effect |
 |---|---|---|
-| **Miss** | 1 | The action does nothing. Shuffle the deck afterwards. |
+| **Miss** | 1 | The action does nothing. On a check or save it is a Fail, whatever the total. Shuffle the deck afterwards. |
 | −2 | 1 | |
 | −1 | 4 | |
 | +0 | 8 | |
 | +1 | 4 | |
 | +2 | 1 | |
-| **Critical** | 1 | On an attack or a damaging Cast, draw from the critical deck. On anything else, double the value. Shuffle afterwards. |
+| **Critical** | 1 | On an attack or a damaging Cast, draw from the critical deck. On a check or save it is a Critical, whatever the total. On anything else, such as a heal, double the value. Shuffle afterwards. |
+| **Wild** | 0 | Not in a fresh deck. Shadow Magic and *Overcast* add them. The action resolves at its plain value, with no swing and never a Miss, and then the table draws from the Wild Magic deck. A Wild does **not** reshuffle, and it stays until a long rest. |
 
-**Advantage** means draw two and take the better; **disadvantage**, draw two and take the worse. Two
+Some conditions add a temporary card: **Blessed** shuffles in an extra Critical and **Cursed** an
+extra Miss (chapter 14). Each one leaves the deck when it is drawn.
+
+**Advantage** means draw two and take the better; **disadvantage**, draw two and take the worse.
+The order is Miss, −2, −1, +0 and a Wild, +1, +2, Critical. Two
 sources of advantage still give one. If both advantage and disadvantage apply, they cancel and
 you draw one card. When you draw two, both leave the deck. A Miss or Critical among them still
 triggers a reshuffle.
@@ -742,7 +775,28 @@ table, read out face up.
 | **Turn the Edge** | 1 | Their weapon strikes for one less until it is repaired. Permanent. Not doubled. |
 | **Both** | 1 | Draw two others and take both. |
 
-A Critical on an attack gets at least **1 damage** through armour.
+A Critical on an attack gets at least **1 damage** through armour and Block together: the floor is
+on what is left after both have come off.
+
+### The Wild Magic deck
+
+Drawing a Wild sends the table to the **Wild Magic deck**: twelve cards, shared by the whole world
+rather than owned by a caster, read out face up. Five are good, four are bad and three are both. It
+cycles like the critical deck, so a table that has seen *Misfire* knows it is out of the deck for a
+while.
+
+| Face | Copies | What it does |
+|---|---|---|
+| **Echo** | 1 | Good. The Cast resolves a second time, against the same target. |
+| **Blink** | 2 | Good. You Move 3, ignoring figures and difficult ground. |
+| **Veil** | 1 | Good. You are **Invisible (1)**. |
+| **Second Sight** | 1 | Good. You are **Blessed**. |
+| **Backlash** | 2 | Bad. You are **Dazed (1)**. |
+| **Misfire** | 1 | Bad. The Cast resolves against the nearest creature instead, ally or not. |
+| **Residue** | 1 | Bad. You are **Cursed**. |
+| **Glare** | 1 | Both. The Cast becomes a Blast 2 around its target, whoever is standing in it. |
+| **Open Door** | 1 | Both. You are **Invisible (1)** and **Marked (2)**. |
+| **The Long Step** | 1 | Both. You Move 3, ignoring figures and difficult ground, and land **Prone (1)**. |
 
 ### The trap deck
 
@@ -754,12 +808,12 @@ effect, such as a Snare Line's Grappled, follows that effect. See
 | Face | Copies | What it does |
 |---|---|---|
 | **Clean Through** | 4 | Nothing but the damage. |
-| **Caught by the Ankle** | 2 | **Grappled**, you are held where you stand until you are out of it. |
-| **Off the Lip** | 2 | **Off-Balance**, your Block counts 0 until the end of your next turn, and it is an opening. |
-| **Something on the Teeth** | 1 | **Poisoned 1**, because whoever set it did not trust the drop. |
-| **Fouled in the Line** | 1 | **Slowed**, you walk out of it but not quickly. |
-| **It Keeps the Blade** | 1 | **Disarmed**, you got your hands free and left something behind. |
-| **A Strap Gone** | 1 | **Exposed**, your armour counts 0 until the end of your next turn. |
+| **Caught by the Ankle** | 2 | **Grappled (2)**, you are held where you stand until you are out of it. |
+| **Off the Lip** | 2 | **Off-Balance (1)**, your Block counts 0 until the end of your next turn, and it is an opening. |
+| **Something on the Teeth** | 1 | **Poisoned 1 (1)**, because whoever set it did not trust the drop. |
+| **Fouled in the Line** | 1 | **Slowed (1)**, you walk out of it but not quickly. |
+| **It Keeps the Blade** | 1 | **Disarmed (1)**, you got your hands free and left something behind. |
+| **A Strap Gone** | 1 | **Exposed (1)**, your armour counts 0 until the end of your next turn. |
 
 The face's condition applies on a **Fail**. On a **Partial**, take half the trap's damage,
 rounded down. The trap's own number sets its damage.
@@ -867,14 +921,30 @@ condition that ground or an aura renews every round keeps the longer duration ra
 | **Disarmed** | You can't Ready, or Strike with the disarmed item. |
 | **Heckled** | You draw fate with disadvantage. |
 | **Exposed** | Your armour counts 0. Block is untouched. |
-| **Off-Balance** | Your Block counts 0, and it is an opening. |
 | **Burning N** | N damage at the start of your turn, past armour and Block. Cancels with Wet and Frozen. |
 | **Frozen N** | Your Move values are reduced by N. Cancels with Burning. |
 | **Poisoned N** | You are Dazed, and take N damage at the start of your turn. N may be 0. |
-| **Invisible** | Enemies can't target you. Ends if you Strike or Cast at one. |
+| **Invisible** | Enemies can't target you, though an area still reaches you. Ends if you Strike or Cast at one. |
 | **Compelled** | You must spend your primary attacking whoever compelled you. |
 | **Burdened / Overloaded** | See *Carrying*. |
 | **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
+| **Blessed** | A temporary Critical is shuffled into your fate deck. It ends when that card is drawn, or when it is Lifted. |
+| **Cursed** | A temporary Miss is shuffled into your fate deck. It ends when that card is drawn, or when it is Lifted. |
+| **Imbued** | The bonus the card names, on your Casts, for as long as it lasts. |
+| **Rallied** | Defend +1 while you are within reach of the rally's source: a banner, a Marshal, a war-horn. It ends when you leave that reach. |
+| **Steadfast** | Your Health cannot drop below 1. |
+| **Graven** | Your tattoo's bonus. It is permanent. |
+
+**Openings** do nothing by themselves. A card that reads one does something more against you, so
+the card that lays it is setting up a partner. An opening is never resisted, and it can be neither
+shaken off nor lifted.
+
+| Opening | Effect |
+|---|---|
+| **Wet** | Nothing by itself. Cancels Burning, and frost and lightning read it. |
+| **Off-Balance** | Your Block counts 0. The only opening that does something on its own. |
+| **Marked** | Nothing by itself. Archers and hunters read it. |
+| **Judged** | Nothing by itself. Faith's verdicts read it. |
 
 **Shake Off N** takes N off the duration of the **last** condition put on you that can be shaken
 off, and it ends at 0. What is left over is lost: it never carries on to the next condition. A card
@@ -888,8 +958,9 @@ sets Block to 0.
 ## 15. Pair tactics
 
 Most conditions are worth more beside another one than they are alone, and the clock is what makes
-that possible. A condition you inflict runs out at the end of **your** next turn, so it is still
-sitting there through everybody else's. One of you opens and another one finishes.
+that possible. A condition you inflict for one round, which is most of them, runs out at the end
+of **your** next turn, so it is still sitting there through everybody else's; a longer one counts
+your turns the same way. One of you opens and another one finishes.
 
 ### Set up a partner's next play
 
@@ -948,7 +1019,9 @@ slot, or into their pack if the belt is full. They can use it later as normal.
 ### Spend a condition or keep it in play
 
 **Armour and Block come off separately, and both can go.** Exposed puts armour at 0, Off-Balance
-puts Block at 0. A figure carrying both has nothing between the fate card and their Health.
+puts Block at 0. A figure carrying both has nothing between the fate card and their Health. They
+are a pair in what they strip, not in what they are: Off-Balance is an **opening**, there for the
+next card to spend, and Exposed is a condition that simply holds until its turn runs out.
 
 **Take their answer away first.** Stunned means no reactions, so no Parry and no Block however many
 cards they are holding. Exposed and Stunned together is armour gone and nothing to be done about
@@ -1006,15 +1079,21 @@ condition's own reduction, which can take you to nothing.
 ### Prepare a spell
 
 Prepare between fights. Your capacity is measured in **spell slots**. A spell occupies slots
-equal to its **Strength**, from 1 to 5. With two slots you can prepare one Strength 2 spell or
-two Strength 1 spells. Spells you have not used can be rearranged between fights. A spell you
-cast stays in its slots, spent, until a **long rest** restores its preparation.
+equal to its **strength**, its size from 1 to 5 (nothing to do with the Way of Strength). With two
+slots you can prepare one strength 2 spell or two strength 1 spells. Spells you have not used can
+be rearranged between fights. A spell you cast stays in its slots, spent, until a **long rest**
+restores its preparation.
+
+**You may prepare the same spell in more than one slot.** Each copy costs its strength in slots and
+is one cast, so a strength 1 spell prepared twice in two slots can be cast twice before the long
+rest. Some Obediences forbid exactly this: a priest of **Fagar** may cast each miracle once per fight,
+however many times it is prepared.
 
 ### Cast from your hand or an implement
 
 | Source | What you need | In combat |
 |---|---|---|
-| **Prepared spell** | The spell prepared, a free hand, and speech. | Play a Cast half, spend 1 Stamina, and use up the preparation. Pay any other printed costs. |
+| **Prepared spell** | The spell prepared, a free hand, and speech. | Play a Cast half, which costs its 1 Stamina like any card, and use up one preparation. Pay any other printed costs. |
 | **Item's Cast line** | The implement in hand and speech. | Play a Cast half and spend 1 Stamina. Follow the item's own restrictions and charges. |
 | **Reaction spell** | Its trigger, an available preparation and an eligible upright action card. | Spend that card, 1 Stamina, and the preparation. The reaction uses no turn half. |
 
@@ -1231,8 +1310,8 @@ Some things you notice without trying: an ambush in the trees, a lie in a friend
 tripwire. These cost no card and no draw.
 
 **Your passive score is your best matching skill card, plus 2, plus Mastery in the approach.**
-Count the whole deck, including your hand, discard, and Spent cards. Wild cards match every
-approach. If no card matches, start from 0. Add 1 for each Mastery in the approach. Tools, feature
+Count the whole deck, including your hand, discard, and Spent cards. An **Inspiration** card
+matches every approach. If no card matches, start from 0. Add 1 for each Mastery in the approach. Tools, feature
 bonuses, training, and know-how help when you make a check. If the party's best Wits passive meets
 the difficulty, the party simply notices.
 
@@ -1471,6 +1550,10 @@ ending: you keep fighting, at half the rate, for as long as the fight lasts.
 You can Catch Breath before reaching 0 Stamina. You must be below your maximum, and a Compulsion
 card in hand prevents it.
 
+A **Compulsion** is a card some curses and vows shuffle into your action deck. It cannot be played,
+it is discarded at the end of your turn like a Wound, and while it is in your hand you may not
+Catch Breath. A long rest lifts it.
+
 ### Wounds
 
 **You gain 1 Wound when** you lose **5 or more Health at once**, or when you drop to **0 Health**.
@@ -1504,7 +1587,9 @@ costs **1 Stamina** in combat. In Foundry, target the ally and choose **Stabiliz
 a staged primary card or lets you choose which action card to discard. At 0 Health you stay
 Unconscious, skip dying draws while stabilized, and wake with
 1 Health when the fight or immediate danger ends. Healing can wake you sooner. Further damage
-makes a stabilized character dying again. Further damage kills a dying character.
+makes a stabilized character dying again, and further damage kills a dying character. **One
+instance of damage does only one of those**, so a single blow to a stabilized character leaves
+them dying, not dead.
 
 #### Injury draw on the drop
 
@@ -1517,7 +1602,25 @@ turns while dying. The two draws have different results.
 | **−2 or −1** | A lasting injury that heals after 14 days of rest. |
 | **Other faces** | The Wound is the only lasting cost of the drop. |
 
-Maiming gives disadvantage on the injury draw. A Healer's Kit in reach gives advantage.
+**Maiming** is a keyword a few named creatures and traps carry, never an ordinary card: a drop
+to 0 from one of them makes the injury draw with disadvantage, two cards and the worse one counts.
+A Healer's Kit in reach gives advantage, and the two cancel.
+
+**An injury is a card you keep**, a feature that works against you, and it does exactly what
+its card prints: a *Bad Leg* slows you, a *Lost Eye* costs you at range. The GM picks the one that
+fits what hit you. Each belongs to a category, and the category names the ritual that lifts it:
+
+| Category | What it is | Lifted by |
+|---|---|---|
+| **Maiming** | flesh and bone that did not grow back | Regrowth |
+| **Breaking** | nerve, memory, conviction | Quieting |
+| **Curse** | somebody did this on purpose | Unbinding, and you must name who laid it |
+| **Corruption** | Taint gone past where a cure reaches | Cleansing |
+| **Obligation** | a pact, a debt, a bargain you made | nothing |
+
+You can carry two injuries of each category, except Maimings, which have no limit, and an
+Obligation, which is one. A lasting injury heals by itself after its days of rest. A level's prune
+also removes a permanent one.
 
 ### Falls and exposure
 
@@ -1532,7 +1635,7 @@ when you take the damage, using the same rule as for falling. This damage bypass
 
 ## 20. Rests
 
-Both need a safe place.
+Both need a safe place, and neither can be taken during a fight or a challenge.
 
 | | Short rest | Long rest |
 |---|---|---|
@@ -1568,6 +1671,22 @@ lift it.
 Read the item's allowed slots before equipping it. One **Ready** changes one item. Taking up a
 two-handed weapon while holding a sword and shield needs room in both hands. In Foundry, a planned
 equipment change takes effect when you play the Ready that pays for it.
+
+### Weapon class and reach
+
+Every weapon is **Light**, **Medium** or **Heavy**, and the [item catalogue](#26-items) prints which.
+
+| Class | What it means |
+|---|---|
+| **Light** | It can be your **off-hand** weapon. *Off-Hand Blow*, *Off Hand* and *Second Knife* strike with a Light weapon in the other hand. Bare hands are Light. |
+| **Medium** | The default. No rule of its own. |
+| **Heavy** | *Strong* and *Shatter* read it. **While a Heavy weapon is in your hands you make no off-hand Strike at all**, with any weapon. |
+
+A creature's own weapons, its claws, jaws and coils, have a class by the same test.
+
+**Every weapon has a reach**: 1 unless it prints more, and bare hands reach 1. *Within reach*
+means within your equipped weapon's reach, which is what Bodyguard, Mend and Use ask about. A
+weapon with a range is a ranged or thrown weapon and prints that instead.
 
 ### Ammunition
 
@@ -1624,7 +1743,7 @@ one card or spell from a list, or choose a card to prune.
 | **Skills** | Learn a training or know-how, or raise a passive score through Mastery. |
 | **Equipment and features** | Gain a piece of gear or a feature. Some tool trainings issue the matching tool. |
 | **Numbers** | Increase a limit such as Health, Stamina, carrying capacity, or rest tokens. |
-| **Spells** | Learn a formula or miracle, or gain spell slots to prepare more Strength. |
+| **Spells** | Learn a formula or miracle, or gain spell slots to prepare more spells, or bigger ones. |
 
 A **specialization node** gives you a **title** as well as its reward, what people call you, and
 the Tactic that comes with it. You only ever have your deepest title's Tactic.
@@ -2322,7 +2441,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 #### What each Signature does, and what the build is for
 
-**Infantry** -- ***Shoulder to Shoulder*** (card): Strike, then Block 1 in an area of 1 · Move 1
+**Infantry** -- ***Shoulder to Shoulder*** (card): Strike, then Block 1 in an area of 1 · Move 1 · ⚡ Bodyguard
 
 **A wall with a friend in it.** One half swings and covers every ally at your elbow at the same time, and *The Line* means neither of you can be shoved apart -- so the strength is a second body that cannot be separated from you. It spends **an ally**, which is the whole of its weakness: alone, the Signature is a Strike with a wasted rider.
 
@@ -2330,7 +2449,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A finisher, and a mover.** Wounds land a point of damage sooner for you than for anybody else, and *No Second Thought* turns every kill into a free step toward the next body, so a line of hurt enemies collapses in one turn. It spends **halves**, and it does nothing at all to a fresh target in armour.
 
-**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (Presence save 5) · Move 1. When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.
+**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (Presence save 5) · Move 1 · ⚡ Heckle. When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.
 
 **A lightning rod that bites.** The Signature wants you hit: being struck buys you Block 2 and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 
@@ -2342,19 +2461,19 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The one build that wants to be over the limit.** *Nothing Gets Through* counts your armour twice while you are Overloaded and *Immovable* ignores forced movement and difficult ground, so the state every other character avoids is your best one. It spends **weight**: Overloaded is Burdened, which is Slowed, and it charges you for the load every round it is on your back.
 
-**Artillerist** -- ***Ranging Shot*** (card): Strike in Aimed 1 (needs a Ranged item) · Ready. Blast instead of Aimed, if you did not Move this turn.
+**Artillerist** -- ***Ranging Shot*** (card): Strike in Aimed 1 (needs a Ranged item) · Ready · ⚡ Overwatch. Blast instead of Aimed, if you did not Move this turn.
 
 **A gun emplacement.** Both halves of the build pay you for not moving -- the Signature becomes a Blast and *Ranging* ignores cover -- which makes it the only ranged attack in the game that reaches a target behind a wall. It spends **ground**: the turn you have to reposition, you are a worse archer than an archer.
 
-**Tactician** -- ***On My Call*** (card): Ready · Move 1. On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.
+**Tactician** -- ***On My Call*** (card): Ready · Move 1 · ⚡ Bodyguard. On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.
 
 **Plays other people's turns.** *On My Call* lets an ally play a card with its halves swapped, which turns a secondary into a primary and is the cheapest tempo anybody can buy, and *The Call* hands advantage to whoever reaches the square you named. It spends **halves**, and every point of it lands on somebody else: solo it is nothing.
 
-**Knight** -- ***The Lance*** (card): Move 3, then Strike · Move 1. Advantage if you moved at least 2. Needs the mount.
+**Knight** -- ***The Lance*** (card): Move 3, then Strike · Move 1 · ⚡ Counter. Advantage if you moved at least 2. Needs the mount.
 
 **One charge, unanswerable.** Three squares and a Strike on the same half, advantage for the run-up, and *The Charge* means no reaction may answer the blow at the end of it. It spends **gear you can lose**: the lance and the horse are both items, the Signature needs the mount, and a straight line is not always available.
 
-**Berserker** -- ***Red Mist*** (card): Strike. Spent · Move 1. Then draw back up to your hand size at once.
+**Berserker** -- ***Red Mist*** (card): Strike. Spent · Move 1 · ⚡ Counter. Then draw back up to your hand size at once.
 
 **A deck that burns itself for cards.** *Red Mist* Spends the card and refills your hand to full at once, so you trade deck size for tempo in the middle of a fight, and *Forward Only* makes you immune to Dazed and Compelled while two enemies are on you. It spends **Spent**, and you may never move away from the nearest enemy.
 
@@ -2362,7 +2481,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The first shot of the fight.** You begin loaded and that shot is +2, and *The Firing Step* removes the disadvantage every other shooter takes with an enemy in their face. It spends **range**, with the harshest clause of the twelve: you may not Strike an adjacent enemy **at all**, so anything that closes has to be walked away from.
 
-**Street Fighter** -- ***Get a Grip*** (card): Applies Grappled (2) (Might save 5) · Move 1. No save at all if both your hands are empty.
+**Street Fighter** -- ***Get a Grip*** (card): Applies Grappled (2) (Might save 5) · Move 1 · ⚡ Sidestep. No save at all if both your hands are empty.
 
 **Bare hands on purpose.** With both hands empty the Signature Grapples with **no save** and *The Alley* forbids the enemy to walk away, which together hold one target still for as long as you want it held. It spends **a weapon's value**, and that is the whole of it: the engine walks the equipped list, finds nothing and hands over bare hands, which are **Strike 0** for anybody else and **Strike 1** for the title's own *Bare-Knuckle* -- so a Street Fighter playing to their own Tactic punches for one where a Longsword would have been three.
 
@@ -2402,7 +2521,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Scout** | Support | being alone | Point Man | **Furthest Forward.** While no ally is nearer the enemy than you, you have cover from every figure on the field, not only those in the line. |
 | **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
-| **Cutpurse** | Deck shape | deck size | Lift | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
+| **Cutpurse** | Deck shape | deck size | Up the Sleeve | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** Once a round, and without spending a card: an enemy that walks into the ground you are watching takes a Strike as a reaction. |
 | **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied this fight is difficult ground for your enemies. |
@@ -2417,7 +2536,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Cashes other people's setups.** *The Opening* gives you advantage against anything carrying an opening **whoever set it**, which makes every condition your party lands into your own bonus, and *Never Where You Looked* stops an enemy that missed you trying again that round. It spends **a slot kept free**, and it needs somebody to make the opening.
 
-**Scout** -- ***Point Man*** (card): Foresee · Move 1. While you are the furthest forward of your party, Foresee one extra type.
+**Scout** -- ***Point Man*** (card): Foresee · Move 1 · ⚡ Sidestep. While you are the furthest forward of your party, Foresee one extra type.
 
 **Information bought with exposure.** Foresee reads what the enemy intends, one extra type while you are furthest forward, and *Furthest Forward* gives you cover from every figure on the field while you are the one out in front. It spends **being alone**: the moment an ally gets ahead of you, both halves of the build switch off.
 
@@ -2425,23 +2544,23 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against the enemy you named, and *One at a Time* gives you advantage and them disadvantage while exactly one of them is adjacent. It spends **halves**, and a second enemy stepping in turns the Tactic off: this is a build that loses to numbers rather than to strength.
 
-**Assassin** -- ***One Opening*** (card): Strike. Spent · Move 1. Against a target that is unaware or carrying an opening, the damage is doubled.
+**Assassin** -- ***One Opening*** (card): Strike. Spent · Move 1 · ⚡ Overwatch. Against a target that is unaware or carrying an opening, the damage is doubled.
 
 **One blow, and then it is gone.** Doubled damage against a target that is unaware or carrying an opening is the largest burst in the game, and *From Behind* gives you advantage against anything your allies are already holding. It spends **Spent**: the card leaves your hand for the rest of the fight, so the whole build is one turn.
 
-**Cutpurse** -- ***Lift*** (card): Strike · Move 1. On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.
+**Cutpurse** -- ***Up the Sleeve*** (card): Strike · Move 1 · ⚡ Use. On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.
 
-**Takes things, and keeps them.** *Lift* moves a card out of the target's deck into yours for good, and *Light Fingers* takes an item off an enemy's belt once a fight, so a Cutpurse ends a fight richer than they started. It spends **deck size**: a growing deck cycles slower, and a slower cycle is fewer good cards per fight.
+**Takes things, and keeps them.** *Up the Sleeve* moves a card out of the target's deck into yours for good, and *Light Fingers* takes an item off an enemy's belt once a fight, so a Cutpurse ends a fight richer than they started. It spends **deck size**: a growing deck cycles slower, and a slower cycle is fewer good cards per fight.
 
 **Burglar** -- ***The Kit*** (feature): You may never put it down. Every Hard physical obstacle becomes Normal.
 
 **Doors and walls rather than fights.** *The Kit* turns every Hard physical obstacle into a Normal one and *Through the Window* takes difficult ground and blocking figures out of your way, so no building keeps you out and no terrain slows you. It spends **weight** -- the kit may never be put down -- and none of it is damage.
 
-**Archer** -- ***Loose and Step*** (card): Strike (needs a Ranged item), then Move 1 · Move 1
+**Archer** -- ***Loose and Step*** (card): Strike (needs a Ranged item), then Move 1 · Move 1 · ⚡ Sidestep
 
 **Shoot, then step.** The Signature fires and moves on the same half, and *Overwatch* gives you a free Strike each round against anybody walking into the ground you watch, which is the only attack in the game that costs no card. It spends **range**: a bow is two hands, and anything adjacent spoils every shot you take.
 
-**Trapmaker** -- ***Set*** (card): Ready → Slowed (2) · Ready. Place a trap on an adjacent square.
+**Trapmaker** -- ***Set*** (card): Ready → Slowed (2) · Ready · ⚡ Overwatch. Place a trap on an adjacent square.
 
 **Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square that Slows for two rounds and deals your Strike value, and *The Ground You Chose* makes every square you have stood in difficult for the enemy. It spends **a turn spent early**, which is a turn in which you did nothing to anybody.
 
@@ -2449,11 +2568,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Never where the blow lands.** *Over and Past* moves three squares and through enemy ones, and *Never Cornered* steps you one square as a reaction after an attack is declared but before damage, so the hit arrives where you were. It spends **weight**: this is all Move, which means no armour worth the name.
 
-**Bard** -- ***Heckle*** (card): Applies Heckled (1) (Presence save 5) · Move 1 · ⚡ Heckle. An enemy arriving next to you draws fate with disadvantage until your next turn.
+**Bard** -- ***Heckle*** (card): Applies Heckled (1) (Presence save 5) · Move 1 · ⚡ Heckle. An enemy arriving next to you draws fate with disadvantage until the end of your next turn.
 
 **Takes the enemy's luck away.** The Signature makes an arriving enemy draw with disadvantage and *The Running Commentary* strips advantage from everything within three squares, so nobody near you ever draws well. It spends **someone else's turn**, and the build deals no damage at all: it changes what other people's dice do.
 
-**Gambler** -- ***Double or Nothing*** (card): Strike · Move 1. Draw two fate cards -- both apply, added together. Variance, not advantage.
+**Gambler** -- ***Double or Nothing*** (card): Strike · Move 1 · ⚡ Heckle. Draw two fate cards -- both apply, added together. Variance, not advantage.
 
 **Variance, chosen deliberately.** *Double or Nothing* draws two fate cards and adds **both**, which is a wider spread rather than a better one, and *The Long Odds* gives you advantage precisely while two or more enemies are on you. It spends **the fate deck**: the card that can double a blow can halve it, and it will.
 
@@ -2534,7 +2653,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Nothing, held on purpose.** *Nothing Left to Take* means an empty hand cannot be reduced below 1 Health, and *The Still Point* makes a turn in which you did not move one where you cannot be moved and attacks against you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is strongest when it can do least.
 
-**Demonology** -- ***The True Name*** (spell): strength 3 · (ignores cover) at range 4 applies Compelled (3). The name it carried before it was ever on the Third Side. For three rounds the creature you name does what you tell it, and then it remembers that you know. The debt doubles.
+**Demonology** -- ***The True Name*** (spell): strength 3 · (ignores cover) at range 4 applies Compelled (3) (Presence save 7). The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.
 
 **Takes an enemy off the board and points it the other way.** *The True Name* Compels for three rounds at range four through cover, and *The Terms Are Binding* means the creature cannot shake it off by its own action -- the longest and surest control anywhere in the game. It spends **a compounding debt**, which doubles every time you use it.
 
@@ -2554,7 +2673,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can find, and *The House Helps* means indoors you ignore difficult ground and know where every door is before you see it. It spends **a place you know**, and it is the only title in the book whose Signature and Tactic are both useless in a fight.
 
-**Glamour** -- ***Not Here*** (spell): strength 2 · Applies Invisible (1) · until you attack or are attacked. You are standing exactly where you are standing. Nobody can be told so.
+**Glamour** -- ***Not Here*** (spell): strength 2 · Applies Invisible (1) · until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so.
 
 **Not being there.** *Not Here* is Invisible on demand, and *Never Quite There* gives every ranged attack beyond three squares disadvantage against you whether you are hidden or not. It spends **an elven debt**, and the Signature ends the instant you attack or are attacked: it buys a turn of safety, not a turn of work.
 
@@ -2645,7 +2764,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Patience, paid in advance.** *Out of Barren Ground* is planted now and heals every ally within two for four at the start of your second turn after, which is the largest party heal anywhere, and *Roots* turns a square you have held for a round into high ground. It spends **a turn spent early**: nothing he gives arrives when you ask for it.
 
-**The Grey** -- ***The Silent Hour*** (spell): strength 2 · At range 1 applies Dazed (1). Reaction, adjacent only: an enemy's action does not happen. Close enough to touch, which is where the knife is.
+**The Grey** -- ***The Silent Hour*** (spell): strength 2 · At range 1 applies Dazed (1) (Presence save 5). Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is.
 
 **A knife at arm's length.** *The Silent Hour* is a reaction that stops an adjacent enemy's action from happening at all, and *Close Enough to Touch* makes stepping next to an enemy free, out of difficult ground, and safe from reactions. It spends **range**: every part of the title happens at one square, which is where the danger is.
 
@@ -2657,7 +2776,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A lie, maintained.** *The Rumour* names something untrue before the fight and one enemy type acts as though it were, and *Nobody Knows Where You Are* has enemies treat you as standing where you were at the start of the round. It spends **halves**: the lie lasts exactly as long as you keep paying a secondary into it, every round.
 
-**Inquisitor** -- ***The Writ*** (card): At range 6 applies Judged (2) · Move 1. No save, at range 6. Being named is not something you resist, and the whole field may act on it.
+**Inquisitor** -- ***The Writ*** (card): At range 6 applies Judged (2) · Move 1 · ⚡ Heckle. No save, at range 6. Being named is not something you resist, and the whole field may act on it.
 
 **Marks a target for the whole field.** *The Writ* is Judged (2) at range six with **no save** -- being named is not something you resist -- and *Nobody Lies Twice* stops an enemy carrying an opening you made from reacting to you. It spends **a secret**, and Judged does nothing by itself: it is worth what your party does with it.
 
@@ -2665,11 +2784,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Somebody else's armour.** *The Order's Shield* Defends and hands Block 2 to an adjacent ally and **never to you**, and *Nobody Falls Beside You* makes that ally immovable and removes cover between the pair. It spends **ground**, and the order does not defend itself: every point of this title lands on the person next to you.
 
-**Anchorite** -- ***The Long Silence*** (card): Ready 2 · Shake Off 1. Only if you did not move this round. Stillness is the whole of the order's method.
+**Anchorite** -- ***The Long Silence*** (card): Ready 2 · Shake Off 1 · ⚡ Block. Only if you did not move this round. Stillness is the whole of the order's method.
 
 **Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks. It spends **skill cards**, and the Signature is worth nothing on a turn you had to walk.
 
-**Flagellant** -- ***The Scourge*** (card): Strike +2. Strain 1 · Move 2. Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
+**Flagellant** -- ***The Scourge*** (card): Strike +2. Strain 1 · Move 2 · ⚡ Parry. Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
 
 **Pays first, strikes harder.** *The Scourge* costs a card out of your hand before the blow lands and gives +2 and a Move 2, and *Past Caring* makes you immune to Compelled and Heckled and free to disengage once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the action it lands on resolves at its plain value, no bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- nothing a Flagellant does to themselves comes back.
 
@@ -2696,95 +2815,95 @@ do not hold them: they are simply true once the node is yours.
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
 | **Strike** | The plain swing every fighter has, and the card you will play more than any other. | Strike | Move 1 | Parry | 3 |
-| **Heavy Swing** | Weight behind it, aimed where the plates meet rather than where they are thickest. | Strike +1 (ignores 2 armour) | Move 1 | – | 2 |
-| **Lunge** | Close the distance and put the point in before they have finished turning. | Move 2, then Strike | Move 1 | – | 1 |
+| **Heavy Swing** | Weight behind it, aimed where the plates meet rather than where they are thickest. | Strike +1 (ignores 2 armour) | Move 1 | Parry | 2 |
+| **Lunge** | Close the distance and put the point in before they have finished turning. | Move 2, then Strike | Move 1 | Parry | 1 |
 | **Shield Up** | Get it across and keep it there, for everything that comes this round. | Defend | Move 1 | Block | 2 |
 | **Advance** | Ground taken quickly, while somebody else is still deciding. | Move 3 | Move 2 | Sidestep | 2 |
-| **Draw Steel** | Hit with what is already in your hand, then get the right thing into it. | Strike | Ready | – | 2 |
+| **Draw Steel** | Hit with what is already in your hand, then get the right thing into it. | Strike | Ready | Parry | 2 |
 | **Quick Hands** | Use what you are carrying faster than anyone expects, and have the next thing ready. | Use | Ready | Use | 1 |
-| **Second Wind** | You are not finished. You had simply stopped breathing properly. | Heal 2. Spent | Use | – | 1 |
-| **Taunt** | Make yourself the only thing in the room worth hitting. | Applies Compelled (1) (Presence save 5) (on a Partial, Marked) | Move 1 | – | 1 |
-| **Weapon Swap** | The wrong tool goes away, the right one arrives, and the swing follows it. | Ready | Strike | – | 1 |
+| **Second Wind** | You are not finished. You had simply stopped breathing properly. | Heal 2. Spent | Use | Use | 1 |
+| **Taunt** | Make yourself the only thing in the room worth hitting. | Applies Compelled (1) (Presence save 5) (on a Partial, Marked) | Move 1 | Heckle | 1 |
+| **Weapon Swap** | The wrong tool goes away, the right one arrives, and the swing follows it. | Ready | Strike | Use | 1 |
 
 ### The starter Shade's deck
 
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
 | **Knife Work** | Close, quick and unremarkable, which is the whole idea. | Strike | Move 1 | Parry | 3 |
-| **Open Vein** | Not a killing blow. A bleeding one, which does its work later. | Strike +1 (needs a Light item) | Move 1 | – | 2 |
-| **Slip In** | Cross the gap along the wall and arrive beside them. | Move 2, then Strike | Move 1 | – | 1 |
+| **Open Vein** | Not a killing blow. A bleeding one, which does its work later. | Strike +1 (needs a Light item) | Move 1 | Sidestep | 2 |
+| **Slip In** | Cross the gap along the wall and arrive beside them. | Move 2, then Strike | Move 1 | Sidestep | 1 |
 | **Shed the Blow** | Turn with it rather than against it, and be elsewhere afterwards. | Block 2 | Move 2 | Sidestep | 2 |
 | **Quick Step** | Three squares before anybody has decided you were worth watching. | Move 3 | Move 2 | Sidestep | 2 |
-| **Draw the Knife** | Something sharp is out before the other hand has found the next one. | Strike | Ready | – | 2 |
+| **Draw the Knife** | Something sharp is out before the other hand has found the next one. | Strike | Ready | Overwatch | 2 |
 | **Light Fingers** | Use it without being seen to use it. | Use | Ready | Use | 1 |
-| **Bind the Wound** | Press the cloth hard and keep moving. | Heal 2. Spent | Use | – | 1 |
-| **Jeer** | A word in the right place, and they lose the thread of what they were doing. | Applies Dazed (1) (Presence save 5) (on a Partial, Marked) | Move 1 | – | 1 |
-| **Off Hand** | The second blade comes out and goes to work. | Ready | Strike | – | 1 |
+| **Bind the Wound** | Press the cloth hard and keep moving. | Heal 2. Spent | Use | Use | 1 |
+| **Jeer** | A word in the right place, and they lose the thread of what they were doing. | Applies Dazed (1) (Presence save 5) (on a Partial, Marked) | Move 1 | Heckle | 1 |
+| **Off Hand** | The second blade comes out and goes to work. | Ready | Strike (needs a Light item) (off-hand: not with a Heavy weapon in hand) | Use | 1 |
 
 ### The starter Caster's deck
 
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
 | **Open the Book** | No gesture worth watching. The page, the breath, and the thing happens. | Cast | Move 1 | Sidestep | 3 |
-| **The Sharp Word** | The same words said properly, with the wand doing the arguing. | Cast +1 (needs an Arcane item) | Move 1 | – | 2 |
-| **Step and Word** | Two steps out of reach first, because the words take a moment. | Move 2, then Cast | Move 1 | – | 1 |
+| **The Sharp Word** | The same words said properly, with the wand doing the arguing. | Cast +1 (needs an Arcane item) | Move 1 | Heckle | 2 |
+| **Step and Word** | Two steps out of reach first, because the words take a moment. | Move 2, then Cast | Move 1 | Sidestep | 1 |
 | **Turn the Blow** | A ward the width of a hand, held exactly where the blow was going. | Block 2 | Move 1 | Use | 2 |
 | **Back Away** | Distance is the whole defence, and it is cheaper than a shield. | Move 3 | Move 2 | Sidestep | 2 |
-| **Hand and Word** | Speak with one hand and sort out the other while you do it. | Cast | Ready | – | 2 |
+| **Hand and Word** | Speak with one hand and sort out the other while you do it. | Cast | Ready | Use | 2 |
 | **Wand Work** | The stopper comes out without the words stopping. | Use | Ready | Use | 1 |
-| **The Second Breath** | Borrow against tomorrow and keep standing today. | Heal 2. Spent | Use | – | 1 |
-| **The Crooked Word** | One syllable at their feet, and the ground stops agreeing with them. | At range 3 applies Off-Balance (1) | Ready | – | 1 |
-| **The Long Word** | The long form, which costs you a card you were holding for something else. | Cast +2. Strain 1 | Move 1 | – | 1 |
+| **The Second Breath** | Borrow against tomorrow and keep standing today. | Heal 2. Spent | Use | Use | 1 |
+| **The Crooked Word** | One syllable at their feet, and the ground stops agreeing with them. | At range 3 applies Off-Balance (1) | Ready | Heckle | 1 |
+| **The Long Word** | The long form, which costs you a card you were holding for something else. | Cast +2. Strain 1 | Move 1 | Sidestep | 1 |
 
 ### The common pool, which any Way may draw from
 
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
-| **Off-Hand Blow** | Two hands, two strikes, and the second is the weaker for it. | Strike | Strike -1 | – | 1 |
+| **Off-Hand Blow** | Two hands, two strikes, and the second is the weaker for it. | Strike | Strike -1 (needs a Light item) (off-hand: not with a Heavy weapon in hand) | Parry | 1 |
 | **Measure** | Watch where the shield is going and put the point where it is not. | Strike +1 (ignores Block) | Move 1 | Parry | 1 |
 | **Hold the Line** | Hold the ground, and make them pay for every step onto it. | Defend | Strike -1 | Parry | 1 |
 | **Press** | Hit them, and follow as they give way. | Strike, then Move 1 | Move 2 | Sidestep | 1 |
 | **Both Hands** | Change what you are holding and swing with it in the same motion. | Ready, then Strike | Ready | Use | 1 |
-| **Dig In** | Stop, breathe, and patch whatever is bleeding. | Heal 2. Spent | Move 1 | – | 1 |
-| **Say the Words** | Say it properly, with a hand free to shape it. *Speech and a free hand, or the item in it. Silenced stops both.* | Cast | Move 1 | – | 1 |
-| **Blade and Word** | Steel in one hand, the gesture in the other, and neither waits for the other. *The blade in one hand and the words in the other. The hand that gestures must be empty.* | Strike | Cast -1 | – | 1 |
-| **Follow the Verdict** | One voice names them. Another delivers the answer. | Strike (against Judged targets, gain advantage) | Move 1 | – | 1 |
+| **Dig In** | Stop, breathe, and patch whatever is bleeding. | Heal 2. Spent | Move 1 | Block | 1 |
+| **Say the Words** | Say it properly, with a hand free to shape it. *Speech and a free hand, or the item in it. Silenced stops both.* | Cast | Move 1 | Heckle | 1 |
+| **Blade and Word** | Steel in one hand, the gesture in the other, and neither waits for the other. *The blade in one hand and the words in the other. The hand that gestures must be empty.* | Strike | Cast -1 | Parry | 1 |
+| **Follow the Verdict** | One voice names them. Another delivers the answer. | Strike (against Judged targets, gain advantage) | Move 1 | Bodyguard | 1 |
 
 ### Way of Strength
 
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
 | **On the Rest** | The barrel laid on its rest and levelled down one line, and you simply wait. *A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the barrel's own range.* | Ready | Move 1 | Overwatch | 1 |
-| **Shoulder Check** | Your whole weight into theirs, at the range where weight wins. *Adjacent.* | Strike | Applies Off-Balance (1) | – | 1 |
+| **Shoulder Check** | Your whole weight into theirs, at the range where weight wins. *Adjacent.* | Strike | Applies Off-Balance (1) | Block | 1 |
 | **Shield Bash** | The shield is not only for stopping things. *No damage. On contact, push 2. Use a separate Move to take the vacated square.* | Strike (no damage) (on contact, push 2) | Move 1 | Block | 1 |
 | **Take the Blow** | You step between your ally and the enemy who has been named. | Move 2 | Ready | Bodyguard (reduce transferred damage by 1 against a Judged attacker) | 1 |
-| **Steady Your Partner** | Catch their eye and give them a moment to get their bearings. | Move 2 | Shake Off 1 at range 1 (one ally) (Dazed on an adjacent ally) | – | 1 |
-| **Get Them Clear** | Keep the way open while your partner takes the step. | Defend | One adjacent ally may immediately Move 1 | – | 1 |
-| **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +2 damage) | Move 1 | – | 1 |
-| **Put Them Down** | They are already on the ground. This is the blow that keeps them there. | Strike (against Prone targets, +2 damage) | Move 1 | – | 1 |
-| **Shatter** | One heavy blow breaks the ice binding the foe and drives the fragments inward. | Strike (needs a Heavy item) (against Frozen targets, +2 damage, end Frozen on a hit) | Ready | – | 1 |
-| **Sweep the Leg** | Take the feet from under somebody who has already lost their footing. | Strike → Prone (1) (Agility save 5) (on a Partial, Off-Balance) (against Off-Balance targets, resistance DC 9) | Move 1 | – | 1 |
-| **Overbear** | Get hold of them while they are going down, and do not let go. | Applies Grappled (2) (Might save 5) (against Off-Balance targets, resistance DC 7) | Move 1 | – | 1 |
+| **Steady Your Partner** | Catch their eye and give them a moment to get their bearings. | Move 2 | Shake Off 1 at range 1 (one ally) (Dazed on an adjacent ally) | Bodyguard | 1 |
+| **Get Them Clear** | Keep the way open while your partner takes the step. | Defend | One adjacent ally may immediately Move 1 | Bodyguard | 1 |
+| **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +2 damage) | Move 1 | Parry | 1 |
+| **Put Them Down** | They are already on the ground. This is the blow that keeps them there. | Strike (against Prone targets, +2 damage) | Move 1 | Parry | 1 |
+| **Shatter** | One heavy blow breaks the ice binding the foe and drives the fragments inward. | Strike (needs a Heavy item) (against Frozen targets, +2 damage, end Frozen on a hit) | Ready | Parry | 1 |
+| **Sweep the Leg** | Take the feet from under somebody who has already lost their footing. | Strike → Prone (1) (Agility save 5) (on a Partial, Off-Balance) (Agility save 9 against Off-Balance targets) | Move 1 | Counter | 1 |
+| **Overbear** | Get hold of them while they are going down, and do not let go. | Applies Grappled (2) (Might save 5) (Might save 7 against Off-Balance targets) | Move 1 | Block | 1 |
 | **Shield Wall** | Your shield covers the person beside you as well as yourself. | Defend | Defend, then Block 1 in an area of 1 | Block | 1 |
-| **Two-Hand It** | Both hands on the haft, and nothing kept back for defence. | Strike +2 (needs both hands) | Ready | – | 1 |
-| **Follow Through** | Let the swing finish and bring the same steel back through. *Secondary only, after a Strike: the same weapon, again.* | Move 1 | Strike (Followup) -1 | – | 1 |
-| **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value. Strain 1.* | Ready | Strike (Followup). Strain 1 | – | 1 |
-| **Off Their Feet** | The second blow is not for the wound. It is for the ground. *Secondary only, after a Strike: the same weapon again, and they are Off-Balance.* | Strike | Strike (Followup) -2 → Off-Balance (1) | – | 1 |
-| **Heave** | Lift what should not be liftable, and walk with it. *Carrying any weight without being Slowed.* | Move 2 | Ready | – | 1 |
-| **Armoured Advance** | Come on through it. The plate is doing its job. *Your armor counts +1 until your next turn.* | Move 3 | Move 1 | – | 1 |
-| **Pull Them Down** | Somebody already down or held is somebody you can finish. | Strike | Strike -1 (only against Prone or Grappled targets) | – | 1 |
-| **Beat the Blade** | Knock the weapon aside hard enough that they lose it. | Strike → Disarmed (1) (Might save 5) (on a Partial, Off-Balance) | Move 1 | – | 1 |
-| **Roar** | Everything near you hears it, and the fight goes out of them. *Every adjacent enemy.* | Applies Compelled (1) (Presence save 5). Strain 1 | Move 1 | – | 1 |
-| **Walk It Off** | Whatever is on you comes off, because you have decided it will. *On yourself.* | Heal 2, then Shake Off 2. Spent | Move 1 | – | 1 |
-| **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Strain your hand but one, and that card must be played this turn. Strike +1 per card strained.* | Strike. Spent, Strain 1 | – | – | 1 |
-| **Call It** | Name what you are facing, and your people know what to do about it. *The secondary names one NPC type.* | Strike | Forestall 1 | – | 1 |
-| **Shoulder to Shoulder** | You swing, and every ally at your elbow is covered by it. | Strike, then Block 1 in an area of 1 | Move 1 | – | 1 |
-| **Ranging Shot** | Stand still, and the shot spreads where it is wanted. *Blast instead of Aimed, if you did not Move this turn.* | Strike in Aimed 1 (needs a Ranged item) | Ready | – | 1 |
-| **On My Call** | An ally plays their card the wrong way round because you told them to. *On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.* | Ready | Move 1 | – | 1 |
-| **The Lance** | Weight, speed and a long point, which is the whole argument of cavalry. *Advantage if you moved at least 2. Needs the mount.* | Move 3, then Strike | Move 1 | – | 1 |
-| **Red Mist** | Spend everything and draw straight back up, because stopping is not in it. *Then draw back up to your hand size at once.* | Strike. Spent | Move 1 | – | 1 |
-| **Play to the Crowd** | Take the hit where they can see it, and make the man who gave it the villain. *When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.* | Applies Compelled (1) (Presence save 5) | Move 1 | – | 1 |
-| **Get a Grip** | Empty hands are no disadvantage once they are on somebody. *No save at all if both your hands are empty.* | Applies Grappled (2) (Might save 5) | Move 1 | – | 1 |
+| **Two-Hand It** | Both hands on the haft, and nothing kept back for defence. | Strike +2 (needs both hands) | Ready | Counter | 1 |
+| **Follow Through** | Let the swing finish and bring the same steel back through. *Secondary only, after a Strike: the same weapon, again.* | Move 1 | Strike (Followup) -1 | Parry | 1 |
+| **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value. Strain 1.* | Ready | Strike (Followup). Strain 1 | Counter | 1 |
+| **Off Their Feet** | The second blow is not for the wound. It is for the ground. *Secondary only, after a Strike: the same weapon again, and they are Off-Balance.* | Strike | Strike (Followup) -2 → Off-Balance (1) | Block | 1 |
+| **Heave** | Lift what should not be liftable, and walk with it. *Carrying any weight without being Slowed.* | Move 2 | Ready | Bodyguard | 1 |
+| **Armoured Advance** | Come on through it. The plate is doing its job. *Your armor counts +1 until your next turn.* | Move 3 | Move 1 | Block | 1 |
+| **Pull Them Down** | Somebody already down or held is somebody you can finish. | Strike | Strike -1 (only against Prone or Grappled targets) | Counter | 1 |
+| **Beat the Blade** | Knock the weapon aside hard enough that they lose it. | Strike → Disarmed (1) (Might save 5) (on a Partial, Off-Balance) | Move 1 | Parry | 1 |
+| **Roar** | Everything near you hears it, and the fight goes out of them. *Every adjacent enemy.* | Applies Compelled (1) (Presence save 5). Strain 1 | Move 1 | Heckle | 1 |
+| **Walk It Off** | Whatever is on you comes off, because you have decided it will. *On yourself.* | Heal 2, then Shake Off 2. Spent | Move 1 | Use | 1 |
+| **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Strain your hand but one, and that card must be played this turn. Strike +1 per card strained.* | Strike. Spent, Strain 1 | – | Counter | 1 |
+| **Call It** | Name what you are facing, and your people know what to do about it. *The secondary names one NPC type.* | Strike | Forestall 1 | Heckle | 1 |
+| **Shoulder to Shoulder** | You swing, and every ally at your elbow is covered by it. | Strike, then Block 1 in an area of 1 | Move 1 | Bodyguard | 1 |
+| **Ranging Shot** | Stand still, and the shot spreads where it is wanted. *Blast instead of Aimed, if you did not Move this turn.* | Strike in Aimed 1 (needs a Ranged item) | Ready | Overwatch | 1 |
+| **On My Call** | An ally plays their card the wrong way round because you told them to. *On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.* | Ready | Move 1 | Bodyguard | 1 |
+| **The Lance** | Weight, speed and a long point, which is the whole argument of cavalry. *Advantage if you moved at least 2. Needs the mount.* | Move 3, then Strike | Move 1 | Counter | 1 |
+| **Red Mist** | Spend everything and draw straight back up, because stopping is not in it. *Then draw back up to your hand size at once.* | Strike. Spent | Move 1 | Counter | 1 |
+| **Play to the Crowd** | Take the hit where they can see it, and make the man who gave it the villain. *When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.* | Applies Compelled (1) (Presence save 5) | Move 1 | Heckle | 1 |
+| **Get a Grip** | Empty hands are no disadvantage once they are on somebody. *No save at all if both your hands are empty.* | Applies Grappled (2) (Might save 5) | Move 1 | Sidestep | 1 |
 | **Interpose** | The blow meant for your friend arrives at you instead. *Take a hit meant for an adjacent ally.* | Defend | Move 1 | Bodyguard | 1 |
 
 ### Way of Shade
@@ -2794,53 +2913,53 @@ do not hold them: they are simply true once the node is yours.
 | **The Held Knife** | A blade balanced and not yet thrown, waiting for somebody to cross in front of you. *A weapon you can throw. The first enemy to walk into the ground you are watching takes it, at the blade's own value and no further than it flies.* | Ready | Move 1 | Overwatch | 1 |
 | **At Full Draw** | Held at full draw, watching one approach and nothing else. *A bow or a crossbow. The first enemy to walk into the ground you are watching takes the shot, at the bow's own value, out to its own range.* | Ready | Move 1 | Overwatch | 1 |
 | **Watch the Mark** | You keep the arrow trained on where the marked enemy will be. | Ready | Move 1 | Overwatch (only when an enemy carrying Marked enters the watched ground) | 1 |
-| **Pass the Kit** | Get it into the hands that can use it. | Move 2 | Pass a belt consumable to one adjacent ally | – | 1 |
-| **Call the Shot** | Pick your man out of the crowd, and keep him picked. *Marked on any enemy you can see, at any range.* | Strike | Applies Marked (1) | – | 1 |
-| **Find the Seam** | Not through the armour. Between it. *Armour does not apply. A point weaker than a plain Strike.* | Strike -1 (ignores armour) (needs a Light item) | Move 1 | – | 1 |
-| **Half-Hilt** | Hand on the blade, point driven into the gap by main force. *Ignores 2 armour. Reversed grip, straight into the gap.* | Strike (ignores 2 armour) (needs a Light item) | Move 1 | – | 1 |
-| **Round the Shield** | A knife thrown at the one angle a shield was never going to cover. *A thrown knife that answers neither a raised shield nor cover. Range 3.* | Strike -1 (ignores Block) (ignores cover) at range 3 (needs a Light item) | Move 1 | – | 1 |
-| **Between the Plates** | A gap you marked earlier, and a point that fits it. | Strike (against Marked targets, ignore armour) | Move 1 | – | 1 |
-| **Take the Shot** | You have been waiting for this, and the waiting is what makes it land. | Strike +1 (needs a Ranged item) (against Marked targets, gain advantage) | Move 2 | – | 1 |
-| **Held for the Knife** | Somebody else has their arms. The blade goes where the arms cannot. | Strike (against Grappled targets, gain advantage) | Move 1 | – | 1 |
-| **Covering Shot** | The arrow keeps their eyes on you long enough for a friend to slip past. | Strike (needs a Ranged item) (against Marked targets, on a hit, one ally adjacent to the target may immediately Move 1) | Move 1 | – | 1 |
-| **Pin the Shadow** | Put something through cloth and leg together. | Strike → Slowed (1) (Agility save 5) (on a Partial, Marked) (needs a Ranged item) (against Marked targets, resistance DC 7) | Move 1 | – | 1 |
-| **Cut and Run** | Open them up and be gone before they decide what to do about it. | Strike, then Move 2 | Move 1 | – | 1 |
+| **Pass the Kit** | Get it into the hands that can use it. | Move 2 | Pass a belt consumable to one adjacent ally | Use | 1 |
+| **Call the Shot** | Pick your man out of the crowd, and keep him picked. *Marked on any enemy you can see, at any range.* | Strike | Applies Marked (1) | Overwatch | 1 |
+| **Find the Seam** | Not through the armour. Between it. *Armour does not apply. A point weaker than a plain Strike.* | Strike -1 (ignores armour) (needs a Light item) | Move 1 | Parry | 1 |
+| **Half-Hilt** | Hand on the blade, point driven into the gap by main force. *Ignores 2 armour. Reversed grip, straight into the gap.* | Strike (ignores 2 armour) (needs a Light item) | Move 1 | Parry | 1 |
+| **Round the Shield** | A knife thrown at the one angle a shield was never going to cover. *A thrown knife that answers neither a raised shield nor cover. Range 3.* | Strike -1 (ignores Block) (ignores cover) at range 3 (needs a Light item) | Move 1 | Overwatch | 1 |
+| **Between the Plates** | A gap you marked earlier, and a point that fits it. | Strike (against Marked targets, ignore armour) | Move 1 | Sidestep | 1 |
+| **Take the Shot** | You have been waiting for this, and the waiting is what makes it land. | Strike +1 (needs a Ranged item) (against Marked targets, gain advantage) | Move 2 | Overwatch | 1 |
+| **Held for the Knife** | Somebody else has their arms. The blade goes where the arms cannot. | Strike (against Grappled targets, gain advantage) | Move 1 | Parry | 1 |
+| **Covering Shot** | The arrow keeps their eyes on you long enough for a friend to slip past. | Strike (needs a Ranged item) (against Marked targets, on a hit, one ally adjacent to the target may immediately Move 1) | Move 1 | Overwatch | 1 |
+| **Pin the Shadow** | Put something through cloth and leg together. | Strike → Slowed (1) (Agility save 5) (on a Partial, Marked) (needs a Ranged item) (Agility save 7 against Marked targets) | Move 1 | Overwatch | 1 |
+| **Cut and Run** | Open them up and be gone before they decide what to do about it. | Strike, then Move 2 | Move 1 | Sidestep | 1 |
 | **Light Feet** | Rubble, mud and bodies are all the same floor to you. *Ignoring difficult ground.* | Move 3 | Move 2 | Sidestep | 1 |
-| **Slip Past** | Your partner holds them for the breath it takes you to get through. | Move 2 (may cross one Grappled enemy’s square, ending in a free square) | Ready | – | 1 |
+| **Slip Past** | Your partner holds them for the breath it takes you to get through. | Move 2 (may cross one Grappled enemy’s square, ending in a free square) | Ready | Sidestep | 1 |
 | **Slip the Knot** | Whatever had hold of you does not, any more. | Move 2 | Shake Off 1 | Sidestep | 1 |
-| **Second Knife** | There was always a second knife. | Strike at range 3 (needs a Light item) | Strike -1 (needs a Light item) | – | 1 |
-| **Inside the Guard** | They moved the shield to stop the first one. Put the second where it was. *Secondary only, after a Strike with the same light blade. Answers no raised shield.* | Move 2 | Strike (Followup) -2 (ignores Block) (needs a Light item) | – | 1 |
-| **Mock** | Say the one thing that makes them stop thinking. | Applies Dazed (1) (Presence save 5) (on a Partial, Marked) | Move 1 | – | 1 |
+| **Second Knife** | There was always a second knife. | Strike at range 3 (needs a Light item) | Strike -1 (needs a Light item) (off-hand: not with a Heavy weapon in hand) | Parry | 1 |
+| **Inside the Guard** | They moved the shield to stop the first one. Put the second where it was. *Secondary only, after a Strike with the same light blade. Answers no raised shield.* | Move 2 | Strike (Followup) -2 (ignores Block) (needs a Light item) | Parry | 1 |
+| **Mock** | Say the one thing that makes them stop thinking. | Applies Dazed (1) (Presence save 5) (on a Partial, Marked) | Move 1 | Heckle | 1 |
 | **Sleight** | Your hands do two things and they only see one. | Use, then Strike | Ready | Use | 1 |
-| **Vanish** | Be somewhere the eye slides off. *On yourself.* | Applies Invisible (1). Strain 1 | Move 2 | – | 1 |
+| **Vanish** | Be somewhere the eye slides off. *On yourself.* | Applies Invisible (1). Strain 1 | Move 2 | Sidestep | 1 |
 | **Count the Odds** | Look at what is coming before you commit to anything. *The secondary is seeing only, so you may not reorder them, and you discard nothing.* | Strike | Sift 2 | Parry | 1 |
 | **Scout Ahead** | Go first, look further, and come back knowing. *Seeing only, and one card deeper than most: you looked where you were going.* | Move 3 | Sift 3 | Sidestep | 1 |
-| **Smoke and Go** | Something hits the ground, and you are not where you were. *On yourself.* | Applies Invisible (1), then Move 2. Spent | Use | – | 1 |
-| **Point Man** | Walking in front has its uses, and this is the one. *While you are the furthest forward of your party, Foresee one extra type.* | Foresee | Move 1 | – | 1 |
+| **Smoke and Go** | Something hits the ground, and you are not where you were. *On yourself.* | Applies Invisible (1), then Move 2. Spent | Use | Use | 1 |
+| **Point Man** | Walking in front has its uses, and this is the one. *While you are the furthest forward of your party, Foresee one extra type.* | Foresee | Move 1 | Sidestep | 1 |
 | **Named** | One enemy, named aloud, and from then on your parry cuts. *Name one enemy. Against it, your Parry also Strikes for 1.* | Strike | Applies Marked (1) | Parry | 1 |
-| **One Opening** | Somebody who does not know you are there needs only the one. *Against a target that is unaware or carrying an opening, the damage is doubled.* | Strike. Spent | Move 1 | – | 1 |
-| **Lift** | Take a card out of their deck, and keep it. *On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.* | Strike | Move 1 | – | 1 |
-| **Loose and Step** | Shoot, and be a square away by the time they look. | Strike (needs a Ranged item), then Move 1 | Move 1 | – | 1 |
-| **Set** | Leave something on the ground for whoever comes next. *Place a trap on an adjacent square.* | Ready → Slowed (2) | Ready | – | 1 |
+| **One Opening** | Somebody who does not know you are there needs only the one. *Against a target that is unaware or carrying an opening, the damage is doubled.* | Strike. Spent | Move 1 | Overwatch | 1 |
+| **Up the Sleeve** | Take a card out of their deck, and keep it. *On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.* | Strike | Move 1 | Use | 1 |
+| **Loose and Step** | Shoot, and be a square away by the time they look. | Strike (needs a Ranged item), then Move 1 | Move 1 | Sidestep | 1 |
+| **Set** | Leave something on the ground for whoever comes next. *Place a trap on an adjacent square.* | Ready → Slowed (2) | Ready | Overwatch | 1 |
 | **Over and Past** | Their line is not a wall if you simply go through it. *You may move through enemy squares.* | Move 3 | Move 1 | Sidestep | 1 |
-| **Heckle** | Anybody who closes on you is rattled before they arrive. *An enemy arriving next to you draws fate with disadvantage until your next turn.* | Applies Heckled (1) (Presence save 5) | Move 1 | Heckle | 1 |
-| **Double or Nothing** | Two fate cards, both of them counting, which is weather and not advantage. *Draw two fate cards -- both apply, added together. Variance, not advantage.* | Strike | Move 1 | – | 1 |
+| **Heckle** | Anybody who closes on you is rattled before they arrive. *An enemy arriving next to you draws fate with disadvantage until the end of your next turn.* | Applies Heckled (1) (Presence save 5) | Move 1 | Heckle | 1 |
+| **Double or Nothing** | Two fate cards, both of them counting, which is weather and not advantage. *Draw two fate cards -- both apply, added together. Variance, not advantage.* | Strike | Move 1 | Heckle | 1 |
 
 ### Way of Mind
 
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
-| **The Prepared Word** | Everything that makes this work was decided hours ago, somewhere quiet. *What was decided this morning, said well.* | Cast +1 | Ready | – | 1 |
+| **The Prepared Word** | Everything that makes this work was decided hours ago, somewhere quiet. *What was decided this morning, said well.* | Cast +1 | Ready | Overwatch | 1 |
 | **Step and Speak** | Walk out of the sword's reach first. The formula keeps. *Two squares first, and the words from where you end up.* | Move 2, then Cast -1 | Move 1 | Sidestep | 1 |
-| **The Long Formula** | The full version, every syllable of it, and your hand is lighter after. *Strain 1. The longer saying of the same formula, and it costs you the next card.* | Cast +2. Strain 1 | Move 1 | – | 1 |
-| **Across the Room** | No closer. From here, across the whole floor, without raising your voice. *Out to 6, whatever the formula's own reach. It is not shortened, only lengthened.* | Cast at range 6 | Move 1 | – | 1 |
-| **Past the Shield** | They have put a shield between you. It was never the thing in the way. *No shield was ever raised against a word. Answers no Block.* | Cast -1 (ignores Block) | Move 1 | – | 1 |
-| **The Last Word** | All of it at once, and nothing left of the card afterwards. *Spent. Everything the formula had, and the card does not come back this fight.* | Cast +3. Spent | Move 2 | – | 1 |
+| **The Long Formula** | The full version, every syllable of it, and your hand is lighter after. *Strain 1. The longer saying of the same formula, and it costs you the next card.* | Cast +2. Strain 1 | Move 1 | Use | 1 |
+| **Across the Room** | No closer. From here, across the whole floor, without raising your voice. *Out to 6, whatever the formula's own reach. It is not shortened, only lengthened.* | Cast at range 6 | Move 1 | Sidestep | 1 |
+| **Past the Shield** | They have put a shield between you. It was never the thing in the way. *No shield was ever raised against a word. Answers no Block.* | Cast -1 (ignores Block) | Move 1 | Parry | 1 |
+| **The Last Word** | All of it at once, and nothing left of the card afterwards. *Spent. Everything the formula had, and the card does not come back this fight.* | Cast +3. Spent | Move 2 | Heckle | 1 |
 | **Hold to the Bargain** | Something that owes you intervenes, once. *It was going to fail. Something intervened, once, because it owes you.* | – | – | Hold to the Bargain | 1 |
 | **Turn Aside** | Their shield is suddenly worth twice what it was. *You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes.* | – | – | Mend | 1 |
 | **The Cold Word** | Fire is a decision, and this is said before it is made. *Reaction: fire does not take. One word said flatly while it is still deciding, and whatever was about to catch does not.* | – | – | Endure | 1 |
 | **It Does Not Take** | Whatever was settling on you finds nowhere to settle. *Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept.* | – | – | Endure | 1 |
-| **Shake It Off** | Whatever is on them comes off now, not on their turn. *Whatever is on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.* | – | – | Mend | 1 |
+| **Shake It Off** | Whatever is on them comes off now, not on their turn. *The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.* | – | – | Mend | 1 |
 | **The Mirror** | The blow goes back the way it came, in full. *Not stopped. Returned, in full, to the man who sent it, which is worse for him than for you and is the whole reason to prepare this instead of Unmake.* | – | – | Unmake | 1 |
 | **Shim and Wedge** | Two fingers of iron and a mallet, and between them they will hold a door, a wheel or a man's harness together for exactly as long as you need. *Use an item on an adjacent ally instead of on yourself. The item is yours and is spent as normal.* | Use at range 1 (one ally) | Ready | Block | 1 |
 | **Unmake** | You have read this spell before, and that is the only reason it stops. *You have felt this one before. That is the only reason you can stop it: a warder's book is a record of what the party has survived, which is a condition on LEARNING it, held by the GM, not something the engine tests.* | – | – | Unmake | 1 |
@@ -2850,19 +2969,19 @@ do not hold them: they are simply true once the node is yours.
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
 | **The Office** | The hours are kept whether or not anybody is listening. *The hours are kept whether or not anything is asked of them.* | Cast +1 | Defend | Parry | 1 |
-| **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to an adjacent ally. You are busy.* | Cast, then Block 1 at range 1 | Move 1 | – | 1 |
-| **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Strain 1 on the vow, or nothing at all on the mending. Not both.* | Cast +2. Strain 1 | Heal 2 | – | 1 |
-| **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed for the round. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | – | 1 |
-| **Nothing Between** | They are behind the wall. The wall is not in the conversation. *Cover is a fact about the field, not about the god. Answers none of it.* | Cast -1 (ignores cover) | Move 1 | – | 1 |
+| **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to an adjacent ally. You are busy.* | Cast, then Block 1 at range 1 | Move 1 | Bodyguard | 1 |
+| **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Strain 1 on the vow, or nothing at all on the mending. Not both.* | Cast +2. Strain 1 | Heal 2 | Heckle | 1 |
+| **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | Bodyguard | 1 |
+| **Nothing Between** | They are behind the wall. The wall is not in the conversation. *Cover is a fact about the field, not about the god. Answers none of it.* | Cast -1 (ignores cover) | Move 1 | Block | 1 |
 | **Answer the Call** | The blow was meant for somebody else. You were closer. *Somebody is owed, and the Way is what they ask.* | Cast | Ready | Bodyguard | 1 |
 | **Bear It for Them** | You take what is on them onto yourself, entire. *Whatever is on them is on you instead, at its full duration. The Spirit's priests are the only ones who can do this and the only ones who would.* | – | – | Mend | 1 |
 | **The Turning Tide** | The sea is not fair, and today it is not fair to them. *The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked.* | – | – | Mend | 1 |
 | **The Close Work** | You move his arm, and the man behind him takes it. *You move his arm. The man behind him takes it, and neither of them understands what happened.* | – | – | Deflect | 1 |
 | **Breath of the Spirit** | Help arrives through the air, from anywhere you can be heard. *Reaction: heal an ally 3, at any range, ignoring cover. The spirit drifts through all the air, so distance is not a question for it.* | – | – | Mend | 1 |
-| **The Writ** | Named at range, with no appeal, and the whole field may act on it. *No save, at range 6. Being named is not something you resist, and the whole field may act on it.* | At range 6 applies Judged (2) | Move 1 | – | 1 |
+| **The Writ** | Named at range, with no appeal, and the whole field may act on it. *No save, at range 6. Being named is not something you resist, and the whole field may act on it.* | At range 6 applies Judged (2) | Move 1 | Heckle | 1 |
 | **The Order's Shield** | The guard goes to somebody else, and never to you. *The Block goes to an adjacent ally and never to you. The order does not defend itself.* | Defend, then Block 2 at range 1 | Block 1 at range 1 | Block | 1 |
-| **The Long Silence** | Stand entirely still, because the stillness is the method. *Only if you did not move this round. Stillness is the whole of the order's method.* | Ready 2 | Shake Off 1 | – | 1 |
-| **The Scourge** | Pay in your own skin first, and the blow lands harder for it. *Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.* | Strike +2. Strain 1 | Move 2 | – | 1 |
+| **The Long Silence** | Stand entirely still, because the stillness is the method. *Only if you did not move this round. Stillness is the whole of the order's method.* | Ready 2 | Shake Off 1 | Block | 1 |
+| **The Scourge** | Pay in your own skin first, and the blow lands harder for it. *Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.* | Strike +2. Strain 1 | Move 2 | Parry | 1 |
 
 ### Way cards
 
@@ -2891,37 +3010,37 @@ what you will ever carry.
 
 ### Weapons
 
-| Item | Slot | Weight | Gold | What it does | What it is |
-|---|---|---|---|---|---|
-| **Longsword** | hands (1h) | 2 | 15 | Strike 3, Defend 1 | A plain cruciform blade, kept sharp. |
-| **Dagger** | hands (1h) | 0 | 2 | Strike 2 (range 3 thrown) | Short, quick, and easy to hide. |
-| **Shortbow** | hands (2h) | 1 | 25 | Strike 2 (range 6) | Horn and sinew, strung short for close country. |
-| **Arming Sword** | hands (1h) | 1 | 12 | Strike 3, Defend 1 | A plain single-handed blade. Every town has a smith who makes them. |
-| **Greatsword** | hands (2h) | 3 | 40 | Strike 5 | Four feet of edge. Both hands, and nothing held back. |
-| **Great Axe** | hands (2h) | 4 | 30 | Strike 5 | Cheaper than a greatsword and it does not care. |
-| **Mace** | hands (1h) | 2 | 10 | Strike 3 (ignores 1 armor) | Flanged. It does not cut, which is the point against a man in mail. |
-| **Warhammer** | hands (1h) | 3 | 25 | Strike 4 (ignores 1 armor) | A beak on one side for the plate and a hammer on the other for the man in it. |
-| **Spear** | hands (1h) | 2 | 8 | Strike 3 (range 3 thrown) | The cheapest thing that keeps a man at arm's length. |
-| **Halberd** | hands (2h) | 3 | 35 | Strike 4 (reach 2) | Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. |
-| **Pike** | hands (2h) | 4 | 20 | Strike 3 (reach 3; useless adjacent) | Eighteen feet. Magnificent in a line and worthless on your own. |
-| **Lance** | hands (1h) | 3 | 30 | Strike 5 (needs a mount) | A couched lance is a horse's weight arriving at one point. Needs the horse. |
-| **Trident** | hands (1h) | 2 | 18 | Strike 3 (reach 2) | Arena work. The crowd likes the shape of it. |
-| **Net** | hands (1h) | 1 | 5 | Strike 0 (range 3, Grappled (1), resist Might 5) | Weighted at the edges. The other half of a trident. |
-| **Longbow** | hands (2h) | 2 | 50 | Strike 3 (range 10) | A yew stave taller than the archer. No reload -- that is what you are buying. |
-| **Crossbow** | hands (2h) | 3 | 60 | Strike 4 (range 8, ignores 1 armor; Ready to reload) | Anyone can be taught one in a week, which is why lords dislike them. |
-| **Heavy Crossbow** | hands (2h) | 5 | 120 | Strike 5 (range 10, ignores 1 armor; Ready to reload) | Cranked with a windlass. It goes through a shield and the arm behind it. |
-| **Matchlock Pistol** | hands (1h) | 1 | 70 | Strike 3 (range 4, ignores 2 armor; Ready to reload) | One hand, so it goes beside a sword. A brace of them is two shots before a reload. |
-| **Arquebus** | hands (2h) | 4 | 90 | Strike 5 (range 8, ignores 2 armor; Ready to reload) | Loud, slow, and it does not care what you are wearing. |
-| **Matchlock Musket** | hands (2h) | 5 | 150 | Strike 6 (range 12, ignores 2 armor; Ready to reload) | A rest to fire it from and a minute to load it. Worth both. |
+| Item | Slot | Class | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|---|
+| **Longsword** | hands (1h) | Heavy | 2 | 15 | Strike 3 (reach 1), Defend 1 | A plain cruciform blade, kept sharp. |
+| **Dagger** | hands (1h) | Light | 0 | 2 | Strike 2 (range 3 thrown) | Short, quick, and easy to hide. |
+| **Shortbow** | hands (2h) | Medium | 1 | 25 | Strike 2 (range 6) | Horn and sinew, strung short for close country. |
+| **Arming Sword** | hands (1h) | Medium | 1 | 12 | Strike 3 (reach 1), Defend 1 | A plain single-handed blade. Every town has a smith who makes them. |
+| **Greatsword** | hands (2h) | Heavy | 3 | 40 | Strike 5 (reach 1) | Four feet of edge. Both hands, and nothing held back. |
+| **Great Axe** | hands (2h) | Heavy | 4 | 30 | Strike 5 (reach 1) | Cheaper than a greatsword and it does not care. |
+| **Mace** | hands (1h) | Heavy | 2 | 10 | Strike 3 (reach 1, ignores 1 armor) | Flanged. It does not cut, which is the point against a man in mail. |
+| **Warhammer** | hands (1h) | Heavy | 3 | 25 | Strike 4 (reach 1, ignores 1 armor) | A beak on one side for the plate and a hammer on the other for the man in it. |
+| **Spear** | hands (1h) | Medium | 2 | 8 | Strike 3 (range 3 thrown) | The cheapest thing that keeps a man at arm's length. |
+| **Halberd** | hands (2h) | Heavy | 3 | 35 | Strike 4 (reach 2) | Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. |
+| **Pike** | hands (2h) | Heavy | 4 | 20 | Strike 3 (reach 3; useless adjacent) | Eighteen feet. Magnificent in a line and worthless on your own. |
+| **Lance** | hands (1h) | Heavy | 3 | 30 | Strike 5 (reach 1, needs a mount) | A couched lance is a horse's weight arriving at one point. Needs the horse. |
+| **Trident** | hands (1h) | Heavy | 2 | 18 | Strike 3 (reach 2) | Arena work. The crowd likes the shape of it. |
+| **Net** | hands (1h) | Light | 1 | 5 | Strike 0 (range 3, Grappled (1) (Might save 5)) | Weighted at the edges. The other half of a trident. |
+| **Longbow** | hands (2h) | Heavy | 2 | 50 | Strike 3 (range 10) | A yew stave taller than the archer. No reload -- that is what you are buying. |
+| **Crossbow** | hands (2h) | Medium | 3 | 60 | Strike 4 (range 8, ignores 1 armor; Ready to reload) | Anyone can be taught one in a week, which is why lords dislike them. |
+| **Heavy Crossbow** | hands (2h) | Heavy | 5 | 120 | Strike 5 (range 10, ignores 1 armor; Ready to reload) | Cranked with a windlass. It goes through a shield and the arm behind it. |
+| **Matchlock Pistol** | hands (1h) | Medium | 1 | 70 | Strike 3 (range 4, ignores 2 armor; Ready to reload) | One hand, so it goes beside a sword. A brace of them is two shots before a reload. |
+| **Arquebus** | hands (2h) | Heavy | 4 | 90 | Strike 5 (range 8, ignores 2 armor; Ready to reload) | Loud, slow, and it does not care what you are wearing. |
+| **Matchlock Musket** | hands (2h) | Heavy | 5 | 150 | Strike 6 (range 12, ignores 2 armor; Ready to reload) | A rest to fire it from and a minute to load it. Worth both. |
 
 ### Shields
 
-| Item | Slot | Weight | Gold | What it does | What it is |
-|---|---|---|---|---|---|
-| **Wooden Shield** | hands (1h) | 3 | 10 | Strike 1, Defend 2 | Banded oak, scarred across the face. |
-| **Buckler** | hands (1h) | 1 | 6 | Defend 1 | A fist-sized iron plate. Better than the hand behind it. |
-| **Kite Shield** | hands (1h) | 4 | 24 | Defend 2 (Defend 3 against Ranged) | Long enough to cover the leg a horseman cannot move. |
-| **Tower Shield** | hands (1h) | 8 | 45 | Defend 3 (your Move is halved while it is in hand) | A wall for a man who has decided not to go anywhere. |
+| Item | Slot | Class | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|---|
+| **Wooden Shield** | hands (1h) | Medium | 3 | 10 | Strike 1 (reach 1), Defend 2 | Banded oak, scarred across the face. |
+| **Buckler** | hands (1h) | – | 1 | 6 | Defend 1 | A fist-sized iron plate. Better than the hand behind it. |
+| **Kite Shield** | hands (1h) | – | 4 | 24 | Defend 2 (Defend 3 against Ranged) | Long enough to cover the leg a horseman cannot move. |
+| **Tower Shield** | hands (1h) | – | 8 | 45 | Defend 3 (your Move is halved while it is in hand) | A wall for a man who has decided not to go anywhere. |
 
 ### Armors
 
@@ -2974,15 +3093,15 @@ what you will ever carry.
 
 ### Makes
 
-| Item | Slot | Weight | Gold | What it does | What it is |
-|---|---|---|---|---|---|
-| **Marching Boots** | feet | 1 | 12 | Difficult ground costs you 1 instead of 2 | Nailed soles. Rubble and mud stop being a decision. |
-| **Smith's Hammer** | pack | 2 | 18 | lore +2 (metalwork) | A cross-pein and a sense of what metal wants. |
-| **Dreamwort Tin** | belt | 0 | 90 | wits +1 (what the dream showed you). Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck | A flat tin of brown seeds that smell of wet peat and something sweeter. |
-| **Fine Longsword** | hands (1h) | 2 | 90 | Strike 3, Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
-| **Masterwork Crossbow** | hands (2h) | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
-| **Balanced Dagger** | hands (1h) | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |
-| **Proofed Mail** | body | 9 | 320 | Armor 3 | Tested against a bodkin at ten paces and dented, not pierced. |
+| Item | Slot | Class | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|---|
+| **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you 1 instead of 2 | Nailed soles. Rubble and mud stop being a decision. |
+| **Smith's Hammer** | pack | – | 2 | 18 | lore +2 (metalwork) | A cross-pein and a sense of what metal wants. |
+| **Dreamwort Tin** | belt | – | 0 | 90 | wits +1 (what the dream showed you). Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck | A flat tin of brown seeds that smell of wet peat and something sweeter. |
+| **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 3 (reach 1), Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
+| **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
+| **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |
+| **Proofed Mail** | body | – | 9 | 320 | Armor 3 | Tested against a bodkin at ten paces and dented, not pierced. |
 
 ### Tools
 
@@ -3172,11 +3291,11 @@ handles at the table.
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Long Calling** | 3 nights (ritual) | – | One greater name attends and will bargain. Three nights of chalk, salt and the right name said correctly. One of the greater names attends, does not touch you, and will bargain. What it asks for is the GM's and it is never small. |
-| **The Lesser Name** | 1 | – | **At range 3 applies Compelled (1).** One of its smaller names, said out loud. The thing that hears it does what you said for a round, and the debt grows by as much as a small name is worth. |
+| **The Lesser Name** | 1 | – | **At range 3 applies Compelled (1) (Presence save 5).** One of its smaller names, said out loud. For a round the thing that hears it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a small name is worth. |
 | **Terms** | 1 | Out of combat | One honest answer about what it wants from you. Out of combat: one question to whatever you are indebted to, about what it wants. It answers honestly, because honesty costs it nothing. |
 | **The Borrowed Hand** | 2 | 1 mind Taint | **Cast 4 base damage (ignores Block) at range 4.** Something reaches through for exactly as long as a blow takes. Four damage at four squares, round a shield rather than through it, and the hand is not yours, which is the entire legal defence and has never once worked. |
-| **The Binding Circle** | 2 | – | **At range 3 applies Halted (2).** Chalk, salt and a name. What is inside it does not leave it. A hold is a contract, and a contract wants attending. |
-| **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3).** The name it carried before it was ever on the Third Side. For three rounds the creature you name does what you tell it, and then it remembers that you know. The debt doubles. |
+| **The Binding Circle** | 2 | – | **At range 3 applies Grappled (2) (Lore save 7).** Chalk, salt and a name. What is inside it is Grappled and does not leave it. A hold is a contract, and a contract wants attending. |
+| **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (Presence save 7).** The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
 | **The Open Door** | 4 | – | **Cast in an area of 2 at range 2.** A hand's width of the Third Side, here, for three rounds. Lava under the flagstones and an air nothing breathes: what stands in it is burned and slowed, and nothing comes through, because nothing has been asked to. |
 | **The Reckoning** | 5 | – | **Cast 6 base damage (ignores armour) (ignores Block) at range 6.** And the GM then collects the whole ledger. You call in the whole tab at once and something large enough to settle it attends to one thing. Six damage at six squares, past armour and past a shield. Then the ledger is settled, out of you, or out of whoever is standing nearest, and the GM chooses which. |
 
@@ -3186,13 +3305,13 @@ handles at the table.
 |---|---|---|---|
 | **Slippery** | 1 | – | **Shake Off 1 at range 2 (reduce Grappled duration).** Until your next turn they cannot be Grappled again. Not enough water to drown in. Exactly enough to be impossible to hold. |
 | **Steam Veil** | 1 | – | **At range 3 applies Wet (1).** Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn. |
-| **Frost** | 1 | – | **At range 3 applies Frozen 1 (1) (Agility save 5) (on a Partial, Wet) (double the condition intensity against Frozen targets) (against Wet targets, resistance DC 9).** Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet. |
+| **Frost** | 1 | – | **At range 3 applies Frozen 1 (1) (Agility save 5) (on a Partial, Wet) (double the condition intensity against Frozen targets) (Agility save 9 against Wet targets).** Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet. |
 | **Gust** | 1 | – | **Cast (no damage) (on contact, push 1) at range 3 (double the shove distance against Frozen targets).** On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage. |
-| **Scorch** | 1 | – | **Cast at range 4 → Burning 1 (1) (double the condition intensity against Burning targets).** Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning. |
-| **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (Might save 5) (against Burning targets, resistance DC 7).** Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary. |
-| **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2).** And Corrode 1: it eats the armour as well as the man. Acid, which is nobody's sphere. It eats the armour as well as the man, and the man notices second. |
+| **Scorch** | 1 | – | **Cast at range 4 → Burning 1 (1) (Agility save 5) (double the condition intensity against Burning targets).** Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning. |
+| **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (Might save 5) (Might save 7 against Burning targets).** One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary. |
+| **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (Agility save 5).** And Corrode 1: it eats the armour as well as the man. Acid, which is nobody's sphere. It eats the armour as well as the man, and the man notices second. |
 | **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it. |
-| **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (Lore save 7) (on a Partial, Off-Balance) (against Wet targets, +2 damage, resistance DC 9).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
+| **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (Lore save 7) (on a Partial, Off-Balance) (Lore save 9 against Wet targets) (against Wet targets, +2 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
 | **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
 | **The Standing Flood** | 3 | – | **In an area of 3 at range 3 applies Wet (2).** Deep water: and its Move is halved. Deep water where there was a floor. Everything in it is Wet, which is the opening half this school is built to set up. |
 | **The Sphere Entire** | 4 | – | **In an area of 5 at range 3.** Of your element. Five squares of whichever sphere is yours, and standing in it costs you something every turn you stay. |
@@ -3208,7 +3327,7 @@ handles at the table.
 | **Wither** | 2 | 2 skill cards set aside to prepare | **Cast → Poisoned 1 (2) (Might save 5).** Dazed while it lasts, and one damage a turn that armour does not stop. |
 | **The Quick Dose** | 3 | 3 skill cards set aside to prepare | **Cast → Poisoned 2 (2) (Might save 7).** Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation. |
 | **The Shared Cup** | 4 | 4 skill cards set aside to prepare | **Cast in Aimed 3 → Poisoned 1 (3) (Might save 7).** Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula. |
-| **The Kingmaker's Draught** | 5 | 5 skill cards set aside to prepare | **Applies Poisoned 3 (3).** No save. If it dies while poisoned, set aside no skill cards for this formula. Three rounds of three, no save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face. |
+| **The Kingmaker's Draught** | 5 | 5 skill cards set aside to prepare | **Applies Poisoned 3 (3) (Might save 9).** If it dies while poisoned, set aside no skill cards for this formula. Three rounds of three against a Heroic Might save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face. |
 
 ### Glamour
 
@@ -3218,8 +3337,8 @@ handles at the table.
 | **Ink Spray** | 1 | – | **Blast in an area of 2.** End Invisible in the area, and nothing in it may become Invisible until your next turn. Two squares of ink in the air. Nobody in it is invisible, and nobody in it is going to be. |
 | **A Clear Head** | 1 | – | **Shake Off 1 at range 3 (reduce Dazed duration).** And they may play a secondary this turn even if they already have. You say the thing they needed to hear, and they come back to themselves in time to do something about it. |
 | **Wrong Face** | 2 | – | **Cast → Dazed (2) (Wits save 7).** Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at. |
-| **The Evil Eye** | 2 | – | **At range 3 applies Cursed.** A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself, which is why the pair of these needed no mechanism of their own. |
-| **Not Here** | 2 | – | **Applies Invisible (1).** Until you attack or are attacked. You are standing exactly where you are standing. Nobody can be told so. |
+| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (Wits save 5).** A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself, which is why the pair of these needed no mechanism of their own. |
+| **Not Here** | 2 | – | **Applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
 | **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. It will not attack you. It will take a hit meant for you. It will do both until the moment you attack it, and then it will remember everything. |
 | **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. |
 | **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat: you and your whole party are other people for a day. Only magic sees through it, and most places have none. |
@@ -3264,7 +3383,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Long Step** | 1 | 1 Wild card into your Fate deck | **Move +4.** Through anything, if you begin and end in shadow. Four squares, through whatever is in between, so long as both ends are dark. Movement is a sentence the table applies, so the only thing the engine would have to know is which squares are shadowed. |
 | **Cast No Shadow** | 2 | 1 Wild card into your Fate deck | Until your next turn nothing further than 1 square away can target you. For one round you are only there if they are standing next to you. Archers and casters are simply out of the conversation. |
 | **Step Through** | 2 | 1 Wild card into your Fate deck | Teleport to any shadowed square you can see. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept. |
-| **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (enemy Might save 5) (against Marked targets, resistance DC 7).** Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep. |
+| **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (enemy Might save 5) (Might save 7 against Marked targets).** Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep. |
 | **The Borrowed Dark** | 3 | 1 Wild card into your Fate deck | Every square on the map, dark at once, for your allies as much as for you, and for anyone else who knows what to do with it. |
 | **The Shadow Road** | 4 | 1 Wild card into your Fate deck | **In an area of 1 (you and allies in range).** You and every ally within 1 teleport to any shadowed square on the map. You take them with you. The whole front rank arrives behind the enemy line at once, which is the only thing in this school that wins a fight outright. |
 | **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in every shadow, at once, until the fight ends. Nothing can reach you and you can reach anything standing in the dark. |
@@ -3290,7 +3409,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Unbound Tongue** | 1 | – | **Shake Off 1 at range 3 (reduce Silenced duration).** The cheapest formula in the school and the one that beats the school: a warder with this prepared cannot be silenced out of the fight. |
 | **Turn Aside** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** One ally's Block counts double against this attack. You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes. |
 | **The Shut Mouth** | 2 | – | **Cast at range 3 → Silenced (2) (Lore save 7).** A caster who cannot speak is a man in a robe. Lore resists it, because the ones who understand the word are the ones who can get out from under it. |
-| **Shake It Off** | 2 | – | **Shake Off 3 at range 3.** Whatever is on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print. |
+| **Shake It Off** | 2 | – | **Shake Off 3 at range 3.** The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print. |
 | **Unmake** | 2 | – | A Cast you have survived before does not resolve. You have felt this one before. That is the only reason you can stop it: a warder's book is a record of what the party has survived, which is a condition on LEARNING it, held by the GM, not something the engine tests. |
 | **It Does Not Take** | 3 | Reaction (a saving throw you have failed) | One condition that would land on you does not. Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept. |
 | **The Mirror** | 3 | Reaction (a spell is cast) | Spent: a Cast aimed at you resolves against its own caster. Not stopped. Returned, in full, to the man who sent it, which is worse for him than for you and is the whole reason to prepare this instead of Unmake. |
@@ -3316,7 +3435,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Washing of the Dead** | 1 night (ritual) | – | One body laid properly: nothing of them walks or answers. A night's vigil, and the body washed and named. What was taken from them goes back into the ground with them, and nothing of them walks or answers. |
 | **Name the Guilty** | 1 | – | **At range 6 applies Judged (1).** No save. Being named is not something you resist. |
-| **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Ends Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot. |
+| **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot. |
 | **The Narrow Path** | 1 | – | Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
 | **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armor counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
 | **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic. |
@@ -3396,8 +3515,8 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **A Hand on the Shoulder** | 1 | – | **At range 1 applies Marked (2).** Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for two rounds. No save: nobody feels it until the knives arrive. |
 | **Grey Judgement** | 2 | – | **At range 1.** A Judged adjacent enemy acts last this round. A Judged adjacent enemy acts last in the round, whatever its initiative. |
 | **The Close Work** | 2 | Reaction (you are hit) | Adjacent: an enemy's Strike hits the nearest other enemy instead. You move his arm. The man behind him takes it, and neither of them understands what happened. |
-| **The Silent Hour** | 2 | Reaction | **At range 1 applies Dazed (1).** Reaction, adjacent only: an enemy's action does not happen. Close enough to touch, which is where the knife is. |
-| **The Grey Hour** | 4 | Reaction | **At range 1 applies Halted (1).** Its whole turn does not happen. Not interrupted, it simply never took place, and the round moves on without it. |
+| **The Silent Hour** | 2 | Reaction | **At range 1 applies Dazed (1) (Presence save 5).** Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is. |
+| **The Grey Hour** | 4 | Reaction | **At range 1 applies Halted (1) (Lore save 7).** Its whole turn does not happen. Not interrupted, it simply never took place, and the round moves on without it. |
 | **The Silent Knife** | 5 | – | Adjacent: one enemy is dead. No save, no fate draw, no roll of any kind. Adjacent only. One enemy is dead. There is no roll of any kind, which is what a god of the silent approach has instead of a spell. |
 
 ### The Purple
@@ -3425,7 +3544,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Steadfast (1).** Adjacent allies cannot be reduced below 1 Health. Allies adjacent to you cannot be reduced below 1 Health until your next turn. His miracles are paid in yours. |
+| **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Steadfast (1).** Adjacent allies cannot be reduced below 1 Health. Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours. |
 | **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armor as Block. Every ally adjacent to you gains your armor value as Block until your next turn. One Health per ally, so a long line is a dear one. |
 | **The Club and the Line** | 2 | 2 Health | **Cast in Blast 1.** With the weapon in hand. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card. |
 | **The Line Holds** | 4 | 2 Health per ally affected | **(adjacent allies).** Allies adjacent to you cannot be moved, knocked Prone or Compelled. Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first. |

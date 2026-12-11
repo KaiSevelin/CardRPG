@@ -16,7 +16,7 @@
     "effect": {
       "condition": "invisible",
       "duration": 1,
-      "text": "until you attack or are attacked"
+      "text": "until you Strike or Cast at someone"
     },
     "kind": "formula",
     "prepared": false

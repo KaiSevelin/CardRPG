@@ -347,9 +347,10 @@ export class SpellSlateData extends SlateData {
       nightsLeft: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
       /**
        * A formula is studied and a miracle is granted, which is the whole difference between Way of
-       * Mind and Way of Faith: a formula is paid for once, in your own substance, and a miracle is
-       * paid for continuously, in obedience. Mechanically the slate is the same, so this field is
-       * what lets content and the validator tell them apart.
+       * Mind and Way of Faith: a formula is learned from any school and its price is your own body,
+       * and a miracle comes from one god and binds you to that god's Obedience (rules review C8:
+       * both prepare into slots and both are spent until a long rest). Mechanically the slate is
+       * the same, so this field is what lets content and the validator tell them apart.
        */
       kind: oneOf(["formula", "miracle"], { initial: "formula" }),
       /**
@@ -360,6 +361,16 @@ export class SpellSlateData extends SlateData {
 
       /** In your head, or in the book. Changed between fights, never during one. */
       prepared: new fields.BooleanField({ initial: false }),
+      /*
+       * **How many slots' worth of it is prepared.**  [RULED 2026-12-11, rules review C8]
+       *
+       * The same spell may be prepared in more than one slot, and each copy is one cast. `copiesUsed`
+       * counts the casts already taken out of them; the last cast drains the slate, so everything
+       * that reads `drained` still reads *nothing left to cast*. Fagar's Obedience (*each miracle
+       * may be cast once per fight*) is what this rule gives teeth to: his priest cannot double up.
+       */
+      copies: new fields.NumberField({ integer: true, min: 1, initial: 1 }),
+      copiesUsed: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
 
       /*
        * Which event this one answers, for a spell that is cast on somebody else's turn.
@@ -468,7 +479,7 @@ export class SpellSlateData extends SlateData {
 
   /** What this costs out of the budget right now. Nothing, while it is still in the book. */
   get slotCost() {
-    return this.outsideBudget || !this.prepared ? 0 : this.strength;
+    return this.outsideBudget || !this.prepared ? 0 : this.strength * (this.copies ?? 1);
   }
 
   /**

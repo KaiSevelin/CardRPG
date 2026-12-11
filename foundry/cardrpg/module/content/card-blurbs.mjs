@@ -166,7 +166,7 @@ export const CARD_BLURBS = {
   "Point Man": "Walking in front has its uses, and this is the one.",
   "Named": "One enemy, named aloud, and from then on your parry cuts.",
   "One Opening": "Somebody who does not know you are there needs only the one.",
-  "Lift": "Take a card out of their deck, and keep it.",
+  "Up the Sleeve": "Take a card out of their deck, and keep it.",
   "Loose and Step": "Shoot, and be a square away by the time they look.",
   "Set": "Leave something on the ground for whoever comes next.",
   "Over and Past": "Their line is not a wall if you simply go through it.",

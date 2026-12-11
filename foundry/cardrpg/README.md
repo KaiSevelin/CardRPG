@@ -85,7 +85,7 @@ both named in the dialog before it runs:
   because a picture is derived from the name and the shelf and so there is no edit of anybody's to
   lose. Wording, grants and tags are authored, and a world may have changed them.
 
-**The other 107 creatures arrive one at a time**, because a starter world with 112 monsters in it is a
+**The other 108 creatures arrive one at a time**, because a starter world with 113 monsters in it is a
 world nobody can find anything in:
 
 ```js
@@ -93,7 +93,7 @@ game.cardrpg.buildMonster("Mole Beast");
 ```
 
 Each gets the intent deck its capabilities earn. Or drag one out of the **Creatures** compendium,
-which holds all 112 ready-made.
+which holds all 113 ready-made.
 
 **Place creatures as unlinked tokens.** Each *kind* owns its own intent deck and intent pile, and
 the goblin line shares one fate deck — so five Flat Bugs on the table draw one intent between them,

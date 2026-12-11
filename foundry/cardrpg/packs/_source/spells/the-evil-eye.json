@@ -15,7 +15,9 @@
     "description": "<p>A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself (core-rules 6), which is why the pair of these needed no mechanism of their own.</p>",
     "effect": {
       "range": 3,
-      "condition": "cursed"
+      "condition": "cursed",
+      "resist": "wits",
+      "dc": 5
     },
     "kind": "formula",
     "prepared": false

@@ -40,10 +40,14 @@
         "secondary": [
           {
             "verb": "strike",
-            "mod": -1
+            "mod": -1,
+            "requires": {
+              "tag": "light",
+              "offHand": true
+            }
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -237,7 +241,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {
           "primary": {
             "spent": true
@@ -278,7 +282,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {},
         "text": "Speech and a free hand, or the item in it. Silenced stops both."
       }
@@ -316,7 +320,7 @@
             "mod": -1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {},
         "text": "The blade in one hand and the words in the other. The hand that gestures must be empty."
       }
@@ -358,7 +362,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {}
       }
     }

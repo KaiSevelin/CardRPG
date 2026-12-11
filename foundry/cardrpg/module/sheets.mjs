@@ -122,6 +122,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       toggleEquipped: CharacterSheet.#onToggleEquipped,
       toggleDrained: CharacterSheet.#onToggleDrained,
       togglePrepared: CharacterSheet.#onTogglePrepared,
+      prepareAgain: CharacterSheet.#onPrepareAgain,
       addCondition: CharacterSheet.#onAddCondition,
       removeCondition: CharacterSheet.#onRemoveCondition,
       editSlate: CharacterSheet.#onEditSlate,
@@ -308,6 +309,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           doc: slate,
           reaction,
           prepared: !!slate.system.prepared,
+          /* How many slots' worth is prepared (C8), and whether another would be a choice at all:
+           * a ritual is never prepared, so it is never prepared twice. */
+          copies: slate.system.prepared ? (slate.system.copies ?? 1) : 0,
+          another: !!slate.system.prepared && !slate.system.outsideBudget,
+          several: !!slate.system.prepared && (slate.system.copies ?? 1) > 1,
           /* Cast, and so used up until a long rest (`payToCast`). A prepared spell has two states
            * now and the row has to say which. */
           /* `allSpent` rather than `drained`: for a spell the two are the same answer, and
@@ -756,7 +762,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
      * Putting an UNSPENT spell back is still free, because *what is prepared changes between
      * fights* and that was never the thing being limited.
      */
-    if (!want && slate.system.drained) {
+    /* A copy already cast holds its slot the same way, so nothing goes back while one is spent. */
+    if (!want && (slate.system.drained || slate.system.copiesUsed > 0)) {
       return ui.notifications.warn(`${slate.name} has been cast. A used-up spell stays in its `
         + "slot until a long rest, so it cannot go back in the book yet.");
     }
@@ -795,7 +802,32 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         + `${cost === 1 ? "" : "s"} and ${this.document.name} has ${free} free. `
         + "Put something back in the book first.");
     }
-    await slate.update({ "system.prepared": want });
+    /* With two or more prepared, putting one back takes one copy out rather than all of them. */
+    if (!want && (slate.system.copies ?? 1) > 1) {
+      return slate.update({ "system.copies": slate.system.copies - 1 });
+    }
+    await slate.update({ "system.prepared": want, "system.copies": 1 });
+  }
+
+  /**
+   * **The same spell in a second slot.**  [RULED 2026-12-11, rules review C8]
+   *
+   * One more copy costs what the first did, out of the slots that are free now, and is one more
+   * cast before the long rest. Fagar's Obedience still says once per fight, which is a rule the
+   * priest keeps, not one this button keeps for them.
+   */
+  static async #onPrepareAgain(event, target) {
+    const slate = this.document.items.get(target.dataset.slateId);
+    if (!slate || slate.type !== "spell" || !slate.system.prepared || slate.system.outsideBudget) {
+      return;
+    }
+    const cost = slate.system.strength ?? 0;
+    const free = this.document.system.spellSlots?.free ?? 0;
+    if (cost > free) {
+      return ui.notifications.warn(`Another ${slate.name} takes ${cost} slot`
+        + `${cost === 1 ? "" : "s"} and ${this.document.name} has ${free} free.`);
+    }
+    await slate.update({ "system.copies": (slate.system.copies ?? 1) + 1 });
   }
 
   static async #onDeleteSlate(event, target) {

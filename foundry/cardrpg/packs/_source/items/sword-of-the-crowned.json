@@ -15,7 +15,8 @@
     "weight": 3,
     "value": 2000,
     "tags": [
-      "melee"
+      "melee",
+      "medium"
     ],
     "blurb": "A plain soldier's sword. Somebody has filed a notch into the pommel for a stone that is not there.",
     "verbs": {

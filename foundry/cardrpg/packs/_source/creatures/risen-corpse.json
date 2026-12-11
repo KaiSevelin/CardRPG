@@ -1,0 +1,82 @@
+{
+  "_id": "ZYnUIDv7yhebHqDD",
+  "_key": "!actors!ZYnUIDv7yhebHqDD",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Risen Corpse",
+  "type": "npc",
+  "img": "systems/cardrpg/art/tokens/risen-corpse.webp",
+  "system": {
+    "health": {
+      "value": 6,
+      "base": 6
+    },
+    "kind": "risen",
+    "armorBase": 0,
+    "speed": 3,
+    "capabilities": [
+      "legs",
+      "grapple",
+      "feral"
+    ],
+    "tactics": [
+      "grappler"
+    ],
+    "targetPriority": "nearest",
+    "passive": 3,
+    "passives": {
+      "might": 4,
+      "agility": 3,
+      "shadow": 3,
+      "wits": 2,
+      "lore": 2,
+      "presence": 2
+    }
+  },
+  "items": [
+    {
+      "_id": "QIZpVQR3JZGLgXMm",
+      "_key": "!actors.items!ZYnUIDv7yhebHqDD.QIZpVQR3JZGLgXMm",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Claws",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/natural/claws.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 0,
+        "tags": [
+          "melee",
+          "natural",
+          "light"
+        ],
+        "weight": 0,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Natural",
+        "verbs": {
+          "strike": {
+            "value": 4
+          }
+        },
+        "equipped": true
+      }
+    }
+  ],
+  "prototypeToken": {
+    "actorLink": false,
+    "name": "Risen Corpse",
+    "width": 1,
+    "height": 1,
+    "depth": 1,
+    "texture": {
+      "src": "systems/cardrpg/art/tokens/risen-corpse.webp"
+    }
+  }
+}

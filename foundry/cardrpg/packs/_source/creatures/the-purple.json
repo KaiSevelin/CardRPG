@@ -63,7 +63,8 @@
         ],
         "hands": 2,
         "tags": [
-          "ranged"
+          "ranged",
+          "medium"
         ],
         "weight": 3,
         "value": 60,

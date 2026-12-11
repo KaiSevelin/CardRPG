@@ -15,7 +15,8 @@
     "weight": 3,
     "value": 4200,
     "tags": [
-      "melee"
+      "melee",
+      "medium"
     ],
     "identified": false,
     "unidentifiedName": "a sword with four hundred years of notches",

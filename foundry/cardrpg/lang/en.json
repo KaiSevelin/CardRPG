@@ -199,6 +199,7 @@
   "CARDRPG.Level.Feature": "Feature",
   "CARDRPG.Level.Spell": "Formula",
   "CARDRPG.Level.Item": "Gear",
+  "CARDRPG.Level.Gold": "Gold: {n}",
   "CARDRPG.Level.Skill": "Skill card",
   "CARDRPG.Level.Training": "Training",
   "CARDRPG.Level.KnowHow": "Know-how",

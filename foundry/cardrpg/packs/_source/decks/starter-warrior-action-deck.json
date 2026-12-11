@@ -156,7 +156,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -195,7 +195,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -236,7 +236,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -424,7 +424,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -460,7 +460,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -533,7 +533,7 @@
             "verb": "use"
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {
           "primary": {
             "spent": true
@@ -578,7 +578,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {}
       }
     },
@@ -614,7 +614,7 @@
             "verb": "strike"
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {}
       }
     }

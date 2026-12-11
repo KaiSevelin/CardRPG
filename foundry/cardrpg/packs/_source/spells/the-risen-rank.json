@@ -18,7 +18,7 @@
       "range": 3,
       "duration": 1,
       "conjure": {
-        "creature": ""
+        "creature": "Risen Corpse"
       },
       "text": "corpses rise, and fall again when the round ends"
     },

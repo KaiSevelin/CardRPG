@@ -15,7 +15,8 @@
     "weight": 3,
     "value": 700,
     "tags": [
-      "melee"
+      "melee",
+      "heavy"
     ],
     "blurb": "Oak and iron, and the spikes are set in the pattern of his sign.",
     "verbs": {

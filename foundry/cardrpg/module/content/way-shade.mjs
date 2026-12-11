@@ -61,7 +61,7 @@ export const SHADE_POOL = [
     reactionWhen: { needs: "marked" }
   },
   {
-    name: "Pass the Kit", copies: 1, pool: "shade", needs: [],
+    name: "Pass the Kit", reaction: "use", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "move", param: 2 }],
     secondary: [{ verb: "passItem", targets: "oneAlly", range: 1 }]
   },
@@ -71,7 +71,7 @@ export const SHADE_POOL = [
      * is a *call* rather than a state (core-rules 7), which is why it takes no save -- you cannot
      * resist somebody's opinion of you, you can only wait for them to stop saying it.
      */
-    name: "Call the Shot", copies: 1, pool: "shade", needs: [],
+    name: "Call the Shot", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike" }],
     secondary: [{ condition: "marked", duration: 1 }],
     text: "Marked on any enemy you can see, at any range."
@@ -105,7 +105,7 @@ export const SHADE_POOL = [
    * choice from the Shade pool, so they need no node of their own.
    */
   {
-    name: "Find the Seam", copies: 1, pool: "shade", needs: [],
+    name: "Find the Seam", reaction: "parry", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike", mod: -1, ignoresArmour: true, requires: { tag: "light" } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Armour does not apply. A point weaker than a plain Strike."
@@ -122,13 +122,13 @@ export const SHADE_POOL = [
      * a card that prints one in words while the field carries another is this project's recurring
      * defect in its oldest form.
      */
-    name: "Half-Hilt", copies: 1, pool: "shade", needs: [],
+    name: "Half-Hilt", reaction: "parry", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike", ignores: 2, requires: { tag: "light" } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Ignores 2 armour. Reversed grip, straight into the gap."
   },
   {
-    name: "Round the Shield", copies: 1, pool: "shade", needs: [],
+    name: "Round the Shield", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", mod: -1, range: 3,
       ignoresBlock: true, ignoresCover: true, requires: { tag: "light" }
@@ -137,14 +137,14 @@ export const SHADE_POOL = [
     text: "A thrown knife that answers neither a raised shield nor cover. Range 3."
   },
   {
-    name: "Between the Plates", copies: 1, pool: "shade", needs: [],
+    name: "Between the Plates", reaction: "sidestep", copies: 1, pool: "shade", needs: [],
     /* The Mark IS the gap, so the ignore hangs off the opening rather than off the step. It was
      * `text: "ignores armor"` inside the clause, which printed correctly and did nothing. */
     primary: [{ verb: "strike", when: { needs: "marked", ignoresArmour: true } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Take the Shot", copies: 1, pool: "shade", needs: [],
+    name: "Take the Shot", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", mod: 1, requires: { tag: "ranged" },
       when: { needs: "marked", advantage: true }
@@ -158,12 +158,12 @@ export const SHADE_POOL = [
      * party combo that should follow -- one holds, one stabs -- was not on any card. Advantage,
      * because a held man cannot turn the blade, and a different Way from the holders on purpose.
      */
-    name: "Held for the Knife", copies: 1, pool: "shade", needs: [],
+    name: "Held for the Knife", reaction: "parry", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike", when: { needs: "grappled", advantage: true } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Covering Shot", copies: 1, pool: "shade", needs: [],
+    name: "Covering Shot", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", requires: { tag: "ranged" },
       when: { needs: "marked", allyMove: 1 }
@@ -174,7 +174,7 @@ export const SHADE_POOL = [
     /* **Marked, which this card already reads.** Its combo clause is *harder to resist when the
      * target is already Marked*, so a shot that did not pin sets up the one that will -- the same
      * shape Sweep the Leg has with Off Balance. See Taunt for why a Partial pays an opening. */
-    name: "Pin the Shadow", copies: 1, pool: "shade", needs: [],
+    name: "Pin the Shadow", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", requires: { tag: "ranged" },
       condition: "slowed", duration: 1, resist: "agility", dc: 5,
@@ -184,7 +184,7 @@ export const SHADE_POOL = [
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Cut and Run", copies: 1, pool: "shade", needs: [],
+    name: "Cut and Run", reaction: "sidestep", reactionParam: 2, copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike" }, { verb: "move", param: 2 }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -195,7 +195,7 @@ export const SHADE_POOL = [
     text: "Ignoring difficult ground."
   },
   {
-    name: "Slip Past", copies: 1, pool: "shade", needs: [],
+    name: "Slip Past", reaction: "sidestep", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "move", param: 2, passThrough: "grappled" }],
     secondary: [{ verb: "ready" }]
   },
@@ -209,9 +209,9 @@ export const SHADE_POOL = [
      * The requirement is on BOTH halves, because the card is about the knife rather than about the
      * throw: a Second Knife thrown from a greatsword is not a thing, and neither is the follow-up.
      */
-    name: "Second Knife", copies: 1, pool: "shade", needs: [],
+    name: "Second Knife", reaction: "parry", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike", range: 3, requires: { tag: "light" } }],
-    secondary: [{ verb: "strike", mod: -1, requires: { tag: "light" } }]
+    secondary: [{ verb: "strike", mod: -1, requires: { tag: "light", offHand: true } }]
   },
   {
     /*
@@ -232,7 +232,7 @@ export const SHADE_POOL = [
      * Not a duplicate of *Second Knife*, which is two strikes needing two knives and a throw.
      * This one is a single knife used twice.
      */
-    name: "Inside the Guard", copies: 1, pool: "shade", needs: [],
+    name: "Inside the Guard", reaction: "parry", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "move", param: 2 }],
     secondary: [{
       verb: "strike", mod: -2, followup: true, ignoresBlock: true,
@@ -241,7 +241,7 @@ export const SHADE_POOL = [
     text: "Secondary only, after a Strike with the same light blade. Answers no raised shield."
   },
   {
-    name: "Mock", copies: 1, pool: "shade", needs: [],
+    name: "Mock", reaction: "heckle", copies: 1, pool: "shade", needs: [],
     /* Marked, as Jeer and Taunt take it: the words landed and the rattle did not. */
     primary: [{
       condition: "dazed", duration: 1, resist: "presence", dc: 5, lesser: "marked"
@@ -254,7 +254,7 @@ export const SHADE_POOL = [
     secondary: [{ verb: "ready" }]
   },
   {
-    name: "Vanish", copies: 1, pool: "shade", needs: [],
+    name: "Vanish", reaction: "sidestep", reactionParam: 2, copies: 1, pool: "shade", needs: [],
     primary: [{ condition: "invisible", duration: 1 }],
     secondary: [{ verb: "move", param: 2 }],
     costs: { primary: { strain: 1 } },
@@ -290,7 +290,7 @@ export const SHADE_POOL = [
     text: "Seeing only, and one card deeper than most: you looked where you were going."
   },
   {
-    name: "Smoke and Go", copies: 1, pool: "shade", needs: [],
+    name: "Smoke and Go", reaction: "use", copies: 1, pool: "shade", needs: [],
     primary: [{ condition: "invisible", duration: 1 }, { verb: "move", param: 2 }],
     secondary: [{ verb: "use" }],
     costs: { primary: { spent: true } },
@@ -329,8 +329,9 @@ export const SHADE_POOL = [
  *     reads best, since the enemy walks into reach and attacks on the same turn.
  *   - **Lift collided with `resolveLift`, which does something else.** The engine's removed a
  *     *condition* from a target; the Cutpurse's *Lift* steals a *card* from their deck. Same word,
- *     two mechanics, like `range` meaning both thrown range and melee reach. The published card
- *     keeps its name and the function is `liftCondition`.
+ *     two mechanics, like `range` meaning both thrown range and melee reach. The function became
+ *     `liftCondition`, and on 2026-12-11 the card became **Up the Sleeve** (rules review B12), so
+ *     *Lift* is only the keyword.
  */
 export const SHADE_SIGNATURES = [
   {
@@ -345,7 +346,7 @@ export const SHADE_SIGNATURES = [
     advantage: { vsOpening: true }
   },
   {
-    name: "Point Man", kind: "card", node: "shade.scout",
+    name: "Point Man", reaction: "sidestep", kind: "card", node: "shade.scout",
     needs: ["the extra type, which needs to know who is furthest forward"],
     primary: [{ verb: "foresee" }],
     secondary: [{ verb: "move", param: 1 }],
@@ -360,7 +361,7 @@ export const SHADE_SIGNATURES = [
     text: "Name one enemy. Against it, your Parry also Strikes for 1."
   },
   {
-    name: "One Opening", kind: "card", node: "shade.assassin",
+    name: "One Opening", reaction: "overwatch", kind: "card", node: "shade.assassin",
     needs: ["doubling, and a clause that reads any opening"],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }],
@@ -368,9 +369,9 @@ export const SHADE_SIGNATURES = [
     text: "Against a target that is unaware or carrying an opening, the damage is doubled."
   },
   {
-    name: "Lift", kind: "card", node: "shade.cutpurse",
+    name: "Up the Sleeve", reaction: "use", kind: "card", node: "shade.cutpurse",
     needs: ["taking a card from another deck"],
-    /* The name is the card's. The engine's condition-removal is `liftCondition` now. */
+    /* Was *Lift*, which is the keyword for removing a condition; `renames.mjs` carries old worlds. */
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }],
     text: "On a hit, take one card from the target's own deck. It is yours now, and it is in your "
@@ -389,12 +390,12 @@ export const SHADE_SIGNATURES = [
     text: "You may never put it down. Every Hard physical obstacle becomes Normal."
   },
   {
-    name: "Loose and Step", kind: "card", node: "shade.archer", needs: [],
+    name: "Loose and Step", reaction: "sidestep", kind: "card", node: "shade.archer", needs: [],
     primary: [{ verb: "strike", requires: { tag: "ranged" } }, { verb: "move", param: 1 }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Set", kind: "card", node: "shade.trapmaker",
+    name: "Set", reaction: "overwatch", kind: "card", node: "shade.trapmaker",
     /* The gap this card was queued under was "placing a trap on a square", and `ground` is that:
      * a shape, a square, and a trap the first to enter sets off. What the trap DOES is the step's
      * own condition and the Strike value it borrows. */
@@ -427,10 +428,10 @@ export const SHADE_SIGNATURES = [
     primary: [{ condition: "heckled", duration: 1, resist: "presence", dc: 5 }],
     secondary: [{ verb: "move", param: 1 }],
     reaction: "heckle",
-    text: "An enemy arriving next to you draws fate with disadvantage until your next turn."
+    text: "An enemy arriving next to you draws fate with disadvantage until the end of your next turn."
   },
   {
-    name: "Double or Nothing", kind: "card", node: "shade.gambler",
+    name: "Double or Nothing", reaction: "heckle", kind: "card", node: "shade.gambler",
     needs: ["two fate draws that both apply"],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }],

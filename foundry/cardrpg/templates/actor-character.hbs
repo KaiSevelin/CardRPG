@@ -552,9 +552,14 @@
                 <span class="cr-note"><strong>Each cast:</strong> {{entry.cast}}</span>
               {{/if}}
               {{#if entry.text}}<span class="cr-note">{{entry.text}}</span>{{/if}}
+              {{#if entry.several}}<span class="cr-note">Prepared &times;{{entry.copies}}</span>{{/if}}
               <button type="button" data-action="togglePrepared" data-slate-id="{{entry.doc.id}}">
-                {{#if entry.prepared}}Put back in the book{{else}}Prepare{{/if}}
+                {{#if entry.prepared}}{{#if entry.several}}Put one back{{else}}Put back in the book{{/if}}{{else}}Prepare{{/if}}
               </button>
+              {{#if entry.another}}
+                {{!-- The same spell in another slot (C8): one more cast before the long rest. --}}
+                <button type="button" data-action="prepareAgain" data-slate-id="{{entry.doc.id}}">Prepare another</button>
+              {{/if}}
               <span class="cr-menu">
                 <button type="button" class="cr-menu__dots" data-action="rowMenu"
                         data-tooltip="More" aria-label="More">&#8943;</button>

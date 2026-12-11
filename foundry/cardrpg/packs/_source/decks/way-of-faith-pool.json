@@ -86,7 +86,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {},
         "text": "The Block goes to an adjacent ally. You are busy."
       }
@@ -125,7 +125,7 @@
             "param": 2
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {
           "primary": {
             "strain": 1
@@ -173,9 +173,9 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {},
-        "text": "One ally within 2 is Blessed for the round. No save: nobody resists being prayed for."
+        "text": "One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for."
       }
     },
     {
@@ -213,7 +213,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {},
         "text": "Cover is a fact about the field, not about the god. Answers none of it."
       }

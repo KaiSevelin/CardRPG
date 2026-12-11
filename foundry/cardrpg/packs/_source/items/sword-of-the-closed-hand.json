@@ -13,7 +13,8 @@
     "slot": "hands",
     "hands": 1,
     "tags": [
-      "melee"
+      "melee",
+      "medium"
     ],
     "weight": 3,
     "value": 0,

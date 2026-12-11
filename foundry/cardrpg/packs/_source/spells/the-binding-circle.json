@@ -12,11 +12,13 @@
   "system": {
     "strength": 2,
     "source": "Demonology",
-    "description": "<p>Chalk, salt and a name. What is inside it does not leave it. A hold is a contract, and a contract wants attending.</p>",
+    "description": "<p>Chalk, salt and a name. What is inside it is Grappled and does not leave it. A hold is a contract, and a contract wants attending.</p>",
     "effect": {
       "range": 3,
-      "condition": "halted",
-      "duration": 2
+      "condition": "grappled",
+      "duration": 2,
+      "resist": "lore",
+      "dc": 7
     },
     "kind": "formula",
     "prepared": false

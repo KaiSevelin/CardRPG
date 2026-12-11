@@ -161,7 +161,7 @@
             "range": 1
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {}
       }
     },
@@ -198,7 +198,7 @@
             "duration": 1
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {},
         "text": "Marked on any enemy you can see, at any range."
       }
@@ -241,7 +241,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {},
         "text": "Armour does not apply. A point weaker than a plain Strike."
       }
@@ -283,7 +283,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {},
         "text": "Ignores 2 armour. Reversed grip, straight into the gap."
       }
@@ -328,7 +328,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {},
         "text": "A thrown knife that answers neither a raised shield nor cover. Range 3."
       }
@@ -370,7 +370,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {}
       }
     },
@@ -415,7 +415,7 @@
             "param": 2
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {}
       }
     },
@@ -456,7 +456,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -500,7 +500,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {}
       }
     },
@@ -549,7 +549,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {}
       }
     },
@@ -590,7 +590,8 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
+        "reactionParam": 2,
         "costs": {}
       }
     },
@@ -667,7 +668,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {}
       }
     },
@@ -745,11 +746,12 @@
             "verb": "strike",
             "mod": -1,
             "requires": {
-              "tag": "light"
+              "tag": "light",
+              "offHand": true
             }
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -792,7 +794,7 @@
             }
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {},
         "text": "Secondary only, after a Strike with the same light blade. Answers no raised shield."
       }
@@ -834,7 +836,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {}
       }
     },
@@ -911,7 +913,8 @@
             "param": 2
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
+        "reactionParam": 2,
         "costs": {
           "primary": {
             "strain": 1
@@ -1034,7 +1037,7 @@
             "verb": "use"
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {
           "primary": {
             "spent": true

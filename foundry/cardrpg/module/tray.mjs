@@ -45,7 +45,7 @@ import {
   liftCondition, resolveForesee, collectBonuses,
   resolveConjure, resolveShape,
   BARE_HANDS,
-  itemMeets, requireText, payToCast, answerCast, grantBlock, resolveCheck, passiveScore,
+  itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock, resolveCheck, passiveScore,
   refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead,
   planTradePlaces, resolveTradePlaces,
   effectMagnitude, meetsTargetRequirement, targetRequirementText,
@@ -1623,7 +1623,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       lines.push(`${game.i18n.localize(cfg.label ?? e.condition)}${fierce}`
         + ` (${Math.max(1, e.duration ?? 1)})`
         + (e.resist
-          ? ` \u00b7 resist ${game.i18n.localize(CARDRPG.approaches[e.resist]?.label ?? e.resist)}`
+          ? ` \u00b7 ${game.i18n.localize(CARDRPG.approaches[e.resist]?.label ?? e.resist)} save`
             + ` ${e.dc ?? CARDRPG.difficulties.normal}`
           : ""));
     }
@@ -2551,7 +2551,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (w.mod) printed.push(`${w.mod > 0 ? "+" : ""}${w.mod}`);
       if (w.advantage) printed.push(game.i18n.localize(CARDRPG.effects.advantage?.label ?? "advantage"));
       const behind = [...printed];
-      if (w.dc) behind.push(`resist ${w.dc}`);
+      if (w.dc) behind.push(`save ${w.dc}`);
       if (w.allyMove) {
         printed.push(`ally Move ${w.allyMove}`);
         behind.push(`on a hit, one ally adjacent to the target may immediately Move ${w.allyMove}`);
@@ -3023,6 +3023,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return null;
     }
     const taken = this.#claimed(half, verb);
+    /* An off-hand Strike beside a Heavy weapon is no Strike at all (rules review B11). Here, so the
+     * face that prints the number and the click that plays it refuse together. */
+    if (requires?.offHand && heldHeavy(this.actor)) return null;
     const candidates = this.#itemsFor(verb, requires).filter(i => !taken.has(i.id));
     /*
      * **And the fist, when there is nothing left.** Unconditional for a Strike that asks for no
@@ -4495,10 +4498,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       }
 
       case "lift": {
-        // The complement of shake: what has no duration to spend. Same pick-one shape.
+        // Any one named condition, whatever its duration (rules review B13): what has no duration
+        // to spend, and what Shake Off could also reach. Openings and Unconscious are neither.
         const who = targets[0] ?? actor;
         const options = (who.system.activeConditions ?? [])
-          .filter(c => CARDRPG.liftable(c.key))
+          .filter(c => CARDRPG.liftable(c.key) || CARDRPG.shakeable(c.key))
           .filter(c => !step.condition || c.key === step.condition);
         if (!options.length) {
           ui.notifications.info(`${who.name} has nothing to lift.`);

@@ -703,6 +703,7 @@ export function describeGrants(node) {
   for (const name of [g.skill ?? []].flat()) {
     lines.push(`${game.i18n.localize("CARDRPG.Level.Skill")}: ${name}`);
   }
+  if (g.gold) lines.push(game.i18n.format("CARDRPG.Level.Gold", { n: g.gold }));
   if (g.choose?.from) {
     lines.push(game.i18n.format("CARDRPG.Level.Choose", {
       source: g.choose.from, n: choiceList(g.choose.from)?.length ?? 0
@@ -804,6 +805,8 @@ function nodeRewards({ grants = {} }) {
   add("card", grants.card);
   add("feature", grants.feature);
   add("item", grants.item);
+  /* Starting gold (B17): an origin and an occupation each print an amount, and 0 is no reward. */
+  add("gold", grants.gold || []);
   add("spell", grants.spell);
   add(CARDS_BY_SOURCE.has(grants.choose?.from) ? "cardChoice" : "spellChoice", grants.choose?.from);
   add("skill", grants.skill);
@@ -858,9 +861,30 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
     case "spellChoice": given = await grantSpellChoice(actor, name, receipt, context); break;
     case "expertise": given = await raiseSkillCard(actor, name, receipt, context); break;
     case "prune": return pruneReward(actor, receipt, context);
+    case "gold": return grantGold(actor, nodeId, key, Number(name), context);
   }
   if (given) await recordReward(actor, nodeId, key, given, context);
   return given;
+}
+
+/**
+ * **Gold has no document to carry a receipt,** so the coin and its record go in one update: a retry
+ * finds the record and pays nothing twice, and there is no moment where one is written without the
+ * other.
+ */
+async function grantGold(actor, nodeId, key, amount, context) {
+  context.check();
+  const entries = advancementRecords(actor);
+  const record = entries.find(entry => entry.nodeId === nodeId);
+  const name = String(amount);
+  await actor.update({
+    "system.cash.gold": (actor.system.cash?.gold ?? 0) + amount,
+    [ADVANCEMENT_PATH]: [
+      ...entries.filter(entry => entry.nodeId !== nodeId),
+      { ...record, nodeId, rewards: [...(record?.rewards ?? []), { key, name }] }
+    ]
+  });
+  return name;
 }
 
 /** Take a node once. A second call can complete an interrupted delivery for that node. */
@@ -1314,13 +1338,16 @@ async function grantCardChoice(actor, source, excluded, receipt, context) {
 
 const REPAIR_SECTION = {
   feature: "items", item: "items", spell: "items", spellChoice: "items",
-  card: "cards", cardChoice: "cards", skill: "skills", expertise: "skills"
+  card: "cards", cardChoice: "cards", skill: "skills", expertise: "skills",
+  /* Starting gold (B17) is no document, and the purse is reported with the gear. */
+  gold: "items"
 };
 
 function rewardLabel(reward) {
   if (reward.kind === "cardChoice" || reward.kind === "spellChoice") return `a choice from ${reward.name}`;
   if (reward.kind === "expertise") return `an Expertise raise (${reward.name})`;
   if (reward.kind === "prune") return "a prune";
+  if (reward.kind === "gold") return `${reward.name} gold`;
   return reward.name;
 }
 
@@ -1334,6 +1361,15 @@ async function repairReward(actor, node, reward, report, context, excluded = [])
     } else {
       report.owed.push(label);
     }
+    return;
+  }
+  /*
+   * **Gold is named, never paid, by a repair.** A character from before starting gold (B17) may
+   * have been given coin by hand, and coin leaves no document to recognise, so a repair that paid
+   * it would pay it twice. A take that was interrupted is finished by taking the node again.
+   */
+  if (reward.kind === "gold") {
+    report.owed.push(`review: ${label}, starting gold this character may already have`);
     return;
   }
   const given = await deliverReward(actor, node.id, reward, context, excluded);

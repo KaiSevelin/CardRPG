@@ -1665,6 +1665,14 @@ export const DIRECTION = {
   "items/npc/tarnkappe":
     "a small grey cap, shapeless and greasy with age, lying where it was dropped -- and the "
     + "patch of ground beneath it not quite as present as the ground around it",
+  /* Both became Heavy with the weapon classes (B11), and the class's weight motif made them twins.
+   * What each one is tells them apart. */
+  "items/npc/mole-pick":
+    "a single curved digging claw the length of a forearm, broad and spade-tipped, packed earth "
+    + "still caught in the ridges along its underside",
+  "items/npc/troll-club":
+    "a young tree pulled up whole and stripped to a club, the root-ball left on as the head and "
+    + "studded with the stones it grew around",
   "items/natural/dragon-jaws":
     "a mouth that could take a horse, open and side-on, the teeth uneven and overlapping and the "
     + "gum line drawn back. Scale rather than chitin, and old -- several teeth broken off short",

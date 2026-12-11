@@ -17,7 +17,9 @@
       "range": 1,
       "timing": "reaction",
       "condition": "halted",
-      "duration": 1
+      "duration": 1,
+      "resist": "lore",
+      "dc": 7
     },
     "kind": "miracle",
     "prepared": false

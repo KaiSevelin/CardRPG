@@ -158,7 +158,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {}
       }
     },
@@ -199,7 +199,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {}
       }
     },
@@ -240,7 +240,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {}
       }
     },
@@ -428,7 +428,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {}
       }
     },
@@ -464,7 +464,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {}
       }
     },
@@ -537,7 +537,7 @@
             "verb": "use"
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {
           "primary": {
             "spent": true
@@ -582,7 +582,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {}
       }
     },
@@ -615,10 +615,14 @@
         ],
         "secondary": [
           {
-            "verb": "strike"
+            "verb": "strike",
+            "requires": {
+              "tag": "light",
+              "offHand": true
+            }
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {}
       }
     }

@@ -1,6 +1,6 @@
 # Art prompts
 
-**913 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**914 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 902 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 903 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -986,7 +986,7 @@ File: `cards/common/off-hand-blow.webp`
 ```text
 SUBJECT. "Off-Hand Blow" — Strike · / Strike -1
 
-Draw the instant a blow lands, the weapon already through -- never wound up, never posing; then the weaker follow-up, off the hand that was not busy.
+Draw the instant a blow lands, the weapon already through -- never wound up, never posing; then the weaker follow-up, off the hand that was not busy, a short blade, held close and low.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -2765,7 +2765,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/faith/the-long-prayer.webp`
 
 ```text
-SUBJECT. "The Long Prayer" — Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed for the round. No save: nobody resists being prayed for.
+SUBJECT. "The Long Prayer" — Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.
 
 Draw a shape held in the air between the hands, half-finished and still forming; light that chose someone.
 
@@ -3981,7 +3981,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Hor
 File: `cards/trap/caught-by-the-ankle.webp`
 
 ```text
-SUBJECT. "Caught by the Ankle" — Grappled (2) · Grappled: you are held where you stand and cannot move until you are out of it.
+SUBJECT. "Caught by the Ankle" — Grappled (2) · Grappled (2): you are held where you stand and cannot move until you are out of it.
 
 Draw held, and not letting go.
 
@@ -4005,7 +4005,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `cards/trap/fouled-in-the-line.webp`
 
 ```text
-SUBJECT. "Fouled in the Line" — Slowed (1) · Slowed: you walk out of it, but not quickly.
+SUBJECT. "Fouled in the Line" — Slowed (1) · Slowed (1): you walk out of it, but not quickly.
 
 Draw movement dragging, as if through water.
 
@@ -4017,7 +4017,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `cards/trap/it-keeps-the-blade.webp`
 
 ```text
-SUBJECT. "It Keeps the Blade" — Disarmed (1) · Disarmed: you got your hands free and left something behind.
+SUBJECT. "It Keeps the Blade" — Disarmed (1) · Disarmed (1): you got your hands free and left something behind.
 
 Draw a weapon leaving the hand.
 
@@ -4041,7 +4041,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `cards/trap/something-on-the-teeth.webp`
 
 ```text
-SUBJECT. "Something on the Teeth" — Poisoned · Poisoned 1: whoever set it did not trust the drop to be enough.
+SUBJECT. "Something on the Teeth" — Poisoned 1 (1) · Poisoned 1 (1): whoever set it did not trust the drop to be enough.
 
 Draw colour draining out.
 
@@ -5746,23 +5746,11 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `signatures/shade/heckle.webp`
 
 ```text
-SUBJECT. "Heckle" — Heckled (1) · / Move 1 · An enemy arriving next to you draws fate with disadvantage until your next turn.
+SUBJECT. "Heckle" — Heckled (1) · / Move 1 · An enemy arriving next to you draws fate with disadvantage until the end of your next turn.
 
 Draw attention pulled the wrong way.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Lift
-
-File: `signatures/shade/lift.webp`
-
-```text
-SUBJECT. "Lift" — Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.
-
-Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Loose and Step
@@ -5871,6 +5859,18 @@ SUBJECT. "The Opening" — Advantage against anyone carrying an opening -- whoev
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Levantine appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Up the Sleeve
+
+File: `signatures/shade/up-the-sleeve.webp`
+
+```text
+SUBJECT. "Up the Sleeve" — Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.
+
+Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Persian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ## Signatures — Way of Strength
@@ -6260,7 +6260,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `signatures/mind/not-here.webp`
 
 ```text
-SUBJECT. "Not Here" — strength 2 · Invisible (1) until you attack or are attacked
+SUBJECT. "Not Here" — strength 2 · Invisible (1) until you Strike or Cast at someone
 
 You are standing exactly where you are standing. Nobody can be told so.
 
@@ -6330,7 +6330,7 @@ File: `signatures/mind/the-true-name.webp`
 ```text
 SUBJECT. "The True Name" — strength 3 · range 4 Compelled (3)
 
-The name it carried before it was ever on the Third Side. For three rounds the creature you name does what you tell it, and then it remembers that you know. The debt doubles.
+The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.
 
 Draw pulled toward something against the will.
 
@@ -6649,7 +6649,7 @@ File: `signatures/faith/the-silent-hour.webp`
 ```text
 SUBJECT. "The Silent Hour" — strength 2 · range 1 Dazed (1)
 
-Reaction, adjacent only: an enemy's action does not happen. Close enough to touch, which is where the knife is.
+Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is.
 
 Draw sight swimming.
 
@@ -6779,7 +6779,7 @@ File: `spells/elemental/frost.webp`
 ```text
 SUBJECT. "Frost" — strength 1 · range 3 Frozen 1 (1)
 
-Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet.
+Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.
 
 Draw ice closing over.
 ```
@@ -6839,7 +6839,7 @@ File: `spells/elemental/smoke-in-the-lungs.webp`
 ```text
 SUBJECT. "Smoke in the Lungs" — strength 1 · range 3 Dazed (1)
 
-Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.
+One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.
 
 Draw sight swimming.
 ```
@@ -7353,7 +7353,7 @@ File: `spells/mind/shake-it-off.webp`
 ```text
 SUBJECT. "Shake It Off" — strength 2 · Shake 3 range 3
 
-Whatever is on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.
+The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.
 
 Draw footing lost, landing 3 squares from the one who threw it.
 ```
@@ -7399,11 +7399,11 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-binding-circle.webp`
 
 ```text
-SUBJECT. "The Binding Circle" — strength 2 · range 3 Halted (2)
+SUBJECT. "The Binding Circle" — strength 2 · range 3 Grappled (2)
 
-Chalk, salt and a name. What is inside it does not leave it. A hold is a contract, and a contract wants attending.
+Chalk, salt and a name. What is inside it is Grappled and does not leave it. A hold is a contract, and a contract wants attending.
 
-Draw stopped dead at a line.
+Draw held, and not letting go.
 ```
 
 ### The Borrowed Body
@@ -7613,9 +7613,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-kingmakers-draught.webp`
 
 ```text
-SUBJECT. "The Kingmaker's Draught" — strength 5 · Poisoned 3 (3) no save. If it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside
+SUBJECT. "The Kingmaker's Draught" — strength 5 · Poisoned 3 (3) if it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside
 
-Three rounds of three, no save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.
+Three rounds of three against a Heroic Might save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.
 
 Draw colour draining out.
 ```
@@ -7651,7 +7651,7 @@ File: `spells/mind/the-lesser-name.webp`
 ```text
 SUBJECT. "The Lesser Name" — strength 1 · range 3 Compelled (1)
 
-One of its smaller names, said out loud. The thing that hears it does what you said for a round, and the debt grows by as much as a small name is worth.
+One of its smaller names, said out loud. For a round the thing that hears it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a small name is worth.
 
 Draw pulled toward something against the will.
 ```
@@ -8374,7 +8374,7 @@ File: `spells/faith/stand-where-i-stand.webp`
 ```text
 SUBJECT. "Stand Where I Stand" — strength 1 · range 1 Steadfast (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health
 
-Allies adjacent to you cannot be reduced below 1 Health until your next turn. His miracles are paid in yours.
+Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours.
 
 Draw a thing braced and refusing to give, whatever is leaning on it.
 ```
@@ -8386,7 +8386,7 @@ File: `spells/faith/steady-the-hand.webp`
 ```text
 SUBJECT. "Steady the Hand" — strength 1 · Shake 1 range 3 Compelled
 
-Ends Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot (way-cards 3.6).
+Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot (way-cards 3.6).
 
 Draw footing lost, landing 3 squares from the one who threw it; pulled toward something against the will.
 ```
@@ -11826,7 +11826,7 @@ File: `items/trident.webp`
 ```text
 SUBJECT. "Trident" — Weapon · Arena work. The crowd likes the shape of it.
 
-Draw an edge, worn and sharpened back more than once.
+Draw an edge, worn and sharpened back more than once; weight: the object sits, and the surface under it knows.
 
 MADE OF. 18gp -- wrought iron and seasoned wood.
 ```
@@ -12142,7 +12142,7 @@ File: `items/npc/mole-pick.webp`
 ```text
 SUBJECT. "Mole Pick" — Weapon
 
-Draw an edge, worn and sharpened back more than once; grown rather than forged -- chitin, horn, tooth or claw, still part of a body.
+Draw a single curved digging claw the length of a forearm, broad and spade-tipped, packed earth still caught in the ridges along its underside.
 
 MADE OF. 0gp -- plain iron, barely better than a tool.
 ```
@@ -12164,7 +12164,7 @@ File: `items/npc/troll-club.webp`
 ```text
 SUBJECT. "Troll Club" — Weapon
 
-Draw an edge, worn and sharpened back more than once; weight: the object sits, and the surface under it knows.
+Draw a young tree pulled up whole and stripped to a club, the root-ball left on as the head and studded with the stones it grew around.
 
 MADE OF. 0gp -- plain iron, barely better than a tool.
 ```
@@ -12461,7 +12461,7 @@ Draw two curved tusks worn smooth along their undersides by digging, swung upwar
 
 ## Creature tokens
 
-**112 prompts.** **1:1, 1024 × 1024, transparent.** Files go under `cardrpg/art/tokens/`.
+**113 prompts.** **1:1, 1024 × 1024, transparent.** Files go under `cardrpg/art/tokens/`.
 
 One picture per creature, used as both the sheet portrait and the map token.
 
@@ -13287,6 +13287,16 @@ SUBJECT. "Revenant" — Health 24 · armour 2 · speed 4 · Grave-Cold Hands —
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
 
+### Risen Corpse
+
+File: `tokens/risen-corpse.webp`
+
+```text
+SUBJECT. "Risen Corpse" — Health 6 · speed 3 · Claws — a body that was lying on the field a minute ago, standing up badly: the clothes it fell in, the wound that dropped it, eyes open and looking at nothing. It moves like a puppet with half its strings cut
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
 ### Rush Spider
 
 File: `tokens/rush-spider.webp`
@@ -13747,7 +13757,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**375 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**374 prompts in 49 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13764,10 +13774,10 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
 | **5** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/lantern` `items/repair-kit` `items/the-purples-alembic` |
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
-| **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
+| **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
 | **76** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+71 |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
 | **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/hard-hands` `features/light-step` `features/quick-eye` `features/quiet-worker` …+2 |

@@ -36,7 +36,7 @@ export const MIND_CARDS = [
      * rather than a Move on the bottom, because the half before a formula is the half spent
      * getting the focus into the right hand.
      */
-    name: "The Prepared Word", copies: 1, pool: "mind", needs: [],
+    name: "The Prepared Word", reaction: "overwatch", copies: 1, pool: "mind", needs: [],
     primary: [{ verb: "cast", mod: 1 }],
     secondary: [{ verb: "ready" }],
     text: "What was decided this morning, said well."
@@ -64,7 +64,7 @@ export const MIND_CARDS = [
      * says *at most 2*; a pool that spends that ceiling on a modifier has spent it badly, and a
      * card out of your hand is the clock a fight actually runs on.
      */
-    name: "The Long Formula", copies: 1, pool: "mind", needs: [],
+    name: "The Long Formula", reaction: "use", copies: 1, pool: "mind", needs: [],
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } },
@@ -77,7 +77,7 @@ export const MIND_CARDS = [
      * takes the **greater**, so a formula that already reaches further is not shortened by being
      * put behind it -- a card that made a long spell short would be a card nobody plays twice.
      */
-    name: "Across the Room", copies: 1, pool: "mind", needs: [],
+    name: "Across the Room", reaction: "sidestep", copies: 1, pool: "mind", needs: [],
     primary: [{ verb: "cast", range: 6 }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Out to 6, whatever the formula's own reach. It is not shortened, only lengthened."
@@ -89,7 +89,7 @@ export const MIND_CARDS = [
      * shield is a smaller obstacle to a sword than it has any right to be and a bigger one to a
      * bolt of fire than it should be. The asymmetry is the card.
      */
-    name: "Past the Shield", copies: 1, pool: "mind", needs: [],
+    name: "Past the Shield", reaction: "parry", copies: 1, pool: "mind", needs: [],
     primary: [{ verb: "cast", mod: -1, ignoresBlock: true }],
     secondary: [{ verb: "move", param: 1 }],
     text: "No shield was ever raised against a word. Answers no Block."
@@ -101,7 +101,7 @@ export const MIND_CARDS = [
      * deck* and `topRung` keeps off every menu -- a pool card that could never be offered from the
      * menu its own title carries would be a card in a list nobody can order from.
      */
-    name: "The Last Word", copies: 1, pool: "mind", needs: [],
+    name: "The Last Word", reaction: "heckle", copies: 1, pool: "mind", needs: [],
     primary: [{ verb: "cast", mod: 3 }],
     secondary: [{ verb: "move", param: 2 }],
     costs: { primary: { spent: true } },
@@ -329,8 +329,9 @@ export const MIND_POOL = [
     effect: {
       verb: "conjure", range: 3, duration: 1,
       /* The rank is a number the player and the GM settle from what is actually lying there;
-       * what this card fixes is the one round, which is what it costs for being a rank. */
-      conjure: { creature: "" },
+       * what this card fixes is the one round, which is what it costs for being a rank. What rises
+       * is a Risen Corpse (rules review B14: a conjured figure is a monster document). */
+      conjure: { creature: "Risen Corpse" },
       text: "corpses rise, and fall again when the round ends"
     }
   },
@@ -347,7 +348,8 @@ export const MIND_POOL = [
     effect: {
       verb: "conjure",
       conjure: { creature: "", upkeep: { taint: 1 } },
-      /* The one thing no field carries: it is an ALLY's body, and they come back at 1. */
+      /* The one thing no field carries: it is an ALLY's body, and they come back at 1. No monster
+       * document on purpose: what stands up is your friend, whose sheet is already in the world. */
       targets: "oneAlly",
       text: "a dead ally, and they stand at 1 Health"
     }
@@ -382,9 +384,10 @@ export const MIND_POOL = [
   {
     name: "The Lesser Name", strength: 1, pool: "mind", source: "Demonology",
     needs: ["a debt that compounds, which no cost field holds"],
-    description: "<p>One of its smaller names, said out loud. The thing that hears it does what "
-      + "you said for a round, and the debt grows by as much as a small name is worth.</p>",
-    effect: { range: 3, condition: "compelled", duration: 1 }
+    description: "<p>One of its smaller names, said out loud. For a round the thing that hears "
+      + "it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a "
+      + "small name is worth.</p>",
+    effect: { range: 3, condition: "compelled", duration: 1, resist: "presence", dc: 5 }
   },
   {
     /*
@@ -418,9 +421,11 @@ export const MIND_POOL = [
   {
     name: "The Binding Circle", strength: 2, pool: "mind", source: "Demonology",
     needs: ["a debt that compounds, which no cost field holds"],
-    description: "<p>Chalk, salt and a name. What is inside it does not leave it. A hold is a "
-      + "contract, and a contract wants attending.</p>",
-    effect: { range: 3, condition: "halted", duration: 2 }
+    description: "<p>Chalk, salt and a name. What is inside it is Grappled and does not leave it. "
+      + "A hold is a contract, and a contract wants attending.</p>",
+    /* Grappled with a Lore save 7 since the rules review (C3): it was Halted (2) with no save, two
+     * whole lost turns, which is a crit's effect and not a strength-2 formula's. */
+    effect: { range: 3, condition: "grappled", duration: 2, resist: "lore", dc: 7 }
   },
   {
     /*
@@ -493,7 +498,7 @@ export const MIND_POOL = [
     description: "<p>Acid, which is nobody's sphere. It eats the armour as well as the man, and "
       + "the man notices second.</p>",
     effect: {
-      verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2,
+      verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, resist: "agility", dc: 5,
       text: "and Corrode 1: it eats the armour as well as the man"
     }
   },
@@ -640,11 +645,15 @@ export const MIND_POOL = [
     name: "The Kingmaker's Draught", strength: 5, pool: "mind", source: "Poison",
     cost: { skillCards: 5 },
     needs: ["a price refunded when the target dies carrying the condition"],
-    description: "<p>Three rounds of three, no save, and no cost at all if it finishes him. If it "
-      + "does not, you have paid five cards for an angry survivor who knows your face.</p>",
+    description: "<p>Three rounds of three against a Heroic Might save, and no cost at all if it "
+      + "finishes him. If it does not, you have paid five cards for an angry survivor who knows "
+      + "your face.</p>",
+    /* A Might save 9 since the rules review (C1): it was the one offensive formula with no save at
+     * all. Heroic, because it is the school's capstone and five cards; a Partial still leaves one
+     * round of three. */
     effect: {
-      condition: "poisoned", intensity: 3, duration: 3,
-      text: "no save. If it dies while poisoned, set aside no skill cards for this formula"
+      condition: "poisoned", intensity: 3, duration: 3, resist: "might", dc: 9,
+      text: "if it dies while poisoned, set aside no skill cards for this formula"
     }
   },
 
@@ -672,7 +681,7 @@ export const MIND_POOL = [
     description: "<p>A temporary Miss in their fate deck, until it is drawn. The condition "
       + "shuffles the card in by itself (core-rules 6), which is why the pair of these needed no "
       + "mechanism of their own.</p>",
-    effect: { range: 3, condition: "cursed" }
+    effect: { range: 3, condition: "cursed", resist: "wits", dc: 5 }
   },
   {
     name: "Ink Spray", strength: 1, pool: "mind", source: "Glamour",
@@ -1295,8 +1304,8 @@ export const MIND_POOL = [
      * a figure that is about to be dropped is not what the trigger asked for. */
     reactionPriority: 62,  /* does nothing unless something is on them: the narrowest mend */
     needs: [],
-    description: "<p>Whatever is on them, off, on the turn it happened rather than on yours. "
-      + "Three is enough for anything the game can print.</p>",
+    description: "<p>The last thing put on them, off, on the turn it happened rather than on "
+      + "yours. Three is enough for anything the game can print.</p>",
     effect: { verb: "shake", param: 3, range: 3 }
   },
   {
@@ -1482,7 +1491,7 @@ export const MIND_SIGNATURES = [
     effect: {
       verb: "conjure", range: 2,
       /* A body on the field is what it needs, and the table can see whether there is one. */
-      conjure: { creature: "" },
+      conjure: { creature: "Risen Corpse" },
       text: "a corpse rises and fights for you"
     }
   },
@@ -1499,9 +1508,9 @@ export const MIND_SIGNATURES = [
     source: "Demonology",
     needs: ["a debt that doubles, which no cost field holds"],
     description: "<p>The name it carried before it was ever on the Third Side. For three rounds "
-      + "the creature you name does what you tell it, and then it remembers that you know. The "
-      + "debt doubles.</p>",
-    effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true }
+      + "the creature you name is Compelled: it can spend its primary on nobody but you, and then "
+      + "it remembers that you know. The debt doubles.</p>",
+    effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true, resist: "presence", dc: 7 }
   },
   {
     /*
@@ -1567,7 +1576,7 @@ export const MIND_SIGNATURES = [
     needs: ["a condition that ends when you act"],
     description: "<p>You are standing exactly where you are standing. Nobody can be told so.</p>",
     effect: {
-      condition: "invisible", duration: 1, text: "until you attack or are attacked"
+      condition: "invisible", duration: 1, text: "until you Strike or Cast at someone"
     }
   },
   {

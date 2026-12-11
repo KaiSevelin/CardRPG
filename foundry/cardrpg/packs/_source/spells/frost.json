@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "frost",
-    "description": "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
+    "description": "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
     "effect": {
       "range": 3,
       "condition": "frozen",

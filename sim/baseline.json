@@ -36,7 +36,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "parry",
     "reactionParam": null,
     "costs": null
    },
@@ -58,7 +58,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "parry",
     "reactionParam": null,
     "costs": null
    },
@@ -113,7 +113,7 @@
       "verb": "ready"
      }
     ],
-    "reaction": null,
+    "reaction": "parry",
     "reactionParam": null,
     "costs": null
    },
@@ -148,7 +148,7 @@
       "verb": "use"
      }
     ],
-    "reaction": null,
+    "reaction": "use",
     "reactionParam": null,
     "costs": {
      "primary": {
@@ -174,7 +174,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "heckle",
     "reactionParam": null,
     "costs": null
    },
@@ -191,7 +191,7 @@
       "verb": "strike"
      }
     ],
-    "reaction": null,
+    "reaction": "use",
     "reactionParam": null,
     "costs": null
    }
@@ -233,7 +233,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "sidestep",
     "reactionParam": null,
     "costs": null
    },
@@ -255,7 +255,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "sidestep",
     "reactionParam": null,
     "costs": null
    },
@@ -310,7 +310,7 @@
       "verb": "ready"
      }
     ],
-    "reaction": null,
+    "reaction": "overwatch",
     "reactionParam": null,
     "costs": null
    },
@@ -345,7 +345,7 @@
       "verb": "use"
      }
     ],
-    "reaction": null,
+    "reaction": "use",
     "reactionParam": null,
     "costs": {
      "primary": {
@@ -371,7 +371,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "heckle",
     "reactionParam": null,
     "costs": null
    },
@@ -385,10 +385,14 @@
     ],
     "secondary": [
      {
-      "verb": "strike"
+      "verb": "strike",
+      "requires": {
+       "tag": "light",
+       "offHand": true
+      }
      }
     ],
-    "reaction": null,
+    "reaction": "use",
     "reactionParam": null,
     "costs": null
    }
@@ -430,7 +434,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "heckle",
     "reactionParam": null,
     "costs": null
    },
@@ -452,7 +456,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "sidestep",
     "reactionParam": null,
     "costs": null
    },
@@ -508,7 +512,7 @@
       "text": "the wand out, or away so both hands are free"
      }
     ],
-    "reaction": null,
+    "reaction": "use",
     "reactionParam": null,
     "costs": null
    },
@@ -543,7 +547,7 @@
       "verb": "use"
      }
     ],
-    "reaction": null,
+    "reaction": "use",
     "reactionParam": null,
     "costs": {
      "primary": {
@@ -566,7 +570,7 @@
       "verb": "ready"
      }
     ],
-    "reaction": null,
+    "reaction": "heckle",
     "reactionParam": null,
     "costs": null
    },
@@ -585,7 +589,7 @@
       "param": 1
      }
     ],
-    "reaction": null,
+    "reaction": "sidestep",
     "reactionParam": null,
     "costs": {
      "primary": {

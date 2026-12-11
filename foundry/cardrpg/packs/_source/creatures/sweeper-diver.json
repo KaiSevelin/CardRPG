@@ -55,7 +55,8 @@
         "hands": 0,
         "tags": [
           "melee",
-          "natural"
+          "natural",
+          "light"
         ],
         "weight": 0,
         "value": 0,

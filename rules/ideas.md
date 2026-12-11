@@ -101,3 +101,13 @@ When you fall Unconscious, draw a fate card:
 
 ### Optional: escaping death
 When your character would die, you may take a **permanent injury instead**. Limited to once per character, or once per level.
+
+## A Faith starter deck of its own
+
+**From the rules review (B17, 2026-12-11).** A character's Way gives its starter action deck, and
+Mind and Faith share the Caster's. That is fine to play, and it is what the ruling settled on, but
+the Caster deck is built round a Fire Wand and a Mind caster's reach. A priest's first deck could
+lean on what Faith already does that Mind does not: Blessed and Judged, Bodyguard and the rally,
+holding a line beside somebody rather than hitting from behind it. Not built: it needs its own kit
+checked the way the three starters are (every starter reaction can fire with what the starter
+carries), and a fourth deck to keep in step with the pools.

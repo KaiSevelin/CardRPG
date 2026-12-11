@@ -12,12 +12,14 @@
   "system": {
     "strength": 2,
     "source": "The Grey",
-    "description": "<p>Reaction, adjacent only: an enemy's action does not happen. Close enough to touch, which is where the knife is.</p>",
+    "description": "<p>Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is.</p>",
     "effect": {
       "range": 1,
       "timing": "reaction",
       "condition": "dazed",
-      "duration": 1
+      "duration": 1,
+      "resist": "presence",
+      "dc": 5
     },
     "kind": "miracle",
     "prepared": false

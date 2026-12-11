@@ -12,11 +12,13 @@
   "system": {
     "strength": 1,
     "source": "Demonology",
-    "description": "<p>One of its smaller names, said out loud. The thing that hears it does what you said for a round, and the debt grows by as much as a small name is worth.</p>",
+    "description": "<p>One of its smaller names, said out loud. For a round the thing that hears it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a small name is worth.</p>",
     "effect": {
       "range": 3,
       "condition": "compelled",
-      "duration": 1
+      "duration": 1,
+      "resist": "presence",
+      "dc": 5
     },
     "kind": "formula",
     "prepared": false

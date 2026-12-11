@@ -598,7 +598,7 @@ it.
 | **Scout** | **Point Man** | Primary: **Foresee**. While you are the furthest forward of your party, Foresee **one extra type**. |
 | **Duellist** | **Named** | Secondary: name one enemy. Against it, your **Parry also Strikes for 1**. Carries **no shield, ever**, and one card of its deck carries ⚔ Strike on the **secondary** ([specializations.md](specializations.md), *the exchange-rate table*). |
 | **Assassin** | **One Opening** | Primary — **Spent**: Strike. Against a target that is unaware or carrying an **opening**, the damage is **doubled**. |
-| **Cutpurse** | **Lift** | Primary: Strike. On a hit, take **one card from the target's own deck**. It is yours now, and it is in your deck for good. |
+| **Cutpurse** | **Up the Sleeve** | Primary: Strike. On a hit, take **one card from the target's own deck**. It is yours now, and it is in your deck for good. |
 | **Burglar** | **The Kit** | Item slate, weight 3, which you may never put down: every Hard physical obstacle becomes **Normal**. |
 | **Archer** | **Loose and Step** | Primary: ranged **Strike, then Move 1**. |
 | **Trapmaker** | **Set** | Secondary: place a trap on an adjacent square. The first enemy to enter is **Slowed (2)** and takes your Strike value. |
@@ -697,7 +697,8 @@ it.
 > - **Lift collided with `resolveLift`, which does something else.** The engine's removed a
 >   *condition*; the Cutpurse's *Lift* steals a *card*. Same word, two mechanics — the
 >   `range`-means-reach shape again, and the sort of collision that gets one of them implemented by
->   mistake. The published card keeps its name; the function is **`liftCondition`**.
+>   mistake. The function is **`liftCondition`**, and since the rules review (B12) the card is
+>   **Up the Sleeve**, so *Lift* is only the keyword.
 >
 > **Heckle brought a condition and cost a hardcoded key.** *Heckled* — you draw fate with
 > disadvantage — is the first condition that touches the **fate deck** rather than the body or the

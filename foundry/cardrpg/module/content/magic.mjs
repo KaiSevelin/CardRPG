@@ -246,7 +246,7 @@ export const FORMULAS = [
   {
     name: "Frost", strength: 1, kind: "formula", source: "Elemental Magic", element: "frost",
     description: "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is "
-      + "already Frozen. Resist with Agility 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
+      + "already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
     effect: {
       range: 3,
       condition: "frozen", intensity: 1, duration: 1, resist: "agility", dc: 5,
@@ -265,11 +265,12 @@ export const FORMULAS = [
     name: "Scorch", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
     description: "<p>Apply Burning 1 for one round, or Burning 2 if the target is "
       + "already Burning. Wet and Frozen cancel the new Burning.</p>",
-    effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1, doubleWhen: "burning" }
+    effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1, doubleWhen: "burning",
+      resist: "agility", dc: 5 }
   },
   {
     name: "Smoke in the Lungs", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
-    description: "<p>Force one target within 3 squares to resist with Might 5, or Might 7 if already Burning. "
+    description: "<p>One target within 3 squares makes a Might save 5, or 7 if already Burning. "
       + "On a failure, it is Dazed for one round and loses its secondary.</p>",
     effect: {
       range: 3, condition: "dazed", duration: 1, resist: "might", dc: 5,

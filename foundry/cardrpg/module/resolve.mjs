@@ -94,7 +94,17 @@ export function requireText(requires) {
   const bits = [];
   if (requires?.tag) bits.push(requires.tag);
   if (requires?.bothHands) bits.push("both hands");
+  if (requires?.offHand) bits.push("no Heavy weapon in hand");
   return bits.join(", ");
+}
+
+/**
+ * **A Heavy weapon in your hands**, which rules out an off-hand Strike entirely (rules review B11):
+ * not only as the off-hand weapon, which `requires.tag: "light"` already refuses, but beside it.
+ */
+export function heldHeavy(actor) {
+  return (actor?.items ?? []).find(i => i.type === "item" && i.system?.equipped
+    && i.system.equippedSlot === "hands" && itemMeets(i, { tag: "heavy" })) ?? null;
 }
 
 /* -------------------------------------------- */
@@ -592,6 +602,18 @@ export async function askStrain(actor, owed,
   return picked;
 }
 
+/**
+ * **One preparation spent** (rules review C8): a copy while another is left, the whole slate once
+ * the last one goes. Every cast and every spell reaction spends through this, so a spell prepared
+ * twice is cast twice and then drains like any other.
+ */
+export function spendPreparation(slate, extra = {}) {
+  const used = (slate.system.copiesUsed ?? 0) + 1;
+  return used < (slate.system.copies ?? 1)
+    ? { "system.copiesUsed": used }
+    : { "system.drained": true, "system.copiesUsed": 0, ...extra };
+}
+
 /** Describe the long rests still needed before a spent spell is available again. */
 export function spellRecoveryText(slate) {
   const remaining = slate.system.nightsOf ? Math.max(1, slate.system.nightsLeft ?? 0) : 1;
@@ -709,9 +731,7 @@ export async function payToCast(actor, slate) {
    */
   const nights = slate.system.nightsOf;
   const consume = async () => {
-    await slate.update(nights > 1
-      ? { "system.drained": true, "system.nightsLeft": nights }
-      : { "system.drained": true });
+    await slate.update(spendPreparation(slate, nights > 1 ? { "system.nightsLeft": nights } : {}));
     /*
      * **`cast` fires here, for the reason the note above gives about this being the door every
      * cast comes through.** Hung off one of the two return paths instead, it would have fired on
@@ -3106,7 +3126,7 @@ async function spendReaction(actor, choice) {
 
   // The card may already have moved. Neither the preparation nor stamina is spent without it.
   if (!(await discardCards(actor, [choice.card.id])).length) return null;
-  if (slate) await slate.update({ "system.drained": true });
+  if (slate) await slate.update(spendPreparation(slate));
   await spendStamina(actor, 1);
   return choice;
 }

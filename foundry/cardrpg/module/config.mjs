@@ -758,8 +758,14 @@ CARDRPG.slots = {
  * which is true of all fourteen, and it is in the vocabulary now because fourteen entries and one
  * check say it should be -- but until something asks for it, it is a field nothing reads.
  */
+/*
+ * **Every weapon is Light, Medium or Heavy**  **[RULED 2026-12-11]** (rules review B11). Light can be
+ * the off-hand; Medium is the default and has no rule of its own; Heavy is what Strong and Shatter
+ * read, and a Heavy weapon in your hands means no off-hand Strike at all.
+ */
+CARDRPG.weaponClasses = ["light", "medium", "heavy"];
 CARDRPG.itemTags = [
-  "heavy", "light", "melee", "ranged", "thrown", "arcane", "shield", "armor", "consumable",
+  "heavy", "medium", "light", "melee", "ranged", "thrown", "arcane", "shield", "armor", "consumable",
   "natural"
 ];
 

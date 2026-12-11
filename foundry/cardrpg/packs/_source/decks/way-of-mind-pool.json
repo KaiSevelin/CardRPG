@@ -43,7 +43,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "overwatch",
         "costs": {},
         "text": "What was decided this morning, said well."
       }
@@ -125,7 +125,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {
           "primary": {
             "strain": 1
@@ -168,7 +168,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "sidestep",
         "costs": {},
         "text": "Out to 6, whatever the formula's own reach. It is not shortened, only lengthened."
       }
@@ -208,7 +208,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {},
         "text": "No shield was ever raised against a word. Answers no Block."
       }
@@ -247,7 +247,7 @@
             "param": 2
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {
           "primary": {
             "spent": true

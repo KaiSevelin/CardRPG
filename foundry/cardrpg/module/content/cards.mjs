@@ -87,12 +87,12 @@ export const WARRIOR_DECK = [
      * the two halves of the defence rule -- weight beats armour, placement beats a shield -- and
      * the pair is the clearest statement of that rule in the game.
      */
-    name: "Heavy Swing", copies: 2,
+    name: "Heavy Swing", reaction: "parry", copies: 2,
     primary: [{ verb: "strike", mod: 1, ignores: 2 }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Lunge", copies: 1,
+    name: "Lunge", reaction: "parry", copies: 1,
     primary: [{ verb: "move", param: 2 }, { verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -107,7 +107,7 @@ export const WARRIOR_DECK = [
     secondary: [{ verb: "move", param: 2 }]
   },
   {
-    name: "Draw Steel", copies: 2,
+    name: "Draw Steel", reaction: "parry", copies: 2,
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "ready" }]
   },
@@ -125,13 +125,13 @@ export const WARRIOR_DECK = [
   {
     // The deck's one Spent card, and the example the rules are written around: a heal worth having
     // once, not a heal worth having every time the discard comes back round.
-    name: "Second Wind", copies: 1,
+    name: "Second Wind", reaction: "use", copies: 1,
     primary: [{ verb: "heal", param: 2 }],
     secondary: [{ verb: "use" }],
     costs: { primary: { spent: true } }
   },
   {
-    name: "Taunt", copies: 1,
+    name: "Taunt", reaction: "heckle", copies: 1,
     // The game's oldest compulsion, and it used to be prose with no save at all. It is Compelled
     // now, which is the condition core-rules 7's resist table named before anything implemented it.
     /*
@@ -154,7 +154,7 @@ export const WARRIOR_DECK = [
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Weapon Swap", copies: 1,
+    name: "Weapon Swap", reaction: "use", copies: 1,
     primary: [{ verb: "ready" }],
     secondary: [{ verb: "strike" }]
   }
@@ -254,14 +254,14 @@ export const SHADE_DECK = [
      * buys the same +1 with placement and pays for it by **requiring a Light item**, so it is the
      * one card in the deck a Shade cannot play with somebody else's longsword.
      */
-    name: "Open Vein", copies: 2,
+    name: "Open Vein", reaction: "sidestep", copies: 2,
     primary: [{ verb: "strike", mod: 1, requires: { tag: "light" } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
     // *Lunge*, and the one shape both Ways share: way-cards 1.2 lists Move-then-Strike as the
     // cheapest two-verb half to balance, and a knife closes the same way a sword does.
-    name: "Slip In", copies: 1,
+    name: "Slip In", reaction: "sidestep", copies: 1,
     primary: [{ verb: "move", param: 2 }, { verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -284,7 +284,7 @@ export const SHADE_DECK = [
     secondary: [{ verb: "move", param: 2 }]
   },
   {
-    name: "Draw the Knife", copies: 2,
+    name: "Draw the Knife", reaction: "overwatch", copies: 2,
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "ready" }]
   },
@@ -297,7 +297,7 @@ export const SHADE_DECK = [
   },
   {
     // The deck's one Spent card, at the floor way-cards 1.3 sets and not above it.
-    name: "Bind the Wound", copies: 1,
+    name: "Bind the Wound", reaction: "use", copies: 1,
     primary: [{ verb: "heal", param: 2 }],
     secondary: [{ verb: "use" }],
     costs: { primary: { spent: true } }
@@ -310,7 +310,7 @@ export const SHADE_DECK = [
      * pool's *Mock* is this card grown up, which is the relationship *Strike* and *Heavy Swing*
      * have with half of Way of Strength.
      */
-    name: "Jeer", copies: 1,
+    name: "Jeer", reaction: "heckle", copies: 1,
     /* Marked, for the reason Taunt takes it: the jeer landed and the rattle did not. */
     primary: [{
       condition: "dazed", duration: 1, resist: "presence", dc: 5, lesser: "marked"
@@ -324,9 +324,9 @@ export const SHADE_DECK = [
      * exactly **one** copy. Giving Shade none would have put the asymmetry inside the thing being
      * measured -- the budget is the method, so the exception is held in common.
      */
-    name: "Off Hand", copies: 1,
+    name: "Off Hand", reaction: "use", copies: 1,
     primary: [{ verb: "ready" }],
-    secondary: [{ verb: "strike" }]
+    secondary: [{ verb: "strike", requires: { tag: "light", offHand: true } }]
   }
 ];
 
@@ -396,7 +396,7 @@ export const CASTER_DECK = [
      * buys it with weight and *Open Vein* with placement; this one buys it by **requiring an
      * arcane item**, so the caster who sold their wand for armour does not get it.
      */
-    name: "The Sharp Word", copies: 2,
+    name: "The Sharp Word", reaction: "heckle", copies: 2,
     primary: [{ verb: "cast", mod: 1, requires: { tag: "arcane" } }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -405,7 +405,7 @@ export const CASTER_DECK = [
      * *Lunge* and *Slip In*. Two squares and then the words, which for a caster is the card that
      * answers being stood next to: leave, and still act.
      */
-    name: "Step and Word", copies: 1,
+    name: "Step and Word", reaction: "sidestep", copies: 1,
     primary: [{ verb: "move", param: 2 }, { verb: "cast" }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -435,7 +435,7 @@ export const CASTER_DECK = [
      * *Draw Steel* and *Draw the Knife*. Cast and have the other hand ready -- which for a caster
      * is the card that gets the wand out, or puts it away so both hands are free for the book.
      */
-    name: "Hand and Word", copies: 2,
+    name: "Hand and Word", reaction: "use", copies: 2,
     primary: [{ verb: "cast" }],
     /*
      * **The Ready says what it is for, and the art audit is why.** [2026-11-27] A bare
@@ -462,7 +462,7 @@ export const CASTER_DECK = [
      * decision, and the same heal coming round every time the discard recycles is just more
      * Health. The secondary costs nothing, so spending it on a potion keeps the heal in the deck.
      */
-    name: "The Second Breath", copies: 1,
+    name: "The Second Breath", reaction: "use", copies: 1,
     primary: [{ verb: "heal", param: 2 }],
     secondary: [{ verb: "use" }],
     costs: { primary: { spent: true } }
@@ -491,7 +491,7 @@ export const CASTER_DECK = [
      * cheap.* The card is a guaranteed opening at three squares, and the save it was asking for
      * belongs to whoever reads it.
      */
-    name: "The Crooked Word", copies: 1,
+    name: "The Crooked Word", reaction: "heckle", copies: 1,
     primary: [{ condition: "offBalance", duration: 1, range: 3 }],
     secondary: [{ verb: "ready" }]
   },
@@ -506,7 +506,7 @@ export const CASTER_DECK = [
      * holding for this moment has arrived. It is also the only above-budget thing in the deck,
      * and it is paid for in a currency no other chassis spends.
      */
-    name: "The Long Word", copies: 1,
+    name: "The Long Word", reaction: "sidestep", copies: 1,
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } }
@@ -633,9 +633,9 @@ export const WAY_CARDS = [
  */
 export const COMMON_POOL = [
   {
-    name: "Off-Hand Blow", copies: 1, pool: "common", needs: [],
+    name: "Off-Hand Blow", reaction: "parry", copies: 1, pool: "common", needs: [],
     primary: [{ verb: "strike" }],
-    secondary: [{ verb: "strike", mod: -1 }]
+    secondary: [{ verb: "strike", mod: -1, requires: { tag: "light", offHand: true } }]
   },
   {
     /* The other half of the pair *Heavy Swing* opens: placement rather than weight, so it goes
@@ -667,7 +667,7 @@ export const COMMON_POOL = [
      * the rule gives Brace to a card *without* a printed reaction. Dig In gets Brace by having
      * none.
      */
-    name: "Dig In", copies: 1, pool: "common", needs: [],
+    name: "Dig In", reaction: "block", copies: 1, pool: "common", needs: [],
     primary: [{ verb: "heal", param: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { spent: true } }
@@ -699,7 +699,7 @@ export const COMMON_POOL = [
      * be the floor should hand over the floor -- what makes this card good is the formula a player
      * chose to put behind it, which is the decision the Way of Mind is built out of.
      */
-    name: "Say the Words", copies: 1, pool: "common", needs: [],
+    name: "Say the Words", reaction: "heckle", copies: 1, pool: "common", needs: [],
     primary: [{ verb: "cast" }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Speech and a free hand, or the item in it. Silenced stops both."
@@ -713,13 +713,13 @@ export const COMMON_POOL = [
      * already asks -- a card that also named a weapon tag would be charging twice for one rule,
      * and it would shut out the half-mage with a staff whose magic is its own.
      */
-    name: "Blade and Word", copies: 1, pool: "common", needs: [],
+    name: "Blade and Word", reaction: "parry", copies: 1, pool: "common", needs: [],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "cast", mod: -1 }],
     text: "The blade in one hand and the words in the other. The hand that gestures must be empty."
   },
   {
-    name: "Follow the Verdict", copies: 1, pool: "common", needs: [],
+    name: "Follow the Verdict", reaction: "bodyguard", copies: 1, pool: "common", needs: [],
     primary: [{ verb: "strike", when: { needs: "judged", advantage: true } }],
     secondary: [{ verb: "move", param: 1 }]
   }

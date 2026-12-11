@@ -428,7 +428,10 @@ export function stepField() {
      */
     requires: new fields.SchemaField({
       tag: pick(CARDRPG.itemTags),
-      bothHands: new fields.BooleanField({ initial: false })
+      bothHands: new fields.BooleanField({ initial: false }),
+      /* **The off-hand Strike** (rules review B11): it needs a Light weapon, which `tag` says, and
+       * it cannot be made at all while a Heavy weapon is in your hands, which this says. */
+      offHand: new fields.BooleanField({ initial: false })
     }),
     // A situational secondary may require any one of these conditions on its target.
     requiresTarget: new fields.ArrayField(oneOf(CARDRPG.conditions)),

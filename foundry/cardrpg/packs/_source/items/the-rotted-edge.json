@@ -15,7 +15,8 @@
     "weight": 2,
     "value": 3800,
     "tags": [
-      "melee"
+      "melee",
+      "medium"
     ],
     "blurb": "The steel is sound. Everything the steel has touched is not.",
     "verbs": {

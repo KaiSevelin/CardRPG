@@ -1,6 +1,6 @@
 # Art list
 
-**913 pieces**, of which **912** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**914 pieces**, of which **912** are drawn and **2** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 902 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 903 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -73,7 +73,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 **Hands, discards and Spent piles have no back either.** A hand is face up to its owner and a discard is face up to the table, so a back on one would be art nobody ever sees.
 
-**One intent back serves all 112 creatures**, and no kind has one of its own. The argument for a goblin back — that a goblin's intents should be recognisable across the table as a goblin's — is a good one, and it loses to arithmetic. **Every creature in the roster is its own kind**, variants included: a Goblin Warrior is not a goblin as far as this lookup is concerned. So a back per kind is 112 pieces of art, bought to tell a player which creature a deck sitting in front of that creature belongs to. The builder still asks for a kind's own back before falling back to the common one, so a future exception costs one entry and no code.
+**One intent back serves all 113 creatures**, and no kind has one of its own. The argument for a goblin back — that a goblin's intents should be recognisable across the table as a goblin's — is a good one, and it loses to arithmetic. **Every creature in the roster is its own kind**, variants included: a Goblin Warrior is not a goblin as far as this lookup is concerned. So a back per kind is 113 pieces of art, bought to tell a player which creature a deck sitting in front of that creature belongs to. The builder still asks for a kind's own back before falling back to the common one, so a future exception costs one entry and no code.
 
 ## The starter Warrior's deck
 
@@ -307,7 +307,7 @@ undefined
 | ✓ | **Answer the Call** | Cast · / Ready · Somebody is owed, and the Way is what they ask. | `cards/faith/answer-the-call.webp` |
 | ✓ | **Nothing Between** | Cast -1 · / Move 1 · Cover is a fact about the field, not about the god. Answers none of it. | `cards/faith/nothing-between.webp` |
 | ✓ | **The Arm Across** | Cast, Block 1 range 1 · / Move 1 · The Block goes to an adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
-| ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed for the round. No save: nobody resists being prayed for. | `cards/faith/the-long-prayer.webp` |
+| ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being... | `cards/faith/the-long-prayer.webp` |
 | ✓ | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
 | ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Strain 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
 
@@ -425,12 +425,12 @@ Turned face up in front of four people who have been working toward this for a s
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **A Strap Gone** | Exposed (1) · Exposed: your armour counts 0 until the end of your next turn. It went through a buckle. | `cards/trap/a-strap-gone.webp` |
-| ✓ | **Caught by the Ankle** | Grappled (2) · Grappled: you are held where you stand and cannot move until you are out of it. | `cards/trap/caught-by-the-ankle.webp` |
+| ✓ | **Caught by the Ankle** | Grappled (2) · Grappled (2): you are held where you stand and cannot move until you are out of it. | `cards/trap/caught-by-the-ankle.webp` |
 | ✓ | **Clean Through** | The damage is the whole of it, which is all a trap did before this deck. | `cards/trap/clean-through.webp` |
-| ✓ | **Fouled in the Line** | Slowed (1) · Slowed: you walk out of it, but not quickly. | `cards/trap/fouled-in-the-line.webp` |
-| ✓ | **It Keeps the Blade** | Disarmed (1) · Disarmed: you got your hands free and left something behind. | `cards/trap/it-keeps-the-blade.webp` |
+| ✓ | **Fouled in the Line** | Slowed (1) · Slowed (1): you walk out of it, but not quickly. | `cards/trap/fouled-in-the-line.webp` |
+| ✓ | **It Keeps the Blade** | Disarmed (1) · Disarmed (1): you got your hands free and left something behind. | `cards/trap/it-keeps-the-blade.webp` |
 | ✓ | **Off the Lip** | Off Balance (1) · Off Balance: your Block counts 0 until the end of your next turn, and it is an opening. | `cards/trap/off-the-lip.webp` |
-| ✓ | **Something on the Teeth** | Poisoned · Poisoned 1: whoever set it did not trust the drop to be enough. | `cards/trap/something-on-the-teeth.webp` |
+| ✓ | **Something on the Teeth** | Poisoned 1 (1) · Poisoned 1 (1): whoever set it did not trust the drop to be enough. | `cards/trap/something-on-the-teeth.webp` |
 
 ## The fate deck
 
@@ -597,8 +597,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Double or Nothing** | Strike · / Move 1 · Draw two fate cards -- both apply, added together. Variance, not advantage. | `signatures/shade/double-or-nothing.webp` |
-| ✓ | **Heckle** | Heckled (1) · / Move 1 · An enemy arriving next to you draws fate with disadvantage until your next turn. | `signatures/shade/heckle.webp` |
-| ✓ | **Lift** | Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good. | `signatures/shade/lift.webp` |
+| ✓ | **Heckle** | Heckled (1) · / Move 1 · An enemy arriving next to you draws fate with disadvantage until the end of your next turn. | `signatures/shade/heckle.webp` |
 | ✓ | **Loose and Step** | Strike, Move 1 · / Move 1 | `signatures/shade/loose-and-step.webp` |
 | ✓ | **Named** | Strike · / Marked (1) · Name one enemy. Against it, your Parry also Strikes for 1. | `signatures/shade/named.webp` |
 | ✓ | **One Opening** | Strike · / Move 1 · Against a target that is unaware or carrying an opening, the damage is doubled. | `signatures/shade/one-opening.webp` |
@@ -608,6 +607,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Set** | Ready Slowed (2) an adjacent square; the first enemy to enter takes your Strike value · / Ready · Place a trap on an adjacent square. | `signatures/shade/set.webp` |
 | ✓ | **The Kit** | item · You may never put it down. Every Hard physical obstacle becomes Normal. | `signatures/shade/the-kit.webp` |
 | ✓ | **The Opening** | Advantage against anyone carrying an opening -- whoever set it. | `signatures/shade/the-opening.webp` |
+| ✓ | **Up the Sleeve** | Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good. | `signatures/shade/up-the-sleeve.webp` |
 
 ## Signatures — Way of Strength
 
@@ -642,7 +642,7 @@ Eleven, not twelve: *Step Through* is in the Shadow formulas below.
 | ✓ | **Call the Unquiet** | strength 3 · Conjure range 2 a corpse rises and fights for you | `signatures/mind/call-the-unquiet.webp` |
 | ✓ | **Graven Strength** | strength 1 · Graven | `signatures/mind/graven-strength.webp` |
 | ✓ | **Hearth and Home** | a camp nobody unfriendly can find, for one night | `signatures/mind/hearth-and-home.webp` |
-| ✓ | **Not Here** | strength 2 · Invisible (1) until you attack or are attacked | `signatures/mind/not-here.webp` |
+| ✓ | **Not Here** | strength 2 · Invisible (1) until you Strike or Cast at someone | `signatures/mind/not-here.webp` |
 | ✓ | **Nothing Left to Take** | strength 1 · you cannot be reduced below 1 Health | `signatures/mind/nothing-left-to-take.webp` |
 | ✓ | **Shim and Wedge** | Use range 1 · / Ready · Use an item on an adjacent ally instead of on yourself. The item is yours and is spent as normal. | `signatures/mind/shim-and-wedge.webp` |
 | ✓ | **The Bargain** | strength 3 · a minor god acts once, and the GM decides how | `signatures/mind/the-bargain.webp` |
@@ -740,7 +740,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Slick** | strength 1 · range 3 Off Balance (1) · costs 1 skill cards set aside | `spells/mind/slick.webp` |
 | ✓ | **Slippery** | strength 1 · Shake 1 range 2 Grappled until your next turn they cannot be Grappled again | `spells/mind/slippery.webp` |
 | ✓ | **Terms** | strength 1 · one honest answer about what it wants from you | `spells/mind/terms.webp` |
-| ✓ | **The Binding Circle** | strength 2 · range 3 Halted (2) | `spells/mind/the-binding-circle.webp` |
+| ✓ | **The Binding Circle** | strength 2 · range 3 Grappled (2) | `spells/mind/the-binding-circle.webp` |
 | ✓ | **The Borrowed Body** | strength 3 · Shape | `spells/mind/the-borrowed-body.webp` |
 | ✓ | **The Borrowed Dark** | strength 3 | `spells/mind/the-borrowed-dark.webp` |
 | ✓ | **The Borrowed Hand** | strength 2 · Cast +4 range 4 ignores Block · costs 1 Taint | `spells/mind/the-borrowed-hand.webp` |
@@ -758,7 +758,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Grey Sickness** | strength 2 · Tainting 1 slow: a disease, not a poison · costs 2 skill cards set aside | `spells/mind/the-grey-sickness.webp` |
 | ✓ | **The Hand Given** | strength 3 · and it costs a hand: your bare Strike is a Heavy weapon at Strike 4 | `spells/mind/the-hand-given.webp` |
 | ✓ | **The House That Was** | overnight a ruin becomes a house, and the party rests as in a town | `spells/mind/the-house-that-was.webp` |
-| ✓ | **The Kingmaker's Draught** | strength 5 · Poisoned 3 (3) no save. If it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside | `spells/mind/the-kingmakers-draught.webp` |
+| ✓ | **The Kingmaker's Draught** | strength 5 · Poisoned 3 (3) if it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside | `spells/mind/the-kingmakers-draught.webp` |
 | ✓ | **The Last Card** | strength 2 · you may play that card for both halves | `spells/mind/the-last-card.webp` |
 | ✓ | **The Last Drop** | strength 5 · take your whole turn again, now · costs 1 Health | `spells/mind/the-last-drop.webp` |
 | ✓ | **The Lesser Name** | strength 1 · range 3 Compelled (1) | `spells/mind/the-lesser-name.webp` |
@@ -1214,7 +1214,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 
 **The one piece of art per creature**, and the only group here that is not a card. It goes in both of Foundry's slots — the portrait on the sheet and the token on the map — because they are the same creature and two files is one to forget. Health, armour, speed and gear are given so the picture can be the right size and carry the right weapon; the line after the dash is the creature's own description, written when it was.
 
-**112 pieces**, 112 wired up. **1:1, 512 × 512, transparent.** Suggested path: `cardrpg/art/tokens/`
+**113 pieces**, 112 wired up. **1:1, 512 × 512, transparent.** Suggested path: `cardrpg/art/tokens/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1293,6 +1293,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Processor Driller** | Health 6 · armour 1 · speed 3 · Mandibles — A Processor: a single worker, unarmoured and unarmed, built for carrying rather than fighting: a low si... | `tokens/processor-driller.webp` |
 | ✓ | **Queen of the Dark** | Health 70 · armour 5 · speed 3 · Dark Lantern, Grave-Cold Hands — an immense seated figure in the dark, more cave formation than body, with a crown... | `tokens/queen-of-the-dark.webp` |
 | ✓ | **Revenant** | Health 24 · armour 2 · speed 4 · Grave-Cold Hands — a body walking with a purpose and nothing else: dried rather than rotted, the clothes it was bu... | `tokens/revenant.webp` |
+|   | **Risen Corpse** | Health 6 · speed 3 · Claws — a body that was lying on the field a minute ago, standing up badly: the clothes it fell in, the wound that dropped it,... | `tokens/risen-corpse.webp` |
 | ✓ | **Rush Spider** | Health 10 · armour 1 · speed 8 · Mandibles — cavalry: it arrives before you have finished deciding | `tokens/rush-spider.webp` |
 | ✓ | **Rush Spider Rider** | Health 14 · armour 1 · speed 8 · Mandibles — A Rush Spider: cavalry: it arrives before you have finished deciding This one carrying a Mole Man, whi... | `tokens/rush-spider-rider.webp` |
 | ✓ | **Salt Baron** | Health 16 · armour 2 · speed 4 · Matchlock Pistol, Arming Sword, Fine Clothes — A Smuggler: a north-coast sailor turned quiet trader: oilskin, a kn... | `tokens/salt-baron.webp` |

@@ -15,7 +15,8 @@
     "weight": 3,
     "value": 1500,
     "tags": [
-      "melee"
+      "melee",
+      "medium"
     ],
     "blurb": "It has a name etched the length of the fuller, in a language you do not read yet.",
     "verbs": {

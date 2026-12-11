@@ -35,7 +35,7 @@ export const STRENGTH_POOL = [
     text: "A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the barrel's own range."
   },
   {
-    name: "Shoulder Check", copies: 1, pool: "strength", needs: [],
+    name: "Shoulder Check", reaction: "block", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike" }],
     secondary: [{ condition: "offBalance", duration: 1 }],
     text: "Adjacent."
@@ -54,17 +54,17 @@ export const STRENGTH_POOL = [
     reactionWhen: { needs: "judged", reduce: 1 }
   },
   {
-    name: "Steady Your Partner", copies: 1, pool: "strength", needs: [],
+    name: "Steady Your Partner", reaction: "bodyguard", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "move", param: 2 }],
     secondary: [{ verb: "shake", param: 1, condition: "dazed", targets: "oneAlly", range: 1 }]
   },
   {
-    name: "Get Them Clear", copies: 1, pool: "strength", needs: [],
+    name: "Get Them Clear", reaction: "bodyguard", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "defend" }],
     secondary: [{ verb: "move", param: 1, targets: "oneAlly", range: 1 }]
   },
   {
-    name: "Hammerblow", copies: 1, pool: "strength", needs: [],
+    name: "Hammerblow", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike", when: { needs: "offBalance", mod: 2 } }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -76,12 +76,12 @@ export const STRENGTH_POOL = [
      * is ordinary card text on a Strike (way-cards 1.6): +2, the standard band, on top of the
      * melee advantage the rule already gives.
      */
-    name: "Put Them Down", copies: 1, pool: "strength", needs: [],
+    name: "Put Them Down", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike", when: { needs: "prone", mod: 2 } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Shatter", copies: 1, pool: "strength", needs: [],
+    name: "Shatter", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike", requires: { tag: "heavy" }, when: { needs: "frozen", mod: 2, remove: true } }],
     secondary: [{ verb: "ready" }]
   },
@@ -105,7 +105,7 @@ export const STRENGTH_POOL = [
      * card's two halves of the same idea finally meet. Mechanically it is the lesser of the same
      * thing: Off Balance drops the guard, Prone drops the figure.
      */
-    name: "Sweep the Leg", copies: 1, pool: "strength", needs: [],
+    name: "Sweep the Leg", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{
       verb: "strike", condition: "prone", duration: 1, resist: "agility", dc: 5,
       lesser: "offBalance",
@@ -119,7 +119,7 @@ export const STRENGTH_POOL = [
      * Grappled (2) costs its victim 18.3 points of win rate against a mixed group, because blocking
      * Move is blocking the most valuable thing a figure does (sim/analysis-2026-10-30.md 7).
      */
-    name: "Overbear", copies: 1, pool: "strength", needs: [],
+    name: "Overbear", reaction: "block", copies: 1, pool: "strength", needs: [],
     primary: [{
       condition: "grappled", duration: 2, resist: "might", dc: 5,
       when: { needs: "offBalance", dc: 7 }
@@ -138,7 +138,7 @@ export const STRENGTH_POOL = [
      * `bothHands` is held in two hands NOW, not an item that could take two -- so the Ready on the
      * secondary is the card's own answer to being dealt it with a shield up.
      */
-    name: "Two-Hand It", copies: 1, pool: "strength", needs: [],
+    name: "Two-Hand It", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike", mod: 2, requires: { bothHands: true } }],
     secondary: [{ verb: "ready" }]
   },
@@ -178,7 +178,7 @@ export const STRENGTH_POOL = [
      * refuse the sword-and-board fighter a follow-up with the sword, which is not a thing anybody
      * asked to forbid. The weapon it reuses is whatever the Strike used, and that is gate enough.
      */
-    name: "Follow Through", copies: 1, pool: "strength", needs: [],
+    name: "Follow Through", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "move", param: 1 }],
     secondary: [{ verb: "strike", mod: -1, followup: true }],
     text: "Secondary only, after a Strike: the same weapon, again."
@@ -203,7 +203,7 @@ export const STRENGTH_POOL = [
      * reach and so the family does not read as three Move 1s. Setting your feet, which is what
      * the swing needs.
      */
-    name: "The Whole Arc", copies: 1, pool: "strength", needs: [],
+    name: "The Whole Arc", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "ready" }],
     secondary: [{ verb: "strike", followup: true }],
     costs: { secondary: { strain: 1 } },
@@ -234,7 +234,7 @@ export const STRENGTH_POOL = [
      * *Follow Through* sharing a shape (Move 1 then Strike -1) closely enough to be one picture,
      * which is a fair complaint about the design and not only about the prompt.
      */
-    name: "Off Their Feet", copies: 1, pool: "strength", needs: [],
+    name: "Off Their Feet", reaction: "block", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike" }],
     secondary: [{
       verb: "strike", mod: -2, followup: true, condition: "offBalance", duration: 1
@@ -242,7 +242,7 @@ export const STRENGTH_POOL = [
     text: "Secondary only, after a Strike: the same weapon again, and they are Off-Balance."
   },
   {
-    name: "Heave", copies: 1, pool: "strength",
+    name: "Heave", reaction: "bodyguard", copies: 1, pool: "strength",
     needs: ["a Move that ignores your own encumbrance"],
     primary: [{ verb: "move", param: 2 }],
     secondary: [{ verb: "ready" }],
@@ -254,14 +254,14 @@ export const STRENGTH_POOL = [
      * that prints NOTHING (core-rules 3), so printing it is the one spelling that could switch it
      * off -- the same correction Dig In needed.
      */
-    name: "Armoured Advance", copies: 1, pool: "strength",
+    name: "Armoured Advance", reaction: "block", copies: 1, pool: "strength",
     needs: ["a transient bonus to armour"],
     primary: [{ verb: "move", param: 3 }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Your armor counts +1 until your next turn."
   },
   {
-    name: "Pull Them Down", copies: 1, pool: "strength", needs: [],
+    name: "Pull Them Down", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "strike", mod: -1, requiresTarget: ["prone", "grappled"] }]
   },
@@ -269,7 +269,7 @@ export const STRENGTH_POOL = [
     /* The blade knocked aside rather than knocked away, and `offBalance`'s three payoff cards
      * -- Hammerblow, Overbear, Sweep the Leg -- are all in this pool, so the setup lands where
      * somebody can spend it. */
-    name: "Beat the Blade", copies: 1, pool: "strength", needs: [],
+    name: "Beat the Blade", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{
       verb: "strike", condition: "disarmed", duration: 1, resist: "might", dc: 5,
       lesser: "offBalance"
@@ -277,7 +277,7 @@ export const STRENGTH_POOL = [
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Roar", copies: 1, pool: "strength",
+    name: "Roar", reaction: "heckle", copies: 1, pool: "strength",
     needs: ["a condition applied to an area"],
     primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5 }],
     secondary: [{ verb: "move", param: 1 }],
@@ -286,7 +286,7 @@ export const STRENGTH_POOL = [
   },
   {
     /* Brace by printing nothing, as above. */
-    name: "Walk It Off", copies: 1, pool: "strength", needs: [],
+    name: "Walk It Off", reaction: "use", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "heal", param: 2 }, { verb: "shake", param: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { spent: true } },
@@ -304,7 +304,7 @@ export const STRENGTH_POOL = [
      * that, which is the cost core-rules 3 charges for turning a whole hand sideways, read the
      * other way round.
      */
-    name: "Nothing Held Back", copies: 1, pool: "strength",
+    name: "Nothing Held Back", reaction: "counter", copies: 1, pool: "strength",
     needs: ["Strain of every card in hand but one",
       "a kept card the engine makes you play this turn",
       "a Strike that scales with the number of cards strained"],
@@ -322,7 +322,7 @@ export const STRENGTH_POOL = [
      * is spent on nothing, and one spent blind may hand them something worse. It wants a Foresee
      * first, and it wants the enemy to be MANY.
      */
-    name: "Call It", copies: 1, pool: "strength",
+    name: "Call It", reaction: "heckle", copies: 1, pool: "strength",
     needs: ["Forestall — discarding a type's intent card and drawing it a new one"],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "forestall", param: 1 }],
@@ -355,7 +355,7 @@ export const STRENGTH_SIGNATURES = [
      * The Infantry Signature, and the whole Way's thesis: standing next to somebody is worth
      * something. It was prose from the day it was written and is now two steps.
      */
-    name: "Shoulder to Shoulder", kind: "card", node: "strength.infantry",
+    name: "Shoulder to Shoulder", reaction: "bodyguard", kind: "card", node: "strength.infantry",
     needs: [],
     primary: [{ verb: "strike" }, { verb: "block", param: 1, area: 1 }],
     secondary: [{ verb: "move", param: 1 }]
@@ -382,7 +382,7 @@ export const STRENGTH_SIGNATURES = [
      * it: "Ranged." was the first word of its text, doing nothing. Its own gap is the rest of that
      * sentence, so this one is half closed and still carries a `needs`.
      */
-    name: "Ranging Shot", kind: "card", node: "strength.artillerist",
+    name: "Ranging Shot", reaction: "overwatch", kind: "card", node: "strength.artillerist",
     needs: ["the Blast alternative, which has to know you did not Move"],
     primary: [{ verb: "strike", area: 1, areaKind: "aimed", requires: { tag: "ranged" } }],
     secondary: [{ verb: "ready" }],
@@ -394,7 +394,7 @@ export const STRENGTH_SIGNATURES = [
      * Heckle and the Bard's old wording. "On an ally's turn" is a span, not a moment. The game has
      * `allyHit`, which is a moment, but it is not this one.
      */
-    name: "On My Call", kind: "card", node: "strength.tactician",
+    name: "On My Call", reaction: "bodyguard", kind: "card", node: "strength.tactician",
     /* Two things in one string until the column became a list, which is what a list is for. */
     needs: ["a reaction trigger on an ally's turn", "swapping a card's halves"],
     primary: [{ verb: "ready" }],
@@ -408,14 +408,14 @@ export const STRENGTH_SIGNATURES = [
     text: "For you, the Wound threshold is 4, not 5."
   },
   {
-    name: "The Lance", kind: "card", node: "strength.knight",
+    name: "The Lance", reaction: "counter", kind: "card", node: "strength.knight",
     needs: ["advantage conditional on how far you moved"],
     primary: [{ verb: "move", param: 3 }, { verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Advantage if you moved at least 2. Needs the mount."
   },
   {
-    name: "Red Mist", kind: "card", node: "strength.berserker",
+    name: "Red Mist", reaction: "counter", kind: "card", node: "strength.berserker",
     needs: ["drawing back up to hand size mid-turn"],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }],
@@ -428,7 +428,7 @@ export const STRENGTH_SIGNATURES = [
     text: "You begin every combat already loaded, and the first shot of a fight is +2."
   },
   {
-    name: "Play to the Crowd", kind: "card", node: "strength.gladiator",
+    name: "Play to the Crowd", reaction: "heckle", kind: "card", node: "strength.gladiator",
     needs: ["a reaction that grants Block and applies a condition"],
     primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5 }],
     secondary: [{ verb: "move", param: 1 }],
@@ -436,7 +436,7 @@ export const STRENGTH_SIGNATURES = [
       + "you have already been hit once."
   },
   {
-    name: "Get a Grip", kind: "card", node: "strength.street-fighter",
+    name: "Get a Grip", reaction: "sidestep", kind: "card", node: "strength.street-fighter",
     needs: ["waiving a save when both hands are empty"],
     primary: [{ condition: "grappled", duration: 2, resist: "might", dc: 5 }],
     secondary: [{ verb: "move", param: 1 }],

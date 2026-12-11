@@ -118,7 +118,7 @@ export const TITLE_PLAY = [
       + "advantage against anything your allies are already holding. It spends **Spent**: the card "
       + "leaves your hand for the rest of the fight, so the whole build is one turn." },
   { title: "Cutpurse",
-    text: "**Takes things, and keeps them.** *Lift* moves a card out of the target's deck into "
+    text: "**Takes things, and keeps them.** *Up the Sleeve* moves a card out of the target's deck into "
       + "yours for good, and *Light Fingers* takes an item off an enemy's belt once a fight, so a "
       + "Cutpurse ends a fight richer than they started. It spends **deck size**: a growing deck "
       + "cycles slower, and a slower cycle is fewer good cards per fight." },

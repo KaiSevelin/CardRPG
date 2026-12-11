@@ -81,7 +81,7 @@
             "duration": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {},
         "text": "Adjacent."
       }
@@ -204,7 +204,7 @@
             "range": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {}
       }
     },
@@ -243,7 +243,7 @@
             "range": 1
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {}
       }
     },
@@ -284,7 +284,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -325,7 +325,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -369,7 +369,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -415,7 +415,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {}
       }
     },
@@ -459,7 +459,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {}
       }
     },
@@ -540,7 +540,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {}
       }
     },
@@ -579,7 +579,7 @@
             "followup": true
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {},
         "text": "Secondary only, after a Strike: the same weapon, again."
       }
@@ -617,7 +617,7 @@
             "followup": true
           }
         ],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {
           "secondary": {
             "strain": 1
@@ -662,7 +662,7 @@
             "duration": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {},
         "text": "Secondary only, after a Strike: the same weapon again, and they are Off-Balance."
       }
@@ -700,7 +700,7 @@
             "verb": "ready"
           }
         ],
-        "reaction": "",
+        "reaction": "bodyguard",
         "costs": {},
         "text": "Carrying any weight without being Slowed."
       }
@@ -739,7 +739,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "block",
         "costs": {},
         "text": "Your armor counts +1 until your next turn."
       }
@@ -781,7 +781,7 @@
             ]
           }
         ],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {}
       }
     },
@@ -823,7 +823,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "parry",
         "costs": {}
       }
     },
@@ -863,7 +863,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {
           "primary": {
             "strain": 1
@@ -910,7 +910,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "use",
         "costs": {
           "primary": {
             "spent": true
@@ -947,7 +947,7 @@
           }
         ],
         "secondary": [],
-        "reaction": "",
+        "reaction": "counter",
         "costs": {
           "primary": {
             "spent": true,
@@ -990,7 +990,7 @@
             "param": 1
           }
         ],
-        "reaction": "",
+        "reaction": "heckle",
         "costs": {},
         "text": "The secondary names one NPC type."
       }

@@ -112,15 +112,15 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Silent Hour", kind: "spell", node: "faith.grey", strength: 2, source: "The Grey",
     needs: [],
-    description: "<p>Reaction, adjacent only: an enemy's action does not happen. Close enough to "
-      + "touch, which is where the knife is.</p>",
+    description: "<p>Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. "
+      + "Close enough to touch, which is where the knife is.</p>",
     /*
      * **Dazed, not Halted**, and the difference is the ladder The Grey is built on: this is an
      * ACTION denied at strength 2 and The Grey Hour is the WHOLE TURN at strength 4. Both were
      * given Halted when the condition was built, which flattened a deliberate pair into two
      * identical cards -- and the break test found it by matching one anchor twice.
      */
-    effect: { range: 1, timing: "reaction", condition: "dazed", duration: 1 }
+    effect: { range: 1, timing: "reaction", condition: "dazed", duration: 1, resist: "presence", dc: 5 }
   },
   {
     name: "The First Taste", kind: "spell", node: "faith.purple", strength: 2,
@@ -191,7 +191,7 @@ export const FAITH_SIGNATURES = [
      * entirely in what the rest of the party is already written to do with an opening -- and it
      * makes Way of Faith the Way that hands openings out, where Shade takes them.
      */
-    name: "The Writ", kind: "card", node: "faith.inquisitor", needs: [],
+    name: "The Writ", reaction: "heckle", kind: "card", node: "faith.inquisitor", needs: [],
     primary: [{ condition: "judged", range: 6, duration: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     text: "No save, at range 6. Being named is not something you resist, and the whole field may "
@@ -212,7 +212,7 @@ export const FAITH_SIGNATURES = [
      * which you did NOT move. `charging` reads the opposite -- a turn in which you did -- so the
      * engine has half of this already and the half it has is the wrong half.
      */
-    name: "The Long Silence", kind: "card", node: "faith.anchorite",
+    name: "The Long Silence", reaction: "block", kind: "card", node: "faith.anchorite",
     needs: ["a step that reads a turn in which you did not move"],
     primary: [{ verb: "ready", param: 2 }],
     secondary: [{ verb: "shake", param: 1 }],
@@ -220,7 +220,7 @@ export const FAITH_SIGNATURES = [
   },
   {
     /* Strain before the blow, which is Valtor's bargain bought with a card instead of a god. */
-    name: "The Scourge", kind: "card", node: "faith.flagellant", needs: [],
+    name: "The Scourge", reaction: "parry", kind: "card", node: "faith.flagellant", needs: [],
     primary: [{ verb: "strike", mod: 2 }],
     secondary: [{ verb: "move", param: 2 }],
     costs: { primary: { strain: 1 } },
@@ -262,7 +262,7 @@ export const FAITH_CARDS = [
      * and the Block at the ally, in the same half. *The Order's Shield* already gives Block away
      * and never to the holder; this is that sentence with a cast in front of it.
      */
-    name: "The Arm Across", copies: 1, pool: "faith", needs: [],
+    name: "The Arm Across", reaction: "bodyguard", copies: 1, pool: "faith", needs: [],
     primary: [{ verb: "cast" }, { verb: "block", param: 1, range: 1 }],
     secondary: [{ verb: "move", param: 1 }],
     text: "The Block goes to an adjacent ally. You are busy."
@@ -274,7 +274,7 @@ export const FAITH_CARDS = [
      * choice between a hard miracle and a quiet one rather than both at once -- core-rules 3 does
      * not let you play both halves of one card, and that is what makes this a decision.
      */
-    name: "The Vow Spoken", copies: 1, pool: "faith", needs: [],
+    name: "The Vow Spoken", reaction: "heckle", copies: 1, pool: "faith", needs: [],
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "heal", param: 2 }],
     costs: { primary: { strain: 1 } },
@@ -287,10 +287,11 @@ export const FAITH_CARDS = [
      * engine offers the right tokens. Blessed is the god's own tell and it is never resisted,
      * because nobody resists being prayed for.
      */
-    name: "The Long Prayer", copies: 1, pool: "faith", needs: [],
+    name: "The Long Prayer", reaction: "bodyguard", copies: 1, pool: "faith", needs: [],
     primary: [{ verb: "cast" }, { condition: "blessed", duration: 1, range: 2, targets: "oneAlly" }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "One ally within 2 is Blessed for the round. No save: nobody resists being prayed for."
+    text: "One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: "
+      + "nobody resists being prayed for."
   },
   {
     /*
@@ -299,7 +300,7 @@ export const FAITH_CARDS = [
      * `ignoresBlock`, which is Mind's -- a shield is a thing a man raises and cover is a thing the
      * field gives him, and the two Ways answer different ones.
      */
-    name: "Nothing Between", copies: 1, pool: "faith", needs: [],
+    name: "Nothing Between", reaction: "block", copies: 1, pool: "faith", needs: [],
     primary: [{ verb: "cast", mod: -1, ignoresCover: true }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Cover is a fact about the field, not about the god. Answers none of it."
@@ -337,7 +338,7 @@ export const FAITH_POOL = [
   {
     name: "Steady the Hand", strength: 1, pool: "faith", source: "The Eternal God",
     needs: ["judging whoever applied a condition"],
-    description: "<p>Ends Compelled on an ally, and accuses whoever did it. Answer and accuse, "
+    description: "<p>Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, "
       + "which is what a targeted counter has to do to be worth a slot (way-cards 3.6).</p>",
     effect: { verb: "shake", param: 1, condition: "compelled", range: 3 }
   },
@@ -511,8 +512,8 @@ export const FAITH_POOL = [
      */
     needs: [],
     cost: { health: 2 },
-    description: "<p>Allies adjacent to you cannot be reduced below 1 Health until your next "
-      + "turn. His miracles are paid in yours.</p>",
+    description: "<p>Allies adjacent to you cannot be reduced below 1 Health until the end of "
+      + "your next turn. His miracles are paid in yours.</p>",
     effect: { range: 1, targets: "adjacentAllies", condition: "steadfast", duration: 1,
     text: "adjacent allies cannot be reduced below 1 Health" }
   },
@@ -964,7 +965,8 @@ export const FAITH_POOL = [
     needs: ["a trigger at the start of an enemy's turn"],
     description: "<p>Its whole turn does not happen. Not interrupted &mdash; it simply never "
       + "took place, and the round moves on without it.</p>",
-    effect: { range: 1, timing: "reaction", condition: "halted", duration: 1 }
+    /* A Lore save 7 since the rules review (C1): a whole lost turn costs the target on its own. */
+    effect: { range: 1, timing: "reaction", condition: "halted", duration: 1, resist: "lore", dc: 7 }
   },
   {
     /*

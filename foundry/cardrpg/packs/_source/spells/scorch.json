@@ -20,7 +20,9 @@
       "condition": "burning",
       "intensity": 1,
       "duration": 1,
-      "doubleWhen": "burning"
+      "doubleWhen": "burning",
+      "resist": "agility",
+      "dc": 5
     },
     "kind": "formula",
     "prepared": false
