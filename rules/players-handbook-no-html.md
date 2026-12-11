@@ -6,9 +6,53 @@ Rules for making a character, playing a session, and looking up the cards and sp
 
 ## 1. Start playing
 
-Firma is a world of walled districts and roads beneath the ground. A patrol on one of those
-roads can turn from searching a tunnel to fighting for a way out. See [The world](#23-the-world)
-for the map and the places your character can come from.
+### Welcome to Firma
+
+On Firma, war has raged for a thousand years. An insectoid army called the **Horde** came out of
+the sky and drove humanity into isolated territories, each one kept safe by a ward that the blood
+mages renew every year with human sacrifice.
+
+Trade between the safe places still runs, but it has been forced underground, into great networks
+of tunnels. Travel overland is dangerous: the Horde shares a single mind, and if one of them sees
+you, all of them know. Travel in the tunnels is dangerous too, because the Horde breaks in and
+monsters have made homes in the dark.
+
+The year is **1034**. Five great territories, the **districts**, are left:
+
+- **The Core**, the decaying heart of the old empire.
+- **The Fiord**, a nation of fishermen and pirates.
+- **The Ruby**, wine country of marble palaces.
+- **The Iron**, a harsh theocracy ruled by assassins nobody can name.
+- **The Amber**, wild forest where every town feuds with the next.
+
+The sixth, **the Furnace**, is lost. In 879 its people rose against the sacrifices and killed their
+blood mages, and a month later the Horde came through the gap.
+
+Some twenty smaller **enclaves** hold out on their own. These are the best known:
+
+- **Hyrlock**, the island of the blood mages, whose rituals keep the wards standing.
+- **Kelp Bay**, the port every voyage to Hyrlock sails from.
+- **Solemn**, the witches' island in the south-east, protected by a magic of their own.
+- **Regensburg**, the fortress where the empire kept its armies, cut off since the invasion.
+- **Wolf Peak**, a monastery built into the side of a live volcano.
+- **Echterhof**, a Strigoi city where humans are cattle to their vampire lords.
+- **Velderon**, the embassy of the elves.
+- **Saag et Haar**, a tyranny of necromancers in the south.
+- **The Triple Enclave**, three fortress towns: one ruled by the Church, one by the drug trade and
+  one by its soldiers.
+- **Desert Stream**, a lone oasis in the hands of blood mages.
+
+Beyond Firma lie the **Sides**, other worlds laid over the same ground. Firma itself is the First.
+
+- **The Second Side** belongs to the elves.
+- **The Third Side** belongs to the demons.
+- **The Fourth Side** is the spirit world, the land of the dead.
+
+Rumour says there are more.
+
+Your character lives in this, and a patrol on one of the roads beneath the ground can turn from
+searching a tunnel to fighting for a way out. See [The world](#23-the-world) for the map, the full
+history and the places your character can come from.
 
 ### Before your first session
 
