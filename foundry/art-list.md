@@ -1,6 +1,6 @@
 # Art list
 
-**914 pieces**, of which **912** are drawn (**7** of them marked for a reshoot, ↻ below) and **2** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**914 pieces**, of which **914** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -404,13 +404,13 @@ Turned face up in front of four people who have been working toward this for a s
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ↻ | **Full Force** | Double the damage, as a Critical always did. | `cards/crit/full-force.webp` |
-| ↻ | **Stopped Cold** | Halted (1) · Halted: their next turn does not happen. Not doubled. | `cards/crit/stopped-cold.webp` |
-| ↻ | **The Armour Gives** | Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled. | `cards/crit/the-armour-gives.webp` |
-| ↻ | **The Weak Spot** | Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled. | `cards/crit/the-weak-spot.webp` |
-| ↻ | **The Weapon Gives** | Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled. | `cards/crit/the-weapon-gives.webp` |
-| ↻ | **Thrown Off** | Off Balance (1) · Off Balance: their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled. | `cards/crit/thrown-off.webp` |
-| ↻ | **Twice Over** | Draw two others and take both. | `cards/crit/twice-over.webp` |
+| ✓ | **Full Force** | Double the damage, as a Critical always did. | `cards/crit/full-force.webp` |
+| ✓ | **Stopped Cold** | Halted (1) · Halted: their next turn does not happen. Not doubled. | `cards/crit/stopped-cold.webp` |
+| ✓ | **The Armour Gives** | Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled. | `cards/crit/the-armour-gives.webp` |
+| ✓ | **The Weak Spot** | Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled. | `cards/crit/the-weak-spot.webp` |
+| ✓ | **The Weapon Gives** | Blunt 1 · Their weapon strikes for 1 less until it is repaired. Permanent, and not doubled. | `cards/crit/the-weapon-gives.webp` |
+| ✓ | **Thrown Off** | Off Balance (1) · Off Balance: their Block counts 0 until the end of your next turn, and it is an opening. Not this hit, and not doubled. | `cards/crit/thrown-off.webp` |
+| ✓ | **Twice Over** | Draw two others and take both. | `cards/crit/twice-over.webp` |
 
 ## The trap deck
 
@@ -936,13 +936,13 @@ So each of these is **the thing that compensates, the thing that no longer works
 
 Always on, so a feature's picture is on the sheet for the character's whole life.
 
-**23 pieces**, 22 wired up. Suggested path: `cardrpg/art/features/`
+**23 pieces**, 23 wired up. Suggested path: `cardrpg/art/features/`
 
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Alert** | You draw with advantage on initiative. | `features/alert.webp` |
 | ✓ | **Arcane Focus** | +1 to all Cast values. | `features/arcane-focus.webp` |
-|   | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. | `features/bare-knuckle.webp` |
+| ✓ | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. | `features/bare-knuckle.webp` |
 | ✓ | **Good Aim** | +2 range on Ranged and Thrown items. | `features/good-aim.webp` |
 | ✓ | **Good Name** | +1 on Presence checks. People have heard of you, and most of it was good. | `features/good-name.webp` |
 | ✓ | **Hard Hands** | +1 on Might checks. Lifting, breaking, and not letting go. | `features/hard-hands.webp` |
@@ -1214,7 +1214,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 
 **The one piece of art per creature**, and the only group here that is not a card. It goes in both of Foundry's slots — the portrait on the sheet and the token on the map — because they are the same creature and two files is one to forget. Health, armour, speed and gear are given so the picture can be the right size and carry the right weapon; the line after the dash is the creature's own description, written when it was.
 
-**113 pieces**, 112 wired up. **1:1, 512 × 512, transparent.** Suggested path: `cardrpg/art/tokens/`
+**113 pieces**, 113 wired up. **1:1, 512 × 512, transparent.** Suggested path: `cardrpg/art/tokens/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1293,7 +1293,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Processor Driller** | Health 6 · armour 1 · speed 3 · Mandibles — A Processor: a single worker, unarmoured and unarmed, built for carrying rather than fighting: a low si... | `tokens/processor-driller.webp` |
 | ✓ | **Queen of the Dark** | Health 70 · armour 5 · speed 3 · Dark Lantern, Grave-Cold Hands — an immense seated figure in the dark, more cave formation than body, with a crown... | `tokens/queen-of-the-dark.webp` |
 | ✓ | **Revenant** | Health 24 · armour 2 · speed 4 · Grave-Cold Hands — a body walking with a purpose and nothing else: dried rather than rotted, the clothes it was bu... | `tokens/revenant.webp` |
-|   | **Risen Corpse** | Health 6 · speed 3 · Claws — a body that was lying on the field a minute ago, standing up badly: the clothes it fell in, the wound that dropped it,... | `tokens/risen-corpse.webp` |
+| ✓ | **Risen Corpse** | Health 6 · speed 3 · Claws — a body that was lying on the field a minute ago, standing up badly: the clothes it fell in, the wound that dropped it,... | `tokens/risen-corpse.webp` |
 | ✓ | **Rush Spider** | Health 10 · armour 1 · speed 8 · Mandibles — cavalry: it arrives before you have finished deciding | `tokens/rush-spider.webp` |
 | ✓ | **Rush Spider Rider** | Health 14 · armour 1 · speed 8 · Mandibles — A Rush Spider: cavalry: it arrives before you have finished deciding This one carrying a Mole Man, whi... | `tokens/rush-spider-rider.webp` |
 | ✓ | **Salt Baron** | Health 16 · armour 2 · speed 4 · Matchlock Pistol, Arming Sword, Fine Clothes — A Smuggler: a north-coast sailor turned quiet trader: oilskin, a kn... | `tokens/salt-baron.webp` |

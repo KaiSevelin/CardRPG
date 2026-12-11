@@ -1,33 +1,4 @@
 {
   "about": "Pieces failed by eye after passing the gate. Read by test/art-reshoot.mjs; a mark lapses when its picture is replaced. `node test/art-shoot.mjs --all --failed` redraws them.",
-  "marks": {
-    "cards/crit/full-force": {
-      "sha256": "6b59f6874380436c",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    },
-    "cards/crit/the-weak-spot": {
-      "sha256": "7f0dbbae9926f143",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    },
-    "cards/crit/thrown-off": {
-      "sha256": "b032f9022c25ccff",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    },
-    "cards/crit/stopped-cold": {
-      "sha256": "34d46bc281bd4155",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    },
-    "cards/crit/the-armour-gives": {
-      "sha256": "db9312e07369f9f3",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    },
-    "cards/crit/the-weapon-gives": {
-      "sha256": "9b3b5fb4cbbf3c8c",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    },
-    "cards/crit/twice-over": {
-      "sha256": "03a37e2275eaa04b",
-      "why": "Rules review A4 (2026-12-11): renamed for every Critical, a spell as well as a blade; this picture was drawn for a blade under its old name. Redraw from the new direction."
-    }
-  }
+  "marks": {}
 }
