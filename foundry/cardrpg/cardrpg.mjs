@@ -1,7 +1,7 @@
 /**
  * Card RPG for Foundry VTT 14.
  *
- * Playtest build: combat only. Out-of-combat play, character creation and levelling come later.
+ * Playtest build: combat, character creation, levelling and the scene tools.
  * Design docs live beside this folder in foundry/ and rules/.
  */
 
@@ -510,6 +510,27 @@ Hooks.once("ready", async () => {
       ui.notifications?.info(`Card RPG: wired ${beastly} card stacks for ${actor.name}, `
         + "including the fate deck its kind draws from.");
     }
+  });
+
+  /*
+   * **A character's stacks follow the character's ownership.**  **[FIXED 2026-12-12]**
+   *
+   * `buildCharacterDecks` copies the actor's ownership onto the ten stacks once, when they are
+   * built, because a Cards document inherits nothing from the actor pointing at it. That is the
+   * ownership on `createActor` -- and the ordinary way a table works is the GM making the character
+   * and then giving it to a player. So the player owned the sheet and none of the decks on it:
+   * no hand to draw, no card to play, no prune to take. Whenever an actor's ownership changes, the
+   * active GM copies it onto every stack the actor points at, replacing rather than merging, so
+   * a player taken off the character is taken off the decks as well.
+   */
+  Hooks.on("updateActor", async (actor, changed) => {
+    if (!("ownership" in (changed ?? {})) || actor.type !== "character") return;
+    if (!(game.users.activeGM?.isSelf ?? game.user.isGM)) return;
+    const ownership = foundry.utils.deepClone(actor.ownership ?? {});
+    const stale = decks.allStacks(actor)
+      .filter(stack => !foundry.utils.equals(stack.ownership ?? {}, ownership));
+    if (!stale.length) return;
+    await Cards.updateDocuments(stale.map(stack => ({ _id: stack.id, ownership })), { recursive: false });
   });
 
   /*

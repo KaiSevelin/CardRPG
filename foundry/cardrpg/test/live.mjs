@@ -1540,6 +1540,40 @@ async function probes(page) {
    * registers, called the way a click calls them -- prepare one strength-1 formula twice. Two
    * casts later the slate is drained, and a long rest gives both copies back.
    */
+  /*
+   * **A character handed to a player hands over its decks too.**  **[FIXED 2026-12-12]** The stacks
+   * copied the actor's ownership once, when `createActor` built them, so the usual order -- the GM
+   * makes the character, then gives it away -- left the player owning a sheet and none of its
+   * cards. The harness has no player client, so the world-wide default level stands in for one:
+   * raised on the actor, every stack must follow, and lowered, every stack must follow back.
+   */
+  await probe("a character's stacks follow its ownership", async () => {
+    return page.evaluate(async () => {
+      const actor = await Actor.create({ name: "Probe Handed Over", type: "character",
+        system: { nodes: ["root"] } });
+      try {
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10);
+        const levels = () => [...new Set(LIVE.allStacks(actor).map(stack => stack.ownership?.default ?? 0))]
+          .join(",");
+        const built = levels();
+        await actor.update({ "ownership.default": CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
+        await LIVE.until(() => levels() === String(CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
+        const given = levels();
+        await actor.update({ "ownership.default": CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE });
+        await LIVE.until(() => levels() === String(CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE), { tries: 100 });
+        const taken = levels();
+        return [
+          ["a new character's stacks start as the character does", built, "0"],
+          ["giving the character away gives every stack", given, "3"],
+          ["and taking it back takes every stack", taken, "0"]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("starting gold and a spell prepared twice", async () => {
     return page.evaluate(async () => {
       const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");

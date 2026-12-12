@@ -497,7 +497,7 @@ no gate to pass.
 | `primary[]`, `secondary[]` | Steps (§2.1). Either may be empty on a Wound-like card |
 | `reaction` | A reaction key (`parry`, `block`, `sidestep`, `use`) or null |
 | `reactionWhen` | On Bodyguard, `needs` names the opening on the attacker and `reduce` lowers the damage transferred. On Overwatch, `needs` limits the trigger to an enemy who carries that opening when entering the watched ground |
-| `way`, `tree` | Reserved — which Way's list it belongs to. **[OPEN]**, waits on the Way trees |
+| `way`, `tree` | Reserved and never written. A card's place in a Way is the node that grants it (`nodes.mjs`), so nothing sets these; they stay so older documents still validate |
 
 Never grouped, never has an informative back, never has a recharge. Prose goes in the document's
 description, read on the sheet.
@@ -545,7 +545,8 @@ The **only** card subtype with an informative back: it shows the type name, whic
 
 ### `wound`
 
-No fields. Fixed text, fixed face, always in the action deck. Takes the standard action-card back —
+One field, `source`: what dealt it, such as *dropped to 0*, or an injury's name when the injury
+dealt it. Fixed text, fixed face, always in the action deck. Takes the standard action-card back —
 being indistinguishable in the draw pile is the point.
 
 ### `taint`
@@ -553,7 +554,8 @@ being indistinguishable in the draw pile is the point.
 | Field | Notes |
 |---|---|
 | `flavour` | `body` (poison, disease → action deck) or `mind` (dark magic, horrors → skill deck) |
-| `source` | What inflicted it. Feeds the affliction list — **[OPEN]**, waits on the world |
+| `source` | What dealt it. When that is an injury's name, lifting the injury removes the card with it, and a prune cannot reach the card while the injury is held (leveling §6a) |
+| `bound` | Taint taken on as an obligation. No cure or Cleansing lifts it, a prune cannot reach it, and it still counts toward Afflicted (core-rules 8) |
 
 One subtype with a flavour field, not two subtypes; the flavour picks the face.
 
@@ -668,29 +670,28 @@ Entries distinguish document kind and authored source. The gear item and the Bur
 called *The Kit* each retain their own artwork and compendium ID. Dropping either document into a
 trigger records the matching entry. Older triggers still resolve by kind and name.
 
-Card addition through compendiums is a requirement, so the packs are part of the design:
+Card addition through compendiums is a requirement, so the packs are part of the design. Nine ship
+(`system.json`), built from `packs/_source` by `npm run packs`:
 
-| Pack | Type | Notes |
+| Pack | Type | Holds |
 |---|---|---|
-| `action-cards` | Card | Grouped by Way once the trees exist |
-| `skill-cards` | Card | Same |
-| `fate-deck` | Cards | The fixed 20, as a prebuilt deck |
-| `twist-deck` | Cards | The weighted 30 |
-| `starter-decks` | Cards | Prebuilt Warrior deck, generic skill deck |
-| `npc-decks` | Cards | One deck per creature type |
+| `decks` | Cards | Every card, as prebuilt stacks: the fate, critical, twist, ritual-twist, trap and wild-magic decks; the intent pool; the three starter action decks; the skill cards; the four Way pools and the common pool; Way cards and signature cards |
 | `items` | Item | Player gear |
-| `npc-gear` | Item | Separately tuned; kept out of player pickers |
-| `features` | Item | |
-| `injuries` | Item | |
-| `backgrounds` | Item or JournalEntry | Five parts each; **[OPEN]** which document type |
-| `npcs` | Actor | Statblocks, each pointing at its type's decks |
+| `features` | Item | Features a node grants |
+| `spells` | Item | Formulas and miracles, rituals included |
+| `signatures` | Item | Each specialization's signature slate |
+| `injuries` | Item | The injury slates the injury draw deals |
+| `creatures` | Actor | Statblocks, each pointing at its kind's decks |
+| `characters` | Actor | The Starter Warrior, ready to copy |
+| `macros` | Macro | *The Third Landing*, which opens the first adventure |
+
+There is no `backgrounds` pack: a background is a node in the advancement graph (leveling §3), so
+it lives with the other nodes in the content rather than as a document.
 
 ---
 
 ## 8. Open
 
-- **Character creation flow** — deferred until after the first playtest (core-rules §12). Until then
-  the sheet needs no creation wizard: ship the starter Warrior as a prebuilt Actor in a compendium
-  and let the GM copy it.
-- `way` / `tree` on cards, `level` and `specialization` on characters: all wait on the Way trees.
-- Whether `backgrounds` are Items or JournalEntries.
+Nothing. **[CLOSED 2026-12-12]** The three items that were here are built: character creation
+(core-rules 12), the Way trees with level and title derived from the nodes a character owns
+(actor-schema), and backgrounds as nodes rather than documents (§7).

@@ -1442,9 +1442,10 @@ anybody, which made the whole feature a very pretty read-only map.
 **Level and title are a readout on that sheet, never a field.** Both derive from the owned node
 list, so there is nothing to type and nothing to keep in step.
 
-> **[OPEN] The Way dropdown is the one seam left.** `system.way` is still stored and is still how a
-> playtest character is set up, while the Ways a character has actually walked are derived from the
-> nodes they own. It closes when character creation grants a Way node instead of setting a string.
+> **[CLOSED 2026-12-12] The Way dropdown was the one seam left, and it is gone.** Character
+> creation grants a Way node (core-rules 12), the Ways a character walks are derived from the nodes
+> they own (`waysOwned`), and no sheet sets `system.way` any more. The field stays in the schema,
+> unread, so older actors still validate.
 
 ### 8a.1 Four states, not two
 
@@ -1593,8 +1594,12 @@ withholds only the deck's own cards.
 > grants it, and its dialog lists the permanent injuries a ritual could lift and nothing else. A
 > prune used to offer cards and injuries in one list; they are two rewards now (leveling §4).
 
-> **[OPEN] It deletes a Card document, which a player may not be allowed to do.** The same solo-GM
-> assumption the tray carries. GM-side resolution is the standing prerequisite for both.
+> **[CHANGED 2026-12-12] It deletes a Card document, which a player may do on their own decks.**
+> Foundry lets the owner of a stack delete a card from it, and a player now always owns their
+> character's stacks: they copied the actor's ownership only when they were built, so a character
+> the GM made and then handed over left the player owning none of them. Ownership changes are now
+> copied onto every stack (cardrpg.mjs). Not yet exercised from a player's own client, which the
+> live harness does not have; GM-side resolution is still what the tray assumes elsewhere.
 
 ### 8a.3 The one click that asks twice
 

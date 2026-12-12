@@ -84,7 +84,7 @@ One case is easy to get wrong:
 
 | Field | Form |
 |---|---|
-| `way` | enum: `strength` / `shade` / `mind` |
+| `way` | stored, never read: the Ways a character walks are derived from the Way nodes they own (`waysOwned`). Kept so older actors validate |
 | `nodes[]` | the node ids taken, in order. Everything a level gives is derived from these, never copied |
 | `title`, `tactic` | derived: the deepest specialization node owned names both (leveling §5). There is no `specialization` field |
 | `background` | reference |

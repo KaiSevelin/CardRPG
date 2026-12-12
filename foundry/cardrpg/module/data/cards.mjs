@@ -554,7 +554,8 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
         needs: pick(CARDRPG.openings),
         reduce: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null })
       }),
-      // Reserved: which Way's list this belongs to. Waits on the Way trees.
+      // Reserved and never written: a card's place in a Way is the node that grants it. Kept so
+      // older documents still validate.
       way: new fields.StringField({ required: false, blank: true, initial: "" }),
       tree: new fields.StringField({ required: false, blank: true, initial: "" }),
       /*
