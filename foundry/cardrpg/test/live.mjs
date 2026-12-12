@@ -3493,8 +3493,11 @@ async function probes(page) {
         const swapped = await until(() => at(mind, spareStart) && at(spare, start), { tries: 200 });
         const exact = at(shade, shadeStart);
         await until(() => origins.every(trap => !scene.regions.has(trap.id)), { tries: 200 });
-        /* **Which one stayed**, because a longer wait did not cure this and the next failure is
-         * the only witness: the caster's landing, the target's, or both. [2026-12-12] */
+        /* **Which one stayed**, because a longer wait did not cure this. [2026-12-12] The witness
+         * named the caster's landing, and the browser errors under the row named the cause: the
+         * two arrivals of one swap sprang their traps at once, both saves drew the same fate card,
+         * and the second move threw. Arrivals now settle one at a time (cardrpg.mjs,
+         * `oneArrivalAtATime`). The diagnostic stays, because it costs nothing when it passes. */
         const sprung = origins.filter(trap => scene.regions.has(trap.id)).map(trap => trap.name)
           .join(", ") || "both";
         const skipped = scene.regions.has(middle.id);
@@ -12566,7 +12569,9 @@ async function probes(page) {
       null, { timeout: 5000 }).catch(() => {});
     }
     /*
-     * **This probe is the one in its family still undiagnosed.**  **[OPEN 2026-12-03]**
+     * **This probe was the one in its family still undiagnosed.**  **[CLOSED 2026-12-12]** The
+     * finding is in the rows below: the attack was said, and something said after it was read
+     * instead.
      *
      * It failed three rows in one full run and passed five of five alone, twice. Everything that
      * can be hardened has been: the creature is named, the target is placed and waited for, the
@@ -12838,10 +12843,12 @@ async function probes(page) {
       await bog.delete();
 
       /*
-       * A trap, sprung. Called where the arrival hook calls it rather than through a token drag:
-       * a programmatic `token.update({x, y})` did not reach `onArrival` in this harness, and
-       * **[OPEN]** whether that is the harness or the hook is unsettled -- nothing else in this
-       * file drives an arrival end to end either. What is settled is what springing does.
+       * A trap, sprung. Called where the arrival hook calls it rather than through a token drag.
+       * When this was written, a programmatic `token.update({x, y})` did not reach `onArrival` in
+       * this harness. **[SETTLED 2026-12-12]** It was the hook: it read the placeable, which lags
+       * a move (fixed 2026-11-16). *Trade Places* now drives two arrivals end to end through a
+       * scene update and watches both traps spring. This probe keeps the direct call because what
+       * it measures is what springing does, not how a move reaches it.
        */
       const [tok] = await scene.createEmbeddedDocuments("Token",
         [(await npc.getTokenDocument({ x: 1000, y: 1600 })).toObject()]);
@@ -13037,7 +13044,7 @@ async function probes(page) {
 
       await g.clearGround(scene);
       const [tok] = await scene.createEmbeddedDocuments("Token",
-        [(await beast.getTokenDocument({ x: 2000, y: 2000 })).toObject()]);
+        [(await beast.getTokenDocument({ x: 2000, y: 1000 })).toObject()]);  // on the board: the scene is 3840x1920 [2026-12-12]
       const setter = tok.actor;
       await setter.update({ "system.conditions": [] });
 
@@ -13167,8 +13174,11 @@ async function probes(page) {
       if (!beast) return { missing: "no npc in the world" };
 
       await g.clearGround(scene);
+      /* **On the board.**  **[FIXED 2026-12-12]** This was 2400,2400 on a scene 1920 tall: below
+       * the bottom edge. A token can be created there and Foundry refuses to move one there, which
+       * is why walking a figure into the puddle failed four ways and was left [OPEN]. */
       const [tok] = await scene.createEmbeddedDocuments("Token",
-        [(await beast.getTokenDocument({ x: 2400, y: 2400 })).toObject()]);
+        [(await beast.getTokenDocument({ x: 2400, y: 1200 })).toObject()]);
       const victim = tok.actor;
       const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -13261,30 +13271,31 @@ async function probes(page) {
        * rule it keeps teaching is to ask the question the way the engine asks it.
        */
       /*
-       * **[OPEN 2026-12-04] A figure walked into the puddle after the fact does not read as Wet
-       * here, and I could not make the row honest.**
+       * **A figure walked into the puddle after the fact reads as Wet now.**  **[CLOSED 2026-12-12]**
        *
-       * It used to impose the ground on the thrower, which worked while every placement landed
-       * underfoot and stopped meaning anything once the skin was thrown two squares. Replacing it
-       * with *put somebody else in the puddle* resisted four attempts: a second token of the same
-       * linked actor is the same figure to the engine; a fresh actor copy with its token placed in
-       * the middle square and `imposeGround(actor, token)` passed explicitly still read no zones,
-       * with the point measured inside the rect by hand. `groundFor` builds its point off the
-       * document rather than the placeable for exactly this reason, so the next thing to suspect is
-       * `Region#testPoint` on a region the canvas has only just drawn -- which `trapsAt` gets right
-       * in the jar probe a hundred lines up, so it is not simply broken.
-       *
-       * **What is still covered, and by what**, so the gap is a known size rather than a hole:
-       *  - *a zone's condition lands on a figure standing in it* -- the ground probe's **the ground
-       *    slows them before it springs**, which has passed since the zone layer was built;
-       *  - *a figure inside a BURST gets the square's condition without treading on the trigger* --
-       *    the Choke Jar probe's bystander, which is the stronger version of this claim;
-       *  - *a throw lands away from the thrower* -- three rows in **caltrops land where they are
-       *    thrown**, measured in squares off the engine's own token.
-       *
-       * So what is unwatched is the arrival hook over a thrown zone, which is the same [OPEN] the
-       * ground probe already records about arrivals in this harness.
+       * This was [OPEN] for eight days after four attempts. It was never the ground: the probe's
+       * token stood at 2400,2400 on a scene 1920 tall, below the map, and Foundry will not move a
+       * token onto squares that are not there. The last row below walks the thrower in by a
+       * scene update and reads the condition the arrival hook put on them.
        */
+
+      /*
+       * **And a figure that walks in is Wet, by a real move.**  **[CLOSED 2026-12-12]** The thrower
+       * steps into the puddle's middle square through a scene update, so the condition arrives the
+       * way it would at a table: the arrival hook reads the destination and `imposeGround` puts
+       * the square's condition on whoever landed there.
+       */
+      const puddleRect = g.zonesOn(scene).at(-1)?.region?.shapes?.[0];
+      let walkedIn = "no puddle";
+      if (puddleRect) {
+        const into = { x: puddleRect.x + Math.floor(puddleRect.width / grid / 2) * grid,
+          y: puddleRect.y + Math.floor(puddleRect.height / grid / 2) * grid };
+        await scene.updateEmbeddedDocuments("Token", [{ _id: tok.id, ...into }],
+          { animate: false, teleport: true });
+        const wet = () => (tok.actor.system.conditions ?? []).some(c => c.key === "wet");
+        await LIVE.until(wet, { tries: 100 });
+        walkedIn = wet() ? "wet" : (tok.x === into.x && tok.y === into.y ? "dry, in the puddle" : "never moved");
+      }
 
       await victim.update({ "system.conditions": [] });
       await tok.delete();
@@ -13310,7 +13321,8 @@ async function probes(page) {
         ["which is not a trap at all", (puddle?.effects ?? []).includes("trap"), false],
         /* Thrown two squares, so the water lands on the fire and not on the thrower -- which is
          * the whole benefit of a range, and the half of the old row that still means something. */
-        ["and throwing it leaves the thrower dry", dryWhereHeStands, true]
+        ["and throwing it leaves the thrower dry", dryWhereHeStands, true],
+        ["and walking into it makes them Wet", walkedIn, "wet"]
       ];
     });
   });
@@ -13340,7 +13352,7 @@ async function probes(page) {
 
       await g.clearGround(scene);
       const [tok] = await scene.createEmbeddedDocuments("Token",
-        [(await beast.getTokenDocument({ x: 2800, y: 2800 })).toObject()]);
+        [(await beast.getTokenDocument({ x: 2800, y: 1000 })).toObject()]);  // on the board: the scene is 3840x1920 [2026-12-12]
       const thrower = tok.actor;
       const wait = ms => new Promise(r => setTimeout(r, ms));
       await wait(250);

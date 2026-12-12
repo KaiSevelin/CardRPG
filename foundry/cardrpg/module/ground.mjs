@@ -54,8 +54,17 @@ export function zonesOn(scene) {
  * rectangle shapes, which is all this module ever creates, so it is exact for our zones and
  * honest about the rest: a shape we did not make and cannot measure is reported as not containing
  * anything rather than as containing everything.
+ *
+ * **The document answers first now.**  **[CHANGED 2026-12-12]** Foundry deprecated the canvas
+ * object's `testPoint` in v13 and removes it in v15. In v14 it only forwards to
+ * `RegionDocument#testPoint`, which needs no canvas and measures every shape, not just
+ * rectangles. It wants an elevated point, and a point given without an elevation is measured at
+ * the region's own bottom, which is the default the deprecated call used.
  */
 export function regionContainsPoint(region, point) {
+  if (typeof region?.testPoint === "function") {
+    return region.testPoint({ ...point, elevation: point.elevation ?? region.elevation?.bottom ?? null });
+  }
   const live = region.object;
   if (live && typeof live.testPoint === "function") return live.testPoint(point);
   return (region.shapes ?? []).some(s => s.type === "rectangle"

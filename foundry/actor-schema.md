@@ -85,9 +85,10 @@ One case is easy to get wrong:
 | Field | Form |
 |---|---|
 | `way` | enum: `strength` / `shade` / `mind` |
-| `specialization` | **[OPEN]** waits on the world and the Way trees |
+| `nodes[]` | the node ids taken, in order. Everything a level gives is derived from these, never copied |
+| `title`, `tactic` | derived: the deepest specialization node owned names both (leveling §5). There is no `specialization` field |
 | `background` | reference |
-| `level` | **[OPEN]** waits on the levelling rules |
+| `level` | derived: one per node owned, not counting the root or a free node |
 | `trainings[]` | structured tool-type keys |
 | `knowHow[]` | prose situations |
 | `biography`, `appearance` | prose |
