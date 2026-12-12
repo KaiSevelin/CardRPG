@@ -1178,11 +1178,11 @@ helpless — just easy to catch.
 > halving turns every **Move 1 into a Move 0** — so a burdened hero cannot close on an archer at
 > all. "Just easy to catch" is an understatement; against anything with reach it is fatal.
 >
-> **And Overloaded charges nothing on top.** Being Burdened costs up to 81.7 points; going on to
-> Overloaded costs nothing that can be resolved (31.4% against 34.4%, the spreads nearly touching),
-> because two random cards out of sixteen is close to free next to being Slowed. **The whole price of
-> being over your limit is the first rung** — which is a problem for the second one, recorded in
-> [equipment.md](equipment.md) §12.
+> **And Overloaded costs something on top.**  **[MEASURED 2026-12-12]** October measured it at
+> nothing (31.4% against 34.4%), when the price was two cards nobody played. At **2 stamina** the
+> second rung costs **−8.5** in Mail and **−3.1** in Plate against four spears, and nothing only where
+> Burdened has already lost ([../sim/analysis-2026-12-12.md](../sim/analysis-2026-12-12.md) §1).
+> **The first rung is still most of the price**, and the second is a real one.
 
 **Overloaded costs you 2 stamina**, for as long as the load is on your back.  **[RULED 2026-11-12]**
 

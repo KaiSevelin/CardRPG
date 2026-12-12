@@ -1151,6 +1151,11 @@ Way of Shade a resource the Way did not have.
 > > printing it plainly. And **a shield is worth almost nothing** (0.4–1.8) — against a Buckler at 6 gold and a
 > Longsword at 15, that is a catalogue problem rather than a node problem
 > ([equipment.md](equipment.md) §12).
+>
+> > **[MEASURED 2026-12-12] Not any more.** Since every reaction fires and stacks, a shield is worth
+> > **+1 to +6**, rising with the fight ([../sim/analysis-2026-12-12.md](../sim/analysis-2026-12-12.md)
+> > §2). **[OPEN]** So the Duellist's *no shield, one double-strike* gives up more than the table
+> > above priced, and *the shield is the right price* wants re-measuring before it is relied on.
 
 #### Three more devices, and one of them solves a different problem
 

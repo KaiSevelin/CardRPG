@@ -333,10 +333,10 @@ bow wins; against one armoured knight the crossbow does.
 > Strong the crossover comes forward to **armor 2** and by armor 4 the crossbow does four times the
 > work.
 
-The cause is that **`Heavy` does two unrelated jobs**: it marks the weight class that blocks
-⚡ Sidestep, *and* it gates Strong's +1. A longbow is Heavy for its draw weight and collects a melee
-feature's bonus by accident; a crossbow — the weapon a weak person can actually use, which was
-historically the point of one — is not Heavy and collects nothing. `[OPEN]` in §12.
+The cause is that **`Heavy` gates Strong's +1**, and a longbow is Heavy for its draw weight while a
+crossbow — the weapon a weak person can actually use, which was historically the point of one — is
+not. **[RULED 2026-12-12]** That is intended rather than an accident: a longbow takes strength to
+draw. Heavy stays one tag, and the Sidestep ban it once also carried is now a field (§12).
 
 **But an arithmetic crossover is not a playable difference.** Against five enemies in Brigandine the
 longbow wins **2.1%** and the crossbow **2.4%** — and without Strong, **0.0%** against 2.5%. The
@@ -1595,7 +1595,13 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   a Halberd or a Trident and not with a Pike, and nobody had to remember that — the card said it all
   along and now the field does.
 
-- **[OPEN]** **[MEASURED] A shield is worth almost nothing, and costs 6 gold.** Pricing the
+- **[RULED 2026-12-12]** **A shield is worth something now, and more the harder the fight.**
+  Re-measured once every reaction fired and stacked: a Wooden Shield is worth **+1 to +6 points**,
+  rising to **+4.7 / +5.9** against five spears, because Block now adds to Parry instead of competing
+  with it ([analysis 2026-12-12](../sim/analysis-2026-12-12.md) §2). Shields stay as they are. The
+  note as it stood:
+
+  **[MEASURED] A shield is worth almost nothing, and costs 6 gold.** Pricing the
   Duellist's giving-up put a number on it for the first time: taking the shield away costs **1.8 /
   0.8 / 0.4** points of win rate across the Moderate, Hard and Deadly encounters
   ([specializations.md](specializations.md), *the exchange-rate table*) — which is inside the noise
@@ -1666,7 +1672,14 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   which never plays a Ready, spends the Strike its intent drew on loading. The end of a fight loads
   everything. That is the fire-every-other-turn rhythm analysis §14 priced. The Masterwork Crossbow
   *buys back the Ready* and carries no `reload`.
-- **[OPEN]** **The engine's reaction policy and the simulator's are different policies.** The sim
+- **[CLOSED 2026-12-11]** **The simulator plays the engine's reaction policy now.** Since the December
+  rules review it answers a hit that would Wound or drop the hero with every upright Block and Parry,
+  and the reductions add, which is the engine's `chooseReactions`. A reserve of two cards (waived
+  against a lethal blow) stands in for the cards a player turns sideways. The shield re-measured on
+  2026-12-12 ([analysis](../sim/analysis-2026-12-12.md) §2) is the first figure published under it.
+  The note as it stood:
+
+  **The engine's reaction policy and the simulator's are different policies.** The sim
   spends a card when it saves 2 or more, or the hit is lethal, or it is down to 3 — a reserve rule
   plus three tuned constants, which stood in for a player's judgment. The engine fires on the two
   events the rules name (a Wound, a drop) and leaves the judgment to the sideways card, which the sim
@@ -1714,16 +1727,24 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   - So: the ban stays as a rule, because an armoured figure that cannot dodge is right, and it stops
     being described as the rung's price. **[OPEN]** remains only for the sentence on the card and in
     §3, which still reads as though it were one.
-- **[OPEN]** **`Heavy` does three unrelated jobs now** — the weight class that blocks Sidestep, the
+- **[RULED 2026-12-12]** **`Heavy` stays one tag.** The Sidestep ban is a field (`blocksReactions` on
+  Brigandine and Plate) and no longer reads the tag, which leaves Heavy two jobs that agree: it gates
+  ✊ Strong's +1 and it rules out an off-hand Strike beside it. A longbow collecting Strong's +1 is the
+  point of a longbow, which takes strength to draw, and a crossbow is the weapon a weaker person can
+  use. Analysis 2026-10-30 §14 found reach, not the tag, is the Longbow's real lead. The note as it
+  stood:
+
+  **`Heavy` does three unrelated jobs now** — the weight class that blocks Sidestep, the
   gate on ✊ Strong's +1, and, since the Sidestep ban became a field, a word that does **not** mean
   Heavy Armor: a heavy **helm** is heavy armour and is not Heavy Armor, so the field had to be set by
   hand on exactly the two body pieces rather than derived from the tag. That is why a longbow collects a melee feature's bonus and a crossbow,
   which a weak person can actually use, collects nothing (§3). Two tags would fix it; whether that
   is worth a tag is the question.
-- **[OPEN]** **Overloaded charges nothing.** Being Burdened costs up to **81.7 points** of win rate;
-  going on to Overloaded costs **nothing measurable** on top (31.4% against 34.4%, spreads nearly
-  touching), because two random cards Spent out of sixteen is close to free next to being Slowed.
-  The second rung of the carry ladder is decoration.
+- **[RULED 2026-12-12]** **Overloaded keeps its 2 stamina, and they cost something.** This note said
+  the second rung charged nothing on top of Burdened (31.4% against 34.4%), but that was measured
+  when the price was two unplayed cards. At 2 stamina it costs **−8.5** in Mail and **−3.1** in Plate
+  against four spears, and nothing only where Burdened has already lost
+  ([analysis 2026-12-12](../sim/analysis-2026-12-12.md) §1). A sensible second rung.
 - **[OPEN]** **Rungs 3 and 4 have no opponent.** Every published encounter is 99.5% or better by
   Brigandine, so two of the four armour rungs are priced for monsters that do not exist. This is the
   same gap as the mount: the game has goblins, and the catalogue has outgrown them.
