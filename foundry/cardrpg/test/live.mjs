@@ -1574,6 +1574,88 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **And the player can then play out of them, from their own client.**  **[ADDED 2026-12-12]**
+   *
+   * The three probes that already join as a player each create the character with the player's
+   * ownership already on it, which is why none of them saw the hand-over bug above. This one keeps
+   * the table's order -- the GM makes the character, then gives it away -- and then does from the
+   * player's tab what a player does with a deck: draw a hand, and take a level that prunes a card.
+   * Whatever the player's tab complained about is reported with it, because a permission refused
+   * there is an error in that tab and nowhere else.
+   */
+  await probe("a player draws and prunes out of a character the GM handed over", async () => {
+    const browser = page.context().browser();
+    const context = await browser.newContext({ viewport: page.viewportSize() });
+    let fixture = null;
+    try {
+      fixture = await page.evaluate(async () => {
+        const player = await User.create({ name: "Probe Handed Player", role: CONST.USER_ROLES.PLAYER });
+        const actor = await Actor.create({ name: "Probe Handed Hero", type: "character",
+          system: { nodes: ["root", "oblivion"] } });
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10);
+        const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+        const want = (actor.system.actionDeck?.min ?? 12) + 3;
+        await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
+          Array.from({ length: want }, () => LIVE.actionCardData(strike)));
+        await actor.update({ [`ownership.${player.id}`]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
+        await LIVE.until(() => LIVE.allStacks(actor)
+          .every(stack => stack.ownership?.[player.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
+        return { userId: player.id, actorId: actor.id };
+      });
+
+      const playerPage = await context.newPage();
+      const complaints = [];
+      playerPage.on("pageerror", err => complaints.push(String(err.message ?? err).split("\n")[0]));
+      playerPage.on("console", msg => {
+        if (msg.type() === "error") complaints.push(msg.text().split("\n")[0].slice(0, 200));
+      });
+      await join(playerPage, fixture.userId);
+      const played = await playerPage.evaluate(async ({ actorId }) => {
+        const decks = await import("/systems/cardrpg/module/decks.mjs");
+        const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+        const actor = game.actors.get(actorId);
+        const stacks = decks.allStacks(actor);
+        const owns = !!actor?.isOwner && stacks.length >= 10 && stacks.every(stack => stack.isOwner);
+        let drawn = "threw";
+        try {
+          await decks.refill(actor);
+          drawn = decks.deckOf(actor, "actionHand").cards.size;
+        } catch (err) { drawn = `threw: ${err.message}`; }
+        const actionCards = () => decks.allStacks(actor).flatMap(decks.available)
+          .filter(card => card.type === "action").length;
+        const { DialogV2 } = foundry.applications.api;
+        const prompt = DialogV2.prompt;
+        DialogV2.prompt = async () => "0";
+        let pruned = "threw";
+        try {
+          const before = actionCards();
+          const took = await takeNode(actor, "oblivion.forget.1");
+          pruned = `${took}/${before - actionCards()}`;
+        } catch (err) { pruned = `threw: ${err.message}`; } finally { DialogV2.prompt = prompt; }
+        return { owns, drawn, pruned };
+      }, fixture);
+      return [
+        ["the player owns the character and all ten stacks", played.owns, true],
+        ["and draws a full hand from their own tab", played.drawn, 5],
+        ["and takes a level that prunes a card", played.pruned, "true/1"],
+        ["and their tab raises no errors doing it", complaints.join(" | ") || "none", "none"]
+      ];
+    } finally {
+      await context.close();
+      if (fixture) {
+        await page.evaluate(async ({ userId, actorId }) => {
+          const actor = game.actors.get(actorId);
+          if (actor) {
+            await Cards.deleteDocuments(LIVE.allStacks(actor).map(stack => stack.id));
+            await actor.delete();
+          }
+          await game.users.get(userId)?.delete();
+        }, fixture);
+      }
+    }
+  });
+
   await probe("starting gold and a spell prepared twice", async () => {
     return page.evaluate(async () => {
       const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
