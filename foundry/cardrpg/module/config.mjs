@@ -90,8 +90,8 @@ CARDRPG.effects = {
    */
   forestall: { label: "CARDRPG.Effect.Forestall", icon: "card-random" },
   /*
-   * Sift N: look at the top N of your own draw pile and you may discard what you saw (core-rules
-   * 8). Deliberately NOT `foresee` with a different deck, and deliberately not Read: an action deck
+   * Sift N: look at N cards of your own draw pile and you may discard any of them (core-rules 8;
+   * the deck has no top, ruled 2026-12-12). Deliberately NOT `foresee` with a different deck, and deliberately not Read: an action deck
    * is drawn as a batch at a known moment, so reordering its top is choosing your next hand, which
    * is a tutor and is banned. See and reject, never see and arrange.
    */

@@ -1680,7 +1680,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | Teaching | Str | Effect |
 |---|---|---|
 | ✦ **Nothing Left to Take** | 1 | While your **hand is empty**, you cannot be reduced below 1 Health. |
-| **One Less Thing** | 1 | **Sift 1** (core-rules §8) — once a fight. The top of your deck is one card nearer the bottom. |
+| **One Less Thing** | 1 | **Sift 1** (core-rules §8) — once a fight. Your draw pile is one card shorter. |
 | **Empty Hand** | 1 | While your hand is empty you may ⚔ Strike with no item, at your own ✊ Might. |
 | **Nothing to Carry** | 1 | While both your hands are empty: **+2** to all ✦ Casts, and you cannot be **Disarmed**. |
 | **The Last Card** | 2 | While your hand is exactly **one** card, you may play that card for **both halves**. |

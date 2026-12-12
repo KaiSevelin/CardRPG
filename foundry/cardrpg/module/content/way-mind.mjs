@@ -911,13 +911,13 @@ export const MIND_POOL = [
   },
   {
     /*
-     * The binning half of Sift, and this school is where it belongs: a card off the top of the
+     * The binning half of Sift, and this school is where it belongs: a card binned out of the
      * draw pile is the draw pile getting shorter, which is the state *The Empty Deck* reads. The
      * once-a-fight limit is core-rules 8's price for choosing rather than counting -- without it,
      * a repeatable Sift is a dig through your own deck and the deck stops having a bottom.
      */
     name: "One Less Thing", strength: 1, pool: "mind", source: "Asceticism",
-    needs: ["Sift -- looking at the top of your own draw pile and discarding what you saw",
+    needs: ["Sift -- looking at cards of your own draw pile and discarding what you saw",
       "a once-a-fight limit on a prepared spell"],
     description: "<p>You look at what is coming and decide you do not want it. The card is not "
       + "lost -- it is in the discard with everything else, and a breath brings it back -- but the "

@@ -44,7 +44,7 @@ These appear on card faces. Nothing can be laid out until they're chosen.
 | ☣ | **Tainting** (+ number) | That many Taint cards into a deck — disease and corruption, not poison (core-rules §8). Reuses the body-taint face | Virus |
 | ⚗ | **Corrode** (+ number) | That much off the target's armour, until repaired — how acid works (core-rules §8) | Melting metal |
 | ✋ | **Lift** | Removes a condition with no duration to spend — Blessed, Cursed (core-rules §7) | Magic palm |
-| – | **Sift** (+ number) | Look at that many from the top of your own draw pile and you may discard what you saw (core-rules §8). No glyph: the rules write it as *Sift 1* | Card pick |
+| – | **Sift** (+ number) | Look at that many cards of your own draw pile and you may discard any of them (core-rules §8). No glyph: the rules write it as *Sift 1* | Card pick |
 | ◎ | **Range** (+ number) | | Bullseye |
 | ✸ | **Blast** (+ number) | Area that hits everyone in it, allies included | Mushroom cloud |
 | ✵ | **Aimed** (+ number) | Area that hits only your enemies | Laser sparks |

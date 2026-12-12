@@ -15263,6 +15263,17 @@ check("starter decks with fewer than 7 of them",
   [["Warrior", content.WARRIOR_DECK], ["Shade", content.SHADE_DECK], ["Caster", content.CASTER_DECK]]
     .filter(([, d]) => freeUnderSilence(d) < 7).map(([n]) => n).join(", ") || "none", "none");
 /*
+ * **An opening hand without a Move is rare, and stays rare.**  **[RULED 2026-12-12]** There is no
+ * mulligan: variance in the opening hand is the game. The worry was a first hand with no Move in
+ * it, and with 11 of 16 cards carrying a Move half that is 1 opening hand in 4,368. A starter deck
+ * that drops below 11 turns this red, as the Silenced floor does above.
+ */
+const withMove = deck => deck.filter(c => [...(c.primary ?? []), ...(c.secondary ?? [])]
+  .some(st => st.verb === "move")).reduce((n, c) => n + (c.copies ?? 1), 0);
+check("starter decks with fewer than 11 cards that Move",
+  [["Warrior", content.WARRIOR_DECK], ["Shade", content.SHADE_DECK], ["Caster", content.CASTER_DECK]]
+    .filter(([, d]) => withMove(d) < 11).map(([n, d]) => `${n} ${withMove(d)}`).join(", ") || "none", "none");
+/*
  * **Reload is a field, and the five weapons that say it carry it.**  **[RULED 2026-12-12]**
  * *"Ready to reload"* was prose on five weapons' text and nothing read it. Now `reload` marks the
  * weapon and equipment.mjs enforces it: a fight starts loaded, a shot unloads, a spare Ready loads,

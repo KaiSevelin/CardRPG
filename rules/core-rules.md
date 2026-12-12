@@ -2232,15 +2232,20 @@ So the operation that is safe on your own deck is **see and reject**, never see 
 
 | | |
 |---|---|
-| **Look at the top card and change nothing** | free, and needs no keyword — section 6 already says that looking at one card and putting it back is just looking. It makes *Catch Breath* a decision instead of a guess, and tells you whether the reaction in your hand is worth holding. |
-| **Sift 1** — look at the top card of your draw pile; you may put it in your **discard** | a **named** owner's trick, on the terms above: one card, paid for with a card or a slot, and never repeatable within a fight |
+| **Look at a card of your draw pile and change nothing** | free, and needs no keyword — section 6 already says that looking at one card and putting it back is just looking. It tells you something about what the next refill is drawn from, and whether the reaction in your hand is worth holding. |
+| **Sift 1** — look at a card of your draw pile; you may put it in your **discard** | a **named** owner's trick, on the terms above: one card, paid for with a card or a slot, and never repeatable within a fight |
 | **Read N with reorder, on an action deck** | **never.** It is a tutor. |
 
 Sift costs the fight nothing — what it moves goes to the discard, which the next cycle brings back
 on its own — so what it buys is a worse next hand traded for a better one after that. The no-repeat clause is what
 stops it being a dig.
 
-> **[OPEN] This deck has no top, and the rule above describes one.**  **[FOUND 2026-11-16]**
+> **[RULED 2026-12-12] This deck has no top, and the rule says so now.** **Sift N** is *look at N
+> cards of your draw pile, and discard any of them*; the cards you keep stay in the pile and are
+> drawn at random like the rest. The section above is reworded to match, and the action deck keeps
+> its random draw. The finding as it stood:
+>
+> **This deck has no top, and the rule above describes one.**  **[FOUND 2026-11-16]**
 >
 > `decks.mjs` draws by picking random ids, and says why: *drawing n random cards without
 > replacement is distributionally identical to drawing from a shuffled deck, and it keeps the
@@ -2269,7 +2274,7 @@ never a prophecy, and the two schools split it along the line this table already
 | | holds | because |
 |---|---|---|
 | **Tattoo Magic** | the **seeing** — permanently, and more of it | its teachings are always-on carvings, and knowing is not doing, so it needs no limit |
-| **Asceticism** | the **binning** — *Sift 1*, once a fight | a card off the top of the draw pile is the draw pile getting emptier, which is the condition that school exists to exploit |
+| **Asceticism** | the **binning** — *Sift 1*, once a fight | a card binned out of the draw pile is the draw pile getting emptier, which is the condition that school exists to exploit |
 
 You may Catch Breath at any time on your turn, even before you are Exhausted — but there is rarely a
 reason to. Two cards is two cards whenever you take them, and a turn spent breathing while you still
@@ -4386,7 +4391,12 @@ again would be a second trap in the same square.
   starting gold from the origin and the occupation and the Way's starter deck (rules review B17;
   [leveling.md](leveling.md) §6). It was deferred until after the first playtest and was built
   before one, because a character could not otherwise be finished.
-- **[OPEN]** **The opening hand.** Round 1 step 1 is the same refill as every other round, so a
+- **[RULED 2026-12-12]** **The opening hand: variance is the game.** No mulligan and no guaranteed
+  Move. The worry below was a first hand with no 👣 Move in it, and 11 of each starter deck's 16
+  cards carry a Move half, so that is **1 opening hand in 4,368**. The validator holds every starter
+  deck at 11 or more, so the odds cannot quietly worsen. The note as it stood:
+
+  **The opening hand.** Round 1 step 1 is the same refill as every other round, so a
   character's first hand is five cards off a shuffled sixteen with no mulligan, no redraw and
   nothing that looks at it. It is the one draw in a fight where nobody holds information and nobody
   has spent anything, and it may matter more here than in most games: taking the hero's one movement
@@ -4395,7 +4405,11 @@ again would be a second trap in the same square.
   answers are open — a mulligan, a rule that guarantees the first hand a Move, or *variance in the
   opening hand is the game* — and the third is a real answer. **This waits on the playtest, with
   character creation**, because all three are cheap to write and only evidence tells them apart.
-- **[OPEN]** **Drawing on demand.** *Red Mist* is the only thing in the game that draws a card
+- **[RULED 2026-12-12]** **No drawing on demand: the refill is the economy.** Cards come in at
+  refill. A card that draws is a named exception, priced as one, as *Red Mist* is. The note as it
+  stood:
+
+  **Drawing on demand.** *Red Mist* is the only thing in the game that draws a card
   outside a refill, and nothing general does it. That is probably right rather than missing —
   refilling to hand size **is** the economy, and a half that draws competes with it directly — but
   it has never been decided, only left unbuilt. Decide it before a Way graph wants it, not after.

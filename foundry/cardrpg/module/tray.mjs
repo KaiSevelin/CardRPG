@@ -4587,8 +4587,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * what Sift can honestly be is **n cards out of the pile, seen, and binned if you like**.
        * What the rule buys is identical either way: you see cards, you judge them, and the bad
        * ones go to the discard the next cycle brings back. What it cannot be is foreknowledge of
-       * the very next draw, because nothing in this deck model knows which that is. **[OPEN]** in
-       * core-rules 8, which still describes a top.
+       * the very next draw, because nothing in this deck model knows which that is. **[RULED
+       * 2026-12-12]** core-rules 8 now says exactly this.
        *
        * **No reordering is offered, which is how the rule is enforced rather than trusted.** The
        * dialog has tick boxes and nothing else: arranging the top of a deck you are about to
