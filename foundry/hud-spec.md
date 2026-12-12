@@ -1584,10 +1584,14 @@ levelling rules calls it *remove one card from a deck, permanently*, and only th
 card has gone dead. So Accept on a node granting one opens a second, smaller question — the deck's
 cards by name, with duplicates counted, because *which* of your three Strikes is not a question.
 
-Two rules sit on it. It can only ever remove an **action** card, so a Wound or a Taint is never on
-the list — those are not yours to drop (§4, bound Taint). And the **deck minimum is checked before
-the question is asked** rather than after it is answered: a prune is the only reward in the game
-that can make a character illegal.
+Two rules sit on it. It offers the deck's own cards and the cards nobody chose (a Wound, a Taint, a
+Fear), and the **deck minimum is checked before the question is asked** rather than after it is
+answered: a prune is the only reward in the game that can make a character illegal, and the floor
+withholds only the deck's own cards.
+
+> **[2026-12-11] An injury prune asks the same way, for an injury.** Way of Oblivion's Mending line
+> grants it, and its dialog lists the permanent injuries a ritual could lift and nothing else. A
+> prune used to offer cards and injuries in one list; they are two rewards now (leveling §4).
 
 > **[OPEN] It deletes a Card document, which a player may not be allowed to do.** The same solo-GM
 > assumption the tray carries. GM-side resolution is the standing prerequisite for both.
@@ -1619,7 +1623,9 @@ and enough for a graph this size.
 **Adjacency is not eligibility.** A node touching one you own may still be unavailable:
 `after[]` is any-one-of, `all` makes it every-one-of, and an exclusive family closes its rivals.
 One function decides (`canTake`), and the paint and the Accept path both call it — so a node the
-pane offers is a node the engine accepts. Painting the frontier from adjacency would have offered
+pane offers is a node the engine accepts. **Both pass the character** since 2026-12-11: a Way of
+Oblivion step with nothing to remove (`needs`) is painted *later* and refused on Accept, because a
+prune on a deck at its floor would spend a level on a notification. Painting the frontier from adjacency would have offered
 level-ups the rules refuse, which is the same mistake as every other *prose is not a rule* case in
 this project, in pixels.
 

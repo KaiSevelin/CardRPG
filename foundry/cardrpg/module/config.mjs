@@ -1790,7 +1790,6 @@ CARDRPG.defaults = {
   /* The skill hand is four and it refills per SCENE, not per round (skill-rules 1). */
   skillHandSize: 4,
   carryLimit: 40,
-  actionDeckMax: 20,
   actionDeckMin: 12,
   goldPerKilo: 100,
   afflictedAt: 3,

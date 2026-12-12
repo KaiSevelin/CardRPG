@@ -455,15 +455,36 @@ function satisfied(node, have) {
  * groups are the rule, and this function is the only place that decides. The pane and the accept
  * path both call it, so a node the pane offers is a node the engine will accept.
  */
-export function canTake(id, owned, closed = closedIds(owned)) {
+export function canTake(id, owned, closed = closedIds(owned), actor = null) {
   if (owned.has(id) || closed.has(id)) return false;
   const node = GRAPH.get(id);
-  return !!node && satisfied(node, owned);
+  return !!node && satisfied(node, owned) && !nothingToRemove(id, actor);
+}
+
+/**
+ * **A node that would remove something, when there is nothing to remove.**  **[BUILT 2026-12-11]**
+ *
+ * Way of Oblivion is twenty prunes and nothing else (leveling 6a), so it is the one place in the
+ * graph where a node can be reachable and still worth nothing: a card prune on a deck already at
+ * its floor, an injury prune with no injury to lift. Such a node is refused rather than offered,
+ * because taking it would spend a level on a notification.
+ *
+ * **Only with an actor.** Without one this answers *no*, and the graph stays a pure function of
+ * the owned ids -- which is what the validator, the careers export and every shape check rely on.
+ * The pane and the accept path pass the character, so a node the pane offers is still a node the
+ * engine will accept.
+ */
+export function nothingToRemove(id, actor) {
+  const needs = GRAPH.get(id)?.needs;
+  if (!needs || !actor) return false;
+  const reach = prunable(actor);
+  if (needs === "injury") return !reach.injuries.length;
+  return reach.floored && !reach.intruders.length;
 }
 
 /** Every node takeable this level: the frontier of §3. */
-export function frontier(owned, closed = closedIds(owned)) {
-  return LIVE_NODES.filter(n => canTake(n.id, owned, closed)).map(n => n.id);
+export function frontier(owned, closed = closedIds(owned), actor = null) {
+  return LIVE_NODES.filter(n => canTake(n.id, owned, closed, actor)).map(n => n.id);
 }
 
 /**
@@ -471,10 +492,12 @@ export function frontier(owned, closed = closedIds(owned)) {
  * owned, takeable now, possible later, or closed for good -- and only the last is irreversible,
  * so only the last is worth stopping a player over.
  */
-export function stateOf(id, owned, closed = closedIds(owned), live = null) {
+export function stateOf(id, owned, closed = closedIds(owned), live = null, actor = null) {
   if (owned.has(id)) return "owned";
   if (closed.has(id)) return "closed";
-  if (canTake(id, owned, closed)) return "available";
+  /* Reachable but with nothing to remove is LATER, not closed: it opens again the moment a card
+   * comes in or an injury is taken, which no closed node ever does. */
+  if (canTake(id, owned, closed)) return nothingToRemove(id, actor) ? "later" : "available";
   return (live ?? reachable(owned, closed)).has(id) ? "later" : "closed";
 }
 
@@ -568,8 +591,9 @@ export function waysOf(owned) {
  */
 export function grantsOf(owned) {
   const out = {
-    health: 0, stamina: 0, handSize: 0, carry: 0, deckMax: 0, spellSlots: 0, restTokens: 0,
+    health: 0, stamina: 0, handSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
     trainings: [], knowHow: [], languages: [], cards: [], features: [], spells: [], prunes: 0,
+    injuryPrunes: 0,
     /*
      * The two steps a skill card can climb (skill-rules 8). **Expertise is a question and mastery
      * is a number**, which is why they are kept apart: an expertise asks the player which card to
@@ -613,11 +637,12 @@ export function grantsOf(owned) {
   for (const id of owned) {
     const g = GRAPH.get(id)?.grants;
     if (!g) continue;
-    for (const key of ["health", "stamina", "handSize", "carry", "deckMax", "spellSlots",
+    for (const key of ["health", "stamina", "handSize", "carry", "spellSlots",
       "restTokens"]) {
       out[key] += g[key] ?? 0;
     }
     out.prunes += g.prune ?? 0;
+    out.injuryPrunes += g.pruneInjury ?? 0;
     if (g.training) out.trainings.push(g.training);
     if (g.knowHow) out.knowHow.push(g.knowHow);
     if (g.language) out.languages.push(g.language);
@@ -726,10 +751,10 @@ export function describeGrants(node) {
   number("stamina", game.i18n.localize("CARDRPG.Stamina"));
   number("handSize", game.i18n.localize("CARDRPG.HandSize"));
   number("carry", game.i18n.localize("CARDRPG.Carry"));
-  number("deckMax", game.i18n.localize("CARDRPG.DeckMax"));
   number("spellSlots", game.i18n.localize("CARDRPG.SpellSlots"));
   number("restTokens", game.i18n.localize("CARDRPG.RestTokens"));
   if (g.prune) lines.push(game.i18n.localize("CARDRPG.Level.Prune"));
+  if (g.pruneInjury) lines.push(game.i18n.localize("CARDRPG.Level.PruneInjury"));
   return lines;
 }
 
@@ -812,6 +837,10 @@ function nodeRewards({ grants = {} }) {
   add("skill", grants.skill);
   add("expertise", grants.expertise);
   for (let n = 0; n < (grants.prune ?? 0); n++) add("prune", "");
+  /* An injury prune is the same reward with the other half of the list (leveling 4, split
+   * 2026-12-11), so it shares the receipts, the pending log and the repair path a card prune has
+   * and differs only in what the dialog offers. */
+  for (let n = 0; n < (grants.pruneInjury ?? 0); n++) add("prune", "injury");
   return rewards;
 }
 
@@ -860,7 +889,7 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
     case "cardChoice": given = await grantCardChoice(actor, name, excluded, receipt, context); break;
     case "spellChoice": given = await grantSpellChoice(actor, name, receipt, context); break;
     case "expertise": given = await raiseSkillCard(actor, name, receipt, context); break;
-    case "prune": return pruneReward(actor, receipt, context);
+    case "prune": return pruneReward(actor, receipt, context, name === "injury" ? "injury" : "card");
     case "gold": return grantGold(actor, nodeId, key, Number(name), context);
   }
   if (given) await recordReward(actor, nodeId, key, given, context);
@@ -897,9 +926,11 @@ async function takeNodeOnce(actor, id, context) {
   const node = GRAPH.get(id);
   const entries = advancementRecords(actor);
   const recorded = entries.find(entry => entry.nodeId === id);
-  const taking = canTake(id, owned);
+  const taking = canTake(id, owned, closedIds(owned), actor);
   if (!taking && !(recorded?.tracked && owned.has(id) && node)) {
-    context.notice("warn", game.i18n.format("CARDRPG.Level.NotAvailable", { name: node?.name ?? id }));
+    const empty = canTake(id, owned) && nothingToRemove(id, actor);
+    context.notice("warn", game.i18n.format(empty ? "CARDRPG.Level.NothingToRemove"
+      : "CARDRPG.Level.NotAvailable", { name: node?.name ?? id }));
     return false;
   }
 
@@ -1082,7 +1113,15 @@ export async function raiseSkillCard(actor, approach, receipt = null, context = 
 }
 
 /**
- * **A prune takes one card, or one injury.**  **[RULED 2026-11-12]**
+ * **A prune takes one card; an injury prune takes one injury.**  **[RULED 2026-11-12, SPLIT
+ * 2026-12-11]**
+ *
+ * > **[2026-12-11] The two halves are two rewards now.** One prune used to offer a card or an
+ * > injury from the same list, which made the rarest reward in the game a choice between shaping
+ * > a deck and healing a Maiming. Way of Oblivion (leveling 6a) gives each its own line of ten, so
+ * > `prune` is a card and `pruneInjury` is an injury, everywhere. Both are the one reward kind
+ * > below with a `mode`, because the receipts, the pending log and the repair are the same
+ * > machinery either way.
  *
  * It used to offer `card.type === "action"` and nothing else, which left two kinds of thing a
  * player would call a card out of the list:
@@ -1125,15 +1164,16 @@ export async function prune(actor) {
   return requestAdvancement(actor, "prune", null, executeAdvancement);
 }
 
-async function pruneReward(actor, receipt, context) {
-  const pending = pendingPrune(actor, receipt);
-  if (pending) return finishPrune(actor, pending.entry, pending.target, context, true);
-
+/**
+ * **What a prune of either kind could reach.** One function, because the dialog and the gate
+ * (`nothingToRemove`) have to agree: a node the pane offers must open a dialog with something in it.
+ */
+function prunable(actor) {
   const inDecks = ownedCards(actor);
   const cards = inDecks.filter(card => card.type === "action");
   /* `isIntruder` rather than a list of type names: the table in decks.mjs is the rule, and a
    * fourth kind of unwanted card should not have to be remembered here as well. */
-  const intruders = inDecks.filter(isIntruder);
+  const intruders = inDecks.filter(isIntruder).filter(card => !boundToItsSource(actor, card));
   /*
    * **Two kinds of injury are left off the list, and for different reasons.**
    *
@@ -1150,12 +1190,45 @@ async function pruneReward(actor, receipt, context) {
   const injuries = [...(actor.items ?? [])]
     .filter(slate => slate.type === "injury" && slate.system?.permanent
       && slate.system?.liftedBy);
+  const floor = actor.system?.actionDeck?.min ?? 0;
+  return { cards, intruders, injuries, floor, floored: cards.length <= floor };
+}
 
-  const floor = actor.system.actionDeck?.min ?? 0;
-  const floored = cards.length <= floor;
-  if (floored && !intruders.length && !injuries.length) {
-    context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor",
-      { min: actor.system.actionDeck?.min ?? 0 }));
+/**
+ * **Two kinds of card a prune never reaches, because something else owns their exit.**
+ * **[FIXED 2026-12-11]**
+ *
+ * - A **bound** Taint. *Neither a cure nor Cleansing lifts it; the obligation names the one thing
+ *   that does* (core-rules 8), and `resolveCure` already skips it. Blood Magic's price is one per
+ *   formula, so a prune that reached it would have refunded a school's whole cost a level at a time.
+ * - A card **an injury still on the sheet dealt** -- Night Fears' Fear, The Debt's Compulsion. The
+ *   injury is the thing you carry and the card is its teeth; leveling 4 says a prune must not pull
+ *   the teeth while the injury stands, and `liftInjury` takes these cards with it when it goes.
+ *
+ * Both were already the rule and neither was enforced: the list offered every intruder. Way of
+ * Oblivion made it ten levels cheap, which is when it mattered.
+ */
+function boundToItsSource(actor, card) {
+  if (card.system?.bound) return true;
+  const source = card.system?.source;
+  return !!source && [...(actor.items ?? [])]
+    .some(item => item.type === "injury" && item.name === source);
+}
+
+async function pruneReward(actor, receipt, context, mode = "card") {
+  const pending = pendingPrune(actor, receipt);
+  if (pending) return finishPrune(actor, pending.entry, pending.target, context, true);
+
+  const reach = prunable(actor);
+  const { cards, floored } = reach;
+  const intruders = mode === "card" ? reach.intruders : [];
+  const injuries = mode === "injury" ? reach.injuries : [];
+  if (mode === "card" && floored && !intruders.length) {
+    context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor", { min: reach.floor }));
+    return false;
+  }
+  if (mode === "injury" && !injuries.length) {
+    context.notice("warn", game.i18n.localize("CARDRPG.Level.PruneNoInjury"));
     return false;
   }
 
@@ -1191,7 +1264,7 @@ async function pruneReward(actor, receipt, context) {
   };
 
   const options = group(game.i18n.localize("CARDRPG.Level.PruneCards"),
-    floored ? [] : byName(cards))
+    floored || mode !== "card" ? [] : byName(cards))
     + group(game.i18n.localize("CARDRPG.Level.PruneIntruders"), byName(intruders))
     + group(game.i18n.localize("CARDRPG.Level.PruneInjuries"),
       injuries.sort((a, b) => a.name.localeCompare(b.name))
@@ -1205,8 +1278,10 @@ async function pruneReward(actor, receipt, context) {
    * the offline validator, where `foundry` does not exist, and the engine's testability depends on
    * it staying that way. */
   const chosen = await context.choose({
-    window: { title: game.i18n.localize("CARDRPG.Level.PruneTitle") },
-    content: `<p>${game.i18n.localize("CARDRPG.Level.PruneBody")}</p>
+    window: { title: game.i18n.localize(mode === "injury" ? "CARDRPG.Level.PruneInjuryTitle"
+      : "CARDRPG.Level.PruneTitle") },
+    content: `<p>${game.i18n.localize(mode === "injury" ? "CARDRPG.Level.PruneInjuryBody"
+      : "CARDRPG.Level.PruneBody")}</p>
       <select name="card" style="width: 100%">${options}</select>`,
     ok: { label: game.i18n.localize("CARDRPG.Level.PruneConfirm") }
   }, "card");
@@ -1346,7 +1421,7 @@ const REPAIR_SECTION = {
 function rewardLabel(reward) {
   if (reward.kind === "cardChoice" || reward.kind === "spellChoice") return `a choice from ${reward.name}`;
   if (reward.kind === "expertise") return `an Expertise raise (${reward.name})`;
-  if (reward.kind === "prune") return "a prune";
+  if (reward.kind === "prune") return reward.name === "injury" ? "an injury prune" : "a prune";
   if (reward.kind === "gold") return `${reward.name} gold`;
   return reward.name;
 }

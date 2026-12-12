@@ -24,8 +24,8 @@ kind below is a native typed document and ships in compendium packs.
 
 ### Deck validation
 
-An action deck holds **12–20** cards, the maximum raised by feature slates (core-rules §8); a skill
-deck holds **12 or more**, uncapped (skill-rules §8). **Wounds and Taint don't count** toward either,
+An action deck holds **12 or more**, uncapped since 2026-12-11 (core-rules §8); a skill deck holds
+**12 or more**, uncapped (skill-rules §8). **Wounds and Taint don't count** toward either,
 so validation counts only the playable subtypes.
 
 ### Copies are documents, not a count

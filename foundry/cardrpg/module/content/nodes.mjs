@@ -603,6 +603,42 @@ export const NODES = [
       + "to one refuses the rest for good, because here the first choice IS the content. Wide "
       + "at that step and committed from it."
   },
+  /*
+   * **Way of Oblivion: twenty prunes and nothing else.**  **[BUILT 2026-12-11]**
+   *
+   * The graph handed out forty-eight action cards and four prunes, and a 20-card ceiling was the
+   * only thing holding a deck's shape -- a ceiling nothing raised and the engine never enforced.
+   * The ceiling is gone (core-rules 8), so taking cards OUT needed a home, and it is a Way rather
+   * than a scattering of swaps: a level spent here is a level not spent getting stronger, which is
+   * exactly the price a trim should cost, and a player who never wants one never meets it.
+   *
+   * **Two lines of ten, and they do not mix.** `oblivion.forget` prunes a card; `oblivion.mend`
+   * lifts a permanent injury. A prune used to offer either from one list, which made the rarest
+   * reward in the game a choice between shaping a deck and healing a Maiming (leveling 4).
+   *
+   * **The Way node grants nothing.** It is a level like any node, and walking into a Way is a
+   * decision. No title anywhere on it: Oblivion takes things away, so it never says who you are,
+   * and `titleOf` keeps reading your real Way.
+   *
+   * **`needs` is the one field only this Way uses.** A node that would remove something is refused
+   * while there is nothing to remove -- a card prune on a deck at its floor, an injury prune with
+   * no injury -- because otherwise the pane offers a level spent on a notification
+   * (`nothingToRemove`, graph.mjs).
+   */
+  {
+    id: "oblivion", name: "Way of Oblivion", after: [
+      "background.soldier", "background.urchin", "background.acolyte", "background.sailor",
+      "background.miner", "background.caravan", "background.vintner", "background.forester",
+      "background.guild", "background.healer", "background.sharp", "background.porter"
+    ],
+    lore:
+      "Forgetting on purpose. Oblivion gives you nothing new: every step down it takes "
+      + "something away, and that is the whole of what it is for.\n\nTwo roads leave it. "
+      + "One forgets the **cards** you no longer play, one at a time, so the deck you hold is "
+      + "the deck you meant. The other sets down a **permanent injury** -- the limp, the hand "
+      + "that will not close -- for good. Walk either as far as you like and leave whenever you "
+      + "want; each step is a level you did not spend getting stronger, and that is the price."
+  },
 
   /* --- the Shade trunk: three ordinary nodes before the first title --- */
   /*
@@ -2424,4 +2460,52 @@ export const NODES = [
       + "Magic's price, paid for the opposite reason: not to step through anything, but because what "
       + "you are doing to yourself does not come back. Nothing here is temporary."
   },
+
+  /*
+   * **Way of Oblivion's two lines** (the Way node is beside the other four, above). Each step
+   * follows the last, so the road is one you walk, and you may stop and come back at any level.
+   * Ten each because the deepest deck the other Ways can build at level 14 is about 26 cards, ten
+   * over the starter's sixteen; the injury line matches it rather than guessing how many Maimings
+   * a long career collects.
+   */
+  { id: "oblivion.forget.1", name: "Unlearned", after: ["oblivion"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.2", name: "Out of the Habit", after: ["oblivion.forget.1"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.3", name: "Rust", after: ["oblivion.forget.2"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.4", name: "Clean Hands", after: ["oblivion.forget.3"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.5", name: "Less to Carry", after: ["oblivion.forget.4"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.6", name: "Nothing Wasted", after: ["oblivion.forget.5"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.7", name: "Spare", after: ["oblivion.forget.6"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.8", name: "Pared Down", after: ["oblivion.forget.7"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.9", name: "To the Bone", after: ["oblivion.forget.8"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.forget.10", name: "Only What Matters", after: ["oblivion.forget.9"], needs: "card",
+    grants: { prune: 1 } },
+  { id: "oblivion.mend.1", name: "Set It Down", after: ["oblivion"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.2", name: "Scar Tissue", after: ["oblivion.mend.1"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.3", name: "Walk It Off", after: ["oblivion.mend.2"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.4", name: "Old News", after: ["oblivion.mend.3"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.5", name: "The Limp Goes", after: ["oblivion.mend.4"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.6", name: "Healed Wrong, Healed Anyway", after: ["oblivion.mend.5"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.7", name: "What the Body Forgets", after: ["oblivion.mend.6"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.8", name: "Mended", after: ["oblivion.mend.7"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.9", name: "Whole Again", after: ["oblivion.mend.8"], needs: "injury",
+    grants: { pruneInjury: 1 } },
+  { id: "oblivion.mend.10", name: "As If It Never Was", after: ["oblivion.mend.9"], needs: "injury",
+    grants: { pruneInjury: 1 } },
 ];

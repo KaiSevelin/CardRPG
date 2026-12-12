@@ -40,7 +40,7 @@ const say = key => (key ? LANG[key] ?? key : "");
 const GRANT_WORDS = {
   health: "CARDRPG.Health", stamina: "CARDRPG.Stamina",
   handSize: "CARDRPG.HandSize", carry: "CARDRPG.Carry",
-  deckMax: "CARDRPG.DeckMax", spellSlots: "CARDRPG.SpellSlots", armor: "CARDRPG.Armor"
+  spellSlots: "CARDRPG.SpellSlots", armor: "CARDRPG.Armor"
 };
 
 /*
@@ -819,10 +819,10 @@ export const STAT_ROWS = () => {
     ["Stamina", `${d.stamina} cards`, "Levelling, and what you carry", "Running out"],
     ["Hand size", `${d.handSize} cards`,
       `Levelling and some features, to a cap of ${d.handSizeMax}`, "A round"],
-    /* And the deck no longer moves with levelling: nothing in the game raises the cap, and a
-     * bigger deck is a measured drawback. What moves it is loot and pruning. */
-    ["Action deck", `${d.actionDeckMin}–${d.actionDeckMax} cards`,
-      "What you are given, and pruning", "What you have"],
+    /* A floor and no ceiling (2026-12-11): a bigger deck is a measured drawback, so nothing
+     * needs to stop one growing, and Way of Oblivion is what takes cards out. */
+    ["Action deck", `At least ${d.actionDeckMin} cards`,
+      "Cards from levelling, and Way of Oblivion's prunes", "What you have"],
     ["Skill hand", `${d.skillHandSize} cards`, "Refills once a scene, not once a round",
       "Checks, outside a fight"],
     ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],

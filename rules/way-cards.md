@@ -218,7 +218,7 @@ granted anywhere else reaches one school or one priest, which is how the hole be
 
 A major node gets a Signature. The ordinary nodes between them get the small things, and the list is
 already written: a skill card, a training, a know-how, **a language**, a feature, an action card, a
-prune, a deck cap, a spell slot, Health, a rest token ([leveling.md](leveling.md) §4).
+prune, a spell slot, Health, a rest token ([leveling.md](leveling.md) §4).
 
 **Cards are the backbone and features are the spice**, and that is a ratio, not a slogan: a feature
 never dilutes anything, so a feature-heavy branch makes a character monotonically stronger, while a
@@ -1140,8 +1140,8 @@ decision, which is the god of the rumour doing on the battlefield exactly what s
 > the price, and the price is a Way ladder decision.
 
 The 48 above are the titles. **Most of a character is the nodes in between**, and §1.5 says what
-those hand out: a card, a skill card, a training, a know-how, a feature, a prune, a deck cap, a
-spell slot, Health, a rest token.
+those hand out: a card, a skill card, a training, a know-how, a feature, a prune, a spell slot,
+Health, a rest token.
 
 **This is written as pools, not as assignments**, because the graph does not exist yet
 ([leveling.md](leveling.md) §10). A pool is a set of cards the minor nodes along a branch draw

@@ -808,6 +808,79 @@ test("repair finishes an interrupted prune on the confirmed card", async t => {
   assert.ok(!(await repairCharacter(actor)).owed.some(label => /prune/i.test(label)));
 });
 
+/*
+ * **Way of Oblivion** (leveling 6a). A step with nothing to remove is refused rather than offered,
+ * and only when the engine is asked with the character: without one the graph stays a pure function
+ * of the owned ids, which every shape check relies on.
+ */
+test("an Oblivion card step waits until the deck has a card above its floor", async t => {
+  const { actor, cards, seedCard, prompts, responses } = fixture(t, ["oblivion"]);
+  const { canTake, frontier, nothingToRemove, ownedIds, stateOf } = advancement;
+  actor.system.actionDeck.min = 1;
+  seedCard("Strike");
+  const owned = ownedIds(actor);
+
+  assert.equal(nothingToRemove("oblivion.forget.1", actor), true);
+  assert.equal(canTake("oblivion.forget.1", owned), true);
+  assert.equal(canTake("oblivion.forget.1", owned, undefined, actor), false);
+  assert.equal(frontier(owned, undefined, actor).includes("oblivion.forget.1"), false);
+  assert.equal(stateOf("oblivion.forget.1", owned, undefined, null, actor), "later");
+  assert.equal(await takeNode(actor, "oblivion.forget.1"), false);
+  assert.equal(prompts.length, 0);
+  assert.ok(!actor.system.nodes.includes("oblivion.forget.1"));
+
+  seedCard("Strike");
+  assert.equal(stateOf("oblivion.forget.1", ownedIds(actor), undefined, null, actor), "available");
+  responses.push(({ content }) => content.match(/<option value="([^"]+)">Strike \(2\)<\/option>/)?.[1]);
+  assert.equal(await takeNode(actor, "oblivion.forget.1"), true);
+  assert.equal(cards("Strike").length, 1);
+  assert.equal(frontier(ownedIds(actor), undefined, actor).includes("oblivion.forget.2"), false);
+});
+
+test("a card prune never offers an injury, and an injury prune offers nothing else", async t => {
+  const { actor, items, seedCard, seedItem, prompts, responses } = fixture(t, ["oblivion"]);
+  const savedChat = Object.getOwnPropertyDescriptor(globalThis, "ChatMessage");
+  t.after(() => {
+    if (savedChat) Object.defineProperty(globalThis, "ChatMessage", savedChat);
+    else delete globalThis.ChatMessage;
+  });
+  globalThis.ChatMessage = { create: async () => null, getSpeaker: () => ({}) };
+  seedCard("Strike");
+  seedCard("Strike");
+  seedItem("Bad Leg", "injury", { permanent: true, liftedBy: "Regrowth" });
+
+  responses.push(null);
+  await takeNode(actor, "oblivion.forget.1");
+  assert.match(prompts[0].content, />Strike \(2\)</);
+  assert.doesNotMatch(prompts[0].content, /Bad Leg/);
+
+  responses.push(({ content }) => content.match(/<option value="([^"]+)">Bad Leg<\/option>/)?.[1]);
+  assert.equal(await takeNode(actor, "oblivion.mend.1"), true);
+  assert.doesNotMatch(prompts[1].content, /Strike/);
+  assert.equal(items("Bad Leg").length, 0);
+  assert.equal(advancement.nothingToRemove("oblivion.mend.2", actor), true);
+});
+
+test("a card prune leaves a bound Taint and an injury's own cards to their owners", async t => {
+  const { actor, seedCard, seedItem, prompts, responses } = fixture(t, ["oblivion"]);
+  seedCard("Strike");
+  seedCard("Strike");
+  const intruder = (name, type, system) => Object.assign(seedCard(name, "action", system), { type });
+  intruder("Blood Price", "taint", { bound: true });
+  intruder("Creeping Rot", "taint", {});
+  intruder("Night Terror", "fear", { source: "Night Fears" });
+  intruder("Old Dread", "fear", { source: "an injury long gone" });
+  seedItem("Night Fears", "injury", { permanent: true, liftedBy: "Quieting" });
+
+  responses.push(null);
+  await takeNode(actor, "oblivion.forget.1");
+  const offered = prompts[0].content;
+  assert.match(offered, /Creeping Rot/);
+  assert.match(offered, /Old Dread/);
+  assert.doesNotMatch(offered, /Blood Price/);
+  assert.doesNotMatch(offered, /Night Terror/);
+});
+
 const packed = (pack, slug) => JSON.parse(readFileSync(
   new URL(`../packs/_source/${pack}/${slug}.json`, import.meta.url), "utf8"
 ));

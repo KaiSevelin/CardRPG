@@ -71,8 +71,8 @@ function exportCareer(node) {
     tier: graph.tierOf(node.id), level: graph.levelFor(node.id),
     axis: node.axis ?? null, resource: node.resource ?? null,
     signature: node.signature ?? null, tactic: node.tactic ?? null,
-    health: grants.health, handSize: grants.handSize, carry: grants.carry, deckMax: grants.deckMax,
-    prunes: grants.prunes, spellSlots: grants.spellSlots, restTokens: grants.restTokens,
+    health: grants.health, handSize: grants.handSize, carry: grants.carry,
+    prunes: grants.prunes, injuryPrunes: grants.injuryPrunes, spellSlots: grants.spellSlots, restTokens: grants.restTokens,
     cards: grants.cards, features: grants.features, spells: grants.spells,
     expertise: grants.expertise, masteries: grants.masteries, trainings: grants.trainings,
     // A route need not buy its menu. Its frontier says what one more level buys.

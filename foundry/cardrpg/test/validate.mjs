@@ -4800,7 +4800,8 @@ const byId = graph.GRAPH;
 
 /* 232 since 2026-11-13: Birth gained ten origins and twelve backgrounds, taken at creation
  * and free, so the graph is 22 nodes larger and not one level deeper. */
-check("nodes defined", nodes.length, 247);
+/* 268 since 2026-12-11: Way of Oblivion, one Way node and two lines of ten prunes. */
+check("nodes defined", nodes.length, 268);
 check("duplicate node ids", nodes.length === byId.size ? "none" : "yes", "none");
 
 /* Every prerequisite must resolve, or a branch is silently unreachable. */
@@ -4955,7 +4956,7 @@ check("confluences of exclusive doors", confluences.join("; ") || "none",
   + "background.sharp <- 6 origin doors; background.porter <- 10 origin doors; "
   + "shade <- 12 background doors; strength <- 12 background doors; "
   + "mind <- 12 background doors; faith <- 12 background doors; "
-  + "faith.ordination <- 12 faith doors");
+  + "oblivion <- 12 background doors; faith.ordination <- 12 faith doors");
 /*
  * **The first reason I wrote for this was wrong, and the check is what said so.** It read *no
  * character can hold two of the doors* -- but two gods of ONE religion share a creed, so a priest
@@ -5058,7 +5059,8 @@ check("orders, each its own creed",
 const ENGINE_WORDS =
   /\b(nodes?|branch(es)?|graph|shelf|trunk|frontier|capstones?)\b|\.md\b|\bin this book\b/i;
 const describedNodes = nodes.filter(n => n.lore);
-check("nodes that carry a description", describedNodes.length, 86);
+/* 87 since 2026-12-11: Way of Oblivion's own node says what forgetting on purpose is for. */
+check("nodes that carry a description", describedNodes.length, 87);
 check("descriptions written in the engine's vocabulary",
   describedNodes.filter(n => ENGINE_WORDS.test(n.lore)).map(n => n.id).join(", ") || "none",
   "none");
@@ -5548,7 +5550,9 @@ check("a pool card granted twice on one path",
  */
 const minors = nodes.filter(n => !n.title && n.id !== graph.ROOT && !n.free);
 const bespoke = minors.filter(n => n.bespoke);
-check("minor nodes", minors.length, 161);
+/* 182 since 2026-12-11: Way of Oblivion's twenty-one, none of them bespoke -- a prune is the
+ * cheapest reward to write there is, which is leveling 1's budget working as intended. */
+check("minor nodes", minors.length, 182);
 check("bespoke minor nodes", bespoke.length, 29);
 /*
  * **The budget is a ceiling, and it is the number of bespoke PIECES.** leveling 1 sizes it exactly
@@ -5568,7 +5572,7 @@ check("bespoke pieces, against a budget of about forty", bespoke.length <= 40, t
  * because bespoke content was DELETED would move this number too, and would have to be explained.
  */
 check("the bespoke share is under the budget ceiling", bespoke.length / minors.length <= 0.4, true);
-check("and what the share is now", (bespoke.length / minors.length).toFixed(3), "0.180");
+check("and what the share is now", (bespoke.length / minors.length).toFixed(3), "0.159");
 /*
  * And each bespoke node sits LAST on its run -- which asked for the title it leads to until Way of
  * Faith had no titles to lead to. Faith spends its depth sideways: the gods are the titles and they
@@ -6007,7 +6011,7 @@ check("and nothing on it costs a level",
 const made = new Set([graph.ROOT, "origin.core", "background.urchin"]);
 check("the first level buys a Way and nothing else",
   graph.frontier(made).filter(id => !graph.GRAPH.get(id)?.free).join(", "),
-  "shade, strength, mind, faith");
+  "shade, strength, mind, faith, oblivion");
 /*
  * And the free ones really are free: taking every one of them leaves the character at level 0.
  * Walked a layer at a time now, because an occupation is only offered once its origin is owned --
@@ -6349,7 +6353,7 @@ check("and the slot vocabulary", Object.keys(CARDRPG.slots).join(" "),
 const paintBody = levelup.slice(levelup.indexOf("  #elements()"),
   levelup.indexOf("  #onRender") >= 0 ? levelup.indexOf("  #onRender") : levelup.length);
 check("the pane asks the engine whether a node is takeable",
-  /stateOf\(id, owned, closed, live\)/.test(paintBody) ? "yes" : "no", "yes");
+  /stateOf\(id, owned, closed, live, this\.actor\)/.test(paintBody) ? "yes" : "no", "yes");
 check("and never decides from adjacency itself",
   /\.after[\s\S]{0,60}\.(some|every)\(/.test(levelup) ? "it decides" : "no", "no");
 check("accept goes through takeNode",
@@ -6683,11 +6687,11 @@ check("prune is implemented", typeof graph.prune, "function");
  * anywhere between the two lines, and it would have reported the deck floor as unread. */
 check("it reads the deck floor before asking",
   inOrder(graphSource,
-    ["const floor = actor.system.actionDeck?.min", "const floored = cards.length <= floor",
-      "DialogV2.prompt"]),
+    ["const floor = actor.system?.actionDeck?.min", "floored: cards.length <= floor",
+      "async function pruneReward", "DialogV2.prompt"]),
   "in order");
 check("and only the deck's own cards are withheld by it",
-  /floored \? \[\] : byName\(cards\)/.test(graphSource) ? "yes" : "no", "yes");
+  /floored \|\| mode !== "card" \? \[\] : byName\(cards\)/.test(graphSource) ? "yes" : "no", "yes");
 
 /*
  * **A prune takes one card, or one injury.**  **[RULED 2026-11-12]**
@@ -6753,10 +6757,50 @@ check("and the dependency points one way",
   /from "\.\/graph\.mjs"/.test(resolveSource) ? "it does not" : "one way", "one way");
 check("the shared plan lists every prune a node grants",
   /for \(let \w+ = 0; \w+ < \(grants\.prune \?\? 0\); \w+\+\+\) add\("prune",/.test(rewardPlanSource)
-    && rewardDeliverySource.includes('case "prune": return pruneReward(actor, receipt, context)'), true);
-const pruners = nodes.filter(n => n.grants?.prune);
+    && rewardDeliverySource.includes('case "prune": return pruneReward(actor, receipt, context, '
+      + 'name === "injury" ? "injury" : "card")'), true);
+/*
+ * **Two kinds of prune since 2026-12-11, and Way of Oblivion is where nearly all of them are.**
+ * The four below are the Ways' own, each riding with something; Oblivion's twenty ride alone,
+ * because a level spent there is the price and nothing should soften it.
+ */
+const pruners = nodes.filter(n => n.grants?.prune && !n.id.startsWith("oblivion"));
 check("nodes granting a prune", pruners.map(n => n.id).join(", "),
   "shade.footwork, mind.vigil, faith.first.narrow, faith.first.echterhof");
+const oblivionLine = prefix => nodes.filter(n => n.id.startsWith(prefix + "."));
+check("Way of Oblivion's card line",
+  oblivionLine("oblivion.forget").map(n => `${n.after[0].split(".").pop()}>${Object.keys(n.grants)}:${n.needs}`)
+    .join(" "),
+  "oblivion>prune:card 1>prune:card 2>prune:card 3>prune:card 4>prune:card 5>prune:card "
+  + "6>prune:card 7>prune:card 8>prune:card 9>prune:card");
+check("and its injury line",
+  oblivionLine("oblivion.mend").map(n => `${n.after[0].split(".").pop()}>${Object.keys(n.grants)}:${n.needs}`)
+    .join(" "),
+  "oblivion>pruneInjury:injury 1>pruneInjury:injury 2>pruneInjury:injury 3>pruneInjury:injury "
+  + "4>pruneInjury:injury 5>pruneInjury:injury 6>pruneInjury:injury 7>pruneInjury:injury "
+  + "8>pruneInjury:injury 9>pruneInjury:injury");
+/*
+ * **And what a card prune may not reach** (core-rules 8, leveling 6a). A bound Taint is lifted by
+ * its obligation and nothing else; a card an injury dealt leaves with the injury. Both were the
+ * rule before 2026-12-11 and neither was enforced -- the list offered every intruder.
+ */
+check("a card prune leaves bound and injury-dealt cards to their owners",
+  /const intruders = inDecks\.filter\(isIntruder\)\.filter\(card => !boundToItsSource\(actor, card\)\)/
+    .test(graphSource)
+  && /if \(card\.system\?\.bound\) return true;/.test(graphSource) ? "yes" : "no", "yes");
+check("and the rules say so where a player reads them",
+  /\*\*Some cards a prune cannot reach\*\*/.test(coreRules)
+  && /Two kinds of card can't be forgotten/.test(fs.readFileSync(
+    path.join(root, "../../rules/players-handbook.md"), "utf8")) ? "yes" : "no", "yes");
+check("an injury is lifted only on Oblivion's line",
+  nodes.filter(n => n.grants?.pruneInjury).every(n => n.id.startsWith("oblivion.mend.")), true);
+check("and the Way grants nothing and carries no title",
+  JSON.stringify([byId.get("oblivion")?.grants ?? null, byId.get("oblivion")?.title ?? null]), "[null,null]");
+check("needs is read only by the gate",
+  [...graphSource.matchAll(/\?\.needs\b/g)].length, 1);
+check("and the pane passes the character to every availability question",
+  [...levelup.matchAll(/(?:stateOf|frontier|canTake)\(([^)]*)\)/g)]
+    .filter(m => !/this\.actor/.test(m[1])).length, 0);
 /*
  * **[2026-11-07] The fourth is a capstone, and it is the one god with no 5 to give.** The First's
  * Obedience caps its slots at 3 and so caps its ladder there, so when leveling 5b put every god's
@@ -6780,6 +6824,7 @@ check("and who says when a level happens",
  * a caster's power is not in their action deck, so thinning it is pure gain where for a Cutpurse
  * it would be a refund. What matters is that the level bought something as well, not which thing.
  */
+/* Oblivion's are left out above on purpose: they are the one place a prune is the whole level. */
 check("and it rides with something rather than alone",
   pruners.every(n => Object.keys(n.grants).some(k => k !== "prune")) ? "yes" : "no", "yes");
 /* A prune on the Cutpurse run would refund the price that node pays in. */
@@ -8961,6 +9006,8 @@ const RUNG = {
   /* Starting gold (B17). Only the origins and occupations print it, and they are free, so it is
    * never what a level buys; rung 1 is nominal, and section 4 rightly never offers it. */
   gold: 1,
+  /* The other half of the prune (2026-12-11), on the same rung: it removes one thing for good. */
+  pruneInjury: 2,
 };
 check("every grant key the graph uses has a rung",
   [...new Set(nodes.flatMap(n => Object.keys(n.grants ?? {})))]
@@ -8998,7 +9045,7 @@ check("every grant key the graph uses has a rung",
 const rewardKeys = {
   card: "Action card", training: "Training", knowHow: "Know-how", expertise: "Expertise",
   mastery: "Mastery", language: "A language", feature: "Feature", item: "Item",
-  prune: "Prune", stamina: "Stamina", handSize: "Hand size", carry: "Carry",
+  prune: "Prune", pruneInjury: "Injury prune", stamina: "Stamina", handSize: "Hand size", carry: "Carry",
   spellSlots: "Spell slot",
   health: "Health", restTokens: "Rest token", spell: "Spell", choose: "Choose from a list",
   /*
@@ -9108,7 +9155,8 @@ check("the rewards only one or two nodes grant",
  */
 check("character grants with no reward row and no node",
   charGrants.filter(k => !(k in rewardKeys) && timesGranted(k) === 0).join(", "),
-  "deckMax, armor");
+  /* deckMax left 2026-12-11 with the deck's maximum itself. */
+  "armor");
 /*
  * **And which stats a node is allowed to charge you**, which is the list this project would most
  * like to stay short. One node charges one stat, and the row it pays for is the dearest reward in
@@ -9165,7 +9213,10 @@ const rewardOf = n => {
  * §7.1's tiers, which is why they cluster at levels 5 and 8 -- that is the tier rule working, and
  * averaging them in would read a deliberate shape as a defect.
  */
-const curveNodes = nodes.filter(n => !n.title && n.id !== graph.ROOT);
+/* **And Way of Oblivion is left out too** (2026-12-11). Its twenty nodes are one prune each at
+ * every depth on purpose -- a trim costs the same at level 3 as at level 13 -- so it is a price
+ * list rather than a branch, and the curve is about what a branch pays for walking it. */
+const curveNodes = nodes.filter(n => !n.title && n.id !== graph.ROOT && !n.id.startsWith("oblivion"));
 const meanAt = lv => {
   const at = curveNodes.filter(n => graph.levelFor(n.id) === lv);
   return at.length ? avg(at.map(rewardOf)) : null;
@@ -9188,7 +9239,9 @@ const FLAVOUR = new Set(["knowHow", "mastery", "carry", "language", "restTokens"
 const followed = new Set(nodes.flatMap(n => n.after ?? []));
 /* A creation node is not a branch end: nothing follows an origin because an origin is where you
  * START, and way-cards 3.4's *a branch has to be worth walking to the end* is not about it. */
-const capstones = nodes.filter(n => !followed.has(n.id) && !n.title && !n.free);
+/* Nor is the end of an Oblivion line: it is where the prunes run out, not a reward walked to. */
+const capstones = nodes.filter(n => !followed.has(n.id) && !n.title && !n.free
+  && !n.id.startsWith("oblivion"));
 const hollow = capstones.filter(n => {
   const keys = Object.keys(n.grants ?? {});
   return keys.length > 0 && keys.every(k => FLAVOUR.has(k));
@@ -12415,14 +12468,14 @@ check("the numbers the handbook's table takes from config",
   STAT_ROWS().map(([name, start]) => `${name} ${start}`).join(", "),
   `Health ${d.startingHealth}, Stamina ${d.stamina} cards, `
   + `Hand size ${d.handSize} cards, `
-  + `Action deck ${d.actionDeckMin}–${d.actionDeckMax} cards, Skill hand ${d.skillHandSize} cards, `
+  + `Action deck At least ${d.actionDeckMin} cards, Skill hand ${d.skillHandSize} cards, `
   + "Fate deck 20 cards, Block None, Armour What you wear, "
   + `Carrying limit ${d.carryLimit} kg, Spell slots None, Rest tokens ${d.restTokens}, `
   + "Gold What your origin and occupation give");
 check("and the prose chapters that state the same numbers",
   [["hand size", `usually **${d.handSize} cards**`],
     ["the skill hand", `Draw a hand of **${d.skillHandSize}** skill cards`],
-    ["the action deck", `| ${d.actionDeckMin}–${d.actionDeckMax} cards.`],
+    ["the action deck", `| At least ${d.actionDeckMin} cards.`],
     ["the carrying limit", `carrying limit is **${d.carryLimit} kg**`],
     ["rest tokens", `You start with **one rest token**`],
     ["the fate deck", "Twenty cards, yours alone"]]
@@ -13048,7 +13101,7 @@ check("core-rules names the brake on an uncapped Maiming",
   /\*\*It is not free, and a prune is what pays for it\.\*\*/.test(coreRules) ? "yes" : "no",
   "yes");
 check("and leveling 4's prune reaches an injury",
-  /Remove one card, or one permanent injury, permanently/.test(levDoc) ? "yes" : "no", "yes");
+  /\| \*\*Injury prune\*\* \| Lift one permanent injury, for good/.test(levDoc) ? "yes" : "no", "yes");
 /* The two it must not reach, stated where a reader will meet them rather than only in the code. */
 check("and says it reaches neither an Obligation nor a lasting injury",
   /\*\*It does not reach an Obligation\.\*\*/.test(coreRules)
@@ -16801,7 +16854,7 @@ check("the indexes are refilled rather than replaced",
 /* ---- what it refuses, asked rather than read ---- */
 
 const coreNodes = [...graph.LIVE_NODES];
-check("the graph starts as core content", coreNodes.length, 247);
+check("the graph starts as core content", coreNodes.length, 268);
 
 /* A prerequisite that does not exist: the first price section 8 names. */
 check("a node following nothing that exists",
@@ -16870,7 +16923,7 @@ check("and the graph is still whole", graph.GRAPH.has("shade.thief"), true);
 
 /* Back to core, so every check after this section is asking about the shipped graph. */
 check("the graph can be put back", graph.rebuildGraph({}).length, 0);
-check("and it is core again", graph.LIVE_NODES.length, 247);
+check("and it is core again", graph.LIVE_NODES.length, 268);
 check("with the replaced node restored", graph.GRAPH.get("shade.footwork")?.name, "Footwork");
 
 /* ---- the lock, which is the answer to "not in an active campaign" ---- */
@@ -18654,8 +18707,7 @@ check("and the loop covers two halves",
  * off the sheet -- the hand size, carry, spell slot and deck bases, and the deck floor -- which
  * are exactly the numbers a playtest wants to move.
  */
-for (const field of ["handSize.base", "carry.base", "spellSlots.base", "actionDeck.base",
-  "actionDeck.min"]) {
+for (const field of ["handSize.base", "carry.base", "spellSlots.base", "actionDeck.min"]) {
   check(`the sheet can set ${field}`,
     charTemplate.includes(`name="system.${field}"`) ? "yes" : "no", "yes");
 }
@@ -19036,7 +19088,8 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
  *
  * **[2026-11-24] 25, from 24**: `elitePassive`, which is the whole of how *Elite or boss* reaches
  * a passive score without touching the stored number the sheet edits. */
-check("derived values on the character", assigned.length, 25);
+/* **[2026-12-11] 26**: `actionDeck` is derived whole now that it stores no base. */
+check("derived values on the character", assigned.length, 26);
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -19825,7 +19878,7 @@ check("the grant loop is written once",
  * does not exist. It is refused here rather than summed into nothing.
  */
 check("grant keys a character reads", grants.CHARACTER_GRANTS.join(", "),
-  "health, stamina, handSize, carry, deckMax, spellSlots, armor");
+  "health, stamina, handSize, carry, spellSlots, armor");
 check("and the ones a monster has a field for", grants.NPC_GRANTS.join(", "), "health");
 check("the model has no field for the other four",
   grants.CHARACTER_GRANTS.filter(k => k !== "health")
@@ -22865,7 +22918,7 @@ check("a mastery is always deeper than that Way's expertise",
   }).map(m => m.id).join(", ") || "none", "none");
 
 /* Nothing new was added to the graph for any of it. */
-check("nodes in the graph", nodes.length, 247);
+check("nodes in the graph", nodes.length, 268);
 check("and every expertise rides a node that was already there",
   expertiseNodes.filter(n => Object.keys(n.grants).length < 2).map(n => n.id).join(", ") || "none",
   "none");
@@ -26768,7 +26821,7 @@ const featureSub = name => {
 };
 check("grants fields read from the feature schema",
   [...featureSub("grants")].sort().join(", "),
-  "armor, carry, deckMax, handSize, health, spellSlots");
+  "armor, carry, handSize, health, spellSlots");
 const featureWriters = [...content.FEATURES,
   ...graph.TEACHINGS.filter(t => graph.teachingKind(t) === "feature")];
 const strayGrants = new Set();

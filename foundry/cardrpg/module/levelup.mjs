@@ -202,7 +202,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
       title: titleOf(owned) ?? game.i18n.localize("CARDRPG.Level.NoTitle"),
       counts: {
         owned: owned.size - 1,
-        available: GRAPH.size && [...GRAPH.keys()].filter(id => canTake(id, owned, closed)).length,
+        available: GRAPH.size
+          && [...GRAPH.keys()].filter(id => canTake(id, owned, closed, this.actor)).length,
         closed: closed.size
       },
       layouts: Object.entries(LAYOUTS).map(([key, l]) => ({
@@ -434,7 +435,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
           id,
           label: node.name ?? id,
           kind: node.title ? "major" : "minor",
-          state: stateOf(id, owned, closed, live),
+          state: stateOf(id, owned, closed, live, this.actor),
           way,
           fill: paint.fill,
           edge: paint.edge,
@@ -515,7 +516,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
   #onPick(id) {
     const owned = ownedIds(this.actor);
     const closed = closedIds(owned);
-    const state = stateOf(id, owned, closed);
+    const state = stateOf(id, owned, closed, null, this.actor);
     /*
      * Whatever was tapped last, available or not. Spending a level needs a node you may take;
      * AUTHORING needs any node at all -- a GM edits the ones a character can never reach as often
@@ -610,7 +611,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
               .map(([k, cfg]) => `<option value="${k}"${grants[key] === k ? " selected" : ""}>${
                 game.i18n.localize(cfg.label ?? k)}</option>`).join("")}
           </select></label>`).join("")}
-          ${["health", "handSize", "carry", "deckMax", "spellSlots", "restTokens", "prune"]
+          ${["health", "handSize", "carry", "spellSlots", "restTokens", "prune", "pruneInjury"]
             .map(k => numberRow(k, k)).join("")}
         </fieldset>
       </div>`,
@@ -628,8 +629,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
           /* A dropdown rather than a text box, so an authored menu node cannot name a school
            * nobody wrote -- which `graphFaults` would refuse anyway, but after the typing. */
           if (text("choose")) grant.choose = { from: text("choose") };
-          for (const key of ["health", "handSize", "carry", "deckMax", "spellSlots", "restTokens",
-            "prune"]) {
+          for (const key of ["health", "handSize", "carry", "spellSlots", "restTokens",
+            "prune", "pruneInjury"]) {
             if (num(key) !== undefined) grant[key] = num(key);
           }
           return {
@@ -747,7 +748,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
   #stepChoice(by) {
     const owned = ownedIds(this.actor);
     const closed = closedIds(owned);
-    const choices = frontier(owned, closed)
+    const choices = frontier(owned, closed, this.actor)
       .sort((a, b) => (DEPTH.get(a) ?? 0) - (DEPTH.get(b) ?? 0)
         || (GRAPH.get(a)?.name ?? a).localeCompare(GRAPH.get(b)?.name ?? b));
     if (!choices.length) return;
@@ -767,7 +768,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
   #renderChoiceCount(choices = null, at = null) {
     const label = this.element?.querySelector(".cr-levelup__choice-at");
     if (!label) return;
-    const list = choices ?? frontier(ownedIds(this.actor));
+    const list = choices ?? frontier(ownedIds(this.actor), undefined, this.actor);
     const index = at ?? list.indexOf(this.tentative);
     label.textContent = list.length
       ? (index < 0 ? `\u2014 / ${list.length}` : `${index + 1} / ${list.length}`)
@@ -912,7 +913,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
     const grants = describeGrants(node);
     const owned = ownedIds(this.actor);
     const closed = closedIds(owned);
-    const state = stateOf(showing, owned, closed);
+    const state = stateOf(showing, owned, closed, null, this.actor);
     const opens = (SUCCESSORS.get(showing) ?? []).map(id => GRAPH.get(id)?.name ?? id);
     const closes = wouldClose(showing, owned);
     const esc = foundry.utils.escapeHTML;

@@ -858,7 +858,7 @@ below passive.
 | **Quartermaster's Belt** | Belt | 1 | 300 g | **Carry +15 kg.** |
 | **Hollow Boots** | Feet | 1 | 350 g | **Drain:** **shove** an adjacent enemy 2 squares. *Recharge: combat.* |
 | **Marked Arrowhead** | Belt | 0 | 350 g | **Drain:** one enemy you can see is **Marked (1)**. *Recharge: combat.* |
-| **Deep Pockets** | Cloak | 1 | 400 g | Your action deck maximum is **+2**. |
+| **Deep Pockets** | Cloak | 1 | 400 g | Your carrying limit is **+8 kg**. |
 | **Cairn Stone** | Pack | 4 | 450 g | Set it down. Its square is **high ground** for the rest of the fight. |
 | **Gorget of the Turned Blade** | Neck | 1 | 450 g | **Drain:** ⚡ **Block 3** as a reaction. *Recharge: combat.* |
 | **Accuser's Ring** | Fingers | 0 | 500 g | **Drain:** one enemy within 3 is **Judged (1)**. *Recharge: combat.* |

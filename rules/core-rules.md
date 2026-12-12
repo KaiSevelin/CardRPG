@@ -11,7 +11,7 @@
 
 | Component | What it is |
 |---|---|
-| **Action deck** | 12–20 personal action cards. Defines how the character fights (see section 8). |
+| **Action deck** | At least 12 personal action cards, and no maximum. Defines how the character fights (see section 8). |
 | **Fate deck** | 20 modifier cards. Drawn to resolve attacks and heals. |
 | **Item slates** | Everything the character owns. Only **equipped** items can be used. |
 | **Feature slates** | Permanent traits (Strong, Good Aim, ...). |
@@ -1238,6 +1238,10 @@ helpless — just easy to catch.
 >
 > Found while writing a title's play note for the **Ironclad**, the one build that is Overloaded on
 > purpose — the note had repeated the stale version in good faith.
+>
+> **[CLOSED, found 2026-12-11]** `combat_sim.py` now defaults `stamina` to `DEFAULTS['stamina']`,
+> which is 14, so the simulator plays the ruled game unless a scenario asks otherwise. The note as it
+> stood:
 >
 > **[OPEN] The simulator still plays the pre-ruling game by default**, and that is a real decision
 > rather than a stale cell. `sim/combat_sim.py` has `stamina = 0`, which means *the deck is the
@@ -3020,34 +3024,59 @@ burn (§7). What acid does that nothing else in the game does is eat your **equi
 
 #### Deck size and pruning
 
-> **Your action deck holds 12 to 20 cards.** Feature slates can raise the maximum.
+> **Your action deck holds at least 12 cards, and there is no maximum.**  **[RULED 2026-12-11]**
 
-Wound and Taint cards **don't count** toward deck size limits, and you **can't** prune them by leveling or training. They have to be healed or cured. That matters more with a cap: a wounded character is never locked out of adding a card.
+Wound and Taint cards **don't count** toward the floor, so being hurt never makes a deck illegal.
 
-A feature that raises the maximum works like one that raises your carry allowance — a flat trait, so
-it is **not** bonus-grouped (section 5).
+**A bigger deck is worse in a fight, and a smaller one is better.** Your stamina is fixed, so in a
+fight you see a fixed number of cards, and the bigger the deck the smaller the share of it you see:
+the Shield Up you needed is likelier to be one you never drew. Measured with stamina 14
+([../sim/analysis-2026-11-12.md](../sim/analysis-2026-11-12.md) §4), on the two hardest
+of the four published encounters, as win-rate points against the starter's sixteen:
 
-**A bigger deck is not automatically better**, which is what makes such a feature interesting rather
-than pure upside. More cards means more stamina before exhaustion, and your best cards come up less
-often. The cap is only worth raising once you *have* twenty cards worth playing, so it is naturally a
-later pick: at low level the extra slots would be filler, and filler is what dilutes a deck.
+| Deck | 5 spears | 4 mixed |
+|---|---|---|
+| 12 cards, pruned well for the fight | &minus;2.4 | **+20.0** |
+| 12 cards, pruned at random | +0.3 | +1.8 |
+| **16 cards (the starter)** | 65.0% | 26.6% |
+| 20 cards, the extra four the deck's best | &minus;7.7 | **&minus;12.4** |
+| 24 cards | &minus;12.3 | &minus;18.3 |
 
-Because Catch Breath no longer lets you choose what to set aside, **nothing removes a dead card from
-your deck during play**. Deliberate pruning — at level up, or through training in downtime — is the
-only way to get rid of one. That makes pruning a real decision rather than a free upgrade, because
-what matters is **fit, not size**. Simulation puts a 12-card deck pruned *well for the fight* level
-with a full 16-card deck (63% against 65% in a hard fight), and a 12-card deck pruned *badly* at 45%.
-A pruned deck draws its best cards more often and runs dry sooner, the same trade the skill deck
-already describes ([skill-rules.md](skill-rules.md) §8) — but the risk is cutting the wrong card, not
-cutting cards at all.
+So nothing needs to stop a deck growing: the growing is its own cost. **What a small deck costs is
+the level.** Every prune is a level you did not spend on a new card, spell or feature, and that is
+the whole price &mdash; deliberately, because a level is the one currency every character has to
+spend and none can spend twice.
 
-The starter deck is 16 for that reason: pruning well takes knowing what you will face, which a new
-character doesn't.
+> **[RULED 2026-12-11] What the maximum was, and why it went.** The deck held 12 to 20 cards and
+> feature slates could raise the ceiling. Nothing in the graph ever raised it, the engine never
+> enforced it, and it was the only thing holding a deck's shape: the graph hands out forty-eight
+> action cards and the Ways' own nodes four prunes, so a Strength or Shade character who took the
+> cards they were offered passed 20 by level 9. The size of a deck is now the player's choice, made
+> with Way of Oblivion.
 
-Growing and pruning are both **benefits on a Way graph node** ([leveling.md](leveling.md) §4): a
-card adds one, a prune removes one, a deck-cap benefit raises the ceiling, and a node may bundle a
-card *with* a prune so a deck keeps its shape instead of drifting upward every level. What waits on
-the Way graphs is which nodes offer what, not the rule.
+Nothing removes a dead card from your deck during play. **Pruning** is the only way to get rid of
+one, and it is a **node reward** ([leveling.md](leveling.md) §4): a card adds one card, a prune
+removes one. A prune also reaches the cards nobody chose &mdash; a Wound, a Taint, a Fear &mdash; and
+those do not count against the floor on the way out any more than on the way in.
+
+Most prunes are on **Way of Oblivion** ([leveling.md](leveling.md) §6a), a Way of nothing else: one
+line of ten that each prune a card, and one line of ten that each lift a permanent injury. A step
+down it is a level you did not spend getting stronger, and that is the price of a trim. Four nodes
+on the other Ways prune as well, each riding with something.
+
+**Fit matters more than size.** Pruned well for the fight it then meets, a 12-card deck is worth
+twenty points on the long one; pruned at random it is worth almost nothing. The gain comes when the
+deck cycles and hands back its best cards, which is why it lands on long fights and not short ones.
+You prune before you know what you will face, so the gamble is part of the price.
+
+**Some cards a prune cannot reach**, because something else owns their way out: a **bound** Taint,
+which only its obligation lifts, and a card dealt by an **injury you still carry**, which leaves
+when the injury does. Everything else in the deck &mdash; your own cards, a Wound, an ordinary
+Taint &mdash; is yours to cut.
+
+The starter deck is 16 because that is the breadth a new character starts with
+([design-direction.md](design-direction.md)), not because 16 is the best size. It is not: a character
+who levels by trimming it will fight better for it.
 
 ### Unconscious and death
 
@@ -3176,13 +3205,13 @@ still lifts **one**, so three maimings is three rituals.
 > been taking one out and not fitting another.
 >
 > The brake used to be *Adapted*, a levelling option that switched one injury's arithmetic off and
-> left the slate on the sheet. It is **retired**: a **prune** ([leveling.md](leveling.md) §4) now
-> removes a permanent injury outright, which is a reward this game already had, and the removal
+> left the slate on the sheet. It is **retired**: an **injury prune** ([leveling.md](leveling.md)
+> §4, on Way of Oblivion's line since 2026-12-11) now removes a permanent injury outright, which is a reward this game already had, and the removal
 > goes through the same door a ritual uses so the cards an injury dealt leave with it.
 >
 > **So there are two ways out of a Maiming and they cost different things.** A **Regrowth** is a
-> downtime challenge gated on a recipe you have to find, and it is the GM's to hand out. A **prune**
-> is a level, and it is yours. Neither reaches an Obligation.
+> downtime challenge gated on a recipe you have to find, and it is the GM's to hand out. An
+> **injury prune** is a level, and it is yours. Neither reaches an Obligation.
 
 > **Obligation lifts for nobody, and that asymmetry is load-bearing.** **Bound Taint** has had it
 > since it was written (section 8): *neither a cure nor Cleansing lifts it. The obligation names the
@@ -3249,8 +3278,10 @@ instead is the recipe, which is a thing you find.
 ##### Living with one
 
 - **Items** help with the consequence and not the injury: a hook hand, a glass eye, a crutch.
-- **A prune**  **[RULED 2026-11-12]** &mdash; leveling.md §4's prune removes **one card, or one
-  permanent injury**. It is the brake on an uncapped Maiming, and it is the second way out of one:
+- **An injury prune**  **[RULED 2026-11-12, SPLIT 2026-12-11]** &mdash; leveling.md §4's injury
+  prune removes **one permanent injury**, and Way of Oblivion's second line is ten of them
+  (leveling.md §6a). A prune used to take a card *or* an injury from one list; they are two rewards
+  now, so healing a Maiming never competes with shaping a deck. It is the brake on an uncapped Maiming, and it is the second way out of one:
   a Regrowth is the GM's to hand out because it is gated on a recipe, and a level is yours.
   - **It removes the injury rather than muting it**, and it takes the cards the injury dealt with
     it &mdash; five injuries put an intruder in a deck, so those are one thing and not two.
@@ -4359,10 +4390,10 @@ again would be a second trap in the same square.
   the action-deck grow/prune rules (section 8) and rest tokens. What is left is content, and it
   waits on the world.
 - **Affliction list for Taint sources** (section 8). Waits on world creation.
-- **Character creation** — *deliberately deferred until after the first playtest.* The sequence (pick
-  a Way, take a background, assemble a starter deck) is easy to write and easy to get wrong before
-  anyone has played, so it waits for evidence. Until then, play with the pregenerated starter
-  Warrior in [starter-cards.md](starter-cards.md).
+- **Character creation** — **[BUILT 2026-12-11]** Birth, an origin, an occupation, then a Way, with
+  starting gold from the origin and the occupation and the Way's starter deck (rules review B17;
+  [leveling.md](leveling.md) §6). It was deferred until after the first playtest and was built
+  before one, because a character could not otherwise be finished.
 - **[OPEN]** **The opening hand.** Round 1 step 1 is the same refill as every other round, so a
   character's first hand is five cards off a shuffled sixteen with no mulligan, no redraw and
   nothing that looks at it. It is the one draw in a fight where nobody holds information and nobody
@@ -4387,4 +4418,4 @@ Settled since draft 0.1:
 | Stat checks and saving throws | There are no stats. The six **approaches** are the stat line, and a **passive score** turns a deck into a number when one is needed. See *Saving throws* in [skill-rules.md](skill-rules.md) §2. |
 | How to tune NPC damage against armor | Section 9, *NPC gear and the armor rule*. |
 | Final icon set and card layout | [icons.md](icons.md) lists all 50 icons with their sources; [../foundry/card-layout.md](../foundry/card-layout.md) specifies every face. |
-| Action deck size | 12–20 cards, raised by features (section 8). |
+| Action deck size | At least 12 cards, no maximum (section 8). |

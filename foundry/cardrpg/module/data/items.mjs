@@ -709,7 +709,6 @@ export class ItemSlateData extends SlateData {
         health: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         handSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         carry: new fields.NumberField({ required: true, integer: true, initial: 0 }),
-        deckMax: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 })
       }),
       consumed: new fields.BooleanField({ initial: false }),
@@ -1340,7 +1339,6 @@ export class FeatureSlateData extends SlateData {
         health: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         handSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         carry: new fields.NumberField({ required: true, integer: true, initial: 0 }),
-        deckMax: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         /*
          * **Flat armour, which had no home anywhere.** A worn item's `armor` is a number and this

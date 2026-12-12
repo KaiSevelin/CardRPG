@@ -402,7 +402,7 @@ and offered for commit on its own:
 
 **Every question was answered by the designer on 2026-12-11.** R1–R2, A2–A7, B5–B17, C1, C3, C5–C8.
 
-## E. The 85 reactions — DRAFT FOR REVIEW
+## E. The 85 reactions — BUILT (batch 3, 9d01784)
 
 Every action card with no printed reaction, and the one it would get. Strike out or change any row;
 nothing is built until this table is approved. Sidestep prints its distance (1 unless the card is

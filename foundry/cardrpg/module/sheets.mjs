@@ -10,7 +10,7 @@ import { CARDRPG } from "./config.mjs";
 import { contentEntry, contentEntryForDocument } from "./catalogue.mjs";
 import { LevelUpPane } from "./levelup.mjs";
 /* The node index, so the sheet can name what it is taking back rather than printing an id. */
-import { GRAPH } from "./graph.mjs";
+import { GRAPH, nothingToRemove } from "./graph.mjs";
 /* One answer to "is there art on this", shared with the tray rather than spelled twice -- and
  * one answer to "what does this card say", for the deck list the Deck tab grew. */
 import { artOf, isIntruder, intruderLine, deckOf, cardName, cardLine } from "./decks.mjs";
@@ -210,7 +210,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
 
     const deckSize = system.actionDeck.size ?? 0;
-    const deckMax = system.actionDeck.max ?? 0;
     const deckMin = system.actionDeck.min ?? 0;
 
     return Object.assign(context, {
@@ -366,14 +365,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         .filter(([key]) => !injuries.some(i => i.system.category === key))
         .map(([, cat]) => game.i18n.localize(cat.label)).join(", "),
 
-      // Deck validation: 12-20 cards, the maximum raised by features. Wounds and Taint don't count,
-      // so a wounded character is never locked out of adding a card.
+      // Deck validation: at least 12 cards and no maximum. Wounds and Taint don't count.
       deck: {
         size: deckSize,
         min: deckMin,
-        max: deckMax,
         underMin: deckSize > 0 && deckSize < deckMin,
-        overMax: deckSize > deckMax,
         counts: system.deckCounts ?? {},
         /*
          * The cards themselves, which this tab has never shown. Both decks, because a character
@@ -449,7 +445,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         .map(id => GRAPH.get(id)?.name).filter(Boolean)[0] ?? "",
       occupation: (system.nodes ?? []).filter(id => id.startsWith("background."))
         .map(id => GRAPH.get(id)?.name).filter(Boolean)[0] ?? "",
-      frontierCount: (system.frontier ?? []).length,
+      /* The derived frontier is the graph's alone; a Way of Oblivion step with nothing to remove
+       * is on it and not takeable, so the count asks the character the way the pane does. */
+      frontierCount: (system.frontier ?? []).filter(id => !nothingToRemove(id, this.actor)).length,
       fromNodes: {
         trainings: (system.learned?.trainings ?? []).filter(t => !(system.trainings ?? []).includes(t)),
         knowHow: (system.learned?.knowHow ?? []).filter(k => !(system.knowHow ?? []).includes(k))

@@ -421,10 +421,6 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         base: new fields.NumberField({ required: true, integer: true, min: 0, initial: d.carryLimit })
       }),
 
-      actionDeck: new fields.SchemaField({
-        base: new fields.NumberField({ required: true, integer: true, min: 1, initial: d.actionDeckMax })
-      }),
-
       handSize: new fields.SchemaField({
         base: new fields.NumberField({ required: true, integer: true, min: 1, initial: d.handSize })
       }),
@@ -642,11 +638,18 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.handSize.max = Math.min(d.handSizeMax, wanted);
     this.handSize.cap = d.handSizeMax;
     this.handSize.wasted = Math.max(0, wanted - this.handSize.max);
-    this.actionDeck.bonus = grants.deckMax;
-    this.actionDeck.max = this.actionDeck.base + grants.deckMax;
-    this.actionDeck.min = d.actionDeckMin;
-    // Wounds and Taint don't count toward the limit, so a wounded character is never locked out.
-    this.actionDeck.size = this.#countCards("action").total;
+    /*
+     * **A floor and no ceiling.**  **[2026-12-11]** The deck had a maximum of 20 that features
+     * could raise. Nothing in the graph ever raised it, the engine never enforced it, and the
+     * measured cost of a big deck -- your best cards come round less often -- is the brake it was
+     * standing in for. What stops a deck drifting upward now is Way of Oblivion (leveling 6a).
+     * The floor stays, because a deck of nothing is not a deck.
+     */
+    this.actionDeck = {
+      min: d.actionDeckMin,
+      // Wounds and Taint don't count toward the floor, so a wound never makes a deck illegal.
+      size: this.#countCards("action").total
+    };
 
     /*
      * --- armor, from every WORN slot, after anything that has eaten it

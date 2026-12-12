@@ -350,6 +350,23 @@ An order is sworn separately and carries a rule of its own, so a priest in an or
 
 <!-- /generated: creeds -->
 
+### Way of Oblivion
+
+**Oblivion forgets.** Beside the four stands a fifth road that gives you nothing new. Every step down
+it takes something away, and that is the whole of what it is for.
+
+Two lines leave it, ten steps each, and you can walk either as far as you like and stop whenever you
+want. **Forgetting** removes one card from your action deck per step: a card you no longer play, or
+a card nobody chose to give you, like a Wound. Two kinds of card can't be forgotten, because
+something else decides when they go: a **bound** Taint, and a card an injury you still carry put
+in your deck. **Mending** lifts one permanent injury per step, and
+any cards that injury put in your decks go with it. Neither reaches an Obligation.
+
+Taking the Way itself is a level and gives nothing. After that, each step is a level you did not
+spend getting stronger, which is the price of a trim. A step with nothing to remove can't be taken:
+not a card step while your deck is at its minimum of 12, and not an injury step while you carry no
+permanent injury. Oblivion has no titles, so it never changes what people call you.
+
 ---
 
 ## 4. What you have
@@ -359,7 +376,7 @@ Stamina on your sheet or with counters.
 
 | | What it is |
 |---|---|
-| **Action deck** | 12–20 cards. Your options in a fight, starting with your Way's starter deck. Stamina determines how many you can play. |
+| **Action deck** | At least 12 cards. Your options in a fight, starting with your Way's starter deck. Stamina determines how many you can play. |
 | **Skill deck** | Starts with 15 cards plus the two from your occupation. Spend them on checks. |
 | **Fate deck** | Starts with 20 cards. Your character's own luck. |
 | **Items** | Everything you own. Only **equipped** items can be used. |
@@ -404,7 +421,7 @@ deck you have left.
 | **Health** | 12 | Levelling, and some features | *Running out* |
 | **Stamina** | 14 cards | Levelling, and what you carry | *Running out* |
 | **Hand size** | 5 cards | Levelling and some features, to a cap of 7 | *A round* |
-| **Action deck** | 12–20 cards | What you are given, and pruning | *What you have* |
+| **Action deck** | At least 12 cards | Cards from levelling, and Way of Oblivion's prunes | *What you have* |
 | **Skill hand** | 4 cards | Refills once a scene, not once a round | *Checks, outside a fight* |
 | **Fate deck** | 20 cards | Abilities can add Wilds or change how a face reads | *The fate deck* |
 | **Block** | None | A Defend, and only for as long as the card says | *Armour, Block and getting past them* |
@@ -1619,8 +1636,8 @@ fits what hit you. Each belongs to a category, and the category names the ritual
 | **Obligation** | a pact, a debt, a bargain you made | nothing |
 
 You can carry two injuries of each category, except Maimings, which have no limit, and an
-Obligation, which is one. A lasting injury heals by itself after its days of rest. A level's prune
-also removes a permanent one.
+Obligation, which is one. A lasting injury heals by itself after its days of rest. A step down Way
+of Oblivion's Mending line also removes a permanent one.
 
 ### Falls and exposure
 
@@ -1735,11 +1752,11 @@ own points at, and you take one of them. Taking it spends the level and puts tha
 successors on your frontier.
 
 Each node shows its rewards. Some give a specific card, item, or feature. Others let you choose
-one card or spell from a list, or choose a card to prune.
+one card or spell from a list, or choose a card to prune or an injury to lift.
 
 | Reward | What it does |
 |---|---|
-| **Decks** | Add an action or skill card, improve a skill card, or prune a card from your deck. |
+| **Decks** | Add an action or skill card, improve a skill card, or prune a card from your deck. Your action deck has a minimum of 12 cards and no maximum. |
 | **Skills** | Learn a training or know-how, or raise a passive score through Mastery. |
 | **Equipment and features** | Gain a piece of gear or a feature. Some tool trainings issue the matching tool. |
 | **Numbers** | Increase a limit such as Health, Stamina, carrying capacity, or rest tokens. |
@@ -3569,7 +3586,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Rule | At the table |
 |---|---|
 | [Turn](#7-a-round) | Refill the action hand. Use one primary and a different card's secondary, in either order. |
-| Hand and deck | Start with **5** action cards in hand, never more than **7 cards**. The action deck holds **12–20** and cycles while Stamina lasts. |
+| Hand and deck | Start with **5** action cards in hand, never more than **7 cards**. The action deck holds at least **12** and cycles while Stamina lasts. |
 | [Stamina](#19-running-out) | Start with **14**. Each played card costs **1**, including reactions. At **1**, play one card and skip reactions. |
 | Catch Breath | Spend the whole turn to recover **2 Stamina**, up to your maximum. |
 | [Strike](#10-resolving-an-action) | Weapon + card + bonuses + Fate, then subtract armour and Block. |

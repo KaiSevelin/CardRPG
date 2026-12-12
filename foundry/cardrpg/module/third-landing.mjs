@@ -278,7 +278,7 @@ export async function buildThirdLandingTrial({ trial = "faith-strength", players
       const owner = players[i];
       const actor = await Actor.create({
         name: uniqueName(game.actors, `Third Landing · ${presets[i].name}`), type: "character",
-        system: { spellSlots: { base: loadout.spellSlots }, actionDeck: { base: loadout.cards.length } },
+        system: { spellSlots: { base: loadout.spellSlots } },
         items: loadout.items,
         ...(owner ? { ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE,
           [owner.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER } } : {})

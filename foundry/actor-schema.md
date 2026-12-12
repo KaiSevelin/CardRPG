@@ -23,9 +23,8 @@ means they go stale the moment a slate moves.
 | **Max health** | health base + *Tough* − 3 when Afflicted |
 | **Armor** | the equipped body slate |
 | **Hand size** | base 5 + *Quick* |
-| **Action deck maximum** | base 20 + feature bonuses |
-| **Action deck size** | counted from the deck, ignoring Wounds and Taint |
-| **Exhausted** | can't refill to 2 cards from the draw pile |
+| **Action deck size** | counted from the deck, ignoring Wounds and Taint; at least 12, no maximum |
+| **Exhausted** | stamina at 1: one card a turn and no reactions |
 | **Wounds, Taint (body/mind), Spent** | counted in the deck documents |
 | **Afflicted** | total Taint ≥ 3, across both decks |
 | **Passive score per approach** | best matching skill-card value across the whole deck + 2 + Mastery in that approach |

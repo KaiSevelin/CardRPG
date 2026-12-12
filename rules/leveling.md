@@ -65,7 +65,7 @@ adding depth is a content question, not a rules change.
 - **The pool is the default; about one minor node in three is bespoke.** Two of every three minor
   nodes grant something already written — a card from the **common pool** or the **Way pool**
   ([way-cards.md](way-cards.md) §3), or one of §4's generic rewards: a prune, a training, a know-how,
-  Health, a deck cap, a rest token. The third gives content written for that node and nowhere else —
+  Health, a rest token. The third gives content written for that node and nowhere else —
   a specific card, a feature, a formula.
 
   **The ratio is a content budget**, and it is the difference between a shippable graph and a stalled
@@ -431,7 +431,8 @@ one thing instead of another.
 | **Feature** | A feature slate, passive or active | Bounded by bonus groups (§5). **[BUILT 2026-11-01]** — and a granted feature carries text only, never a figure: see below |
 | **Obligation** | A feature you **cannot remove**, binding in text, in the action deck or in the fate deck | What you owe for what you were taught — see below |
 | **Item** | A slate you keep | For signature gear a Way grants, not ordinary loot |
-| **Prune** | Remove one card, or one permanent injury, permanently | The only way to drop a dead card (§8). **[BUILT 2026-11-01, WIDENED 2026-11-12]** — the one reward that asks the player a question, since only they know which card died. It reaches the cards nobody chose and the injuries you are done carrying: see below |
+| **Prune** | Remove one card from your action deck, permanently | The only way to drop a dead card (§8). **[BUILT 2026-11-01, WIDENED 2026-11-12, SPLIT 2026-12-11]** — the one reward that asks the player a question, since only they know which card died. It reaches the cards nobody chose and the injuries you are done carrying: see below |
+| **Injury prune** | Lift one permanent injury, for good | **[BUILT 2026-12-11]** The other half of what a prune used to be. Only Way of Oblivion's second line grants it (§6a), and it goes out through the ritual's door, so the cards the injury dealt leave with it. It does not reach an Obligation or a lasting injury |
 | **Stamina** | Raise how many cards you may play in a fight (core-rules §8) | **[RULED 2026-11-12]** Replaced the deck cap when stamina stopped meaning deck. A flat trait, so **not** bonus-grouped — and **one point is the whole of what a node may grant**, for the reason in §5b |
 | **Hand size** | Raise how many cards you hold, to the cap of **7 cards** | **[BUILT 2026-11-12]** The one reward on this list that **takes something back**: **one card more in hand, one card fewer you may play**. Unpriced it is the dearest reward in the game and had no row here at all. See below |
 | **Carry** | Raise your carrying limit, in kilograms | **[FOUND 2026-11-07]** A flat trait like the deck cap, granted by **six** nodes before it had a row here at all — and the second hole the reward audit found, pointing the other way: a reward the graph hands out that this table never offered. See below for what it is worth |
@@ -442,6 +443,12 @@ one thing instead of another.
 
 > **A prune takes one card, or one injury &mdash; and that is what retired *Adapted*.**
 > **[RULED 2026-11-12]**
+>
+> > **[SPLIT 2026-12-11] It is two rewards now.** A **prune** takes a card (or a card nobody chose)
+> > and an **injury prune** lifts an injury. One list made the rarest reward in the game a choice
+> > between shaping a deck and healing a Maiming; Way of Oblivion (§6a) gives each its own line, and
+> > the four prunes elsewhere on the graph are card prunes. What follows is the ruling as it stood,
+> > and every argument in it still holds of whichever half it is about.
 >
 > It offered action cards and nothing else, which left out the two things a player would most like
 > to drop.
@@ -762,7 +769,7 @@ The **axes** are not new mechanics; they are the levers the engine already has:
 | **Position** | Move, range, Blast against Aimed, cover |
 | **Reactions** | what you do on other people's turns, paid for in cards |
 | **Control** | conditions you put on other people |
-| **Deck shape** | 12–20, pruning, the deck cap |
+| **Deck shape** | a floor of 12 and no ceiling, pruning, Way of Oblivion |
 | **Preparation** | anything decided before it matters — spell slots, a set trap, a loaded gun, a weapon slung on the back |
 | **Support** | what you spend your turn on when the payoff lands on somebody else's |
 
@@ -1107,6 +1114,51 @@ that needs no extra rule to enforce.
 > The same geometry says an add-on's **fifth** Way is reachable by every existing character the moment
 > it is installed, because it points at the root like the other four. Way of Faith was added to core
 > this way and needed no change to §6 to do it.
+
+## 6a. Way of Oblivion  **[BUILT 2026-12-11]**
+
+**A Way of nothing but prunes.** It opens off the twelve occupations like the other four, so it is
+on every character's frontier from the first level to the last.
+
+```
+                          ┌─ Unlearned ── Out of the Habit ── … ── Only What Matters   (10, a card each)
+  occupation ── OBLIVION ─┤
+                          └─ Set It Down ── Scar Tissue ── … ── As If It Never Was     (10, an injury each)
+```
+
+- **The Way node grants nothing.** It is a level like any node; walking into a Way is a decision.
+- **Two lines of ten, each step after the last.** `oblivion.forget` prunes one action card (or a
+  card nobody chose); `oblivion.mend` lifts one permanent injury. Walk either as far as you like and
+  leave whenever you want: the next step stays on your frontier.
+- **No titles.** Oblivion takes things away, so it never says who you are, and your title is still
+  your deepest one elsewhere.
+- **A step with nothing to remove is refused.** A card step needs a deck above its floor of 12 or a
+  card nobody chose in it; an injury step needs a permanent injury that can be lifted. Until then
+  the node shows as *later*, not *available* &mdash; it opens again the moment there is something to
+  take away. This is the one place in the graph where a node's availability reads the character as
+  well as the nodes they own (`needs`, read by `nothingToRemove`).
+
+**Why a Way and not swaps.** The graph hands out forty-eight action cards, and before Oblivion it
+had four prunes. The 20-card ceiling held a deck's shape, and with the ceiling gone (core-rules §8)
+taking cards out needed a home. Bundling a prune into the card nodes would have made every growth
+also a trim whether the player wanted one or not. A Way keeps the decision whole: **a trim costs a
+level, the same level at any depth**, and a player who never wants one never meets it.
+
+**Why ten each.** The deepest deck the other Ways can reach at level 14 is about 26 cards, ten over
+the starter's sixteen. The injury line matches the card line rather than guessing how many Maimings
+a long career collects.
+
+**What a step cannot reach.** A bound Taint, which only its obligation lifts, and a card dealt by an
+injury still on the sheet, which leaves with the injury. Both were already the rule (§4) and are
+enforced since 2026-12-11.
+
+**Why it is worth a level.** A smaller deck is better in a fight (core-rules §8: twelve cards pruned
+well are worth twenty points on a long fight, twenty cards cost twelve), so a trim is real power and
+it is priced as power: the level it takes is a level of new abilities you did not get.
+
+**What it is not measured as.** The reward curve (§5b) and the capstone rule leave Oblivion out:
+its nodes are one prune at every depth on purpose, so it is a price list and not a branch, and
+nothing on it is walked *to*.
 
 ## 7. How many levels
 

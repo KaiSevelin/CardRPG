@@ -189,10 +189,6 @@
           <input type="number" name="system.spellSlots.base" value="{{system.spellSlots.base}}" min="0">
           <span class="cr-stat__derived" data-tooltip="Base plus nodes, then capped by any vow">&rarr; {{system.spellSlots.max}}</span>
         </label>
-        <label class="cr-stat">Deck size
-          <input type="number" name="system.actionDeck.base" value="{{system.actionDeck.base}}" min="1">
-          <span class="cr-stat__derived" data-tooltip="Base plus nodes">&rarr; {{system.actionDeck.max}}</span>
-        </label>
         <label class="cr-stat">Deck floor
           <input type="number" name="system.actionDeck.min" value="{{system.actionDeck.min}}" min="1"
                  data-tooltip="The smallest your action deck may get. A prune is refused below this, because a prune is the one reward that can make a character illegal. It is not your stamina: stamina is how many cards you may play, and it is above.">
@@ -329,7 +325,7 @@
       <section class="cr-block">
         <h3>Action deck</h3>
         <div class="cr-deck">
-          <span>{{deck.size}} cards (limit {{deck.min}}&ndash;{{deck.max}})</span>
+          <span>{{deck.size}} cards (at least {{deck.min}})</span>
           <span class="cr-deck__counts">
             draw {{deck.counts.draw}} &middot; hand {{deck.counts.hand}} &middot;
             discard {{deck.counts.discard}} &middot; spent {{deck.counts.spent}}
@@ -339,10 +335,8 @@
           </span>
         </div>
         {{#if deck.underMin}}<p class="cr-warn">Under the minimum of {{deck.min}} cards.</p>{{/if}}
-        {{#if deck.overMax}}<p class="cr-warn">Over the maximum of {{deck.max}} cards.</p>{{/if}}
         {{#if system.exhausted}}<p class="cr-warn">Exhausted: one card per turn, and no reactions.</p>{{/if}}
-        <p class="cr-note">Wounds and Taint don't count toward the limit, so being hurt never locks
-          you out of adding a card.</p>
+        <p class="cr-note">Wounds and Taint don't count toward the minimum.</p>
 
         {{!--
           The cards themselves. This tab counted them and showed none of them, so the one place

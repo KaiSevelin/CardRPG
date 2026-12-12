@@ -1571,6 +1571,81 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **Way of Oblivion: a card step, an injury step, and the gate on both.**  [BUILT 2026-12-11]
+   *
+   * The node test drives the same engine with fakes; this is the one place the real deck, the
+   * real injury slate and the real ritual exit meet it. A step with nothing to remove must read
+   * *later* and be refused without a dialog; with something to remove it asks once, offers only
+   * its own half, and the thing is gone.
+   */
+  await probe("Way of Oblivion trims a deck and lifts an injury", async () => {
+    return page.evaluate(async () => {
+      const { actionCardData, allStacks, available, deckOf, isIntruder } =
+        await import("/systems/cardrpg/module/decks.mjs");
+      const { WARRIOR_DECK } = await import("/systems/cardrpg/module/content.mjs");
+      const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+      const { ownedIds, stateOf, takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Oblivion");
+      const { DialogV2 } = foundry.applications.api;
+      const prompt = DialogV2.prompt;
+      const asked = [];
+      try {
+        await buildCharacterDecks(actor);
+        await actor.update({ "system.nodes": ["root", "oblivion"] });
+        const injuries = actor.items.filter(i => i.type === "injury").map(i => i.id);
+        if (injuries.length) await actor.deleteEmbeddedDocuments("Item", injuries);
+        for (const card of allStacks(actor).flatMap(available).filter(isIntruder)) await card.delete();
+        const deck = deckOf(actor, "action");
+        const strike = WARRIOR_DECK.find(card => card.name === "Strike");
+        const actionCards = () => allStacks(actor).flatMap(available).filter(c => c.type === "action");
+        const min = actor.system.actionDeck.min;
+        const short = min + 2 - actionCards().length;
+        if (short > 0) {
+          await deck.createEmbeddedDocuments("Card", Array.from({ length: short }, () => actionCardData(strike)));
+        }
+        DialogV2.prompt = async request => { asked.push(request.content ?? ""); return "0"; };
+        const state = id => stateOf(id, ownedIds(actor), undefined, null, actor);
+
+        const before = actionCards().length;
+        const cardOpen = state("oblivion.forget.1");
+        const trimmed = await takeNode(actor, "oblivion.forget.1");
+        const after = actionCards().length;
+        const cardAsk = asked.at(-1) ?? "";
+
+        const mendShut = state("oblivion.mend.1");
+        const mendRefused = await takeNode(actor, "oblivion.mend.1");
+        const asksBeforeInjury = asked.length;
+        await LIVE.applyInjury(actor, "Bad Leg", { cause: "the harness" });
+        const mendOpen = state("oblivion.mend.1");
+        const lifted = await takeNode(actor, "oblivion.mend.1");
+        const injuryAsk = asked.at(-1) ?? "";
+        const legLeft = actor.items.filter(i => i.type === "injury" && i.name === "Bad Leg").length;
+
+        for (const card of actionCards().slice(min)) await card.delete();
+        const flooredState = state("oblivion.forget.2");
+        const asksAtFloor = asked.length;
+        const flooredTake = await takeNode(actor, "oblivion.forget.2");
+        return [
+          ["a card step is open on a deck above its floor", cardOpen, "available"],
+          ["and taking it removes one card", `${trimmed}/${before - after}`, "true/1"],
+          ["its dialog offers no injury", /injur/i.test(cardAsk) || /Bad Leg/.test(cardAsk), false],
+          ["an injury step with no injury waits", mendShut, "later"],
+          ["and is refused without a dialog", `${mendRefused}/${asksBeforeInjury}`, "false/1"],
+          ["it opens when an injury is taken", mendOpen, "available"],
+          ["and lifts it", `${lifted}/${legLeft}`, "true/0"],
+          ["its dialog offers the injury and no card", /Bad Leg/.test(injuryAsk) && !/Strike/.test(injuryAsk), true],
+          ["a deck at its floor closes the next card step", flooredState, "later"],
+          ["and taking it anyway asks nothing", `${flooredTake}/${asked.length - asksAtFloor}`, "false/0"]
+        ];
+      } finally {
+        DialogV2.prompt = prompt;
+        for (const stack of allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   /** **Hand size is capped at seven**, and the sheet is told what the cap ate. */
   await probe("the hand size cap", async () => {
     return page.evaluate(async () => {
@@ -2649,8 +2724,8 @@ async function probes(page) {
           const payoffCard = deckOf(payoff, "action").cards.getName(
             fire ? "Shield Bash" : trial === "mind-shade" ? "Take the Shot" : "Follow the Verdict");
           checks.push(
-            [trial + " gives the setup character their deck and cap", `${total(setup)}/${setup.system.actionDeck.max}`,
-              trial === "mind-shade" ? "16/16" : "12/12"],
+            [trial + " gives the setup character their deck", total(setup),
+              trial === "mind-shade" ? 16 : 12],
             [trial + " gives the payoff character sixteen cards", total(payoff), 16],
             [trial + " sets the caster hand", names(setup, "actionHand"), fixedHand ? casterHand : ""],
             [trial + " sets the payoff hand", names(payoff, "actionHand"), payoffHand],
