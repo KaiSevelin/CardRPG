@@ -1600,6 +1600,15 @@ withholds only the deck's own cards.
 > the GM made and then handed over left the player owning none of them. Ownership changes are now
 > copied onto every stack (cardrpg.mjs). Not yet exercised from a player's own client, which the
 > live harness does not have; GM-side resolution is still what the tray assumes elsewhere.
+>
+> **[MEASURED 2026-12-12] What that assumption costs: a player cannot hurt a creature.** A Strike
+> resolved from a player's own tab against a goblin the GM owns threw *lacks permission to update
+> ActorDelta* at the first write and the goblin kept its Health. Every write the resolver makes to a
+> target goes straight to the target's documents, so the same holds for conditions on a creature, a
+> Wound in a creature's deck, ground laid as a scene region and an enemy token moved. Only
+> advancement and three scene features (the bell, ally support, the opening item) go through the GM
+> today. Until resolution does, a table needs the GM's client to resolve every action that touches
+> something a player does not own.
 
 ### 8a.3 The one click that asks twice
 
