@@ -2396,6 +2396,18 @@ async function probes(page) {
         const deck = deckOf(actor, "action");
         const hand = deckOf(actor, "actionHand");
         const choice = CARDS_BY_SOURCE.get("Shade").find(card => card.name === "At Full Draw");
+        /*
+         * **The copied hero may already hold one.**  **[FIXED 2026-12-12]** The hero is the
+         * world's first character, and earlier probes can grant it nodes, so its deck could carry
+         * an At Full Draw of its own. The dialog then offered *At Full Draw (2)*, the prompt's "0"
+         * took whichever copy came first, and one run in several pruned the hero's copy and left
+         * the dealt one in the hand and, drawn, in the deck. So the probe starts from none, and
+         * answers by name rather than by position.
+         */
+        for (const stack of allStacks(actor)) {
+          const stale = stack.cards.filter(card => card.name === choice.name).map(card => card.id);
+          if (stale.length) await stack.deleteEmbeddedDocuments("Card", stale);
+        }
         const strike = WARRIOR_DECK.find(card => card.name === "Strike");
         const fillers = Array.from({ length: actor.system.actionDeck.min - 1 },
           () => actionCardData(strike));
@@ -2403,9 +2415,14 @@ async function probes(page) {
           [actionCardData(choice), ...fillers]);
         await move(deck, hand, [dealt.id]);
         let asks = 0;
-        DialogV2.prompt = async () => {
+        let offered = "";
+        DialogV2.prompt = async config => {
           asks++;
-          return "0";
+          const html = config.content ?? "";
+          const match = [...html.matchAll(/<option value="(\d+)">([^<]*)<\/option>/g)]
+            .find(m => m[2].startsWith(choice.name));
+          offered = match?.[2] ?? "(not offered)";
+          return match?.[1] ?? null;
         };
         const floored = await prune(actor);
         await deck.createEmbeddedDocuments("Card", [actionCardData(strike)]);
@@ -2414,6 +2431,7 @@ async function probes(page) {
         return [
           ["the extra home record does not let the floor go below its minimum", floored, false],
           ["the newly legal prune removes the dealt choice", pruned, true],
+          ["and the dialog offered it once, by name", offered, choice.name],
           ["the spent choice is recorded", prunedNames(actor).includes(choice.name), true],
           /* Named rather than true or false: it failed once in a full run and passed alone, and
            * the stack still holding the card is the first thing a diagnosis needs. [2026-12-12] */
