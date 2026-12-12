@@ -1656,6 +1656,117 @@ async function probes(page) {
     }
   });
 
+  /*
+   * **A player's actions reach what the GM owns.**  **[BUILT 2026-12-12]** The GM write relay
+   * (relay.mjs), driven from the player's own tab: a Strike on a goblin, a condition on it, ground
+   * laid as a scene region, and the goblin's token pushed a square. Before the relay the Strike threw
+   * *lacks permission to update ActorDelta* and the goblin kept its Health. Every one of these
+   * writes is to a document only the GM owns, and the tab's own errors are reported with them.
+   */
+  await probe("a player's actions reach what the GM owns", async () => {
+    const browser = page.context().browser();
+    const context = await browser.newContext({ viewport: page.viewportSize() });
+    let fixture = null;
+    try {
+      fixture = await page.evaluate(async () => {
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const player = await User.create({ name: "Probe Relay Player", role: CONST.USER_ROLES.PLAYER });
+        const actor = await Actor.create({ name: "Probe Relay Hero", type: "character",
+          system: { nodes: ["root"] } });
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10);
+        await actor.update({ [`ownership.${player.id}`]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        await actor.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Longsword"),
+          { equipped: true, equippedTo: "hands" })]);
+        const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: 10 * size, y: 6 * size, actorLink: true })).toObject(),
+          (await beast.getTokenDocument({ x: 11 * size, y: 6 * size })).toObject()
+        ]);
+        await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max,
+          "system.conditions": [] });
+        await LIVE.until(() => LIVE.allStacks(actor)
+          .every(stack => stack.ownership?.[player.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
+        return { userId: player.id, actorId: actor.id, mine: mine.id, theirs: theirs.id,
+          regions: scene.regions.size, size };
+      });
+      const playerPage = await context.newPage();
+      const complaints = [];
+      playerPage.on("pageerror", err => complaints.push(String(err.message ?? err).split("\n")[0]));
+      playerPage.on("console", msg => {
+        if (msg.type() === "error") complaints.push(msg.text().split("\n")[0].slice(0, 200));
+      });
+      await join(playerPage, fixture.userId);
+      const out = await playerPage.evaluate(async f => {
+        const { resolveAttack, resolveCondition } = await import("/systems/cardrpg/module/resolve.mjs");
+        const { layGround } = await import("/systems/cardrpg/module/ground.mjs");
+        const { displacing } = await import("/systems/cardrpg/module/board.mjs");
+        const until = async (test, tries = 100) => {
+          for (let i = 0; i < tries && !test(); i++) await new Promise(r => setTimeout(r, 50));
+          return test();
+        };
+        await until(() => canvas.ready && !!canvas.scene?.tokens.get(f.theirs));
+        const actor = game.actors.get(f.actorId);
+        const goblin = () => canvas.scene.tokens.get(f.theirs)?.actor;
+        const sword = actor.items.find(i => i.name === "Longsword");
+        const attempt = async work => { try { return await work(); } catch (err) { return `threw: ${err.message}`; } };
+
+        /* A Strike can miss, so it is swung until one lands, five times at most. */
+        const full = goblin().system.health.value;
+        let struck = "no hit in five";
+        for (let i = 0; i < 5; i++) {
+          const hit = await attempt(() => resolveAttack(actor, { item: sword, targets: [goblin()] }));
+          if (typeof hit === "string") { struck = hit; break; }
+          await until(() => goblin().system.health.value < full, 20);
+          if (goblin().system.health.value < full) { struck = "hurt"; break; }
+        }
+
+        const marked = await attempt(async () => {
+          await resolveCondition(actor, { step: { condition: "marked", duration: 2 }, target: goblin() });
+          await until(() => (goblin().system.conditions ?? []).some(c => c.key === "marked"), 40);
+          return (goblin().system.conditions ?? []).some(c => c.key === "marked") ? "marked" : "not marked";
+        });
+
+        const laid = await attempt(async () => {
+          const here = { x: 14 * f.size + f.size / 2, y: 6 * f.size + f.size / 2 };
+          await layGround(canvas.scene, { shape: "adjacent", effects: ["shadowed"], origin: here, radius: 0,
+            until: 1, by: actor.name });
+          return canvas.scene.regions.size - f.regions;
+        });
+
+        const pushed = await attempt(async () => {
+          const token = canvas.scene.tokens.get(f.theirs);
+          const to = [{ _id: token.id, x: token.x + f.size, y: token.y }];
+          await canvas.scene.updateEmbeddedDocuments("Token", to, displacing(to));
+          await until(() => canvas.scene.tokens.get(f.theirs).x === to[0].x);
+          return canvas.scene.tokens.get(f.theirs).x === to[0].x ? "moved" : "stayed";
+        });
+        return { struck, marked, laid, pushed };
+      }, fixture);
+      return [
+        ["a player's Strike hurts a goblin the GM owns", out.struck, "hurt"],
+        ["a condition the player lays lands on it", out.marked, "marked"],
+        ["ground the player lays becomes a region", out.laid, 1],
+        ["and the player can push the goblin's token", out.pushed, "moved"],
+        ["and the player's tab raises no errors doing any of it", complaints.join(" | ") || "none", "none"]
+      ];
+    } finally {
+      await context.close();
+      if (fixture) {
+        await page.evaluate(async f => {
+          const scene = canvas.scene;
+          const { clearGround } = await import("/systems/cardrpg/module/ground.mjs");
+          await clearGround(scene);
+          await scene.deleteEmbeddedDocuments("Token", [f.mine, f.theirs].filter(id => scene.tokens.has(id)));
+          const actor = game.actors.get(f.actorId);
+          if (actor) { await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id)); await actor.delete(); }
+          await game.users.get(f.userId)?.delete();
+        }, fixture);
+      }
+    }
+  });
+
   await probe("starting gold and a spell prepared twice", async () => {
     return page.evaluate(async () => {
       const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");

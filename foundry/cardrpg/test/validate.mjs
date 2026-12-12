@@ -6509,7 +6509,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "opening-item", "resolve",
-  "renames", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
+  "relay", "renames", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS

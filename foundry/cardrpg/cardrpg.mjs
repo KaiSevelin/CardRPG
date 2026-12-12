@@ -19,6 +19,7 @@ import { endTransformation, payToPrepare, resolveCleansing } from "./module/reso
 import { CardRPGCombat, registerCombatHooks } from "./module/combat.mjs";
 import { CardRPGTray, registerTrayHooks } from "./module/tray.mjs";
 import { registerAllySupportQuery } from "./module/ally-support.mjs";
+import { registerWriteRelay } from "./module/relay.mjs";
 import { registerOpeningItemQuery } from "./module/opening-item.mjs";
 import { registerLightHooks } from "./module/lights.mjs";
 import { drawForDying, recoverStabilized } from "./module/dying.mjs";
@@ -132,6 +133,8 @@ Hooks.once("init", () => {
   registerCheckHooks();
   registerSceneUseQuery();
   registerAllySupportQuery();
+  /* A player's writes to what only the GM owns go through the GM (relay.mjs). */
+  registerWriteRelay();
   registerOpeningItemQuery();
   registerAdvancementQueries();
   registerAdvancementLockHooks();

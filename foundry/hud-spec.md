@@ -1606,9 +1606,17 @@ withholds only the deck's own cards.
 > ActorDelta* at the first write and the goblin kept its Health. Every write the resolver makes to a
 > target goes straight to the target's documents, so the same holds for conditions on a creature, a
 > Wound in a creature's deck, ground laid as a scene region and an enemy token moved. Only
-> advancement and three scene features (the bell, ally support, the opening item) go through the GM
-> today. Until resolution does, a table needs the GM's client to resolve every action that touches
-> something a player does not own.
+> advancement and three scene features (the bell, ally support, the opening item) went through the
+> GM.
+>
+> **[BUILT 2026-12-12] The GM write relay closes it** (`module/relay.mjs`). Every document write
+> passes through Foundry's database backend, and the relay sits there: a write a player may not
+> make, to a kind of document a table plays with, is sent to the active GM's client and made there,
+> and the player reads the result out of its own copy of the world. Resolution, choices and dialogs
+> stay on the player's screen. A live probe strikes, marks and pushes a goblin from a player's tab
+> and lays ground; with the relay switched off three of the four fail on the permission refusal.
+> It needs a GM connected, which advancement already did. The three scene features keep their own
+> queries, because each also decides *who got there first*, which a plain write cannot.
 
 ### 8a.3 The one click that asks twice
 
