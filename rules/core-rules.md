@@ -4095,6 +4095,10 @@ was.
 If you make a **Ranged** Strike or an **Area** Cast while an enemy is **adjacent** to you, you have **disadvantage**.
 This is the one generic rule. Items or features can make exceptions (e.g. a feature "Point Blank: ignore the ranged-in-melee rule").
 
+A weapon you can both swing and throw — a Dagger, a Spear — is **not** ranged against the enemy
+beside you: that is a stab, and a stab is a melee Strike. It is a throw, and ranged, when the target
+is further away. **[2026-12-12]**
+
 ### Ground, from a vocabulary nothing read to five phases built  **[CLOSED 2026-11-28]**
 
 **This section was titled *[OPEN] Ground is written down at every layer and read at none*, while

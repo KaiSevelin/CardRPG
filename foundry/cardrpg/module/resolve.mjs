@@ -4502,6 +4502,33 @@ export function areaTargets(aim, size, { aimed = false, actor = null, point = nu
   return [...out];
 }
 
+/**
+ * **Is this attack a shot, or a blow?**  **[FIXED 2026-12-12]**
+ *
+ * A reach of more than one square made an attack ranged, decided from the item alone. That is
+ * right for a bow and wrong for a weapon with two modes: a Dagger is `range 3 thrown` and tagged
+ * `melee`, and stabbing the goblin beside you is not throwing at it. Read as a throw it took
+ * the ranged-in-melee disadvantage, could not be Parried, and lost the advantage against a
+ * Prone target (equipment.md, *a thrown weapon has two modes*).
+ *
+ * So a weapon tagged both `melee` and `thrown` is a **stab when its target is adjacent** and a
+ * throw when the target is further away. The target is the first one, which is how the
+ * resolver already settles ranged-in-melee and advantage: one draw, decided from where it was aimed.
+ * A step that names its own range (*a thrown knife card*) is a throw wherever the target stands, and
+ * with no board to measure the item decides as before.
+ */
+export function isRangedAttack(actor, { item = null, line = null, step = {}, target = null } = {}) {
+  const reach = !!(line?.range && line.range > 1) || !!(step?.range && step.range > 1);
+  if (!reach || (step?.range && step.range > 1)) return reach;
+  const tags = item?.system?.tags;
+  const tagged = tag => (typeof tags?.has === "function" ? tags.has(tag) : (tags ?? []).includes?.(tag));
+  if (!tagged("melee") || !tagged("thrown")) return reach;
+  const mine = actor?.getActiveTokens?.()[0];
+  const theirs = target?.getActiveTokens?.()[0] ?? target?.token?.object ?? null;
+  if (!mine || !theirs) return reach;
+  return !isAdjacent(mine, theirs);
+}
+
 export async function resolveAttack(actor, {
   verb = "strike", item, mod = 0, targets = [], step = {}, ammo = null, payload = null,
   using = null
@@ -4543,7 +4570,7 @@ export async function resolveAttack(actor, {
   const bonuses = collectBonuses(actor, verb, item, { using });
   const before = base + mod + (shot?.mod ?? 0) + bonuses.total;
 
-  const ranged = !!(line.range && line.range > 1) || !!(step.range && step.range > 1);
+  const ranged = isRangedAttack(actor, { item, line, step, target: targets[0] ?? null });
   const areaSize = Number(line.area || step.area || shot?.area || 0);
   const area = !!areaSize;
   /* Blast is the default and the cheap one (core-rules 11); Aimed spares your side. */

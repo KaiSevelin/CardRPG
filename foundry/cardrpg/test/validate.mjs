@@ -3815,8 +3815,11 @@ const stillConflated = slates
   .filter(i => (i.verbs?.strike?.range ?? 0) > 1 && i.tags?.includes("melee")).map(i => i.name);
 check("melee weapons still carrying a range", stillConflated.join(", "),
   "Dagger, Spear, Balanced Dagger");
-check("the conflation that is left is recorded as open",
-  /\[OPEN\]\*\* \*\*A thrown weapon has two modes/.test(equipDoc) ? "yes" : "no", "yes");
+/* And the two modes are told apart at resolution time, by the distance to the target. [2026-12-12] */
+check("a two-mode weapon is settled by where its target stands",
+  /\[FIXED 2026-12-12\]\*\* \*\*A thrown weapon has two modes/.test(equipDoc)
+    && /const ranged = isRangedAttack\(actor,/.test(fs.readFileSync(path.join(root, "module/resolve.mjs"), "utf8"))
+    ? "yes" : "no", "yes");
 /* And the catalogue table against the fields, the same test the `For` column and `ignores` get. */
 const tableReach = [...equipDoc.matchAll(/^\| \*\*([^*]+)\*\* \|.*\*\*reach (\d)\*\*/gm)]
   .map(m => ({ name: m[1], reach: Number(m[2]) }));

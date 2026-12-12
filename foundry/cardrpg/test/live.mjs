@@ -362,6 +362,23 @@ async function arm(page) {
       }
       return false;
     };
+    /*
+     * **Wait for these actors' card piles to stop moving.**  **[2026-12-12]** Ending a combat runs
+     * `onCombatEnd`, and a new round deals hands, from hooks nobody awaits. A teardown that deletes
+     * the stacks under either makes a server delete of a card already gone, and the throw hides
+     * every row the probe returned. Settled is three quiet polls in a row, six seconds at most.
+     */
+    globalThis.LIVE.settled = async actors => {
+      const piles = () => actors.filter(Boolean)
+        .flatMap(actor => globalThis.LIVE.allStacks(actor))
+        .map(stack => `${stack.id}:${stack.cards.size}`).join();
+      for (let last = "", quiet = 0, i = 0; quiet < 3 && i < 60; i++) {
+        await new Promise(r => setTimeout(r, 100));
+        const now = piles();
+        quiet = now === last ? quiet + 1 : 0;
+        last = now;
+      }
+    };
     globalThis.LIVE.clicked = async (el, test, opts) => {
       el?.click();
       return globalThis.LIVE.until(test, opts);
@@ -1858,17 +1875,7 @@ async function probes(page) {
       if (fixture) {
         await page.evaluate(async f => {
           await game.combats.get(f.combatId)?.delete();
-          /* **Let the end of the fight finish first.** `onCombatEnd` is a hook nobody awaits, and it
-           * moves the character's cards back; deleting the stacks under it made a server delete of
-           * a card already gone, and the throw hid every row above. Settled is three quiet polls. */
-          const actor0 = game.actors.get(f.actorId);
-          const count = () => LIVE.allStacks(actor0).map(stack => `${stack.id}:${stack.cards.size}`).join();
-          for (let last = "", quiet = 0, i = 0; quiet < 3 && i < 60; i++) {
-            await new Promise(r => setTimeout(r, 100));
-            const now = count();
-            quiet = now === last ? quiet + 1 : 0;
-            last = now;
-          }
+          await LIVE.settled([game.actors.get(f.actorId)]);
           const scene = canvas.scene;
           await scene.deleteEmbeddedDocuments("Token", [f.mine, f.theirs].filter(id => scene.tokens.has(id)));
           const actor = game.actors.get(f.actorId);
@@ -1983,14 +1990,7 @@ async function probes(page) {
       if (fixture) {
         await page.evaluate(async f => {
           await game.combats.get(f.combatId)?.delete();
-          const actor0 = game.actors.get(f.actorId);
-          const count = () => LIVE.allStacks(actor0).map(stack => `${stack.id}:${stack.cards.size}`).join();
-          for (let last = "", quiet = 0, i = 0; quiet < 3 && i < 60; i++) {
-            await new Promise(r => setTimeout(r, 100));
-            const now = count();
-            quiet = now === last ? quiet + 1 : 0;
-            last = now;
-          }
+          await LIVE.settled([game.actors.get(f.actorId)]);
           const scene = canvas.scene;
           await scene.deleteEmbeddedDocuments("Token", [f.mine, f.theirs].filter(id => scene.tokens.has(id)));
           const actor = game.actors.get(f.actorId);
@@ -1999,6 +1999,58 @@ async function probes(page) {
         }, fixture);
       }
     }
+  });
+
+  /*
+   * **A dagger stabs what is beside it and throws at what is not.**  **[FIXED 2026-12-12]**
+   * equipment.md's *a thrown weapon has two modes and the engine knows only one*: every Dagger
+   * attack was read as a throw, so a stab took the ranged-in-melee disadvantage and could not be
+   * Parried. Asked the way the resolver asks it, on real tokens.
+   */
+  await probe("a dagger stabs what is beside it and throws at what is not", async () => {
+    return page.evaluate(async () => {
+      const { isRangedAttack, advantageFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Knife Hand");
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      const made = [];
+      try {
+        await actor.update({ "system.conditions": [] });
+        /* By name: a batch create does not promise to hand them back in the order asked. */
+        const made2 = await actor.createEmbeddedDocuments("Item", [
+          contentDocument(contentEntry("item", "Dagger"), {}),
+          contentDocument(contentEntry("item", "Shortbow"), {})
+        ]);
+        const dagger = made2.find(item => item.name === "Dagger");
+        const bow = made2.find(item => item.name === "Shortbow");
+        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: 20 * size, y: 14 * size, actorLink: true })).toObject(),
+          (await beast.getTokenDocument({ x: 21 * size, y: 14 * size })).toObject()
+        ]);
+        made.push(mine.id, theirs.id);
+        await LIVE.until(() => !!mine.object && !!theirs.object);
+        const goblin = theirs.actor;
+        const ask = item => isRangedAttack(actor, { item, line: item.system.verbs.strike, target: goblin });
+        const stab = ask(dagger);
+        const shotBeside = ask(bow);
+        const { reasons } = advantageFor(actor, goblin, { ranged: stab });
+        await theirs.update({ x: 23 * size }, { animate: false });
+        await LIVE.until(() => theirs.object?.document.x === 23 * size);
+        const throwAway = ask(dagger);
+        return [
+          ["a dagger at the goblin beside you is a stab", stab, false],
+          ["and so draws no ranged-in-melee disadvantage", reasons.some(r => /ranged or area/.test(r)), false],
+          ["a bow at the same goblin is still a shot", shotBeside, true],
+          ["and the dagger at a goblin two squares off is a throw", throwAway, true]
+        ];
+      } finally {
+        await scene.deleteEmbeddedDocuments("Token", made.filter(id => scene.tokens.has(id)));
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
   });
 
   await probe("starting gold and a spell prepared twice", async () => {
@@ -2363,8 +2415,11 @@ async function probes(page) {
           ["the extra home record does not let the floor go below its minimum", floored, false],
           ["the newly legal prune removes the dealt choice", pruned, true],
           ["the spent choice is recorded", prunedNames(actor).includes(choice.name), true],
+          /* Named rather than true or false: it failed once in a full run and passed alone, and
+           * the stack still holding the card is the first thing a diagnosis needs. [2026-12-12] */
           ["the choice has no remaining card document",
-            allStacks(actor).some(stack => stack.cards.has(dealt.id)), false],
+            allStacks(actor).filter(stack => stack.cards.has(dealt.id))
+              .map(stack => `${stack.name} (drawn ${stack.cards.get(dealt.id)?.drawn})`).join(", ") || "none", "none"],
           ["repair offers no replacement for a pruned menu choice", repair.cards.length, 0],
           ["only the legal prune opened a prompt", asks, 1]
         ];
@@ -4531,6 +4586,10 @@ async function probes(page) {
         const prone = [!hand.cards.has(followup.id), fateDraws, before - attacker.system.stamina.value].join("/");
 
         await combat.nextRound();
+        /* **And the new round's deal too.** `nextRound` fires a hook nobody awaits, which refills
+         * the hand while the next play is moving cards out of it. [2026-12-12] */
+        await until(() => attacker.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`,
+          { tries: 200 });
         await target.update({ "system.conditions": [], "system.health.value": target.system.health.max });
         await resolveCondition(attacker, { step: { condition: "grappled", duration: 1 }, target });
         tray.staged = [{ cardId: migrated.id, half: "secondary" }];
@@ -4546,6 +4605,9 @@ async function probes(page) {
         victim?.object?.setTarget(false, { releaseOthers: false });
         await tray.close();
         await combat?.delete();
+        /* *Card ... does not exist* in three December full runs: the stacks went under the end of
+         * the fight. See `LIVE.settled`. [2026-12-12] */
+        await LIVE.settled([attacker, target]);
         await victim?.delete();
         await source?.delete();
         const stacks = [...allStacks(attacker), ...allStacks(target)];
@@ -17279,6 +17341,10 @@ try {
     .filter(row => row && row[1] === "")
     .map(row => row[2]));
   page.on("console", msg => {
+    /* The engine's own warnings too: `move` says *were not in ... to move* when a card it was
+     * asked to move was not really there, which is the shape of a race. Printed only under a
+     * failing row, like the errors. */
+    if (msg.type() === "warning" && /^cardrpg \|/i.test(msg.text())) pageErrors.push(`warn: ${msg.text().slice(0, 300)}`);
     if (msg.type() === "error") {
       const where = frameOf(msg.text());
       pageErrors.push(`${msg.text().split("\n")[0].slice(0, 300)}${where ? `  <${where}>` : ""}`);

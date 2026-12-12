@@ -1603,14 +1603,14 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   ⚡ Block reaction competes with Parry for the same one reaction. Either a shield needs to do
   something armour does not, or the catalogue should stop implying it is a defensive upgrade.
 
-- **[OPEN]** **A thrown weapon has two modes and the engine knows only one.** A Dagger is `range 3
-  thrown` and tagged `melee`; stabbing with it and throwing it are different attacks, and
-  `resolveAttack` decides from the item alone. So a dagger **stab** is still treated as ranged —
+- **[FIXED 2026-12-12]** **A thrown weapon has two modes, and the engine knows both now.** A Dagger
+  is `range 3 thrown` and tagged `melee`; stabbing with it and throwing it are different attacks, and
+  `resolveAttack` used to decide from the item alone, so a dagger **stab** was treated as ranged —
   disadvantage while an enemy is adjacent, no Parry against it, no advantage against a Prone target
-  — and the same goes for the Spear and the Balanced Dagger. The reach split above took the reach
-  weapons out of this; what is left is genuinely two-moded. Fixing it means the attack choosing its
-  mode (the target is beyond reach, so this is a throw), which is a resolution-time decision the
-  engine has nowhere to put yet.
+  — and the same went for the Spear and the Balanced Dagger. A weapon tagged both `melee` and
+  `thrown` is now a **stab when its target is adjacent and a throw when it is not**, settled from
+  the first target as the rest of the attack is (`isRangedAttack`). A step that names its own range
+  is a throw wherever the target stands.
 
 - **Settled: reactions resolve by themselves, and the only decision left is a card turned sideways.**
   Nothing in the engine had ever played a reaction — the vocabulary existed, the ⚡ row rendered, and

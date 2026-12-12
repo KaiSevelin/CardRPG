@@ -874,7 +874,9 @@ adjacent to the same enemy does not count as a new arrival.
   and ranged Strikes and Casts against the target draw with disadvantage. Adjacent melee Strikes
   ignore cover. High ground removes cover from figures when you shoot down. Obstacles still count.
 - **Ranged in melee.** A ranged Strike or area Cast has disadvantage while an enemy is adjacent
-  to you. You can spend a Move first to step clear if the route is open.
+  to you. You can spend a Move first to step clear if the route is open. A weapon you can both
+  swing and throw, like a Dagger or a Spear, is a melee Strike against an adjacent target and a
+  throw against anything further away.
 - **Area.** Count the printed radius from the target square. **Blast** catches everyone in the
   area, including allies and the attacker. **Aimed** catches enemies only. Draw Fate once for the
   attack and use it for all those caught. Your own Blast ignores your own armour.
