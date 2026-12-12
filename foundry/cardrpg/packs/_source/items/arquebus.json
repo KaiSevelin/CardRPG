@@ -10,6 +10,7 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/arquebus.webp",
   "system": {
+    "reload": true,
     "ammo": "firearm",
     "slot": "hands",
     "fits": [

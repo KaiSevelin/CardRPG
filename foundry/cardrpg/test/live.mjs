@@ -2053,6 +2053,144 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **A crossbow fires, then needs a Ready.**  **[RULED 2026-12-12]** A real fight on the GM's
+   * tray: the crossbow is emptied before the fight and the fight loads it, a Strike unloads it, a
+   * second Strike with no Ready is refused before its card is paid, a Ready staged beside a Strike
+   * loads and fires, a goblin with an empty crossbow spends its Strike loading, and the end of the
+   * fight loads everything again.
+   */
+  await probe("a crossbow fires, then needs a Ready", async () => {
+    return page.evaluate(async () => {
+      const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const warns = [];
+      const warn = ui.notifications.warn;
+      ui.notifications.warn = (message, ...rest) => {
+        warns.push(String(message));
+        return warn.call(ui.notifications, message, ...rest);
+      };
+      const actor = await Actor.create({ name: "Probe Crossbowman", type: "character",
+        system: { nodes: ["root"] } });
+      const tokens = [];
+      let combat = null;
+      try {
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10, { tries: 100 });
+        const [bow] = await actor.createEmbeddedDocuments("Item", [contentDocument(
+          contentEntry("item", "Crossbow"), { equipped: true, equippedTo: "hands", loaded: false })]);
+        /* Weapon Swap is Ready / Strike: one copy loads, another shoots. */
+        const pick = name => LIVE.content.WARRIOR_DECK.find(card => card.name === name);
+        const strike = pick("Strike");
+        const swap = pick("Weapon Swap");
+        await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
+          Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
+        const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: 10 * size, y: 6 * size, actorLink: true })).toObject(),
+          (await beast.getTokenDocument({ x: 14 * size, y: 6 * size })).toObject()
+        ]);
+        tokens.push(mine.id, theirs.id);
+        const goblin = theirs.actor;
+        const heal = () => goblin.update({ "system.health.value": goblin.system.health.max, "system.conditions": [] });
+        await heal();
+        const [theirBow] = await goblin.createEmbeddedDocuments("Item", [contentDocument(
+          contentEntry("item", "Crossbow"), { equipped: true, equippedTo: "hands" })]);
+
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { tokenId: mine.id, actorId: actor.id, sceneId: scene.id, initiative: 20 },
+          { tokenId: theirs.id, actorId: beast.id, sceneId: scene.id, initiative: 1 }
+        ]);
+        await combat.startCombat();
+        await combat.activate();
+        await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
+        const loadedAtStart = await LIVE.until(() => bow.system.loaded === true, { tries: 100 });
+
+        const hand = LIVE.deckOf(actor, "actionHand");
+        theirs.object.setTarget(true, { user: game.user, releaseOthers: true });
+        const tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        const play = async (staged) => {
+          tray.staged = staged;
+          await tray.render();
+          await tray.options.actions.play.call(tray);
+        };
+        const said = () => game.messages.contents.map(m => m.content ?? "").join(" ");
+
+        /* Round 1: one Strike, then a second Strike with nothing to load it. */
+        const [first, second] = await hand.createEmbeddedDocuments("Card",
+          [LIVE.actionCardData(strike), LIVE.actionCardData(swap)]);
+        await play([{ cardId: first.id, half: "primary" }]);
+        await LIVE.until(() => !hand.cards.has(first.id));
+        const firstGone = !hand.cards.has(first.id);
+        const emptyAfterShot = await LIVE.until(() => bow.system.loaded === false);
+        await heal();
+        const before = warns.length;
+        await play([{ cardId: second.id, half: "secondary" }]);
+        const refusedKept = hand.cards.has(second.id);
+        const refusal = warns.slice(before).join(" ");
+        tray.staged = [];
+
+        /* Round 2: a Ready and a Strike, staged together. */
+        await combat.nextRound();
+        await LIVE.until(() => combat.round === 2 && combat.combatant?.tokenId === mine.id
+          && actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
+        const [load, shoot] = await hand.createEmbeddedDocuments("Card",
+          [LIVE.actionCardData(swap), LIVE.actionCardData(swap)]);
+        const reloadsBefore = (said().match(/reloads/g) ?? []).length;
+        await play([{ cardId: load.id, half: "primary" }, { cardId: shoot.id, half: "secondary" }]);
+        await LIVE.until(() => !hand.cards.has(load.id) && !hand.cards.has(shoot.id));
+        const bothGone = !hand.cards.has(load.id) && !hand.cards.has(shoot.id);
+        await LIVE.until(() => (said().match(/reloads/g) ?? []).length > reloadsBefore);
+        const reloaded = (said().match(/reloads/g) ?? []).length > reloadsBefore;
+        const emptyAgain = await LIVE.until(() => bow.system.loaded === false);
+        await heal();
+
+        /* A goblin never plays a Ready: its Strike loads an empty crossbow instead. Read fresh
+         * every time: an update to an unlinked token's item replaces the item object. */
+        const gob = () => theirs.actor;
+        const gbow = () => gob().items.get(theirBow.id);
+        await gbow().update({ "system.loaded": false });
+        await LIVE.until(() => gbow().system.loaded === false);
+        const loading = await resolveAttack(gob(), { verb: "strike", item: gbow(), targets: [actor] });
+        const goblinLoaded = await LIVE.until(() => gbow().system.loaded === true);
+        const insteadSaid = await LIVE.until(() => /instead of shooting/.test(said()));
+        const shot = await resolveAttack(gob(), { verb: "strike", item: gbow(), targets: [actor] });
+        const goblinEmpty = !await LIVE.until(() => gbow().system.loaded === false);
+
+        await combat.delete();
+        combat = null;
+        await LIVE.settled([actor]);
+        const loadedAfter = await LIVE.until(() => bow.system.loaded === true, { tries: 100 });
+        return [
+          ["an emptied crossbow starts the fight loaded", loadedAtStart, true],
+          ["a Strike from the tray spends its card", firstGone, true],
+          ["and unloads the crossbow", emptyAfterShot, true],
+          ["a second Strike with no Ready keeps its card", refusedKept, true],
+          ["and says the crossbow is not loaded", /Crossbow is not loaded/.test(refusal), true],
+          ["a Ready and a Strike staged together both play", bothGone, true],
+          ["and the Ready reloads before the shot", reloaded, true],
+          ["and the shot empties it again", emptyAgain, true],
+          ["a goblin's Strike with an empty crossbow is no attack", loading, null],
+          ["it loads the crossbow instead", goblinLoaded, true],
+          ["and the table hears it", insteadSaid, true],
+          ["its next Strike shoots", !!shot, true],
+          ["and empties it", goblinEmpty, false],
+          ["the end of the fight loads the crossbow", loadedAfter, true]
+        ];
+      } finally {
+        ui.notifications.warn = warn;
+        if (combat) await combat.delete();
+        await LIVE.settled([actor]);
+        await scene.deleteEmbeddedDocuments("Token", tokens.filter(id => scene.tokens.has(id)));
+        await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id));
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("starting gold and a spell prepared twice", async () => {
     return page.evaluate(async () => {
       const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");

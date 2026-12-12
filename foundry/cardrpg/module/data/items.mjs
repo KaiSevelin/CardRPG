@@ -25,6 +25,8 @@ const frostDippedBolt = ITEMS.find(item => item.name === "Frost-dipped Bolt");
 const markedArrowhead = ITEMS.find(item => item.name === "Marked Arrowhead");
 const accusersRing = ITEMS.find(item => item.name === "Accuser's Ring");
 const lantern = ITEMS.find(item => item.name === "Lantern");
+/* The copies of a reload weapon an existing world made before `reload` was a field. */
+const reloadBlurbs = new Set(ITEMS.filter(item => item.reload).map(item => item.blurb));
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -558,6 +560,7 @@ export class ItemSlateData extends SlateData {
   static migrateData(source) {
     const oldText = "Crossbow. Frozen 1 (1).";
     if (source.blurb === lantern.blurb && source.lightRadius == null) source.lightRadius = lantern.lightRadius;
+    if (source.reload == null && reloadBlurbs.has(source.blurb)) source.reload = true;
     if (source.blurb === markedArrowhead.blurb && source.active?.text === markedArrowhead.active.text
         && source.active.boundary === markedArrowhead.active.boundary && source.active.opening == null) {
       source.active.opening = markedArrowhead.active.opening;
@@ -671,6 +674,13 @@ export class ItemSlateData extends SlateData {
        * answer and `ammoFor` below is the piece's.
        */
       ammo: pick(CARDRPG.ammoKinds),
+      /*
+       * **A reload weapon, and whether it is loaded.**  **[RULED 2026-12-12]** *"Ready to reload"*
+       * was text on five weapons and nothing read it. `reload` is what the weapon IS and `loaded`
+       * is its state, which only means anything in a fight: equipment.mjs has the rule.
+       */
+      reload: new fields.BooleanField({ initial: false }),
+      loaded: new fields.BooleanField({ initial: true }),
 
       verbs: new fields.SchemaField({
         strike: verbLine(),

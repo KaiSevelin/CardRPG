@@ -1658,10 +1658,14 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   which caps you at two pieces nocked-and-ready; §9.11's quiver is sold on being *"an archer who
   never runs out of the right answer"*. Either the quiver grants reach to what it holds, or the
   sentence is describing a fight that cannot happen.
-- **[OPEN]** **Reload is still prose.** *"Needs a ⇄ Ready to reload after every shot"* sits on the
-  `text` of all five reload weapons and nothing in the engine enforces it — the same gap
-  `ignores N armor` and the *For* column each had, now the only one left on a firearm's card. It is
-  measured (analysis §14) and it is the thing that makes a crossbow a different weapon from a bow.
+- **[RULED 2026-12-12]** **Reload is enforced.** *"Ready to reload"* was prose on all five reload
+  weapons, the last gap on a firearm's card. Now `reload` is a field on the Crossbow, Heavy
+  Crossbow, Matchlock Pistol, Arquebus and Matchlock Musket, and in a fight: the weapon **starts
+  loaded**, a shot **unloads** it hit or miss (a reaction shot too), a **⇄ Ready** the turn does not
+  spend on equipment **loads** one held weapon, and an empty one **cannot shoot**. A creature,
+  which never plays a Ready, spends the Strike its intent drew on loading. The end of a fight loads
+  everything. That is the fire-every-other-turn rhythm analysis §14 priced. The Masterwork Crossbow
+  *buys back the Ready* and carries no `reload`.
 - **[OPEN]** **The engine's reaction policy and the simulator's are different policies.** The sim
   spends a card when it saves 2 or more, or the hit is lethal, or it is down to 3 — a reserve rule
   plus three tuned constants, which stood in for a player's judgment. The engine fires on the two

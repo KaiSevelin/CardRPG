@@ -51,6 +51,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/matchlock-musket.webp",
       "system": {
+        "reload": true,
         "ammo": "firearm",
         "slot": "hands",
         "hands": 2,

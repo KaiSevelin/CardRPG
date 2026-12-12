@@ -56,6 +56,7 @@
       "type": "item",
       "img": "systems/cardrpg/art/items/crossbow.webp",
       "system": {
+        "reload": true,
         "ammo": "crossbow",
         "slot": "hands",
         "fits": [

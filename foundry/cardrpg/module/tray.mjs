@@ -69,7 +69,8 @@ import { isSole } from "./monsters.mjs";
 import { layGround, groundChips, layStepGround
 } from "./ground.mjs";
 import { showReach, clearReach, squaresBetween } from "./board.mjs";
-import { equipmentOptions, previewEquipment, usableEquipment } from "./equipment.mjs";
+import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unloadedInHand,
+  usableEquipment } from "./equipment.mjs";
 import { commitEquipment } from "./triggers.mjs";
 import {
   readCall, clearCall, describeCall, cardAnswers, bestTool, helpOptions, checkScope, sameScope,
@@ -3797,7 +3798,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const strain = await this.#chooseStrain(plays, cards);
     if (!strain || !this.#canResolvePlays(plays, hand, combat, turn)) return;
     const ready = this.#readyPayment(plays, cards);
-    if (!ready || !await this.#payStrain(hand, strain)) return;
+    if (!ready || !this.#reloadsCovered(plays, cards, ready.spare)) return;
+    if (!await this.#payStrain(hand, strain)) return;
 
     const { paid, spent } = ready.plays.length
       ? await payActionCards(this.actor, ready.plays) : { paid: [], spent: [] };
@@ -3810,6 +3812,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications?.warn("Ready could not be completed. Check the equipment and cards in hand.");
       this.render();
       return;
+    }
+
+    if (ready.spare && game.combat?.started) {
+      await loadWeapons(this.actor, unloadedInHand(this.actor).slice(0, ready.spare), { say: " with a \u21c4 Ready" });
     }
 
     // Keep paid Ready cards available for Followups. Other cards must still be in hand.
@@ -3903,7 +3909,43 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn(`These equipment changes cost ${preview.ready} Ready. The staged cards provide ${tokens}.`);
       return false;
     }
-    return { plays: payment, tokens };
+    /* What the equipment does not spend loads a weapon (equipment.mjs, *Reload*). */
+    const total = plays.reduce((n, play) => n
+      + (cards.get(play.cardId)?.system[play.half] ?? []).filter(step => step.verb === "ready").length, 0);
+    return { plays: payment, tokens, spare: Math.max(0, total - preview.ready) };
+  }
+
+  /**
+   * **Whether every reload weapon this turn shoots will be loaded when it does.**
+   * **[RULED 2026-12-12]**
+   *
+   * Asked before a card is paid, because a refusal from `resolveAttack` comes after the card has
+   * gone. A spare ⇄ Ready loads a held weapon before anything resolves, so an empty crossbow and a
+   * Ready staged beside its Strike is a shot this turn, and one without is refused here with the
+   * reason. A reload weapon fires once a turn, which is the most a single load can give.
+   */
+  #reloadsCovered(plays, cards, spare) {
+    if (this.actor.type !== "character") return true;
+    const shots = new Map();
+    for (const { cardId, half } of plays) {
+      for (const step of cards.get(cardId)?.system[half] ?? []) {
+        if (step.verb !== "strike") continue;
+        const item = this.#itemFor("strike", half, step.requires, step.followup);
+        if (reloads(item)) shots.set(item, (shots.get(item) ?? 0) + 1);
+      }
+    }
+    const twice = [...shots].find(([, n]) => n > 1)?.[0];
+    if (twice && game.combat?.started) {
+      ui.notifications.warn(`${twice.name} fires once a turn: it needs a \u21c4 Ready between shots.`);
+      return false;
+    }
+    const empty = [...shots.keys()].filter(item => unloaded(this.actor, item));
+    if (empty.length > spare) {
+      ui.notifications.warn(`${empty[0].name} is not loaded. Stage a \u21c4 Ready to load it, `
+        + "or set it aside and strike with something else.");
+      return false;
+    }
+    return true;
   }
 
   async #commitReady(tokens) {

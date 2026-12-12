@@ -150,13 +150,13 @@ export const ITEMS = [
     verbs: { strike: verb(3, { range: 10 }) }
   },
   {
-    name: "Crossbow", ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
+    name: "Crossbow", reload: true, ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
     weight: 3, value: 60, kind: "Weapon",
     blurb: "Anyone can be taught one in a week, which is why lords dislike them.",
     verbs: { strike: verb(4, { ignores: 1, range: 8, text: "ignores 1 armor; Ready to reload" }) }
   },
   {
-    name: "Heavy Crossbow", ammo: "crossbow", slot: "hands", hands: 2, tags: ["heavy", "ranged"],
+    name: "Heavy Crossbow", reload: true, ammo: "crossbow", slot: "hands", hands: 2, tags: ["heavy", "ranged"],
     weight: 5, value: 120, kind: "Weapon",
     blurb: "Cranked with a windlass. It goes through a shield and the arm behind it.",
     verbs: { strike: verb(5, { ignores: 1, range: 10, text: "ignores 1 armor; Ready to reload" }) }
@@ -164,19 +164,19 @@ export const ITEMS = [
 
   /* ---- firearms: matchlocks, and the reason plate stopped being worth its weight ---- */
   {
-    name: "Matchlock Pistol", ammo: "firearm", slot: "hands", fits: ["belt"], hands: 1, tags: ["ranged", "medium"],
+    name: "Matchlock Pistol", reload: true, ammo: "firearm", slot: "hands", fits: ["belt"], hands: 1, tags: ["ranged", "medium"],
     weight: 1, value: 70, kind: "Weapon",
     blurb: "One hand, so it goes beside a sword. A brace of them is two shots before a reload.",
     verbs: { strike: verb(3, { ignores: 2, range: 4, text: "ignores 2 armor; Ready to reload" }) }
   },
   {
-    name: "Arquebus", ammo: "firearm", slot: "hands", fits: ["back"], hands: 2, tags: ["heavy", "ranged"],
+    name: "Arquebus", reload: true, ammo: "firearm", slot: "hands", fits: ["back"], hands: 2, tags: ["heavy", "ranged"],
     weight: 4, value: 90, kind: "Weapon",
     blurb: "Loud, slow, and it does not care what you are wearing.",
     verbs: { strike: verb(5, { ignores: 2, range: 8, text: "ignores 2 armor; Ready to reload" }) }
   },
   {
-    name: "Matchlock Musket", ammo: "firearm", slot: "hands", hands: 2, tags: ["heavy", "ranged"],
+    name: "Matchlock Musket", reload: true, ammo: "firearm", slot: "hands", hands: 2, tags: ["heavy", "ranged"],
     weight: 5, value: 150, kind: "Weapon",
     blurb: "A rest to fire it from and a minute to load it. Worth both.",
     verbs: { strike: verb(6, { ignores: 2, range: 12, text: "ignores 2 armor; Ready to reload" }) }

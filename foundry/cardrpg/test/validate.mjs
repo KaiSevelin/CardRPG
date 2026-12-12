@@ -15262,6 +15262,30 @@ check("caster primaries that Silenced does not block", freeUnderSilence(content.
 check("starter decks with fewer than 7 of them",
   [["Warrior", content.WARRIOR_DECK], ["Shade", content.SHADE_DECK], ["Caster", content.CASTER_DECK]]
     .filter(([, d]) => freeUnderSilence(d) < 7).map(([n]) => n).join(", ") || "none", "none");
+/*
+ * **Reload is a field, and the five weapons that say it carry it.**  **[RULED 2026-12-12]**
+ * *"Ready to reload"* was prose on five weapons' text and nothing read it. Now `reload` marks the
+ * weapon and equipment.mjs enforces it: a fight starts loaded, a shot unloads, a spare Ready loads,
+ * and a creature spends the Strike it drew on loading. The Masterwork Crossbow is the one that
+ * *buys back the Ready*, so it says "reload" and does not carry it.
+ */
+const reloadItems = content.ITEMS.filter(i => i.reload).map(i => i.name).sort().join(", ");
+check("weapons that need a Ready to reload", reloadItems,
+  "Arquebus, Crossbow, Heavy Crossbow, Matchlock Musket, Matchlock Pistol");
+check("and every weapon whose text says so carries it",
+  content.ITEMS.filter(i => /Ready to reload/.test(i.verbs?.strike?.text ?? "") && !i.reload)
+    .map(i => i.name).join(", ") || "none", "none");
+check("a shot unloads, from a card and from a reaction",
+  (resolveSource.match(/await spendShot\(/g) ?? []).length, 2);
+check("an empty weapon is refused, or loaded instead by a creature",
+  /verb === "strike" && unloaded\(actor, item\)[\s\S]{0,200}actor\.type !== "character"[\s\S]{0,120}loadWeapons/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("an empty weapon watches nothing", /if \(unloaded\(actor, item\)\) return false;/.test(resolveSource)
+  ? "yes" : "no", "yes");
+check("a fight starts and ends with every reload weapon loaded",
+  (fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8").match(/loadEverything\(/g) ?? []).length, 2);
+check("and only a fight counts", /if \(!actor \|\| !combat\?\.started\) return false;/.test(equipmentSource)
+  ? "yes" : "no", "yes");
 /* Every value of the two bigger enums is used, or it is an entry in a dropdown and nothing else. */
 for (const [name, table, read] of [
   ["ground shapes", CARDRPG.groundShapes, s => s.st.ground?.shape],
@@ -15942,7 +15966,7 @@ const declaresText = name => declaresField(name, "text");
  */
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
-  "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo verbs "
+  "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded verbs "
   + "armor corroded blunted grants consumed lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group bonus noUnequip noDiscard triggers aura text npcGear kind blurb "

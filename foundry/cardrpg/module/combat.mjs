@@ -27,6 +27,7 @@ import { applyHarm } from "./harm.mjs";
 import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
 import { rechargeTriggers } from "./charges.mjs";
+import { loadEverything } from "./equipment.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
 
@@ -760,6 +761,8 @@ export async function onCombatEnd(combat) {
     /* **And the charged trigger rows that said the same word**, which is the other half of one
      * boundary rather than a second rule: a wand with two darts a fight has two again now. */
     await rechargeTriggers(actor, ["combat"]);
+    /* Out of a fight there is time to load, so every reload weapon leaves it loaded. */
+    await loadEverything(actor);
 
     /* What this figure carries that answers the end of a fight, before the conditions are swept:
      * a trigger that wanted to read what the fight did to you has to run while it is still true. */
@@ -802,6 +805,10 @@ export function registerCombatHooks() {
   });
   Hooks.on("combatTurn", (combat, updateData) => onTurnStart(combat, updateData));
   Hooks.on("combatStart", async (combat, updateData) => {
+    /* Every reload weapon starts a fight loaded (equipment.mjs, *Reload*). **[RULED 2026-12-12]** */
+    if (game.users?.activeGM?.isSelf ?? game.user.isGM) {
+      for (const combatant of combat.combatants) await loadEverything(combatant.actor);
+    }
     await onRoundStart(combat, updateData);
     await onTurnStart(combat, updateData);
   });

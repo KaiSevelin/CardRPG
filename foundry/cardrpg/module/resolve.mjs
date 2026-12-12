@@ -15,7 +15,7 @@
  */
 
 import { CARDRPG } from "./config.mjs";
-import { usableEquipment } from "./equipment.mjs";
+import { loadWeapons, spendShot, unloaded, usableEquipment } from "./equipment.mjs";
 import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
 import { applyHarm, roomForInjury } from "./harm.mjs";
@@ -1364,6 +1364,8 @@ export function watches(actor, point, item) {
    */
   const reach = actor.system.rangeOnLine?.(item?.system?.verbs?.strike, item, "strike") ?? 0;
   if (reach < (CARDRPG.reactions.overwatch.needsRange ?? 2)) return false;
+  /* An empty crossbow watches nothing. **[RULED 2026-12-12]** */
+  if (unloaded(actor, item)) return false;
 
   const size = canvas.grid.size;
   const dx = (point.x - token.x) / size;
@@ -3347,6 +3349,7 @@ export async function sidestep(actor, enemy, option) {
 async function reactionStrike(actor, enemy, option) {
   const choice = await spendReaction(actor, option);
   if (!choice) return null;
+  await spendShot(actor, option.item);
   const armor = enemy.system.armor ?? 0;
   const block = enemy.system.blockNow ?? enemy.system.block ?? 0;
   const damage = Math.max(0, (option.hits ?? 0) - armor - block);
@@ -4560,6 +4563,19 @@ export async function resolveAttack(actor, {
     ui.notifications.warn(`${ammo.name} does not suit ${item.name}.`);
     return null;
   }
+  /*
+   * **An empty reload weapon does not shoot.**  **[RULED 2026-12-12]** The tray refuses a
+   * character's turn before a card is paid; this is the backstop for every other road here. A
+   * creature never plays a Ready, so the Strike its intent called for loads the weapon instead.
+   */
+  if (verb === "strike" && unloaded(actor, item)) {
+    if (actor.type !== "character") {
+      await loadWeapons(actor, [item], { say: " instead of shooting" });
+      return null;
+    }
+    ui.notifications.warn(`${item.name} is not loaded. A \u21c4 Ready loads it.`);
+    return null;
+  }
   const shot = ammo ? ammo.system.shot : null;
   const effect = ammo?.system.shotEffect ?? "";
 
@@ -4650,6 +4666,8 @@ export async function resolveAttack(actor, {
   });
   const fate = await drawFate(actor, step.noDamage ? 0 : before, mode,
     { why: item ? `${verb} with ${item.name}` : verb });
+  /* The shot is gone the moment it is drawn for, hit or miss. */
+  if (verb === "strike") await spendShot(actor, item);
   /* Spent by the action it was claimed for. The reason is already in `reasons`, so the record
    * survives the claim. */
   await clearEdge(actor);

@@ -1711,8 +1711,13 @@ weapon with a range is a ranged or thrown weapon and prints that instead.
 
 Ordinary ammunition comes from your quiver or supply. Track its weight. You can nock one piece
 of special ammunition with each Strike. It is spent on a hit or a miss. Match it to the weapon
-and keep it within reach, such as on your belt. Nocking it takes no extra action. Follow the
-weapon's listed reload instructions.
+and keep it within reach, such as on your belt. Nocking it takes no extra action.
+
+**Reload.** A weapon that says *Ready to reload* (crossbows and firearms) fires once, then needs a
+**⇄ Ready** before it fires again. It starts every fight loaded and is loaded again when the fight
+ends. A Ready you play that is not spent on equipment loads it, so a Ready and a Strike played in
+the same turn load and fire. An empty weapon cannot shoot. A creature never plays a Ready: when
+its intent calls for a Strike with an empty weapon, it loads instead.
 
 ### Weight and load
 

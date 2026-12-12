@@ -77,3 +77,63 @@ export function previewEquipment(actor, plans, options = {}) {
   }
   return { slots, ready };
 }
+
+/* -------------------------------------------- */
+/*  Reload                                      */
+/* -------------------------------------------- */
+
+/*
+ * **A reload weapon fires, then needs a ⇄ Ready before it fires again.**  **[RULED 2026-12-12]**
+ *
+ * *"Ready to reload"* sat on five weapons' text and nothing enforced it, while the simulator has
+ * priced every one of them as firing every other turn since 30 October (analysis §14). So:
+ *
+ * - every reload weapon **starts a fight loaded**, and is loaded again when the fight ends;
+ * - a shot **unloads** it, hit or miss, from a card or from a reaction;
+ * - a **⇄ Ready** the turn does not spend on equipment **loads** one held weapon;
+ * - an unloaded one **cannot shoot**. A creature, which never plays a Ready, spends the Strike its
+ *   intent called for on loading instead, which is the same every-other-turn rhythm.
+ *
+ * Only in a fight. Out of one there is all the time in the world, so nothing here applies.
+ */
+export const reloads = item => !!item?.system?.reload;
+
+export function inFight(actor) {
+  const combat = globalThis.game?.combat;
+  if (!actor || !combat?.started) return false;
+  return combat.combatants.some(combatant => combatant.actor?.uuid === actor.uuid);
+}
+
+export function unloaded(actor, item) {
+  return reloads(item) && item.system.loaded === false && inFight(actor);
+}
+
+/** The held reload weapons that are empty, which is what a spare Ready can load. */
+export function unloadedInHand(actor) {
+  return [...(actor?.items ?? [])].filter(item => reloads(item) && item.system.loaded === false
+    && item.type === "item" && committedSlot(item) === "hands");
+}
+
+export async function spendShot(actor, item) {
+  if (!reloads(item) || !inFight(actor) || item.system.loaded === false) return;
+  await item.update({ "system.loaded": false });
+}
+
+/** Load these weapons, and say so when `say` is given: the table should hear a reload happen. */
+export async function loadWeapons(actor, items, { say = "" } = {}) {
+  const empty = items.filter(item => reloads(item) && item.system.loaded === false);
+  for (const item of empty) await item.update({ "system.loaded": true });
+  if (empty.length && say) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> reloads `
+        + `<em>${empty.map(item => item.name).join(", ")}</em>${say}.</p></div>`
+    });
+  }
+  return empty;
+}
+
+/** Every reload weapon a figure carries, loaded: a fight starts and ends with them so. */
+export async function loadEverything(actor) {
+  return loadWeapons(actor, [...(actor?.items ?? [])]);
+}
