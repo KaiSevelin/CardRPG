@@ -951,7 +951,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Loose Joints** | +1 on Agility checks. You bend where other people brace. | `features/loose-joints.webp` |
 | ✓ | **No Worse Than That** | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. | `features/no-worse-than-that.webp` |
 | ✓ | **Packhorse** | +20 kg carry allowance. | `features/packhorse.webp` |
-| ✓ | **Quick** | Hand size +1. | `features/quick.webp` |
+| ✓ | **Quick** | Hand size +1, max Stamina -1. | `features/quick.webp` |
 | ✓ | **Quick Eye** | +1 on Wits checks. You notice the thing that is about to happen. | `features/quick-eye.webp` |
 | ✓ | **Quiet Worker** | +1 on Shadow checks. Slowly is quietly, and you have the patience for it. | `features/quiet-worker.webp` |
 | ✓ | **Seen Worse** | You take one less Fear card. Whatever this is, you have stood in front of worse. | `features/seen-worse.webp` |

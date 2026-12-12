@@ -135,7 +135,7 @@ export function pickSquare(prompt = "Click a square to aim at. Escape cancels.")
     let timer = null;
     const done = point => {
       stage.off("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, { capture: true });
       clearTimeout(timer);
       resolve(point);
     };
@@ -145,10 +145,20 @@ export function pickSquare(prompt = "Click a square to aim at. Escape cancels.")
       const corner = canvas.grid.getTopLeftPoint(at);
       done({ x: corner.x, y: corner.y });
     };
-    const onKey = event => { if (event.key === "Escape") done(null); };
+    /*
+     * **Escape is the picker's alone while it is asking.** Foundry answers Escape too, by closing
+     * the open window or releasing the tokens, so one key cancelled the aim and also shut the tray
+     * it came from. Caught first, in the capture phase, and stopped there.
+     */
+    const onKey = event => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      done(null);
+    };
     timer = setTimeout(() => done(null), 30000);
     stage.on("pointerdown", onDown);
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, { capture: true });
   });
 }
 

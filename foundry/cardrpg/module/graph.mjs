@@ -632,13 +632,20 @@ export function grantsOf(owned) {
      * has no strength-4 and no strength-5 miracle (way-cards 3.5). `null` is no cap, and two caps
      * take the lower, because an obedience is not negotiated down by taking another one.
      */
-    slotCap: null
+    slotCap: null,
+    /*
+     * **How far the slot budget may climb, raised by casting titles.**  **[RULED 2026-12-12]**
+     * Slots add up across Ways, and a character who walked every slot node reached fifteen: three
+     * books at once. So the budget has a ceiling of its own, `CARDRPG.spellSlotLimit` plus one for
+     * every title in a casting Way (Mind, Faith, and the Half-mage), each carrying `slotLimit: 1`.
+     */
+    slotLimit: 0
   };
   for (const id of owned) {
     const g = GRAPH.get(id)?.grants;
     if (!g) continue;
     for (const key of ["health", "stamina", "handSize", "carry", "spellSlots",
-      "restTokens"]) {
+      "restTokens", "slotLimit"]) {
       out[key] += g[key] ?? 0;
     }
     out.prunes += g.prune ?? 0;
@@ -658,19 +665,36 @@ export function grantsOf(owned) {
      * spell wants. The prose says so on the node for the player; this is the half a resolver
      * can read.
      */
-    if (g.freehandCast) out.freehandCast = true;
-    if (g.castsSilenced) out.castsSilenced = true;
-    if (g.immovable) out.immovable = true;
-    for (const key of [g.ignoresGround ?? []].flat()) {
-      if (!out.ignoresGround.includes(key)) out.ignoresGround.push(key);
-    }
+    setAside(out, g);
     if (g.caps?.spellSlots !== undefined) {
       out.slotCap = out.slotCap === null
         ? g.caps.spellSlots
         : Math.min(out.slotCap, g.caps.spellSlots);
     }
   }
+  /*
+   * **A Tactic's rule is the deepest title's, like the Tactic.**  **[RULED 2026-12-12]**
+   *
+   * way-cards 2.5: *one tactic per character, the deepest title you own; it is replaced, not
+   * accumulated.* Four Tactics set a rule aside that the engine has, and those four were granted on
+   * the title's node -- and a node is owned for good. So an Ironclad who went on to Berserker kept
+   * *Immovable* under a sheet that said *Forward Only*, and a Burglar who became a Trapmaker still
+   * walked through difficult ground. The keys are `tacticGrants` now, read off the one node
+   * `tacticOf` reads, so the rule goes when the Tactic does. A god's gift (Vax's club) is not a
+   * Tactic and stays a grant.
+   */
+  setAside(out, deepestTitled(owned)?.tacticGrants ?? {});
   return out;
+}
+
+/** The rules a grant sets aside, added to what is already set aside. */
+function setAside(out, g) {
+  if (g.freehandCast) out.freehandCast = true;
+  if (g.castsSilenced) out.castsSilenced = true;
+  if (g.immovable) out.immovable = true;
+  for (const key of [g.ignoresGround ?? []].flat()) {
+    if (!out.ignoresGround.includes(key)) out.ignoresGround.push(key);
+  }
 }
 
 /**

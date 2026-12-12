@@ -619,6 +619,14 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     if (fromNodes.slotCap !== null) {
       this.spellSlots.max = Math.min(this.spellSlots.max, fromNodes.slotCap);
     }
+    /*
+     * **And the limit, which levelling raises.**  **[RULED 2026-12-12]** way-cards 1.4: slots add
+     * up across Ways, so the budget stops at a limit of its own -- three, and one more for each
+     * casting title owned. A crossing buys more lists to prepare from; the budget grows only with
+     * the titles that are about casting.
+     */
+    this.spellSlots.limit = CARDRPG.spellSlotLimit + (fromNodes.slotLimit ?? 0);
+    this.spellSlots.max = Math.min(this.spellSlots.max, this.spellSlots.limit);
     this.spellSlots.used = slates
       .filter(i => i.type === "spell")
       .reduce((n, i) => n + (i.system.slotCost ?? 0), 0);

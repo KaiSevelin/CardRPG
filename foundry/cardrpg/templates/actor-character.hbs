@@ -187,7 +187,7 @@
         </label>
         <label class="cr-stat">Spell slots
           <input type="number" name="system.spellSlots.base" value="{{system.spellSlots.base}}" min="0">
-          <span class="cr-stat__derived" data-tooltip="Base plus nodes, then capped by any vow">&rarr; {{system.spellSlots.max}}</span>
+          <span class="cr-stat__derived" data-tooltip="Base plus nodes, up to your slot limit ({{system.spellSlots.limit}}: 3, and 1 per casting title), then capped by any vow">&rarr; {{system.spellSlots.max}}</span>
         </label>
         <label class="cr-stat">Deck floor
           <input type="number" name="system.actionDeck.min" value="{{system.actionDeck.min}}" min="1"

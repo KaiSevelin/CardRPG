@@ -9696,7 +9696,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/quick.webp`
 
 ```text
-SUBJECT. "Quick" — Hand size +1.
+SUBJECT. "Quick" — Hand size +1, max Stamina -1.
 
 Draw two things done in the time for one: a hand finishing one motion while the body has already committed to the next.
 

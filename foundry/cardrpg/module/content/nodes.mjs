@@ -579,7 +579,7 @@ export const NODES = [
       "background.guild", "background.healer", "background.sharp", "background.porter"
     ], title: "Scholar",
     axis: "Preparation", resource: "spell slots",
-    grants: { skill: ["The Long Study"], spellSlots: 2 },
+    grants: { slotLimit: 1, skill: ["The Long Study"], spellSlots: 2 },
     lore:
       "What was decided before it mattered. Mind spends **preparation** -- the spell slots "
       + "and the formulae set before the fight -- and it is the only Way whose first step "
@@ -594,7 +594,7 @@ export const NODES = [
       "background.guild", "background.healer", "background.sharp", "background.porter"
     ], title: "Sworn",
     axis: "Support", resource: "an obligation",
-    grants: { skill: ["The Words"], spellSlots: 2 },
+    grants: { slotLimit: 1, skill: ["The Words"], spellSlots: 2 },
     lore:
       "Standing for something that is not you. Faith spends an **obligation** -- somebody "
       + "is owed, and the Way is what they ask -- and it answers in **support**: what you do "
@@ -778,7 +778,9 @@ export const NODES = [
     /* *You ignore difficult ground* -- the half of this Tactic the engine can hold. The other
      * half, that no enemy blocks your movement in a square with an obstacle, is the table's: a
      * figure blocking a square is not a rule this game has. */
-    grants: { item: "The Kit", ignoresGround: ["difficult"] },
+    grants: { item: "The Kit" },
+    /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
+    tacticGrants: { ignoresGround: ["difficult"] },
     lore:
       "Doors, locks, windows, roofs and the half-hour before any of it that nobody sees. A "
       + "burglar's skill is logistics; the climbing is the easy part.\n\nYou spend **weight**, "
@@ -956,7 +958,9 @@ export const NODES = [
      * blade in one hand and a formula in the other, and the rule that shape exists to beat was
      * still applying to them.
      */
-    grants: { spellSlots: 2, feature: "One Trick", freehandCast: true },
+    grants: { slotLimit: 1, spellSlots: 2, feature: "One Trick" },
+    /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
+    tacticGrants: { freehandCast: true },
     lore:
       "One trick, learned properly, in a Way that has no magic. The Half-mage is what "
       + "happens when a Shade goes and asks.\n\n**Spell slots** on a sheet that was not built "
@@ -1179,7 +1183,9 @@ export const NODES = [
      * difficult ground costs you nothing* -- the second was built in ground phase 4 and the first
      * waited on forced movement existing at all, which it now does (resolve.mjs `forceMove`).
      */
-    grants: { feature: "Nothing Gets Through", ignoresGround: ["difficult"], immovable: true },
+    grants: { feature: "Nothing Gets Through" },
+    /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
+    tacticGrants: { ignoresGround: ["difficult"], immovable: true },
     lore:
       "Armour as an identity. The Ironclad is slower than everything else on the board and "
       + "does not care, because the plan was never to be anywhere else.\n\n**Weight** is the "
@@ -1502,7 +1508,7 @@ export const NODES = [
      * pressure on the party's whole march rather than a cost on a card. A negative `carry` on this
      * node would have said something cruder and wronger.
      */
-    grants: { card: "Shim and Wedge", knowHow: "what is holding a structure up" },
+    grants: { slotLimit: 1, card: "Shim and Wedge", knowHow: "what is holding a structure up" },
     lore:
       "The Furnace burned and its engineers walked out carrying what they knew. There is a guild "
       + "in every surviving district now, and they keep the trains, the cable cars and the sea "
@@ -1561,7 +1567,7 @@ export const NODES = [
     /* **Demonic**, because blood is the currency it is spoken in: the demons hold the Third Side
      * and let the necromancers use it *in exchange for human sacrifices* (Firma.md). The school
      * whose price is its own Health is the school that can afford the conversation. */
-    grants: { skill: ["What a Body Is"], spell: "Blood Price", language: "Demonic" },
+    grants: { slotLimit: 1, skill: ["What a Body Is"], spell: "Blood Price", language: "Demonic" },
     lore:
       "The oldest arrangement on the continent and the one the rings run on. A blood mage pays in "
       + "the only currency magic has ever reliably accepted.\n\nThe resource is **your own Health**, "
@@ -1572,7 +1578,7 @@ export const NODES = [
     id: "mind.elemental", name: "Elemental Magic", after: ["mind.vigil"], title: "Elemental Magic",
     axis: "Position", resource: "reagents",
     signature: "Wall of the Sphere", tactic: "The Sphere Holds",
-    grants: { skill: ["The Shape of It"], spell: "Wall of the Sphere" },
+    grants: { slotLimit: 1, skill: ["The Shape of It"], spell: "Wall of the Sphere" },
     lore:
       "The physical school. Fire, water, stone and air, worked by formula rather than by bargain, "
       + "and the most reliable magic in the game.\n\nYou spend **reagents** -- things that run out "
@@ -1583,7 +1589,7 @@ export const NODES = [
     id: "mind.spiritualism", name: "Spiritualism", after: ["mind.vigil"], title: "Spiritualism",
     axis: "Preparation", resource: "a pact",
     signature: "The Bargain", tactic: "Something Is Always Listening",
-    grants: { skill: ["Owed and Owing"], spell: "The Bargain" },
+    grants: { slotLimit: 1, skill: ["Owed and Owing"], spell: "The Bargain" },
     lore:
       "Asking something. Spiritualism is not a technique but a negotiation, and the thing on the "
       + "other end has its own reasons.\n\n**A pact** is the resource: you are spending an agreement, "
@@ -1611,7 +1617,7 @@ export const NODES = [
     /* **Reversed** is *reversed elvish used by undead* (Firma.md), so it is the one language in
      * the world that is a derivation rather than a tongue -- and the school that calls the unquiet
      * is the only one with anybody to practise it on. */
-    grants: { spell: "Call the Unquiet", language: "Reversed" },
+    grants: { slotLimit: 1, spell: "Call the Unquiet", language: "Reversed" },
     lore:
       "Saag et Haar's export. Raising the dead is cheaper than the alternative in sacrifices, which "
       + "is the nearest thing to an argument for it anybody makes.\n\nYou spend **a bound Taint** -- "
@@ -1629,7 +1635,7 @@ export const NODES = [
     id: "mind.asceticism", name: "Asceticism", after: ["mind.blood.silence"], title: "Asceticism",
     axis: "Deck shape", resource: "an empty hand",
     signature: "Nothing Left to Take", tactic: "The Still Point",
-    grants: { spell: "Nothing Left to Take" },
+    grants: { slotLimit: 1, spell: "Nothing Left to Take" },
     lore:
       "The school that gives things up. An ascetic's power is in what they are not "
       + "carrying, not holding and not preparing.\n\nThe resource is **an empty hand**, and "
@@ -1672,7 +1678,7 @@ export const NODES = [
      * is reachable two ways -- by paying it in blood, or by keeping a ledger with it -- and a
      * demonologist who never studied Blood Magic still has to be able to say the words. Imperial
      * and Valgar are already taught from two directions for less reason than this. */
-    grants: { spell: "The True Name", language: "Demonic", expertise: "presence",
+    grants: { slotLimit: 1, spell: "The True Name", language: "Demonic", expertise: "presence",
       knowHow: "which of the Third Side keep their word" },
     lore:
       "The Third Side had no school, which is the strangest gap in the Way: Glamour answers the "
@@ -1697,7 +1703,7 @@ export const NODES = [
     id: "mind.poison", name: "Poison", after: ["mind.blood.measures"], title: "Poison",
     axis: "Control", resource: "skill cards",
     signature: "Wither", tactic: "The Patient Hand",
-    grants: { spell: "Wither" },
+    grants: { slotLimit: 1, spell: "Wither" },
     lore:
       "Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a "
       + "poisoner arranged the fight three days ago.\n\nYou spend **skill cards** -- the "
@@ -1721,7 +1727,7 @@ export const NODES = [
     id: "mind.shadow", name: "Shadow Magic", after: ["mind.elem.dark"], title: "Shadow Magic",
     axis: "Position", resource: "a permanent Wild",
     signature: "Step Through", tactic: "At Home in the Dark",
-    grants: { spell: "Step Through" },
+    grants: { slotLimit: 1, spell: "Step Through" },
     lore:
       "Stepping through. Shadow magic is the school that moves you, and it is the only one "
       + "whose price is permanent.\n\n**A permanent Wild** in your fate deck -- forever, not "
@@ -1739,7 +1745,7 @@ export const NODES = [
     id: "mind.ward", name: "Ward Magic", after: ["mind.elem.circles"], title: "Ward Magic",
     axis: "Reactions", resource: "Spent",
     signature: "Unmake", tactic: "The Standing Guard",
-    grants: { spell: "Unmake" },
+    grants: { slotLimit: 1, spell: "Unmake" },
     lore:
       "Unmaking. A warder's craft is the opposite of every other school's: not doing a thing, but "
       + "ensuring a thing does not happen.\n\nYou spend **Spent** -- cards gone until a rest, because "
@@ -1767,7 +1773,7 @@ export const NODES = [
      */
     axis: "Support", resource: "a place you know",
     signature: "Hearth and Home", tactic: "The House Helps",
-    grants: { spell: "Hearth and Home" },
+    grants: { slotLimit: 1, spell: "Hearth and Home" },
     lore:
       "Small magic, done where you live. Bread, locks, hinges, the fire catching first time -- the "
       + "least respected school and the only one most of Firma has ever actually seen.\n\nThe "
@@ -1793,7 +1799,7 @@ export const NODES = [
     id: "mind.glamour", name: "Glamour", after: ["mind.spirit.debts"], title: "Glamour",
     axis: "Control", resource: "an elven debt",
     signature: "Not Here", tactic: "Never Quite There",
-    grants: { spell: "Not Here" },
+    grants: { slotLimit: 1, spell: "Not Here" },
     lore:
       "Elven work, done by somebody who is not one. Glamour is not illusion exactly -- it is the "
       + "question of whether you were ever quite there.\n\nYou spend **an elven debt**, which is the "
@@ -1835,7 +1841,9 @@ export const NODES = [
      * refuses a cast without, and `castsSilenced` is new, because no condition in this game had
      * ever had an exemption from it.
      */
-    grants: { feature: "Graven Strength", freehandCast: true, castsSilenced: true },
+    grants: { slotLimit: 1, feature: "Graven Strength" },
+    /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
+    tacticGrants: { freehandCast: true, castsSilenced: true },
     lore:
       "Magic worked into skin. Wolf Peak's priesthood is covered in it and will not discuss it, and "
       + "what a tattoo mage has is permanent, visible and already paid for.\n\nThe resource is **a "
@@ -1857,7 +1865,7 @@ export const NODES = [
     signature: "The Reading", tactic: "Already Seen",
     /* **Valgar** is a *lost* language from the Furnace District (Firma.md), and a lost language is
      * not learned from a speaker. It is read, which is what this school is for. */
-    grants: { spell: "The Reading", language: "Valgar" },
+    grants: { slotLimit: 1, spell: "The Reading", language: "Valgar" },
     lore:
       "Reading. A diviner's work is other people's turns -- what is about to happen, said just "
       + "early enough to matter.\n\nYou spend **somebody else's turn**, which is the Bard's resource "
@@ -1922,7 +1930,7 @@ export const NODES = [
       + "not be in it.",
     gift: "Solidarity: his miracles cast on a brother or sister in faith cost one less -- no "
       + "Strain, no Spent.",
-    grants: { spell: "The Clean Hand" },
+    grants: { slotLimit: 1, spell: "The Clean Hand" },
     lore:
       "The Church of the Eternal God: the Core's official faith, a cathedral grown into a town of "
       + "its own, and the hypocrisy that walks beside the mages' academy on the same plain.\n\nYou "
@@ -1964,7 +1972,7 @@ export const NODES = [
     signature: "Breath of the Spirit", tactic: "Where the Air Goes",
     obedience: "You must stay Unburdened, and wear no armour heavier than Leather.",
     gift: "The spirit drifts through all the air: his miracles ignore range and cover.",
-    grants: { spell: "Breath of the Spirit" },
+    grants: { slotLimit: 1, spell: "Breath of the Spirit" },
     lore:
       "The same god from the other side, and the half the Fiord calls blasphemy. The Spirit is "
       + "breath, movement and the air going where it was not.\n\n**Weight** is the price -- the "
@@ -1995,7 +2003,7 @@ export const NODES = [
      * the handbook both print to a player: nothing else in the game sets aside the free-hand
      * rule, and that is what makes a cleric-fighter possible. True, and not a player's business. */
     gift: "His miracles need no free hand: the spiked club is the holy symbol.",
-    grants: { spell: "The Club and the Line", freehandCast: true },
+    grants: { slotLimit: 1, spell: "The Club and the Line", freehandCast: true },
     lore:
       "A war god with followers in every town in the Amber, where nobody minds what you "
       + "believe because there is too much else to mind.\n\nYou spend **Health**, every "
@@ -2037,7 +2045,7 @@ export const NODES = [
     obedience: "Your spell slots are capped at 3, for ever.",
     gift: "His miracles return what they take: Health drained from a living target comes back "
       + "to you, which is the only renewable pool in the game.",
-    grants: { spell: "The Long Night", caps: { spellSlots: 3 } },
+    grants: { slotLimit: 1, spell: "The Long Night", caps: { spellSlots: 3 } },
     lore:
       "The first vampire, worshipped in Echterhof where the Strigoi princes rule and the mayor "
       + "chooses who is eaten.\n\n**Spell slots** are the resource, and they are what the long night "
@@ -2087,7 +2095,7 @@ export const NODES = [
     axis: "Support", resource: "the fate deck",
     signature: "The Tide Knows", tactic: "The Tide Comes In",
     obedience: "A permanent Miss AND a permanent Critical in your fate deck. Not one or the other.",
-    grants: { spell: "The Tide Knows" },
+    grants: { slotLimit: 1, spell: "The Tide Knows" },
     lore:
       "One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is "
       + "tide, catch and the sea's own arithmetic.\n\nYou spend **the fate deck** -- the only god who "
@@ -2118,7 +2126,7 @@ export const NODES = [
     axis: "Tempo", resource: "Strain",
     signature: "The Drum", tactic: "The Drum Does Not Stop",
     obedience: "Every miracle costs Strain 1 on top of its slots.",
-    grants: { spell: "The Drum" },
+    grants: { slotLimit: 1, spell: "The Drum" },
     lore:
       "The drum. Valtor is the Five's war god and the only one whose worship is audible from the "
       + "next valley.\n\nThe resource is **Strain**, spent in a rhythm rather than a burst, and the "
@@ -2135,7 +2143,7 @@ export const NODES = [
     axis: "Control", resource: "Spent",
     signature: "The Borrowed Face", tactic: "Nobody Remembers Your Face",
     obedience: "Each miracle may be cast once per fight. A trick works once.",
-    grants: { spell: "The Borrowed Face" },
+    grants: { slotLimit: 1, spell: "The Borrowed Face" },
     lore:
       "The borrowed face. Fagar is the Five's god of the ones who are not noticed, and the "
       + "priesthood is deliberately difficult to identify.\n\nYou spend **Spent** -- cards gone until "
@@ -2155,7 +2163,7 @@ export const NODES = [
     signature: "The Outcast's Due", tactic: "Alone and Unafraid",
     obedience: "You may not accept help: no ally may Heal you, Interpose for you, or Shake a "
       + "condition off you.",
-    grants: { spell: "The Outcast's Due" },
+    grants: { slotLimit: 1, spell: "The Outcast's Due" },
     lore:
       "The outcast's god. Vulpet is owed by the people nobody else is obliged to, and the "
       + "priesthood goes where the rest of the Five will not.\n\nThe resource is **an ally** -- which "
@@ -2181,7 +2189,7 @@ export const NODES = [
     signature: "Out of Barren Ground", tactic: "Roots",
     obedience: "Nothing he gives arrives on the turn you ask for it: every miracle resolves at "
       + "the start of your next turn at the earliest.",
-    grants: { spell: "Out of Barren Ground" },
+    grants: { slotLimit: 1, spell: "Out of Barren Ground" },
     lore:
       "Growing things, in the least promising ground available. Brendan is the Five's quiet one and "
       + "the only god on this Way whose miracles are mostly agricultural.\n\nYou spend **a turn spent "
@@ -2199,7 +2207,7 @@ export const NODES = [
     axis: "Reactions", resource: "range",
     signature: "The Silent Hour", tactic: "Close Enough to Touch",
     obedience: "Adjacent only. Every miracle of The Grey reaches one square and no further.",
-    grants: { spell: "The Silent Hour" },
+    grants: { slotLimit: 1, spell: "The Silent Hour" },
     lore:
       "Worshipped across the Iron District, where the emirs rule and the old assassin state holds "
       + "the central Rote. The Grey is the silent hour and the thing that happens in it.\n\nYou spend "
@@ -2219,7 +2227,7 @@ export const NODES = [
     signature: "The First Taste", tactic: "The Cup Passes",
     obedience: "The first miracle you cast each fight gives you 1 Taint. You are the first to "
       + "taste it, always.",
-    grants: { spell: "The First Taste" },
+    grants: { slotLimit: 1, spell: "The First Taste" },
     lore:
       "The Grey's sibling, and the one that drinks first. The Purple takes what is in the "
       + "cup so that somebody else does not have to.\n\nThe resource is **Taint** -- the "
@@ -2239,7 +2247,7 @@ export const NODES = [
     signature: "The Rumour", tactic: "Nobody Knows Where You Are",
     obedience: "A lie must be kept up: every miracle ends the moment you fail to spend a "
       + "secondary on it.",
-    grants: { spell: "The Rumour" },
+    grants: { slotLimit: 1, spell: "The Rumour" },
     lore:
       "Rumour as a sacrament. The Yellow is the third of the Grey's siblings and the one the other "
       + "two do not discuss.\n\nYou spend **halves** -- the second action of a turn, given to being "
@@ -2396,7 +2404,7 @@ export const NODES = [
     signature: "The Writ", tactic: "Nobody Lies Twice",
     obedience: "You hold one thing about every ally that the others do not know, and the order "
       + "may ask you for it.",
-    grants: { card: "The Writ" },
+    grants: { slotLimit: 1, card: "The Writ" },
     lore:
       "An order rather than a god: the Circle's writ, carried by somebody with the authority to ask "
       + "and the standing to be answered.\n\nYou spend **a secret** -- yours, held against theirs, "
@@ -2425,7 +2433,7 @@ export const NODES = [
     signature: "The Order's Shield", tactic: "Nobody Falls Beside You",
     obedience: "You may not give ground: while an ally stands further forward than you, you may "
       + "not move away from the enemy.",
-    grants: { card: "The Order's Shield" },
+    grants: { slotLimit: 1, card: "The Order's Shield" },
     lore:
       "The order that stands in front. The Shieldsworn are hired by districts that cannot field "
       + "soldiers and trusted by people who have no reason to trust anybody.\n\n**Ground** is the "
@@ -2439,7 +2447,7 @@ export const NODES = [
     signature: "The Long Silence", tactic: "The Empty Cell",
     obedience: "Three skill cards are set aside each morning and are not yours until the next. "
       + "The cloister keeps them.",
-    grants: { card: "The Long Silence" },
+    grants: { slotLimit: 1, card: "The Long Silence" },
     lore:
       "Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no "
       + "door, and the practice is old enough that nobody questions it.\n\nYou spend **skill cards** "
@@ -2453,7 +2461,7 @@ export const NODES = [
     signature: "The Scourge", tactic: "Past Caring",
     obedience: "One Wild stays in your fate deck for good. An ecstasy is not a thing you put "
       + "down.",
-    grants: { card: "The Scourge" },
+    grants: { slotLimit: 1, card: "The Scourge" },
     lore:
       "Past caring. The Flagellant is the order the others are embarrassed by and the one that "
       + "arrives when a town is already lost.\n\nThe resource is **a permanent Wild** -- Shadow "

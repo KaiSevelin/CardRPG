@@ -11,8 +11,9 @@
   "img": "systems/cardrpg/art/features/quick.webp",
   "system": {
     "grants": {
-      "handSize": 1
+      "handSize": 1,
+      "stamina": -1
     },
-    "text": "Hand size +1."
+    "text": "Hand size +1, max Stamina -1."
   }
 }

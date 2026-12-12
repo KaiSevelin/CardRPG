@@ -203,11 +203,25 @@ granted anywhere else reaches one school or one priest, which is how the hole be
 > leaves their Way can own 46 of them, so *one slot every three levels* hands a mage **nineteen**.
 > It does not raise a low ceiling, it deletes the scarcity that makes preparation a decision at all.
 >
-> **[OPEN] Nothing says where a crossing's slots stop.** Slots are additive and Ways stack, so a
-> character who walks everything open to them reaches **fifteen** — their own trunk's ladder plus
-> the half-mage, the Duellist's formula and a second Way's trunk. A crossing is meant to be worth
-> making, but fifteen is three whole books prepared at once, and no rule anywhere caps it. The
-> number is pinned in the validator so it cannot drift while the question is open.
+> **[RULED 2026-12-12] Where a crossing's slots stop: at your slot limit.** Slots are additive and
+> Ways stack, so a character who walks everything open to them reaches **fifteen** — their own
+> trunk's ladder plus the half-mage, the Duellist's formula and a second Way's trunk. Fifteen is
+> three whole books prepared at once. So the budget has a ceiling of its own, the **slot limit**:
+> **3, and +1 for every casting title you hold** (Scholar, Sworn, each school, each god, each order,
+> and the Half-mage). Your slots count up to the limit and no further.
+>
+> | | slots on the ladders | limit | budget |
+> |---|---|---|---|
+> | a mage at their school, a priest at their god | 5 | 5 | 5 |
+> | Ward Magic, behind Elemental | 6 | 6 | 6 |
+> | a mage who also swore to a god | 10 | 7 | **7** |
+> | and took the Half-mage too | 13 | 8 | **8** |
+>
+> **Nobody who stays in one Way loses a slot**: each casting list arrives with a limit equal to its
+> ladder. What the limit stops is a trunk walked for its slots: a second Way's trunk is three
+> levels of lists to prepare *from*, and slots only as far as the titles you earn there. Fifteen
+> is still reachable, by somebody holding a dozen casting titles, which is a level of commitment
+> the number deserves. The First's vow still caps below the limit.
 
 > **A miracle's list is shorter than a school's**, which the world says outright: priest magic is
 > *"a shorter list than a mage's"*. The compensation is that a miracle costs nothing to **learn** — a
@@ -966,6 +980,11 @@ combat. For a rule about where people stand that is the right default: the ones 
 cover and adjacency, which the engine already scores, so a table applying them is applying
 arithmetic the engine knows.
 
+> **[2026-12-12] Four now, and each goes with its tactic.** *Immovable* and *Through the Window*
+> joined the two below once forced movement and difficult ground existed. All four are
+> `tacticGrants` on the title's node, read off the **deepest** title only, so a deeper title that
+> replaces the tactic takes its rule away too.
+
 Two of the fifty-two are engine rules, and they are the two with a different shape: **they set a rule
 aside rather than describing a position.** *Nothing to Prepare* and *One Hand Free* grant
 `freehandCast`, which `resolve.mjs` has refused a cast without since Vax was built, and Tattoo
@@ -1097,8 +1116,14 @@ decision, which is the god of the rumour doing on the battlefield exactly what s
 - **Three lean on terrain the simulator does not model**: *The Ground You Chose*, *At Home in the Dark*
   and *Roots*. The rules for difficult ground, shadow and high ground are new (§11) and the map in
   [../sim/](../sim/) is still open ground.
-- **[OPEN]** Whether a character may **keep** an earlier tactic by spending a node on it. The rule
-  above replaces; a minor node that preserves the old one is the obvious variant and it is not written.
+- **[RULED 2026-12-12]** A character may **not** keep an earlier tactic, by a node or by a choice:
+  the deeper title replaces, as rule 1 says. Each tactic names the right place to stand, several
+  pull opposite ways (*The Still Point* against *The Charge*), and each is written strong on the
+  understanding that nobody holds two. **The engine now agrees.** The four tactics it enforces
+  (*Immovable*, *Through the Window*, *One Hand Free*, *Nothing to Prepare*) used to set their rule
+  aside from the title's node, which is owned for good, so an Ironclad who went on to Berserker
+  stayed immovable under a sheet that said *Forward Only*. Their rules are read off the deepest
+  title now and go when the tactic does. Vax's free hand is his god's gift, not a tactic, and stays.
 
 ---
 

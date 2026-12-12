@@ -2083,7 +2083,13 @@ async function probes(page) {
           await at(31, 13)       // two below the bottom edge
         ]);
         made.push(...docs.map(d => d.id));
-        const [big, right, far, corner, below] = docs;
+        /*
+         * Found by the square each one stands on, not by its place in the returned list. Twice in
+         * full runs the two single goblins measured exactly as if they had traded places, which
+         * a lookup by position cannot do.
+         */
+        const on = (x, y) => docs.find(d => d.x === x * size && d.y === y * size);
+        const [big, right, far, corner, below] = [on(30, 10), on(32, 11), on(33, 10), on(29, 9), on(31, 13)];
         return [
           ["the big token is two squares a side", `${big.width}x${big.height}`, "2x2"],
           ["a figure beside its far corner is adjacent", squaresBetween(big, right), 1],
@@ -2102,7 +2108,9 @@ async function probes(page) {
    * **An area can be aimed at a square.**  **[BUILT 2026-12-12]** A Blast 1 bomb thrown at the
    * square between nobody: the resolver widens from the square, the goblin standing on it is the
    * first one caught, and the thrower four squares off is not in it. Then the same throw from the
-   * tray with nothing targeted and the square set beforehand.
+   * tray with nothing targeted and the square set beforehand. Before it, the two ways a play
+   * with nobody targeted used to cost a card for nothing: a Strike with no area, and an area Strike
+   * whose square was cancelled with Escape. Both are now refused before anything is paid.
    */
   await probe("an area is aimed at a square", async () => {
     return page.evaluate(async () => {
@@ -2135,11 +2143,14 @@ async function probes(page) {
           Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
         const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
         /* The far goblin is made first, so nearest-first is not just the order they were made. */
-        const [mine, far, near] = await scene.createEmbeddedDocuments("Token", [
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await actor.getTokenDocument({ x: 10 * size, y: 18 * size, actorLink: true })).toObject(),
           (await beast.getTokenDocument({ x: 15 * size, y: 18 * size })).toObject(),
           (await beast.getTokenDocument({ x: 14 * size, y: 18 * size })).toObject()
         ]);
+        /* By the square each stands on, not the order the list came back in. */
+        const on = x => placed.find(d => d.x === x * size && d.y === 18 * size);
+        const [mine, far, near] = [on(10), on(15), on(14)];
         tokens.push(mine.id, far.id, near.id);
         const heal = async () => {
           for (const t of [far, near]) {
@@ -2178,6 +2189,23 @@ async function probes(page) {
         };
         const [thrownCard] = await hand.createEmbeddedDocuments("Card", [LIVE.actionCardData(strike)]);
 
+        /* With no area and nobody targeted the play is refused before the card is paid. */
+        await bomb.update({ "system.verbs.strike.area": 0 });
+        await LIVE.until(() => !Number(actor.items.get(bomb.id)?.system.verbs?.strike?.area));
+        await play([{ cardId: thrownCard.id, half: "primary" }]);
+        const plainKept = hand.cards.has(thrownCard.id);
+        const plainSaid = warns.join(" ");
+        await bomb.update({ "system.verbs.strike.area": 1 });
+        await LIVE.until(() => Number(actor.items.get(bomb.id)?.system.verbs?.strike?.area) === 1);
+
+        /* With an area it asks for a square, and Escape on the square costs nothing either. */
+        const asking = play([{ cardId: thrownCard.id, half: "primary" }]);
+        await new Promise(r => setTimeout(r, 300));
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        await asking;
+        const escapedKept = hand.cards.has(thrownCard.id);
+        const escapedClear = tray.aimAt == null;
+
         /* The bomb, with the square set beforehand. */
         const refusedBefore = warns.length;
         const said = game.messages.size;
@@ -2195,6 +2223,10 @@ async function probes(page) {
           ["and the goblin on the square is caught first", caught[0], near.id],
           ["and the one beside it second", caught[1], far.id],
           ["and the thrower four squares off is not in it", caught.includes(mine.id) || caught.includes(actor.id), false],
+          ["a Strike with no area and nobody targeted keeps its card", plainKept, true],
+          ["and asks for a token", /Target a token first/.test(plainSaid), true],
+          ["an area Strike backed out of at the square keeps its card", escapedKept, true],
+          ["and holds no square afterwards", escapedClear, true],
           ["the tray plays the bomb with nobody targeted", spent, true],
           ["and asks for no token", /Target a token first/.test(targetless), false],
           ["and the table hears the throw", spoke, true],
@@ -2240,13 +2272,26 @@ async function probes(page) {
         await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
           Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
         const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
-        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await actor.getTokenDocument({ x: 10 * size, y: 6 * size, actorLink: true })).toObject(),
           (await beast.getTokenDocument({ x: 14 * size, y: 6 * size })).toObject()
         ]);
+        /* By whose token it is, not the order the list came back in. */
+        const mine = placed.find(d => d.actorId === actor.id);
+        const theirs = placed.find(d => d.actorId !== actor.id);
         tokens.push(mine.id, theirs.id);
         const goblin = theirs.actor;
-        const heal = () => goblin.update({ "system.health.value": goblin.system.health.max, "system.conditions": [] });
+        /*
+         * **And back in the fight, which healing does on a hook nobody awaits.** A Strike 4 with a
+         * good fate drops a 5-Health goblin, a downed creature leaves the combat, and `standUp`
+         * puts it back only after the update has returned -- so the goblin's own shot came while
+         * it was out of the order, `inFight` was false, and its empty crossbow fired. It turned up
+         * once the probe before this one changed how the fate draws fell.
+         */
+        const heal = async () => {
+          await goblin.update({ "system.health.value": goblin.system.health.max, "system.conditions": [] });
+          if (combat) await LIVE.until(() => combat.combatants.some(c => c.tokenId === theirs.id), { tries: 100 });
+        };
         await heal();
         const [theirBow] = await goblin.createEmbeddedDocuments("Item", [contentDocument(
           contentEntry("item", "Crossbow"), { equipped: true, equippedTo: "hands" })]);
@@ -2258,6 +2303,8 @@ async function probes(page) {
         ]);
         await combat.startCombat();
         await combat.activate();
+        /* Reloading reads `game.combat`, so this fight has to be the one in front of the table. */
+        const ours = await LIVE.until(() => game.combat?.id === combat.id, { tries: 100 });
         await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
         const loadedAtStart = await LIVE.until(() => bow.system.loaded === true, { tries: 100 });
 
@@ -2278,7 +2325,9 @@ async function probes(page) {
         await play([{ cardId: first.id, half: "primary" }]);
         await LIVE.until(() => !hand.cards.has(first.id));
         const firstGone = !hand.cards.has(first.id);
-        const emptyAfterShot = await LIVE.until(() => bow.system.loaded === false);
+        const emptyAfterShot = await LIVE.until(() => bow.system.loaded === false)
+          || JSON.stringify({ ours, active: game.combat?.id ?? null, mine: combat.id,
+            fights: game.combats.contents.map(c => `${c.id}:${c.started}:${c.combatants.size}`) });
         await heal();
         const before = warns.length;
         await play([{ cardId: second.id, half: "secondary" }]);
@@ -2307,8 +2356,18 @@ async function probes(page) {
         const gbow = () => gob().items.get(theirBow.id);
         await gbow().update({ "system.loaded": false });
         await LIVE.until(() => gbow().system.loaded === false);
+        /* Named rather than true or false when it fails: it failed in full runs and passed alone, and
+         * what the goblin was carrying at that moment is what a diagnosis needs. [2026-12-12] */
+        const eqm = await import("/systems/cardrpg/module/equipment.mjs");
+        const goblinState = () => JSON.stringify({ hp: gob().system.health.value,
+          statuses: [...(gob().statuses ?? [])], conditions: (gob().system.conditions ?? []).map(c => c.key),
+          inFight: eqm.inFight(gob()), loaded: gbow()?.system.loaded, active: game.combat?.id === combat.id,
+          order: combat.combatants.map(c => c.name), warned: warns.slice(-2),
+          said: game.messages.contents.slice(-2).map(m => (m.content ?? "").replace(/<[^>]+>/g, " ").trim().slice(0, 80)) });
+        const goblinBefore = goblinState();
         const loading = await resolveAttack(gob(), { verb: "strike", item: gbow(), targets: [actor] });
-        const goblinLoaded = await LIVE.until(() => gbow().system.loaded === true);
+        const goblinLoaded = await LIVE.until(() => gbow().system.loaded === true)
+          || `${goblinBefore} then ${goblinState()}`;
         const insteadSaid = await LIVE.until(() => /instead of shooting/.test(said()));
         const shot = await resolveAttack(gob(), { verb: "strike", item: gbow(), targets: [actor] });
         const goblinEmpty = !await LIVE.until(() => gbow().system.loaded === false);
@@ -2684,6 +2743,14 @@ async function probes(page) {
       try {
         await buildCharacterDecks(actor);
         await actor.update({ "system.nodes": ["root", "shade.repertoire"] });
+        /*
+         * **And the copy's own deck build, which nobody awaits.**  **[FIXED 2026-12-12]** Creating
+         * an actor deals its decks from a hook, from the HERO's nodes it was copied with. When that
+         * landed after the clean-up below, a hero's At Full Draw arrived in the copy's deck too
+         * late to be removed, the prune took it, and the dealt card was left in the hand -- the
+         * failure this probe's last row was named to diagnose. So the piles settle first.
+         */
+        await LIVE.settled([actor]);
         const deck = deckOf(actor, "action");
         const hand = deckOf(actor, "actionHand");
         const choice = CARDS_BY_SOURCE.get("Shade").find(card => card.name === "At Full Draw");
@@ -2718,6 +2785,9 @@ async function probes(page) {
         const floored = await prune(actor);
         await deck.createEmbeddedDocuments("Card", [actionCardData(strike)]);
         const pruned = await prune(actor);
+        /* The removal is the advancement's to finish, and it can land after `prune` returns: wait
+         * for the card itself rather than reading the piles the moment the call comes back. */
+        await LIVE.until(() => !allStacks(actor).some(stack => stack.cards.has(dealt.id)), { tries: 100 });
         const repair = await repairCharacter(actor);
         return [
           ["the extra home record does not let the floor go below its minimum", floored, false],
@@ -14280,6 +14350,92 @@ async function probes(page) {
    * been naming high ground since before this vocabulary existed and it held five of the six
    * things they talk about.
    */
+  /*
+   * **A crosser's slots stop at the slot limit.**  **[RULED 2026-12-12]** way-cards 1.4: 3, plus one
+   * for every casting title. An Elemental mage who also swore to the Eternal God holds ten slots of
+   * ladder and four casting titles, so the sheet reads seven.
+   */
+  /*
+   * **A broken Obedience is announced, never blocked.**  **[RULED 2026-12-12]** leveling.md 3. A
+   * priest of the Eternal Spirit puts on Mail: it goes on, and the table hears once which vow it
+   * broke. A priest of Vulpet is healed by an ally: the heal lands, and the table hears that too.
+   * Healing yourself is not help.
+   */
+  await probe("a broken Obedience is announced and not blocked", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { resolveHeal } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const made = [];
+      const said = () => game.messages.contents.map(m => (m.content ?? "").replace(/<[^>]+>/g, ""));
+      try {
+        const spirit = await Actor.create({ name: "Probe Spirit Priest", type: "character",
+          system: { nodes: reach("faith.eternalspirit") } });
+        made.push(spirit);
+        const before = game.messages.size;
+        const [mail] = await spirit.createEmbeddedDocuments("Item", [contentDocument(
+          contentEntry("item", "Mail Shirt"), { equipped: true, equippedTo: "body" })]);
+        const announced = await LIVE.until(() => said().slice(before)
+          .some(line => /wears Mail Shirt, heavier than Leather: that breaks the Obedience of The Eternal Spirit/.test(line)));
+        const worn = !!spirit.items.get(mail.id)?.system.equipped;
+        const once = before + 0;
+        await spirit.update({ "system.health.value": Math.max(1, spirit.system.health.value - 1) });
+        await new Promise(r => setTimeout(r, 300));
+        const repeats = said().slice(once).filter(line => /wears Mail Shirt/.test(line)).length;
+
+        const vulpet = await Actor.create({ name: "Probe Vulpet Priest", type: "character",
+          system: { nodes: reach("faith.vulpet") } });
+        const ally = await Actor.create({ name: "Probe Helpful Ally", type: "character" });
+        made.push(vulpet, ally);
+        await vulpet.update({ "system.health.value": vulpet.system.health.max - 2 });
+        const mark = game.messages.size;
+        await resolveHeal(vulpet, { amount: 1, target: vulpet, flat: true });
+        const selfLine = said().slice(mark).some(line => /accepts a Heal/.test(line));
+        const hp = vulpet.system.health.value;
+        await resolveHeal(ally, { amount: 1, target: vulpet, flat: true });
+        const helped = await LIVE.until(() => said().slice(mark)
+          .some(line => /Probe Vulpet Priest accepts a Heal from Probe Helpful Ally: that breaks the Obedience of Vulpet/.test(line)));
+        const healed = vulpet.system.health.value > hp;
+        return [
+          ["the Mail goes on", worn, true],
+          ["and the table hears which vow it broke", announced, true],
+          ["once, not on every update after", repeats, 1],
+          ["healing yourself is not help", selfLine, false],
+          ["an ally's heal on Vulpet's priest lands", healed, true],
+          ["and the table hears it", helped, true]
+        ];
+      } finally {
+        for (const actor of made) {
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  await probe("a crosser's slots stop at the slot limit", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [...(graph.REACH.get(id) ?? []), id];
+      const actor = await Actor.create({ name: "Probe Slot Crosser", type: "character",
+        system: { nodes: [graph.ROOT, ...reach("mind.elemental")] } });
+      try {
+        const single = [actor.system.spellSlots.max, actor.system.spellSlots.limit];
+        await actor.update({ "system.nodes": [...new Set([graph.ROOT, ...reach("mind.elemental"),
+          ...reach("faith.eternalgod")])] });
+        const crossed = [actor.system.spellSlots.max, actor.system.spellSlots.limit];
+        return [
+          ["an Elemental mage holds five slots under a limit of five", single.join("/"), "5/5"],
+          ["and sworn to a god as well, seven under seven, not ten", crossed.join("/"), "7/7"]
+        ];
+      } finally {
+        await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id));
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("the ground a Burglar does not feel", async () => {
     return page.evaluate(async () => {
       const g = await import("/systems/cardrpg/module/ground.mjs");
@@ -14312,6 +14468,12 @@ async function probes(page) {
       await hero.update({ "system.nodes": ["root", "strength.ironclad"] });
       const ironclad = [...hero.system.ignoresGround].join(",");
 
+      /* **[RULED 2026-12-12]** And a deeper title takes the Tactic, and its rule, away: a Burglar
+       * who went on to Acrobat feels difficult ground again. */
+      await hero.update({ "system.nodes": ["root", "shade.burglar", "shade.acrobat"] });
+      const acrobat = [...hero.system.ignoresGround].join(",");
+      const acrobatTactic = hero.system.tactic?.name ?? "";
+
       await hero.update({ "system.nodes": was });
       await tok.delete();
       await g.clearGround(scene);
@@ -14324,7 +14486,9 @@ async function probes(page) {
         ["and what they do not feel is still named", unfelt, "difficult"],
         ["their HUD says both, and which is which", chips,
           "difficult ground(ignored), high ground"],
-        ["the Ironclad gets there by another road", ironclad, "difficult"]
+        ["the Ironclad gets there by another road", ironclad, "difficult"],
+        ["a Burglar who went on to Acrobat has the Acrobat's tactic", acrobatTactic, "Never Cornered"],
+        ["and feels difficult ground again", acrobat, ""]
       ];
     });
   });

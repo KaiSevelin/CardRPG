@@ -280,8 +280,14 @@ export const FEATURES = [
   },
   {
     name: "Quick",
-    text: "Hand size +1.",
-    grants: { handSize: 1 }
+    /*
+     * **The node's own price.**  **[RULED 2026-12-12]** leveling.md 4: hand size is the dearest
+     * reward in the game, and the Executioner run's node pays a point of stamina for it. A
+     * background feature handing it over for nothing undercut the node; the Crown of the Quiet Mind
+     * stays free, because a wonder is meant to beat a level.
+     */
+    text: "Hand size +1, max Stamina -1.",
+    grants: { handSize: 1, stamina: -1 }
   },
   {
     name: "Tough",

@@ -51,6 +51,7 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
 import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } from "./board.mjs";
+import { noteHelp } from "./obediences.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus, itemMeets } from "./data/fields.mjs";
 import { askForHelp, checkScope, skillToolBonus } from "./checks.mjs";
@@ -2328,6 +2329,7 @@ export async function resolveShake(actor, { amount = 1, target = actor, key, all
     ui.notifications.warn(`${target.name} has nothing of that kind to shake off.`);
     return null;
   }
+  await noteHelp(actor, target, "help shaking a condition");
 
   const label = game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
   const was = found.duration ?? 1;
@@ -3255,7 +3257,10 @@ export async function redirectHit(attacker, target, incoming) {
   for (const { who, option } of guards) {
     const choice = await spendReaction(who, option);
     if (!choice) continue;
-    if (!option.slate) return { actor: who, for: target, card: cardName(choice.card), reduce: choice.reduce };
+    if (!option.slate) {
+      await noteHelp(who, target, "an Interpose");
+      return { actor: who, for: target, card: cardName(choice.card), reduce: choice.reduce };
+    }
 
     const step = option.slate.system.effect;
     const amount = step?.param ?? 0;
@@ -5284,6 +5289,8 @@ export async function resolveHeal(actor, { amount, target = actor, source = "", 
     { why: source ? `heal with ${source}` : "heal" });
   const healed = Math.min(flat ? amount : fate.result,
     target.system.health.max - target.system.health.value);
+  /* Vulpet's priest may not accept a Heal; it lands, and the table hears what it broke. */
+  await noteHelp(actor, target, "a Heal");
   await target.update({ "system.health.value": target.system.health.value + healed });
 
   await ChatMessage.create({

@@ -3799,6 +3799,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!strain || !this.#canResolvePlays(plays, hand, combat, turn)) return;
     const ready = this.#readyPayment(plays, cards);
     if (!ready || !this.#reloadsCovered(plays, cards, ready.spare)) return;
+    if (!await this.#aimBeforePaying(plays, cards, targets)
+        || !this.#canResolvePlays(plays, hand, combat, turn)) {
+      this.aimAt = null;
+      return;
+    }
     if (!await this.#payStrain(hand, strain)) return;
 
     const { paid, spent } = ready.plays.length
@@ -3866,9 +3871,50 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
     this.#recordPlayed(resolved);
+    /* A square no step reached for is not left for the next play to find. */
+    this.aimAt = null;
     if (game.combat?.started && !this.#availableHalves().length) await this.#disarmHand();
     this.#resetPlay();
     this.render();
+  }
+
+  /**
+   * **Nothing is paid for a Strike that has nowhere to go.**  **[FIXED 2026-12-12]**
+   *
+   * The resolver refused a single-target Strike with nobody targeted, *Target a token first*, but it
+   * did so inside `#resolveStep`, after the card had been put among the plays to spend: the warning
+   * arrived and the card went to the discard anyway. And an area Strike asked for its square at the
+   * same late moment, so pressing Escape on the square cost the card too.
+   *
+   * So both questions are asked here, before the strain and the cards are paid: a Strike or a bare
+   * condition with no area and nobody targeted refuses the whole play, and one with an area asks for
+   * its square now and holds it in `aimAt` for the step to use. A Strike with nothing to strike with
+   * is left to the resolver's own sentence, which names what it needs.
+   */
+  async #aimBeforePaying(plays, cards, targets) {
+    if (targets.length) return true;
+    for (const { cardId, half } of plays) {
+      const card = cards.get(cardId);
+      for (const step of card?.system?.[half] ?? []) {
+        let spread = 0;
+        if (step.verb === "strike") {
+          const item = this.#itemFor("strike", half, step.requires, step.followup);
+          if (!item) continue;
+          spread = Number(item.system?.verbs?.strike?.area || step.area || 0);
+        } else if (!step.verb && step.condition) {
+          spread = step.area && step.areaKind ? Number(step.area) : 0;
+        } else continue;
+        if (!spread) {
+          ui.notifications.warn(`${cardName(card)}: Target a token first.`);
+          return false;
+        }
+        if (!this.aimAt) {
+          this.aimAt = await pickSquare();
+          if (!this.aimAt) return false;
+        }
+      }
+    }
+    return true;
   }
 
   #canResolvePlays(plays, hand, combat, turn) {

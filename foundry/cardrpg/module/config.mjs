@@ -955,6 +955,13 @@ CARDRPG.recharges = {
  * "a line of **your element**" (way-cards 3.4) and nothing anywhere said how an elementalist came
  * to have one.
  */
+/**
+ * **The slot budget's starting limit.**  **[RULED 2026-12-12]** Every title in a casting Way raises
+ * it by one (`slotLimit` on the node), and the budget stops there whatever the slot nodes add up to
+ * (way-cards 1.4, *where a crossing's slots stop*).
+ */
+CARDRPG.spellSlotLimit = 3;
+
 CARDRPG.elements = {
   fire: { label: "CARDRPG.Element.Fire", condition: "burning" },
   frost: { label: "CARDRPG.Element.Frost", condition: "frozen" },

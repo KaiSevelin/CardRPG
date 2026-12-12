@@ -3939,9 +3939,11 @@ This is the main reason to care where your party is standing, so don't make Aime
 > themselves can now put the centre on open ground. An area Strike or Cast (or an area condition)
 > played with nobody targeted asks for a square, and the footprint is measured from it. With no
 > figure chosen, the one the advantage read and the fate draw come off is **the caught figure
-> nearest the square**. A spell asks for its square **before** its price is paid, so a player who
-> backs out of the square has spent nothing on the spell. Item Uses with an area (a Firepot) are
-> not covered: they still take a target.
+> nearest the square**. The square is asked for **before anything is paid**, the card and a
+> spell's price alike, so a player who backs out of the square has spent nothing. And a Strike with
+> no area and nobody targeted is refused at the same point: it used to warn *Target a token first*
+> after its card had already gone to the discard. Item Uses with an area (a Firepot) are not
+> covered: they still take a target.
 >
 > **[OPEN] And what a Blast costs in a PARTY is still unmeasured.** Everything above is one hero
 > against goblins, where the only body in the footprint is your own. The cost the icon table is

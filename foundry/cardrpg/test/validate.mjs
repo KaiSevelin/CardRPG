@@ -4808,6 +4808,17 @@ const byId = graph.GRAPH;
 check("nodes defined", nodes.length, 268);
 check("duplicate node ids", nodes.length === byId.size ? "none" : "yes", "none");
 
+/*
+ * **The exclusive families are a sentence long.**  **[RULED 2026-12-12]** leveling.md: origin,
+ * background, faith, order and element, and a sixth needs choices that are mutually exclusive in
+ * the fiction. A new family has to be added here on purpose, which is the point of pinning it.
+ * **Element is ruled and not yet in the graph**: no node hands an elementalist one so far, and the
+ * day one does, this list gains it.
+ */
+check("the exclusive families",
+  [...new Set(nodes.map(n => n.exclusive).filter(Boolean))].sort().join(", "),
+  "background, faith, order, origin");
+
 /* Every prerequisite must resolve, or a branch is silently unreachable. */
 const danglers = nodes.flatMap(n => (n.after ?? [])
   .filter(a => !byId.has(a)).map(a => `${n.id} -> ${a}`));
@@ -6511,7 +6522,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
-  "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "opening-item", "resolve",
+  "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "obediences", "opening-item", "resolve",
   "relay", "renames", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
@@ -6538,6 +6549,49 @@ const NEEDS_FOUNDRY = ["combat", "levelup", "sheets", "tray",
  * established that, and it is worth writing down: the loop is the honest statement of the rule,
  * and the thing that actually enforces it is that half this suite cannot be read without the file.
  */
+
+/*
+ * **A prohibition is warned of, never blocked.**  **[RULED 2026-12-12]** leveling.md 3. The three
+ * the engine can see, asked on stub characters: the Eternal Spirit's armour and burden, the Eternal
+ * God's twelve cards, and Vulpet's help announced at the three places help is resolved.
+ */
+const { standingBreaches } = await import("../module/obediences.mjs");
+const stubPriest = (node, { armor = 0, tier = "unburdened", deck = 10 } = {}) => ({
+  type: "character",
+  system: { nodes: ["root", node], encumbrance: tier, actionDeck: { size: deck } },
+  items: [{ type: "item", name: armor > 1 ? "Mail Shirt" : "Leather Armor",
+    system: { equipped: true, equippedSlot: "body", armor } }]
+});
+check("the Eternal Spirit in Leather, unburdened, breaks nothing",
+  standingBreaches(stubPriest("faith.eternalspirit", { armor: 1 })).length, 0);
+check("in Mail and Burdened, both are named",
+  standingBreaches(stubPriest("faith.eternalspirit", { armor: 2, tier: "burdened" }))
+    .map(b => b.key).join(", "), "spirit.armour, spirit.burden");
+check("the Eternal God's deck of twelve breaks nothing",
+  standingBreaches(stubPriest("faith.eternalgod", { deck: 12 })).length, 0);
+check("and of thirteen is named",
+  standingBreaches(stubPriest("faith.eternalgod", { deck: 13 })).map(b => b.key).join(", "), "god.deck");
+check("and a character sworn to neither is never asked",
+  standingBreaches(stubPriest("faith.vax", { armor: 4, tier: "overloaded", deck: 30 })).length, 0);
+check("Vulpet's help is announced where a Heal, a Shake and an Interpose resolve",
+  ["noteHelp(actor, target, \"a Heal\")", "noteHelp(actor, target, \"help shaking a condition\")",
+    "noteHelp(who, target, \"an Interpose\")"].filter(line => fs.readFileSync(
+    path.join(root, "module/resolve.mjs"), "utf8").includes(line)).length, 3);
+check("and the hooks are registered",
+  /registerObedienceHooks\(\);/.test(fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8"))
+    ? "yes" : "no", "yes");
+
+/*
+ * **A level is never just loot.**  **[RULED 2026-12-12]** leveling.md's item-reward question: a
+ * levelled node may grant ordinary gear only as the tool of a training it grants alongside. A
+ * signature or a ritual recipe is never something the party would have found anyway, so those are
+ * always allowed. Free nodes (birth, origin, background) are the starting kit and are not levels.
+ */
+const lootNodes = nodes.filter(n => !n.free && n.grants?.item)
+  .filter(n => [n.grants.item].flat().some(name => contentCatalogue.contentEntry("item", name)?.source === "gear"));
+check("levelled nodes granting ordinary gear", lootNodes.length, 6);
+check("and each of them grants the training the gear is the tool for",
+  lootNodes.filter(n => !n.grants.training).map(n => n.id).join(", ") || "none", "none");
 
 check("modules on neither list",
   everyModule.filter(m => !LOADS_ANYWHERE.includes(m) && !NEEDS_FOUNDRY.includes(m))
@@ -8461,9 +8515,15 @@ const casterTitles = nodes.filter(n => n.title && graph.SPELLS_BY_SOURCE.has(n.t
 check("sources with a title to reach them by", casterTitles.length, 25);
 
 /* What a caster holds the moment the title hands them the list, the cap applied. */
+/*
+ * **The budget the actor computes, limit included.**  **[RULED 2026-12-12]** Slots up to a limit of
+ * `CARDRPG.spellSlotLimit` (3) plus one per casting title, then any vow's cap -- the same three
+ * steps as `CharacterData.prepareDerivedData`, so every count below is the one a sheet shows.
+ */
+const SLOT_LIMIT_BASE = Number(configSource.match(/CARDRPG\.spellSlotLimit = (\d+);/)?.[1] ?? NaN);
+const budgetOf = g => Math.min(g.spellSlots, SLOT_LIMIT_BASE + (g.slotLimit ?? 0), g.slotCap ?? Infinity);
 function slotsAt(titleId) {
-  const g = graph.grantsOf(new Set([graph.ROOT, ...(graph.REACH.get(titleId) ?? []), titleId]));
-  return g.slotCap === null ? g.spellSlots : Math.min(g.spellSlots, g.slotCap);
+  return budgetOf(graph.grantsOf(new Set([graph.ROOT, ...(graph.REACH.get(titleId) ?? []), titleId])));
 }
 
 /*
@@ -8483,8 +8543,7 @@ function slotCeiling(titleId) {
     if (next.size === owned.size) break;
     owned = next;
   }
-  const g = graph.grantsOf(owned);
-  return g.slotCap === null ? g.spellSlots : Math.min(g.spellSlots, g.slotCap);
+  return budgetOf(graph.grantsOf(owned));
 }
 
 /*
@@ -8593,14 +8652,26 @@ const crossCeiling = (() => {
       if (next.size === owned.size) break;
       owned = next;
     }
-    const g = graph.grantsOf(owned);
-    best = Math.max(best, g.slotCap === null ? g.spellSlots : Math.min(g.spellSlots, g.slotCap));
+    best = Math.max(best, budgetOf(graph.grantsOf(owned)));
   }
   return best;
 })();
 check("the most slots a character can reach with every Way open", crossCeiling, 15);
-check("way-cards leaves the crossing ceiling open",
-  /\[OPEN\][^\n]*crossing[\s\S]{0,400}?fifteen/.test(wayDoc) ? "yes" : "no", "yes");
+/*
+ * **[RULED 2026-12-12] And where a crossing's slots stop: at the limit.** Fifteen is still reachable,
+ * by a character who has walked a dozen casting titles to raise the limit that far. What the limit
+ * changes is the crosser who walked the TRUNKS -- a mage who walked into a priest's vows holds ten
+ * slots of ladder and a limit of seven.
+ */
+const crosser = (...titles) => budgetOf(graph.grantsOf(new Set([graph.ROOT,
+  ...titles.flatMap(id => [...(graph.REACH.get(id) ?? []), id])])));
+check("the slot limit starts at", SLOT_LIMIT_BASE, 3);
+check("a mage who swore to a god as well", crosser("mind.elemental", "faith.eternalgod"), 7);
+check("and took the Half-mage too", crosser("mind.elemental", "faith.eternalgod", "shade.half-mage"), 8);
+check("the casting titles that raise the limit",
+  nodes.filter(n => n.grants?.slotLimit).length, 33);
+check("way-cards rules where the crossing ceiling stops",
+  /\[RULED 2026-12-12\][^\n]*crossing/.test(wayDoc) ? "yes" : "no", "yes");
 
 /*
  * And the documents, because a ladder in the data with no rule behind it is the thing this project
@@ -8997,6 +9068,9 @@ const RUNG = {
   /* Binary, and worth nothing at all to a character who does not cast: rung 1 by 4's own
    * ranking, even though what it lifts is a rule rather than a cap. */
   freehandCast: 1,
+  /* The slot limit (2026-12-12): one per casting title, on the title itself. Rung 1 -- it lifts a
+   * ceiling only, and is worth nothing to a character whose slots have not reached it. */
+  slotLimit: 1,
   /* The same, for the other casting rule. One node sets it aside and it is a Tactic rather than a
    * gift, which does not change what it is worth: a caster who is never Silenced notices nothing. */
   castsSilenced: 1,
@@ -9069,7 +9143,9 @@ const rewardKeys = {
 };
 const charGrants = (await import("../module/grants.mjs")).CHARACTER_GRANTS;
 const grantedSomewhere = new Set();
-for (const n of nodes) for (const k of Object.keys(n.grants ?? {})) grantedSomewhere.add(k);
+/* A Tactic's rule is granted by its node as much as a feature is; it just goes when the Tactic does. */
+const handsOver = n => ({ ...(n.grants ?? {}), ...(n.tacticGrants ?? {}) });
+for (const n of nodes) for (const k of Object.keys(handsOver(n))) grantedSomewhere.add(k);
 /*
  * **How many nodes hand this reward over -- and a price is not a reward.**  **[2026-11-12]**
  *
@@ -9082,7 +9158,7 @@ for (const n of nodes) for (const k of Object.keys(n.grants ?? {})) grantedSomew
  * a flag, and `expertise: "shadow"` is not a quantity at all.
  */
 const timesGranted = k => nodes.filter(n => {
-  const v = n.grants?.[k];
+  const v = handsOver(n)[k];
   return v !== undefined && !(typeof v === "number" && v < 0);
 }).length;
 /* And the other direction, for the one thing no check could ask before today: who charges. */
@@ -9109,8 +9185,10 @@ check("rewards section 4 offers that no node grants",
 /* Direction two, which is the one nobody had asked: the graph hands it over and the rules never
  * called it a reward. This is where `carry` was, six nodes deep. */
 check("and grants the graph hands out that section 4 never offered",
+  /* `slotLimit` is a property of a casting title, like a vow's `caps`, and not a reward one
+   * chooses: no row offers it, and no node away from a casting title carries it. */
   [...grantedSomewhere].filter(k => !(k in rewardKeys) && k !== "caps" && k !== "signature"
-    && k !== "gold")
+    && k !== "gold" && k !== "slotLimit")
     .sort().join(", ") || "none", "none");
 /* And how thin the thinnest of them is, because "granted once" is a different thing from placed. */
 check("the rewards only one or two nodes grant",
@@ -9684,9 +9762,9 @@ check("and shows the shape a node takes",
   /grants: \{ choose: \{ from: "Poison" \} \}/.test(levDoc) ? "yes" : "no", "yes");
 check("and says a source nobody wrote is a fault",
   /a \*\*graph fault\*\*, refused at assembly/.test(levDoc) ? "yes" : "no", "yes");
-check("and records the open question it did not take",
-  /\[OPEN\] Or should a school's node hand over the whole book\?/.test(levDoc) ? "yes" : "no",
-  "yes");
+check("and records the question it did not take, and how it was ruled",
+  /\[RULED 2026-12-12\] No: a school's spells come node by node[\s\S]{0,400}Or should a school's node hand over the whole book\?/
+    .test(levDoc) ? "yes" : "no", "yes");
 check("and that the bespoke budget is a ceiling on the count",
   /The budget is a ceiling on the COUNT, and the validator now says so/.test(levDoc)
     ? "yes" : "no", "yes");
@@ -13338,18 +13416,35 @@ check("and Vax's gift says so to the player too",
  * promise a rule its node does not set aside**. That reads the promise where the promise lives.
  */
 const asideNodes = [...byId.values()]
-  .filter(n => n.grants?.freehandCast || n.grants?.castsSilenced);
+  .filter(n => handsOver(n).freehandCast || handsOver(n).castsSilenced);
 check("nodes that set a casting rule aside",
   asideNodes.map(n => n.title ?? n.name).sort().join(", "), "Half-mage, Tattoo Magic, Vax");
 const asideTitled = [...byId.values()].filter(n => n.title && n.tactic);
 check("tactics that promise the free hand and do not set it aside",
   asideTitled
     .filter(n => /both hands full|never needs a hand free/i.test(graph.ALL_TACTICS[n.tactic] ?? ""))
-    .filter(n => !n.grants?.freehandCast).map(n => n.title).join(", ") || "none", "none");
+    .filter(n => !n.tacticGrants?.freehandCast).map(n => n.title).join(", ") || "none", "none");
 check("and tactics that promise Silenced does not stop you",
   asideTitled
     .filter(n => /Silenced does not stop you/.test(graph.ALL_TACTICS[n.tactic] ?? ""))
-    .filter(n => !n.grants?.castsSilenced).map(n => n.title).join(", ") || "none", "none");
+    .filter(n => !n.tacticGrants?.castsSilenced).map(n => n.title).join(", ") || "none", "none");
+/*
+ * **And a Tactic's rule goes with the Tactic.**  **[RULED 2026-12-12]** way-cards 2.5: the deeper
+ * title replaces. The four rules a Tactic sets aside are `tacticGrants`, read off the deepest title
+ * only, so an Ironclad who goes on to Berserker is no longer Immovable. A god's gift is not a Tactic,
+ * which is why Vax's free hand is still a grant.
+ */
+check("the tactics whose rule the engine sets aside",
+  nodes.filter(n => n.tacticGrants).map(n => n.title).sort().join(", "),
+  "Burglar, Half-mage, Ironclad, Tattoo Magic");
+check("an Ironclad alone cannot be moved",
+  graph.grantsOf(["strength.ironclad"]).immovable, true);
+check("and an Ironclad who went on to Berserker can",
+  graph.grantsOf(["strength.ironclad", "strength.berserker"]).immovable, false);
+check("and walks difficult ground like anyone",
+  graph.grantsOf(["strength.ironclad", "strength.berserker"]).ignoresGround.join(", ") || "none", "none");
+check("while Vax's club stays a gift, whatever is deeper",
+  graph.grantsOf(["faith.vax", "faith.inquisitor"]).freehandCast, true);
 /*
  * **And the exemption is config's to state, not the getter's.** The three blocking flags below
  * this file's `BLOCKS` table exist because conditions used to be hardcoded by key in the tray
@@ -13587,6 +13682,13 @@ check("and the tray asks only when nothing is targeted",
     "aimAt = this.aimAt ?? await pickSquare();",
     "this.aimAt = null;",
     "if (aimAt) targets = attack?.caught ?? [];"
+  ]), "in order");
+check("and a play asks for its target or square before any card is paid",
+  inOrder(traySource, [
+    "if (!ready || !this.#reloadsCovered(plays, cards, ready.spare)) return;",
+    "if (!await this.#aimBeforePaying(plays, cards, targets)",
+    "if (!await this.#payStrain(hand, strain)) return;",
+    "? await payActionCards(this.actor, ready.plays)"
   ]), "in order");
 check("and an area condition is aimed the same way",
   /point = this\.aimAt \?\? await pickSquare\(\);/.test(traySource) ? "yes" : "no", "yes");
@@ -22596,7 +22698,8 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
  * are five properties a square can have and a node may set aside any of them.
  * **22 the same day**: `immovable`, which is the Ironclad's Tactic holding its other half now
  * that forced movement exists to refuse. */
-check("keys the grants accumulator carries", grantKeys.length, 22);
+/* **23 on 2026-12-12**: `slotLimit`, the ceiling every casting title raises by one. */
+check("keys the grants accumulator carries", grantKeys.length, 23);
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",
@@ -26927,9 +27030,10 @@ const featureSub = name => {
   return new Set([...featureSchema.slice(at, featureSchema.indexOf("\n      }),", at))
     .matchAll(/^        ([a-zA-Z]+): /gm)].map(m => m[1]));
 };
+/* `stamina` since 2026-12-12: *Quick* pays a point of it for its card of hand size. */
 check("grants fields read from the feature schema",
   [...featureSub("grants")].sort().join(", "),
-  "armor, carry, handSize, health, spellSlots");
+  "armor, carry, handSize, health, spellSlots, stamina");
 const featureWriters = [...content.FEATURES,
   ...graph.TEACHINGS.filter(t => graph.teachingKind(t) === "feature")];
 const strayGrants = new Set();

@@ -35,6 +35,7 @@ import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
 import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
+import { registerObedienceHooks } from "./module/obediences.mjs";
 import { registerTableBoard } from "./module/table.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
@@ -131,6 +132,7 @@ Hooks.once("init", () => {
   /* A check's result moves a challenge track, and only the GM's client may write a scene
    * flag -- so the recording hangs off the message rather than off the roll (checks.mjs). */
   registerCheckHooks();
+  registerObedienceHooks();
   registerSceneUseQuery();
   registerAllySupportQuery();
   /* A player's writes to what only the GM owns go through the GM (relay.mjs). */

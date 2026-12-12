@@ -415,7 +415,7 @@ recharge (see *Active abilities and recharge* in the core rules).
 |---|---|
 | **Strong** | +1 damage on Strike with *Heavy* items. |
 | **Good Aim** | +2 range on *Ranged* and *Thrown* items. |
-| **Quick** | Hand size +1. |
+| **Quick** | Hand size +1, max Stamina -1. |
 | **Tough** | +4 max Health. |
 | **Arcane Focus** | +1 to all *Cast* values. |
 | **Steady** | **Drain:** you don't become Dazed. *Recharge: combat.* |

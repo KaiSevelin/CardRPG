@@ -196,7 +196,12 @@ written around: Rain and Lightning are still two nodes six slots apart, which is
 [way-cards.md](way-cards.md) says a combo costs. A menu node is one more node on each branch, not a
 rewrite of the ones there, and it is a **pool** node by definition rather than a bespoke one.
 
-> **[OPEN] Or should a school's node hand over the whole book?** There is a reading of §1.4 —
+> **[RULED 2026-12-12] No: a school's spells come node by node.** Each node grants a named spell or
+> a pick from the menu, so levelling keeps handing out spells and the twenty-eight named grants
+> keep their meaning. A god's litany is learned the same way as a school's book, one node at a
+> time. The question as it was put:
+>
+> **Or should a school's node hand over the whole book?** There is a reading of §1.4 —
 > *prepared: in your head, or in the book*, and a miracle *costs nothing to learn, a god grants it*
 > — under which taking a god gives you its whole litany at once, and the slot budget is the only
 > limit. It is not obviously wrong: a spell in the book costs **0 slots**, so the book can hold what
@@ -516,7 +521,13 @@ one thing instead of another.
 > the sheet rather than swallowed, because a reward that reads correctly and changes no number is
 > this project's signature defect.
 >
-> **[OPEN]** **Two things grant hand size for nothing, and this row charges for it.** *Quick* is a
+> **[RULED 2026-12-12] Quick pays the node's price; the Crown stays free.** *Quick* is now *hand
+> size +1, max Stamina &minus;1*, the same trade as the node, because a background feature is one
+> of several a character might have picked and should not undercut a level. The *Crown of the Quiet
+> Mind* keeps its card for nothing: it is paid for in 1400 gold and a head slot, and a wonder is
+> supposed to be better than a level. The cap of 7 is untouched. The question as it was put:
+>
+> **Two things grant hand size for nothing, and this row charges for it.** *Quick* is a
 > trait and the *Crown of the Quiet Mind* is a 1400-gold wonder, and both hand over a card with no
 > price at all &mdash; while a whole node pays a point of stamina for the same card. The cap stands
 > on their existence, so they cannot simply be cut; the question is whether either should pay what
@@ -681,8 +692,16 @@ with it — the necromancer gives the formula back and the hole closes
 is what keeps a school paying this way from being cheap: the third purchase is where it shows on the
 body.
 
-> **[OPEN]** How a prohibition is actually blocked — "you may not wear armour" needs the HUD or the
-> rules to stop it, or it is a text obligation after all. Deferred until these are specified further.
+> **[RULED 2026-12-12] A prohibition is warned of, never blocked.** Where the engine can see the
+> act, it lets it happen and the chat names the Obedience broken; the GM rules what it costs. The
+> three it can see are the Eternal Spirit's armour and burden (announced once, when the breach
+> begins), the Eternal God's twelve-card deck (read at the start of a fight), and Vulpet's refusal
+> of help (announced when an ally Heals, Interposes or Shakes). The rest, *you may not give ground*
+> among them, stay text obligations printed on the sheet. Blocking was rejected because a refused
+> equip or a refused heal takes the decision away from the table, and an ally's card would already
+> be spent. (`module/obediences.mjs`.) The question as it was put: how a prohibition is actually
+> blocked — "you may not wear armour" needs the HUD or the rules to stop it, or it is a text
+> obligation after all.
 
 > This is the price four of the Way of Mind schools already charge in the world document — Glamour,
 > Spiritualism, Household magic and all of Priest magic
@@ -1337,12 +1356,26 @@ Character repair can then resume recorded rewards.
   > One thing it changes, found while implementing it: an `all` node's several predecessors are
   > **requirements, not routes**, so none of them is a cross edge. The cell test asks which half two
   > nodes share, and that question has no meaning for a prerequisite you must have anyway.
-- **[OPEN]** Whether **item** rewards overlap awkwardly with loot. A Way granting signature gear is
-  good; a Way granting what the party would have found anyway is a dead node.
-- **[OPEN]** Whether a second Way should cost anything beyond the level, and whether there is a cap
-  on how many Ways one character may walk.
-- **[OPEN]** Which groups beyond **faith** should be exclusive. It is a sharp tool: every group spent
-  is a door a character can never open, so the list should stay short enough to name in a sentence.
-  Faith is the only one so far, and it uses both creeds.
-- **[OPEN]** Whether a one-off exclusion — *this* node closes *that* one, with no group — is ever
-  needed. The group covers the known cases and extends cleanly; a one-off does not.
+- **[RULED 2026-12-12]** Whether **item** rewards overlap awkwardly with loot. A Way granting
+  signature gear is good; a Way granting what the party would have found anyway is a dead node.
+  **So a levelled node grants ordinary gear only as the tool of a training it grants alongside**
+  (Lockpicks with *lockpicks*, a Repair Kit with *armour and its repair*): the training is the
+  reward and the tool saves a trip to the market. Signature items and ritual recipes are never
+  loot and are always allowed. The six such nodes all qualify, and the validator holds the rule.
+- **[RULED 2026-12-12]** A second Way costs **the level and nothing else**, and there is **no cap**
+  on how many Ways one character may walk. §6's geometry is the price: the trunk a single-Way
+  character got free at level 1 costs a level here, and every Way after the first leaves you wider
+  and one step shallower. A cap or a surcharge would be a second rule charging for what the first
+  already charges for.
+- **[RULED 2026-12-12]** Which groups beyond **faith** should be exclusive. It is a sharp tool:
+  every group spent is a door a character can never open, so the list should stay short enough to
+  name in a sentence. **The sentence is: origin, background, faith, order and element.** Your
+  birthplace, your trade, your god, your order and your element are each one thing for good. A
+  sixth family needs choices that are **mutually exclusive in the fiction**, the test
+  [specializations.md](specializations.md) already applies, and not merely choices that would be
+  strong together. Four are in the graph today; **element** is ruled and has no node handing one
+  over yet, which is content rather than a rule (*Wall of the Sphere* reads "your element" and
+  nothing yet gives you one). The validator pins the four, so the fifth is added on purpose.
+- **[RULED 2026-12-12]** A one-off exclusion — *this* node closes *that* one, with no group — is
+  **not** a thing the graph has. The group covers the known cases and extends cleanly; a one-off
+  does not, and two nodes that should close each other are a family of two.

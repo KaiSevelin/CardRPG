@@ -302,6 +302,12 @@ swearing the first oath never reopen.
 have to live, and it is the whole of what makes one priest a different character from another rather
 than a different spell list. Four of the gods also give something back that nobody else can do.
 
+**Breaking an Obedience is never blocked.** Where Foundry can see it happen (a
+priest of **The Eternal Spirit** putting on armour heavier than Leather or becoming Burdened, a
+priest of **The Eternal God** fighting with more than 12 action cards, an ally healing, Interposing
+for or shaking a condition off a priest of **Vulpet**), the act goes through and the chat says which Obedience it broke. What that costs
+is the GM's ruling, and the gods are not known for letting it pass.
+
 <!-- generated: creeds -->
 
 #### The Five
@@ -1106,6 +1112,13 @@ equal to its **strength**, its size from 1 to 5 (nothing to do with the Way of S
 slots you can prepare one strength 2 spell or two strength 1 spells. Spells you have not used can
 be rearranged between fights. A spell you cast stays in its slots, spent, until a **long rest**
 restores its preparation.
+
+**Your slots stop at your slot limit:** 3, plus 1 for every casting title you hold (Scholar, Sworn,
+each school of magic, each god, each order, and the Half-mage). Slots from several Ways add up, but
+only as far as the limit, so walking into a second Way's trunk gives you more spells to prepare
+*from* and more slots only as you earn titles there. A caster who stays in one Way never notices
+it: each list arrives with a limit that matches its slots. The sheet shows the limit beside your
+slots.
 
 **You may prepare the same spell in more than one slot.** Each copy costs its strength in slots and
 is one cast, so a strength 1 spell prepared twice in two slots can be cast twice before the long
@@ -3256,7 +3269,7 @@ Permanent traits. A feature is never shuffled and never spent: it is simply true
 | **Strong** | +1 damage on Strike with Heavy items. |
 | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. |
 | **Good Aim** | +2 range on Ranged and Thrown items. |
-| **Quick** | Hand size +1. |
+| **Quick** | Hand size +1, max Stamina -1. |
 | **Tough** | +4 max Health. |
 | **Arcane Focus** | +1 to all Cast values. |
 | **Steady** | You don't become Dazed. |

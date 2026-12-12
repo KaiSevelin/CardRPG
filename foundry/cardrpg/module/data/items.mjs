@@ -1347,6 +1347,9 @@ export class FeatureSlateData extends SlateData {
        */
       grants: new fields.SchemaField({
         health: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+        /* A price as often as a reward: *Quick* pays a point of it for a card of hand size, the
+         * trade the Executioner run's node makes (leveling.md 4, ruled 2026-12-12). */
+        stamina: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         handSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         carry: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 }),
