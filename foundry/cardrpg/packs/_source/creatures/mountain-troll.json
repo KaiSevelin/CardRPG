@@ -107,8 +107,8 @@
   "prototypeToken": {
     "actorLink": false,
     "name": "Mountain Troll",
-    "width": 1,
-    "height": 1,
+    "width": 2,
+    "height": 2,
     "depth": 1,
     "texture": {
       "src": "systems/cardrpg/art/tokens/mountain-troll.webp"

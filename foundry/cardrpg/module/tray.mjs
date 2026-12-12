@@ -68,7 +68,7 @@ import { revealIntent, turnOf, turnKey } from "./combat.mjs";
 import { isSole } from "./monsters.mjs";
 import { layGround, groundChips, layStepGround
 } from "./ground.mjs";
-import { showReach, clearReach, squaresBetween } from "./board.mjs";
+import { pickSquare, showReach, clearReach, squaresBetween } from "./board.mjs";
 import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unloadedInHand,
   usableEquipment } from "./equipment.mjs";
 import { commitEquipment } from "./triggers.mjs";
@@ -4186,6 +4186,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * made outside it is a slot and a price spent on nothing at all. */
     if (refusesState(this.actor, slate, { what: `casting ${slate.name}` })) return false;
     /*
+     * **An area spell with nobody targeted asks for its square before the price.**  **[RULED
+     * 2026-12-12]** The step below would ask anyway, but after `payToCast`: a player who pressed
+     * Escape on the square would have paid the Health and the slot for a spell aimed nowhere.
+     */
+    const effect = step ? castWith(slate.system.effect, step) : slate.system.effect;
+    const aimsAtSquare = ["strike", "cast"].includes(effect?.verb ?? "")
+      ? !!effect?.area : !effect?.verb && !!(effect?.condition && effect?.area && effect?.areaKind);
+    if (!targets.length && aimsAtSquare && !this.aimAt) {
+      this.aimAt = await pickSquare();
+      if (!this.aimAt) return false;
+    }
+    /*
      * **Before `payToCast`, which is the whole reason these guards are not left to `#resolveStep`.**
      * The spell's price is paid here and the effect resolves three lines later; a refusal inside
      * the resolver would take the Health and the slot and then decline to cast.
@@ -4221,8 +4233,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
-    await this.#resolveStep(
-      step ? castWith(slate.system.effect, step) : slate.system.effect, half, targets, slate, swap);
+    await this.#resolveStep(effect, half, targets, slate, swap);
+    /* A square the step never reached for is not left for the next play to find. */
+    this.aimAt = null;
     return true;
   }
 
@@ -4370,7 +4383,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             return;
           }
         }
-        if (!targets.length) return ui.notifications.warn("Target a token first.");
         const item = source ?? this.#itemFor(step.verb, half, step.requires, step.followup);
         if (!item) {
           const need = requireText(step.requires);
@@ -4378,14 +4390,29 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             ? `This ${step.verb} needs ${need} in hand.`
             : `Nothing equipped can ${step.verb}.`);
         }
+        /*
+         * **An area with nobody targeted is aimed at a square.**  **[RULED 2026-12-12]** The
+         * square the player set beforehand (`aimAt`), or else the next square they click. A
+         * single-target half still needs a token.
+         */
+        let aimAt = null;
+        if (!targets.length) {
+          const spread = Number(item?.system?.verbs?.[step.verb]?.area || step.area || 0);
+          if (!spread) return ui.notifications.warn("Target a token first.");
+          aimAt = this.aimAt ?? await pickSquare();
+          this.aimAt = null;
+          if (!aimAt) return;
+        }
         const { ammo, payload } = step.verb === "strike" && !step.noDamage
           ? await this.#nock(item)
           : { ammo: null, payload: null };
         const attack = await resolveAttack(actor, {
           verb: step.verb, item, mod: step.mod ?? 0, targets, step, ammo, payload,
-          using: this.#usingFor(half, step.verb, item)
+          using: this.#usingFor(half, step.verb, item), aimAt
         });
         const contact = attack && !attack.missed;
+        /* Aimed at a square, the figures it reached are whoever stood in the footprint. */
+        if (aimAt) targets = attack?.caught ?? [];
         if (step.noDamage && !contact) return;
         /*
          * A condition printed on the same step rides in with the attack -- **and only if it hit.**
@@ -4758,10 +4785,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       case "":
         if (step.condition) {
-          if (!targets.length) return ui.notifications.warn("Target a token first.");
+          /* An area condition with nobody targeted is aimed at a square, as an attack's is. */
+          let point = null;
+          if (!targets.length) {
+            if (!(step.area && step.areaKind)) return ui.notifications.warn("Target a token first.");
+            point = this.aimAt ?? await pickSquare();
+            this.aimAt = null;
+            if (!point) return;
+          }
           if (step.ground?.onCancel && targets.length !== 1) return ui.notifications.warn("Select one target.");
           const affected = step.area && step.areaKind
-            ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor }) ?? targets
+            ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor, point })
+              ?? targets
             : targets;
           /* A spell's condition is a Cast, which an adjacent enemy makes easier to resist (C6). */
           const cast = source?.type === "spell";

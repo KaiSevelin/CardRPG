@@ -135,6 +135,9 @@ export function applyVariant(base, delta) {
     },
     equipped: delta.gear ?? base.equipped ?? [],
     note: delta.note ?? base.note ?? "",
+    /* How many squares a side the figure covers (core-rules 11, ruled 2026-12-12). A variant
+     * inherits its base's unless it says otherwise. */
+    ...((delta.size ?? base.size) > 1 ? { size: delta.size ?? base.size } : {}),
     /* A variant keeps its OWN look only. Inheriting the base's here made the art brief print the
      * same sentence twice -- once as *A Scrip: ...* and again as *This one ...*. Pairing a
      * variant with its base is the art layer's job; the engine has no business knowing it. */

@@ -146,8 +146,8 @@
   "prototypeToken": {
     "actorLink": false,
     "name": "Baal Fagor",
-    "width": 1,
-    "height": 1,
+    "width": 3,
+    "height": 3,
     "depth": 1,
     "texture": {
       "src": "systems/cardrpg/art/tokens/baal-fagor.webp"

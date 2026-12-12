@@ -195,7 +195,8 @@ function actorDoc(def, pack) {
        * group (core's `#defineMovementFields`, with `shape` and `level`), and a group given one of
        * its members is a group with none. All three, and the warnings go to zero.
        */
-      width: 1, height: 1, depth: 1,
+      /* `size` is the footprint in squares a side (core-rules 11, ruled 2026-12-12). */
+      width: def.size ?? 1, height: def.size ?? 1, depth: 1,
       ...(art ? { texture: { src: art } } : {})
     }
   };

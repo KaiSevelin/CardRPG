@@ -2060,6 +2060,159 @@ async function probes(page) {
    * loads and fires, a goblin with an empty crossbow spends its Strike loading, and the end of the
    * fight loads everything again.
    */
+  /*
+   * **A big figure is every square it covers.**  **[RULED 2026-12-12]** A 2x2 goblin token and a
+   * hero around it: beside the far corner is adjacent, one square off any edge is 2, and a hero
+   * inside the footprint's row reads 0 only where they overlap.
+   */
+  await probe("a big figure is measured from its nearest square", async () => {
+    return page.evaluate(async () => {
+      const { squaresBetween, isAdjacent } = await import("/systems/cardrpg/module/board.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      const made = [];
+      try {
+        const at = (x, y, w = 1) => beast.getTokenDocument({ x: x * size, y: y * size, width: w, height: w })
+          .then(doc => doc.toObject());
+        const docs = await scene.createEmbeddedDocuments("Token", [
+          await at(30, 10, 2),   // covers 30-31 x 10-11
+          await at(32, 11),      // right of the bottom-right square
+          await at(33, 10),      // one square further out
+          await at(29, 9),       // diagonal to the top-left
+          await at(31, 13)       // two below the bottom edge
+        ]);
+        made.push(...docs.map(d => d.id));
+        const [big, right, far, corner, below] = docs;
+        return [
+          ["the big token is two squares a side", `${big.width}x${big.height}`, "2x2"],
+          ["a figure beside its far corner is adjacent", squaresBetween(big, right), 1],
+          ["and isAdjacent agrees", isAdjacent(right, big), true],
+          ["one square further out is 2", squaresBetween(big, far), 2],
+          ["a diagonal to the top-left square is adjacent", squaresBetween(corner, big), 1],
+          ["two below the bottom edge is 2", squaresBetween(big, below), 2]
+        ];
+      } finally {
+        await scene.deleteEmbeddedDocuments("Token", made.filter(id => scene.tokens.has(id)));
+      }
+    });
+  });
+
+  /*
+   * **An area can be aimed at a square.**  **[BUILT 2026-12-12]** A Blast 1 bomb thrown at the
+   * square between nobody: the resolver widens from the square, the goblin standing on it is the
+   * first one caught, and the thrower four squares off is not in it. Then the same throw from the
+   * tray with nothing targeted and the square set beforehand.
+   */
+  await probe("an area is aimed at a square", async () => {
+    return page.evaluate(async () => {
+      const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const warns = [];
+      const warn = ui.notifications.warn;
+      ui.notifications.warn = (message, ...rest) => {
+        warns.push(String(message));
+        return warn.call(ui.notifications, message, ...rest);
+      };
+      const actor = await Actor.create({ name: "Probe Bomb Thrower", type: "character",
+        system: { nodes: ["root"] } });
+      const tokens = [];
+      let combat = null;
+      let tray = null;
+      try {
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10, { tries: 100 });
+        for (const held of actor.items.filter(i => i.type === "item" && i.system.equipped)) {
+          await held.update({ "system.equipped": false });
+        }
+        const [bomb] = await actor.createEmbeddedDocuments("Item", [{
+          name: "Probe Square Bomb", type: "item",
+          system: { equipped: true, slot: "hands", hands: 1, tags: [],
+            verbs: { strike: { value: 2, range: 6, area: 1, areaKind: "blast" } } }
+        }]);
+        const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+        await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
+          Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
+        const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        /* The far goblin is made first, so nearest-first is not just the order they were made. */
+        const [mine, far, near] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: 10 * size, y: 18 * size, actorLink: true })).toObject(),
+          (await beast.getTokenDocument({ x: 15 * size, y: 18 * size })).toObject(),
+          (await beast.getTokenDocument({ x: 14 * size, y: 18 * size })).toObject()
+        ]);
+        tokens.push(mine.id, far.id, near.id);
+        const heal = async () => {
+          for (const t of [far, near]) {
+            await t.actor.update({ "system.health.value": t.actor.system.health.max, "system.conditions": [] });
+          }
+        };
+        await heal();
+        const square = { x: 14 * size, y: 18 * size };
+        const startHealth = actor.system.health.value;
+
+        /* The engine, asked directly. */
+        const thrown = await resolveAttack(actor, { verb: "strike", item: bomb, targets: [], step: {}, aimAt: square });
+        const caught = (thrown?.caught ?? []).map(a => a.token?.id ?? a.id);
+        await heal();
+
+        /* And the tray, with nobody targeted and the square set beforehand. */
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { tokenId: mine.id, actorId: actor.id, sceneId: scene.id, initiative: 20 },
+          { tokenId: near.id, actorId: beast.id, sceneId: scene.id, initiative: 1 }
+        ]);
+        await combat.startCombat();
+        await combat.activate();
+        await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
+        for (const token of [...(game.user.targets ?? [])]) {
+          token.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+        }
+        game.user.targets?.clear?.();
+        const hand = LIVE.deckOf(actor, "actionHand");
+        tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        const play = async (staged) => {
+          tray.staged = staged;
+          await tray.render();
+          await tray.options.actions.play.call(tray);
+        };
+        const [thrownCard] = await hand.createEmbeddedDocuments("Card", [LIVE.actionCardData(strike)]);
+
+        /* The bomb, with the square set beforehand. */
+        const refusedBefore = warns.length;
+        const said = game.messages.size;
+        tray.aimAt = square;
+        await play([{ cardId: thrownCard.id, half: "primary" }]);
+        await LIVE.until(() => !hand.cards.has(thrownCard.id));
+        const spent = !hand.cards.has(thrownCard.id);
+        const cleared = tray.aimAt === null;
+        const spoke = await LIVE.until(() => game.messages.size > said);
+        const unhurt = actor.system.health.value === startHealth;
+        const targetless = warns.slice(refusedBefore).join(" ");
+        tray.staged = [];
+        return [
+          ["the engine widens from the square", caught.length, 2],
+          ["and the goblin on the square is caught first", caught[0], near.id],
+          ["and the one beside it second", caught[1], far.id],
+          ["and the thrower four squares off is not in it", caught.includes(mine.id) || caught.includes(actor.id), false],
+          ["the tray plays the bomb with nobody targeted", spent, true],
+          ["and asks for no token", /Target a token first/.test(targetless), false],
+          ["and the table hears the throw", spoke, true],
+          ["and the square is used once", cleared, true],
+          ["and the thrower is not hurt by it", unhurt, true]
+        ];
+      } finally {
+        ui.notifications.warn = warn;
+        if (tray) { tray.aimAt = null; tray.staged = []; }
+        if (combat) await combat.delete();
+        await LIVE.settled([actor]);
+        await scene.deleteEmbeddedDocuments("Token", tokens.filter(id => scene.tokens.has(id)));
+        await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id));
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("a crossbow fires, then needs a Ready", async () => {
     return page.evaluate(async () => {
       const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");

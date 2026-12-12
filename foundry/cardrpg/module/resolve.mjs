@@ -4493,16 +4493,22 @@ export function refusesTiming(actor, slate, { what = "that" } = {}) {
 export function areaTargets(aim, size, { aimed = false, actor = null, point = null } = {}) {
   const hub = point ? { ...point, width: 0, height: 0 } : aim?.getActiveTokens?.()[0];
   if (!hub || !canvas?.ready) return null;
-  const out = new Set();
+  const out = new Map();
   for (const token of canvas.tokens.placeables) {
     if (!token.actor) continue;
     const away = squaresBetween(hub, token);
     if (away === null || away > size) continue;
     /* Aimed spares your own side, and the caster is on it. A Blast spares nobody. */
     if (aimed && actor && token.actor.type === actor.type) continue;
-    out.add(token.actor);
+    if (!out.has(token.actor) || away < out.get(token.actor)) out.set(token.actor, away);
   }
-  return [...out];
+  /*
+   * Aimed at a square there is no chosen figure, and the first one caught is the one the advantage
+   * read and the fate draw come off. So it is the nearest to the square, not whoever the scan met
+   * first. Aimed at a token, the order is left as it was: the token is first by the caller's hand.
+   */
+  const caught = [...out.keys()];
+  return point ? caught.sort((a, b) => out.get(a) - out.get(b)) : caught;
 }
 
 /**
@@ -4534,7 +4540,7 @@ export function isRangedAttack(actor, { item = null, line = null, step = {}, tar
 
 export async function resolveAttack(actor, {
   verb = "strike", item, mod = 0, targets = [], step = {}, ammo = null, payload = null,
-  using = null
+  using = null, aimAt = null
 }) {
   if (refusesAction(actor, { what: `a ${verb}` })) return null;
   if (step.damageFromConditions && targets.length !== 1) {
@@ -4596,7 +4602,11 @@ export async function resolveAttack(actor, {
    * from the first target and there is only one draw, so the square the player picked has to
    * survive being widened.
    */
-  const aim = targets[0] ?? null;
+  /* **Or a square, for an area.**  **[RULED 2026-12-12]** `aimAt` is the top-left of the square
+   * the player picked; with it there is no aimed figure, and the footprint is measured from the
+   * square. Without an area a square is nothing to aim at, and it is ignored. */
+  const square = area && aimAt ? aimAt : null;
+  const aim = square ? null : (targets[0] ?? null);
   /*
    * **Invisible stops a single target being picked.**  **[RULED 2026-11-28]**
    *
@@ -4636,7 +4646,7 @@ export async function resolveAttack(actor, {
     }
   }
   if (areaSize) {
-    const caught = areaTargets(aim, areaSize, { aimed, actor });
+    const caught = areaTargets(aim, areaSize, { aimed, actor, point: square });
     if (caught) targets = caught.filter(target => meetsTargetRequirement(target, step));
   }
   /*
@@ -4681,7 +4691,7 @@ export async function resolveAttack(actor, {
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> `
         + `${missed ? "misses" : `lands a ${action} without dealing damage`}.</p></div>`
     });
-    return { fate, rows: [], bonuses, missed, nocked: null };
+    return { fate, rows: [], bonuses, missed, nocked: null, caught: targets };
   }
   /*
    * **A Critical always gets at least one point through.**
@@ -5047,7 +5057,7 @@ export async function resolveAttack(actor, {
   }
 
   if (coveredTargets.length) await offerAlliedMove(actor, coveredTargets, when.allyMove);
-  return { fate, rows, bonuses, missed, nocked };
+  return { fate, rows, bonuses, missed, nocked, caught: targets };
 }
 
 /** A reaction's name, including the one that is never printed on a card. */

@@ -74,8 +74,8 @@
   "prototypeToken": {
     "actorLink": false,
     "name": "Div",
-    "width": 1,
-    "height": 1,
+    "width": 2,
+    "height": 2,
     "depth": 1,
     "texture": {
       "src": "systems/cardrpg/art/tokens/div.webp"

@@ -3086,6 +3086,11 @@ who levels by trimming it will fight better for it.
 - Further damage kills a dying character. Damage to a stabilized character makes them dying
   again. One instance of damage can only do one of those things.
 - **NPCs** die at 0 Health unless the GM decides otherwise, such as when they are taken prisoner.
+- **Optional rule: one death refused.**  **[RULED 2026-12-12]** A table may adopt this, and should
+  say so before play begins. **Once per character**, when a dying draw's **Miss** or further damage
+  would kill them, they live instead: they are **stabilized** at 0 Health and take a **permanent
+  injury**, chosen by the GM to fit what nearly killed them, exactly as a Miss on the injury draw
+  leaves one (below). Write down that it is spent. The engine does not apply it; the GM does.
 
 #### The injury draw  **[BUILT 2026-11-08]**
 
@@ -3366,9 +3371,11 @@ instead is the recipe, which is a thing you find.
 > a longer table to say one thing, which is that a one-eyed character can still break a leg. One
 > ritual regrows both, so one category is right; what was wrong was a cap that followed the ritual.
 
-> **[OPEN]** Taking a **permanent injury instead of death**, once per character or per level. It is
-> the one piece of this that changes what a death means, which makes it a table's decision rather
-> than a rule's.
+> **[RULED 2026-12-12]** Taking a **permanent injury instead of death** is an **optional rule**, once
+> per character, written under *Unconscious and death* above. It is the one piece of this that
+> changes what a death means, which is why it is a table's decision rather than a rule's: the rules
+> state it, and a table adopts it or does not. Once per level was the other candidate and would make
+> a character nearly unkillable at high level, so it is once per character.
 
 ### After combat
 
@@ -3927,10 +3934,14 @@ This is the main reason to care where your party is standing, so don't make Aime
 > makes the rule real. One fate draw for the whole action, as §6 already required, and a Blast
 > catches allies and the caster where an Aimed area passes over them.
 >
-> **[OPEN] Aiming at an empty square** is the half that is still missing, and it is a targeting
-> question rather than a resolution one: a player who wants to catch two and spare themselves
-> should be able to put the centre on open ground. Until then the aim point is a creature, which
-> restricts the caster rather than flattering them.
+> **[BUILT 2026-12-12] Aiming at an empty square** was the half that was missing, and it was a
+> targeting question rather than a resolution one: a player who wants to catch two and spare
+> themselves can now put the centre on open ground. An area Strike or Cast (or an area condition)
+> played with nobody targeted asks for a square, and the footprint is measured from it. With no
+> figure chosen, the one the advantage read and the fate draw come off is **the caught figure
+> nearest the square**. A spell asks for its square **before** its price is paid, so a player who
+> backs out of the square has spent nothing on the spell. Item Uses with an area (a Firepot) are
+> not covered: they still take a target.
 >
 > **[OPEN] And what a Blast costs in a PARTY is still unmeasured.** Everything above is one hero
 > against goblins, where the only body in the footprint is your own. The cost the icon table is
@@ -3938,6 +3949,11 @@ This is the main reason to care where your party is standing, so don't make Aime
 > is **not** established by any number this project holds. What is established is the narrower
 > thing the rule above fixes.
 - **Blocking:** you can move through allies but not through enemies.
+- **Big figures:** a figure covers every square its token covers.  **[RULED 2026-12-12]** Distance,
+  adjacency and reach count from its **nearest** square, so a 2×2 troll is adjacent to everything
+  around its whole edge. The legends (Baal Fagor, Mother Longhand, The Land Jelly, The Queen, The
+  Cat God) are **3×3**; the Dragon, Sea Serpent, Mountain Troll and Div are **2×2**; everything
+  else is one square.
 
 ### Sidestep
 
@@ -4349,9 +4365,10 @@ again would be a second trap in the same square.
 
 ## 12. Open questions (next sessions)
 
-- **[OPEN]** **Figure size.** Nothing says whether an ogre or a mounted knight occupies more than one
-  square, and it is tangled with mounts ([conditions.md](conditions.md) §4.2) — both wait on the same
-  decision.
+- **[RULED 2026-12-12]** **Figure size: token size is the footprint.** A figure covers every square
+  its token does, and distance counts from the nearest of them (section 11, *Big figures*); a
+  creature's `size` sets its token. Mounts stay their own question
+  ([conditions.md](conditions.md) §4.2): a mounted knight is a rider on a mount, not yet a size.
 - **[ANSWERED 2026-11-21]** **Move is not resolved by the engine, and it is not going to be.**
   This item used to call it the largest remaining engine gap, on the grounds that mobility is the
   most valuable action in the game (§11) and the tray printed the played value and nothing else.

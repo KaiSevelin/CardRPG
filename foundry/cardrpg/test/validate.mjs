@@ -2154,7 +2154,7 @@ check("and Aimed spares your own side",
     ? "yes" : "no", "yes");
 check("and the player's aim point survives the widening",
   inOrder(resolveSource, [
-    "const aim = targets[0] ?? null;",
+    "const aim = square ? null : (targets[0] ?? null);",
     "if (areaSize) {",
     "if (caught) targets = caught.filter(target => meetsTargetRequirement(target, step));",
     "const first = aim ?? targets[0] ?? null;"
@@ -13564,6 +13564,32 @@ const tracers = modules
   .map(f => path.basename(f));
 check("the board and attack resolution own the two wall queries", tracers.sort().join(", "), "board.mjs, resolve.mjs");
 const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
+
+/*
+ * **An area can be aimed at a square.**  **[BUILT 2026-12-12]**
+ *
+ * core-rules 11 left *aiming at an empty square* open: a Blast could only be centred on a token, so
+ * a fireball dropped between two goblins had to be thrown at one of them. The tray now asks for a
+ * square when an area line is played with nothing targeted, and the resolver widens from that point.
+ */
+check("an area can be aimed at a square",
+  inOrder(resolveSource, [
+    "aimAt = null",
+    "const square = area && aimAt ? aimAt : null;",
+    "areaTargets(aim, areaSize, { aimed, actor, point: square })"
+  ]), "in order");
+check("and the resolver hands back who it caught",
+  (resolveSource.match(/caught: targets/g) ?? []).length >= 2 ? "yes" : "no", "yes");
+check("and the board asks for the square",
+  /export function pickSquare\(/.test(boardSource) ? "yes" : "no", "yes");
+check("and the tray asks only when nothing is targeted",
+  inOrder(traySource, [
+    "aimAt = this.aimAt ?? await pickSquare();",
+    "this.aimAt = null;",
+    "if (aimAt) targets = attack?.caught ?? [];"
+  ]), "in order");
+check("and an area condition is aimed the same way",
+  /point = this\.aimAt \?\? await pickSquare\(\);/.test(traySource) ? "yes" : "no", "yes");
 /*
  * No backend, no wall knowledge, and the shot is allowed: a headless run must not throw, and a
  * scene with no walls drawn looks identical from here.
@@ -15273,6 +15299,26 @@ const withMove = deck => deck.filter(c => [...(c.primary ?? []), ...(c.secondary
 check("starter decks with fewer than 11 cards that Move",
   [["Warrior", content.WARRIOR_DECK], ["Shade", content.SHADE_DECK], ["Caster", content.CASTER_DECK]]
     .filter(([, d]) => withMove(d) < 11).map(([n, d]) => `${n} ${withMove(d)}`).join(", ") || "none", "none");
+/*
+ * **Token size is the footprint.**  **[RULED 2026-12-12]** A creature covers every square its token
+ * does, and distance, adjacency and reach count from the nearest of them. `size` on a creature is
+ * squares a side and becomes its token's width and height; the legends are 3x3 and four more are
+ * 2x2. `squaresBetween` measures span to span, so one function answers for all of it.
+ */
+check("creatures larger than one square",
+  monsters.expandRoster(content.ROSTER, content.VARIANTS).filter(c => (c.size ?? 1) > 1)
+    .map(c => `${c.name} ${c.size}`).sort().join(", "),
+  "Baal Fagor 3, Div 2, Dragon 2, Mother Longhand 3, Mountain Troll 2, Sea Serpent 2, "
+  + "The Cat God 3, The Land Jelly 3, The Queen 3");
+{
+  const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
+  check("distance is measured footprint to footprint",
+    /export function squaresBetween\(a, b\) \{\s*const from = footprintOf\(a\);\s*const to = footprintOf\(b\);/
+      .test(boardSource) ? "yes" : "no", "yes");
+  check("and a creature's size becomes its token",
+    /width: def\.size \?\? 1, height: def\.size \?\? 1/.test(
+      fs.readFileSync(path.join(root, "test/build-packs.mjs"), "utf8")) ? "yes" : "no", "yes");
+}
 /*
  * **Reload is a field, and the five weapons that say it carry it.**  **[RULED 2026-12-12]**
  * *"Ready to reload"* was prose on five weapons' text and nothing read it. Now `reload` marks the
@@ -20546,11 +20592,14 @@ const boardMod = await import("../module/board.mjs");
    * as zero would make an unplaced figure adjacent to everything. */
   check("and nothing placed has no distance at all",
     String(boardMod.squaresBetween(at(10, 10), null)), "null");
-  /* A 2x2 figure is measured from its middle, so it is not a square and a half further off than
-   * it looks -- and the answer is still a whole number of squares. */
+  /* A 2x2 figure is every square it covers (ruled 2026-12-12), so it is measured from its NEAREST
+   * square: the ogre's left edge is column 12, two from column 10. It used to be measured from its
+   * middle and read 3. */
   const ogre = { x: 12 * SQ, y: 10 * SQ, width: 2, height: 2, parent: null };
-  check("a figure larger than a square is measured from its middle",
-    boardMod.squaresBetween(at(10, 10), ogre), 3);
+  check("a figure larger than a square is measured from its nearest square",
+    boardMod.squaresBetween(at(10, 10), ogre), 2);
+  check("and a figure inside its footprint is nought away",
+    boardMod.squaresBetween(at(11, 13), ogre), 0);
 }
 
 /* And what the painter would paint, asked without a canvas that can paint: the count comes back,
@@ -25253,8 +25302,10 @@ check("so one resolver serves a card half and a spell alike",
     .test(traySource)
     ? "yes" : "no", "yes");
 check("a spell's effect runs through the step resolver",
-  /await this\.#resolveStep\(\n\s+step \? castWith\(slate\.system\.effect, step\)/
-    .test(traySource) ? "yes" : "no", "yes");
+  inOrder(traySource, [
+    "const effect = step ? castWith(slate.system.effect, step) : slate.system.effect;",
+    "await this.#resolveStep(effect, half, targets, slate, swap);"
+  ]) === "in order" ? "yes" : "no", "yes");
 
 /*
  * **What a \u2726 Cast half gives the spell it casts, run as arithmetic.**  **[BUILT 2026-11-26]**

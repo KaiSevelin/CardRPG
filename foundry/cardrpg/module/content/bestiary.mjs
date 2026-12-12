@@ -200,7 +200,7 @@ export const MONSTERS = [
     note: "generals, intelligent, armoured: it takes somebody out of the fight rather than down"
   },
   {
-    name: "The Queen", type: "npc",
+    name: "The Queen", type: "npc", size: 3,
     system: {
       health: { value: 60, base: 60 }, kind: "queen", armorBase: 4, speed: 0,
       capabilities: ["commander", "summon", "drilled"],
@@ -296,7 +296,7 @@ export const MONSTERS = [
    * What is new is the numbers, the bodies and the weapons, which is the half a tag does not have.
    */
   {
-    name: "Mountain Troll", type: "npc",
+    name: "Mountain Troll", type: "npc", size: 2,
     system: {
       health: { value: 34, base: 34 }, kind: "mountain-troll", armorBase: 4, speed: 2,
       capabilities: ["legs", "brute", "dormant", "siege", "feral"],
@@ -586,7 +586,7 @@ export const MONSTERS = [
    * since the intent pool was written, and nothing in the roster could go under the water.
    */
   {
-    name: "Dragon", type: "npc",
+    name: "Dragon", type: "npc", size: 2,
     system: {
       health: { value: 50, base: 50 }, kind: "dragon", armorBase: 5, speed: 6,
       capabilities: ["flight", "spray", "brute", "caster", "wits"],
@@ -620,7 +620,7 @@ export const MONSTERS = [
       + "No wings at all -- that is what makes it a lindworm and not a dragon"
   },
   {
-    name: "Sea Serpent", type: "npc",
+    name: "Sea Serpent", type: "npc", size: 2,
     system: {
       health: { value: 40, base: 40 }, kind: "sea-serpent", armorBase: 3, speed: 6,
       capabilities: ["swim", "brute", "grapple", "feral"],
@@ -963,7 +963,7 @@ export const MONSTERS = [
       + "coiled rather than swimming"
   },
   {
-    name: "Div", type: "npc",
+    name: "Div", type: "npc", size: 2,
     system: {
       health: { value: 38, base: 38 }, kind: "div", armorBase: 3, speed: 3,
       capabilities: ["legs", "brute", "siege", "feral"],
@@ -1092,7 +1092,7 @@ export const MONSTERS = [
       + "swallowed by the hide it was put on. The trolls around its feet are knee-high"
   },
   {
-    name: "Baal Fagor", type: "npc",
+    name: "Baal Fagor", type: "npc", size: 3,
     system: {
       health: { value: 68, base: 68 }, kind: "baal-fagor", armorBase: 5, speed: 5,
       capabilities: ["flight", "spray", "brute", "caster", "summon", "feral"],
@@ -1106,7 +1106,7 @@ export const MONSTERS = [
       + "burning. Grander and more deliberate than the Div, which is merely large"
   },
   {
-    name: "The Land Jelly", type: "npc",
+    name: "The Land Jelly", type: "npc", size: 3,
     system: {
       health: { value: 90, base: 90 }, kind: "land-jelly", armorBase: 3, speed: 1,
       capabilities: ["swim", "grapple", "drain", "shelter", "transport", "dormant", "feral"],
@@ -1119,7 +1119,7 @@ export const MONSTERS = [
       + "limbs. The biggest and least animal thing in the set"
   },
   {
-    name: "The Cat God", type: "npc",
+    name: "The Cat God", type: "npc", size: 3,
     system: {
       health: { value: 55, base: 55 }, kind: "cat-god", armorBase: 4, speed: 9,
       capabilities: ["legs", "fast", "stealth", "venom", "reach", "wits"],
@@ -1148,7 +1148,7 @@ export const MONSTERS = [
       + "only minor god you could mistake for a living man"
   },
   {
-    name: "Mother Longhand", type: "npc",
+    name: "Mother Longhand", type: "npc", size: 3,
     system: {
       health: { value: 72, base: 72 }, kind: "mother-longhand", armorBase: 4, speed: 5,
       capabilities: ["legs", "reach", "grapple", "caster", "stealth", "feral"],

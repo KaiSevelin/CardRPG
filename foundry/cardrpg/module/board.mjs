@@ -93,7 +93,10 @@ function squareOf(what) {
   const h = doc.height ?? 1;
   const x = doc.x + (size * (typeof w === "number" ? w : 1)) / 2;
   const y = doc.y + (size * (typeof h === "number" ? h : 1)) / 2;
-  return { x, y, size };
+  /* And the corner and the span, for `footprintOf`: a figure is every square its token covers. A
+   * token smaller than a square still stands in one. */
+  const span = n => (typeof n === "number" ? Math.max(1, Math.round(n)) : 1);
+  return { x, y, size, left: doc.x, top: doc.y, w: span(w), h: span(h) };
 }
 
 /**
@@ -119,6 +122,58 @@ function offsetOf(what) {
 }
 
 /**
+ * **One square, picked on the board.**  **[RULED 2026-12-12]** An area may be aimed at open
+ * ground (core-rules 11, *Aiming at a square*), so the tray needs a square rather than a token: the
+ * next left click on the canvas, snapped to the top-left of the square it landed in. Escape, or
+ * thirty seconds, is no square at all.
+ */
+export function pickSquare(prompt = "Click a square to aim at. Escape cancels.") {
+  if (!canvas?.ready || !canvas.stage) return Promise.resolve(null);
+  ui.notifications?.info(prompt);
+  return new Promise(resolve => {
+    const stage = canvas.stage;
+    let timer = null;
+    const done = point => {
+      stage.off("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+      clearTimeout(timer);
+      resolve(point);
+    };
+    const onDown = event => {
+      if (event.button !== 0) return;
+      const at = event.getLocalPosition(stage);
+      const corner = canvas.grid.getTopLeftPoint(at);
+      done({ x: corner.x, y: corner.y });
+    };
+    const onKey = event => { if (event.key === "Escape") done(null); };
+    timer = setTimeout(() => done(null), 30000);
+    stage.on("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+  });
+}
+
+/**
+ * **Every square a figure stands in**, as the top-left offset and a span.  **[RULED 2026-12-12]**
+ *
+ * *Token size is the footprint* (core-rules 11): an ogre on a 2x2 token occupies four squares, and
+ * distance, adjacency and reach count from the nearest of them. The top-left square is found by
+ * asking the grid about the CENTRE of that square rather than the corner, which is the same
+ * question `offsetOf` asks, so a 1x1 figure's footprint is exactly the square it always had.
+ */
+function footprintOf(what) {
+  const at = squareOf(what);
+  if (!at) return null;
+  const grid = canvas?.grid;
+  const cx = at.left + at.size / 2;
+  const cy = at.top + at.size / 2;
+  if (grid && !grid.isGridless && typeof grid.getOffset === "function") {
+    const { i, j } = grid.getOffset({ x: cx, y: cy });
+    return { i, j, w: at.w, h: at.h };
+  }
+  return { i: Math.floor(cy / at.size), j: Math.floor(cx / at.size), w: at.w, h: at.h };
+}
+
+/**
  * **How many squares between two things, Chebyshev, so a diagonal is one.**
  *
  * The one measure in this game: core-rules 11, and every `range` on every step in the book. Returns
@@ -130,10 +185,12 @@ function offsetOf(what) {
  * 0 is the same square, 1 is adjacent.
  */
 export function squaresBetween(a, b) {
-  const from = offsetOf(a);
-  const to = offsetOf(b);
+  const from = footprintOf(a);
+  const to = footprintOf(b);
   if (!from || !to) return null;
-  return Math.max(Math.abs(to.i - from.i), Math.abs(to.j - from.j));
+  /* Nearest square to nearest square: the gap between two spans, 0 where they overlap. */
+  const gap = (p, pn, q, qn) => Math.max(0, q - (p + pn - 1), p - (q + qn - 1));
+  return Math.max(gap(from.i, from.h, to.i, to.h), gap(from.j, from.w, to.j, to.w));
 }
 
 /** Adjacent, by the measure above: the eight squares around you, and nothing else. */

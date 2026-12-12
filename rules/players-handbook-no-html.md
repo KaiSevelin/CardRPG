@@ -861,6 +861,8 @@ Critical puts back 2, a Success 1, a Partial nothing and the time is gone.
 Count diagonals the same as straight steps. **Move 3** gives you up to three squares of movement.
 **Adjacent** means any of the eight squares around you. Melee Strikes normally reach an adjacent
 figure. Use a weapon or spell's printed range when it reaches farther. Count range like movement.
+**A big figure** covers every square of its token, so count to its nearest square: you are
+adjacent to a troll anywhere along its edge.
 
 Leaving an enemy's reach is free. Moving from outside adjacency to a square next to an enemy
 can trigger a reaction such as **Sidestep** or **Set Spear**. A step that starts and ends
@@ -879,7 +881,9 @@ adjacent to the same enemy does not count as a new arrival.
   throw against anything further away.
 - **Area.** Count the printed radius from the target square. **Blast** catches everyone in the
   area, including allies and the attacker. **Aimed** catches enemies only. Draw Fate once for the
-  attack and use it for all those caught. Your own Blast ignores your own armour.
+  attack and use it for all those caught. Your own Blast ignores your own armour. The centre
+  can be open ground: play an area Strike or Cast with nobody targeted and the tray asks you to
+  click a square, so a Blast can catch two enemies and leave you out of it.
 
 ### Terrain, light, and forced movement
 
@@ -1597,6 +1601,11 @@ Unconscious, skip dying draws while stabilized, and wake with
 makes a stabilized character dying again, and further damage kills a dying character. **One
 instance of damage does only one of those**, so a single blow to a stabilized character leaves
 them dying, not dead.
+
+**Optional rule: one death refused.** Your table may use this; the GM says so before play begins.
+Once per character, when a dying draw's Miss or further damage would kill you, you live instead:
+you are stabilized at 0 Health and take a permanent injury the GM chooses to fit what nearly
+killed you. Note on your sheet that it is spent.
 
 #### Injury draw on the drop
 

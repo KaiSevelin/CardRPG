@@ -72,8 +72,8 @@
   "prototypeToken": {
     "actorLink": false,
     "name": "The Queen",
-    "width": 1,
-    "height": 1,
+    "width": 3,
+    "height": 3,
     "depth": 1,
     "texture": {
       "src": "systems/cardrpg/art/tokens/the-queen.webp"
