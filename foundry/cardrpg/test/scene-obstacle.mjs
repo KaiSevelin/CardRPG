@@ -49,7 +49,7 @@ function fixture() {
   globalThis.foundry = { utils: {
     randomID: () => `id-${++nextId}`,
     escapeHTML: value => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
-  } };
+  }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
 
   async function asUser(user, work) {
     const before = game.user;

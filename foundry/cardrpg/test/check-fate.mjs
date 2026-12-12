@@ -60,7 +60,7 @@ function fixture(t, faces, { softens = [], passive = 3, conditions = [], wired =
     scenes: {}, i18n: { localize: key => key }
   };
   globalThis.canvas = { ready: false };
-  globalThis.foundry = { utils: { escapeHTML: value => String(value) } };
+  globalThis.foundry = { utils: { escapeHTML: value => String(value) }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
   globalThis.ui = { notifications: { info() {}, warn() {} } };
   globalThis.Hooks = {
     callAll(name, data) {

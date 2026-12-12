@@ -32,7 +32,7 @@ function fixture(t) {
   const draws = [];
   globalThis.game = { cards, combat: { started: true }, i18n: { localize: key => key, format: key => key } };
   globalThis.canvas = { ready: false };
-  globalThis.foundry = { utils: { escapeHTML: value => String(value) } };
+  globalThis.foundry = { utils: { escapeHTML: value => String(value) }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
   globalThis.ui = { notifications: { info() {}, warn() {} } };
   globalThis.ChatMessage = {
     getSpeaker: ({ actor }) => ({ actor: actor.id }),

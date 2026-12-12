@@ -348,7 +348,9 @@ export async function move(from, to, ids) {
     const home = to.type === "deck";
     const fixes = moved
       .filter(c => home || c.getFlag("cardrpg", RESERVED))
-      .map(c => ({ _id: c.id, ...(home ? { drawn: false } : {}), [`flags.cardrpg.-=${RESERVED}`]: null }));
+      /* `ForcedDeletion` rather than `-=key: null`, which v14 deprecates and v16 removes. */
+      .map(c => ({ _id: c.id, ...(home ? { drawn: false } : {}),
+        [`flags.cardrpg.${RESERVED}`]: new foundry.data.operators.ForcedDeletion() }));
     if (fixes.length) await to.updateEmbeddedDocuments("Card", fixes);
   }
   return moved;

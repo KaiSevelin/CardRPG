@@ -50,7 +50,7 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
  * not reaching back into the resolver, and that one is untouched.
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
-import { squaresBetween, isAdjacent, stepBlocked, swapPositions } from "./board.mjs";
+import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } from "./board.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus, itemMeets } from "./data/fields.mjs";
 import { askForHelp, checkScope, skillToolBonus } from "./checks.mjs";
@@ -1328,7 +1328,7 @@ export async function resolveTradePlaces(actor, step, plan) {
     ({ updates, reason } = checkTradePlaces(source, target, step));
     if (reason) return ui.notifications.warn(reason);
   }
-  await source.parent.updateEmbeddedDocuments("Token", updates, { animate: false, teleport: true });
+  await source.parent.updateEmbeddedDocuments("Token", updates, displacing(updates));
   await say(`<strong>${escape(source.name)}</strong> swaps places with <strong>${escape(target.name)}</strong>.`);
   return true;
 }

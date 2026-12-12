@@ -600,6 +600,8 @@ const missing = new Set();
  * prints that stretch under any of its rows that failed.
  */
 const pageErrors = [];
+/* And what Foundry says it will stop supporting, which it logs once per call site as a warning. */
+const deprecations = new Set();
 
 /** Run one probe in its own try, so a broken probe is one failed row and not a dead run. */
 /* See the usage note at the top: this is for writing a probe, never for trusting a run. */
@@ -3405,6 +3407,7 @@ async function probes(page) {
     return page.evaluate(async () => {
       const { deckOf, allStacks, available, until } = LIVE;
       const { layGround } = await import("/systems/cardrpg/module/ground.mjs");
+      const { displacing } = await import("/systems/cardrpg/module/board.mjs");
       const pack = game.packs.get("cardrpg.spells");
       const entry = (await pack.getIndex()).getName("Trade Places");
       const spellData = (await pack.getDocument(entry._id)).toObject();
@@ -3446,7 +3449,12 @@ async function probes(page) {
         const pick = target => target.object.setTarget(true, { releaseOthers: true });
         const playBook = () => tray.options.actions.playSlate.call(tray, new Event("click"),
           { dataset: { slateId: spell.id } });
-        const wilds = () => available(deckOf(mind.actor, "fate"))
+        /* **Every Wild the deck holds, drawn or not.**  **[FIXED 2026-12-12]** This counted the
+         * undrawn ones, and the caster's own trap save draws from this deck in the same swap: when
+         * it drew the new Wild the count stood still and the row said the spell had not paid. A
+         * Wild is permanent -- drawn, it stays in the deck marked drawn -- so the whole deck is the
+         * honest count of how many were put in. */
+        const wilds = () => deckOf(mind.actor, "fate").cards.contents
           .filter(card => card.system.special === "wild").length;
         const beforeWilds = wilds();
         const planFor = target => {
@@ -3459,10 +3467,10 @@ async function probes(page) {
         await shade.actor.update({ "system.nodes": nodes });
 
         const far = { x: start.x - 5 * distance, y: enemyStart.y };
-        await watcher.update(far, { animate: false, teleport: true });
+        await watcher.update(far, displacing([{ _id: watcher.id, ...far }]));
         if (!await until(() => at(watcher, far))) throw new Error("The distant target did not move");
         const outOfRange = planFor(watcher).reason;
-        await watcher.update(enemyStart, { animate: false, teleport: true });
+        await watcher.update(enemyStart, displacing([{ _id: watcher.id, ...enemyStart }]));
         if (!await until(() => at(watcher, enemyStart))) throw new Error("The distant target did not return");
 
         const [wall] = await scene.createEmbeddedDocuments("Wall", [
@@ -3504,9 +3512,8 @@ async function probes(page) {
         const paid = spell.system.drained && wilds() === wildsBeforeAlly + 1;
         await middle.delete();
         await spell.update({ "system.drained": false });
-        await scene.updateEmbeddedDocuments("Token", [
-          { _id: mind.id, ...start }, { _id: spare.id, ...spareStart }
-        ], { animate: false, teleport: true });
+        const home = [{ _id: mind.id, ...start }, { _id: spare.id, ...spareStart }];
+        await scene.updateEmbeddedDocuments("Token", home, displacing(home));
         if (!await until(() => at(mind, start) && at(spare, spareStart))) throw new Error("Could not reset the exchange");
 
         combat = await Combat.create({ scene: scene.id, active: true });
@@ -13290,8 +13297,9 @@ async function probes(page) {
       if (puddleRect) {
         const into = { x: puddleRect.x + Math.floor(puddleRect.width / grid / 2) * grid,
           y: puddleRect.y + Math.floor(puddleRect.height / grid / 2) * grid };
-        await scene.updateEmbeddedDocuments("Token", [{ _id: tok.id, ...into }],
-          { animate: false, teleport: true });
+        const step = [{ _id: tok.id, ...into }];
+        const { displacing } = await import("/systems/cardrpg/module/board.mjs");
+        await scene.updateEmbeddedDocuments("Token", step, displacing(step));
         const wet = () => (tok.actor.system.conditions ?? []).some(c => c.key === "wet");
         await LIVE.until(wet, { tries: 100 });
         walkedIn = wet() ? "wet" : (tok.x === into.x && tok.y === into.y ? "dry, in the puddle" : "never moved");
@@ -16811,6 +16819,12 @@ try {
     .map(row => row[2]));
   page.on("console", msg => {
     if (msg.type() === "error") pageErrors.push(msg.text().split("\n")[0].slice(0, 300));
+    if (msg.type() === "warning" && /deprecated/i.test(msg.text())) {
+      const text = msg.text().split("\n");
+      const where = text.find(line => /systems\/cardrpg\//.test(line))?.trim()
+        .replace(/.*systems\/cardrpg\//, "") ?? "";
+      deprecations.add(`${text[0].slice(0, 200)}${where ? `  <${where}>` : ""}`);
+    }
   });
   page.on("pageerror", err => pageErrors.push(`uncaught: ${String(err.message ?? err).split("\n")[0].slice(0, 300)}`));
   page.on("response", r => {
@@ -16838,6 +16852,10 @@ try {
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"}  ${name.padEnd(width)}  ${got}${ok ? "" : `  (want ${want})`}`);
     if (!ok) for (const error of errors ?? []) console.log(`        browser: ${error}`);
+  }
+  if (deprecations.size) {
+    console.log(`\nFoundry deprecations raised during the run (${deprecations.size}):`);
+    for (const line of deprecations) console.log(`  ${line}`);
   }
   console.log(`\n${results.length - failed} of ${results.length} live checks pass.`);
 } catch (err) {

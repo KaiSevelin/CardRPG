@@ -159,6 +159,24 @@ function overlaps(a, b) {
 }
 
 /** Both figures exchange their grid anchors in one update if both footprints fit. */
+/**
+ * **The options that put tokens on new squares without walking them there.**  **[2026-12-12]**
+ *
+ * `{ teleport: true }` did this until Foundry v13 deprecated it, and v15 removes it. The v14 way
+ * is a movement entry per token whose one waypoint is a *displace*: Foundry fills in the rest of
+ * the waypoint from the token, ignores walls and cost, and still fires `updateToken` with the new
+ * x and y, so the arrival hook sees a displaced token arrive the same as before.
+ *
+ * @param {{_id: string, x: number, y: number}[]} updates  The same updates the call is given.
+ */
+export function displacing(updates) {
+  return {
+    animate: false,
+    movement: Object.fromEntries(updates.map(({ _id, x, y }) =>
+      [_id, { waypoints: [{ x, y, action: "displace" }] }]))
+  };
+}
+
 export function swapPositions(source, target) {
   const scene = source.parent;
   const grid = canvas.grid;

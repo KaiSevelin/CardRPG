@@ -3297,8 +3297,9 @@ check("which is the predicate the other movers use",
  * assembled, which is survivable and still worth knowing. */
 check("and the ones that had gone are named",
   /were not in \$\{from\.name\} to move/.test(decksSource) ? "yes" : "no", "yes");
+/* By `ForcedDeletion`, which replaced the `-=key: null` form v14 deprecates. [2026-12-12] */
 check("moving a card clears it",
-  /flags\.cardrpg\.-=\$\{RESERVED\}/.test(moveBody) ? "yes" : "no", "yes");
+  /flags\.cardrpg\.\$\{RESERVED\}`\]: new foundry\.data\.operators\.ForcedDeletion\(\)/.test(moveBody) ? "yes" : "no", "yes");
 /*
  * A Wound "can't be played, not even for Brace" (core-rules 8), and Taint resolves when drawn.
  *
