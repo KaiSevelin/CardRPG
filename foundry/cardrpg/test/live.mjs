@@ -1879,6 +1879,128 @@ async function probes(page) {
     }
   });
 
+  /*
+   * **And a player's cast, from their own tray.**  **[BUILT 2026-12-12]** Frost at a goblin: the
+   * goblin's Agility save draws out of its kind's fate deck, which only the GM owns, and the result
+   * lands on the goblin, which only the GM owns -- so this is the relay carrying card moves and a
+   * condition for a spell rather than a sword. The save can go any way; what is pinned is that the
+   * spell is spent, the save is announced, and the player's tab raises nothing. In a fight a spell
+   * is cast off a card's Cast half, so the player stages *Open the Book* and presses Play.
+   */
+  await probe("a player casts Frost at a goblin from their own tray", async () => {
+    const browser = page.context().browser();
+    const context = await browser.newContext({ viewport: page.viewportSize() });
+    let fixture = null;
+    try {
+      fixture = await page.evaluate(async () => {
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        const player = await User.create({ name: "Probe Casting Player", role: CONST.USER_ROLES.PLAYER });
+        const actor = await Actor.create({ name: "Probe Caster", type: "character",
+          system: { nodes: ["root"] } });
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10);
+        await takeNode(actor, "origin.core");
+        await takeNode(actor, "background.vintner");
+        await takeNode(actor, "mind");
+        const [frost] = await actor.createEmbeddedDocuments("Item", [
+          contentDocument(contentEntry("spell", "Frost"), { prepared: true })
+        ]);
+        await actor.update({ [`ownership.${player.id}`]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
+        await player.update({ character: actor.id });
+        const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+        await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
+          Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
+        const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: 10 * size, y: 12 * size, actorLink: true })).toObject(),
+          (await beast.getTokenDocument({ x: 12 * size, y: 12 * size })).toObject()
+        ]);
+        await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max, "system.conditions": [] });
+        await LIVE.until(() => LIVE.allStacks(actor)
+          .every(stack => stack.ownership?.[player.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { tokenId: mine.id, actorId: actor.id, sceneId: scene.id, initiative: 20 },
+          { tokenId: theirs.id, actorId: beast.id, sceneId: scene.id, initiative: 1 }
+        ]);
+        await combat.startCombat();
+        await combat.activate();
+        await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
+        const book = LIVE.content.CASTER_DECK.find(card => card.name === "Open the Book");
+        const [cast] = await LIVE.deckOf(actor, "actionHand").createEmbeddedDocuments("Card", [LIVE.actionCardData(book)]);
+        return { userId: player.id, actorId: actor.id, frostId: frost.id, castId: cast.id, mine: mine.id, theirs: theirs.id,
+          combatId: combat.id, said: game.messages.size, prepared: !!frost.system.prepared };
+      });
+      const playerPage = await context.newPage();
+      const complaints = [];
+      playerPage.on("pageerror", err => complaints.push(String(err.message ?? err).split("\n")[0]));
+      playerPage.on("console", msg => {
+        if (msg.type() === "error") complaints.push(msg.text().split("\n")[0].slice(0, 200));
+      });
+      await join(playerPage, fixture.userId);
+      await playerPage.waitForFunction(f => canvas.ready && game.combat?.id === f.combatId
+        && game.combat?.combatant?.tokenId === f.mine, fixture, { timeout: 20000 });
+      const out = await playerPage.evaluate(async f => {
+        const until = async (test, tries = 200) => {
+          for (let i = 0; i < tries && !test(); i++) await new Promise(r => setTimeout(r, 50));
+          return test();
+        };
+        const actor = game.actors.get(f.actorId);
+        const frost = actor.items.get(f.frostId);
+        canvas.scene.tokens.get(f.theirs).object.setTarget(true, { user: game.user, releaseOthers: true });
+        const tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        await tray.render();
+        const warned = [];
+        const warn = ui.notifications.warn.bind(ui.notifications);
+        ui.notifications.warn = m => { warned.push(String(m)); return warn(m); };
+        try {
+          tray.staged = [{ cardId: f.castId, half: "primary" }];
+          await tray.render();
+          await tray.options.actions.play.call(tray);
+        } catch (err) { return { error: `cast threw: ${err.message}` }; } finally { ui.notifications.warn = warn; }
+        await until(() => !!frost.system.drained);
+        /* The save line names the figure and the approach, not the spell: *Goblin resists with
+         * Agility 4 +0 = 4 against 5: Wet (1)*. */
+        const resisted = () => game.messages.contents.slice(f.said)
+          .some(m => /Goblin[\s\S]*resists with Agility/.test((m.content ?? "").replace(/<[^>]+>/g, " ")));
+        await until(resisted, 100);
+        return { spent: !!frost.system.drained, saved: resisted(),
+          warned: warned.join(" | ") || "nothing" };
+      }, fixture);
+      if (out.error) return [["a player casts Frost from their tray", out.error, "cast"]];
+      return [
+        ["the caster starts with Frost prepared", fixture.prepared, true],
+        ["casting it from the player's tray spends it", out.spent, true],
+        ["and the goblin's save is announced", out.saved, true],
+        ["and nothing refused the cast", out.warned, "nothing"],
+        ["and the player's tab raises no errors casting it", complaints.join(" | ") || "none", "none"]
+      ];
+    } finally {
+      await context.close();
+      if (fixture) {
+        await page.evaluate(async f => {
+          await game.combats.get(f.combatId)?.delete();
+          const actor0 = game.actors.get(f.actorId);
+          const count = () => LIVE.allStacks(actor0).map(stack => `${stack.id}:${stack.cards.size}`).join();
+          for (let last = "", quiet = 0, i = 0; quiet < 3 && i < 60; i++) {
+            await new Promise(r => setTimeout(r, 100));
+            const now = count();
+            quiet = now === last ? quiet + 1 : 0;
+            last = now;
+          }
+          const scene = canvas.scene;
+          await scene.deleteEmbeddedDocuments("Token", [f.mine, f.theirs].filter(id => scene.tokens.has(id)));
+          const actor = game.actors.get(f.actorId);
+          if (actor) { await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id)); await actor.delete(); }
+          await game.users.get(f.userId)?.delete();
+        }, fixture);
+      }
+    }
+  });
+
   await probe("starting gold and a spell prepared twice", async () => {
     return page.evaluate(async () => {
       const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
