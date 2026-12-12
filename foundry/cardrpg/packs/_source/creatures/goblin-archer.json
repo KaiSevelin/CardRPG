@@ -25,7 +25,6 @@
     ],
     "tactics": [
       "packTactics",
-      "cowardly",
       "sniper"
     ],
     "targetPriority": "caster",

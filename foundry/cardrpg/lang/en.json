@@ -165,7 +165,7 @@
   "CARDRPG.Settings.ShowFateSwing.Name": "Show fate swing chance",
   "CARDRPG.Settings.ShowFateSwing.Hint": "Display the computed chance that the next fate draw is a Miss or Critical. Some tables want the arithmetic surfaced, others find it clinical.",
   "CARDRPG.Settings.ShowNpcHealth.Name": "Players see NPC health",
-  "CARDRPG.Settings.ShowNpcHealth.Hint": "Cowardly triggers below half Health and Weakest targets the lowest, so players need this to play against either. Turn it off for a more opaque table.",
+  "CARDRPG.Settings.ShowNpcHealth.Hint": "Weakest targets the lowest Health, and Cowardly breaks a group once half of it is down, so players need this to play against either. Turn it off for a more opaque table.",
   "CARDRPG.Settings.HandSize.Name": "Hand size",
   "CARDRPG.Settings.HandSize.Hint": "Cards drawn back to at the start of each round, before features.",
   "CARDRPG.Settings.CarryLimit.Name": "Carry limit (kg)",

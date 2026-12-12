@@ -1211,7 +1211,9 @@ export const VARIANTS = {
     },
     {
       name: "Goblin Archer", kind: "goblin-archer",
-      caps: ["+ranged"], tactics: ["+sniper"], gear: ["Goblin Shortbow"], priority: "caster",
+      /* Not Cowardly (ruled 2026-12-12): a Sniper already retreats when something closes, and
+       * group morale on an archer walks it away healthy (core-rules 9, *Cowardly*). */
+      caps: ["+ranged"], tactics: ["+sniper", "-cowardly"], gear: ["Goblin Shortbow"], priority: "caster",
       note: "it earns Loose by being able to shoot, which the spearman cannot"
     },
     {
@@ -1593,10 +1595,9 @@ export const HUMAN_KINDS = [
 /**
  * The goblin. Tactics are Pack Tactics and Cowardly, with target priority Weakest.
  *
- * Simulation says Cowardly as written hands back more than Pack Tactics takes -- four goblins with
- * both are EASIER than four with no tactics at all. The proposed fix (the survivors break once half
- * the group is down) is still [OPEN] in the rules, so the keyword here is as written and the
- * playtest should watch for goblins trickling away one at a time.
+ * Cowardly is group morale (ruled 2026-12-12): when half or more of the group is down, the
+ * survivors break together. As first written, each goblin ran when IT was hurt, and simulation
+ * found four goblins with both tactics EASIER than four with none.
  */
 export const GOBLIN = {
   name: "Goblin",

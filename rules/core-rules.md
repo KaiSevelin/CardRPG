@@ -2659,7 +2659,11 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > ([../sim/analysis-2026-11-01.md](../sim/analysis-2026-11-01.md) and the `AA`–`AD` scenarios),
 > which is the same shape a wasted swing has and for the same reason — lost tempo compounds.
 >
-> **[OPEN] Fear has no saving throw, and Presence's passive is already printed as *not being
+> **[RULED 2026-12-12] Fear has no saving throw: morale is answered in cards.** A feature that takes
+> fewer Fear, as *Seen Worse* does, is the opt-in answer, and no rule for everybody is added. The
+> note as it stood:
+>
+> **Fear has no saving throw, and Presence's passive is already printed as *not being
 > cowed*** (skill-rules §2). That is the other way to answer morale and the better-looking one, and
 > it is not built: a save would change a number four published scenarios measure, so it wants
 > measuring before it wants writing. A feature is opt-in content; a save is a rule for everybody.
@@ -3705,7 +3709,7 @@ Starter list of tactic keywords (to grow over time):
 | **Brute** | Its hits push the target 1 square. | Stand with your back to a wall. |
 | **Grappler** | On hit: target is Grappled (1). | Kill it, keep Ready/Move cards. |
 | **Commander** | When it acts, one ally may Move 1. Allies lose this while it's down. | Focus it down. |
-| **Cowardly** | Flees when below half Health. | Let it run, or chase for the loot. |
+| **Cowardly** | When half or more of its group is down, the survivors break and flee. | Let them run, or chase for the loot. |
 | **Tainting X** | On hit: the target gains X Taint — disease or corruption (section 8). | Avoid its hits, carry a cure. |
 | **Venomous X** | On hit: **Poisoned X** (section 7) — Dazed, and X a turn past armor. | Kill it first, or carry an antidote. |
 
@@ -3719,7 +3723,12 @@ becomes *whoever has no Parry left*, which is the one read that would make holdi
 worthless. The privacy is not there so that players can bluff — there is nobody to bluff (section 3,
 *Showing a card*). It is there so that a declared priority stays declared.
 
-### [OPEN] Cowardly needs rewriting
+### [RULED 2026-12-12] Cowardly is group morale
+
+**Cowardly** now reads *when half or more of its group is down, the survivors break and flee*, the
+replacement below, and it is off the **Goblin Archer**, which inherited it from the goblin and is
+exactly the ranged type the last paragraph keeps it off. The GM plays it, as before: the engine does
+not move a fleeing creature. The finding as it stood:
 
 Simulation shows **Cowardly as written hands back more than Pack Tactics takes**. Against one starter
 Warrior, four goblins with Pack Tactics win 20.3% of fights; the same four with Pack Tactics **and**

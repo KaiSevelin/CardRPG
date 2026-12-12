@@ -778,10 +778,13 @@ condition is.
   cards have a primary that Silenced does not block, and a Silenced turn is playable 97.1% of the
   time. The deck already met it. The validator pins it, so a starter deck that drops below seven
   fails the build.
-- **[OPEN]** **Frightened**, the mirror of Compelled. §7's resist table anticipates it (*"cowed or
-  compelled"*) and exactly one card ever wanted it. One entry, one icon, no new fields, if a second
-  ever does.
-- **[OPEN]** Whether **killing the creator** should end its conditions. §7 of the core rules
+- **[RULED 2026-12-12]** **No Frightened until a second card needs it.** It would be the mirror of
+  Compelled, and §7's resist table anticipates it (*"cowed or compelled"*), but exactly one card
+  ever wanted it, and Fear cards already drive a figure back. One entry, one icon and no new fields
+  the day a second card asks.
+- **[RULED 2026-12-12]** **Killing the creator does not end its conditions.** The rule stays as
+  §7 has it: a curse does not lift because the curser fell. The note as it stood: whether **killing
+  the creator** should end its conditions. §7 of the core rules
   deliberately says it should not — a creator who leaves combat hands the clock to the victim instead
   — and that was a decision rather than an oversight, so it is left alone. But it is the one lever
   nobody has pulled, and it would make focusing a caster down worth doing for a reason other than

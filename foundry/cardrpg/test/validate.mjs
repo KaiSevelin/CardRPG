@@ -27472,10 +27472,16 @@ check("so only the archer draws Loose",
   goblins.filter(c => deckOfCaps(c.system.capabilities).some(x => x.name === "Loose"))
     .map(c => c.name).join(", "), "Goblin Archer");
 /* And a delta can take something away, which is the only reason `-` exists: the Warrior and the
- * Chief are the two goblins that do not run. */
+ * Chief are the goblins that do not run, and the Archer, because Cowardly is for melee types
+ * (ruled 2026-12-12; a Sniper already retreats). */
 check("goblins that keep the cowardly keyword",
   goblins.filter(c => c.system.tactics.includes("cowardly")).map(c => c.name).join(", "),
-  "Goblin, Goblin Archer, Goblin Shaman");
+  "Goblin, Goblin Shaman");
+check("and no creature that shoots is Cowardly",
+  monsters.expandRoster(content.ROSTER, content.VARIANTS)
+    .filter(c => (c.system.tactics ?? []).includes("cowardly")
+      && ((c.system.tactics ?? []).includes("sniper") || (c.system.capabilities ?? []).includes("ranged")))
+    .map(c => c.name).join(", ") || "none", "none");
 /* Numbers are offsets, so the base moving moves every variant with it. */
 check("the spearman's Health, which was the one simulated",
   goblins[0].system.health.base, 5);
