@@ -648,8 +648,10 @@ Hooks.once("ready", async () => {
     const destination = { x: change.x ?? from.x, y: change.y ?? from.y };
     if (destination.x === from.x && destination.y === from.y) return;
     const runnerTurn = sceneUseTurn(token);
-    await onArrival(mover, from, token, destination);
-    if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, destination);
+    await oneArrivalAtATime(async () => {
+      await onArrival(mover, from, token, destination);
+      if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, destination);
+    });
   });
 
   await ensureSetupMacro();
@@ -663,6 +665,27 @@ Hooks.once("ready", async () => {
   }
   console.log("Card RPG | Ready");
 });
+
+/**
+ * **Arrivals are settled one at a time.**  **[FIXED 2026-12-12]**
+ *
+ * One update can move two tokens -- *Trade Places* swaps the caster and an ally in a single call --
+ * and Foundry fires `updateToken` for each without waiting for the other's handler. Both arrivals
+ * then sprang their traps at once, both saves drew from the fate deck at once, both took the same
+ * top card, and the second move threw *the _id already exists within the parent collection*. That
+ * killed the second arrival before its trap went off. The live suite caught it about one run in
+ * three, as *both landing traps spring* answering with one.
+ *
+ * `inTurn` in checks.mjs uses the same pattern. A failed arrival does not stop the next one. Foundry
+ * does not await an async hook, so a move an arrival makes itself (a Sidestep) queues behind the
+ * arrival that caused it instead of deadlocking on it.
+ */
+let arrivals = Promise.resolve();
+function oneArrivalAtATime(work) {
+  const next = arrivals.then(work, work);
+  arrivals = next.catch(err => console.error("Card RPG | an arrival failed", err));
+  return next;
+}
 
 /**
  * An enemy ended its move. Everyone it has just come to stand next to may answer it.

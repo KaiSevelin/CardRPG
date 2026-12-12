@@ -590,6 +590,17 @@ const check = (name, got, want) => results.push({ name, got, want });
  */
 const missing = new Set();
 
+/*
+ * **What the browser complained about, so a failing row can say what went wrong.**
+ * **[ADDED 2026-12-12]**
+ *
+ * A flake that only shows up in a full run leaves nothing behind but its row: the six intermittent
+ * probes of 2026-12 were each diagnosed by rerunning them and guessing. The page's console errors and
+ * uncaught exceptions are collected here; `probe` notes where its own stretch begins, and the report
+ * prints that stretch under any of its rows that failed.
+ */
+const pageErrors = [];
+
 /** Run one probe in its own try, so a broken probe is one failed row and not a dead run. */
 /* See the usage note at the top: this is for writing a probe, never for trusting a run. */
 const ONLY = (arg("only", null) ?? "").split(",").filter(Boolean);
@@ -619,6 +630,8 @@ let PAGE = null;
  */
 async function probe(name, fn, { settle: wanted = true } = {}) {
   if (ONLY.length && !ONLY.some(part => name.includes(part))) return;
+  const from = pageErrors.length;
+  const first = results.length;
   try {
     if (wanted && PAGE) await settle(PAGE);
     const rows = await fn();
@@ -643,6 +656,13 @@ async function probe(name, fn, { settle: wanted = true } = {}) {
     const where = frame ? ` <${frame}>` : "";
     const seen = open.length ? ` [open: ${open.join(" | ")}]` : "";
     check(name, `threw: ${lines[0]}${where}${on}${seen}`, "no throw");
+  } finally {
+    const errors = [...new Set(pageErrors.slice(from))].slice(0, 6);
+    if (errors.length) {
+      for (const row of results.slice(first)) {
+        if (String(row.got) !== String(row.want)) row.errors = errors;
+      }
+    }
   }
 }
 
@@ -1192,7 +1212,14 @@ async function probes(page) {
      *
      * So the probe asks the page for a reserved card the count **can** see, and clicks that one.
      */
-    const before = await page.evaluate(() => LIVE.uprightCards(LIVE.hero).length);
+    /*
+     * **Which cards came upright, not how many are.**  **[FIXED 2026-12-12]** A count of the hand
+     * nets out: a late write from `reserveAll` turning another card down at the same moment read
+     * as `0` while the row above it said the clicked card had stood. The claim is *the click
+     * stood up this card and no other*, so it is measured by id.
+     */
+    const uprightIds = () => page.evaluate(() => LIVE.uprightCards(LIVE.hero).map(c => c.id));
+    const before = new Set(await uprightIds());
     const cardId = await page.evaluate(() => {
       const hand = LIVE.deckOf(LIVE.hero, "actionHand");
       const held = (hand?.cards?.contents ?? [])
@@ -1206,7 +1233,7 @@ async function probes(page) {
       const held = LIVE.deckOf(LIVE.hero, "actionHand")?.cards?.get(id);
       return !!held && !LIVE.isReserved(held);
     }, cardId, { timeout: 10000 }).then(() => true, () => false);
-    const after = await page.evaluate(() => LIVE.uprightCards(LIVE.hero).length);
+    const risen = (await uprightIds()).filter(id => !before.has(id));
 
     await settle(page);
     return [
@@ -1214,7 +1241,7 @@ async function probes(page) {
       ["and a turned one says it is held", /held/i.test(heldText), true],
       ["a turned hand offers more to click than an upright one", downTargets > upWhenUp, true],
       ["the card that was clicked came upright", stood, true],
-      ["and clicking the card body alone stands it up", after - before, 1]
+      ["and clicking the card body alone stands it up", risen.join(",") === cardId, true]
     ];
   });
 
@@ -2280,6 +2307,15 @@ async function probes(page) {
         const paid = first.ids.filter(id => discard.cards.has(id)).length;
         const stamina = actor.system.stamina.value;
         const receipts = region.behaviors.size;
+        /*
+         * **Wait for this tab to see the ring finished.**  **[FOUND 2026-12-12]** The winning Use
+         * was recorded by whichever GM tab answered the query, and a reset refuses while the
+         * receipt still reads unfinished -- correctly, since a half-finished Use is not one to
+         * wipe. Read straight after the race, this tab sometimes still held the unfinished copy,
+         * the reset refused, and the close that follows found a receipt and refused too.
+         */
+        await LIVE.until(() => region.behaviors.get("CardRPGUseDone00")
+          ?.getFlag("cardrpg", "sceneUseReceipt")?.finished === true, { tries: 200 });
         await game.cardrpg.sceneUse.reset(region);
         const closed = await game.cardrpg.sceneUse.close(region);
         return { paid, stamina, receipts, closed };
@@ -3451,9 +3487,16 @@ async function probes(page) {
         const wildsBeforeAlly = wilds();
         pick(spare);
         await playBook();
-        const swapped = await until(() => at(mind, spareStart) && at(spare, start));
+        /* Ten seconds rather than the default three [2026-12-12]: a trap springs through a region
+         * behaviour the server runs, and late in a full run that took longer than three seconds
+         * once in three runs while passing alone every time. */
+        const swapped = await until(() => at(mind, spareStart) && at(spare, start), { tries: 200 });
         const exact = at(shade, shadeStart);
-        const sprung = await until(() => origins.every(trap => !scene.regions.has(trap.id)));
+        await until(() => origins.every(trap => !scene.regions.has(trap.id)), { tries: 200 });
+        /* **Which one stayed**, because a longer wait did not cure this and the next failure is
+         * the only witness: the caster's landing, the target's, or both. [2026-12-12] */
+        const sprung = origins.filter(trap => scene.regions.has(trap.id)).map(trap => trap.name)
+          .join(", ") || "both";
         const skipped = scene.regions.has(middle.id);
         const paid = spell.system.drained && wilds() === wildsBeforeAlly + 1;
         await middle.delete();
@@ -3499,7 +3542,7 @@ async function probes(page) {
           ["the caster needs a clear line of sight", noSight, "A wall blocks sight for Trade Places."],
           ["the larger foe cannot land across the ally's square and the preparation remains", blocked, true],
           ["the willing ally swaps and the other linked token stays in its own square", swapped && exact, true],
-          ["both landing traps spring", sprung, true],
+          ["both landing traps spring", sprung, "both"],
           ["the intervening trap stays armed", skipped, true],
           ["the prepared spell is spent and places one Wild in Fate", paid, true],
           ["an ordinary Might 2 save with neutral Fate is a Partial against 5 and holds both squares", resisted, true],
@@ -3983,6 +4026,14 @@ async function probes(page) {
           tokenId: token.id, sceneId: scene.id, actorId: token.actor.id, initiative: 20 - index
         })));
         await combat.startCombat();
+        /*
+         * **Let the turn's own deal finish first.**  **[FOUND 2026-12-12]** Starting combat deals the
+         * attacker's hand in the background, and this probe deals into the same hand straight
+         * after: once in a full run the turn's deal moved a card the probe had just placed, and the
+         * probe's next read threw *Card does not exist*. Trade Places waits on the same flag.
+         */
+        await until(() => attacker.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`,
+          { tries: 200 });
         const deck = deckOf(attacker, "action");
         const { move } = await import("/systems/cardrpg/module/decks.mjs");
         const deal = async data => {
@@ -7846,16 +7897,29 @@ async function probes(page) {
         const skill = LIVE.deckOf(actor, "skill");
         await skill.deleteEmbeddedDocuments("Card", skill.cards.map(card => card.id));
         await skill.createEmbeddedDocuments("Card", [harmCardData("taint", { flavour: "mind" })]);
-        const fateDiscard = LIVE.deckOf(actor, "fateDiscard");
-        const fateBefore = fateDiscard.cards.size;
-
-        await dealSkillHand(actor);
+        /*
+         * **The draws are counted as they happen, not read off the discard.**  **[FIXED 2026-12-12]**
+         * This counted the fate discard growing by one, and the discard is the wrong witness. A
+         * critical or a miss reshuffles the discard into the deck the moment it is drawn, the card
+         * just drawn included. A Blessed or Cursed card is deleted when drawn. Either way the injury
+         * was drawn and the row read 0, in about one full run in four. `cardrpgFateDrawn` fires once
+         * per draw and says why.
+         */
+        let injuryDraws = 0;
+        const counting = Hooks.on("cardrpgFateDrawn", ({ actor: who, why }) => {
+          if (who?.id === actor.id && why === "injury draw") injuryDraws++;
+        });
+        try {
+          await dealSkillHand(actor);
+        } finally {
+          Hooks.off("cardrpgFateDrawn", counting);
+        }
         return [
           ["the drawn Taint can take the last Health", actor.system.health.value, 0],
           ["the Taint goes to the skill discard", LIVE.deckOf(actor, "skillDiscard").cards.size, 1],
           ["the skill hand gets no replacement", LIVE.deckOf(actor, "skillHand").cards.size, 0],
           ["the drop creates one Wound", LIVE.deckOf(actor, "actionDiscard").cards.filter(c => c.type === "wound").length, 1],
-          ["the drop draws once for injury", fateDiscard.cards.size - fateBefore, 1]
+          ["the drop draws once for injury", injuryDraws, 1]
         ];
       } finally {
         for (const stack of allStacks(actor)) await stack.delete();
@@ -12525,8 +12589,19 @@ async function probes(page) {
 
     const rows = await page.evaluate(async () => {
       const { hero } = LIVE;
-      const said = [...game.messages].reverse()
-        .find(m => m.speaker?.actor === LIVE.beast.id)?.content ?? "";
+      /*
+       * **This probe's messages, not the creature's latest.**  **[FOUND 2026-12-12]**
+       *
+       * The failure the rows above were left to catch arrived: target held, click answered, and
+       * the LAST thing the goblin said named the hero and carried neither a fate card nor a
+       * weapon. Something posted after the attack under the goblin's name -- a reaction answering
+       * it, most likely, now that every card has one -- and reading only the latest message read
+       * that instead of the attack. So the attack card is looked for among everything the goblin
+       * said since the baseline, and if none of it drew fate the whole lot is what gets reported.
+       */
+      const spoken = [...game.messages].filter(m => m.speaker?.actor === LIVE.beast.id)
+        .slice(LIVE.beastSaid).map(m => m.content ?? "");
+      const said = spoken.find(content => /Fate/.test(content)) ?? spoken.join("\n");
       LIVE.mark.object?.setTarget(false);
       await LIVE.mark.delete();
       await hero.update({ "system.health.value": hero.system.health.max });
@@ -16722,6 +16797,10 @@ try {
     .map(line => /^\|\s*(\S*)\s*\|.*`([\w/-]+\.webp)`\s*\|\s*$/.exec(line))
     .filter(row => row && row[1] === "")
     .map(row => row[2]));
+  page.on("console", msg => {
+    if (msg.type() === "error") pageErrors.push(msg.text().split("\n")[0].slice(0, 300));
+  });
+  page.on("pageerror", err => pageErrors.push(`uncaught: ${String(err.message ?? err).split("\n")[0].slice(0, 300)}`));
   page.on("response", r => {
     if (r.status() < 400) return;
     const url = r.url().split(`:${PORT}`).pop();
@@ -16742,10 +16821,11 @@ try {
   if (arg("shot")) await shots(page, arg("shot"));
 
   const width = Math.max(...results.map(r => r.name.length));
-  for (const { name, got, want } of results) {
+  for (const { name, got, want, errors } of results) {
     const ok = String(got) === String(want);
     if (!ok) failed++;
     console.log(`${ok ? "ok  " : "FAIL"}  ${name.padEnd(width)}  ${got}${ok ? "" : `  (want ${want})`}`);
+    if (!ok) for (const error of errors ?? []) console.log(`        browser: ${error}`);
   }
   console.log(`\n${results.length - failed} of ${results.length} live checks pass.`);
 } catch (err) {
