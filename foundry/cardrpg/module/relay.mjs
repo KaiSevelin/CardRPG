@@ -128,7 +128,11 @@ async function perform(request, { user } = {}) {
     return { ok: true, ids: docs.map(doc => doc.id) };
   } catch (err) {
     console.error(`Card RPG | a write relayed for ${user.name} failed`, err);
-    return { ok: false, error: err.message };
+    /* Named by what it was asked to do, because the player only ever sees the message. */
+    const which = (request.ids ?? request.updates?.map(u => u?._id) ?? request.data?.map(d => d?._id ?? "new") ?? [])
+      .slice(0, 4).join(",");
+    return { ok: false, error: `${err.message} (relayed ${request.action} ${request.type} [${which}]`
+      + `${request.parentUuid ? ` in ${request.parentUuid}` : ""})` };
   }
 }
 

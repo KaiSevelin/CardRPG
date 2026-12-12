@@ -1767,6 +1767,118 @@ async function probes(page) {
     }
   });
 
+  /*
+   * **A player's turn, played through their own tray.**  **[BUILT 2026-12-12]** The relay probe above
+   * calls the resolver; this is what a player actually does. Combat starts and deals on the GM's
+   * side, the player targets the goblin in their own tab, stages a Strike in the tray and presses
+   * Play. The card leaves the hand, the Strike is announced, and the tab raises nothing.
+   */
+  await probe("a player plays a Strike from their own tray on their turn", async () => {
+    const browser = page.context().browser();
+    const context = await browser.newContext({ viewport: page.viewportSize() });
+    let fixture = null;
+    try {
+      fixture = await page.evaluate(async () => {
+        const scene = canvas.scene;
+        const size = canvas.grid.size;
+        const player = await User.create({ name: "Probe Turn Player", role: CONST.USER_ROLES.PLAYER });
+        const actor = await Actor.create({ name: "Probe Turn Hero", type: "character",
+          system: { nodes: ["root"] } });
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10);
+        await actor.update({ [`ownership.${player.id}`]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER });
+        await player.update({ character: actor.id });
+        const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+        await actor.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Longsword"),
+          { equipped: true, equippedTo: "hands" })]);
+        const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+        await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
+          Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
+        const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+          (await actor.getTokenDocument({ x: 10 * size, y: 9 * size, actorLink: true })).toObject(),
+          (await beast.getTokenDocument({ x: 11 * size, y: 9 * size })).toObject()
+        ]);
+        await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max, "system.conditions": [] });
+        await LIVE.until(() => LIVE.allStacks(actor)
+          .every(stack => stack.ownership?.[player.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
+        const combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { tokenId: mine.id, actorId: actor.id, sceneId: scene.id, initiative: 20 },
+          { tokenId: theirs.id, actorId: beast.id, sceneId: scene.id, initiative: 1 }
+        ]);
+        await combat.startCombat();
+        await combat.activate();
+        await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
+        return { userId: player.id, actorId: actor.id, mine: mine.id, theirs: theirs.id, combatId: combat.id,
+          said: game.messages.size };
+      });
+      const playerPage = await context.newPage();
+      const complaints = [];
+      playerPage.on("pageerror", err => complaints.push(String(err.message ?? err).split("\n")[0]));
+      playerPage.on("console", msg => {
+        if (msg.type() === "error") complaints.push(msg.text().split("\n")[0].slice(0, 200));
+      });
+      await join(playerPage, fixture.userId);
+      await playerPage.waitForFunction(f => canvas.ready && game.combat?.id === f.combatId
+        && game.combat?.combatant?.tokenId === f.mine, fixture, { timeout: 20000 });
+      const out = await playerPage.evaluate(async f => {
+        const until = async (test, tries = 200) => {
+          for (let i = 0; i < tries && !test(); i++) await new Promise(r => setTimeout(r, 50));
+          return test();
+        };
+        const actor = game.actors.get(f.actorId);
+        const hand = game.cards.get(actor.system.decks.actionHand);
+        await until(() => hand.cards.some(card => card.name === "Strike"));
+        const card = hand.cards.find(c => c.name === "Strike");
+        if (!card) return { error: `no Strike in a hand of ${hand.cards.size}` };
+        canvas.scene.tokens.get(f.theirs).object.setTarget(true, { user: game.user, releaseOthers: true });
+        const tray = game.cardrpg.openTray(actor);
+        tray.side = "action";
+        tray.staged = [{ cardId: card.id, half: "primary" }];
+        await tray.render();
+        try {
+          await tray.options.actions.play.call(tray);
+        } catch (err) { return { error: `play threw: ${err.message}` }; }
+        await until(() => !hand.cards.has(card.id));
+        await until(() => game.messages.size > f.said, 100);
+        const lines = game.messages.contents.slice(f.said).map(m => m.content ?? "").join(" ");
+        return {
+          left: !hand.cards.has(card.id),
+          announced: /Strike|strike/.test(lines) && /Goblin|goblin/i.test(lines)
+        };
+      }, fixture);
+      if (out.error) return [["a player plays a Strike from their tray", out.error, "played"]];
+      return [
+        ["a player's Strike leaves their hand when they press Play", out.left, true],
+        ["and is announced against the goblin", out.announced, true],
+        ["and the player's tab raises no errors playing it", complaints.join(" | ") || "none", "none"]
+      ];
+    } finally {
+      await context.close();
+      if (fixture) {
+        await page.evaluate(async f => {
+          await game.combats.get(f.combatId)?.delete();
+          /* **Let the end of the fight finish first.** `onCombatEnd` is a hook nobody awaits, and it
+           * moves the character's cards back; deleting the stacks under it made a server delete of
+           * a card already gone, and the throw hid every row above. Settled is three quiet polls. */
+          const actor0 = game.actors.get(f.actorId);
+          const count = () => LIVE.allStacks(actor0).map(stack => `${stack.id}:${stack.cards.size}`).join();
+          for (let last = "", quiet = 0, i = 0; quiet < 3 && i < 60; i++) {
+            await new Promise(r => setTimeout(r, 100));
+            const now = count();
+            quiet = now === last ? quiet + 1 : 0;
+            last = now;
+          }
+          const scene = canvas.scene;
+          await scene.deleteEmbeddedDocuments("Token", [f.mine, f.theirs].filter(id => scene.tokens.has(id)));
+          const actor = game.actors.get(f.actorId);
+          if (actor) { await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id)); await actor.delete(); }
+          await game.users.get(f.userId)?.delete();
+        }, fixture);
+      }
+    }
+  });
+
   await probe("starting gold and a spell prepared twice", async () => {
     return page.evaluate(async () => {
       const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
@@ -17045,7 +17157,10 @@ try {
     .filter(row => row && row[1] === "")
     .map(row => row[2]));
   page.on("console", msg => {
-    if (msg.type() === "error") pageErrors.push(msg.text().split("\n")[0].slice(0, 300));
+    if (msg.type() === "error") {
+      const where = frameOf(msg.text());
+      pageErrors.push(`${msg.text().split("\n")[0].slice(0, 300)}${where ? `  <${where}>` : ""}`);
+    }
     if (msg.type() === "warning" && /deprecated/i.test(msg.text())) {
       const text = msg.text().split("\n");
       const where = text.find(line => /systems\/cardrpg\//.test(line))?.trim()
@@ -17053,7 +17168,13 @@ try {
       deprecations.add(`${text[0].slice(0, 200)}${where ? `  <${where}>` : ""}`);
     }
   });
-  page.on("pageerror", err => pageErrors.push(`uncaught: ${String(err.message ?? err).split("\n")[0].slice(0, 300)}`));
+  /* With the first frame in the system's own code, which is the line a fix starts from. */
+  const frameOf = text => String(text ?? "").split("\n").find(line => /systems\/cardrpg\//.test(line))
+    ?.trim().replace(/.*systems\/cardrpg\//, "").replace(/\)$/, "") ?? "";
+  page.on("pageerror", err => {
+    const where = frameOf(err.stack);
+    pageErrors.push(`uncaught: ${String(err.message ?? err).split("\n")[0].slice(0, 300)}${where ? `  <${where}>` : ""}`);
+  });
   page.on("response", r => {
     if (r.status() < 400) return;
     const url = r.url().split(`:${PORT}`).pop();
