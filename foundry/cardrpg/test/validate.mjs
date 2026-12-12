@@ -15228,11 +15228,12 @@ check("and nothing in hand is nothing to blunt", resolve.bestWeapon([]), null);
  * broad gate carries one safely, which is *Worry It* on `feral` -- 10 of 44 feral creatures pack,
  * and the card cannot fire until something has put the target Off Balance.
  *
- * **[OPEN] `siege` fails this today and is recorded rather than hidden.** *Bring It Down* carries
- * an unconditional bypass and the **Mole Man Digger** has both `siege` and `pack`. The card names
- * "a door, a wall or a held position" and nothing in the engine holds it to that, so a pack of
- * diggers may swing it at a person in Plate for full damage each. The three ways out are the same
- * three as ever: hold the card to objects, gate it on an opening, or take `pack` off the Digger.
+ * **[RULED 2026-12-12] `siege` passes because the Digger no longer packs.** *Bring It Down*
+ * carries an unconditional bypass and the **Mole Man Digger** had both `siege` and `pack`, so a
+ * pack of diggers could swing it at a person in Plate for full damage each. Of the three ways out
+ * (hold the card to objects, gate it on an opening, take `pack` off the Digger) the third was
+ * chosen: the card stays as written and the Digger is a sapper, not a swarm. This pin read `siege`
+ * while it was open; a creature that gains both again turns it red.
  */
 const creaturesByGate = monsters.expandRoster(content.ROSTER, content.VARIANTS);
 const capsOf = c => c.capabilities ?? c.system?.capabilities ?? [];
@@ -15243,7 +15244,24 @@ check("gates that carry an unconditional total bypass", bypassGates.join(", "), 
 check("and the ones that reach a creature which packs",
   bypassGates.filter(g =>
     creaturesByGate.some(c => capsOf(c).includes(g) && capsOf(c).includes("pack"))).join(", ")
-  || "none", "siege");
+  || "none", "none");
+/*
+ * **Silenced may not empty a caster's turn, so a starter deck keeps 7 primaries it does not
+ * block.**  **[RULED 2026-12-12]**  Silenced blocks every half that shows ✦, and a caster plays
+ * spells off such halves, so a hand of five drawn from sixteen could be all of them. With *k*
+ * cards whose primary Silenced does not block, a Silenced turn is playable 1 - C(16-k,5)/C(16,5)
+ * of the time: 97.1% at 7, 94.2% at 6. Seven is the caster deck as it stands, and the floor. A
+ * deck that loses one of the seven, or any starter deck that gains ✦ primaries until it has
+ * fewer, turns this red. Brace is never blocked, but one point of damage reduction is not a turn.
+ */
+const silencedBlocks = new Set(CARDRPG.conditions.silenced.blocks);
+const freeUnderSilence = deck => deck
+  .filter(c => !(c.primary ?? []).some(st => silencedBlocks.has(CARDRPG.verbs[st.verb]?.icon)))
+  .reduce((n, c) => n + (c.copies ?? 1), 0);
+check("caster primaries that Silenced does not block", freeUnderSilence(content.CASTER_DECK), 7);
+check("starter decks with fewer than 7 of them",
+  [["Warrior", content.WARRIOR_DECK], ["Shade", content.SHADE_DECK], ["Caster", content.CASTER_DECK]]
+    .filter(([, d]) => freeUnderSilence(d) < 7).map(([n]) => n).join(", ") || "none", "none");
 /* Every value of the two bigger enums is used, or it is an entry in a dropdown and nothing else. */
 for (const [name, table, read] of [
   ["ground shapes", CARDRPG.groundShapes, s => s.st.ground?.shape],

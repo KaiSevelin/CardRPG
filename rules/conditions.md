@@ -774,10 +774,11 @@ condition is.
   (Strength), and a **Venomous X** / **Tainting X** pair exists on the monster side
   ([core-rules.md](core-rules.md) §9). Monsters should still get their own versions when the monster
   list is written; what is closed is that nothing at all could cause them.
-- **[OPEN]** **Silenced can empty a turn**, which §7 forbids for everything else. The floor is
-  computed in [core-rules.md](core-rules.md) §7: of sixteen cards, eight need an ordinary primary to
-  make a Silenced turn playable 98.7% of the time. Nothing enforces it, and the caster deck that must
-  meet it is unwritten.
+- **[RULED 2026-12-12]** **Silenced can empty a turn**, which §7 forbids for everything else, so
+  the caster deck carries a floor ([core-rules.md](core-rules.md) §7): **seven** of its sixteen
+  cards have a primary that Silenced does not block, and a Silenced turn is playable 97.1% of the
+  time. The deck already met it. The validator pins it, so a starter deck that drops below seven
+  fails the build.
 - **[OPEN]** **Frightened**, the mirror of Compelled. §7's resist table anticipates it (*"cowed or
   compelled"*) and exactly one card ever wanted it. One entry, one icon, no new fields, if a second
   ever does.

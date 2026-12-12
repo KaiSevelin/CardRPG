@@ -1372,7 +1372,13 @@ export const VARIANTS = {
   "mole-man": [
     {
       name: "Mole Man Digger", kind: "mole-man-digger",
-      caps: ["+siege"], gear: ["Mole Pick"], tactics: ["-packTactics"],
+      /* **No `pack`.**  **[RULED 2026-12-12]** *Bring It Down* ignores armour entirely and intent
+       * is drawn per type, so a pack of Diggers swung it at a person in Plate for full damage each
+       * (core-rules, *an unconditional total bypass may not reach a creature that runs in packs*).
+       * It already dropped pack tactics: it is a sapper, not a swarm.  Without `pack` it fought
+       * exactly as the Processor Driller does, so it keeps the one thing its note says and the
+       * Driller's does not: it comes up through the floor under you, and that is `ambusher`. */
+      caps: ["+siege", "-pack"], gear: ["Mole Pick"], tactics: ["-packTactics", "+ambusher"],
       note: "it is not fighting you, it is getting through the floor you are standing on",
       look: "carries a MOLE PICK: a short-hafted single-bladed digging pick, the haft cut short for "
         + "swinging in a tunnel. Not a spear, not a polearm, not a lamp"

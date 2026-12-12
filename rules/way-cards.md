@@ -2246,10 +2246,11 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   you*. §1.7 declines it on a count of one interested card against Compelled's four, and core-rules
   §7's resist table anticipates it (*"cowed or compelled"*). If a second card ever wants it, it is
   cheap: one entry, one icon, no new fields.
-- **[OPEN]** **How much of a caster's action deck may show ✦ Cast.** Silenced is the only condition
-  in the game that can empty a turn, and core-rules §7 now computes the floor: eight of sixteen cards
-  need an ordinary primary to make a Silenced turn playable 98.7% of the time. That is a constraint on
-  a deck nobody has written yet, and it should be met when it is written rather than discovered after.
+- **[RULED 2026-12-12]** **How much of a caster's action deck may show ✦ Cast.** Silenced is the only
+  condition in the game that can empty a turn, so core-rules §7 sets the floor at **seven of sixteen**
+  cards whose primary Silenced does not block, which makes a Silenced turn playable 97.1% of the
+  time. The caster deck meets it: Turn the Blow ×2, Back Away ×2, Wand Work, The Second Breath and
+  The Crooked Word. The validator pins it for every starter deck.
 - **[OPEN]** The **four unbanded readers** — *Between the Plates*, *The Weight of It*,
   *Grey Judgement*, *Measure of the Debt*. Each pays off in something a band cannot price, which is
   what makes them interesting and what makes them unpriced. Either the simulator settles them or the

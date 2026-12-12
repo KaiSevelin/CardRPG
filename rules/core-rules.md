@@ -645,12 +645,12 @@ the gap. An unconditional version of that card would be a different and much str
 > *Worry It* is on `feral`, 10 of whose 44 creatures pack, and it cannot fire until something has
 > put the target Off Balance.
 >
-> **[OPEN] `siege` breaks the rule today.** *Bring It Down* carries an unconditional bypass and the
-> **Mole Man Digger** has both `siege` and `pack`. The card names *a door, a wall or a held
-> position* and nothing in the engine holds it to that, so a pack of diggers may swing it at a
-> person in Plate for full damage each. Three ways out: hold the card to objects, gate it on an
-> opening, or take `pack` off the Digger. Recorded rather than hidden, which is why the pin reads
-> `siege` instead of `none`.
+> **[RULED 2026-12-12] The Digger does not pack.** *Bring It Down* carries an unconditional
+> bypass, and the **Mole Man Digger** had both `siege` and `pack`, so a pack of diggers could swing
+> it at a person in Plate for full damage each. Of the three ways out (hold the card to objects,
+> gate it on an opening, take `pack` off the Digger) the third was chosen. The card stays as
+> written, and the Digger is a sapper, not a swarm. It gained `ambusher` in the same change, because
+> without `pack` it fought exactly like the Processor Driller. The validator's pin now reads `none`.
 
 > The pair to learn the rule from is *Heavy Swing* and *Measure*. Both are `Strike +1`. The first
 > ignores 2 armor and the second ignores Block, so the first is the answer to plate and the second
@@ -3794,7 +3794,7 @@ Example card written with icons:
 └──────────────┘
 ```
 
-### [OPEN] Silenced is the one condition that can empty a turn
+### [RULED 2026-12-12] Silenced is the one condition that can empty a turn
 
 **Silenced blocks ✦ Cast**, and a caster plays spells off card halves that show it — so a Silenced
 caster whose hand is all ✦ has the turn the blockquote above forbids. Nothing does this to a
@@ -3804,20 +3804,24 @@ hit them with your hands.
 It is not quite nothing, because **Brace is never blocked** and no card is ever completely dead
 (below). But one point of damage reduction is not a turn.
 
-The fix is a **content** rule rather than a rules change, and it sets a floor for the caster deck
-that does not exist yet. A hand is 5 of 16, so for *k* cards carrying a non-✦ **primary**:
+The fix is a **content** rule rather than a rules change: a floor for the caster deck. A hand is 5
+of 16, so for *k* cards carrying a non-✦ **primary**:
 
 | Non-✦ primaries in 16 | A Silenced turn is playable |
 |---|---|
 | 4 | 81.9% |
 | 6 | 94.2% |
-| **8** | **98.7%** |
+| **7** | **97.1%** |
+| 8 | 98.7% |
 | 10 | 99.9% |
 
-**Half the deck is the number.** Eight cards with an ordinary primary — a Move, a Ready, a staff's
-⚔ — makes a Silenced turn playable 98.7% of the time, which is the same standard every other
-condition in the list meets. Below six it is a coin-flip whether magic's hard counter is also a lost
-turn, and *that* is the version of Silenced nobody should playtest.
+**Seven is the floor.** Seven cards with an ordinary primary (a Move, a Ready, a staff's ⚔) make a
+Silenced turn playable 97.1% of the time. The caster deck has exactly seven: Turn the Blow ×2, Back
+Away ×2, Wand Work, The Second Breath and The Crooked Word. Eight would buy 1.6 points at the cost of
+one of the nine spell halves, and that cost is a caster who casts less in every fight to be safer in
+the few where someone Silences them. Below six it is a coin-flip whether magic's hard counter is
+also a lost turn, and *that* is the version of Silenced nobody should playtest. The validator pins
+the floor for every starter deck.
 
 ### Blocked icons
 
