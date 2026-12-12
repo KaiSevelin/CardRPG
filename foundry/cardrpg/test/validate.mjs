@@ -3301,7 +3301,7 @@ check("and the ones that had gone are named",
 check("moving a card clears it",
   /flags\.cardrpg\.\$\{RESERVED\}`\]: new foundry\.data\.operators\.ForcedDeletion\(\)/.test(moveBody) ? "yes" : "no", "yes");
 /*
- * A Wound "can't be played, not even for Brace" (core-rules 8), and Taint resolves when drawn.
+ * A Wound "can't be played" (core-rules 8), and Taint resolves when drawn.
  *
  * **This check used to pin the wrong thing.** It read `c.type !== "wound" && c.type !== "taint"`
  * literally, which made it a check that the two kinds were named here BY HAND -- so the honest
@@ -3772,7 +3772,7 @@ for (const block of wayDoc.split(/\n\s*\n/)) {
   }
 }
 const column = poolRows.filter(e => e.cell && e.cell !== "-" && e.cell !== "\u2013");
-const bare = column.filter(e => reactionKeys.includes(e.cell.toLowerCase()) || e.cell === "Brace");
+const bare = column.filter(e => reactionKeys.includes(e.cell.toLowerCase()));
 check("reaction cells in the card pools", column.length, 20);
 check("cells that are a bare key", bare.length, 18);
 const needKeys = column.filter(e => !bare.includes(e)).map(e => e.name);
@@ -15252,7 +15252,7 @@ check("and the ones that reach a creature which packs",
  * cards whose primary Silenced does not block, a Silenced turn is playable 1 - C(16-k,5)/C(16,5)
  * of the time: 97.1% at 7, 94.2% at 6. Seven is the caster deck as it stands, and the floor. A
  * deck that loses one of the seven, or any starter deck that gains ✦ primaries until it has
- * fewer, turns this red. Brace is never blocked, but one point of damage reduction is not a turn.
+ * fewer, turns this red. A blocked icon never takes the card's reaction, but a reaction is not a turn.
  */
 const silencedBlocks = new Set(CARDRPG.conditions.silenced.blocks);
 const freeUnderSilence = deck => deck

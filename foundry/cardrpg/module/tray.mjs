@@ -2687,7 +2687,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             ? `Needs ${unmet} in hand. Ready something that is, or play the other half.`
               + (explains ? ` ${explains}` : "")
             : blocked
-              ? "Blocked right now. The other half may still be playable, and Brace never is."
+              ? "Blocked right now. The other half may still be playable."
                 + (explains ? ` ${explains}` : "")
               : explains,
         staged: this.staged.some(s => s.cardId === card.id && s.half === name)
@@ -2773,7 +2773,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * card is available to spend at all. Turning it sideways is that decision, and the row that says
    * what the card would do is the switch that stops it doing it.
    *
-   * A card with no printed reaction reads "Brace", because that is what it is.
+   * Every card prints a reaction (there is no Brace, 2026-12-11), so a card with none is content
+   * that slipped past the validator and reads as a dash rather than as a rule that no longer exists.
    */
   #reactionRow(card) {
     const key = card.system.reaction || "";
@@ -2781,7 +2782,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const off = this.actor.system.blockedReactions ?? new Set();
     const label = key
       ? game.i18n.localize(rule?.label ?? key)
-      : game.i18n.localize("CARDRPG.Reaction.Brace");
+      : "\u2014";
     const reserved = isReserved(card);
 
     // A reaction a drawback has taken away is greyed in place like a blocked half, never hidden:
@@ -4591,8 +4592,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         const cardHtml = card => {
           const face = this.#renderCard(card, new Set(), false);
           const body = face.harm
-            ? `<div class="cr-half"><span class="cr-note">Can\u2019t be played, not even for `
-              + `Brace.</span></div>`
+            ? `<div class="cr-half"><span class="cr-note">Can\u2019t be played.</span></div>`
             : (face.halves ?? []).map(h => `<div class="cr-half cr-half--${h.name}">`
               + `<span class="cr-half__marker">${glyph(h.icon)}</span>`
               + `<span>${esc(h.text)}</span></div>`).join("");

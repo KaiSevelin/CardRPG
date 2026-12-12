@@ -49,32 +49,16 @@ A slate can still be **spent** — a secret slate is used up once you play it �
 - **Reaction**: what the card does on someone else's turn, when its trigger happens. It **fires by
   itself** unless you have turned the card sideways (section 3, *Reactions*).
 
-Any card whose printed reaction cannot fire — the wrong trigger, or a drawback took it — is still a
-**Brace: reduce incoming damage by 1**.
+**Every action card prints a reaction.** One whose printed reaction cannot answer the trigger (the
+wrong trigger, or a drawback took it) is **kept**: it stays upright in your hand, unspent, exactly as
+a card turned sideways does.
 
-> **Brace is a floor, not an option.** One point is deliberately too little to be worth a card, so a
-> card with any real reaction live will never fall back to it. Its job is that **no card in your hand
-> is ever completely dead** — which is also why nothing can block it (section 10). The one time it is
-> the right play is the one that matters: the hit that would otherwise kill you, by exactly one.
-
-**And a Brace can answer a failed trap save.** It turns the **Fail into a Partial**, halving the
-damage and avoiding the trap card's additional effect. It is available to anybody holding a card.
-
-> **[BUILT 2026-12-05] A save was the one roll nothing could answer.**
->
-> A failed **check** has been answerable since Spiritualism's pact was written — *a god intervenes
-> once and a Fail becomes a Partial* — and a failed **save** was answerable by nothing. So the one
-> roll a player never chose to make was also the only one they could not spend anything on, which is
-> backwards: against a trap, every card in a full hand was dead.
->
-> **A Brace rather than a new card**, because the Brace rule already says what it is for and against
-> a save it was not doing it. It costs what every reaction costs — the card, and the stamina — and
-> the engine spends it against a trap when the Fail would drop you to 0 Health and the Partial
-> keeps you standing.
->
-> Section 4 covers when a Brace answers a failed save against a condition.
-> Raising it to 2 would put it in competition with Parry and Block and flatten the choice, so it
-> stays at 1.
+> **[RULED 2026-12-11] There is no Brace.** Every card that printed no reaction used to fall back
+> on **Brace**, *reduce incoming damage by 1*, and from 2026-12-05 a Brace could also turn a failed
+> trap save into a Partial. The December rules review (R2, A6) removed it: the 85 cards that leaned
+> on it were each given one of the eight printed reactions, and a failed **save** is now answered by
+> a prepared **Endure** ward and by nothing else (section 4), which makes answering a save the
+> casters' part of the party.
 
 ---
 
@@ -290,9 +274,9 @@ your hand can offer fires, the card goes to your **discard**, and play continues
 
 | Trigger | What fires on it |
 |---|---|
-| **you are hit** | Parry, Block, Brace, Use — and *Bodyguard* or *Mend* when an ally answers the hit |
+| **you are hit** | Parry, Block, Use — and *Bodyguard* or *Mend* when an ally answers the hit |
 | **an enemy ends its move next to you** | Sidestep, Counter |
-| **a roll you did not choose fails** | Brace, on a failed **saving throw** — and a pact, on a failed **check** |
+| **a roll you did not choose fails** | a prepared **Endure** ward, on a failed **saving throw** — and a pact, on a failed **check** |
 
 **A third exists, only a prepared spell may use it, and Way of Mind's Ward Magic is already built on
 it** — *a ✦ Cast is made against you or within your reach*. Nothing drawn from a deck gets it. What
@@ -305,7 +289,7 @@ is a scratch, and a hand spent on scratches is a hand you do not have when the b
 
 Two things are true of every reaction in the game:
 
-- **A reaction never draws fate.** A Parry is your item's *Defend* value, a Brace is 1, a Counter is
+- **A reaction never draws fate.** A Parry is your item's *Defend* value, a Counter is
   your item's *Strike* value, and a healing Mend restores its printed value up to the ally's maximum
   Health. Flat, every one of them.
 - **A reaction's damage is not itself a trigger.** A Counter or Overwatch hit can still cause a Wound
@@ -434,12 +418,11 @@ promised to play; the sideways row is where a commitment is made.
 > binding by rule rather than by anyone being fooled. That is the only shape a bluff can take
 > against an opponent who *draws* their intentions: not a read you mislead, but a card that compels.
 
-**One reaction per trigger.** **One** reaction fires against any single trigger. Parry and Brace never
-stack on the same hit, and a whole hand is never thrown at one attack.
+**How many fire** is below: every reaction that answers a trigger fires, and they stack.
 
 - There is **no limit per round**. React to every attack in the round if you can afford the cards — your hand size and the exhaustion it buys are the only limit.
 - **Several characters may each react to the same trigger.** An ally can Mend the target of a hit,
-  and the target can still Brace.
+  and the target can still Parry.
 
 **Order of resolution.** When more than one reaction applies to a hit, resolve them in this order.
 
@@ -448,7 +431,7 @@ stack on the same hit, and a whole hand is never thrown at one attack.
    initiative order. A Bodyguard steps in when the blow would drop the ally.
 2. **Mend** — if the blow still threatens to drop its original target, the first eligible ally in
    initiative order can Mend within the spell's range. Resolve the spell before the target reacts.
-3. **Reduction** — check Parry, Block and Brace for whoever takes the hit. **Use** can be chosen in
+3. **Reduction** — check Parry and Block for whoever takes the hit. **Use** can be chosen in
    place of a reduction and resolves after damage.
 
 So an ally throws themselves in front of a blow before anything of yours is spent on it — and if they
@@ -539,8 +522,7 @@ everything — but **deals no damage at all**, and does this instead:
 ([design-direction.md](design-direction.md)). A mage with a staff may shove; nobody needs a node for
 it. What a node buys is a **better** version of the same thing — *Shoulder Check* trips off a
 **secondary** rather than a primary, *Get a Grip* grapples with **no save**, *Sweep the Leg* trips
-straight to **Prone** ([way-cards.md](way-cards.md) §3). The universal versions are the floor, in the
-same way Brace is the floor under every reaction.
+straight to **Prone** ([way-cards.md](way-cards.md) §3). The universal versions are the floor.
 
 **Spending the damage is the whole cost**, which is why none of these needs a price from anywhere
 else. It is also what makes them a real decision rather than a free rider on a Strike.
@@ -835,9 +817,9 @@ trigger is not a turn. It still costs **the card and the preparation**, the same
 > expensive card (section 3). So a reaction cast was the one effect in the game that arrived for
 > nothing, in a game whose rule is that an effect is a card you played.
 >
-> **Any card in your hand pays for it**, which is the Brace ruling one verb over: any card can
-> answer a hit, and **the card is the act while the spell is the quality of the answer**. A Brace
-> halves a trap's damage; a ward clears what it was prepared for. Both cost you the card.
+> **Any card in your hand pays for it**: **the card is the act while the spell is the quality of the
+> answer**. A ward clears what it was prepared for, and it costs you the card like every other
+> reaction.
 >
 > **A caster holding nothing has no wards**, which is the same rule from the other side: no card in
 > your hand is dead, and no card in your hand is also no answer. It is also what hands the player
@@ -1081,11 +1063,10 @@ question is whether it sticks. Until today a failed one could be answered agains
 what you failed is damage, and against nothing else — so a character could be Halted for a whole
 turn holding five cards and spend none of them.
 
-- **Any card braces it, and a Fail becomes a Partial.** The same conversion a braced trap already
-  gets, and the same sentence the Brace has always been for: *no card in your hand is dead*. Half
-  the duration, or the lesser condition if one is printed.
-- **A prepared ward stops it outright**, which is the difference between the generic answer and the
-  specific one. **Ward Magic** has two: *The Cold Word* (strength 1) answers **Burning** and nothing
+- **No card braces it.**  **[RULED 2026-12-11]** From 2026-12-05 any card could turn the Fail into
+  a Partial. There is no Brace now, so a failed save is answered by a prepared **Endure** ward and
+  by nothing else.
+- **A prepared ward stops it outright.** **Ward Magic** has two: *The Cold Word* (strength 1) answers **Burning** and nothing
   else, and *It Does Not Take* (strength 3) answers whatever came. A ward that names a condition is
   cheap because it is useless nine times in ten; one that names none is dear for the same reason in
   reverse.
@@ -1100,7 +1081,7 @@ turn holding five cards and spend none of them.
 >
 > - **A turn.** A condition that takes your turn is worth answering, and one that takes a half is
 >   worth answering when it takes two of them. *Halted* is a turn by itself; *Dazed (4)* is two
->   halves and a Brace gives one back. **Anything less is a scratch** — the same thing the damage
+>   halves and a ward gives both back. **Anything less is a scratch** — the same thing the damage
 >   half says about two points.
 > - **A Wound's worth.** A condition that ticks is a Wound paid in instalments: *Burning 3* for two
 >   rounds is six, and six is past the line. *Burning 1* for two rounds is two, and nobody should
@@ -1119,11 +1100,11 @@ turn holding five cards and spend none of them.
   something rather than nothing.
 - **And the price is the card, which is one thing and not two.**  **[RULED 2026-12-06]** The spell
   charges **no stamina**. A card played costs a point of stamina, one per card, and a reaction is a
-  card played — so the stamina is the card's, the same point a Block or a Brace costs, and the only
+  card played — so the stamina is the card's, the same point a Block or a Parry costs, and the only
   thing the spell itself spends is **the preparation**. Separating the two in the simulator is an
   isolate and not a pair of rules, and what it shows is worth knowing: of the 2.3 points that card
   costs you, **1.7 is its stamina and 0.7 is the card**. The stamina is dearer because it is the
-  resource every *other* reaction already spends — a Block, a Parry and a Brace each cost one, so
+  resource every *other* reaction already spends — a Block, a Parry and a Counter each cost one, so
   the point is paid again every time a later blow finds you one short.
 
 > **[MEASURED 2026-12-06] The gate, not the price, is what makes a reaction spell worth
@@ -1812,7 +1793,9 @@ resists it.
 
 - **If the condition rides on an attack that connected, it lands with it.** No separate check: the
   goblin's *Dirty Trick* is a Strike that dazes, the Strike already drew fate, and asking for a second
-  draw would slow the turn down to say the same thing twice.
+  draw would slow the turn down to say the same thing twice. **[RULED 2026-12-11]** *Connected* is
+  any draw but a **Miss**, even one armour takes to nothing; on a Miss the condition does not land.
+  A step that prints a resist as well asks for both: the hit, then the failed save.
 - **If the condition *is* the action, the target makes a saving throw** — their passive score in the
   named approach, plus a fate card, against the printed difficulty
   ([skill-rules.md](skill-rules.md) §2). That is the whole resolution; a spell whose only purpose is
@@ -3801,8 +3784,8 @@ caster whose hand is all ✦ has the turn the blockquote above forbids. Nothing 
 fighter: Disarmed costs you one item's ⚔ and ⇄ Ready, and you can still pick something else up or
 hit them with your hands.
 
-It is not quite nothing, because **Brace is never blocked** and no card is ever completely dead
-(below). But one point of damage reduction is not a turn.
+It is not quite nothing, because a blocked icon takes card halves and never the card's printed
+reaction, so the hand still answers on other people's turns. But a reaction is not a turn.
 
 The fix is a **content** rule rather than a rules change: a floor for the caster deck. A hand is 5
 of 16, so for *k* cards carrying a non-✦ **primary**:
@@ -3828,7 +3811,8 @@ the floor for every starter deck.
 Because each card half is built from icons, **features and conditions can block icons**:
 - If an icon is blocked, you can't play any card half that shows it.
 - The other half of the same card may still be playable.
-- Brace (discard any card to reduce damage by 1) is never blocked, so a card is never completely dead.
+- A blocked icon never takes the card's printed reaction. Only a drawback, an injury, or being Stunned
+  or Unconscious takes a reaction.
 
 Examples:
 

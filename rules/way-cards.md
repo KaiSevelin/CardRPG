@@ -932,7 +932,7 @@ with almost nothing written about it.
 
 > **One of these was written against a model the game does not use.** *The Crowd Wants Blood* read
 > *"you draw fate with advantage on reactions"* until reactions were implemented — and **no reaction
-> draws fate** (core-rules §3): a Parry is the item's Defend value, a Brace is 1, flat. That
+> draws fate** (core-rules §3): a Parry is the item's Defend value, flat. That
 > invariant is what makes an automatic reaction's threshold statable, so the tactic was rewritten
 > rather than the rule. It now hooks that threshold instead, which is a better fit for the node
 > anyway: a Gladiator answers everything, and pays for it in cards.
@@ -1172,7 +1172,7 @@ ordinary improvement.
 | **Hold the Line** | 🛡 Defend | ⚔ Strike −1 | Parry | – |
 | **Press** | ⚔ Strike, then 👣 Move 1 | 👣 Move 2 | Sidestep | – |
 | **Both Hands** | ⇄ Ready, then ⚔ Strike | ⇄ Ready | Use | – |
-| **Dig In** | ✚ Heal 2 | 👣 Move 1 | Brace | 🔥 **Spent** |
+| **Dig In** | ✚ Heal 2 | 👣 Move 1 | Block | 🔥 **Spent** |
 | **Say the Words** | ✦ Cast | 👣 Move 1 | – | – |
 | **Blade and Word** | ⚔ Strike | ✦ Cast −1 | – | – |
 | **Follow the Verdict** | ⚔ Strike, with advantage against a **Judged** target | 👣 Move 1 | – | – |
@@ -1240,11 +1240,11 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy ending its move adjacent takes your Strike | – |
 | **Two-Hand It** | ⚔ Strike +2 — both hands | ⇄ Ready | – | – |
 | **Heave** | 👣 Move 2, carrying any weight without being Slowed | ⇄ Ready | – | – |
-| **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Brace | – |
+| **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Block | – |
 | **Pull Them Down** | ⚔ Strike | ⚔ Strike −1 vs a **Prone** or **Grappled** target | – | – |
 | **Beat the Blade** | ⚔ Strike · on a hit, **Disarmed (1)**, resist ✊ 5 | 👣 Move 1 | – | – |
 | **Roar** | every adjacent enemy is **Compelled (1)**, resist 👑 5 | 👣 Move 1 | – | ⤵ **Strain 1** |
-| **Walk It Off** | ✚ Heal 2 · ⛓ **Shake Off 2** on yourself | 👣 Move 1 | Brace | 🔥 **Spent** |
+| **Walk It Off** | ✚ Heal 2 · ⛓ **Shake Off 2** on yourself | 👣 Move 1 | Use | 🔥 **Spent** |
 | **Nothing Held Back** | ⤵ **Strain your hand but one** — that card must be played this turn · ⚔ Strike, **+1 per card strained** | – | – | 🔥 **Spent** |
 | **Call It** | ⚔ Strike | **Forestall** one NPC type (core-rules §3) | – | – |
 

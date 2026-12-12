@@ -34,8 +34,9 @@ specially — spell slots, conditions, gods — while Strength's nouns are **Str
 which every character has, so its natural reward is more of what everyone already does. The fix was
 to find that Strength is actually the Way with the **most unclaimed mechanics**: armor, Block, weight
 and Overloaded, the Wound threshold, Blast against Aimed, adjacency. Each role now owns one outright.
-**Brace is the exception that proves the rule** — it is universal and never blocked on purpose, so a
-node that Braces harder would be a bigger number on something everyone has, and it must not become
+**Brace was the exception that proved the rule** until it was removed on 2026-12-11: it was
+universal and never blocked on purpose, so a node that Braced harder would have been a bigger number
+on something everyone had. The principle outlives it: a mechanic everyone has must not become
 anybody's identity. The lists are in [specializations.md](specializations.md).
 
 - There is **one graph with one root**, and the root points at all four Ways. A level-up takes a

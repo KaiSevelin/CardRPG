@@ -509,9 +509,9 @@ call or claim apply to checks. A save has no step for choosing those modifiers.
 | **Circumstance** | Condition saves can draw with advantage or disadvantage from an applicable condition | Two sources of advantage still give one. Advantage and disadvantage cancel. |
 | **An item** | no | **Advantage on a named save**, not a number, and only while **worn**. A tool bonus is wrong by construction: a tool applies when you *say* it does, and nobody gets to say anything |
 | **A spell** | A spell can leave a **condition** that affects a later condition save | A ward may also intervene after a failed save under its own rules. |
-| **A reaction** | **yes, as of 2026-12-05** — a **Brace** turns a failed save into a Partial | Built as a Brace rather than a new card: the Brace rule already promised *no card in your hand is dead*, and against a save it was not keeping that promise. The answer is a **card you chose to spend** rather than a bigger number |
+| **A reaction** | **yes** — a prepared **Endure** ward stops the condition outright (since 2026-12-11; from 2026-12-05 a Brace turned the Fail into a Partial, until Brace was removed) | The answer is a **card you chose to spend** rather than a bigger number, and now it is a ward you prepared |
 
-> **[BUILT 2026-12-05] A reaction can answer a save now, and it is a Brace.** A failed **check** had
+> **[BUILT 2026-12-05, SUPERSEDED 2026-12-11: there is no Brace, and only an Endure ward answers a failed save] A reaction can answer a save now, and it is a Brace.** A failed **check** had
 > raised an event since Spiritualism's pact was written and a failed **save** raised nothing, so the
 > one roll a player never chose to make was the only one they could not spend anything on. A
 > **Brace** turns it into a Partial, which is the conversion the failed check already used, and the

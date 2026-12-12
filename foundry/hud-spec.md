@@ -92,8 +92,8 @@ nobody hovers is not a way of telling anybody anything.
 Conditions, features and item drawbacks block icons (core-rules §10). The tray computes the blocked
 set and marks each affected half, leaving it visible so the player learns why.
 
-**Brace is never blocked**, so every card keeps at least one use. A card must never render as fully
-dead except a Wound.
+A blocked icon takes halves and never the card's printed reaction, so every card keeps its ⚡ row.
+A card must never render as fully dead except a Wound.
 
 ### 3.3 Wounds and Taint in hand
 
@@ -651,7 +651,7 @@ because a player who cannot will go looking in the wrong place:
 
 | Why | What the tooltip says |
 |---|---|
-| a Blocked icon, or Dazed on a secondary | *Blocked right now. The other half may still be playable, and Brace never is.* |
+| a Blocked icon, or Dazed on a secondary | *Blocked right now. The other half may still be playable.* |
 | the half needs kit you are not holding | *Needs ranged in hand. Ready something that is, or play the other half.* |
 | **the shape of the turn refuses it** | the sentence itself, verbatim — *Stage the Strike first: a Followup swings that weapon again.* |
 
@@ -1093,7 +1093,7 @@ the row that says what the card would do is the button that stops it doing it:
 └─────────┘ └─────────┘ └─────────┘
 ```
 
-- A card with no printed reaction reads **Brace**, because that is what it is.
+- Every card prints a reaction (core-rules §3, **[RULED 2026-12-11]** there is no Brace), so the row always names one.
 - A reaction a **drawback** has taken away is greyed in place, never hidden — Plate takes the
   Sidestep, and a player who cannot see what it took will believe it took nothing.
 - Hovering the row says what fires it and what it costs.

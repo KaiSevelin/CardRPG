@@ -825,10 +825,11 @@ One each, so the next question is always *what is still uncovered*:
 | **Encumbrance** | Mantle of the Unburdened | greater |
 | **Hand size** | Crown of the Quiet Mind | greater |
 
-> **Brace is deliberately absent and always will be.** It is universal and never blocked on purpose,
-> so [specializations.md](specializations.md) withdrew it as a candidate lever for a *node* — and an
-> item that Braces harder is the same mistake with a price tag. **Brace is the one mechanic in the
-> game that must not become anybody's identity**, bought or earned.
+> **Brace was deliberately absent, and since 2026-12-11 there is no Brace.** It was universal and
+> never blocked on purpose, so [specializations.md](specializations.md) withdrew it as a candidate
+> lever for a *node*, and an item that Braced harder was the same mistake with a price tag. The
+> principle outlives it: **a mechanic everyone has must not become anybody's identity**, bought or
+> earned. The validator still checks that no item names it.
 
 #### 9.5 Minor wonders — 50 to 150 gold
 
@@ -1648,11 +1649,11 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   defining **cover** (core-rules §11) was the price of the Moth-wing Fletching promising to ignore
   something the rules cited and never described.
 
-- **[OPEN]** **A condition printed on an attack still lands when the attack misses.** Ammunition
-  does not — a Miss is a shot that went wide, so nothing arrives to resist — but the card side has
-  always applied its condition regardless, and `data/cards.mjs` says the intended rule out loud:
-  *"without `resist`, the condition rides on an attack and lands when the attack does."* Making the
-  two agree is a one-line change and a real balance change, so it is a decision rather than a fix.
+- **[RULED 2026-12-11]** **A condition printed on an attack lands only when the attack does.** It
+  used to land on a Miss too, while ammunition did not (a Miss is a shot that went wide, so nothing
+  arrives to resist). The December rules review made the card side agree: a condition riding a
+  Strike or a Cast needs the hit, any draw but a Miss, and then the failed save if the step prints
+  one. Creatures play through the same step, so it holds for them too (core-rules §7).
 - **[OPEN]** **A belt holds two, and the Unquiet Quiver implies a dozen.** Reach is the belt rule,
   which caps you at two pieces nocked-and-ready; §9.11's quiver is sold on being *"an archer who
   never runs out of the right answer"*. Either the quiver grants reach to what it holds, or the

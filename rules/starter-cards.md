@@ -46,7 +46,6 @@ Warrior has nothing that expensive; the first one belongs in a caster deck &mdas
 | **Block** | You are hit by any attack | Block = your shield's *Defend* value +1 |
 | **Sidestep** | An enemy ends movement next to you | Move 1 |
 | **Use** | You take damage | Use a belt item **instead of** reducing the damage |
-| **Brace** (any card whose own reaction can't fire) | You take damage | Reduce damage by 1 |
 
 > **Use had no trigger until it was given this one.** "Any time on another's turn" is not an event,
 > which made it the one reaction nothing could ever fire on — and *instead of reducing* needed no new

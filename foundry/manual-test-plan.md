@@ -515,7 +515,7 @@ both are gone.
 
 **Do.** Look at the ⚡ row on an upright card, then on a held one.
 
-**Expect.** **Brace — armed** upright, **Brace — held** when down, and the marker at the left of
+**Expect.** The card's own reaction, such as **Parry — armed** upright and **Parry — held** when down, and the marker at the left of
 an armed row is darker than a held one.
 
 **Put on Plate**, which takes the Sidestep away. That row reads **Sidestep** struck through and

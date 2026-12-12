@@ -35,8 +35,8 @@
           <span>{{#if face.reaction}}{{face.reaction}}{{else}}&mdash;{{/if}}</span>
         </div>
       </div>
-      <p class="cr-note">Any card without a printed reaction can still be discarded for
-        <strong>Brace</strong>, which is never blocked &mdash; so no card is ever completely dead.</p>
+      <p class="cr-note">Every card prints a reaction. One that cannot answer the trigger is kept,
+        unspent, and a blocked icon never takes it.</p>
     {{/if}}
 
     {{#if isFate}}
@@ -83,7 +83,7 @@
     <section class="cr-block">
       <h3>Reaction</h3>
       <select name="system.reaction">
-        <option value="">&mdash; none (Brace only)</option>
+        <option value="">&mdash; none</option>
         {{selectOptions reactions selected=system.reaction labelAttr="label" localize=true}}
       </select>
       {{!--

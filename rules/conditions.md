@@ -437,8 +437,7 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 
 **`blocks` names icon keys, not verbs**, because that is how *Blocked icons* works
 ([core-rules.md](core-rules.md) §10): a condition switches off any card half showing the icon, and the
-other half of the same card stays playable. **Brace is never blocked**, so no card is ever completely
-dead.
+other half of the same card stays playable. A blocked icon never takes the card's printed reaction.
 
 ---
 

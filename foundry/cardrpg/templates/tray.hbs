@@ -452,7 +452,7 @@
              {{#if card.art}}style="--cr-art: {{crArt card.art}}"{{/if}}>
           <div class="cr-card__name"{{#if card.nameTip}} data-tooltip="{{card.nameTip}}"{{/if}}>{{card.name}}</div>
           {{#if card.harm}}
-            <div class="cr-half"><span class="cr-note">Can't be played, not even for Brace.</span></div>
+            <div class="cr-half"><span class="cr-note">Can't be played.</span></div>
           {{else}}
             {{#each card.halves as |half|}}
               <div class="cr-half cr-half--{{half.name}}{{#if half.blocked}} cr-half--blocked{{/if}}{{#if half.staged}} cr-half--staged{{/if}}">

@@ -889,10 +889,10 @@ all seven axes are covered.
 > left standing: a Way root is the broadest version of its branch, and two Ways may both be about
 > where you are without being the same build.
 
-### Block and Brace, since Guardian's lever rests on them
+### Block, since Guardian's lever rests on it
 
-Both are fully specified already — **Block** has its own subsection in core-rules §4 and **Brace** is
-defined in §2 with its order of resolution in §3. Two earlier `[OPEN]` flags here claimed otherwise
+**Block** is fully specified already, in its own subsection of core-rules §4. (So was **Brace**,
+until it was removed on 2026-12-11.) Two earlier `[OPEN]` flags here claimed otherwise
 and were simply wrong.
 
 #### Block that reaches somebody else  **[BUILT 2026-11-01]**
@@ -932,14 +932,10 @@ The three durations are the good part, and they were settled by simulation rathe
 
 The cost decides the coverage, which is the cleanest shape a mechanic can have.
 
-**Brace is correctly small, and the rules now say so.** One point is deliberately not worth a card, so
-anyone holding a real reaction will never Brace — and that is the design, not a weakness. Its job is
-that no card in a hand is ever completely dead, which is why nothing can block it. Raising it to 2
-would put it in competition with Parry and Block and flatten the reaction choice.
-
-> **Therefore: Brace is withdrawn as a candidate lever.** A node that Braces *harder* is a bigger
-> number on a thing every character already has — the +2 trap exactly. Brace is universal by design,
-> so it is the one mechanic in the game that **must not** become anybody's identity.
+**Brace is gone** (core-rules §3, **[RULED 2026-12-11]**): every card prints a reaction, and one that
+cannot answer is kept. It was never a lever. A node that Braced *harder* would have been a bigger
+number on a thing every character had, the +2 trap exactly, and that stands for anything universal:
+it **must not** become anybody's identity.
 
 ### Proposed: the Guardian's Signature
 
