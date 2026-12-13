@@ -808,6 +808,13 @@ class Config:
     # Wounds brought in from an earlier fight: they stay until a long rest (core-rules 8), so they
     # start in the deck rather than arriving in the discard.
     carried_wounds: int = 0
+    # **A named reach into the discard** (core-rules 8, *But a named thing may*): once a fight, the
+    # first turn it gains anything, the `recall` best cards of the discard swap places with the
+    # worst of the hand. Free here, so the figure is what the reach is worth before its price.
+    # `recall_random` is the control: the same count, but whichever cards come out of the pile.
+    # See analysis-2026-12-13d.md.
+    recall: int = 0
+    recall_random: bool = False
     sidestep: bool = True
     # Which reading of core-rules 11 to play. The sentence is "an enemy that ENDS ITS MOVEMENT next
     # to you hands you a Sidestep", introduced by "leaving is free, arriving is answered" -- and the
@@ -1904,6 +1911,7 @@ class Game:
         self.gdeck = []
         self.s = collections.Counter()
         self.extra_turns = 0   # *The Last Drop* owes this many whole turns
+        self.recalled = False  # the once-a-fight reach into the discard
         self.debt = {}  # *Measure of the Debt*: goblin id -> (round marked, Health owed)
         # **Ground** (core-rules 11): square -> what lies on it. Only the hero's Sphere spells lay
         # any, so a fight without them has an empty map and every published figure stands.
@@ -2587,6 +2595,29 @@ class Game:
                  f"{len(w['discard'])} still in discard), draw pile now {len(w['draw'])}")
         return True
 
+    def try_recall(self):
+        w, n = self.w, self.cfg.recall
+        pile = [c for c in w['discard'] if c not in DEAD]
+        if not pile or not w['hand']:
+            return
+        worth = lambda c: float('-inf') if c in DEAD else self.keep(c)
+        if self.cfg.recall_random:
+            back = self.rng.sample(pile, min(n, len(pile)))
+        else:
+            back = sorted(pile, key=self.keep, reverse=True)[:n]
+        out = sorted(w['hand'], key=worth)[:len(back)]
+        if sum(self.keep(c) for c in back) <= sum(max(worth(c), 0) for c in out):
+            return
+        self.recalled = True
+        self.s['recalls'] += 1
+        for c in out:
+            w['hand'].remove(c)
+            w['discard'].append(c)
+        for c in back:
+            w['discard'].remove(c)
+            w['hand'].append(c)
+        self.log(f"  Warrior reaches into the discard: {back} for {out}")
+
     def warrior_turn(self):
         w, cfg = self.w, self.cfg
         if cfg.turn_refill:
@@ -2600,6 +2631,8 @@ class Game:
         self._board = self.board()
         w['block'] = 0
         w['acted'] = True
+        if cfg.recall and not self.recalled:
+            self.try_recall()
         # A condition whose creator has left combat ticks on the victim's turn instead, so it
         # still costs exactly one of their turns (core-rules 7).
         for c in list(w['conds']):
@@ -3192,6 +3225,7 @@ def run_scenario(cfg, fights, seed):
                   # that is the wall. Both are 0 when the rule is off, which is how a run says so.
                   'cards_played', 'deck_dumped',
                   'prevented_armor', 'prevented_shieldup', 'dmg_taken', 'heavy_hit_discards', 'wounds_taken',
+                  'recalls',
                   'fears_taken', 'fears_cornered', 'fear_squares', 'confused_rounds',
                   'goblin_disadv', 'goblin_adv', 'goblins_fled', 'fate_miss', 'fate_crit',
                   # The hero's own side of the cover rule, 0 unless cover_both_ways is on.
@@ -3349,7 +3383,14 @@ SCENARIOS = [
     # until a breath. See analysis-2026-12-13c.md.
     Config(name='BN two carried Wounds, 4 spears', carried_wounds=2, goblins=('spear',) * 4),
     Config(name='BO two carried Wounds held to a breath, 4 spears', carried_wounds=2,
-           wound_sticky=True, goblins=('spear',) * 4),]
+           wound_sticky=True, goblins=('spear',) * 4),
+
+    # **One card out of the discard, once a fight**, chosen and at random: the two depths core-rules
+    # 8 rules for a named reach. See analysis-2026-12-13d.md.
+    Config(name='BP reach one chosen card, 2 spear + 2 bow', recall=1,
+           goblins=('spear', 'spear', 'bow', 'bow')),
+    Config(name='BQ reach one random card, 2 spear + 2 bow', recall=1, recall_random=True,
+           goblins=('spear', 'spear', 'bow', 'bow')),]
 
 
 

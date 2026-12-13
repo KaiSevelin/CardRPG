@@ -2209,9 +2209,14 @@ deck more than once, and seeing it costs nothing. Playing is what costs.
   >
   > - it costs a **card or a slot**, never a free rider on something else;
   > - and it may not be repeatable within a fight, or the deck stops having a bottom.
-  > - **[OPEN]** How many cards. The old answer was *one, not two, because a breath's whole yield is
-  >   two* — and a breath no longer moves cards at all. What a **chosen** card out of the discard is
-  >   worth now that the cycle returns every card for free is a number nobody has.
+  > - **[RULED 2026-12-13] One card, at either depth.** The old answer was *one, not two, because a
+  >   breath's whole yield is two*, and a breath no longer moves cards. So the reach was measured
+  >   ([../sim/analysis-2026-12-13d.md](../sim/analysis-2026-12-13d.md)): once a fight, the discard's
+  >   best cards swapped for the hand's worst is worth **+2.7** for one chosen card, **+3.3** for
+  >   two and **+3.5** for three, on the mean of the four published encounters. The second card adds
+  >   only +0.6. A **random** card is worth **+1.8**, so the two depths below have a measured gap:
+  >   the early combo reach takes a card you do not pick, the deep one a card you choose, and the
+  >   deep one is the size of the luck already handed out (softening the −2 is +2.7).
   >
   > **Seven nodes get it, and none of them the same way.** *Asceticism* and *Divination* in Mind,
   > *Scout* and *Gambler* in Shade, the **local gods** and *Fagar* in Faith, and the *Tactician* in

@@ -261,6 +261,17 @@ class SimulationRegressionTests(unittest.TestCase):
         game.catch_breath()
         self.assertNotIn('Wound', game.w['hand'])
 
+    def test_a_reach_swaps_the_best_of_the_discard_once(self):
+        game = combat_sim.Game(combat_sim.Config(name='reach', recall=1), random.Random(3))
+        best = max(set(game.w['hand'] + game.w['draw']), key=game.keep)
+        game.w['hand'] = ['Wound'] + [c for c in game.w['hand'] if c != best][:4]
+        game.w['discard'] = [best]
+        game.try_recall()
+        self.assertIn(best, game.w['hand'])
+        self.assertNotIn('Wound', game.w['hand'])
+        self.assertTrue(game.recalled)
+        self.assertEqual(game.s['recalls'], 1)
+
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
         deck.cards = [0, 'MISS', 2]
