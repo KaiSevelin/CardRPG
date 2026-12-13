@@ -38,7 +38,7 @@ import {
 } from "./decks.mjs";
 import {
   resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake, lastShakeable, areaTargets,
-  signatureStep,
+  signatureStep, elementStep,
   applyRage,
   reachableAmmo, isUsable,
   resolveTaint, resolveGearEffect, resolveRepair, resolveRepairCheck,
@@ -62,6 +62,9 @@ import {
   /* core-rules 11's push, pull and throw, which nothing could express until today. */
   forceMove, facingOf
 } from "./resolve.mjs";
+/* The Great Bargain names its god before it is paid for. */
+import { pickGod, pactStep } from "./pacts.mjs";
+import { isMounted } from "./mount-link.mjs";
 /* The GM plays a monster from this window now, and the moment one acts its type's intent card is
  * public knowledge anyway -- so the HUD flips it through the same function the turn hook does. */
 import { revealIntent, turnOf, turnKey } from "./combat.mjs";
@@ -3028,6 +3031,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /* An off-hand Strike beside a Heavy weapon is no Strike at all (rules review B11). Here, so the
      * face that prints the number and the click that plays it refuse together. */
     if (requires?.offHand && heldHeavy(this.actor)) return null;
+    /* **[RULED 2026-12-13]** And a half that needs the saddle, without one. */
+    if (requires?.mounted && !isMounted(this.actor)) return null;
     const candidates = this.#itemsFor(verb, requires).filter(i => !taken.has(i.id));
     /*
      * **And the fist, when there is nothing left.** Unconditional for a Strike that asks for no
@@ -3071,6 +3076,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return this.actor.items
       .filter(i => usableEquipment(i, this.#slotFor(i)) && !this.waved.has(i.id)
         && (i.system.verbs?.[verb]?.value != null || i.system.verbs?.[verb]?.text))
+      /* A Lance off the horse is not offered at all (mounts.mjs). */
+      .filter(i => !i.system.tags?.has?.("mounted") || isMounted(this.actor))
       .filter(i => itemMeets(i, requires))
       .sort((a, b) => (worth(b) - worth(a)));
   }
@@ -4236,7 +4243,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * 2026-12-12]** The step below would ask anyway, but after `payToCast`: a player who pressed
      * Escape on the square would have paid the Health and the slot for a spell aimed nowhere.
      */
-    const effect = step ? castWith(slate.system.effect, step) : slate.system.effect;
+    let effect = step ? castWith(slate.system.effect, step) : slate.system.effect;
+    /*
+     * **A pact names its god before the price.**  **[RULED 2026-12-13]** For the same reason the
+     * square is asked here: a caster who closes the question has cast nothing and paid nothing.
+     * `pactGod` can be set beforehand, which is how the live suite names one without a click.
+     */
+    if (effect?.pact) {
+      const god = this.pactGod ?? await pickGod();
+      this.pactGod = null;
+      if (!god) return false;
+      effect = pactStep(effect, god);
+    }
     const aimsAtSquare = ["strike", "cast"].includes(effect?.verb ?? "")
       ? !!effect?.area : !effect?.verb && !!(effect?.condition && effect?.area && effect?.areaKind);
     if (!targets.length && aimsAtSquare && !this.aimAt) {
@@ -4359,6 +4377,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * there is nothing to substitute.
      */
     step = signatureStep(step, actor);
+    /* And ground made of the caster's element carries that element's condition. */
+    step = elementStep(step, actor);
 
     /*
      * **A step that happens later is booked and not resolved, and that is the whole step.**
@@ -4537,7 +4557,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       case "tainting":
         for (const t of targets.length ? targets : [actor]) {
-          await resolveGearEffect(actor, { step, target: t });
+          await resolveGearEffect(actor, {
+            step, target: t, source: source?.name ?? "", school: source?.system?.source ?? ""
+          });
         }
         break;
 

@@ -1,6 +1,6 @@
 # Art prompts
 
-**914 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**918 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 903 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 907 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -607,18 +607,18 @@ Draw ground covered -- weight forward, the last footfall still behind; the insta
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Levantine appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-## undefined
+## The starter caster's deck
 
 **10 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/caster-starter/`.
 
-
+A first session's caster: a wand, a book, a word said under pressure. Plain and legible like the other starters, and often hands and feet, because much of this deck still plays when the caster cannot speak.
 
 <details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
 
 ```text
 A single illustration for a playing card in a tabletop fantasy RPG.
 
-THIS GROUP. 
+THIS GROUP. A first session's caster: a wand, a book, a word said under pressure. Plain and legible like the other starters, and often hands and feet, because much of this deck still plays when the caster cannot speak.
 
 FORMAT.
 - Portrait, aspect ratio exactly 2:3, 1024 x 1536.
@@ -2472,18 +2472,18 @@ Draw somebody walking a wound off instead of tending it -- a hand pressed flat t
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-## undefined
+## Way of Mind — pool
 
 **6 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/mind/`.
 
-
+A Way of Mind card: a formula being said, and the distance it crosses. The working and where it lands, not the worker's face.
 
 <details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
 
 ```text
 A single illustration for a playing card in a tabletop fantasy RPG.
 
-THIS GROUP. 
+THIS GROUP. A Way of Mind card: a formula being said, and the distance it crosses. The working and where it lands, not the worker's face.
 
 FORMAT.
 - Portrait, aspect ratio exactly 2:3, 1024 x 1536.
@@ -2519,13 +2519,14 @@ PALETTE.
 - Line and darks: **#1b1714**
 - Paper and lights: **#f4efe6**
 - Mid tone: **#c9bda8**
-- One chromatic accent only: **#a3655d**, a warm brick red. Use it on the
-  one thing the picture is about, and nowhere else.
+- This group is the **Way of Mind**, so its one chromatic accent is **#5d9a86**.
+  Use it on the one thing the picture is about, and nowhere else. No other hue appears.
   **The accent is one small object's worth of colour and no more** -- a single
   ribbon, a single flame, one stone set in a ring. Never the light, never the wash, never
   the ground, never the sky, never a glow and never a whole figure: those are all the warm
   neutral of the paper and the ink.
-- Desaturated and earthy. Warm throughout. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
+- Desaturated and earthy. Apart from the accent named above, no hue at all: the rest of the picture is ink, paper and
+  the warm greys between them. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
   Every hue in the picture is between red and amber -- **and that includes the ground.** Earth
   here is bare and brown; there is no grass, no moss and no foliage anywhere in this set.
 
@@ -2634,18 +2635,18 @@ Draw the shape forming between the hands, the one that found its moment; a weapo
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-## undefined
+## Way of Faith — pool
 
 **6 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/faith/`.
 
-
+A Way of Faith card: the office kept and the vow spoken. Quiet, and the light comes from outside the frame.
 
 <details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
 
 ```text
 A single illustration for a playing card in a tabletop fantasy RPG.
 
-THIS GROUP. 
+THIS GROUP. A Way of Faith card: the office kept and the vow spoken. Quiet, and the light comes from outside the frame.
 
 FORMAT.
 - Portrait, aspect ratio exactly 2:3, 1024 x 1536.
@@ -2681,13 +2682,14 @@ PALETTE.
 - Line and darks: **#1b1714**
 - Paper and lights: **#f4efe6**
 - Mid tone: **#c9bda8**
-- One chromatic accent only: **#a3655d**, a warm brick red. Use it on the
-  one thing the picture is about, and nowhere else.
+- This group is the **Way of Faith**, so its one chromatic accent is **#8a74b8**.
+  Use it on the one thing the picture is about, and nowhere else. No other hue appears.
   **The accent is one small object's worth of colour and no more** -- a single
   ribbon, a single flame, one stone set in a ring. Never the light, never the wash, never
   the ground, never the sky, never a glow and never a whole figure: those are all the warm
   neutral of the paper and the ink.
-- Desaturated and earthy. Warm throughout. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
+- Desaturated and earthy. Apart from the accent named above, no hue at all: the rest of the picture is ink, paper and
+  the warm greys between them. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
   Every hue in the picture is between red and amber -- **and that includes the ground.** Earth
   here is bare and brown; there is no grass, no moss and no foliage anywhere in this set.
 
@@ -6356,7 +6358,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `signatures/mind/wall-of-the-sphere.webp`
 
 ```text
-SUBJECT. "Wall of the Sphere" — strength 2 · range 3 area 3 of your element
+SUBJECT. "Wall of the Sphere" — strength 2 · range 3 area 3 of your element: whoever enters it or starts a turn in it takes your element's condition
 
 Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
@@ -7153,7 +7155,7 @@ File: `spells/mind/flesh-of-the-earth.webp`
 ```text
 SUBJECT. "Flesh of the Earth" — strength 2 · Cast range 3 Burning 1 (2) and Corrode 1: it eats the armour as well as the man
 
-Acid, which is nobody's sphere. It eats the armour as well as the man, and the man notices second.
+Acid, out of the earth. It eats the armour as well as the man, and the man notices second.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it; fire taking hold.
 ```
@@ -7565,9 +7567,9 @@ Draw something arriving that was not there a moment ago.
 File: `spells/mind/the-great-bargain.webp`
 
 ```text
-SUBJECT. "The Great Bargain" — strength 5 · Imbued (3) and the GM takes something afterwards
+SUBJECT. "The Great Bargain" — strength 5 · Imbued (3) the god you name lends its bonus, and takes its price when it leaves
 
-It does not come. It fills you — three rounds of a minor god's own power in your hands, and your Casts land like something much older than you. Then it leaves, and afterwards it takes something the GM chooses, which is the only honest way to price a favour that large.
+It does not come. It fills you — three rounds of a minor god's own power in your hands. Name the god : each lends its own strength and takes its own price when it leaves, and the price is not negotiable.
 
 Draw something much larger briefly working through a person.
 ```
@@ -7947,7 +7949,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-sphere-entire.webp`
 
 ```text
-SUBJECT. "The Sphere Entire" — strength 4 · range 3 area 5 of your element
+SUBJECT. "The Sphere Entire" — strength 4 · range 3 area 5 of your element: whoever enters it or starts a turn in it takes your element's condition
 
 Five squares of whichever sphere is yours, and standing in it costs you something every turn you stay.
 
@@ -9837,7 +9839,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 
 ## Items
 
-**180 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**182 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -10865,6 +10867,18 @@ Draw the thing itself, lit from one side, nothing holding it and nothing behind 
 MADE OF. 30gp -- wrought iron, brass or horn.
 ```
 
+### Jeweller's Loupe
+
+File: `items/jewellers-loupe.webp`
+
+```text
+SUBJECT. "Jeweller's Loupe" — Tool · A glass, a set of fine pliers and a burnisher, in a case the size of a hand.
+
+Draw a tool worn exactly where a hand goes and nowhere else.
+
+MADE OF. 40gp -- wrought iron, brass or horn.
+```
+
 ### Kite Shield
 
 File: `items/kite-shield.webp`
@@ -11481,6 +11495,18 @@ SUBJECT. "Smith's Hammer" — Make · A cross-pein and a sense of what metal wan
 Draw made well, by somebody who signed nothing.
 
 MADE OF. 18gp -- wrought iron, brass or horn.
+```
+
+### Smith's Tools
+
+File: `items/smiths-tools.webp`
+
+```text
+SUBJECT. "Smith's Tools" — Tool · Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one.
+
+Draw a tool worn exactly where a hand goes and nowhere else.
+
+MADE OF. 30gp -- wrought iron, brass or horn.
 ```
 
 ### Smoke Bomb
@@ -12461,7 +12487,7 @@ Draw two curved tusks worn smooth along their undersides by digging, swung upwar
 
 ## Creature tokens
 
-**113 prompts.** **1:1, 1024 × 1024, transparent.** Files go under `cardrpg/art/tokens/`.
+**115 prompts.** **1:1, 1024 × 1024, transparent.** Files go under `cardrpg/art/tokens/`.
 
 One picture per creature, used as both the sheet portrait and the map token.
 
@@ -13287,6 +13313,16 @@ SUBJECT. "Revenant" — Health 24 · armour 2 · speed 4 · Grave-Cold Hands —
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
 
+### Riding Horse
+
+File: `tokens/riding-horse.webp`
+
+```text
+SUBJECT. "Riding Horse" — Health 16 · speed 8 — a lean bay saddle horse, travel-dusty, reins hanging, one ear turned back
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
 ### Risen Corpse
 
 File: `tokens/risen-corpse.webp`
@@ -13637,6 +13673,16 @@ SUBJECT. "Wanderer" — Health 18 · armour 1 · speed 7 · Dagger — a travell
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
 
+### Warhorse
+
+File: `tokens/warhorse.webp`
+
+```text
+SUBJECT. "Warhorse" — Health 24 · armour 1 · speed 6 — a heavy grey destrier in a quilted caparison, feathered hooves planted, head high
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
 ### Watch Sergeant
 
 File: `tokens/watch-sergeant.webp`
@@ -13757,7 +13803,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**372 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**374 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -13772,7 +13818,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **8** | 2 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
-| **5** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/lantern` `items/repair-kit` `items/the-purples-alembic` |
+| **7** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+2 |
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |

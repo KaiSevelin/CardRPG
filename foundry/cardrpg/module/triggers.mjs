@@ -399,7 +399,7 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
       if (step.condition) {
         await resolveCondition(actor, { step, target, creatorId: slate.id });
       } else {
-        await resolveGearEffect(actor, { step, target });
+        await resolveGearEffect(actor, { step, target, source: slate.name });
       }
     }
     /* One charge for the row, not one per target: a wand that darts everybody it hit spent one

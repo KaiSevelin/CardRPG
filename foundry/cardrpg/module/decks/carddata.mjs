@@ -97,7 +97,7 @@ export function twistCardData(def, back = "twist") {
  * on which deck it goes in -- because the name is what resolves the art, and the two are
  * genuinely different pictures.
  */
-export function harmCardData(kind, { source = "", flavour = "" } = {}) {
+export function harmCardData(kind, { source = "", flavour = "", affliction = "" } = {}) {
   const name = kind === "taint"
     ? (flavour === "mind" ? "Taint (mind)" : "Taint (body)")
     : kind[0].toUpperCase() + kind.slice(1);
@@ -106,7 +106,7 @@ export function harmCardData(kind, { source = "", flavour = "" } = {}) {
     name,
     type: kind,
     ...(art ? { faces: [{ name, img: art }], face: 0 } : {}),
-    system: { source, ...(kind === "taint" ? { flavour } : {}) }
+    system: { source, ...(kind === "taint" ? { flavour, affliction } : {}) }
   });
 }
 

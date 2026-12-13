@@ -766,7 +766,9 @@ CARDRPG.slots = {
 CARDRPG.weaponClasses = ["light", "medium", "heavy"];
 CARDRPG.itemTags = [
   "heavy", "medium", "light", "melee", "ranged", "thrown", "arcane", "shield", "armor", "consumable",
-  "natural"
+  "natural",
+  /* **[RULED 2026-12-13]** Usable only from the saddle: the Lance. */
+  "mounted"
 ];
 
 /*
@@ -962,11 +964,18 @@ CARDRPG.recharges = {
  */
 CARDRPG.spellSlotLimit = 3;
 
+/*
+ * **The world's five.**  **[RULED 2026-12-13]** Firma names Air, Water, Earth, Fire and Ether, and
+ * the engine carried a different four (fire, frost, storm, water). Frost is Water's cold side now
+ * and storm is Air's; Earth and Ether are new. Each element's `condition` is what your Sphere
+ * ground puts on a figure that enters it or starts a turn in it (`elementStep`, resolve.mjs).
+ */
 CARDRPG.elements = {
   fire: { label: "CARDRPG.Element.Fire", condition: "burning" },
-  frost: { label: "CARDRPG.Element.Frost", condition: "frozen" },
-  storm: { label: "CARDRPG.Element.Storm", condition: "stunned" },
-  water: { label: "CARDRPG.Element.Water", condition: "wet" }
+  water: { label: "CARDRPG.Element.Water", condition: "wet" },
+  air: { label: "CARDRPG.Element.Air", condition: "stunned" },
+  earth: { label: "CARDRPG.Element.Earth", condition: "slowed" },
+  ether: { label: "CARDRPG.Element.Ether", condition: "dazed" }
 };
 
 CARDRPG.ways = {
@@ -1505,7 +1514,7 @@ CARDRPG.injuryCategories = {
    * `null` -- see the note on `obligation` for the one that stays at one.
    */
   breaking: {
-    label: "CARDRPG.Injury.Breaking", icon: "oppression",
+    label: "CARDRPG.Injury.Breaking", icon: "broken-bone",
     ritual: "Quieting", approach: "presence", progress: 6, pressure: 4, cap: 2
   },
   /*
@@ -1514,7 +1523,7 @@ CARDRPG.injuryCategories = {
    * That is also the one gate in the four that a party cannot buy its way through.
    */
   curse: {
-    label: "CARDRPG.Injury.Curse", icon: "bottled-bolt",
+    label: "CARDRPG.Injury.Curse", icon: "voodoo-doll",
     ritual: "Unbinding", approach: "lore", progress: 8, pressure: 3, needsName: true,
     cap: 2
   },
@@ -1534,7 +1543,7 @@ CARDRPG.injuryCategories = {
    * interesting is what makes two of them a trap.
    */
   obligation: {
-    label: "CARDRPG.Injury.Obligation", icon: "lock-spy",
+    label: "CARDRPG.Injury.Obligation", icon: "manacles",
     ritual: null, approach: null, progress: null, pressure: null, cap: 1
   }
 };
@@ -1625,6 +1634,9 @@ CARDRPG.capabilities = {
   summon: "CARDRPG.Capability.Summon",
   caster: "CARDRPG.Capability.Caster",
   transport: "CARDRPG.Capability.Transport",
+  /* **[RULED 2026-12-13] Somebody can ride it** (mounts.mjs). It carries a rider on the rider's
+   * turn and never takes one of its own. */
+  mount: "CARDRPG.Capability.Mount",
   shelter: "CARDRPG.Capability.Shelter",
   /*
    * **`zealot`: it fights for a church, and a church accuses.**  **[BUILT 2026-12-11]**

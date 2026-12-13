@@ -157,7 +157,7 @@ The −2 … +2 cards are numerals and need no symbol.
 | ✖ | **Wound** | A card in your action deck that can't be played | Knee bandage |
 | ☣ | **Taint (body)** | Disease and bodily corruption — goes in the **action** deck | Virus |
 | ☣ | **Taint (mind)** | Dark magic and horrors — goes in the **skill** deck | Squid head |
-| ✖ | **Fear** | Spent when drawn: one square away from the nearest enemy. Action deck only | **[OPEN]** not chosen |
+| ✖ | **Fear** | Spent when drawn: one square away from the nearest enemy. Action deck only | Terror |
 | – | **Injury** | Permanent — a *slate* on the sheet, not a card in a deck (core-rules §8) | Severed hand |
 
 > **[CHANGED 2026-11-08] The intruders have card faces now, not only icons.**
@@ -174,16 +174,17 @@ The −2 … +2 cards are numerals and need no symbol.
 ### Injury categories (5)  **[BUILT 2026-11-08]**
 
 A category names the ritual that lifts it (core-rules §8), so each needs a face on the sheet.
-**All five are placeholders pointing at icons already in the set** — the config requires a file
-that exists, and a fifth unchosen slug would have been a red build rather than an open question.
+**All five are chosen.**  **[RULED 2026-12-13]** Three of them were placeholders pointing at icons
+already in the set (`oppression`, `bottled-bolt`, `lock-spy`, which keep their other jobs), because
+the config requires a file that exists. Breaking, Curse and Obligation now have their own.
 
 | Category | Placeholder in use | Why that one | game-icons.net |
 |---|---|---|---|
 | **Maiming** | `severed-hand` | it is literally the thing | **keep** — Severed hand |
-| **Breaking** | `oppression` | something behind the body gave way | **[OPEN]** not chosen |
-| **Curse** | `bottled-bolt` | a spell put in a bottle and handed to you | **[OPEN]** not chosen |
+| **Breaking** | `broken-bone` | it is literally the thing, as the severed hand is for Maiming | Broken bone |
+| **Curse** | `voodoo-doll` | a curse laid on a person, needle and all | Voodoo doll |
 | **Corruption** | `virus` | **deliberate reuse** — this category *is* Taint made permanent | **keep** — Virus |
-| **Obligation** | `lock-spy` | a lock somebody else holds the key to | **[OPEN]** not chosen |
+| **Obligation** | `manacles` | bound to something until whoever holds the key lifts it | Manacles |
 
 And the keyword that makes an injury draw worse, **Maiming**, uses `knee-bandage` — the Wound's
 own face, reused on purpose: making a Wound worse is the whole of what the keyword does.
@@ -191,10 +192,9 @@ own face, reused on purpose: making a Wound worse is the whole of what the keywo
 Taint has two faces because core-rules §8 already splits it by which deck it goes into. For the data
 model that's one card type with a `flavour` field (`body` / `mind`) selecting the icon, not two types.
 
-**Fear's face is not chosen yet**, and nothing in the system reads one: `WoundCardData` declares no
-icon either, and both fall back to the card face's own placeholder. It is listed here because the
-spec is what says a face is wanted, and an intruder with no face in the tray is the kind of silent
-gap this file exists to stop.
+**Fear's icon is `terror`**  **[RULED 2026-12-13]**, a figure frozen by fear. Nothing in the system
+reads an intruder's icon yet: `WoundCardData` declares none either, and the cards wear their art
+faces. The file is downloaded so the rules can print the symbol, which is what this table is for.
 
 ---
 
@@ -243,22 +243,22 @@ crowded inventory.
 
 ---
 
-## Status: complete — 81 icons, all chosen and downloaded  **[2026-11-16]**
+## Status: complete — 85 icons, all chosen and downloaded  **[2026-12-13]**
 
 The count is **icons first named in that tier**, so the column sums to the folder:
 
 | Tier | Count | Blocks |
 |---|---|---|
 | 1 | 30 | Card layout and the card schema |
-| 2 | 26 | Playable combat |
+| 2 | 30 | Playable combat |
 | 3 | 16 | Polish |
 | *optional tags* | *9* | *nothing* |
 
-Tier 2 **names** 27 and 26 are new, because `virus` is spent twice on purpose: once as the
+Tier 2 **names** 31 and 30 are new, because `virus` is spent twice on purpose: once as the
 Tainting effect in tier 1 and again as the Taint card's own face. It is the only icon in the set
 doing two jobs, and the Injury categories reuse theirs for the reason written above them.
 
-**81 icons**, including the optional tags, all downloaded to
+**85 icons**, including the optional tags, all downloaded to
 [../foundry/cardrpg/icons/](../foundry/cardrpg/icons/) with per-icon credits in
 [ATTRIBUTION.md](../foundry/cardrpg/icons/ATTRIBUTION.md). Nothing in the rules or the system is
 waiting on an icon decision.

@@ -488,6 +488,8 @@
 }
 .cardrpg .cr-warn { margin: 0.2em 0; font-size: 0.75rem; color: var(--cardrpg-group-1); font-weight: 600; }
 .cardrpg .cr-warn-inline { color: var(--cardrpg-group-1); font-weight: 600; }
+/* What being Afflicted looks like: a sentence under the count, in the same colour as the word. */
+.cardrpg .cr-affliction { color: var(--cardrpg-group-1); font-style: italic; margin: 0.2em 0 0; }
 .cardrpg .cr-row { display: flex; gap: 0.3em; }
 .cardrpg .cr-recharge { font-size: 0.7rem; color: var(--cardrpg-dim); white-space: nowrap; }
 

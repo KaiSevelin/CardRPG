@@ -20,6 +20,7 @@ import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
 import { applyHarm, roomForInjury } from "./harm.mjs";
 import { dyingState } from "./dying.mjs";
+import { afflictionKeyFor, afflictionOf, afflictionText } from "./afflictions.mjs";
 export { DROPPED, injuryCategoriesTaken, openInjuryCategories, resolveInjury, resolveWound, roomForInjury }
   from "./harm.mjs";
 import {
@@ -52,6 +53,7 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
 import { runMoment, runTriggers } from "./triggers.mjs";
 import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } from "./board.mjs";
 import { noteHelp } from "./obediences.mjs";
+import { isMounted } from "./mount-link.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus, itemMeets } from "./data/fields.mjs";
 import { askForHelp, checkScope, skillToolBonus } from "./checks.mjs";
@@ -96,6 +98,7 @@ export function requireText(requires) {
   if (requires?.tag) bits.push(requires.tag);
   if (requires?.bothHands) bits.push("both hands");
   if (requires?.offHand) bits.push("no Heavy weapon in hand");
+  if (requires?.mounted) bits.push("a mount");
   return bits.join(", ");
 }
 
@@ -324,6 +327,21 @@ export function signatureStep(step, actor) {
     ...(sig.intensity === null || sig.intensity === undefined ? {} : { intensity: sig.intensity }),
     duration: sig.duration ?? 1
   };
+}
+
+/**
+ * **Ground made of your element carries its condition.**  **[RULED 2026-12-13]**
+ *
+ * The same move `signatureStep` makes: substituted once, before the step resolves, so the zone
+ * `layStepGround` builds holds the condition and `imposeGround` hands it on. A caster with no
+ * element lays plain ground. Burning, the one valued condition among the five, burns at 1.
+ */
+export function elementStep(step, actor) {
+  if (!step?.ground?.ofElement) return step;
+  const element = actor?.system?.element ?? "";
+  const condition = CARDRPG.elements[element]?.condition;
+  if (!condition) return step;
+  return { ...step, ground: { ...step.ground, condition }, intensity: step.intensity ?? 1 };
 }
 
 /** Does this actor carry that condition right now? The one test every combo clause runs. */
@@ -799,7 +817,8 @@ export async function payToCast(actor, slate) {
    */
   if (price.taint) {
     await resolveTaint(actor, {
-      amount: price.taint, target: actor, flavour: price.flavour, source: slate.name, quiet: true
+      amount: price.taint, target: actor, flavour: price.flavour, source: slate.name,
+      school: slate.system?.source ?? "", quiet: true
     });
   }
   if (strained.length) await discardCards(actor, strained);
@@ -996,6 +1015,12 @@ export function advantageFor(actor, target, {
 
   const conditionsOf = a => (a?.system.activeConditions ?? []).map(c => c.key);
   const targetConditions = conditionsOf(target);
+
+  /* **[RULED 2026-12-13] Fighting from a saddle you were never taught to sit.** */
+  if (isMounted(actor) && !(actor.system.trainings ?? []).includes("riding")) {
+    disadvantage = true;
+    reasons.push("fighting from the saddle without riding");
+  }
 
   // Melee Strikes against a Prone target have advantage.
   if (!ranged && targetConditions.includes("prone")) {
@@ -1196,6 +1221,12 @@ export async function forceMove(mover, target, squares = 1, { token = null, from
   const want = Math.trunc(squares ?? 0);
   if (!mover || !target || !want) return { moved: 0, why: "nothing to do" };
   if (!canvas?.ready) return { moved: 0, why: "no map" };
+  /* **[RULED 2026-12-13] A push or a pull throws a rider first**, and then moves them from where
+   * they landed. Imported here rather than at the top: mounts.mjs reads the resolver. */
+  if (isMounted(target)) {
+    const { throwRider } = await import("./mounts.mjs");
+    await throwRider(target, "shoved out of the saddle");
+  }
   /*
    * **The token, when the caller knows which one.**  [FIXED 2026-11-16]
    *
@@ -1592,7 +1623,7 @@ export async function resolveTaint(actor,
   /* `quiet` is for a price rather than an effect: `payToCast` says what a cast cost in one line of
    * its own, and a second message announcing Tainting on the caster would read as the spell having
    * gone off on them. The cards, the pile and the flavour are still this function's business. */
-  { amount = 1, target, flavour = "body", fast = false, source = "", quiet = false }) {
+  { amount = 1, target, flavour = "body", fast = false, source = "", school = "", quiet = false }) {
   if (!target) return null;
   const which = flavour === "mind"
     ? (fast ? "skillHand" : "skillDiscard")
@@ -1604,8 +1635,17 @@ export async function resolveTaint(actor,
   }
 
   const n = Math.max(1, amount);
+  /*
+   * **The family is stamped now, because now is the only time the school is in hand.** A spell's
+   * card says *Grave Chill* and the affliction belongs to *Necromancy*; the school first, then
+   * the thing's own name, then whoever dealt it -- which is how a Goblin Shaman's dose is
+   * recognised when the card it played was only called *Rattle*.
+   */
+  const affliction = afflictionKeyFor(school, source, actor?.name);
+  const before = target.type === "character" ? (target.system.taint?.total ?? 0) : null;
   await stack.createEmbeddedDocuments("Card",
-    Array.from({ length: n }, () => harmCardData("taint", { source, flavour })));
+    Array.from({ length: n }, () =>
+      harmCardData("taint", { source: source || actor?.name || "", flavour, affliction })));
 
   /*
    * Fast taint resolves on arrival, because the card's own text fires "when drawn" and a card put
@@ -1623,6 +1663,22 @@ export async function resolveTaint(actor,
         + `&mdash; ${n} ${flavour} Taint into the ${fast ? "hand" : "discard"}`
         + (dealt ? `, resolving at once for <strong>${dealt}</strong> past armor` : "")
         + `.</p></div>`
+    });
+  }
+  /*
+   * **Afflicted is announced on the card that crosses the line, quiet or not.** A price is quiet
+   * because the casting already said what it cost; becoming ill is not part of the price line,
+   * and it is the one moment the table should hear the affliction's name.
+   */
+  const at = CARDRPG.defaults.afflictedAt;
+  if (before !== null && before < at && before + n >= at) {
+    const cards = allStacks(target).flatMap(s => available(s)).filter(c => c.type === "taint");
+    const afflicted = afflictionOf(cards);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: target }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> is <strong>Afflicted</strong>`
+        + `${afflicted.key ? ` &mdash; ${afflicted.name}` : ""}: max Health `
+        + `&minus;${CARDRPG.defaults.afflictedHealthPenalty}. ${afflictionText(afflicted)}</p></div>`
     });
   }
   return { amount: n, flavour, fast, dealt };
@@ -2172,12 +2228,14 @@ export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
  * card goes into the hand rather than the discard, so it costs the turn you are in rather than the
  * next time round. That reading was the tray's and it travels with the rule.
  */
-export async function resolveGearEffect(actor, { step, target }) {
+export async function resolveGearEffect(actor, { step, target, source = "", school = "" }) {
   const amount = step.param ?? 1;
   if (step.verb === "corrode") return resolveCorrode(actor, { amount, target });
   if (step.verb === "blunt") return resolveBlunt(actor, { amount, target });
   if (step.verb === "tainting") {
-    return resolveTaint(actor, { amount, target, fast: /fast/i.test(step.text ?? "") });
+    return resolveTaint(actor, {
+      amount, target, fast: /fast/i.test(step.text ?? ""), source, school
+    });
   }
   return null;
 }
@@ -4579,6 +4637,11 @@ export async function resolveAttack(actor, {
    * character's turn before a card is paid; this is the backstop for every other road here. A
    * creature never plays a Ready, so the Strike its intent called for loads the weapon instead.
    */
+  /* **[RULED 2026-12-13] A Lance is a horse's weight**, and without the horse it is not a Strike. */
+  if (verb === "strike" && item?.system?.tags?.has?.("mounted") && !isMounted(actor)) {
+    ui.notifications.warn(`${item.name} needs a mount.`);
+    return null;
+  }
   if (verb === "strike" && unloaded(actor, item)) {
     if (actor.type !== "character") {
       await loadWeapons(actor, [item], { say: " instead of shooting" });
@@ -6181,7 +6244,8 @@ export async function resolveCondition(actor, {
   const bonus = carriedBonus(step.bonus);
   const carried = bonus ? { bonus } : {};
   let landed = {
-    key, duration: full, ...(intensity === null ? {} : { value: intensity }), ...carried
+    key, duration: full, ...(intensity === null ? {} : { value: intensity }), ...carried,
+    ...(step.pactGod ? { pact: step.pactGod } : {})
   };
   let line;
 

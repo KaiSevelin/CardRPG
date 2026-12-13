@@ -45,7 +45,7 @@ priest put on you, and they are timed and written the same way.
 | **Slowed** | `slowed` | tortoise | All Move values are halved, rounding down. |
 | **Stunned** | `stunned` | brain-freeze | You can't play reactions. |
 | **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
-| **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the bargain grants, and it ends when the god's time does. |
+| **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does &mdash; and then the god takes its price. |
 | **Halted** | `halted` | hourglass | **Your turn does not happen.** Not interrupted &mdash; it never took place, and the round moves on without you. |
 | **Heckled** | `heckled` | thumb-down | You draw fate with **disadvantage**. |
 | **Prone** | `prone` | falling | Melee Strikes against you have advantage. Standing up costs Move 1. |
@@ -394,9 +394,12 @@ direction.
 **And being unhorsed needs no new condition either:** a rider knocked off is **Prone** and no longer
 linked, which is two things the game already has.
 
-> **[OPEN]** Mounts as a whole — the mount's own Move and Health, whether it takes its own turn,
-> dismounting, and what unhorses a rider. None of it is written, and the Knight is the node waiting on
-> it. What this section settles is only that none of it belongs here.
+> **[RULED 2026-12-13] Mounts as a whole**, built in `mounts.mjs` on the shape this section set: a
+> horse is a creature, the rider holds a link to it, and being thrown is **Prone** plus the link
+> gone. The horse never takes a turn of its own; the rider's Move half moves it at the horse's Move.
+> Getting on or off is the rider's Move half. A rider is thrown when the horse drops to 0, when the
+> rider is pushed or pulled, when the rider is made Prone, or when the horse is Stunned and the rider
+> fails an Agility 5 save. The numbers and prices are in [equipment.md](equipment.md) §10.
 
 ---
 

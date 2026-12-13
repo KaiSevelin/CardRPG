@@ -148,7 +148,7 @@ Nothing in the design now blocks writing the system.
 
 Steps 4–6 all wait on step 3, and so do the last open items in both rule sets:
 leveling (how you gain cards and features), each Way's skill-card list, and the
-affliction list per Taint source.
+affliction list per Taint source (ruled 2026-12-13: six families, core-rules §8).
 
 ## Decisions taken from simulation
 

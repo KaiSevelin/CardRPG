@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Elemental Magic",
-    "element": "storm",
+    "element": "air",
     "description": "<p>Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point &mdash; the opening sharpens the card, it does not switch it on.</p>",
     "effect": {
       "verb": "cast",

@@ -484,18 +484,15 @@ export const MIND_POOL = [
   /*
    * --- Elemental Magic, five more, and the one that belongs to no sphere ---
    *
-   * [FOUND IN CODE] *Flesh of the Earth* is an ACID formula in a school with four spheres --
-   * fire, frost, storm, water (config.mjs) -- and acid is none of them. Earth is not an element an
-   * elementalist may hold, so this formula cannot read "your element" the way the two Sphere
-   * spells do: it is the school's one element-free formula and its `element` is blank on purpose.
-   *
-   * That is not a defect in the engine. `Corrode` is a built effect and the formula resolves; what
-   * it cannot be is EXCLUSIVE, which is the whole point of holding a sphere.
+   * *Flesh of the Earth* was the school's one element-free formula while the engine carried four
+   * spheres and Earth was not one of them. **[RULED 2026-12-13]** The world's five include Earth,
+   * so the acid that comes up out of the ground is Earth's.
    */
   {
     name: "Flesh of the Earth", strength: 2, pool: "mind", source: "Elemental Magic",
+    element: "earth",
     needs: [],
-    description: "<p>Acid, which is nobody's sphere. It eats the armour as well as the man, and "
+    description: "<p>Acid, out of the earth. It eats the armour as well as the man, and "
       + "the man notices second.</p>",
     effect: {
       verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, resist: "agility", dc: 5,
@@ -522,10 +519,9 @@ export const MIND_POOL = [
       + "something every turn you stay.</p>",
     effect: {
       range: 3, area: 5,
-      ground: { shape: "area", effects: ["difficult", "cover"], damage: 2 },
-      /* The element stays prose because the caster picks it, and which one it is changes nothing
-       * the engine does to the ground. */
-      text: "of your element"
+      ground: { shape: "area", effects: ["difficult", "cover"], damage: 2, ofElement: true },
+      /* **[RULED 2026-12-13]** Your element's condition rides the ground, as the wall's does. */
+      text: "of your element: whoever enters it or starts a turn in it takes your element's condition"
     }
   },
   {
@@ -1090,16 +1086,21 @@ export const MIND_POOL = [
      * carries it, and the bonus is on the step because what a particular god lends is the bargain's
      * business. See `config.mjs`.
      */
+    /*
+     * **[RULED 2026-12-13] Name the god, and the god sets the terms.** Each of the eight lends its
+     * own bonus and takes its own price (`MINOR_GODS`, magic.mjs); the bonus here is only what a
+     * cast that names nobody would carry, and the tray always asks.
+     */
     description: "<p>It does not come. It fills you &mdash; three rounds of a minor god's own "
-      + "power in your hands, and your Casts land like something much older than you. Then it "
-      + "leaves, and afterwards it takes something the GM chooses, which is the only honest way "
-      + "to price a favour that large.</p>",
+      + "power in your hands. <strong>Name the god</strong>: each lends its own strength and "
+      + "takes its own price when it leaves, and the price is not negotiable.</p>",
     effect: {
       condition: "imbued",
       duration: 3,
       targets: "self",
+      pact: true,
       bonus: { verb: "cast", value: 3 },
-      text: "and the GM takes something afterwards"
+      text: "the god you name lends its bonus, and takes its price when it leaves"
     }
   },
 
@@ -1549,10 +1550,12 @@ export const MIND_SIGNATURES = [
     needs: [],
     description: "<p>Three squares of whichever sphere is yours. Stand behind it and the ground in "
       + "front of you is no longer anybody's.</p>",
+    /* **[RULED 2026-12-13]** And the wall is made of it: `ofElement` puts your element's
+     * condition on the ground, which a figure takes when it enters or starts a turn there. */
     effect: {
       range: 3, area: 3, duration: 1,
-      ground: { shape: "line", effects: ["cover", "difficult"] },
-      text: "of your element"
+      ground: { shape: "line", effects: ["cover", "difficult"], ofElement: true },
+      text: "of your element: whoever enters it or starts a turn in it takes your element's condition"
     }
   },
   {

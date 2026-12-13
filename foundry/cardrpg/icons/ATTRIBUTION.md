@@ -1,6 +1,6 @@
 # Icon attribution
 
-The 81 icons in `icons/` come from [game-icons.net](https://game-icons.net) and are used under the
+The 85 icons in `icons/` come from [game-icons.net](https://game-icons.net) and are used under the
 **Creative Commons Attribution 3.0** licence (CC BY 3.0). The licence requires a credit, which is
 what this file is — it ships with the system.
 
@@ -125,6 +125,10 @@ jobs is a reuse, not a second file.
 | `virus` | Lorc |
 | `squid-head` | Lorc |
 | `severed-hand` | DarkZaitzev |
+| `terror` | Lorc |
+| `broken-bone` | Lorc |
+| `voodoo-doll` | Lorc |
+| `manacles` | Lorc |
 
 ### Pile links
 
@@ -176,7 +180,7 @@ Discard link and a Strain cost mean the same pile.
 | DarkZaitzev | 1 |
 | Delapouite | 23 |
 | Faithtoken | 1 |
-| Lorc | 28 |
+| Lorc | 32 |
 | Lucas | 1 |
 | Sbed | 3 |
 | Skoll | 5 |

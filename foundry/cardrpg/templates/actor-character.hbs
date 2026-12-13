@@ -126,7 +126,7 @@
           <span class="cr-stat__pair">
             <input type="number" name="system.health.value" value="{{system.health.value}}" min="0">
             <span class="cr-stat__sep">/</span>
-            <span class="cr-stat__derived" data-tooltip="Base {{system.health.base}}{{#if system.afflicted}}, &minus;3 Afflicted{{/if}}">{{system.health.max}}</span>
+            <span class="cr-stat__derived" data-tooltip="Base {{system.health.base}}{{#if system.afflicted}}, &minus;3 Afflicted ({{system.affliction.name}}){{/if}}">{{system.health.max}}</span>
           </span>
         </label>
 
@@ -383,7 +383,9 @@
         <p>Wounds {{system.wounds}} &middot; Taint {{system.taint.total}}
           (body {{system.taint.body}}, mind {{system.taint.mind}}){{#if system.afflicted}}
           &mdash; <span class="cr-warn-inline">Afflicted</span>{{/if}}</p>
-        <p class="cr-note">Afflicted at 3 or more Taint: max Health &minus;3 until you are below 3 again.</p>
+        {{#if system.affliction}}<p class="cr-affliction">{{system.affliction.text}}</p>{{/if}}
+        <p class="cr-note">Afflicted at 3 or more Taint: max Health &minus;3 until you are below 3 again,
+          and the look of whatever gave you most of it.</p>
       </section>
 
       <section class="cr-block">

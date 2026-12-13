@@ -9,8 +9,10 @@
 import { CARDRPG } from "../config.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { available } from "../decks.mjs";
+import { isMounted, mountOf } from "../mount-link.mjs";
+import { afflictionOf, afflictionText } from "../afflictions.mjs";
 import {
-  ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier
+  ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier, elementOf
 } from "../graph.mjs";
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
  * it rather than read it. */
@@ -56,6 +58,11 @@ function conditionField() {
      * Null outside combat, where there are no turns to count and nothing ticks anyway.
      */
     round: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    /*
+     * **Whose loan this is**, for an Imbued that a pact put there.  **[RULED 2026-12-13]** When it
+     * ends, that god takes its price (`collectPact`). Blank on every other condition.
+     */
+    pact: new fields.StringField({ required: false, blank: true, initial: "" }),
     /*
      * **A bonus this instance of the condition carries.**
      *
@@ -329,6 +336,16 @@ function injuryMoveReductionOf(system) {
  * other shared answer in this file rather than a method on the character alone.
  */
 function moveAsPlayed(system, printed) {
+  /*
+   * **[RULED 2026-12-13] From the saddle, the horse moves**: its own Move, not the card's number,
+   * and what is wrong with the horse is what slows it.
+   */
+  const horse = system.parent && isMounted(system.parent) ? mountOf(system.parent) : null;
+  if (horse && printed > 0) {
+    const carried = moveAsPlayed(horse.system, horse.system.speed ?? printed);
+    return { ...carried, printed,
+      why: [`${horse.name} carries you ${horse.system.speed ?? printed}`, ...carried.why] };
+  }
   const why = [];
   const named = key => game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
 
@@ -547,6 +564,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      */
     const owned = ownedIds(this.parent);
     const fromNodes = grantsOf(owned);
+    /* **[RULED 2026-12-13]** The element sworn to, which your Sphere ground is made of. */
+    this.element = elementOf(owned);
     for (const k of Object.keys(grants)) grants[k] += fromNodes[k] ?? 0;
 
     this.level = levelOf(owned);
@@ -580,6 +599,11 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     const taint = this.#countCards("taint");
     this.taint = taint;
     this.afflicted = taint.total >= d.afflictedAt;
+    /* What it looks like, named by where most of the Taint came from (afflictions.mjs). */
+    const affliction = this.afflicted ? afflictionOf(taint.cards) : null;
+    this.affliction = affliction
+      ? { key: affliction.key, name: affliction.name, text: afflictionText(affliction) }
+      : null;
     this.wounds = this.#countCards("wound").total;
 
     // --- health
@@ -1050,10 +1074,20 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
    */
   #countCards(type) {
     const out = { total: 0, body: 0, mind: 0 };
-    for (const which of ["action", "actionHand", "actionDiscard", "actionSpent"]) {
+    /* Not enumerable, so the sheet's numbers and anything that copies them stay plain counts. */
+    Object.defineProperty(out, "cards", { value: [], enumerable: false });
+    /*
+     * **The skill stacks too.**  **[FIXED 2026-12-13]** Mind Taint lives in the skill deck
+     * (core-rules 8) and this loop walked the action side only, so a mind Taint counted for
+     * nothing: three of them from the Queen of the Dark left a character a full Health bar and a
+     * sheet that read *mind 0*. No other type lives there, so the deck size is unchanged.
+     */
+    for (const which of ["action", "actionHand", "actionDiscard", "actionSpent",
+      "skill", "skillHand", "skillDiscard"]) {
       for (const card of available(this.#deck(which))) {
         if (card.type !== type) continue;
         out.total++;
+        out.cards.push(card);
         if (card.system?.flavour) out[card.system.flavour]++;
       }
     }

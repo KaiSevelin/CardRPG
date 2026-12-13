@@ -50,6 +50,7 @@ export function applyCondition(conditions, incoming, { creatorId = "", round = n
   };
   if (incoming.value != null) refreshed.value = Math.max(existing.value ?? 0, incoming.value);
   if (incoming.bonus) refreshed.bonus = incoming.bonus;
+  if (incoming.pact) refreshed.pact = incoming.pact;
   const updated = [...conditions];
   updated[index] = refreshed;
   return { conditions: updated, cancelled };

@@ -2597,6 +2597,9 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   it straight into your **hand**, where it resolves at once for 1 past armor and a hand one card
   short. A curse that strikes you down in the temple and a rot that takes a month are the same card
   in a different pile.
+- **Mind Taint counts.** **[FIXED 2026-12-13]** The engine counted Taint on the action side only, so
+  mind Taint in the skill deck never made anyone Afflicted. Both decks count now, as this section
+  always said.
 - **When drawn**, take 1 damage immediately, ignoring armor. Put body Taint in your **action
   discard** and mind Taint in your **skill discard**. Draw no replacement.
 - **Taint survives rests.** Only these remove it:
@@ -2608,7 +2611,27 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   ([leveling.md](leveling.md) §4). Bound Taint counts toward Afflicted like any other.
 - **Afflicted:** while you have **3 or more Taint** in your decks, you are Afflicted. Your max Health is −3, and the source adds its own effect (e.g. a sickness or mutation). It ends when you're below 3 Taint again.
 
-**[OPEN]** A list of afflictions per Taint source. Waits for world creation.
+**Afflictions, one per source family.**  **[RULED 2026-12-13]** The world has six sources of
+corruption, and being Afflicted by one looks like it. Each affliction is a **tell** you cannot hide
+and a **standing**: who shuns you for it, and who takes you for one of their own. **None adds a
+number.** The −3 is already the number, and it is a quarter of a 12-Health character.
+
+Which one you have is a count. Every Taint card remembers what dealt it, and the family holding
+the most of your Taint names the affliction; a tie goes to the family listed first. Taint from a
+source this table does not name counts for nobody, and if none of yours is named the GM names it.
+
+| Affliction | Comes from | The tell | Standing |
+|---|---|---|---|
+| **The Wasting** | disease, poison brews and rot: the Poison school, The Purple, *The Rotted Edge* | grey skin and a cough that does not clear | an enclave that keeps a quarantine bars you at the gate, and a healer sees you first |
+| **The Grave Cold** | necromancy, and **Aecht** | cold to the touch, and your breath does not fog | animals will not let you near them, and **Aecht**'s priests call you kin |
+| **Dark-Eyed** | the Underworld: demonology, the **Queen of the Dark**, the **Troll King**, the mole men | your pupils stay wide and daylight hurts | what lives in the tunnels lets you pass, and a surface church watches you leave |
+| **Blood-Marked** | blood magic, **Parfebe** and the blood tax | a cut on you will not close cleanly | **Parfebe**'s faithful know you on sight, and so does anyone in Hyrlock who collects |
+| **Sooted** | **Baal Fagor** and the Soot Club | ash in your sweat, and a smell of hot slag | the Soot Club takes you for one of theirs, whether or not you are |
+| **Glamour-Struck** | goblin and elf glamour, The Yellow, the **Land Jelly** and the dream drugs | the edges of things shimmer, and you answer people who did not speak | an elf sees it at once, and a Dancer of the **Land Jelly** treats you as already halfway in |
+
+The tell is what the table sees and the standing is what the GM plays: the gate that closes, the
+door that opens, the stranger who nods. In Foundry the sheet names the affliction under the Taint
+count, and the chat says it the moment you cross into Afflicted.
 
 #### Fear  **[BUILT 2026-11-08]**
 
@@ -4414,7 +4437,8 @@ again would be a second trap in the same square.
   graph, two benefits offered and one taken — and with it the double-attack decision (section 3),
   the action-deck grow/prune rules (section 8) and rest tokens. What is left is content, and it
   waits on the world.
-- **Affliction list for Taint sources** (section 8). Waits on world creation.
+- **Affliction list for Taint sources** (section 8). **[RULED 2026-12-13]** Six families, each a
+  tell and a standing, named by where most of your Taint came from.
 - **Character creation** — **[BUILT 2026-12-11]** Birth, an origin, an occupation, then a Way, with
   starting gold from the origin and the occupation and the Way's starter deck (rules review B17;
   [leveling.md](leveling.md) §6). It was deferred until after the first playtest and was built

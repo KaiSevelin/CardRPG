@@ -7377,6 +7377,8 @@ async function probes(page) {
         ]);
         const legacy = contentDocument(contentEntry("spell", "Frost"), { prepared: true });
         legacy.system.effect.condition = "slowed";
+        /* Saved before the world's five elements (2026-12-13): Frost was its own sphere then. */
+        legacy.system.element = "frost";
         delete legacy.system.effect.intensity;
         delete legacy.system.effect.doubleWhen;
         const [frost] = await caster.createEmbeddedDocuments("Item", [legacy]);
@@ -7398,7 +7400,7 @@ async function probes(page) {
         const { x: start, y: row } = currentToken();
         const checks = [["a prepared legacy Frost migrates to the new rule",
           `${frost.system.effect.condition}/${frost.system.effect.intensity}/${frost.system.effect.doubleWhen}`,
-          "frozen/1/frozen"]];
+          "frozen/1/frozen"], ["and its old sphere is Water's now", frost.system.element, "water"]];
         for (const value of [1, 2]) {
           await quarry.update({ "system.conditions": [{ key: "frozen", value, duration: 1 }] });
           checks.push([`Frozen ${value} subtracts ${value} from Move 3`, quarry.system.moveAsPlayed(3).played, 3 - value]);
@@ -14408,6 +14410,267 @@ async function probes(page) {
       } finally {
         for (const actor of made) {
           await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-13] A minor god's pact: the god lends its own bonus and takes its own price.**
+   * The loan is put on through the condition resolver with the pact's step, so the instance has to
+   * keep the god's name through the schema; the fight ending is the real `deleteCombat` hook.
+   */
+  await probe("a minor god's pact is paid for", async () => {
+    return page.evaluate(async () => {
+      const { resolveCondition } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { pactStep, collectPact } = await import("/systems/cardrpg/module/pacts.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const gods = new Map(LIVE.content.MINOR_GODS.map(g => [g.name, g]));
+      const bargain = LIVE.content.MIND_POOL.find(sp => sp.name === "The Great Bargain");
+      const said = from => game.messages.contents.slice(from)
+        .map(m => (m.content ?? "").replace(/<[^>]+>/g, ""));
+      const count = (who, type) => LIVE.allStacks(who)
+        .flatMap(st => st.cards?.contents ?? []).filter(c => c.type === type).length;
+      const made = [];
+      let combat = null;
+      try {
+        const hero = await Actor.create({ name: "Probe Spiritualist", type: "character",
+          system: { nodes: ["root"] } });
+        made.push(hero);
+        await LIVE.until(() => LIVE.allStacks(hero).length >= 10);
+        const [token] = await scene.createEmbeddedDocuments("Token", [
+          (await hero.getTokenDocument({ x: 3 * size, y: 20 * size, actorLink: true })).toObject()]);
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { tokenId: token.id, actorId: hero.id, sceneId: scene.id, initiative: 20 }]);
+        await combat.startCombat();
+
+        await resolveCondition(hero, { step: pactStep(bargain.effect, gods.get("The Troll King")),
+          target: hero, announce: false });
+        const loan = (hero.system.conditions ?? []).find(c => c.key === "imbued");
+        const wounds = count(hero, "wound");
+        const mark = game.messages.size;
+        await combat.delete();
+        combat = null;
+        const paid = await LIVE.until(() => count(hero, "wound") > wounds, { tries: 100 });
+        const told = said(mark).some(line => /The Troll King leaves Probe Spiritualist, and takes flesh: 1 Wound/.test(line));
+        const gone = !(hero.system.conditions ?? []).some(c => c.key === "imbued");
+
+        const late = game.messages.size;
+        await collectPact(hero, "The Winter Lady", { fightOver: true });
+        const lateLine = said(late).some(line => /Winter Lady[\s\S]*the fight is over/.test(line));
+        const silenced = (hero.system.conditions ?? []).some(c => c.key === "silenced");
+
+        await hero.update({ "system.health.value": hero.system.health.max });
+        const hp = hero.system.health.value;
+        const woundsBefore = count(hero, "wound");
+        await collectPact(hero, "Fahlas");
+        const lost = hp - hero.system.health.value;
+        const noWound = count(hero, "wound") === woundsBefore;
+
+        const taint = count(hero, "taint");
+        await collectPact(hero, "Baal Fagor");
+        const tainted = await LIVE.until(() => count(hero, "taint") === taint + 1);
+        return [
+          ["the loan is the Troll King's", loan?.pact ?? "none", "The Troll King"],
+          ["and lends his bonus, not the card's", `${loan?.bonus?.verb} +${loan?.bonus?.value}`, "strike +4"],
+          ["the fight ending ends the loan", gone, true],
+          ["and he takes his Wound", paid, true],
+          ["and the table hears it", told, true],
+          ["a condition owed after the fight is not taken", silenced, false],
+          ["and the chat says why", lateLine, true],
+          ["Fahlas takes 4 Health", lost, 4],
+          ["and no Wound with it", noWound, true],
+          ["Baal Fagor takes 1 Taint", tainted, true]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        for (const actor of made) {
+          await canvas.scene.deleteEmbeddedDocuments("Token",
+            canvas.scene.tokens.filter(t => t.actorId === actor.id).map(t => t.id));
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(st => st.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /**
+   * **An affliction is named by where the Taint came from.**  **[RULED 2026-12-13]**
+   *
+   * Three mind Taint from the Queen of the Dark: the skill deck now counts, so they make the hero
+   * Afflicted -- which they did not before -- and the chat names Dark-Eyed the moment the third
+   * lands. Then four from a necromancer's price, stamped with the school rather than the spell's
+   * own name, and the most cards win: The Grave Cold.
+   */
+  await probe("a Taint source names its affliction", async () => {
+    return page.evaluate(async () => {
+      const { resolveTaint } = await import("/systems/cardrpg/module/resolve.mjs");
+      const said = from => game.messages.contents.slice(from)
+        .map(m => (m.content ?? "").replace(/<[^>]+>/g, ""));
+      const made = [];
+      try {
+        const hero = await Actor.create({ name: "Probe Afflicted", type: "character",
+          system: { nodes: ["root"] } });
+        made.push(hero);
+        await LIVE.until(() => LIVE.allStacks(hero).length >= 10);
+        const max = hero.system.health.max;
+
+        const mark = game.messages.size;
+        for (let i = 0; i < 3; i++) {
+          await resolveTaint(hero, { amount: 1, target: hero, flavour: "mind",
+            source: "Queen of the Dark", quiet: true });
+        }
+        const afflicted = await LIVE.until(() => hero.system.afflicted === true);
+        const darkName = hero.system.affliction?.name ?? "none";
+        const mind = hero.system.taint.mind;
+        const lowered = max - hero.system.health.max;
+        const told = said(mark).some(line => /Probe Afflicted is Afflicted[\s\S]*Dark-Eyed/.test(line));
+
+        await resolveTaint(hero, { amount: 4, target: hero, flavour: "body",
+          source: "Grave Chill", school: "Necromancy", quiet: true });
+        await LIVE.until(() => hero.system.taint.total === 7);
+        const stamped = LIVE.allStacks(hero).flatMap(st => st.cards?.contents ?? [])
+          .find(c => c.type === "taint" && c.system.source === "Grave Chill")?.system.affliction ?? "none";
+        const graveName = hero.system.affliction?.name ?? "none";
+        const toldOnce = said(mark).filter(line => /is Afflicted/.test(line)).length;
+
+        await hero.sheet.render(true);
+        await LIVE.drawn('[data-action="switchTab"][data-tab="deck"]', hero.sheet);
+        await LIVE.clicked(hero.sheet.element?.querySelector('[data-action="switchTab"][data-tab="deck"]'),
+          () => hero.sheet.element?.querySelector(".cr-affliction"));
+        const sheetLine = hero.sheet.element?.querySelector(".cr-affliction")?.textContent ?? "";
+        await hero.sheet.close();
+        return [
+          ["three mind Taint count", mind, 3],
+          ["and make the hero Afflicted", afflicted, true],
+          ["at three Health off the maximum", lowered, 3],
+          ["the Queen's Taint is Dark-Eyed", darkName, "Dark-Eyed"],
+          ["and the chat says so as it begins", told, true],
+          ["a spell's Taint is stamped with its school", stamped, "grave"],
+          ["the most cards name it", graveName, "The Grave Cold"],
+          ["and Afflicted is announced once", toldOnce, 1],
+          ["the sheet shows the tell", /cold to the touch/.test(sheetLine), true]
+        ];
+      } finally {
+        for (const actor of made) {
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(st => st.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-13] The sworn element, and the Sphere ground made of it.** The derived element
+   * comes off the node the character owns, and the wall's zone carries the element's condition.
+   */
+  await probe("a sworn element makes the Sphere ground", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { elementStep } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { layStepGround, FLAG } = await import("/systems/cardrpg/module/ground.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const wall = LIVE.content.MIND_SIGNATURES.find(sp => sp.name === "Wall of the Sphere");
+      const size = canvas.grid.size;
+      const made = [];
+      const regions = [];
+      try {
+        const earth = await Actor.create({ name: "Probe Earth Mage", type: "character",
+          system: { nodes: reach("mind.elem.sworn-earth") } });
+        const plain = await Actor.create({ name: "Probe Unsworn Mage", type: "character",
+          system: { nodes: reach("mind.elemental") } });
+        made.push(earth, plain);
+        const shut = graph.closedIds(new Set(reach("mind.elem.sworn-earth")));
+        const [token] = await canvas.scene.createEmbeddedDocuments("Token", [
+          (await earth.getTokenDocument({ x: 4 * size, y: 22 * size, actorLink: true })).toObject()]);
+        const step = elementStep(wall.effect, earth);
+        const { region } = await layStepGround(earth, step, { facing: "e" });
+        if (region) regions.push(region);
+        return [
+          ["the sworn mage's element", earth.system.element, "earth"],
+          ["and the other four are shut", ["fire", "water", "air", "ether"]
+            .filter(k => shut.has(`mind.elem.sworn-${k}`)).length, 4],
+          ["an unsworn mage has none", plain.system.element || "none", "none"],
+          ["the wall's ground is made of it", step.ground?.condition ?? "none", "slowed"],
+          ["and an unsworn wall is plain ground", elementStep(wall.effect, plain).ground?.condition ?? "none", "none"],
+          ["the zone on the board carries it", region?.getFlag("cardrpg", FLAG)?.condition ?? "no zone", "slowed"]
+        ];
+      } finally {
+        for (const r of regions) await r.delete();
+        for (const actor of made) {
+          await canvas.scene.deleteEmbeddedDocuments("Token",
+            canvas.scene.tokens.filter(t => t.actorId === actor.id).map(t => t.id));
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(st => st.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-13] A rider and a horse**: on, carried, untrained, and thrown twice -- by the
+   * horse going down and by a shove.
+   */
+  await probe("a rider mounts, rides and is thrown", async () => {
+    return page.evaluate(async () => {
+      const { mountUp } = await import("/systems/cardrpg/module/mounts.mjs");
+      const { isMounted } = await import("/systems/cardrpg/module/mount-link.mjs");
+      const { advantageFor, forceMove } = await import("/systems/cardrpg/module/resolve.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const made = [];
+      try {
+        const rider = await Actor.create({ name: "Probe Rider", type: "character",
+          system: { nodes: ["root"] } });
+        const horseActor = await Actor.create({ name: "Probe Warhorse", type: "npc",
+          system: { health: { value: 24, base: 24 }, kind: "warhorse", armorBase: 1, speed: 6,
+            capabilities: ["legs", "mount", "feral"] } });
+        made.push(rider, horseActor);
+        await LIVE.until(() => LIVE.allStacks(rider).length >= 10);
+        const [riderToken, horse] = await scene.createEmbeddedDocuments("Token", [
+          (await rider.getTokenDocument({ x: 30 * size, y: 14 * size, actorLink: true })).toObject(),
+          (await horseActor.getTokenDocument({ x: 31 * size, y: 14 * size, width: 2, height: 2,
+            actorLink: true })).toObject()]);
+        /* A token moves once its placeable is drawn, and its new square lands a moment later. */
+        await LIVE.until(() => !!riderToken.object && !!horse.object);
+        const on = await mountUp(rider, horse);
+        const sitting = await LIVE.until(() => riderToken.x === horse.x && riderToken.y === horse.y);
+        const move = rider.system.moveAsPlayed(2).played;
+        const unfair = advantageFor(rider, horseActor).reasons
+          .some(r => /saddle without riding/.test(r));
+        await horse.update({ x: 34 * size }, { animate: false });
+        const carried = await LIVE.until(() => riderToken.x === 34 * size);
+
+        await horseActor.update({ "system.health.value": 0 });
+        const thrown = await LIVE.until(() => !rider.getFlag("cardrpg", "mountedOn")
+          && (rider.system.activeConditions ?? []).some(c => c.key === "prone"));
+        const off = await LIVE.until(() => (riderToken.x !== horse.x || riderToken.y !== horse.y)
+          && riderToken.x % size === 0 && riderToken.y % size === 0);
+
+        await horseActor.update({ "system.health.value": 24 });
+        await rider.update({ "system.conditions": [] });
+        const again = await mountUp(rider, horse);
+        await forceMove(horseActor, rider, 1, { token: riderToken });
+        const shoved = await LIVE.until(() => !isMounted(rider));
+        return [
+          ["the rider gets on", on, true],
+          ["and sits on the horse", sitting, true],
+          ["a Move from the saddle is the horse's", move, 6],
+          ["and an untrained rider fights at disadvantage", unfair, true],
+          ["the rider goes where the horse goes", carried, true],
+          ["a horse at 0 throws its rider Prone", thrown, true],
+          ["into a square beside it", off, true],
+          ["the rider gets back on", again, true],
+          ["and a shove throws them", shoved, true]
+        ];
+      } finally {
+        for (const actor of made) {
+          await canvas.scene.deleteEmbeddedDocuments("Token",
+            canvas.scene.tokens.filter(t => t.actorId === actor.id).map(t => t.id));
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(st => st.id));
           await actor.delete();
         }
       }

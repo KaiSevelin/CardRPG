@@ -1,0 +1,25 @@
+{
+  "_id": "6Chfw0L3cOFAfrXa",
+  "_key": "!items!6Chfw0L3cOFAfrXa",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Jeweller's Loupe",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/jewellers-loupe.webp",
+  "system": {
+    "slot": "belt",
+    "weight": 0,
+    "value": 40,
+    "blurb": "A glass, a set of fine pliers and a burnisher, in a case the size of a hand.",
+    "group": "tool",
+    "bonus": {
+      "approach": "wits",
+      "value": 2,
+      "training": "jewellery",
+      "situation": "jewellery and settings"
+    }
+  }
+}

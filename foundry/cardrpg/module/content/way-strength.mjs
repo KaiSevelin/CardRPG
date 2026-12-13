@@ -410,7 +410,8 @@ export const STRENGTH_SIGNATURES = [
   {
     name: "The Lance", reaction: "counter", kind: "card", node: "strength.knight",
     needs: ["advantage conditional on how far you moved"],
-    primary: [{ verb: "move", param: 3 }, { verb: "strike" }],
+    /* **[RULED 2026-12-13]** The Strike needs the mount, and the tray refuses it without one. */
+    primary: [{ verb: "move", param: 3 }, { verb: "strike", requires: { mounted: true } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "Advantage if you moved at least 2. Needs the mount."
   },

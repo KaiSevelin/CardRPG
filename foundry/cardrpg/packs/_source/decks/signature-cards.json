@@ -524,7 +524,10 @@
             "param": 3
           },
           {
-            "verb": "strike"
+            "verb": "strike",
+            "requires": {
+              "mounted": true
+            }
           }
         ],
         "secondary": [

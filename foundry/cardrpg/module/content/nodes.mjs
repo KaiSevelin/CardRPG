@@ -1230,11 +1230,9 @@ export const NODES = [
 
   /* --- Executioner's three --- */
   /*
-   * **The one dead training kept on purpose.** `riding` is the only one of the seventeen that is
-   * not waiting on a tool or on a reward kind: it waits on **mounts**, which core-rules 12 leaves
-   * open and tangles with figure size (conditions.md 4.2). Converting it would spend the decision
-   * before it is made, so the training stays and the node stops paying nothing: the know-how is
-   * what a rider knows that no saddle gives them.
+   * **`riding` has a number now.**  **[RULED 2026-12-13]** It waited on mounts, and mounts are
+   * built (mounts.mjs): without the training, attacks from the saddle draw fate with disadvantage.
+   * The know-how is still what a rider knows that no saddle gives them.
    */
   { id: "strength.exec.seat", name: "The Seat", after: ["strength.executioner"],
     grants: { training: "riding", knowHow: "a long ride, and what it costs the animal" } },
@@ -1488,6 +1486,32 @@ export const NODES = [
      * what you are given after you have already filed something true. */
     grants: { item: "Repair Kit", training: "armour and its repair" }
   },
+  /*
+   * --- the two crafts that were left: Smith and Jeweller ---  **[RULED 2026-12-13]**
+   *
+   * Ordinary nodes off the Guild Floor, shaped as ritual magic is: a craft is a thing to be between
+   * fights, so it gets no title and no axis cell. What each hands over is the **training** that
+   * lets you run the commission challenge yourself (equipment.md 10.6), paying materials rather
+   * than a craftsman's fee; the second node is the expertise the challenge is checked with.
+   */
+  {
+    id: "mind.guild.forge", name: "The Forge", after: ["mind.guild"],
+    grants: { training: "smith-work", item: "Smith's Tools",
+      knowHow: "who in a town can work steel, and how well" }
+  },
+  {
+    id: "mind.guild.proofing", name: "Proofing", after: ["mind.guild.forge"],
+    grants: { expertise: "might", knowHow: "when a blade is true and when it only looks it" }
+  },
+  {
+    id: "mind.guild.setting", name: "The Setting", after: ["mind.guild"],
+    grants: { training: "jewellery", item: "Jeweller's Loupe",
+      knowHow: "which stones will hold a working, and who sells them" }
+  },
+  {
+    id: "mind.guild.steady", name: "A Steady Hand", after: ["mind.guild.setting"],
+    grants: { expertise: "wits", knowHow: "what a setting is worth, and whether it is paste" }
+  },
   {
     id: "mind.guild.tolerances", name: "Tolerances", after: ["mind.guild"],
     grants: { expertise: "lore", knowHow: "what the Furnace guilds will and will not sell" }
@@ -1718,6 +1742,52 @@ export const NODES = [
    * over: they were on the actor because the setup routine put them there. Now they are two nodes
    * on one branch, six slots between them, which is the price way-cards 1.4 says a combo costs.
    */
+  /*
+   * **The five sworn elements.**  **[RULED 2026-12-13]** The `element` exclusive family's nodes:
+   * the first one taken is your element and closes the other four (leveling.md 3). Minor nodes
+   * off the title, so the Signs stay open to everyone and the Rain-and-Lightning combo survives.
+   * What the element does is ride your Sphere ground (`elementStep`, resolve.mjs).
+   */
+  {
+    id: "mind.elem.sworn-fire", name: "Sworn to Fire", after: ["mind.elemental"],
+    exclusive: "element", creed: "fire",
+    grants: { knowHow: "the fire sphere: where it gathers and what it is doing" },
+    lore:
+      "Fire is the sphere that spreads, and it is the one a city fears. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
+      + "**Burning**. Swearing to one element closes the other four for good."
+  },
+  {
+    id: "mind.elem.sworn-water", name: "Sworn to Water", after: ["mind.elemental"],
+    exclusive: "element", creed: "water",
+    grants: { knowHow: "the water sphere: where it gathers and what it is doing" },
+    lore:
+      "Water is the patient sphere: rain, flood and frost are all of it. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
+      + "**Wet**. Swearing to one element closes the other four for good."
+  },
+  {
+    id: "mind.elem.sworn-air", name: "Sworn to Air", after: ["mind.elemental"],
+    exclusive: "element", creed: "air",
+    grants: { knowHow: "the air sphere: where it gathers and what it is doing" },
+    lore:
+      "Air is the storm's sphere, wind and lightning both. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
+      + "**Stunned**. Swearing to one element closes the other four for good."
+  },
+  {
+    id: "mind.elem.sworn-earth", name: "Sworn to Earth", after: ["mind.elemental"],
+    exclusive: "element", creed: "earth",
+    grants: { knowHow: "the earth sphere: where it gathers and what it is doing" },
+    lore:
+      "Earth is stone, mud and the acid under them, and it holds on. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
+      + "**Slowed**. Swearing to one element closes the other four for good."
+  },
+  {
+    id: "mind.elem.sworn-ether", name: "Sworn to Ether", after: ["mind.elemental"],
+    exclusive: "element", creed: "ether",
+    grants: { knowHow: "the ether sphere: where it gathers and what it is doing" },
+    lore:
+      "Ether is what fills space and flows through the three Sides, and the sphere nobody quite understands. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
+      + "**Dazed**. Swearing to one element closes the other four for good."
+  },
   { id: "mind.elem.rain", name: "The Rain Sign", after: ["mind.elemental"], grants: { spell: "Rain" } },
   {
     id: "mind.elem.dark", name: "The Dark Sphere", after: ["mind.elem.rain"], bespoke: true,

@@ -666,7 +666,8 @@ for (const m of configSource.matchAll(/halfIcons\s*=\s*\{[^}]*\}/gs)) {
   for (const k of m[0].matchAll(/"([a-z0-9-]+)"/g)) iconKeys.add(k[1]);
 }
 
-check("icon files on disk", onDisk.size, 81);
+/* 85 on 2026-12-13: Fear's `terror`, and Breaking, Curse and Obligation off their placeholders. */
+check("icon files on disk", onDisk.size, 85);
 const absent = [...iconKeys].filter(k => !onDisk.has(k)).sort();
 check("config icons present as files", absent.length ? absent.join(", ") : "all", "all");
 
@@ -1223,7 +1224,8 @@ const stepKeys = new Set(
 /* 32 to 33 the same day: `lesserDuration`, the number beside a lesser condition's name. It used
  * to inherit the greater's, which makes core-rules 7's own printed example -- *Grappled (2), or
  * Slowed (1) on a partial* -- impossible to express. */
-check("stepField keys read from source", stepKeys.size, 38);
+/* 38 to 39 on 2026-12-13: `pact`, a step whose caster names a minor god (pacts.mjs). */
+check("stepField keys read from source", stepKeys.size, 39);
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -1326,7 +1328,8 @@ for (const item of [...content.ITEMS, ...content.NPC_GEAR]) {
 check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
-check("player items written", content.ITEMS.length, 184);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("player items written", content.ITEMS.length, 186);
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -1514,7 +1517,7 @@ for (const i of findable) tiers[tier(i.value)] = (tiers[tier(i.value)] ?? 0) + 1
 const relics = content.ITEMS.filter(i => i.kind === "Relic");
 
 // 10.2: consumables are the only thing that may be handed out often, because they leave again.
-const WORDS = { 53: "Fifty-three", 75: "Seventy-five" };
+const WORDS = { 53: "Fifty-three", 75: "Seventy-five", 77: "Seventy-seven" };
 says("10.2 quotes the consumable count",
   `**${WORDS[consumed.length]} of the ${content.ITEMS.length} items are consumed**`);
 
@@ -3390,7 +3393,7 @@ check("modules that issue a Wound card", woundCreators.join(", ") || "none", "ha
 check("and the one that issues a Taint, which is the contrast",
   /harmCardData\("taint"/.test(resolveSource) ? "resolve.mjs" : "none", "resolve.mjs");
 check("and one builder makes every intruder",
-  /export function harmCardData\(kind, \{ source = "", flavour = "" \} = \{\}\)/
+  /export function harmCardData\(kind, \{ source = "", flavour = "", affliction = "" \} = \{\}\)/
     .test(decksSource) ? "yes" : "no", "yes");
 check("and no caller writes a subtype out by hand any more",
   (resolveSource.match(/type: "(?:wound|taint|fear|doubt|rage|compulsion|confusion)"/g) ?? [])
@@ -4569,7 +4572,8 @@ check("and says so when the world has no such deck",
 const elementBlock = configSource.slice(configSource.indexOf("CARDRPG.elements = {"),
   configSource.indexOf("CARDRPG.ways"));
 const elements = [...elementBlock.matchAll(/^  ([a-z]+): \{/gm)].map(m => m[1]);
-check("elements declared", elements.join(", "), "fire, frost, storm, water");
+/* [RULED 2026-12-13] The world's five: frost is Water's and storm is Air's. */
+check("elements declared", elements.join(", "), "fire, water, air, earth, ether");
 const strayElementCond = [...elementBlock.matchAll(/condition: "([a-zA-Z]+)"/g)]
   .map(m => m[1]).filter(k => !conditionKeys.includes(k));
 check("elements naming a condition that does not exist",
@@ -4805,7 +4809,9 @@ const byId = graph.GRAPH;
 /* 232 since 2026-11-13: Birth gained ten origins and twelve backgrounds, taken at creation
  * and free, so the graph is 22 nodes larger and not one level deeper. */
 /* 268 since 2026-12-11: Way of Oblivion, one Way node and two lines of ten prunes. */
-check("nodes defined", nodes.length, 268);
+/* [RULED 2026-12-13] the five sworn element nodes. */
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("nodes defined", nodes.length, 277);
 check("duplicate node ids", nodes.length === byId.size ? "none" : "yes", "none");
 
 /*
@@ -4817,7 +4823,7 @@ check("duplicate node ids", nodes.length === byId.size ? "none" : "yes", "none")
  */
 check("the exclusive families",
   [...new Set(nodes.map(n => n.exclusive).filter(Boolean))].sort().join(", "),
-  "background, faith, order, origin");
+  "background, element, faith, order, origin");
 
 /* Every prerequisite must resolve, or a branch is silently unreachable. */
 const danglers = nodes.flatMap(n => (n.after ?? [])
@@ -5043,10 +5049,11 @@ for (const gate of exclusiveGates) {
 /* 43: the sixteen Faith gates plus the twenty-seven creation nodes, which are irreversible in a
  * more obvious way -- you were born once and you had one childhood. Twenty-seven since 2026-11-14:
  * fifteen places and twelve trades, Velderon out and six enclaves in. */
-check("exclusive gates in the data", exclusiveGates.length, 43);
+/* [RULED 2026-12-13] the five sworn element nodes. */
+check("exclusive gates in the data", exclusiveGates.length, 48);
 check("and the families they fall into",
   [...new Set(nodes.filter(n => n.exclusive).map(n => n.exclusive))].sort().join(", "),
-  "background, faith, order, origin");
+  "background, element, faith, order, origin");
 check("orders, each its own creed",
   nodes.filter(n => n.exclusive === "order").map(n => n.creed).sort().join(", "),
   "circle, cloister, drums, shield");
@@ -5075,7 +5082,8 @@ const ENGINE_WORDS =
   /\b(nodes?|branch(es)?|graph|shelf|trunk|frontier|capstones?)\b|\.md\b|\bin this book\b/i;
 const describedNodes = nodes.filter(n => n.lore);
 /* 87 since 2026-12-11: Way of Oblivion's own node says what forgetting on purpose is for. */
-check("nodes that carry a description", describedNodes.length, 87);
+/* [RULED 2026-12-13] the five sworn element nodes. */
+check("nodes that carry a description", describedNodes.length, 92);
 check("descriptions written in the engine's vocabulary",
   describedNodes.filter(n => ENGINE_WORDS.test(n.lore)).map(n => n.id).join(", ") || "none",
   "none");
@@ -5115,8 +5123,9 @@ check("Faith titles that are not exclusive", unsworn.length ? unsworn.join(", ")
  * exclusive node in some fifth family nobody wrote down would close its rivals silently, which is
  * the fault the original check was really guarding against.
  */
+/* And the fifth, element, ruled 2026-12-12 and given its nodes 2026-12-13. */
 const strayGates = nodes
-  .filter(n => n.exclusive && !["faith", "order", "origin", "background"].includes(n.exclusive))
+  .filter(n => n.exclusive && !["faith", "order", "origin", "background", "element"].includes(n.exclusive))
   .map(n => n.id);
 check("exclusive nodes in no declared family",
   strayGates.length ? strayGates.join(", ") : "none", "none");
@@ -5567,7 +5576,8 @@ const minors = nodes.filter(n => !n.title && n.id !== graph.ROOT && !n.free);
 const bespoke = minors.filter(n => n.bespoke);
 /* 182 since 2026-12-11: Way of Oblivion's twenty-one, none of them bespoke -- a prune is the
  * cheapest reward to write there is, which is leveling 1's budget working as intended. */
-check("minor nodes", minors.length, 182);
+/* [RULED 2026-12-13] the five sworn element nodes. */
+check("minor nodes", minors.length, 191);
 check("bespoke minor nodes", bespoke.length, 29);
 /*
  * **The budget is a ceiling, and it is the number of bespoke PIECES.** leveling 1 sizes it exactly
@@ -5587,7 +5597,7 @@ check("bespoke pieces, against a budget of about forty", bespoke.length <= 40, t
  * because bespoke content was DELETED would move this number too, and would have to be explained.
  */
 check("the bespoke share is under the budget ceiling", bespoke.length / minors.length <= 0.4, true);
-check("and what the share is now", (bespoke.length / minors.length).toFixed(3), "0.159");
+check("and what the share is now", (bespoke.length / minors.length).toFixed(3), "0.152");
 /*
  * And each bespoke node sits LAST on its run -- which asked for the title it leads to until Way of
  * Faith had no titles to lead to. Faith spends its depth sideways: the gods are the titles and they
@@ -5679,7 +5689,9 @@ check("Mind cells that drifted from the document",
   mindDrift.length ? mindDrift.join("; ") : "none", "none");
 
 const mindAll = nodes.filter(n => n.id === "mind" || n.id.startsWith("mind."));
-check("Way of Mind nodes", mindAll.length, 56);
+/* [RULED 2026-12-13] the five sworn element nodes. */
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("Way of Mind nodes", mindAll.length, 65);
 /* One predecessor each, so there is no crossing and no `all` node anywhere in the Way. */
 /*
  * The WAY ROOT is carved out of both sweeps below.  [CHANGED 2026-11-14] A Way follows the twelve
@@ -6284,7 +6296,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 214);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 216);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -6346,8 +6358,9 @@ check("and both of those are derived in one place",
   && /if \(signature\) set\.add\("signature"\);/.test(monstersHere) ? "yes" : "no", "yes");
 
 /* The two vocabularies, pinned, so a sweep against an empty set cannot read as clean. */
+/* [RULED 2026-12-13] Mounts: the Riding Horse and the Warhorse, the Lance's `mounted` tag. */
 check("the tag vocabulary", CARDRPG.itemTags.join(" "),
-  "heavy medium light melee ranged thrown arcane shield armor consumable natural");
+  "heavy medium light melee ranged thrown arcane shield armor consumable natural mounted");
 /* **Every weapon has exactly one class** (rules review B11), the monsters' natural ones included. */
 check("weapons with no class, or two",
   [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS].filter(i => i.verbs?.strike
@@ -6522,7 +6535,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
-  "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "obediences", "opening-item", "resolve",
+  "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
@@ -6589,7 +6602,8 @@ check("and the hooks are registered",
  */
 const lootNodes = nodes.filter(n => !n.free && n.grants?.item)
   .filter(n => [n.grants.item].flat().some(name => contentCatalogue.contentEntry("item", name)?.source === "gear"));
-check("levelled nodes granting ordinary gear", lootNodes.length, 6);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("levelled nodes granting ordinary gear", lootNodes.length, 8);
 check("and each of them grants the training the gear is the tool for",
   lootNodes.filter(n => !n.grants.training).map(n => n.id).join(", ") || "none", "none");
 
@@ -9324,11 +9338,16 @@ const followed = new Set(nodes.flatMap(n => n.after ?? []));
 /* Nor is the end of an Oblivion line: it is where the prunes run out, not a reward walked to. */
 const capstones = nodes.filter(n => !followed.has(n.id) && !n.title && !n.free
   && !n.id.startsWith("oblivion"));
+/* **A sworn element is not hollow.** [RULED 2026-12-13] Its grant is the element itself, which the
+ * title's own Signature (*Wall of the Sphere*) reads every time it is cast -- a fight notices. */
 const hollow = capstones.filter(n => {
+  if (n.exclusive === "element") return false;
   const keys = Object.keys(n.grants ?? {});
   return keys.length > 0 && keys.every(k => FLAVOUR.has(k));
 });
-check("capstones", capstones.length, 48);
+/* [RULED 2026-12-13] the five sworn element nodes. */
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("capstones", capstones.length, 55);
 check("capstones granting nothing a fight would notice",
   hollow.map(n => `${n.name} (lv ${graph.levelFor(n.id)})`).join(", ") || "none", "none");
 /*
@@ -9422,8 +9441,19 @@ const reachOneWay = titleId => {
   let owned = new Set([graph.ROOT, ...(graph.REACH.get(titleId) ?? []), titleId]);
   for (let i = 0; i < 14; i++) {
     const shut = graph.closedIds(owned);
+    const creedOf = node => node.creed ?? node.id;
+    const sworn = new Map([...owned].map(id => graph.GRAPH.get(id)).filter(n => n?.exclusive)
+      .map(n => [n.exclusive, creedOf(n)]));
     const live = [...graph.reachable(owned, shut)]
-      .filter(id => !shut.has(id) && (id === graph.ROOT || inWay(id)));
+      .filter(id => !shut.has(id) && (id === graph.ROOT || inWay(id)))
+      /* One creed per exclusive family in a step: taking two rival siblings at once is not a
+       * choice any character can make, and the second would have been shut by the first. */
+      .filter(id => {
+        const node = graph.GRAPH.get(id);
+        if (!node?.exclusive) return true;
+        if (!sworn.has(node.exclusive)) sworn.set(node.exclusive, creedOf(node));
+        return sworn.get(node.exclusive) === creedOf(node);
+      });
     const next = new Set([...owned, ...live]);
     if (next.size === owned.size) break;
     owned = next;
@@ -9437,12 +9467,16 @@ const reachOneWay = titleId => {
   return [...owned].filter(id => id !== graph.ROOT && !graph.GRAPH.get(id)?.free).length;
 };
 const sizeOf = way => nodes.filter(n => n.id === way || n.id.startsWith(`${way}.`)).length;
-check("nodes in each Way", WAYS.map(w => `${w} ${sizeOf(w)}`).join(", "), "strength 41, shade 44, mind 56, faith 78");
+check("nodes in each Way", WAYS.map(w => `${w} ${sizeOf(w)}`).join(", "), "strength 41, shade 44, mind 65, faith 78");
+/* **57 of Mind's 61 since 2026-12-13**: the five sworn elements are one family, so a mage holds
+ * one of them. The walk takes one node per family per step, as a character would. */
 check("and how many of them one character can ever own",
   [["strength.infantry", "strength"], ["shade.thief", "shade"], ["mind.blood", "mind"]]
-    .map(([t, w]) => `${w} ${reachOneWay(t)}/${sizeOf(w)}`).join(", "), "strength 41/41, shade 44/44, mind 56/56");
+    .map(([t, w]) => `${w} ${reachOneWay(t)}/${sizeOf(w)}`).join(", "), "strength 41/41, shade 44/44, mind 61/65");
+/* **31 and 19 since 2026-12-13, from 34 and 22**, and the old pair was the walk's mistake: it took
+ * all four orders in one step, and an order is an exclusive family, so a priest holds one. */
 check("a priest of a pantheon, and of a lone god",
-  `${reachOneWay("faith.sessyfyn")}/77, ${reachOneWay("faith.vax")}/77`, "34/77, 22/77");
+  `${reachOneWay("faith.sessyfyn")}/77, ${reachOneWay("faith.vax")}/77`, "31/77, 19/77");
 
 /*
  * The two casting Ways' lists, against the world's own sizing: priest magic is *a shorter list than
@@ -10431,15 +10465,16 @@ const reqSteps = audited.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? 
 /* Three more, all Shade: every card that answers armour wants a light weapon, which is the Way's
  * own price for owning that axis. */
 /* +1 on 2026-12-11: the off-hand Strikes need a Light weapon now (rules review B11). */
-check("steps carrying a kit requirement", reqSteps.length, 14);
-check("cards carrying one", new Set(reqSteps.map(r => r.card)).size, 13);
+/* [RULED 2026-12-13] Mounts: the Riding Horse and the Warhorse, the Lance's `mounted` tag. */
+check("steps carrying a kit requirement", reqSteps.length, 15);
+check("cards carrying one", new Set(reqSteps.map(r => r.card)).size, 14);
 check("requirements naming a tag that is not an item tag",
   reqSteps.filter(r => r.tag && !CARDRPG.itemTags.includes(r.tag))
     .map(r => `${r.card}: ${r.tag}`).join(", ") || "none", "none");
 /* A misspelled inner key would be dropped by the data model exactly as quietly as a step key. */
 check("requirement keys not in the schema",
   [...new Set(reqSteps.flatMap(r => Object.keys(r)))]
-    .filter(k => !["card", "verb", "tag", "bothHands", "offHand"].includes(k)).join(", ") || "none", "none");
+    .filter(k => !["card", "verb", "tag", "bothHands", "offHand", "mounted"].includes(k)).join(", ") || "none", "none");
 /*
  * A requirement nothing can satisfy is a card that can never be played -- and the test has to ask
  * about the VERB as well as the tag. Every one of the nine item tags is carried by something, so
@@ -10488,7 +10523,7 @@ check("cards still printing a kit requirement as prose",
  */
 check("cards with both a requirement and a reaction",
   audited.filter(c => c.reaction
-    && [...(c.primary ?? []), ...(c.secondary ?? [])].some(st => st.requires)).length, 13);
+    && [...(c.primary ?? []), ...(c.secondary ?? [])].some(st => st.requires)).length, 14);
 check("and a reaction is gated on its own kit, not the card's",
   [CARDRPG.reactions.overwatch.needsRange, CARDRPG.reactions.counter.needsReach,
     /item\.system\.verbs\.defend\.value/.test(bodyOf(resolveSource, "export function reactionsFor"))],
@@ -10815,7 +10850,8 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("pieces of content that take art", artable.length, 903);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("pieces of content that take art", artable.length, 907);
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11379,7 +11415,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 914);
+  + backs.filter(([k]) => backOfLive(k)).length, 918);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11405,7 +11441,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 914);
+check("art paths the game would hand Foundry", artable.length + backs.length, 918);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11572,8 +11608,9 @@ check("directories the brief commissions into", briefDirs.length, 36);
  */
 const briefless = [...artList.matchAll(/^## undefined$[\s\S]{0,200}?Suggested path: `cardrpg\/art\/(.+?)\/`/gm)]
   .map(m => m[1]);
-check("shelves the brief has no words for", briefless.join(", ") || "none",
-  "cards/caster-starter, cards/mind, cards/faith");
+/* **[2026-12-13] none**: the three have words now, drafted in the brief's voice for the author to
+ * rewrite -- every picture on them was already drawn, so the words serve the next artist. */
+check("shelves the brief has no words for", briefless.join(", ") || "none", "none");
 check("and every one of them has a slot",
   briefDirs.filter(d => !(d in ART_SLOTS)).join(", ") || "none", "none");
 /* And no slot is declared for a group that is not in the brief, or this list rots quietly. */
@@ -11755,7 +11792,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 903);
+check("briefs the check actually read", briefs.length, 907);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12147,7 +12184,8 @@ for (const [, list] of Object.entries(content)) {
   }
 }
 /* +2 on 2026-12-11: Off-Hand Blow and Off Hand need a Light weapon (rules review B11). */
-check("halves that need a particular item", new Set(requiring).size, 17);
+/* [RULED 2026-12-13] Mounts: the Riding Horse and the Warhorse, the Lance's `mounted` tag. */
+check("halves that need a particular item", new Set(requiring).size, 18);
 check("and the book says so",
   /if \(s\.requires\?\.tag\) bits\.push/.test(handbookSource)
   && /if \(s\.requires\?\.bothHands\)/.test(handbookSource) ? "yes" : "no", "yes");
@@ -14688,7 +14726,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 903);
+check("file paths in the brief", rows.length, 907);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -15407,11 +15445,12 @@ check("starter decks with fewer than 11 cards that Move",
  * squares a side and becomes its token's width and height; the legends are 3x3 and four more are
  * 2x2. `squaresBetween` measures span to span, so one function answers for all of it.
  */
+/* [RULED 2026-12-13] Mounts: the Riding Horse and the Warhorse, the Lance's `mounted` tag. */
 check("creatures larger than one square",
   monsters.expandRoster(content.ROSTER, content.VARIANTS).filter(c => (c.size ?? 1) > 1)
     .map(c => `${c.name} ${c.size}`).sort().join(", "),
-  "Baal Fagor 3, Div 2, Dragon 2, Mother Longhand 3, Mountain Troll 2, Sea Serpent 2, "
-  + "The Cat God 3, The Land Jelly 3, The Queen 3");
+  "Baal Fagor 3, Div 2, Dragon 2, Mother Longhand 3, Mountain Troll 2, Riding Horse 2, Sea Serpent 2, "
+  + "The Cat God 3, The Land Jelly 3, The Queen 3, Warhorse 2");
 {
   const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
   check("distance is measured footprint to footprint",
@@ -15556,6 +15595,123 @@ check("conjurings that fix which creature arrives",
 check("the minor gods the world names", content.MINOR_GODS.length, 8);
 check("and every one has a name",
   content.MINOR_GODS.filter(g => !g.name).length, 0);
+
+/*
+ * **A spell is one step.**  **[RULED 2026-12-13]** way-cards held a multi-step spell open; it was
+ * closed because nothing asked for one. If a spell's gap ever does, this is where it shows.
+ */
+check("spells whose gaps ask for a second step",
+  Object.entries(content).filter(([k, v]) => /POOL|SIGNATURES|FORMULAS/.test(k) && Array.isArray(v))
+    .flatMap(([, v]) => v).filter(s => s.effect
+      && (s.needs ?? []).some(n => /\bthen\b|second step|two steps|a step after/i.test(n)))
+    .map(s => s.name).join(", ") || "none", "none");
+
+/*
+ * **Afflictions, one per source family.**  **[RULED 2026-12-13]** core-rules 8 held the list open
+ * until the world existed. Six families, each a tell and a standing and no new number; the card
+ * remembers which family dealt it, and the most cards name the affliction. What can drift is the
+ * content: a seventh thing that deals Taint and belongs to nobody would be Afflicted with nothing
+ * to say, so every source the engine deals Taint from has to land in a family.
+ */
+const afflictions = await import("../module/afflictions.mjs");
+check("the affliction families", afflictions.AFFLICTIONS.map(a => a.key).join(", "),
+  "wasting, grave, dark, blood, soot, glamour");
+check("and each has a tell and a standing",
+  afflictions.AFFLICTIONS.filter(a => !a.tell || !a.standing || !a.name).map(a => a.key).join(", ")
+    || "none", "none");
+check("and no source is claimed by two",
+  (() => {
+    const seen = new Map();
+    for (const a of afflictions.AFFLICTIONS) for (const s of a.sources) {
+      seen.set(s.toLowerCase(), (seen.get(s.toLowerCase()) ?? 0) + 1);
+    }
+    return [...seen].filter(([, n]) => n > 1).map(([s]) => s).join(", ") || "none";
+  })(), "none");
+const dealsTaint = t => /"taint"|"tainting"/.test(JSON.stringify(t ?? {}));
+const taintSpells = Object.entries(content)
+  .filter(([k, v]) => /POOL|SIGNATURES|FORMULAS/.test(k) && Array.isArray(v))
+  .flatMap(([, v]) => v).filter(s => dealsTaint(s.cost) || dealsTaint(s.effect));
+const taintItems = [...content.ITEMS, ...content.NPC_GEAR]
+  .filter(i => dealsTaint(i.triggers) || dealsTaint(i.verbs));
+const taintCreatures = monsters.expandRoster(content.ROSTER, content.VARIANTS)
+  .filter(c => JSON.stringify(c).includes("tainting"));
+const taintGods = content.MINOR_GODS.filter(g => g.takes?.taint);
+check("things that deal Taint", [taintSpells.length, taintItems.length, taintCreatures.length,
+  taintGods.length].join(", "), "7, 4, 2, 2");
+check("and every one of them names an affliction",
+  [...taintSpells.map(s => [s.name, afflictions.afflictionKeyFor(s.source, s.name)]),
+    ...[...taintItems, ...taintCreatures, ...taintGods].map(x => [x.name, afflictions.afflictionKeyFor(x.name)])]
+    .filter(([, key]) => !key).map(([name]) => name).join(", ") || "none", "none");
+check("the most cards name it, and a tie goes to the family listed first",
+  [afflictions.afflictionOf([{ system: { source: "Necromancy" } }, { system: { affliction: "soot" } },
+    { system: { affliction: "soot" } }]).key,
+  afflictions.afflictionOf([{ system: { affliction: "soot" } }, { system: { affliction: "wasting" } }]).key,
+  afflictions.afflictionOf([{ system: { source: "a bad oyster" } }]).name].join(", "),
+  "soot, wasting, Afflicted");
+check("the card is stamped with the school before the name before the dealer",
+  /const affliction = afflictionKeyFor\(school, source, actor\?\.name\);/.test(resolveSource), true);
+check("and a spell's price passes its school",
+  /school: slate\.system\?\.source \?\? "", quiet: true/.test(resolveSource), true);
+check("Afflicted is said the moment it begins",
+  /if \(before !== null && before < at && before \+ n >= at\) \{/.test(resolveSource), true);
+check("mind Taint counts toward Afflicted",
+  /"action", "actionHand", "actionDiscard", "actionSpent",\s*\n\s*"skill", "skillHand", "skillDiscard"/
+    .test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")), true);
+/* `overloadedDoc` is core-rules.md, read once at the top of the suite under the rule that needed it first. */
+const coreForAfflictions = overloadedDoc;
+check("core-rules names every family",
+  afflictions.AFFLICTIONS.filter(a => !coreForAfflictions.includes(`**${a.name}**`)).map(a => a.name)
+    .join(", ") || "none", "none");
+check("and the list is no longer waiting for the world",
+  /\*\*\[OPEN\]\*\* A list of afflictions per Taint source/.test(coreForAfflictions), false);
+
+/*
+ * **Each god's pact, and the engine that collects it.**  **[RULED 2026-12-13]** *The Great
+ * Bargain* names a god, the god lends its own bonus for the loan and takes its own price when the
+ * loan ends. The terms are data, so they are checked as data; the collection is checked by name
+ * and by the live probe *a minor god's pact is paid for*.
+ */
+const PRICE_KINDS = ["condition", "taint", "wound", "health"];
+check("every minor god lends a Strike or a Cast",
+  content.MINOR_GODS.filter(g => !["strike", "cast"].includes(g.lends?.verb) || !(g.lends?.value > 0))
+    .map(g => g.name).join(", ") || "none", "none");
+check("and takes exactly one kind of price",
+  content.MINOR_GODS.filter(g => Object.keys(g.takes ?? {}).filter(k => PRICE_KINDS.includes(k)).length !== 1)
+    .map(g => g.name).join(", ") || "none", "none");
+check("and says it in words",
+  content.MINOR_GODS.filter(g => !g.price).map(g => g.name).join(", ") || "none", "none");
+check("a condition price is a condition",
+  content.MINOR_GODS.filter(g => g.takes?.condition && !(g.takes.condition in CARDRPG.conditions))
+    .map(g => g.name).join(", ") || "none", "none");
+check("the +4s are the ones that pay in cards",
+  content.MINOR_GODS.filter(g => g.lends.value >= 4).map(g => Object.keys(g.takes)[0]).sort().join(", "),
+  "taint, wound");
+check("and a Health price stays under the Wound line",
+  content.MINOR_GODS.filter(g => g.takes?.health >= CARDRPG.defaults.woundAt).map(g => g.name).join(", ")
+    || "none", "none");
+const { pactStep } = await import("../module/pacts.mjs");
+const bargain = content.MIND_POOL.find(s => s.name === "The Great Bargain");
+check("The Great Bargain asks for a god", bargain?.effect?.pact === true, true);
+const fagor = content.MINOR_GODS.find(g => g.name === "Baal Fagor");
+check("and the god's bonus replaces the card's",
+  JSON.stringify(pactStep(bargain.effect, fagor).bonus), JSON.stringify({ verb: "cast", value: 4 }));
+check("and the loan carries the god's name",
+  pactStep(bargain.effect, fagor).pactGod, "Baal Fagor");
+check("a step that is no pact is left alone",
+  pactStep({ condition: "imbued" }, fagor).pactGod ?? "none", "none");
+const pactsSource = fs.readFileSync(path.join(root, "module/pacts.mjs"), "utf8");
+check("the tray names the god before the cast is paid",
+  inOrder(traySource, ["if (effect?.pact) {", "effect = pactStep(effect, god);",
+    "if (!await payToCast(this.actor, slate)) return false;"]), "in order");
+check("a loan that runs out is paid for",
+  /else if \(condition\.pact\) ended\.push\(condition\.pact\);[\s\S]{0,300}await collectPact\(victim, god\)/
+    .test(combatSource), true);
+check("and so is one the fight ends",
+  /await collectPact\(actor, c\.pact, \{ fightOver: true \}\)/.test(combatSource), true);
+check("and a condition price is not taken once the fight is over",
+  /if \(fightOver\) text \+=/.test(pactsSource), true);
+check("the condition remembers whose loan it is",
+  /pact: new fields\.StringField/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")), true);
 /*
  * **And every one of them has a statline, which is what makes The Great Bargain playable.**
  *
@@ -15926,7 +16082,7 @@ const planned = packs.planDocuments();
 check("compendium packs", planned.length, 9);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
-  "creatures:113 characters:1 items:221 features:32 spells:144 injuries:14 signatures:31 "
+  "creatures:115 characters:1 items:223 features:32 spells:144 injuries:14 signatures:31 "
   + "decks:18 macros:1");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
@@ -15949,7 +16105,7 @@ check("faults the generator reported", planned[0].faults.join("; ") || "none", "
 const DIMENSIONS = ["width", "height", "depth"];
 const actorDocs = planned.filter(p => ["creatures", "characters"].includes(p.name))
   .flatMap(p => p.docs);
-check("Actor documents the dimension sweep read", actorDocs.length, 114);
+check("Actor documents the dimension sweep read", actorDocs.length, 116);
 check("Actors missing a token dimension",
   actorDocs.filter(d => DIMENSIONS.some(f => typeof d.prototypeToken?.[f] !== "number"))
     .map(d => d.name).join(", ") || "none", "none");
@@ -15971,7 +16127,8 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
  */
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
-check("documents the stamp sweep read", everyPackDoc.length, 575);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("documents the stamp sweep read", everyPackDoc.length, 579);
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16156,7 +16313,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1055);
+check("documents the text sweep read", storedDocs.length, 1059);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -16253,7 +16410,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 575);
+  planned.reduce((n, p) => n + p.docs.length, 0), 579);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -16287,7 +16444,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1055);
+check("ids the rule actually read", everyId.size, 1059);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -17059,7 +17216,7 @@ check("the indexes are refilled rather than replaced",
 /* ---- what it refuses, asked rather than read ---- */
 
 const coreNodes = [...graph.LIVE_NODES];
-check("the graph starts as core content", coreNodes.length, 268);
+check("the graph starts as core content", coreNodes.length, 277);
 
 /* A prerequisite that does not exist: the first price section 8 names. */
 check("a node following nothing that exists",
@@ -17128,7 +17285,7 @@ check("and the graph is still whole", graph.GRAPH.has("shade.thief"), true);
 
 /* Back to core, so every check after this section is asking about the shipped graph. */
 check("the graph can be put back", graph.rebuildGraph({}).length, 0);
-check("and it is core again", graph.LIVE_NODES.length, 268);
+check("and it is core again", graph.LIVE_NODES.length, 277);
 check("with the replaced node restored", graph.GRAPH.get("shade.footwork")?.name, "Footwork");
 
 /* ---- the lock, which is the answer to "not in an active campaign" ---- */
@@ -19294,7 +19451,9 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
  * **[2026-11-24] 25, from 24**: `elitePassive`, which is the whole of how *Elite or boss* reaches
  * a passive score without touching the stored number the sheet edits. */
 /* **[2026-12-11] 26**: `actionDeck` is derived whole now that it stores no base. */
-check("derived values on the character", assigned.length, 26);
+/* **[2026-12-13] 27**: `element`, the sworn element your Sphere ground is made of. */
+/* **[2026-12-13] 28**: `affliction`, what being Afflicted looks like, from where the Taint came. */
+check("derived values on the character", assigned.length, 28);
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -19774,7 +19933,8 @@ check("and the floor it reads", /export function healthFloor\(target\)/.test(hea
   ? "yes" : "no", "yes");
 check("only harm resolution calls the Health writer", (outsideHealth.match(/await hurt\(/g) ?? []).length, 1);
 check("and harm resolution is that caller", /await hurt\(target, amount,/.test(harmSource), true);
-check("damage call sites that use harm resolution", (outsideHealth.match(/await applyHarm\(/g) ?? []).length, 7);
+/* 8 since 2026-12-13: Fahlas's price, which is 4 Health lost ignoring armour (pacts.mjs). */
+check("damage call sites that use harm resolution", (outsideHealth.match(/await applyHarm\(/g) ?? []).length, 8);
 check("the Health write uses the same preview that reactions use",
   inOrder(bodyOf(healthSource, "export async function hurt"), [
     "previewHarm(target?.system?.health?.value ?? 0, amount, healthFloor(target))",
@@ -21401,7 +21561,8 @@ check("a tool that names no training is not capped",
 const taught = new Set(nodes.filter(n => n.grants?.training)
   .map(n => String(n.grants.training).trim().toLowerCase()));
 const overOne = content.ITEMS.filter(i => (i.bonus?.value ?? 0) > 1);
-check("tools whose bonus the untrained cap bites", overOne.length, 8);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("tools whose bonus the untrained cap bites", overOne.length, 10);
 check("and every one of them names a training",
   overOne.filter(i => !(i.bonus.training ?? "").trim()).map(i => i.name).join(", ") || "none",
   "none");
@@ -21446,10 +21607,12 @@ for (const item of content.ITEMS) {
     trainingTools.set(want, [...(trainingTools.get(want) ?? []), item.name]);
   }
 }
-check("trainings taught by a node", taught.size, 16);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("trainings taught by a node", taught.size, 18);
 check("and the ones that reach a tool",
   [...taught].filter(t => trainingTools.has(t)).sort().join(", "),
-  "armour and its repair, games of chance, lockpicks, rope and climbing, traps, treating wounds");
+  "armour and its repair, games of chance, jewellery, lockpicks, rope and climbing, smith-work, traps, "
+  + "treating wounds");
 /* A training that uncaps nothing is a reward worth nought. Shorter is better; longer is a bug. */
 check("and the ones that change no number anywhere",
   [...taught].filter(t => !trainingTools.has(t)).sort().join(", "),
@@ -21478,7 +21641,7 @@ const toolTrainers = nodes.filter(n => n.grants?.training
 /* 19 since 2026-11-13: the twelve backgrounds each teach one and issue it, which is what
  * backgrounds.md meant by *gear always includes the trained tool* -- and what this very
  * check caught them not doing. */
-check("nodes that teach a tool training", toolTrainers.length, 20);
+check("nodes that teach a tool training", toolTrainers.length, 22);
 /*
  * **A node may issue a LIST**, since 2026-11-14, so every reader here flattens. A trade hands
  * over the tool it trained you on and the thing you did the work with, and `item` as a bare
@@ -21501,7 +21664,7 @@ check("what each one is issued",
   toolTrainers.filter(n => issues(n).length)
     .map(n => `${n.grants.training}:${issues(n)
       .find(i => (trainingTools.get(n.grants.training) ?? []).includes(i))}`)
-    .sort().join(", "), "armour and its repair:Repair Kit, armour and its repair:Repair Kit, armour and its repair:Repair Kit, armour and its repair:Repair Kit, games of chance:Gaming Set, games of chance:Gaming Set, lockpicks:Lockpicks, lockpicks:Lockpicks, lockpicks:Lockpicks, rope and climbing:Climbing Rope, rope and climbing:Climbing Rope, rope and climbing:Climbing Rope, traps:Hunting Traps, traps:Hunting Traps, treating wounds:Healer's Kit, treating wounds:Healer's Kit, treating wounds:Healer's Kit, treating wounds:Healer's Kit");
+    .sort().join(", "), "armour and its repair:Repair Kit, armour and its repair:Repair Kit, armour and its repair:Repair Kit, armour and its repair:Repair Kit, games of chance:Gaming Set, games of chance:Gaming Set, jewellery:Jeweller's Loupe, lockpicks:Lockpicks, lockpicks:Lockpicks, lockpicks:Lockpicks, rope and climbing:Climbing Rope, rope and climbing:Climbing Rope, rope and climbing:Climbing Rope, smith-work:Smith's Tools, traps:Hunting Traps, traps:Hunting Traps, treating wounds:Healer's Kit, treating wounds:Healer's Kit, treating wounds:Healer's Kit, treating wounds:Healer's Kit");
 /*
  * **And nothing measured is issued FOR A LEVEL.** A service weapon or a suit of armour is the
  * obvious next thought and the answer is still no: those are numbers this project has simulated
@@ -23069,7 +23232,8 @@ check("of which the trainings that reach a tool",
  */
 const expertiseNodes = nodes.filter(n => n.grants?.expertise);
 const masteryNodes = nodes.filter(n => n.grants?.mastery);
-check("nodes granting an expertise", expertiseNodes.length, 11);
+/* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
+check("nodes granting an expertise", expertiseNodes.length, 13);
 check("nodes granting a mastery", masteryNodes.length, 6);
 /*
  * **One mastery per approach a Way scales, and nobody scales an approach that is not theirs.**
@@ -23089,7 +23253,7 @@ check("nodes granting a mastery", masteryNodes.length, 6);
  */
 check("expertise, by Way",
   ["strength", "shade", "mind", "faith"]
-    .map(w => `${w} ${expertiseNodes.filter(n => n.id.startsWith(w)).length}`).join(", "), "strength 2, shade 2, mind 5, faith 2");
+    .map(w => `${w} ${expertiseNodes.filter(n => n.id.startsWith(w)).length}`).join(", "), "strength 2, shade 2, mind 7, faith 2");
 check("mastery, by Way",
   ["strength", "shade", "mind", "faith"]
     .map(w => `${w} ${masteryNodes.filter(n => n.id.startsWith(w)).length}`).join(", "),
@@ -23104,7 +23268,7 @@ check("masteries in an approach their Way does not scale",
     e.id.split(".")[0] === m.id.split(".")[0] && e.grants.expertise === m.grants.mastery))
     .map(m => `${m.id}:${m.grants.mastery}`).join(", ") || "none", "none");
 check("and the approaches each scales",
-  expertiseNodes.map(n => `${n.id.split(".")[0]}:${n.grants.expertise}`).sort().join(", "), "faith:lore, faith:presence, mind:lore, mind:lore, mind:lore, mind:presence, mind:presence, shade:shadow, shade:wits, strength:agility, strength:might");
+  expertiseNodes.map(n => `${n.id.split(".")[0]}:${n.grants.expertise}`).sort().join(", "), "faith:lore, faith:presence, mind:lore, mind:lore, mind:lore, mind:might, mind:presence, mind:presence, mind:wits, shade:shadow, shade:wits, strength:agility, strength:might");
 /*
  * **All six approaches reachable by both steps now**, and the four-of-six that used to be here was
  * the gap rather than the scarcity it was written up as: an approach with an expertise and no
@@ -23127,7 +23291,7 @@ check("a mastery is always deeper than that Way's expertise",
   }).map(m => m.id).join(", ") || "none", "none");
 
 /* Nothing new was added to the graph for any of it. */
-check("nodes in the graph", nodes.length, 268);
+check("nodes in the graph", nodes.length, 277);
 check("and every expertise rides a node that was already there",
   expertiseNodes.filter(n => Object.keys(n.grants).length < 2).map(n => n.id).join(", ") || "none",
   "none");
@@ -24330,10 +24494,13 @@ check("and there is no un-identify action",
  * which a spell has no identified switch for and cannot have -- the gap above, unchanged.
  *
  * **48 on 2026-12-11**: the braced trap save is gone with Brace.
+ *
+ * **49 on 2026-12-13**: the line that says a character is Afflicted, and with what, which a price
+ * paid quietly still has to say out loud.
  */
 /* Wound and injury chat moved with harm resolution. */
 check("chat messages the action and harm resolvers create",
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "48, 3");
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "49, 3");
 
 
 
@@ -24710,7 +24877,7 @@ check("and only that one value is honoured",
   (noComments(triggerSource).match(/step\.targets/g) ?? []).length, 1);
 /* The two doors a step already uses, so a trigger's effect is dispatched the way a card's is. */
 check("a step goes through the two doors a card's step uses",
-  /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target \}\);/
+  /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target, source: slate\.name \}\);/
     .test(triggerSource) ? "yes" : "no", "yes");
 
 /*
@@ -24773,7 +24940,7 @@ check("and a refused lend costs nothing",
  * charge doing it, which is what a maximum on the row means. Read without comments, because the
  * one that says so sits between the two lines that do it. */
 check("one charge for the row rather than one per target",
-  /await resolveGearEffect\(actor, \{ step, target \}\);\s*\}\s*\}\s*await spendCharge\(slate, index\);/
+  /await resolveGearEffect\(actor, \{ step, target, source: slate\.name \}\);\s*\}\s*\}\s*await spendCharge\(slate, index\);/
     .test(noComments(triggerSource)) ? "yes" : "no", "yes");
 
 /*
@@ -25406,7 +25573,7 @@ check("so one resolver serves a card half and a spell alike",
     ? "yes" : "no", "yes");
 check("a spell's effect runs through the step resolver",
   inOrder(traySource, [
-    "const effect = step ? castWith(slate.system.effect, step) : slate.system.effect;",
+    "let effect = step ? castWith(slate.system.effect, step) : slate.system.effect;",
     "await this.#resolveStep(effect, half, targets, slate, swap);"
   ]) === "in order" ? "yes" : "no", "yes");
 
@@ -25936,7 +26103,7 @@ check("the Taint is dealt by the one function that deals Taint",
 /* Quietly, because `resolveTaint` announces a Tainting and this is a price, not an attack on the
  * person who cast it. One message per casting. */
 check("and quietly, so the cast says what it cost once",
-  /source: slate\.name, quiet: true/.test(resolveSource) ? "yes" : "no", "yes");
+  /source: slate\.name,\s*school: slate\.system\?\.source \?\? "", quiet: true/.test(resolveSource) ? "yes" : "no", "yes");
 check("and the Taint function can be quiet at all",
   /quiet = false \}\)/.test(resolveSource) && /if \(!quiet\) \{/.test(resolveSource) ? "yes" : "no",
   "yes");
@@ -27406,8 +27573,8 @@ check("and the label that could not tell two decks apart is gone",
   /kinds\.filter/.test(combatSource) ? "still there" : "gone", "gone");
 
 check("cards in the intent pool", content.INTENTS.length, 55);
-check("bases in the roster", content.ROSTER.length, 76);
-check("creatures the variants expand them into", everyCreature.length, 113);
+check("bases in the roster", content.ROSTER.length, 78);
+check("creatures the variants expand them into", everyCreature.length, 115);
 check("and the rest of the world, tagged but not numbered", content.MONSTER_TAGS.length, 0);
 
 /*
@@ -27474,7 +27641,7 @@ check("and creatures drilled with no tactic that says so",
 const byTemper = t => everyCreature.filter(c => temperamentsOf(c).includes(t)).length;
 check("drilled, feral and wits across the roster",
   CARDRPG.temperaments.map(t => `${t} ${byTemper(t)}`).join(", "),
-  "drilled 21, feral 45, wits 47");
+  "drilled 21, feral 47, wits 47");
 /* A gate nothing is behind is a capability that earns nothing, which is the defect the whole
  * scheme exists to avoid -- so each temperament has to carry cards of its own. */
 check("cards each temperament earns",
@@ -27599,7 +27766,8 @@ const derivedNeeds = new Set(CARDRPG.intentNeeds.filter(n => !(n in CARDRPG.capa
 check("capabilities a card asks for that nothing has",
   [...asked].filter(a => !derivedNeeds.has(a) && !held.has(a)).join(", ") || "none", "none");
 check("and capabilities something has that no card reads",
-  [...held].filter(h => !derivedNeeds.has(h) && !asked.has(h) && h !== "legs").join(", ")
+  /* `mount` is read by the engine (mounts.mjs), not by an intent card: a horse never takes a turn. */
+  [...held].filter(h => !derivedNeeds.has(h) && !asked.has(h) && h !== "legs" && h !== "mount").join(", ")
     || "none", "none");
 /* `legs` is the exception and the reason `move` is derived: it earns nothing by itself, it only
  * means the creature is not the Queen. */
@@ -27660,10 +27828,43 @@ const strikeOf = c => Math.max(0, ...gearOf(c).map(g => g.verbs?.strike?.value ?
  * casting is a caster rather than a creature nobody armed. */
 const attackOf = c => Math.max(strikeOf(c),
   ...gearOf(c).map(g => g.verbs?.cast?.value ?? 0));
+/* **Except a mount**, ruled 2026-12-13: a horse carries its rider and never attacks (mounts.mjs). */
+const ridden = c => [...(c.system?.capabilities ?? [])].includes("mount");
 check("every creature carries something to fight with",
-  everyCreature.filter(c => attackOf(c) === 0).map(c => c.name).join(", ") || "none", "none");
+  everyCreature.filter(c => !ridden(c) && attackOf(c) === 0).map(c => c.name).join(", ") || "none", "none");
+check("the mounts, which carry and do not fight",
+  everyCreature.filter(ridden).map(c => c.name).sort().join(", "), "Riding Horse, Warhorse");
+/*
+ * **[RULED 2026-12-13] How a mount works, pinned where each rule lives.** The live probe *a rider
+ * mounts, rides and is thrown* runs the same rules on a board.
+ */
+const mountsSource = fs.readFileSync(path.join(root, "module/mounts.mjs"), "utf8");
+const actorsModel = fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8");
+check("the two horses' numbers",
+  everyCreature.filter(ridden).map(c => `${c.name} ${c.size} ${c.system.health.base}/`
+    + `${c.system.armorBase}/${c.system.speed}`).sort().join(", "),
+  "Riding Horse 2 16/0/8, Warhorse 2 24/1/6");
+check("a Move from the saddle is the horse's",
+  /const horse = system\.parent && isMounted\(system\.parent\)[\s\S]{0,200}moveAsPlayed\(horse\.system, horse\.system\.speed/
+    .test(actorsModel), true);
+check("an untrained rider fights at disadvantage",
+  /isMounted\(actor\) && !\(actor\.system\.trainings \?\? \[\]\)\.includes\("riding"\)\) \{\s*disadvantage = true;/
+    .test(resolveSource), true);
+check("a shove throws a rider first",
+  /if \(isMounted\(target\)\) \{[\s\S]{0,300}await throwRider\(target/.test(resolveSource), true);
+check("a horse at 0, a Prone rider and a Stunned horse each throw",
+  [/health\?\.value \?\? 0\) <= 0\) \{\s*await throwRider/, /c\.key === "prone"\)\) \{\s*await dismount/,
+    /resist: "agility", dc: 5/].every(re => re.test(mountsSource)), true);
+check("the Lance is from the saddle or not at all",
+  content.ITEMS.find(i => i.name === "Lance")?.tags?.includes("mounted"), true);
+check("and the tray will not offer it on foot",
+  /\.filter\(i => !i\.system\.tags\?\.has\?\.\("mounted"\) \|\| isMounted\(this\.actor\)\)/.test(traySource), true);
+check("and the Knight's The Lance needs the mount",
+  JSON.stringify(content.STRENGTH_POOL?.find?.(c => c.name === "The Lance")?.primary?.[1]?.requires
+    ?? [...Object.values(content)].flat().find(c => c?.name === "The Lance" && c?.primary)?.primary?.[1]?.requires),
+  JSON.stringify({ mounted: true }));
 check("and the ones that fight by casting",
-  everyCreature.filter(c => strikeOf(c) === 0).map(c => c.name).sort().join(", "),
+  everyCreature.filter(c => !ridden(c) && strikeOf(c) === 0).map(c => c.name).sort().join(", "),
   "Elf, Gnome, Goblin Shaman, Little Folk, Mole Man Priest, Nature Spirit, Shade, Tempter, "
   + "Watcher");
 /* core-rules 9's tuning rule: a weak enemy's Strike stays at least 2 above the heroes' armour, and
@@ -27799,8 +28000,8 @@ check("tactics the config offers that no creature has",
 const tacSig = m => [...(m.system.tactics ?? [])].sort().join("+")
   + " :: " + [...(m.system.capabilities ?? [])].sort().join("+");
 const baseRoster = content.ROSTER;
-check("base creatures in the roster", baseRoster.length, 76);
-check("and distinct ways of fighting among them", new Set(baseRoster.map(tacSig)).size, 76);
+check("base creatures in the roster", baseRoster.length, 78);
+check("and distinct ways of fighting among them", new Set(baseRoster.map(tacSig)).size, 78);
 /*
  * **The variants are where the variety thins, and it was four of them. It is one.**
  *
@@ -27858,8 +28059,8 @@ check("variants the sweep read",
   Object.values(content.VARIANTS).reduce((n, l) => n + l.length, 0), 37);
 
 /* And how many are genuinely their own problem, which is the number worth watching. */
-check("distinct ways of fighting across the whole roster", new Set(allSigs).size, 112);
-check("out of creatures in all", everyCreature.length, 113);
+check("distinct ways of fighting across the whole roster", new Set(allSigs).size, 114);
+check("out of creatures in all", everyCreature.length, 115);
 /*
  * `ranged` was the thinnest word in the vocabulary: ONE creature in forty-seven could shoot, and
  * *Loose* was the only card in the pool with a single drawer. The Armored Slug Spitter is written
@@ -27940,8 +28141,10 @@ check("and it outhits the Queen",
   hits(baseRoster.find(m => m.name === "Smash Beetle"))
     > hits(baseRoster.find(m => m.name === "The Queen")) ? "yes" : "no", "yes");
 /* The whole band, so a roster that quietly flattened would show. */
+/* The mounts are left out: they never attack, so their 0 is not the bottom of a band. */
+const fighting = baseRoster.filter(m => ![...(m.system?.capabilities ?? [])].includes("mount"));
 check("the damage band across the roster",
-  `${Math.min(...baseRoster.map(hits))}-${Math.max(...baseRoster.map(hits))}`, "1-8");
+  `${Math.min(...fighting.map(hits))}-${Math.max(...fighting.map(hits))}`, "1-8");
 check("and the health band beside it, which is the disproportion",
   `${Math.min(...baseRoster.map(m => m.system.health.base))}`
   + `-${Math.max(...baseRoster.map(m => m.system.health.base))}`, "2-90");
@@ -28461,8 +28664,9 @@ check("and none of them does it as its first statement",
 check("and no probe waits out a render on the clock",
   /render\([^)]*\);\s*\n\s*await new Promise\(r(es|esolve)? => setTimeout\(/.test(liveSource)
     ? "still there" : "gone", "gone");
+/* 40 on 2026-12-13: *a Taint source names its affliction* waits for the Deck tab before reading it. */
 check("probes that wait for what they are about to read",
-  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 39);
+  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 40);
 /*
  * **One helper, widened, rather than a second one beside it.** The gap was never the mechanism --
  * it was that a predicate is four lines of ceremony to ask *is this on the screen yet* and a sleep
@@ -28714,7 +28918,9 @@ readFiles.set("everyModuleSource", everyModuleSource);
  * the same as `contentSource` above it, and here so the three negatives about one shape in one
  * place are discovered by the audit rather than taken on trust. */
 /* Harm resolution is read separately after the Health consequence extraction. */
-check("files this suite greps by name", readFiles.size, 109);
+/* 109 to 110 on 2026-12-13: `pactsSource`, the minor gods' prices. */
+/* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
+check("files this suite greps by name", readFiles.size, 112);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

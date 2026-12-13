@@ -440,6 +440,8 @@ Tools work like weapons: the card says what you try, the tool says how well. **U
      core-rules 8 names: Critical 2 points back, Success 1, Partial a wasted night. Blunt, the
      weapon twin of Corrode, is cleared by the same routines. -->
 | **Hunting Traps** | Pack | 4 | 15 g | Tool | 👁 Wits +2 (tracking and trapping animals) |
+| **Smith's Tools** | Pack | 8 | 30 g | Tool | ✊ Might +2 (smith-work) &mdash; issued by *The Forge* (§10.6) |
+| **Jeweller's Loupe** | Belt | 0 | 40 g | Tool | 👁 Wits +2 (jewellery and settings) &mdash; issued by *The Setting* (§10.6) |
 | **Lantern** | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 in the dark. Bright light to 2 squares and dim light to 4. |
 | **The Kit** | Pack | 3 | — | Tool | 🌑 Shadow +2, and every **Hard** physical obstacle counts as Normal |
 | **Holy Symbol** | 1 hand | 0 | 10 g | Power | 📜 Lore +1 (religion, undead) |
@@ -1156,7 +1158,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Fifty-three of the 184 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-three of the 186 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1187,7 +1189,7 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 | Band of the fight guarding it | Best permanent item present | Drawn from |
 |---|---|---|
 | **Easy** | none — consumables only | 53 |
-| **Moderate** | **minor**, 50–150 g | 22 |
+| **Moderate** | **minor**, 50–150 g | 24 |
 | **Hard** | **lesser**, 300–700 g | 34 |
 | **Deadly** | **greater**, 800–2000 g | 19 |
 | *(no band)* | **relic** | 9 |
@@ -1211,17 +1213,17 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Seventy-five permanent magic items are findable** — 79 carry a bonus group, less the 5 relics, less the 6
-cursed, less the 3 unpriced playtest pieces — and they are not spread evenly across the places a
+**Seventy-seven permanent magic items are findable** — every item that carries a bonus group, less the
+relics, the cursed and the unpriced playtest pieces — and they are not spread evenly across the places a
 character can put them:
 
 | Slot | Items competing for it | Slots available |
 |---|---|---|
-| **Pack** | 15 | as many as you can carry |
+| **Pack** | 16 | as many as you can carry |
 | **Fingers** | 12 | **1** |
 | **Hands** | 15 | 2, and a weapon wants one |
 | **Neck** | 10 | **1** |
-| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 7 / 3 / 2 | **1** each |
+| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 8 / 3 / 2 | **1** each |
 
 So a character tops out near **nine** permanent items and a party of four near **thirty** — against
 sixty findable. Which gives the honest campaign arithmetic, and it answers the thing that started
@@ -1244,9 +1246,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 8 of the 75 findable permanent magic items | **1 in 9** |
+| **Cursed** | 8 of the 77 findable permanent magic items | **1 in 10** |
 | **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 16 of 184 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 16 of 186 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest
@@ -1284,6 +1286,14 @@ to travel for**, where Make is the one they can commission at home.
 already prices it — *"craft a fine sword: 6"*, each check a unit of time, with cost or a deadline as
 the pressure — so a party wanting a smith-work item they cannot find **has** a rule for getting one,
 and it costs them days rather than only coin.
+
+**And a character can be the craftsman.**  **[RULED 2026-12-13]** Two short branches off *The Guild
+Floor* in Way of Mind hand over the training: *The Forge* (**smith-work**, the Make group) and *The
+Setting* (**jewellery**, the Power group). With it you run the commission challenge yourself,
+checked with Might or Lore for smith-work and Lore or Wits for jewellery, and you pay **half the
+item's value in materials** and no craftsman's fee. *Proofing* and *A Steady Hand*, the node behind
+each, are the expertise those checks want. Jewellery is still a city trade: the stones are bought
+where a jeweller would buy them. Wonders and Relics are never made this way (§10.8).
 
 ### 10.7 Firearms have one source, and it is a church
 
@@ -1697,9 +1707,19 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   > reported `none` as soon as *Interpose* existed. Beside it sat a check that this document still
   > *recorded the open one*, which is how a document gets pinned to a fact it no longer states. A
   > check on a document has to be able to go stale in the same direction as the document.
-- **[OPEN]** **A mount.** The Lance needs one, the Culverin implies draught animals, and
-  [conditions.md](conditions.md) §4.2 settled only that a mount is *not* a condition. Its Move,
-  Health, turn and the rules for being unhorsed are all unwritten.
+- **[RULED 2026-12-13] A mount.** Two horses, bought rather than found, and creatures rather than
+  items because a horse can be hurt and killed ([conditions.md](conditions.md) §4.2):
+
+  | Horse | Size | Health | Armour | Move | Price |
+  |---|---|---|---|---|---|
+  | **Riding Horse** | 2 | 16 | 0 | 8 | 60 g |
+  | **Warhorse** | 2 | 24 | 1 | 6 | 400 g |
+
+  The rider's Move half moves the horse its own Move; getting on or off is the Move half; the horse
+  never takes a turn or attacks. **The Lance carries the `mounted` tag**: from the saddle or not at
+  all, and the tray will not offer it on foot. **Riding** is a training with a number now: without
+  it, attacks from the saddle draw fate with disadvantage. The Culverin's draught animals stay the
+  GM's: a team that pulls a gun is scenery until somebody rides one.
 - **[PARTLY ANSWERED 2026-11-08] Nothing in the engine enforces a curse — unless the curse is a
   card.** `curse` is still a string and `identified` still a boolean, and nothing stops a player
   unequipping a cursed item. But there is now one shape of obligation that enforces itself: **an

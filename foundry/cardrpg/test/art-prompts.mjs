@@ -79,6 +79,7 @@ const STOCK = stock();
 const WAY_OF_DIR = {
   "cards/shade": "shade", "signatures/shade": "shade", "spells/shadow": "shade",
   "cards/strength": "strength", "signatures/strength": "strength",
+  "cards/mind": "mind", "cards/faith": "faith",
   "signatures/mind": "mind", "spells/mind": "mind",
   "signatures/faith": "faith", "spells/faith": "faith"
 };
@@ -2638,6 +2639,13 @@ export const FRAME = {
     + "however distant or turned away**, and nothing bleeding or in pain. An injury is permanent, "
     + "so a person drawn here would be somebody else's character forever.",
   "cards/starter": "The first ten cards a table ever sees. Plain, legible, no cleverness.",
+  "cards/caster-starter": "A first session's caster: a wand, a book, a word said under pressure. "
+    + "Plain and legible like the other starters, and often hands and feet, because much of "
+    + "this deck still plays when the caster cannot speak.",
+  "cards/mind": "A Way of Mind card: a formula being said, and the distance it crosses. The "
+    + "working and where it lands, not the worker's face.",
+  "cards/faith": "A Way of Faith card: the office kept and the vow spoken. Quiet, and the light "
+    + "comes from outside the frame.",
   "cards/common": "Every character in the game draws this one, so it belongs to nobody in "
     + "particular: no Way's colour, no named hero, no signature weapon.",
   "cards/npc": "Face-up on the table during a fight, and seen behind a goblin, a troll and a "

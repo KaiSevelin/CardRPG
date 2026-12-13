@@ -247,6 +247,10 @@ export class SpellSlateData extends SlateData {
       effect.doubleWhen = scorchSpell.effect.doubleWhen;
       source.description = scorchSpell.description;
     }
+    /* **[RULED 2026-12-13] The world's five elements**: frost is Water's now and storm is Air's,
+     * and a slate saved under the old names would fail the element field without this. */
+    if (source.element === "frost") source.element = "water";
+    if (source.element === "storm") source.element = "air";
     return super.migrateData(source);
   }
 

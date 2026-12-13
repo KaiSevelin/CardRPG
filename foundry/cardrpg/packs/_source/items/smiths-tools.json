@@ -1,0 +1,25 @@
+{
+  "_id": "OU9Bm5fAwDyeIJts",
+  "_key": "!items!OU9Bm5fAwDyeIJts",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Smith's Tools",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/smiths-tools.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 8,
+    "value": 30,
+    "blurb": "Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one.",
+    "group": "tool",
+    "bonus": {
+      "approach": "might",
+      "value": 2,
+      "training": "smith-work",
+      "situation": "smith-work"
+    }
+  }
+}

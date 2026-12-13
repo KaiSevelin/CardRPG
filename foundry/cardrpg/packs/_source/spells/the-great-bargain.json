@@ -12,16 +12,17 @@
   "system": {
     "strength": 5,
     "source": "Spiritualism",
-    "description": "<p>It does not come. It fills you &mdash; three rounds of a minor god's own power in your hands, and your Casts land like something much older than you. Then it leaves, and afterwards it takes something the GM chooses, which is the only honest way to price a favour that large.</p>",
+    "description": "<p>It does not come. It fills you &mdash; three rounds of a minor god's own power in your hands. <strong>Name the god</strong>: each lends its own strength and takes its own price when it leaves, and the price is not negotiable.</p>",
     "effect": {
       "condition": "imbued",
       "duration": 3,
       "targets": "self",
+      "pact": true,
       "bonus": {
         "verb": "cast",
         "value": 3
       },
-      "text": "and the GM takes something afterwards"
+      "text": "the god you name lends its bonus, and takes its price when it leaves"
     },
     "kind": "formula",
     "prepared": false

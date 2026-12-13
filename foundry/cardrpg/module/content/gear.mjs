@@ -123,7 +123,8 @@ export const ITEMS = [
     verbs: { strike: verb(3, { reach: 3, reachMin: 2, text: "reach 3; useless adjacent" }) }
   },
   {
-    name: "Lance", ammo: "blade", slot: "hands", hands: 1, tags: ["heavy", "melee"],
+    /* **[RULED 2026-12-13]** `mounted`: from the saddle or not at all (mounts.mjs). */
+    name: "Lance", ammo: "blade", slot: "hands", hands: 1, tags: ["heavy", "melee", "mounted"],
     weight: 3, value: 30, kind: "Weapon",
     blurb: "A couched lance is a horse's weight arriving at one point. Needs the horse.",
     verbs: { strike: verb(5, { text: "needs a mount" }) }
@@ -270,6 +271,18 @@ export const ITEMS = [
     blurb: "A roll of picks and a torsion wrench, in oiled cloth.",
     bonus: { approach: "shadow", value: 2, training: "lockpicks",
       situation: "locks and mechanisms" }
+  },
+  /* **[RULED 2026-12-13] The two crafts' tools**, handed over with the training by *The Forge*
+   * and *The Setting* (nodes.mjs), because a training that reaches no tool changes no number. */
+  {
+    name: "Smith's Tools", slot: "pack", weight: 8, value: 30, kind: "Tool", group: "tool",
+    blurb: "Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one.",
+    bonus: { approach: "might", value: 2, training: "smith-work", situation: "smith-work" }
+  },
+  {
+    name: "Jeweller's Loupe", slot: "belt", weight: 0, value: 40, kind: "Tool", group: "tool",
+    blurb: "A glass, a set of fine pliers and a burnisher, in a case the size of a hand.",
+    bonus: { approach: "wits", value: 2, training: "jewellery", situation: "jewellery and settings" }
   },
   {
     name: "Climbing Rope", slot: "pack", weight: 3, value: 5, kind: "Tool", group: "tool",

@@ -22,9 +22,10 @@
           "difficult",
           "cover"
         ],
-        "damage": 2
+        "damage": 2,
+        "ofElement": true
       },
-      "text": "of your element"
+      "text": "of your element: whoever enters it or starts a turn in it takes your element's condition"
     },
     "kind": "formula",
     "prepared": false

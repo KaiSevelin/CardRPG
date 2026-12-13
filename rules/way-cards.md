@@ -772,7 +772,7 @@ Formulas, with their strength in brackets. Strength is the slot cost.
 |---|---|---|
 | **Blood Magic** | **Blood Price** (2) | Strike 4 at range 3, ignoring armor. Costs **2 of your own Health**. |
 | **Necromancy** | **Call the Unquiet** (3) | A corpse within 2 rises and fights for you until the fight ends. |
-| **Elemental Magic** | **Wall of the Sphere** (2) | A 3-square line of your element: cover, and difficult ground, until your next turn. |
+| **Elemental Magic** | **Wall of the Sphere** (2) | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition. |
 | **Poison** | **Wither** (2) | **Poisoned 1 (2)** on one target, resist ✊ Might 5 — Dazed, and 1 a turn past armor. |
 | **Glamour** | **Not Here** (2) | You are **Invisible** until you attack or are attacked. |
 | **Tattoo Magic** | **Graven Strength** (1) | A permanent tattoo: **+2 Strike with Heavy items** — and the GM writes down a secret. |
@@ -1523,10 +1523,9 @@ who prepares one has prepared one thing. That is the point of a thesis.
 >
 > Three things the writing found, none of which is visible from reading:
 >
-> **1. *Flesh of the Earth* belongs to no sphere.** It is an acid formula, and an elementalist's
-> spheres are four — fire, frost, storm, water — so acid is none of them. It resolves (Corrode is
-> built), but it cannot be **exclusive**, which is the entire point of holding a sphere: the one
-> formula in the school that any elementalist may cast whatever they swore to.
+> **1. *Flesh of the Earth* belonged to no sphere**, while the spheres were the engine's four (fire,
+> frost, storm, water). **[RULED 2026-12-13]** They are the world's five now, Earth among them, and
+> the acid out of the ground is Earth's.
 >
 > **2. Two kinds of emptiness, and Asceticism needs both.** *Nothing Left to Take* reads an empty
 > **card hand**; *Empty Hand* reads empty **hands**, meaning no item held. The engine has known
@@ -1593,7 +1592,7 @@ long one: four formulas is four Taint, and **three is Afflicted**. The school pr
 
 | Formula | Str | Effect |
 |---|---|---|
-| ✦ **Wall of the Sphere** | 2 | A 3-square line of your element: cover, and difficult ground, until your next turn. |
+| ✦ **Wall of the Sphere** | 2 | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition (Fire Burning 1, Water Wet, Air Stunned, Earth Slowed, Ether Dazed). |
 | **Rain** | 2 | ✸ Blast 3, ◎4. Everything in it is **Wet (1)**. No damage, no save. |
 | **Steam Veil** | 1 | ◎3 · **Wet (1)** on one figure. If it cancels Burning, the figure's square gives cover until your next turn. |
 | **Lightning** | 2 | ✦ ◎4 · **Stunned (1)**, resist 📜 7 — **9** and **+2** vs **Wet** |
@@ -1603,7 +1602,7 @@ long one: four formulas is four Taint, and **three is Afflicted**. The school pr
 | **Smoke in the Lungs** | 1 | ◎3 · **Dazed (1)**, resist Might **5**, or **7** against Burning. |
 | **Flesh of the Earth** | 2 | ✦ ◎3 · **Burning 1 (2)** and ⚗ **Corrode 1**. Acid: it eats the armour as well as the man. |
 | **Slippery** | 1 | ⛓ End **Grappled** on an ally at ◎2. Until your next turn they cannot be Grappled again. |
-| **The Sphere Entire** | 4 | A 5-square area of your element: difficult ground, cover, and **2 damage** to anything in it at the start of your turn. |
+| **The Sphere Entire** | 4 | A 5-square area of your element: difficult ground, cover, and **2 damage** to anything in it at the start of your turn, and the element's condition to whoever enters it or starts a turn in it. |
 | **The Standing Flood** | 3 | A 3-square area becomes deep water: everything in it is **Wet (2)**, and its Move is halved while it stays. |
 | **Unmake the Ground** | 5 | Name a line across the battlefield. It is **impassable** for the rest of the fight — to everyone, you included. |
 
@@ -1746,7 +1745,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | **Hold to the Bargain** | 2 | ⚡ Reaction: an ally's failed check becomes a **Partial**. Once per pact per fight. |
 | **The Nine Names** | 1 | Out of combat: a minor god names **who in this place it is angry with**, and will not say why. |
 | **The Gathered Pact** | 4 | **Every** god you are pacted with grants its written favour, this turn. |
-| **The Great Bargain** | 5 | **It does not come. It fills you.** **Imbued (3)** on yourself: **+3 ✦ Cast** for three rounds, and afterwards the god takes something the GM chooses. |
+| **The Great Bargain** | 5 | **It does not come. It fills you.** **Imbued (3)** on yourself: **name the god**, which lends its own bonus for three rounds and takes its own price when it leaves (the table below). |
 | **The Standing Offer** | ritual | **One night.** One of the Nine attends the party while they stay in the place. The GM says what it notices, and what it wants for noticing. |
 
 > **The pact *is* the spell, and that is how this school avoids being one card twelve times.** *The
@@ -1773,9 +1772,31 @@ nothing to prepare once you have given the hand. The other six are formulas.
 > **The same rule the demonologists follow** (§3.4, Demonology): the calling is ritual work, and the
 > school is what you do with what the calling bought.
 
-> **[OPEN]** The minor gods themselves. The world document says they *"grant no miracles, but they are
-> the basis of the Spiritualism school"* and does not name them. Until it does, a pact is the GM's to
-> write, which is workable and is not the same as finished.
+> **[RULED 2026-12-13] The minor gods set their own terms.** The world document names eight, and
+> *The Great Bargain* now names one of them: each lends its own bonus for the three rounds of
+> Imbued and takes its own price when the loan ends, and **the engine collects it** (`pacts.mjs`),
+> on the clock or when the fight ends. A price that is a condition needs a fight to last through,
+> so one owed after the fight is over is not taken; Taint, a Wound and Health always are.
+>
+> | God | Lends for three rounds | Takes when it leaves |
+> |---|---|---|
+> | **The Winter Lady** | ✦ Cast +3 | your voice: **Silenced** for 2 rounds |
+> | **The Queen of the Dark** | Strike +3 | a little of the dark: **1 mind Taint** |
+> | **The Troll King** | Strike +4 | flesh: **1 Wound** |
+> | **Baal Fagor** | ✦ Cast +4 | his due: **1 body Taint** |
+> | **The Land Jelly** | ✦ Cast +3 | your wits for a while: **Dazed** for 2 rounds |
+> | **The Cat God** | Strike +3 | its own time: **Slowed** for 2 rounds |
+> | **Fahlas** | ✦ Cast +3 | some of your life: **4 Health**, ignoring armour |
+> | **Mother Longhand** | Strike +3 | her hands do not let go at once: **Grappled** for 1 round |
+>
+> **The two +4s pay with a card that stays in your deck, and the +3s with a few bad rounds.**
+> Fahlas takes 4 Health and not 5 because five at once is a Wound (core-rules §8), and a Wound is
+> the Troll King's price. *The Small Pact* and *The Gathered Pact* still grant *the favour written
+> on your pact*, which stays the GM's to write: those are standing arrangements, and this table is
+> what a god will lend in a hurry.
+>
+> **And there is no Faith node for them**, ruled the same day: they *grant no miracles*, so a cult
+> of the Winter Lady is reached through Spiritualism or not at all.
 
 #### Household Magic — out of combat, paid in negotiation with elf-kin
 
@@ -2284,8 +2305,11 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   against *call*, the grid is full, and *armour pried open* is already what two existing readers do.
   What stays open is the opposite question: whether **Off-Balance** earns its slot, since its case is
   a pricing one rather than a fictional one.
-- **[OPEN]** A **multi-step spell**. The slate carries one effect; *Move, then Strike* exists on cards
-  but has no spell equivalent, and *Wall of the Sphere* is already straining against the single step.
+- **[RULED 2026-12-13]** **A spell is one step.** Two things in order, *Move, then Strike*, is what
+  a card's halves are for. One step already carries a verb, a condition, ground, an area and a bonus,
+  and *Wall of the Sphere* stopped straining against it once its ground took the element's
+  condition. None of the 175 spells' gaps asks for a second step, and the validator pins that, so
+  the question comes back only if content wants it.
 - **[BUILT 2026-11-07]** **The Rumour**'s GM-facing half is **Forestall** (core-rules §3), made
   conditional. At the start of each round, if that type's intent card **contradicts the lie**,
   discard it and draw **one** replacement — and the replacement **stands**, whether it fits the lie

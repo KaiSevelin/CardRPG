@@ -570,61 +570,111 @@ Orators specialise in the art of speaking.
 
 # Specialization — Way of Strength
 
-## Sword specialists
+Which weapon a warrior carries is a matter of training, not of specialization: swords, two-handed
+weapons, polearms, daggers, blunt weapons, crossbows, muskets and bare hands are all learned along
+the way. A specialization is how a warrior fights.
 
-## Two-handed specialists
+## Infantry
 
-## Polearm specialists
+The line. Soldiers who stand shoulder to shoulder and cannot be pushed apart.
 
-## Dagger specialists
+## Executioners
 
-## Unarmed specialists
-
-## Formation specialists
-
-## Crossbow specialists
-
-## Artillerists
-
-## Musketeers
-
-## Protection specialists
-
-## Blunt-weapon specialists
+Fighters who finish what they start and are moving to the next one before the first has fallen.
 
 ## Gladiators
 
+Arena fighters, who want to be the one everybody is aiming at.
+
+## Guardians
+
+Shield-bearers who stand in the door so that nobody gets past.
+
+## Ironclads
+
+Warriors in the heaviest armour, who cannot be moved and do not try to dodge.
+
+## Artillerists
+
+Gunners and engineers who work the big pieces from ground they have measured.
+
+## Tacticians
+
+Officers who win a fight by telling everyone else where to stand.
+
+## Knights
+
+Mounted fighters and their charge, which nobody answers in time.
+
 ## Berserkers
 
-## Cavalry
+Fighters who only go forward, and who are hardest to stop when they are surrounded.
 
-## Sappers
+## Musketeers
+
+Shooters who keep their distance and fire in volleys.
+
+## Street fighters
+
+Brawlers with empty hands, who hold on to whoever is next to them.
+
+## Bodyguards
+
+Professional protectors, who follow their charge and take the blow meant for them.
 
 # Specialization — Way of Shade
 
 ## Thieves
 
-## Assassins
+Thieves are never where you looked. The **fences** who sell on what they take are thieves who know
+the trade's back rooms.
 
-## Spies
+## Scouts
 
-## Trapmakers
-
-## Fences
-
-## Bards
-
-## Politicians
-
-## Archers
-
-## Pistoliers
+Scouts go first and alone, and see the enemy before the enemy sees them. **Spies** are scouts who
+do the same work in a court or a camp.
 
 ## Duellists
 
+Duellists fight one opponent at a time and do it better than anyone. **Politicians** are duellists
+who fight with words in a council chamber.
+
+## Assassins
+
+Assassins strike while somebody else has the victim's attention. The pistoliers of the old lists
+are assassins who use a pistol.
+
+## Cutpurses
+
+Light fingers in a crowd, who leave with something from the enemy's belt.
+
+## Burglars
+
+Burglars come in through the window, carry the kit for it, and are not slowed by rubble.
+
+## Archers
+
+Archers watch a piece of ground and shoot whatever walks into it.
+
+## Trapmakers
+
+Trapmakers choose where the fight happens, and turn the ground they have crossed against the enemy.
+
 ## Acrobats
 
+Acrobats are never cornered: when struck at, they are already moving.
+
+## Bards
+
+Bards talk through somebody else's turn, and take the luck out of the enemy's hands.
+
+## Gamblers
+
+Gamblers play the long odds, and are luckiest when things look worst.
+
 ## Half-mages
+
+Half-mages carry one spell and a weapon, and cast with a blade in their other hand.
 
 # The Sides
 

@@ -90,8 +90,9 @@ have the knowledge or the clear head, not both.**
 
 Two consequences worth seeing before this is built:
 
-- **At the third formula a necromancer is Afflicted** — max Health −3, plus whatever the affliction
-  for this source turns out to be (core-rules §8 holds that list open). That is a real mark and it
+- **At the third formula a necromancer is Afflicted** — max Health −3, plus **The Grave Cold**:
+  cold to the touch, no breath in the air, animals that will not come near and Aecht's priests
+  who call you kin (core-rules §8, ruled 2026-12-13). That is a real mark and it
   arrives on schedule, which is what the node wants. It is also a quarter of a 12-Health character,
   so the affliction's own effect should be flavour and standing, **not** another number: the −3 is
   already the number.
@@ -150,8 +151,8 @@ plus a secret the GM writes down.
 | **Demonology** ✱ | **Control** | A **compounding debt** to something on the Third Side, per formula, as an obligation |
 | **Engineer** ✱ | **Support** | Weight — the shop travels with you |
 | **Brewer** | *(craft)* | — |
-| **Smith** | *(craft)* | — |
-| **Jeweller** | *(craft)* | — |
+| **Smith** | *(craft)* | Materials, half the item's value — *The Forge* and *Proofing*, off the Guild Floor |
+| **Jeweller** | *(craft)* | Materials, half the item's value — *The Setting* and *A Steady Hand*, off the Guild Floor |
 | **Orator** | *(social)* | — |
 
 ✦ **Ritual Magic has content now, and this row is why it is the right shape.**  **[BUILT 2026-11-08]**
@@ -200,8 +201,13 @@ incoming effect that draws fate*, which makes it a second Guardian and much dull
 
 
 
-**[OPEN]** The crafts and the two out-of-combat schools do not fit the six-axis template, because the
-axes are all about a fight. They need either a second template or a different kind of node.
+**[RULED 2026-12-13]** The crafts and the two out-of-combat schools do not fit the six-axis template,
+because the axes are all about a fight, and the answer is **a different kind of node** rather than a
+second template. Ritual magic is three ordinary nodes off Letters; *Smith* and *Jeweller* are two
+short branches off the Guild Floor (*The Forge* and *Proofing*, *The Setting* and *A Steady Hand*),
+each handing over the training to make that group's items yourself ([equipment.md](equipment.md)
+§10.6). The two that *are* titles have a fight to be in and got cells: Household Magic is Support /
+a place you know, and the Engineer is Support / weight. Brewer lives in Poison and Orator in the Bard.
 
 ### The shape of Way of Mind  **[BUILT 2026-11-01]**
 
@@ -511,8 +517,9 @@ three levels of filler waiting for a title now has three recognisable profession
 | **Priced** | Bard, which had no Pays in; Duellist's *one enemy at a time* made concrete as a secondary spent naming them |
 | **Unchanged** | Thief, Assassin, Trapmaker, Archer, Acrobat, Half-mage |
 
-> **[OPEN]** The world document's Shade chapter still lists the old twelve, and its Strength chapter
-> still lists fifteen weapon types. Both need a pass once these restructures are accepted.
+> **[DONE 2026-12-13]** The world document's Shade and Strength chapters now list the built titles
+> (twelve each), with the weapon types written as trainings, and Spy, Fence, Politician and
+> Pistolier placed under the titles that absorbed them.
 
 ## Way of Faith — 12 gods  **[PROPOSED]**
 
@@ -710,9 +717,10 @@ most identity for the least arithmetic. And each is worth a closed door, which i
 > ids and an array remembers: **your first vow is the one that names you**, and a pantheon's second
 > god adds miracles without changing how you stand.
 
-> **[OPEN]** The **minor gods** grant no miracles, so there is no Faith node for them — they stay
-> Spiritualism's business in Way of Mind. Whether a cult of the Winter Lady should nonetheless be
-> reachable from Faith is open.
+> **[RULED 2026-12-13]** The **minor gods** grant no miracles, so there is no Faith node for them —
+> they stay Spiritualism's business in Way of Mind, and a cult of the Winter Lady is reached from
+> there. What each of the eight lends and takes is written down instead
+> ([way-cards.md](way-cards.md), Spiritualism).
 
 ---
 
@@ -960,8 +968,8 @@ your turn, so stacking is bounded by how many defensive halves you can spend in 
 one of them is a half not spent attacking. The Guardian pays in **a slot kept free** and now in tempo
 as well, which is the shape the node always claimed.
 
-> **[OPEN]** The world document still lists fifteen weapon types for this Way. It needs the same pass
-> as Shade's chapter once these restructures are accepted.
+> **[DONE 2026-12-13]** The world document's Strength chapter now lists the twelve built titles, and
+> its weapon types as trainings.
 
 ---
 
@@ -1182,7 +1190,7 @@ Way of Shade a resource the Way did not have.
 >
 > The pattern generalises past Elemental: any node with flavours rather than one identity can split
 > this way, and the test is whether the flavours are **mutually exclusive in the fiction**. Twelve
-> gods already are. Four elements are. A Thief's choice of tools is not.
+> gods already are. Five elements are. A Thief's choice of tools is not.
 
 ## Open
 
@@ -1191,9 +1199,10 @@ Way of Shade a resource the Way did not have.
   need, since a god's restrictiveness then falls out of how many gods its religion has
   ([leveling.md](leveling.md) §3). Each god grants its own short miracle list, exactly as the world
   says priest magic is *"a school according to their religion"*.
-- **[OPEN]** Whether Spy, Fence, Politician and Bard stay as Shade **titles** or become clusters of
-  minor nodes, the way the crafts probably should (finding 5). Spy and Politician in particular do
-  nothing in a fight, and a major node is a fighting identity.
+- **Answered by the build (2026-12-13):** Spy, Fence and Politician are **minor nodes**, under Scout,
+  Thief and Duellist (`shade.scout.spy`, `shade.thief.fence`, `shade.duellist.politician`), and
+  **Bard stays a title**, priced in someone else's turn, because *Heckle* gives it a fight to be in.
+  The restructure table above was carried out as written.
 - **Answered:** how two characters on the **same** node differ — a sub-specialization on an
   exclusive sub-choice, the elements being the first (§4). It needs no new mechanism, and it closes
   the *"your element"* promise that two Elemental Signatures were already making.
@@ -1203,8 +1212,29 @@ Way of Shade a resource the Way did not have.
   *Off-Hand Blow* carries a **−1** and why these are meant to be earned. "More of them" is therefore
   a large claim: it probably wants each at a penalty, or a cap on how many a deck may hold, and it
   wants a sim run before either number is chosen.
-- **[OPEN]** Which elements exist beyond the four the engine carries (fire, frost, storm, water), and
-  whether a god's **domain** should split the same way an element does.
-- **[OPEN]** Each node's **Signature** — the one card or feature it is named for. That is where the
-  axis gets earned, and it is the next thing to write.
-- **[OPEN]** Which specializations hang off which trunk node, and how deep each branch runs.
+- **[RULED 2026-12-13] The world's five elements**: Air, Water, Earth, Fire and Ether, as Firma
+  names them. The engine's old four folded in: **frost is Water's cold side and storm is Air's**,
+  and *Flesh of the Earth* is Earth's. An elementalist swears to one through **five minor nodes
+  after Elemental Magic** (*Sworn to Fire* and the rest), `exclusive: "element"`, which closes the
+  other four for good; the Sign nodes stay open to everyone, so Rain and Lightning still combine.
+  **What the element does: your Sphere ground carries its condition**, to a figure that enters it
+  or starts a turn in it, as *The Standing Flood*'s water makes you Wet. A Sworn node is a leaf,
+  and not a hollow one, because the title's own Signature reads it every cast.
+
+  | Element | Sworn node | Your Sphere ground makes a figure | Formulas of it |
+  |---|---|---|---|
+  | **Fire** | Sworn to Fire | **Burning 1** | Scorch, Smoke in the Lungs |
+  | **Water** | Sworn to Water | **Wet** | Rain, Steam Veil, Slippery, The Standing Flood, Frost |
+  | **Air** | Sworn to Air | **Stunned** | Lightning, Gust |
+  | **Earth** | Sworn to Earth | **Slowed** | Flesh of the Earth |
+  | **Ether** | Sworn to Ether | **Dazed** | none yet |
+
+  **And a god's domain does not split the same way**, ruled the same day: a god is already one
+  exclusive choice with its own Signature, Obedience and gift, and a sixth family would break the
+  rule that the list stays short.
+- **Answered by the build (2026-12-13):** each node's **Signature**. All 54 specialization titles
+  carry a Signature and a Tactic in the graph (`nodes.mjs`), and the validator holds every one of
+  them to it; only the four Way roots, which are doors and not specializations, have neither.
+- **Answered by the build (2026-12-13):** which specializations hang off which trunk node, and how
+  deep each branch runs. The graph *is* that answer, and [leveling.md](leveling.md) §7 measures it;
+  the sag that measurement still finds at levels 8 and 9 is a balance item, not a missing one.

@@ -341,7 +341,8 @@ export async function layStepGround(actor, step, { by = "", facing = "", at = ac
     effects: g.effects,
     damage: g.damage ?? null,
     once: g.once,
-    condition: g.onCancel ? "" : step?.condition ?? "",
+    /* A step's own condition, or the one its ground is made of (`elementStep`). */
+    condition: g.onCancel ? "" : step?.condition || g.condition || "",
     catches: g.catches ?? "",
     burst: g.burst ?? 0,
     /* A trap's `duration` is the clock on what it releases, not on the trap: the three rounds a

@@ -902,6 +902,24 @@ A push or pull moves a figure in a straight line. It spends none of the moved fi
 crosses difficult ground at full distance. A wall or another figure stops it at the last free
 square. Arrival reactions can still trigger. An exposed edge can lead to a [fall](#falls-and-exposure).
 
+### Riding
+
+A horse is a figure of its own, and it carries you. **Getting on or off is your Move half**, from a
+square beside it, and while you ride, your token sits on the horse's and goes where it goes. A
+**Move** you play from the saddle moves the horse its own Move, not the card's number. The horse
+never takes a turn and never attacks, and an enemy may strike at you or at it.
+
+| Horse | Size | Health | Armour | Move | Price |
+|---|---|---|---|---|---|
+| **Riding Horse** | 2 | 16 | 0 | 8 | 60 g |
+| **Warhorse** | 2 | 24 | 1 | 6 | 400 g |
+
+**You are thrown**, Prone in a square beside the horse, when the horse drops to 0 Health, when you
+are pushed or pulled, when you are made Prone, or when the horse is Stunned and you fail an
+**Agility 5** save (a Partial leaves you Off-Balance in the saddle). Without the **riding** training,
+your attacks from the saddle draw fate with disadvantage. The **Lance** only works from the saddle,
+and so does the Strike on the Knight's *The Lance*.
+
 **Example.** You start beside a guard with a shortbow in hand. Spend **Move 1** to step diagonally
 away into open ground. If the guard is now two squares away, you have left melee and can shoot
 without the adjacent-enemy penalty. A low crate between you can still give the guard cover.
@@ -1596,6 +1614,21 @@ once per patient per day; some magic says so.
 Body Taint enters the action deck. Mind Taint enters the skill deck. Drawing either deals
 1 Health damage bypassing armour, sends the card to its discard, and leaves you a card short.
 A cure or Cleansing can lift ordinary Taint. Bound Taint follows its source's removal rule.
+
+**Afflicted.** With 3 or more Taint across both decks you are Afflicted: max Health −3 until you
+are below 3 again. You also carry the look of whatever gave you most of it. None of these costs a
+number. They change who lets you in.
+
+| Affliction | Comes from | The tell | Standing |
+|---|---|---|---|
+| **The Wasting** | disease, poison brews and rot: the Poison school, The Purple, *The Rotted Edge* | grey skin and a cough that does not clear | an enclave that keeps a quarantine bars you at the gate, and a healer sees you first |
+| **The Grave Cold** | necromancy, and **Aecht** | cold to the touch, and your breath does not fog | animals will not let you near them, and **Aecht**'s priests call you kin |
+| **Dark-Eyed** | the Underworld: demonology, the **Queen of the Dark**, the **Troll King**, the mole men | your pupils stay wide and daylight hurts | what lives in the tunnels lets you pass, and a surface church watches you leave |
+| **Blood-Marked** | blood magic, **Parfebe** and the blood tax | a cut on you will not close cleanly | **Parfebe**'s faithful know you on sight, and so does anyone in Hyrlock who collects |
+| **Sooted** | **Baal Fagor** and the Soot Club | ash in your sweat, and a smell of hot slag | the Soot Club takes you for one of theirs, whether or not you are |
+| **Glamour-Struck** | goblin and elf glamour, The Yellow, the **Land Jelly** and the dream drugs | the edges of things shimmer, and you answer people who did not speak | an elf sees it at once, and a Dancer of the **Land Jelly** treats you as already halfway in |
+
+Taint from anything else is an affliction the GM names.
 
 ### 0 Health
 
@@ -2330,6 +2363,22 @@ Queen of the Dark**, **the Troll King**, **Baal Fagor**, **the Land Jelly**, **t
 Lady**, **the Soot Club** try to summon **Baal Fagor**, and **the Dancers** use drugs to speak with
 **the Land Jelly**.
 
+**What each of them will lend.** A spiritualist who casts *The Great Bargain* names one of the eight.
+That god lends its own strength for three rounds, and when the loan ends, whether on the clock or
+because the fight is over, it takes its price. A price that is a condition needs a fight to last
+through, so one owed after the fight is not taken; the rest always are.
+
+| God | Lends for three rounds | Takes when it leaves |
+|---|---|---|
+| **The Winter Lady** | ✦ Cast +3 | your voice: **Silenced** for 2 rounds |
+| **The Queen of the Dark** | Strike +3 | a little of the dark: **1 mind Taint** |
+| **The Troll King** | Strike +4 | flesh: **1 Wound** |
+| **Baal Fagor** | ✦ Cast +4 | his due: **1 body Taint** |
+| **The Land Jelly** | ✦ Cast +3 | your wits for a while: **Dazed** for 2 rounds |
+| **The Cat God** | Strike +3 | its own time: **Slowed** for 2 rounds |
+| **Fahlas** | ✦ Cast +3 | some of your life: **4 Health**, ignoring armour |
+| **Mother Longhand** | Strike +3 | her hands do not let go at once: **Grappled** for 1 round |
+
 ### Languages
 
 | | |
@@ -2618,7 +2667,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Blood Magicians** all have ancestry traceable to Hyrock. The art of turning your own or another's blood to power was invented there.
 
-**Elemental magicians** focus on the five elements: Air, Fire, Earth, Water and Ether.
+**Elemental magicians** focus on the five elements: Air, Fire, Earth, Water and Ether. An elementalist swears to one of them (*Sworn to Fire*, *Sworn to Water* and so on), and that closes the other four for good. Your Sphere ground is made of it: whoever enters it or starts a turn in it is Burning 1 (Fire), Wet (Water), Stunned (Air), Slowed (Earth) or Dazed (Ether).
 
 **Spiritualists** use spirits from the Fourth Side to give them power.
 
@@ -2669,7 +2718,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Damage that armour does not stop.** *Blood Price* is four points at three squares **ignoring armour**, which is the answer to the one problem every other caster has, and *Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It spends **your own Health**, the only resource in the game you cannot buy more of.
 
-**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In an area of 3 at range 3 · of your element. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
+**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In an area of 3 at range 3 · of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
 **Terrain, made on the spot.** *Wall of the Sphere* lays three squares of cover and difficult ground where there was none, and *The Sphere Holds* makes you the one caster whose own Blast spares them -- which, since 2026-11-27, is a real exemption from a real cost. It spends **reagents**, and the wall lasts one round.
 
@@ -3136,6 +3185,8 @@ what you will ever carry.
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
 | **Lockpicks** | belt | 0 | 25 | shadow +2 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
+| **Smith's Tools** | pack | 8 | 30 | might +2 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
+| **Jeweller's Loupe** | belt | 0 | 40 | wits +2 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
 | **Climbing Rope** | pack | 3 | 5 | might +2 (climbing) | Fifty feet of hemp. Nobody falls alone. |
 | **Healer's Kit** | pack | 2 | 20 | lore +2 (treating wounds; removes 1 Wound on a Normal 5) | Needle, gut, lint and spirit. |
 | **Repair Kit** | pack | 3 | 30 | lore +2 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
@@ -3294,7 +3345,7 @@ handles at the table.
 | **The Borrowed Body** | 3 | – | **Shape.** A spirit lends you its shape. Your deck, your Health and whatever is wrong with you come along, a body is what you fight with, not who you are. |
 | **The Bargain** | 3 | – | **(yourself).** A minor god acts once, and the GM decides how. A minor god acts, once, from wherever it is. The GM decides how, and that is not a hole in the spell, it is the spell. |
 | **The Gathered Pact** | 4 | – | Every god you are pacted with grants its written favour, this turn. Every pact at once, called in on the same turn. Each god does exactly what it promised and no more, which is why this is worth four slots and not five. |
-| **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** And the GM takes something afterwards. It does not come. It fills you, three rounds of a minor god's own power in your hands, and your Casts land like something much older than you. Then it leaves, and afterwards it takes something the GM chooses, which is the only honest way to price a favour that large. |
+| **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** The god you name lends its bonus, and takes its price when it leaves. It does not come. It fills you, three rounds of a minor god's own power in your hands. Name the god: each lends its own strength and takes its own price when it leaves, and the price is not negotiable. |
 
 ### Necromancy
 
@@ -3331,12 +3382,12 @@ handles at the table.
 | **Gust** | 1 | – | **Cast (no damage) (on contact, push 1) at range 3 (double the shove distance against Frozen targets).** On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage. |
 | **Scorch** | 1 | – | **Cast at range 4 → Burning 1 (1) (Agility save 5) (double the condition intensity against Burning targets).** Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning. |
 | **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (Might save 5) (Might save 7 against Burning targets).** One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary. |
-| **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (Agility save 5).** And Corrode 1: it eats the armour as well as the man. Acid, which is nobody's sphere. It eats the armour as well as the man, and the man notices second. |
+| **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (Agility save 5).** And Corrode 1: it eats the armour as well as the man. Acid, out of the earth. It eats the armour as well as the man, and the man notices second. |
 | **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it. |
 | **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (Lore save 7) (on a Partial, Off-Balance) (Lore save 9 against Wet targets) (against Wet targets, +2 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
-| **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
+| **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
 | **The Standing Flood** | 3 | – | **In an area of 3 at range 3 applies Wet (2).** Deep water: and its Move is halved. Deep water where there was a floor. Everything in it is Wet, which is the opening half this school is built to set up. |
-| **The Sphere Entire** | 4 | – | **In an area of 5 at range 3.** Of your element. Five squares of whichever sphere is yours, and standing in it costs you something every turn you stay. |
+| **The Sphere Entire** | 4 | – | **In an area of 5 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Five squares of whichever sphere is yours, and standing in it costs you something every turn you stay. |
 | **Unmake the Ground** | 5 | – | **(everyone on the field).** All fight. A line across the battlefield that is no longer there. For the rest of the fight, nobody crosses it, you included, which is the half of this that gets casters killed. |
 
 ### Poison

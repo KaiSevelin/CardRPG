@@ -23,6 +23,7 @@ import {
 import {
   resolveDue, clearDue, applyRage, imposeAuras, conditionSway
 } from "./resolve.mjs";
+import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
 import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
@@ -571,6 +572,7 @@ async function tickConditionsCreatedBy(combat, creator, endedRound) {
     if (!stored.length) continue;
 
     const kept = [];
+    const ended = [];
     let changed = false;
     for (const condition of stored) {
       const cfg = CARDRPG.conditions[condition.key] ?? {};
@@ -595,9 +597,12 @@ async function tickConditionsCreatedBy(combat, creator, endedRound) {
       const duration = condition.duration - 1;
       changed = true;
       if (duration > 0) kept.push({ ...condition, duration });
+      else if (condition.pact) ended.push(condition.pact);
     }
 
     if (changed) await victim.update({ "system.conditions": kept });
+    /* **A loan that ran out is paid for**, after the update so the price lands on what is left. */
+    for (const god of ended) await collectPact(victim, god);
   }
 }
 
@@ -769,9 +774,14 @@ export async function onCombatEnd(combat) {
     await runMoment(actor, "fightEnd");
 
     // Conditions with a duration don't survive the fight.
-    const lasting = (actor.system.toObject().conditions ?? [])
-      .filter(c => CARDRPG.conditions[c.key]?.noDuration);
+    const swept = actor.system.toObject().conditions ?? [];
+    const lasting = swept.filter(c => CARDRPG.conditions[c.key]?.noDuration);
     await actor.update({ "system.conditions": lasting });
+    /* **And a pact's loan ends with the fight**, so the god takes its price now.  [RULED
+     * 2026-12-13] */
+    for (const c of swept) if (c.pact && !lasting.includes(c)) {
+      await collectPact(actor, c.pact, { fightOver: true });
+    }
 
     /* Nor does anything booked for a turn that is never coming. A grove due in two turns when the
      * last enemy fell is not a grove the next fight owes anybody. */

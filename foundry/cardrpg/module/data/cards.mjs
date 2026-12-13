@@ -32,6 +32,9 @@ export function stepField() {
     param: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     noDamage: new fields.BooleanField({ initial: false }),
     damageFromConditions: new fields.BooleanField({ initial: false }),
+    /* **A pact: the caster names a minor god, whose terms replace the step's bonus.**
+     * [RULED 2026-12-13] See `MINOR_GODS`. */
+    pact: new fields.BooleanField({ required: false, initial: false }),
     range: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     area: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     /*
@@ -146,6 +149,12 @@ export function stepField() {
        * already was -- so the only card that moves is the one whose own text asked to.
        */
       once: new fields.BooleanField({ required: false, initial: true }),
+      /*
+       * **The ground is made of the caster's element.**  **[RULED 2026-12-13]** The element's
+       * condition rides the zone (`elementStep`, resolve.mjs); a caster with no element lays the
+       * ground and nothing more.
+       */
+      ofElement: new fields.BooleanField({ required: false, initial: false }),
 
       /*
        * **What the trap does to you if it CATCHES you.**  **[BUILT 2026-12-03]**
@@ -431,7 +440,9 @@ export function stepField() {
       bothHands: new fields.BooleanField({ initial: false }),
       /* **The off-hand Strike** (rules review B11): it needs a Light weapon, which `tag` says, and
        * it cannot be made at all while a Heavy weapon is in your hands, which this says. */
-      offHand: new fields.BooleanField({ initial: false })
+      offHand: new fields.BooleanField({ initial: false }),
+      /* **[RULED 2026-12-13] From the saddle**: the Knight's *The Lance* (mounts.mjs). */
+      mounted: new fields.BooleanField({ initial: false })
     }),
     // A situational secondary may require any one of these conditions on its target.
     requiresTarget: new fields.ArrayField(oneOf(CARDRPG.conditions)),
@@ -947,7 +958,13 @@ export class TaintCardData extends foundry.abstract.TypeDataModel {
        * only whatever the obligation names (core-rules 8, leveling 4). It still counts toward
        * Afflicted, so a school that buys power this way shows it on the third purchase.
        */
-      bound: new fields.BooleanField({ initial: false })
+      bound: new fields.BooleanField({ initial: false }),
+      /**
+       * Which affliction family dealt it (afflictions.mjs), stamped when the card is made because
+       * that is the one moment the school behind a spell is in hand. Blank is "nobody recognised
+       * it", and a card from before the stamp is read by its `source` instead.
+       */
+      affliction: new fields.StringField({ required: false, blank: true, initial: "" })
     };
   }
 

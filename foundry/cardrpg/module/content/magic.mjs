@@ -72,15 +72,43 @@ export const TRANSFORMATIONS = [
  * Haar who *has lived 400 years and become a minor god*, which makes him the one entry here that
  * a party might also meet as a ruler.
  */
+/*
+ * **Each god's pact: what it lends and what it takes.**  **[RULED 2026-12-13]**
+ *
+ * *The Great Bargain* names one of these, and the god lends its own bonus for the three rounds of
+ * Imbued; when the loan ends, the god takes its price and the engine collects it (`collectPact`,
+ * resolve.mjs). The two +4s pay with a card that stays in your deck; the +3s pay with a few bad
+ * rounds. Fahlas takes 4 Health rather than 5 because five at once is a Wound (core-rules 8), and
+ * a Wound is the Troll King's price, not his.
+ *
+ * `takes` is one of: `{ condition, duration }`, `{ taint: "body" | "mind" }`, `{ wound: true }`
+ * or `{ health }`, which is lost ignoring armour. `price` is the same thing in words.
+ */
 export const MINOR_GODS = [
-  { name: "The Winter Lady", note: "the Silent are her cult" },
-  { name: "Queen of the Dark", note: "" },
-  { name: "The Troll King", note: "essentially all trolls follow him" },
-  { name: "Baal Fagor", note: "the Soot Club try to summon him" },
-  { name: "The Land Jelly", note: "the Dancers use drugs to speak with it" },
-  { name: "The Cat God", note: "" },
-  { name: "Fahlas", note: "the necromancer king of Saag et Haar, 400 years old" },
-  { name: "Mother Longhand", note: "" }
+  { name: "The Winter Lady", note: "the Silent are her cult",
+    lends: { verb: "cast", value: 3 }, takes: { condition: "silenced", duration: 2 },
+    price: "your voice: Silenced for 2 rounds" },
+  { name: "Queen of the Dark", note: "",
+    lends: { verb: "strike", value: 3 }, takes: { taint: "mind" },
+    price: "a little of the dark: 1 mind Taint" },
+  { name: "The Troll King", note: "essentially all trolls follow him",
+    lends: { verb: "strike", value: 4 }, takes: { wound: true },
+    price: "flesh: 1 Wound" },
+  { name: "Baal Fagor", note: "the Soot Club try to summon him",
+    lends: { verb: "cast", value: 4 }, takes: { taint: "body" },
+    price: "his due: 1 body Taint" },
+  { name: "The Land Jelly", note: "the Dancers use drugs to speak with it",
+    lends: { verb: "cast", value: 3 }, takes: { condition: "dazed", duration: 2 },
+    price: "your wits for a while: Dazed for 2 rounds" },
+  { name: "The Cat God", note: "",
+    lends: { verb: "strike", value: 3 }, takes: { condition: "slowed", duration: 2 },
+    price: "its own time: Slowed for 2 rounds" },
+  { name: "Fahlas", note: "the necromancer king of Saag et Haar, 400 years old",
+    lends: { verb: "cast", value: 3 }, takes: { health: 4 },
+    price: "some of your life: 4 Health, ignoring armour" },
+  { name: "Mother Longhand", note: "",
+    lends: { verb: "strike", value: 3 }, takes: { condition: "grappled", duration: 1 },
+    price: "her hands do not let go at once: Grappled for 1 round" }
 ];
 
 /* -------------------------------------------- */
@@ -229,7 +257,7 @@ export const FORMULAS = [
     }
   },
   {
-    name: "Lightning", strength: 2, kind: "formula", source: "Elemental Magic", element: "storm",
+    name: "Lightning", strength: 2, kind: "formula", source: "Elemental Magic", element: "air",
     description: "<p>Reads a Wet target two ways at once: harder to shrug off, and it hurts more. "
       + "Against a dry one it is still a Cast that tries to stun, which is the point &mdash; the "
       + "opening sharpens the card, it does not switch it on.</p>",
@@ -244,7 +272,7 @@ export const FORMULAS = [
     }
   },
   {
-    name: "Frost", strength: 1, kind: "formula", source: "Elemental Magic", element: "frost",
+    name: "Frost", strength: 1, kind: "formula", source: "Elemental Magic", element: "water",
     description: "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is "
       + "already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
     effect: {
@@ -256,7 +284,7 @@ export const FORMULAS = [
     }
   },
   {
-    name: "Gust", strength: 1, kind: "formula", source: "Elemental Magic", element: "storm",
+    name: "Gust", strength: 1, kind: "formula", source: "Elemental Magic", element: "air",
     description: "<p>On a hit, push the target one square. A Frozen target slides two squares. "
       + "The cast deals no damage.</p>",
     effect: { verb: "cast", range: 3, noDamage: true, shove: 1, doubleWhen: "frozen" }

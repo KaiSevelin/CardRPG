@@ -559,6 +559,18 @@ function deepestTitled(owned) {
  * exactly the accumulation the rule exists to prevent -- and there is no un-granting a slate when a
  * deeper title arrives.
  */
+/**
+ * **The element this character is sworn to**, or "" -- the `creed` of the one `element` node they
+ * own.  **[RULED 2026-12-13]** Exclusive, so there is at most one.
+ */
+export function elementOf(owned) {
+  for (const id of owned ?? []) {
+    const node = GRAPH.get(id);
+    if (node?.exclusive === "element") return node.creed ?? "";
+  }
+  return "";
+}
+
 export function tacticOf(owned) {
   /* The same node `titleOf` picked, by the same tie-break: a title and its Tactic are one choice. */
   const best = deepestTitled(owned);

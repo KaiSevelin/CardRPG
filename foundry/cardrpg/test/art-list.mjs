@@ -428,6 +428,11 @@ const PROSE = {
     why: "The other half of a first session, and the half that was on no shelf at all until a "
       + "reader noticed ten blank rows in the handbook. Same brief as the Warrior's: ten cards, "
       + "and the pair of them is a playable game for two people." },
+  "cards/caster-starter": { title: "The starter caster's deck",
+    why: "The third half of a first session: a wand, a book and a word said under pressure. Same "
+      + "brief as the other two starters. Ten cards, and **much of the deck still plays when the "
+      + "caster is Silenced**, so many of these pictures are of the hands and feet rather than "
+      + "the mouth." },
   "cards/twist": { title: "The twist deck",
     why: "**The GM is somebody at the table**, and this is the deck they draw from more often "
       + "than any player draws from anything. One person seeing all thirty in a session is a "
@@ -513,6 +518,12 @@ const PROSE = {
     why: "The minor-node cards of a built Way." },
   "cards/strength": { title: "Way of Strength — pool",
     why: "The minor-node cards of a built Way." },
+  "cards/mind": { title: "Way of Mind — pool",
+    why: "The minor-node cards of a built Way, and every one is a formula being **said**: how "
+      + "far, how long, past what. Draw the saying and where it lands, never the caster's face." },
+  "cards/faith": { title: "Way of Faith — pool",
+    why: "The minor-node cards of a built Way: the office kept, the vow spoken, the arm put across "
+      + "a friend. The god is never in the frame, and the light comes from outside it." },
   "cards/way": { title: "Way cards",
     why: "Written for the reach weapons and shared between Ways." },
   "cards/skill": { title: "Skill cards",

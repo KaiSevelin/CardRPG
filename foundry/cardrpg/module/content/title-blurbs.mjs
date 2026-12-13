@@ -103,7 +103,10 @@ export const TITLE_BLURBS = [
       + "or another's blood to power was invented there." },
   { titles: ["Elemental Magic"],
     text: "**Elemental magicians** focus on the five elements: Air, Fire, Earth, Water and "
-      + "Ether." },
+      + "Ether. An elementalist swears to one of them (*Sworn to Fire*, *Sworn to Water* and so "
+      + "on), and that closes the other four for good. Your Sphere ground is made of "
+      + "it: whoever enters it or starts a turn in it is Burning 1 (Fire), Wet (Water), Stunned "
+      + "(Air), Slowed (Earth) or Dazed (Ether)." },
   { titles: ["Spiritualism"],
     text: "**Spiritualists** use spirits from the Fourth Side to give them power." },
   { titles: ["Necromancy"],

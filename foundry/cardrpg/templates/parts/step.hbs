@@ -44,6 +44,10 @@
       <input type="checkbox" name="{{path}}.damageFromConditions" {{#if step.damageFromConditions}}checked{{/if}}
              data-tooltip="Base damage equals the number of active conditions on a single target.">
     </label>
+    <label>Pact
+      <input type="checkbox" name="{{path}}.pact" {{#if step.pact}}checked{{/if}}
+             data-tooltip="The caster names a minor god, whose bonus replaces this step's and whose price is taken when the condition ends.">
+    </label>
     <label>Area kind
       <select name="{{path}}.areaKind">
         <option value="" {{#if (crEq step.areaKind "")}}selected{{/if}}>&mdash;</option>
@@ -144,6 +148,10 @@
     <label data-tooltip="Ticked: the square clears after the first figure sets it off. Unticked: it stays a trap.">
       <input type="checkbox" name="{{path}}.ground.once" {{#if step.ground.once}}checked{{/if}}>
       springs once
+    </label>
+    <label data-tooltip="The ground carries the caster's element's condition to whoever enters it or starts a turn in it.">
+      <input type="checkbox" name="{{path}}.ground.ofElement" {{#if step.ground.ofElement}}checked{{/if}}>
+      of your element
     </label>
   </div>
 

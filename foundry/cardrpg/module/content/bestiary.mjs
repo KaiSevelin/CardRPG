@@ -97,6 +97,34 @@ export const MONSTERS = [
     equipped: ["Tail Club"],
     note: "it is here for the wall, and you are in the way of the wall"
   },
+  /*
+   * **The two horses.**  **[RULED 2026-12-13]** Mounts, not fighters: they carry a rider on the
+   * rider's turn, never take one of their own and never attack (mounts.mjs). Bought, not met --
+   * equipment.md prices them -- but they live here because a horse can be hurt and killed, and
+   * that makes it a creature (conditions.md 4.2).
+   */
+  {
+    name: "Riding Horse", type: "npc", size: 2,
+    system: {
+      health: { value: 16, base: 16 }, kind: "riding-horse", armorBase: 0, speed: 8,
+      capabilities: ["legs", "fast", "mount", "feral"],
+      tactics: [], targetPriority: "nearest"
+    },
+    equipped: [],
+    note: "a mount: it carries its rider on the rider's turn and never takes one of its own",
+    look: "a lean bay saddle horse, travel-dusty, reins hanging, one ear turned back"
+  },
+  {
+    name: "Warhorse", type: "npc", size: 2,
+    system: {
+      health: { value: 24, base: 24 }, kind: "warhorse", armorBase: 1, speed: 6,
+      capabilities: ["legs", "mount", "feral"],
+      tactics: [], targetPriority: "nearest"
+    },
+    equipped: [],
+    note: "a mount trained not to bolt: heavier, slower and a great deal harder to bring down",
+    look: "a heavy grey destrier in a quilted caparison, feathered hooves planted, head high"
+  },
   {
     name: "Rush Spider", type: "npc",
     system: {

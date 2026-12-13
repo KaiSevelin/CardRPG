@@ -1373,9 +1373,8 @@ Character repair can then resume recorded rewards.
   birthplace, your trade, your god, your order and your element are each one thing for good. A
   sixth family needs choices that are **mutually exclusive in the fiction**, the test
   [specializations.md](specializations.md) already applies, and not merely choices that would be
-  strong together. Four are in the graph today; **element** is ruled and has no node handing one
-  over yet, which is content rather than a rule (*Wall of the Sphere* reads "your element" and
-  nothing yet gives you one). The validator pins the four, so the fifth is added on purpose.
+  strong together. **All five are in the graph** since 2026-12-13, when element got its nodes:
+  five *Sworn to* nodes after Elemental Magic ([specializations.md](specializations.md), Open).
 - **[RULED 2026-12-12]** A one-off exclusion — *this* node closes *that* one, with no group — is
   **not** a thing the graph has. The group covers the known cases and extends cleanly; a one-off
   does not, and two nodes that should close each other are a family of two.
