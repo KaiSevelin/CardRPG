@@ -648,7 +648,8 @@
         {{/if}}
         <button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
                 data-tooltip="Draw up to your skill hand size. A new scene: a new location, a new conversation, or time passing.">New scene</button>
-        <span class="cr-note">Skill deck {{scene.deck}} &middot; discard {{scene.discard}} &mdash;
+        <span class="cr-note">Skill deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}
+          &middot; <span data-tooltip="Secrets to play: Modifiers on a check against the one it is about, for advantage.">secrets {{scene.secrets}}</span>{{/if}} &mdash;
           the discard comes back on a rest, never on a shuffle.</span>
       </div>
     </section>

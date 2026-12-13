@@ -1531,9 +1531,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * otherwise be drawn twice in a two-half turn and counted twice in `collectBonuses`.
      */
     const lead = this.#leadHalf() === half;
-    const boosts = lead ? this.#boosts(half, verbs) : [];
+    /*
+     * **[RULED 2026-12-13] Listed, in a fixed order; never ranked.** Every offer shows and every
+     * one can be waved away: what each adds to the number first, the biggest at the top, then by
+     * name. Ranking -- the best few shown and the rest folded -- would be the tray deciding which
+     * of your features count, which is the one thing the assist was built not to do (hud-spec
+     * 3.5). Before this the order was whatever order the features were added to the character.
+     */
+    const byWorth = (a, b) => (b.system.bonus?.value ?? 0) - (a.system.bonus?.value ?? 0)
+      || a.name.localeCompare(b.name);
+    const boosts = lead ? this.#boosts(half, verbs).sort(byWorth) : [];
     const offered = lead
-      ? this.#featuresFor(verbs).filter(f => !spent.includes(f) && !boosts.includes(f))
+      ? this.#featuresFor(verbs).filter(f => !spent.includes(f) && !boosts.includes(f)).sort(byWorth)
       : [];
 
     return [
@@ -2227,6 +2236,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       twists: game.user.isGM ? twistCounts() : null,
       deck: available(deck).length,
       discard: discard?.cards?.size ?? 0,
+      /* The secrets still to play, which the sketch has always put on this line (hud-spec 5). */
+      secrets: actor.items.filter(i => i.type === "secret" && !i.system.spent).length,
       full: cards.length >= CARDRPG.defaults.skillHandSize,
       /* Deck and hand both empty is the improvising case, and it is worth saying out loud. */
       improvising: !!deck && !!hand && !cards.length && !available(deck).length,
@@ -3581,6 +3592,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     const trainings = modifiers ? (this.actor.system.learned?.trainings ?? []) : [];
     const edge = modifiers ? (card?.system.edge ?? "") : "";
+    /*
+     * **A secret, played on the one it is about.**  **[RULED 2026-12-13]** Offered and not
+     * checked, like a training: the engine knows who a secret names and cannot know whether the
+     * obstacle is that person, so the GM rules on it out loud. Not on an improvised check, which
+     * draws with disadvantage whatever is played on it and would spend the secret on nothing.
+     */
+    const secrets = modifiers && !improvise
+      ? this.actor.items.filter(i => i.type === "secret" && !i.system.spent) : [];
 
     /* What is still a decision. An empty list means the click was the whole check. */
     const asks = [
@@ -3591,12 +3610,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       /* A floor can only lift a 1, so a 2 or a 3 is not asked a question with one answer. */
       trainings.length && card && card.system.value < SKILL_FLOOR ? "training" : null,
       edge ? "edge" : null,
+      secrets.length ? "secret" : null,
       !call ? "dc" : null
     ].filter(Boolean);
 
     let answer = {
       approach, dc: call?.dc ?? CARDRPG.difficulties.normal, mode: call?.mode ?? 0,
-      tool: "", push: "", help: "", training: "", useEdge: false
+      tool: "", push: "", help: "", training: "", useEdge: false, secret: ""
     };
 
     if (modifiers && !asks.length) {
@@ -3646,7 +3666,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * behind a label would be asking the player to remember what they are asking for. */
         asks.includes("edge") ? row(game.i18n.localize("CARDRPG.Check.CardEdge"),
           `<input type="checkbox" name="useEdge"> `
-          + `<span class="cr-note">${foundry.utils.escapeHTML(edge)}</span>`) : ""
+          + `<span class="cr-note">${foundry.utils.escapeHTML(edge)}</span>`) : "",
+        asks.includes("secret") ? row(game.i18n.localize("CARDRPG.Check.Secret"),
+          `<select name="secret"><option value="">`
+          + `${game.i18n.localize("CARDRPG.Check.NoSecret")}</option>`
+          + secrets.map(s => `<option value="${s.id}">${foundry.utils.escapeHTML(s.system.about)}`
+            + ` &mdash; ${foundry.utils.escapeHTML(s.system.text)}</option>`).join("")
+          + `</select> <span class="cr-note">`
+          + `${game.i18n.localize("CARDRPG.Check.SecretHint")}</span>`) : ""
       ].filter(Boolean).join("");
 
       const got = await foundry.applications.api.DialogV2.prompt({
@@ -3666,7 +3693,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
               push: f.push ? f.push.value : "",
               help: f.help ? String(f.help.value) : "",
               training: f.training ? f.training.value : "",
-              useEdge: f.useEdge ? f.useEdge.checked : false
+              useEdge: f.useEdge ? f.useEdge.checked : false,
+              secret: f.secret ? f.secret.value : ""
             };
           }
         },
@@ -3691,7 +3719,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       improvise,
       item: answer.tool ? this.actor.items.get(answer.tool) : null,
       training: answer.training,
-      useEdge: answer.useEdge
+      useEdge: answer.useEdge,
+      secret: answer.secret ? this.actor.items.get(answer.secret) : null
     });
 
     /* Played cards go to the skill discard, and the push went with them. */

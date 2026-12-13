@@ -16214,7 +16214,8 @@ const modelsIn = which => {
 const models = { Actor: modelsIn("Actor"), Item: modelsIn("Item"), Card: modelsIn("Card") };
 check("document types with a model of their own",
   Object.entries(models).map(([k, m]) => `${k}:${Object.keys(m).length}`).join(" "),
-  "Actor:2 Item:4 Card:15");
+  /* 2026-12-13: Item:5, the secret slate (skill-rules 5). */
+  "Actor:2 Item:5 Card:15");
 
 /*
  * A model's own fields.
@@ -16338,7 +16339,8 @@ check("models the field sweep could not find at all",
 check("types that keep a printed rule",
   Object.entries(models).flatMap(([kind, m]) => Object.entries(m)
     .filter(([, model]) => declaresText(model)).map(([t]) => `${kind}/${t}`)).sort().join(" "),
-  "Card/action Card/crit Card/npc Card/trap Card/wild Item/feature Item/injury Item/item");
+  /* 2026-12-13: and a secret, whose line is the thing it says about somebody. */
+  "Card/action Card/crit Card/npc Card/trap Card/wild Item/feature Item/injury Item/item Item/secret");
 
 const storedDocs = [];
 for (const p of planned) {
@@ -17416,7 +17418,7 @@ for (const [doc, types] of Object.entries(manifest.documentTypes)) {
 }
 check("document subtypes with no sheet", uncovered.length ? uncovered.join(", ") : "none", "none");
 check("subtypes checked", Object.values(manifest.documentTypes)
-  .reduce((n, types) => n + Object.keys(types).length, 0), 21);
+  .reduce((n, types) => n + Object.keys(types).length, 0), 22); // 2026-12-13: + Item.secret
 
 /* -------------------------------------------- */
 
@@ -18684,7 +18686,7 @@ check("and by one elected client rather than every GM",
 /* And the sheet that edits one is registered for the type, which is the half that was never
  * broken -- pinned so a change to the list cannot quietly unreach them again. */
 check("and the slate sheet is registered for spells",
-  /types: \["item", "feature", "injury", "spell"\]/.test(sheetSource) ? "yes" : "no", "yes");
+  /types: \["item", "feature", "injury", "spell", "secret"\]/.test(sheetSource) ? "yes" : "no", "yes");
 check("and hud-spec says the sheet is where they live",
   /\*\*And the spells\.\*\*/.test(hudSpec) ? "yes" : "no", "yes");
 
@@ -20941,8 +20943,10 @@ check("an empty deck can still improvise",
  * Heckle -- and *does not stack* has to mean two of a thing cannot outweigh one of the other, or
  * it only means it while nobody is counting. Both halves of the game now cancel the same way.
  */
+/* 2026-12-13: and a fourth, a secret played on the one it is about (skill-rules 5), which joins
+ * the advantage side and cancels the same way. */
 check("a call, a claim and a condition do not stack",
-  /const up = Math\.sign\(mode\) > 0 \|\| claimed\?\.mode > 0 \|\| carried\.advantage;/
+  /const up = Math\.sign\(mode\) > 0 \|\| claimed\?\.mode > 0 \|\| carried\.advantage \|\| !!leaned;/
     .test(resolveSource)
   && /const down = Math\.sign\(mode\) < 0 \|\| claimed\?\.mode < 0 \|\| carried\.disadvantage;/
     .test(resolveSource) ? "yes" : "no", "yes");
@@ -27906,6 +27910,18 @@ check("a shove throws a rider first",
 check("a horse at 0, a Prone rider and a Stunned horse each throw",
   [/health\?\.value \?\? 0\) <= 0\) \{\s*await throwRider/, /c\.key === "prone"\)\) \{\s*await dismount/,
     /resist: "agility", dc: 5/].every(re => re.test(mountsSource)), true);
+/* 2026-12-13: secret slates (skill-rules 5). The tray offers the unspent ones on a check that is
+ * not improvised, and the check spends the one it was played on. The live probe *a secret buys
+ * advantage once* plays one. */
+check("a check offers the unspent secrets, never on an improvised one",
+  /const secrets = modifiers && !improvise\s*\? this\.actor\.items\.filter\(i => i\.type === "secret" && !i\.system\.spent\)/
+    .test(fs.readFileSync(path.join(root, "module/tray.mjs"), "utf8")), true);
+check("and the check spends it",
+  /if \(leaned\) await leaned\.update\(\{ "system\.spent": true \}\);/.test(resolveSource), true);
+/* 2026-12-13: hud-spec 3.5 ruled that offers are listed in a fixed order and never ranked. */
+check("a stack's offers are listed by worth, then name, and none folded",
+  /const byWorth = \(a, b\) => \(b\.system\.bonus\?\.value \?\? 0\) - \(a\.system\.bonus\?\.value \?\? 0\)\s*\|\| a\.name\.localeCompare\(b\.name\);[\s\S]{0,200}#boosts\(half, verbs\)\.sort\(byWorth\)[\s\S]{0,200}\.sort\(byWorth\)/
+    .test(fs.readFileSync(path.join(root, "module/tray.mjs"), "utf8")), true);
 check("the Lance is from the saddle or not at all",
   content.ITEMS.find(i => i.name === "Lance")?.tags?.includes("mounted"), true);
 check("and the tray will not offer it on foot",

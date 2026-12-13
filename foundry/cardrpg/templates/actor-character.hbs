@@ -635,6 +635,36 @@
 
     {{#if onNotes}}
 
+      {{!-- The fifth slate (skill-rules 5, ruled 2026-12-13): what the party has on people. --}}
+      <section class="cr-block cr-secrets">
+        <h3>Secrets {{#if secretsLeft}}<span class="cr-note">{{secretsLeft}} to play</span>{{/if}}</h3>
+        <p class="cr-note">Play one on a check against the one it is about, for advantage; then it is
+          spent, and they remember.</p>
+        <ul class="cr-slates">
+          {{#each secrets as |doc|}}
+            <li class="cr-slate-row{{#if doc.system.spent}} cr-slate-row--drained{{/if}}">
+              <span class="cr-slate-row__name">{{doc.system.about}}</span>
+              <span class="cr-note">{{doc.system.text}}{{#if doc.system.spent}} &mdash; spent{{/if}}</span>
+              <span class="cr-menu">
+                <button type="button" class="cr-menu__dots" data-action="rowMenu"
+                        data-tooltip="More" aria-label="More">&#8943;</button>
+                <span class="cr-menu__items">
+                  <button type="button" data-action="editSlate" data-slate-id="{{doc.id}}">Edit</button>
+                  <button type="button" class="cr-menu__danger" data-action="deleteSlate" data-slate-id="{{doc.id}}">Delete</button>
+                </span>
+              </span>
+            </li>
+          {{else}}
+            <li class="cr-note">No secrets.</li>
+          {{/each}}
+        </ul>
+        <div class="cr-secrets__add">
+          <input type="text" name="secretAbout" placeholder="About whom">
+          <input type="text" name="secretText" placeholder="What it is">
+          <button type="button" data-action="addSecret">Add</button>
+        </div>
+      </section>
+
       <section class="cr-block">
         <h3>Biography</h3>
         <textarea name="system.biography" rows="5">{{system.biography}}</textarea>

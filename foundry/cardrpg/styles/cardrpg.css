@@ -1445,6 +1445,14 @@
 .cardrpg .cr-entries__add input { flex: 1 1 auto; min-width: 0; }
 .cardrpg .cr-entries__add button { flex: 0 0 auto; width: auto; padding: 0 0.6em; }
 
+/* The secrets the party holds (skill-rules 5, ruled 2026-12-13): the entries row, with two boxes.
+ * Who it is about is short and what it is is a sentence, so the second box takes the room. */
+.cardrpg .cr-secrets .cr-slate-row__name { font-weight: 600; }
+.cardrpg .cr-secrets__add { display: flex; gap: 0.3em; margin: 0.2em 0 0.4em; }
+.cardrpg .cr-secrets__add input { flex: 1 1 auto; min-width: 0; }
+.cardrpg .cr-secrets__add input[name="secretText"] { flex-grow: 3; }
+.cardrpg .cr-secrets__add button { flex: 0 0 auto; width: auto; padding: 0 0.6em; }
+
 /*
  * --- the row's own menu ---  [BUILT 2026-11-13]
  *

@@ -452,6 +452,23 @@
     </section>
   {{/if}}
 
+  {{#if isSecret}}
+    {{!-- skill-rules 5: who it is about, what it is, and whether it has been played. --}}
+    <section class="cr-block">
+      <h3>Secret</h3>
+      <label>About whom
+        <input type="text" name="system.about" value="{{system.about}}" placeholder="Baron Aldric">
+      </label>
+      <label>What it is
+        <input type="text" name="system.text" value="{{system.text}}"
+               placeholder="Owes 400 gold to the Night Market.">
+      </label>
+      <label class="cr-stat cr-stat--check">
+        <input type="checkbox" name="system.spent" {{#if system.spent}}checked{{/if}}> Spent
+      </label>
+    </section>
+  {{else}}
+
   {{!-- A bonus group caps stacking; a recharge caps frequency. Different dials, both optional. --}}
   <section class="cr-block">
     <h3>Bonus group</h3>
@@ -498,6 +515,7 @@
     <p class="cr-note">Leave this empty for a passive slate. Passive effects stay small; anything
       that would swing a fight on its own needs a recharge. Turns pace a fight, rests budget a day.</p>
   </section>
+  {{/if}}
 
   <section class="cr-block">
     <h3>Description</h3>

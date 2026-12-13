@@ -351,9 +351,13 @@ half's icons (Grappled on a Move, Silenced on a Cast), carries a bonus for one o
 changes a Move the half makes, takes the turn or the secondary, or changes the fate draw at all —
 which is how Blessed and Cursed turn up, being the easiest things on a sheet to forget.
 
-**[OPEN]** Whether the offers should be ranked rather than listed. Four ready features on one
-Strike is four cards in a stack, and at some point a list stops being an assist. Waiting for a
-character with four.
+**[RULED 2026-12-13] Listed, in a fixed order; never ranked.** Four ready features on one Strike
+is four cards in a stack, and every one of them still shows and can be waved away. The order is
+fixed so a player learns where to look: the free boosts, then the offers, each by what it adds to
+the number, the biggest first, then by name. Ranking them -- the best few shown and the rest folded
+under *+N more* -- would be the tray deciding which of your features count, which is the one thing
+an assist must not do. It was an open question waiting for a character with four; the answer did
+not depend on the count.
 
 ### 3.5.1 Disabled for a while
 
@@ -927,8 +931,12 @@ action one. Two hands on the screen is two hands to read, and only one of them c
 > starts*, so dealing the skill hand is a GM action and not a hook — the same shape as granting a
 > level, and for the same reason: nothing in the software could raise it.
 >
-> **[OPEN]** Challenge tracks and secret slates, which are the remaining two rows of the sketch
-> above. Both need content that does not exist yet (§3 challenges, §5.3 secrets).
+> **[CLOSED 2026-12-13] Challenge tracks and secret slates**, the remaining two rows of the sketch
+> above. The challenge tracks were built on 2026-11-02 (§5.2) and this note was not told. **Secrets
+> were ruled 2026-12-13**: the players' kind is a slate (`secret`) listed on the sheet's Notes tab,
+> counted on the skill deck's line (*secrets 2*), and played from a check's **Modifiers** for
+> advantage, after which it is spent (skill-rules §5). The kind an NPC holds against a player stays
+> in the GM's notes.
 
 
 Shown whenever no Combat is active.

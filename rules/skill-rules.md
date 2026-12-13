@@ -917,6 +917,7 @@ A **secret** is something the NPC doesn't want known. Secrets are **slates** the
 - **Playing a secret:** play it during a check against that NPC to gain **advantage**. Then the secret slate is **spent**. Once revealed, it no longer works as leverage.
 - **Stacking:** a secret and a motivation don't stack, since advantage never stacks. A secret can still **cancel** a disadvantage from a social tactic or from acting against a motivation.
 - **Consequences:** using a secret makes the NPC remember. They may become an enemy, seek revenge, or start digging up secrets about **you**.
+- **[BUILT 2026-12-13] In the engine** a secret the players hold is a slate of its own (`secret`: who it is about, what it is, spent or not), listed on the sheet's Notes tab and offered under *Modifiers* on a check. Played, it is one more source of advantage (so it cancels a disadvantage and never stacks), the chat names it, and the check marks it spent. Spent is kept rather than deleted, because the NPC remembers. Secrets **against** the players stay the GM's, in the sheet's GM notes: a slate the player could not read has no home on the player's sheet.
 
 ### Secrets against the players
 

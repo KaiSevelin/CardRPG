@@ -5577,7 +5577,8 @@ export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" })
  */
 export async function resolveCheck(actor, {
   approach, dc = CARDRPG.difficulties.normal, card = null, push = null, help = null,
-  item = null, mode = 0, improvise = false, training = "", useEdge = false, scope = checkScope()
+  item = null, mode = 0, improvise = false, training = "", useEdge = false, scope = checkScope(),
+  secret = null
 } = {}) {
   if (!actor || !approach) return null;
   /* A check is an action of the turn like any other. An ANSWER to somebody else's check is not,
@@ -5689,7 +5690,14 @@ export async function resolveCheck(actor, {
    * a condition -- and *advantage does not stack* is the rule, so two of a thing cannot outweigh
    * one of the other. Any advantage and any disadvantage cancel, however many of each there are.
    */
-  const up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage;
+  /*
+   * **And a secret, played on the one it is about.**  **[RULED 2026-12-13]** One more source of
+   * advantage, so it cancels a disadvantage and never stacks (skill-rules 5), and it is spent by
+   * the check it was played on whatever the check does.
+   */
+  const leaned = secret?.type === "secret" && !secret.system.spent && !improvise ? secret : null;
+  if (leaned) reasons.push(`played a secret about ${leaned.system.about}`);
+  const up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage || !!leaned;
   const down = Math.sign(mode) < 0 || claimed?.mode < 0 || carried.disadvantage;
   if (up && down) reasons.push("advantage and disadvantage cancel");
   const draw = improvise ? -1 : checkDrawMode(up, down);
@@ -5701,6 +5709,7 @@ export async function resolveCheck(actor, {
     });
   /* Spent by the check it was claimed for, the same way an attack spends it. */
   await clearEdge(actor);
+  if (leaned) await leaned.update({ "system.spent": true });
 
   await runMoment(actor, "check", { targets: [actor] });
   let bargain = null;

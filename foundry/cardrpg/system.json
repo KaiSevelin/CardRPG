@@ -53,6 +53,11 @@
         "htmlFields": [
           "description"
         ]
+      },
+      "secret": {
+        "htmlFields": [
+          "description"
+        ]
       }
     },
     "Card": {

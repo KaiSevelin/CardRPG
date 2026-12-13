@@ -7,9 +7,10 @@
  *
  * **This paragraph named four kinds and the file held three**, for as long as it has existed, and
  * core-rules 1's own slate table names the same four -- *"item slates, feature slates, secret
- * slates, permanent injuries"*. An injury is now the fourth. Secrets are still prose, and they are
- * prose for a reason the injury did not have: a secret is a slate the GM keeps and the player
- * cannot read, so nothing on the character sheet is its home.
+ * slates, permanent injuries"*. An injury is now the fourth, and **a secret the fifth**
+ * (`SecretSlateData`, ruled 2026-12-13): the kind the players collect. The kind an NPC holds against
+ * a player stays the GM's, in prose, because a slate the player cannot read has no home on the
+ * player's sheet.
  */
 
 import { CARDRPG } from "../config.mjs";
@@ -1417,6 +1418,45 @@ export class FeatureSlateData extends SlateData {
  * Shake Off that has to be special-cased. Nothing here needs special-casing: a slate is simply
  * true, which is what permanent means in the vocabulary this game already has.
  */
+/* -------------------------------------------- */
+/*  Secret slate                                */
+/* -------------------------------------------- */
+
+/**
+ * **A secret the party holds about somebody.**  **[RULED 2026-12-13]**
+ *
+ * skill-rules 5: a secret is a slate the players collect, played during a check against the person
+ * it is about for **advantage**, and then **spent** -- once revealed it is no longer leverage. So it
+ * has three things to say and no more: who it is about, what it is, and whether it has been used.
+ *
+ * Only the players' kind is a slate. A secret an NPC holds against a player is the GM's (skill-rules
+ * 5, *Secrets against the players*) and the player must not read it, which is the one thing a slate
+ * on their own sheet cannot promise; it stays in the GM's notes, where the sheet's Notes tab has
+ * kept *what NPCs know* since it was written.
+ *
+ * **Spent, not deleted.** The rule says the NPC remembers, and a spent slate is the record of who
+ * was leaned on and with what. The player can still delete it.
+ */
+export class SecretSlateData extends SlateData {
+  static defineSchema() {
+    return {
+      /* Who it is about: the person a check must be against for it to be played. A name and not
+       * an actor link, because most of the people worth knowing something about are never on a
+       * scene. */
+      about: new fields.StringField({ required: true, blank: true, initial: "" }),
+      /* What it is, in one line: the thing the sheet and the check both show. */
+      text: new fields.StringField({ required: false, blank: true, initial: "" }),
+      spent: new fields.BooleanField({ initial: false }),
+      description: new fields.HTMLField()
+    };
+  }
+
+  /** A secret has no ability to drain; spent is the only way it is used up. */
+  get allSpent() {
+    return !!this.spent;
+  }
+}
+
 export class InjurySlateData extends FeatureSlateData {
   static defineSchema() {
     return {

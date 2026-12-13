@@ -1527,6 +1527,12 @@ advantage cancels disadvantage as usual. The person may remember how you got the
 If an NPC uses a secret about you in a social Challenge, the GM can give you disadvantage on the
 check or add **1 Pressure**. You can try to buy back the secret, recover it, or discredit its source.
 
+In Foundry, the secrets you hold are listed on the **Notes** tab of your sheet: who each one is about
+and what it is, with a box to write a new one. To play one, choose **Modifiers** on a check and pick
+it under *Play a secret*; the check gets advantage, the chat says whose secret it was, and the secret
+is marked spent. The GM rules on whether the check is really against that person. Secrets held
+against you stay in the GM's notes.
+
 ### Two players investigate a tunnel
 
 Mira and Osric are hired to chart a new passage off an underground road. They can see fresh scrape

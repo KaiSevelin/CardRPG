@@ -7640,6 +7640,53 @@ async function probes(page) {
   });
 
   /*
+   * **[RULED 2026-12-13] A secret, played on a check.** skill-rules 5: advantage on a check against
+   * the one it is about, which cancels a disadvantage and does not stack, and then it is spent. The
+   * chat line is what the GM rules on, so the probe reads it.
+   */
+  await probe("a secret buys advantage once", async () => {
+    return page.evaluate(async () => {
+      const { hero, resolveCheck } = LIVE;
+      const all = Object.values(hero.system.decks ?? {}).map(id => game.cards.get(id))
+        .filter(Boolean).flatMap(stack => stack.cards.contents).filter(c => c.type === "skill");
+      const card = all.find(c => !c.system.wild);
+      const [secret] = await hero.createEmbeddedDocuments("Item", [{
+        name: "Baron Aldric", type: "secret",
+        system: { about: "Baron Aldric", text: "Owes 400 gold to the Night Market." }
+      }]);
+      const said = () => game.messages.contents.at(-1)?.content ?? "";
+      try {
+        /* Both surfaces drawn, because a template that fails to compile fails only when drawn. */
+        const slateSheet = await secret.sheet.render(true);
+        const edits = !!slateSheet.element?.querySelector("input[name='system.about']")
+          && !slateSheet.element?.querySelector("[name='system.active.text']");
+        await slateSheet.close();
+        const sheet = hero.sheet;
+        sheet.tab = "notes";
+        await sheet.render(true);
+        const listed = [...(sheet.element?.querySelectorAll(".cr-secrets .cr-slate-row") ?? [])]
+          .some(row => row.textContent.includes("Owes 400 gold"));
+        await sheet.close();
+        await resolveCheck(hero, { approach: card.system.approach, dc: 5, card, mode: -1, secret });
+        const first = said();
+        const spent = hero.items.get(secret.id)?.system.spent;
+        await resolveCheck(hero, { approach: card.system.approach, dc: 5, card, secret: hero.items.get(secret.id) });
+        const again = said();
+        return [
+          ["a secret's sheet edits who, what and spent, and nothing else", edits, true],
+          ["and the Notes tab lists it", listed, true],
+          ["the secret is named where the GM can see it", first.includes("played a secret about Baron Aldric"), true],
+          ["and it cancels a called disadvantage", first.includes("advantage and disadvantage cancel"), true],
+          ["and the check spends it", spent, true],
+          ["a spent secret buys nothing", again.includes("played a secret"), false]
+        ];
+      } finally {
+        await hero.items.get(secret.id)?.delete();
+      }
+    });
+  });
+
+  /*
    * **A dimmed card says why it is dimmed.**  [BUILT 2026-11-15]
    *
    * The rule is to dim rather than hide, *because hiding it would hide why it cannot be played* --

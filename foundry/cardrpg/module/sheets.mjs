@@ -127,6 +127,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       removeCondition: CharacterSheet.#onRemoveCondition,
       editSlate: CharacterSheet.#onEditSlate,
       deleteSlate: CharacterSheet.#onDeleteSlate,
+      addSecret: CharacterSheet.#onAddSecret,
       addEntry: CharacterSheet.#onAddEntry,
       removeEntry: CharacterSheet.#onRemoveEntry,
       rowMenu: CharacterSheet.#onRowMenu,
@@ -170,6 +171,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
      * read together or not at all.
      */
     const injuries = slates.filter(i => i.type === "injury");
+    /* **What the party has on people** (skill-rules 5, ruled 2026-12-13): unspent first. */
+    const secrets = slates.filter(i => i.type === "secret")
+      .sort((a, b) => (a.system.spent ? 1 : 0) - (b.system.spent ? 1 : 0) || a.name.localeCompare(b.name));
     /*
      * **The spells, which this sheet had never shown.**  **[FIXED 2026-11-24]**
      *
@@ -345,6 +349,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         max: system.spellSlots?.max ?? 0
       },
       features: features.map(f => ({ doc: f, drain: describeDrain(f) })),
+      secrets,
+      secretsLeft: secrets.filter(s => !s.system.spent).length,
       injuries: injuries.map(i => {
         const cat = CARDRPG.injuryCategories[i.system.category] ?? {};
         return {
@@ -509,6 +515,23 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * holds both is a list nobody can count. The field is named by the button rather than looked up
    * from the markup around it, so the partial works wherever it is dropped.
    */
+  /**
+   * **Write down a secret the party has learned.**  **[RULED 2026-12-13]**
+   *
+   * Who it is about and what it is, from the two boxes beside the button; either the player or
+   * the GM writes it, because skill-rules 5 has it come from a check, a twist, a contact or a
+   * reward, and only some of those are the GM's to hand over.
+   */
+  static async #onAddSecret(event, target) {
+    const row = target.closest(".cr-secrets__add");
+    const about = (row?.querySelector("[name='secretAbout']")?.value ?? "").trim();
+    const text = (row?.querySelector("[name='secretText']")?.value ?? "").trim();
+    if (!about || !text) return ui.notifications.info("A secret needs who it is about and what it is.");
+    await this.actor.createEmbeddedDocuments("Item", [{
+      name: about, type: "secret", system: { about, text }
+    }]);
+  }
+
   static async #onAddEntry(event, target) {
     const field = target.dataset.field;
     const input = target.closest(".cr-entries__add")?.querySelector(".cr-entry__new");
@@ -1008,6 +1031,8 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isFeature: slate.type === "feature" || slate.type === "injury",
       isInjury: slate.type === "injury",
       isSpell: slate.type === "spell",
+      /* A secret has three things to say, so its sheet says three things (ruled 2026-12-13). */
+      isSecret: slate.type === "secret",
       /*
        * **A recipe, and the challenge it runs.**  **[WIRED 2026-11-27]**
        *
@@ -1451,7 +1476,7 @@ export function registerSheets() {
    * sheet is content nobody can read, let alone correct, so the validator now counts them.
    */
   DocumentSheetConfig.registerSheet(Item, "cardrpg", SlateSheet, {
-    types: ["item", "feature", "injury", "spell"], makeDefault: true, label: "CARDRPG.Sheet.Slate"
+    types: ["item", "feature", "injury", "spell", "secret"], makeDefault: true, label: "CARDRPG.Sheet.Slate"
   });
   DocumentSheetConfig.registerSheet(Card, "cardrpg", CardConfigSheet, {
     types: ["action", "fate", "npc", "crit", "trap", "wound", "taint", "fear", "doubt", "rage",

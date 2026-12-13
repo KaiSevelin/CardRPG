@@ -52,7 +52,7 @@ import {
 } from "./module/graph.mjs";
 import { clearAdvancementLock, registerAdvancementLockHooks } from "./module/advancement-lock.mjs";
 import { CharacterData, NpcData } from "./module/data/actors.mjs";
-import { ItemSlateData, FeatureSlateData, SpellSlateData, InjurySlateData } from "./module/data/items.mjs";
+import { ItemSlateData, FeatureSlateData, SpellSlateData, InjurySlateData, SecretSlateData } from "./module/data/items.mjs";
 import {
   ActionCardData, FateCardData, NpcCardData, WoundCardData, TaintCardData, FearCardData,
   DoubtCardData, RageCardData, CompulsionCardData, ConfusionCardData, WildCardData,
@@ -81,7 +81,10 @@ Hooks.once("init", () => {
     // ritual lifts rather than a level-up prunes.
     injury: InjurySlateData,
     // A spell is a slate too, but what it occupies is a spell slot rather than a slot on your body.
-    spell: SpellSlateData
+    spell: SpellSlateData,
+    // The fifth: a secret the party holds about somebody, played on a check for advantage
+    // (skill-rules 5, ruled 2026-12-13).
+    secret: SecretSlateData
   };
 
   // Card and Cards support document subtypes with a TypeDataModel on `system`, which is what lets
