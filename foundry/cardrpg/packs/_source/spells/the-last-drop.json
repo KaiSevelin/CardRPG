@@ -12,10 +12,9 @@
   "system": {
     "strength": 5,
     "source": "Blood Magic",
-    "description": "<p>You will not be standing afterwards. You will have had two turns.</p>",
+    "description": "<p>A little blood, and the world waits while you move twice.</p>",
     "cost": {
-      "health": 1,
-      "scale": "halfCurrent"
+      "health": 2
     },
     "effect": {
       "text": "take your whole turn again, now"

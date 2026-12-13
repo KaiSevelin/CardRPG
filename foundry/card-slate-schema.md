@@ -338,9 +338,10 @@ now*.
 Three things fell out of the wiring that the field names alone do not say.
 
 **A scale either multiplies the amount or replaces it.** `perAlly` is a rate — *this much, per
-man covered* — and the `1` written beside `halfCurrent` and `wholeHand` is the schema's minimum
-and means nothing, because the amount IS whatever you are holding. As multipliers they would have
-made *The Last Drop* cost half a Health. A scale also never creates a price the card did not write:
+man covered* — and the `1` written beside `wholeHand` is the schema's minimum and means nothing,
+because the amount IS whatever you are holding. As a multiplier it would have made *Valtor's Own*
+strain one card. (`halfCurrent` was the second of that kind, *The Last Drop*'s half your current
+Health, until the card took a flat 2 Health on 2026-12-13.) A scale also never creates a price the card did not write:
 zero stays zero whatever the rule says, which is what lets one scale sit beside four currencies and
 charge only the one the card names.
 

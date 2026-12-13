@@ -254,17 +254,17 @@ export const MIND_POOL = [
   },
 
   /*
-   * Blood Magic's thesis, and the one formula whose PRICE the engine cannot state. Every other
-   * Health cost in the game is a number (`cost.health`); this one is half of whatever you have
-   * left, so it is cheap when you are winning and nearly suicide when you are not. That is the
-   * spell. A fixed number would be a different card.
+   * Blood Magic's thesis: the whole turn again, bought with blood. It asked half of whatever you
+   * had left until 2026-12-13, when the strength-5 measurement (sim/analysis-2026-12-13.md) found
+   * that casting it spends the turn's own Cast, so the second turn nets one more half and no
+   * price at all lands it beside the other 5s -- and half your Health was a price the simulation
+   * never once chose to pay. **Ruled 2026-12-13: a flat 2 Health**, the cheapest measured.
    */
   {
     name: "The Last Drop", strength: 5, pool: "mind", source: "Blood Magic",
-    needs: ["a whole turn taken again, now",
-      "a Health cost that is a fraction of what you have left"],
-    description: "<p>You will not be standing afterwards. You will have had two turns.</p>",
-    cost: { health: 1, scale: "halfCurrent" },
+    needs: ["a whole turn taken again, now"],
+    description: "<p>A little blood, and the world waits while you move twice.</p>",
+    cost: { health: 2 },
     effect: { text: "take your whole turn again, now" }
   },
 
@@ -971,9 +971,12 @@ export const MIND_POOL = [
       "a deck size below the floor the rules set"],
     description: "<p>Four cards, all of them in your hand, every turn. You have given away a hand "
       + "and most of a deck, and what is left is a man who always has exactly the right card.</p>",
+    /* *Any two halves* came off 2026-12-13: with it the four measured +21 to +76 against a
+     * wand-only caster, where the other 5s sit at +1 to +24. Holding all four stays, and is the
+     * card; one primary and one secondary is what everyone plays (sim/analysis-2026-12-13.md). */
     effect: {
-      text: "your action deck becomes 4 cards, you hold all four, and may play any two "
-        + "halves. Costs a hand"
+      text: "your action deck becomes 4 cards and you hold all four: what you play comes back "
+        + "to your hand as your turn ends. Costs a hand"
     }
   },
 

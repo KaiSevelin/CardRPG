@@ -3356,7 +3356,7 @@ handles at the table.
 | **Boil** | 3 | 2 Health | **Cast → Burning 3 (2) (Might save 7).** Not your blood this time. Theirs, and it does not stop. |
 | **The Second Heartbeat** | 3 | 4 Health | Spent: play a second primary this turn. Two hearts for one turn. The second one is paid for. |
 | **The Red Hour** | 4 | 1 Health per ally affected | **At range 2 (every ally in range).** Every ally within 2 may play a second secondary. You open a vein for each of them, and for an hour nobody is tired. |
-| **The Last Drop** | 5 | Half your current Health, rounded up | Take your whole turn again, now. You will not be standing afterwards. You will have had two turns. |
+| **The Last Drop** | 5 | 2 Health | Take your whole turn again, now. A little blood, and the world waits while you move twice. |
 
 ### Spiritualism
 
@@ -3470,7 +3470,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Last Card** | 2 | – | You may play that card for both halves. One card left, and it does both jobs. A hand of one is the worst hand in the game and this is the formula that makes it the best. |
 | **The Hand Given** | 3 | – | And it costs a hand: your bare Strike is a Heavy weapon at Strike 4. It costs a hand. What is left strikes like a Heavy weapon, for ever, and you will never hold a shield again. |
 | **The Empty Deck** | 4 | – | You cannot be harmed at all. Nothing in your hand, nothing left to draw, and nothing anybody can do to you. It is the shortest window in the game and it is absolute. |
-| **Nothing At All** | 5 | – | Your action deck becomes 4 cards, you hold all four, and may play any two halves. Costs a hand. Four cards, all of them in your hand, every turn. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
+| **Nothing At All** | 5 | – | Your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand. Four cards, all of them in your hand, every turn. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
 
 ### Shadow Magic
 

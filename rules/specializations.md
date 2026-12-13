@@ -1164,9 +1164,10 @@ Way of Shade a resource the Way did not have.
 > > **+1 to +6**, rising with the fight ([../sim/analysis-2026-12-12.md](../sim/analysis-2026-12-12.md)
 > > §2). So the Duellist's *no shield, one double-strike* gave up more than the table above priced.
 >
-> > **[REMEASURED 2026-12-13] And the trade still holds.** No shield now costs **−5.0 / −4.5 /
-> > −3.2**, and one double-strike buys it back at **+1.6 / +5.3 / −0.1** against Leather and a
-> > shield; two is **+12.3** on five spears, too many as before
+> > **[REMEASURED 2026-12-13] And the trade still holds.** No shield now costs **−3.9 / −5.0 /
+> > −3.8**, and one double-strike buys it back at **+2.9 / +5.1 / +0.5** against Leather and a
+> > shield; two is **+12.6** on five spears, too many as before. (Measured with the hand topped up
+> > as your own turn begins, which the simulation had been leaving out.)
 > > ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md)). **Built:** the Duellist
 > > refuses a shield in any slot it would be used from, and its node grants *Off-Hand Blow*.
 

@@ -311,7 +311,6 @@
   "CARDRPG.Effect.Conjure": "Conjure",
   "CARDRPG.Effect.Shape": "Shape",
   "CARDRPG.CostScale.PerAlly": "per ally affected",
-  "CARDRPG.CostScale.HalfCurrent": "half your current, rounded up",
   "CARDRPG.CostScale.WholeHand": "your whole hand",
   "CARDRPG.Condition.Halted": "Halted",
   "CARDRPG.Condition.Graven": "Graven",

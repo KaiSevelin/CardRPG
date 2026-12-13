@@ -87,6 +87,11 @@ a card turned sideways does.
 >
 > Both fills are the engine's: you do not press anything, and the deck cycles for free while you
 > have stamina (§8), so there was never a decision in the drawing.
+>
+> **[NOTED 2026-12-13]** The simulation left the second fill out until 2026-12-13, so every figure
+> it published before that date gave the hand one fill a round. Re-measured where a ruling rested
+> on it: the Duellist's trade moved by at most 1.3 points and still holds
+> ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §1–§2).
 
 ### Initiative
 

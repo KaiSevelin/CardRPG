@@ -14,7 +14,7 @@
     "source": "Asceticism",
     "description": "<p>Four cards, all of them in your hand, every turn. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.</p>",
     "effect": {
-      "text": "your action deck becomes 4 cards, you hold all four, and may play any two halves. Costs a hand"
+      "text": "your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand"
     }
   }
 }

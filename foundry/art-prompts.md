@@ -7293,7 +7293,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/nothing-at-all.webp`
 
 ```text
-SUBJECT. "Nothing At All" — strength 5 · your action deck becomes 4 cards, you hold all four, and may play any two halves. Costs a hand
+SUBJECT. "Nothing At All" — strength 5 · your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand
 
 Four cards, all of them in your hand, every turn. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.
 
@@ -7639,9 +7639,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-last-drop.webp`
 
 ```text
-SUBJECT. "The Last Drop" — strength 5 · take your whole turn again, now · costs 1 Health
+SUBJECT. "The Last Drop" — strength 5 · take your whole turn again, now · costs 2 Health
 
-You will not be standing afterwards. You will have had two turns.
+A little blood, and the world waits while you move twice.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```

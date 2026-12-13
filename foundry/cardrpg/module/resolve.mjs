@@ -437,11 +437,12 @@ export async function payToPrepare(actor, slate) {
  * and took one Health; *Valtor's Own* asks your whole hand and took a single card; *The Shield
  * Line* bills a Health a man and charged one for a line of four.
  *
- * Three rules, and the shape of the table is the finding: **one of them multiplies the amount and
- * two replace it.** `perAlly` is *this much, per man covered*, so the number on the card is a rate.
- * `halfCurrent` and `wholeHand` are not rates at all -- the card's `1` beside them is the schema's
- * minimum and means nothing, because the amount IS whatever you are holding. Writing them as
- * multipliers would have made *The Last Drop* cost half a Health.
+ * Two rules, and the shape of the table is the finding: **one of them multiplies the amount and
+ * the other replaces it.** `perAlly` is *this much, per man covered*, so the number on the card is
+ * a rate. `wholeHand` is not a rate at all -- the card's `1` beside it is the schema's minimum and
+ * means nothing, because the amount IS whatever you are holding. Writing it as a multiplier would
+ * have made *Valtor's Own* strain one card. (A third, `halfCurrent`, replaced the amount the same
+ * way for *The Last Drop* until that card took a flat 2 Health on 2026-12-13.)
  *
  * **A scale never creates a price the card did not write.** Zero stays zero whatever the rule says,
  * which is what lets one scale sit beside four currencies and charge only the one the card names.
@@ -452,7 +453,6 @@ export async function payToPrepare(actor, slate) {
  */
 const COST_SCALES = {
   perAlly: (base, actor, step) => base * alliesCovered(actor, step).length,
-  halfCurrent: (_base, actor) => Math.ceil((actor?.system?.health?.value ?? 0) / 2),
   wholeHand: (_base, actor) => deckOf(actor, "actionHand")?.cards?.size ?? 0
 };
 

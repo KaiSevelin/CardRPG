@@ -1198,12 +1198,11 @@ CARDRPG.tactics = {
  * `SpellSlateData.cost`; it is **per ally** that had nowhere to go.
  *
  * `perAlly` multiplies by whoever benefits, which is how a Blood Mage pays for helping a crowd;
- * `halfCurrent` is The Last Drop asking half of what is left; `wholeHand` is Valtor's Own asking
- * all of it. A blank scale is a flat amount.
+ * `wholeHand` is Valtor's Own asking all of it. A blank scale is a flat amount. (`halfCurrent`,
+ * The Last Drop asking half of what is left, went when that card took a flat price, 2026-12-13.)
  */
 CARDRPG.costScales = {
   perAlly: "CARDRPG.CostScale.PerAlly",
-  halfCurrent: "CARDRPG.CostScale.HalfCurrent",
   wholeHand: "CARDRPG.CostScale.WholeHand"
 };
 

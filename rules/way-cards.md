@@ -1566,7 +1566,7 @@ who prepares one has prepared one thing. That is the point of a thesis.
 | **Boil** | 3 | **Burning 3 (2)**, resist ✊ 7. Costs **2 Health**. |
 | **The Second Heartbeat** | 3 | 🔥 **Spent**: play a **second primary** this turn. Costs **4 Health**. |
 | **The Red Hour** | 4 | Until your next turn, every ally within 2 may play a **second secondary** each turn. Costs **1 Health per ally**. |
-| **The Last Drop** | 5 | Take your **whole turn again**, now — a fresh primary and secondary. Costs **half your current Health, rounded up**. |
+| **The Last Drop** | 5 | Take your **whole turn again**, now — a fresh primary and secondary. Costs **2 Health**. |
 
 **The Second Heartbeat is what Tempo means**, and it is the only card in the game that grants an extra
 primary. It is priced like it: three slots, Spent, and a third of a starting character's Health. Blood
@@ -1710,7 +1710,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | **The Last Card** | 2 | While your hand is exactly **one** card, you may play that card for **both halves**. |
 | **The Empty Deck** | 4 | While your hand **and** your draw pile are both empty, you cannot be harmed at all. |
 | **The Hand Given** | 3 | Permanent, and it costs **a hand**: your bare Strike counts as a **Heavy** weapon at **Strike 4**, for ever. |
-| **Nothing At All** | 5 | Permanent. Your action deck becomes **4 cards**: you hold all four every turn and may play any two halves from them. Costs **a hand**. |
+| **Nothing At All** | 5 | Permanent. Your action deck becomes **4 cards** and you hold all four: what you play comes back to your hand as your turn ends, so every turn begins with the same four. You play one primary and one secondary, as anyone does. Costs **a hand**. |
 
 > **The Price Paid.** Asceticism costs *parts of your body*, which the world document means
 > literally — and it is the only price that is **not renewable**. One formula is a finger, and the GM
@@ -2278,13 +2278,21 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   but **The First**, whose Obedience caps its slots at 3 and so caps its ladder (§3.5). *"Once in a
   fight"* needed no new rule either — a spell is a slate and slates already Drain and recharge on
   `combat` (core-rules §4).
-- **[OPEN]** **None of the 4s or 5s is simulated, and they are the bands where that matters most.**
-  §1.4 calls a 4 *changes the fight for a round* and a 5 *the reason the branch exists*, so these are
-  precisely the spells whose being wrong is most expensive. Four to measure first: *The Last Drop* (a
-  whole extra turn for half your Health), *The Silent Knife* (one enemy dead, no roll — the only
-  effect in the game with no fate draw at all), *The Amber District* (one character taking the whole
-  party's damage) and *Nothing At All* (a four-card action deck, which the deck-size simulation says
-  is the most dangerous number to get wrong).
+- **[MEASURED 2026-12-13] Three of the first four 5s are simulated; *The Amber District* is still
+  [OPEN].** §1.4 calls a 5 *the reason the branch exists*, so these are the spells whose being wrong
+  is most expensive ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §3–§5). Against a
+  caster with only a wand, across five fights, *The Reckoning* is **+1 to +20** and *The Silent
+  Knife* **+3 to +24**, and that is the band.
+  - *The Silent Knife* sits in it unchanged.
+  - *Nothing At All* as written was **+21 to +76**, the strongest thing measured, because you choose
+    the four. **Ruled: *any two halves* comes off.** You hold all four and play one primary and one
+    secondary, which measures +10 to +33 before the hand it costs, a price the simulation cannot
+    weigh.
+  - *The Last Drop* nets **one half**: casting it spends the turn's own Cast. Even free it does not
+    reach the band, and half your Health was never once worth casting. **Ruled: a flat 2 Health,
+    effect kept.** Its figure is a floor, because the simulation is crude about when a second turn
+    wins a fight.
+  - *The Amber District* waits on a simulation with allies.
 - **Settled: every god has three miracles and a stated Obedience** (§3.5). A god's list stays shorter
   than a school's four, which §1.4 asks for, and the Obedience is what carries the difference: a
   school is what it cost you to learn, a god is what it costs you to ask.

@@ -165,7 +165,10 @@ class SimulationRegressionTests(unittest.TestCase):
     def test_second_wind_spends_only_under_the_current_starter_costs(self):
         for legacy in (False, True):
             with self.subTest(legacy=legacy):
-                config = combat_sim.Config(name='Second Wind', legacy_starter_costs=legacy)
+                # The hand is set up by hand, so the own-turn refill (2026-12-13) is off: this
+                # tests the one card, not what a refill would draw beside it.
+                config = combat_sim.Config(name='Second Wind', legacy_starter_costs=legacy,
+                                           turn_refill=False)
                 game = combat_sim.Game(config, random.Random(3))
                 game.w.update(hp=2, hand=['Second Wind'])
                 game.fate_w.cards = [0]
@@ -173,6 +176,35 @@ class SimulationRegressionTests(unittest.TestCase):
                 self.assertEqual(game.w['hp'], 4)
                 self.assertEqual(game.w['spent'], [] if legacy else ['Second Wind'])
                 self.assertEqual(game.w['discard'], ['Second Wind'] if legacy else [])
+
+    def test_hand_is_topped_up_as_the_heros_turn_begins(self):
+        # core-rules 3, ruled 2026-11-22: a hand spent on reactions before your turn is refilled
+        # when the turn begins. Off, an emptied hand has nothing to play.
+        played = {}
+        for refill in (True, False):
+            game = combat_sim.Game(combat_sim.Config(name='refill', turn_refill=refill),
+                                   random.Random(3))
+            game.refill()
+            game.w['discard'].extend(game.w['hand'])
+            game.w['hand'] = []
+            game.warrior_turn()
+            played[refill] = sum(game.plays.values())
+        self.assertGreater(played[True], 0)
+        self.assertEqual(played[False], 0)
+
+    def test_an_extra_turn_is_credited_to_the_lookahead(self):
+        # *The Last Drop*, 2026-12-13: a dry run that saw a Cast half pick the extra turn and deal
+        # nothing made every Cast card look worthless, and a hero with the spell prepared stopped
+        # bolting. The lookahead is credited with what the turn is worth, and nothing is cast.
+        drop = dict(name='The Last Drop', strength=5, health=0, extra_turn=True)
+        game = combat_sim.Game(combat_sim.Config(name='drop', implement='fire_wand', spells=(drop,),
+                                                 extra_turn_worth=40.0), random.Random(3))
+        game.refill()
+        sim = combat_sim.Sim(game)
+        sim.do_cast(('cast', 0, 0), real=False)
+        self.assertEqual(sim.prepared, [True])
+        self.assertGreater(sim.dmg, 0)
+        self.assertEqual(game.extra_turns, 0)
 
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)

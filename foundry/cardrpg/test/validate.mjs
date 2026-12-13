@@ -9860,7 +9860,9 @@ for (const card of audited) {
 /* 105 to 106: four gaps' worth of strings came off (three closed by the state reader, and *a
  * floor under an ally's Health* merged into the floor under anybody's) and two arrived -- the
  * upkeep, and a heal that repeats every turn. [2026-11-22] */
-check("distinct gaps across all content", gapCounts.size, 106);
+/* 106 to 105: *a Health cost that is a fraction of what you have left* went with the price it
+ * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
+check("distinct gaps across all content", gapCounts.size, 105);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10256,8 +10258,13 @@ check("the gap that would finish the most content",
  * a price on the caster -- means no single gap finishes it any more, so one entry leaves this
  * bucket without anything being built. That is honest: a card with three gaps was never one job.
  */
+/*
+ * **Sixty, and the same allowed kind.**  **[2026-12-13]** *The Last Drop* lost its price gap and
+ * now waits on *a whole turn taken again* alone -- which a miracle of faith already waited on, so
+ * that gap finishes two pieces and leaves the one-piece bucket without anything being built.
+ */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 61);
+  [...finishes.values()].filter(n => n === 1).length, 60);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -12377,7 +12384,7 @@ check("explicit equipment ranges reach the handbook",
 check("the Firepot's area is identified as a Blast", handbookRow("items", "Firepot").includes("Blast 1"), true);
 const costRows = [
   ["The Shield Line", "1 Health per ally affected"],
-  ["The Last Drop", "Half your current Health, rounded up"],
+  ["The Last Drop", "2 Health"],
   ["The Quick Dose", "3 skill cards set aside to prepare"],
   ["Trade Places", "1 Wild card into your Fate deck"],
   ["The First Taste", "1 body Taint"],
@@ -26222,10 +26229,10 @@ check("and where each of them lands", taintKinds.join(" | "),
   "The Borrowed Hand: mind | The First Taste: body | The Slow Failure: body");
 
 /*
- * **The arithmetic, for real.** Three scales, and the shape of the table is the finding: `perAlly`
- * MULTIPLIES the amount and the other two REPLACE it. The `1` written beside `halfCurrent` and
- * `wholeHand` is the schema's minimum and means nothing -- as multipliers they would have made
- * *The Last Drop* cost half a Health and *Valtor's Own* strain one card.
+ * **The arithmetic, for real.** Two scales, and the shape of the table is the finding: `perAlly`
+ * MULTIPLIES the amount and `wholeHand` REPLACES it. The `1` written beside `wholeHand` is the
+ * schema's minimum and means nothing -- as a multiplier it would have made *Valtor's Own* strain one
+ * card. (`halfCurrent` was the third until *The Last Drop* took a flat 2 Health, 2026-12-13.)
  */
 {
   const savedGame = globalThis.game;
@@ -26233,7 +26240,6 @@ check("and where each of them lands", taintKinds.join(" | "),
   globalThis.game = {
     i18n: { localize: key => ({
       "CARDRPG.CostScale.PerAlly": "per ally affected",
-      "CARDRPG.CostScale.HalfCurrent": "half your current, rounded up",
       "CARDRPG.CostScale.WholeHand": "your whole hand"
     }[key] ?? key) },
     cards: { get: () => ({ cards: { size: 4, contents: [] } }) }
@@ -26310,11 +26316,6 @@ check("and where each of them lands", taintKinds.join(" | "),
     price.scaledCost(1, { scale: "perAlly", actor: caster(10, 2, { line: true }),
       step: { targets: "alliesInRange", area: 2 } }), 2);
 
-  check("half of what is left, rounded up", price.scaledCost(1, { scale: "halfCurrent", actor: caster(7) }), 4);
-  check("and of an even number", price.scaledCost(1, { scale: "halfCurrent", actor: caster(8) }), 4);
-  /* The floor refuses this one at 1 Health, which is the card's own sentence: *you will not be
-   * standing afterwards* is a promise about standing. */
-  check("and at one, which the floor then refuses", price.scaledCost(1, { scale: "halfCurrent", actor: caster(1) }), 1);
   check("the whole hand", price.scaledCost(1, { scale: "wholeHand", actor: caster(10) }), 4);
   /* A scale is not a licence to invent a price: zero stays zero however many allies are standing
    * there, which is what lets one scale sit beside four currencies and charge only the named one. */
@@ -26323,7 +26324,7 @@ check("and where each of them lands", taintKinds.join(" | "),
   check("and an unknown scale charges the bare number",
     price.scaledCost(3, { scale: "nonsense", actor: caster(10) }), 3);
 
-  /* The five scaled spells, priced off their own content against a board of two allies. */
+  /* The four scaled spells, priced off their own content against a board of two allies. */
   const slateOf = sp => ({
     name: sp.name,
     system: {
@@ -26333,9 +26334,8 @@ check("and where each of them lands", taintKinds.join(" | "),
   });
   const billed = [...graph.SPELLS.values()].filter(sp => sp.cost?.scale).sort((a, b) => a.name.localeCompare(b.name))
     .map(sp => `${sp.name}: ${price.priceWords(price.spellPrice(caster(7, 2), slateOf(sp))).join(" + ")}`);
-  check("what the five scaled spells actually charge", billed.join(" | "),
-    "The Last Drop: 4 Health (half your current, rounded up) | "
-    + "The Line Holds: 4 Health (per ally affected) | "
+  check("what the four scaled spells actually charge", billed.join(" | "),
+    "The Line Holds: 4 Health (per ally affected) | "
     + "The Red Hour: 2 Health (per ally affected) | "
     + "The Shield Line: 2 Health (per ally affected) | "
     + "Valtor's Own: Strain 4 (your whole hand)");
@@ -27326,7 +27326,7 @@ check("spells that cost Health",
   "Blood Price, Boil, Open the Vein, Stand Where I Stand, The Club and the Line, "
   + "The Last Drop, The Line Holds, The Red Hour, The Second Heartbeat, The Shield Line");
 check("the Health they ask between them",
-  spellsWithCost.reduce((n, s) => n + s.cost.health, 0), 18);
+  spellsWithCost.reduce((n, s) => n + s.cost.health, 0), 19);  // 18 until The Last Drop's 1 became a flat 2, 2026-12-13
 /* Every one of them is a Blood Magic formula or a miracle of Vax, which is the finding: two Ways
  * arrived at the same mechanism from opposite ends. */
 check("the sources that charge in blood",
@@ -27352,7 +27352,7 @@ check("spells whose price still scales only in prose",
 const scaled = [...graph.SPELLS.values()].filter(s => s.cost?.scale);
 check("spells whose price the field scales",
   scaled.map(s => `${s.name} (${s.cost.scale})`).sort().join(", "),
-  "The Last Drop (halfCurrent), The Line Holds (perAlly), The Red Hour (perAlly), "
+  "The Line Holds (perAlly), The Red Hour (perAlly), "
   + "The Shield Line (perAlly), Valtor's Own (wholeHand)");
 /* A scale with no amount beside it charges nothing, which is the one way to write this field and
  * get silence: `perAlly` of zero is zero however many allies are standing there. */

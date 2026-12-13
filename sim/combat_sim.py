@@ -477,6 +477,14 @@ OVERLOADED_STAMINA = DEFAULTS['overloadedStamina']
 # one thing -- the defect this file has caught three times under other names.
 BLOOD_HURT, BLOOD_WHOLE = 2.0, 1.2
 
+
+def spell_health(spell, whp):
+    """A formula's Health price right now: printed, or half of what you have (rounded up), which
+    is *The Last Drop*'s `halfCurrent` and how resolve.mjs reads it."""
+    if spell.get('half_current'):
+        return -(-max(0, whp) // 2)
+    return spell.get('health', 0)
+
 # **What a condition on a creature can actually do in this file.** A condition whose every flag is
 # outside this tuple is applied, counted and inert -- `casts_condition_lost` is that count, and it
 # used to be the count of EVERY condition cast, because none of them did anything to a goblin.
@@ -640,6 +648,28 @@ class Config:
     # one. 0.8 is about a quarter of a Strike, so the AI spends a formula where it buys a kill or a
     # heal it needs and keeps it otherwise.
     cast_prep_cost: float = 0.8
+    # What the second half of an extra turn (*The Last Drop*) adds to the bolt the turn would cast
+    # again: an invented number, and printed beside every figure measured with it.
+    extra_turn_worth: float = 2.0
+    # Whether the cards played in *The Last Drop*'s second turn spend stamina. True is the card as
+    # printed; False is the variant measured 2026-12-13, where the turn is outside the budget.
+    extra_turn_stamina: bool = True
+    # **The second refill** (core-rules 3, ruled 2026-11-22): your hand is topped back up as your
+    # own turn begins, not only at the top of the round. Every figure published before 2026-12-13
+    # was measured without it; `turn_refill=False` reproduces them.
+    turn_refill: bool = True
+    # *Nothing At All* (Asceticism 5): the deck is four cards, all of them in hand, and any two
+    # halves may be played -- two primaries included. Read as ruled 2026-12-13: a played card comes
+    # back to the hand at the end of your turn, stamina is spent as normal, and Catch Breath works
+    # as usual (which, with nothing ever in the discard, is never).
+    ascetic: bool = False
+    # The *any two halves* half of it, separable so the two halves of the feature can be priced
+    # apart: False plays the ordinary primary and secondary.
+    ascetic_any_halves: bool = True
+    # A variant measured 2026-12-13: the four come back, but a turn is one half of one card.
+    ascetic_one_half: bool = False
+    # Another: the four are dealt at random from the whole deck as the fight begins, not chosen.
+    ascetic_random: bool = False
     # **Strain N** (core-rules 8): *printed on a half, and paid as part of playing it -- discard N
     # other cards from your hand. If you can't pay it in full, you can't play the half.* Shaped
     # like `spent_cards` and not the same thing: Spent takes the card you played out of the fight,
@@ -1047,7 +1077,7 @@ class Sim:
         caster, because a price you cannot pay is not an option.
         """
         out = [(i, p['spell']) for i, p in enumerate(self.game.w['prepared'])
-               if not self.prepared[i] and p['spell'].get('health', 0) < self.whp]
+               if not self.prepared[i] and spell_health(p['spell'], self.whp) < self.whp]
         if self.game.cfg.implement:
             out.append((None, IMPLEMENTS[self.game.cfg.implement]))
         return out
@@ -1193,6 +1223,20 @@ class Sim:
         return ([o for o in alive if cheb(pick[0], o[0]) <= area],
                 blast and cheb(self.wpos, pick[0]) <= area)
 
+    def extra_turn_value(self, mod, floor):
+        """What *The Last Drop*'s second turn is worth from here: see its branch of cast_estimate."""
+        cfg, w = self.game.cfg, self.game.w
+        if not self.alive():
+            return 0.0
+        if w['budget'] is not None and w['budget'] < 3:
+            return 0.0
+        if not w['draw'] and len(w['hand']) < 4:
+            return 0.0
+        impl = IMPLEMENTS.get(cfg.implement) if cfg.implement else None
+        # The bare implement: the card that cast *this* spell is not in the next turn's hand.
+        again = self.cast_estimate(impl, 0, 0) if impl else 0.0
+        return again + cfg.extra_turn_worth
+
     def cast_estimate(self, spell, mod, floor):
         """What casting this formula right now is worth, in the currency `Game.score` uses."""
         cfg = self.game.cfg
@@ -1243,8 +1287,24 @@ class Sim:
             v += 0.5 * spell['block'] * max(1, min(len(self.alive()), 3))
         if spell.get('shake'):
             v += self.game.cond_relief(spell['shake'])
+        if spell.get('kill'):
+            # A kill is worth what the creature had left and the kill bonus the damage path pays.
+            reach = [g for g in self.alive() if cheb(self.wpos, g[0]) <= rng]
+            if reach:
+                v += max(g[1] for g in reach) + 4
+        if spell.get('extra_turn') and self.alive():
+            # **A second turn is worth what this turn could do again**: it begins on a topped-up
+            # hand (core-rules 3), so its Cast half is the implement's bolt from where things
+            # stand now, and `extra_turn_worth` is the other half. Nothing when the turn could
+            # not be played: no stamina for two cards, or no deck to top the hand up from.
+            #
+            # A flat figure was tried first, 2026-12-13, and it was wrong in an instructive way:
+            # the same 12 in round 1, with every goblin out of reach, as with two in reach. It
+            # was cast into empty turns and burned their cards, and a free extra turn measured
+            # 15 to 19 points WORSE than none, which is the lookahead's fault and not the card's.
+            v += spell.get('turns', 1) * self.extra_turn_value(mod, floor)
         # A formula's printed Health cost is the same blood as a Blast's, and priced the same.
-        v -= self.own_blood() * spell.get('health', 0)
+        v -= self.own_blood() * spell_health(spell, self.whp)
         v -= cfg.cast_prep_cost * spell.get('strength', 0)
         return v
 
@@ -1283,7 +1343,7 @@ class Sim:
         rng = max(spell.get('rng', 1), floor)
         if slot is not None:
             self.prepared[slot] = True
-        health = spell.get('health', 0)
+        health = spell_health(spell, self.whp)
         if health:
             # Its own blood, and it can never be the thing that kills you.
             self.whp = max(1, self.whp - health)
@@ -1310,6 +1370,35 @@ class Sim:
                 self.game.shake(spell['shake'])
             else:
                 self.healed += self.game.cond_relief(spell['shake'])
+        if spell.get('kill'):
+            # *The Silent Knife*: one adjacent enemy is dead, with no draw of any kind. The most
+            # dangerous one in reach, which is the same choice an estimate of it makes.
+            reach = [g for g in self.alive() if cheb(self.wpos, g[0]) <= rng]
+            if reach:
+                g = max(reach, key=lambda g: g[1])
+                self.dmg += g[1]
+                self.killp += 1
+                if real:
+                    self.game.s['silent_kills'] += 1
+                    self.game.log(f"  Warrior casts {spell.get('name', 'a kill')}: goblin {g[2]['id']} is dead")
+                g[1] = 0
+            return
+        if spell.get('extra_turn'):
+            # *The Last Drop*: the whole turn again, now. The Game runs it once this one ends.
+            #
+            # **And the lookahead is credited with it**, in the currency `score` reads, the way
+            # *The Silent Knife* is credited with its kill above. Without this line a dry run saw
+            # a Cast half pick this spell and do nothing, every Cast card in hand looked worthless,
+            # and a hero with the spell prepared stopped bolting from round 1: a FREE extra turn
+            # measured 32 points worse than none (2026-12-13).
+            # `turns` is a variant measured the same day: more than one, to price a stronger card.
+            turns = spell.get('turns', 1)
+            self.dmg += turns * self.extra_turn_value(mod, floor)
+            if real:
+                self.game.extra_turns += turns
+                self.game.s['extra_turns'] += turns
+                self.game.log(f"  Warrior casts {spell.get('name', 'a second turn')}: another whole turn")
+            return
         power = spell.get('power', 0)
         cond = spell.get('condition')
         if not power and not cond:
@@ -1443,6 +1532,8 @@ class Game:
         self.cards['Compulsion'] = ([], [], None, 0)
         self.cards.update(cfg.card_overrides)
         deck = [name for name, c in self.cards.items() for _ in range(c[3])]
+        if cfg.ascetic and cfg.ascetic_random:
+            deck = rng.sample(deck, 4)
         self.w = dict(pos=(1, 4), hp=cfg.hp, block=0, potions=cfg.potions, hand=[], draw=deck,
                       discard=[], spent=[], conds=[], exhausted=False, acted=False,
                       weapon=cfg.weapon, loaded=True,
@@ -1513,6 +1604,8 @@ class Game:
         self.fate_g = FateDeck(rng)
         self.gdeck = []
         self.s = collections.Counter()
+        self.extra_turns = 0   # *The Last Drop* owes this many whole turns
+        self.free_turn = False  # inside a second turn whose plays cost no stamina
         self.plays = collections.Counter()
         self.gplays = collections.Counter()
         self.round = 0
@@ -1650,7 +1743,7 @@ class Game:
         there for a breath to reach.
         """
         w = self.w
-        if w['budget'] is None:
+        if w['budget'] is None or self.free_turn:
             return
         w['budget'] -= n
         self.s['cards_played'] += n
@@ -1862,7 +1955,13 @@ class Game:
                 v += 0.8 * spell['block'] * max(1, min(b['adj'] + b['ranged'], 3))
             if spell.get('shake'):
                 v += self.cond_relief(spell['shake'])
-            v -= self.own_blood() * spell.get('health', 0)
+            if spell.get('kill'):
+                v += 6.0 * (1.0 if b['gap'] <= spell.get('rng', 1) else 0.3)
+            if spell.get('extra_turn'):
+                # A fixed figure here and not the dial: the dial says when to CAST, and holding a
+                # Cast half for it is a different judgement that should not move with it.
+                v += 6.0
+            v -= self.own_blood() * spell_health(spell, self.w['hp'])
             v -= self.cfg.cast_prep_cost * spell.get('strength', 0)
             best = max(best, v)
         return best
@@ -2019,6 +2118,18 @@ class Game:
             for c in self.order:
                 if c == 'w':
                     self.warrior_turn()
+                    # *The Last Drop*: the whole turn again, now, and only once per casting.
+                    while self.extra_turns and self.w['hp'] > 0 and self.alive():
+                        self.extra_turns -= 1
+                        # A whole turn begins with the hand topped up (core-rules 3, ruled
+                        # 2026-11-22). The ordinary turn does not get this here yet -- see the
+                        # 2026-12-13 analysis -- but a second turn from the leftovers would be
+                        # measuring half a turn.
+                        if not cfg.turn_refill:
+                            self.refill()
+                        self.free_turn = not cfg.extra_turn_stamina
+                        self.warrior_turn()
+                        self.free_turn = False
                 else:
                     g = self.gob(c)
                     if g['hp'] > 0:
@@ -2068,7 +2179,8 @@ class Game:
         live = [i for i, c in enumerate(hand) if c not in DEAD]
         # One card left in the budget buys one half, the same way Dazed and a hand of one do.
         thin = (self.cfg.stamina_hard and self.w['budget'] is not None and self.w['budget'] <= 1)
-        single = self.dazed() or len(live) < 2 or thin
+        single = (self.dazed() or len(live) < 2 or thin
+                  or (self.cfg.ascetic and self.cfg.ascetic_one_half))
         opts = []
         if single:
             for i in live:
@@ -2082,6 +2194,12 @@ class Game:
                     pa, sb = self.cards[a][0], self.cards[b][1]
                     opts.append(([(i, 'P'), (j, 'S')], pa + sb))
                     opts.append(([(i, 'P'), (j, 'S')], sb + pa))
+                    if self.cfg.ascetic and self.cfg.ascetic_any_halves and i < j:
+                        # *Any two halves*: two primaries, or two secondaries, from two cards.
+                        pb, sa = self.cards[b][0], self.cards[a][1]
+                        opts.append(([(i, 'P'), (j, 'P')], pa + pb))
+                        opts.append(([(i, 'P'), (j, 'P')], pb + pa))
+                        opts.append(([(i, 'S'), (j, 'S')], sa + sb))
         return [o for o in opts if self.can_pay_strain(o[0])]
 
     def score(self, sim, played_idx, played=()):
@@ -2158,6 +2276,10 @@ class Game:
 
     def warrior_turn(self):
         w, cfg = self.w, self.cfg
+        if cfg.turn_refill:
+            # Topped back up as your own turn begins, so a reaction spent before your turn costs
+            # the card and the stamina and not the hand you act with (core-rules 3).
+            self.refill()
         self._board = self.board()
         w['block'] = 0
         w['acted'] = True
@@ -2247,6 +2369,12 @@ class Game:
             self.s['strained'] += 1
             self.log(f"  {worst} is strained away")
         self.spend_stamina(len(played))
+        if cfg.ascetic:
+            # *You hold all four*: what was played comes back as the turn ends.
+            back = [c for c in w['discard'] if c not in DEAD]
+            for c in back:
+                w['discard'].remove(c)
+                w['hand'].append(c)
         # "At the end of your turn, discard this card" -- so a Wound costs a hand slot for exactly
         # one turn and then goes back round, which is what makes it a tax on the deck's cycle
         # rather than a permanent cut.
@@ -2679,7 +2807,9 @@ def run_scenario(cfg, fights, seed):
                   # The hero's own side of the cover rule, 0 unless cover_both_ways is on.
                   'hero_cover_disadv',
                   # The two faces of the critical deck whose loss outlives the fight.
-                  'gear_corrode', 'gear_blunt'):
+                  'gear_corrode', 'gear_blunt',
+                  # *The Silent Knife* and *The Last Drop*, so a figure says whether it was cast.
+                  'silent_kills', 'extra_turns'):
             agg[k].append(g.s[k])
         if 'deck_empty_round' in g.s:
             agg['deck_empty_round'].append(g.s['deck_empty_round'])

@@ -281,8 +281,7 @@ function spellCosts(spell) {
   const { kind, cost = {}, wilds } = contentDocument(contentEntryFor(spell)).system;
   const amounts = [];
   const perAlly = cost.scale === "perAlly" ? ` ${say(CARDRPG.costScales.perAlly)}` : "";
-  if (cost.health) amounts.push(cost.scale === "halfCurrent"
-    ? "Half your current Health, rounded up" : `${cost.health} Health${perAlly}`);
+  if (cost.health) amounts.push(`${cost.health} Health${perAlly}`);
   if (cost.taint) amounts.push(`${cost.taint} ${kind === "miracle" ? "body" : "mind"} Taint${perAlly}`);
   if (cost.strain) amounts.push(cost.scale === "wholeHand" ? "Discard your action hand" : `Strain ${cost.strain}${perAlly}`);
   if (cost.skillCards) amounts.push(`${plural(cost.skillCards, "skill card")} set aside to prepare`);
