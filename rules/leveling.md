@@ -1114,6 +1114,13 @@ different weights wide; a level-8 node still grants a single point of carry, and
 pays a level for a training. What was removed is not the low rewards, it is the low rewards being
 *the end of the road*.
 
+> **[CLOSED 2026-12-13] It is a bump at level 7, not a dip at 8 and 9.** Recomputed with the
+> validator's own weights, the mean reward by level is **6: 2.95, 7: 4.47, 8: 2.50, 9: 2.90,
+> 10: 3.20, 11: 4.00**. Levels 8 and 9 sit where level 6 does. What lifted the middle average is
+> level 7's 43 career lead-in nodes, which bundle a know-how with a feature (weights 5 to 10), and
+> that bundling is what a lead-in is for. The invariant above, that the back half never tapers,
+> holds at every step from 8 to 11, so nothing moves. The note as it stood:
+>
 > **[OPEN] The trunk is still the richest part of the graph, and the sag is at levels 8 and 9.**
 > The four Way trunks average 4.50 against 3.44 across the middle and 2.82 at levels 8–9, so the
 > curve is a rich on-ramp, a mild sag, then a rise — not a clean climb. The trunk is rich on purpose
