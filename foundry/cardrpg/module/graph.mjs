@@ -571,6 +571,20 @@ export function elementOf(owned) {
   return "";
 }
 
+/**
+ * **The kinds of item a character's nodes refuse**, as `{ tag: who }`.  **[RULED 2026-12-13]**
+ * A Duellist carries no shield: it may sit in a pack, never in a hand. `who` is the title that
+ * says so, because the refusal is spoken in its name.
+ */
+export function refusedTagsOf(owned) {
+  const out = {};
+  for (const id of owned ?? []) {
+    const node = GRAPH.get(id);
+    for (const tag of node?.refuses ?? []) out[tag] ??= node.title || node.name;
+  }
+  return out;
+}
+
 export function tacticOf(owned) {
   /* The same node `titleOf` picked, by the same tie-break: a title and its Tactic are one choice. */
   const best = deepestTitled(owned);
@@ -667,9 +681,10 @@ export function grantsOf(owned) {
     if (g.language) out.languages.push(g.language);
     if (g.expertise) out.expertise.push(g.expertise);
     if (g.mastery) out.masteries.push(g.mastery);
-    if (g.card) out.cards.push(g.card);
-    if (g.feature) out.features.push(g.feature);
-    if (g.spell) out.spells.push(g.spell);
+    /* A list or one name, as `nodeRewards` reads them: the Duellist hands over two cards. */
+    if (g.card) out.cards.push(...[g.card].flat());
+    if (g.feature) out.features.push(...[g.feature].flat());
+    if (g.spell) out.spells.push(...[g.spell].flat());
     if (g.choose?.from) out.choices.push(g.choose.from);
     /*
      * **The one gift that is a rule rather than a number.** Vax's club is his holy symbol,

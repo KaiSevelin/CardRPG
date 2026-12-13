@@ -2623,7 +2623,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Duellist** -- ***Named*** (card): Strike · Applies Marked (1) · ⚡ Parry. Name one enemy. Against it, your Parry also Strikes for 1.
 
-**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against the enemy you named, and *One at a Time* gives you advantage and them disadvantage while exactly one of them is adjacent. It spends **halves**, and a second enemy stepping in turns the Tactic off: this is a build that loses to numbers rather than to strength.
+**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against the enemy you named, and *One at a Time* gives you advantage and them disadvantage while exactly one of them is adjacent. It spends **halves**, and a second enemy stepping in turns the Tactic off: this is a build that loses to numbers rather than to strength. And **no shield, ever**: the free hand is what *Off-Hand Blow* swings with.
 
 **Assassin** -- ***One Opening*** (card): Strike. Spent · Move 1 · ⚡ Overwatch. Against a target that is unaware or carrying an opening, the damage is doubled.
 

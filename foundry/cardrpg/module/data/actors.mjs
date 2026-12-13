@@ -12,7 +12,8 @@ import { available } from "../decks.mjs";
 import { isMounted, mountOf } from "../mount-link.mjs";
 import { afflictionOf, afflictionText } from "../afflictions.mjs";
 import {
-  ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier, elementOf
+  ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier, elementOf,
+  refusedTagsOf
 } from "../graph.mjs";
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
  * it rather than read it. */
@@ -566,6 +567,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     const fromNodes = grantsOf(owned);
     /* **[RULED 2026-12-13]** The element sworn to, which your Sphere ground is made of. */
     this.element = elementOf(owned);
+    /* **[RULED 2026-12-13]** What the nodes refuse to use: the Duellist's shield. */
+    this.refuses = refusedTagsOf(owned);
     for (const k of Object.keys(grants)) grants[k] += fromNodes[k] ?? 0;
 
     this.level = levelOf(owned);

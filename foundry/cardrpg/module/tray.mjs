@@ -5087,10 +5087,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     let options = committed;
     if (this.pendingEquips.length && (committed.error || committed.ready)) {
       const preview = previewEquipment(this.actor, this.pendingEquips, context);
-      if (preview.error) return this.#warnEquipment(item, preview.error);
+      if (preview.error) return this.#warnEquipment(item, preview.error, preview);
       options = equipmentOptions(this.actor, item, slot, { ...context, slots: preview.slots });
     }
-    if (options.error) return this.#warnEquipment(item, options.error);
+    if (options.error) return this.#warnEquipment(item, options.error, options);
     const replaceId = await CardRPGTray.#chooseReplacement(this.actor, item, options.replacements,
       options.ready);
     if (replaceId === undefined) return false;
@@ -5099,7 +5099,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const whenChosen = this.#equipmentContext();
     const plans = options.ready ? [...this.pendingEquips, plan] : [plan];
     const preview = previewEquipment(this.actor, plans, whenChosen);
-    if (preview.error) return this.#warnEquipment(item, preview.error);
+    if (preview.error) return this.#warnEquipment(item, preview.error, preview);
 
     if (preview.ready) {
       this.pendingEquips = [...this.pendingEquips, plan];
@@ -5115,8 +5115,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return true;
   }
 
-  #warnEquipment(item, reason) {
+  #warnEquipment(item, reason, detail = {}) {
     const messages = {
+      refused: `A ${detail.by ?? "character like you"} carries no ${detail.tag ?? "such thing"}.`,
       bound: "A bound item cannot be taken off.",
       full: "One Ready can replace one item. Make room before equipping this.",
       worn: "Worn gear changes between fights.",

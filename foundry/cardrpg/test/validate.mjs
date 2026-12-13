@@ -5540,9 +5540,11 @@ check("and a lone god without a cap keeps all six",
  * What the nodes hand out. A grant naming content that does not exist is a node that silently gives
  * nothing, which is the Foundry failure mode this project keeps meeting from the other side.
  */
+/* A grant is one name or a list of them; the Duellist's is a list since 2026-12-13. */
+const grantList = v => [v ?? []].flat();
 const cardGrants = nodes.filter(n => n.grants?.card);
-const unbuilt = cardGrants.filter(n => !graph.POOL.has(n.grants.card))
-  .map(n => `${n.id}: ${n.grants.card}`);
+const unbuilt = cardGrants.flatMap(n => grantList(n.grants.card).filter(c => !graph.POOL.has(c))
+  .map(c => `${n.id}: ${c}`));
 /* Six pool draws on the minor nodes, plus nine Signature cards on the majors. */
 /* The pool draws on the minor nodes, plus every Signature that is a card. */
 check("nodes granting a card", cardGrants.length, 43);
@@ -5551,9 +5553,9 @@ check("cards granted but never built", unbuilt.length ? unbuilt.join(", ") : "no
 /* A pool card twice on one path would be a node that gives you a card you already have. */
 const dupeOnPath = [];
 (function pathCheck(id = graph.ROOT, cards = []) {
-  const card = byId.get(id)?.grants?.card;
-  if (card && cards.includes(card)) dupeOnPath.push(`${card} twice by ${id}`);
-  const next = card ? [...cards, card] : cards;
+  const granted = grantList(byId.get(id)?.grants?.card);
+  for (const card of granted) if (cards.includes(card)) dupeOnPath.push(`${card} twice by ${id}`);
+  const next = [...cards, ...granted];
   for (const kid of graph.SUCCESSORS.get(id) ?? []) pathCheck(kid, next);
 })();
 check("a pool card granted twice on one path",
@@ -7042,7 +7044,8 @@ check("Way roots carrying one",
  */
 const sigDrift2 = [];
 for (const node of titled) {
-  const granted = node.grants?.card ?? node.grants?.feature ?? node.grants?.item
+  /* The Signature is the FIRST thing granted; a node may hand over more after it. */
+  const granted = grantList(node.grants?.card)[0] ?? node.grants?.feature ?? node.grants?.item
     ?? node.grants?.spell ?? null;
   if (granted !== node.signature) {
     sigDrift2.push(`${node.id}: says "${node.signature}", grants ${granted ?? "nothing"}`);
@@ -7061,7 +7064,7 @@ for (const node of titled) {
   }
   if (def.node !== node.id) sigDrift2.push(`${def.name}: claims ${def.node}, is on ${node.id}`);
   const key = { card: "card", feature: "feature", item: "item", spell: "spell" }[def.kind];
-  if (node.grants?.[key] !== def.name) {
+  if (grantList(node.grants?.[key])[0] !== def.name) {
     sigDrift2.push(`${def.name}: a ${def.kind}, granted as something else`);
   }
 }
@@ -8909,7 +8912,8 @@ const pathGrants = way => {
  */
 check("what a tier-2 title in Way of Strength is reached with", pathGrants("strength"),
   "hp 1.1 carry 6.1 cards 3.1 hand 0.1 stamina 0.9");
-check("and in Way of Shade", pathGrants("shade"), "hp 1.2 carry 0.1 cards 3.1 hand 0.0 stamina 0.0");
+/* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
+check("and in Way of Shade", pathGrants("shade"), "hp 1.2 carry 0.1 cards 3.6 hand 0.0 stamina 0.0");
 check("and in Way of Mind", pathGrants("mind"), "hp 0.1 carry 0.0 cards 1.0 hand 0.0 stamina 0.0");
 /*
  * And Way of Faith, which had no tier-2 title to compare until the orders were built. It is the
@@ -9039,7 +9043,8 @@ const profileOf = way => {
 };
 check("a level-8 Way of Strength title is reached with",
   profileOf("strength"), "hp 1.1 carry 6.1 slots 0.0 cards 3.1 spells 0.0");
-check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.0 spells 0.0");
+/* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
+check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.5 spells 0.0");
 check("Way of Mind", profileOf("mind"), "hp 0.1 carry 0.0 slots 5.1 cards 1.0 spells 3.2");
 check("Way of Faith", profileOf("faith"), "hp 0.0 carry 0.0 slots 5.0 cards 2.0 spells 1.0");
 
@@ -9635,7 +9640,7 @@ check("spells no node can hand over at all",
  *  - *Nothing Held Back*, deliberately held back -- the top rung of way-cards 1.3's ladder stays
  *    under a named grant, because a card has no slot budget to fence it with.
  */
-const namedCards = new Set(nodes.filter(n => n.grants?.card).map(n => n.grants.card));
+const namedCards = new Set(nodes.flatMap(n => grantList(n.grants?.card)));
 const choosableCards = new Set(cardMenus
   .flatMap(n => graph.CARDS_BY_SOURCE.get(n.grants.choose.from).map(c => c.name)));
 const poolCards = [...content.COMMON_POOL, ...content.SHADE_POOL, ...content.STRENGTH_POOL];
@@ -9644,7 +9649,8 @@ const unreachableCards = poolCards.map(c => c.name)
 check("pool cards in total", poolCards.length, 58);
 check("cards no node can hand over at all",
   unreachableCards.length ? unreachableCards.sort().join(", ") : "none",
-  "Blade and Word, Dig In, Nothing Held Back, Off-Hand Blow, Press");
+  /* [2026-12-13] Off-Hand Blow left the list: the Duellist hands it over. */
+  "Blade and Word, Dig In, Nothing Held Back, Press");
 const verdictNode = nodes.find(n => n.grants?.card === "Follow the Verdict");
 check("Warrior can learn Follow the Verdict through A Just Cause",
   `${verdictNode?.name} after ${verdictNode?.after.join(", ")}`, "A Just Cause after strength");
@@ -10316,10 +10322,10 @@ check("allied Move payoffs are attached to a conditional Strike", invalidMove.jo
 /* A minor node should grant its own Way's card, or the backbone is the same in every Way. */
 const wayOf = id => id.split(".")[0];
 const offWay = nodes.filter(n => !n.title && n.grants?.card)
-  .filter(n => {
-    const card = graph.POOL.get(n.grants.card);
+  .filter(n => grantList(n.grants.card).some(c => {
+    const card = graph.POOL.get(c);
     return card?.pool && card.pool !== "common" && card.pool !== wayOf(n.id);
-  }).map(n => `${n.id}: ${n.grants.card}`);
+  })).map(n => `${n.id}: ${n.grants.card}`);
 check("minor nodes granting another Way's card",
   offWay.length ? offWay.join(", ") : "none", "none");
 /* The trunk draws on the common pool, the branches on the Way's own. */
@@ -15597,6 +15603,34 @@ check("and every one has a name",
   content.MINOR_GODS.filter(g => !g.name).length, 0);
 
 /*
+ * **The Duellist's price, built.**  **[RULED 2026-12-13]** No shield, ever, and one *Off-Hand Blow*
+ * (sim/analysis-2026-12-13.md). The refusal is a node field the actor model derives and the one
+ * equip gate reads, so it is checked through that gate with a figure that owns nothing else.
+ */
+const duellistNode = nodes.find(n => n.id === "shade.duellist");
+check("the Duellist refuses a shield", JSON.stringify(duellistNode?.refuses ?? []), JSON.stringify(["shield"]));
+check("and hands over Off-Hand Blow beside its Signature",
+  grantList(duellistNode?.grants?.card).join(", "), "Named, Off-Hand Blow");
+check("and it is the one node that refuses anything",
+  nodes.filter(n => n.refuses?.length).map(n => n.id).join(", "), "shade.duellist");
+{
+  const { equipmentOptions } = await import("../module/equipment.mjs");
+  const shield = { id: "s1", type: "item",
+    system: { allowedSlots: ["hands", "back", "pack"], tags: new Set(["shield"]), hands: 1,
+      equipped: true, equippedSlot: "pack" } };
+  const figure = refuses => ({ items: [shield], system: { refuses, slotCapacity: () => null } });
+  const slots = new Map([["s1", "pack"]]);
+  check("a Duellist cannot take a shield in hand",
+    equipmentOptions(figure({ shield: "Duellist" }), shield, "hands", { slots }).error ?? "allowed", "refused");
+  check("and the refusal names who refuses it",
+    equipmentOptions(figure({ shield: "Duellist" }), shield, "hands", { slots }).by ?? "nobody", "Duellist");
+  check("but may sling it on their back",
+    equipmentOptions(figure({ shield: "Duellist" }), shield, "back", { slots }).error ?? "allowed", "allowed");
+  check("and anybody else may hold one",
+    equipmentOptions(figure({}), shield, "hands", { slots }).error ?? "allowed", "allowed");
+}
+
+/*
  * **A spell is one step.**  **[RULED 2026-12-13]** way-cards held a multi-step spell open; it was
  * closed because nothing asked for one. If a spell's gap ever does, this is where it shows.
  */
@@ -19432,6 +19466,8 @@ const readers = [...everyTemplate().map(f => path.relative(root, f).replace(/\\/
   /* [2026-11-16] `ground.mjs` reads `ignoresGround`, and was not on this list -- so the first
    * derived value answered only there reported as read by nobody. */
   "module/ground.mjs",
+  /* [2026-12-13] `equipment.mjs` reads `refuses`, the Duellist's shield. */
+  "module/equipment.mjs",
   "module/data/actors.mjs"]
   .map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
 const assigned = [...new Set([...modelSource.matchAll(/^\s*this\.([a-zA-Z]\w*)\s*=/gm)]
@@ -19453,7 +19489,8 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-11] 26**: `actionDeck` is derived whole now that it stores no base. */
 /* **[2026-12-13] 27**: `element`, the sworn element your Sphere ground is made of. */
 /* **[2026-12-13] 28**: `affliction`, what being Afflicted looks like, from where the Taint came. */
-check("derived values on the character", assigned.length, 28);
+/* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
+check("derived values on the character", assigned.length, 29);
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -21613,13 +21650,21 @@ check("and the ones that reach a tool",
   [...taught].filter(t => trainingTools.has(t)).sort().join(", "),
   "armour and its repair, games of chance, jewellery, lockpicks, rope and climbing, smith-work, traps, "
   + "treating wounds");
-/* A training that uncaps nothing is a reward worth nought. Shorter is better; longer is a bug. */
+/*
+ * A training that uncaps nothing is a reward worth nought. Shorter is better; longer is a bug.
+ * **[2026-12-13] Riding left the list**: the engine reads it by name now, because fighting from the
+ * saddle without it is at disadvantage (resolve.mjs `advantageFor`), so it changes a number with
+ * no tool. A training read that way counts as alive only while the read is still there.
+ */
+const READ_BY_NAME = ["riding"].filter(t =>
+  new RegExp(`trainings \\?\\? \\[\\]\\)\\.includes\\("${t}"\\)`).test(resolveSource));
+check("trainings the engine reads by name", READ_BY_NAME.join(", ") || "none", "riding");
 check("and the ones that change no number anywhere",
-  [...taught].filter(t => !trainingTools.has(t)).sort().join(", "),
-  "appraisal, disguise, firearms and their cleaning, reading, reading and writing, riding, "
+  [...taught].filter(t => !trainingTools.has(t) && !READ_BY_NAME.includes(t)).sort().join(", "),
+  "appraisal, disguise, firearms and their cleaning, reading, reading and writing, "
   + "ritual magic, siege engines, tattooing, the holy books");
 check("which is how many of the fifteen",
-  [...taught].filter(t => !trainingTools.has(t)).length, 10);
+  [...taught].filter(t => !trainingTools.has(t) && !READ_BY_NAME.includes(t)).length, 9);
 /*
  * **Trained and issued: a node that teaches a tool training hands over the tool.**
  *  **[BUILT 2026-11-08]**
@@ -23052,7 +23097,8 @@ check("what level 8 adds to the skill side",
 check("and to the action deck and the body",
   `cards ${mean8(g => g.cards.length)} slots ${mean8(g => g.spellSlots)}`
   + ` carry ${mean8(g => g.carry)} health ${mean8(g => g.health)}`,
-  "cards 2.3 slots 2.3 carry 1.9 health 0.7");
+  /* [2026-12-13] cards 2.3 to 2.4: the Duellist's second card. */
+  "cards 2.4 slots 2.3 carry 1.9 health 0.7");
 
 /*
  * What advantage is worth, since a know-how grants it and nothing had ever priced it. Draw two,
@@ -23199,7 +23245,8 @@ check("tier-2 titles the route figures average over", tier2Titles.length, 31);
 check("and sets the two halves of a career against each other",
   `${routeMean(g => g.cards.length)} action cards, ${routeMean(g => g.spellSlots)} spell slots, `
   + `${routeMean(g => g.carry)} carry and ${routeMean(g => g.health)} Health`,
-  "2.4 action cards, 2.2 spell slots, 1.8 carry and 0.7 Health");
+  /* [2026-12-13] 2.4 to 2.5 action cards: the Duellist's second card. */
+  "2.5 action cards, 2.2 spell slots, 1.8 carry and 0.7 Health");
 check("and the document says the same",
   skillDoc.includes(`against **${routeMean(g => g.cards.length)} action cards, `
     + `${routeMean(g => g.spellSlots)} spell slots, ${routeMean(g => g.carry)} carry and `

@@ -1065,7 +1065,7 @@ separated, or reaching a worse position.
 > | A language, a rest token | nothing to a total | |
 >
 > At level 8 the cheapest route to a tier-2 title carries **0.9 trainings, 0.8 know-how, 0.6
-> languages and 0.2 rest tokens** &mdash; against **2.4 action cards, 2.2 spell slots, 1.8 carry and 0.7
+> languages and 0.2 rest tokens** &mdash; against **2.5 action cards, 2.2 spell slots, 1.8 carry and 0.7
 > Health** on the other side. The combat half compounds and the skill half adds about one point,
 > situationally, for the whole of a career.
 >
@@ -1085,8 +1085,9 @@ separated, or reaching a worse position.
 >   from 1.3 to **0.9**, and the route is worth more than it was while granting the same number of
 >   things.
 >
-> **Nine are still dead and are pinned in §2**, for two stated reasons: eight want a tool nobody has
-> written, and `riding` waits on **mounts**, which core-rules §12 leaves open.
+> **Nine were still dead and are pinned in §2**, for two stated reasons: eight want a tool nobody has
+> written, and `riding` waited on **mounts**. **[2026-12-13]** Mounts are built, and fighting from
+> the saddle without `riding` is at disadvantage, so riding is alive and has left the pin.
 >
 > **Four of the numbers above had also gone stale**, and the way they managed it is the finding:
 > languages, action cards, spell slots and carry each moved by a tenth as the graph grew. A check

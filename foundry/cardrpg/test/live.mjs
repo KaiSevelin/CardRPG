@@ -14498,6 +14498,59 @@ async function probes(page) {
   });
 
   /**
+   * **A Duellist carries no shield, and says so.**  **[RULED 2026-12-13]**
+   *
+   * Through the tray's own equip path, which is the one the sheet's button calls. A Tower Shield
+   * fits only the hands, so nothing asks where it goes: the Duellist is refused with the reason,
+   * and a Shade who is not one takes it up.
+   */
+  await probe("a Duellist is refused a shield", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const made = [];
+      const warned = [];
+      const warn = ui.notifications.warn;
+      const wait = foundry.applications.api.DialogV2.wait;
+      ui.notifications.warn = m => { warned.push(String(m)); return warn.call(ui.notifications, m); };
+      foundry.applications.api.DialogV2.wait = async () => "hands";
+      try {
+        const shieldFor = async actor => (await actor.createEmbeddedDocuments("Item",
+          [contentDocument(contentEntry("item", "Tower Shield"), { equipped: false })]))[0];
+        const duellist = await Actor.create({ name: "Probe Duellist", type: "character",
+          system: { nodes: reach("shade.duellist") } });
+        made.push(duellist);
+        const other = await Actor.create({ name: "Probe Scout", type: "character",
+          system: { nodes: reach("shade.scout") } });
+        made.push(other);
+        const theirs = await shieldFor(duellist);
+        const mine = await shieldFor(other);
+
+        const refused = await new CardRPGTray(duellist).stageEquipment(theirs);
+        const taken = await new CardRPGTray(other).stageEquipment(mine);
+        await LIVE.until(() => other.items.get(mine.id)?.system.equippedTo === "hands");
+        return [
+          ["the Duellist's nodes refuse a shield", duellist.system.refuses?.shield ?? "none", "Duellist"],
+          ["the tray refuses it", refused, false],
+          ["and says why", warned.some(w => /Tower Shield: A Duellist carries no shield/.test(w)), true],
+          ["and it stays out of hand", duellist.items.get(theirs.id)?.system.equippedTo === "hands", false],
+          ["a Scout takes one up", taken, true],
+          ["and holds it", other.items.get(mine.id)?.system.equippedTo ?? "nowhere", "hands"]
+        ];
+      } finally {
+        ui.notifications.warn = warn;
+        foundry.applications.api.DialogV2.wait = wait;
+        for (const actor of made) {
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(st => st.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /**
    * **An affliction is named by where the Taint came from.**  **[RULED 2026-12-13]**
    *
    * Three mind Taint from the Queen of the Dark: the skill deck now counts, so they make the hero

@@ -1,4 +1,5 @@
 import { CARDRPG } from "./config.mjs";
+import { itemMeets } from "./data/fields.mjs";
 
 function committedSlot(item) {
   const system = item?.system;
@@ -27,6 +28,16 @@ export function equipmentOptions(actor, item, to, { slots = equipmentSlots(actor
     return { error: "slot" };
   }
   if (from === to) return { error: "same" };
+  /*
+   * **A node that refuses a kind of item**  **[RULED 2026-12-13]**: a Duellist carries no shield.
+   * Carrying it is allowed -- a pack, a back or a belt is not using it -- and only the hands are
+   * refused, which is what *no shield, ever* means at a table. (`usableEquipment` would not do:
+   * the pack counts as usable there, and a Duellist may still carry a shield to sell.)
+   */
+  if (to === "hands") {
+    const refused = Object.entries(actor.system.refuses ?? {}).find(([tag]) => itemMeets(item, { tag }));
+    if (refused) return { error: "refused", tag: refused[0], by: refused[1] };
+  }
   if (combat && (CARDRPG.slots[from]?.worn || CARDRPG.slots[to]?.worn)) return { error: "worn" };
   const canRemove = candidate => gm || !candidate.system.noUnequip;
   if (!canRemove(item) && (to === null || (usableEquipment(item, from) && !usableEquipment(item, to)))) {
@@ -58,7 +69,7 @@ export function previewEquipment(actor, plans, options = {}) {
     if (!item || (slots.get(itemId) ?? null) !== from) return { error: "changed" };
     const available = equipmentOptions(actor, item, slot, { ...options, slots });
     if (available.error || !available.replacements.includes(replaceId)) {
-      return { error: available.error ?? "changed" };
+      return { error: available.error ?? "changed", tag: available.tag, by: available.by };
     }
 
     slots.set(itemId, slot);

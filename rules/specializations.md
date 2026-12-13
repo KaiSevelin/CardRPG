@@ -1162,8 +1162,13 @@ Way of Shade a resource the Way did not have.
 >
 > > **[MEASURED 2026-12-12] Not any more.** Since every reaction fires and stacks, a shield is worth
 > > **+1 to +6**, rising with the fight ([../sim/analysis-2026-12-12.md](../sim/analysis-2026-12-12.md)
-> > §2). **[OPEN]** So the Duellist's *no shield, one double-strike* gives up more than the table
-> > above priced, and *the shield is the right price* wants re-measuring before it is relied on.
+> > §2). So the Duellist's *no shield, one double-strike* gave up more than the table above priced.
+>
+> > **[REMEASURED 2026-12-13] And the trade still holds.** No shield now costs **−5.0 / −4.5 /
+> > −3.2**, and one double-strike buys it back at **+1.6 / +5.3 / −0.1** against Leather and a
+> > shield; two is **+12.3** on five spears, too many as before
+> > ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md)). **Built:** the Duellist
+> > refuses a shield in any slot it would be used from, and its node grants *Off-Hand Blow*.
 
 #### Three more devices, and one of them solves a different problem
 
@@ -1206,7 +1211,11 @@ Way of Shade a resource the Way did not have.
 - **Answered:** how two characters on the **same** node differ — a sub-specialization on an
   exclusive sub-choice, the elements being the first (§4). It needs no new mechanism, and it closes
   the *"your element"* promise that two Elemental Signatures were already making.
-- **[OPEN]** **The Duellist's Strike-on-secondary identity needs measuring before it is written.**
+- **[RULED 2026-12-13]** **The Duellist's Strike-on-secondary identity is one card, and it is built.**
+  Re-measured once shields started stacking (above, and
+  [../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md)): no shield and **one**
+  *Off-Hand Blow* lands level with Leather and a shield, and two is too many. The node grants the
+  card and the engine refuses the Duellist a shield. The original question, kept:
   A card with ⚔ Strike on its secondary is the strongest kind of card in the game — the simulation
   found **one** such card shortens a fight by a full round (core-rules §3), which is why
   *Off-Hand Blow* carries a **−1** and why these are meant to be earned. "More of them" is therefore

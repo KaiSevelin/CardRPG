@@ -708,7 +708,14 @@ export const NODES = [
     id: "shade.duellist", name: "Duellist", after: ["shade.patience"], title: "Duellist",
     axis: "Reactions", resource: "halves",
     signature: "Named", tactic: "One at a Time",
-    grants: { skill: ["Read the Room"], card: "Named" },
+    /*
+     * **The price, measured and built.**  **[RULED 2026-12-13]** *No shield, ever*, and one card
+     * whose weak half is still a weapon. Re-measured once shields started stacking with parries
+     * (sim/analysis-2026-12-13.md): the shield is worth 3-5 points, and *Off-Hand Blow* buys it
+     * back -- +1.6 / +5.3 / -0.1 against Leather and a shield. Two such cards were +12.3.
+     */
+    refuses: ["shield"],
+    grants: { skill: ["Read the Room"], card: ["Named", "Off-Hand Blow"] },
     lore:
       "A formal fighter in a Way full of informal ones. The Duellist names an opponent and fights "
       + "that opponent, and the courtesy is not politeness -- it is a narrowing.\n\nYou spend "
