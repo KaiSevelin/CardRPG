@@ -16,7 +16,7 @@ import { CARDRPG } from "./config.mjs";
 import {
   deckOf, drawFate, moveRandom, move, normalizeDeck, allStacks, available, refill, handShort,
   /* A creature's intent can be a dead card, and the reveal is where the table learns it. */
-  isDeadCard, intruderLine
+  isDeadCard, intruderLine, afterDrawing, removeCard
 } from "./decks.mjs";
 /* `applyRage` because a Rage card is a Strike and the deck layer does not resolve Strikes: the
  * turn-start deal needs the same handler the deck button has always passed. */
@@ -250,6 +250,11 @@ export async function drawIntents(combat) {
     if (!deck || !intent) continue;
 
     // Last round's intent is spent before this round's is drawn.
+    /* A card whose rule is to leave once drawn -- a Confusion (core-rules 8) -- leaves the game
+     * here instead of going round again. */
+    for (const card of intent.cards.filter(c => afterDrawing(c) === "gone")) {
+      await removeCard(actor, card);
+    }
     if (intent.cards.size && discard) {
       await move(intent, discard, intent.cards.map(c => c.id));
     }

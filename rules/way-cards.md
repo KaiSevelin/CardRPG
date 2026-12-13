@@ -550,7 +550,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 | **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **double**. The one build that wants to be over the limit. |
 | **Artillerist** | **Ranging Shot** | Primary: a ranged Strike with an **Aimed** area — or **Blast** instead, if you did not Move this turn. |
 | **Tactician** | **On My Call** | Reaction, on an ally's turn: they may play the card in their hand **halves swapped** — its secondary as a primary. |
-| **Executioner** | **Cleave to the Bone** | Feature: for you, the **Wound threshold is 4**, not 5 (core-rules §8). |
+| **Executioner** | **Cleave to the Bone** | Feature: when a blow of yours **Wounds a creature**, one **Confusion** goes into its kind's deck, and leaves once drawn (core-rules §8). |
 | **Knight** | **The Lance** | Primary: **Move 3, then Strike**, with advantage if you moved at least 2. Needs the mount. |
 | **Berserker** | **Red Mist** | Primary: Strike — **Spent**. Then draw back up to your hand size at once. |
 | **Musketeer** | **Loaded Before the Bell** | Feature: you begin every combat already loaded, and the first shot of a fight is **+2**. |
@@ -570,7 +570,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 > | | The Wall | an exception to highest-wins, which no bonus group has |
 > | | Ranging Shot | the Blast alternative, which has to know you did not Move |
 > | | On My Call | a trigger for an ally's turn, and swapping a card's halves |
-> | | Cleave to the Bone | the Wound threshold as the **attacker's**, where the reaction policy reads a constant |
+> | ✓ | Cleave to the Bone | nothing now: it confuses a wounded creature's kind (2026-12-13) |
 > | | The Lance | advantage conditional on how far you moved |
 > | | Red Mist | drawing back up to hand size mid-turn |
 > | | Loaded Before the Bell | a loaded state to begin a fight in — reload is still prose |
@@ -584,7 +584,9 @@ verbs, so the identity has to be a rule nobody else may touch.
 > it also closes a gap the validator had been reporting since reactions were built — `bodyguard` was
 > the one reaction nothing in the content carried.
 >
-> *Cleave to the Bone* is not free, and the reason is worth keeping. The Wound threshold is a
+> **[RULED 2026-12-13]** *Cleave to the Bone* no longer moves the threshold. A Wound it deals to a creature puts
+> one Confusion, gone once drawn, into the creature's kind's deck; the argument below is about the
+> old text. *Cleave to the Bone* was not free, and the reason is worth keeping. The Wound threshold is a
 > **constant read in two places**, and one of them is the reaction policy. Making it *4 for this
 > attacker* means threading the attacker's number into `chooseReaction` — the function whose whole
 > stated virtue is that it holds **no tuned constants**. One number, two readers and a signature
@@ -602,9 +604,8 @@ verbs, so the identity has to be a rule nobody else may touch.
 > about and sits beside Guardian's *The Door*. A check refuses any two pieces of content sharing a
 > name, which is how it was found.
 
-Two of these cost the rules nothing at all. **Cleave to the Bone** moves a number that already exists
-by one, and because a Wound is a card shuffled into the target's own deck, an Executioner's work
-outlasts the fight. **Interpose** was already written into the reaction order before any node claimed
+**Cleave to the Bone** takes a round from a wounded creature's whole kind: one Confusion into its
+deck, gone once drawn, so an Executioner's work reaches the rest of the pack. **Interpose** was already written into the reaction order before any node claimed
 it.
 
 ### 2.2 Way of Shade
@@ -2286,7 +2287,7 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
 
 - **Nothing here is simulated.** The four Signatures that most need it: **Double or Nothing** (two
   fate cards, both applying, is a new distribution and nothing else in the game does it),
-  **Cleave to the Bone** (a Wound threshold at 4 changes how often Wounds enter a deck at all),
+  **Cleave to the Bone** (a Confusion into a wounded creature's kind, worth most against a swarm),
   **The Wall** (stacking Blocks against the measured value of a Defend primary) and
   **Nothing Gets Through** (doubled armor against the cliff-edge behaviour armor already has). §3.7
   names the four minor-node cards with the same claim on a simulator.

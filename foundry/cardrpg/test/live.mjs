@@ -17860,6 +17860,90 @@ async function probes(page) {
    * and refusing the Wound would have taken it with it. A figure with nowhere to hold a dead card
    * still fell over.
    */
+  /*
+   * **Cleave to the Bone confuses a wounded creature's kind.**  **[RULED 2026-12-13]** An
+   * Executioner's blow that Wounds a goblin token puts the Wound in that goblin's own deck and one
+   * Confusion in the deck its kind shares. Then the Confusion is drawn as the kind's intent and
+   * leaves the game at the next draw rather than going round again.
+   */
+  await probe("an Executioner's Wound confuses the creature's kind", async () => {
+    const out = await page.evaluate(async () => {
+      const content = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { drawIntents } = await import("/systems/cardrpg/module/combat.mjs");
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc?.system.decks?.action) return { ready: false };
+      const { hero } = LIVE;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const said = [...game.messages].map(m => m.id);
+      const confusions = ids => ids.map(id => game.cards.get(id))
+        .flatMap(st => [...(st?.cards ?? [])]).filter(c => c.type === "confusion");
+      const kindStacks = () => [npc.system.decks.action, npc.system.decks.actionDiscard,
+        npc.system.decks.intent];
+      const before = confusions(kindStacks()).length;
+
+      const data = {
+        ...hero.toObject(), _id: null, name: "Probe Executioner", items: [],
+        prototypeToken: { ...hero.prototypeToken.toObject(), name: "Probe Executioner", actorLink: true }
+      };
+      delete data.system.decks;
+      const axe = await Actor.create(data, { keepId: false });
+      for (let i = 0; i < 40 && !axe.system.decks?.actionDiscard; i++) await wait(100);
+      const def = Object.values(content).filter(Array.isArray).flat()
+        .find(e => e?.name === "Cleave to the Bone");
+      await axe.createEmbeddedDocuments("Item", [slateData({ ...def }, "feature")]);
+      const [blade] = await axe.createEmbeddedDocuments("Item",
+        [slateData({ ...content.ITEMS.find(d => d.name === "Great Axe") }, "item")]);
+      await blade.update({ "system.equipped": true, "system.equippedTo": "hands" });
+
+      const [one, two] = await LIVE.createInOrder("xy", canvas.scene, "Token", [
+        (await npc.getTokenDocument({ x: 1500, y: 1700 })).toObject(),
+        (await npc.getTokenDocument({ x: 1600, y: 1700 })).toObject()
+      ]);
+      let wounded = false;
+      for (let i = 0; i < 10 && !wounded; i++) {
+        await one.actor.update({ "system.health.value": 99 });
+        const out = await LIVE.resolveAttack(axe,
+          { verb: "strike", item: blade, mod: 12, targets: [one.actor] });
+        wounded = !!out?.rows?.[0]?.wound || [...(LIVE.deckOf(one.actor, "action")?.cards ?? [])]
+          .some(c => c.type === "wound");
+      }
+      await wait(300);
+      const inKind = confusions(kindStacks()).length - before;
+      const inOwn = confusions([one.actor.system.decks.action]).length;
+      const source = confusions(kindStacks()).find(c => c.system?.source === "Cleave to the Bone");
+
+      /* Drawn as the kind's intent, then the next draw: it leaves rather than being discarded. */
+      const deck = LIVE.deckOf(npc, "action");
+      const intent = LIVE.deckOf(npc, "intent");
+      const discard = LIVE.deckOf(npc, "actionDiscard");
+      if (intent.cards.size) await LIVE.move(intent, discard, intent.cards.map(c => c.id));
+      if (source) await LIVE.move(deck, intent, [source.id]);
+      const drawnAsIntent = [...intent.cards].some(c => c.type === "confusion");
+      await drawIntents({ combatants: [{ actor: two.actor }] });
+      await wait(300);
+      const after = confusions(kindStacks()).length;
+
+      /* Tidy: the kind's intent back into its deck. */
+      if (intent.cards.size) await LIVE.move(intent, deck, intent.cards.map(c => c.id));
+      await one.delete();
+      await two.delete();
+      await axe.delete();
+      const mine = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mine.length) await ChatMessage.deleteDocuments(mine);
+      return { ready: true, wounded, inKind, inOwn, sourced: !!source, drawnAsIntent, before, after };
+    });
+    if (!out.ready) return [["the world has a creature with an intent deck", false, true]];
+    return [
+      ["the Executioner's blow Wounds the goblin", out.wounded, true],
+      ["one Confusion goes into the kind's deck", out.inKind, 1],
+      ["and none into the wounded goblin's own", out.inOwn, 0],
+      ["it says where it came from", out.sourced, true],
+      ["it is drawn as the kind's intent", out.drawnAsIntent, true],
+      ["and the next draw takes it out of the game", out.after, out.before]
+    ];
+  });
+
   await probe("one goblin's death does not wound the whole kind", async () => {
     const out = await page.evaluate(async () => {
       const { hero } = LIVE;

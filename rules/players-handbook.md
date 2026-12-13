@@ -2546,7 +2546,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A wall with a friend in it.** One half swings and covers every ally at your elbow at the same time, and *The Line* means neither of you can be shoved apart -- so the strength is a second body that cannot be separated from you. It spends **an ally**, which is the whole of its weakness: alone, the Signature is a Strike with a wasted rider.
 
-**Executioner** -- ***Cleave to the Bone*** (feature): For you, the Wound threshold is 4, not 5.
+**Executioner** -- ***Cleave to the Bone*** (feature): When a blow of yours Wounds a creature, one Confusion goes into its kind's deck. It leaves the deck once drawn.
 
 **A finisher, and a mover.** Wounds land a point of damage sooner for you than for anybody else, and *No Second Thought* turns every kill into a free step toward the next body, so a line of hurt enemies collapses in one turn. It spends **halves**, and it does nothing at all to a fresh target in armour.
 

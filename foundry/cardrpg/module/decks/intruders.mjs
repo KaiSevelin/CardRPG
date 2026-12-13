@@ -102,9 +102,14 @@ export const INTRUDERS = {
    * worth more against a swarm than against an elite for the same reason Forestall is, which is the
    * one shape of enemy-facing effect in this game that does not reward sniping the biggest thing.
    */
+  /*
+   * **[RULED 2026-12-13] Gone once drawn.** Two copies left in a small deck cost a type most of its
+   * fight (core-rules 8 measured +29.7 against archers), so a Confusion costs the type one round
+   * and leaves: `drawIntents` takes it out of the game instead of discarding it.
+   */
   confusion: {
-    dead: true, onDraw: null, short: false, after: null, deck: "action",
-    line: "No plan: every creature of this type may only Move this round."
+    dead: true, onDraw: null, short: false, after: "gone", deck: "action",
+    line: "No plan: every creature of this type may only Move this round. Then it leaves the deck."
   }
 };
 

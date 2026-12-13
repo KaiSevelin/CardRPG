@@ -1537,10 +1537,9 @@ export async function liftCondition(actor, { target, key }) {
  * every goblin on the board. There is nowhere to put it, which is why asking `deckOf` is the whole
  * of the check: a creature with no action discard of its own is a creature that cannot hold one.
  *
- * That also settles what *Cleave to the Bone* is worth. Its text moves the threshold **for you**,
- * as the attacker, and every creature in the roster is an NPC -- so against the game as written it
- * has no target. Four careers grant it, and the finding belongs to them rather than to this
- * function; it is recorded in core-rules 8.
+ * *Cleave to the Bone* used to move the threshold **for you**, as the attacker, when no creature
+ * could hold a Wound. **[RULED 2026-12-13]** It confuses a wounded creature's kind instead
+ * (`confuseTheKind`), and the threshold is the same for everybody.
  */
 /**
  * **What a critical hit did, drawn rather than assumed.**
@@ -1909,6 +1908,35 @@ export async function resolveCompulsion(actor, options) {
  */
 export async function resolveConfusion(actor, options) {
   return dealIntruder(actor, "confusion", options);
+}
+
+/**
+ * **One Confusion into a creature's KIND's deck**, for *Cleave to the Bone*.  **[RULED 2026-12-13]**
+ *
+ * Not `resolveConfusion`, for two reasons. That deals into a discard, and a creature's discard
+ * comes back only when its deck runs out, so a Confusion there would wait out the fight; this goes
+ * into the deck it draws from. And the wounded individual has just stepped onto a deck of its own
+ * (`privateDeck`), so its kind's deck is the base actor's, which is the one the rest of the
+ * species still shares.
+ */
+export async function confuseTheKind(actor, taker) {
+  const kind = taker?.isToken ? (taker.token?.baseActor ?? null) : taker;
+  const deck = kind ? deckOf(kind, "action") : null;
+  if (!deck) return false;
+  const { n } = dosesOf(kind, "confusion", 1);
+  if (!n) {
+    await sayShrugged(actor, kind, harmCardData("confusion").name);
+    return false;
+  }
+  await deck.createEmbeddedDocuments("Card",
+    [harmCardData("confusion", { source: "Cleave to the Bone" })]);
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${kind.system.kind || kind.name}</strong> loses `
+      + "the thread: <strong>Confusion 1</strong> into its deck (<em>Cleave to the Bone</em>).</p>"
+      + "</div>"
+  });
+  return true;
 }
 
 /**
@@ -4975,10 +5003,15 @@ export async function resolveAttack(actor, {
 
     // A Defend secondary or reaction covers one attack, so it is spent whatever it stopped; a
     // primary holds until the start of the defender's next turn and is cleared there instead.
-    const { dealt, dropped, woundReason } = await applyHarm(taker, damage, {
+    const { dealt, dropped, woundReason, wounded } = await applyHarm(taker, damage, {
       hit: true,
       update: block && !taker.system.blockPersists ? { "system.block": 0 } : {}
     });
+    /* *Cleave to the Bone*: the wound is the individual's, the lost round is its kind's. */
+    if (wounded && taker.type === "npc"
+      && actor.items?.some(i => i.type === "feature" && i.system.woundsConfuse)) {
+      await confuseTheKind(actor, taker);
+    }
     if (!missed && when?.remove && CARDRPG.shakeable(when.needs) && carries(taker, when.needs)) {
       await resolveShake(actor, { target: taker, key: when.needs, all: true });
     }

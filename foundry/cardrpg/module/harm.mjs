@@ -21,8 +21,10 @@ export async function applyHarm(target, amount, { hit = false, injuryMode = 0, u
   const loss = await hurt(target, amount, { update });
   const woundReason = loss.dropped ? DROPPED
     : loss.dealt >= CARDRPG.defaults.woundAt ? (hit ? "a heavy blow" : "five or more at once") : "";
-  if (woundReason) await resolveWound(target, { reason: woundReason, injuryMode });
-  return { ...loss, woundReason };
+  /* Whether a Wound card actually went in, which a creature with no token of its own refuses. */
+  const wounded = woundReason ? !!(await resolveWound(target, { reason: woundReason, injuryMode }))
+    : false;
+  return { ...loss, woundReason, wounded };
 }
 
 export const DROPPED = "dropped to 0";

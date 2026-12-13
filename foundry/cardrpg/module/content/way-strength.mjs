@@ -403,9 +403,17 @@ export const STRENGTH_SIGNATURES = [
       + "primary."
   },
   {
+    /*
+     * **[RULED 2026-12-13] What a Wound does to a monster's plan.** It read *for you, the Wound
+     * threshold is 4*, written when no creature could hold a Wound. Now a Wound you deal also
+     * puts one Confusion in the creature's KIND's deck: the individual carries the wound, the
+     * species loses a round of its plan, and the card leaves once drawn (core-rules 8).
+     */
     name: "Cleave to the Bone", kind: "feature", node: "strength.executioner",
-    needs: ["a target that can hold a Wound, which an NPC cannot: core-rules 3 draws intent one card per TYPE, so a species shares the deck a Wound would go in"],
-    text: "For you, the Wound threshold is 4, not 5."
+    woundsConfuse: true,
+    needs: [],
+    text: "When a blow of yours Wounds a creature, one Confusion goes into its kind's deck. It "
+      + "leaves the deck once drawn."
   },
   {
     name: "The Lance", reaction: "counter", kind: "card", node: "strength.knight",

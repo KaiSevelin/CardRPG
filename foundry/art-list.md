@@ -617,7 +617,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Cleave to the Bone** | For you, the Wound threshold is 4, not 5. | `signatures/strength/cleave-to-the-bone.webp` |
+| ✓ | **Cleave to the Bone** | When a blow of yours Wounds a creature, one Confusion goes into its kind's deck. It leaves the deck once drawn. | `signatures/strength/cleave-to-the-bone.webp` |
 | ✓ | **Get a Grip** | Grappled (2) · / Move 1 · No save at all if both your hands are empty. | `signatures/strength/get-a-grip.webp` |
 | ✓ | **Interpose** | Defend · / Move 1 · Take a hit meant for an adjacent ally. | `signatures/strength/interpose.webp` |
 | ✓ | **Loaded Before the Bell** | You begin every combat already loaded, and the first shot of a fight is +2. | `signatures/strength/loaded-before-the-bell.webp` |

@@ -565,8 +565,12 @@ What each of these is worth depends entirely on **how much the target's position
 > point off Block was a fair trade for a 10 g consumable. *All* of Block is not: that flask now
 > switches a Tower Shield off for a turn, with no save.
 >
-> **[OPEN]** Either those appliers set only the opening and not the Block half, or they want a
-> save, or they want repricing. Read this before adding another one.
+> **[RULED 2026-12-13] They stay as they are.** What Off-Balance zeroes is the Block a figure
+> raised with **Defend**, which is a turn spent on a bet; a shield's ⚡ Block *reaction* is not
+> touched. A cheap answer to a bet is fair, and the flask still costs an action and a turn of
+> setting up. The choices weighed and declined were one point off rather than all of it, a save on
+> the cheap appliers, and two strengths of the condition. Exposed stays the rare one because
+> armour, unlike a Defend, is never a choice made that turn.
 >
 > **Position-denial is worth exactly what the target's position was worth.** Those numbers are from a
 > mixed group, where mobility is worth 29.5 points (§11). Against a brute that wanted to stand next
@@ -786,10 +790,10 @@ strength-1 spells, or one strength-4 spell, and then they are a person with a fr
 > preparation needs neither — it makes the slot budget mean something it already looked like it
 > meant.
 
-> **[OPEN]** A later spell or feature that re-prepares one spell mid-fight. It is an obvious thing
-> for a Way of Mind branch to grant, and it should stay rare enough that the choice above still
-> matters. It is a **larger** grant now than it was when this was written: re-preparing is a cast
-> back, not only a change of mind.
+> **[RULED 2026-12-13] Nothing re-prepares a spell mid-fight.** The way to cast a spell twice is to
+> prepare it twice: a second copy in a second slot is already the price of a second cast, and a
+> free cast back would undo the ruling above. Weighed and declined: a once-a-fight Way of Mind
+> Tactic and a relic.
 
 #### Casting costs a half  **[RULED 2026-11-26]**
 
@@ -2530,10 +2534,11 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > grant it, and for **Executioner** it is the whole of the level, which is exactly why that career
 > measured as paid in neither ledger.
 >
-> **[OPEN]** What the feature should be instead. The honest options are a threshold that applies when
-> the *player* is the target (a drawback, not a Signature), something that does to a monster what a
-> dead card does to a person, or a different Signature altogether. That is a decision about four
-> careers' identity and it is not a damage function's to make.
+> **[RULED 2026-12-13]** **It does to a monster's kind what a dead card does to a person.** Since 2026-12-01 a
+> creature on the board holds its own Wound, so the target exists; what Executioner now adds is
+> that a Wound it deals also puts **one Confusion** into the creature's **kind's** deck, gone once
+> drawn. Only Executioner grants it now, not four careers. The threshold stays 5 for everybody.
+> Weighed and declined: building the threshold-4 text as written, and a different Signature.
 
 > **[MEASURED 2026-11-07] What issuing Wounds costs, and the one thing about the rule that is
 > backwards.**
@@ -2948,8 +2953,10 @@ count, and the chat says it the moment you cross into Afflicted.
 > `after`: a Confusion that left the deck once drawn would cost the type one round rather than
 > most of them, and that is the version worth pricing next.
 
-> **[OPEN]** Nothing deals it yet, and this is still the obvious thing for *Cleave to the Bone*
-> to become. That feature lowers the Wound threshold for its holder and has no legal target at
+> **[RULED 2026-12-13]** ***Cleave to the Bone* deals it now**, one card into the kind's deck when an
+> Executioner's blow Wounds a creature, and a Confusion **leaves the game once drawn**, so it costs
+> the type one round rather than most of its fight. The note as it stood: Nothing dealt it, and
+> this was still the obvious thing for *Cleave to the Bone* to become. That feature lowers the Wound threshold for its holder and has no legal target at
 > all — 75 of 75 creatures are NPCs — and this is what it was reaching for: the thing that does
 > to a monster what a dead card does to a person. It affects four careers, so it is a design call
 > and not a patch — and on these numbers it is a call about **one** card that does **not** stay.

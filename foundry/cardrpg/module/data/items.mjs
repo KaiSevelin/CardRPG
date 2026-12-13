@@ -1293,6 +1293,12 @@ export class FeatureSlateData extends SlateData {
       advantage: new fields.SchemaField({
         vsOpening: new fields.BooleanField({ initial: false })
       }),
+      /**
+       * **A Wound you deal to a creature confuses its kind.**  **[RULED 2026-12-13]** The
+       * Executioner's *Cleave to the Bone*: one Confusion into the kind's deck, which leaves once
+       * drawn. `confuseTheKind` in resolve.mjs reads it.
+       */
+      woundsConfuse: new fields.BooleanField({ initial: false }),
 
       /**
        * **One intruder card fewer, which is what being hard to frighten is here.**

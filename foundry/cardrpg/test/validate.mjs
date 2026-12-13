@@ -3579,7 +3579,7 @@ check("and it reports whether a Wound landed, not whether the figure fell",
 check("a blow that both drops you and deals five gives one Wound",
   inOrder(bodyOf(harmSource, "export async function applyHarm"), [
     "loss.dropped ? DROPPED", ": loss.dealt >= CARDRPG.defaults.woundAt",
-    "if (woundReason) await resolveWound(target, { reason: woundReason, injuryMode })"
+    "const wounded = woundReason ? !!(await resolveWound(target, { reason: woundReason, injuryMode }))"
   ]), "in order");
 /*
  * **And both halves are read off the write rather than re-derived.**  **[FIXED 2026-12-06]**
@@ -3591,7 +3591,7 @@ check("a blow that both drops you and deals five gives one Wound",
  * habit: **no damage site may work out the drop for itself.**
  */
 check("the attack asks the write whether it dropped",
-  /const \{ dealt, dropped, woundReason \} = await applyHarm\(taker, damage,/.test(resolveSource) ? "yes" : "no",
+  /const \{ dealt, dropped, woundReason, wounded \} = await applyHarm\(taker, damage,/.test(resolveSource) ? "yes" : "no",
   "yes");
 /* Over every module, because the three that write damage are in three different folders and
  * a sweep that misses one is how the first copy survived. Deferred to the end of the file,
@@ -3612,11 +3612,24 @@ check("the blow can wound through actual Health lost as well as a drop",
 check("and down is not computed from the updated document",
   /down: taker\.system\.health\.value - dealt/.test(resolveSource) ? "it is" : "it is not",
   "it is not");
-check("and the feature that waits on a Wound existing",
+/* [RULED 2026-12-13] Nothing waits on a Wound any more: *Cleave to the Bone* confuses the kind of a
+ * creature it Wounds, and no text moves the threshold. */
+check("and nothing reads the Wound threshold as its own",
   Object.values(content).filter(Array.isArray).flat()
     .filter(e => e && /Wound threshold/.test(e.text ?? "")).map(e => e.name)
     .filter((n, i, a) => a.indexOf(n) === i).join(", ") || "none",
+  "none");
+check("and the one feature that confuses a wounded creature's kind",
+  Object.values(content).filter(Array.isArray).flat()
+    .filter(e => e?.woundsConfuse).map(e => e.name)
+    .filter((n, i, a) => a.indexOf(n) === i).join(", ") || "none",
   "Cleave to the Bone");
+check("a Wound dealt to a creature by it reaches the kind's deck",
+  /if \(wounded && taker\.type === "npc"\s*\n\s*&& actor\.items\?\.some\(i => i\.type === "feature" && i\.system\.woundsConfuse\)\) \{\s*\n\s*await confuseTheKind\(actor, taker\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and a Confusion leaves once drawn",
+  /for \(const card of intent\.cards\.filter\(c => afterDrawing\(c\) === "gone"\)\)/
+    .test(fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8")) ? "yes" : "no", "yes");
 /* And who pays a level for it, which is the reason it was looked at. */
 const woundGraph = await import("../module/graph.mjs");
 check("and the careers whose route grants it",
@@ -7101,7 +7114,7 @@ check("Signatures the engine does everything for", built.join(", "),
    * wait for that arithmetic rather than having it decided here.
    */
   "The Opening, The Kit, Loose and Step, Set, Heckle, One Trick, Shoulder to Shoulder, "
-  + "Nothing Gets Through, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
+  + "Nothing Gets Through, Cleave to the Bone, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
   + "The Bargain, Hearth and Home, Unmake, The Reading, "
   + "Breath of the Spirit, The Outcast's Due, Out of Barren Ground, The Silent Hour, "
   /* *The Rumour* came OFF this list on 2026-11-22, which is the only direction it has ever gone
@@ -7110,7 +7123,8 @@ check("Signatures the engine does everything for", built.join(", "),
    * unbuilt has been reporting itself finished for as long as the column has existed. */
   + "The First Taste, The Writ, The Order's Shield, The Scourge");
 const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.needs.join("; ")}`);
-check("Signatures with a named gap", gaps.length, 28);
+/* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind. */
+check("Signatures with a named gap", gaps.length, 27);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -9850,8 +9864,8 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
 /* 138 to 140 on 2026-12-13: Longer Shadow and The Borrowed Dark, whose one gap was the nightly Wild. */
-check("content the engine does everything for", workingCards, 140);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 115);
+check("content the engine does everything for", workingCards, 141);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 114);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9872,7 +9886,7 @@ for (const card of audited) {
 /* 106 to 105: *a Health cost that is a fraction of what you have left* went with the price it
  * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
-check("distinct gaps across all content", gapCounts.size, 103);
+check("distinct gaps across all content", gapCounts.size, 102);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10278,7 +10292,7 @@ check("the gap that would finish the most content",
  * that gap finishes two pieces and leaves the one-piece bucket without anything being built.
  */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 63); // 2026-12-13: Grave Chill and the Grave's Bargain are one gap from done; then 63 when the nightly Wild left three Shadow formulas one gap short
+  [...finishes.values()].filter(n => n === 1).length, 62); // 2026-12-13: Grave Chill and the Grave's Bargain are one gap from done; then 63 when the nightly Wild left three Shadow formulas one gap short
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -24579,7 +24593,8 @@ check("and there is no un-identify action",
 /* Wound and injury chat moved with harm resolution. */
 check("chat messages the action and harm resolvers create",
   /* 2026-12-13: 50, the line a learned Necromancy formula's bound Taint says (`bindTaintFor`). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "50, 3");
+  /* 51 the same day: the line *Cleave to the Bone* says when it confuses a kind. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "51, 3");
 
 
 

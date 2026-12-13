@@ -560,8 +560,9 @@ CARDRPG.conditions = {
    * two appliers in the whole game and both are a Critical or a brute's intent. Off-Balance has a
    * dozen, several of them free and unsaveable -- a Flask of Oil is 10 g, a Blunt Head arrow 20 g,
    * a Loose Cobble sits on the floor. At one point off Block that was a fair trade for a
-   * consumable; at *all* of it, a 10 g flask switches off a Tower Shield. The measurement in
-   * core-rules 7 is the one to read before pricing any new applier.
+   * consumable; at *all* of it, a 10 g flask switches off a Tower Shield's Defend. **[RULED
+   * 2026-12-13]** That stays: it is Defend's Block, a bet made that turn, and the shield's Block
+   * reaction is untouched (core-rules 7).
    */
   offBalance: {
     label: "CARDRPG.Condition.OffBalance", icon: "foot-trip", opening: true, zeroesBlock: true
