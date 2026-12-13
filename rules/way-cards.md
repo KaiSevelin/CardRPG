@@ -8,13 +8,16 @@ Three parts:
 
 1. **The standard** — value bands, cost budgets, the spell format and how a combo is written, so that
    content written months apart stays comparable and can be balanced as a set.
-2. **The 48 Signatures**, and the **48 tactics** — one card and one standing feature per major node.
+2. **The 54 Signatures**, and the **54 tactics** — one card and one standing feature per title.
+   (This line said 48 and §2's heading 52, each the count when it was written; the validator counts
+   54 of each, corrected 2026-12-13.)
    The Signature is what the node lets you *do*; the tactic is how it makes you *stand*
    ([leveling.md](leveling.md) §5a).
 3. **The minor-node pools** — the ordinary cards, formulas and miracles the nodes *between* the
    titles hand out, which is most of a character.
 
-**None of it is simulated.** §4 says which parts most need to be.
+**Some of it is simulated now** — the bands, the 4s and 5s, and most Signatures, in the dated
+analyses under `sim/` — and §4 says which parts are and which still need to be.
 
 ---
 
@@ -530,7 +533,7 @@ a caster to carry something else as well.
 
 ---
 
-## 2. The 52 Signatures  **[DRAFT]**
+## 2. The 54 Signatures  **[DRAFT]**
 
 One per major node. Each is written to the node's **cell** and, in Way of Strength, to the **lever**
 it owns ([specializations.md](specializations.md)). Nothing here is simulated.
@@ -1006,7 +1009,11 @@ which is what the next paragraph is about.
 initiative — and the Tactic was reworded to that geometry rather than the other way round. But
 `reactionsFor` gathers a held shot from **upright cards** only, so an Archer gets Overwatch by
 playing *At Full Draw*, not by being an Archer, and *without spending a card* is the one clause of it
-nothing implements. **[OPEN]** A card-free source, once a round, off the title.
+nothing implements. **[RULED 2026-12-13] Overwatch is a reaction like any other.** The Tactic gives
+the Archer the reaction, and it is paid the way every reaction is: one upright card from the hand,
+discarded, and a point of stamina, the way a ward spell is paid. Card-free was never built and is not
+wanted: a reaction that costs nothing is a reaction no other one is. A held *At Full Draw* is still
+its own shot, and the Tactic's shot never spends a card that is answering with its own row.
 
 #### Way of Strength
 
@@ -1035,7 +1042,7 @@ nothing implements. **[OPEN]** A card-free source, once a round, off the title.
 | **Assassin** | **From Behind** | You have **advantage** against any enemy that is adjacent to one of your allies. |
 | **Cutpurse** | **Light Fingers** | The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | **Overwatch** | Once a round, when an enemy **ends its movement** in your line of sight and within range, Strike it as a reaction. |
+| **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, **paid like any reaction**: one upright card from your hand. |
 | **Trapmaker** | **The Ground You Chose** | Every square you have occupied this fight is **difficult ground** for your enemies. |
 | **Acrobat** | **Never Cornered** | When you are attacked, you may **Move 1** as a reaction before damage is worked out. |
 | **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with **advantage** draws normally instead. |

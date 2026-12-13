@@ -803,6 +803,12 @@ export const NODES = [
     axis: "Position", resource: "range",
     signature: "Loose and Step", tactic: "Overwatch",
     grants: { card: "Loose and Step" },
+    /* **[RULED 2026-12-13] Overwatch is a reaction like any other**: the Tactic gives the Archer the
+     * reaction, and it is paid the way every reaction is -- one upright card from the hand and a
+     * point of stamina. It was promised *without spending a card* and nothing built that; the
+     * ruling is that it should not be built, because a reaction that costs nothing is a reaction
+     * no other one is. A Tactic's rule goes with the Tactic (graph.mjs). */
+    tacticGrants: { reaction: "overwatch" },
     lore:
       "The only Shade title that wants open ground. An archer's problem is never the shot -- it is "
       + "being the thing on the hill that everybody can see.\n\n**Range** is what you spend and what "

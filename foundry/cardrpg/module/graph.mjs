@@ -643,6 +643,9 @@ export function grantsOf(owned) {
      * code here, which is the whole reason it is not `ignoresDifficult`.
      */
     ignoresGround: [],
+    /* **A reaction a Tactic hands you** (ruled 2026-12-13): the Archer's Overwatch. Keys of
+     * `CARDRPG.reactions`, paid like any reaction (see `reactionsFor`). */
+    reactions: [],
     /*
      * **And whether forced movement moves them at all.**  [2026-11-16] The other half of the
      * Ironclad's *Immovable*, and the half that waited on a primitive: *forced movement never
@@ -719,6 +722,9 @@ function setAside(out, g) {
   if (g.freehandCast) out.freehandCast = true;
   if (g.castsSilenced) out.castsSilenced = true;
   if (g.immovable) out.immovable = true;
+  for (const key of [g.reaction ?? []].flat()) {
+    if (!out.reactions.includes(key)) out.reactions.push(key);
+  }
   for (const key of [g.ignoresGround ?? []].flat()) {
     if (!out.ignoresGround.includes(key)) out.ignoresGround.push(key);
   }

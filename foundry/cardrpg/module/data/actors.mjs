@@ -771,6 +771,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     /* And whether a push moves them: read by `forceMove` in resolve.mjs, which is the only
      * thing in the game that moves a figure somebody else decided to move. */
     this.immovable = !!fromNodes.immovable;
+    /* The reactions a Tactic grants rather than a card prints: read by `reactionsFor`. */
+    this.grantedReactions = [...(fromNodes.reactions ?? [])];
     const setAside = { castsSilenced: this.castsSilenced };
     this.exemptFrom = new Set(Object.entries(CARDRPG.conditions)
       .filter(([, c]) => c.setAsideBy && setAside[c.setAsideBy]).map(([key]) => key));

@@ -3294,6 +3294,53 @@ async function probes(page) {
     }
   });
 
+  /*
+   * **[RULED 2026-12-13] The Archer's Overwatch is a reaction like any other.** The Tactic gives
+   * the reaction; an upright card from the hand pays for it, as a ward spell is paid, with no
+   * *At Full Draw* in sight. A character without the title is offered nothing for the same hand.
+   */
+  await probe("an Archer watches with any card in hand", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, overwatchShot } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const { actionCardData, deckOf } = await import("/systems/cardrpg/module/decks.mjs");
+      const { WARRIOR_DECK } = await import("/systems/cardrpg/module/content.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Archer");
+      const mark = await Actor.create({ name: "Probe Mark", type: "npc",
+        system: { health: { value: 12, base: 12 }, armorBase: 0 } });
+      try {
+        await LIVE.settled([actor]);
+        await actor.update({ "system.nodes": ["root"], "system.conditions": [] });
+        const [bow] = await actor.createEmbeddedDocuments("Item",
+          [contentDocument(contentEntry("item", "Longbow"), {})]);
+        await bow.update({ "system.equipped": true, "system.equippedSlot": "hands" });
+        const hand = deckOf(actor, "actionHand");
+        const strike = WARRIOR_DECK.find(card => card.name === "Strike");
+        await hand.deleteEmbeddedDocuments("Card", hand.cards.map(card => card.id));
+        await hand.createEmbeddedDocuments("Card", [actionCardData(strike)]);
+        const plain = reactionsFor(actor, "watch", { mover: mark }).length;
+
+        await actor.update({ "system.nodes": ["root", "shade.archer"] });
+        const offered = reactionsFor(actor, "watch", { mover: mark });
+        const shot = offered.find(o => o.key === "overwatch");
+        const before = mark.system.health.value;
+        const fired = shot ? await overwatchShot(actor, mark, shot) : null;
+        return [
+          ["no title, no Overwatch", plain, 0],
+          ["the Archer is offered one, from the Tactic", offered.map(o => `${o.key}${o.granted ? "*" : ""}`).join(","), "overwatch*"],
+          ["paid with the Strike in hand", shot?.card?.name ?? "none", "Strike"],
+          ["it fires", !!fired, true],
+          ["and hurts", before - mark.system.health.value > 0, true],
+          ["and the card is spent", hand.cards.size, 0]
+        ];
+      } finally {
+        await mark.delete();
+        await Cards.deleteDocuments(LIVE.allStacks(actor).map(stack => stack.id));
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("Marked Arrowhead sets up selective Overwatch through the player tray", async () => {
     const context = await page.context().browser().newContext({ viewport: page.viewportSize() });
     let fixture;

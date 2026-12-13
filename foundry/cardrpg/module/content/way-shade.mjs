@@ -483,8 +483,8 @@ export const TACTICS = {
    * decision this rule exists to create.
    */
   "Overwatch":
-    "Once a round, and without spending a card: an enemy that walks into the ground you are "
-    + "watching takes a Strike as a reaction.",
+    "An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like "
+    + "any reaction: one upright card from your hand.",
   "The Ground You Chose":
     "Every square you have occupied this fight is difficult ground for your enemies.",
   "Never Cornered":

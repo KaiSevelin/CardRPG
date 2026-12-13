@@ -590,7 +590,7 @@ if (tacticsFrom < 0 || tacticsTo < 0) {
   // Every node that has a Signature must have a tactic, and nothing else may.
   const signed = new Set();
   for (const line of waycards.slice(
-    waycards.indexOf("## 2. The 52 Signatures"), tacticsFrom
+    waycards.indexOf("## 2. The 54 Signatures"), tacticsFrom
   ).split("\n")) {
     if (!line.startsWith("|") || /^\|[\s:|-]+\|$/.test(line)) continue;
     const cells = line.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
@@ -9156,6 +9156,8 @@ const rewardKeys = {
   castsSilenced: "A rule set aside (speech)",
   ignoresGround: "A rule set aside (the ground)",
   immovable: "A rule set aside (being moved)",
+  /* 2026-12-13: a reaction a Tactic hands over (the Archer's Overwatch), paid like any reaction. */
+  reaction: "A reaction granted",
   /* Section 4's longest-open row, closed 2026-11-13. It deals into the SKILL deck, which is why
    * it is not `card`: different deck, different rules (skill-rules 1). */
   skill: "Skill card"
@@ -9233,7 +9235,8 @@ check("the rewards only one or two nodes grant",
    */
   /* **[2026-11-16]** The ground joins them at two nodes -- the Burglar and the Ironclad, whose
    * Tactics both say *difficult ground costs you nothing* in different words. */
-  "A rule set aside (being moved) 1, A rule set aside (speech) 1, "
+  /* 2026-12-13: and the Archer's Overwatch, the one reaction a Tactic grants. */
+  "A reaction granted 1, A rule set aside (being moved) 1, A rule set aside (speech) 1, "
   + "A rule set aside (the ground) 2, Hand size 1, Stamina 1");
 /*
  * The character grants that no reward row offers and no node grants, each for a stated reason.
@@ -13487,7 +13490,8 @@ check("and tactics that promise Silenced does not stop you",
  */
 check("the tactics whose rule the engine sets aside",
   nodes.filter(n => n.tacticGrants).map(n => n.title).sort().join(", "),
-  "Burglar, Half-mage, Ironclad, Tattoo Magic");
+  /* 2026-12-13: and the Archer, whose Tactic grants the Overwatch reaction. */
+  "Archer, Burglar, Half-mage, Ironclad, Tattoo Magic");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
 check("and an Ironclad who went on to Berserker can",
@@ -13791,8 +13795,11 @@ check("and the reaction table says how far the lane reaches",
 /* And the Tactic that named this rule for months now describes the ground rather than sight. */
 /* The Tactic's own wording, not the phrase: three card texts say "the ground you are watching"
  * too, so the loose version had four answers and would have survived the Tactic being deleted. */
+/* 2026-12-13: ruled a reaction like any other, so the wording is the price now, not *once a round
+ * without a card*. */
 check("the Archer's Tactic agrees with the mechanism",
-  /Once a round, and without spending a card/.test(contentSource) ? "yes" : "no", "yes");
+  /takes a Strike as a reaction, paid like "\s*\+ "any reaction: one upright card from your hand/
+    .test(contentSource) ? "yes" : "no", "yes");
 /*
  * Against `contentCode` and not `contentSource`: the comment above this block quotes the old
  * wording to explain the find, so grepping the raw file would have been this file answering a
@@ -18765,7 +18772,7 @@ check("the verb is compared against the line's own",
     ? "yes" : "no", "yes");
 check("callers that say which verb they are asking about",
   ((traySource + resolveSource).match(/rangeOnLine\??\.?\([^)]*, (step\.verb|v|"strike")\)/g)
-    ?? []).length, 6);
+    ?? []).length, 7); // 2026-12-13: + the Tactic's Overwatch in reactionsFor
 /*
  * The authored gear that prints Strike range uses a ranged or thrown tag. The live probe also
  * checks the bare-hands fallback, which prints range 1 without either tag.
@@ -19499,7 +19506,8 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 27**: `element`, the sworn element your Sphere ground is made of. */
 /* **[2026-12-13] 28**: `affliction`, what being Afflicted looks like, from where the Taint came. */
 /* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
-check("derived values on the character", assigned.length, 29);
+/* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
+check("derived values on the character", assigned.length, 30);
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -22918,7 +22926,8 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
  * **22 the same day**: `immovable`, which is the Ironclad's Tactic holding its other half now
  * that forced movement exists to refuse. */
 /* **23 on 2026-12-12**: `slotLimit`, the ceiling every casting title raises by one. */
-check("keys the grants accumulator carries", grantKeys.length, 23);
+/* **24 on 2026-12-13**: `reactions`, the Archer's Overwatch off the Tactic. */
+check("keys the grants accumulator carries", grantKeys.length, 24);
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",

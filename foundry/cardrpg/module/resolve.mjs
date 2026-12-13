@@ -2939,6 +2939,31 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
      * is kept. A failed save is answered by a prepared Endure ward and by nothing in the hand. */
     if (printed) options.push(printed);
   }
+
+  /*
+   * **A reaction the Tactic grants, paid like a ward.**  **[RULED 2026-12-13]** The Archer's
+   * Overwatch is the reaction without a card that prints it: so it takes the card a ward spell
+   * takes -- any upright card in hand -- and never one already answering this trigger with its
+   * own row, which would spend one card twice. Same weapon test as a printed Overwatch.
+   */
+  const spoken = new Set(options.map(o => o.card?.id));
+  const spare = upright.filter(card => !spoken.has(card.id));
+  for (const key of actor.system.grantedReactions ?? []) {
+    const rule = CARDRPG.reactions[key];
+    if (!rule || rule.trigger !== trigger || off.has(key) || (rule.melee && !melee)) continue;
+    const paid = spare.shift();
+    if (!paid) break;
+    if (key === "overwatch") {
+      const item = equipped.find(i => {
+        const strike = i.system.verbs?.strike;
+        const range = actor.system.rangeOnLine?.(strike, i, "strike") ?? strike?.range ?? 0;
+        return (strike?.value ?? null) !== null && range >= (rule.needsRange ?? 2);
+      });
+      if (item) options.push({ key, card: paid, item, reduce: 0, hits: item.system.verbs.strike.value,
+        granted: true });
+      else spare.unshift(paid);
+    }
+  }
   return options;
 }
 
@@ -3518,8 +3543,9 @@ export async function answerWatch(mover, point, from = null) {
     .flatMap(who => {
       /* Every Overwatch card in the hand fires, selective ones first (`reactionWhen`). */
       const options = reactionsFor(who, "watch", { mover });
-      options.sort((a, b) => Number(!!b.card.system.reactionWhen?.needs)
-        - Number(!!a.card.system.reactionWhen?.needs));
+      /* A Tactic's shot is paid with any card, so the payer's own `reactionWhen` says nothing. */
+      const selective = o => !o.granted && !!o.card.system.reactionWhen?.needs;
+      options.sort((a, b) => Number(selective(b)) - Number(selective(a)));
       return options.map(shot => ({ who, shot }));
     })
     /*

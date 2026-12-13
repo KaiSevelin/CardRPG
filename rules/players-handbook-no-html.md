@@ -2610,7 +2610,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
 | **Cutpurse** | Deck shape | deck size | Up the Sleeve | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | Position | range | Loose and Step | **Overwatch.** Once a round, and without spending a card: an enemy that walks into the ground you are watching takes a Strike as a reaction. |
+| **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
 | **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied this fight is difficult ground for your enemies. |
 | **Acrobat** | Position | weight | Over and Past | **Never Cornered.** When you are attacked, you may Move 1 as a reaction before damage is worked out. |
 | **Bard** | Reactions | someone else's turn | Heckle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
