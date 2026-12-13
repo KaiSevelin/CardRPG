@@ -27889,11 +27889,15 @@ const mountsSource = fs.readFileSync(path.join(root, "module/mounts.mjs"), "utf8
 const actorsModel = fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8");
 check("the two horses' numbers",
   everyCreature.filter(ridden).map(c => `${c.name} ${c.size} ${c.system.health.base}/`
-    + `${c.system.armorBase}/${c.system.speed}`).sort().join(", "),
-  "Riding Horse 2 16/0/8, Warhorse 2 24/1/6");
-check("a Move from the saddle is the horse's",
-  /const horse = system\.parent && isMounted\(system\.parent\)[\s\S]{0,200}moveAsPlayed\(horse\.system, horse\.system\.speed/
+    + `${c.system.armorBase}/${c.system.speed}+${c.system.carries}`).sort().join(", "),
+  "Riding Horse 2 16/0/8+3, Warhorse 2 24/1/6+2");
+/* 2026-12-13: a Move from the saddle was the horse's own Move; ruled after the simulation that the
+ * horse adds `carries` to the card's number instead (sim/analysis-2026-12-13 11). */
+check("a Move from the saddle is the card's and the horse's",
+  /const horse = system\.parent && isMounted\(system\.parent\)[\s\S]{0,200}const bonus = horse\.system\.carries \?\? 0;\s*const carried = moveAsPlayed\(horse\.system, printed \+ bonus\)/
     .test(actorsModel), true);
+check("only a mount carries", everyCreature.filter(c => (c.system?.carries ?? 0) > 0 && !ridden(c))
+  .map(c => c.name).join(", ") || "none", "none");
 check("an untrained rider fights at disadvantage",
   /isMounted\(actor\) && !\(actor\.system\.trainings \?\? \[\]\)\.includes\("riding"\)\) \{\s*disadvantage = true;/
     .test(resolveSource), true);

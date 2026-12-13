@@ -106,7 +106,7 @@ export const MONSTERS = [
   {
     name: "Riding Horse", type: "npc", size: 2,
     system: {
-      health: { value: 16, base: 16 }, kind: "riding-horse", armorBase: 0, speed: 8,
+      health: { value: 16, base: 16 }, kind: "riding-horse", armorBase: 0, speed: 8, carries: 3,
       capabilities: ["legs", "fast", "mount", "feral"],
       tactics: [], targetPriority: "nearest"
     },
@@ -117,7 +117,7 @@ export const MONSTERS = [
   {
     name: "Warhorse", type: "npc", size: 2,
     system: {
-      health: { value: 24, base: 24 }, kind: "warhorse", armorBase: 1, speed: 6,
+      health: { value: 24, base: 24 }, kind: "warhorse", armorBase: 1, speed: 6, carries: 2,
       capabilities: ["legs", "mount", "feral"],
       tactics: [], targetPriority: "nearest"
     },

@@ -14680,7 +14680,7 @@ async function probes(page) {
           system: { nodes: ["root"] } });
         const horseActor = await Actor.create({ name: "Probe Warhorse", type: "npc",
           system: { health: { value: 24, base: 24 }, kind: "warhorse", armorBase: 1, speed: 6,
-            capabilities: ["legs", "mount", "feral"] } });
+            carries: 2, capabilities: ["legs", "mount", "feral"] } });
         made.push(rider, horseActor);
         await LIVE.until(() => LIVE.allStacks(rider).length >= 10);
         const [riderToken, horse] = await scene.createEmbeddedDocuments("Token", [
@@ -14711,7 +14711,8 @@ async function probes(page) {
         return [
           ["the rider gets on", on, true],
           ["and sits on the horse", sitting, true],
-          ["a Move from the saddle is the horse's", move, 6],
+          /* Ruled 2026-12-13: the horse adds to the card, so Move 2 from a Warhorse is 4. */
+          ["a Move from the saddle is the card's and the horse's", move, 4],
           ["and an untrained rider fights at disadvantage", unfair, true],
           ["the rider goes where the horse goes", carried, true],
           ["a horse at 0 throws its rider Prone", thrown, true],

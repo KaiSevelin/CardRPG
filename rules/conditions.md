@@ -396,7 +396,8 @@ linked, which is two things the game already has.
 
 > **[RULED 2026-12-13] Mounts as a whole**, built in `mounts.mjs` on the shape this section set: a
 > horse is a creature, the rider holds a link to it, and being thrown is **Prone** plus the link
-> gone. The horse never takes a turn of its own; the rider's Move half moves it at the horse's Move.
+> gone. The horse never takes a turn of its own; the rider's Move half moves it the card's number and
+> what the horse carries on top of it (ruled after the simulation; equipment.md §10).
 > Getting on or off is the rider's Move half. A rider is thrown when the horse drops to 0, when the
 > rider is pushed or pulled, when the rider is made Prone, or when the horse is Stunned and the rider
 > fails an Agility 5 save. The numbers and prices are in [equipment.md](equipment.md) §10.

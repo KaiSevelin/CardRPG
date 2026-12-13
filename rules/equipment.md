@@ -1710,13 +1710,25 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
 - **[RULED 2026-12-13] A mount.** Two horses, bought rather than found, and creatures rather than
   items because a horse can be hurt and killed ([conditions.md](conditions.md) §4.2):
 
-  | Horse | Size | Health | Armour | Move | Price |
-  |---|---|---|---|---|---|
-  | **Riding Horse** | 2 | 16 | 0 | 8 | 60 g |
-  | **Warhorse** | 2 | 24 | 1 | 6 | 400 g |
+  | Horse | Size | Health | Armour | Move | Carries | Price |
+  |---|---|---|---|---|---|---|
+  | **Riding Horse** | 2 | 16 | 0 | 8 | +3 | 60 g |
+  | **Warhorse** | 2 | 24 | 1 | 6 | +2 | 400 g |
 
-  The rider's Move half moves the horse its own Move; getting on or off is the Move half; the horse
-  never takes a turn or attacks. **The Lance carries the `mounted` tag**: from the saddle or not at
+  **[RULED 2026-12-13] The horse adds to the card.** The rider's Move half moves the card's number
+  and what the horse carries on top of it: *Move 1* from a Warhorse's saddle is 3 squares. The
+  horse's own Move is its pace loose. Getting on or off is the Move half; the horse never takes a
+  turn or attacks.
+
+  > **[MEASURED 2026-12-13] A horse is worth more than its speed**
+  > ([sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §11). A mounted Warrior wins about
+  > **+43** points over the same Warrior on foot, where a point of armour is +24. About +24 of that is
+  > the Move; the rest is the blows the horse takes in the rider's place, one in three in the
+  > simulation, on an open field. The horse seldom dies, so the Riding Horse measures the same as the
+  > Warhorse in a fight. **Ruled: the numbers stay, and the GM is told.** A horse is a large target,
+  > and enemies who want the rider down go for the horse, because a horse at 0 throws its rider.
+  > Ground a horse cannot cross, a door it cannot get through and a price are what keep it out of
+  > most fights; where none of those apply, it is meant to count. **The Lance carries the `mounted` tag**: from the saddle or not at
   all, and the tray will not offer it on foot. **Riding** is a training with a number now: without
   it, attacks from the saddle draw fate with disadvantage. The Culverin's draught animals stay the
   GM's: a team that pulls a gun is scenery until somebody rides one.

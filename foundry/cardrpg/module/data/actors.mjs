@@ -338,14 +338,18 @@ function injuryMoveReductionOf(system) {
  */
 function moveAsPlayed(system, printed) {
   /*
-   * **[RULED 2026-12-13] From the saddle, the horse moves**: its own Move, not the card's number,
-   * and what is wrong with the horse is what slows it.
+   * **[RULED 2026-12-13] From the saddle, the horse adds to the card**: the card's number and what
+   * the horse carries on top of it (`carries`), and what is wrong with the horse is what slows
+   * it. It was the horse's whole Move first, and the simulation found every Move 1 secondary a
+   * ride across the field and a horse worth twice a point of armour (sim/analysis-2026-12-13
+   * 11), so the card's number counts again.
    */
   const horse = system.parent && isMounted(system.parent) ? mountOf(system.parent) : null;
   if (horse && printed > 0) {
-    const carried = moveAsPlayed(horse.system, horse.system.speed ?? printed);
+    const bonus = horse.system.carries ?? 0;
+    const carried = moveAsPlayed(horse.system, printed + bonus);
     return { ...carried, printed,
-      why: [`${horse.name} carries you ${horse.system.speed ?? printed}`, ...carried.why] };
+      why: [`${horse.name} carries you ${bonus} further`, ...carried.why] };
   }
   const why = [];
   const named = key => game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
@@ -1172,6 +1176,12 @@ export class NpcData extends foundry.abstract.TypeDataModel {
        * one card. Zero is a real value: the Queen does not move.
        */
       speed: new fields.NumberField({ required: true, integer: true, min: 0, initial: 3 }),
+      /*
+       * **What a mount adds to its rider's Move half** (ruled 2026-12-13). Its `speed` is its own
+       * pace, loose; under a rider it adds this to the number the card printed (`moveAsPlayed`).
+       * Zero for everything that is not a mount.
+       */
+      carries: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       /*
        * **What it can do, which is what its deck is built from.** A card lists the capabilities it
        * needs and a creature draws the subset it qualifies for (monsters.mjs), so a Goblin Archer

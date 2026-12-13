@@ -2,8 +2,9 @@
  * **Mounts: getting on, getting off, and being thrown.**  **[RULED 2026-12-13]**
  *
  * A horse is its own figure, and it carries its rider: the rider's token sits on the horse's and
- * moves with it. It never takes a turn and never attacks; a Move half the rider plays moves it at
- * the horse's own Move (`moveAsPlayed`, data/actors.mjs). Getting on or off is the rider's Move
+ * moves with it. It never takes a turn and never attacks; a Move half the rider plays moves it the
+ * card's number and what the horse carries on top of it (`carries`: Riding Horse 3, Warhorse 2;
+ * `moveAsPlayed`, data/actors.mjs). Getting on or off is the rider's Move
  * half. A rider is **thrown** -- Prone, in a square beside the horse, the link gone -- when:
  *
  *  - the horse drops to 0 Health;

@@ -17,6 +17,7 @@
     "kind": "riding-horse",
     "armorBase": 0,
     "speed": 8,
+    "carries": 3,
     "capabilities": [
       "legs",
       "fast",

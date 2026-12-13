@@ -214,6 +214,33 @@ class SimulationRegressionTests(unittest.TestCase):
         # And for a friend, the best card first and the Miss last.
         self.assertEqual(combat_sim.ally_read_order([0, 'MISS', 'CRIT']), ['CRIT', 0, 'MISS'])
 
+    def test_ground_costs_two_steps_and_catches_whoever_enters(self):
+        # *Wall of the Sphere*, 2026-12-13: difficult ground costs a creature two of its Move, and
+        # entering it puts the element's condition on it.
+        reached = {}
+        for walled in (False, True):
+            game = combat_sim.Game(combat_sim.Config(name='ground', goblins=('spear',)), random.Random(3))
+            g = game.gobs[0]
+            game.w['pos'] = (1, 4)
+            g['pos'] = (5, 4)
+            if walled:
+                for y in range(combat_sim.GRID_H):
+                    game.ground[(4, y)] = dict(cond='burning', dmg=0, until=None)
+            game.goblin_act(g, 'Rush')
+            reached[walled] = g['pos'][0]
+            if walled:
+                self.assertTrue(any(c['key'] == 'burning' for c in g['conds']))
+        # Rush is Move 3: three squares in the open, two through the wall and one beyond it.
+        self.assertEqual(reached, {False: 2, True: 3})
+
+    def test_a_rider_is_thrown_when_the_horse_drops(self):
+        game = combat_sim.Game(combat_sim.Config(name='horse', mount='war'), random.Random(3))
+        self.assertEqual(game.move_mod(1), 1 + combat_sim.MOUNTS['war']['carries'])
+        game.horse_takes(100, 1)
+        self.assertIsNone(game.horse)
+        self.assertTrue(any(c['key'] == 'prone' for c in game.w['conds']))
+        self.assertEqual(game.move_mod(3), 3)
+
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
         deck.cards = [0, 'MISS', 2]

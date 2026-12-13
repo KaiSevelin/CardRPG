@@ -17,6 +17,7 @@
     "kind": "warhorse",
     "armorBase": 1,
     "speed": 6,
+    "carries": 2,
     "capabilities": [
       "legs",
       "mount",

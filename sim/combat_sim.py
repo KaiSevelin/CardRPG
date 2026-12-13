@@ -31,6 +31,18 @@ else:
     from content_baseline import BASELINE, action_card, card_costs
 
 GRID_W, GRID_H = 10, 8
+
+# **The two horses** (equipment.md 10, ruled 2026-12-13). Size 2 is not modelled: this grid has no
+# figure larger than a square, so a horse is as easy to reach as its rider.
+#
+# `carries` is what a Move half gains from the saddle, **ruled 2026-12-13** after the first
+# measurement: the horse's whole Move in place of the card's number made every Move 1 secondary a
+# ride across the map, and a horse worth twice a point of armour. `replace=True` on the Config is
+# that first reading, kept so the figure can be reproduced.
+MOUNTS = {
+    'riding': dict(hp=16, armor=0, move=8, carries=3),
+    'war':    dict(hp=24, armor=1, move=6, carries=2),
+}
 ESCAPE_DIST = 5      # a fleeing NPC leaves the fight at the map edge, once this far from the hero
 DEFAULTS = BASELINE['defaults']
 
@@ -254,6 +266,9 @@ WEAPONS = {
     #                strike  range  heavy   kg  reload  ignores N armor
     'sword':    dict(strike=3, rng=1,  heavy=True,  kg=2),
     'bow':      dict(strike=2, rng=6,  heavy=False, kg=1),   # Shortbow
+    # The Lance: one hand, Heavy, Strike 5, and **from the saddle or not at all** (equipment.md 10,
+    # ruled 2026-12-13). On foot it is a stick nobody can swing, which is `mounted` here.
+    'lance':    dict(strike=5, rng=1,  heavy=True,  kg=3, mounted=True),
     # The rest of rules/equipment.md 3 and 4. `reload` is the claim worth measuring: a crossbow
     # cannot fire again until a Ready has gone into it, so it spends half of every other turn
     # loading, and `ignores` is what it buys with that half.
@@ -717,6 +732,16 @@ class Config:
     # Whether the cards played in *The Last Drop*'s second turn spend stamina. True is the card as
     # printed; False is the variant measured 2026-12-13, where the turn is outside the budget.
     extra_turn_stamina: bool = True
+    # *Wall of the Sphere* laid crosswise instead of as the engine lays it (2026-12-13 variant).
+    wall_across: bool = False
+    # **A mount** ('' none, 'riding', 'war'): the rider's Move half moves at the horse's Move, an
+    # untrained rider's attacks draw with disadvantage, and a rider whose horse drops is thrown --
+    # Prone, and on foot for the rest of the fight. `horse_hit_share` is how many blows the enemy
+    # aims at the horse rather than the rider: the rules leave it to the GM, so it is invented.
+    mount: str = ''
+    riding_trained: bool = True
+    horse_hit_share: float = 0.33
+    mount_replaces_move: bool = False
     # **The second refill** (core-rules 3, ruled 2026-11-22): your hand is topped back up as your
     # own turn begins, not only at the top of the round. Every figure published before 2026-12-13
     # was measured without it; `turn_refill=False` reproduces them.
@@ -919,6 +944,43 @@ def step_toward(pos, target, blocked):
     return min(cands, key=lambda q: (cheb(q, target), math.dist(q, target)), default=None)
 
 
+def step_toward_ground(pos, target, blocked, ground):
+    """`step_toward`, preferring a square with no ground in it when one gets as close.
+
+    A creature walks round a wall of fire if going round costs it nothing; it does not take the
+    long way. Ties only -- the same distance, measured the same way -- so with no ground on the
+    map this is `step_toward` exactly and nothing published moves.
+    """
+    now = cheb(pos, target)
+    cands = [q for q in neighbours(pos) if q not in blocked and cheb(q, target) < now]
+    return min(cands, key=lambda q: (cheb(q, target), q in ground, math.dist(q, target)), default=None)
+
+
+def sphere_squares(kind, origin, toward, across=False):
+    """The squares a Sphere spell lays, as the engine lays them (ground.mjs `squaresFor`).
+
+    `line`: three squares straight out from the caster toward `toward`, starting one ahead -- the
+    engine aims a line by the caster's facing, so it runs *at* the enemy. `across=True` is the
+    variant laid crosswise, centred two squares out, which is what a reader of *wall* expects.
+    `area`: five squares, a plus, centred on `toward`. The engine does not place an area at all
+    (the GM draws it), so the shape is this file's choice and printed beside every figure.
+    """
+    ox, oy = origin
+    dx = (toward[0] > ox) - (toward[0] < ox)
+    dy = (toward[1] > oy) - (toward[1] < oy)
+    if kind == 'line':
+        if across:
+            cx, cy = ox + 2 * dx, oy + 2 * dy
+            px, py = -dy, dx
+            sq = [(cx + k * px, cy + k * py) for k in (-1, 0, 1)]
+        else:
+            sq = [(ox + n * dx, oy + n * dy) for n in (1, 2, 3)]
+    else:
+        cx, cy = toward
+        sq = [(cx, cy), (cx + 1, cy), (cx - 1, cy), (cx, cy + 1), (cx, cy - 1)]
+    return [q for q in sq if 0 <= q[0] < GRID_W and 0 <= q[1] < GRID_H and q != origin]
+
+
 def step_away(pos, threat, blocked):
     best, best_d = None, cheb(pos, threat)
     for q in neighbours(pos):
@@ -972,7 +1034,8 @@ class Sim:
                 if not alive or any(cheb(self.wpos, g[0]) == 1 for g in alive):
                     continue
                 target = min(alive, key=lambda g: (cheb(self.wpos, g[0]), g[1]))
-                blocked = {g[0] for g in alive}
+                # The hero does not walk into its own Sphere: an empty set unless one is laid.
+                blocked = {g[0] for g in alive} | set(self.game.ground)
                 for _ in range(self.game.move_mod(op[1])):
                     if cheb(self.wpos, target[0]) <= 1:
                         break
@@ -984,6 +1047,9 @@ class Sim:
                 prof = WEAPONS[self.weapon]
                 # An unloaded crossbow is a stick: the Strike is spent and nothing happens.
                 if prof.get('reload') and not self.loaded:
+                    continue
+                # And a Lance off the horse is one too.
+                if prof.get('mounted') and not self.game.horse:
                     continue
                 reach = [g for g in self.alive() if cheb(self.wpos, g[0]) <= prof['rng']]
                 if not reach:
@@ -1036,7 +1102,7 @@ class Sim:
                         self.game.s['hero_cover_disadv'] += 1
                     # Disadvantage does not stack: one body in the way and an enemy at your elbow
                     # are the same -1 (core-rules 6).
-                    card = self.game.fate_w.draw(-1 if (ranged_pen or shaded) else 0)
+                    card = self.game.fate_w.draw(-1 if (ranged_pen or shaded or self.game.saddle_pen()) else 0)
                     landed = fate_apply(value, card)
                     # **The hero draws from the same deck** (core-rules 5), which this file did not
                     # model at all until 2026-11-09: a hero's Critical always doubled here while a
@@ -1302,6 +1368,56 @@ class Sim:
         k = min(n, len(coming))
         return self.own_blood() * read_gain(n, k, base, self.game.armour_now())
 
+    def ground_place(self, spell, rng):
+        """Where the hero lays a Sphere spell: its squares, or None when there is nowhere useful.
+
+        The line runs at the nearest goblin from the hero (or across, the variant). The area goes
+        on whichever goblin in range has the most others inside the plus around it.
+        """
+        alive = self.alive()
+        if not alive:
+            return None
+        cfg = self.game.cfg
+        if spell['ground']['shape'] == 'line':
+            near = min(alive, key=lambda g: cheb(self.wpos, g[0]))
+            if cheb(self.wpos, near[0]) <= 1:
+                return None
+            return sphere_squares('line', self.wpos, near[0], across=cfg.wall_across) or None
+        best, best_n = None, 0
+        for g in alive:
+            if cheb(self.wpos, g[0]) > rng:
+                continue
+            sq = sphere_squares('area', self.wpos, g[0])
+            n = sum(1 for o in alive if o[0] in sq)
+            if n > best_n:
+                best, best_n = sq, n
+        return best
+
+    def ground_value(self, spell, rng):
+        """What laying it is worth from here, in `score`'s currency. Invented, and printed beside
+        every figure measured with it.
+
+        The line is worth its condition once for every melee goblin still closing (it is in their
+        road, and the ones that go round pay a step); the area is worth its damage and condition
+        for every goblin inside it now, twice, since it stays.
+        """
+        sq = self.ground_place(spell, rng)
+        if not sq:
+            return 0.0
+        gd = spell['ground']
+        cond = dict(condition=gd['cond'], duration=1, intensity=1) if gd.get('cond') else None
+        alive = self.alive()
+        v = 0.0
+        if gd['shape'] == 'line':
+            closing = [g for g in alive if not foe(g[2]['weapon'])['ranged'] and cheb(self.wpos, g[0]) >= 2]
+            for g in closing[:3]:
+                v += 1.0 + (self.foe_cond_worth(cond, g) if cond else 0.0)
+        else:
+            for g in alive:
+                if g[0] in sq:
+                    v += 2 * (min(gd.get('dmg', 0), g[1]) + (self.foe_cond_worth(cond, g) if cond else 0.0))
+        return v
+
     def debt_target(self):
         """*Measure of the Debt*'s mark: the living goblin nearest to dying."""
         alive = self.alive()
@@ -1405,6 +1521,8 @@ class Sim:
             v += self.read_value(spell['read'])
         if spell.get('debt'):
             v += self.debt_value(spell['debt'])
+        if spell.get('ground'):
+            v += self.ground_value(spell, rng)
         if spell.get('read_ally_proxy'):
             v += self.ally_read_value(spell['read_ally_proxy'])
         if spell.get('extra_turn') and self.alive():
@@ -1514,6 +1632,13 @@ class Sim:
                 self.game.log(f"  Warrior casts {spell.get('name', 'a Read')}: the goblins draw "
                               f"{read_order(top)} next")
             return
+        if spell.get('ground'):
+            # *Wall of the Sphere* and *The Sphere Entire*: ground of the hero's element.
+            sq = self.ground_place(spell, max(spell.get('rng', 1), floor))
+            self.dmg += self.ground_value(spell, max(spell.get('rng', 1), floor))
+            if real and sq:
+                self.game.lay_ground(spell, sq)
+            return
         if spell.get('debt'):
             # *Measure of the Debt*: a Judged enemy that dies this round pays the hero Health. Judged
             # is assumed -- this is the reader's ceiling -- and the payment is made in `commit`.
@@ -1621,7 +1746,7 @@ class Sim:
         # `advantageFor` reads `ranged || area` (core-rules 11).
         pen = (rng > 1 or spell.get('area')) and any(
             cheb(self.wpos, g[0]) == 1 for g in self.alive())
-        card = self.game.fate_w.draw(-1 if pen else 0)
+        card = self.game.fate_w.draw(-1 if (pen or self.game.saddle_pen()) else 0)
         landed = fate_apply(power, card)
         self.game.stat_fate(card)
         for g in targets:
@@ -1764,6 +1889,11 @@ class Game:
         self.s = collections.Counter()
         self.extra_turns = 0   # *The Last Drop* owes this many whole turns
         self.debt = {}  # *Measure of the Debt*: goblin id -> (round marked, Health owed)
+        # **Ground** (core-rules 11): square -> what lies on it. Only the hero's Sphere spells lay
+        # any, so a fight without them has an empty map and every published figure stands.
+        self.ground = {}
+        self.hero_turns = 0
+        self.horse = dict(MOUNTS[cfg.mount]) if cfg.mount else None
         self.free_turn = False  # inside a second turn whose plays cost no stamina
         self.plays = collections.Counter()
         self.gplays = collections.Counter()
@@ -1789,6 +1919,9 @@ class Game:
 
     def move_mod(self, n):
         """A printed Move as it plays: injury, then halved, then reduced (core-rules 7, 8)."""
+        # Mounted, a Move half moves the card's number and what the horse carries on top of it.
+        if self.horse and n > 0:
+            n = self.horse['move'] if self.cfg.mount_replaces_move else n + self.horse['carries']
         # Grappled blocks the Move icon entirely -- the half cannot be played at all (core-rules 10).
         if any(CONDITIONS[c['key']].get('blocks_move') for c in self.w['conds']):
             return 0
@@ -2439,6 +2572,10 @@ class Game:
             # Topped back up as your own turn begins, so a reaction spent before your turn costs
             # the card and the stamina and not the hand you act with (core-rules 3).
             self.refill()
+        if self.ground:
+            self.ground_tick()
+        else:
+            self.hero_turns += 1
         self._board = self.board()
         w['block'] = 0
         w['acted'] = True
@@ -2788,6 +2925,53 @@ class Game:
             return 2 * len(self.alive()) <= len(self.gobs)
         return g['hp'] < self.cfg.goblin_hp / 2
 
+    def saddle_pen(self):
+        """An untrained rider's attacks from the saddle draw fate with disadvantage."""
+        return bool(self.horse) and not self.cfg.riding_trained
+
+    def horse_takes(self, raw, src):
+        """A blow at the horse. At 0 the rider is thrown: Prone, and on foot from here on."""
+        h = self.horse
+        d = max(0, raw - h['armor'])
+        h['hp'] -= d
+        self.s['horse_dmg'] += d
+        self.log(f"  Goblin {src} hits the horse for {d} -> {h['hp']} HP")
+        if h['hp'] <= 0:
+            self.horse = None
+            self.s['thrown'] += 1
+            self.apply_cond('prone', 1, 0, by=src)
+            self.log("  the horse goes down and the Warrior is thrown, Prone")
+
+    def ground_catches(self, g):
+        """A creature entering or starting its turn on the hero's ground takes its condition."""
+        zone = self.ground.get(g['pos'])
+        if zone and zone['cond']:
+            if self.apply_cond(zone['cond'], 1, 1, by='w', on=g) is not False:
+                self.s['ground_conds'] += 1
+
+    def ground_tick(self):
+        """The start of the hero's turn: the wall goes, and the Sphere Entire bites what is in it."""
+        self.hero_turns += 1
+        for q in [q for q, z in self.ground.items() if z['until'] is not None and z['until'] < self.hero_turns]:
+            del self.ground[q]
+        for g in self.alive():
+            zone = self.ground.get(g['pos'])
+            if zone and zone['dmg']:
+                g['hp'] = max(0, g['hp'] - zone['dmg'])
+                self.s['ground_dmg'] += zone['dmg']
+                self.log(f"  the ground bites goblin {g['id']} for {zone['dmg']} -> {g['hp']} HP")
+                if g['hp'] <= 0:
+                    self.s['foe_burned_down'] += 1
+
+    def lay_ground(self, spell, squares):
+        """Lay a Sphere spell's squares. `until` counts the hero's turns: the wall lasts to the next."""
+        gd = spell['ground']
+        until = self.hero_turns + gd['turns'] if gd.get('turns') else None
+        for q in squares:
+            self.ground[q] = dict(cond=gd.get('cond'), dmg=gd.get('dmg', 0), until=until)
+        self.s['ground_laid'] += 1
+        self.log(f"  Warrior lays {spell.get('name', 'ground')} on {sorted(squares)}")
+
     def foe_move(self, g, n):
         """A creature's printed Move as it plays, under whatever is on it (core-rules 7).
 
@@ -2821,6 +3005,9 @@ class Game:
                 self.s['foe_burned_down'] += 1
                 self.log(f"  Goblin {g['id']} dies of it")
                 return
+        # *Whoever starts a turn in it* takes the ground's condition (way-cards, Elemental Magic).
+        if g['pos'] in self.ground:
+            self.ground_catches(g)
         # routing is not the same as playing Cower: a Cower goblin retreats and comes back,
         # a routed one leaves the fight for good
         routing = self.cfg.cowardly and self.routs(g)
@@ -2852,13 +3039,30 @@ class Game:
                 flee = kind == 'away' or (prof['ranged'] and dist == 1)
                 if prof['ranged'] and not flee and dist <= prof['rng']:
                     continue
-                for _ in range(self.foe_move(g, op[1])):
+                # **A budget rather than a count of steps**, because difficult ground costs two
+                # (core-rules 11) and a creature with one left does not enter it. With no ground on
+                # the map every step costs one and this is the old loop exactly.
+                budget = self.foe_move(g, op[1])
+                while budget > 0:
                     if not flee and cheb(g['pos'], wp()) <= 1:
                         break
-                    nxt = step_away(g['pos'], wp(), blocked) if flee else step_toward(g['pos'], wp(), blocked)
+                    if flee:
+                        nxt = step_away(g['pos'], wp(), blocked)
+                    elif self.ground:
+                        nxt = step_toward_ground(g['pos'], wp(), blocked, self.ground)
+                    else:
+                        nxt = step_toward(g['pos'], wp(), blocked)
                     if nxt is None:
                         break
+                    cost = 2 if nxt in self.ground else 1
+                    if cost > budget:
+                        break
+                    budget -= cost
                     g['pos'] = nxt
+                    if nxt in self.ground:
+                        self.ground_catches(g)
+                        if g['hp'] <= 0:
+                            return
                 # "An enemy that ENDS ITS MOVEMENT next to you" (core-rules 11), which is a rule
                 # about ARRIVING. A goblin already in your face that plays Stab & Scurry breaks out
                 # of the loop above without taking a step, and answering that costs a card for
@@ -2877,7 +3081,8 @@ class Game:
                         self.log(f"  Goblin {g['id']} flees the battle")
             elif kind in ('strike', 'rock'):
                 dist = cheb(g['pos'], wp())
-                others = {o['pos'] for o in self.alive() if o is not g}
+                # Ground marked *cover* stands in the way like a body does (core-rules 11).
+                others = {o['pos'] for o in self.alive() if o is not g} | set(self.ground)
                 # The Weapon Gives is subtracted in both branches, by `foe_damage` for a Strike and
                 # by hand for a rock -- a blunted goblin throws the same rock, and the rock's 1 is
                 # the card's number rather than the creature's, so it does not come through the
@@ -2911,6 +3116,9 @@ class Game:
                 # The intent's own piercing, which is a property of the round rather than of the
                 # creature: armour is reduced for every goblin acting on this card.
                 pierce = self.cfg.pierce_intent if card == 'Find the Joint' else 0
+                if self.horse and self.rng.random() < self.cfg.horse_hit_share:
+                    self.horse_takes(raw, g['id'])
+                    continue
                 self.take_hit(raw, not ranged, g['id'], crit=(fc == 'CRIT'), plus2=(fc == 2),
                               pierce=pierce)
                 if kind == 'strike' and op[2] == 'expose' and fc != 'MISS':
@@ -2968,7 +3176,8 @@ def run_scenario(cfg, fights, seed):
                   # The two faces of the critical deck whose loss outlives the fight.
                   'gear_corrode', 'gear_blunt',
                   # *The Silent Knife* and *The Last Drop*, so a figure says whether it was cast.
-                  'silent_kills', 'extra_turns', 'reads', 'debt_paid'):
+                  'silent_kills', 'extra_turns', 'reads', 'debt_paid', 'ground_laid', 'ground_conds',
+                  'ground_dmg', 'horse_dmg', 'thrown'):
             agg[k].append(g.s[k])
         if 'deck_empty_round' in g.s:
             agg['deck_empty_round'].append(g.s['deck_empty_round'])

@@ -2738,10 +2738,26 @@ count, and the chat says it the moment you cross into Afflicted.
 > the whole argument for pricing harm by tempo rather than by cards: it is the one dial that can
 > be cheap against one encounter and savage against the next.
 >
-> **[OPEN]** Whether it reads the same from the other side of the hero. The simulator models a
-> Warrior, so *Fear routs a front line and leaves the back one where it was* is still an untested
-> sentence — it needs a hero who wanted the distance anyway, which is a Shade with a bow and a
-> deck nothing deals yet (starter-cards.md).
+> **[MEASURED 2026-12-13] From the other side of the hero, Fear is a favour.** *Fear routs a front
+> line and leaves the back one where it was* undersold it: a hero who wanted the distance is given
+> it for free. Mean win rate across 3, 4 and 5 spears and two spears and two bows, 5 × 600 fights,
+> measured with the second fill of §3
+> ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §9):
+>
+> | Fear | Warrior | Shade, knife | Shade, bow |
+> |---|---|---|---|
+> | 1 | −0.7 | −1.7 | **+5.6** |
+> | 2 | −1.9 | −2.8 | **+9.3** |
+> | 4 | −4.3 | −5.0 | **+15.7** |
+>
+> The archer's figure is too big: the simulation's archer kites badly by itself, so a free step back
+> is worth more to it than to a player. But the sign is not an accident. The step costs no card and
+> no stamina, so to somebody who was going to back away anyway it is a Move half given back.
+>
+> **[RULED 2026-12-13] Fear stays as it is.** It is the front line's intruder, and fleeing is
+> sometimes correct, which the paragraph above already found for big hitters. The back line's is
+> **Doubt**, dealt by the same `terrify`: a GM who wants the archer shaken uses a source that puts
+> something in the head rather than the legs.
 
 #### Doubt  **[BUILT 2026-11-08]**
 
