@@ -156,8 +156,13 @@ def ally_read_gain(n, base):
 
 
 class FateDeck:
-    def __init__(self, rng, hexes=0, swap_miss=0, swap_worst=0, reshuffle_on_miss=MISS_RESHUFFLES):
+    def __init__(self, rng, hexes=0, swap_miss=0, swap_worst=0, reshuffle_on_miss=MISS_RESHUFFLES,
+                 wilds=0):
         self.rng = rng
+        # Wilds: Shadow Magic's price, one per cast, kept until the caster sleeps (core-rules 6).
+        # Like a Hex they survive the reshuffle; unlike one they play at plain value and never
+        # reshuffle anything themselves. The Wild Magic deck they send you to is not modelled.
+        self.wilds = wilds
         # A Hex is a permanent MISS shuffled in, and permanent means it survives the reshuffle --
         # a Miss reshuffles the deck when it is drawn (core-rules 6), so it comes straight back.
         self.hexes = hexes
@@ -184,7 +189,7 @@ class FateDeck:
         for _ in range(self.swap_worst):
             cards.remove(-2)
             cards.append(0)
-        self.cards = cards + ['MISS'] * self.hexes
+        self.cards = cards + ['MISS'] * self.hexes + ['WILD'] * self.wilds
         self.rng.shuffle(self.cards)
 
     def _one(self):
@@ -640,6 +645,9 @@ class Config:
     # The -2 replaced the same way. It is the control for the Miss: equally a weak card, and not a
     # stopper, so whatever it is worth is worth it WITHOUT any help from the reshuffle.
     fate_swap_worst: int = 0
+    # **Shadow Magic's price**: Wild cards in the hero's fate deck, as if they had cast that many
+    # Shadow formulas earlier today. See analysis-2026-12-13b.md.
+    wilds: int = 0
     # core-rules 6 as written is True. False is not a proposal -- it is the isolate: keeping the
     # Miss and removing its reshuffle separates what the card costs from what the rule that deals
     # it again costs.
@@ -1883,7 +1891,7 @@ class Game:
                     self.w['spent'].append(deck.pop(rng.randrange(len(deck))))
         self.fate_w = FateDeck(rng, cfg.hex, swap_miss=cfg.fate_swap_miss,
                                swap_worst=cfg.fate_swap_worst,
-                               reshuffle_on_miss=cfg.fate_reshuffle_on_miss)
+                               reshuffle_on_miss=cfg.fate_reshuffle_on_miss, wilds=cfg.wilds)
         self.fate_g = FateDeck(rng)
         self.gdeck = []
         self.s = collections.Counter()
@@ -3313,7 +3321,14 @@ SCENARIOS = [
     Config(name='BH ward free, 2 brutes', goblins=('brute', 'brute'),
            wards=('The Close Work',), ward_card=0, ward_stamina=0),
     Config(name='BI ward at the printed price, 2 brutes', goblins=('brute', 'brute'),
-           wards=('The Close Work',)),]
+           wards=('The Close Work',)),
+
+    # **What a Shadow formula costs at the table**: two Wilds carried from earlier casts today, on
+    # the four published encounters. The Hex row AF is the same card count with a Miss's face.
+    Config(name='BJ two Wilds, 3 spears', wilds=2),
+    Config(name='BK two Wilds, 4 spears', wilds=2, goblins=('spear',) * 4),
+    Config(name='BL two Wilds, 5 spears', wilds=2, goblins=('spear',) * 5),
+    Config(name='BM two Wilds, 2 spear + 2 bow', wilds=2, goblins=('spear', 'spear', 'bow', 'bow')),]
 
 
 

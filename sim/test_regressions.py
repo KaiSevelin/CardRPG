@@ -241,6 +241,17 @@ class SimulationRegressionTests(unittest.TestCase):
         self.assertTrue(any(c['key'] == 'prone' for c in game.w['conds']))
         self.assertEqual(game.move_mod(3), 3)
 
+    def test_a_wild_survives_the_reshuffle_and_plays_at_plain_value(self):
+        deck = combat_sim.FateDeck(random.Random(3), wilds=2)
+        self.assertEqual(deck.cards.count('WILD'), 2)
+        deck.reshuffle()
+        self.assertEqual(len(deck.cards), len(combat_sim.FATE) + 2)
+        self.assertEqual(combat_sim.fate_apply(4, 'WILD'), 4)
+        deck.cards = [0, 'WILD', 2]
+        self.assertEqual(deck.draw(), 2)
+        self.assertEqual(deck.draw(), 'WILD')
+        self.assertEqual(deck.cards, [0])
+
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
         deck.cards = [0, 'MISS', 2]

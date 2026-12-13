@@ -1560,7 +1560,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   leveling.md §5a.1's cost table, specializations.md twice, and Way of Mind's *Step Through* — and
   the fate card schema allowed `miss` and `crit` and nothing else, so **Shadow Magic could not be
   priced at all**: its entire cost is *"a permanent Wild card per formula"* and no such card could be
-  made. It is the third special now (core-rules §6): plain value, **no reshuffle**, permanent.
+  made. (Since ruled: a Wild **per cast, until you sleep**, core-rules §6.) It is the third special now (core-rules §6): plain value, **no reshuffle**, permanent.
 
   Finding it collapsed a triplication. `fateRank` was two bare numbers and *"is this card special"*
   was written out three times — in `decks.mjs`, `combat.mjs` and the card's own data model — and

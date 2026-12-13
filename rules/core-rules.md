@@ -1562,7 +1562,7 @@ what the measurement below is about.
 > Left as written, because *either/or* is the design as asked for and this is a weighting call, not
 > a bug. Recorded here because the number disagrees with it at rung 1 and agrees with it at rung 4.
 - **Cursed**: shuffle a temporary *Miss* into your fate deck. It is removed when drawn.
-- **Wild**: a **permanent** passenger, and the third special card.
+- **Wild**: not removed when drawn — it stays until you sleep — and the third special card.
 
 #### Wild
 
@@ -1575,7 +1575,7 @@ Three things make it different from the other two specials, and all three matter
 | | Miss / Critical | Wild |
 |---|---|---|
 | reshuffles the deck | **yes** | **no** |
-| stays in the deck | one of each, always | **permanently**, until something removes it |
+| stays in the deck | one of each, always | through every reshuffle, **until you sleep** (a Flagellant's for good) |
 | what it does to the value | nothing / doubles | **nothing at all** |
 
 **It is a cost you accept, not one inflicted on you.** Wilds arrive because somebody reached for
@@ -2981,12 +2981,17 @@ count, and the chat says it the moment you cross into Afflicted.
 > fight doing nothing, it is drawn for attacks and checks alike, and it never leaves. Set against
 > the rest: a Hex is five Wounds, two Compulsions, or nearly three Fear — per card.
 >
-> **[OPEN] Which means Shadow Magic now has a number it did not have.** Its price is a permanent
-> **Wild**, not a Miss, and a Wild is the gentler card: *the action resolves at its plain value*,
-> so it flattens the swing instead of eating the action. So −3.5 is an **upper bound** on what
-> each formula of that school costs its caster, and the first hard figure anybody has had for it.
-> The school was priced by assertion (specializations.md §4); it can be measured now, and the
-> measurement wants doing before the next formula is written.
+> **[MEASURED 2026-12-13] And Shadow Magic's card costs nothing.** Its price is a **Wild** per
+> cast, kept until you sleep — not a Miss, and the gentler card: *the action resolves at its plain
+> value*. −3.5 was only ever an upper bound, so it was measured
+> ([../sim/analysis-2026-12-13b.md](../sim/analysis-2026-12-13b.md)): **one to four Wilds move the
+> published mean by +0.5 to +1.0**, inside the seed noise, while Hex 1 re-measured in the same
+> harness at −3.7. A Wild thins the Miss and the Critical **equally**, so a Strike of 4 still
+> averages 4.00 and only its spread narrows (1.75 to 1.60 with four).
+>
+> So *the Wild Magic deck* is the school's whole price, which is what §6 already says: *a tail, not
+> a penalty*. The solo sim cannot reach it — its hero casts nothing, and *Misfire* and *Glare* do
+> their harm to allies, which a fight of one does not have — and the next Shadow formula is priced by what its surges do at a table, not by a number from here.
 >
 > **A Burden** — a dead card you can only discard by putting something down — is what **weight**
 > already does, and it does it from the other direction. Being Overloaded Spends **2 random**
