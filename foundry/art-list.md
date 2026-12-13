@@ -1,6 +1,6 @@
 # Art list
 
-**918 pieces**, of which **914** are drawn and **4** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**919 pieces**, of which **914** are drawn and **5** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 907 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 908 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -154,7 +154,7 @@ Six cards every Way draws on, so each one is seen by every character in the game
 
 Face-up on the table during a fight, which makes them the art players stare at longest. **One pool, and every creature in the world draws the subset it has earned** (core-rules 9) — so a picture here is seen behind a goblin, a troll and a dragon, and wants to be the SHAPE of the move rather than a portrait of whoever is making it. *Close In* is a thing closing in.
 
-**55 pieces**, 55 wired up. Suggested path: `cardrpg/art/cards/npc/`
+**56 pieces**, 55 wired up. Suggested path: `cardrpg/art/cards/npc/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -178,6 +178,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Foul the Air** | No blow. Everything you can reach breathes what you breathe, and resists it or carries it. | `cards/npc/foul-the-air.webp` |
 | ✓ | **Give Ground** | Move · Move your speed away from the nearest enemy. A hurt thing that can leave, does. | `cards/npc/give-ground.webp` |
 | ✓ | **Go Under** | Move · Leave the map. Next round you arrive anywhere you could have walked to. | `cards/npc/go-under.webp` |
+|   | **Goad** | Strike · Strike, and the target gains Rage 1 in their discard. | `cards/npc/goad.webp` |
 | ✓ | **Gorge** | Strike, Shake 1 · Strike, and eat what comes away: shake one condition off yourself. | `cards/npc/gorge.webp` |
 | ✓ | **Hold the Line** | Defend, Block 1 range 1 · Defend, and an ally adjacent to you gains Block 1. | `cards/npc/hold-the-line.webp` |
 | ✓ | **Knock It Down** | Strike Prone (1) · Strike with the whole weight of you; on a hit the target is Prone. | `cards/npc/knock-it-down.webp` |

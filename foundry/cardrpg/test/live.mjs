@@ -17866,6 +17866,77 @@ async function probes(page) {
    * Confusion in the deck its kind shares. Then the Confusion is drawn as the kind's intent and
    * leaves the game at the next draw rather than going round again.
    */
+  /*
+   * **A Goad puts Rage in the target's discard.**  **[RULED 2026-12-13]** The `enrage` intent,
+   * played from the creature's own tray the way a GM plays it, against a targeted character. A
+   * Strike that misses carries nothing, so it is played until one connects.
+   */
+  await probe("a creature's Goad deals Rage on contact", async () => {
+    const out = await page.evaluate(async () => {
+      const content = await import("/systems/cardrpg/module/content.mjs");
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const npc = game.actors.find(a => a.type === "npc" && a.system.decks?.intent
+        && a.items.some(i => i.system?.verbs?.strike));
+      if (!npc) return { ready: false };
+      const { hero } = LIVE;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const said = [...game.messages].map(m => m.id);
+      for (const t of CardRPGTray.openTrays) await t.close();
+      const rageIn = () => [...(LIVE.deckOf(hero, "actionDiscard")?.cards ?? [])]
+        .filter(c => c.type === "rage");
+      const before = rageIn().map(c => c.id);
+
+      const [mine, theirs] = await LIVE.createInOrder("xy", canvas.scene, "Token", [
+        (await npc.getTokenDocument({ x: 1500, y: 1700 })).toObject(),
+        (await hero.getTokenDocument({ x: 1600, y: 1700 })).toObject()
+      ]);
+      theirs.object.setTarget(true, { user: game.user, releaseOthers: true });
+      const goad = content.INTENTS.find(c => c.name === "Goad");
+      const intent = LIVE.deckOf(mine.actor, "intent");
+      /* An earlier fight may have left the kind an intent: set it aside so the Goad is on top. */
+      const aside = LIVE.deckOf(mine.actor, "actionDiscard");
+      const held = intent.cards.map(c => c.id);
+      if (held.length) await LIVE.move(intent, aside, held);
+      const [card] = await intent.createEmbeddedDocuments("Card", [{
+        name: "Goad", type: "npc", face: 0, faces: [{ name: "Goad" }],
+        system: { text: goad.text, sequence: goad.sequence }
+      }]);
+      const ordered = intent.cards.contents[0]?.id === card.id;
+      const tray = CardRPGTray.openFor(mine.actor);
+      await wait(400);
+      const play = CardRPGTray.DEFAULT_OPTIONS.actions.playStep;
+      let gained = 0;
+      for (let i = 0; i < 8 && !gained; i++) {
+        await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max });
+        await play.call(tray, {}, { dataset: { index: "0" } });
+        await wait(300);
+        gained = rageIn().filter(c => !before.includes(c.id)).length;
+      }
+      const source = rageIn().find(c => !before.includes(c.id))?.system?.source ?? "";
+
+      /* Tidy: the Rage this probe dealt, the card it put in, the tokens and the chat. */
+      const dealt = rageIn().filter(c => !before.includes(c.id)).map(c => c.id);
+      if (dealt.length) await LIVE.deckOf(hero, "actionDiscard").deleteEmbeddedDocuments("Card", dealt);
+      await tray.close();
+      if (intent.cards.get(card.id)) await card.delete();
+      if (held.length) await LIVE.move(aside, intent, held.filter(id => aside.cards.has(id)));
+      theirs.object?.setTarget(false, { user: game.user });
+      await mine.delete();
+      await theirs.delete();
+      const mineMsgs = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mineMsgs.length) await ChatMessage.deleteDocuments(mineMsgs);
+      const leftOver = intent.cards.filter(c => c.name === "Goad" && !held.includes(c.id)).length;
+      return { ready: true, ordered, gained, source, leftOver };
+    });
+    if (!out.ready) return [["the world has a creature that strikes", false, true]];
+    return [
+      ["the Goad is the creature's intent", out.ordered, true],
+      ["a Goad that connects deals one Rage", out.gained, 1],
+      ["into the target's discard, from the creature", out.source.length > 0, true],
+      ["and the probe leaves no Goad behind", out.leftOver, 0]
+    ];
+  });
+
   await probe("an Executioner's Wound confuses the creature's kind", async () => {
     const out = await page.evaluate(async () => {
       const content = await import("/systems/cardrpg/module/content.mjs");

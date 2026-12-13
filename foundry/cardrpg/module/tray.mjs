@@ -38,6 +38,7 @@ import {
 } from "./decks.mjs";
 import {
   resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake, lastShakeable, areaTargets,
+  resolveRage,
   signatureStep, elementStep,
   applyRage,
   reachableAmmo, isUsable,
@@ -4519,6 +4520,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           for (const target of targets) await resolveCondition(actor, { step, target });
         }
         if (step.shove && contact) await this.#shove(step, targets);
+        /* A Goad's Rage, on the same contact rule as a condition (core-rules 8). */
+        if (step.rage && contact) {
+          for (const target of targets) {
+            await resolveRage(actor, { amount: step.rage, target, source: actor.name });
+          }
+        }
         return;
       }
 

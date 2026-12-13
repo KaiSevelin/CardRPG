@@ -2849,10 +2849,11 @@ count, and the chat says it the moment you cross into Afflicted.
 > the simulator, which is a bigger job than this card and the first thing in the project to
 > actually need one.
 >
-> **[OPEN]** Nothing in the catalogue deals it yet, and the keyword question stays open until
-> something does. If a creature should be able to enrage you, it wants a capability like
-> `terrify`; if only fiction and items should, it wants none. That is a world question and the
-> world does not exist (section 13).
+> **[RULED 2026-12-13] A creature can enrage you.** The capability is `enrage`, beside `terrify`,
+> and its card is ***Goad***: *Strike, and the target gains Rage 1 in their discard*, on contact
+> like any condition on a Strike, with no save. Three creatures carry it: the **Berserker**, the
+> **Tempter** and the Flagellants' **Ecstatic**. The *Eager Hand* injury deals two as well. The
+> list stays short because the card is still unpriced (the note above).
 
 #### Compulsion  **[BUILT 2026-11-08]**
 
@@ -2867,7 +2868,7 @@ count, and the chat says it the moment you cross into Afflicted.
 ```
 
 - **You gain Compulsion** from a geas, an obsession, a vow held too tightly, a thing you cannot
-  stop doing. Like Rage it has no keyword yet, for the same reason.
+  stop doing. It has no keyword yet; Rage has `enrage` since 2026-12-13.
 - **While it is in your hand you may not Catch Breath.** That is the whole card. It takes an
   **option** rather than a resource, which makes it the cheapest kind of intruder to write and
   the most unpleasant to hold: your draw pile *is* the loss condition, and Catch Breath is the

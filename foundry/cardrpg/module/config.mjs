@@ -1657,6 +1657,13 @@ CARDRPG.capabilities = {
    */
   terrify: "CARDRPG.Capability.Terrify",
   /*
+   * **`enrage`: it can make you swing at your friends.**  **[RULED 2026-12-13]** The other
+   * capability that reaches a player's deck. *Goad* deals Rage 1 on contact (core-rules 8). Three
+   * creatures carry it: the Berserker, whose drums are the point, the Tempter, and the Flagellants'
+   * Ecstatic. Rage is unpriced until the simulator has a party, so the list stays short.
+   */
+  enrage: "CARDRPG.Capability.Enrage",
+  /*
    * --- temperament: what it does when nothing obvious presents itself ---
    *
    * **Every creature in the game has exactly one of these three, and the suite holds them

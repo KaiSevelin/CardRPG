@@ -39,6 +39,8 @@
           pull or a throw, and they are one mechanic, so the sign is the only difference. --}}
     <label>Shove <input type="number" name="{{path}}.shove" value="{{step.shove}}"
                         data-tooltip="Squares in a straight line. Positive pushes away from you, negative pulls toward you. It stops at a wall or another figure."></label>
+    <label>Rage <input type="number" name="{{path}}.rage" value="{{step.rage}}" min="0"
+                       data-tooltip="Rage cards into the target's discard when the Strike connects (core-rules 8)."></label>
     <label>No damage <input type="checkbox" name="{{path}}.noDamage" {{#if step.noDamage}}checked{{/if}}></label>
     <label>Damage from conditions
       <input type="checkbox" name="{{path}}.damageFromConditions" {{#if step.damageFromConditions}}checked{{/if}}

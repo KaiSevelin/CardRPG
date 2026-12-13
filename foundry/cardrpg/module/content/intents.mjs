@@ -546,6 +546,16 @@ export const INTENTS = [
     sequence: [{ verb: "strike" }]
   },
   {
+    /*
+     * **[RULED 2026-12-13] The card that makes you swing at a friend.** Rage 1 into the target's
+     * discard on contact, so it arrives some rounds later at a moment nobody chose, which is when
+     * it costs the most. A Miss carries nothing, like any condition on a Strike.
+     */
+    name: "Goad", needs: ["enrage"],
+    text: "Strike, and the target gains Rage 1 in their discard.",
+    sequence: [{ verb: "strike", rage: 1 }]
+  },
+  {
     name: "Feed", needs: ["drain"],
     text: "Strike an adjacent figure and heal what you took out of it.",
     sequence: [{ verb: "strike" }, { verb: "heal" }]

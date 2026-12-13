@@ -51,6 +51,7 @@ with its number:
 | `damageFromConditions` | A single-target attack uses the target's active condition count as base damage. Each active condition contributes one point and stays in place |
 | `swapPlaces` (effect) | Swap the caster and one visible token on the same level. An enemy avoids it on a Partial or better using `resist` and `dc`. Both destinations must fit, and Immovable prevents the swap |
 | `when` | Name a target condition in `needs` to modify the step through bonus damage, advantage, a harder save, or defence bypass. `remove` can end a timed setup on a hit with a damaging Strike. `allyMove` gives one ally adjacent to the foe hit an immediate voluntary Move at the printed value |
+| `rage` | Rage cards into the target's discard when a Strike connects (*Goad*, core-rules §8). No save |
 | `doubleWhen` | Double the printed condition intensity or shove distance against a target carrying this condition. The magnitude already on the target does not enter the calculation |
 | `passThrough` | During this Move only, cross one square occupied by an enemy with the named condition. The Move ends in a free square and still pays the square's movement cost |
 | `requiresTarget` | A situational secondary Strike requires at least one of these conditions on the target. An earlier half can apply the condition before the Strike resolves |
@@ -70,7 +71,7 @@ schema too, so a face can render without a second convention.
 > card half all follow, because they are the timing's flags. A `nights` on a step would have been
 > a fourth place to say *this is a ritual*.
 
-**Of 516 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
+**Of 517 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
 when played. `case ""` in the tray broke out of a switch that
 is the end of the method: no effect, no prompt, not a line in chat. The branch below it already
 announced any verb the engine did not recognise, so the arrangement was exactly backwards `-` **a

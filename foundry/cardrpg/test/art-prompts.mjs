@@ -2447,6 +2447,8 @@ function qualify(step) {
   if (step.ignoresBlock) q.push("going round the shield rather than through it");
   if (step.when?.ignoresArmour) q.push("finding the gap the Mark opened, through the plate");
   if (step.when?.ignoresBlock) q.push("going round a raised shield, through the opening");
+  /* A Goad: the blow is the insult, and what it leaves is somebody about to swing at a friend. */
+  if (step.rage) q.push("a jeering blow meant to sting rather than to fell, the face behind it grinning");
 
   /*
    * Named before it is pictured. A condition motif is a noun phrase, and *against something

@@ -53,6 +53,13 @@ export function stepField() {
      */
     shove: new fields.NumberField({ integer: true, nullable: true, initial: null }),
     /*
+     * **Rage N, dealt on contact.**  **[RULED 2026-12-13]** A creature with `enrage` plays *Goad*,
+     * whose Strike puts Rage into the target's discard when it connects (core-rules 8). No save:
+     * Rattle and Fear take none either, and the card coming round at a moment nobody chose is
+     * the price.
+     */
+    rage: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    /*
      * **`signature` means *the creature's own condition*, filled in at resolve time.**
      * **[BUILT 2026-12-01]**
      *

@@ -1,6 +1,6 @@
 # Art prompts
 
-**918 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**919 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 907 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 908 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -1017,7 +1017,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 
 ## NPC intent cards
 
-**55 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/npc/`.
+**56 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/npc/`.
 
 Face-up on the table during a fight, and seen behind a goblin, a troll and a dragon alike. Draw the **shape of the move**, never a portrait of who is making it: *Close In* is a thing closing in.
 
@@ -1338,6 +1338,16 @@ File: `cards/npc/go-under.webp`
 SUBJECT. "Go Under" — Move · Leave the map. Next round you arrive anywhere you could have walked to.
 
 Draw a hole in the ground with the spoil fanned around its mouth and nothing in it. It was here, and now it is beneath you.
+```
+
+### Goad
+
+File: `cards/npc/goad.webp`
+
+```text
+SUBJECT. "Goad" — Strike · Strike, and the target gains Rage 1 in their discard.
+
+Draw the blow landing, a jeering blow meant to sting rather than to fell, the face behind it grinning.
 ```
 
 ### Gorge

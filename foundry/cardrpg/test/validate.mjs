@@ -1225,7 +1225,7 @@ const stepKeys = new Set(
  * to inherit the greater's, which makes core-rules 7's own printed example -- *Grappled (2), or
  * Slowed (1) on a partial* -- impossible to express. */
 /* 38 to 39 on 2026-12-13: `pact`, a step whose caster names a minor god (pacts.mjs). */
-check("stepField keys read from source", stepKeys.size, 39);
+check("stepField keys read from source", stepKeys.size, 40); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -6340,7 +6340,7 @@ const needsVocabulary = new Set(CARDRPG.intentNeeds);
 const intentsSwept = content.INTENTS;
 /* 43 to 45 on 2026-12-01: *Foul the Air* and *Bear It Down*, the first two creature cards that
  * force a saving throw. */
-check("intents the needs sweep read", intentsSwept.length, 55);
+check("intents the needs sweep read", intentsSwept.length, 56);
 check("needs no vocabulary has",
   [...new Set(intentsSwept.flatMap(i =>
     (i.needs ?? []).filter(n => !needsVocabulary.has(n))))].sort().join(", ") || "none", "none");
@@ -10892,7 +10892,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 907);
+check("pieces of content that take art", artable.length, 908); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11456,7 +11456,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 918);
+  + backs.filter(([k]) => backOfLive(k)).length, 919);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11482,7 +11482,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 918);
+check("art paths the game would hand Foundry", artable.length + backs.length, 919);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11833,7 +11833,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 907);
+check("briefs the check actually read", briefs.length, 908);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14771,7 +14771,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 907);
+check("file paths in the brief", rows.length, 908);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -15058,7 +15058,7 @@ for (const entry of everyEntry) {
 }
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
-check("steps the timing audit read", everyStep.length, 516);
+check("steps the timing audit read", everyStep.length, 517);
 check("condition counts supply base damage on single-target attacks",
   everyStep.filter(({ st }) => st.damageFromConditions
     && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
@@ -16208,7 +16208,7 @@ check("documents the stamp sweep read", everyPackDoc.length, 579);
 /* +2 on 2026-12-11: *Single It Out* and *Close on the Mark*. */
 /* +2 the same day: *Accuse* and *Scourge the Accused*. */
 /* +8 the same day: six intents and two Way cards. */
-check("and children beneath them", everyPackChild.length, 480);
+check("and children beneath them", everyPackChild.length, 481);
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -16388,14 +16388,14 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1059);
+check("documents the text sweep read", storedDocs.length, 1060);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:63 Card/crit:12 Card/npc:55 Card/trap:12 Item/feature:30 Item/injury:14 Item/item:90");
+})(), "Card/action:63 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:30 Item/injury:14 Item/item:90");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -16519,7 +16519,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1059);
+check("ids the rule actually read", everyId.size, 1060);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -27671,7 +27671,7 @@ check("a creature drawing off its own deck says so in the round's report",
 check("and the label that could not tell two decks apart is gone",
   /kinds\.filter/.test(combatSource) ? "still there" : "gone", "gone");
 
-check("cards in the intent pool", content.INTENTS.length, 55);
+check("cards in the intent pool", content.INTENTS.length, 56); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 check("bases in the roster", content.ROSTER.length, 78);
 check("creatures the variants expand them into", everyCreature.length, 115);
 check("and the rest of the world, tagged but not numbered", content.MONSTER_TAGS.length, 0);
@@ -28108,7 +28108,7 @@ check("intent cards no creature can earn",
   "none");
 /* And the sweep had intents to look at, so an empty pool cannot pass it. */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("intents the sweep read", content.INTENTS.length, 55);
+check("intents the sweep read", content.INTENTS.length, 56);
 /* The three capabilities that strand them, from the other end: nothing in the roster has one. */
 check("capabilities the config offers that no creature has",
   Object.keys(CARDRPG.capabilities).filter(k => !creatureCaps.has(k)).sort().join(", ")

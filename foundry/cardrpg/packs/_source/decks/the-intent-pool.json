@@ -1623,6 +1623,43 @@
       }
     },
     {
+      "_id": "YhF3X37B3d1VguhD",
+      "_key": "!cards.cards!89Gj8hxxjlCUI77W.YhF3X37B3d1VguhD",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 4200,
+      "name": "Goad",
+      "type": "npc",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Goad",
+          "img": "systems/cardrpg/art/cards/npc/goad.webp"
+        }
+      ],
+      "back": {
+        "name": "Intent",
+        "img": "systems/cardrpg/art/backs/npc.webp"
+      },
+      "system": {
+        "kind": "",
+        "sequence": [
+          {
+            "verb": "strike",
+            "rage": 1
+          }
+        ],
+        "needs": [
+          "enrage"
+        ],
+        "only": [],
+        "text": "Strike, and the target gains Rage 1 in their discard."
+      }
+    },
+    {
       "_id": "ERKHe8wKQSjs9IY5",
       "_key": "!cards.cards!89Gj8hxxjlCUI77W.ERKHe8wKQSjs9IY5",
       "_stats": {
@@ -1630,7 +1667,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4200,
+      "sort": 4300,
       "name": "Feed",
       "type": "npc",
       "face": 0,
@@ -1669,7 +1706,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4300,
+      "sort": 4400,
       "name": "Go Under",
       "type": "npc",
       "face": 0,
@@ -1705,7 +1742,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4400,
+      "sort": 4500,
       "name": "Submerge",
       "type": "npc",
       "face": 0,
@@ -1741,7 +1778,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4500,
+      "sort": 4600,
       "name": "Stoop",
       "type": "npc",
       "face": 0,
@@ -1780,7 +1817,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4600,
+      "sort": 4700,
       "name": "Fade",
       "type": "npc",
       "face": 0,
@@ -1822,7 +1859,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4700,
+      "sort": 4800,
       "name": "Lie Still",
       "type": "npc",
       "face": 0,
@@ -1854,7 +1891,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4800,
+      "sort": 4900,
       "name": "Order",
       "type": "npc",
       "face": 0,
@@ -1886,7 +1923,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 4900,
+      "sort": 5000,
       "name": "Call More",
       "type": "npc",
       "face": 0,
@@ -1918,7 +1955,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 5000,
+      "sort": 5100,
       "name": "Work the Weave",
       "type": "npc",
       "face": 0,
@@ -1954,7 +1991,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 5100,
+      "sort": 5200,
       "name": "Carry",
       "type": "npc",
       "face": 0,
@@ -1991,7 +2028,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 5200,
+      "sort": 5300,
       "name": "Shelter",
       "type": "npc",
       "face": 0,
@@ -2027,7 +2064,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 5300,
+      "sort": 5400,
       "name": "The Hive Obeys",
       "type": "npc",
       "face": 0,
@@ -2061,7 +2098,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 5400,
+      "sort": 5500,
       "name": "Open the Hold",
       "type": "npc",
       "face": 0,
@@ -2096,7 +2133,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 5500,
+      "sort": 5600,
       "name": "Carry It Off",
       "type": "npc",
       "face": 0,

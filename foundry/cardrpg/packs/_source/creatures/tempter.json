@@ -21,7 +21,8 @@
       "legs",
       "caster",
       "summon",
-      "wits"
+      "wits",
+      "enrage"
     ],
     "passives": {
       "might": 4,

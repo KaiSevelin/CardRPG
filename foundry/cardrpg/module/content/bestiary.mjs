@@ -840,7 +840,7 @@ export const MONSTERS = [
     name: "Berserker", type: "npc",
     system: {
       health: { value: 14, base: 14 }, kind: "berserker", armorBase: 0, speed: 5,
-      capabilities: ["legs", "brute", "fast", "feral"],
+      capabilities: ["legs", "brute", "fast", "feral", "enrage"],
       tactics: ["brute"], targetPriority: "nearest"
     },
     equipped: ["Great Axe"],
@@ -935,7 +935,7 @@ export const MONSTERS = [
     name: "Tempter", type: "npc",
     system: {
       health: { value: 20, base: 20 }, kind: "tempter", armorBase: 1, speed: 4,
-      capabilities: ["legs", "caster", "summon", "wits"],
+      capabilities: ["legs", "caster", "summon", "wits", "enrage"],
       /* **It has not asked you for anything yet, and it will not ask for the thing it wants.**
        * Every number this creature has is the conversation; `caster` sends its score to Lore. */
       passives: { presence: 7 },
@@ -1501,7 +1501,7 @@ export const VARIANTS = {
   flagellant: [
     {
       name: "Ecstatic", kind: "ecstatic",
-      health: 4, speed: 1, caps: ["+fast"], tactics: ["+skirmisher"],
+      health: 4, speed: 1, caps: ["+fast", "+enrage"], tactics: ["+skirmisher"],
       gear: ["Warhammer"], priority: "caster",
       note: "it has stopped feeling the scourge, which the order takes as proof rather than worry",
       look: "further gone than the rest: the habit discarded entirely, the body a map of old "
