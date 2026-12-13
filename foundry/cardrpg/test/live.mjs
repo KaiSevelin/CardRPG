@@ -1697,10 +1697,13 @@ async function probes(page) {
         await actor.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Longsword"),
           { equipped: true, equippedTo: "hands" })]);
         const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
-        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+        /* By actor, not position: a batch create does not keep the order asked. [2026-12-13] */
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await actor.getTokenDocument({ x: 10 * size, y: 6 * size, actorLink: true })).toObject(),
           (await beast.getTokenDocument({ x: 11 * size, y: 6 * size })).toObject()
         ]);
+        const mine = placed.find(t => t.actorId === actor.id);
+        const theirs = placed.find(t => t !== mine);
         await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max,
           "system.conditions": [] });
         await LIVE.until(() => LIVE.allStacks(actor)
@@ -1811,10 +1814,13 @@ async function probes(page) {
         await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
           Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
         const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
-        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+        /* By actor, not position: a batch create does not keep the order asked. [2026-12-13] */
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await actor.getTokenDocument({ x: 10 * size, y: 9 * size, actorLink: true })).toObject(),
           (await beast.getTokenDocument({ x: 11 * size, y: 9 * size })).toObject()
         ]);
+        const mine = placed.find(t => t.actorId === actor.id);
+        const theirs = placed.find(t => t !== mine);
         await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max, "system.conditions": [] });
         await LIVE.until(() => LIVE.allStacks(actor)
           .every(stack => stack.ownership?.[player.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
@@ -1920,10 +1926,13 @@ async function probes(page) {
         await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
           Array.from({ length: 14 }, () => LIVE.actionCardData(strike)));
         const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
-        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+        /* By actor, not position: a batch create does not keep the order asked. [2026-12-13] */
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await actor.getTokenDocument({ x: 10 * size, y: 12 * size, actorLink: true })).toObject(),
           (await beast.getTokenDocument({ x: 12 * size, y: 12 * size })).toObject()
         ]);
+        const mine = placed.find(t => t.actorId === actor.id);
+        const theirs = placed.find(t => t !== mine);
         await theirs.actor.update({ "system.health.value": theirs.actor.system.health.max, "system.conditions": [] });
         await LIVE.until(() => LIVE.allStacks(actor)
           .every(stack => stack.ownership?.[player.id] === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER), { tries: 100 });
@@ -2025,10 +2034,13 @@ async function probes(page) {
         ]);
         const dagger = made2.find(item => item.name === "Dagger");
         const bow = made2.find(item => item.name === "Shortbow");
-        const [mine, theirs] = await scene.createEmbeddedDocuments("Token", [
+        /* By actor, not position: a batch create does not keep the order asked. [2026-12-13] */
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await actor.getTokenDocument({ x: 20 * size, y: 14 * size, actorLink: true })).toObject(),
           (await beast.getTokenDocument({ x: 21 * size, y: 14 * size })).toObject()
         ]);
+        const mine = placed.find(t => t.actorId === actor.id);
+        const theirs = placed.find(t => t !== mine);
         made.push(mine.id, theirs.id);
         await LIVE.until(() => !!mine.object && !!theirs.object);
         const goblin = theirs.actor;
@@ -2727,6 +2739,34 @@ async function probes(page) {
       ["the prune reports that it pruned", returned, true],
       ["and the card is actually gone", left, 0]
     ];
+  });
+
+  /*
+   * **Two deck builds at once make one set of stacks.**  [FIXED 2026-12-13] `createActor` builds a
+   * character's stacks from a hook nobody awaits, and repair or a probe could start a second build
+   * on top of it. Both read no decks, both made ten, and the character pointed at whichever set was
+   * written last. Started together here on purpose, which is the race made certain: before the
+   * fix this counted 20.
+   */
+  await probe("two deck builds at once make one set of stacks", async () => {
+    return page.evaluate(async () => {
+      const { buildCharacterDecks } = await import("/systems/cardrpg/module/setup.mjs");
+      const actor = await Actor.create({ name: "Probe Twin Build", type: "character",
+        system: { nodes: ["root"] } }, { cardrpgManualDecks: true });
+      const tagged = () => game.cards.filter(stack =>
+        String(stack.getFlag("cardrpg", "cardrpgContent") ?? "").startsWith(`character.${actor.id}.`));
+      try {
+        const made = await Promise.all([buildCharacterDecks(actor), buildCharacterDecks(actor)]);
+        return [
+          ["one set of ten stacks", tagged().length, 10],
+          ["and the second caller made none of them", made.join("/"), "10/0"],
+          ["the character points at that set", LIVE.allStacks(actor).length, 10]
+        ];
+      } finally {
+        await Cards.deleteDocuments(tagged().map(stack => stack.id));
+        await actor.delete();
+      }
+    });
   });
 
   await probe("pruning a dealt choice counts the card once and repair keeps it gone", async () => {
@@ -14730,13 +14770,31 @@ async function probes(page) {
             carries: 2, capabilities: ["legs", "mount", "feral"] } });
         made.push(rider, horseActor);
         await LIVE.until(() => LIVE.allStacks(rider).length >= 10);
-        const [riderToken, horse] = await scene.createEmbeddedDocuments("Token", [
+        /* By actor and not by position: a batch create does not promise to hand them back in the
+         * order asked, and one full run in two mounted the rider on himself. [FIXED 2026-12-13] */
+        const placed = await scene.createEmbeddedDocuments("Token", [
           (await rider.getTokenDocument({ x: 30 * size, y: 14 * size, actorLink: true })).toObject(),
           (await horseActor.getTokenDocument({ x: 31 * size, y: 14 * size, width: 2, height: 2,
             actorLink: true })).toObject()]);
+        const riderToken = placed.find(t => t.actorId === rider.id);
+        const horse = placed.find(t => t.actorId === horseActor.id);
         /* A token moves once its placeable is drawn, and its new square lands a moment later. */
-        await LIVE.until(() => !!riderToken.object && !!horse.object);
-        const on = await mountUp(rider, horse);
+        const drawn = await LIVE.until(() => !!riderToken.object && !!horse.object);
+        /*
+         * **Why it refused, when it does.**  [2026-12-13] The first full run after the horse ruling
+         * failed every row from here and passed alone. `mountUp` says why in a notification, so the
+         * probe keeps the words and the board's state -- which is how the swap above was found:
+         * *Probe Rider cannot be ridden*, the rider's token on the horse's square.
+         */
+        const warned = [];
+        const warn = ui.notifications.warn.bind(ui.notifications);
+        ui.notifications.warn = (text, ...rest) => { warned.push(String(text)); return warn(text, ...rest); };
+        let on;
+        try { on = await mountUp(rider, horse); } finally { ui.notifications.warn = warn; }
+        const why = on ? "" : `${warned.join(" / ") || "no warning"}; drawn ${drawn}; `
+          + `rider ${!!game.actors.get(rider.id)} horse ${!!game.actors.get(horseActor.id)}; `
+          + `scene ${scene.id === canvas.scene?.id}; tokens ${riderToken.x / size},${riderToken.y / size} `
+          + `${horse.x / size},${horse.y / size}`;
         const sitting = await LIVE.until(() => riderToken.x === horse.x && riderToken.y === horse.y);
         const move = rider.system.moveAsPlayed(2).played;
         const unfair = advantageFor(rider, horseActor).reasons
@@ -14756,7 +14814,7 @@ async function probes(page) {
         await forceMove(horseActor, rider, 1, { token: riderToken });
         const shoved = await LIVE.until(() => !isMounted(rider));
         return [
-          ["the rider gets on", on, true],
+          ["the rider gets on", on || why, true],
           ["and sits on the horse", sitting, true],
           /* Ruled 2026-12-13: the horse adds to the card, so Move 2 from a Warhorse is 4. */
           ["a Move from the saddle is the card's and the horse's", move, 4],

@@ -27910,6 +27910,11 @@ check("a shove throws a rider first",
 check("a horse at 0, a Prone rider and a Stunned horse each throw",
   [/health\?\.value \?\? 0\) <= 0\) \{\s*await throwRider/, /c\.key === "prone"\)\) \{\s*await dismount/,
     /resist: "agility", dc: 5/].every(re => re.test(mountsSource)), true);
+/* 2026-12-13: a character's stacks are built once at a time; two overlapping builds made two sets
+ * (the live failure *the choice has no remaining card document*). */
+check("a second deck build waits for the first",
+  /const running = building\.get\(actor\.id\);\s*if \(running\) return running\.then\(\(\) => 0\);/
+    .test(fs.readFileSync(path.join(root, "module/setup.mjs"), "utf8")), true);
 /* 2026-12-13: secret slates (skill-rules 5). The tray offers the unspent ones on a check that is
  * not improvised, and the check spends the one it was played on. The live probe *a secret buys
  * advantage once* plays one. */

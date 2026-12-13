@@ -650,8 +650,32 @@ export async function createStarterContent() {
  * out of it -- and a Cards document does not inherit anything from the actor whose schema points
  * at it.
  */
-export async function buildCharacterDecks(actor) {
-  if (!actor || actor.type !== "character") return 0;
+export function buildCharacterDecks(actor) {
+  if (!actor || actor.type !== "character") return Promise.resolve(0);
+  /*
+   * **One build per actor at a time.**  **[FIXED 2026-12-13]**
+   *
+   * `createActor` builds a new character's stacks from a hook nobody awaits, and a second caller
+   * -- Character Repair, a third-landing setup, a live probe -- could start its own build while
+   * that one was still making documents. Both read `system.decks` empty, the tag lookup in
+   * `makeCards` found nothing yet, and two sets of ten stacks were made with the same names; the
+   * last `actor.update` decided which set the character pointed at. A caller holding the other
+   * set dealt into piles the character no longer read. Measured as the intermittent live failure
+   * *the choice has no remaining card document*, one full run in three.
+   *
+   * So a second call waits for the first and reports that it made nothing itself.
+   */
+  const running = building.get(actor.id);
+  if (running) return running.then(() => 0);
+  const work = buildDecksOnce(actor).finally(() => building.delete(actor.id));
+  building.set(actor.id, work);
+  return work;
+}
+
+/** The builds in flight, by actor id: see `buildCharacterDecks`. */
+const building = new Map();
+
+async function buildDecksOnce(actor) {
   const have = actor.system?.decks ?? {};
   const ownership = foundry.utils.deepClone(actor.ownership ?? {});
   const tagOf = slot => `character.${actor.id}.${slot}`;
