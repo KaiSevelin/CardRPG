@@ -420,9 +420,9 @@ an *armour pried open* opening — the obvious suggestion — is already what *B
 >
 > **[2026-11-08]** It is no longer cheap. Off-Balance now takes Block to **0** for the turn, which
 > is the Block half of what Exposed is for armour. The cards that hand it out for a secondary, or
-> for 10 g, were priced against *one point* off Block. See the **[OPEN]** in
-> [core-rules.md](core-rules.md) §7: either those appliers set the opening alone, or they want a
-> save, or they want repricing.
+> for 10 g, were priced against *one point* off Block. **[RULED 2026-12-13]** They stay as they
+> are ([core-rules.md](core-rules.md) §7): what they zero is a Defend's Block, a bet made that turn,
+> and a shield's Block reaction is untouched.
 
 > **The one real candidate for a fifth is an opening set on an **ally** —** a prepared or anointed
 > friend whose next card reads it. It is the purest party mechanic imaginable and it is **rejected on
@@ -908,7 +908,10 @@ title's, and your god's Obedience still stands beside the order's rule.
 > title holding **3.3** of them, and depth and content arrive together. **The slot ladder of §1.4
 > pays for a list this route never acquires.**
 >
-> **[OPEN]** and the fix is one small mechanism rather than more content: a node that grants **a
+> **[RULED 2026-12-13] Built: Ordination grants one miracle from the god you are sworn to**, so an
+> order-route priest reaches level 8 with two. `choose: { from: "sworn" }` resolves against the
+> character's own vows ([leveling.md](leveling.md) §4a). The note as it stood: the fix is one small
+> mechanism rather than more content, a node that grants **a
 > choice from whatever god you are sworn to**. `choose: { from }` cannot express it today, because
 > `from` is a literal source name ([leveling.md](leveling.md) §4a) — it would need to resolve
 > against the character's own creed. One such node on the Ordination step would close the gap

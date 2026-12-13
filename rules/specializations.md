@@ -708,9 +708,11 @@ Each lone god's gift bends a rule the others obey:
 Each is a **cost waiver** or a **rule exception**, shapes 4 and 10 of §5a.4 — the two that carry the
 most identity for the least arithmetic. And each is worth a closed door, which is the test.
 
-> **[OPEN]** Whether a pantheon's **second** god costs a full level. Five doors with four re-openable
-> means a devotee of three of The Five has spent three levels on entrance fees; that may be exactly
-> the trade, or the second and third may want to be cheaper.
+> **[RULED 2026-12-13] A pantheon's second god costs a full level**, and it is not an entrance fee.
+> Each god's node is a whole title: its Signature miracle, a Tactic, a slot, a branch behind it, and
+> its own Obedience, which binds beside the first god's. Stacking vows is the price of going wide,
+> and the lone gods' four extra nodes of depth are the other side of the trade. Weighed and declined:
+> a cheaper second god, and letting only the first Obedience bind.
 
 > **[BUILT 2026-11-01]** Each god's **Signature** and the nodes behind it. Twelve Signature
 > miracles, sixteen more on the minor nodes, and the shape the Way argued for holds: a pantheon god

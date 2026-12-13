@@ -3320,8 +3320,11 @@ instead is the recipe, which is a thing you find.
 > which puts the scarcity somewhere a party can act on.
 >
 > The gold is the first number anybody has put on *"more of a quest than a service"*: a Cleansing
-> recipe is 300 against the Cleansing Draught's 150, and an Unbinding is 1200. **[OPEN]** Placed
-> against the equipment ladder by eye, and not measured against what a party earns.
+> recipe is 300 against the Cleansing Draught's 150, and an Unbinding is 1200. **[RULED 2026-12-13]**
+> They stay as placed. There is nothing to measure them against: gold is not a reward (leveling.md
+> §4), it arrives at the GM's pace, and a Value is a yardstick on the item ladder rather than a
+> market price (equipment.md §10.1). What the numbers say is where each recipe sits on that ladder,
+> a Cleansing at twice the draught it outlasts and an Unbinding beside the greater relics.
 
 ##### Living with one
 

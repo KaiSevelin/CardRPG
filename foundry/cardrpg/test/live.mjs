@@ -2769,6 +2769,47 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **Ordination offers your own god's miracles.**  **[RULED 2026-12-13]** A priest of Valtor
+   * takes Ordination and is asked to choose from Valtor's list and nobody else's; the pick is
+   * granted as a spell.
+   */
+  await probe("Ordination offers a miracle from the sworn god", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { DialogV2 } = foundry.applications.api;
+      const prompt = DialogV2.prompt;
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Ordinand");
+      let offered = [];
+      try {
+        await LIVE.settled([actor]);
+        const reach = [...(graph.REACH.get("faith.valtor") ?? [])];
+        await actor.update({ "system.nodes": [graph.ROOT, ...reach, "faith.valtor"] });
+        /* As the menu writes them: a name with an apostrophe arrives escaped. */
+        const esc = name => foundry.utils.escapeHTML(name);
+        const valtor = (graph.SPELLS_BY_SOURCE.get("Valtor") ?? []).map(sp => esc(sp.name));
+        const other = (graph.SPELLS_BY_SOURCE.get("Sessyfyn") ?? []).map(sp => esc(sp.name));
+        DialogV2.prompt = async ({ content }) => {
+          offered = [...String(content).matchAll(/<option value="([^"]*)">/g)].map(m => m[1]);
+          const pick = offered.find(name => !actor.items.some(i => esc(i.name) === name));
+          return pick ? new DOMParser().parseFromString(pick, "text/html").body.textContent : null;
+        };
+        const took = await graph.takeNode(actor, "faith.ordination");
+        await LIVE.until(() => actor.items.some(i => i.type === "spell" && offered.includes(esc(i.name))));
+        const got = esc(actor.items.find(i => i.type === "spell" && offered.includes(esc(i.name)))?.name ?? "");
+        return [
+          ["the priest takes Ordination", !!took, true],
+          ["the menu is Valtor's list", offered.length > 0 && offered.every(n => valtor.includes(n)), true],
+          ["and no other god's", offered.some(n => other.includes(n)), false],
+          ["the chosen miracle is granted", valtor.includes(got), true]
+        ];
+      } finally {
+        DialogV2.prompt = prompt;
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("pruning a dealt choice counts the card once and repair keeps it gone", async () => {
     return page.evaluate(async () => {
       const { actionCardData, allStacks, deckOf, move } =

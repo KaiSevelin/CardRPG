@@ -23,7 +23,7 @@ resolves at plain value, it does not reshuffle, and a Shadow formula's Wild stay
 
 ### Lingering damage and contamination (player decks)
 **Wounds and Taint are now rules:** core-rules.md, section 8.
-Still an idea: **Fear / Madness** cards in the skill deck, from horrors.
+**Fear / Madness are built too** (core-rules §8): Fear in the action deck and **Doubt**, the skill-deck card, both dealt by `terrify`.
 
 ### Battlefield effects (terrain tokens)
 - *Fire:* spreads 1 square per round and burns anyone in it.

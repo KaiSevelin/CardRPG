@@ -751,7 +751,7 @@ lasting effect**, this one often hands you the lasting effect and makes it a car
 | Poison | the **Poisoned** condition (core-rules §7) — Dazed and N damage a turn, running out when its duration does |
 | Disease, corruption | **Taint** goes into a deck (core-rules §8). No roll. It is in you now, and it is still there next week. |
 | Massive damage, death | **Wounds** and the Unconscious rules (core-rules §8) |
-| Fear, horror | **[OPEN]** — Fear or Madness cards in the skill deck ([ideas.md](ideas.md)) |
+| Fear, horror | **Fear** in the action deck and **Doubt** in the skill deck (core-rules §8), both dealt by `terrify`: a shriek puts Fear in your legs, a thing you cannot unsee puts Doubt in your head. **[BUILT, noted 2026-12-13]** Doubt is the skill-deck card ideas.md called Madness |
 
 This is the better trade in a deck game, and it is worth reaching for first. A save is a moment that
 passes; a card is a thing you keep drawing, and it tells the story of what happened to you every time

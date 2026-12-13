@@ -5022,8 +5022,11 @@ const behindConfluence = (() => {
   return [...out].map(id => byId.get(id));
 })();
 check("nodes behind the confluence", behindConfluence.length, 9);
+/* **[RULED 2026-12-13]** Except a choice from the god you are already `sworn` to, which is that
+ * god's own content reached through that god: nothing laundered. */
 check("and not one of them hands over a god's content",
-  behindConfluence.filter(n => n.grants?.spell || n.grants?.choose)
+  behindConfluence.filter(n => n.grants?.spell
+    || (n.grants?.choose && n.grants.choose.from !== graph.SWORN))
     .map(n => n.id).join(", ") || "none", "none");
 /* Two of the twelve doors CAN be held together, which is the creed rule working: that is why the
  * reason above is about the far side and not about the doors. */
@@ -9448,9 +9451,14 @@ check("and on their god's own branch instead",
   [...new Set(godIdsForTrade.map(g => branchRoute(g).spells.length))].sort().join(", "), "2, 3");
 check("plus the choices from their god's list that branch buys",
   [...new Set(godIdsForTrade.map(g => branchRoute(g).choices.length))].sort().join(", "), "1, 2");
-check("and no node behind an order grants a miracle",
+/* **[RULED 2026-12-13]** One choice from the sworn god, on Ordination and nowhere else on the
+ * route: an order-route priest reaches level 8 with two miracles rather than one. */
+check("and the one node behind an order that grants a miracle",
   nodes.filter(n => n.id === "faith.ordination" || n.id.startsWith("faith.order."))
-    .filter(n => n.grants?.spell || n.grants?.choose).length, 0);
+    .filter(n => n.grants?.spell || n.grants?.choose).map(n => `${n.id}:${n.grants.choose?.from}`)
+    .join(", "), "faith.ordination:sworn");
+check("so the order route buys one choice from the sworn god",
+  [...new Set(godIdsForTrade.map(g => orderRoute(g).choices.join(",")))].join(" | "), "sworn");
 check("way-cards records the trade", /five slots and one miracle/.test(wayDoc) ? "yes" : "no", "yes");
 
 /*
@@ -9588,7 +9596,8 @@ const ladderOrder = [...graph.SPELLS_BY_SOURCE.values()]
 check("source lists that are not in strength order", ladderOrder.length, 0);
 
 const menuNodes = nodes.filter(n => n.grants?.choose?.from);
-check("nodes that offer a choice", menuNodes.length, 30);
+/* 31 on 2026-12-13: Ordination's choice from the sworn god. */
+check("nodes that offer a choice", menuNodes.length, 31);
 /*
  * **Twenty-six now: one behind every school, every god, and each martial Way.**
  * **[BUILT 2026-11-07]**
@@ -9601,7 +9610,7 @@ check("nodes that offer a choice", menuNodes.length, 30);
  * the reasoning, was what needed extending.
  */
 check("sources with at least one choice node",
-  new Set(menuNodes.map(n => n.grants.choose.from)).size, 29);
+  new Set(menuNodes.map(n => n.grants.choose.from)).size, 30);
 check("two choices from Shade and one from each other pool",
   menuNodes.filter(n => n.grants.choose.from === "Shade").map(n => n.id).sort().join(", "),
   "shade.practice, shade.repertoire");
@@ -9622,7 +9631,8 @@ check("and the card held back from one",
   "Nothing Held Back");
 /* Each sits directly behind its own title, which is the earliest the choice can honestly be
  * offered: 3.4 argues the bottom of the ladder from a caster's FIRST day with the school. */
-const offBranch = menuNodes.filter(n => {
+/* `sworn` names no title, and sits behind all twelve of them. */
+const offBranch = menuNodes.filter(n => n.grants.choose.from !== graph.SWORN).filter(n => {
   const parent = byId.get(n.after?.[0]);
   return parent?.title !== n.grants.choose.from;
 }).map(n => n.id);
@@ -9758,7 +9768,7 @@ check("the shared delivery path asks for one choice from the right kind of pool"
     && rewardDeliverySource.includes('case "spellChoice": given = await grantSpellChoice('), true);
 /* And one function answers "what does this source offer", so no caller asks it twice. */
 check("one question, one answer, for either kind of list",
-  /export const choiceList = source =>\s*\n\s*SPELLS_BY_SOURCE\.get\(source\) \?\? CARDS_BY_SOURCE\.get\(source\) \?\? null;/
+  /export const choiceList = \(source, owned = null\) => \{[\s\S]{0,400}return SPELLS_BY_SOURCE\.get\(source\) \?\? CARDS_BY_SOURCE\.get\(source\) \?\? null;/
     .test(graphSource) ? "yes" : "no", "yes");
 /*
  * **And the choice dispatches on kind, which is one branch at the end of the menu.**
@@ -9795,7 +9805,7 @@ check("menus that say so when there is nothing left to give",
   (graphSource.match(/if \(!open\.length\) \{[\s\S]{0,160}?CARDRPG\.Level\.NothingLeft/g) ?? [])
     .length, 2);
 check("the pane reads the choice out loud",
-  /if \(g\.choose\?\.from\) \{[\s\S]{0,200}CARDRPG\.Level\.Choose/.test(graphSource)
+  /if \(g\.choose\?\.from\) \{[\s\S]{0,300}CARDRPG\.Level\.Choose"/.test(graphSource)
     ? "yes" : "no", "yes");
 check("and grantsOf carries the sources offered",
   /if \(g\.choose\?\.from\) out\.choices\.push\(g\.choose\.from\);/.test(graphSource)

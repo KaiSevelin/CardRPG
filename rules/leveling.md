@@ -117,6 +117,12 @@ behind the title rather than deeper in: §3.4 argues the bottom of a school's la
 Nine of them are the first thing behind their title at all — the level-8 schools were leaves, so
 you arrived, took the Signature, and the school had nothing else in it.
 
+> **[RULED 2026-12-13] One source is not a name: `sworn`.** *Ordination* is open to all twelve gods,
+> so it cannot name a list. `choose: { from: "sworn" }` resolves against the character's own vows
+> and offers the miracles of the god they serve (both gods' lists for a priest of two of The Five).
+> It is the one menu node that sits behind no single title, and it is how an order-route priest
+> gets a second miracle by level 8 (way-cards §2.4).
+
 
 > **[BUILT 2026-11-07] Twenty-six now, because the sentence above about card pools expired.**
 >
@@ -606,7 +612,11 @@ one thing instead of another.
 >
 > A language granted twice is one language: `learned` dedupes, the way it does for a training.
 >
-> **[OPEN]** **Perga and Veche are taught by nothing, and that is the finding rather than the gap.**
+> **[BUILT, noted 2026-12-13]** Both are taught now, by the **origin** you grew up in: *Wolf Peak*
+> grants Perga and *Saag et Haar* grants Veche, which is the shape this note asked for. The note as
+> it stood:
+>
+> **Perga and Veche are taught by nothing, and that is the finding rather than the gap.**
 > They are regional human tongues — the language at wolf's peak, the local tongue in Saag et Haar
 > — and nobody *studies* those. You grow up in them, which makes them a **background**'s to give.
 > A background has no mechanical representation yet ([backgrounds.md](backgrounds.md) is a template

@@ -128,9 +128,32 @@ export const CARDS_BY_SOURCE = (() => {
   return out;
 })();
 
+/**
+ * **`sworn`: whichever god you serve.**  **[RULED 2026-12-13]** Ordination is open to all twelve
+ * gods, so it cannot name a list; this source resolves against the character's own vows, every
+ * `faith` node they hold. Asked with no character -- the graph's own check that a menu has
+ * something in it -- it answers with every god's miracles, which is what it could ever offer.
+ */
+export const SWORN = "sworn";
+
+/** The gods a character is sworn to, by the name their miracles are filed under. */
+export function swornGods(owned) {
+  return [...(owned ?? [])].map(id => GRAPH.get(id))
+    .filter(node => node?.exclusive === "faith" && SPELLS_BY_SOURCE.has(node.name))
+    .map(node => node.name);
+}
+
 /** What a menu offers, whichever kind of list it names. One question, one answer. */
-export const choiceList = source =>
-  SPELLS_BY_SOURCE.get(source) ?? CARDS_BY_SOURCE.get(source) ?? null;
+export const choiceList = (source, owned = null) => {
+  if (source === SWORN) {
+    const gods = owned ? swornGods(owned)
+      : [...GRAPH.values()].filter(n => n.exclusive === "faith" && SPELLS_BY_SOURCE.has(n.name))
+        .map(n => n.name);
+    const list = gods.flatMap(god => SPELLS_BY_SOURCE.get(god));
+    return list.length ? list : null;
+  }
+  return SPELLS_BY_SOURCE.get(source) ?? CARDS_BY_SOURCE.get(source) ?? null;
+};
 
 export const SPELLS = byName(TEACHINGS.filter(teaching => contentEntryFor(teaching)?.kind === "spell"));
 
@@ -787,9 +810,11 @@ export function describeGrants(node) {
   }
   if (g.gold) lines.push(game.i18n.format("CARDRPG.Level.Gold", { n: g.gold }));
   if (g.choose?.from) {
-    lines.push(game.i18n.format("CARDRPG.Level.Choose", {
-      source: g.choose.from, n: choiceList(g.choose.from)?.length ?? 0
-    }));
+    lines.push(g.choose.from === SWORN
+      ? game.i18n.localize("CARDRPG.Level.ChooseSworn")
+      : game.i18n.format("CARDRPG.Level.Choose", {
+        source: g.choose.from, n: choiceList(g.choose.from)?.length ?? 0
+      }));
   }
   if (g.training) lines.push(`${game.i18n.localize("CARDRPG.Level.Training")}: ${g.training}`);
   if (g.knowHow) lines.push(`${game.i18n.localize("CARDRPG.Level.KnowHow")}: ${g.knowHow}`);
@@ -1079,7 +1104,11 @@ async function grantNamedReward(actor, kind, name, receipt, context) {
  * nothing new says so instead of charging a level for a duplicate.
  */
 async function grantSpellChoice(actor, source, receipt, context) {
-  const list = SPELLS_BY_SOURCE.get(source) ?? [];
+  const list = source === SWORN
+    ? (choiceList(SWORN, actor.system?.nodes ?? []) ?? [])
+    : (SPELLS_BY_SOURCE.get(source) ?? []);
+  /* What the dialog calls it: the god's own name, or the gods' names for one of The Five. */
+  if (source === SWORN) source = swornGods(actor.system?.nodes ?? []).join(" or ") || source;
   /*
    * A school that teaches features would otherwise offer the same tattoo twice.
    */
@@ -1586,7 +1615,8 @@ async function repairAdvancement(actor, context) {
         else if (entry.card && !entry.receipts?.some(receipt => receipt.kind !== "prune")) possible.add(entry.card);
       }
     }
-    const have = (choiceList(source) ?? []).filter(entry => possible.has(entry.name)).length;
+    const have = (choiceList(source, actor.system?.nodes ?? []) ?? [])
+      .filter(entry => possible.has(entry.name)).length;
     if (have) report.owed.push(`review earlier choices from ${source}: their awards cannot be verified`);
     if (actionMenu && unrecordedPrunes && have < rewards.length) {
       report.owed.push(`review choices from ${source}: a previous choice may have been pruned`);

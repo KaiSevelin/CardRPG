@@ -2448,7 +2448,11 @@ export const NODES = [
     /* The hub of the four orders, and `the rule of an order` is a text, not a tool. What an
      * ordinand learns is the rule AND who is quietly outside it, which is the same shape as the
      * Black Circle's know-how one node along. */
-    grants: { knowHow: "an order's rule, and the brother breaking it" } },
+    /* **[RULED 2026-12-13] And one miracle from your own god.** An order's lead-in could grant
+     * none, being open to all twelve, so an order-route priest reached level 8 with one miracle
+     * against a god-route priest's two or three (way-cards 2). `sworn` resolves against the
+     * character's vows, so one node serves every god. */
+    grants: { knowHow: "an order's rule, and the brother breaking it", choose: { from: "sworn" } } },
 
   /* One path node each, so the order arrives at level 8 like every other tier-2 title, and so the
    * level spent getting there is a level spent on the order rather than on the god. */
