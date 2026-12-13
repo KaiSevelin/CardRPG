@@ -1,6 +1,6 @@
 # Art list
 
-**919 pieces**, of which **914** are drawn and **5** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**919 pieces**, of which **919** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -154,7 +154,7 @@ Six cards every Way draws on, so each one is seen by every character in the game
 
 Face-up on the table during a fight, which makes them the art players stare at longest. **One pool, and every creature in the world draws the subset it has earned** (core-rules 9) — so a picture here is seen behind a goblin, a troll and a dragon, and wants to be the SHAPE of the move rather than a portrait of whoever is making it. *Close In* is a thing closing in.
 
-**56 pieces**, 55 wired up. Suggested path: `cardrpg/art/cards/npc/`
+**56 pieces**, 56 wired up. Suggested path: `cardrpg/art/cards/npc/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -178,7 +178,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Foul the Air** | No blow. Everything you can reach breathes what you breathe, and resists it or carries it. | `cards/npc/foul-the-air.webp` |
 | ✓ | **Give Ground** | Move · Move your speed away from the nearest enemy. A hurt thing that can leave, does. | `cards/npc/give-ground.webp` |
 | ✓ | **Go Under** | Move · Leave the map. Next round you arrive anywhere you could have walked to. | `cards/npc/go-under.webp` |
-|   | **Goad** | Strike · Strike, and the target gains Rage 1 in their discard. | `cards/npc/goad.webp` |
+| ✓ | **Goad** | Strike · Strike, and the target gains Rage 1 in their discard. | `cards/npc/goad.webp` |
 | ✓ | **Gorge** | Strike, Shake 1 · Strike, and eat what comes away: shake one condition off yourself. | `cards/npc/gorge.webp` |
 | ✓ | **Hold the Line** | Defend, Block 1 range 1 · Defend, and an ally adjacent to you gains Block 1. | `cards/npc/hold-the-line.webp` |
 | ✓ | **Knock It Down** | Strike Prone (1) · Strike with the whole weight of you; on a hit the target is Prone. | `cards/npc/knock-it-down.webp` |
@@ -969,7 +969,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**182 pieces**, 180 wired up. Suggested path: `cardrpg/art/items/`
+**182 pieces**, 182 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1056,7 +1056,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Hunting Traps** | Tool · Jaws and a stake. Patience, mostly. | `items/hunting-traps.webp` |
 | ✓ | **Hush Stone** | Consumable · A palm of grey stone with a prayer cut into the underside, face down. | `items/hush-stone.webp` |
 | ✓ | **Iron Stake** | Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for... | `items/iron-stake.webp` |
-|   | **Jeweller's Loupe** | Tool · A glass, a set of fine pliers and a burnisher, in a case the size of a hand. | `items/jewellers-loupe.webp` |
+| ✓ | **Jeweller's Loupe** | Tool · A glass, a set of fine pliers and a burnisher, in a case the size of a hand. | `items/jewellers-loupe.webp` |
 | ✓ | **Kite Shield** | Shield · Long enough to cover the leg a horseman cannot move. | `items/kite-shield.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
 | ✓ | **Lantern** | Tool · Horn panes and a tallow dip. The squares it lights are not shadowed. | `items/lantern.webp` |
@@ -1111,7 +1111,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Signet Ring** | Station · A house, a seal, and somebody who will answer for you. | `items/signet-ring.webp` |
 | ✓ | **Silvered Head** | Ammunition · Bow or crossbow. You may target an Invisible enemy you have seen this fight. · Silver remembers what it was aimed at. | `items/silvered-head.webp` |
 | ✓ | **Smith's Hammer** | Make · A cross-pein and a sense of what metal wants. | `items/smiths-hammer.webp` |
-|   | **Smith's Tools** | Tool · Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. | `items/smiths-tools.webp` |
+| ✓ | **Smith's Tools** | Tool · Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. | `items/smiths-tools.webp` |
 | ✓ | **Smoke Bomb** | Consumable · A waxed clay ball, heavier than it looks. | `items/smoke-bomb.webp` |
 | ✓ | **Snare Line** | Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. | `items/snare-line.webp` |
 | ✓ | **Spear** | Weapon · The cheapest thing that keeps a man at arm's length. | `items/spear.webp` |
@@ -1217,7 +1217,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 
 **The one piece of art per creature**, and the only group here that is not a card. It goes in both of Foundry's slots — the portrait on the sheet and the token on the map — because they are the same creature and two files is one to forget. Health, armour, speed and gear are given so the picture can be the right size and carry the right weapon; the line after the dash is the creature's own description, written when it was.
 
-**115 pieces**, 113 wired up. **1:1, 512 × 512, transparent.** Suggested path: `cardrpg/art/tokens/`
+**115 pieces**, 115 wired up. **1:1, 512 × 512, transparent.** Suggested path: `cardrpg/art/tokens/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1296,7 +1296,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Processor Driller** | Health 6 · armour 1 · speed 3 · Mandibles — A Processor: a single worker, unarmoured and unarmed, built for carrying rather than fighting: a low si... | `tokens/processor-driller.webp` |
 | ✓ | **Queen of the Dark** | Health 70 · armour 5 · speed 3 · Dark Lantern, Grave-Cold Hands — an immense seated figure in the dark, more cave formation than body, with a crown... | `tokens/queen-of-the-dark.webp` |
 | ✓ | **Revenant** | Health 24 · armour 2 · speed 4 · Grave-Cold Hands — a body walking with a purpose and nothing else: dried rather than rotted, the clothes it was bu... | `tokens/revenant.webp` |
-|   | **Riding Horse** | Health 16 · speed 8 — a lean bay saddle horse, travel-dusty, reins hanging, one ear turned back | `tokens/riding-horse.webp` |
+| ✓ | **Riding Horse** | Health 16 · speed 8 — a lean bay saddle horse, travel-dusty, reins hanging, one ear turned back | `tokens/riding-horse.webp` |
 | ✓ | **Risen Corpse** | Health 6 · speed 3 · Claws — a body that was lying on the field a minute ago, standing up badly: the clothes it fell in, the wound that dropped it,... | `tokens/risen-corpse.webp` |
 | ✓ | **Rush Spider** | Health 10 · armour 1 · speed 8 · Mandibles — cavalry: it arrives before you have finished deciding | `tokens/rush-spider.webp` |
 | ✓ | **Rush Spider Rider** | Health 14 · armour 1 · speed 8 · Mandibles — A Rush Spider: cavalry: it arrives before you have finished deciding This one carrying a Mole Man, whi... | `tokens/rush-spider-rider.webp` |
@@ -1332,7 +1332,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Townsfolk** | Health 4 · speed 3 · Dagger — one ordinary working person of no particular century: apron, patched wool, boots worn down on one side, a basket or a... | `tokens/townsfolk.webp` |
 | ✓ | **Trollkin** | Health 10 · armour 1 · speed 4 · Troll Club — knee-high to a person and broad, grey-brown and leathery, with a troll's nose and a troll's ears on a... | `tokens/trollkin.webp` |
 | ✓ | **Wanderer** | Health 18 · armour 1 · speed 7 · Dagger — a traveller that does not resolve: layered road clothes, a staff, a pack -- and the parts of it furthest ... | `tokens/wanderer.webp` |
-|   | **Warhorse** | Health 24 · armour 1 · speed 6 — a heavy grey destrier in a quilted caparison, feathered hooves planted, head high | `tokens/warhorse.webp` |
+| ✓ | **Warhorse** | Health 24 · armour 1 · speed 6 — a heavy grey destrier in a quilted caparison, feathered hooves planted, head high | `tokens/warhorse.webp` |
 | ✓ | **Watch Sergeant** | Health 14 · armour 3 · speed 3 · Halberd, Mail Shirt, Light Helm — A Town Guard: a watchman in a padded coat and an open kettle helm with a spear a... | `tokens/watch-sergeant.webp` |
 | ✓ | **Watcher** | Health 26 · armour 2 · speed 5 · Demon's Sigil — tall, still and frontal, with far too many eyes -- down the arms, across the chest, open in the wi... | `tokens/watcher.webp` |
 | ✓ | **Wyvern** | Health 22 · armour 2 · speed 8 · Claws — a two-legged winged worm, hawk-sized rather than dragon-sized: wings and hind legs and nothing else, built... | `tokens/wyvern.webp` |
