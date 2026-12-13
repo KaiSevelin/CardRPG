@@ -364,9 +364,18 @@ the other end — worth most against a warband, exact against a boss.
 All three are fate-deck shapes, so the branch has somewhere to go: *read* at the trunk, *order* at the
 title, *avert* and *hold* beyond it.
 
-> **[OPEN]** The Reading has not been simulated. It is a primary half whose value swings between
-> nothing and one guaranteed enemy Miss, which is roughly a Defend — in range on paper, and exactly
-> the kind of claim [../sim/](../sim/) exists to check.
+> **[MEASURED 2026-12-13] In band, and its best turn is a companion's deck, not the enemy's.**
+> Prepared by a caster with a wand, against five fights
+> ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §6):
+>
+> - **On the enemy's deck it is worth about nothing**, −0.5 to +0.5. Three cards reordered only
+>   delay the bad ones unless a Miss sits among them, and the bolt it replaces is worth more.
+> - **On a companion's deck it is +1 to +6**, the same as the strength 2s that deal damage
+>   (*Blood Price* +1 to +4, *The Borrowed Hand* 0 to +6). The simulation has no companion, so this
+>   lets the hero's own deck stand in for one who fights like them: best card on top, Miss last.
+>
+> That is the node's own claim, *Support*, and it holds. The paragraph above about failing the next
+> goblin is true and small: a warband's Miss is one card in twenty, and Read 3 finds it rarely.
 
 ## Way of Shade — restructured  **[PROPOSED]**
 

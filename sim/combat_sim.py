@@ -80,6 +80,69 @@ FATE_DIST = {m: _fate_dist(m) for m in (-1, 0, 1)}
 FATE_EVEN = tuple(FATE_DIST[0].items())
 
 
+def read_order(cards):
+    """**Read N, arranged against whoever draws next** (core-rules 6): the order a hero puts an enemy's
+    top cards back in, first-drawn first.
+
+    The low cards first, worst first, then the Miss, then the rest. The Miss is not first although it
+    is the best single draw, because a drawn Miss reshuffles the deck (core-rules 6) and takes the
+    rest of the arrangement with it: *-1 then Miss* is two good draws, *Miss then -1* is one.
+    """
+    low = sorted((c for c in cards if c not in ('MISS', 'CRIT', 'WILD') and c < 0))
+    miss = [c for c in cards if c == 'MISS']
+    rest = sorted((c for c in cards if not (c == 'MISS' or (c not in ('CRIT', 'WILD') and c < 0))), key=rank)
+    return low + miss + rest
+
+
+_READ_GAIN = {}
+
+
+def read_gain(n, k, base, armour):
+    """Damage a Read N on the goblins' deck keeps off the hero over the next `k` attacks, expected.
+
+    Monte Carlo over the printed deck, cached and seeded, so the planner asks it the way it asks
+    FATE_EVEN: a number about the deck, not a peek at this deck. Past a drawn Miss the rest of the
+    arrangement is gone and the draws are random again, which is the same in both columns.
+    """
+    key = (n, k, base, armour)
+    if key not in _READ_GAIN:
+        hit = lambda c: max(0, fate_apply(base, c) - armour)
+        mean = sum(hit(c) for c in FATE) / len(FATE)
+        rng = random.Random(0)
+        gain = 0.0
+        trials = 4000
+        for _ in range(trials):
+            top = rng.sample(FATE, n)
+            plain = sum(hit(c) for c in top[:k]) + max(0, k - n) * mean
+            arranged, gone = 0.0, False
+            for i, c in enumerate(read_order(top)[:k]):
+                arranged += mean if gone else hit(c)
+                gone = gone or c == 'MISS'
+            arranged += max(0, k - n) * mean
+            # A Miss in the random column also reshuffles, but what follows it is random either way.
+            gain += plain - arranged
+        _READ_GAIN[key] = gain / trials
+    return _READ_GAIN[key]
+
+
+def ally_read_order(cards):
+    """The same arrangement for somebody you WANT to hit: best first, and the Miss last."""
+    return sorted((c for c in cards if c != 'MISS'), key=rank, reverse=True) + [c for c in cards if c == 'MISS']
+
+
+def ally_read_gain(n, base):
+    """Damage a Read N adds to an ally's next draw at `base`, expected, the deck as printed."""
+    key = ('ally', n, base)
+    if key not in _READ_GAIN:
+        rng = random.Random(0)
+        trials, gain = 4000, 0.0
+        for _ in range(trials):
+            top = rng.sample(FATE, n)
+            gain += fate_apply(base, ally_read_order(top)[0]) - fate_apply(base, top[0])
+        _READ_GAIN[key] = gain / trials
+    return _READ_GAIN[key]
+
+
 class FateDeck:
     def __init__(self, rng, hexes=0, swap_miss=0, swap_worst=0, reshuffle_on_miss=MISS_RESHUFFLES):
         self.rng = rng
@@ -1223,6 +1286,52 @@ class Sim:
         return ([o for o in alive if cheb(pick[0], o[0]) <= area],
                 blast and cheb(self.wpos, pick[0]) <= area)
 
+    def read_value(self, n):
+        """What a Read N on the goblins' deck is worth from here, in `score`'s currency.
+
+        The attacks it reaches are the ones coming before the hero's next turn: a goblin within two
+        squares or with a bow. Each point of damage kept off is priced at what the hero's own Health
+        is worth to them now, the same price a formula's Health cost is charged at.
+        """
+        coming = [g for g in self.alive()
+                  if cheb(self.wpos, g[0]) <= 2 or foe(g[2]['weapon'])['ranged']]
+        if not coming:
+            return 0.0
+        cfg = self.game.cfg
+        base = round(sum(foe_damage(g[2], cfg.goblin_dmg) for g in coming) / len(coming))
+        k = min(n, len(coming))
+        return self.own_blood() * read_gain(n, k, base, self.game.armour_now())
+
+    def debt_target(self):
+        """*Measure of the Debt*'s mark: the living goblin nearest to dying."""
+        alive = self.alive()
+        return min(alive, key=lambda g: (g[1], cheb(self.wpos, g[0]))) if alive else None
+
+    def debt_value(self, health):
+        """What the Health is worth from here, if the marked one dies this round.
+
+        It has to die to the rest of THIS turn -- a solo hero has nobody acting after them who could
+        do it -- so the chance is read off how much it has left against a bolt: certain at a bolt's
+        damage or under, a third above it. Invented and printed beside every figure measured with it.
+        """
+        g = self.debt_target()
+        if g is None:
+            return 0.0
+        likely = 1.0 if g[1] <= 4 else 0.3
+        return likely * min(health, self.game.cfg.hp - self.whp + health) * self.own_blood()
+
+    def ally_read_value(self, n):
+        """*The Reading* on a companion's deck, with the hero's own deck standing in for it.
+
+        A proxy and named as one: the rules forbid a diviner their own deck, and the simulation has
+        no companion, so this asks what Read 3 is worth to **a companion who fights like the hero**.
+        The next draw is the hero's next bolt, which every goblin in its blast shares.
+        """
+        if not self.alive():
+            return 0.0
+        hits = max(1, min(self.game._board['clump'], len(self.alive()))) if getattr(self.game, '_board', None) else 1
+        return hits * ally_read_gain(n, 4)
+
     def extra_turn_value(self, mod, floor):
         """What *The Last Drop*'s second turn is worth from here: see its branch of cast_estimate."""
         cfg, w = self.game.cfg, self.game.w
@@ -1292,6 +1401,12 @@ class Sim:
             reach = [g for g in self.alive() if cheb(self.wpos, g[0]) <= rng]
             if reach:
                 v += max(g[1] for g in reach) + 4
+        if spell.get('read'):
+            v += self.read_value(spell['read'])
+        if spell.get('debt'):
+            v += self.debt_value(spell['debt'])
+        if spell.get('read_ally_proxy'):
+            v += self.ally_read_value(spell['read_ally_proxy'])
         if spell.get('extra_turn') and self.alive():
             # **A second turn is worth what this turn could do again**: it begins on a topped-up
             # hand (core-rules 3), so its Cast half is the implement's bolt from where things
@@ -1382,6 +1497,43 @@ class Sim:
                     self.game.s['silent_kills'] += 1
                     self.game.log(f"  Warrior casts {spell.get('name', 'a kill')}: goblin {g[2]['id']} is dead")
                 g[1] = 0
+            return
+        if spell.get('read'):
+            # *The Reading*: Read N on the goblins' fate deck, never the hero's own. The lookahead
+            # is credited with what it is expected to keep off, as the extra turn is below.
+            n = spell['read']
+            self.dmg += self.read_value(n)
+            if real:
+                deck = self.game.fate_g
+                if not deck.cards:
+                    deck.reshuffle()
+                top = deck.cards[-n:]
+                # The draw pile pops from the end, so the first card drawn goes last.
+                deck.cards[-len(top):] = list(reversed(read_order(top)))
+                self.game.s['reads'] += 1
+                self.game.log(f"  Warrior casts {spell.get('name', 'a Read')}: the goblins draw "
+                              f"{read_order(top)} next")
+            return
+        if spell.get('debt'):
+            # *Measure of the Debt*: a Judged enemy that dies this round pays the hero Health. Judged
+            # is assumed -- this is the reader's ceiling -- and the payment is made in `commit`.
+            g = self.debt_target()
+            self.dmg += self.debt_value(spell['debt'])
+            if real and g is not None:
+                self.game.debt[g[2]['id']] = (self.game.round, spell['debt'])
+                self.game.log(f"  Warrior casts {spell.get('name', 'a debt')} on goblin {g[2]['id']}")
+            return
+        if spell.get('read_ally_proxy'):
+            # The proxy above: the hero's own deck, arranged as a companion's would be.
+            n = spell['read_ally_proxy']
+            self.dmg += self.ally_read_value(n)
+            if real:
+                deck = self.game.fate_w
+                if not deck.cards:
+                    deck.reshuffle()
+                top = deck.cards[-n:]
+                deck.cards[-len(top):] = list(reversed(ally_read_order(top)))
+                self.game.s['reads'] += 1
             return
         if spell.get('extra_turn'):
             # *The Last Drop*: the whole turn again, now. The Game runs it once this one ends.
@@ -1499,6 +1651,12 @@ class Sim:
             g['pos'] = pos
             if hp <= 0 < g['hp']:
                 self.game.log(f"  Goblin {g['id']} is killed")
+                owed = self.game.debt.pop(g['id'], None)
+                if owed and owed[0] == self.game.round:
+                    gain = min(owed[1], self.game.cfg.hp - w['hp'])
+                    w['hp'] += gain
+                    self.game.s['debt_paid'] += gain
+                    self.game.log(f"  the debt is paid: +{gain} HP -> {w['hp']}")
             g['hp'] = max(0, hp)
 
 
@@ -1605,6 +1763,7 @@ class Game:
         self.gdeck = []
         self.s = collections.Counter()
         self.extra_turns = 0   # *The Last Drop* owes this many whole turns
+        self.debt = {}  # *Measure of the Debt*: goblin id -> (round marked, Health owed)
         self.free_turn = False  # inside a second turn whose plays cost no stamina
         self.plays = collections.Counter()
         self.gplays = collections.Counter()
@@ -2809,7 +2968,7 @@ def run_scenario(cfg, fights, seed):
                   # The two faces of the critical deck whose loss outlives the fight.
                   'gear_corrode', 'gear_blunt',
                   # *The Silent Knife* and *The Last Drop*, so a figure says whether it was cast.
-                  'silent_kills', 'extra_turns'):
+                  'silent_kills', 'extra_turns', 'reads', 'debt_paid'):
             agg[k].append(g.s[k])
         if 'deck_empty_round' in g.s:
             agg['deck_empty_round'].append(g.s['deck_empty_round'])

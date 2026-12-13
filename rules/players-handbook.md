@@ -2823,7 +2823,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 #### What each Signature does, and what the build is for
 
-**The Eternal God** -- ***The Clean Hand*** (spell): strength 2 · At range 3 (one ally) · an ally's next check or attack cannot fail. An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic.
+**The Eternal God** -- ***The Clean Hand*** (spell): strength 2 · At range 3 (one ally) · an ally's next check or attack cannot fail: a check's worst result is a Partial, and an attack's Miss counts as +0. An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic.
 
 **Certainty, handed to somebody else.** *The Clean Hand* makes an ally's next check or attack unable to fail, and *No Shelter for the Guilty* denies every enemy cover from figures against you. It spends **deck size**, and the gift is never yours: this is a title that decides which of your party's rolls is the important one.
 
@@ -3535,7 +3535,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot. |
 | **The Narrow Path** | 1 | – | Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
 | **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armor counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
-| **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic. |
+| **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ally's next check or attack cannot fail: a check's worst result is a Partial, and an attack's Miss counts as +0. An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic. |
 | **The Clean Field** | 4 | – | Until your next turn no enemy may play a secondary. For one round nobody on the other side does anything but their main business. It is the same mechanism as Fagar's small trick, over the whole field. |
 | **The Body Made Clean** | 5 | – | **(every ally).** Every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day. Everybody whole, and nothing on anybody. You will play the rest of the day out of six cards, which is the god's point: the body is clean and the hand is empty. |
 

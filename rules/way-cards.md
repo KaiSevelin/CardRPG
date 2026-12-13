@@ -816,7 +816,7 @@ they belong to the node, not to a miracle.
 
 | God | Signature miracle | What it is |
 |---|---|---|
-| **The Eternal God** | **The Clean Hand** (2) | An ally's next check or attack **cannot fail**. One cheaper on a brother or sister in faith. |
+| **The Eternal God** | **The Clean Hand** (2) | An ally's next check or attack **cannot fail**: a check's worst result is a **Partial**, and an attack's Miss counts as **+0**. One cheaper on a brother or sister in faith. |
 | **The Eternal Spirit** | **Breath of the Spirit** (2) | Reaction: heal an ally **3**, at any range, ignoring cover. |
 | **Sessyfyn** | **The Tide Knows** (2) | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
 | **Valtor** | **The Drum** (1) | **Strain 1**: your next Strike this turn is **+3**. |
@@ -1361,8 +1361,9 @@ half.
 
 **Between the Plates is one of the four unbanded readers** (§1.6). *Ignores armor* is worth a great
 deal against an ironclad and nothing at all against a goblin, so its value is set by the **target**
-rather than by the card, and no band can price it. It is the one card in this section most worth
-simulating.
+rather than by the card, and no band can price it. **[MEASURED 2026-12-13]** Simulated, it is exactly
+that: 0 against goblins and +11 to +24 against guards in armour 3, where the banded +2 reader is +11
+to +19 (§4).
 
 **The two that look into your own deck grant depth and never choice, and that is the whole of why
 they need no limit.** Core-rules §8 gives the plain top-card peek to **everybody**, free — so a half
@@ -1979,7 +1980,7 @@ Vax does not spend slots on *The Amber District* so much as agree to take the wh
 
 | Miracle | Str | Effect |
 |---|---|---|
-| ✦ **The Clean Hand** | 2 | An ally's next check or attack **cannot fail**. One cheaper on a brother or sister in faith. |
+| ✦ **The Clean Hand** | 2 | An ally's next check or attack **cannot fail**: a check's worst result is a **Partial**, and an attack's Miss counts as **+0**. One cheaper on a brother or sister in faith. |
 | **Name the Guilty** | 1 | **Judged (1)** on one enemy you can see. No save. |
 | **The Weight of It** | 2 | A **Judged** enemy's armor counts **0** against everyone until your next turn. |
 | **The Narrow Path** | 1 | While your action deck is **10 cards or fewer**, your miracles cost **1 slot less** (minimum 1). |
@@ -2305,10 +2306,21 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   cards whose primary Silenced does not block, which makes a Silenced turn playable 97.1% of the
   time. The caster deck meets it: Turn the Blow ×2, Back Away ×2, Wand Work, The Second Breath and
   The Crooked Word. The validator pins it for every starter deck.
-- **[OPEN]** The **four unbanded readers** — *Between the Plates*, *The Weight of It*,
-  *Grey Judgement*, *Measure of the Debt*. Each pays off in something a band cannot price, which is
-  what makes them interesting and what makes them unpriced. Either the simulator settles them or the
-  count should come down.
+- **[MEASURED 2026-12-13]** **The four unbanded readers keep their count.** Each was measured at
+  its ceiling, with its condition always set, so none can be worth more than this
+  ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §7):
+  - ***Between the Plates*** is **0** against goblins and **+11 to +24** against guards in armour 3.
+    The banded *+2 damage* reader is +3 to +19 on the same fights, so the target sets its value,
+    as §1.6 says, and at armour 3 it lands where the band does.
+  - ***The Weight of It*** is **0** against no armour and **+8 to +15** against a guard, level with
+    *The Borrowed Hand*. *Against everyone* is party value on top, which the simulation cannot see.
+  - ***Measure of the Debt*** is **−0.2 to −3.7** alone: the cast costs a Cast half and pays only on a
+    kill the same turn. It is a party card, and its ceiling is 3 Health.
+  - ***Grey Judgement*** cannot be measured alone: an enemy acting after the other enemies changes
+    nothing for a single hero. It is bounded all the same, since it reorders one enemy within one
+    round and never takes a turn away.
+
+  None of the four can run away with a fight, which was the risk in leaving them unpriced.
 - **Settled: there is no fifth opening.** The argument is in §1.6 — the four are a 2×2 of *state*
   against *call*, the grid is full, and *armour pried open* is already what two existing readers do.
   What stays open is the opposite question: whether **Off-Balance** earns its slot, since its case is
@@ -2328,6 +2340,11 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   conditional Forestall** that costs a secondary a round to keep up, and it needs no number of its
   own: Forestall is already priced as a reroll, and The Rumour buys one that fires only when it
   would help.
-- **[OPEN]** Whether **The Clean Hand** is too strong at strength 2. *Cannot fail* removes the fate
-  draw entirely, which no other miracle does, and the Eternal God is already the most restrictive
-  choice in the game.
+- **[RULED 2026-12-13]** **The Clean Hand is in band at strength 2**, because *cannot fail* means
+  **no Fail**, not *certain success*. A check that would fail is a Partial instead, and an attack's
+  Miss counts as +0. That is what *Hold to the Bargain* (also strength 2) does as a reaction, cast
+  ahead of time instead. On an ordinary check one or two short it moves 30/60/10
+  (success/partial/fail) to 30/70/0, and on one three or four short from 10/60/30 to 10/90/0
+  (skill-rules §2). Read as an automatic success it would have made a Heroic difficulty certain,
+  which no strength 2 does. In a fight it barely matters either way: an attack fails only on the
+  Miss, one card in twenty.

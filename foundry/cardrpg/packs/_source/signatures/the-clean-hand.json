@@ -16,7 +16,7 @@
     "effect": {
       "range": 3,
       "targets": "oneAlly",
-      "text": "an ally's next check or attack cannot fail"
+      "text": "an ally's next check or attack cannot fail: a check's worst result is a Partial, and an attack's Miss counts as +0"
     },
     "kind": "miracle",
     "prepared": false

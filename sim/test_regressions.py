@@ -206,6 +206,14 @@ class SimulationRegressionTests(unittest.TestCase):
         self.assertGreater(sim.dmg, 0)
         self.assertEqual(game.extra_turns, 0)
 
+    def test_a_read_puts_the_miss_after_the_low_cards(self):
+        # *The Reading*, 2026-12-13: a drawn Miss reshuffles the deck and takes the rest of the
+        # arrangement with it, so against an enemy the low cards go first and the Miss after them.
+        self.assertEqual(combat_sim.read_order([0, 'MISS', -1]), [-1, 'MISS', 0])
+        self.assertEqual(combat_sim.read_order(['CRIT', 2, -2]), [-2, 2, 'CRIT'])
+        # And for a friend, the best card first and the Miss last.
+        self.assertEqual(combat_sim.ally_read_order([0, 'MISS', 'CRIT']), ['CRIT', 0, 'MISS'])
+
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
         deck.cards = [0, 'MISS', 2]

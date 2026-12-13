@@ -6519,7 +6519,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Med
 File: `signatures/faith/the-clean-hand.webp`
 
 ```text
-SUBJECT. "The Clean Hand" — strength 2 · range 3 an ally's next check or attack cannot fail
+SUBJECT. "The Clean Hand" — strength 2 · range 3 an ally's next check or attack cannot fail: a check's worst result is a Partial, and an attack's Miss counts as +0
 
 An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic.
 

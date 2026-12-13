@@ -26,8 +26,11 @@ export const FAITH_SIGNATURES = [
     needs: ["a promise that the next draw cannot fail"],
     description: "<p>An ally's next check or attack cannot fail. One cheaper on a brother or "
       + "sister in faith, which is the third tenet made arithmetic.</p>",
+    /* *Cannot fail* is **no Fail**, not certain success (ruled 2026-12-13, way-cards 4): the worst a
+     * check comes to is a Partial, which is Hold to the Bargain's effect cast ahead of time. */
     effect: { range: 3, targets: "oneAlly",
-    text: "an ally's next check or attack cannot fail" }
+    text: "an ally's next check or attack cannot fail: a check's worst result is a Partial, "
+      + "and an attack's Miss counts as +0" }
   },
   {
     name: "Breath of the Spirit", kind: "spell", node: "faith.eternalspirit", strength: 2,
