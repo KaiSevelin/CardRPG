@@ -782,6 +782,9 @@ condition is.
   cards have a primary that Silenced does not block, and a Silenced turn is playable 97.1% of the
   time. The deck already met it. The validator pins it, so a starter deck that drops below seven
   fails the build.
+- **[RULED 2026-12-13] No Frightened, for good.** Fear cards are how this game frightens, and a
+  *may not attack* condition would be a second word for the same thing. It replaces the ruling
+  below, which held the door open for a second card.
 - **[RULED 2026-12-12]** **No Frightened until a second card needs it.** It would be the mirror of
   Compelled, and §7's resist table anticipates it (*"cowed or compelled"*), but exactly one card
   ever wanted it, and Fear cards already drive a figure back. One entry, one icon and no new fields

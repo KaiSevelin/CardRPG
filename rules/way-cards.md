@@ -2320,7 +2320,9 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
 - **Settled: every god has three miracles and a stated Obedience** (§3.5). A god's list stays shorter
   than a school's four, which §1.4 asks for, and the Obedience is what carries the difference: a
   school is what it cost you to learn, a god is what it costs you to ask.
-- **[OPEN]** **Frightened**, the mirror of Compelled — *you may not attack the one who frightened
+- **[RULED 2026-12-13]** **No Frightened, for good** ([conditions.md](conditions.md)): Fear cards are
+  how this game frightens, and a *may not attack* condition would be a second word for the same
+  thing. The note as it stood: **Frightened**, the mirror of Compelled — *you may not attack the one who frightened
   you*. §1.7 declines it on a count of one interested card against Compelled's four, and core-rules
   §7's resist table anticipates it (*"cowed or compelled"*). If a second card ever wants it, it is
   cheap: one entry, one icon, no new fields.

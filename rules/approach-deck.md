@@ -229,7 +229,12 @@ card.
 resist: "might", dc: 7` and lands no condition at all. That is a useful precedent: the saving-throw
 machinery is not condition-shaped, which is what makes traps and ground (§6) cheap to add.
 
-### [OPEN] The difficulties want a rung off
+### The difficulties want a rung off  **[RULED 2026-12-13]**
+
+**Re-rung with phase 3, in the same change.** Saves still read the passive score today, where 5 and
+7 sit at the right level, so nothing moves now. The day a save reads the hand (§9, phase 3), every
+save drops one rung, 5 to 3 and 7 to 5 (9 to 7), and the pins move with it. Weighed and declined:
+raising the deck's value curve instead, and keeping the passive read for saves for good.
 
 Reading the save off a hand rather than the whole deck drops a specialist's Might save from **70%
 to 40%**, and more ways to save does not recover it. The cause is the deck's curve, not the
@@ -387,6 +392,6 @@ something can force a player to save.**
   into a pure refactor; the interesting values are lower. Measuring it properly needs a scene-shaped
   model the simulator does not have — `careers_offduty.py` is the nearest thing and it does not
   count draws.
-- **The DC re-rung** (§5), which is a judgement about how punishing a save should feel.
+- ~~**The DC re-rung** (§5)~~ **[RULED 2026-12-13]** one rung down, landing with phase 3.
 - **The 26 pairs** (§5), which is authoring.
 - Whether *skill check* is renamed too (§8).
