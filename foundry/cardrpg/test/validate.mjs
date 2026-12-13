@@ -12836,9 +12836,10 @@ check("documents still claiming your deck is your stamina",
     ["design-direction.md", directionDoc], ["system.json", manifest.description]]
     .filter(([, text]) => liveClaim.test(text)).map(([name]) => name).join(", ") || "none",
   "none");
-/* It survives only as its own obituary: italicised, in the two places that explain the change. */
+/* It survives only as its own obituary: italicised, in the one place that explains the change.
+ * Two until 2026-12-13, when the Wound-in-hand note that also quoted it was ruled and rewritten. */
 check("and the times it survives as history, in core-rules",
-  (coreRules.match(/\*your action deck is your stamina\*/g) ?? []).length, 2);
+  (coreRules.match(/\*your action deck is your stamina\*/g) ?? []).length, 1);
 
 check("core-rules states the live rule",
   /\*\*Your stamina is how many cards you can play in a fight, and it has nothing to do with the size\s+of your deck\.\*\*/

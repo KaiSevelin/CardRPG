@@ -252,6 +252,15 @@ class SimulationRegressionTests(unittest.TestCase):
         self.assertEqual(deck.draw(), 'WILD')
         self.assertEqual(deck.cards, [0])
 
+    def test_a_held_wound_goes_only_at_a_breath(self):
+        cfg = combat_sim.Config(name='held', carried_wounds=1, wound_sticky=True)
+        game = combat_sim.Game(cfg, random.Random(3))
+        self.assertEqual(game.w['draw'].count('Wound') + game.w['hand'].count('Wound'), 1)
+        game.w['hand'].append('Wound')
+        game.w['discard'].extend(['a', 'b'])
+        game.catch_breath()
+        self.assertNotIn('Wound', game.w['hand'])
+
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
         deck.cards = [0, 'MISS', 2]

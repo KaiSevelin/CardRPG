@@ -801,6 +801,13 @@ class Config:
     # The reason it is that small is the threshold: a Goblin Spear is 3 against armour 1, so only a
     # CRITICAL -- which doubles -- reaches five past armour. 0.2 Wounds a fight.
     wounds: bool = True
+    # **The dial core-rules 8 left open, and declined 2026-12-13**: a drawn Wound stays in hand until
+    # a Catch Breath instead of going at the end of the turn. It compounds -- three carried Wounds
+    # cost -17 held, against -3.7 discarded. See analysis-2026-12-13c.md.
+    wound_sticky: bool = False
+    # Wounds brought in from an earlier fight: they stay until a long rest (core-rules 8), so they
+    # start in the deck rather than arriving in the discard.
+    carried_wounds: int = 0
     sidestep: bool = True
     # Which reading of core-rules 11 to play. The sentence is "an enemy that ENDS ITS MOVEMENT next
     # to you hands you a Sidestep", introduced by "leaving is free, arriving is answered" -- and the
@@ -1874,6 +1881,7 @@ class Game:
                 deck.remove(min(pool, key=self.prune_value))
         deck += ['Fear'] * cfg.fear
         deck += ['Compulsion'] * cfg.compulsion
+        deck += ['Wound'] * cfg.carried_wounds
         rng.shuffle(deck)
         # Stamina counts cards PLAYED, so it does not decide what comes to the fight. The whole
         # deck comes, and it cycles while the budget lasts.
@@ -2553,6 +2561,11 @@ class Game:
         """
         w = self.w
         take = BREATH_RECOVERY
+        if self.cfg.wound_sticky:
+            # The breath is what lets a held Wound go, so it goes before the discard is counted.
+            for _ in range(w['hand'].count('Wound')):
+                w['hand'].remove('Wound')
+                w['discard'].append('Wound')
         if len(w['discard']) < take:
             return False
         self.rng.shuffle(w['discard'])
@@ -2683,6 +2696,8 @@ class Game:
         # one turn and then goes back round, which is what makes it a tax on the deck's cycle
         # rather than a permanent cut.
         for name in list(DEAD):
+            if name == 'Wound' and cfg.wound_sticky:
+                continue
             for _ in range(w['hand'].count(name)):
                 w['hand'].remove(name)
                 w['discard'].append(name)
@@ -3328,7 +3343,13 @@ SCENARIOS = [
     Config(name='BJ two Wilds, 3 spears', wilds=2),
     Config(name='BK two Wilds, 4 spears', wilds=2, goblins=('spear',) * 4),
     Config(name='BL two Wilds, 5 spears', wilds=2, goblins=('spear',) * 5),
-    Config(name='BM two Wilds, 2 spear + 2 bow', wilds=2, goblins=('spear', 'spear', 'bow', 'bow')),]
+    Config(name='BM two Wilds, 2 spear + 2 bow', wilds=2, goblins=('spear', 'spear', 'bow', 'bow')),
+
+    # **A Wound brought from the last fight**, and the declined rule that would have held it in hand
+    # until a breath. See analysis-2026-12-13c.md.
+    Config(name='BN two carried Wounds, 4 spears', carried_wounds=2, goblins=('spear',) * 4),
+    Config(name='BO two carried Wounds held to a breath, 4 spears', carried_wounds=2,
+           wound_sticky=True, goblins=('spear',) * 4),]
 
 
 

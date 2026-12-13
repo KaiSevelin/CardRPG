@@ -2571,14 +2571,24 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > and the draw pile does not empty until round 5.9, so there is no dilution to pay and the extra
 > draw is pure profit.
 >
-> **[OPEN]** Whether that is acceptable — and the one argument for it has gone. It used to be
-> defensible on the grounds that a wound makes you burn through your stamina faster, because §8 said
-> *your action deck is your stamina*. §8 no longer says it, and a Wound is never **played**, so it
-> now costs **no stamina at all**: it is one hand slot for one turn. A hero who is being hit for 8 at
-> a time should not be **helped** by it. The dial is the end-of-turn
-> discard: a Wound that stayed in hand until a Catch Breath would be pure cost at every damage
-> level, and that is a one-word change to this section rather than a new mechanism. It wants a
-> decision rather than a patch.
+> **[RULED 2026-12-13] The end-of-turn discard stays, because the inversion has gone**
+> ([../sim/analysis-2026-12-13c.md](../sim/analysis-2026-12-13c.md)). Re-measured in today's
+> game, Wounds dealt in a fight cost **0 to −0.9** and never help: at a raw 8 the hero wins
+> **−0.9** with them on, where it used to win +1.2. A Wound dealt mid-fight is mostly still in the
+> discard when the fight ends, so its real price is paid **in the next fight**, and that was
+> measured too:
+>
+> | Wounds carried in | discarded at end of turn (**as written**) | held until a Catch Breath |
+> |---|---|---|
+> | 1 | −1.3 | −4.3 |
+> | 2 | −2.3 | −9.2 |
+> | 3 | **−3.7** | **−17.0** |
+>
+> *Mean change in win rate on the four published encounters.* As written, a carried Wound costs
+> about **1.2 points**, and the cost grows linearly, which is a price a long rest can be asked to
+> clear. Held, it costs about four times that and **compounds**: three dead cards in a hand of
+> five, until the breath you have not had time to take. That turns one bad fight into a spiral,
+> so the one-word change was weighed and declined.
 
 #### Taint
 
