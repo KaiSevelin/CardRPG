@@ -511,6 +511,8 @@ export function spellPrice(actor, slate) {
     taint: of(cost.taint),
     strain: of(cost.strain),
     wilds: Math.max(0, Math.trunc(slate?.system?.wilds ?? 0)),
+    /* Until you sleep, except where the formula says for good (core-rules 6). */
+    wildsStay: !!slate?.system?.wildsStay,
     /* The bare numbers too, so a price that scales to nothing can still print its rule. */
     base: {
       health: Math.max(0, Math.trunc(cost.health ?? 0)),
@@ -807,7 +809,9 @@ export async function payToCast(actor, slate) {
   if (price.health) await actor.update({ "system.health.value": health - price.health });
   /* There is no refusal for a Wild. It cannot kill you; it only makes you less sure of yourself. */
   const added = price.wilds
-    ? await addFateCards(actor, { special: "wild", count: price.wilds })
+    ? await addFateCards(actor, {
+      special: "wild", count: price.wilds, untilRest: !price.wildsStay, source: slate.name
+    })
     : 0;
   /*
    * **Quietly**, because `resolveTaint` announces a Tainting and this is a price. The cards, the
@@ -1914,7 +1918,7 @@ export async function resolveConfusion(actor, options) {
  * reshuffles, so it stays. `addFateCards` has dealt them since the fate deck was built.
  *
  * The fate deck has also had a priced intruder in it the whole time. Shadow Magic's entire cost is
- * *a permanent Wild card per formula* (specializations.md), which is this mechanism bought
+ * *a Wild card per cast, until you sleep* (core-rules 6), which is this mechanism bought
  * willingly. A Hex is that transaction with the consent removed, and it needed no new vocabulary,
  * no new subtype and no new resolution path -- only a name for the GM to call it by.
  */

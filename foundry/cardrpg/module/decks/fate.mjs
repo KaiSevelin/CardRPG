@@ -224,7 +224,9 @@ export function applyFate(value, card) {
  *
  * @returns {Promise<number>} how many cards went in.
  */
-export async function addFateCards(actor, { special, count = 1, temporary = false, source = "" } = {}) {
+export async function addFateCards(actor, {
+  special, count = 1, temporary = false, untilRest = false, source = ""
+} = {}) {
   const rule = CARDRPG.fateSpecials[special];
   const deck = deckOf(actor, "fate");
   if (!rule || !deck || count < 1) return 0;
@@ -235,7 +237,7 @@ export async function addFateCards(actor, { special, count = 1, temporary = fals
    *
    * Every fate card `fateCards` builds has carried `backs/fate.webp` since the backs were drawn,
    * and the cards built HERE had no `faces` and no `back` -- so a Blessed's temporary Critical, a
-   * Cursed's temporary Miss and Shadow Magic's permanent Wild were the three cards in a fate deck
+   * Cursed's temporary Miss and Shadow Magic's Wild were the three cards in a fate deck
    * showing Foundry's own placeholder, face down, in the deck a table looks at most. A second
    * place that builds the same document is a second place to forget a field, and this one was in
    * the deck that is never face up.
@@ -251,10 +253,31 @@ export async function addFateCards(actor, { special, count = 1, temporary = fals
     face: 0,
     faces: [{ name: label, ...(img ? { img } : {}) }],
     ...(back ? { back: { img: back } } : {}),
-    system: { special, temporary, source }
+    system: { special, temporary, untilRest, source }
   })));
   await deck.shuffle({ chatNotification: false });
   return count;
+}
+
+/**
+ * **A night's sleep takes back what a night was promised to.**  **[RULED 2026-12-13]**
+ *
+ * core-rules 6: a Shadow formula's Wild stays until you have slept. Every stack is searched rather
+ * than the deck alone, because a drawn Wild sits in the discard and a dealt copy shares its id with
+ * a home card flagged `drawn` -- both go, or the deck is a card short with nothing to say why.
+ *
+ * @returns {Promise<number>} how many cards left.
+ */
+export async function shedNightlyFate(actor) {
+  const gone = new Set();
+  for (const stack of allStacks(actor)) {
+    const ids = stack.cards.filter(c => c.type === "fate" && c.system?.untilRest).map(c => c.id);
+    if (!ids.length) continue;
+    await stack.deleteEmbeddedDocuments("Card", ids);
+    ids.forEach(id => gone.add(id));
+  }
+  if (gone.size) await deckOf(actor, "fate")?.shuffle({ chatNotification: false });
+  return gone.size;
 }
 
 /** Everything back into the fate deck, shuffled. */

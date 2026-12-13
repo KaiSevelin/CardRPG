@@ -413,6 +413,13 @@ export class SpellSlateData extends SlateData {
        * boolean because a strength-3 formula reaching further should cost more of the same thing.
        */
       wilds: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      /*
+       * **And they go when you sleep, unless this says they stay.**  **[RULED 2026-12-13]**
+       *
+       * core-rules 6: a Wild from casting stays until a long rest. *Become the Shadow* is the one
+       * exception, its five are for good, and it is the only formula that sets this.
+       */
+      wildsStay: new fields.BooleanField({ initial: false }),
 
       /** What casting it does. Same shape as a card step, so a spell may apply a condition. */
       effect: stepField(),

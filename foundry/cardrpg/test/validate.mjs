@@ -4138,22 +4138,24 @@ check("equipment.md records that casting produces a Wild",
   "yes");
 check("and that its old reason had itself gone stale",
   /The reason this entry used to give had itself gone stale/.test(equipDoc) ? "yes" : "no", "yes");
-check("and that the overcharge is in the document, not only in the code",
-  /\[OPEN\] And it charges more than §2 asks/.test(equipDoc) ? "yes" : "no", "yes");
-check("and says why a long rest does not help",
-  /The `longRest` boundary\s+recharges \*\*slates\*\*, not decks/.test(equipDoc) ? "yes" : "no",
-  "yes");
+check("and that the overcharge is recorded as closed",
+  /\[BUILT 2026-12-13\] It used to charge more than §2 asks/.test(equipDoc) ? "yes" : "no", "yes");
 check("and Overcast is still open",
   /\[OPEN\]\*\* \*Overcast\* is the other producer/.test(equipDoc) ? "yes" : "no", "yes");
-/* The seven temporary Wild costs name the sleep gap. */
+/*
+ * **A Shadow formula's Wild goes when you sleep.**  **[RULED 2026-12-13]** Seven formulas used to
+ * name that as a gap; it is built, so none does, and the one whose five are for good says so.
+ */
 const shadowSpells = [...content.MIND_POOL, ...content.SHADOW_FORMULAS]
   .filter(sp => sp.source === "Shadow Magic");
-const sleepGap = "a Wild that leaves the fate deck when you sleep";
-check("Shadow formulas whose Wilds should go at a sleep",
-  shadowSpells.filter(sp => (sp.needs ?? []).includes(sleepGap)).length, 7);
-check("and the one whose five are for good names no such gap",
-  shadowSpells.filter(sp => !(sp.needs ?? []).includes(sleepGap)).map(sp => sp.name).join(", "),
-  "Become the Shadow");
+check("Shadow formulas that still name the sleep gap",
+  shadowSpells.filter(sp => (sp.needs ?? []).includes("a Wild that leaves the fate deck when you sleep")).length, 0);
+check("and the one whose Wilds stay",
+  shadowSpells.filter(sp => sp.wildsStay).map(sp => sp.name).join(", "), "Become the Shadow");
+check("and a long rest sheds a cast's Wild from every pile",
+  /const shed = long \? await shedNightlyFate\(actor\) : 0;/.test(playSource)
+    && /for \(const stack of allStacks\(actor\)\)[\s\S]{0,200}system\?\.untilRest/.test(decksSource)
+    ? "yes" : "no", "yes");
 check("which is the one the document says is permanent",
   /\*\*Five\*\* Wild cards join your fate deck, for good/.test(waycards) ? "yes" : "no", "yes");
 
@@ -9521,8 +9523,9 @@ check("and mean list weight in slots",
  * and the gaps they *stopped* naming were the ones that mattered. A list this god leaves and
  * rejoins is the clearest argument in the file for checking the closers against the engine.
  */
+/* Five again on 2026-12-13: Shadow Magic left when its Wilds learnt to go at a sleep. */
 check("lists waiting on the engine from end to end",
-  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 6);
+  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 5);
 check("and which they are",
   listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).map(([s]) => s).sort().join(", "),
   /* Fagar and The Grey are finished now: the two cards holding them back were describing
@@ -9542,7 +9545,7 @@ check("and which they are",
    * last unbuilt card and *a floor under a figure's Health* was the gap: `hurt` is the place that
    * floor could live, and the protection god is the first source in the game the engine does
    * everything for from strength 1 to strength 5. */
-  "Asceticism, Demonology, Shadow Magic, Tattoo Magic, The First, The Yellow");
+  "Asceticism, Demonology, Tattoo Magic, The First, The Yellow");
 check("the list the engine runs best",
   listsBySource.map(([s, l]) => [s, l.filter(x => x.needs?.length).length / l.length])
     .sort((a, b) => a[1] - b[1])[0][0], "Spiritualism");
@@ -9846,8 +9849,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  * reason it is allowed to fall.
  */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
-check("content the engine does everything for", workingCards, 138);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 117);
+/* 138 to 140 on 2026-12-13: Longer Shadow and The Borrowed Dark, whose one gap was the nightly Wild. */
+check("content the engine does everything for", workingCards, 140);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 115);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9868,7 +9872,7 @@ for (const card of audited) {
 /* 106 to 105: *a Health cost that is a fraction of what you have left* went with the price it
  * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
-check("distinct gaps across all content", gapCounts.size, 104);
+check("distinct gaps across all content", gapCounts.size, 103);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10230,7 +10234,7 @@ const topOfQueue = [...queue].filter(([, n]) => n >= 4)
  * asking -- which took that string from four pieces of content to three and off the top of the
  * queue. The three left all want a ROUND of it, which is the half nobody has built. */
 /* 2026-12-13: *a spell that taints its caster* left the queue: Necromancy's five pay `bindsTaint`. */
-check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 5 a Wild that leaves the fate deck when you sleep | 4 an upkeep: a secondary spent each round to keep an effect standing");
+check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 4 an upkeep: a secondary spent each round to keep an effect standing");
 
 check("the gap mentioned by the most content", `${worst.join("; ")} (${most})`,
   "a spell slot spent for good (8)");
@@ -10274,7 +10278,7 @@ check("the gap that would finish the most content",
  * that gap finishes two pieces and leaves the one-piece bucket without anything being built.
  */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 62); // 2026-12-13: Grave Chill and the Grave's Bargain are one gap from done
+  [...finishes.values()].filter(n => n === 1).length, 63); // 2026-12-13: Grave Chill and the Grave's Bargain are one gap from done; then 63 when the nightly Wild left three Shadow formulas one gap short
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -18549,7 +18553,7 @@ check("a fate card records what put it there",
     cardsSource.slice(cardsSource.indexOf("export class FateCardData"),
       cardsSource.indexOf("export class NpcCardData"))) ? "yes" : "no", "yes");
 check("and the dealer sets it",
-  /addFateCards\(actor, \{ special, count = 1, temporary = false, source = "" \} = \{\}\)/
+  /addFateCards\(actor, \{\s*special, count = 1, temporary = false, untilRest = false, source = ""\s*\} = \{\}\)/
     .test(decksSource) ? "yes" : "no", "yes");
 check("and the lift matches on it rather than on the face",
   /if \(card\.system\.source !== injury\.name\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
@@ -25726,8 +25730,9 @@ check("casting reads the Wild price",
 check("and a spell that charges nothing at all says nothing",
   /if \(!priceTotal\(price\)\) \{\s*\n\s*await consume\(\);/.test(resolveSource)
     ? "yes" : "no", "yes");
+/* Until you sleep unless the formula says for good (core-rules 6).  [RULED 2026-12-13] */
 check("and the Wild goes into the fate deck",
-  /await addFateCards\(actor, \{ special: "wild", count: price\.wilds \}\)/.test(resolveSource)
+  /await addFateCards\(actor, \{\s*special: "wild", count: price\.wilds, untilRest: !price\.wildsStay, source: slate\.name\s*\}\)/.test(resolveSource)
     ? "yes" : "no", "yes");
 
 /*
@@ -26127,7 +26132,7 @@ check("and hud-spec says the cast is a cost",
  * five in for good.
  */
 check("the Wild is not a temporary card",
-  /special: "wild", count: price\.wilds \}\)(?![\s\S]{0,40}temporary)/.test(resolveSource)
+  /special: "wild", count: price\.wilds, untilRest[^}]*\}\)(?![\s\S]{0,40}temporary)/.test(resolveSource)
     ? "yes" : "no", "yes");
 /*
  * And a refused cast charges NOTHING. The order is the whole of it: a caster who cannot afford the
@@ -26136,7 +26141,7 @@ check("the Wild is not a temporary card",
 /* Both ends are located first: an indexOf that found nothing is -1, and -1 is less than
  * everything, so an ordering check on a string that moved would pass by accident. */
 const refusalAt = resolveSource.indexOf("if (price.health && health - price.health < 1)");
-const wildAt = resolveSource.indexOf('await addFateCards(actor, { special: "wild"');
+const wildAt = resolveSource.indexOf('special: "wild", count: price.wilds');
 check("both ends of the order were found", refusalAt >= 0 && wildAt >= 0, true);
 check("the Health is refused before either price is paid", refusalAt < wildAt, true);
 check("and one message names every price",

@@ -10,6 +10,7 @@ import { applyHarm } from "../harm.mjs";
 import { dyingState } from "../dying.mjs";
 import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
+import { shedNightlyFate } from "./fate.mjs";
 import {
   allStacks, available, deckOf, move, moveRandom, normalizeDeck, reserveHand
 } from "./stacks.mjs";
@@ -694,6 +695,8 @@ export async function rest(actor, { long = false } = {}) {
    * not: that asymmetry is the whole reason there are two rests.
    */
   const wound = long ? await removeWound(actor, { how: "a long rest" }) : false;
+  /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
+  const shed = long ? await shedNightlyFate(actor) : 0;
 
   const update = { "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina };
   const heal = long ? 5 : 1;
@@ -790,6 +793,7 @@ export async function rest(actor, { long = false } = {}) {
   if (relearned) did.push(`shuffles <strong>${relearned}</strong> skill card`
     + `${relearned === 1 ? "" : "s"} back into the skill deck`);
   if (wound) did.push("sheds a <strong>Wound</strong>");
+  if (shed) did.push(`lets go of <strong>${shed}</strong> Wild card${shed === 1 ? "" : "s"}`);
   if (woken.length) did.push(`has <em>${woken.join("</em>, <em>")}</em> ready again`);
   if (recovering.length) {
     did.push(`advances recovery for <em>${recovering.join("</em>, <em>")}</em>`);
@@ -821,5 +825,5 @@ export async function rest(actor, { long = false } = {}) {
    */
   Hooks.callAll("cardrpgRest", { actor, long });
 
-  return { heal: healed, long, woken, returned, relearned, wound };
+  return { heal: healed, long, woken, returned, relearned, wound, shed };
 }

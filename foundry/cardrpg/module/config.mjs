@@ -632,7 +632,7 @@ CARDRPG.fateSpecials = {
   crit: { label: "CARDRPG.Fate.Critical", rank: 99, reshuffles: true, swing: true },
   /*
    * Wild (ideas.md, *Wild magic and miscasts*). Promised in five documents -- Shadow Magic's whole
-   * price is "a permanent Wild card per formula" (specializations.md) -- and absent from the deck
+   * price is a Wild card per cast, until you sleep (core-rules 6) -- and absent from the deck
    * until now, so the school could not be priced at all.
    *
    * **The action resolves at its plain value**: "the spell still happens". That makes a Wild a

@@ -678,6 +678,12 @@ export class FateCardData extends foundry.abstract.TypeDataModel {
        * face has to show it too.
        */
       temporary: new fields.BooleanField({ initial: false }),
+      /**
+       * **Gone at the next long rest**, wherever it is sitting.  **[RULED 2026-12-13]** A Shadow
+       * formula's Wild (core-rules 6). Not `temporary`, which goes the moment it is drawn: this
+       * one is drawn as often as the deck comes round and leaves only when you have slept.
+       */
+      untilRest: new fields.BooleanField({ initial: false }),
 
       /**
        * **What put this card in the deck, for the one case that has to take it back out.**

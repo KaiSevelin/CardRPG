@@ -542,7 +542,7 @@ const PROSE = {
 
   "spells/elemental": { title: "Formulas — Elemental",
     why: "The combo pair and its two readers: the oldest spells in the game." },
-  "spells/shadow": { title: "Formulas — Shadow", why: "Pays in a permanent Wild card." },
+  "spells/shadow": { title: "Formulas — Shadow", why: "Pays in a Wild card until you sleep." },
   "spells/mind": { title: "Formulas — Way of Mind pool",
     why: "Blood Magic and Spiritualism, handed over by minor nodes." },
   "spells/faith": { title: "Miracles — Way of Faith pool",

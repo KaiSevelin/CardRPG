@@ -2721,7 +2721,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | Control | skill cards | Wither | **The Patient Hand.** An enemy you have put a condition on this fight has disadvantage against you. |
-| **Shadow Magic** | Position | a permanent Wild | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
+| **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** One extra reaction each round, usable only to answer a Cast. |
 | **Household Magic** | Support | a place you know | Hearth and Home | **The House Helps.** Indoors you ignore difficult ground, and you know where every door is before you see it. |
 | **Glamour** | Control | an elven debt | Not Here | **Never Quite There.** Ranged attacks against you from more than 3 squares always have disadvantage. |
@@ -2764,7 +2764,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Shadow Magic** -- ***Step Through*** (spell): strength 2 · teleport to any shadowed square you can see · 1 Wild card into your Fate deck. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept.
 
-**Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can see, and *At Home in the Dark* makes you untargetable from more than two squares while you stand in shadow. It spends **a permanent Wild**, which is one per formula, and a Wild is not a Miss: the action resolves at its plain value and the table draws Wild Magic instead.
+**Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can see, and *At Home in the Dark* makes you untargetable from more than two squares while you stand in shadow. It spends **a Wild until you sleep**, one per cast, and a Wild is not a Miss: the action resolves at its plain value and the table draws Wild Magic instead.
 
 **Ward Magic** -- ***Unmake*** (card): ⚡ Unmake -- You have felt this spell before, and that is the only reason you can stop it.
 

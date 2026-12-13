@@ -1808,15 +1808,15 @@ export const NODES = [
   },
   {
     id: "mind.shadow", name: "Shadow Magic", after: ["mind.elem.dark"], title: "Shadow Magic",
-    axis: "Position", resource: "a permanent Wild",
+    axis: "Position", resource: "a Wild until you sleep",
     signature: "Step Through", tactic: "At Home in the Dark",
     grants: { slotLimit: 1, spell: "Step Through" },
     lore:
-      "Stepping through. Shadow magic is the school that moves you, and it is the only one "
-      + "whose price is permanent.\n\n**A permanent Wild** in your fate deck -- forever, not "
-      + "until a rest. Every draw you ever make afterwards carries the card you paid with, "
-      + "which is the costliest promise anyone makes in this game and the reason the school "
-      + "is small."
+      "Stepping through. Shadow magic is the school that moves you, and it pays in your own "
+      + "luck.\n\n**A Wild** joins your fate deck every time you cast, and stays until you have "
+      + "slept. The more you reach in a day the stranger your luck gets, and a night puts it "
+      + "back -- all but *Become the Shadow*, whose five Wilds are for good, which is the "
+      + "costliest promise anyone makes in this game."
   },
 
   {
@@ -2548,7 +2548,7 @@ export const NODES = [
     lore:
       "Past caring. The Flagellant is the order the others are embarrassed by and the one that "
       + "arrives when a town is already lost.\n\nThe resource is **a permanent Wild** -- Shadow "
-      + "Magic's price, paid for the opposite reason: not to step through anything, but because what "
+      + "Magic's price kept for good, paid for the opposite reason: not to step through anything, but because what "
       + "you are doing to yourself does not come back. Nothing here is temporary."
   },
 

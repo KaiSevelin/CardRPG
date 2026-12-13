@@ -1002,7 +1002,7 @@ export const MIND_POOL = [
   {
     name: "Longer Shadow", strength: 1, pool: "mind", source: "Shadow Magic",
     wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep"],
+    needs: [],
     description: "<p>The dark you are standing in reaches one square further, all the way "
       + "round, which is enough to make the next formula work.</p>",
     effect: { duration: 1, ground: { shape: "adjacent", effects: ["shadowed"] } }
@@ -1010,8 +1010,7 @@ export const MIND_POOL = [
   {
     name: "The Long Step", strength: 1, pool: "mind", source: "Shadow Magic",
     wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep",
-      "shadow as a state a square is in"],
+    needs: ["shadow as a state a square is in"],
     description: "<p>Four squares, through whatever is in between, so long as both ends are "
       + "dark. Movement is a sentence the table applies (core-rules 11), so the only thing the "
       + "engine would have to know is which squares are shadowed.</p>",
@@ -1020,8 +1019,7 @@ export const MIND_POOL = [
   {
     name: "Cast No Shadow", strength: 2, pool: "mind", source: "Shadow Magic",
     wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep",
-      "a limit on who may target you at all"],
+    needs: ["a limit on who may target you at all"],
     description: "<p>For one round you are only there if they are standing next to you. Archers "
       + "and casters are simply out of the conversation.</p>",
     effect: { text: "until your next turn nothing further than 1 square away can target you" }
@@ -1029,8 +1027,7 @@ export const MIND_POOL = [
   {
     name: "The Shadow Road", strength: 4, pool: "mind", source: "Shadow Magic",
     wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep",
-      "shadow as a state a square is in"],
+    needs: ["shadow as a state a square is in"],
     description: "<p>You take them with you. The whole front rank arrives behind the enemy line "
       + "at once, which is the only thing in this school that wins a fight outright.</p>",
     effect: {
@@ -1042,7 +1039,7 @@ export const MIND_POOL = [
   {
     name: "The Borrowed Dark", strength: 3, pool: "mind", source: "Shadow Magic",
     wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep"],
+    needs: [],
     description: "<p>Every square on the map, dark at once &mdash; for your allies as much as for "
       + "you, and for anyone else who knows what to do with it.</p>",
     effect: { duration: 1, ground: { shape: "wholeMap", effects: ["shadowed"] } }
@@ -1054,7 +1051,7 @@ export const MIND_POOL = [
      * playing a different game afterwards.
      */
     name: "Become the Shadow", strength: 5, pool: "mind", source: "Shadow Magic",
-    wilds: 5,
+    wilds: 5, wildsStay: true,
     needs: ["shadow as a state a square is in", "a limit on who may target you at all"],
     description: "<p>Not in a shadow: in every shadow, at once, until the fight ends. Nothing "
       + "can reach you and you can reach anything standing in the dark.</p>",
@@ -1478,7 +1475,7 @@ export const MIND_POOL = [
  * What is NOT in this column is a school's **price**, unless the engine would have to charge it. A
  * secret the GM writes down, an elven debt, a pact, a finger: nobody computes those, so they are
  * not gaps (the definition is in way-cards 2). Health, a bound Taint, skill cards set aside and a
- * permanent Wild **are** tracked by the engine, so those prices are gaps and are named as such.
+ * Wild until you sleep **are** tracked by the engine, so those prices are gaps and are named as such.
  */
 export const MIND_SIGNATURES = [
   {

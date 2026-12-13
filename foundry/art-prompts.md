@@ -5195,7 +5195,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `nodes/title/shadow-magic.webp`
 
 ```text
-SUBJECT. "Shadow Magic" — Shadow Magic · Position / a permanent Wild — Stepping through. Shadow magic is the school that moves you, and it is the only one whose price is permanent.
+SUBJECT. "Shadow Magic" — Shadow Magic · Position / a Wild until you sleep — Stepping through. Shadow magic is the school that moves you, and it pays in your own luck.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6862,14 +6862,14 @@ Draw soaked through.
 
 **2 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/shadow/`.
 
-A shadow formula, paid for with a permanent Wild card. Something is being given up in the picture.
+A shadow formula, paid for with a Wild card in your own luck. Something is being given up in the picture.
 
 <details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
 
 ```text
 A single illustration for a playing card in a tabletop fantasy RPG.
 
-THIS GROUP. A shadow formula, paid for with a permanent Wild card. Something is being given up in the picture.
+THIS GROUP. A shadow formula, paid for with a Wild card in your own luck. Something is being given up in the picture.
 
 FORMAT.
 - Portrait, aspect ratio exactly 2:3, 1024 x 1536.

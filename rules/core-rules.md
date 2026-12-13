@@ -2965,7 +2965,7 @@ count, and the chat says it the moment you cross into Afflicted.
 > than a mechanism to build.
 >
 > It has also been *priced* the whole time, and bought willingly: Shadow Magic's entire cost is
-> **a permanent Wild card per formula** (specializations.md). That is this transaction with the
+> **a Wild card per cast, until you sleep** (§6). That is this transaction with the
 > consent left in. A Hex is a school's price charged to somebody who did not choose it.
 >
 > **[MEASURED 2026-11-08] And it is the most expensive single card in this section.** 4000

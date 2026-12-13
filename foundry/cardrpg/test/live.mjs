@@ -10508,6 +10508,76 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **A Shadow formula's Wild goes when you sleep.**  **[RULED 2026-12-13]** core-rules 6: per cast,
+   * until a long rest -- and *Become the Shadow*'s five stay. One of the nightly Wilds is moved to
+   * the discard first, because a drawn Wild sits there and the rest has to find it in every pile.
+   */
+  await probe("a Shadow formula's Wild goes at a long rest", async () => {
+    return page.evaluate(async () => {
+      const content = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { rest } = await import("/systems/cardrpg/module/decks/play.mjs");
+      const { deckOf, allStacks, move } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { hero } = LIVE;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const data = {
+        ...hero.toObject(), _id: null, name: "Probe Shadow Mage", items: [],
+        prototypeToken: { ...hero.prototypeToken.toObject(), name: "Probe Shadow Mage", actorLink: true }
+      };
+      delete data.system.decks;
+      const who = await Actor.create(data, { keepId: false });
+      for (let i = 0; i < 40 && !who.system.decks?.fateDiscard; i++) await wait(100);
+      const formulas = [...content.MIND_POOL, ...content.SHADOW_FORMULAS];
+      const learn = async name => {
+        const def = formulas.find(d => d.name === name);
+        const [made] = await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "spell")]);
+        await made.update({ "system.prepared": true });
+        return made;
+      };
+      const wilds = () => {
+        const seen = new Map();
+        for (const stack of allStacks(who)) {
+          for (const c of stack.cards) {
+            if (c.type === "fate" && c.system.special === "wild") seen.set(c.id, c);
+          }
+        }
+        return [...seen.values()];
+      };
+      const step = await learn("Step Through");
+      await r.payToCast(who, step);
+      await step.update({ "system.prepared": true, "system.drained": false, "system.copiesUsed": 0 });
+      await r.payToCast(who, step);
+      await wait(300);
+      const afterSteps = wilds();
+      const nightly = afterSteps.filter(c => c.system.untilRest).length;
+      const fate = deckOf(who, "fate");
+      const discard = deckOf(who, "fateDiscard");
+      const one = afterSteps.find(c => fate.cards.has(c.id));
+      if (one) await move(fate, discard, [one.id]);
+      const inDiscard = [...discard.cards].filter(c => c.system.special === "wild").length;
+      const shadow = await learn("Become the Shadow");
+      await r.payToCast(who, shadow);
+      await wait(300);
+      const beforeRest = wilds().length;
+      const result = await rest(who, { long: true });
+      await wait(500);
+      const after = wilds();
+      const kept = after.filter(c => !c.system.untilRest).length;
+      await who.delete();
+      return [
+        ["two casts of Step Through put two Wilds in", afterSteps.length, 2],
+        ["and both go at a sleep", nightly, 2],
+        ["one of them is in the discard", inDiscard, 1],
+        ["Become the Shadow adds five more", beforeRest, 7],
+        ["the long rest says it let two go", result?.shed, 2],
+        ["and five Wilds are left", after.length, 5],
+        ["all of them for good", kept, 5]
+      ];
+    });
+  });
+
   await probe("seven items out of the lore, each answering its own moment", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

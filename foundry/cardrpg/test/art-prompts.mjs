@@ -2685,7 +2685,7 @@ export const FRAME = {
   "signatures/faith": "A god's first and defining miracle. Grander than a pool card, and the "
     + "light in it comes from outside the frame.",
   "spells/elemental": "A formula: the oldest magic in the game, and the most physical.",
-  "spells/shadow": "A shadow formula, paid for with a permanent Wild card. Something is being "
+  "spells/shadow": "A shadow formula, paid for with a Wild card in your own luck. Something is being "
     + "given up in the picture.",
   "spells/mind": "Blood magic and spiritualism: the working, not the worker.",
   "spells/faith": "A lesser miracle. Quiet, domestic in scale, and the light comes from outside "

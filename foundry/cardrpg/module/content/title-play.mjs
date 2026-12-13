@@ -203,8 +203,8 @@ export const TITLE_PLAY = [
   { title: "Shadow Magic",
     text: "**Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can "
       + "see, and *At Home in the Dark* makes you untargetable from more than two squares while "
-      + "you stand in shadow. It spends **a permanent Wild**, which is one per "
-      + "formula, and a Wild is not a Miss: the action resolves at its plain value and the "
+      + "you stand in shadow. It spends **a Wild until you sleep**, one per "
+      + "cast, and a Wild is not a Miss: the action resolves at its plain value and the "
       + "table draws Wild Magic instead." },
   { title: "Ward Magic",
     text: "**The answer to other casters.** *Unmake* is the only card in the game that stops a "

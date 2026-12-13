@@ -548,7 +548,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Poison** | Poison · Control / skill cards — Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a poisoner arranged the fight t... | `nodes/title/poison.webp` |
 | ✓ | **Scout** | Scout · Support / being alone — The one who is already a mile ahead and has been since dawn. A scout is not a sneak: the job is to see and come bac... | `nodes/title/scout.webp` |
 | ✓ | **Sessyfyn** | Sessyfyn · Support / the fate deck — One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is tide, catch and the se... | `nodes/title/sessyfyn.webp` |
-| ✓ | **Shadow Magic** | Shadow Magic · Position / a permanent Wild — Stepping through. Shadow magic is the school that moves you, and it is the only one whose price is per... | `nodes/title/shadow-magic.webp` |
+| ✓ | **Shadow Magic** | Shadow Magic · Position / a Wild until you sleep — Stepping through. Shadow magic is the school that moves you, and it pays in your own luck. | `nodes/title/shadow-magic.webp` |
 | ✓ | **Shieldsworn** | Shieldsworn · Support / ground — The order that stands in front. The Shieldsworn are hired by districts that cannot field soldiers and trusted by p... | `nodes/title/shieldsworn.webp` |
 | ✓ | **Spiritualism** | Spiritualism · Preparation / a pact — Asking something. Spiritualism is not a technique but a negotiation, and the thing on the other end has its o... | `nodes/title/spiritualism.webp` |
 | ✓ | **Street Fighter** | Street Fighter · Control / a weapon's value — No lance, no line, no crowd. The Street Fighter wins in an alley against somebody better equipped, wh... | `nodes/title/street-fighter.webp` |
@@ -695,7 +695,7 @@ The combo pair and its two readers: the oldest spells in the game.
 
 ## Formulas — Shadow
 
-Pays in a permanent Wild card.
+Pays in a Wild card until you sleep.
 
 **2 pieces**, 2 wired up. Suggested path: `cardrpg/art/spells/shadow/`
 

@@ -766,7 +766,7 @@ than anything else in this document.
 >
 > **A school's price is only a gap when the engine would have to charge it.** A secret the GM writes
 > down, an elven debt, a pact, a finger: nobody computes those. Health, a bound Taint, skill cards
-> set aside and a permanent Wild **are** tracked, so those prices are named in the column — and *a
+> set aside and a Wild until you sleep **are** tracked, so those prices are named in the column — and *a
 > spell that costs Health to cast* is now the largest single gap in the game at three formulas.
 
 Formulas, with their strength in brackets. Strength is the slot cost.
@@ -1454,7 +1454,7 @@ each one has — far more than its element, which is why two schools can both th
 |---|---|
 | **Health** — Blood | ✔ *Blood Price*, *Boil*, and now *The Second Heartbeat* |
 | **A bound Taint (mind)** per formula — Necromancy | ✔ *Grave Chill* |
-| **A permanent Wild card** per formula — Shadow | ✔ *Step Through*, *Longer Shadow* |
+| **A Wild card** per cast, until you sleep — Shadow | ✔ *Step Through*, *Longer Shadow* |
 | **A secret the GM holds** per formula — Tattoo | ✔ *Graven Strength*, *Graven Eye* |
 | **Spent** — Ward | ✔ *Unmake* |
 | **Money and materials** — Elemental | ✗ → now *The Reagent Cost* rule below |
@@ -1735,7 +1735,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 > these formulas reward. **The school is paid for in the condition it exploits**, and nothing else in
 > the twelve closes that loop.
 
-#### Shadow Magic — Position, paid in a permanent Wild card per formula
+#### Shadow Magic — Position, paid in a Wild card per cast
 
 | Formula | Str | Effect |
 |---|---|---|
@@ -1747,9 +1747,12 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | **The Borrowed Dark** | 3 | Until your next turn, **every square on the map is shadowed** — for your allies as much as for you. |
 | **Become the Shadow** | 5 | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. **Five** Wild cards join your fate deck, for good. |
 
-> **Each formula puts a permanent Wild card in your fate deck** — one you did not choose, in the deck
-> you draw luck from, for good (core-rules §6). Four formulas is four Wild cards in twenty-four, so a
-> shadow mage's luck gets stranger the more they know. *Cast No Shadow* is the Position answer rather
+> **Each cast puts a Wild card in your fate deck** — one you did not choose, in the deck you draw
+> luck from, until you have slept (core-rules §6). Four casts is four Wild cards in twenty-four, so a
+> shadow mage's luck gets stranger the more they reach in a day, and a long rest takes them back.
+> *Become the Shadow* is the exception: its five are for good. **[RULED 2026-12-13]** Per cast and
+> nightly, which is what core-rules §6 and the formulas' own text said; the Shadow Magic node used to
+> say *permanent, per formula*, and was rewritten to match. *Cast No Shadow* is the Position answer rather
 > than another Invisible: it does not hide you, it puts the world out of reach.
 
 #### Spiritualism — Preparation, paid in a pact per formula
@@ -2249,7 +2252,8 @@ is a wasted slot.
 > **The item version is cheaper and should exist.** A thrown flask of ink does *Ink Spray*'s job
 > without a slot, and oil does *Slippery*'s. Items are not written yet — but the division is the one
 > the game already draws: a slate is a thing you carry and can run out of, a formula is a thing you
-> know. **[OPEN]**
+> know. **[BUILT, noted 2026-12-13]** Both exist: the **Flask of Ink** and the **Flask of Oil**
+> (equipment.md), thrown consumables on the belt. This marker outlived them.
 
 ### 3.7 Can every Way reach a combo? — the audit
 

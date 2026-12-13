@@ -35,7 +35,7 @@ is a rule this game already has or has already parked:
 |---|---|---|
 | **Necromancy** | each formula learned means **forgetting something else** | **Taint** of the mind, bound (core-rules §8) |
 | **Poison** | preparing costs **skill cards set aside equal to the formula's strength** | **Strain**, on the skill deck (core-rules §8) |
-| **Shadow** | a permanent **Wild card** in your deck per formula | **Overcast / wild magic** ([ideas.md](ideas.md)) |
+| **Shadow** | a **Wild card** in your deck per cast, until you sleep | **Overcast / wild magic** ([ideas.md](ideas.md)) |
 | **Blood** | learning costs **damage equal to the strength**; 4–5 is permanent | Health, and **permanent injuries** ([ideas.md](ideas.md)) |
 | **Tattoo Magic** | each formula gives the GM a **secret** against you | **Secrets** (skill-rules §5) |
 | **Asceticism** | you give up **body parts** | **permanent injuries** ([ideas.md](ideas.md)) |
@@ -232,7 +232,7 @@ turns out to be wrong it can be cut without reshaping a branch.
   │  ├─ ASCETICISM      (Deck shape  / an empty hand)
   │  └─ POISON          (Control     / skill cards)
   ├─ ELEMENTAL MAGIC    (Position    / reagents)
-  │  ├─ SHADOW MAGIC    (Position    / a permanent Wild)
+  │  ├─ SHADOW MAGIC    (Position    / a Wild until you sleep)
   │  ├─ WARD MAGIC      (Reactions   / Spent)
   │  └─ HOUSEHOLD MAGIC (Support     / a place you know)
   ├─ SPIRITUALISM       (Preparation / a pact)

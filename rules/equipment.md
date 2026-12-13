@@ -205,11 +205,16 @@ the reason first written ([analysis §§11–13](../sim/analysis-2026-10-30.md))
   > sets `ignoresCover`, and one sets `ignores: N` — *Heavy Swing*, in the starter Warrior deck, at
   > 2. Writing more of them is cheap, aimed, and costs the fate deck nothing.
   >
-  > **[OPEN]** Which careers get an answer to armour. *Heavy Swing* means the Warrior already has
-  > one; a Shade with a knife does not, and whether that is a hole or the Shade's problem to solve
-  > with a crossbow is a design call rather than a repair.
+  > **[RULED 2026-12-13]** Which careers get an answer to armour: every Way has one, and they
+  > differ. **Strength breaks it** (*Heavy Swing*, ignores 2). **Shade goes around it**: *Find the
+  > Seam* ignores it, *Half-Hilt* ignores 2, *Between the Plates* goes through against a Marked
+  > target. **Mind ignores it** on five spells. **Faith carries a mace**: the Mace and Warhammer
+  > ignore 1 and the crossbows 1&ndash;2. Faith gets no card for it; the gear is its answer. The
+  > counts in the paragraph above are from before the Shade cards were written.
 
-  > **[OPEN]** Whether to change the Critical as well. It is the most-drawn card in the game and it
+  > **[RULED 2026-12-13] The Critical does not change.** Armour answers stay aimed, on cards and
+  > weapons, as the 2026-11-08 answer put them; Plate taking no Wounds from a Critical is what Plate
+  > is for. The reasoning that was weighed: the Critical is the most-drawn card in the game and it
   > cuts both
   > ways &mdash; players crit monsters too, and 22 of the roster's attacks already ignore armour, so
   > the roster is the other half of this question.
@@ -1571,10 +1576,11 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   caster's own fate deck, which is Shadow Magic's whole price — seven formulas carry it and
   *Become the Shadow* costs **five**.
 
-  **[OPEN] And it charges more than §2 asks**, which is worth stating plainly rather than
-  leaving in the code: the school is priced at *a Wild card per spell cast, **until you sleep***,
-  and nothing in this engine takes a card out of a fate deck at a long rest. The `longRest` boundary
-  recharges **slates**, not decks. So the charge is exactly right for *Become the Shadow*, whose
+  **[BUILT 2026-12-13] It used to charge more than §2 asks**: the school is priced at *a Wild card
+  per spell cast, **until you sleep***, and nothing in the engine took a card out of a fate deck at a
+  long rest, because the `longRest` boundary recharged **slates**, not decks. A Wild from casting now
+  carries `untilRest` and a long rest takes it back from every pile; *Become the Shadow* sets
+  `wildsStay` and its five stay. What follows is how it read before. So the charge is exactly right for *Become the Shadow*, whose
   five are explicitly for good, and permanent-when-it-should-be-nightly for the other six — which
   those six now name in the audit column. Collecting a price and overstating its duration is a
   smaller wrong than collecting nothing at all, and this is the sentence that stops it being

@@ -323,7 +323,7 @@ export const SHADOW_FORMULAS = [
   {
     name: "Step Through", strength: 2, kind: "formula", source: "Shadow Magic",
     wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep"],
+    needs: [],
     description: "<p>You are in the shadow, and then you are in another one. Every reach into the "
       + "dark leaves something of the dark in you: a <strong>Wild</strong> card joins your fate "
       + "deck, and it does not leave until you have slept.</p>",
@@ -331,7 +331,7 @@ export const SHADOW_FORMULAS = [
   },
   {
     name: "Trade Places", strength: 2, kind: "formula", source: "Shadow Magic", wilds: 1,
-    needs: ["a Wild that leaves the fate deck when you sleep"],
+    needs: [],
     description: "<p>Choose one visible figure within 4 squares on your level. Swap positions "
       + "with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while "
       + "Marked. Both figures must fit and either figure's Immovable prevents the swap. Each "
