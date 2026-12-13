@@ -2527,6 +2527,12 @@ async function probes(page) {
         const legLeft = actor.items.filter(i => i.type === "injury" && i.name === "Bad Leg").length;
 
         for (const card of actionCards().slice(min)) await card.delete();
+        /* [2026-12-13] A prune reaches the skill deck too, so the action floor alone no longer
+         * closes the step: it closes once there is no skill card left to take either. */
+        const withSkills = state("oblivion.forget.2");
+        for (const card of allStacks(actor).flatMap(available).filter(c => c.type === "skill")) {
+          await card.delete();
+        }
         const flooredState = state("oblivion.forget.2");
         const asksAtFloor = asked.length;
         const flooredTake = await takeNode(actor, "oblivion.forget.2");
@@ -2539,7 +2545,8 @@ async function probes(page) {
           ["it opens when an injury is taken", mendOpen, "available"],
           ["and lifts it", `${lifted}/${legLeft}`, "true/0"],
           ["its dialog offers the injury and no card", /Bad Leg/.test(injuryAsk) && !/Strike/.test(injuryAsk), true],
-          ["a deck at its floor closes the next card step", flooredState, "later"],
+          ["at the action floor the step stays open while a skill card is left", withSkills, "available"],
+          ["a deck at its floor with no skill card closes the next card step", flooredState, "later"],
           ["and taking it anyway asks nothing", `${flooredTake}/${asked.length - asksAtFloor}`, "false/0"]
         ];
       } finally {
@@ -2855,11 +2862,23 @@ async function probes(page) {
         await move(deck, hand, [dealt.id]);
         let asks = 0;
         let offered = "";
+        /* [2026-12-13] A prune reaches the skill deck too, so a character at the action floor is
+         * still offered something: the first prompt now opens, with skill cards and no action card. */
+        const atFloor = [];
+        let takeSkill = false;
+        let skillTaken = null;
         DialogV2.prompt = async config => {
           asks++;
           const html = config.content ?? "";
+          const skillGroup = /<optgroup label="Skill cards">([\s\S]*?)<\/optgroup>/.exec(html)?.[1] ?? "";
+          if (takeSkill) {
+            const first = /<option value="(\d+)">([^<]*)<\/option>/.exec(skillGroup);
+            skillTaken = first?.[2]?.replace(/ \(\d+\)$/, "") ?? null;
+            return first?.[1] ?? null;
+          }
           const match = [...html.matchAll(/<option value="(\d+)">([^<]*)<\/option>/g)]
             .find(m => m[2].startsWith(choice.name));
+          if (asks === 1) atFloor.push(!!skillGroup, !!match);
           offered = match?.[2] ?? "(not offered)";
           return match?.[1] ?? null;
         };
@@ -2870,8 +2889,18 @@ async function probes(page) {
          * for the card itself rather than reading the piles the moment the call comes back. */
         await LIVE.until(() => !allStacks(actor).some(stack => stack.cards.has(dealt.id)), { tries: 100 });
         const repair = await repairCharacter(actor);
+        const skillCount = () => allStacks(actor).reduce((n, stack) =>
+          n + stack.cards.filter(card => card.type === "skill").length, 0);
+        const skillBefore = skillCount();
+        takeSkill = true;
+        const skillPruned = await prune(actor);
+        await LIVE.until(() => skillCount() < skillBefore, { tries: 100 });
+        const skillAfter = skillCount();
         return [
           ["the extra home record does not let the floor go below its minimum", floored, false],
+          ["at the floor the prune offers skill cards and no action card", atFloor.join("/"), "true/false"],
+          ["a prune can take a skill card", `${skillPruned}/${!!skillTaken}`, "true/true"],
+          ["and the skill deck is one smaller", skillBefore - skillAfter, 1],
           ["the newly legal prune removes the dealt choice", pruned, true],
           ["and the dialog offered it once, by name", offered, choice.name],
           ["the spent choice is recorded", prunedNames(actor).includes(choice.name), true],
@@ -2881,7 +2910,7 @@ async function probes(page) {
             allStacks(actor).filter(stack => stack.cards.has(dealt.id))
               .map(stack => `${stack.name} (drawn ${stack.cards.get(dealt.id)?.drawn})`).join(", ") || "none", "none"],
           ["repair offers no replacement for a pruned menu choice", repair.cards.length, 0],
-          ["only the legal prune opened a prompt", asks, 1]
+          ["the floored, the legal and the skill prune each opened one prompt", asks, 3]
         ];
       } finally {
         DialogV2.prompt = prompt;

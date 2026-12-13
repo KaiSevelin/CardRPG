@@ -1067,7 +1067,7 @@ separated, or reaching a worse position.
 > | A language, a rest token | nothing to a total | |
 >
 > At level 8 the cheapest route to a tier-2 title carries **0.9 trainings, 0.8 know-how, 0.6
-> languages and 0.2 rest tokens** &mdash; against **2.5 action cards, 2.2 spell slots, 1.8 carry and 0.7
+> languages and 0.2 rest tokens** &mdash; against **2.9 action cards, 2.2 spell slots, 1.8 carry and 0.7
 > Health** on the other side. The combat half compounds and the skill half adds about one point,
 > situationally, for the whole of a career.
 >

@@ -442,9 +442,10 @@ one thing instead of another.
 | **Feature** | A feature slate, passive or active | Bounded by bonus groups (§5). **[BUILT 2026-11-01]** — and a granted feature carries text only, never a figure: see below |
 | **Obligation** | A feature you **cannot remove**, binding in text, in the action deck or in the fate deck | What you owe for what you were taught — see below |
 | **Item** | A slate you keep | For signature gear a Way grants, not ordinary loot |
-| **Prune** | Remove one card from your action deck, permanently | The only way to drop a dead card (§8). **[BUILT 2026-11-01, WIDENED 2026-11-12, SPLIT 2026-12-11]** — the one reward that asks the player a question, since only they know which card died. It reaches the cards nobody chose and the injuries you are done carrying: see below |
+| **Prune** | Remove one card from your action deck **or your skill deck**, permanently | The only way to drop a dead card (§8). **[BUILT 2026-11-01, WIDENED 2026-11-12, SPLIT 2026-12-11]** — the one reward that asks the player a question, since only they know which card died. It reaches the cards nobody chose and the injuries you are done carrying: see below **[WIDENED 2026-12-13]** It reaches the skill deck too, at the player's choice: 27 nodes add skill cards and until now nothing could take one out (approach-deck 7) |
 | **Injury prune** | Lift one permanent injury, for good | **[BUILT 2026-12-11]** The other half of what a prune used to be. Only Way of Oblivion's second line grants it (§6a), and it goes out through the ritual's door, so the cards the injury dealt leave with it. It does not reach an Obligation or a lasting injury |
 | **Stamina** | Raise how many cards you may play in a fight (core-rules §8) | **[RULED 2026-11-12]** Replaced the deck cap when stamina stopped meaning deck. A flat trait, so **not** bonus-grouped — and **one point is the whole of what a node may grant**, for the reason in §5b |
+| **Skill hand size** | Hold one more skill card, to the cap of **6** | **[BUILT 2026-12-13]** A better choice among the skill cards you own, not an extra check, so **rung 2**, a step below the action hand. The **Way of Mind** and **Way of Faith** nodes each grant one: the two Ways whose trade is knowing things. A character in both reaches the cap |
 | **Hand size** | Raise how many cards you hold, to the cap of **7 cards** | **[BUILT 2026-11-12]** The one reward on this list that **takes something back**: **one card more in hand, one card fewer you may play**. Unpriced it is the dearest reward in the game and had no row here at all. See below |
 | **Carry** | Raise your carrying limit, in kilograms | **[FOUND 2026-11-07]** A flat trait like the deck cap, granted by **six** nodes before it had a row here at all — and the second hole the reward audit found, pointing the other way: a reward the graph hands out that this table never offered. See below for what it is worth |
 | **Spell slot** | One more point of **formula strength** you may prepare (core-rules §4) | Way of Mind's and Way of Faith's version of a deck cap |
@@ -1163,8 +1164,8 @@ on every character's frontier from the first level to the last.
 ```
 
 - **The Way node grants nothing.** It is a level like any node; walking into a Way is a decision.
-- **Two lines of ten, each step after the last.** `oblivion.forget` prunes one action card (or a
-  card nobody chose); `oblivion.mend` lifts one permanent injury. Walk either as far as you like and
+- **Two lines of ten, each step after the last.** `oblivion.forget` prunes one action card, skill
+  card or card nobody chose (the skill card since 2026-12-13, when every prune widened); `oblivion.mend` lifts one permanent injury. Walk either as far as you like and
   leave whenever you want: the next step stays on your frontier.
 - **No titles.** Oblivion takes things away, so it never says who you are, and your title is still
   your deepest one elsewhere.

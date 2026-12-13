@@ -502,7 +502,7 @@ export function nothingToRemove(id, actor) {
   if (!needs || !actor) return false;
   const reach = prunable(actor);
   if (needs === "injury") return !reach.injuries.length;
-  return reach.floored && !reach.intruders.length;
+  return reach.floored && !reach.intruders.length && !reach.skillCards.length;
 }
 
 /** Every node takeable this level: the frontier of §3. */
@@ -1264,6 +1264,13 @@ export async function prune(actor) {
 function prunable(actor) {
   const inDecks = ownedCards(actor);
   const cards = inDecks.filter(card => card.type === "action");
+  /*
+   * **[RULED 2026-12-13] And the skill deck.** 27 nodes add skill cards and nothing took one out,
+   * so a skill deck could only grow (approach-deck 7). A prune reaches either deck now, at the
+   * player's choice, and costs the same one card. The skill deck has no floor: an empty one is
+   * the improvising case skill-rules already covers.
+   */
+  const skillCards = inDecks.filter(card => card.type === "skill");
   /* `isIntruder` rather than a list of type names: the table in decks.mjs is the rule, and a
    * fourth kind of unwanted card should not have to be remembered here as well. */
   const intruders = inDecks.filter(isIntruder).filter(card => !boundToItsSource(actor, card));
@@ -1284,7 +1291,7 @@ function prunable(actor) {
     .filter(slate => slate.type === "injury" && slate.system?.permanent
       && slate.system?.liftedBy);
   const floor = actor.system?.actionDeck?.min ?? 0;
-  return { cards, intruders, injuries, floor, floored: cards.length <= floor };
+  return { cards, skillCards, intruders, injuries, floor, floored: cards.length <= floor };
 }
 
 /**
@@ -1315,8 +1322,9 @@ async function pruneReward(actor, receipt, context, mode = "card") {
   const reach = prunable(actor);
   const { cards, floored } = reach;
   const intruders = mode === "card" ? reach.intruders : [];
+  const skillCards = mode === "card" ? reach.skillCards : [];
   const injuries = mode === "injury" ? reach.injuries : [];
-  if (mode === "card" && floored && !intruders.length) {
+  if (mode === "card" && floored && !intruders.length && !skillCards.length) {
     context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor", { min: reach.floor }));
     return false;
   }
@@ -1358,6 +1366,7 @@ async function pruneReward(actor, receipt, context, mode = "card") {
 
   const options = group(game.i18n.localize("CARDRPG.Level.PruneCards"),
     floored || mode !== "card" ? [] : byName(cards))
+    + group(game.i18n.localize("CARDRPG.Level.PruneSkillCards"), byName(skillCards))
     + group(game.i18n.localize("CARDRPG.Level.PruneIntruders"), byName(intruders))
     + group(game.i18n.localize("CARDRPG.Level.PruneInjuries"),
       injuries.sort((a, b) => a.name.localeCompare(b.name))

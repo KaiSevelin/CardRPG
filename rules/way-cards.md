@@ -1213,6 +1213,15 @@ ordinary improvement.
 | **Blade and Word** | ⚔ Strike | ✦ Cast −1 | – | – |
 | **Follow the Verdict** | ⚔ Strike, with advantage against a **Judged** target | 👣 Move 1 | – | – |
 
+**[PLACED 2026-12-13] Every card here is on a node now.** *Press*, *Dig In* and *Blade and Word*
+were in this pool and on no node, so nobody could have them. They went where a node granted only a
+point of something: **Press** on *Old Scars* (Strength, level 4), **Dig In** on *The Unseen*
+(Elemental Spirits, level 9) and **Blade and Word** on *The First Formula* (the Duellist's line,
+level 7). Dig In was first put on *The Ranks* at level 8, and moved, because one card there made
+level 8 out-pay level 9 and broke leveling §5b. The two Way reactions went the same way: **Set
+Spear** on *Siegework* (Infantry) and **Roll With It** on *Nerve* (the Duellist), and the **Arcane
+Focus** feature on *Circles* (Elemental Magic).
+
 **A Just Cause**, a minor node directly after **Warrior**, grants **Follow the Verdict**. A partner
 can set Judged with **Name the Guilty** or **The Writ**. For a sixteen-card trial deck, replace one
 starter Strike. The card pays the usual cost to play a half.

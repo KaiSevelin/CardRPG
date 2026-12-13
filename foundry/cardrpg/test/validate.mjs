@@ -5567,7 +5567,8 @@ const unbuilt = cardGrants.flatMap(n => grantList(n.grants.card).filter(c => !gr
   .map(c => `${n.id}: ${c}`));
 /* Six pool draws on the minor nodes, plus nine Signature cards on the majors. */
 /* The pool draws on the minor nodes, plus every Signature that is a card. */
-check("nodes granting a card", cardGrants.length, 43);
+/* [2026-12-13] Six placed: Set Spear (Siegework), Roll With It (Nerve), Press (Old Scars), Dig In (The Unseen), Blade and Word (The First Formula), Arcane Focus (Circles). */
+check("nodes granting a card", cardGrants.length, 48);
 check("cards granted but never built", unbuilt.length ? unbuilt.join(", ") : "none", "none");
 
 /* A pool card twice on one path would be a node that gives you a card you already have. */
@@ -8932,9 +8933,11 @@ const pathGrants = way => {
  * put Strength level with Shade at 1.2, and now grants a trade instead.
  */
 check("what a tier-2 title in Way of Strength is reached with", pathGrants("strength"),
-  "hp 1.1 carry 6.1 cards 3.1 hand 0.1 stamina 0.9");
+  /* [2026-12-13] cards 3.1 to 4.2: Press on Old Scars, on the trunk every Strength title passes. */
+  "hp 1.1 carry 6.1 cards 4.2 hand 0.1 stamina 0.9");
 /* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
-check("and in Way of Shade", pathGrants("shade"), "hp 1.2 carry 0.1 cards 3.6 hand 0.0 stamina 0.0");
+/* [2026-12-13] cards 3.6 to 3.8: Roll With It and Blade and Word on the Duellist line. */
+check("and in Way of Shade", pathGrants("shade"), "hp 1.2 carry 0.1 cards 3.8 hand 0.0 stamina 0.0");
 check("and in Way of Mind", pathGrants("mind"), "hp 0.1 carry 0.0 cards 1.0 hand 0.0 stamina 0.0");
 /*
  * And Way of Faith, which had no tier-2 title to compare until the orders were built. It is the
@@ -9063,9 +9066,11 @@ const profileOf = way => {
     + `cards ${m(g => g.cards.length)} spells ${m(g => g.spells.length)}`;
 };
 check("a level-8 Way of Strength title is reached with",
-  profileOf("strength"), "hp 1.1 carry 6.1 slots 0.0 cards 3.1 spells 0.0");
+  /* [2026-12-13] cards 3.1 to 4.2: Press on Old Scars. */
+  profileOf("strength"), "hp 1.1 carry 6.1 slots 0.0 cards 4.2 spells 0.0");
 /* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
-check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.5 spells 0.0");
+/* [2026-12-13] cards 3.5 to 3.8: the Duellist line's two new cards. */
+check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.8 spells 0.0");
 check("Way of Mind", profileOf("mind"), "hp 0.1 carry 0.0 slots 5.1 cards 1.0 spells 3.2");
 check("Way of Faith", profileOf("faith"), "hp 0.0 carry 0.0 slots 5.0 cards 2.0 spells 1.0");
 
@@ -9171,6 +9176,8 @@ const rewardKeys = {
   card: "Action card", training: "Training", knowHow: "Know-how", expertise: "Expertise",
   mastery: "Mastery", language: "A language", feature: "Feature", item: "Item",
   prune: "Prune", pruneInjury: "Injury prune", stamina: "Stamina", handSize: "Hand size", carry: "Carry",
+  /* 2026-12-13: the skill hand, granted by the Way of Mind and Way of Faith nodes. */
+  skillHandSize: "Skill hand size",
   spellSlots: "Spell slot",
   health: "Health", restTokens: "Rest token", spell: "Spell", choose: "Choose from a list",
   /*
@@ -9264,8 +9271,10 @@ check("the rewards only one or two nodes grant",
   /* **[2026-11-16]** The ground joins them at two nodes -- the Burglar and the Ironclad, whose
    * Tactics both say *difficult ground costs you nothing* in different words. */
   /* 2026-12-13: and the Archer's Overwatch, the one reaction a Tactic grants. */
+  /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
+   * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
   "A reaction granted 1, A rule set aside (being moved) 1, A rule set aside (speech) 1, "
-  + "A rule set aside (the ground) 2, Hand size 1, Stamina 1");
+  + "A rule set aside (the ground) 2, Hand size 1, Skill hand size 2, Stamina 1");
 /*
  * The character grants that no reward row offers and no node grants, each for a stated reason.
  * **handSize** is measured: specializations.md puts a card of hand size at 6 to 10 points of win
@@ -9289,8 +9298,9 @@ check("character grants with no reward row and no node",
   charGrants.filter(k => !(k in rewardKeys) && timesGranted(k) === 0).join(", "),
   /* deckMax left 2026-12-11 with the deck's maximum itself. **skillHandSize joined 2026-12-13**:
    * the key exists so levelling can raise the skill hand (approach-deck 7), and which nodes grant
-   * it is a design call still to make. It becomes a section 4 row on the day a node carries it. */
-  "skillHandSize, armor");
+   * it is a design call still to make. It became a section 4 row the same day, on the Way of Mind and Way of Faith
+   * nodes, and left this list. */
+  "armor");
 /*
  * **And which stats a node is allowed to charge you**, which is the list this project would most
  * like to stay short. One node charges one stat, and the row it pays for is the dearest reward in
@@ -9361,7 +9371,9 @@ const meanAt = lv => {
  * does not taper*. This is the pin that failed before the fix: 2.50, 2.33, 1.44, 1.25.
  */
 check("mean reward at levels 8 through 11",
-  [8, 9, 10, 11].map(lv => meanAt(lv).toFixed(2)).join(", "), "2.50, 2.90, 3.20, 4.00");
+  /* [2026-12-13] Level 9 rose to 3.05 with Dig In on The Unseen. Dig In was first placed on The
+   * Ranks at level 8, which made 8 out-pay 9 (3.25 against 2.90): this check is why it moved. */
+  [8, 9, 10, 11].map(lv => meanAt(lv).toFixed(2)).join(", "), "2.50, 3.05, 3.20, 4.00");
 check("and it rises every step of the back half",
   [8, 9, 10].every(lv => meanAt(lv) < meanAt(lv + 1)), true);
 /*
@@ -9690,8 +9702,10 @@ const unreachableCards = poolCards.map(c => c.name)
 check("pool cards in total", poolCards.length, 58);
 check("cards no node can hand over at all",
   unreachableCards.length ? unreachableCards.sort().join(", ") : "none",
-  /* [2026-12-13] Off-Hand Blow left the list: the Duellist hands it over. */
-  "Blade and Word, Dig In, Nothing Held Back, Press");
+  /* [2026-12-13] Off-Hand Blow left the list: the Duellist hands it over. And Blade and Word, Dig
+   * In and Press left it the same day, placed on named nodes. Nothing Held Back stays: it is
+   * unbuilt, waiting on a strain-the-hand mechanic. */
+  "Nothing Held Back");
 const verdictNode = nodes.find(n => n.grants?.card === "Follow the Verdict");
 check("Warrior can learn Follow the Verdict through A Just Cause",
   `${verdictNode?.name} after ${verdictNode?.after.join(", ")}`, "A Just Cause after strength");
@@ -10386,7 +10400,8 @@ check("minor nodes granting another Way's card",
 /* The trunk draws on the common pool, the branches on the Way's own. */
 const wayGrants = nodes.filter(n => !n.title && n.grants?.card)
   .filter(n => graph.POOL.get(n.grants.card)?.pool !== "common").length;
-check("minor nodes granting their own Way's card", wayGrants, 15);
+/* [2026-12-13] 17: Set Spear on Siegework and Roll With It on Nerve. */
+check("minor nodes granting their own Way's card", wayGrants, 17);
 
 /* -------------------------------------------- */
 
@@ -23168,8 +23183,8 @@ check("what level 8 adds to the skill side",
 check("and to the action deck and the body",
   `cards ${mean8(g => g.cards.length)} slots ${mean8(g => g.spellSlots)}`
   + ` carry ${mean8(g => g.carry)} health ${mean8(g => g.health)}`,
-  /* [2026-12-13] cards 2.3 to 2.4: the Duellist's second card. */
-  "cards 2.4 slots 2.3 carry 1.9 health 0.7");
+  /* [2026-12-13] cards 2.3 to 2.4: the Duellist's second card. 2.8 the same day: six placed. */
+  "cards 2.8 slots 2.3 carry 1.9 health 0.7");
 
 /*
  * What advantage is worth, since a know-how grants it and nothing had ever priced it. Draw two,
@@ -23316,8 +23331,8 @@ check("tier-2 titles the route figures average over", tier2Titles.length, 31);
 check("and sets the two halves of a career against each other",
   `${routeMean(g => g.cards.length)} action cards, ${routeMean(g => g.spellSlots)} spell slots, `
   + `${routeMean(g => g.carry)} carry and ${routeMean(g => g.health)} Health`,
-  /* [2026-12-13] 2.4 to 2.5 action cards: the Duellist's second card. */
-  "2.5 action cards, 2.2 spell slots, 1.8 carry and 0.7 Health");
+  /* [2026-12-13] 2.4 to 2.5 action cards: the Duellist's second card. 2.9 the same day: six placed. */
+  "2.9 action cards, 2.2 spell slots, 1.8 carry and 0.7 Health");
 check("and the document says the same",
   skillDoc.includes(`against **${routeMean(g => g.cards.length)} action cards, `
     + `${routeMean(g => g.spellSlots)} spell slots, ${routeMean(g => g.carry)} carry and `

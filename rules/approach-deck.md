@@ -333,7 +333,7 @@ Three grants, following patterns that already exist (`stamina` is granted by 2 n
 |---|---|
 | `effort` | **new** — a number, positive or negative, like `stamina` |
 | approach hand size | **[BUILT 2026-12-13]** as `skillHandSize`: a base on the sheet, a grant key, and a cap of 6. No node grants it yet |
-| approach **prune** | **new**; `prune` filters `card.type === "action"` today, so an approach deck can only ever grow |
+| approach **prune** | **[BUILT 2026-12-13]** not as a new key: every `prune` reaches the skill deck too, at the player's choice |
 
 The prune is worth doing on its own merits, whatever happens to the rest. The graph's own note on
 `shade.footwork` explains why:

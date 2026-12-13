@@ -823,6 +823,11 @@ class Config:
     # `recall_random` is the control: the same count, but whichever cards come out of the pile.
     # See analysis-2026-12-13d.md.
     recall: int = 0
+    # **The breath as it was before 2026-12-13**: two stamina AND two random cards from the discard
+    # back to the draw pile, refused with fewer than two in the discard. The engine and core-rules 8
+    # move no cards -- a breath is two stamina, up to the maximum -- so False is the game. True
+    # reproduces every figure published before the change, which was not re-measured.
+    breath_moves_cards: bool = False
     recall_random: bool = False
     sidestep: bool = True
     # Which reading of core-rules 11 to play. The sentence is "an enemy that ENDS ITS MOVEMENT next
@@ -2569,25 +2574,31 @@ class Game:
         return val
 
     def catch_breath(self):
-        """Recover BREATH_RECOVERY cards at random, all or nothing (core-rules 8).
+        """Regain BREATH_RECOVERY stamina, up to the maximum (core-rules 8).
 
-        Two is the Exhausted threshold, so a breath buys exactly one turn that is not Exhausted.
-        Nothing is Spent by breathing: the discard is a cycle, and what leaves the deck is what the
-        player chose to spend. `spent` still fills from Overloaded, and will fill from cards printed
-        Spent once the sim plays any.
+        **[2026-12-13] And nothing else.** It used to move BREATH_RECOVERY random cards from the
+        discard to the draw pile as well, and refuse with fewer than that in the discard -- the
+        breath of the retired deck-is-stamina rule, kept after the engine dropped it. Two places
+        still move cards: `breath_moves_cards`, which reproduces the old figures, and the legacy
+        `stamina = 0` game, where the deck is the stamina and moving cards IS the breath.
         """
         w = self.w
         take = BREATH_RECOVERY
+        moves = self.cfg.breath_moves_cards or w['budget'] is None
         if self.cfg.wound_sticky:
             # The breath is what lets a held Wound go, so it goes before the discard is counted.
             for _ in range(w['hand'].count('Wound')):
                 w['hand'].remove('Wound')
                 w['discard'].append('Wound')
-        if len(w['discard']) < take:
+        if not moves and w['budget'] >= self.cfg.stamina:
+            # The engine refuses a breath at full stamina: it would buy nothing.
             return False
-        self.rng.shuffle(w['discard'])
-        for _ in range(take):
-            w['draw'].append(w['discard'].pop())
+        if moves:
+            if len(w['discard']) < take:
+                return False
+            self.rng.shuffle(w['discard'])
+            for _ in range(take):
+                w['draw'].append(w['discard'].pop())
         # Under stamina a breath has to buy BUDGET as well as cards, or it buys nothing at all:
         # the deck already feeds itself from the discard, so moving cards would change which card
         # comes next and not how many more there are.
@@ -2598,7 +2609,8 @@ class Game:
         # first time something else chooses to breathe early.
         if w['budget'] is not None:
             w['budget'] = min(self.cfg.stamina, w['budget'] + BREATH_RECOVERY)
-        self.rng.shuffle(w['draw'])
+        if moves:
+            self.rng.shuffle(w['draw'])
         self.s['catch_breath'] += 1
         self.log(f"  Warrior catches breath (recovers {take}, "
                  f"{len(w['discard'])} still in discard), draw pile now {len(w['draw'])}")
@@ -2671,7 +2683,8 @@ class Game:
         # halves of the gate -- a hero with a full hand and an empty budget is not Exhausted by
         # the hand-size test, and without this would simply stand there.
         stalled = self.out_of_stamina()
-        if (len(w['discard']) >= BREATH_RECOVERY and (not w['draw'] or stalled)
+        moves = cfg.breath_moves_cards or w['budget'] is None
+        if ((not moves or len(w['discard']) >= BREATH_RECOVERY) and (not w['draw'] or stalled)
                 and 'Compulsion' not in w['hand']
                 and (w['exhausted'] or stalled or len(w['hand']) <= cfg.cb_threshold)):
             if self.catch_breath():

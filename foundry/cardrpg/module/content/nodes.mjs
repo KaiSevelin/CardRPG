@@ -571,6 +571,11 @@ export const NODES = [
    * first Way of Mind or Way of Faith node grants 2 spell slots* -- and `spellSlots.base` starts
    * at 0 for everyone, so a character who had walked into Way of Mind could prepare nothing at
    * all. Two is the smallest number that is a decision: one strength-2 formula, or two 1s.
+   *
+   * **[RULED 2026-12-13] And both hold one more skill card.** The two Ways whose trade is knowing
+   * things -- the scholar's study and the priest's rite -- are where a skill check first gets a
+   * better choice of card, so a skill hand of five arrives with the first step and a character in
+   * both reaches the cap of six (leveling 4, *Skill hand size*).
    */
   {
     id: "mind", name: "Way of Mind", after: [
@@ -579,7 +584,7 @@ export const NODES = [
       "background.guild", "background.healer", "background.sharp", "background.porter"
     ], title: "Scholar",
     axis: "Preparation", resource: "spell slots",
-    grants: { slotLimit: 1, skill: ["The Long Study"], spellSlots: 2 },
+    grants: { slotLimit: 1, skill: ["The Long Study"], spellSlots: 2, skillHandSize: 1 },
     lore:
       "What was decided before it mattered. Mind spends **preparation** -- the spell slots "
       + "and the formulae set before the fight -- and it is the only Way whose first step "
@@ -594,7 +599,7 @@ export const NODES = [
       "background.guild", "background.healer", "background.sharp", "background.porter"
     ], title: "Sworn",
     axis: "Support", resource: "an obligation",
-    grants: { slotLimit: 1, skill: ["The Words"], spellSlots: 2 },
+    grants: { slotLimit: 1, skill: ["The Words"], spellSlots: 2, skillHandSize: 1 },
     lore:
       "Standing for something that is not you. Faith spends an **obligation** -- somebody "
       + "is owed, and the Way is what they ask -- and it answers in **support**: what you do "
@@ -916,7 +921,7 @@ export const NODES = [
       + "exchange."
   },
 
-  { id: "shade.duellist.nerve", name: "Nerve", after: ["shade.duellist"], grants: { health: 1 } },
+  { id: "shade.duellist.nerve", name: "Nerve", after: ["shade.duellist"], grants: { card: "Roll With It", health: 1 } },
   {
     /*
      * **Luck belongs to Way of Shade, and this is the node it belongs to.**  **[BUILT 2026-12-05]**
@@ -959,7 +964,7 @@ export const NODES = [
   { id: "shade.duellist.letters", name: "Letters", after: ["shade.duellist"], grants: { training: "reading" } },
   {
     id: "shade.duellist.formula", name: "The First Formula", after: ["shade.duellist.letters"],
-    bespoke: true, grants: { spellSlots: 1 }
+    bespoke: true, grants: { card: "Blade and Word", spellSlots: 1 }
   },
   {
     id: "shade.half-mage", name: "Half-mage", after: ["shade.duellist.formula"], title: "Half-mage",
@@ -1105,7 +1110,7 @@ export const NODES = [
    */
   { id: "strength.march", name: "The March", after: ["strength.drill"],
     grants: { carry: 5, stamina: 1 } },
-  { id: "strength.scars", name: "Old Scars", after: ["strength.march"], grants: { health: 1 } },
+  { id: "strength.scars", name: "Old Scars", after: ["strength.march"], grants: { card: "Press", health: 1 } },
 
   /* --- the three titles off the trunk: how you stand, how you strike, who you stand in front of --- */
   {
@@ -1210,7 +1215,7 @@ export const NODES = [
   { id: "strength.infantry.crews", name: "Crews", after: ["strength.infantry"], grants: { card: "Heave" } },
   {
     id: "strength.infantry.siege", name: "Siegework", after: ["strength.infantry.crews"],
-    bespoke: true, grants: { training: "siege engines" }
+    bespoke: true, grants: { card: "Set Spear", training: "siege engines" }
   },
   {
     id: "strength.artillerist", name: "Artillerist", after: ["strength.infantry.siege"],
@@ -1823,7 +1828,7 @@ export const NODES = [
     id: "mind.elem.storm", name: "The Storm Sign", after: ["mind.elemental"],
     grants: { spell: "Lightning" }
   },
-  { id: "mind.elem.circles", name: "Circles", after: ["mind.elem.storm"], grants: { spellSlots: 1 } },
+  { id: "mind.elem.circles", name: "Circles", after: ["mind.elem.storm"], grants: { feature: "Arcane Focus", spellSlots: 1 } },
   {
     id: "mind.ward", name: "Ward Magic", after: ["mind.elem.circles"], title: "Ward Magic",
     axis: "Reactions", resource: "Spent",
@@ -2065,7 +2070,7 @@ export const NODES = [
   { id: "faith.es.breath", name: "Breath", after: ["faith.eternalspirit"], grants: { spell: "Lay On" } },
   { id: "faith.es.word", name: "The Given Word", after: ["faith.es.breath"], grants: { spell: "A Word for You" } },
   { id: "faith.es.air", name: "The Open Air", after: ["faith.es.word"], grants: { carry: 1 } },
-  { id: "faith.es.unseen", name: "The Unseen", after: ["faith.es.air"], grants: { restTokens: 1 } },
+  { id: "faith.es.unseen", name: "The Unseen", after: ["faith.es.air"], grants: { card: "Dig In", restTokens: 1 } },
   { id: "faith.es.hand", name: "The Open Hand", after: ["faith.es.unseen"],
     grants: { spellSlots: 1, spell: "The Air Between" } },
   {
