@@ -1596,6 +1596,14 @@ Magic buys time with blood, and nothing else can buy time at all.
 that no cure lifts (core-rules §8). So a necromancer's list is short because they *cannot afford* a
 long one: four formulas is four Taint, and **three is Afflicted**. The school prices itself.
 
+> **[BUILT 2026-12-13]** The five formulas that carried the gap *a spell that taints its caster*
+> (*Grave Chill*, *The Long Preparation*, *Ask the Dead*, *The Risen Rank*, *The Grave's Bargain*)
+> carry `bindsTaint: 1`, and learning one deals a bound Taint (mind), named for the formula, into
+> the skill pile (`bindTaintFor`). It is charged once: Character Repair re-granting a lost slate
+> finds the card already there. The Signature (*Call the Unquiet*) and the ritual (*The Quiet
+> Ground*) never carried the price and still do not. A formula a GM drags onto a sheet by hand is
+> not charged; the price is paid where a formula is learned, at a level-up.
+
 #### Elemental Magic — Position, paid in money and materials
 
 | Formula | Str | Effect |

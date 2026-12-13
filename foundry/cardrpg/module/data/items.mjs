@@ -261,6 +261,9 @@ export class SpellSlateData extends SlateData {
       strength: new fields.NumberField({
         required: true, integer: true, min: 0, max: 5, initial: 1
       }),
+      /* **Bound Taint (mind) paid once, when the formula is learned** (Necromancy, way-cards 3.4;
+       * `bindTaintFor`). Not a casting price: that is `cost.taint`. Built 2026-12-13. */
+      bindsTaint: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
 
       /**
        * **Which reaction spell answers first when two of them could.**  **[BUILT 2026-12-05]**

@@ -12,6 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Necromancy",
+    "bindsTaint": 1,
     "description": "<p>The cold that comes off a body, aimed. Two squares of it, and everything in them is slow to understand what happened.</p>",
     "effect": {
       "verb": "cast",

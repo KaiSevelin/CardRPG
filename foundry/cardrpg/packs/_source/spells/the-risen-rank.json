@@ -12,6 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Necromancy",
+    "bindsTaint": 1,
     "description": "<p>Every body within three squares, up at once, for one round. Then they are bodies again, and the ground is worse than it was.</p>",
     "effect": {
       "verb": "conjure",

@@ -3393,7 +3393,8 @@ check("modules that issue a Wound card", woundCreators.join(", ") || "none", "ha
 check("and the one that issues a Taint, which is the contrast",
   /harmCardData\("taint"/.test(resolveSource) ? "resolve.mjs" : "none", "resolve.mjs");
 check("and one builder makes every intruder",
-  /export function harmCardData\(kind, \{ source = "", flavour = "", affliction = "" \} = \{\}\)/
+  /* 2026-12-13: and `bound`, for the Taint a learned Necromancy formula costs. */
+  /export function harmCardData\(kind, \{ source = "", flavour = "", affliction = "", bound = false \} = \{\}\)/
     .test(decksSource) ? "yes" : "no", "yes");
 check("and no caller writes a subtype out by hand any more",
   (resolveSource.match(/type: "(?:wound|taint|fear|doubt|rage|compulsion|confusion)"/g) ?? [])
@@ -9844,8 +9845,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  * field nothing read. Three pieces left this count because the count was wrong, which is the one
  * reason it is allowed to fall.
  */
-check("content the engine does everything for", workingCards, 136);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 119);
+/* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
+check("content the engine does everything for", workingCards, 138);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 117);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9865,7 +9867,8 @@ for (const card of audited) {
  * upkeep, and a heal that repeats every turn. [2026-11-22] */
 /* 106 to 105: *a Health cost that is a fraction of what you have left* went with the price it
  * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
-check("distinct gaps across all content", gapCounts.size, 105);
+/* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
+check("distinct gaps across all content", gapCounts.size, 104);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -9962,7 +9965,9 @@ const GAP_CLOSERS = [
    * been asking the engine to spell a field it reads once and hands to a table. */
   ["a cost that scales with the allies it covers", c => c.cost?.scale === "perAlly",
     /COST_SCALES|scaledCost\(/],
-  ["a spell that taints its caster", c => (c.cost?.taint ?? 0) > 0, /cost\?\.taint|cost\.taint/],
+  /* **[2026-12-13] `a spell that taints its caster` is gone from the map**: the five Necromancy
+   * formulas that named it pay a bound Taint when learned (`bindsTaint`, `bindTaintFor`), and no
+   * content names the gap now. A per-cast `cost.taint` is still read by `payToCast`. */
   /*
    * **The entry whose ABSENCE was the defect.**  [BUILT 2026-11-21]
    *
@@ -10157,7 +10162,8 @@ check("and which find none", GAP_CLOSERS
 /* And how many each one finds, so a closer narrowing to one card is visible rather than silent. */
 check("content each closer recognises",
   /* Halted 2 to 1 on 2026-12-11: The Binding Circle lays Grappled now (rules review C3). */
-  GAP_CLOSERS.map(([gap, isBuilt]) => `${audited.filter(c => isBuilt(c)).length}`).join(" "), "8 2 1 3 5 2 2 1 4 3 3 7 7 1 4 17 1 5 1");
+  /* 2026-12-13: the taint closer (3, the per-cast `cost.taint` spells) left with its gap. */
+  GAP_CLOSERS.map(([gap, isBuilt]) => `${audited.filter(c => isBuilt(c)).length}`).join(" "), "8 2 1 3 5 2 2 1 4 3 7 7 1 4 17 1 5 1");
 /*
  * And the map does not rot either: a gap nobody names and nobody has built is a line in this list
  * describing nothing. Two are allowed to be unnamed, because closing them is what emptied them --
@@ -10191,7 +10197,7 @@ check("and the ones closed outright really are empty",
   CLOSED_OUTRIGHT.filter(g => !idleClosers.includes(g)).join(", ") || "none", "none");
 /* A map that matched nothing would pass both checks above in silence. */
 check("gaps the map is able to decide",
-  GAP_CLOSERS.filter(([gap]) => audited.some(c => (c.needs ?? []).includes(gap))).length, 5);
+  GAP_CLOSERS.filter(([gap]) => audited.some(c => (c.needs ?? []).includes(gap))).length, 4); // 2026-12-13: - the taint gap
 /*
  * **And the whole queue, ranked.** The suite has always named the single most-mentioned gap; what
  * it never showed is the distribution, which is what makes "what next" answerable: a gap named by
@@ -10223,7 +10229,8 @@ const topOfQueue = [...queue].filter(([, n]) => n >= 4)
  * Work* came off *an enemy that attacks its own side* on 2026-12-06 -- it was built and still
  * asking -- which took that string from four pieces of content to three and off the top of the
  * queue. The three left all want a ROUND of it, which is the half nobody has built. */
-check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 5 a spell that taints its caster | 5 a Wild that leaves the fate deck when you sleep | 4 an upkeep: a secondary spent each round to keep an effect standing");
+/* 2026-12-13: *a spell that taints its caster* left the queue: Necromancy's five pay `bindsTaint`. */
+check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 5 a Wild that leaves the fate deck when you sleep | 4 an upkeep: a secondary spent each round to keep an effect standing");
 
 check("the gap mentioned by the most content", `${worst.join("; ")} (${most})`,
   "a spell slot spent for good (8)");
@@ -10267,7 +10274,7 @@ check("the gap that would finish the most content",
  * that gap finishes two pieces and leaves the one-piece bucket without anything being built.
  */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 60);
+  [...finishes.values()].filter(n => n === 1).length, 62); // 2026-12-13: Grave Chill and the Grave's Bargain are one gap from done
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -24567,7 +24574,8 @@ check("and there is no un-identify action",
  */
 /* Wound and injury chat moved with harm resolution. */
 check("chat messages the action and harm resolvers create",
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "49, 3");
+  /* 2026-12-13: 50, the line a learned Necromancy formula's bound Taint says (`bindTaintFor`). */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "50, 3");
 
 
 
@@ -26172,7 +26180,7 @@ check("the Taint is dealt by the one function that deals Taint",
 check("and quietly, so the cast says what it cost once",
   /source: slate\.name,\s*school: slate\.system\?\.source \?\? "", quiet: true/.test(resolveSource) ? "yes" : "no", "yes");
 check("and the Taint function can be quiet at all",
-  /quiet = false \}\)/.test(resolveSource) && /if \(!quiet\) \{/.test(resolveSource) ? "yes" : "no",
+  /quiet = false,\s*bound = false \}\)/.test(resolveSource) && /if \(!quiet\) \{/.test(resolveSource) ? "yes" : "no",
   "yes");
 check("the Strain is taken out of the hand",
   /if \(strained\.length\) await discardCards\(actor, strained\);/.test(resolveSource)
@@ -27919,6 +27927,12 @@ check("a shove throws a rider first",
 check("a horse at 0, a Prone rider and a Stunned horse each throw",
   [/health\?\.value \?\? 0\) <= 0\) \{\s*await throwRider/, /c\.key === "prone"\)\) \{\s*await dismount/,
     /resist: "agility", dc: 5/].every(re => re.test(mountsSource)), true);
+/* 2026-12-13: Necromancy's price is charged where a learned spell is created, and only there. */
+check("a learned formula that binds Taint charges it as it is granted",
+  /if \(given && entry\.kind === "spell" && entry\.definition\?\.bindsTaint\) \{\s*await bindTaintFor\(actor, entry\.definition\);/
+    .test(fs.readFileSync(path.join(root, "module/graph.mjs"), "utf8")), true);
+check("the formulas that bind Taint", [...content.FORMULAS, ...content.MIND_POOL].filter(f => f.bindsTaint).map(f => f.name).sort().join(", "),
+  "Ask the Dead, Grave Chill, The Grave's Bargain, The Long Preparation, The Risen Rank");
 /* 2026-12-13: a character's stacks are built once at a time; two overlapping builds made two sets
  * (the live failure *the choice has no remaining card document*). */
 check("a second deck build waits for the first",

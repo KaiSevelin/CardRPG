@@ -3299,6 +3299,41 @@ async function probes(page) {
    * the reaction; an upright card from the hand pays for it, as a ward spell is paid, with no
    * *At Full Draw* in sight. A character without the title is offered nothing for the same hand.
    */
+  /*
+   * **[BUILT 2026-12-13] Necromancy's price, paid once.** A formula learned deals a bound Taint
+   * (mind) named for it; learning it again (Character Repair re-granting a lost slate) charges
+   * nothing, and a cure cannot reach the card.
+   */
+  await probe("a Necromancy formula costs a bound Taint once", async () => {
+    return page.evaluate(async () => {
+      const { bindTaintFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { contentEntry } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Necromancer");
+      try {
+        await LIVE.settled([actor]);
+        const spell = contentEntry("spell", "Grave Chill")?.definition;
+        const first = await bindTaintFor(actor, spell);
+        const again = await bindTaintFor(actor, spell);
+        const bound = LIVE.allStacks(actor).flatMap(stack => stack.cards.contents
+          .filter(card => card.type === "taint").map(card => ({ card, stack })));
+        const one = bound[0];
+        return [
+          ["the formula carries its price", spell?.bindsTaint, 1],
+          ["learning it pays one", first, 1],
+          ["learning it again pays nothing", again, 0],
+          ["one Taint card in all", bound.length, 1],
+          ["mind, bound, and named for the formula",
+            one ? `${one.card.system.flavour} ${one.card.system.bound} ${one.card.system.source}` : "none",
+            "mind true Grave Chill"],
+          ["in the skill pile", one?.stack.name.includes("Skill") ?? false, true]
+        ];
+      } finally {
+        await Cards.deleteDocuments(LIVE.allStacks(actor).map(stack => stack.id));
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("an Archer watches with any card in hand", async () => {
     return page.evaluate(async () => {
       const { reactionsFor, overwatchShot } = await import("/systems/cardrpg/module/resolve.mjs");

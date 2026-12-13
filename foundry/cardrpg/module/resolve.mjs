@@ -1623,7 +1623,8 @@ export async function resolveTaint(actor,
   /* `quiet` is for a price rather than an effect: `payToCast` says what a cast cost in one line of
    * its own, and a second message announcing Tainting on the caster would read as the spell having
    * gone off on them. The cards, the pile and the flavour are still this function's business. */
-  { amount = 1, target, flavour = "body", fast = false, source = "", school = "", quiet = false }) {
+  { amount = 1, target, flavour = "body", fast = false, source = "", school = "", quiet = false,
+    bound = false }) {
   if (!target) return null;
   const which = flavour === "mind"
     ? (fast ? "skillHand" : "skillDiscard")
@@ -1645,7 +1646,7 @@ export async function resolveTaint(actor,
   const before = target.type === "character" ? (target.system.taint?.total ?? 0) : null;
   await stack.createEmbeddedDocuments("Card",
     Array.from({ length: n }, () =>
-      harmCardData("taint", { source: source || actor?.name || "", flavour, affliction })));
+      harmCardData("taint", { source: source || actor?.name || "", flavour, affliction, bound })));
 
   /*
    * Fast taint resolves on arrival, because the card's own text fires "when drawn" and a card put
@@ -1682,6 +1683,33 @@ export async function resolveTaint(actor,
     });
   }
   return { amount: n, flavour, fast, dealt };
+}
+
+/**
+ * **A formula's price in your head: bound Taint, paid when it is learned.**  **[BUILT 2026-12-13]**
+ *
+ * Necromancy's price (way-cards 3.4): *every formula costs a bound Taint (mind) card, permanently
+ * -- a hole in the deck you play from that no cure lifts*. Counted against what is already bound to
+ * this formula, so Character Repair re-granting a lost slate does not charge twice. Into the skill
+ * discard, as any slow mind Taint goes, and through `resolveTaint`, so the third one announces
+ * Afflicted like any other.
+ */
+export async function bindTaintFor(actor, spell) {
+  const n = spell?.bindsTaint ?? 0;
+  if (!actor || n <= 0) return 0;
+  const held = allStacks(actor).flatMap(stack => stack.cards.contents)
+    .filter(card => card.type === "taint" && card.system.bound && card.system.source === spell.name).length;
+  const owed = n - held;
+  if (owed <= 0) return 0;
+  const paid = await resolveTaint(actor, { amount: owed, target: actor, flavour: "mind",
+    source: spell.name, school: spell.source ?? "", quiet: true, bound: true });
+  if (!paid) return 0;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> learns <em>${spell.name}</em>, `
+      + `and pays for it: ${owed} bound Taint (mind), which no cure lifts.</p></div>`
+  });
+  return owed;
 }
 
 /**

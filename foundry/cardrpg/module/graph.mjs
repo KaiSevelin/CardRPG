@@ -37,7 +37,7 @@ import {
  * to carry, which was documented and was still a cycle. A prune that removes an injury has to take
  * the cards that injury dealt with it, and `liftInjury` is where that sentence already lives.
  */
-import { liftInjury } from "./resolve.mjs";
+import { liftInjury, bindTaintFor } from "./resolve.mjs";
 /* The approach list, imported rather than reached through the global: `graphFaults` is called
  * by the offline validator, where Foundry's globals do not exist, and config.mjs fills this
  * object at module scope so an import is enough. */
@@ -1047,7 +1047,13 @@ async function grantEntry(actor, entry, receipt, context) {
     return false;
   }
   const data = contentDocument(entry, {}, { identify: true });
-  return createReward(parent, slot ? "Card" : "Item", data, receipt, context);
+  const given = await createReward(parent, slot ? "Card" : "Item", data, receipt, context);
+  /* A formula that costs its learner a bound Taint charges it here, the moment it is learned
+   * (Necromancy, way-cards 3.4; `bindTaintFor`). */
+  if (given && entry.kind === "spell" && entry.definition?.bindsTaint) {
+    await bindTaintFor(actor, entry.definition);
+  }
+  return given;
 }
 
 async function grantNamedReward(actor, kind, name, receipt, context) {

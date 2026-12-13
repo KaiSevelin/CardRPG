@@ -12,6 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Necromancy",
+    "bindsTaint": 1,
     "description": "<p>They stand up at one Health, and they are themselves, and they know. When the fight ends they are dead again, and you are a little less alive for it.</p>",
     "effect": {
       "verb": "conjure",

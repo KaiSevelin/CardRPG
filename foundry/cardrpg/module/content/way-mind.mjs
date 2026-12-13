@@ -273,12 +273,16 @@ export const MIND_POOL = [
    *
    * The school prices itself and the arithmetic is the point: a bound Taint per formula, three
    * Taint is Afflicted (core-rules 8), so a necromancer who learns four of these cannot stand up.
-   * Nobody balanced that; it falls out of the price. The gap is the same string on all five,
-   * because a gap shared by five formulas is one piece of work.
+   * Nobody balanced that; it falls out of the price.
+   *
+   * **[BUILT 2026-12-13] `bindsTaint`** is the price, paid once, when the formula is learned
+   * (`grantEntry`, graph.mjs): a Taint (mind), **bound**, so no cure or Cleansing lifts it. It was
+   * the gap *a spell that taints its caster* on all five, and that gap is the per-cast `cost.taint`,
+   * which is a different price: this one is the formula's place in your head, not its casting.
    */
   {
-    name: "Grave Chill", strength: 2, pool: "mind", source: "Necromancy",
-    needs: ["a spell that taints its caster", "a condition applied to an area"],
+    name: "Grave Chill", strength: 2, pool: "mind", source: "Necromancy", bindsTaint: 1,
+    needs: ["a condition applied to an area"],
     description: "<p>The cold that comes off a body, aimed. Two squares of it, and everything in "
       + "them is slow to understand what happened.</p>",
     effect: {
@@ -287,9 +291,8 @@ export const MIND_POOL = [
     }
   },
   {
-    name: "The Long Preparation", strength: 1, pool: "mind", source: "Necromancy",
-    needs: ["a spell that taints its caster",
-      "a bonus against one enemy type, named before the fight"],
+    name: "The Long Preparation", strength: 1, pool: "mind", source: "Necromancy", bindsTaint: 1,
+    needs: ["a bonus against one enemy type, named before the fight"],
     description: "<p>You read about them the night before. It is not insight; it is homework, and "
       + "it only works on the thing you did it for.</p>",
     effect: { timing: "beforeFight", text: "name one enemy type: your Casts against it are +2 all fight" }
@@ -300,8 +303,8 @@ export const MIND_POOL = [
      * GM's job in the same way Move is the table's -- so this is a FINISHED formula with one gap,
      * and the gap is the price rather than the spell.
      */
-    name: "Ask the Dead", strength: 1, pool: "mind", source: "Necromancy",
-    needs: ["a spell that taints its caster"],
+    name: "Ask the Dead", strength: 1, pool: "mind", source: "Necromancy", bindsTaint: 1,
+    needs: [],
     description: "<p>It answers three questions truthfully, as far as it knew &mdash; which is "
       + "usually less than you hoped and occasionally much more.</p>",
     effect: { timing: "outOfCombat", text: "a corpse answers three questions, as truthfully as it knew" }
@@ -322,8 +325,8 @@ export const MIND_POOL = [
     effect: { timing: "ritual", text: "one burial ground: nothing in it rises or answers" }
   },
   {
-    name: "The Risen Rank", strength: 4, pool: "mind", source: "Necromancy",
-    needs: ["a spell that taints its caster"],
+    name: "The Risen Rank", strength: 4, pool: "mind", source: "Necromancy", bindsTaint: 1,
+    needs: [],
     description: "<p>Every body within three squares, up at once, for one round. Then they are "
       + "bodies again, and the ground is worse than it was.</p>",
     effect: {
@@ -341,8 +344,8 @@ export const MIND_POOL = [
      * still running: a Taint for every round your friend stayed up. Stopping early is a decision
      * the caster makes against their own deck, which is what makes this Preparation.
      */
-    name: "The Grave's Bargain", strength: 5, pool: "mind", source: "Necromancy",
-    needs: ["a spell that taints its caster", "a price that grows for every round an effect lasts"],
+    name: "The Grave's Bargain", strength: 5, pool: "mind", source: "Necromancy", bindsTaint: 1,
+    needs: ["a price that grows for every round an effect lasts"],
     description: "<p>They stand up at one Health, and they are themselves, and they know. When "
       + "the fight ends they are dead again, and you are a little less alive for it.</p>",
     effect: {

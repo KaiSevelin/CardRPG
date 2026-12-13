@@ -12,6 +12,7 @@
   "system": {
     "strength": 1,
     "source": "Necromancy",
+    "bindsTaint": 1,
     "description": "<p>It answers three questions truthfully, as far as it knew &mdash; which is usually less than you hoped and occasionally much more.</p>",
     "effect": {
       "timing": "outOfCombat",

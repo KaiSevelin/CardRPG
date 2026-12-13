@@ -12,6 +12,7 @@
   "system": {
     "strength": 1,
     "source": "Necromancy",
+    "bindsTaint": 1,
     "description": "<p>You read about them the night before. It is not insight; it is homework, and it only works on the thing you did it for.</p>",
     "effect": {
       "timing": "beforeFight",
