@@ -140,7 +140,8 @@ check("modules using CARDRPG without importing it",
  * 21 since 2026-12-02: `triggers.mjs` reads `slots` for one message -- the name of the slot that was
  * full -- because a notification saying "your head is full" and a sheet saying "Head" have to be
  * the same word. conditions.mjs reads the cancellation rules and harm.mjs reads the Wound threshold. */
-check("modules that use it at all", importers, 27);
+/* 28 since 2026-12-13: `rules-numbers.mjs`, which writes a world's overrides into the numbers. */
+check("modules that use it at all", importers, 28);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -6557,7 +6558,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
-  "relay", "renames", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
+  "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -8554,10 +8555,10 @@ check("sources with a title to reach them by", casterTitles.length, 25);
 /* What a caster holds the moment the title hands them the list, the cap applied. */
 /*
  * **The budget the actor computes, limit included.**  **[RULED 2026-12-12]** Slots up to a limit of
- * `CARDRPG.spellSlotLimit` (3) plus one per casting title, then any vow's cap -- the same three
+ * `CARDRPG.defaults.spellSlotLimit` (3) plus one per casting title, then any vow's cap -- the same three
  * steps as `CharacterData.prepareDerivedData`, so every count below is the one a sheet shows.
  */
-const SLOT_LIMIT_BASE = Number(configSource.match(/CARDRPG\.spellSlotLimit = (\d+);/)?.[1] ?? NaN);
+const SLOT_LIMIT_BASE = Number(configSource.match(/\n  spellSlotLimit: (\d+),/)?.[1] ?? NaN);
 const budgetOf = g => Math.min(g.spellSlots, SLOT_LIMIT_BASE + (g.slotLimit ?? 0), g.slotCap ?? Infinity);
 function slotsAt(titleId) {
   return budgetOf(graph.grantsOf(new Set([graph.ROOT, ...(graph.REACH.get(titleId) ?? []), titleId])));
@@ -9094,6 +9095,13 @@ const RUNG = {
    */
   handSize: 3,
   /*
+   * **The skill hand is rung 2.**  **[2026-12-13]** A card of it is choice among skill cards, not
+   * an extra check, and section 8 of skill-rules measures checks as barely scaling with levelling
+   * -- so it sits below the action hand's 3. It will rise with approach-deck phase 3, when
+   * passives read the hand and a bigger hand buys a better passive too.
+   */
+  skillHandSize: 2,
+  /*
    * **A skill card is rung 1, and section 4 said so before there was a key for it.**  [2026-11-13]
    *
    * That row carried `[OPEN] the one reward on this list with no key in the accumulator, so no
@@ -9279,8 +9287,10 @@ check("the rewards only one or two nodes grant",
  */
 check("character grants with no reward row and no node",
   charGrants.filter(k => !(k in rewardKeys) && timesGranted(k) === 0).join(", "),
-  /* deckMax left 2026-12-11 with the deck's maximum itself. */
-  "armor");
+  /* deckMax left 2026-12-11 with the deck's maximum itself. **skillHandSize joined 2026-12-13**:
+   * the key exists so levelling can raise the skill hand (approach-deck 7), and which nodes grant
+   * it is a design call still to make. It becomes a section 4 row on the day a node carries it. */
+  "skillHandSize, armor");
 /*
  * **And which stats a node is allowed to charge you**, which is the list this project would most
  * like to stay short. One node charges one stat, and the row it pays for is the dearest reward in
@@ -19356,7 +19366,8 @@ check("the macro API", api.join(", "), "config, sceneUse, hazards, dying, openTr
  */
 const apiShorthand = [...apiBlock.matchAll(/^ {4}([a-zA-Z]+),$/gm)].map(m => m[1]);
 check("and the shorthand members beside them", apiShorthand.join(", "),
-  "createStarterContent, rebuildWorldContent, repairCharacters, clearAdvancementLock, decks, buildMonster, "
+  /* editRulesNumbers since 2026-12-13: the rules-numbers menu, for a macro as much as the panel. */
+  "createStarterContent, rebuildWorldContent, repairCharacters, editRulesNumbers, clearAdvancementLock, decks, buildMonster, "
   + "buildThirdLanding, buildThirdLandingTrial, openThirdLanding, endTransformation");
 
 const { THIRD_LANDING_ROWS } = await import("../module/third-landing.mjs");
@@ -20333,7 +20344,8 @@ check("the grant loop is written once",
  * does not exist. It is refused here rather than summed into nothing.
  */
 check("grant keys a character reads", grants.CHARACTER_GRANTS.join(", "),
-  "health, stamina, handSize, carry, spellSlots, armor");
+  /* skillHandSize since 2026-12-13: the skill hand is a base on the sheet that levelling raises. */
+  "health, stamina, handSize, carry, spellSlots, skillHandSize, armor");
 check("and the ones a monster has a field for", grants.NPC_GRANTS.join(", "), "health");
 check("the model has no field for the other four",
   grants.CHARACTER_GRANTS.filter(k => k !== "health")
@@ -22963,14 +22975,17 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
  * that forced movement exists to refuse. */
 /* **23 on 2026-12-12**: `slotLimit`, the ceiling every casting title raises by one. */
 /* **24 on 2026-12-13**: `reactions`, the Archer's Overwatch off the Tactic. */
-check("keys the grants accumulator carries", grantKeys.length, 24);
+/* **25 the same day**: `skillHandSize`, the skill hand that levelling can raise. */
+check("keys the grants accumulator carries", grantKeys.length, 25);
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",
   grantKeys.filter(k => k === "expertise" || k === "masteries").sort().join(", "),
   "expertise, masteries");
+/* The skill HAND is not the skill deck: a card of hand size is a better choice among the cards you
+ * own, and adds none (2026-12-13). */
 check("and whether any of them could grow a skill deck",
-  grantKeys.filter(k => /skill/i.test(k)).join(", ") || "none", "none");
+  grantKeys.filter(k => /skill/i.test(k) && k !== "skillHandSize").join(", ") || "none", "none");
 check("nodes that grant a skill card", nodes.filter(n => n.grants?.skillCard).length, 0);
 /* The documents promise it in two places, and now something delivers it. */
 check("leveling offers a skill card as a reward",
@@ -27310,7 +27325,8 @@ const featureSub = name => {
 /* `stamina` since 2026-12-12: *Quick* pays a point of it for its card of hand size. */
 check("grants fields read from the feature schema",
   [...featureSub("grants")].sort().join(", "),
-  "armor, carry, handSize, health, spellSlots, stamina");
+  /* skillHandSize since 2026-12-13, beside the action hand's field. */
+  "armor, carry, handSize, health, skillHandSize, spellSlots, stamina");
 const featureWriters = [...content.FEATURES,
   ...graph.TEACHINGS.filter(t => graph.teachingKind(t) === "feature")];
 const strayGrants = new Set();

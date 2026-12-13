@@ -822,7 +822,9 @@ export const STAT_ROWS = () => {
      * needs to stop one growing, and Way of Oblivion is what takes cards out. */
     ["Action deck", `At least ${d.actionDeckMin} cards`,
       "Cards from levelling, and Way of Oblivion's prunes", "What you have"],
-    ["Skill hand", `${d.skillHandSize} cards`, "Refills once a scene, not once a round",
+    /* [2026-12-13] A base on the sheet now, so levelling can raise it, to a cap of its own. */
+    ["Skill hand", `${d.skillHandSize} cards`,
+      `Levelling, to a cap of ${d.skillHandSizeMax}. Refills once a scene, not once a round`,
       "Checks, outside a fight"],
     ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],
     ["Block", "None", "A Defend, and only for as long as the card says",

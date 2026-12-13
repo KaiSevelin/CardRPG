@@ -10683,6 +10683,67 @@ async function probes(page) {
     });
   });
 
+  await probe("the skill hand is a character's own number, and the rules numbers apply", async () => {
+    return page.evaluate(async () => {
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const { dealSkillHand } = await import("/systems/cardrpg/module/decks/play.mjs");
+      const { deckOf } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+      const { resolveRulesNumbers } = await import("/systems/cardrpg/module/rules-numbers.mjs");
+      const { hero } = LIVE;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const data = {
+        ...hero.toObject(), _id: null, name: "Probe Wide Mind", items: [],
+        prototypeToken: { ...hero.prototypeToken.toObject(), name: "Probe Wide Mind", actorLink: true }
+      };
+      delete data.system.decks;
+      delete data.system.skillHandSize;
+      const who = await Actor.create(data, { keepId: false });
+      for (let i = 0; i < 40 && !who.system.decks?.skillHand; i++) await wait(100);
+      const startBase = who.system.skillHandSize.base;
+      const startMax = who.system.skillHandSize.max;
+      await who.createEmbeddedDocuments("Item", [slateData(
+        { name: "Probe Wide Mind", text: "+1 skill hand.", grants: { skillHandSize: 1 } }, "feature")]);
+      const granted = who.system.skillHandSize.max;
+      const hand = deckOf(who, "skillHand");
+      const deck = deckOf(who, "skill");
+      if (hand.cards.size) await hand.pass(deck, [...hand.cards].map(c => c.id), { chatNotification: false });
+      await dealSkillHand(who);
+      await wait(300);
+      const dealt = deckOf(who, "skillHand").cards.size;
+      await who.update({ "system.skillHandSize.base": 6 });
+      const capped = who.system.skillHandSize.max;
+      const wasted = who.system.skillHandSize.wasted;
+      await who.delete();
+
+      const d = CONFIG.CARDRPG.defaults;
+      const registered = game.settings.settings.has("cardrpg.rulesNumbers");
+      const menu = game.settings.menus.has("cardrpg.rulesNumbersMenu");
+      const deadGone = !game.settings.settings.has("cardrpg.handSize")
+        && !game.settings.settings.has("cardrpg.carryLimit");
+      const tried = resolveRulesNumbers({ woundAt: 7, "difficulty.normal": 6, eliteHealth: 2 });
+      const moved = [tried.woundAt, tried["difficulty.normal"], tried.eliteHealth].join("/");
+      const bad = resolveRulesNumbers({ woundAt: "nonsense", handSizeMax: 0 });
+      const refused = [bad.woundAt, bad.handSizeMax].join("/");
+      const live = resolveRulesNumbers(game.settings.get("cardrpg", "rulesNumbers") ?? {});
+      const applied = [d.woundAt === live.woundAt, d.skillHandSizeMax === live.skillHandSizeMax,
+        CONFIG.CARDRPG.difficulties.normal === live["difficulty.normal"]].every(Boolean);
+      const sealed = Object.isFrozen(d) && Object.isFrozen(CONFIG.CARDRPG.difficulties);
+      return [
+        ["a new character starts on the world's skill hand", `${startBase}/${startMax}`, "4/4"],
+        ["a feature granting one more raises it", granted, 5],
+        ["and the scene deals that many", dealt, 5],
+        ["a base of six plus one stops at the cap", capped, 6],
+        ["and says one is wasted", wasted, 1],
+        ["the rules-numbers setting and its menu exist", `${registered}/${menu}`, "true/true"],
+        ["the two settings nothing read are gone", deadGone, true],
+        ["an override is read as the number it names", moved, "7/6/2"],
+        ["nonsense and below-floor values fall back to the shipped number", refused, "5/7"],
+        ["the world's saved numbers are the ones the rules read", applied, true],
+        ["and they are sealed after init", sealed, true]
+      ];
+    });
+  });
+
   await probe("seven items out of the lore, each answering its own moment", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

@@ -91,7 +91,8 @@ Every card also carries an **edge**: a line of prose that happens when the card 
 
 ### Hand and refresh
 
-- **Hand size: 4.**
+- **Hand size: 4.** It is a base on your sheet like the action hand's, and levelling can raise it,
+  to a cap of **6**. **[BUILT 2026-12-13]** It used to be one number every character shared.
 - At the start of each **scene**, draw up to hand size. The GM says when a new scene starts, e.g. a new location, a new conversation, or time passing.
 - Played cards go to the skill discard pile.
 - The skill discard pile is **not** reshuffled automatically. It comes back on a **short rest** (needs a rest token) or a **long rest**. See *Rests* in the core rules.

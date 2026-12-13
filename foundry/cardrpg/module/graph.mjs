@@ -640,7 +640,7 @@ export function waysOf(owned) {
  */
 export function grantsOf(owned) {
   const out = {
-    health: 0, stamina: 0, handSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
+    health: 0, stamina: 0, handSize: 0, skillHandSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
     trainings: [], knowHow: [], languages: [], cards: [], features: [], spells: [], prunes: 0,
     injuryPrunes: 0,
     /*
@@ -688,7 +688,7 @@ export function grantsOf(owned) {
     /*
      * **How far the slot budget may climb, raised by casting titles.**  **[RULED 2026-12-12]**
      * Slots add up across Ways, and a character who walked every slot node reached fifteen: three
-     * books at once. So the budget has a ceiling of its own, `CARDRPG.spellSlotLimit` plus one for
+     * books at once. So the budget has a ceiling of its own, `CARDRPG.defaults.spellSlotLimit` plus one for
      * every title in a casting Way (Mind, Faith, and the Half-mage), each carrying `slotLimit: 1`.
      */
     slotLimit: 0
@@ -696,7 +696,7 @@ export function grantsOf(owned) {
   for (const id of owned) {
     const g = GRAPH.get(id)?.grants;
     if (!g) continue;
-    for (const key of ["health", "stamina", "handSize", "carry", "spellSlots",
+    for (const key of ["health", "stamina", "handSize", "skillHandSize", "carry", "spellSlots",
       "restTokens", "slotLimit"]) {
       out[key] += g[key] ?? 0;
     }
@@ -832,6 +832,7 @@ export function describeGrants(node) {
   number("health", game.i18n.localize("CARDRPG.Health"));
   number("stamina", game.i18n.localize("CARDRPG.Stamina"));
   number("handSize", game.i18n.localize("CARDRPG.HandSize"));
+  number("skillHandSize", game.i18n.localize("CARDRPG.SkillHandSize"));
   number("carry", game.i18n.localize("CARDRPG.Carry"));
   number("spellSlots", game.i18n.localize("CARDRPG.SpellSlots"));
   number("restTokens", game.i18n.localize("CARDRPG.RestTokens"));

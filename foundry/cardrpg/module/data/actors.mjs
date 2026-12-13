@@ -446,6 +446,11 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       handSize: new fields.SchemaField({
         base: new fields.NumberField({ required: true, integer: true, min: 1, initial: d.handSize })
       }),
+      /* The other hand (skill-rules 1), stored as a base the same way so levelling and the sheet
+       * can both move it. [2026-12-13] It was one world constant every character shared. */
+      skillHandSize: new fields.SchemaField({
+        base: new fields.NumberField({ required: true, integer: true, min: 1, initial: d.skillHandSize })
+      }),
 
       /*
        * How much formula strength you may have prepared at once (core-rules 4). Stored as a base
@@ -656,7 +661,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * casting title owned. A crossing buys more lists to prepare from; the budget grows only with
      * the titles that are about casting.
      */
-    this.spellSlots.limit = CARDRPG.spellSlotLimit + (fromNodes.slotLimit ?? 0);
+    this.spellSlots.limit = d.spellSlotLimit + (fromNodes.slotLimit ?? 0);
     this.spellSlots.max = Math.min(this.spellSlots.max, this.spellSlots.limit);
     this.spellSlots.used = slates
       .filter(i => i.type === "spell")
@@ -677,6 +682,12 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.handSize.max = Math.min(d.handSizeMax, wanted);
     this.handSize.cap = d.handSizeMax;
     this.handSize.wasted = Math.max(0, wanted - this.handSize.max);
+    /* The skill hand, by the same three lines and for the same reason: a grant the cap eats is
+     * said out loud rather than quietly changing nothing. */
+    const wantedSkill = this.skillHandSize.base + grants.skillHandSize;
+    this.skillHandSize.max = Math.min(d.skillHandSizeMax, Math.max(1, wantedSkill));
+    this.skillHandSize.cap = d.skillHandSizeMax;
+    this.skillHandSize.wasted = Math.max(0, wantedSkill - this.skillHandSize.max);
     /*
      * **A floor and no ceiling.**  **[2026-12-11]** The deck had a maximum of 20 that features
      * could raise. Nothing in the graph ever raised it, the engine never enforced it, and the

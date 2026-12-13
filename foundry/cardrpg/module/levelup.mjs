@@ -611,7 +611,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
               .map(([k, cfg]) => `<option value="${k}"${grants[key] === k ? " selected" : ""}>${
                 game.i18n.localize(cfg.label ?? k)}</option>`).join("")}
           </select></label>`).join("")}
-          ${["health", "handSize", "carry", "spellSlots", "restTokens", "prune", "pruneInjury"]
+          ${["health", "handSize", "skillHandSize", "carry", "spellSlots", "restTokens", "prune",
+            "pruneInjury"]
             .map(k => numberRow(k, k)).join("")}
         </fieldset>
       </div>`,
@@ -629,8 +630,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
           /* A dropdown rather than a text box, so an authored menu node cannot name a school
            * nobody wrote -- which `graphFaults` would refuse anyway, but after the typing. */
           if (text("choose")) grant.choose = { from: text("choose") };
-          for (const key of ["health", "handSize", "carry", "spellSlots", "restTokens",
-            "prune", "pruneInjury"]) {
+          for (const key of ["health", "handSize", "skillHandSize", "carry", "spellSlots",
+            "restTokens", "prune", "pruneInjury"]) {
             if (num(key) !== undefined) grant[key] = num(key);
           }
           return {

@@ -958,12 +958,6 @@ CARDRPG.recharges = {
  * "a line of **your element**" (way-cards 3.4) and nothing anywhere said how an elementalist came
  * to have one.
  */
-/**
- * **The slot budget's starting limit.**  **[RULED 2026-12-12]** Every title in a casting Way raises
- * it by one (`slotLimit` on the node), and the budget stops there whatever the slot nodes add up to
- * (way-cards 1.4, *where a crossing's slots stop*).
- */
-CARDRPG.spellSlotLimit = 3;
 
 /*
  * **The world's five.**  **[RULED 2026-12-13]** Firma names Air, Water, Earth, Fire and Ether, and
@@ -1813,8 +1807,23 @@ CARDRPG.defaults = {
   stamina: 14,
   /* What Overloaded takes off it (core-rules 4, 8): the number the old reading charged in cards. */
   overloadedStamina: 2,
-  /* The skill hand is four and it refills per SCENE, not per round (skill-rules 1). */
+  /* The skill hand is four and it refills per SCENE, not per round (skill-rules 1). It is a base
+   * on the sheet now, like the action hand, and levelling raises it (approach-deck 7). */
   skillHandSize: 4,
+  /*
+   * **[2026-12-13] The skill hand's ceiling**, for the reason the action hand has one: a stat that
+   * levelling can raise wants a stop before the first content that raises it is written. Six
+   * rather than the action hand's seven, because approach-deck phase 3 has passives read the hand,
+   * so a skill card of hand size will buy a better passive as well as a better choice.
+   */
+  skillHandSizeMax: 6,
+  /*
+   * **The slot budget's starting limit.**  **[RULED 2026-12-12]** Every title in a casting Way
+   * raises it by one (`slotLimit` on the node), and the budget stops there whatever the slot nodes
+   * add up to (way-cards 1.4, *where a crossing's slots stop*). It was `CARDRPG.spellSlotLimit`
+   * until 2026-12-13 and moved in here so a world can tune it with the rest (rules-numbers.mjs).
+   */
+  spellSlotLimit: 3,
   carryLimit: 40,
   actionDeckMin: 12,
   goldPerKilo: 100,
@@ -1856,4 +1865,16 @@ const freezeDeep = o => {
   for (const v of Object.values(o)) if (v && typeof v === "object") freezeDeep(v);
   return Object.freeze(o);
 };
-freezeDeep(CARDRPG);
+/*
+ * **Except the numbers a world may tune, and those are sealed one step later.**  **[2026-12-13]**
+ *
+ * `defaults` and `difficulties` are left open here so that `applyRulesNumbers` can write a world's
+ * overrides into them once, at init, and it freezes both as soon as it has. So the promise above
+ * still holds for them from the end of init onward -- a write anywhere afterwards throws at the
+ * line that did it -- and the only writer in between is the one that exists to write.
+ */
+const TUNABLE = new Set(["defaults", "difficulties"]);
+for (const [key, value] of Object.entries(CARDRPG)) {
+  if (!TUNABLE.has(key) && value && typeof value === "object") freezeDeep(value);
+}
+Object.freeze(CARDRPG);

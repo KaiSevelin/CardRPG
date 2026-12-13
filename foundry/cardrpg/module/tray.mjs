@@ -1966,7 +1966,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const deck = deckOf(this.actor, "skill");
     const discard = deckOf(this.actor, "skillDiscard");
     const hand = deckOf(this.actor, "skillHand");
-    const full = (hand?.cards.size ?? 0) >= CARDRPG.defaults.skillHandSize;
+    const full = (hand?.cards.size ?? 0)
+      >= (this.actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize);
     return {
       label: "Skill deck",
       count: deck?.cards.size ?? 0,
@@ -2239,7 +2240,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       discard: discard?.cards?.size ?? 0,
       /* The secrets still to play, which the sketch has always put on this line (hud-spec 5). */
       secrets: actor.items.filter(i => i.type === "secret" && !i.system.spent).length,
-      full: cards.length >= CARDRPG.defaults.skillHandSize,
+      full: cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
       /* Deck and hand both empty is the improvising case, and it is worth saying out loud. */
       improvising: !!deck && !!hand && !cards.length && !available(deck).length,
       canCheck

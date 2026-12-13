@@ -392,7 +392,9 @@ export async function dealSkillHand(actor, { newScene = true } = {}) {
   const stale = newScene ? [...hand.cards].filter(c => c.type === "doubt") : [];
   if (stale.length) await discardSkillCards(actor, stale.map(c => c.id));
 
-  const size = CARDRPG.defaults.skillHandSize;
+  /* The character's own skill hand (a base and its grants, to the cap); a figure without one
+   * draws to the world's number. */
+  const size = actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize;
   const want = Math.max(0, size - hand.cards.size);
   if (!want) return { drawn: 0, cleared: stale.length };
   const moved = await moveRandom(deck, hand, want);

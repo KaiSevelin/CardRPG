@@ -428,7 +428,7 @@ deck you have left.
 | **Stamina** | 14 cards | Levelling, and what you carry | *Running out* |
 | **Hand size** | 5 cards | Levelling and some features, to a cap of 7 | *A round* |
 | **Action deck** | At least 12 cards | Cards from levelling, and Way of Oblivion's prunes | *What you have* |
-| **Skill hand** | 4 cards | Refills once a scene, not once a round | *Checks, outside a fight* |
+| **Skill hand** | 4 cards | Levelling, to a cap of 6. Refills once a scene, not once a round | *Checks, outside a fight* |
 | **Fate deck** | 20 cards | Abilities can add Wilds or change how a face reads | *The fate deck* |
 | **Block** | None | A Defend, and only for as long as the card says | *Armour, Block and getting past them* |
 | **Armour** | What you wear | Armour, and Corrode takes it off | *Armour, Block and getting past them* |

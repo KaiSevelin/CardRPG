@@ -740,6 +740,7 @@ export class ItemSlateData extends SlateData {
       grants: new fields.SchemaField({
         health: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         handSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+        skillHandSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         carry: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 })
       }),
@@ -1379,6 +1380,7 @@ export class FeatureSlateData extends SlateData {
          * trade the Executioner run's node makes (leveling.md 4, ruled 2026-12-12). */
         stamina: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         handSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+        skillHandSize: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         carry: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         /*

@@ -181,6 +181,13 @@
           <span class="cr-warn" data-tooltip="You hold grants for {{system.handSize.wasted}} more card(s) than the cap of {{system.handSize.cap}} allows, so that many are doing nothing. Hand size is the dearest stat in the game and 7 is where the priced curve flattens.">at the cap, {{system.handSize.wasted}} wasted</span>
           {{/if}}
         </label>
+        <label class="cr-stat">Skill hand
+          <input type="number" name="system.skillHandSize.base" value="{{system.skillHandSize.base}}" min="1">
+          <span class="cr-stat__derived" data-tooltip="Base plus features and nodes, to the cap of {{system.skillHandSize.cap}}. Drawn up to at the start of a scene.">&rarr; {{system.skillHandSize.max}}</span>
+          {{#if system.skillHandSize.wasted}}
+          <span class="cr-warn" data-tooltip="You hold grants for {{system.skillHandSize.wasted}} more card(s) than the cap of {{system.skillHandSize.cap}} allows, so that many are doing nothing.">at the cap, {{system.skillHandSize.wasted}} wasted</span>
+          {{/if}}
+        </label>
         <label class="cr-stat">Carry
           <input type="number" name="system.carry.base" value="{{system.carry.base}}" min="0">
           <span class="cr-stat__derived" data-tooltip="Base plus features and nodes">&rarr; {{system.carry.max}}</span>

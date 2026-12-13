@@ -40,6 +40,7 @@ import { registerMountHooks } from "./module/mounts.mjs";
 import { registerTableBoard } from "./module/table.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
+import { applyRulesNumbers, rulesNumbersMenu, editRulesNumbers } from "./module/rules-numbers.mjs";
 import * as decks from "./module/decks.mjs";
 import {
   answerArrival, answerWatch, watches,
@@ -242,8 +243,6 @@ function registerHelpers() {
  * should be able to change its mind without a system release.
  */
 function registerSettings() {
-  const d = CARDRPG.defaults;
-
   /*
    * **The one setting that is a button**, and the only way a world gets a content change without
    * somebody typing an API name into the console.  [BUILT 2026-11-13]
@@ -350,23 +349,29 @@ function registerSettings() {
     default: false
   });
 
-  game.settings.register("cardrpg", "handSize", {
-    name: "CARDRPG.Settings.HandSize.Name",
-    hint: "CARDRPG.Settings.HandSize.Hint",
+  /*
+   * **Every tuning number, in one menu that applies them.**  **[BUILT 2026-12-13]**
+   *
+   * There were two settings here, *Hand size* and *Carry limit*, and nothing read either: a GM
+   * who changed them changed nothing. They are gone, and the menu below edits every number in
+   * `CARDRPG.defaults`, the difficulties and the slot limit (rules-numbers.mjs). The overrides are
+   * applied straight away, still inside init, so a new character's schema is built from them.
+   */
+  game.settings.register("cardrpg", "rulesNumbers", {
     scope: "world",
-    config: true,
-    type: Number,
-    default: d.handSize
+    config: false,
+    type: Object,
+    default: {}
   });
-
-  game.settings.register("cardrpg", "carryLimit", {
-    name: "CARDRPG.Settings.CarryLimit.Name",
-    hint: "CARDRPG.Settings.CarryLimit.Hint",
-    scope: "world",
-    config: true,
-    type: Number,
-    default: d.carryLimit
+  game.settings.registerMenu("cardrpg", "rulesNumbersMenu", {
+    name: "CARDRPG.Settings.RulesNumbers.Name",
+    label: "CARDRPG.Settings.RulesNumbers.Label",
+    hint: "CARDRPG.Settings.RulesNumbers.Hint",
+    icon: "fa-solid fa-sliders",
+    type: rulesNumbersMenu(),
+    restricted: true
   });
+  applyRulesNumbers(game.settings.get("cardrpg", "rulesNumbers") ?? {});
 
   /*
    * **[2026-11-12] `overloadedSpent` is gone.** It set how many cards Overloaded put in the Spent
@@ -396,6 +401,8 @@ Hooks.once("ready", async () => {
      * function rather than two spellings of it. Takes no argument and does every character; the
      * per-actor `repairCharacter` is the graph's export for one. */
     repairCharacters,
+    /* The rules-numbers menu, for a macro as much as for the settings panel. */
+    editRulesNumbers,
     clearAdvancementLock,
     config: CARDRPG,
     decks,

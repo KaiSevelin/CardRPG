@@ -797,7 +797,7 @@ The two best of these cost nothing to write:
   rather than reducing them — at Strike 2 against armor 1, half of every hit is gone before fate is
   drawn ([design-direction.md](design-direction.md)). A role built on *the many cannot hurt me* is
   mechanically real and already measured, and the price is written on the node: you carry the armoury,
-  and **Overloaded** Spends 2 random cards for it.
+  and **Overloaded** costs 2 stamina for it.
 
 ### The twelve
 

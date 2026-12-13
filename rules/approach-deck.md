@@ -332,7 +332,7 @@ Three grants, following patterns that already exist (`stamina` is granted by 2 n
 | grant | state |
 |---|---|
 | `effort` | **new** — a number, positive or negative, like `stamina` |
-| approach hand size | **new** — the `handSize` shape, for the other hand |
+| approach hand size | **[BUILT 2026-12-13]** as `skillHandSize`: a base on the sheet, a grant key, and a cap of 6. No node grants it yet |
 | approach **prune** | **new**; `prune` filters `card.type === "action"` today, so an approach deck can only ever grow |
 
 The prune is worth doing on its own merits, whatever happens to the rest. The graph's own note on

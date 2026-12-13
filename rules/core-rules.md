@@ -2398,7 +2398,10 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 - **[RULED 2026-12-11] Any source, not only a hit.** A condition tick, ground damage, a trap, a fall
   or Taint that takes 5 or more at once is a Wound exactly as a blow is. They used to Wound only
   when they dropped you.
-- The Wound goes into your action **discard pile**. It comes back when you Catch Breath or after the combat.
+- The Wound goes into your action **discard pile**, and comes round with the rest of it when your
+  draw pile runs out and the discard is shuffled back in, and after the combat. **[2026-12-13]** This
+  said *it comes back when you Catch Breath*, which stopped being true when a breath stopped moving
+  cards and started restoring stamina.
 - **When drawn:** it takes up a slot in your hand. It can't be played and never reacts. At the end of your turn, discard it.
 - **Wounds stay** between fights. Removing one:
   - **long rest:** remove 1 Wound;
