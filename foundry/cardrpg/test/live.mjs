@@ -10050,6 +10050,70 @@ async function probes(page) {
    * the thing that caught a whole class of it not working was a reading rather than a run. Now
    * that an arrow's landing half is a trigger row like a sword's, it gets a run.
    */
+  /*
+   * **The Unquiet Quiver holds what the belt cannot.**  **[RULED 2026-12-13]** Worn, it puts every
+   * arrow and bolt you carry within reach, and a shaft fired from it comes back at the fight's end.
+   */
+  await probe("the quiver puts every shaft in reach and brings them back", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { isShaft, returnToQuiver } = await import("/systems/cardrpg/module/equipment.mjs");
+      const { hero } = LIVE;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) await wait(100);
+        return made;
+      };
+      const who = await clean("Probe Quiver Archer");
+      const foe = await clean("Probe Quiver Quarry");
+      const make = async name => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+      const bow = await make("Crossbow");
+      await bow.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      for (let i = 0; i < 3; i++) await make("Bodkin Points");
+      const ball = await make("Thunder-shot");
+      await wait(300);
+      const before = r.reachableAmmo(who, bow).length;
+      const quiver = await make("The Unquiet Quiver");
+      await quiver.update({ "system.equipped": true, "system.equippedTo": "back" });
+      await wait(400);
+      const reach = r.reachableAmmo(who, bow);
+      const shot = reach[0];
+      await r.resolveAttack(who, { verb: "strike", item: bow, ammo: shot, targets: [foe] });
+      await wait(400);
+      const spent = !who.items.get(shot.id);
+      const noted = (quiver.getFlag("cardrpg", "fired") ?? []).length;
+      const back = await returnToQuiver(who);
+      await wait(300);
+      const bodkins = who.items.filter(i => i.name === "Bodkin Points").length;
+      const cleared = (quiver.getFlag("cardrpg", "fired") ?? []).length;
+      const ballShaft = isShaft(ball);
+      await who.delete();
+      await foe.delete();
+      return [
+        ["three bodkins in the pack are out of reach without it", before, 0],
+        ["the quiver puts all three in reach", reach.length, 3],
+        ["a firearm ball is not a shaft", ballShaft, false],
+        ["the shot still spends the piece", spent, true],
+        ["and the quiver notes it", noted, 1],
+        ["the fight's end puts it back", back.join(", "), "Bodkin Points"],
+        ["so the archer has three again", bodkins, 3],
+        ["and the note is cleared", cleared, 0]
+      ];
+    });
+  });
+
   await probe("an arrow lands what it carries, and is spent either way", async () => {
     return page.evaluate(async () => {
       const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");

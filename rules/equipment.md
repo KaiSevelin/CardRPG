@@ -31,8 +31,8 @@ rather than coin:
 |---|---|---|---|
 | **Leather** | 1 | 5 | nothing; wear it and forget it |
 | **Mail Shirt** | 2 | 9 | a shield and a pack and you are thinking about it |
-| **Brigandine** | 3 | 12 | **Heavy Armor** for core-rules §10 — blocks ⚡ Sidestep |
-| **Plate** | 4 | 20 | half your allowance. Blocks ⚡ Sidestep, and **Burdened** is one bad decision away |
+| **Brigandine** | 3 | 12 | almost a third of it. **Heavy Armor** (core-rules §10), so no ⚡ Sidestep, which is a rule rather than the price |
+| **Plate** | 4 | 20 | half your allowance, and **Burdened** is one bad decision away. No ⚡ Sidestep either |
 
 > **Armour's real cost is Burdened, not coin.** Over the limit you are Slowed, and mobility is the
 > most valuable thing in the game — worth 29.5 points of win rate against a mixed group
@@ -1050,7 +1050,7 @@ a rope to hang yourself with.
 
 | Relic | Slot | Value | Line | **Obligation** |
 |---|---|---|---|---|
-| **The Unquiet Quiver** | Back | 4500 g | Every piece of **magical ammunition** you fire returns to it when the fight ends. | It will not hold ordinary arrows, and you may carry **no other quiver** |
+| **The Unquiet Quiver** | Back | 4500 g | Every arrow and bolt of **magical ammunition** you carry is **within reach**, and every one you fire returns to it when the fight ends. | It will not hold ordinary arrows, and you may carry **no other quiver** |
 
 **It is the most expensive relic and it does nothing at all on its own**, which is what makes it
 interesting: it is worth exactly as much as the ammunition you own (§8.3). A bare quiver is 4500 gold
@@ -1593,8 +1593,10 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   > argument for weeks, and a wrong reason stops the next pass looking where a plain gap would have
   > sent it.
   >
-  > **[OPEN]** *Overcast* is the other producer and [ideas.md](ideas.md) still says *"e.g. +2
-  > value"*, which is not a decided rule. That half is still open.
+  > **[RULED 2026-12-13] There is no *Overcast*.** It was the other producer, at *"e.g. +2
+  > value"* in [ideas.md](ideas.md). It is declined: a Wild is a mild price, so +2 for one is close
+  > to free power, and a Wild any caster can buy is no longer the one price Shadow Magic is written
+  > in. Shadow Magic is the only producer.
 
 - **Settled: reach is a field, and it is not range.** ⚡ Counter needed to know which weapons are
   long, and `range` could not say: it meant *"thrown this far"* on a Dagger and *"reaches this far"*
@@ -1676,10 +1678,13 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   arrives to resist). The December rules review made the card side agree: a condition riding a
   Strike or a Cast needs the hit, any draw but a Miss, and then the failed save if the step prints
   one. Creatures play through the same step, so it holds for them too (core-rules §7).
-- **[OPEN]** **A belt holds two, and the Unquiet Quiver implies a dozen.** Reach is the belt rule,
-  which caps you at two pieces nocked-and-ready; §9.11's quiver is sold on being *"an archer who
-  never runs out of the right answer"*. Either the quiver grants reach to what it holds, or the
-  sentence is describing a fight that cannot happen.
+- **[RULED 2026-12-13]** **A belt holds two, and the Unquiet Quiver holds the rest.** Reach is the
+  belt rule, which caps you at two pieces nocked-and-ready; §9.11's quiver is sold on being *"an
+  archer who never runs out of the right answer"*. So while it is worn, **every arrow and bolt of
+  magical ammunition you carry is within reach**, however many. A ball or a vial is not a shaft and
+  stays a belt item. A shaft fired from it is still spent on the shot, and the quiver keeps a note
+  of it and puts it back when the fight ends. Built: `quiver` on the item, `reachableAmmo` reads it,
+  and `returnToQuiver` runs at the fight's end.
 - **[RULED 2026-12-12]** **Reload is enforced.** *"Ready to reload"* was prose on all five reload
   weapons, the last gap on a firearm's card. Now `reload` is a field on the Crossbow, Heavy
   Crossbow, Matchlock Pistol, Arquebus and Matchlock Musket, and in a fight: the weapon **starts
@@ -1763,8 +1768,10 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
     bites has to be denominated in something the fight does not pay for, and the game already has
     one — **kilograms**, forty of them, of which Plate is twenty.
   - So: the ban stays as a rule, because an armoured figure that cannot dodge is right, and it stops
-    being described as the rung's price. **[OPEN]** remains only for the sentence on the card and in
-    §3, which still reads as though it were one.
+    being described as the rung's price. **[CLOSED 2026-12-13]** The sentences that still read as
+    though it were one are reworded: §3's ladder puts the weight first and calls the ban a rule, and
+    core-rules' *Blocked icons* row and armour advice name the weight as the price. The card's own
+    line, *"Blocks Sidestep reactions"*, never claimed to be a cost and stays.
 - **[RULED 2026-12-12]** **`Heavy` stays one tag.** The Sidestep ban is a field (`blocksReactions` on
   Brigandine and Plate) and no longer reads the tag, which leaves Heavy two jobs that agree: it gates
   ✊ Strong's +1 and it rules out an off-hand Strike beside it. A longbow collecting Strong's +1 is the

@@ -696,6 +696,13 @@ export class ItemSlateData extends SlateData {
        */
       reload: new fields.BooleanField({ initial: false }),
       loaded: new fields.BooleanField({ initial: true }),
+      /*
+       * **A quiver: every arrow and bolt you carry is within reach.**  **[RULED 2026-12-13]**
+       * The belt holds two, and the Unquiet Quiver is sold on a dozen (equipment.md 9.11), so
+       * while it is worn the shafts are in it, and one fired from it comes back when the fight
+       * ends. `equipment.mjs` has the rule.
+       */
+      quiver: new fields.BooleanField({ initial: false }),
 
       verbs: new fields.SchemaField({
         strike: verbLine(),

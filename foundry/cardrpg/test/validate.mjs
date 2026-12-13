@@ -4140,8 +4140,8 @@ check("and that its old reason had itself gone stale",
   /The reason this entry used to give had itself gone stale/.test(equipDoc) ? "yes" : "no", "yes");
 check("and that the overcharge is recorded as closed",
   /\[BUILT 2026-12-13\] It used to charge more than §2 asks/.test(equipDoc) ? "yes" : "no", "yes");
-check("and Overcast is still open",
-  /\[OPEN\]\*\* \*Overcast\* is the other producer/.test(equipDoc) ? "yes" : "no", "yes");
+check("and Overcast is declined",
+  /\[RULED 2026-12-13\] There is no \*Overcast\*\.\*\*/.test(equipDoc) ? "yes" : "no", "yes");
 /*
  * **A Shadow formula's Wild goes when you sleep.**  **[RULED 2026-12-13]** Seven formulas used to
  * name that as a gap; it is built, so none does, and the one whose five are for good says so.
@@ -16342,7 +16342,7 @@ const declaresText = name => declaresField(name, "text");
  */
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
-  "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded verbs "
+  "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded quiver verbs "
   + "armor corroded blunted grants consumed lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group bonus noUnequip noDiscard triggers aura text npcGear kind blurb "
@@ -25161,8 +25161,19 @@ check("and a hit runs the arrow's too",
 check("and the copy is what carries the rows",
   /const spentPiece = ammo\s*\n\s*\? \{ id: ammo\.id, name: ammo\.name, system: ammo\.toObject\(\)\.system \}/
     .test(resolveSource) ? "yes" : "no", "yes");
+/* **The Unquiet Quiver.**  [RULED 2026-12-13] Worn, every shaft is in reach; a fired one is kept and
+ * comes back at the fight's end (equipment.md 9.11). */
+check("a worn quiver widens reach to every shaft",
+  /if \(wornQuiver\(actor\)\) \{\s*\n\s*for \(const i of actor\.items\) if \(i\.type === "item" && isShaft\(i\)\) reach\.add\(i\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("and the fight's end returns what it fired",
+  /await returnToQuiver\(actor\);/.test(fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8"))
+    ? "yes" : "no", "yes");
+check("only the quiver is a quiver",
+  content.ITEMS.filter(d => d.quiver).map(d => d.name).join(", "), "The Unquiet Quiver");
 check("and it is made before the piece is spent",
-  inOrder(resolveSource, ["const spentPiece = ammo", "if (ammo) await ammo.delete();"]),
+  inOrder(resolveSource, ["const spentPiece = ammo", "await keepForQuiver(actor, ammo);",
+    "await ammo.delete();"]),
   "in order");
 /* At `attack` as well, or a GM writing that moment on a piece of ammunition would get a row that
  * validates, saves, shows on the sheet and never fires. */

@@ -11762,7 +11762,7 @@ Draw worn through at the one spot a thumb has found.
 File: `items/the-unquiet-quiver.webp`
 
 ```text
-SUBJECT. "The Unquiet Quiver" — Relic · Every piece of magical ammunition you fire returns to it when the fight ends. Obligation: it will not hold ordinary arrows, and you may carry no other quiver. · It rattles when there is nothing in it.
+SUBJECT. "The Unquiet Quiver" — Relic · Every arrow and bolt of magical ammunition you carry is within reach, and every one you fire returns to it when the fight ends. Obligation: it will not hold ordinary arrows, and you may carry no other quiver. · It rattles when there is nothing in it.
 
 Draw worn through at the one spot a thumb has found.
 ```

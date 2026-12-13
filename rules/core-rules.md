@@ -1575,8 +1575,7 @@ Three things make it different from the other two specials, and all three matter
 | what it does to the value | nothing / doubles | **nothing at all** |
 
 **It is a cost you accept, not one inflicted on you.** Wilds arrive because somebody reached for
-more power than they had: *Overcast* trades a Wild for a stronger spell, and **every Shadow Magic
-spell puts one in your deck** — the one school whose whole cost is written in this card. Not one per
+more power than they had: **every Shadow Magic spell puts one in your deck** — the one school whose whole cost is written in this card. Not one per
 formula learnt but one **per cast**, so a shadow mage's luck gets stranger the more they reach, and
 a Wild stays until you have **slept** (a long rest), which is what keeps it from accumulating
 forever.
@@ -3735,7 +3734,7 @@ Tune it with this rule:
 
 Armor is subtracted flat from every hit, so against many small attacks it doesn't reduce damage, it *cancels* it. At Strike 2 against armor 1, half of every hit is gone before fate is drawn, and a swarm of enemies is no threat at all. At Strike 3 the same swarm is dangerous. Simulation of the starter Warrior (armor 1) against goblins showed this clearly: at Strike 2 the warrior won every fight losing 2 of 12 Health, and raising goblins to Strike 3 was what made groups of four a real fight.
 
-The rule cuts the other way too: a hero who stacks armor turns whole enemy types off. Give heavy armor a cost (see *Blocked icons*, section 10) and don't let armor climb much past 2 or 3.
+The rule cuts the other way too: a hero who stacks armor turns whole enemy types off. Heavy armor's cost is its weight (equipment.md §3), not the Sidestep it blocks (*Blocked icons*, section 10), and don't let armor climb much past 2 or 3.
 
 ### Tactics
 
@@ -3886,7 +3885,7 @@ Examples:
 | **Grappled** (condition) | 👣 Move |
 | **Silenced** (condition) | ✦ Cast |
 | **Disarmed** (condition) | ⇄ Ready, and ⚔ with the disarmed item |
-| **Heavy Armor** (item drawback) | ⚡ Sidestep reactions |
+| **Heavy Armor** (item rule; its price is the weight) | ⚡ Sidestep reactions |
 | **Berserker** (feature) | 🛡 Defend, but +1 on all ⚔ |
 
 ---

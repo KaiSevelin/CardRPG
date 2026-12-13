@@ -13,10 +13,10 @@ Ideas we like but haven't decided on. Each could become a rule later.
 
 ### Wild magic and miscasts (fate deck)
 **The Wild card itself is now a rule:** core-rules.md, section 6. It is in the fate deck's schema, it
-resolves at plain value, it does not reshuffle, and it is permanent. What is still an idea is
-everything that *produces* one and the deck it points at.
+resolves at plain value, it does not reshuffle, and a Shadow formula's Wild stays until a long rest
+(*Become the Shadow*'s for good). Shadow Magic is what produces one.
 
-- **Overcast:** a caster can boost a spell (e.g. +2 value) by shuffling a **Wild** card into their own fate deck.
+- ~~**Overcast:** a caster can boost a spell (e.g. +2 value) by shuffling a **Wild** card into their own fate deck.~~ **[DECLINED 2026-12-13]** A Wild is a mild price, so +2 for one is close to free power, and a Wild any caster can buy is no longer Shadow Magic's price. Shadow Magic stays the only producer.
 - Drawing a Wild card: the spell still happens, and you also draw from a **Wild Magic deck**. Cards range from good to dangerous: *Echo* (the spell happens twice), *Blink* (teleport 3), *Backlash* (Dazed), *Misfire* (hits the nearest creature), *Glow* (can't be Invisible this fight).
 - Wild cards stay until a long rest, so the more a caster pushes, the less predictable they get.
 - **Miscast:** a Miss on a Cast also draws from the Wild Magic deck.

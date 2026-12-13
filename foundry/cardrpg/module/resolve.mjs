@@ -15,7 +15,9 @@
  */
 
 import { CARDRPG } from "./config.mjs";
-import { loadWeapons, spendShot, unloaded, usableEquipment } from "./equipment.mjs";
+import {
+  isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver
+} from "./equipment.mjs";
 import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
 import { applyHarm, roomForInjury } from "./harm.mjs";
@@ -2756,7 +2758,12 @@ export function isUsable(item) {
  */
 export function reachableAmmo(actor, weapon) {
   if (!weapon?.system?.ammo) return [];
-  return withinReach(actor).filter(i => i.system.isAmmunition && i.system.suits(weapon));
+  /* A worn quiver puts every shaft you carry within reach, not two (equipment.md 9.11). */
+  const reach = new Set(withinReach(actor));
+  if (wornQuiver(actor)) {
+    for (const i of actor.items) if (i.type === "item" && isShaft(i)) reach.add(i);
+  }
+  return [...reach].filter(i => i.system.isAmmunition && i.system.suits(weapon));
 }
 
 /**
@@ -5047,7 +5054,10 @@ export async function resolveAttack(actor, {
   const spentPiece = ammo
     ? { id: ammo.id, name: ammo.name, system: ammo.toObject().system }
     : null;
-  if (ammo) await ammo.delete();
+  if (ammo) {
+    await keepForQuiver(actor, ammo);
+    await ammo.delete();
+  }
 
   /*
    * **`crit` and `landed` travel with the rest of it.**  **[FIXED 2026-11-14]**

@@ -35,7 +35,7 @@ is a rule this game already has or has already parked:
 |---|---|---|
 | **Necromancy** | each formula learned means **forgetting something else** | **Taint** of the mind, bound (core-rules §8) |
 | **Poison** | preparing costs **skill cards set aside equal to the formula's strength** | **Strain**, on the skill deck (core-rules §8) |
-| **Shadow** | a **Wild card** in your deck per cast, until you sleep | **Overcast / wild magic** ([ideas.md](ideas.md)) |
+| **Shadow** | a **Wild card** in your deck per cast, until you sleep | **Wild magic** (core-rules §6) |
 | **Blood** | learning costs **damage equal to the strength**; 4–5 is permanent | Health, and **permanent injuries** ([ideas.md](ideas.md)) |
 | **Tattoo Magic** | each formula gives the GM a **secret** against you | **Secrets** (skill-rules §5) |
 | **Asceticism** | you give up **body parts** | **permanent injuries** ([ideas.md](ideas.md)) |

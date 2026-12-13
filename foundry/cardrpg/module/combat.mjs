@@ -28,7 +28,7 @@ import { applyHarm } from "./harm.mjs";
 import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
 import { rechargeTriggers } from "./charges.mjs";
-import { loadEverything } from "./equipment.mjs";
+import { loadEverything, returnToQuiver } from "./equipment.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
 
@@ -768,6 +768,8 @@ export async function onCombatEnd(combat) {
     await rechargeTriggers(actor, ["combat"]);
     /* Out of a fight there is time to load, so every reload weapon leaves it loaded. */
     await loadEverything(actor);
+    /* And what was fired from the Unquiet Quiver comes back to it (equipment.md 9.11). */
+    await returnToQuiver(actor);
 
     /* What this figure carries that answers the end of a fight, before the conditions are swept:
      * a trigger that wanted to read what the fight did to you has to run while it is still true. */

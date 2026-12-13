@@ -755,7 +755,7 @@ shared by every creature of that kind, so the goblins are all drawing from the s
 | +1 | 4 | |
 | +2 | 1 | |
 | **Critical** | 1 | On an attack or a damaging Cast, draw from the critical deck. On a check or save it is a Critical, whatever the total. On anything else, such as a heal, double the value. Shuffle afterwards. |
-| **Wild** | 0 | Not in a fresh deck. Shadow Magic and *Overcast* add them. The action resolves at its plain value, with no swing and never a Miss, and then the table draws from the Wild Magic deck. A Wild does **not** reshuffle, and it stays until a long rest. |
+| **Wild** | 0 | Not in a fresh deck. Shadow Magic adds them. The action resolves at its plain value, with no swing and never a Miss, and then the table draws from the Wild Magic deck. A Wild does **not** reshuffle, and it stays until a long rest. |
 
 Some conditions add a temporary card: **Blessed** shuffles in an extra Critical and **Cursed** an
 extra Miss (chapter 14). Each one leaves the deck when it is drawn.

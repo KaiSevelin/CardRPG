@@ -145,6 +145,67 @@ export async function loadWeapons(actor, items, { say = "" } = {}) {
 }
 
 /** Every reload weapon a figure carries, loaded: a fight starts and ends with them so. */
+/* -------------------------------------------- */
+/*  The quiver                                  */
+/* -------------------------------------------- */
+
+/** An arrow or a bolt: what a quiver holds. A ball or a vial is not a shaft. */
+export function isShaft(item) {
+  const fits = item?.system?.ammoFor;
+  return !!item?.system?.isAmmunition && !!(fits?.has?.("bow") || fits?.has?.("crossbow"));
+}
+
+/** The worn quiver, if there is one. */
+export function wornQuiver(actor) {
+  return (actor?.items ?? []).find(i => i.type === "item" && i.system.quiver && i.system.equipped)
+    ?? null;
+}
+
+/**
+ * **A shaft fired from the quiver is kept, to come back.**  **[RULED 2026-12-13]**
+ *
+ * The piece is still spent -- deleted before it does anything, as core-rules 4 says -- so a
+ * fight is fought exactly as it would be without the quiver. What the quiver adds is a note of
+ * it, on the quiver, which `returnToQuiver` reads when the fight ends.
+ */
+export async function keepForQuiver(actor, piece) {
+  const quiver = wornQuiver(actor);
+  if (!quiver || !isShaft(piece)) return false;
+  const data = piece.toObject();
+  delete data._id;
+  data.system.equipped = false;
+  data.system.equippedTo = "";
+  const fired = quiver.getFlag("cardrpg", "fired") ?? [];
+  await quiver.setFlag("cardrpg", "fired", [...fired, data]);
+  return true;
+}
+
+/**
+ * **And the fight's end puts them back.** Whether or not the quiver is still worn: the shafts went
+ * back into it, and taking it off afterwards does not throw them away.
+ *
+ * @returns {Promise<string[]>} the names that came back.
+ */
+export async function returnToQuiver(actor) {
+  const quivers = (actor?.items ?? []).filter(i => i.type === "item" && i.system.quiver
+    && (i.getFlag("cardrpg", "fired") ?? []).length);
+  const back = [];
+  for (const quiver of quivers) {
+    const fired = quiver.getFlag("cardrpg", "fired");
+    await quiver.unsetFlag("cardrpg", "fired");
+    await actor.createEmbeddedDocuments("Item", fired);
+    back.push(...fired.map(d => d.name));
+  }
+  if (back.length) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p>Back in the quiver: <em>${back.join("</em>, <em>")}</em>.`
+        + "</p></div>"
+    });
+  }
+  return back;
+}
+
 export async function loadEverything(actor) {
   return loadWeapons(actor, [...(actor?.items ?? [])]);
 }

@@ -1779,10 +1779,11 @@ export const ITEMS = [
   },
   {
     name: "The Unquiet Quiver", slot: "back", weight: 2, value: 4500,
-    kind: "Relic", group: "wonder",
+    kind: "Relic", group: "wonder", quiver: true,
     // Worth exactly as much as the ammunition you own: a bare quiver is 4500 gold of nothing.
     blurb: "It rattles when there is nothing in it.",
-    text: "Every piece of magical ammunition you fire returns to it when the fight ends. "
+    text: "Every arrow and bolt of magical ammunition you carry is within reach, and every "
+      + "one you fire returns to it when the fight ends. "
       + "Obligation: it will not hold ordinary arrows, and you may carry no other quiver."
   },
   /* ---- cursed items (rules/equipment.md 11.4) ---- */
