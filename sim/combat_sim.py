@@ -462,6 +462,15 @@ FOES = {
     # weapon comparison across them changes one number and not the encounter.
     'guard':  dict(rng=1, ranged=False, armor=3),
     'plated': dict(rng=1, ranged=False, armor=4),
+    # **Real creatures, for the two armour rungs nothing here could test** (equipment.md 3: *rungs 3
+    # and 4 have no opponent*). Copied from the bestiary (module/content/bestiary.mjs) and their
+    # weapons (gear.mjs): Strike, armour-piercing, Health, armour and reach. They play the goblin's
+    # intent deck, so their move and tactics are a goblin's -- what changes is how hard they hit
+    # and how long they last. See analysis-2026-12-13e.md.
+    'troll':     dict(rng=1, ranged=False, dmg=6, hp=20, armor=2),             # Forest Troll, Troll Fists
+    'beetle':    dict(rng=2, ranged=False, dmg=7, hp=20, armor=3, ignores=2),  # Smash Beetle, Tail Club
+    'revenant':  dict(rng=1, ranged=False, dmg=5, hp=24, armor=2),             # Revenant, Grave-Cold Hands
+    'mercenary': dict(rng=2, ranged=False, dmg=4, hp=12, armor=3),             # Mercenary, Halberd
 }
 
 def foe(name):
@@ -3172,6 +3181,10 @@ class Game:
                 # The intent's own piercing, which is a property of the round rather than of the
                 # creature: armour is reduced for every goblin acting on this card.
                 pierce = self.cfg.pierce_intent if card == 'Find the Joint' else 0
+                # And the weapon's own, which is the creature's and not the round's: a Tail Club
+                # ignores 2 of your armour on every swing (gear.mjs).
+                if kind == 'strike':
+                    pierce += foe(g['weapon']).get('ignores', 0)
                 if self.horse and self.rng.random() < self.cfg.horse_hit_share:
                     self.horse_takes(raw, g['id'])
                     continue
@@ -3390,7 +3403,18 @@ SCENARIOS = [
     Config(name='BP reach one chosen card, 2 spear + 2 bow', recall=1,
            goblins=('spear', 'spear', 'bow', 'bow')),
     Config(name='BQ reach one random card, 2 spear + 2 bow', recall=1, recall_random=True,
-           goblins=('spear', 'spear', 'bow', 'bow')),]
+           goblins=('spear', 'spear', 'bow', 'bow')),
+
+    # **Rungs 3 and 4 against something that hits hard enough to need them**: one Forest Troll and
+    # one Revenant from the bestiary, alone, so neither runs and neither has a pack to lean on.
+    # See analysis-2026-12-13e.md.
+    Config(name='BR Leather against a troll', goblins=('troll',), cowardly=False, pack_tactics=False),
+    Config(name='BS Plate against a troll', armor=4, goblins=('troll',), cowardly=False,
+           pack_tactics=False),
+    Config(name='BT Leather against a revenant', goblins=('revenant',), cowardly=False,
+           pack_tactics=False),
+    Config(name='BU Plate against a revenant', armor=4, goblins=('revenant',), cowardly=False,
+           pack_tactics=False),]
 
 
 

@@ -272,6 +272,15 @@ class SimulationRegressionTests(unittest.TestCase):
         self.assertTrue(game.recalled)
         self.assertEqual(game.s['recalls'], 1)
 
+    def test_a_creature_weapon_ignores_armour(self):
+        self.assertEqual(combat_sim.foe('beetle')['ignores'], 2)
+        game = combat_sim.Game(combat_sim.Config(name='plate', armor=4, goblins=('beetle',),
+                                                 cowardly=False, pack_tactics=False),
+                               random.Random(3))
+        hp = game.w['hp']
+        game.take_hit(7, True, 1, pierce=2)
+        self.assertLess(game.w['hp'], hp - 2)
+
     def test_legacy_miss_can_leave_the_rest_of_the_deck_in_place(self):
         deck = combat_sim.FateDeck(random.Random(3), reshuffle_on_miss=False)
         deck.cards = [0, 'MISS', 2]

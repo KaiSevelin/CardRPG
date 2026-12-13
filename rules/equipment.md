@@ -70,7 +70,8 @@ the reason first written ([analysis §§11–13](../sim/analysis-2026-10-30.md))
     Smash Beetle's Tail Club is 7 and ignores 2, so Plate's four stops two of it. The claim was true
     of the four published *encounters*, which are all goblin groups, and the simulator runs those
     because they are what it was built for. **The ladder is waiting on the simulator's roster, not
-    the game's.**
+    the game's.** **[MEASURED 2026-12-13]** It has two of them now, and the top rungs are the
+    dearest: see *Rungs 3 and 4 have an opponent now* below.
 
 - **The Heavy Armor drawback is free, which is a fault.** Plate wins 100.0% with the ⚡ Sidestep block
   and 100.0% without it, because at armor 4 nothing can hurt you and so you never needed to dodge.
@@ -1790,6 +1791,22 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   when the price was two unplayed cards. At 2 stamina it costs **−8.5** in Mail and **−3.1** in Plate
   against four spears, and nothing only where Burdened has already lost
   ([analysis 2026-12-12](../sim/analysis-2026-12-12.md) §1). A sensible second rung.
-- **[OPEN]** **Rungs 3 and 4 have no opponent.** Every published encounter is 99.5% or better by
+- **[MEASURED 2026-12-13]** **Rungs 3 and 4 have an opponent now, and they are the dearest rungs
+  of the four.** Four creatures were copied out of the bestiary into the simulator and fought alone
+  at every rung ([analysis 2026-12-13e](../sim/analysis-2026-12-13e.md)):
+
+  | one of these, alone | Leather | Mail | Brigandine | Plate |
+  |---|---|---|---|---|
+  | **Forest Troll** (Strike 6, 20 Health) | 16.3 | 29.3 | 46.4 | **69.0** |
+  | **Revenant** (Strike 5, 24 Health) | 12.8 | 27.2 | 51.9 | **80.5** |
+
+  Each step is worth **13 to 29 points**, and the top two are worth the most: the cliff that sits
+  at *armour equals the enemy's Strike* against goblins sits at rungs 3 and 4 against a Strike of 5
+  or 6. The two that a hero loses at every rung, the **Smash Beetle** and **three Mercenaries**,
+  lose it on the other side of the table: both wear armour 3, so a Longsword lands for 1. That is
+  a question about the hero's weapon, and §3's *against one armoured knight the crossbow does* is
+  the answer it already has. The note as it stood:
+
+  **[OPEN]** **Rungs 3 and 4 have no opponent.** Every published encounter is 99.5% or better by
   Brigandine, so two of the four armour rungs are priced for monsters that do not exist. This is the
   same gap as the mount: the game has goblins, and the catalogue has outgrown them.
