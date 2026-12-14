@@ -79,7 +79,16 @@ def step_away(pos, threat, blocked):
             best, best_d = q, cheb(q, threat)
     return best
 
-fate_apply, foe, foe_damage, foe_armour = cs.fate_apply, cs.foe, cs.foe_damage, cs.foe_armour
+fate_apply, foe, foe_damage = cs.fate_apply, cs.foe, cs.foe_damage
+
+
+def foe_armour(g):
+    """The solo file's, reading only the conditions it models: an opening such as Judged is not
+    among them, and an opening never touches armour (core-rules 7)."""
+    conds = g.get('conds', ())
+    if any(c['key'] not in cs.CONDITIONS for c in conds):
+        g = dict(g, conds=[c for c in conds if c['key'] in cs.CONDITIONS])
+    return cs.foe_armour(g)
 FATE_DIST, WOUND_AT, BREATH = cs.FATE_DIST, cs.WOUND_AT, cs.BREATH_RECOVERY
 GOBLIN_CARDS, DEFAULTS = cs.GOBLIN_CARDS, cs.DEFAULTS
 
@@ -102,13 +111,15 @@ BLOOD_HURT, BLOOD_WHOLE = cs.BLOOD_HURT, cs.BLOOD_WHOLE
 FATE_EVEN = cs.FATE_EVEN
 DEAD = {'Wound', 'Rage'}
 # What laying an opening down is worth to the player who does it, when a reader is in a hand at the
-# table: about the +2 it will add, discounted for the turn it may not come round in.
+# table: about the +2 it once added, discounted for the turn it may not come round in. The +4
+# readers (the band since 2026-12-14) are worth twice it, in READER_WORTH below.
 OPEN_WORTH = 1.5
 
 # **Combos** (way-cards 1.6): a half that sets an OPENING, worth nothing by itself, and a Strike
 # that reads one. Read from the careers export, so the cards are the authored ones: Strength's pair
-# is *Shoulder Check* (Strike / Off-Balance on an adjacent foe) and *Hammerblow* (Strike, +2 against
-# Off-Balance / Move 1). A setter step is ('open', key); a reader ('strikeob', key, bonus, adv).
+# is *Shoulder Check* (Strike / Off-Balance on an adjacent foe) and *Hammerblow* (Strike, +4 against
+# Off-Balance / Move 1; +2 until the ruling of 2026-12-14, which is what analysis-2026-12-14c
+# measured). A setter step is ('open', key); a reader ('strikeob', key, bonus, adv).
 OPENINGS = ('wet', 'offBalance', 'marked', 'judged')
 
 
@@ -123,14 +134,33 @@ def combo_step(step):
 
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'careers.json'),
           encoding='utf-8') as _fh:
-    _AUTHORED = {c['name']: c for c in json.load(_fh)['cards']}
-for _name in ('Shoulder Check', 'Hammerblow'):
+    _CAREERS = json.load(_fh)
+_AUTHORED = {c['name']: c for c in _CAREERS['cards']}
+_AUTHORED.update({c['name']: c for c in cs.BASELINE['commonPool']})
+for _name in ('Shoulder Check', 'Hammerblow', 'Follow the Verdict'):
     _c = _AUTHORED[_name]
     CARDS[_name] = ([combo_step(x) for x in _c['primary']], [combo_step(x) for x in _c['secondary']],
                     _c['reaction'], 0)
 # The reader table's OTHER band: advantage against the opening instead of +2 (way-cards 1.6).
 CARDS['Hammerblow (advantage)'] = ([('strikeob', 'offBalance', 0, True)], [('move', 1)], 'parry', 0)
-READERS = {n for n, c in CARDS.items() if any(o[0] == 'strikeob' for o in c[0])}
+# **Bigger payoffs**, the design question of 2026-12-14 (*combos should give a bonus and be
+# rewarded*): the same two readers paying +4, or double damage ('x2'), against their opening.
+# Ruled the band the same day (way-cards 1.6), so the authored *Hammerblow* is now its own (+4)
+# variant and the K rows read the same as the KF rows; *Follow the Verdict* still reads advantage.
+for _name, _key, _react in (('Hammerblow', 'offBalance', 'parry'),
+                            ('Follow the Verdict', 'judged', 'bodyguard')):
+    CARDS[f'{_name} (+4)'] = ([('strikeob', _key, 4, False)], [('move', 1)], _react, 0)
+    CARDS[f'{_name} (double)'] = ([('strikeob', _key, 'x2', False)], [('move', 1)], _react, 0)
+# Every reader, and the opening it reads.
+READERS = {n: o[1] for n, c in CARDS.items() for o in c[0] if o[0] == 'strikeob'}
+# What an opening laid down is worth to a setter, by the reader a friend holds for it: the +2 and
+# advantage readers at OPEN_WORTH, the bigger payoffs at twice that.
+READER_WORTH = {n: (2 * OPEN_WORTH if o[2] in (4, 'x2') else OPEN_WORTH)
+                for n, c in CARDS.items() for o in c[0] if o[0] == 'strikeob'}
+# **A spell setter**: Faith's *Name the Guilty*, Judged at range 6 with no save. Cast off a Cast
+# half like any prepared spell (core-rules 4, ruled 2026-11-26), so it takes the turn's cast in place
+# of the Wand's, and spent once a copy is cast (ruled 2026-11-24).
+NAME_THE_GUILTY = next(sp for sp in _CAREERS['spells'] if sp['name'] == 'Name the Guilty')['effect']
 
 # **The Wild Magic deck** (core-rules 6), as authored: content/cards.mjs, exported into the
 # baseline. Every surge is played below BY NAME, so a surge added to the content and not taught
@@ -236,6 +266,14 @@ class PartyConfig:
     adds: tuple = ()
     # How many of the SETTER's turns an opening outlasts: 1 is the cards as printed, *(1)*.
     open_duration: int = 1
+    # Copies of *Name the Guilty* the caster has prepared, each cast once. And what the caster's
+    # planner thinks a Judged is worth: the opening's worth as for any setter, or more, for a table
+    # that has agreed to play the combo whenever a reader can use it.
+    judges: int = 0
+    # Heroes (by index) with Shade's **The Opening**: *advantage against anyone carrying an
+    # opening, whoever set it* -- a reader on a feature, there on every Strike.
+    opening_feature: tuple = ()
+    judge_worth: float = 1.5
     # **Shadow Magic's price** (core-rules 6): Wild cards in ONE hero's fate deck, as if they had
     # cast that many Shadow formulas earlier today. Each Wild drawn plays at plain value and deals
     # a surge from the world's Wild Magic deck.
@@ -294,6 +332,8 @@ class Hero:
         self.fate = PartyFate(rng, wilds=wilds)
         self.board = {}
         self.in_turn = False
+        self.judges = cfg.judges if caster else 0
+        self.feature_opening = (idx - 1) in cfg.opening_feature
         self.pending = []         # surges drawn on this turn's actions, landed when it is played
 
     # ---------------------------------------------------------------- state
@@ -499,6 +539,12 @@ class Hero:
                         pa, sb = self.cards[self.hand[i]][0], self.cards[self.hand[j]][1]
                         opts.append(([(i, 'P'), (j, 'S')], pa + sb))
                         opts.append(([(i, 'P'), (j, 'S')], sb + pa))
+        if self.judges:
+            # The same turn with *Name the Guilty* cast off its Cast half instead of the Wand.
+            for played, ops in list(opts):
+                k = next((n for n, o in enumerate(ops) if o[0] == 'cast'), None)
+                if k is not None:
+                    opts.append((played, ops[:k] + [('judge',)] + ops[k + 1:]))
         return opts
 
     def play(self, ops, real):
@@ -513,6 +559,9 @@ class Hero:
 
         def is_open(f, key):
             return (f[2]['id'], key) in opened or any(c['key'] == key for c in f[2]['conds'])
+
+        def any_open(f):
+            return any(is_open(f, k) for k in OPENINGS)
 
         # A surge that changes the action reaches past this play's copies, to the board itself:
         # friends, foes and the caster's own Health. So the copies go out before and come back.
@@ -556,6 +605,27 @@ class Hero:
                 if real:
                     target[2]['conds'].append(dict(key=key, by=self.id, rnd=party.round))
                     party.s['openings_set'] += 1
+            elif kind == 'judge':
+                near = [f for f in live() if cheb(pos, f[0]) <= NAME_THE_GUILTY['range']]
+                if not near:
+                    continue
+                key = NAME_THE_GUILTY['condition']
+
+                def readers_at(f):
+                    return sum(1 for h in party.heroes if h.up and h is not self
+                               and cheb(h.pos, f[0]) <= 1
+                               and (h.feature_opening or any(READERS.get(c) == key for c in h.hand)))
+                fresh = [f for f in near if not is_open(f, key)] or near
+                target = max(fresh, key=lambda f: (readers_at(f), sum(
+                    1 for h in party.heroes if h.up and h is not self and cheb(h.pos, f[0]) <= 1),
+                    f[1]))
+                opened.add((target[2]['id'], key))
+                opened_n += 1
+                if real:
+                    self.judges -= 1
+                    target[2]['conds'].append(dict(key=key, by=self.id, rnd=party.round))
+                    party.s['openings_set'] += 1
+                    party.s['judges_cast'] += 1
             elif kind in ('strike', 'strikeob'):
                 reach = [f for f in live() if cheb(pos, f[0]) <= 1]
                 if not reach:
@@ -569,8 +639,9 @@ class Hero:
                     ignores = op[2] if len(op) > 2 else 0
                 soak = lambda f: max(0, foe_armour(f[2]) - ignores)
                 reads = lambda f: bool(needs) and is_open(f, needs)
-                worth = lambda f: base + (bonus if reads(f) else 0)
-                mode = lambda f: 1 if (adv and reads(f)) else 0
+                worth = lambda f: (base * 2 if bonus == 'x2' else base + bonus) if reads(f) else base
+                feat = lambda f: self.feature_opening and any_open(f)
+                mode = lambda f: 1 if ((adv and reads(f)) or feat(f)) else 0
 
                 def est(f):
                     e = pk = 0.0
@@ -584,7 +655,7 @@ class Hero:
                 if real:
                     if needs:
                         party.s['reader_plays'] += 1
-                        party.s['openings_read'] += reads(target)
+                    party.s['openings_read'] += bool(reads(target) or feat(target))
                     card = self.fate.draw(mode(target))
                     names = self.surges()
                     later += names
@@ -701,10 +772,16 @@ class Hero:
         val -= 2.5 * (self.potions - r['potions'])
         if r['opened']:
             # Worth the reader somebody holds: a friend's in hand, or one of your own kept back.
-            held = sum(1 for h in self.party.heroes if h is not self and h.up
-                       for c in h.hand if c in READERS)
-            held += sum(1 for i, c in enumerate(self.hand) if c in READERS and i not in played_idx)
-            val += r['opened'] * (OPEN_WORTH if held else 0.2)
+            key = 'judged' if self.caster else 'offBalance'
+            cards = [c for h in self.party.heroes if h is not self and h.up
+                     for c in h.hand if READERS.get(c) == key]
+            cards += [c for i, c in enumerate(self.hand)
+                      if READERS.get(c) == key and i not in played_idx]
+            held = len(cards) + sum(1 for h in self.party.heroes
+                                    if h is not self and h.up and h.feature_opening)
+            worth = max([cfg.judge_worth if self.caster else OPEN_WORTH]
+                        + [READER_WORTH[c] for c in cards])
+            val += r['opened'] * (worth if held else 0.2)
         alive = [f for f in r['foes'] if f[1] > 0]
         if self.caster:
             val -= cfg.caster_card_price * len(played_idx)
@@ -1231,7 +1308,7 @@ STATS = ('rounds', 'heroes_down', 'any_down', 'hp_left', 'rage_drawn', 'rage_foe
          'react_brace', 'react_sidestep', 'react_use', 'wounds_taken', 'catch_breath',
          'goblins_fled', 'cards_played', 'casts', 'cast_foes', 'blast_ally', 'blast_ally_dmg',
          'blast_ally_drop', 'blast_self_dmg', 'wild_drawn', 'foe_healed', 'surge_acted',
-         'openings_set', 'openings_read', 'reader_plays')
+         'openings_set', 'openings_read', 'reader_plays', 'judges_cast')
 
 
 def run_scenario(cfg, fights, seed):
@@ -1361,6 +1438,69 @@ for _n in (2, 3, 4):
                   for c in SCENARIOS[-10:] if c.name.split()[0][:-1] in ('K1', 'K2', 'KP', 'KX')]
 
 
+# **A spell setter** (way-cards 1.6's next question): *Name the Guilty* on the caster, *Follow the
+# Verdict* (Strike, advantage against Judged) on every Warrior, against the same Warriors holding a
+# plain Strike. 'C' rows are a table committed to the combo: the planner values a Judged as highly
+# as a Wand cast, so it is cast whenever a reader is in a friend's hand.
+for _n in (2, 3, 4):
+    _wand = PartyConfig(heroes=_n, casters=1, goblins=CASTER_ENCOUNTER[_n], cowardly=False,
+                        pack_tactics=False)
+    _w = range(0, _n - 1)
+    _strikes = tuple((i, 'Strike') for i in _w)
+    _readers = tuple((i, 'Follow the Verdict') for i in _w)
+    SCENARIOS += [
+        replace(_wand, name=f'JS{_n} a Strike on every Warrior', adds=_strikes),
+        replace(_wand, name=f'JR{_n} a reader on every Warrior, no setter', adds=_readers),
+        replace(_wand, name=f'J1{_n} readers, one Name the Guilty', adds=_readers, judges=1),
+        replace(_wand, name=f'J2{_n} readers, two Name the Guilty', adds=_readers, judges=2),
+        replace(_wand, name=f'J1C{_n} readers, one Name the Guilty, committed', adds=_readers,
+                judges=1, judge_worth=6.0),
+        replace(_wand, name=f'J2C{_n} readers, two Name the Guilty, committed', adds=_readers,
+                judges=2, judge_worth=6.0),
+    ]
+
+
+# **And a reader on a feature**: Shade's *The Opening* on every hero but the setter, which reads
+# any opening on every Strike. Against spears, Shoulder Check on the first hero against a Strike;
+# against brutes, Name the Guilty from the caster against none.
+for _n in (2, 3, 4):
+    _base = PartyConfig(heroes=_n, goblins=ENCOUNTER[_n], opening_feature=tuple(range(1, _n)))
+    _wand = PartyConfig(heroes=_n, casters=1, goblins=CASTER_ENCOUNTER[_n], cowardly=False,
+                        pack_tactics=False, opening_feature=tuple(range(0, _n - 1)))
+    SCENARIOS += [
+        replace(_base, name=f'KFS{_n} The Opening on the others, a Strike on the first',
+                adds=((0, 'Strike'),)),
+        replace(_base, name=f'KF{_n} The Opening on the others, Shoulder Check on the first',
+                adds=((0, 'Shoulder Check'),)),
+        replace(_wand, name=f'JF{_n} The Opening on every Warrior, no setter'),
+        replace(_wand, name=f'JF1{_n} The Opening, one Name the Guilty', judges=1),
+        replace(_wand, name=f'JF2{_n} The Opening, two Name the Guilty', judges=2),
+        replace(_wand, name=f'JF2C{_n} The Opening, two Name the Guilty, committed', judges=2,
+                judge_worth=6.0),
+    ]
+
+
+# The bigger payoffs, priced the same ways as the +2 and advantage readers above.
+for _n in (2, 3, 4):
+    _base = PartyConfig(heroes=_n, goblins=ENCOUNTER[_n])
+    _wand = PartyConfig(heroes=_n, casters=1, goblins=CASTER_ENCOUNTER[_n], cowardly=False,
+                        pack_tactics=False)
+    for _tag, _what in (('F', '+4'), ('D', 'double')):
+        _hb, _fv = f'Hammerblow ({_what})', f'Follow the Verdict ({_what})'
+        SCENARIOS += [
+            replace(_base, name=f'K1{_tag}{_n} one hero, the pair, reader {_what}',
+                    adds=((0, 'Shoulder Check'), (0, _hb))),
+            replace(_base, name=f'K2{_tag}{_n} setter and reader on two heroes, reader {_what}',
+                    adds=((0, 'Shoulder Check'), (1, _hb))),
+            replace(_base, name=f'KX{_tag}{_n} the pair on every hero, reader {_what}',
+                    adds=tuple(x for i in range(_n) for x in ((i, 'Shoulder Check'), (i, _hb)))),
+            replace(_wand, name=f'J2{_tag}{_n} readers {_what}, two Name the Guilty',
+                    adds=tuple((i, _fv) for i in range(0, _n - 1)), judges=2),
+            replace(_wand, name=f'J2C{_tag}{_n} readers {_what}, two Name the Guilty, committed',
+                    adds=tuple((i, _fv) for i in range(0, _n - 1)), judges=2, judge_worth=6.0),
+        ]
+
+
 def report(res):
     a, f = res['agg'], res['fights']
     print(f"{res['cfg'].name:42s} win {100 * res['wins'] / f:5.1f}%  "
@@ -1376,9 +1516,10 @@ def report(res):
              if res['cfg'].casters else '')
           + (f"  wilds drawn {mean(a['wild_drawn']):4.2f} foe healed {mean(a['foe_healed']):4.2f}"
              if res['cfg'].wilds else '')
+          + (f"  judges {mean(a['judges_cast']):4.2f}" if res['cfg'].judges else '')
           + (f"  openings set {mean(a['openings_set']):4.2f} readers played "
              f"{mean(a['reader_plays']):4.2f} read {mean(a['openings_read']):4.2f}"
-             if res['cfg'].adds else ''))
+             if res['cfg'].adds or res['cfg'].judges or res['cfg'].opening_feature else ''))
 
 
 def calibrate(fights, seed):

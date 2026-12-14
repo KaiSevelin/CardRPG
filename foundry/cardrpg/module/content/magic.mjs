@@ -268,7 +268,7 @@ export const FORMULAS = [
        * READS Wet, and a bolt of lightning does not leave water behind. See Taunt for why a
        * Partial pays an opening at all. */
       lesser: "offBalance",
-      when: { needs: "wet", mod: 2, dc: 9 }
+      when: { needs: "wet", mod: 4, dc: 9 }
     }
   },
   {

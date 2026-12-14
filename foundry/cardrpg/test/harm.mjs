@@ -126,7 +126,7 @@ test("Shatter spends Frozen only when it lands, and deals ordinary damage withou
   assert.equal((await attack()).rows[0].dealt, 0);
   assert.equal(defender.system.conditions[0].key, "frozen");
   slots.fate.cards.get(miss.id).sort = Math.max(...slots.fate.cards.map(card => card.sort)) + 1;
-  assert.equal((await attack()).rows[0].dealt, 5);
+  assert.equal((await attack()).rows[0].dealt, 7);                 // Maul 3, +4 against Frozen
   assert.deepEqual(defender.system.conditions, []);
   assert.equal((await attack()).rows[0].dealt, 3);
 });

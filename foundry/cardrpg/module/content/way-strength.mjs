@@ -65,7 +65,7 @@ export const STRENGTH_POOL = [
   },
   {
     name: "Hammerblow", reaction: "parry", copies: 1, pool: "strength", needs: [],
-    primary: [{ verb: "strike", when: { needs: "offBalance", mod: 2 } }],
+    primary: [{ verb: "strike", when: { needs: "offBalance", mod: 4 } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
@@ -73,16 +73,16 @@ export const STRENGTH_POOL = [
      * **Prone had setters and no payoff but the rule's own advantage.**  **[BUILT 2026-12-11]**
      * *Sweep the Leg* and the feral *Knock It Down* put people on the ground and nothing in
      * anybody's deck was better for it. Prone is a real condition rather than an opening, so this
-     * is ordinary card text on a Strike (way-cards 1.6): +2, the standard band, on top of the
-     * melee advantage the rule already gives.
+     * is ordinary card text on a Strike (way-cards 1.6): +4, the standard band since 2026-12-14, on
+     * top of the melee advantage the rule already gives.
      */
     name: "Put Them Down", reaction: "parry", copies: 1, pool: "strength", needs: [],
-    primary: [{ verb: "strike", when: { needs: "prone", mod: 2 } }],
+    primary: [{ verb: "strike", when: { needs: "prone", mod: 4 } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {
     name: "Shatter", reaction: "parry", copies: 1, pool: "strength", needs: [],
-    primary: [{ verb: "strike", requires: { tag: "heavy" }, when: { needs: "frozen", mod: 2, remove: true } }],
+    primary: [{ verb: "strike", requires: { tag: "heavy" }, when: { needs: "frozen", mod: 4, remove: true } }],
     secondary: [{ verb: "ready" }]
   },
   {

@@ -274,7 +274,7 @@
             "verb": "strike",
             "when": {
               "needs": "offBalance",
-              "mod": 2
+              "mod": 4
             }
           }
         ],
@@ -315,7 +315,7 @@
             "verb": "strike",
             "when": {
               "needs": "prone",
-              "mod": 2
+              "mod": 4
             }
           }
         ],
@@ -359,7 +359,7 @@
             },
             "when": {
               "needs": "frozen",
-              "mod": 2,
+              "mod": 4,
               "remove": true
             }
           }

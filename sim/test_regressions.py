@@ -466,7 +466,7 @@ class PartyTests(unittest.TestCase):
         self.assertEqual((check[0], check[1], check[2]),
                          ([('strike', 0)], [('open', 'offBalance')], 'block'))
         self.assertEqual((hammer[0], hammer[1]),
-                         ([('strikeob', 'offBalance', 2, False)], [('move', 1)]))
+                         ([('strikeob', 'offBalance', 4, False)], [('move', 1)]))
 
     def test_a_reader_strikes_harder_only_at_an_opened_foe(self):
         for opened, hp in ((False, 1), (True, 0)):

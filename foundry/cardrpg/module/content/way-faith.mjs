@@ -363,9 +363,9 @@ export const FAITH_POOL = [
      * from *Undertow* or a Burst Skin. The sea's own god reads the water her *Undertow* leaves.
      */
     name: "The Sea Takes Back", strength: 1, pool: "faith", source: "Sessyfyn", needs: [],
-    description: "<p>Cast 1 at range 3, and 3 against a Wet target: the water already on them "
+    description: "<p>Cast 1 at range 3, and 5 against a Wet target: the water already on them "
       + "remembers where it came from.</p>",
-    effect: { verb: "cast", range: 3, mod: 1, when: { needs: "wet", mod: 2 } }
+    effect: { verb: "cast", range: 3, mod: 1, when: { needs: "wet", mod: 4 } }
   },
   {
     name: "Undertow", strength: 2, pool: "faith", source: "Sessyfyn", needs: [],

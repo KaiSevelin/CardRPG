@@ -8660,7 +8660,7 @@ File: `spells/faith/the-sea-takes-back.webp`
 ```text
 SUBJECT. "The Sea Takes Back" — strength 1 · Cast +1 range 3
 
-Cast 1 at range 3, and 3 against a Wet target: the water already on them remembers where it came from.
+Cast 1 at range 3, and 5 against a Wet target: the water already on them remembers where it came from.
 
 Draw the shape forming between the hands, the one that found its moment, landing 3 squares from the one who threw it, against a target already Wet -- soaked through.
 ```

@@ -61,6 +61,9 @@ export function simulationBaseline() {
     // The surges a Wild sends you to (core-rules 6), by name: the party sim plays each by name and
     // refuses one it does not know, so a new surge cannot slip in unpriced.
     wildMagic: content.WILD_MAGIC.map(({ name, copies, turn }) => ({ name, copies: copies ?? 1, turn })),
+    // The common pool (way-cards 3.1), which no career export carries because a minor node hands
+    // it out: the party sim's combo readers come from here as well as from the Ways.
+    commonPool: content.COMMON_POOL.map(cardShape),
     defaults: Object.fromEntries(DEFAULT_KEYS.map(key => [key, CARDRPG.defaults[key]]))
   });
 }

@@ -24,7 +24,7 @@
       "lesser": "offBalance",
       "when": {
         "needs": "wet",
-        "mod": 2,
+        "mod": 4,
         "dc": 9
       }
     },

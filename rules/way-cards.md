@@ -42,7 +42,7 @@ something measured rather than invented:
 
 | | Starter deck | A Way reward |
 |---|---|---|
-| **Strike modifier** | +0, or +1 on a dedicated card | +1 flat, or **+2 conditional** on something you had to arrange |
+| **Strike modifier** | +0, or +1 on a dedicated card | +1 flat, or **+4 conditional** on an opening or condition you had to arrange (§1.6) |
 | **Strike on a secondary** | never | **yes, from the pool at −1** (§3.1) — worth about half a round, 2 to 6 points |
 | **Two verbs on one half** | *Lunge* (Move 2, then Strike) | the commonest Way shape, and the cheapest to balance |
 | **Defend** | *Shield Up* | Defend **and** something else |
@@ -274,9 +274,17 @@ and a clause that fits one of them is in band without further argument:
 
 | A reader may give | Band | Note |
 |---|---|---|
-| **+2 damage** | the standard | the same +2 §1.2 allows for *"something you had to arrange"* |
+| **+4 damage** | the standard | the same +4 §1.2 allows for *"something you had to arrange"* |
 | **advantage** | the standard | but it does **not** stack with Prone or Invisible, so it is wasted on a build that already arranges those |
 | **a harder saving throw** | Normal → Hard, or Hard → Heroic | on a condition the half was attempting anyway |
+
+> **[RULED 2026-12-14] The damage band is +4, adopted for feel.** It was +2. Measured in a party
+> ([../sim/analysis-2026-12-14e.md](../sim/analysis-2026-12-14e.md)), +4 or double damage changes
+> no win rate by more than a point against +2. Against spears +2 already kills, and against brutes
+> reads are too rare to matter. So the band costs nothing, and a combo that lands should feel like
+> one. Every player reader moved with it: *Hammerblow*, *Put Them Down*, *Shatter*, *Lightning* and
+> *The Sea Takes Back*. Foes' readers stay at +2, since foes are tuned on their own. Not measured:
+> armoured foes, where a +4 is worth more than a +2.
 
 Combo clauses can also read existing conditions such as Burning and Frozen. **Smoke in the Lungs**
 raises its save DC against Burning. **Shatter** adds damage with a heavy weapon and spends Frozen
@@ -389,7 +397,13 @@ the fighter who can.
 > stand: a reader is worth about a card, and it measures as one. Combos pay as a party's build, not
 > as a pair handed between two players. The lever, as for dispels, is the **surface**: a setter on
 > a card is there when it is drawn, and *Rain* and *Name the Guilty* are spells, there always.
-> **[OPEN]** Those are the setters to measure next.
+> **[MEASURED 2026-12-14]** *Name the Guilty* does not make it work
+> ([../sim/analysis-2026-12-14e.md](../sim/analysis-2026-12-14e.md)). Casting it costs the
+> caster's damage for the turn, and the reader lands 0.02 to 0.2 times a fight. A caster who
+> judges whenever it can loses the party 1 to 5 points, and 7 to 9 even when every Warrior reads
+> any opening without a card. A setter on a primary competes with the damage, as this section
+> says, and a spell setter is no exception. A bigger payoff does not help either (the band row
+> above): the lever is how often a combo is read, not how much it pays.
 
 #### Why these four, and why there is no fifth
 
@@ -457,7 +471,7 @@ an *armour pried open* opening — the obvious suggestion — is already what *B
 |---|---|---|
 | **Rain** | 2 | ✸ Blast 3 at ◎4. Everything in it is **Wet (1)**. No damage, no save. |
 | **Steam Veil** | 1 | ◎3. **Wet (1)**. If it cancels Burning, the target's square provides cover until your next turn. |
-| **Lightning** | 2 | ✦ Cast at ◎4. **Stunned (1)**, resist 📜 Lore 7 — against a **Wet** target, Heroic **9** and **+2** damage. |
+| **Lightning** | 2 | ✦ Cast at ◎4. **Stunned (1)**, resist 📜 Lore 7 — against a **Wet** target, Heroic **9** and **+4** damage. |
 | **Frost** | 1 | ◎3. **Frozen 1 (1)**, or **Frozen 2 (1)** against a Frozen target. Resist 🌀 Agility 5, or **9** against a Wet target. Partial leaves **Wet (1)**. |
 | **Gust** | 1 | ✦ Cast at ◎3. On a hit, push **1** square, or **2** against a Frozen target. |
 | **Scorch** | 1 | ✦ Cast at ◎4. **Burning 1 (1)**, or **Burning 2 (1)** against Burning. |
@@ -1297,9 +1311,9 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Take the Blow** | 👣 Move 2 | ⇄ Ready | Bodyguard | – |
 | **Steady Your Partner** | 👣 Move 2 | Shake Off 1 round of **Dazed** from an adjacent ally | – | – |
 | **Get Them Clear** | 🛡 Defend | One adjacent ally may immediately **Move 1** under their normal movement rules | – | – |
-| **Hammerblow** | ⚔ Strike — **+2** vs **Off-Balance** | 👣 Move 1 | – | – |
-| **Put Them Down** | ⚔ Strike — **+2** vs **Prone** | 👣 Move 1 | – | – |
-| **Shatter** | ⚔ Heavy Strike, **+2** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
+| **Hammerblow** | ⚔ Strike — **+4** vs **Off-Balance** | 👣 Move 1 | – | – |
+| **Put Them Down** | ⚔ Strike — **+4** vs **Prone** | 👣 Move 1 | – | – |
+| **Shatter** | ⚔ Heavy Strike, **+4** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
 | **Sweep the Leg** | ⚔ Strike · **Prone (1)**, resist 🌀 5 — **9** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Overbear** | **Grappled (2)**, resist ✊ 5 — **7** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Shield Wall** | 🛡 Defend | 🛡 Defend, and one adjacent ally gains Block 1 | Block | – |
@@ -1645,7 +1659,7 @@ long one: four formulas is four Taint, and **three is Afflicted**. The school pr
 | ✦ **Wall of the Sphere** | 2 | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition (Fire Burning 1, Water Wet, Air Stunned, Earth Slowed, Ether Dazed). |
 | **Rain** | 2 | ✸ Blast 3, ◎4. Everything in it is **Wet (1)**. No damage, no save. |
 | **Steam Veil** | 1 | ◎3 · **Wet (1)** on one figure. If it cancels Burning, the figure's square gives cover until your next turn. |
-| **Lightning** | 2 | ✦ ◎4 · **Stunned (1)**, resist 📜 7 — **9** and **+2** vs **Wet** |
+| **Lightning** | 2 | ✦ ◎4 · **Stunned (1)**, resist 📜 7 — **9** and **+4** vs **Wet** |
 | **Frost** | 1 | ◎3 · **Frozen 1 (1)** or **Frozen 2 (1)** against Frozen. Resist 🌀 Agility **5**, or **9** against Wet. Partial leaves **Wet (1)**. |
 | **Gust** | 1 | ✦ ◎3 · On a hit, push **1** square, or **2** against Frozen. The Cast deals no damage. |
 | **Scorch** | 1 | ✦ ◎4 · **Burning 1 (1)**, or **Burning 2 (1)** against Burning. **Wet** and **Frozen** cancel it. |
@@ -1659,7 +1673,7 @@ long one: four formulas is four Taint, and **three is Afflicted**. The school pr
 **Frozen sets up cold and storm follow-ups.** Frost and Frost-dipped Bolt apply Frozen 1 to a fresh
 target and Frozen 2 to an already Frozen target. The doubling uses each card's printed intensity.
 Gust reads the same condition to double its push distance. With Frozen 1, Move 3 becomes Move 2.
-With Frozen 2, Move 3 becomes Move 1. Shatter trades that control for +2 damage and ends Frozen
+With Frozen 2, Move 3 becomes Move 1. Shatter trades that control for +4 damage and ends Frozen
 on a hit.
 
 > **The reagent cost.** Elemental Magic is the one school that pays in **coin**, which no other
@@ -2070,7 +2084,7 @@ and the heaviest to keep, because a healer who may not wear armour stands where 
 | Miracle | Str | Effect |
 |---|---|---|
 | ✦ **The Tide Knows** | 2 | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
-| **The Sea Takes Back** | 1 | ◎3: Cast **1**, or **3** against a **Wet** target. |
+| **The Sea Takes Back** | 1 | ◎3: Cast **1**, or **5** against a **Wet** target. |
 | **Undertow** | 2 | ✸ Blast 2, ◎3: **Wet (1)**, and every target is moved 1 square you choose. |
 | **The Turning Tide** | 2 | ⚡ Reaction: an ally redraws a fate card and must keep the second. **A temporary Miss joins your own fate deck.** |
 | **The Spring Tide** | 4 | Until your next turn, **every ally** draws fate twice and keeps both. |
@@ -2329,8 +2343,12 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   ([../sim/analysis-2026-12-14c.md](../sim/analysis-2026-12-14c.md)). The answer is *no* for one
   character (+1.0 / −0.0 / −0.7) and *no* for a pair split between two (−0.8 / −0.5 / +0.1). It is a
   small *yes* when every hero carries it (+1.3 / +1.9 / +2.0). Ruled in §1.6: the cards and bands
-  stand. **[OPEN]** Spell setters (*Rain*, *Name the Guilty*), which are always available, are
-  unmeasured, and they are the setters that might make a split combo work.
+  stand. **[MEASURED 2026-12-14]** The spell setter *Name the Guilty* does not make a split combo
+  work: it costs the caster's damage and loses 1 to 5 points when played on purpose. Paying the
+  reader +4 or double moves nothing either
+  ([../sim/analysis-2026-12-14e.md](../sim/analysis-2026-12-14e.md)). **[RULED 2026-12-14]** The
+  damage band goes to +4 all the same, for feel (§1.6). *Rain* is still unmeasured, since the party
+  sim's caster plays the Wand.
 - **Settled: strength 4 and 5 exist everywhere.** Every school has one of each (§3.4) and every god
   but **The First**, whose Obedience caps its slots at 3 and so caps its ladder (§3.5). *"Once in a
   fight"* needed no new rule either — a spell is a slate and slates already Drain and recharge on
@@ -2368,7 +2386,7 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   its ceiling, with its condition always set, so none can be worth more than this
   ([../sim/analysis-2026-12-13.md](../sim/analysis-2026-12-13.md) §7):
   - ***Between the Plates*** is **0** against goblins and **+11 to +24** against guards in armour 3.
-    The banded *+2 damage* reader is +3 to +19 on the same fights, so the target sets its value,
+    The banded damage reader, then +2, is +3 to +19 on the same fights, so the target sets its value,
     as §1.6 says, and at armour 3 it lands where the band does.
   - ***The Weight of It*** is **0** against no armour and **+8 to +15** against a guard, level with
     *The Borrowed Hand*. *Against everyone* is party value on top, which the simulation cannot see.

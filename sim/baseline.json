@@ -1046,6 +1046,191 @@
    "turn": "both"
   }
  ],
+ "commonPool": [
+  {
+   "name": "Off-Hand Blow",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "strike"
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "strike",
+     "mod": -1,
+     "requires": {
+      "tag": "light",
+      "offHand": true
+     }
+    }
+   ],
+   "reaction": "parry",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Measure",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "strike",
+     "mod": 1,
+     "ignoresBlock": true
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "move",
+     "param": 1
+    }
+   ],
+   "reaction": "parry",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Hold the Line",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "defend"
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "strike",
+     "mod": -1
+    }
+   ],
+   "reaction": "parry",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Press",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "strike"
+    },
+    {
+     "verb": "move",
+     "param": 1
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "move",
+     "param": 2
+    }
+   ],
+   "reaction": "sidestep",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Both Hands",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "ready"
+    },
+    {
+     "verb": "strike"
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "ready"
+    }
+   ],
+   "reaction": "use",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Dig In",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "heal",
+     "param": 2
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "move",
+     "param": 1
+    }
+   ],
+   "reaction": "block",
+   "reactionParam": null,
+   "costs": {
+    "primary": {
+     "spent": true
+    }
+   }
+  },
+  {
+   "name": "Say the Words",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "cast"
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "move",
+     "param": 1
+    }
+   ],
+   "reaction": "heckle",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Blade and Word",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "strike"
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "cast",
+     "mod": -1
+    }
+   ],
+   "reaction": "parry",
+   "reactionParam": null,
+   "costs": null
+  },
+  {
+   "name": "Follow the Verdict",
+   "copies": 1,
+   "primary": [
+    {
+     "verb": "strike",
+     "when": {
+      "needs": "judged",
+      "advantage": true
+     }
+    }
+   ],
+   "secondary": [
+    {
+     "verb": "move",
+     "param": 1
+    }
+   ],
+   "reaction": "bodyguard",
+   "reactionParam": null,
+   "costs": null
+  }
+ ],
  "defaults": {
   "startingHealth": 12,
   "handSize": 5,

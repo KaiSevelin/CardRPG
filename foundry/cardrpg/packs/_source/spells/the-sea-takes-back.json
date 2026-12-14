@@ -12,14 +12,14 @@
   "system": {
     "strength": 1,
     "source": "Sessyfyn",
-    "description": "<p>Cast 1 at range 3, and 3 against a Wet target: the water already on them remembers where it came from.</p>",
+    "description": "<p>Cast 1 at range 3, and 5 against a Wet target: the water already on them remembers where it came from.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,
       "mod": 1,
       "when": {
         "needs": "wet",
-        "mod": 2
+        "mod": 4
       }
     },
     "kind": "miracle",

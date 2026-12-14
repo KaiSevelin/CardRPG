@@ -475,7 +475,7 @@ Only cancellation is defined on the condition. Cards define the other interactio
 | **raises a save DC** | Wet makes Frost harder to resist | **the card** — *Frost* |
 | **doubles the printed effect** | Frozen doubles Frost's intensity or Gust's push. Burning doubles Scorch's intensity | **the card** — *Frost*, *Frost-dipped Bolt*, *Gust*, *Scorch* |
 | **harder to resist** | Burning raises the Might save from 5 to 7 | **the card** — *Smoke in the Lungs* |
-| **trade control for damage** | A hit against a Frozen target adds 2 damage and ends Frozen | **the card** — *Shatter* |
+| **trade control for damage** | A hit against a Frozen target adds 4 damage and ends Frozen | **the card** — *Shatter* |
 | **removes** | shedding Slowed or Prone | **the card** — *Walk It Off*, a cure, standing up |
 | **suppresses** | A on you means B cannot land | **nowhere**; nothing has ever wanted it |
 

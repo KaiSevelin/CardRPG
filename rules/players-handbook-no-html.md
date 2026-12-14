@@ -2969,9 +2969,9 @@ do not hold them: they are simply true once the node is yours.
 | **Take the Blow** | You step between your ally and the enemy who has been named. | Move 2 | Ready | Bodyguard (reduce transferred damage by 1 against a Judged attacker) | 1 |
 | **Steady Your Partner** | Catch their eye and give them a moment to get their bearings. | Move 2 | Shake Off 1 at range 1 (one ally) (Dazed on an adjacent ally) | Bodyguard | 1 |
 | **Get Them Clear** | Keep the way open while your partner takes the step. | Defend | One adjacent ally may immediately Move 1 | Bodyguard | 1 |
-| **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +2 damage) | Move 1 | Parry | 1 |
-| **Put Them Down** | They are already on the ground. This is the blow that keeps them there. | Strike (against Prone targets, +2 damage) | Move 1 | Parry | 1 |
-| **Shatter** | One heavy blow breaks the ice binding the foe and drives the fragments inward. | Strike (needs a Heavy item) (against Frozen targets, +2 damage, end Frozen on a hit) | Ready | Parry | 1 |
+| **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +4 damage) | Move 1 | Parry | 1 |
+| **Put Them Down** | They are already on the ground. This is the blow that keeps them there. | Strike (against Prone targets, +4 damage) | Move 1 | Parry | 1 |
+| **Shatter** | One heavy blow breaks the ice binding the foe and drives the fragments inward. | Strike (needs a Heavy item) (against Frozen targets, +4 damage, end Frozen on a hit) | Ready | Parry | 1 |
 | **Sweep the Leg** | Take the feet from under somebody who has already lost their footing. | Strike → Prone (1) (Agility save 5) (on a Partial, Off-Balance) (Agility save 9 against Off-Balance targets) | Move 1 | Counter | 1 |
 | **Overbear** | Get hold of them while they are going down, and do not let go. | Applies Grappled (2) (Might save 5) (Might save 7 against Off-Balance targets) | Move 1 | Block | 1 |
 | **Shield Wall** | Your shield covers the person beside you as well as yourself. | Defend | Defend, then Block 1 in an area of 1 | Block | 1 |
@@ -3395,7 +3395,7 @@ handles at the table.
 | **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (Might save 5) (Might save 7 against Burning targets).** One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary. |
 | **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (Agility save 5).** And Corrode 1: it eats the armour as well as the man. Acid, out of the earth. It eats the armour as well as the man, and the man notices second. |
 | **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it. |
-| **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (Lore save 7) (on a Partial, Off-Balance) (Lore save 9 against Wet targets) (against Wet targets, +2 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
+| **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (Lore save 7) (on a Partial, Off-Balance) (Lore save 9 against Wet targets) (against Wet targets, +4 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
 | **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
 | **The Standing Flood** | 3 | – | **In an area of 3 at range 3 applies Wet (2).** Deep water: and its Move is halved. Deep water where there was a floor. Everything in it is Wet, which is the opening half this school is built to set up. |
 | **The Sphere Entire** | 4 | – | **In an area of 5 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Five squares of whichever sphere is yours, and standing in it costs you something every turn you stay. |
@@ -3542,7 +3542,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +2 damage).** Cast 1 at range 3, and 3 against a Wet target: the water already on them remembers where it came from. |
+| **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +4 damage).** Cast 1 at range 3, and 5 against a Wet target: the water already on them remembers where it came from. |
 | **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet, and everything in it moved a square you choose. Moving figures is a sentence the table applies, so this card is complete. |
 | **The Turning Tide** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. |
 | **The Tide Knows** | 2 | – | **At range 3 (one ally).** An ally draws fate twice on their next action and keeps both. The sea is not fair. |
