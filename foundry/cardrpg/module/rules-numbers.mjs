@@ -39,6 +39,7 @@ export const RULES_NUMBERS = [
   { key: "breathRecovery", group: "table", min: 0 },
   { key: "overloadedStamina", group: "table", min: 0 },
   { key: "woundAt", group: "table", min: 1 },
+  { key: "rageStrike", group: "table", min: 0 },
   { key: "actionDeckMin", group: "table", min: 1 },
   { key: "afflictedAt", group: "table", min: 1 },
   { key: "afflictedHealthPenalty", group: "table", min: 0 },

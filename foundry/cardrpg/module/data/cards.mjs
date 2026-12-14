@@ -1024,7 +1024,7 @@ export class DoubtCardData extends foundry.abstract.TypeDataModel {
 }
 
 /**
- * Rage strikes the nearest creature when drawn, ally or enemy, and then discards itself.
+ * Rage strikes the nearest ally within reach when drawn, and then discards itself.
  *
  * The same one field, and for the fourth time: what is worth recording about an intruder is what
  * put it there. Everything else about this one is the rule, not the card -- the target is named by

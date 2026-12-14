@@ -2356,7 +2356,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > | **Taint** | either | 1 damage, past armour | **no** — your hand is a card short | back to the discard, until a cure or Cleansing lifts it |
 > | **Fear** | action | one square away from the nearest enemy | yes | **gone** — spent the moment it is drawn |
 > | **Doubt** | **skill** | nothing — it sits dead in a hand of four until the scene ends | at the next scene | back to the skill discard, until a long rest lifts it |
-> | **Rage** | action | a Strike at the nearest creature, ally or enemy | yes | back to the discard, until a long rest lifts it |
+> | **Rage** | action | a Strike 4 at the nearest ally within reach, or nothing | yes | back to the discard, until a long rest lifts it |
 > | **Compulsion** | action | nothing — but you may not Catch Breath while you hold it | yes | back to the discard, until a long rest lifts it |
 > | **Confusion** | *an NPC type's* | that type has no plan: each may only Move this round | — | stays in its deck for the rest of the fight |
 >
@@ -2835,9 +2835,10 @@ count, and the chat says it the moment you cross into Afflicted.
 ┌───────────────────────┐
 │ ✖ RAGE                │
 │ Can't be played.      │
-│ When drawn: Strike    │
-│ the nearest creature, │
-│ ally or enemy.        │
+│ When drawn: Strike 4  │
+│ the nearest ally in   │
+│ reach. If none is,    │
+│ the fury passes.      │
 │ Then discard.         │
 └───────────────────────┘
 ```
@@ -2846,32 +2847,50 @@ count, and the chat says it the moment you cross into Afflicted.
   god who does not care who you hit. There is no keyword for it, unlike Fear — a thing that
   enrages you does it by what it *is* and not by something it can do, so there is no creature
   capability to gate it on.
-- **When drawn:** you Strike the **nearest creature**, and of any equally near, the one with the
-  **lowest Health**. It is a real Strike: fate is drawn, armour applies, and the target may react
-  to it as to any other hit — an ally *can* Block their friend's swing, which is both correct and
-  the reason this is survivable.
-- **The target is a rule and never a choice.** Not the holder's, because then it would always
-  find an enemy and cost nothing; not the GM's, because then every death it causes is an
-  accusation. The tie-break matters more than it looks: ties are common on a square grid, and
-  *nearest* alone would have left the choice sitting there unmade.
+- **When drawn:** you Strike the **nearest ally within reach** — a standing one; the fallen are
+  passed over — and of any equally near, the one with the **lowest Health**. With no ally in
+  reach, the fury passes and the card goes to the discard. It is a real Strike: fate is drawn,
+  armour applies, and the target may react to it as to any other hit — an ally *can* Block their
+  friend's swing.
+- **[RULED 2026-12-13] Allies only, and only in reach.** It was *the nearest creature, ally or
+  enemy*, at any distance, and measured in a party that card was no curse at all: half its swings
+  were a free Strike at a foe, and a party carrying one won as often as a party without. Allies
+  in reach costs about **2.5 points a card**; staying out of the holder's reach is a choice, and
+  it has a price of its own — fighting out of formation costs about what the swing would have.
+- **The target is a rule and never a choice.** Not the holder's, and not the GM's, because then
+  every death it causes is an accusation. The tie-break matters more than it looks: ties are
+  common on a square grid, and *nearest* alone would have left the choice sitting there unmade.
+- **[RULED 2026-12-13] Strike 4, the card's own number.** Not your weapon, and nothing of yours
+  adds to it — no feature (Strong included), no item, no condition. Like the target, the swing is a
+  rule, for the same reason, and a fixed number means one Rage costs the same whoever a Goad gives
+  it to. It is the starter warrior's swing (Longsword 3 and Strong), and a rules number the GM can
+  change (*Rules numbers*, `rageStrike`).
 - A replacement **is** drawn, so your hand does not come up short. What Rage costs is a swing
-  aimed at the wrong person.
+  aimed at the wrong person — drawing no replacement as well was measured, and costs nothing.
 - **Removing one:** a **long rest** removes 1 Rage, the same as a Wound.
 
-> **[OPEN] It cannot be priced yet, and the reason is the instrument rather than the card.**
-> `sim/combat_sim.py` models **one hero**. A card whose entire cost is that it sometimes hits your
-> friends has no cost at all in a simulator with no friends in it -- it would resolve as a free
-> extra Strike at the nearest goblin and measure as a *benefit*, which is worse than no number:
-> it is a confident wrong one. Every other intruder in this section has a figure against the
-> published encounters and this one has a blank, deliberately. What would fill it is a party in
-> the simulator, which is a bigger job than this card and the first thing in the project to
-> actually need one.
+> **[MEASURED 2026-12-13] Priced in a party, and the card as written was not a curse.**
+> `sim/party_sim.py` is the party the solo simulator could not be: two, three or four starter
+> Warriors against a goblin swarm calibrated so the clean party wins near 60%
+> ([../sim/analysis-2026-12-13f.md](../sim/analysis-2026-12-13f.md)). Win rate against that party,
+> per Rage card in one hero's deck, across the three sizes:
+>
+> | Rage reads | Rage 1 | Rage 2 |
+> |---|---|---|
+> | *nearest creature, ally or enemy* (as it was) | +3.2 / +1.2 / −1.2 | +4.1 / +0.7 / −1.7 |
+> | **nearest ally within reach (ruled)** | **−2.0 / −2.6 / −2.7** | **−4.5 / −4.7 / −7.1** |
+> | nearest ally, any distance | −7.7 / −5.9 / −8.4 | −16.8 / −13.7 / −14.3 |
+> | as it was, the swing costing 1 stamina | −0.7 / −2.0 / −3.0 | |
+>
+> The solo note was right that a one-hero simulator would read it as a benefit, and the party
+> confirmed it: as written, the swing hit a goblin about half the time, often killed it, and cost
+> the friend it hit about 2.6 Health they could spare.
 >
 > **[RULED 2026-12-13] A creature can enrage you.** The capability is `enrage`, beside `terrify`,
 > and its card is ***Goad***: *Strike, and the target gains Rage 1 in their discard*, on contact
 > like any condition on a Strike, with no save. Three creatures carry it: the **Berserker**, the
 > **Tempter** and the Flagellants' **Ecstatic**. The *Eager Hand* injury deals two as well. The
-> list stays short because the card is still unpriced (the note above).
+> list was kept short while the card was unpriced; it is priced now (the note above).
 
 #### Compulsion  **[BUILT 2026-11-08]**
 

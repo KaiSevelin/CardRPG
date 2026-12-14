@@ -12,6 +12,7 @@ from pathlib import Path
 import careers_sim
 import combat_sim
 import content_baseline
+import party_sim
 import skill_hand
 
 
@@ -312,6 +313,61 @@ class SimulationRegressionTests(unittest.TestCase):
         unknown = run('unknown')
         self.assertEqual(unknown.returncode, 2)
         self.assertIn('unknown scenario', unknown.stderr)
+
+
+class PartyTests(unittest.TestCase):
+    """The rules the party simulator holds that the solo one could not: a friend on the board."""
+
+    def party(self, **kw):
+        p = party_sim.Party(party_sim.PartyConfig(heroes=3, goblins=('spear',) * 2, **kw),
+                            random.Random(4))
+        h1, h2, h3 = p.heroes
+        h1.fate.cards = [0] * 20          # a plain 0: the swing lands for its printed value
+        return p, h1, h2, h3
+
+    def test_rage_strikes_the_nearest_ally_in_reach_and_never_a_foe(self):
+        p, h1, h2, h3 = self.party(rage=1)
+        h1.pos, h2.pos, h3.pos = (5, 5), (5, 3), (4, 4)
+        g1, g2 = p.gobs
+        g1['pos'], g2['pos'] = (6, 5), (9, 9)
+        p.rage_strike(h1)                 # the goblin beside it is ignored; h3 is the ally in reach
+        self.assertEqual((p.s['rage_foe'], p.s['rage_ally'], g1['hp']), (0, 1, 5))
+        self.assertLess(h3.hp, 12)
+        h3.pos = (2, 2)
+        p.rage_strike(h1)                 # nobody in reach but the goblin: the fury passes
+        self.assertEqual((p.s['rage_ally'], p.s['rage_out_of_reach']), (1, 1))
+
+    def test_as_it_was_rage_struck_the_nearest_creature_and_the_most_hurt_of_a_tie(self):
+        p, h1, h2, h3 = self.party(rage_mode='written', rage_reach=False)
+        h1.pos, h2.pos, h3.pos = (5, 5), (5, 4), (0, 0)
+        g1, g2 = p.gobs
+        g1['pos'], g2['pos'] = (6, 5), (9, 9)
+        p.rage_strike(h1)                 # h2 (12) and the goblin (5) both adjacent: the goblin
+        self.assertEqual(p.s['rage_foe'], 1)
+        self.assertEqual(g1['hp'], 1)
+        g1['hp'], h2.hp = 5, 1
+        p.rage_strike(h1)                 # now the friend is the most hurt of the two
+        self.assertEqual(p.s['rage_ally'], 1)
+
+    def test_rage_reaches_any_distance_unless_the_reading_asks_for_reach(self):
+        for reach, hit in ((False, 1), (True, 0)):
+            p, h1, h2, h3 = self.party(rage_mode='written', rage_reach=reach)
+            h1.pos, h2.pos, h3.pos = (2, 3), (2, 5), (2, 7)
+            p.rage_strike(h1)             # the opening: goblins seven away, a friend two
+            self.assertEqual(p.s['rage_ally'], hit)
+            self.assertEqual(h2.hp < 12, bool(hit))
+
+    def test_the_careful_table_ends_a_move_off_a_raging_friend_when_it_can_still_fight(self):
+        for careful, beside in ((False, True), (True, False)):
+            p, h1, h2, h3 = self.party(rage=1, careful=careful)
+            h1.pos, h3.pos = (5, 5), (0, 9)
+            p.gobs[0]['pos'], p.gobs[1]['pos'] = (6, 4), (11, 0)
+            end = h2.destination((3, 3), 3, p.gobs[0]['pos'])
+            self.assertLessEqual(party_sim.cheb(end, p.gobs[0]['pos']), 1)
+            self.assertEqual(party_sim.cheb(end, h1.pos) == 1, beside)
+
+    def test_importing_the_party_simulator_leaves_the_solo_grid_alone(self):
+        self.assertEqual((combat_sim.GRID_W, combat_sim.GRID_H), (10, 8))
 
 
 if __name__ == '__main__':

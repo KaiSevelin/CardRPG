@@ -133,7 +133,7 @@ export const INJURIES = [
   },
   {
     name: "The Eager Hand", category: "curse",
-    text: "Two Rage cards in your action deck. Each strikes the nearest creature, ally or enemy.",
+    text: "Two Rage cards in your action deck. Each strikes the nearest ally within reach.",
     intruder: { kind: "rage", amount: 2 },
     description: "<p>The curse the Blade of the Eager Hand has carried in prose since equipment.md "
       + "11.4 was written, in the cards that do what the prose says. Put the blade down and the "

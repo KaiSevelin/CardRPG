@@ -140,8 +140,10 @@ check("modules using CARDRPG without importing it",
  * 21 since 2026-12-02: `triggers.mjs` reads `slots` for one message -- the name of the slot that was
  * full -- because a notification saying "your head is full" and a sheet saying "Head" have to be
  * the same word. conditions.mjs reads the cancellation rules and harm.mjs reads the Wound threshold. */
-/* 28 since 2026-12-13: `rules-numbers.mjs`, which writes a world's overrides into the numbers. */
-check("modules that use it at all", importers, 28);
+/* 28 since 2026-12-13: `rules-numbers.mjs`, which writes a world's overrides into the numbers.
+ * 29 the same day: `decks/intruders.mjs`, because the Rage card prints `rageStrike` and the face
+ * has to say the number the world's swing will use. */
+check("modules that use it at all", importers, 29);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -17520,8 +17522,10 @@ check("kinds of intruder", intruderKinds.join(", "), "wound, taint, fear, doubt,
 for (const kind of intruderKinds) {
   const from = intruderTable.indexOf(`  ${kind}: {`);
   const row = intruderTable.slice(from, intruderTable.indexOf("}", from));
+  /* `line` may be a getter: Rage's face prints a rules number (`rageStrike`), so it is read when
+   * shown. The row is cut at its first brace, which the getter's own body supplies. */
   const dials = ["dead", "onDraw", "short", "after", "deck", "line"]
-    .filter(k => row.includes(`${k}:`));
+    .filter(k => row.includes(`${k}:`) || row.includes(`get ${k}()`));
   check(`${kind} declares every dial`, dials.join(" "), "dead onDraw short after deck line");
 }
 
@@ -17670,14 +17674,22 @@ check("kinds that resolve on draw have a resolver", resolvers.join(", "), wantRe
  */
 /* In the resolver since 2026-11-09, which is what took the import cycle out: a Rage card is a
  * Strike, and resolving a Strike is not the deck module's job. */
-check("Rage strikes the nearest creature",
-  /const victim = others\.reduce\(/.test(resolveSource) ? "yes" : "no", "yes");
+/* **[RULED 2026-12-13]** Allies only, within the swing's reach, standing: never a foe, so the
+ * card is never a free Strike (sim/analysis-2026-12-13f.md). */
+check("Rage strikes the nearest ally within reach",
+  /const near = alliesOf\(actor, \{ within: reach \}\)\.filter\(a => health\(a\) > 0\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
 check("and the lowest Health of any tied",
   /return health\(b\) < health\(a\) \? b : a;/.test(resolveSource) ? "yes" : "no", "yes");
 /* A real Strike, so the target may react to it: an ally can Block their friend's swing. */
 check("and it goes through the attack path",
-  /await resolveAttack\(actor, \{ verb: "strike", item: weapon, targets: \[victim\.actor\] \}\)/
+  /return resolveAttack\(actor, \{ verb: "strike", item: swing, targets: \[victim\], plain: true \}\)/
     .test(resolveSource) ? "yes" : "no", "yes");
+/* **[RULED 2026-12-13]** For the card's own number, `rageStrike`, with no weapon and no bonus --
+ * never the first item on the sheet. The profile is tested in test/rage.mjs; this pins that the
+ * swing is that profile and that `plain` keeps every bonus off it. */
+check("and it strikes for the card's own number, with no bonus",
+  /plain \? \{ total: 0, applied: \[\], blocked: \[\] \}/.test(resolveSource) ? "yes" : "no", "yes");
 
 /*
  * **And the two modules no longer point at each other.**
@@ -18000,7 +18012,7 @@ check("and it filters features, never items",
   /if \(using && slate\.type === "feature" && !using\.has\(slate\.id\)\) continue;/
     .test(resolveSource) ? "yes" : "no", "yes");
 check("and an attack carries it through",
-  /const bonuses = collectBonuses\(actor, verb, item, \{ using \}\);/.test(resolveSource)
+  /: collectBonuses\(actor, verb, item, \{ using \}\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 check("the tray builds it in one place",
   /#usingFor\(half, verb, item\) \{/.test(traySource) ? "yes" : "no", "yes");

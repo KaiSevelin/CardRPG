@@ -3325,7 +3325,8 @@ SCENARIOS = [
            goblins=('spear', 'spear', 'bow', 'bow')),
     Config(name='AD Fear 2 against a raw 8', fear=2, goblin_dmg=8),
     # The other three intruders that reach the action deck or the fate deck. Rage is absent on
-    # purpose: it costs you a swing aimed at an ally, and there are no allies in here.
+    # purpose: it costs you a swing aimed at an ally, and there are no allies in here. It is
+    # priced in sim/party_sim.py (analysis-2026-12-13f.md).
     Config(name='AE Compulsion 1, 4 spears', compulsion=1, goblins=('spear',) * 4),
     Config(name='AF Hex 1, 4 spears', hex=1, goblins=('spear',) * 4),
     Config(name='AG Confusion 2, 4 spears', confusion=2, goblins=('spear',) * 4),

@@ -1654,7 +1654,8 @@ CARDRPG.capabilities = {
    * **`enrage`: it can make you swing at your friends.**  **[RULED 2026-12-13]** The other
    * capability that reaches a player's deck. *Goad* deals Rage 1 on contact (core-rules 8). Three
    * creatures carry it: the Berserker, whose drums are the point, the Tempter, and the Flagellants'
-   * Ecstatic. Rage is unpriced until the simulator has a party, so the list stays short.
+   * Ecstatic. Priced in a party since 2026-12-13 at about 2.5 points a card
+   * (sim/analysis-2026-12-13f.md), so the list can grow on that number.
    */
   enrage: "CARDRPG.Capability.Enrage",
   /*
@@ -1832,6 +1833,10 @@ CARDRPG.defaults = {
 
   // Exactly the Exhausted threshold (core-rules 8): breathing buys one turn that is not Exhausted.
   breathRecovery: 2,
+  /* **What a Rage card strikes for**, whoever holds it: its own number, no weapon and no bonus.
+   * **[RULED 2026-12-13]** The starter warrior's swing, Longsword 3 and Strong, so the party
+   * simulator's price is the price of this number (sim/analysis-2026-12-13f.md). */
+  rageStrike: 4,
   /* A Wound when one source takes this much Health at once, after armour, Block and reactions --
    * a hit, a tick, a trap or a fall alike.  **[RULED 2026-12-11]** (There is no Brace now, and no
    * default for it: every reaction reads its number off an item or its card.) */

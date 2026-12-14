@@ -5,6 +5,8 @@
  * Part of the deck layer: see decks.mjs, which is the one door onto all of it.
  */
 
+import { CARDRPG } from "../config.mjs";
+
 /* -------------------------------------------- */
 /*  Intruders                                  */
 /* -------------------------------------------- */
@@ -75,13 +77,19 @@ export const INTRUDERS = {
   },
   /*
    * Rage is the first intruder whose cost lands on somebody who did not draw it, and the target is
-   * named by a RULE rather than chosen: the nearest creature, and the lowest Health of those tied.
+   * named by a RULE rather than chosen: the nearest ally within reach, and the lowest Health of
+   * those tied (ruled 2026-12-13: allies only, so the card is never a free swing at a foe).
    * GM's choice or holder's choice would both turn it into an argument about whose fault the dead
    * cleric was, and the rule is what keeps it a card instead.
    */
   rage: {
     dead: true, onDraw: "rage", short: false, after: "discard", deck: "action",
-    line: "When drawn: Strike the nearest creature, ally or enemy. Then discard."
+    /* A getter, because the number is the world's (`rageStrike`, a rules number) and the face must
+     * print what the swing will do rather than what it did on the day this was written. */
+    get line() {
+      return `When drawn: Strike ${CARDRPG.defaults.rageStrike} the nearest ally within reach. `
+        + `If none is, the fury passes. Then discard.`;
+    }
   },
   /*
    * Compulsion takes an OPTION rather than a resource, which is the cheapest kind of intruder to

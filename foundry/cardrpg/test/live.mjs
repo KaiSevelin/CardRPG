@@ -18068,6 +18068,79 @@ async function probes(page) {
     ];
   });
 
+  /*
+   * **A Rage strikes for the card's own number, at the nearest ally in reach.**  **[RULED
+   * 2026-12-13]** Strike `rageStrike` (4), with no weapon of the holder's and no bonus: a feature
+   * granting +2 to every Strike is put on the hero, and the raging swing must carry none of it while
+   * an ordinary Strike carries all of it. And allies only: a creature stands beside the hero as well,
+   * and is passed over; with the ally gone, the fury passes.
+   */
+  await probe("a Rage strikes for its own number at the nearest ally in reach", async () => {
+    const out = await page.evaluate(async () => {
+      const { applyRage, collectBonuses, rageSwing } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { CARDRPG } = await import("/systems/cardrpg/module/config.mjs");
+      const npc = game.actors.find(a => a.type === "npc");
+      if (!npc) return { ready: false };
+      const { hero } = LIVE;
+      const said = [...game.messages].map(m => m.id);
+      const api = foundry.applications.api.DialogV2;
+      const stub = { wait: api.wait, prompt: api.prompt, confirm: api.confirm };
+      api.wait = api.prompt = async () => null;
+      api.confirm = async () => false;
+      const ally = await LIVE.copyActor(hero, "Probe Rage Ally");
+      await ally.update({ "system.health.value": ally.system.health.max });
+      const [feature] = await hero.createEmbeddedDocuments("Item", [{
+        name: "Probe Fury", type: "feature", system: { bonus: { verb: "strike", value: 2 } }
+      }]);
+      const [mine, theirs, friend] = await LIVE.createInOrder("xy", canvas.scene, "Token", [
+        (await hero.getTokenDocument({ x: 1500, y: 1700 })).toObject(),
+        (await npc.getTokenDocument({ x: 1600, y: 1700 })).toObject(),
+        (await ally.getTokenDocument({ x: 1400, y: 1700 })).toObject()
+      ]);
+      const before = ally.system.health.value;
+      const npcBefore = theirs.actor.system.health.value;
+      let result = null, alone = "unset", error = "";
+      try {
+        result = await applyRage(mine.actor, { name: "Rage" });
+        await friend.delete();
+        alone = await applyRage(mine.actor, { name: "Rage" });
+      } catch (e) { error = String(e?.message ?? e); }
+      const control = collectBonuses(hero, "strike", rageSwing()).total;
+      const lines = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.content);
+      const named = lines.some(t => t.includes(`a Strike ${CARDRPG.defaults.rageStrike} at `
+        + `<strong>Probe Rage Ally</strong>`));
+      const passes = lines.some(t => t.includes("The fury passes"));
+      const npcAfter = theirs.actor.system.health.value;
+
+      Object.assign(api, stub);
+      await mine.delete();
+      await theirs.delete();
+      if (canvas.scene.tokens.get(friend.id)) await friend.delete();
+      await feature.delete();
+      await ally.delete();
+      const mineMsgs = [...game.messages].filter(m => !said.includes(m.id)).map(m => m.id);
+      if (mineMsgs.length) await ChatMessage.deleteDocuments(mineMsgs);
+      return {
+        ready: true, error, swung: !!result, bonus: result?.bonuses?.total ?? null,
+        applied: result?.bonuses?.applied?.length ?? null, control, named, passes,
+        alone, npcHit: npcAfter !== npcBefore, before,
+        value: rageSwing().system.verbs.strike.value, rule: CARDRPG.defaults.rageStrike
+      };
+    });
+    if (!out.ready) return [["the world has a creature to stand beside", false, true]];
+    return [
+      ["the Rage resolved without an error", out.error, ""],
+      ["and it swung at the ally beside the holder", out.named, true],
+      ["and the creature beside them as well was passed over", out.npcHit, false],
+      ["for the card's own number", out.value, out.rule],
+      ["with no bonus at all", out.bonus, 0],
+      ["and none listed", out.applied, 0],
+      ["while the same feature does reach an ordinary Strike", out.control, 2],
+      ["with no ally in reach, the fury passes", out.passes, true],
+      ["and nothing is struck", out.alone, null]
+    ];
+  });
+
   await probe("an Executioner's Wound confuses the creature's kind", async () => {
     const out = await page.evaluate(async () => {
       const content = await import("/systems/cardrpg/module/content.mjs");

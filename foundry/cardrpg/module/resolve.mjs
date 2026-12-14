@@ -1888,7 +1888,7 @@ async function dealIntruder(actor, kind, { amount = 1, target, fast = false, sou
   return { amount: n, fast, kind };
 }
 
-/** Rage N: strikes the nearest creature when drawn, ally or enemy (core-rules 8). */
+/** Rage N: strikes the nearest ally within reach when drawn (core-rules 8). */
 export async function resolveRage(actor, options) {
   return dealIntruder(actor, "rage", options);
 }
@@ -4696,7 +4696,7 @@ export function isRangedAttack(actor, { item = null, line = null, step = {}, tar
 
 export async function resolveAttack(actor, {
   verb = "strike", item, mod = 0, targets = [], step = {}, ammo = null, payload = null,
-  using = null, aimAt = null
+  using = null, aimAt = null, plain = false
 }) {
   if (refusesAction(actor, { what: `a ${verb}` })) return null;
   if (step.damageFromConditions && targets.length !== 1) {
@@ -4750,7 +4750,10 @@ export async function resolveAttack(actor, {
   const base = step.damageFromConditions
     ? (targets[0].system.activeConditions?.length ?? 0)
     : (item.system.valueFor?.(verb) ?? line.value);
-  const bonuses = collectBonuses(actor, verb, item, { using });
+  /* `plain`: a number printed on a card nobody chose to play (a Rage), which no feature, item or
+   * condition of the attacker's adds to. */
+  const bonuses = plain ? { total: 0, applied: [], blocked: [] }
+    : collectBonuses(actor, verb, item, { using });
   const before = base + mod + (shot?.mod ?? 0) + bonuses.total;
 
   const ranged = isRangedAttack(actor, { item, line, step, target: targets[0] ?? null });
@@ -6532,13 +6535,20 @@ export async function resolveCondition(actor, {
 /* -------------------------------------------- */
 
 /**
- * Rage: Strike the nearest creature, whatever it is.
+ * Rage: Strike the nearest ally within reach, or nobody.
  *
- * **The target is a rule, not a choice.** Nearest by Chebyshev, and the lowest Health of any tied --
- * so a player cannot aim their own affliction at the enemy and a GM cannot aim it at the cleric.
- * That is the whole of what makes this a card rather than a table argument, and the tie-break
- * matters more than it looks: ties are common on a square grid, and "nearest" alone would have left
- * the choice sitting there unmade.
+ * **The target is a rule, not a choice.** The nearest standing ally within the swing's reach, by
+ * `squaresBetween`, and the lowest Health of any tied -- so a GM cannot aim it at the cleric. That
+ * is the whole of what makes this a card rather than a table argument, and the tie-break matters
+ * more than it looks: ties are common on a square grid.
+ *
+ * **[RULED 2026-12-13] Allies only, and only in reach.** It used to be *the nearest creature, ally
+ * or enemy*, at any distance, and the party simulator found that card was not a curse: half its
+ * swings were a free Strike at a foe, and a party with one won as often as a party without
+ * (sim/analysis-2026-12-13f.md). Allies anywhere cost about 7 points a card; allies in reach about
+ * 2.5, steady across party sizes, and staying out of reach is a choice with a price of its own.
+ * An ally is the game's own line, `alliesOf`: a figure of the same kind. One at 0 Health is passed
+ * over -- the fury wants a fight, not an execution.
  *
  * It goes through `resolveAttack`, so it is a real Strike: fate is drawn, armour applies, and the
  * target may react to it exactly as to any other hit. An ally can Block their friend's swing, which
@@ -6562,36 +6572,62 @@ export async function applyRage(actor, card) {
   });
 
   const token = actor?.getActiveTokens?.()[0];
-  const cell = canvas?.grid?.size;
-  if (!token || !canvas?.ready || !cell) {
-    await say("Strike the nearest creature, ally or enemy. <em>No token placed &mdash; the GM "
-      + "resolves it.</em>");
-    return;
+  if (!token || !canvas?.ready) {
+    await say(`Strike ${CARDRPG.defaults.rageStrike} the nearest ally within reach. <em>No token `
+      + `placed &mdash; the GM resolves it.</em>`);
+    return null;
   }
 
-  const others = canvas.tokens.placeables.filter(t => t.id !== token.id && t.actor);
-  if (!others.length) {
-    await say("nothing within reach of it. The card is spent and the swing goes nowhere.");
-    return;
+  const swing = rageSwing();
+  const reach = swing.system.verbs.strike.range;
+  const health = a => a.system?.health?.value ?? 0;
+  const near = alliesOf(actor, { within: reach }).filter(a => health(a) > 0);
+  if (!near.length) {
+    await say("no ally within reach. The fury passes, and the card goes to the discard.");
+    return null;
   }
-
-  const cheb = t => Math.max(Math.abs(t.x - token.x), Math.abs(t.y - token.y)) / cell;
-  const health = t => t.actor?.system?.health?.value ?? Infinity;
-  const victim = others.reduce((a, b) => {
-    const d = cheb(b) - cheb(a);
+  const away = a => squaresBetween(actor, a) ?? Infinity;
+  const victim = near.reduce((a, b) => {
+    const d = away(b) - away(a);
     if (d < 0) return b;
     if (d > 0) return a;
     return health(b) < health(a) ? b : a;     // the rule's tie-break, not a preference
   });
 
-  const weapon = actor.items?.find(i => (i.system?.verbs?.strike?.value ?? null) !== null);
-  if (!weapon) {
-    await say(`nothing equipped to swing at <strong>${victim.document.name}</strong>. The card is `
-      + `spent.`);
-    return;
-  }
+  await say(`a Strike ${CARDRPG.defaults.rageStrike} at <strong>${victim.name}</strong> &mdash; `
+    + `the nearest ally within reach.`);
+  return resolveAttack(actor, { verb: "strike", item: swing, targets: [victim], plain: true });
+}
 
-  await say(`a Strike at <strong>${victim.document.name}</strong> &mdash; the nearest creature, `
-    + `ally or enemy.`);
-  await resolveAttack(actor, { verb: "strike", item: weapon, targets: [victim.actor] });
+/**
+ * **What a Rage swings: the card's own number, and nothing of yours.**  [RULED 2026-12-13]
+ *
+ * It used to be the first item on the sheet with a Strike line, equipped or not -- so a character
+ * holding a longsword could rage with the dagger in their pack, decided by the order the items were
+ * created in. The ruling went further than *the weapon in your hands*: the swing is **Strike N**,
+ * N a rules number (`rageStrike`, 4), and no weapon, feature, item or condition adds to it. The
+ * weapon is a rule for the same reason the target is -- nobody chose to swing -- and a fixed number
+ * means one Rage card costs the same whoever a Goad gives it to, which is what lets it be priced.
+ *
+ * A profile like `BARE_HANDS`, built when it is drawn rather than at import, because the number is
+ * the world's and is only settled at init. Melee and nothing else: `plain` already keeps every
+ * bonus off it, and no tag is there to be matched by one.
+ */
+export function rageSwing() {
+  return Object.freeze({
+    id: "rage-swing",
+    name: "Rage",
+    type: "item",
+    system: Object.freeze({
+      tags: new Set(["melee"]),
+      verbs: Object.freeze({ strike: Object.freeze({ value: CARDRPG.defaults.rageStrike, range: 1 }) }),
+      availableVerbs: Object.freeze(["strike"]),
+      allowedSlots: Object.freeze(["hands"]),
+      equipped: true,
+      equippedSlot: "hands",
+      group: "",
+      drained: false,
+      isTwoHanded: false
+    })
+  });
 }

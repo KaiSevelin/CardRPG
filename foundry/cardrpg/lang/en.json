@@ -192,6 +192,7 @@
   "CARDRPG.RulesNumbers.breathRecovery": "Stamina back from Catch Breath",
   "CARDRPG.RulesNumbers.overloadedStamina": "Stamina Overloaded costs",
   "CARDRPG.RulesNumbers.woundAt": "Health lost at once that leaves a Wound",
+  "CARDRPG.RulesNumbers.rageStrike": "What a Rage card strikes for",
   "CARDRPG.RulesNumbers.actionDeckMin": "Smallest action deck",
   "CARDRPG.RulesNumbers.afflictedAt": "Taint that makes you Afflicted",
   "CARDRPG.RulesNumbers.afflictedHealthPenalty": "Health Afflicted costs",
