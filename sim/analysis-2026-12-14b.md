@@ -8,6 +8,13 @@ surges. The solo hero casts nothing, and the two surges that matter most, *Misfi
 their harm to allies. This note measures them with the party simulator
 ([analysis-2026-12-14.md](analysis-2026-12-14.md)).
 
+> **[CORRECTED 2026-12-14] Re-measured with a caster that plays one card when it should**
+> ([analysis-2026-12-14d.md](analysis-2026-12-14d.md)), which is what the Backlash section below
+> asked for. The conclusions stand. One Wild is +0.9 / +1.6 / +1.1. Misfire is about **four
+> points** a draw (−2.9 / −4.6 / −4.1), not five. Glare is +0.9 / +0.9 / +0.2, and Echo about
+> +6.5. **Backlash has a price now: about nothing** (+0.8 / −0.4 / −0.4 a draw). The tables below
+> are the first planner's.
+
 ## Two rulings it needed first
 
 Echo, Misfire and Glare were printed *the Cast*. But a Wild comes out on **any** fate draw: a

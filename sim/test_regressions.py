@@ -491,6 +491,15 @@ class PartyTests(unittest.TestCase):
         h1.end_turn()
         self.assertEqual(g['conds'], [])
 
+    def test_a_caster_may_play_a_primary_alone_when_cards_have_a_price(self):
+        for price, singles in ((0.0, False), (0.5, True)):
+            p, warrior, caster = self.caster_party(caster_card_price=price)
+            caster.hand = ['Open the Book', 'Back Away', 'Turn the Blow']
+            caster.budget = 10
+            self.assertEqual(any(len(played) == 1 for played, _ in caster.options()), singles)
+            warrior.hand = ['Strike', 'Shield Up', 'Advance']
+            self.assertFalse(any(len(played) == 1 for played, _ in warrior.options()))
+
     def test_importing_the_party_simulator_leaves_the_solo_grid_alone(self):
         self.assertEqual((combat_sim.GRID_W, combat_sim.GRID_H), (10, 8))
 

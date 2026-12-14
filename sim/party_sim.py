@@ -223,6 +223,14 @@ class PartyConfig:
     # **A GM who goes for the caster**: every foe moves on, and strikes, a standing caster first,
     # and only the nearest hero when none is in reach of that. False is the nearest hero.
     focus_caster: bool = False
+    # **What a card played costs a caster's planner**, in the score's own units. The solo planner
+    # charges nothing for stamina, and a Warrior's fight is short enough not to mind; a caster's is
+    # not, and a free card is a Move 1 secondary played every turn until the budget runs dry
+    # (analysis-2026-12-14b.md, *Backlash*). With it, a caster may also play a primary and nothing
+    # else. **0.5 is the planner** (2026-12-14): the sweep's best at every size, 73.5 / 74.1 / 71.6%
+    # against 60.5 / 64.2 / 61.4% at 0, and above a caster Dazed all fight. 0 is the planner as first
+    # measured, which never chose a single card (analysis-2026-12-14d.md).
+    caster_card_price: float = 0.5
     # **Cards a character learnt**, added to the deck as a Way's card is: (hero index, name) pairs.
     # How a combo is priced: the pair against the same number of plain Strikes.
     adds: tuple = ()
@@ -480,6 +488,11 @@ class Hero:
             for i in live:
                 opts.append(([(i, 'P')], self.cards[self.hand[i]][0]))
         else:
+            if self.caster and self.cfg.caster_card_price > 0:
+                # A primary and nothing else is a legal turn, and the one a caster short of
+                # stamina wants; the price is what makes it ever win.
+                for i in live:
+                    opts.append(([(i, 'P')], self.cards[self.hand[i]][0]))
             for i in live:
                 for j in live:
                     if i != j:
@@ -693,6 +706,8 @@ class Hero:
             held += sum(1 for i, c in enumerate(self.hand) if c in READERS and i not in played_idx)
             val += r['opened'] * (OPEN_WORTH if held else 0.2)
         alive = [f for f in r['foes'] if f[1] > 0]
+        if self.caster:
+            val -= cfg.caster_card_price * len(played_idx)
         if alive and self.caster:
             # A caster wants to be in wand range and nobody's elbow, not in the press.
             near = min(cheb(r['pos'], f[0]) for f in alive)
@@ -1273,8 +1288,9 @@ for _n in (2, 3, 4):
 # against brutes rather than goblins: a wand that catches four 5-Health goblins a cast wins every
 # goblin fight there is room on the board for, so a swarm cannot price it. Brutes (Strike 6, 10
 # Health) with goblin morale and pack tactics off, as the solo file plays any creature that is not
-# a goblin. Calibrated near 60% for the Blast as written (analysis-2026-12-14.md).
-CASTER_ENCOUNTER = {2: ('brute',) * 5, 3: ('brute',) * 7, 4: ('brute',) * 9}
+# a goblin. Calibrated near 60% for the Blast as written (analysis-2026-12-14.md): 6 / 8 / 10 since
+# the caster planner learnt to play a primary alone (analysis-2026-12-14d.md); it was 5 / 7 / 9.
+CASTER_ENCOUNTER = {2: ('brute',) * 6, 3: ('brute',) * 8, 4: ('brute',) * 10}
 for _n in (2, 3, 4):
     _wand = PartyConfig(heroes=_n, casters=1, goblins=CASTER_ENCOUNTER[_n], cowardly=False,
                         pack_tactics=False)

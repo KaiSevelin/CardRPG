@@ -1607,12 +1607,13 @@ chained off it.
 >
 > **[MEASURED 2026-12-14] And in a party, that is what it is.** A Fire Wand caster carrying one,
 > two or four Wilds, with friends beside it
-> ([../sim/analysis-2026-12-14b.md](../sim/analysis-2026-12-14b.md)), wins as often as one carrying
-> none, or a little more: **+1.0 / +0.8 / −0.6** with one Wild across parties of two, three and
-> four, and **+1.0 / +3.7 / +1.4** with four. The tail is **Misfire**: one draw of it costs the
-> party about **five points**, more than a Hex costs for a whole fight. **Glare** is truly both:
-> its wider fire catches more foes and more friends, and the two cancel to within 0.2. **Echo** is
-> the jackpot at about +6 a draw.
+> ([../sim/analysis-2026-12-14b.md](../sim/analysis-2026-12-14b.md),
+> [../sim/analysis-2026-12-14d.md](../sim/analysis-2026-12-14d.md)), wins as often as one carrying
+> none, or a little more: **+0.9 / +1.6 / +1.1** with one Wild across parties of two, three and
+> four, and **+3.9 / +4.0 / +2.5** with four. The tail is **Misfire**: one draw of it costs the
+> party about **four points**, more than a Hex costs for a whole fight. **Glare** is truly both:
+> its wider fire catches more foes and more friends, and the two nearly cancel (+0.2 to +0.9).
+> **Echo** is the jackpot at about +6.5 a draw, and **Backlash** costs a caster about nothing.
 
 > **A Wild does not break the `2/k` readout, and this is why.** That number is true because exactly
 > one Miss and one Critical sit in the deck between reshuffles; a Wild is **not** a swing and does
@@ -3048,7 +3049,7 @@ count, and the chat says it the moment you cross into Afflicted.
 > So *the Wild Magic deck* is the school's whole price, which is what §6 already says: *a tail, not
 > a penalty*. The solo sim cannot reach it — its hero casts nothing, and *Misfire* and *Glare* do
 > their harm to allies, which a fight of one does not have. The party simulator can, and the deck
-> costs about nothing in a party too, with a Misfire's five points now and then (§6,
+> costs about nothing in a party too, with a Misfire's four points now and then (§6,
 > [../sim/analysis-2026-12-14b.md](../sim/analysis-2026-12-14b.md)). So the next Shadow formula is
 > priced by its own effect.
 >
@@ -4066,20 +4067,21 @@ Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns.
 >
 > **[MEASURED 2026-12-14] What a Blast costs in a party.** `sim/party_sim.py` put a Fire Wand
 > caster in a party of two, three and four against brutes, calibrated near 60%
-> ([../sim/analysis-2026-12-14.md](../sim/analysis-2026-12-14.md)). Win rate against the Blast as
-> written, the caster minding the party:
+> ([../sim/analysis-2026-12-14.md](../sim/analysis-2026-12-14.md), re-measured with the fixed
+> caster planner in [../sim/analysis-2026-12-14d.md](../sim/analysis-2026-12-14d.md)). Win rate
+> against the Blast as written, the caster minding the party:
 >
 > | | 2 / 3 / 4 heroes |
 > |---|---|
-> | area 1, Aimed | +0.8 / +3.1 / +3.3 |
-> | area 1, a caster who never looks | −1.6 / −1.3 / −4.3 |
-> | area 1, power 3 (the exchange rate) | +23.3 / +23.0 / +22.0 |
-> | area 2, Aimed | +0.9 / +1.8 / +1.2 |
+> | area 1, Aimed | +0.9 / +1.5 / +2.0 |
+> | area 1, a caster who never looks | −0.4 / −2.1 / −3.0 |
+> | area 1, power 3 (the exchange rate) | +23.8 / +25.5 / +24.9 |
+> | area 2, Aimed | −0.9 / +0.6 / +0.2 |
 >
-> **At area 1, Aimed is a convenience**, worth about an eighth of a point of power. A caster who
+> **At area 1, Aimed is a convenience**, worth less than a tenth of a point of power. A caster who
 > minds the party already slides the footprint onto open ground and still catches the foe. **From
-> area 2 up it is what the table says it is:** a careful Blast puts 1.6 to 6.1 Health a fight into
-> the party, and Aimed takes *someone went down* from 64–86% of fights to 54–77%. The price is
+> area 2 up it is what the table says it is:** a careful Blast puts 1.6 to 5.5 Health a fight into
+> the party, and Aimed takes *someone went down* from 77–93% of fights to 69–88%. The price is
 > paid in downs and healing more than in wins, which is why an area-2 Blast still wins nearly nine
 > fights in ten.
 - **Blocking:** you can move through allies but not through enemies.
