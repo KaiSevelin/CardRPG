@@ -1765,7 +1765,8 @@ export const ITEMS = [
   {
     name: "Discriminating Wand", slot: "hands", hands: 1, tags: ["arcane"],
     weight: 0, value: 1100, kind: "Wonder", group: "wonder",
-    // Section 11: "Aimed belongs on precise or discriminating magic, and should cost more."
+    // Section 11: Aimed belongs on precise or discriminating magic. It turns every Blast Aimed, the
+    // wide ones included, and from area 2 up that is what a party pays for (ruled 2026-12-14).
     blurb: "It knows whose side everyone is on, which is more than most people do.",
     text: "Your Blasts count as Aimed."
   },

@@ -1654,7 +1654,7 @@ CARDRPG.capabilities = {
    * **`enrage`: it can make you swing at your friends.**  **[RULED 2026-12-13]** The other
    * capability that reaches a player's deck. *Goad* deals Rage 1 on contact (core-rules 8). Three
    * creatures carry it: the Berserker, whose drums are the point, the Tempter, and the Flagellants'
-   * Ecstatic. Priced in a party since 2026-12-13 at about 2.5 points a card
+   * Ecstatic. Priced in a party since 2026-12-13 at about 2.5 to 4.5 points a card
    * (sim/analysis-2026-12-13f.md), so the list can grow on that number.
    */
   enrage: "CARDRPG.Capability.Enrage",

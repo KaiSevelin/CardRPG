@@ -6545,8 +6545,8 @@ export async function resolveCondition(actor, {
  * **[RULED 2026-12-13] Allies only, and only in reach.** It used to be *the nearest creature, ally
  * or enemy*, at any distance, and the party simulator found that card was not a curse: half its
  * swings were a free Strike at a foe, and a party with one won as often as a party without
- * (sim/analysis-2026-12-13f.md). Allies anywhere cost about 7 points a card; allies in reach about
- * 2.5, steady across party sizes, and staying out of reach is a choice with a price of its own.
+ * (sim/analysis-2026-12-13f.md). Allies anywhere cost about 8 points a card; allies in reach about
+ * 2.5 to 4.5, and staying out of reach is a choice with a price of its own.
  * An ally is the game's own line, `alliesOf`: a figure of the same kind. One at 0 Health is passed
  * over -- the fury wants a fight, not an execution.
  *

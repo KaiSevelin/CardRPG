@@ -41,7 +41,12 @@ else:
 # grid with room to manoeuvre. **Its own helpers, not the solo file's**: those read the solo grid
 # as module globals, and setting them from here would quietly move every solo figure computed in
 # the same process -- the regression tests import both.
-GRID_W, GRID_H = 12, 10
+GRID_W, GRID_H = 20, 10
+# **Foes stand the way the solo file stands them**: spread down the board with gaps, never shoulder
+# to shoulder. At most this many to a column, at the solo spacing, and the columns two apart. The
+# first version packed a column solid, and a Fire Wand caught every brute from the first turn: a
+# lone caster beat two brutes 93% of the time where the solo file says 13% (analysis-2026-12-14.md).
+PER_COLUMN = 4
 HERO_X, FOE_X = 2, 9    # seven squares apart, the solo file's opening gap
 ESCAPE_DIST = cs.ESCAPE_DIST
 
@@ -78,6 +83,19 @@ CARDS = dict(cs.WARRIOR_CARDS)
 CARDS['Wound'] = ([], [], None, 0)
 CARDS['Rage'] = ([], [], None, 0)
 SPENT = dict(cs.WARRIOR_SPENT)
+
+# **The starter Caster**, the solo careers table's own (careers_sim.py `CHASSIS_ROWS`): the Caster
+# deck, a Fire Wand, no weapon and no shield, Leather. The Wand is the whole of its Cast: power 2,
+# range 4, and an area of 1 -- the eight squares round the centre and the centre.
+_CASTER_DEFS = cs.BASELINE['chassis']['Caster']
+CASTER_CARDS = {card['name']: cs.action_card(card) for card in _CASTER_DEFS}
+CASTER_CARDS['Wound'] = ([], [], None, 0)
+CASTER_CARDS['Rage'] = ([], [], None, 0)
+CASTER_SPENT = {name: spent for name, (spent, _) in
+                ((c['name'], cs.card_costs(c)) for c in _CASTER_DEFS) if spent}
+WAND = cs.IMPLEMENTS['fire_wand']
+BLOOD_HURT, BLOOD_WHOLE = cs.BLOOD_HURT, cs.BLOOD_WHOLE
+FATE_EVEN = cs.FATE_EVEN
 DEAD = {'Wound', 'Rage'}
 
 
@@ -99,6 +117,24 @@ class PartyConfig:
     # number `rageStrike` -- no weapon of the holder's and no feature. 4 is the starter warrior's
     # Longsword 3 and Strong, so the clean party's swing and the Rage's are the same number.
     rage_strike: int = DEFAULTS.get('rageStrike', 4)
+    # **Casters in the party**: the LAST `casters` heroes carry the Caster deck and a Fire Wand
+    # instead of the Warrior's kit (core-rules 11's question is what a Blast costs your friends).
+    casters: int = 0
+    # The Wand's area as Aimed -- *only your enemies* -- rather than the Blast it prints.
+    aimed: bool = False
+    # What a friend's Health is worth to the caster aiming, as a multiple of what their own is.
+    # 1.0 is a player who minds hitting the party as much as hitting themselves; 0 is one who
+    # never looks, which is the upper bound on what a Blast can cost a party.
+    ally_blood: float = 1.0
+    # The Wand's Cast value, which is 2 (gear.mjs). A dial so Aimed can be priced in the currency
+    # an item tier already spends: is Aimed worth a point of power?
+    wand_power: int = WAND['power']
+    # And its area: 1 is the Wand's own. 2 is the size of the areas spells print (No Step Back,
+    # Grave Chill), which is where *don't make Aimed common* is aimed.
+    wand_area: int = WAND['area']
+    # **A GM who goes for the caster**: every foe moves on, and strikes, a standing caster first,
+    # and only the nearest hero when none is in reach of that. False is the nearest hero.
+    focus_caster: bool = False
     # **Who it may hit.** 'allies' is the rule (ruled 2026-12-13): the nearest standing ALLY, and
     # nothing with none. The rest are the readings it was chosen over (analysis-2026-12-13f.md):
     # 'written' is the card as it was, *the nearest creature, ally or enemy*; 'short' is that and no
@@ -123,12 +159,17 @@ class PartyConfig:
 class Hero:
     REACTION_WORTH = {'block': 1.2, 'parry': 0.9, 'use': 0.5}
 
-    def __init__(self, party, idx, pos, rage):
+    def __init__(self, party, idx, pos, rage, caster=False):
         cfg, rng = party.cfg, party.rng
         self.party, self.cfg, self.rng = party, cfg, rng
-        self.id = f'h{idx}'
+        self.id = f'h{idx}' + ('c' if caster else '')
+        self.caster = caster
+        self.cards = CASTER_CARDS if caster else CARDS
+        self.spent_rule = CASTER_SPENT if caster else SPENT
+        self.shield_def = 0 if caster else cfg.shield_def
         self.pos, self.hp, self.block, self.potions = pos, cfg.hp, 0, cfg.potions
-        deck = [n for n, c in CARDS.items() for _ in range(c[3])] + ['Rage'] * rage
+        self._cast_cache = {}
+        deck = [n for n, c in self.cards.items() for _ in range(c[3])] + ['Rage'] * rage
         rng.shuffle(deck)
         self.hand, self.draw, self.discard, self.spent = [], deck, [], []
         self.budget = cfg.stamina
@@ -200,7 +241,9 @@ class Hero:
             closes = min(squares, max(0, b['gap'] - 1))
             return 1.2 * closes + (0.8 * squares if b['ranged'] else 0)
         if kind == 'defend':
-            return 0.8 * cfg.shield_def * max(1, min(b['adj'] + b['ranged'], 3))
+            return 0.8 * self.shield_def * max(1, min(b['adj'] + b['ranged'], 3))
+        if kind == 'cast':
+            return (cfg.wand_power + op[1]) * (1.5 if b['gap'] <= WAND['rng'] else 0.4)
         if kind == 'blockn':
             return 0.8 * op[1] * max(1, min(b['adj'] + b['ranged'], 3))
         if kind == 'heal':
@@ -210,7 +253,7 @@ class Hero:
         return 0.2
 
     def keep(self, name):
-        primary, secondary, reaction, _ = CARDS[name]
+        primary, secondary, reaction, _ = self.cards[name]
         b = self.board
         v = max(sum(self.op_value(o, b) for o in primary) if primary else 0,
                 sum(self.op_value(o, b) for o in secondary) if secondary else 0)
@@ -230,6 +273,9 @@ class Hero:
         mine = self.holds_rage()
         return sum(1 for h in self.party.heroes
                    if h is not self and h.up and cheb(q, h.pos) == 1 and (mine or h.holds_rage()))
+
+    def adjacent_foes(self, q):
+        return sum(1 for g in self.party.foes() if cheb(q, g['pos']) == 1)
 
     def destination(self, start, steps, target):
         """Where `steps` squares of Move end, toward `target`.
@@ -252,22 +298,80 @@ class Hero:
                     nxt.append(q)
             frontier = nxt
         ends = [q for q in seen if q not in friends]
+        if self.caster:
+            # In wand range, out of arm's reach: a caster with a foe at its elbow casts at
+            # disadvantage (core-rules 11) and has no Parry to meet the blow with.
+            return min(ends, key=lambda q: (max(0, cheb(q, target) - WAND['rng']),
+                                            self.adjacent_foes(q), self.hazard(q), seen[q],
+                                            -cheb(q, target)))
         return min(ends, key=lambda q: (max(0, cheb(q, target) - 1), self.hazard(q), seen[q],
                                         math.dist(q, target)))
 
     # ---------------------------------------------------------------- planning
+    def blood(self, hp):
+        return BLOOD_HURT if hp <= self.cfg.hp / 2 else BLOOD_WHOLE
+
+    def cast_plan(self, pos, power, foes):
+        """The best centre for one Wand cast from `pos`: (worth, centre, foes caught, allies caught,
+        whether it catches the caster), or None.
+
+        Any square in range may be the centre (core-rules 11, built 2026-12-12: *aiming at an empty
+        square*), but only squares that catch a foe are worth looking at. Worth is what the solo
+        file prices -- expected Health off them and 4 a likely kill -- against the caster's own
+        blood and, here, the party's: each friend caught at their armour, weighted `ally_blood`.
+        """
+        cfg, area, rng = self.cfg, self.cfg.wand_area, WAND['rng']
+        live = [f for f in foes if f[1] > 0]
+        if not live:
+            return None
+        key = (pos, power, tuple((f[0], round(f[1], 2)) for f in live))
+        if key in self._cast_cache:
+            return self._cast_cache[key]
+        friends = [h for h in self.party.heroes if h is not self and h.up]
+        blast = not cfg.aimed
+        centres = {(f[0][0] + dx, f[0][1] + dy) for f in live
+                   for dx in range(-area, area + 1) for dy in range(-area, area + 1)}
+        best = None
+        for c in centres:
+            if not (0 <= c[0] < GRID_W and 0 <= c[1] < GRID_H) or cheb(pos, c) > rng:
+                continue
+            caught = [f for f in live if cheb(c, f[0]) <= area]
+            them = 0.0
+            for f in caught:
+                soak = foe_armour(f[2])
+                for card, p in FATE_EVEN:
+                    d = max(0, fate_apply(power, card) - soak)
+                    them += p * (min(d, f[1]) + 4 * (d >= f[1]))
+            mates, me = [], False
+            cost = 0.0
+            if blast:
+                mates = [h for h in friends if cheb(c, h.pos) <= area]
+                me = cheb(c, pos) <= area
+                for h in mates:
+                    armour = max(0, cfg.armor)
+                    cost += cfg.ally_blood * self.blood(h.hp) * sum(
+                        p * max(0, fate_apply(power, card) - armour) for card, p in FATE_EVEN)
+                if me:
+                    cost += self.blood(self.hp) * sum(
+                        p * max(0, fate_apply(power, card)) for card, p in FATE_EVEN)
+            worth = them - cost
+            if best is None or worth > best[0]:
+                best = (worth, c, caught, mates, me)
+        self._cast_cache[key] = best
+        return best
+
     def options(self):
         live = [i for i, c in enumerate(self.hand) if c not in DEAD]
         single = self.cond('dazed') or len(live) < 2 or self.budget <= 1
         opts = []
         if single:
             for i in live:
-                opts.append(([(i, 'P')], CARDS[self.hand[i]][0]))
+                opts.append(([(i, 'P')], self.cards[self.hand[i]][0]))
         else:
             for i in live:
                 for j in live:
                     if i != j:
-                        pa, sb = CARDS[self.hand[i]][0], CARDS[self.hand[j]][1]
+                        pa, sb = self.cards[self.hand[i]][0], self.cards[self.hand[j]][1]
                         opts.append(([(i, 'P'), (j, 'S')], pa + sb))
                         opts.append(([(i, 'P'), (j, 'S')], sb + pa))
         return opts
@@ -286,7 +390,7 @@ class Hero:
                 if not alive:
                     continue
                 engaged = any(cheb(pos, f[0]) == 1 for f in alive)
-                if engaged and not self.hazard(pos):
+                if engaged and not self.hazard(pos) and not self.caster:
                     continue
                 target = min(alive, key=lambda f: (cheb(pos, f[0]), f[1]))
                 pos = self.destination(pos, op[1], target[0])
@@ -317,8 +421,47 @@ class Hero:
                     dmg += e
                     killp += pk
                     target[1] = 0 if pk >= .5 else target[1] - e
+            elif kind == 'cast':
+                power = cfg.wand_power + op[1]
+                plan = self.cast_plan(pos, power, foes)
+                if plan is None or plan[0] <= 0:
+                    continue
+                worth, centre, _, mates, me = plan
+                # Who is caught is read off THIS play's board: the plan is cached across the
+                # lookahead's copies, and a list from one of those is not the board being hit.
+                caught = [f for f in foes if f[1] > 0 and cheb(centre, f[0]) <= cfg.wand_area]
+                if real:
+                    pen = any(cheb(pos, f[0]) == 1 for f in foes if f[1] > 0)
+                    card = self.fate.draw(-1 if pen else 0)
+                    landed = fate_apply(power, card)
+                    for f in caught:
+                        d = max(0, landed - foe_armour(f[2]))
+                        f[1] -= d
+                        dmg += d
+                    party.s['casts'] += 1
+                    party.s['cast_foes'] += len(caught)
+                    for h in mates:
+                        # An ally keeps their armour and may answer it as any other hit.
+                        d = h.take_hit(landed, melee=False, crit=(card == 'CRIT'))
+                        party.s['blast_ally'] += 1
+                        party.s['blast_ally_dmg'] += d
+                        if not h.up:
+                            party.s['blast_ally_drop'] += 1
+                    if me:
+                        # Your own Blast ignores your armour, and Block does not come off it.
+                        hp = max(0, hp - landed)
+                        party.s['blast_self_dmg'] += landed
+                    party.log(f"  {self.id} casts at {centre} (fate {card}) for {landed}: "
+                              f"{len(caught)} foes, {len(mates)} friends, self {me}")
+                else:
+                    # `worth` is already net: Health off them, 4 a likely kill, less the blood it
+                    # costs the caster and the friends it catches.
+                    dmg += worth
+                    for f in caught:
+                        soak = foe_armour(f[2])
+                        f[1] -= sum(p * max(0, fate_apply(power, c) - soak) for c, p in FATE_EVEN)
             elif kind == 'defend':
-                block = cfg.shield_def
+                block = self.shield_def
             elif kind == 'blockn':
                 block += op[1]
             elif kind in ('heal', 'use'):
@@ -347,7 +490,14 @@ class Hero:
         val = r['dmg'] + 4 * r['killp'] + r['healed'] * (1.2 if hurt else 0.3)
         val -= 2.5 * (self.potions - r['potions'])
         alive = [f for f in r['foes'] if f[1] > 0]
-        if alive:
+        if alive and self.caster:
+            # A caster wants to be in wand range and nobody's elbow, not in the press.
+            near = min(cheb(r['pos'], f[0]) for f in alive)
+            val -= 0.7 * max(0, near - WAND['rng'])
+            val -= 1.0 * sum(1 for f in alive if cheb(r['pos'], f[0]) == 1)
+            if near <= 4:
+                val += 0.5 * r['block'] * max(1, min(len(alive), 3))
+        elif alive:
             near = min(cheb(r['pos'], f[0]) for f in alive)
             val -= 0.7 * near
             if near <= 4:
@@ -359,7 +509,7 @@ class Hero:
             if i in played_idx:
                 continue
             react = {'block': 1.0, 'parry': 0.8 if melee_foes else 0.2,
-                     'use': 0.4 if self.potions else 0.2}.get(CARDS[c][2], 0.2)
+                     'use': 0.4 if self.potions else 0.2}.get(self.cards[c][2], 0.2)
             val += react
             val += 0.15 * self.keep(c)
         return val
@@ -374,6 +524,7 @@ class Hero:
 
     def turn(self):
         cfg = self.cfg
+        self._cast_cache = {}         # friends have moved since it was filled
         self.refill()
         if not self.up or not self.party.foes():
             return
@@ -399,7 +550,7 @@ class Hero:
         self.play(ops, real=True)
         for i, h in sorted(played, key=lambda t: -t[0]):
             name = self.hand.pop(i)
-            (self.spent if h in SPENT.get(name, '') else self.discard).append(name)
+            (self.spent if h in self.spent_rule.get(name, '') else self.discard).append(name)
         self.spend(len(played))
         self.end_turn()
 
@@ -436,7 +587,7 @@ class Hero:
             lethal = self.hp - d <= 0
             if lethal or d >= WOUND_AT:
                 def reduction(c):
-                    r = CARDS[c][2]
+                    r = self.cards[c][2]
                     return 2 if r == 'block' else 1 if (r == 'parry' and melee) else 0
                 answering = [c for c in self.hand if c not in DEAD and reduction(c) > 0]
                 answering.sort(key=lambda c: (-reduction(c), -self.keep(c)))
@@ -460,7 +611,7 @@ class Hero:
         """An enemy that ENDS its movement next to you hands you a Sidestep (core-rules 11)."""
         if not self.can_react() or foe(g['weapon'])['ranged']:
             return False
-        cards = [c for c in self.hand if c not in DEAD and CARDS[c][2] == 'sidestep']
+        cards = [c for c in self.hand if c not in DEAD and self.cards[c][2] == 'sidestep']
         if not cards:
             return False
         taken = {o['pos'] for o in self.party.foes()} | {
@@ -489,18 +640,19 @@ class Party:
         n = cfg.heroes
         mid = GRID_H // 2
         ys = [mid - (n - 1) + 2 * i for i in range(n)]
-        self.heroes = [Hero(self, i + 1, (HERO_X, y), cfg.rage if i == 0 else 0)
+        self.heroes = [Hero(self, i + 1, (HERO_X, y), cfg.rage if i == 0 else 0,
+                            caster=i >= n - cfg.casters)
                        for i, y in enumerate(ys)]
         m = len(cfg.goblins)
-        cols = [(FOE_X + k // GRID_H, k % GRID_H) for k in range(m)]
-        # Centre each column's goblins on the board rather than piling them at the top.
-        per = collections.Counter(x for x, _ in cols)
-        placed, used = [], collections.Counter()
-        for x, _ in cols:
-            k, size = used[x], per[x]
-            used[x] += 1
-            top = (GRID_H - size) // 2
-            placed.append((x, top + k))
+        columns = -(-m // PER_COLUMN)
+        sizes = [m // columns + (1 if j < m % columns else 0) for j in range(columns)]
+        placed = []
+        for j, size in enumerate(sizes):
+            x = FOE_X + 2 * j
+            # The solo file's own spread (`Game.__init__`): rows 1 to H-2, evenly.
+            ys = ([GRID_H // 2] if size == 1 else
+                  [round(1 + i * (GRID_H - 3) / (size - 1)) for i in range(size)])
+            placed += [(x, y) for y in ys]
         self.gobs = [dict(id=i + 1, pos=placed[i], hp=foe(w).get('hp') or cfg.goblin_hp,
                           weapon=w, conds=[]) for i, w in enumerate(cfg.goblins)]
         self.fate_g = cs.FateDeck(rng)
@@ -569,7 +721,10 @@ class Party:
 
     def target_of(self, g):
         """The nearest hero, the most hurt of any tied: the same rule Rage uses, from this side."""
-        return min(self.up(), key=lambda h: (cheb(g['pos'], h.pos), h.hp))
+        up = self.up()
+        if self.cfg.focus_caster and any(h.caster for h in up):
+            return min(up, key=lambda h: (not h.caster, cheb(g['pos'], h.pos), h.hp))
+        return min(up, key=lambda h: (cheb(g['pos'], h.pos), h.hp))
 
     def goblin_act(self, g, card):
         cfg = self.cfg
@@ -617,7 +772,9 @@ class Party:
                 inreach = [h for h in self.up() if cheb(g['pos'], h.pos) <= rng_]
                 if not inreach:
                     continue
-                target = min(inreach, key=lambda h: (cheb(g['pos'], h.pos), h.hp))
+                focus = self.cfg.focus_caster
+                target = min(inreach, key=lambda h: (focus and not h.caster,
+                                                     cheb(g['pos'], h.pos), h.hp))
                 wp = target.pos
                 others = ({o['pos'] for o in self.foes() if o is not g}
                           | {h.pos for h in self.up() if h is not target})
@@ -693,7 +850,8 @@ class Party:
 STATS = ('rounds', 'heroes_down', 'any_down', 'hp_left', 'rage_drawn', 'rage_foe', 'rage_foe_dmg',
          'rage_ally', 'rage_ally_dmg', 'rage_ally_drop', 'rage_nothing', 'rage_out_of_reach',
          'react_brace', 'react_sidestep', 'react_use', 'wounds_taken', 'catch_breath',
-         'goblins_fled', 'cards_played')
+         'goblins_fled', 'cards_played', 'casts', 'cast_foes', 'blast_ally', 'blast_ally_dmg',
+         'blast_ally_drop', 'blast_self_dmg')
 
 
 def run_scenario(cfg, fights, seed):
@@ -719,7 +877,7 @@ def mean(xs):
 # **Calibrated per party size** (ruled 2026-12-13): the goblin count at which the clean party wins
 # near 60%, where a price moves the win rate the most. `--calibrate` prints the sweep these came
 # from; see analysis-2026-12-13f.md.
-ENCOUNTER = {2: ('spear',) * 10, 3: ('spear',) * 14, 4: ('spear',) * 19}
+ENCOUNTER = {2: ('spear',) * 10, 3: ('spear',) * 15, 4: ('spear',) * 21}
 
 SCENARIOS = []
 for _n in (2, 3, 4):
@@ -746,6 +904,26 @@ for _n in (2, 3, 4):
                 rage_reach=False),
     ]
 
+# **A Blast in a party** (core-rules 11's open note). One Fire Wand caster and the rest Warriors,
+# against brutes rather than goblins: a wand that catches four 5-Health goblins a cast wins every
+# goblin fight there is room on the board for, so a swarm cannot price it. Brutes (Strike 6, 10
+# Health) with goblin morale and pack tactics off, as the solo file plays any creature that is not
+# a goblin. Calibrated near 60% for the Blast as written (analysis-2026-12-14.md).
+CASTER_ENCOUNTER = {2: ('brute',) * 5, 3: ('brute',) * 7, 4: ('brute',) * 9}
+for _n in (2, 3, 4):
+    _wand = PartyConfig(heroes=_n, casters=1, goblins=CASTER_ENCOUNTER[_n], cowardly=False,
+                        pack_tactics=False)
+    SCENARIOS += [
+        replace(_wand, name=f'BL{_n} Blast, a caster who minds the party'),
+        replace(_wand, name=f'BX{_n} Blast, a caster who never looks', ally_blood=0.0),
+        replace(_wand, name=f'AM{_n} Aimed', aimed=True),
+        replace(_wand, name=f'BP{_n} Blast at power 3, the exchange rate', wand_power=3),
+        replace(_wand, name=f'BL{_n}W Blast, area 2', wand_area=2),
+        replace(_wand, name=f'BX{_n}W Blast, area 2, a caster who never looks', wand_area=2,
+                ally_blood=0.0),
+        replace(_wand, name=f'AM{_n}W Aimed, area 2', wand_area=2, aimed=True),
+    ]
+
 
 def report(res):
     a, f = res['agg'], res['fights']
@@ -754,7 +932,12 @@ def report(res):
           f"rage drawn {mean(a['rage_drawn']):4.2f}: foe {mean(a['rage_foe']):4.2f} "
           f"ally {mean(a['rage_ally']):4.2f} (dmg {mean(a['rage_ally_dmg']):4.2f}, "
           f"drops {mean(a['rage_ally_drop']):5.3f}) nothing {mean(a['rage_nothing']):4.2f} "
-          f"unreached {mean(a['rage_out_of_reach']):4.2f}")
+          f"unreached {mean(a['rage_out_of_reach']):4.2f}"
+          + (f"  casts {mean(a['casts']):4.2f} foes/cast "
+             f"{mean(a['cast_foes']) / max(1e-9, mean(a['casts'])):4.2f} "
+             f"friends hit {mean(a['blast_ally']):4.2f} (dmg {mean(a['blast_ally_dmg']):4.2f}, "
+             f"drops {mean(a['blast_ally_drop']):5.3f}) self dmg {mean(a['blast_self_dmg']):4.2f}"
+             if res['cfg'].casters else ''))
 
 
 def calibrate(fights, seed):

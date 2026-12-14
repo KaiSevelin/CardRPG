@@ -2853,10 +2853,11 @@ count, and the chat says it the moment you cross into Afflicted.
   armour applies, and the target may react to it as to any other hit — an ally *can* Block their
   friend's swing.
 - **[RULED 2026-12-13] Allies only, and only in reach.** It was *the nearest creature, ally or
-  enemy*, at any distance, and measured in a party that card was no curse at all: half its swings
-  were a free Strike at a foe, and a party carrying one won as often as a party without. Allies
-  in reach costs about **2.5 points a card**; staying out of the holder's reach is a choice, and
-  it has a price of its own — fighting out of formation costs about what the swing would have.
+  enemy*, at any distance, and measured in a party that card was barely a curse: half its swings
+  were a free Strike at a foe, and a pair carrying one won *more* often than a pair without.
+  Allies in reach costs about **2.5 to 4.5 points a card**; staying out of the holder's reach is
+  a choice, and it has a price of its own — fighting out of formation costs about what the swing
+  would have.
 - **The target is a rule and never a choice.** Not the holder's, and not the GM's, because then
   every death it causes is an accusation. The tie-break matters more than it looks: ties are
   common on a square grid, and *nearest* alone would have left the choice sitting there unmade.
@@ -2869,22 +2870,24 @@ count, and the chat says it the moment you cross into Afflicted.
   aimed at the wrong person — drawing no replacement as well was measured, and costs nothing.
 - **Removing one:** a **long rest** removes 1 Rage, the same as a Wound.
 
-> **[MEASURED 2026-12-13] Priced in a party, and the card as written was not a curse.**
-> `sim/party_sim.py` is the party the solo simulator could not be: two, three or four starter
-> Warriors against a goblin swarm calibrated so the clean party wins near 60%
+> **[MEASURED 2026-12-13, CORRECTED 2026-12-14] Priced in a party, and the card as written was
+> barely a curse.** `sim/party_sim.py` is the party the solo simulator could not be: two, three or
+> four starter Warriors against a goblin swarm calibrated so the clean party wins near 60%
 > ([../sim/analysis-2026-12-13f.md](../sim/analysis-2026-12-13f.md)). Win rate against that party,
 > per Rage card in one hero's deck, across the three sizes:
 >
 > | Rage reads | Rage 1 | Rage 2 |
 > |---|---|---|
-> | *nearest creature, ally or enemy* (as it was) | +3.2 / +1.2 / −1.2 | +4.1 / +0.7 / −1.7 |
-> | **nearest ally within reach (ruled)** | **−2.0 / −2.6 / −2.7** | **−4.5 / −4.7 / −7.1** |
-> | nearest ally, any distance | −7.7 / −5.9 / −8.4 | −16.8 / −13.7 / −14.3 |
-> | as it was, the swing costing 1 stamina | −0.7 / −2.0 / −3.0 | |
+> | *nearest creature, ally or enemy* (as it was) | +1.3 / −2.0 / −2.6 | +2.5 / −2.0 / −3.2 |
+> | **nearest ally within reach (ruled)** | **−2.5 / −4.3 / −4.5** | **−5.3 / −6.9 / −7.6** |
+> | nearest ally, any distance | −7.4 / −8.6 / −8.2 | |
+> | as it was, the swing costing 1 stamina | −1.9 / −5.1 / −5.4 | |
 >
 > The solo note was right that a one-hero simulator would read it as a benefit, and the party
 > confirmed it: as written, the swing hit a goblin about half the time, often killed it, and cost
-> the friend it hit about 2.6 Health they could spare.
+> the friend it hit about 2.6 Health they could spare. The first measurement packed the goblins
+> shoulder to shoulder and read the ruled card at about −2.5; with them spread the solo way, it is
+> −2.5 to −4.5, and the ruling is unchanged.
 >
 > **[RULED 2026-12-13] A creature can enrage you.** The capability is `enrage`, beside `terrify`,
 > and its card is ***Goad***: *Strike, and the target gains Rage 1 in their discard*, on contact
@@ -4014,9 +4017,10 @@ through yours.
 > ignored. A rule that cost nothing would not have been worth writing; this one costs about what
 > the deck's own wand is worth being careless with.
 
-Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns. Aimed belongs on precise or discriminating magic, and should cost more — a higher-tier item, a specialization, or a formula with a price attached.
+Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns. Aimed belongs on precise or discriminating magic, and what it costs depends on the size of the area.  **[RULED 2026-12-14]**
 
-This is the main reason to care where your party is standing, so don't make Aimed common.
+- **Aimed 1** costs a small premium over the same Blast, with no step in tier. A careful caster can almost always slide a nine-square footprint off their friends and still catch the foe, so Aimed only saves the casts where they can't.
+- **Aimed 2 and up** costs more: a higher-tier item, a specialization, or a formula with a price attached. Don't make it common. A wide Blast among friends has no open ground to slide to, and that is the main reason to care where your party is standing. What it costs is downs and healing more than lost fights.
 
 > **[BUILT 2026-11-27] Blast was prose the engine did not resolve, and now it resolves.** An area
 > was **targeted by hand**: `resolveAttack` took the targets the player selected, and `area` was
@@ -4041,11 +4045,24 @@ This is the main reason to care where your party is standing, so don't make Aime
 > after its card had already gone to the discard. Item Uses with an area (a Firepot) are not
 > covered: they still take a target.
 >
-> **[OPEN] And what a Blast costs in a PARTY is still unmeasured.** Everything above is one hero
-> against goblins, where the only body in the footprint is your own. The cost the icon table is
-> really about is your friends, and no simulator here has a party in it — so *Aimed is underpriced*
-> is **not** established by any number this project holds. What is established is the narrower
-> thing the rule above fixes.
+> **[MEASURED 2026-12-14] What a Blast costs in a party.** `sim/party_sim.py` put a Fire Wand
+> caster in a party of two, three and four against brutes, calibrated near 60%
+> ([../sim/analysis-2026-12-14.md](../sim/analysis-2026-12-14.md)). Win rate against the Blast as
+> written, the caster minding the party:
+>
+> | | 2 / 3 / 4 heroes |
+> |---|---|
+> | area 1, Aimed | +0.8 / +3.1 / +3.3 |
+> | area 1, a caster who never looks | −1.6 / −1.3 / −4.3 |
+> | area 1, power 3 (the exchange rate) | +23.3 / +23.0 / +22.0 |
+> | area 2, Aimed | +0.9 / +1.8 / +1.2 |
+>
+> **At area 1, Aimed is a convenience**, worth about an eighth of a point of power. A caster who
+> minds the party already slides the footprint onto open ground and still catches the foe. **From
+> area 2 up it is what the table says it is:** a careful Blast puts 1.6 to 6.1 Health a fight into
+> the party, and Aimed takes *someone went down* from 64–86% of fights to 54–77%. The price is
+> paid in downs and healing more than in wins, which is why an area-2 Blast still wins nearly nine
+> fights in ten.
 - **Blocking:** you can move through allies but not through enemies.
 - **Big figures:** a figure covers every square its token covers.  **[RULED 2026-12-12]** Distance,
   adjacency and reach count from its **nearest** square, so a 2×2 troll is adjacent to everything

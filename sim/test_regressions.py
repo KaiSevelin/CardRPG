@@ -366,6 +366,29 @@ class PartyTests(unittest.TestCase):
             self.assertLessEqual(party_sim.cheb(end, p.gobs[0]['pos']), 1)
             self.assertEqual(party_sim.cheb(end, h1.pos) == 1, beside)
 
+    def caster_party(self, **kw):
+        p = party_sim.Party(party_sim.PartyConfig(heroes=2, casters=1, goblins=('spear',) * 2,
+                                                  **kw), random.Random(4))
+        warrior, caster = p.heroes
+        caster.fate.cards = [0] * 20
+        caster.pos, warrior.pos = (2, 5), (6, 5)
+        p.gobs[0]['pos'], p.gobs[1]['pos'] = (5, 5), (11, 0)
+        return p, warrior, caster
+
+    def test_a_blast_catches_the_friend_in_it_and_an_aimed_area_does_not(self):
+        for aimed, hit in ((False, True), (True, False)):
+            p, warrior, caster = self.caster_party(aimed=aimed, ally_blood=0.0)
+            foes = [[g['pos'], g['hp'], g] for g in p.foes()]
+            worth, centre, caught, mates, me = caster.cast_plan(caster.pos, 2, foes)
+            self.assertEqual(len(caught), 1)
+            self.assertEqual(warrior in mates, hit and party_sim.cheb(centre, warrior.pos) <= 1)
+
+    def test_a_caster_who_minds_the_party_aims_off_a_friend_when_the_foe_is_still_caught(self):
+        p, warrior, caster = self.caster_party(ally_blood=1.0)
+        foes = [[g['pos'], g['hp'], g] for g in p.foes()]
+        worth, centre, caught, mates, me = caster.cast_plan(caster.pos, 2, foes)
+        self.assertEqual((len(caught), mates, me), (1, [], False))
+
     def test_importing_the_party_simulator_leaves_the_solo_grid_alone(self):
         self.assertEqual((combat_sim.GRID_W, combat_sim.GRID_H), (10, 8))
 
