@@ -43,13 +43,20 @@ something measured rather than invented:
 | | Starter deck | A Way reward |
 |---|---|---|
 | **Strike modifier** | +0, or +1 on a dedicated card | +1 flat, or **+2 conditional** on something you had to arrange |
-| **Strike on a secondary** | never | **yes** — the classic reward, worth most of a round over a fight |
+| **Strike on a secondary** | never | **yes, from the pool at −1** (§3.1) — worth about half a round, 2 to 6 points |
 | **Two verbs on one half** | *Lunge* (Move 2, then Strike) | the commonest Way shape, and the cheapest to balance |
 | **Defend** | *Shield Up* | Defend **and** something else |
 | **Heal** | 2, and the card is Spent | 3, Spent, plus Strain 1 |
 | **A condition with a saving throw** | never | **yes** — conditions are where the Ways live (core-rules §7) |
 | **A combo** | never | **yes** — a half that sets an **opening**, or reads one (§1.6) |
 | **Move** | 1–3 | 3 with a verb attached |
+
+**And under the whole table, a floor: a learnt card costs about 1.5 points before it does
+anything.** A card a Way hands out is *added* to the deck, and it dilutes the starter sixteen.
+Two plain Strikes added to one Warrior cost −3.5 / −3.2 / −2.2 in parties of two, three and four
+([../sim/analysis-2026-12-14c.md](../sim/analysis-2026-12-14c.md)), and a twenty-card deck costs
+12.4 alone ([design-direction.md](design-direction.md)). A reward has to beat that to be worth
+taking at all.
 
 Two of those lines are quoted from decisions already taken, not proposed here: *Strike on a
 secondary half is a levelling reward, not a starter card*, and *a Defend primary blocks every attack
@@ -76,10 +83,11 @@ until your next turn* ([design-direction.md](design-direction.md)).
 > tell is the one this project keeps meeting — a number in prose with no check reading it**, and it
 > is the fourth time. The line now has one.
 >
-> **[OPEN]** What the band should say. *Worth half a round, and it comes from the pool* is the honest
-> replacement, but it leaves §1.2 with no entry for the thing it was trying to name: the reward a Way
-> gives that is worth most of a round. Nothing in the content is known to be worth that much, and
-> finding one needs a simulator that models a Way.
+> **[RULED 2026-12-14] The row says what was measured:** a pool card at −1, worth about half a
+> round, 2 to 6 points. The *most of a round* anchor is dropped rather than kept as an aim. Nothing
+> in the content is known to reach it, and a target nobody can meet prices everything beside it too
+> cheap. The table gains a floor instead, measured the same day: a learnt card dilutes the deck by
+> about 1.5 points, and a reward has to beat that.
 
 ### 1.3 The cost ladder
 

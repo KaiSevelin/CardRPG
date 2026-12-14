@@ -9030,6 +9030,10 @@ check("way-cards says the band outlived its measurement",
  * worth now. A note that said only "this is stale" would go stale itself. */
 check("and names the run that moved it",
   /worth half a round, not a full one/.test(wayDoc) ? "yes" : "no", "yes");
+/* Ruled 2026-12-14: the row itself now carries the measured value, so it is the row that is read. */
+check("the band row says half a round, from the pool",
+  /\| \*\*Strike on a secondary\*\* \| never \| \*\*yes, from the pool at −1\*\* \(§3\.1\) — worth about half a round, 2 to 6 points \|/
+    .test(wayDoc) ? "yes" : "no", "yes");
 
 /*
  * A cell is an axis and a resource together, and two titles in one cell are one specialization
