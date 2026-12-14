@@ -994,6 +994,58 @@
    "draws": 2
   }
  ],
+ "wildMagic": [
+  {
+   "name": "Echo",
+   "copies": 1,
+   "turn": "good"
+  },
+  {
+   "name": "Blink",
+   "copies": 2,
+   "turn": "good"
+  },
+  {
+   "name": "Veil",
+   "copies": 1,
+   "turn": "good"
+  },
+  {
+   "name": "Second Sight",
+   "copies": 1,
+   "turn": "good"
+  },
+  {
+   "name": "Backlash",
+   "copies": 2,
+   "turn": "bad"
+  },
+  {
+   "name": "Misfire",
+   "copies": 1,
+   "turn": "bad"
+  },
+  {
+   "name": "Residue",
+   "copies": 1,
+   "turn": "bad"
+  },
+  {
+   "name": "Glare",
+   "copies": 1,
+   "turn": "both"
+  },
+  {
+   "name": "Open Door",
+   "copies": 1,
+   "turn": "both"
+  },
+  {
+   "name": "The Long Step",
+   "copies": 1,
+   "turn": "both"
+  }
+ ],
  "defaults": {
   "startingHealth": 12,
   "handSize": 5,

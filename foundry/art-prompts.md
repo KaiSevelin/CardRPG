@@ -3251,7 +3251,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of G
 File: `cards/wild/echo.webp`
 
 ```text
-SUBJECT. "Echo" — The Cast resolves a second time, against the same target.
+SUBJECT. "Echo" — The action resolves a second time, for the same result, against the same target.
 
 Draw the same blow arriving twice: one figure, and a second identical shape half a pace behind it, out of step by one heartbeat.
 
@@ -3263,7 +3263,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/wild/glare.webp`
 
 ```text
-SUBJECT. "Glare" — The Cast becomes a Blast 2 around its target, whoever is standing in it.
+SUBJECT. "Glare" — The action becomes a Blast 2 around its target, whoever is standing in it.
 
 Draw light going off around a standing figure rather than at it: the figure dark and central, the flare thrown outward past it in every direction, the frame's near edges washed pale.
 
@@ -3275,7 +3275,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sla
 File: `cards/wild/misfire.webp`
 
 ```text
-SUBJECT. "Misfire" — The Cast resolves against the nearest creature instead, ally or not.
+SUBJECT. "Misfire" — The action resolves against the nearest creature instead, ally or not.
 
 Draw a spell going off at the wrong end of the room -- the caster's hand still open and extended, and the person standing beside them taking all of it.
 

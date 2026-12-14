@@ -352,9 +352,9 @@ Drawn on a Wild, so each one is a surprise and wants to look like one.
 |---|---|---|---|
 | ✓ | **Backlash** | Dazed (1) | `cards/wild/backlash.webp` |
 | ✓ | **Blink** | Move 3 ignoring figures and difficult ground | `cards/wild/blink.webp` |
-| ✓ | **Echo** | The Cast resolves a second time, against the same target. | `cards/wild/echo.webp` |
-| ✓ | **Glare** | The Cast becomes a Blast 2 around its target, whoever is standing in it. | `cards/wild/glare.webp` |
-| ✓ | **Misfire** | The Cast resolves against the nearest creature instead, ally or not. | `cards/wild/misfire.webp` |
+| ✓ | **Echo** | The action resolves a second time, for the same result, against the same target. | `cards/wild/echo.webp` |
+| ✓ | **Glare** | The action becomes a Blast 2 around its target, whoever is standing in it. | `cards/wild/glare.webp` |
+| ✓ | **Misfire** | The action resolves against the nearest creature instead, ally or not. | `cards/wild/misfire.webp` |
 | ✓ | **Open Door** | Invisible (1), Marked (2) | `cards/wild/open-door.webp` |
 | ✓ | **Residue** | Cursed | `cards/wild/residue.webp` |
 | ✓ | **Second Sight** | Blessed | `cards/wild/second-sight.webp` |

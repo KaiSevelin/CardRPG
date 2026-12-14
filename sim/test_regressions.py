@@ -1,5 +1,6 @@
 """Deterministic checks for the simulator and its Foundry baseline."""
 
+import collections
 import json
 import random
 import shutil
@@ -388,6 +389,76 @@ class PartyTests(unittest.TestCase):
         foes = [[g['pos'], g['hp'], g] for g in p.foes()]
         worth, centre, caught, mates, me = caster.cast_plan(caster.pos, 2, foes)
         self.assertEqual((len(caught), mates, me), (1, [], False))
+
+    # ---- Wild Magic (core-rules 6; Misfire, Glare and Echo read as any targeted action, ruled
+    # 2026-12-14)
+    def test_the_wild_magic_deck_is_the_authored_twelve_five_good_four_bad_three_both(self):
+        self.assertEqual(len(party_sim.WILD_DECK), 12)
+        turns = collections.Counter()
+        for w in combat_sim.BASELINE['wildMagic']:
+            turns[w['turn']] += w['copies']
+        self.assertEqual((turns['good'], turns['bad'], turns['both']), (5, 4, 3))
+
+    def test_with_nothing_temporary_the_party_fate_deck_draws_what_the_solo_one_does(self):
+        for wilds in (0, 2):
+            solo = combat_sim.FateDeck(random.Random(9), wilds=wilds)
+            party = party_sim.PartyFate(random.Random(9), wilds=wilds)
+            modes = [0, 1, -1, 0, 0] * 60
+            self.assertEqual([solo.draw(m) for m in modes], [party.draw(m) for m in modes])
+
+    def test_a_blessing_is_a_critical_that_leaves_when_drawn_and_not_before(self):
+        f = party_sim.PartyFate(random.Random(2))
+        f.add_temp('CRIT')
+        f.reshuffle()
+        self.assertEqual(f.cards.count('TCRIT'), 1)        # kept through a reshuffle
+        f.cards = [0, 'TCRIT']
+        self.assertEqual(f.draw(0), 'CRIT')
+        self.assertEqual((f.temp, f.cards.count('TCRIT')), ([], 0))
+
+    def test_a_misfire_lands_on_the_nearest_creature_and_that_may_be_a_friend(self):
+        p, warrior, caster = self.caster_party()
+        warrior.pos, warrior.hand = (3, 5), []            # beside the caster, and nothing to answer
+        caster.surged(['Misfire'], 4, p.gobs[0]['pos'], 0, True, True, False, 0, None)
+        self.assertEqual(p.gobs[0]['hp'], 5)
+        self.assertEqual(warrior.hp, p.cfg.hp - (4 - p.cfg.armor))
+
+    def test_a_misfired_heal_can_close_a_foes_wound(self):
+        p, warrior, caster = self.caster_party()
+        g = p.gobs[0]
+        g['pos'], g['hp'] = (3, 5), 1
+        caster.hp = 6
+        caster.surged(['Misfire'], 4, caster.pos, 0, True, False, False, 0, None, heal=True)
+        self.assertEqual((g['hp'], caster.hp), (5, 6))
+
+    def test_glare_is_a_blast_2_that_catches_the_caster_at_no_armour(self):
+        p, warrior, caster = self.caster_party(aimed=True)
+        warrior.hand = []
+        g = p.gobs[0]
+        armour = party_sim.foe_armour(g)
+        caster.surged(['Glare'], 2, (4, 5), 1, False, False, False, 0, None)
+        self.assertEqual(g['hp'], 5 - max(0, 2 - armour))
+        self.assertEqual(caster.hp, p.cfg.hp - 2)          # even an Aimed wand: whoever is in it
+        self.assertEqual(warrior.hp, p.cfg.hp - (2 - p.cfg.armor))
+
+    def test_echo_resolves_the_action_a_second_time(self):
+        p, warrior, caster = self.caster_party()
+        g = p.gobs[0]
+        armour = party_sim.foe_armour(g)
+        caster.surged(['Echo'], 2, g['pos'], 0, True, False, False, 0, None)
+        self.assertEqual(g['hp'], 5 - 2 * max(0, 2 - armour))
+
+    def test_a_veil_hides_you_to_the_end_of_your_next_turn(self):
+        p, warrior, caster = self.caster_party()
+        g = p.gobs[0]
+        g['pos'] = (3, 5)                                  # nearer the caster than the warrior
+        self.assertIs(p.target_of(g), caster)
+        caster.in_turn = True
+        caster.befall(['Veil'])
+        self.assertIs(p.target_of(g), warrior)
+        caster.end_turn()                                  # the turn it was drawn on
+        self.assertIs(p.target_of(g), warrior)
+        caster.end_turn()                                  # the next one
+        self.assertIs(p.target_of(g), caster)
 
     def test_importing_the_party_simulator_leaves_the_solo_grid_alone(self):
         self.assertEqual((combat_sim.GRID_W, combat_sim.GRID_H), (10, 8))

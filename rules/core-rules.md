@@ -1591,12 +1591,28 @@ both**, shared by the whole world rather than owned by a caster. One deck means 
 same twelve possibilities every time, which is what makes them learnable — and it cycles, so a table
 that has seen *Misfire* knows it is out of the deck for a while.
 
+**[RULED 2026-12-14] *The action* is whatever you drew for, if it had a target.** A Wild comes out
+on any draw, not only a Cast's, so *Echo*, *Misfire* and *Glare* (once printed *the Cast*) change a
+Strike, a heal or a potion just as they change a spell. A misfired sword finds a friend, and a
+misfired potion can close a foe's wound. On a draw with nothing targeted (initiative, a save) those
+three do nothing. **Echo repeats the result** rather than drawing again: one draw, and no Wild
+chained off it.
+
 > **The slight edge to the good is deliberate, and it is not what makes Shadow Magic cheap.** A Wild
 > resolves at plain value, so adding Wilds dilutes the Miss and the Critical **equally** and takes
 > variance *out* of your fate deck — which means the school's price was never going to be found in an
 > average. Shadow Magic costs you the ability to **predict your own turns**, and that is what
-> *Misfire* (the Cast hits the nearest creature, ally or not) and *Backlash* are for: a tail, not a
-> penalty. A mage who needs to know what will happen should learn something else.
+> *Misfire* (the action hits the nearest creature, ally or not) and *Backlash* are for: a tail, not
+> a penalty. A mage who needs to know what will happen should learn something else.
+>
+> **[MEASURED 2026-12-14] And in a party, that is what it is.** A Fire Wand caster carrying one,
+> two or four Wilds, with friends beside it
+> ([../sim/analysis-2026-12-14b.md](../sim/analysis-2026-12-14b.md)), wins as often as one carrying
+> none, or a little more: **+1.0 / +0.8 / −0.6** with one Wild across parties of two, three and
+> four, and **+1.0 / +3.7 / +1.4** with four. The tail is **Misfire**: one draw of it costs the
+> party about **five points**, more than a Hex costs for a whole fight. **Glare** is truly both:
+> its wider fire catches more foes and more friends, and the two cancel to within 0.2. **Echo** is
+> the jackpot at about +6 a draw.
 
 > **A Wild does not break the `2/k` readout, and this is why.** That number is true because exactly
 > one Miss and one Critical sit in the deck between reshuffles; a Wild is **not** a swing and does
@@ -3031,7 +3047,10 @@ count, and the chat says it the moment you cross into Afflicted.
 >
 > So *the Wild Magic deck* is the school's whole price, which is what §6 already says: *a tail, not
 > a penalty*. The solo sim cannot reach it — its hero casts nothing, and *Misfire* and *Glare* do
-> their harm to allies, which a fight of one does not have — and the next Shadow formula is priced by what its surges do at a table, not by a number from here.
+> their harm to allies, which a fight of one does not have. The party simulator can, and the deck
+> costs about nothing in a party too, with a Misfire's five points now and then (§6,
+> [../sim/analysis-2026-12-14b.md](../sim/analysis-2026-12-14b.md)). So the next Shadow formula is
+> priced by its own effect.
 >
 > **A Burden** — a dead card you can only discard by putting something down — is what **weight**
 > already does, and it does it from the other direction. Being Overloaded Spends **2 random**

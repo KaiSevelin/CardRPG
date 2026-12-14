@@ -98,6 +98,60 @@ BLOOD_HURT, BLOOD_WHOLE = cs.BLOOD_HURT, cs.BLOOD_WHOLE
 FATE_EVEN = cs.FATE_EVEN
 DEAD = {'Wound', 'Rage'}
 
+# **The Wild Magic deck** (core-rules 6), as authored: content/cards.mjs, exported into the
+# baseline. Every surge is played below BY NAME, so a surge added to the content and not taught
+# here stops this file at import rather than being dealt as nothing.
+WILD_DECK = tuple(w['name'] for w in cs.BASELINE['wildMagic'] for _ in range(w['copies']))
+SURGES = {'Echo', 'Blink', 'Veil', 'Second Sight', 'Backlash', 'Misfire', 'Residue', 'Glare',
+          'Open Door', 'The Long Step'}
+if set(WILD_DECK) != SURGES:
+    raise ValueError(f'party_sim does not know the surges {sorted(set(WILD_DECK) ^ SURGES)}')
+# The three that change the action itself. They print *the Cast*, and **read as the action
+# whenever it has a target** (ruled 2026-12-14): a Strike or a heal misfires, glares and echoes as
+# a Cast does, and a draw with no target (initiative) leaves them nothing to change.
+ACTION_SURGES = ('Misfire', 'Glare', 'Echo')
+
+
+class PartyFate(cs.FateDeck):
+    """The solo fate deck, and what a surge can do to it.
+
+    *Second Sight* Blesses and *Residue* Curses, which shuffle a TEMPORARY Critical or Miss in,
+    removed when drawn (core-rules 6) and so kept through any reshuffle until then. And `last` is
+    every card the draw took, because a Wild among them surges even when the other card is the one
+    kept. With nothing temporary in it, it draws exactly what the solo deck draws.
+    """
+
+    def __init__(self, rng, wilds=0):
+        self.temp, self.last = [], []
+        super().__init__(rng, wilds=wilds)
+
+    def reshuffle(self):
+        super().reshuffle()
+        if self.temp:
+            self.cards += self.temp
+            self.rng.shuffle(self.cards)
+
+    def add_temp(self, card):
+        token = 'T' + card
+        self.temp.append(token)
+        self.cards.insert(self.rng.randrange(len(self.cards) + 1), token)
+
+    def _one(self):
+        card = super()._one()
+        if isinstance(card, str) and card.startswith('T'):
+            self.temp.remove(card)
+            card = card[1:]
+        return card
+
+    def draw(self, mode=0):
+        picks = [self._one()] if mode == 0 else [self._one(), self._one()]
+        card = picks[0] if mode == 0 else (max(picks, key=cs.rank) if mode > 0
+                                           else min(picks, key=cs.rank))
+        if any(self.reshuffle_on_miss if p == 'MISS' else p in cs.FATE_RESHUFFLES for p in picks):
+            self.reshuffle()
+        self.last = picks
+        return card
+
 
 @dataclass
 class PartyConfig:
@@ -135,6 +189,20 @@ class PartyConfig:
     # **A GM who goes for the caster**: every foe moves on, and strikes, a standing caster first,
     # and only the nearest hero when none is in reach of that. False is the nearest hero.
     focus_caster: bool = False
+    # **Shadow Magic's price** (core-rules 6): Wild cards in ONE hero's fate deck, as if they had
+    # cast that many Shadow formulas earlier today. Each Wild drawn plays at plain value and deals
+    # a surge from the world's Wild Magic deck.
+    wilds: int = 0
+    # Who carries them: 'caster' is the last hero, the one with the Wand; 'first' a Warrior.
+    wild_holder: str = 'caster'
+    # The deck the surges come from: empty is the twelve as authored. Named surges make a deck of
+    # nothing else, which is how one surge is priced; ('none',) is the solo model, a Wild at plain
+    # value and no surge at all.
+    surges: tuple = ()
+    # *Echo: the action resolves a second time.* **False is the rule** (ruled 2026-12-14): it repeats
+    # the result it had. True draws fate again for the repeat, which priced the same; that draw's
+    # own Wilds play at plain value and surge nothing.
+    echo_fresh: bool = False
     # **Who it may hit.** 'allies' is the rule (ruled 2026-12-13): the nearest standing ALLY, and
     # nothing with none. The rest are the readings it was chosen over (analysis-2026-12-13f.md):
     # 'written' is the card as it was, *the nearest creature, ally or enemy*; 'short' is that and no
@@ -159,7 +227,7 @@ class PartyConfig:
 class Hero:
     REACTION_WORTH = {'block': 1.2, 'parry': 0.9, 'use': 0.5}
 
-    def __init__(self, party, idx, pos, rage, caster=False):
+    def __init__(self, party, idx, pos, rage, caster=False, wilds=0):
         cfg, rng = party.cfg, party.rng
         self.party, self.cfg, self.rng = party, cfg, rng
         self.id = f'h{idx}' + ('c' if caster else '')
@@ -175,8 +243,10 @@ class Hero:
         self.budget = cfg.stamina
         self.exhausted = self.acted = False
         self.conds = []           # dicts: key, by (a goblin id), rnd
-        self.fate = cs.FateDeck(rng)
+        self.fate = PartyFate(rng, wilds=wilds)
         self.board = {}
+        self.in_turn = False
+        self.pending = []         # surges drawn on this turn's actions, landed when it is played
 
     # ---------------------------------------------------------------- state
     @property
@@ -277,7 +347,7 @@ class Hero:
     def adjacent_foes(self, q):
         return sum(1 for g in self.party.foes() if cheb(q, g['pos']) == 1)
 
-    def destination(self, start, steps, target):
+    def destination(self, start, steps, target, through=False):
         """Where `steps` squares of Move end, toward `target`.
 
         A breadth-first search rather than the solo file's greedy step, because the careful table
@@ -292,12 +362,12 @@ class Hero:
             nxt = []
             for p in frontier:
                 for q in neighbours(p):
-                    if q in seen or q in foes:
+                    if q in seen or (q in foes and not through):
                         continue
                     seen[q] = d
                     nxt.append(q)
             frontier = nxt
-        ends = [q for q in seen if q not in friends]
+        ends = [q for q in seen if q not in friends and q not in foes]
         if self.caster:
             # In wand range, out of arm's reach: a caster with a foe at its elbow casts at
             # disadvantage (core-rules 11) and has no Parry to meet the blow with.
@@ -383,6 +453,20 @@ class Hero:
         hp = self.hp
         foes = [[g['pos'], g['hp'], g] for g in party.foes()]
         live = lambda: [f for f in foes if f[1] > 0]
+        prone, stood, later = self.cond('prone'), False, []
+
+        # A surge that changes the action reaches past this play's copies, to the board itself:
+        # friends, foes and the caster's own Health. So the copies go out before and come back.
+        def out():
+            self.pos, self.hp = pos, hp
+            for f in foes:
+                f[2]['hp'] = max(0, f[1])
+
+        def back():
+            nonlocal hp
+            hp = self.hp
+            for f in foes:
+                f[1] = f[2]['hp']
         for op in ops:
             kind = op[0]
             if kind == 'move':
@@ -393,7 +477,11 @@ class Hero:
                 if engaged and not self.hazard(pos) and not self.caster:
                     continue
                 target = min(alive, key=lambda f: (cheb(pos, f[0]), f[1]))
-                pos = self.destination(pos, op[1], target[0])
+                steps = op[1]
+                if prone:
+                    # Standing up costs Move 1 (core-rules 7).
+                    steps, prone, stood = steps - 1, False, True
+                pos = self.destination(pos, steps, target[0])
             elif kind == 'strike':
                 reach = [f for f in live() if cheb(pos, f[0]) <= 1]
                 if not reach:
@@ -412,10 +500,21 @@ class Hero:
                 target = max(reach, key=lambda f: (est(f)[1], -f[1]))
                 if real:
                     card = self.fate.draw(0)
-                    d = max(0, fate_apply(value, card) - soak(target))
-                    target[1] -= d
+                    names = self.surges()
+                    later += names
+                    self.unveil()
+                    if any(n in ACTION_SURGES for n in names):
+                        out()
+                        d = self.surged(names, fate_apply(value, card), target[0], 0, True, True,
+                                        card == 'CRIT', ignores,
+                                        lambda: fate_apply(value, self.fate.draw(0)))
+                        back()
+                    else:
+                        d = max(0, fate_apply(value, card) - soak(target))
+                        target[1] -= d
                     dmg += d
-                    party.log(f"  {self.id} strikes goblin {target[2]['id']} (fate {card}) -> {d}")
+                    party.log(f"  {self.id} strikes goblin {target[2]['id']} (fate {card}) -> {d}"
+                              + (f" SURGE {names}" if names else ''))
                 else:
                     e, pk = est(target)
                     dmg += e
@@ -434,6 +533,19 @@ class Hero:
                     pen = any(cheb(pos, f[0]) == 1 for f in foes if f[1] > 0)
                     card = self.fate.draw(-1 if pen else 0)
                     landed = fate_apply(power, card)
+                    names = self.surges()
+                    later += names
+                    self.unveil()
+                    if any(n in ACTION_SURGES for n in names):
+                        party.s['casts'] += 1
+                        party.s['cast_foes'] += len(caught)
+                        out()
+                        dmg += self.surged(names, landed, centre, cfg.wand_area, not cfg.aimed,
+                                           False, card == 'CRIT', 0,
+                                           lambda: fate_apply(power, self.fate.draw(0)))
+                        back()
+                        party.log(f"  {self.id} casts at {centre} (fate {card}) SURGE {names}")
+                        continue
                     for f in caught:
                         d = max(0, landed - foe_armour(f[2]))
                         f[1] -= d
@@ -473,7 +585,16 @@ class Hero:
                 else:
                     amount = op[1]
                 if real:
+                    base = amount
                     amount = fate_apply(amount, self.fate.draw(0))
+                    names = self.surges()
+                    later += names
+                    if any(n in ACTION_SURGES for n in names):
+                        out()
+                        self.surged(names, amount, pos, 0, True, False, False, 0,
+                                    lambda: fate_apply(base, self.fate.draw(0)), heal=True)
+                        back()
+                        continue
                 gain = min(amount, cfg.hp - hp)
                 hp += gain
                 healed += gain
@@ -481,6 +602,9 @@ class Hero:
             self.pos, self.block, self.potions, self.hp = pos, block, potions, hp
             for f in foes:
                 f[2]['hp'] = max(0, f[1])
+            if stood:
+                self.conds = [c for c in self.conds if c['key'] != 'prone']
+            self.pending = later
         return dict(pos=pos, block=block, potions=potions, healed=healed, dmg=dmg, killp=killp,
                     foes=foes)
 
@@ -531,6 +655,7 @@ class Hero:
         self.board = self.make_board()
         self.block = 0
         self.acted = True
+        self.in_turn = True
         stalled = self.out_of_stamina()
         if ((not self.draw or stalled)
                 and (self.exhausted or stalled or len(self.hand) <= cfg.cb_threshold)):
@@ -552,6 +677,10 @@ class Hero:
             name = self.hand.pop(i)
             (self.spent if h in self.spent_rule.get(name, '') else self.discard).append(name)
         self.spend(len(played))
+        # *The action resolves, and then the table draws Wild Magic*: what the surges do to the
+        # caster lands once the turn's cards are down, rather than between its two halves.
+        self.befall(self.pending)
+        self.pending = []
         self.end_turn()
 
     def end_turn(self):
@@ -559,7 +688,17 @@ class Hero:
             self.hand.remove('Wound')
             self.discard.append('Wound')
         # A condition whose creator has left the fight ticks on the victim's turn (core-rules 7).
-        self.conds = [c for c in self.conds if self.party.gob(c['by'])['hp'] > 0]
+        # One a surge put on you is your own, and lasts to the end of your next turn.
+        kept = []
+        for c in self.conds:
+            if c['by'] is None:
+                if c['left'] > 0:
+                    c['left'] -= 1
+                    kept.append(c)
+            elif self.party.gob(c['by'])['hp'] > 0:
+                kept.append(c)
+        self.conds = kept
+        self.in_turn = False
 
     # ---------------------------------------------------------------- being hit
     def can_react(self):
@@ -581,7 +720,14 @@ class Hero:
             self.discard.append('Quick Hands')
             self.spend()
             self.potions -= 1
-            self.hp += min(fate_apply(4, self.fate.draw(0)), self.cfg.hp - self.hp)
+            amount = fate_apply(4, self.fate.draw(0))
+            names = self.surges()
+            if any(n in ACTION_SURGES for n in names):
+                self.surged(names, amount, self.pos, 0, True, False, False, 0,
+                            lambda: fate_apply(4, self.fate.draw(0)), heal=True)
+            else:
+                self.hp += min(amount, self.cfg.hp - self.hp)
+            self.befall(names)
             party.s['react_use'] += 1
         if d > 0 and self.can_react():
             lethal = self.hp - d <= 0
@@ -607,10 +753,86 @@ class Hero:
             party.s['wounds_taken'] += 1
         return d
 
+    # ---------------------------------------------------------------- Wild Magic
+    def surges(self):
+        """One surge from the world's deck for every Wild the last draw took (core-rules 6)."""
+        names = [self.party.draw_surge() for c in self.fate.last if c == 'WILD']
+        self.fate.last = []
+        for n in names:
+            self.party.s['wild_drawn'] += 1
+        return [n for n in names if n != 'none']
+
+    def unveil(self):
+        """Invisible ends early if you Strike or Cast at an enemy (core-rules 7)."""
+        self.conds = [c for c in self.conds if c['key'] != 'invisible']
+
+    def own_cond(self, key):
+        """A condition a surge puts on you, for one round: to the end of your NEXT turn."""
+        self.conds = [c for c in self.conds if not (c['key'] == key and c['by'] is None)]
+        self.conds.append(dict(key=key, by=None, rnd=self.party.round,
+                               left=1 if self.in_turn else 0))
+
+    def leap(self, steps):
+        """*Move 3, ignoring figures and difficult ground*: to the square this hero's own
+        planner would walk to, through anyone in the way. Staying put is allowed."""
+        alive = self.party.foes()
+        if not alive:
+            return
+        target = min(alive, key=lambda g: (cheb(self.pos, g['pos']), g['hp']))
+        self.pos = self.destination(self.pos, steps, target['pos'], through=True)
+
+    def befall(self, names):
+        """The surges that happen to the caster rather than to the action."""
+        for n in names:
+            self.party.s['surge_' + n] += 1
+            if n in ('Blink', 'The Long Step'):
+                self.leap(3)
+            if n in ('Veil', 'Open Door'):
+                self.own_cond('invisible')       # Open Door's Marked 2 does nothing by itself
+            if n == 'The Long Step':
+                self.own_cond('prone')
+            if n == 'Backlash':
+                self.own_cond('dazed')
+            if n == 'Second Sight':
+                self.fate.add_temp('CRIT')
+            if n == 'Residue':
+                self.fate.add_temp('MISS')
+
+    def surged(self, names, landed, centre, area, blast, melee, crit, ignores, redraw, heal=False):
+        """The action again, as the surges have changed it, against the board itself.
+
+        *Misfire*: it resolves against the nearest creature but you instead, ally or not, a tie
+        broken at random. *Glare*: a Blast 2 around its target, whoever is standing in it, you
+        included. *Echo*: it resolves a second time against the same target. A heal is an action
+        with a target too (ruled 2026-12-14), so a misfired potion can close a foe's wound.
+        """
+        party = self.party
+        party.s['surge_acted'] += 1
+        if 'Misfire' in names:
+            others = ([g['pos'] for g in party.foes()]
+                      + [h.pos for h in party.up() if h is not self])
+            if others:
+                near = min(cheb(self.pos, p) for p in others)
+                centre = self.rng.choice([p for p in others if cheb(self.pos, p) == near])
+        if 'Glare' in names:
+            area, blast = 2, True
+        total = 0
+        for i in range(1 + names.count('Echo')):
+            if i and self.cfg.echo_fresh:
+                landed, crit = redraw(), False
+            if heal:
+                party.area_heal(self, landed, centre, area)
+            else:
+                total += party.area_hit(self, landed, centre, area, blast, melee, crit, ignores)
+        return total
+
     def sidestep(self, g):
         """An enemy that ENDS its movement next to you hands you a Sidestep (core-rules 11)."""
         if not self.can_react() or foe(g['weapon'])['ranged']:
             return False
+        if not self.board:
+            # Reachable before your first turn only by a surge's leap at initiative.
+            self.board = self.make_board()
         cards = [c for c in self.hand if c not in DEAD and self.cards[c][2] == 'sidestep']
         if not cards:
             return False
@@ -640,8 +862,9 @@ class Party:
         n = cfg.heroes
         mid = GRID_H // 2
         ys = [mid - (n - 1) + 2 * i for i in range(n)]
+        holder = n - 1 if cfg.wild_holder == 'caster' else 0
         self.heroes = [Hero(self, i + 1, (HERO_X, y), cfg.rage if i == 0 else 0,
-                            caster=i >= n - cfg.casters)
+                            caster=i >= n - cfg.casters, wilds=cfg.wilds if i == holder else 0)
                        for i, y in enumerate(ys)]
         m = len(cfg.goblins)
         columns = -(-m // PER_COLUMN)
@@ -659,6 +882,51 @@ class Party:
         self.gdeck = []
         self.s = collections.Counter()
         self.round = 0
+        self.wdeck = []
+
+    def draw_surge(self):
+        """The world's Wild Magic deck: it cycles, so a surge seen is out of it for a while."""
+        if not self.wdeck:
+            self.wdeck = list(self.cfg.surges) * 12 if self.cfg.surges else list(WILD_DECK)
+            self.rng.shuffle(self.wdeck)
+        return self.wdeck.pop()
+
+    def area_hit(self, src, landed, centre, area, blast, melee, crit, ignores=0):
+        """`landed` on everything in `area` of `centre`: foes at their armour, friends at theirs
+        (and they may answer it), and `src` itself at none, as its own Blast. A Strike is area 0.
+        Returns the Health taken off foes."""
+        total = 0
+        for g in self.foes():
+            if cheb(centre, g['pos']) <= area:
+                d = max(0, landed - max(0, foe_armour(g) - ignores))
+                g['hp'] = max(0, g['hp'] - d)
+                total += d
+        if blast:
+            for h in self.up():
+                if cheb(centre, h.pos) > area:
+                    continue
+                if h is src:
+                    h.hp = max(0, h.hp - landed)
+                    self.s['blast_self_dmg'] += landed
+                    continue
+                d = h.take_hit(landed, melee=melee and area == 0, crit=crit)
+                self.s['blast_ally'] += 1
+                self.s['blast_ally_dmg'] += d
+                if not h.up:
+                    self.s['blast_ally_drop'] += 1
+        return total
+
+    def area_heal(self, src, amount, centre, area):
+        """A heal on everyone in `area` of `centre`, foes as much as friends."""
+        for g in self.foes():
+            if cheb(centre, g['pos']) <= area:
+                top = foe(g['weapon']).get('hp') or self.cfg.goblin_hp
+                gain = max(0, min(amount, top - g['hp']))
+                g['hp'] += gain
+                self.s['foe_healed'] += gain
+        for h in self.up():
+            if cheb(centre, h.pos) <= area:
+                h.hp += max(0, min(amount, self.cfg.hp - h.hp))
 
     def log(self, msg):
         if self.verbose:
@@ -697,6 +965,8 @@ class Party:
             holder.spend()
         value = cfg.rage_strike
         card = holder.fate.draw(0)
+        # Its Wilds surge, and only what they do to the holder: no scenario carries both.
+        holder.befall(holder.surges())
         raw = fate_apply(value, card)
         if kind == 'foe':
             d = max(0, raw - foe_armour(victim))
@@ -720,8 +990,11 @@ class Party:
         return self.gdeck.pop()
 
     def target_of(self, g):
-        """The nearest hero, the most hurt of any tied: the same rule Rage uses, from this side."""
-        up = self.up()
+        """The nearest hero, the most hurt of any tied: the same rule Rage uses, from this side.
+        An Invisible hero cannot be targeted, and with every hero so, there is nobody to go for."""
+        up = [h for h in self.up() if not h.cond('invisible')]
+        if not up:
+            return None
         if self.cfg.focus_caster and any(h.caster for h in up):
             return min(up, key=lambda h: (not h.caster, cheb(g['pos'], h.pos), h.hp))
         return min(up, key=lambda h: (cheb(g['pos'], h.pos), h.hp))
@@ -734,6 +1007,8 @@ class Party:
             if not self.up():
                 return
             target = self.target_of(g)
+            if target is None:
+                break               # and the clock below still runs
             wp = target.pos
             blocked = {o['pos'] for o in self.foes() if o is not g} | {h.pos for h in self.up()}
             kind = op[0]
@@ -769,7 +1044,8 @@ class Party:
                 else:
                     prof = foe(g['weapon'])
                     rng_, value, ranged = prof['rng'], foe_damage(g, cfg.goblin_dmg), prof['ranged']
-                inreach = [h for h in self.up() if cheb(g['pos'], h.pos) <= rng_]
+                inreach = [h for h in self.up()
+                           if cheb(g['pos'], h.pos) <= rng_ and not h.cond('invisible')]
                 if not inreach:
                     continue
                 focus = self.cfg.focus_caster
@@ -782,7 +1058,8 @@ class Party:
                 if kind == 'strike' and op[1] == 'swarm' and gobs_near:
                     value += 1
                 dis = ranged and (cheb(g['pos'], wp) == 1 or has_cover(g['pos'], wp, others))
-                adv = cfg.pack_tactics and not ranged and gobs_near
+                # Prone: melee Strikes against you have advantage (core-rules 7).
+                adv = not ranged and ((cfg.pack_tactics and gobs_near) or target.cond('prone'))
                 fc = self.fate_g.draw(int(adv) - int(dis))
                 pierce = foe(g['weapon']).get('ignores', 0) if kind == 'strike' else 0
                 target.take_hit(fate_apply(value, fc), not ranged, crit=(fc == 'CRIT'),
@@ -805,6 +1082,8 @@ class Party:
                 for side, x in group:
                     deck = x.fate if side == 'h' else self.fate_g
                     keys[id(x)].append(cs.rank(deck.draw(0)))
+                    if side == 'h':
+                        x.befall(x.surges())     # no target, so Misfire, Glare and Echo do nothing
                 buckets = collections.defaultdict(list)
                 for e in group:
                     buckets[keys[id(e[1])][-1]].append(e)
@@ -851,7 +1130,7 @@ STATS = ('rounds', 'heroes_down', 'any_down', 'hp_left', 'rage_drawn', 'rage_foe
          'rage_ally', 'rage_ally_dmg', 'rage_ally_drop', 'rage_nothing', 'rage_out_of_reach',
          'react_brace', 'react_sidestep', 'react_use', 'wounds_taken', 'catch_breath',
          'goblins_fled', 'cards_played', 'casts', 'cast_foes', 'blast_ally', 'blast_ally_dmg',
-         'blast_ally_drop', 'blast_self_dmg')
+         'blast_ally_drop', 'blast_self_dmg', 'wild_drawn', 'foe_healed', 'surge_acted')
 
 
 def run_scenario(cfg, fights, seed):
@@ -925,6 +1204,28 @@ for _n in (2, 3, 4):
     ]
 
 
+# **Wild Magic in a party** (core-rules 6's open price). The Blast party above, its caster carrying
+# Wilds from Shadow formulas cast earlier today. The baseline is BL: the same party, no Wilds.
+SURGE_IDS = {'Echo': 'EC', 'Blink': 'BK', 'Veil': 'VE', 'Second Sight': 'SS', 'Backlash': 'BA',
+             'Misfire': 'MF', 'Residue': 'RE', 'Glare': 'GL', 'Open Door': 'OD',
+             'The Long Step': 'LS'}
+for _n in (2, 3, 4):
+    _wand = PartyConfig(heroes=_n, casters=1, goblins=CASTER_ENCOUNTER[_n], cowardly=False,
+                        pack_tactics=False)
+    SCENARIOS += [
+        replace(_wand, name=f'WN{_n} two Wilds, no surge (the solo model)', wilds=2,
+                surges=('none',)),
+        replace(_wand, name=f'W1{_n} one Wild', wilds=1),
+        replace(_wand, name=f'W2{_n} two Wilds', wilds=2),
+        replace(_wand, name=f'W4{_n} four Wilds', wilds=4),
+        replace(_wand, name=f'WE{_n} two Wilds, Echo draws again', wilds=2, echo_fresh=True),
+        replace(_wand, name=f'WW{_n} two Wilds on a Warrior', wilds=2, wild_holder='first'),
+    ]
+    # One surge at a time: four Wilds and a deck of nothing but it.
+    SCENARIOS += [replace(_wand, name=f'X{SURGE_IDS[_s]}{_n} four Wilds, every surge {_s}',
+                          wilds=4, surges=(_s,)) for _s in SURGE_IDS]
+
+
 def report(res):
     a, f = res['agg'], res['fights']
     print(f"{res['cfg'].name:42s} win {100 * res['wins'] / f:5.1f}%  "
@@ -937,7 +1238,9 @@ def report(res):
              f"{mean(a['cast_foes']) / max(1e-9, mean(a['casts'])):4.2f} "
              f"friends hit {mean(a['blast_ally']):4.2f} (dmg {mean(a['blast_ally_dmg']):4.2f}, "
              f"drops {mean(a['blast_ally_drop']):5.3f}) self dmg {mean(a['blast_self_dmg']):4.2f}"
-             if res['cfg'].casters else ''))
+             if res['cfg'].casters else '')
+          + (f"  wilds drawn {mean(a['wild_drawn']):4.2f} foe healed {mean(a['foe_healed']):4.2f}"
+             if res['cfg'].wilds else ''))
 
 
 def calibrate(fights, seed):

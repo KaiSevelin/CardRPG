@@ -531,12 +531,18 @@ export const CASTER_DECK = [
  *
  * Nine of the twelve are **steps**, so the engine resolves them with the code that lands any card's
  * condition. The three that are not are the three it has no verb for, and they say so.
+ *
+ * **Those three say *the action*, and mean any action with a target** (ruled 2026-12-14). A Wild
+ * comes out of the fate deck on any draw, so a Strike or a heal misfires, glares and echoes as a
+ * Cast does; a draw with nothing targeted (initiative, a save) leaves them nothing to change.
  */
 export const WILD_MAGIC = [
   /* --- good: five of twelve */
   {
+    // The same result again, not a second draw (ruled 2026-12-14): one draw, and no Wild chained
+    // off the first. Measured, the two readings price the same (sim/analysis-2026-12-14b.md).
     name: "Echo", copies: 1, turn: "good",
-    text: "The Cast resolves a second time, against the same target."
+    text: "The action resolves a second time, for the same result, against the same target."
   },
   {
     name: "Blink", copies: 2, turn: "good",
@@ -560,7 +566,7 @@ export const WILD_MAGIC = [
   },
   {
     name: "Misfire", copies: 1, turn: "bad",
-    text: "The Cast resolves against the nearest creature instead, ally or not."
+    text: "The action resolves against the nearest creature instead, ally or not."
   },
   {
     name: "Residue", copies: 1, turn: "bad",
@@ -570,7 +576,7 @@ export const WILD_MAGIC = [
   /* --- both: three of twelve, and each is both at the same moment */
   {
     name: "Glare", copies: 1, turn: "both",
-    text: "The Cast becomes a Blast 2 around its target, whoever is standing in it."
+    text: "The action becomes a Blast 2 around its target, whoever is standing in it."
   },
   {
     // The shadow opens in both directions: unseen, and read.

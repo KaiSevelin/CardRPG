@@ -58,6 +58,9 @@ export function simulationBaseline() {
     conditions: CARDRPG.conditions,
     moveIcon: CARDRPG.verbs.move.icon,
     criticals: content.CRIT_EFFECTS.map(({ text, ...face }) => face),
+    // The surges a Wild sends you to (core-rules 6), by name: the party sim plays each by name and
+    // refuses one it does not know, so a new surge cannot slip in unpriced.
+    wildMagic: content.WILD_MAGIC.map(({ name, copies, turn }) => ({ name, copies: copies ?? 1, turn })),
     defaults: Object.fromEntries(DEFAULT_KEYS.map(key => [key, CARDRPG.defaults[key]]))
   });
 }

@@ -36,7 +36,7 @@
         "secondary": [],
         "reaction": "",
         "costs": {},
-        "text": "The Cast resolves a second time, against the same target."
+        "text": "The action resolves a second time, for the same result, against the same target."
       }
     },
     {
@@ -177,7 +177,7 @@
         "secondary": [],
         "reaction": "",
         "costs": {},
-        "text": "The Cast resolves against the nearest creature instead, ally or not."
+        "text": "The action resolves against the nearest creature instead, ally or not."
       }
     },
     {
@@ -234,7 +234,7 @@
         "secondary": [],
         "reaction": "",
         "costs": {},
-        "text": "The Cast becomes a Blast 2 around its target, whoever is standing in it."
+        "text": "The action becomes a Blast 2 around its target, whoever is standing in it."
       }
     },
     {

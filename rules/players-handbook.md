@@ -808,16 +808,21 @@ rather than owned by a caster, read out face up. Five are good, four are bad and
 cycles like the critical deck, so a table that has seen *Misfire* knows it is out of the deck for a
 while.
 
+A Wild can come out on any draw, not only a Cast's. *The action* on Echo, Misfire and Glare is
+whatever you drew for, as long as it had a target: a Strike can misfire into a friend, and a potion
+can close a foe's wound. On a draw with nothing targeted, such as initiative or a save, those three
+do nothing.
+
 | Face | Copies | What it does |
 |---|---|---|
-| **Echo** | 1 | Good. The Cast resolves a second time, against the same target. |
+| **Echo** | 1 | Good. The action resolves a second time, for the same result, against the same target. |
 | **Blink** | 2 | Good. You Move 3, ignoring figures and difficult ground. |
 | **Veil** | 1 | Good. You are **Invisible (1)**. |
 | **Second Sight** | 1 | Good. You are **Blessed**. |
 | **Backlash** | 2 | Bad. You are **Dazed (1)**. |
-| **Misfire** | 1 | Bad. The Cast resolves against the nearest creature instead, ally or not. |
+| **Misfire** | 1 | Bad. The action resolves against the nearest creature instead, ally or not. |
 | **Residue** | 1 | Bad. You are **Cursed**. |
-| **Glare** | 1 | Both. The Cast becomes a Blast 2 around its target, whoever is standing in it. |
+| **Glare** | 1 | Both. The action becomes a Blast 2 around its target, whoever is standing in it. |
 | **Open Door** | 1 | Both. You are **Invisible (1)** and **Marked (2)**. |
 | **The Long Step** | 1 | Both. You Move 3, ignoring figures and difficult ground, and land **Prone (1)**. |
 
