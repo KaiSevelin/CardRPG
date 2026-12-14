@@ -28,14 +28,18 @@ Usage:
 """
 import argparse
 import collections
+import json
 import math
+import os
 import random
 from dataclasses import dataclass, replace
 
 if __package__:
     from . import combat_sim as cs
+    from .content_baseline import action_step
 else:
     import combat_sim as cs
+    from content_baseline import action_step
 
 # A bigger board than the solo one, because nineteen goblins and four heroes do not fit a 10 x 8
 # grid with room to manoeuvre. **Its own helpers, not the solo file's**: those read the solo grid
@@ -97,6 +101,36 @@ WAND = cs.IMPLEMENTS['fire_wand']
 BLOOD_HURT, BLOOD_WHOLE = cs.BLOOD_HURT, cs.BLOOD_WHOLE
 FATE_EVEN = cs.FATE_EVEN
 DEAD = {'Wound', 'Rage'}
+# What laying an opening down is worth to the player who does it, when a reader is in a hand at the
+# table: about the +2 it will add, discounted for the turn it may not come round in.
+OPEN_WORTH = 1.5
+
+# **Combos** (way-cards 1.6): a half that sets an OPENING, worth nothing by itself, and a Strike
+# that reads one. Read from the careers export, so the cards are the authored ones: Strength's pair
+# is *Shoulder Check* (Strike / Off-Balance on an adjacent foe) and *Hammerblow* (Strike, +2 against
+# Off-Balance / Move 1). A setter step is ('open', key); a reader ('strikeob', key, bonus, adv).
+OPENINGS = ('wet', 'offBalance', 'marked', 'judged')
+
+
+def combo_step(step):
+    if not step.get('verb') and step.get('condition') in OPENINGS:
+        return ('open', step['condition'])
+    when = step.get('when') or {}
+    if step.get('verb') == 'strike' and when.get('needs') in OPENINGS:
+        return ('strikeob', when['needs'], when.get('mod') or 0, bool(when.get('advantage')))
+    return action_step(step)
+
+
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'careers.json'),
+          encoding='utf-8') as _fh:
+    _AUTHORED = {c['name']: c for c in json.load(_fh)['cards']}
+for _name in ('Shoulder Check', 'Hammerblow'):
+    _c = _AUTHORED[_name]
+    CARDS[_name] = ([combo_step(x) for x in _c['primary']], [combo_step(x) for x in _c['secondary']],
+                    _c['reaction'], 0)
+# The reader table's OTHER band: advantage against the opening instead of +2 (way-cards 1.6).
+CARDS['Hammerblow (advantage)'] = ([('strikeob', 'offBalance', 0, True)], [('move', 1)], 'parry', 0)
+READERS = {n for n, c in CARDS.items() if any(o[0] == 'strikeob' for o in c[0])}
 
 # **The Wild Magic deck** (core-rules 6), as authored: content/cards.mjs, exported into the
 # baseline. Every surge is played below BY NAME, so a surge added to the content and not taught
@@ -189,6 +223,11 @@ class PartyConfig:
     # **A GM who goes for the caster**: every foe moves on, and strikes, a standing caster first,
     # and only the nearest hero when none is in reach of that. False is the nearest hero.
     focus_caster: bool = False
+    # **Cards a character learnt**, added to the deck as a Way's card is: (hero index, name) pairs.
+    # How a combo is priced: the pair against the same number of plain Strikes.
+    adds: tuple = ()
+    # How many of the SETTER's turns an opening outlasts: 1 is the cards as printed, *(1)*.
+    open_duration: int = 1
     # **Shadow Magic's price** (core-rules 6): Wild cards in ONE hero's fate deck, as if they had
     # cast that many Shadow formulas earlier today. Each Wild drawn plays at plain value and deals
     # a surge from the world's Wild Magic deck.
@@ -238,6 +277,7 @@ class Hero:
         self.pos, self.hp, self.block, self.potions = pos, cfg.hp, 0, cfg.potions
         self._cast_cache = {}
         deck = [n for n, c in self.cards.items() for _ in range(c[3])] + ['Rage'] * rage
+        deck += [n for i, n in cfg.adds if i == idx - 1]
         rng.shuffle(deck)
         self.hand, self.draw, self.discard, self.spent = [], deck, [], []
         self.budget = cfg.stamina
@@ -303,9 +343,11 @@ class Hero:
 
     def op_value(self, op, b):
         cfg, kind = self.cfg, op[0]
-        if kind == 'strike':
-            dmg = cfg.strike_base + op[1] + (1 if cfg.strong else 0)
+        if kind in ('strike', 'strikeob'):
+            dmg = cfg.strike_base + (op[1] if kind == 'strike' else 0) + (1 if cfg.strong else 0)
             return dmg if b['adj'] else dmg * 0.25
+        if kind == 'open':
+            return 0.5 if b['adj'] else 0.1
         if kind == 'move':
             squares = op[1]
             closes = min(squares, max(0, b['gap'] - 1))
@@ -454,6 +496,10 @@ class Hero:
         foes = [[g['pos'], g['hp'], g] for g in party.foes()]
         live = lambda: [f for f in foes if f[1] > 0]
         prone, stood, later = self.cond('prone'), False, []
+        opened, opened_n = set(), 0     # (goblin id, opening) laid down in this play
+
+        def is_open(f, key):
+            return (f[2]['id'], key) in opened or any(c['key'] == key for c in f[2]['conds'])
 
         # A surge that changes the action reaches past this play's copies, to the board itself:
         # friends, foes and the caster's own Health. So the copies go out before and come back.
@@ -482,24 +528,51 @@ class Hero:
                     # Standing up costs Move 1 (core-rules 7).
                     steps, prone, stood = steps - 1, False, True
                 pos = self.destination(pos, steps, target[0])
-            elif kind == 'strike':
+            elif kind == 'open':
+                # A setter half: the opening on an adjacent foe, the one most friends can reach.
+                near = [f for f in live() if cheb(pos, f[0]) <= 1]
+                if not near:
+                    continue
+                key = op[1]
+                fresh = [f for f in near if not is_open(f, key)] or near
+                target = max(fresh, key=lambda f: (
+                    sum(1 for h in party.heroes if h.up and h is not self and cheb(h.pos, f[0]) <= 1),
+                    f[1]))
+                opened.add((target[2]['id'], key))
+                opened_n += 1
+                if real:
+                    target[2]['conds'].append(dict(key=key, by=self.id, rnd=party.round))
+                    party.s['openings_set'] += 1
+            elif kind in ('strike', 'strikeob'):
                 reach = [f for f in live() if cheb(pos, f[0]) <= 1]
                 if not reach:
                     continue
-                value = cfg.strike_base + op[1] + (1 if cfg.strong else 0)
-                ignores = op[2] if len(op) > 2 else 0
+                if kind == 'strikeob':
+                    _, needs, bonus, adv = op
+                    base, ignores = cfg.strike_base + (1 if cfg.strong else 0), 0
+                else:
+                    needs, bonus, adv = None, 0, False
+                    base = cfg.strike_base + op[1] + (1 if cfg.strong else 0)
+                    ignores = op[2] if len(op) > 2 else 0
                 soak = lambda f: max(0, foe_armour(f[2]) - ignores)
+                reads = lambda f: bool(needs) and is_open(f, needs)
+                worth = lambda f: base + (bonus if reads(f) else 0)
+                mode = lambda f: 1 if (adv and reads(f)) else 0
 
                 def est(f):
                     e = pk = 0.0
-                    for c, p in FATE_DIST[0].items():
-                        d = max(0, fate_apply(value, c) - soak(f))
+                    for c, p in FATE_DIST[mode(f)].items():
+                        d = max(0, fate_apply(worth(f), c) - soak(f))
                         e += p * min(d, f[1])
                         pk += p * (d >= f[1])
                     return e, pk
                 target = max(reach, key=lambda f: (est(f)[1], -f[1]))
+                value = worth(target)
                 if real:
-                    card = self.fate.draw(0)
+                    if needs:
+                        party.s['reader_plays'] += 1
+                        party.s['openings_read'] += reads(target)
+                    card = self.fate.draw(mode(target))
                     names = self.surges()
                     later += names
                     self.unveil()
@@ -606,13 +679,19 @@ class Hero:
                 self.conds = [c for c in self.conds if c['key'] != 'prone']
             self.pending = later
         return dict(pos=pos, block=block, potions=potions, healed=healed, dmg=dmg, killp=killp,
-                    foes=foes)
+                    foes=foes, opened=opened_n)
 
     def score(self, r, played_idx):
         cfg = self.cfg
         hurt = self.hp <= cfg.hp / 2
         val = r['dmg'] + 4 * r['killp'] + r['healed'] * (1.2 if hurt else 0.3)
         val -= 2.5 * (self.potions - r['potions'])
+        if r['opened']:
+            # Worth the reader somebody holds: a friend's in hand, or one of your own kept back.
+            held = sum(1 for h in self.party.heroes if h is not self and h.up
+                       for c in h.hand if c in READERS)
+            held += sum(1 for i, c in enumerate(self.hand) if c in READERS and i not in played_idx)
+            val += r['opened'] * (OPEN_WORTH if held else 0.2)
         alive = [f for f in r['foes'] if f[1] > 0]
         if alive and self.caster:
             # A caster wants to be in wand range and nobody's elbow, not in the press.
@@ -699,6 +778,12 @@ class Hero:
                 kept.append(c)
         self.conds = kept
         self.in_turn = False
+        # An opening ticks on its CREATOR's turn (core-rules 7): laid down this round, it lasts
+        # through everyone else's turn and to the end of the setter's next.
+        for g in self.party.gobs:
+            g['conds'] = [c for c in g['conds']
+                          if not (c['by'] == self.id
+                                  and c['rnd'] <= self.party.round - self.cfg.open_duration)]
 
     # ---------------------------------------------------------------- being hit
     def can_react(self):
@@ -1130,7 +1215,8 @@ STATS = ('rounds', 'heroes_down', 'any_down', 'hp_left', 'rage_drawn', 'rage_foe
          'rage_ally', 'rage_ally_dmg', 'rage_ally_drop', 'rage_nothing', 'rage_out_of_reach',
          'react_brace', 'react_sidestep', 'react_use', 'wounds_taken', 'catch_breath',
          'goblins_fled', 'cards_played', 'casts', 'cast_foes', 'blast_ally', 'blast_ally_dmg',
-         'blast_ally_drop', 'blast_self_dmg', 'wild_drawn', 'foe_healed', 'surge_acted')
+         'blast_ally_drop', 'blast_self_dmg', 'wild_drawn', 'foe_healed', 'surge_acted',
+         'openings_set', 'openings_read', 'reader_plays')
 
 
 def run_scenario(cfg, fights, seed):
@@ -1226,6 +1312,39 @@ for _n in (2, 3, 4):
                           wilds=4, surges=(_s,)) for _s in SURGE_IDS]
 
 
+# **Combos in a party** (way-cards 4's open item): does a +2 that costs a secondary and the right
+# pair beat simply playing two Strikes? Strength's pair against two plain Strikes, held by one
+# hero, split across two, or the setter on one and a reader on every other.
+for _n in (2, 3, 4):
+    _base = PartyConfig(heroes=_n, goblins=ENCOUNTER[_n])
+    _others = range(1, _n)
+    SCENARIOS += [
+        replace(_base, name=f'K1S{_n} one hero, two Strikes', adds=((0, 'Strike'), (0, 'Strike'))),
+        replace(_base, name=f'K1{_n} one hero, the pair',
+                adds=((0, 'Shoulder Check'), (0, 'Hammerblow'))),
+        replace(_base, name=f'K1A{_n} one hero, the pair, advantage reader',
+                adds=((0, 'Shoulder Check'), (0, 'Hammerblow (advantage)'))),
+        replace(_base, name=f'K2S{_n} two heroes, a Strike each', adds=((0, 'Strike'), (1, 'Strike'))),
+        replace(_base, name=f'K2{_n} setter and reader on two heroes',
+                adds=((0, 'Shoulder Check'), (1, 'Hammerblow'))),
+        replace(_base, name=f'KPS{_n} a Strike on every hero',
+                adds=((0, 'Strike'),) + tuple((i, 'Strike') for i in _others)),
+        replace(_base, name=f'KP{_n} one setter, a reader on every other',
+                adds=((0, 'Shoulder Check'),) + tuple((i, 'Hammerblow') for i in _others)),
+        replace(_base, name=f'KPA{_n} one setter, an advantage reader on every other',
+                adds=((0, 'Shoulder Check'),)
+                + tuple((i, 'Hammerblow (advantage)') for i in _others)),
+        replace(_base, name=f'KXS{_n} two Strikes on every hero',
+                adds=tuple((i, 'Strike') for i in range(_n) for _ in range(2))),
+        replace(_base, name=f'KX{_n} the pair on every hero',
+                adds=tuple(x for i in range(_n) for x in ((i, 'Shoulder Check'), (i, 'Hammerblow')))),
+    ]
+    # The lever: an opening that lasts two of its setter's turns, *(2)*, as Judged already does.
+    SCENARIOS += [replace(c, name=c.name.split()[0] + 'D ' + c.name.split(' ', 1)[1]
+                          + ', openings last 2', open_duration=2)
+                  for c in SCENARIOS[-10:] if c.name.split()[0][:-1] in ('K1', 'K2', 'KP', 'KX')]
+
+
 def report(res):
     a, f = res['agg'], res['fights']
     print(f"{res['cfg'].name:42s} win {100 * res['wins'] / f:5.1f}%  "
@@ -1240,7 +1359,10 @@ def report(res):
              f"drops {mean(a['blast_ally_drop']):5.3f}) self dmg {mean(a['blast_self_dmg']):4.2f}"
              if res['cfg'].casters else '')
           + (f"  wilds drawn {mean(a['wild_drawn']):4.2f} foe healed {mean(a['foe_healed']):4.2f}"
-             if res['cfg'].wilds else ''))
+             if res['cfg'].wilds else '')
+          + (f"  openings set {mean(a['openings_set']):4.2f} readers played "
+             f"{mean(a['reader_plays']):4.2f} read {mean(a['openings_read']):4.2f}"
+             if res['cfg'].adds else ''))
 
 
 def calibrate(fights, seed):

@@ -367,8 +367,21 @@ the fighter who can.
 > **The arithmetic that makes this worth doing at all.** Drawing two particular cards in one turn out
 > of a sixteen-card deck is rare, so a combo in one player's hands is a trap. But an opening's
 > duration ticks on its **creator's** turn, so one laid down on your turn survives every other
-> player's and expires when you come round again — **one setup, one round, the whole party.** Split
-> across two players, two cards are two hands, which is a different and far better probability.
+> player's and expires when you come round again — **one setup, one round, the whole party.**
+>
+> **[MEASURED 2026-12-14] Split across two players it is worse, not better**
+> ([../sim/analysis-2026-12-14c.md](../sim/analysis-2026-12-14c.md)). It was argued here that
+> *two cards are two hands, which is a different and far better probability*. It is the same
+> probability with two more conditions on it. The reader has to be in the other hand when the
+> opening lands, and that hero has to stand beside the same foe. Strength's pair split across two
+> Warriors is read **0.02 times a fight**, against 0.12 in one hand, and an opening lasting two
+> turns barely moves that. A pair performs like the two Strikes it could have been, in one hand or
+> two (−0.8 to +1.0). It gains only when **every hero carries it**: +1.3 / +1.9 / +2.0 over the
+> same Strikes in parties of two, three and four. **[RULED 2026-12-14]** The cards and the bands
+> stand: a reader is worth about a card, and it measures as one. Combos pay as a party's build, not
+> as a pair handed between two players. The lever, as for dispels, is the **surface**: a setter on
+> a card is there when it is drawn, and *Rain* and *Name the Guilty* are spells, there always.
+> **[OPEN]** Those are the setters to measure next.
 
 #### Why these four, and why there is no fifth
 
@@ -2303,10 +2316,13 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   **The Wall** (stacking Blocks against the measured value of a Defend primary) and
   **Nothing Gets Through** (doubled armor against the cliff-edge behaviour armor already has). §3.7
   names the four minor-node cards with the same claim on a simulator.
-- **[OPEN]** **How a combo actually performs.** Every number in §1.6's reader table is reasoned from
-  the value bands and none of it is measured. The specific question is whether a +2 that costs a
-  secondary *and* a draw of the right pair beats simply playing two Strikes — and the answer may well
-  be no for one character and yes for a party, which is the whole design but is still a claim.
+- **[MEASURED 2026-12-14] How a combo actually performs.** Strength's pair (*Shoulder Check* and
+  *Hammerblow*), measured in a party against the two plain Strikes it could have been
+  ([../sim/analysis-2026-12-14c.md](../sim/analysis-2026-12-14c.md)). The answer is *no* for one
+  character (+1.0 / −0.0 / −0.7) and *no* for a pair split between two (−0.8 / −0.5 / +0.1). It is a
+  small *yes* when every hero carries it (+1.3 / +1.9 / +2.0). Ruled in §1.6: the cards and bands
+  stand. **[OPEN]** Spell setters (*Rain*, *Name the Guilty*), which are always available, are
+  unmeasured, and they are the setters that might make a split combo work.
 - **Settled: strength 4 and 5 exist everywhere.** Every school has one of each (§3.4) and every god
   but **The First**, whose Obedience caps its slots at 3 and so caps its ladder (§3.5). *"Once in a
   fight"* needed no new rule either — a spell is a slate and slates already Drain and recharge on

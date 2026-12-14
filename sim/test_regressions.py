@@ -460,6 +460,37 @@ class PartyTests(unittest.TestCase):
         caster.end_turn()                                  # the next one
         self.assertIs(p.target_of(g), caster)
 
+    # ---- combos (way-cards 1.6)
+    def test_the_combo_pair_is_read_from_the_authored_cards(self):
+        check, hammer = party_sim.CARDS['Shoulder Check'], party_sim.CARDS['Hammerblow']
+        self.assertEqual((check[0], check[1], check[2]),
+                         ([('strike', 0)], [('open', 'offBalance')], 'block'))
+        self.assertEqual((hammer[0], hammer[1]),
+                         ([('strikeob', 'offBalance', 2, False)], [('move', 1)]))
+
+    def test_a_reader_strikes_harder_only_at_an_opened_foe(self):
+        for opened, hp in ((False, 1), (True, 0)):
+            p, h1, h2, h3 = self.party()
+            g = p.gobs[0]
+            h1.pos, g['pos'], p.gobs[1]['pos'] = (5, 5), (6, 5), (15, 9)
+            if opened:
+                g['conds'].append(dict(key='offBalance', by=h2.id, rnd=0))
+            h1.play([('strikeob', 'offBalance', 2, False)], real=True)
+            self.assertEqual(g['hp'], hp)          # 4, or 6 through a spear's 5 Health
+
+    def test_an_opening_lasts_to_the_end_of_its_setters_next_turn(self):
+        p, h1, h2, h3 = self.party()
+        g = p.gobs[0]
+        h1.pos, g['pos'], p.gobs[1]['pos'] = (5, 5), (6, 5), (15, 9)
+        p.round = 1
+        h1.play([('open', 'offBalance')], real=True)
+        h1.end_turn()
+        h2.end_turn()                               # someone else's turn does not touch it
+        self.assertEqual([c['key'] for c in g['conds']], ['offBalance'])
+        p.round = 2
+        h1.end_turn()
+        self.assertEqual(g['conds'], [])
+
     def test_importing_the_party_simulator_leaves_the_solo_grid_alone(self):
         self.assertEqual((combat_sim.GRID_W, combat_sim.GRID_H), (10, 8))
 
