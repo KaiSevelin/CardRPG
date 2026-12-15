@@ -84,7 +84,11 @@ When the GM describes something uncertain, say **what you want** and **how you t
 example, you want to spot a tripwire before opening a gate. The GM calls for Normal **Wits**,
 difficulty **5**. Play a Wits card worth **2**. A relevant Lantern gives **+1**. Draw **+1** on
 Fate and double it to **+2** for the check. Your total is **5**, so you spot the wire. See
-[Checks](#17-checks-outside-a-fight) for choosing an approach, helping, and handling a Partial.
+[ordinary checks](#one-check-start-to-finish) for the full procedure.
+
+If the GM names stages and a failure allowance, use [staged challenges](#staged-challenges).
+Commit cards before revealing resistance. The lead can spend one of their **three tokens**
+to turn a shortfall into a Partial. A kept Fate Miss always fails.
 
 In combat, play one card's **primary** and a different card's **secondary**, in either order.
 Each costs 1 Stamina. Cards you keep upright answer triggers automatically. Follow
@@ -428,7 +432,7 @@ deck you have left.
 | **Stamina** | 14 cards | Levelling, and what you carry | *Running out* |
 | **Hand size** | 5 cards | Levelling and some features, to a cap of 7 | *A round* |
 | **Action deck** | At least 12 cards | Cards from levelling, and Way of Oblivion's prunes | *What you have* |
-| **Skill hand** | 4 cards | Levelling, to a cap of 6. Refills once a scene, not once a round | *Checks, outside a fight* |
+| **Skill hand** | 4 cards | Levelling, to a cap of 6. Refill at scene start and after playing in a staged challenge | *Checks, outside a fight* |
 | **Fate deck** | 20 cards | Abilities can add Wilds or change how a face reads | *The fate deck* |
 | **Block** | None | A Defend, and only for as long as the card says | *Armour, Block and getting past them* |
 | **Armour** | What you wear | Armour, and Corrode takes it off | *Armour, Block and getting past them* |
@@ -1192,16 +1196,109 @@ A win advances one stage. A Critical also earns a benefit. On an ordinary failur
 
 ## 17. Checks, outside a fight
 
-Most of what you do away from a fight is a **check**: one card out of your hand, a difficulty the
-GM names, and a fate card to say how it went. This chapter walks through one from start to finish,
-and then through everything you are allowed to add to it.
+### Challenges
 
-Only make a check when **failing would be interesting**. Walking across a room is not a check.
-Walking across a room with a tray of glasses while the duke is watching might be.
+**Are you playing a staged challenge or making an ordinary skill check?** Look at the Skill tray.
+If it shows a stage and a failure allowance, use the challenge rules, even for one stage.
+
+| Rule | [Staged challenge](#staged-challenges) | [Ordinary check](#one-check-start-to-finish) |
+|---|---|---|
+| When | The GM names one or more stages and a failure allowance. Rituals use this procedure. | The GM calls for one check at a stated difficulty. |
+| Target | Commit first. Then reveal the Challenge card and read its resistance. | The GM gives the difficulty before you play. |
+| One helper | Add the rating they choose on their card, even for a different approach. | Add 1, or 2 for the same approach. |
+| Short of the target | The lead may pay **1 token** to succeed with a consequence. Otherwise record a failure. | A shortfall of **1–4** gives a Partial automatically. A larger shortfall fails. |
+
+**One point short?** On an ordinary check, you get a Partial. In a challenge, the lead
+must spend one token for that same result. A kept Fate Miss always fails a challenge test.
+
+### Staged challenges
+
+The GM tells you what you stand to gain, the stages in order, how many failures the party
+can survive and what happens if you exceed that allowance. The party starts at zero failures.
+
+**Escape the flooded prison.** Open the cell with **Delicacy**, slip through the yard
+against **Vigilance**, then get everyone across the spillway against **Hazard**.
+You can afford **one failure** across all three stages. On the second, the watch shuts the gate.
+
+Each stage has a **Challenge deck** describing the opposition. Delicacy might turn up a
+*Worn catch* or a *Concealed spring*. The GM can build a deck of any size from one card
+upwards, mixing individual cards and whole decks. A deck can belong to a particular NPC.
+You know the deck and the stage modifier before you choose how to act.
+
+### Your action in a challenge
+
+Open your **Skill** hand. Each participant gets **one action per round**, in any order.
+When everyone has acted, start a new round. Completing a stage leaves unused actions available.
+
+| Action | What you do |
+|---|---|
+| **Attempt** | Lead a test. Say what you want to achieve and play a card with a fitting [approach](#the-six-approaches). |
+| **Assist** | Offer a card to someone who can still act. If they accept, you both spend your actions and cards. You can withdraw an unused offer. |
+| **Prepare** | Agree on a benefit with the GM. If the preparation is risky, test for it. A win earns the benefit and leaves the stage open. A Miss counts against the party. |
+| **Refresh** | Spend **1 token** to discard one or more available Skill cards and draw as many replacements. You need enough cards left to replace them. Doubt stays in your hand. |
+| **Pass** | Keep your cards and let someone else act. |
+
+**Assist with the card you play.** The lead can accept one offer. Say how your method helps.
+When Mira climbs with Agility, Osric can play *Heave* to haul the rope with **Might 2** for
+**+2**, or *Sharp Eyes* to spot loose stones with **Wits 1** for **+1**. Only Mira's approach
+sets the resistance. Both players get their cards' edges and share relevant consequences.
+The helper adds only the printed rating, even if they have training or a tool.
+
+### Resolve a challenge test
+
+1. **Commit.** Choose one printed approach and its rating. Relevant training makes the lead
+   card count as at least 2. Add one suitable tool (at most +1 if untrained), features, one accepted Assist and any
+   agreed motivation modifier. To **Push**, play one more card with the same approach and add
+   its printed rating. Only the first of your two cards gives its [edge](#the-cards-edge-and-why-the-1-is-sometimes-the-right-card).
+2. **Claim advantage.** Explain how a skill tag, Know-how or a Secret helps. For example,
+   **Demonic Lore** might tell you which greeting a visitor expects. Spend a Secret when used.
+   Advantage never stacks and cancels disadvantage.
+3. **Reveal resistance.** Draw a Challenge card. Use the number for the lead's approach if
+   printed, otherwise use the base. Add the stage modifier. You cannot change your cards or approach after the reveal.
+4. **Draw Fate.** The lead draws one card, or two with advantage or disadvantage. Keep the
+   better with advantage or the worse with disadvantage. Add **twice** the kept number to the
+   total. Resolve a kept Critical or Miss before comparing numbers.
+
+| Result | What happens |
+|---|---|
+| **Critical** | Complete the stage and gain an extra benefit. |
+| **Victory** | Meet or beat resistance. Complete the stage. A tie wins. |
+| **Partial** | Fall short by any amount and spend **1 token**. Complete the stage with a consequence. Add **no failure**. |
+| **Miss** | Keep a Fate Miss or leave a shortfall unpaid. Record one failure. The stage stays open. |
+
+**A kept Fate Miss always fails.** No number of tokens can change it. After any other shortfall
+the lead chooses **Spend 1 token · Partial** or **Accept Miss** before the failure is recorded.
+Only the lead can pay. If you have no tokens left, the shortfall counts as a Miss.
+
+### Tokens and retries
+
+**Tokens are your personal reserve for rests and challenges.** Start with **three**. A short
+rest, a Refresh and a paid Partial each use one from the same pool. Some rituals also require
+tokens for strain or missed sleep. A [long rest](#20-rests) fills the pool to your maximum.
+You cannot rest during a challenge.
+
+**Pay separately on each test.** You can buy a Partial on two successive stages for two
+tokens. The GM decides the consequence each time and may draw a [Twist](#twists).
+A paid win stands, even on the last stage.
+
+**Complete the final stage to win.** Count failures across the whole challenge. If the allowance is one, the first Miss leaves
+the stage open for another attempt. The second ends the challenge. With zero allowed, the
+first Miss ends it. With unlimited retries, the party can keep trying while it has cards.
+
+**One failure allowed, one already recorded.** You fall short on the last stage. Pay one
+token and you win with a consequence. Keep it and the second failure ends the attempt.
+If you kept a Fate Miss, the attempt ends immediately.
+
+After each test, everyone who played refills from their available Skill deck. Played cards
+stay discarded. Without a suitable card, try a different method, Assist, Refresh or Pass.
+You cannot improvise at zero in a challenge. When the challenge ends, shuffle unplayed
+Skill cards back into the available deck. See [the tunnel crossing](#two-players-investigate-a-tunnel)
+for a complete example.
 
 ### The six approaches
 
-A skill card names one **approach** and a value of **1 to 3**. The approach is *how* you are doing
+A Skill card gives you one or more **approaches** rated **1 to 3**. Choose one rating.
+*Inspiration* can use any approach. The approach is *how* you are doing
 the thing, not what the thing is: you can get over a wall with Might or with Agility, and the
 difference is whether you went through it or over it.
 
@@ -1222,16 +1319,16 @@ climbing; some people are simply better at one of them.
 Your skill deck is a different deck from your action deck, and it works on a different clock.
 
 - You start with **fifteen** cards, plus **two** your occupation dealt in: seventeen in all.
-- Draw a hand of **4** skill cards at the start of each **scene**, back up to four if you have
-  some already. A scene is the GM's call: a new place, a new conversation, time passing.
+- Draw a hand of **4** skill cards at the start of a scene, keeping any you already hold
+  and drawing up to your limit. Levelling can raise that limit to **6**. In a staged
+  challenge you also refill after playing.
 - A card you play goes to your **skill discard**, and the discard **does not shuffle back**. It
   comes back on a [rest](#20-rests).
-- If your deck and hand are both empty you can still **improvise**: value **0**, with
-  disadvantage.
+- On an **ordinary check** with both deck and hand empty, you can improvise at **0** with
+  disadvantage. A challenge requires a card.
 
-That last point is the shape of the whole thing. Your skill deck is not a per-scene resource like
-stamina. **It is a budget for the day**. Four checks into an afternoon you are holding your
-leftovers, and the question stops being *can I do this* and becomes *is this worth a card*.
+Your Skill deck is a budget for the day. A refill only draws from the cards you have left.
+Spending two cards now to Push may leave you short on the way home.
 
 **A clogged deck is worse than a thin one.** Mind **Taint** and **Doubt** both live in this deck,
 and this is the expensive place to put them: a played card comes back on a rest, so an intruder
@@ -1242,6 +1339,9 @@ so a character deep in a Way has more checks in a day and draws any one of them 
 *Skill cards* for every card in the game.
 
 ### One check, start to finish
+
+Use this procedure for an **ordinary check** when the GM sets a difficulty directly.
+If your tray shows a stage, follow [Resolve a challenge test](#resolve-a-challenge-test) instead.
 
 > **Mira** is a Street Urchin out of the Core. She carries **Lockpicks** (*Shadow +2, locks and
 > mechanisms*) and is **trained in lockpicks**. Her friend Osric is holding a lantern.
@@ -1289,13 +1389,13 @@ as hard, which is why a point of bonus matters less here than it looks.
 A **Critical** comes off the card, so a Critical that still falls short is a success with a bonus
 rather than a near miss. A **Miss** is a Fail however high your total was.
 
-**Partial is the common result and it is not a failure.** You get the thing. The GM gets to say
-what it cost. Most doors in this game open; the interesting question is what was on the other side
-by the time you got through.
+**An ordinary Partial costs no token.** You get what you wanted and the GM tells you what
+it cost. The 1–4 band applies here only. In a staged challenge, any numerical shortfall
+requires a token to turn it into a win.
 
 ### The five things you can add
 
-In the order you should think about them.
+These modifiers are for an ordinary check. A challenge uses [the helper's printed rating](#your-action-in-a-challenge).
 
 **1. A tool**, if one helps *here*. Tools name a situation, not just an approach: Lockpicks are
 `Shadow +2 (locks and mechanisms)`, and a Climbing Rope is `Might +2 (climbing)`: worth two points
@@ -1311,9 +1411,9 @@ It cannot lift a 2 or a 3, so it is worth most on exactly the hand you did not w
 rescue an improvised check: having once been taught something is not a card in your hand.
 
 **3. A push.** Play a **second card of the same approach** from your hand and add its value. This
-is how a specialist reaches Hard and Heroic, and it costs you two cards out of a day's four.
+is how a specialist reaches Hard and Heroic, and it costs two cards from your hand.
 
-**4. Help.** Another character plays **any** card and says how they help: **+1**, or **+2** if
+**4. Help on an ordinary check.** Another character plays **any** card and says how they help: **+1**, or **+2** if
 their card is the same approach. One helper. **If the check fails, the helper shares the
 consequences**: helping is not free and not risk-free.
 
@@ -1349,7 +1449,7 @@ it was you, and it says that whether or not you wanted it today.
 
 ### What the numbers actually buy
 
-Success, partial and fail, counted off all twenty fate cards.
+Ordinary checks only. The three numbers give the percentages for success, Partial and failure.
 
 | total − difficulty | advantage | normal | disadvantage |
 |---|---|---|---|
@@ -1411,97 +1511,34 @@ Nobody pays for your bad hand, and you do not pay for theirs.
 The GM draws **at most two** twists however many of you came up short: the worst result gets its
 own, and the rest of you share one. So a bad crossing costs the party two complications, not five.
 
-### Staged challenges
+### Older scenes with Progress and Pressure
 
-When the GM starts a staged challenge, open the Skill hand. The tray shows the current goal,
-the next stages and how many failures the party can afford. Each character can act once per
-round. You can act in any order. Changing stage leaves the remaining actions intact.
-
-- **Lead** with one printed approach and describe your method. You may Push with another card
-  showing the same approach. Only the first card grants its edge.
-- **Assist** by offering a card and explaining how it helps. The lead can accept one offer.
-  Add the helper's chosen rating, even for a different approach. Both characters get their edges.
-- **Refresh** by spending one token to exchange selected cards, **Prepare** for an agreed benefit,
-  or **Pass**. Risky preparation uses a test. Success earns the benefit and leaves the stage open.
-
-Commit before revealing resistance. Use the lead's approach, apply the stage modifier and
-add double the lead's Fate draw to the party's score. A tie wins. A kept Critical wins with a
-benefit. **A kept Fate Miss always fails.** On any other shortfall the lead can spend one
-token for a **Partial**. It succeeds with a consequence chosen by the GM, who may draw a Twist.
-Only a Miss adds a failure. Exceeding the allowance ends the challenge. Completing the last stage
-wins, even on a Partial. There are no automatic Partials or effects that cancel a Miss in this mode.
-
-You have three tokens by default. Keep some for short rests. You cannot rest during the challenge.
-Everyone who spends cards refills from the available deck. At the end, return unplayed cards
-and leave spent cards in the discard until you rest.
-
-### Challenges
-
-A big situation is not one check. Getting into a manor, chasing a thief over rooftops, crossing a
-mountain, talking a duke round: each is a **challenge**, and the whole party plays into two tracks.
-
-- **Progress**, how much you need to achieve.
-- **Pressure**, how much can go wrong before it fails or turns ugly.
-
-Each round, every character takes **one** action: a check, a help, or anything else that fits.
-
-| Result | Progress | Pressure |
-|---|---|---|
-| **Critical** | +2 | – |
-| **Success** | +1 | – |
-| **Partial** | +1 | +1 |
-| **Fail** | – | +1, and a twist |
-
-**You can watch both of them.** While a challenge is running, two bars sit on your tray: *Progress
-3/6* filling from one side and *Pressure 1/4* from the other. You always know how close you are to
-either ending, and that is the point of showing them, because every turn of a challenge is a
-decision about whether to push or play safe, and you cannot take that decision blind.
-
-**You win the moment the Progress bar fills.** You have done the thing, and whatever Pressure is
-left unspent is how cleanly you did it. A manor entered on one point of Pressure is a quiet
-burglary; the same manor entered on three is one the household will be talking about for a month.
-
-**You lose if the Pressure bar fills first.** The alarm goes, the thief is gone, the duke walks out.
-That is meant to open a new situation rather than close the road, and very often the new situation
-is a fight.
-
-**If both fill on the same check, you win.** You got there, and the cost arrives with you.
-
-Neither bar stops at full, so a last check can push one well past the end, and the GM says what the
-overshoot looks like here.
-
-The GM may say a step **needs** a particular approach. That is when the right card in the right hand
-matters, and when the party has to plan as a group rather than as four people taking turns.
-
-**Regroup.** Instead of a check you may regroup, which costs the party **Pressure +1**, because
-the time you take is time the other side also gets: the guard changes shift, the
-duke grows impatient. Then shuffle your skill discard back into your skill deck, set **1** card of
-your choice aside as Spent until your next rest, and draw up to hand size.
+Use [staged challenges](#staged-challenges) for new adventures. If an older Foundry scene
+shows **Progress** and **Pressure** bars, it uses the legacy rules. Resolve ordinary checks
+there. A Critical gives 2 Progress, a Success gives 1 and a Partial gives 1 Progress and
+1 Pressure. A Fail adds 1 Pressure. You win when the Progress bar fills. You lose when
+the Pressure bar fills first. If both fill on the same check, you win.
 
 ### Twists
 
-**A Partial costs you a twist. A Fail is one.**
+A **Twist** gives the GM an idea for a consequence. In a staged challenge the GM may choose
+one directly or draw a card. A Twist can cost you time, damage a tool or draw attention.
+It never reverses your win, charges another token or adds a failure. For example, *Time*
+could mean the ferry has already left when you reach the river.
 
-A twist is a card the GM draws that names the *kind* of trouble rather than the trouble: the card
-says *Gear* and the GM says a lockpick snapped off in the lock. Most of them are a question for the
-GM to answer that way. **Time** adds a second point of Pressure, and **Opening** is the one that
-gives you something instead of taking it.
-
-A twist is **on top of** the Pressure a Fail already costs, never instead of it.
-
-You will usually not see the card. It reaches you as something that has happened. Recipe Challenges
-use the ritual twist deck.
+For ordinary checks the GM resolves a twist on a Partial or Fail. Rituals use the
+[ritual twist deck](#the-ritual-twist-deck).
 
 <!-- generated: twists -->
 
 ### The twist deck
 
-Thirty cards for the twists that ordinary checks and Challenges bring.
+Thirty cards. The GM may draw one to decide the consequence of a paid Partial.
 
 | Twist | Copies | What it costs |
 |---|---|---|
 | **Noise** | 4 | Attention. The opposition now knows something is wrong. |
-| **Time** | 4 | The clock. Pressure +1 on top of the normal cost. |
+| **Time** | 4 | Lose time. In a legacy scene with a Pressure track, add 1 Pressure. |
 | **Gear** | 4 | A tool. It breaks or is lost: no tool bonus until repaired or replaced. |
 | **Strain** | 5 | Cards. Discard 1 skill card of the GM's choice from your hand. |
 | **Hurt** | 3 | Health. Lose 2 Health, or gain a condition that fits. |
@@ -1513,7 +1550,7 @@ That is **30** cards.
 
 ### The ritual twist deck
 
-Twenty-four cards for recipe Challenges. Each one is the thing you are trying to lift answering back.
+Twenty-four cards for ritual mishaps. A matching ward can block a Twist.
 
 | Twist | Copies | What it costs |
 |---|---|---|
@@ -1565,14 +1602,17 @@ if the trap is thrown or laid as a line.
 
 Say what you want the other person to do and what reason you give them. A Wits check can read
 their reaction, while asking around or researching can tell you what they care about before
-you meet. If your offer fits one of their motivations, take **advantage** on the check. Acting
+you meet. On an **ordinary check**, if your offer fits a motivation, take **advantage**. Acting
 against that motivation gives **disadvantage**.
 
 A **secret** about someone can give you advantage on one check against them when you reveal it.
-Spend the secret when it is revealed. A motivation and a secret still give one advantage, and
+Spend the secret when you use it. A motivation and a secret still give one advantage, and
 advantage cancels disadvantage as usual. The person may remember how you got their cooperation.
-If an NPC uses a secret about you in a social Challenge, the GM can give you disadvantage on the
-check or add **1 Pressure**. You can try to buy back the secret, recover it, or discredit its source.
+
+In a **staged challenge**, instead of drawing with advantage for a motive, add the strongest
+supporting motive and subtract the strongest opposing one. The GM sets the net modifier from
+**−3 to +3**. An NPC who spends a secret against you can impose disadvantage once.
+You can try to buy back the secret, recover it, or discredit its source.
 
 In Foundry, the secrets you hold are listed on the **Notes** tab of your sheet: who each one is about
 and what it is, with a box to write a new one. To play one, choose **Modifiers** on a check and pick
@@ -1582,20 +1622,24 @@ against you stay in the GM's notes.
 
 ### Two players investigate a tunnel
 
-Mira and Osric are hired to chart a new passage off an underground road. They can see fresh scrape
-marks on the threshold. The question is whether they can find a safe route before the water rises.
-The GM sets a [Challenge](#challenges) with **Progress 3** and **Pressure 3**.
+Mira and Osric must chart a safe route before the tunnel floods. The GM names three stages
+and allows **one failure**. A second failure cuts off the route. Both start with three tokens.
 
-- **Mira searches for a way through.** The GM calls for Normal **Wits 5**. Her Wits card gives
-  **3**, and **+1 Fate** adds **2** on a check. With **5**, she finds a dry ledge and earns
-  **1 Progress**.
-- **Osric crosses to test the ledge.** On Normal **Agility 5**, his card gives **2** and his
-  **+1 Fate** adds **2**. The total **4** is a Partial. He makes it across for **1 Progress** and
-  **1 Pressure**, and a Gear twist costs him the lantern he brought. The tracks sit at **2/3
-  Progress** and **1/3 Pressure**.
-- **Mira interprets the markings Osric calls back.** On the next round she gets a Success on a
-  Lore check and adds the last point of Progress. They finish with **3/3 Progress** and **1/3
-  Pressure**. They have time to turn back and a spare light for the way out.
+1. **Find a ledge.** Mira plays *Sharp Eyes* for **Wits 1**. The GM reveals *Warning signs*
+   from Hazard. Its base is 4, but Wits faces **2**. Mira keeps a Fate Miss. She cannot pay.
+   The party has used its one allowed failure. Osric still has his action this round.
+2. **Try the same stage again.** Osric plays *Heave* for **Might 2** to shift a stone blocking
+   the view. Hazard turns up *Rising water*, **Might 4**. Fate **+1** brings his total to
+   **2 + 2 = 4**. A tie wins. The ledge is clear. Both have acted, so a new round begins.
+3. **Cross the gap.** Mira plays *Quick Hands* for **Agility 2** to loop a rope over a spur.
+   Osric offers *Heave* for **Might 2** to hold it taut. Mira accepts. *Narrow footing* has
+   **Agility 3**. Fate **0** leaves **2 + 2 = 4**. Both cross. Their two actions use the round.
+4. **Open the sluice.** Mira plays another *Quick Hands* for **Agility 2**. Delicacy reveals
+   *Worn catch*, **Agility 3**. Fate **0** leaves her one short. She spends **one token** for
+   a Partial. The GM draws *Noise*. The sluice clangs and the watch hears it.
+
+**The route is open.** The party wins with one failure recorded. Mira has two tokens left
+and Osric has three. The watch is coming, but nobody has to open the sluice again.
 
 ### Travel and retreat
 
@@ -1616,8 +1660,8 @@ The GM can call for a check or Challenge if the work is delicate, rushed, or unc
 ### Working between adventures
 
 Use downtime to research a lead, build a contact, find a teacher, or commission a piece of
-equipment. For work with several steps, agree on the goal, the time each check takes, and
-what Pressure represents. It might be expenses, materials running out, or a deadline.
+equipment. For work with several steps, agree on the goal, the time each stage takes, the failure
+allowance and what happens if you exceed it. You might run out of materials or miss a deadline.
 
 ---
 
@@ -1862,7 +1906,7 @@ one card or spell from a list, or choose a card to prune or an injury to lift.
 | **Decks** | Add an action or skill card, improve a skill card, or prune a card from your deck. Your action deck has a minimum of 12 cards and no maximum. |
 | **Skills** | Learn a training or know-how, or raise a passive score through Mastery. |
 | **Equipment and features** | Gain a piece of gear or a feature. Some tool trainings issue the matching tool. |
-| **Numbers** | Increase a limit such as Health, Stamina, carrying capacity, or rest tokens. |
+| **Numbers** | Increase a limit such as Health, Stamina, carrying capacity, or tokens. |
 | **Spells** | Learn a formula or miracle, or gain spell slots to prepare more spells, or bigger ones. |
 
 A **specialization node** gives you a **title** as well as its reward, what people call you, and
@@ -3737,13 +3781,14 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Rule | At the table |
 |---|---|
-| [Skill hand](#your-deck-your-hand-and-running-dry) | Draw back up to **4** at the start of a scene. |
-| [Check](#one-check-start-to-finish) | Skill card + applicable bonuses + **twice** the Fate card's number. |
-| Difficulty and Partial | Easy **3**, Normal **5**, Hard **7**, Heroic **9**. A Partial is **1–4** below the difficulty. |
+| [Skill hand](#your-deck-your-hand-and-running-dry) | Draw to your limit (initially **4**) at scene start. In challenges, refill after playing. |
+| [Staged challenge](#staged-challenges) | One action each per round. Complete every stage before exceeding the shared failure allowance. |
+| [Challenge test](#resolve-a-challenge-test) | Commit cards, reveal resistance, then add twice the lead's Fate. One helper adds their chosen rating. A tie wins. |
+| [Paid Partial](#tokens-and-retries) | Spend **1 token** on any numerical shortfall to win with a consequence. Otherwise take a failure. A kept Fate Miss always fails. |
+| [Tokens](#20-rests) | Start with **3**. A short rest, Refresh or Partial costs one. Long rests restore all. No resting during a challenge. |
+| [Ordinary check](#one-check-start-to-finish) | Skill card + bonuses + twice Fate. Easy **3**, Normal **5**, Hard **7**, Heroic **9**. A shortfall of **1–4** gives a Partial without spending a token unless you keep a Miss. |
 | [Passives and saves](#passive-scores-and-saves) | Passive is best matching skill card in the whole deck + **2** + Mastery. A save adds **twice** the Fate number. |
 | [Traps](#searching-and-dealing-with-traps) | Use the higher Agility or Shadow passive and add **twice** the Fate number against **Normal 5**. A Partial halves damage. |
-| [Staged challenge](#staged-challenges) | Win each stage. Spend 1 token on a numerical shortfall to succeed with a consequence. A kept Fate Miss always fails. |
-| [Challenge](#challenges) | Advance Progress before Pressure fills. A Partial or Fail can bring a twist as well as Pressure. |
 
 ### Health, gear, and magic at a glance
 

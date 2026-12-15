@@ -14219,8 +14219,21 @@ check("and prints every face of each",
 check("with the totals the two decks actually hold",
   [content.TWISTS, content.RITUAL_TWISTS]
     .map(deck => deck.reduce((n, t) => n + (t.copies ?? 1), 0)).join(" and "), "30 and 24");
-/* And it tells a player how a multi-step test ends, which is the half a bar cannot show. */
-check("and tells a player how a challenge is won and lost",
+// The rule for an ordinary check must not replace the staged procedure in player guidance.
+const stagedChapter = handbook.split("### Staged challenges\n")[1]?.split("### The six approaches")[0] ?? "";
+check("staged challenges teach card assistance, paid Partials, Fate Misses and the shared limit",
+  ["printed rating", "Spend 1 token · Partial", "A kept Fate Miss always fails",
+    "Count failures across the whole challenge", "Complete the final stage to win"]
+    .filter(s => !stagedChapter.includes(s)).join(", "), "");
+for (const [heading, next, terms] of [
+  ["Two players investigate a tunnel", "Travel and retreat", ["Fate Miss", "one token", "Partial"]],
+  ["Checks and challenges at a glance", "Health, gear, and magic at a glance", ["#staged-challenges", "#tokens-and-retries", "#one-check-start-to-finish"]]
+]) {
+  const section = handbook.split("### " + heading + "\n")[1]?.split("### " + next)[0] ?? "";
+  check(heading + " uses stages instead of legacy tracks",
+    terms.every(term => section.includes(term)) && !/\b(?:Progress|Pressure)\b/.test(section), true);
+}
+check("and tells a player how legacy challenges are won and lost",
   ["the Progress bar fills", "the Pressure bar fills first", "both fill on the same check"]
     .filter(s => handbook.includes(s)).length, 3);
 

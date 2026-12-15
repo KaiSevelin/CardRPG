@@ -772,15 +772,19 @@ function twistChapter() {
   const out = [];
   for (const [heading, deck, note] of [
     ["The twist deck", CONTENT.TWISTS,
-      "Thirty cards for the twists that ordinary checks and Challenges bring."],
+      "Thirty cards. The GM may draw one to decide the consequence of a paid Partial."],
     ["The ritual twist deck", CONTENT.RITUAL_TWISTS,
-      "Twenty-four cards for recipe Challenges. Each one is the thing you are trying to lift "
-      + "answering back."]
+      "Twenty-four cards for ritual mishaps. A matching ward can block a Twist."]
   ]) {
     const total = deck.reduce((n, t) => n + (t.copies ?? 1), 0);
     out.push(`### ${heading}`, "", note, "",
       "| Twist | Copies | What it costs |", "|---|---|---|");
-    for (const t of deck) out.push(`| **${t.name}** | ${t.copies ?? 1} | ${cell(t.cost)} |`);
+    for (const t of deck) {
+      const cost = t.pressure
+        ? `Lose time. In a legacy scene with a Pressure track, add ${t.pressure} Pressure.`
+        : t.cost;
+      out.push(`| **${t.name}** | ${t.copies ?? 1} | ${cell(cost)} |`);
+    }
     out.push("", `That is **${total}** cards.`, "");
   }
   return out;
@@ -825,7 +829,7 @@ export const STAT_ROWS = () => {
       "Cards from levelling, and Way of Oblivion's prunes", "What you have"],
     /* [2026-12-13] A base on the sheet now, so levelling can raise it, to a cap of its own. */
     ["Skill hand", `${d.skillHandSize} cards`,
-      `Levelling, to a cap of ${d.skillHandSizeMax}. Refills once a scene, not once a round`,
+      `Levelling, to a cap of ${d.skillHandSizeMax}. Refill at scene start and after playing in a staged challenge`,
       "Checks, outside a fight"],
     ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],
     ["Block", "None", "A Defend, and only for as long as the card says",
