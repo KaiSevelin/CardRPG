@@ -1,0 +1,19 @@
+{
+  "_id": "LPcggVbixN4m9A1a",
+  "_key": "!items!LPcggVbixN4m9A1a",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Exalted Vessel",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/exalted-vessel.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 1,
+    "value": 1000,
+    "vessel": 3,
+    "blurb": "An ornate brass lamp closed with three wax seals."
+  }
+}

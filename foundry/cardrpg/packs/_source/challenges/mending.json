@@ -1,0 +1,42 @@
+{
+  "_id": "Ess5BFP1x0yt2WNH",
+  "_key": "!items!Ess5BFP1x0yt2WNH",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Mending",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Mending",
+    "unlimited": false,
+    "notes": "The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. Remove all Wounds from one patient.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The ailment remains. Spent ingredients are lost.",
+    "stages": [
+      {
+        "goal": "Draw the wounds into the cloth (Lore or Agility)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "Mending",
+      "book": "The Household Physic",
+      "language": "Imperial",
+      "implementsList": "Basin",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Bandage"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "_id": "EQcyUW6qVmTIGr4V",
+  "_key": "!items!EQcyUW6qVmTIGr4V",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Convince Captain Aldric",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Convince Captain Aldric",
+    "unlimited": false,
+    "notes": "Duty 3, family 2. His daughter needs treatment. He will never sacrifice his soldiers.",
+    "allowed": 2,
+    "consequence": "Aldric summons his superior.",
+    "stages": [
+      {
+        "goal": "Establish your identity",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      },
+      {
+        "goal": "Justify entry before curfew",
+        "deck": "Compendium.cardrpg.opposition.Cards.RqzVUFxykXPY6MBV",
+        "modifier": 1
+      },
+      {
+        "goal": "Settle responsibility for the risk",
+        "deck": "Compendium.cardrpg.opposition.Cards.RqzVUFxykXPY6MBV",
+        "modifier": 0
+      }
+    ]
+  }
+}

@@ -50,6 +50,7 @@ export function skillCardData(def) {
     system: {
       approach: def.approach ?? "",
       value: def.value ?? 1,
+      ...(def.ratings ? { ratings: def.ratings } : {}),
       wild: !!def.wild,
       ...(def.edge !== undefined ? { edge: def.edge } : {})
     }
@@ -79,6 +80,7 @@ export function twistCardData(def, back = "twist") {
     img: backOf(back) || undefined,
     system: {
       cost: def.cost ?? "",
+      ...(def.ward ? { ward: def.ward } : {}),
       pressure: def.pressure ?? 0,
       gives: !!def.gives
     }

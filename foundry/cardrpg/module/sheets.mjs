@@ -860,6 +860,40 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 /*  NPC                                         */
 /* -------------------------------------------- */
 
+export class ChallengeSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
+  static DEFAULT_OPTIONS = {
+    classes: ["cardrpg", "sheet", "slate"], position: { width: 540, height: 500 },
+    window: { resizable: true },
+    actions: {
+      beginStages: ChallengeSheet.#onStart,
+      editStages: ChallengeSheet.#onEdit
+    }
+  };
+
+  static PARTS = { main: { template: "systems/cardrpg/templates/challenge.hbs" } };
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    const doc = this.document;
+    const stages = await Promise.all(doc.toObject().system.stages.map(async stage => ({
+      ...stage, label: (await fromUuid(stage.deck).catch(() => null))?.name ?? "Missing deck · edit to relink"
+    })));
+    return Object.assign(context, { document: doc, stages, system: doc.system, isGM: game.user.isGM,
+      packed: !!doc.pack, working: !!doc.getFlag("cardrpg", "runId") });
+  }
+
+  static async #onStart() {
+    const gm = await import("./challenges/gm.mjs");
+    await gm.launch(this.document.uuid).catch(error => ui.notifications.warn(error.message));
+  }
+
+  static async #onEdit() {
+    if (!game.user.isGM) return;
+    const gm = await import("./challenges/gm.mjs");
+    await gm.editChallenge(this.document).catch(error => ui.notifications.warn(error.message));
+  }
+}
+
 export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["cardrpg", "sheet", "actor", "npc"],
@@ -889,6 +923,7 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       system,
       config: CARDRPG,
       isGM: game.user.isGM,
+      challengeLinks: game.user.isGM ? await (await import("./challenges/gm.mjs")).npcReferences(actor) : [],
       conditions: describeConditions(system),
       gear: actor.items.filter(i => i.type === "item"),
 
@@ -922,6 +957,11 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         fallback: system.passive
       }))
     });
+  }
+
+  _onRender(context, options) {
+    super._onRender(context, options);
+    if (game.user.isGM) import("./challenges/gm.mjs").then(({ linkNpc }) => linkNpc(this.document, this.element));
   }
 
   /**
@@ -967,6 +1007,7 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     window: { resizable: true },
     actions: {
       beginRitual: SlateSheet.#onBeginRitual,
+      readPage: SlateSheet.#onReadPage,
       removeLend: SlateSheet.#onRemoveLend,
       addLendCondition: SlateSheet.#onAddLendCondition,
       addPower: SlateSheet.#onAddPower,
@@ -1033,20 +1074,9 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isSpell: slate.type === "spell",
       /* A secret has three things to say, so its sheet says three things (ruled 2026-12-13). */
       isSecret: slate.type === "secret",
-      /*
-       * **A recipe, and the challenge it runs.**  **[WIRED 2026-11-27]**
-       *
-       * `ritualChallenge` has been able to answer this since the four rituals became items on
-       * 2026-11-08 and **nothing had ever called it**: the only mention of it outside its own
-       * body was the validator checking that it existed. So a party holding a Regrowth held a
-       * card with Progress 6 and Pressure 4 printed on it, and a GM read those off the text and
-       * typed them into the board by hand -- which is the one thing this project calls a defect
-       * by name, a field with a reader nothing reaches.
-       *
-       * The injury's side of this has been rendered since injuries were built: *lifted by a
-       * Regrowth, a downtime challenge*. This is the same sentence from the end that can act.
-       */
       isRecipe: slate.type === "item" && !!slate.system.isRecipe,
+      pages: slate.getFlag("cardrpg","pages"),
+      occupant: slate.getFlag("cardrpg","occupant"), vesselBroken: slate.getFlag("cardrpg","broken"),
       ritual: slate.system.ritualChallenge ?? null,
       isGM: !!game.user?.isGM,
       injuryCategories: CARDRPG.injuryCategories,
@@ -1067,18 +1097,6 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       tags: CARDRPG.itemTags
     });
   }
-
-  /**
-   * **Put the ritual on the board, with the recipe's own numbers.**  **[WIRED 2026-11-27]**
-   *
-   * A ritual is a challenge rather than a check (core-rules 8, skill-rules 3 and 6), and the
-   * numbers are the recipe's: `ritualChallenge` reads them out of `injuryCategories` or
-   * `lesserRituals`, so there is still exactly one place that says what a Regrowth costs.
-   *
-   * Store the recipe's approach with the Challenge tracks. The current check starts at the
-   * shared default difficulty and the GM can update it on the Table Board.
-   */
-
 
   /* -------------------------------------------- */
   /*  Powers, and the moment one is revealed      */
@@ -1252,37 +1270,18 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   /* -------------------------------------------- */
 
+  static async #onReadPage(event,target) {
+    const { launchRecipe } = await import("./challenges/gm.mjs");
+    const page=Number(target.dataset.index);
+    const book=this.document;
+    return launchRecipe(book.getFlag("cardrpg","pages")[page].name,book.parent,{book:book.id,page});
+  }
+
   static async #onBeginRitual() {
     const ritual = this.document.system.ritualChallenge;
     if (!ritual) return;
-    if (!game.user.isGM) {
-      return ui.notifications.info(game.i18n.localize("CARDRPG.Check.GMCalls"));
-    }
-    /* Whoever is holding the book is who the board is waiting on. An unowned recipe -- one in a
-     * compendium or on the GM's shelf -- names nobody, which `startChallenge` already allows. */
-    const who = this.document.parent?.id ? [this.document.parent.id] : [];
-    const started = await startChallenge({
-      progressMax: ritual.progress, pressureMax: ritual.pressure, ritual: true, who,
-      note: `${ritual.name} \u2014 ${this.document.name}`,
-      check: { approaches: [ritual.approach] }
-    });
-    if (!started) {
-      const message = game.scenes?.active ? "CARDRPG.Board.AlreadyRunning" : "CARDRPG.Check.NoScene";
-      return ui.notifications.warn(game.i18n.localize(message));
-    }
-    const approach = game.i18n.localize(CARDRPG.approaches[ritual.approach]?.label
-      ?? ritual.approach);
-    await ChatMessage.create({
-      content: `<div class="cardrpg"><p><strong>${foundry.utils.escapeHTML(ritual.name)}</strong>`
-        + ` \u2014 ${approach}, Progress ${ritual.progress} against Pressure ${ritual.pressure}.`
-        + `${ritual.needsName ? " You must name who laid it." : ""}`
-        + `<br><span class="cr-note">A twist comes off the ritual deck. The DC is the GM's.`
-        + "</span></p></div>"
-    });
-    /* The board is open now, so the trays that draw it need telling -- the same render the table
-     * board does after it sets a call. */
-    const { CardRPGTray } = await import("./tray.mjs");
-    for (const tray of CardRPGTray.openTrays) tray.render();
+    const { launchRecipe } = await import("./challenges/gm.mjs");
+    return launchRecipe(ritual.name,this.document.parent);
   }
 }
 
@@ -1322,6 +1321,11 @@ export class CardConfigSheet extends HandlebarsApplicationMixin(
       system: card.system,
       config: CARDRPG,
       type,
+      isChallenge: type === "challenge",
+      ratingRows: Object.keys(CARDRPG.approaches).filter(key => key !== "any").map(key => ({
+        key, value: card.system.overrides?.[key] ?? card.system.ratings?.[key] ?? "",
+        label: game.i18n.localize(CARDRPG.approaches[key].label)
+      })),
       isAction: type === "action",
       isFate: type === "fate",
       isNpcCard: type === "npc",
@@ -1475,12 +1479,15 @@ export function registerSheets() {
    * knows nothing about a TypeDataModel and shows a GM nothing they can act on. A subtype with no
    * sheet is content nobody can read, let alone correct, so the validator now counts them.
    */
+  DocumentSheetConfig.registerSheet(Item, "cardrpg", ChallengeSheet, {
+    types: ["challenge"], makeDefault: true, label: "TYPES.Item.challenge"
+  });
   DocumentSheetConfig.registerSheet(Item, "cardrpg", SlateSheet, {
     types: ["item", "feature", "injury", "spell", "secret"], makeDefault: true, label: "CARDRPG.Sheet.Slate"
   });
   DocumentSheetConfig.registerSheet(Card, "cardrpg", CardConfigSheet, {
     types: ["action", "fate", "npc", "crit", "trap", "wound", "taint", "fear", "doubt", "rage",
-      "compulsion", "confusion", "wild", "skill", "twist"],
+      "compulsion", "confusion", "wild", "skill", "twist", "challenge"],
     makeDefault: true, label: "CARDRPG.Sheet.Card"
   });
 }

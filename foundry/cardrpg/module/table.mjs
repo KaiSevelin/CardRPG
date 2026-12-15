@@ -104,6 +104,10 @@ export async function openTableBoard({ preselect = null } = {}) {
 
   const call = readCall();
   const live = readChallenge();
+  if (live?.mode === "staged") {
+    const gm = await import("./challenges/gm.mjs");
+    return gm.openStagedBoard().catch(error => ui.notifications.warn(error.message));
+  }
   const candidates = castCandidates()
     .filter(({ actor }) => !live?.who.length || live.who.includes(actor.id));
   const esc = foundry.utils.escapeHTML;
@@ -227,6 +231,7 @@ export async function openTableBoard({ preselect = null } = {}) {
         ${swing(call?.mode ?? 0)}
       </div>
 
+      ${live ? "" : '<button type="button" data-staged-board>Staged challenges · Play, prepare or build decks</button>'}
       <div data-track-config hidden>
         <label>${game.i18n.localize("CARDRPG.Challenge.Progress")}
           <input type="number" name="progressMax" value="5" min="1" max="20"></label>
@@ -239,6 +244,12 @@ export async function openTableBoard({ preselect = null } = {}) {
     </div>`,
     render: (event, dialog) => {
       const form = dialog.element.querySelector("form") ?? dialog.element;
+      form.querySelector("[data-staged-board]")?.addEventListener("click", async () => {
+        const ids = [...form.querySelectorAll("input[name=who]:checked")].map(i => i.value);
+        await dialog.close();
+        const gm = await import("./challenges/gm.mjs");
+        await gm.openStagedBoard(ids).catch(error => ui.notifications.warn(error.message));
+      });
       const tracks = form.querySelector("[data-track-config]");
       const show = () => {
         tracks.hidden = form.elements.shape.value !== "challenge";

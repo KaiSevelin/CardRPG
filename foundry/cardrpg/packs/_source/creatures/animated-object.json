@@ -1,0 +1,82 @@
+{
+  "_id": "0xj7ZDHAoZRFAeCc",
+  "_key": "!actors!0xj7ZDHAoZRFAeCc",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Animated Object",
+  "type": "npc",
+  "img": "systems/cardrpg/art/tokens/animated-object.webp",
+  "system": {
+    "health": {
+      "value": 8,
+      "base": 8
+    },
+    "kind": "animated-object",
+    "armorBase": 1,
+    "speed": 3,
+    "capabilities": [
+      "legs",
+      "grapple",
+      "feral"
+    ],
+    "tactics": [
+      "grappler"
+    ],
+    "targetPriority": "nearest",
+    "passive": 3,
+    "passives": {
+      "might": 4,
+      "agility": 3,
+      "shadow": 3,
+      "wits": 2,
+      "lore": 2,
+      "presence": 2
+    }
+  },
+  "items": [
+    {
+      "_id": "3P07Y9Af2cqIhotp",
+      "_key": "!actors.items!0xj7ZDHAoZRFAeCc.3P07Y9Af2cqIhotp",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Claws",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/natural/claws.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 0,
+        "tags": [
+          "melee",
+          "natural",
+          "light"
+        ],
+        "weight": 0,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Natural",
+        "verbs": {
+          "strike": {
+            "value": 4
+          }
+        },
+        "equipped": true
+      }
+    }
+  ],
+  "prototypeToken": {
+    "actorLink": false,
+    "name": "Animated Object",
+    "width": 1,
+    "height": 1,
+    "depth": 1,
+    "texture": {
+      "src": "systems/cardrpg/art/tokens/animated-object.webp"
+    }
+  }
+}

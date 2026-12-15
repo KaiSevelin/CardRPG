@@ -1,0 +1,197 @@
+{
+  "_id": "DOhzCbVIQ2PeE0O9",
+  "_key": "!cards!DOhzCbVIQ2PeE0O9",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Manuscript",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "5z3iGAt19KlA0kTC",
+      "_key": "!cards.cards!DOhzCbVIQ2PeE0O9.5z3iGAt19KlA0kTC",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Faded ink",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Faded ink",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "wits": 3
+        },
+        "trouble": "Comparing the faint letters costs another hour.",
+        "tags": "Writing, Precision"
+      }
+    },
+    {
+      "_id": "LE85BOsA7v2KRzJD",
+      "_key": "!cards.cards!DOhzCbVIQ2PeE0O9.LE85BOsA7v2KRzJD",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Interlocking lines",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Interlocking lines",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "agility": 3
+        },
+        "trouble": "A second sheet is spoiled.",
+        "tags": "Writing, Precision"
+      }
+    },
+    {
+      "_id": "YpdwmiI8AAoANZhQ",
+      "_key": "!cards.cards!DOhzCbVIQ2PeE0O9.YpdwmiI8AAoANZhQ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Old notation",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Old notation",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "lore": 3
+        },
+        "trouble": "A conspicuous correction betrays the scribe.",
+        "tags": "Writing, Precision"
+      }
+    },
+    {
+      "_id": "z3yrrKApxkMDKaH7",
+      "_key": "!cards.cards!DOhzCbVIQ2PeE0O9.z3yrrKApxkMDKaH7",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Repeated refrain",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Repeated refrain",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "wits": 3,
+          "lore": 3
+        },
+        "trouble": "The work runs an hour late.",
+        "tags": "Writing, Precision"
+      }
+    },
+    {
+      "_id": "vBwSaKDgfwhkInyS",
+      "_key": "!cards.cards!DOhzCbVIQ2PeE0O9.vBwSaKDgfwhkInyS",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Mirror script",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Mirror script",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "agility": 4,
+          "lore": 4
+        },
+        "trouble": "A discarded draft reveals a passage.",
+        "tags": "Writing, Precision"
+      }
+    },
+    {
+      "_id": "X5ipNCdFfsoguN1O",
+      "_key": "!cards.cards!DOhzCbVIQ2PeE0O9.X5ipNCdFfsoguN1O",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Broken margin",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Broken margin",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "wits": 4,
+          "agility": 4
+        },
+        "trouble": "The owner recognises traces of the copying.",
+        "tags": "Writing, Precision"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

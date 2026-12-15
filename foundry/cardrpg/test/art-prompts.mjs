@@ -811,7 +811,7 @@ export const CONDITION_MOTIF = {
   dazed: "sight swimming", slowed: "movement dragging, as if through water",
   stunned: "a body gone still in the middle of an action", halted: "stopped dead at a line",
   invisible: "only the shape the air makes", heckled: "attention pulled the wrong way",
-  burning: "fire taking hold", poisoned: "colour draining out",
+  controlling: "one thread to a shadow", toxicity: "three drops of dawn light", burning: "fire taking hold", poisoned: "colour draining out",
   frozen: "ice closing over", prone: "down, and the ground very close",
   unconscious: "gone slack", grappled: "held, and not letting go",
   silenced: "a mouth stopped", disarmed: "a weapon leaving the hand",
@@ -1059,6 +1059,9 @@ const GROUP_MOTIF = {
  * noticed. The audit is the point: this table is where it gets answered, one cluster at a time.
  */
 export const DIRECTION = {
+  "spells/mind/illusory-servant": "a man's shadow lifts from a sheet of yellowed paper and bows. Only warm brown ink with honey washes. Keep the top quarter untouched.",
+  "spells/mind/possession": "two profiles sharing an eye, one made of the folds in the other's hood. Centre both eyes a third down the page. The top quarter must be completely empty parchment.",
+  "spells/mind/sever-the-bond": "a taut flax cord suspended between a pair of hands breaks at the centre, fibres springing away. Restrict every mark to burnt umber and golden ochre, blank cream top quarter.",
   /*
    * **Refused as `illicit`, because the generic Signature direction asks for *the person it
    * describes, caught in the second that proves it* -- and the person this describes is a burglar

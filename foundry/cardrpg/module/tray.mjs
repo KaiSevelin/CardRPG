@@ -16,6 +16,7 @@
  * rules' "either order" is expressed without a separate sequencing step.
  */
 
+import { stageContext, playStage } from "./challenges/player.mjs";
 import { CARDRPG } from "./config.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
 import { dyingAllyInReach, isAllyMove, isAllyShake, isAllySupport, isPassItem, playAllySupport } from "./ally-support.mjs";
@@ -72,6 +73,8 @@ import { revealIntent, turnOf, turnKey } from "./combat.mjs";
 import { isSole } from "./monsters.mjs";
 import { layGround, groundChips, layStepGround
 } from "./ground.mjs";
+import { controlSpells } from "./challenges/bonds.mjs";
+import { controlMenu, prepareControl, canDirect } from "./challenges/control.mjs";
 import { pickSquare, showReach, clearReach, squaresBetween } from "./board.mjs";
 import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unloadedInHand,
   usableEquipment } from "./equipment.mjs";
@@ -250,6 +253,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       playSlate: CardRPGTray.#onPlaySlate,
       drainOpening: CardRPGTray.#onDrainOpening,
       toggleLight: CardRPGTray.#onToggleLight,
+      controlCreature: CardRPGTray.#onControl,
       stabilize: CardRPGTray.#onStabilize,
       shiftStack: CardRPGTray.#onShiftStack,
       unstack: CardRPGTray.#onUnstack,
@@ -269,6 +273,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       // The GM's half of a check, and withdrawing it again (skill-rules 2, step 1).
       clearCall: CardRPGTray.#onClearCall,
       // A challenge is two tracks and a GM who starts and ends it (skill-rules 3).
+      stageAction: CardRPGTray.#onStageAction,
       endChallenge: CardRPGTray.#onEndChallenge,
       // Catch Breath on the skill side, which costs Pressure rather than a turn.
       breatheScene: CardRPGTray.#onBreatheScene,
@@ -313,7 +318,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   static openFor(actor, { auto = false } = {}) {
     if (!actor) return null;
     if (actor.type !== "character" && actor.type !== "npc") return null;
-    if (actor.type === "npc" && !game.user.isGM) return null;
+    if (actor.type === "npc" && !game.user.isGM && !canDirect(actor)) return null;
     if (!actor.isOwner) return null;
     /*
      * **One HUD at a time, and the old one leaves the screen at once.**  **[FIXED 2026-11-23]**
@@ -405,7 +410,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * to the combatant, which is correct precisely because no turn is mid-change.
      */
     const acting = turnOf(combat, updateData).actor;
-    if (game.user.isGM && acting?.isOwner) {
+    if ((game.user.isGM || canDirect(acting)) && acting?.isOwner) {
       return CardRPGTray.openFor(acting, { auto: true });
     }
 
@@ -878,6 +883,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         change: slot ? game.i18n.localize(CARDRPG.slots[slot]?.label ?? slot) : "Pack"
       })),
       canPlay,
+      hasControl: !!this.actor.getFlag("cardrpg","control") || !!game.combat?.started &&
+        this.actor.items.some(i=>i.system.vessel && i.getFlag("cardrpg","occupant")),
       canStabilize: !system.noTurn && availableHalves.includes("primary")
         && (!combat?.started || (combat.combatant?.actor?.uuid === actor.uuid && system.stamina?.value > 0))
         && hand?.cards.some(card => card.type === "action" && card.system.primary?.length)
@@ -2180,11 +2187,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const discard = deckOf(actor, "skillDiscard");
 
     const call = readCall();
-    const canCheck = canAnswerCheck(actor) && (!!call || game.user.isGM);
+    const run = readChallenge();
+    const staged = run?.mode === "staged" ? stageContext(actor, run) : null;
+    const canCheck = staged ? staged.acting : canAnswerCheck(actor) && (!!call || game.user.isGM);
     const cards = [...(hand?.cards?.contents ?? [])].map(card => ({
       id: card.id,
       name: card.name,
       art: artOf(card),
+      otherRatings: Object.entries(card.system.ratings ?? {}).filter(([key,v]) => key !== card.system.approach && v != null)
+        .map(([key,v]) => key + " " + v).join(" · "),
       wild: !!card.system.wild,
       approach: card.system.wild
         ? game.i18n.localize("CARDRPG.Approach.Any")
@@ -2224,7 +2235,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * (hud-spec 5), and both tracks are printed even when one has not moved: *how much can go
        * wrong before this turns ugly* is the number a player is deciding against.
        */
+      staged,
       challenge: (() => {
+        if (staged) return null;
         const live = readChallenge();
         if (!live) return null;
         const pct = (n, max) => `${Math.min(100, Math.round(100 * n / max))}%`;
@@ -2242,7 +2255,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       secrets: actor.items.filter(i => i.type === "secret" && !i.system.spent).length,
       full: cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
       /* Deck and hand both empty is the improvising case, and it is worth saying out loud. */
-      improvising: !!deck && !!hand && !cards.length && !available(deck).length,
+      improvising: !staged && !!deck && !!hand && !cards.length && !available(deck).length,
       canCheck
     };
   }
@@ -3513,10 +3526,24 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
+  static async #onStageAction(event, target) {
+    if (this.#skillCheckPending) return;
+    this.#skillCheckPending = true;
+    try {
+      await playStage(this.actor, target.dataset.step);
+    } catch (error) {
+      ui.notifications.warn(error.message);
+    } finally { this.#skillCheckPending = false; }
+  }
+
   static async #onCheck(event, target) {
     if (this.#skillCheckPending) return;
     this.#skillCheckPending = true;
     try {
+      if (readChallenge()?.mode === "staged") {
+        await playStage(this.actor, "lead", target.dataset.cardId).catch(error => ui.notifications.warn(error.message));
+        return;
+      }
       await this.#playSkillCheck(target.dataset);
     } finally {
       this.#skillCheckPending = false;
@@ -3562,8 +3589,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * A wild serves all six and so settles nothing: it takes the call's approach when there is
      * exactly one, and otherwise the player is asked, which is what a wild is for.
      */
-    const allowed = call?.approaches ?? [];
-    const own = card?.system.wild ? null : card?.system.approach;
+    const printed = card && !card.system.wild
+      ? Object.keys(CARDRPG.approaches).filter(key => key !== "any" && card.system.serves(key))
+      : [];
+    const allowed = printed.length
+      ? printed.filter(key => !call?.approaches.length || call.approaches.includes(key))
+      : call?.approaches ?? [];
+    const own = printed.length === 1 ? printed[0] : null;
     const approach = own ?? (allowed.length === 1 ? allowed[0] : null);
 
     const pushable = modifiers ? [...hand.cards.contents]
@@ -3610,7 +3642,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       pushable.length ? "push" : null,
       allies.length ? "help" : null,
       /* A floor can only lift a 1, so a 2 or a 3 is not asked a question with one answer. */
-      trainings.length && card && card.system.value < SKILL_FLOOR ? "training" : null,
+      trainings.length && card && (approach ? card.system.worth(approach) < SKILL_FLOOR
+        : !printed.length || allowed.some(key => card.system.worth(key) < SKILL_FLOOR)) ? "training" : null,
       edge ? "edge" : null,
       secrets.length ? "secret" : null,
       !call ? "dc" : null
@@ -3784,6 +3817,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#resolvingCards = null;
       this.#playing = false;
     }
+  }
+
+  static async #onControl() {
+    if (this.#playing) return;
+    this.#playing = true;
+    try {
+      if (await controlMenu(this.actor,this.#availableHalves().includes("primary"))) {
+        this.#recordPlayed([{half:"primary",cardId:null}]);
+        this.staged = this.staged.filter(s=>s.half!=="primary");
+      }
+    } catch (e) { ui.notifications.warn(e.message); }
+    finally { this.#playing=false; this.render(); }
   }
 
   static async #onStabilize() {
@@ -4257,6 +4302,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn("Select one target.");
       return false;
     }
+    if (slate.system.nightsOf) {
+      const { launchRecipe } = await import("./challenges/gm.mjs");
+      await launchRecipe(slate.name,this.actor);
+      return false;
+    }
     let swap = null;
     if (slate.system.effect?.verb === "swapPlaces") {
       swap = planTradePlaces(this.actor, castWith(slate.system.effect, step ?? {}), targets);
@@ -4297,6 +4347,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * The spell's price is paid here and the effect resolves three lines later; a refusal inside
      * the resolver would take the Health and the slot and then decline to cast.
      */
+    let control;
+    if (controlSpells.has(slate.name)) {
+      try { control = await prepareControl(this.actor,slate); }
+      catch (e) { ui.notifications.warn(e.message); return false; }
+      if (!control) return false;
+    }
     if (!await payToCast(this.actor, slate)) return false;
     /*
      * The price is paid before the ward fires, and that is deliberate: *Unmake* stops the spell
@@ -4304,6 +4360,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * A counterspell that also refunded the cast would be strictly better than not being cast at.
      */
     if (await answerCast(this.actor, slate.name)) return true;
+    if (control) {
+      try { await control(); } catch (e) { ui.notifications.warn(e.message); }
+      return true;
+    }
 
     /*
      * **A ritual says how much of the calendar it just ate.**  **[BUILT 2026-11-27]**

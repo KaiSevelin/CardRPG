@@ -13,7 +13,7 @@
     "slot": "pack",
     "weight": 1,
     "value": 120,
-    "description": "<p>A long rest takes one Wound and a treatment takes one. This takes all of them, which is a different thing to want: a party out of its third fight has a deck nobody can play, and one a night is not an answer to that.</p>",
-    "text": "Lore, Progress 2, Pressure 4. Removes every Wound from one character's deck."
+    "description": "<ol><li>Draw the wounds into the cloth (Lore or Agility) · Delicacy</li></ol><p>The ailment remains. Spent ingredients are lost.</p>",
+    "text": "The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. Remove all Wounds from one patient. 1 stage · Failures allowed 1."
   }
 }

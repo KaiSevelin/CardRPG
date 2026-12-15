@@ -341,6 +341,7 @@
           data-tooltip="{{#if canPlay}}Resolve the staged actions in order.{{else}}{{playHint}}{{/if}}">
       Play
     </button>
+    {{#if hasControl}}<button type="button" class="cr-play" data-action="controlCreature">Creature control</button>{{/if}}
     {{#if canStabilize}}
       <button type="button" class="cr-play" data-action="stabilize"
               data-tooltip="Discard an action card to stabilize the targeted ally.">Stabilize</button>
@@ -550,6 +551,50 @@
         Both are printed even before either moves: how much can go wrong before this turns ugly is
         the number a player is deciding against, and a bar at zero still says what the limit is.
       --}}
+      {{#if scene.staged}}
+        {{#with scene.staged}}
+        <div class="cr-stage" data-stage-run="{{id}}">
+          <div class="cr-stage-row">
+            <strong>{{note}}</strong>
+            <span>Stage {{position}}/{{stages.length}} · Round {{round}} · Failures {{failures}}/{{limit}} · Tokens {{tokens}}</span>
+            {{#if ../scene.isGM}}
+              <button type="button" data-action="stageAction" data-step="close">End</button>
+            {{/if}}
+          </div>
+          {{#if won}}<strong>Challenge won</strong>{{else if lost}}<strong>Challenge failed · {{consequence}}</strong>
+          {{else}}
+            <div><strong>{{current.goal}}</strong> · {{current.label}} (modifier {{current.modifier}})</div>
+            {{#if paymentLine}}<small>{{paymentLine}}</small>{{/if}}
+            {{#if remaining}}<small>Next · {{remaining}}</small>{{/if}}
+            {{#if pending}}
+              <div class="cr-stage-row">
+                <strong>{{pending.name}} · {{pending.total}} vs {{pending.dc}} · {{pending.face}}</strong>
+                {{#if pay}}
+                  <button type="button" data-action="stageAction" data-step="pay">Spend 1 token · Partial</button>
+                  <button type="button" data-action="stageAction" data-step="accept">Accept Miss</button>
+                {{else}}Waiting for a decision{{/if}}
+              </div>
+            {{else if waiting}}
+              Inspiration · {{returningNames}} must return a card.
+              {{#if returning}}<button type="button" data-action="stageAction" data-step="return">Choose card</button>{{/if}}
+            {{else if acting}}
+              <div class="cr-stage-row">
+                {{#if canLead}}<button type="button" data-action="stageAction" data-step="lead">Attempt</button>{{/if}}
+                {{#if offered}}<button type="button" data-action="stageAction" data-step="withdraw">Withdraw help</button>
+                {{else if choices}}<button type="button" data-action="stageAction" data-step="offer">Assist</button>{{/if}}
+                <button type="button" data-action="stageAction" data-step="refresh" {{#unless tokens}}disabled{{/unless}}>Refresh · 1 token</button>
+                <button type="button" data-action="stageAction" data-step="prepare">Prepare</button>
+                <button type="button" data-action="stageAction" data-step="pass">Pass</button>
+                {{#if offerNames}}Help offered by {{offerNames}}{{/if}}
+              </div>
+            {{else}}Waiting for the other participants.{{/if}}
+            {{#if canDrink}}<button type="button" data-action="stageAction" data-step="drink">Borrowed Dawn · Toxicity {{toxicity}}</button>{{/if}}
+            {{#unless copy}}{{#if ../scene.isGM}}<button type="button" data-action="stageAction" data-step="bypass" {{#if pending}}disabled{{/if}}>Bypass solved stage</button>{{/if}}{{/unless}}
+          {{/if}}
+          {{#if last}}<small>{{last.name}} · {{last.outcome}} {{#if ../scene.isGM}}{{last.trouble}}{{/if}}</small>{{/if}}
+        </div>
+        {{/with}}
+      {{/if}}
       {{#if scene.challenge}}
         <div class="cr-track{{#if scene.challenge.won}} cr-track--won{{/if}}{{#if scene.challenge.lost}} cr-track--lost{{/if}}">
           {{#if scene.challenge.note}}<span class="cr-track__note">{{scene.challenge.note}}</span>{{/if}}
@@ -582,7 +627,7 @@
                  data-tooltip="{{this.why}}">
               <div class="cr-card__name">
                 {{#if this.icon}}{{crIcon this.icon}}{{/if}}
-                {{this.approach}} <strong>{{this.value}}</strong>
+                {{this.approach}} <strong>{{this.value}}</strong> {{this.otherRatings}}
               </div>
               <div class="cr-card__front">
                 <div class="cr-card__line">{{this.name}}</div>
@@ -646,8 +691,8 @@
             </span>
           {{/each}}
         {{/if}}
-        <button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
-                data-tooltip="Draw up to your skill hand size. A new scene: a new location, a new conversation, or time passing.">New scene</button>
+        {{#unless scene.staged}}<button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
+                data-tooltip="Draw up to your skill hand size. A new scene: a new location, a new conversation, or time passing.">New scene</button>{{/unless}}
         <span class="cr-note">Skill deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}
           &middot; <span data-tooltip="Secrets to play: Modifiers on a check against the one it is about, for advantage.">secrets {{scene.secrets}}</span>{{/if}} &mdash;
           the discard comes back on a rest, never on a shuffle.</span>

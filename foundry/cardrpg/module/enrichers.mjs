@@ -9,6 +9,7 @@
  *
  *     @Check[wits|hard]{Spot the tripwire}
  *     @Check[shadow|7|advantage]{The shutter is unlatched}
+ *     @Staged[Item.UUID]{Start the prison escape}
  *     @Challenge[5|3|shadow|hard]{Into the baron's manor}
  *
  * Writing one in a journal gives a button. The GM clicks it and the call (or the challenge) is set
@@ -89,6 +90,11 @@ function checkData({ approaches, dc, mode }) {
 export function registerEnrichers() {
   const enrichers = CONFIG.TextEditor?.enrichers;
   if (!enrichers) return;
+  enrichers.push({
+    pattern: /@Staged\[([^\]]+)\](?:\{([^}]+)\})?/g,
+    enricher: match => button({ kind: "staged", label: match[2] || "Start challenge",
+      tip: "Choose participants", data: { crUuid: match[1] } })
+  });
 
   enrichers.push({
     pattern: /@Check\[([^\]]+)\](?:\{([^}]+)\})?/g,
@@ -132,6 +138,10 @@ export function registerEnricherClicks() {
       return ui.notifications.info(game.i18n.localize("CARDRPG.Check.GMCalls"));
     }
     const d = link.dataset;
+    if (d.crKind === "staged") {
+      const gm = await import("./challenges/gm.mjs");
+      return gm.launch(d.crUuid).catch(error => ui.notifications.warn(error.message));
+    }
     const note = d.crNote ?? "";
     const check = {
       approaches: (d.crApproaches ?? d.crApproach ?? "").split(",").filter(Boolean),

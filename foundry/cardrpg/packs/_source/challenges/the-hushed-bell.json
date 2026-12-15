@@ -1,0 +1,42 @@
+{
+  "_id": "Mz5KNJaxqDx9SAhL",
+  "_key": "!items!Mz5KNJaxqDx9SAhL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Hushed Bell",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Hushed Bell",
+    "unlimited": false,
+    "notes": "The Warder's Primer · Imperial · 15 minutes. Spend a Ring of Salt. Name the attempt at this site. No protection during preparation. Cancel the first It Answers or Not Alone. Expires at the maker's next long rest before starting or when the attempt ends.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The supply is spent and no ward forms.",
+    "stages": [
+      {
+        "goal": "End the refrain in silence (Presence or Wits)",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Hushed Bell",
+      "book": "The Warder's Primer",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Ring of Salt"
+        }
+      ]
+    }
+  }
+}

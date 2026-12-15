@@ -15,6 +15,7 @@
       "base": 26
     },
     "kind": "watcher",
+    "binding": 2,
     "armorBase": 2,
     "speed": 5,
     "capabilities": [

@@ -10,6 +10,7 @@
  * bonus-grouped, because a group caps bonuses to one action while these change a standing number.
  */
 export const FEATURES = [
+  { name: "Ritual Magic", text: "+1 to every ritual check you lead, including mundane stages." },
   /* ---- the one that reaches the people around you -------------------------
    * **An aura that takes in the man holding the thing is a fact about the man**, which is the
    * ruling this feature exists to hold and the only reason it is a feature at all. The *Marshal's

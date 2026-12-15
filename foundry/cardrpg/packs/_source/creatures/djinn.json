@@ -15,6 +15,8 @@
       "base": 24
     },
     "kind": "djinn",
+    "binding": 3,
+    "vesselRequirement": "Lamp",
     "armorBase": 1,
     "speed": 6,
     "capabilities": [

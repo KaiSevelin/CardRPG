@@ -1,0 +1,42 @@
+{
+  "_id": "jBdpj3Zo3HLVZRAq",
+  "_key": "!items!jBdpj3Zo3HLVZRAq",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Unnamed Grave",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Unnamed Grave",
+    "unlimited": false,
+    "notes": "The Grey · 1 missed sleep(s). Keep the spell's printed prerequisites. one burial nobody can find, name or ask after",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The working fails. No effect or rest.",
+    "stages": [
+      {
+        "goal": "Night 1 · everyone pays 1. one burial nobody can find, name or ask after",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Unnamed Grave",
+      "book": "The Grey",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 1,
+      "stageCosts": [
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

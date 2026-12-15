@@ -94,10 +94,7 @@ When you fall Unconscious, draw a fate card:
     of the idea that made it the only feature in the game pointing at another slate &mdash; one
     field, one predicate and the same question in five readers, for one reward.
 - **Regeneration magic:** rare and expensive, more of a quest than a service.
-  - Built as **Recipe: Regrowth**, a downtime challenge at Progress 6 &mdash; because a challenge
-    is what "a quest rather than a service" is in this game's existing vocabulary, and because
-    Ritual Magic's price was already *"time, and a recipe that can go wrong"*. It is an **item**,
-    at 900 gold: the recipe is the gate, so the gate is a thing you find.
+  - **Recipe: Regrowth** is a two-day [ritual](rituals-v0.4.md). The party must find the recipe, bring the lost part or a likeness, model it in wax and sustain the regrowth. The manuscript is valued at 900 gold.
 
 ### Optional: escaping death
 When your character would die, you may take a **permanent injury instead**. Limited to once per character, or once per level.

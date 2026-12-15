@@ -1,0 +1,196 @@
+{
+  "_id": "MhvyKr9kk1DOw8fc",
+  "_key": "!cards!MhvyKr9kk1DOw8fc",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Hazard",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "G0s71Q0aTQS4WyR2",
+      "_key": "!cards.cards!MhvyKr9kk1DOw8fc.G0s71Q0aTQS4WyR2",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Rising water",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Rising water",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "might": 4
+        },
+        "trouble": "Leave gear behind or lose the return route.",
+        "tags": "Physical, Environment"
+      }
+    },
+    {
+      "_id": "8Kg3srA0V6FCYVU4",
+      "_key": "!cards.cards!MhvyKr9kk1DOw8fc.8Kg3srA0V6FCYVU4",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Narrow footing",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Narrow footing",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "agility": 3
+        },
+        "trouble": "The group is separated by a gap.",
+        "tags": "Physical, Environment"
+      }
+    },
+    {
+      "_id": "oRYUVwiX30AnL3cL",
+      "_key": "!cards.cards!MhvyKr9kk1DOw8fc.oRYUVwiX30AnL3cL",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Warning signs",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Warning signs",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "wits": 2
+        },
+        "trouble": "The safe route is closing.",
+        "tags": "Physical, Environment"
+      }
+    },
+    {
+      "_id": "DioLqfYZmzOBp945",
+      "_key": "!cards.cards!MhvyKr9kk1DOw8fc.DioLqfYZmzOBp945",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Sudden panic",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Sudden panic",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "presence": 3
+        },
+        "trouble": "Someone freezes in an exposed place.",
+        "tags": "Physical, Environment"
+      }
+    },
+    {
+      "_id": "ecenK6Qc4VAUEejk",
+      "_key": "!cards.cards!MhvyKr9kk1DOw8fc.ecenK6Qc4VAUEejk",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Unstable ground",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Unstable ground",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "lore": 4,
+          "wits": 4
+        },
+        "trouble": "The path behind you collapses.",
+        "tags": "Physical, Environment"
+      }
+    },
+    {
+      "_id": "nbOA1Umw4aNuxWZD",
+      "_key": "!cards.cards!MhvyKr9kk1DOw8fc.nbOA1Umw4aNuxWZD",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Brief opening",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Brief opening",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "agility": 3,
+          "might": 3
+        },
+        "trouble": "You reach cover but drop something useful.",
+        "tags": "Physical, Environment"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

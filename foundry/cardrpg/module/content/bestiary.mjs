@@ -429,6 +429,30 @@ export const MONSTERS = [
    * Revenant: no purpose of its own, no armour, and gone when the fight or the round ends.
    */
   {
+    name: "Risen Rank", type: "npc",
+    system: { health: { value: 14, base: 14 }, kind: "risen-rank", armorBase: 2, speed: 3,
+      capabilities: ["legs","grapple","feral"], tactics: ["grappler"], targetPriority: "nearest" },
+    equipped: ["Claws"], note: "temporary manifestation", look: "a tight rank of pallid soldiers in torn coats marching as a single indistinct shape in the fog"
+  },
+  {
+    name: "Animated Object", type: "npc",
+    system: { health: { value: 8, base: 8 }, kind: "animated-object", armorBase: 1, speed: 3,
+      capabilities: ["legs","grapple","feral"], tactics: ["grappler"], targetPriority: "nearest" },
+    equipped: ["Claws"], note: "temporary manifestation", look: "a carved oak stool with four crooked feet, caught in mid-stride"
+  },
+  {
+    name: "Elemental Servant", type: "npc",
+    system: { health: { value: 12, base: 12 }, kind: "elemental-servant", armorBase: 1, speed: 4,
+      capabilities: ["legs","brute","feral"], tactics: ["grappler"], targetPriority: "nearest" },
+    equipped: ["Claws"], note: "temporary manifestation", look: "a twisting figure of river water and round stones, foam at its shoulders"
+  },
+  {
+    name: "Illusory Servant", type: "npc",
+    system: { health: { value: 1, base: 1 }, kind: "illusory-servant", armorBase: 0, speed: 4,
+      capabilities: ["legs","fast","stealth","wits"], tactics: ["skirmisher"], targetPriority: "nearest" },
+    equipped: ["Nip"], note: "temporary manifestation", look: "a translucent figure in a long cloak with a second offset outline and empty hood"
+  },
+  {
     name: "Risen Corpse", type: "npc",
     system: {
       health: { value: 6, base: 6 }, kind: "risen", armorBase: 0, speed: 3,
@@ -908,7 +932,7 @@ export const MONSTERS = [
   {
     name: "Watcher", type: "npc",
     system: {
-      health: { value: 26, base: 26 }, kind: "watcher", armorBase: 2, speed: 5,
+      health: { value: 26, base: 26 }, kind: "watcher", binding: 2, armorBase: 2, speed: 5,
       capabilities: ["flight", "caster", "commander", "wits"],
       tactics: ["sniper"], targetPriority: "caster"
     },
@@ -921,7 +945,7 @@ export const MONSTERS = [
   {
     name: "Wanderer", type: "npc",
     system: {
-      health: { value: 18, base: 18 }, kind: "wanderer", armorBase: 1, speed: 7,
+      health: { value: 18, base: 18 }, kind: "wanderer", binding: 2, armorBase: 1, speed: 7,
       capabilities: ["legs", "fast", "transport", "wits"],
       tactics: ["skirmisher"], targetPriority: "weakest"
     },
@@ -934,7 +958,7 @@ export const MONSTERS = [
   {
     name: "Tempter", type: "npc",
     system: {
-      health: { value: 20, base: 20 }, kind: "tempter", armorBase: 1, speed: 4,
+      health: { value: 20, base: 20 }, kind: "tempter", binding: 2, vesselRequirement: "Mirror", armorBase: 1, speed: 4,
       capabilities: ["legs", "caster", "summon", "wits", "enrage"],
       /* **It has not asked you for anything yet, and it will not ask for the thing it wants.**
        * Every number this creature has is the conversation; `caster` sends its score to Lore. */
@@ -950,7 +974,7 @@ export const MONSTERS = [
   {
     name: "Djinn", type: "npc",
     system: {
-      health: { value: 24, base: 24 }, kind: "djinn", armorBase: 1, speed: 6,
+      health: { value: 24, base: 24 }, kind: "djinn", binding: 3, vesselRequirement: "Lamp", armorBase: 1, speed: 6,
       capabilities: ["flight", "caster", "spray", "wits"],
       signature: { condition: "burning", intensity: 2, duration: 2 },
       tactics: ["sniper", "skirmisher"], targetPriority: "leader"
@@ -966,7 +990,7 @@ export const MONSTERS = [
   {
     name: "Gheul", type: "npc",
     system: {
-      health: { value: 14, base: 14 }, kind: "gheul", armorBase: 1, speed: 5,
+      health: { value: 14, base: 14 }, kind: "gheul", binding: 1, armorBase: 1, speed: 5,
       capabilities: ["legs", "pack", "drain", "feral"],
       tactics: ["packTactics", "ambusher"], targetPriority: "weakest"
     },
@@ -993,7 +1017,7 @@ export const MONSTERS = [
   {
     name: "Div", type: "npc", size: 2,
     system: {
-      health: { value: 38, base: 38 }, kind: "div", armorBase: 3, speed: 3,
+      health: { value: 38, base: 38 }, kind: "div", binding: 3, armorBase: 3, speed: 3,
       capabilities: ["legs", "brute", "siege", "feral"],
       tactics: ["brute"], targetPriority: "nearest"
     },
@@ -1034,7 +1058,7 @@ export const MONSTERS = [
   {
     name: "Incubus", type: "npc",
     system: {
-      health: { value: 18, base: 18 }, kind: "incubus", armorBase: 1, speed: 5,
+      health: { value: 18, base: 18 }, kind: "incubus", binding: 2, armorBase: 1, speed: 5,
       capabilities: ["legs", "caster", "drain", "stealth", "wits"],
       tactics: ["ambusher"], targetPriority: "weakest"
     },
@@ -1047,7 +1071,7 @@ export const MONSTERS = [
   {
     name: "Imp", type: "npc",
     system: {
-      health: { value: 6, base: 6 }, kind: "imp", armorBase: 0, speed: 7,
+      health: { value: 6, base: 6 }, kind: "imp", binding: 1, armorBase: 0, speed: 7,
       capabilities: ["flight", "fast", "stealth", "wits"],
       tactics: ["skirmisher"], targetPriority: "weakest"
     },

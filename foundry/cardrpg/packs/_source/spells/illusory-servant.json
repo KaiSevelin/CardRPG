@@ -1,0 +1,23 @@
+{
+  "_id": "eeemS7hFMaPlbcDg",
+  "_key": "!items!eeemS7hFMaPlbcDg",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Illusory Servant",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/illusory-servant.webp",
+  "system": {
+    "strength": 2,
+    "source": "Glamour",
+    "description": "<p>A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds.</p>",
+    "effect": {
+      "range": 2,
+      "text": "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds."
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

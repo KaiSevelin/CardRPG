@@ -1,7 +1,7 @@
 {
   "id": "cardrpg",
   "title": "Card RPG",
-  "description": "A card-driven fantasy RPG. Your stamina is how many cards you can play, a fate deck replaces dice, and every card has three halves. Playtest build: combat only.",
+  "description": "A card-driven fantasy RPG. Your stamina is how many cards you can play, a fate deck replaces dice, and every card has three halves. Playtest build with staged skill challenges.",
   "version": "0.2.0",
   "compatibility": {
     "minimum": "14",
@@ -34,6 +34,7 @@
       }
     },
     "Item": {
+      "challenge": {},
       "item": {
         "htmlFields": [
           "description"
@@ -61,6 +62,7 @@
       }
     },
     "Card": {
+      "challenge": {},
       "action": {},
       "fate": {},
       "npc": {},
@@ -188,6 +190,30 @@
       }
     },
     {
+      "name": "opposition",
+      "label": "Challenge Decks",
+      "path": "packs/opposition",
+      "type": "Cards",
+      "system": "cardrpg",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
+      "name": "challenges",
+      "label": "Prepared Challenges",
+      "path": "packs/challenges",
+      "type": "Item",
+      "system": "cardrpg",
+      "ownership": {
+        "PLAYER": "NONE",
+        "TRUSTED": "NONE",
+        "ASSISTANT": "OWNER"
+      }
+    },
+    {
       "name": "macros",
       "label": "Macros",
       "path": "packs/macros",
@@ -214,6 +240,8 @@
         "injuries",
         "signatures",
         "decks",
+        "opposition",
+        "challenges",
         "macros"
       ]
     }

@@ -1,0 +1,52 @@
+{
+  "_id": "ZXOAH9tuc398aHUt",
+  "_key": "!items!ZXOAH9tuc398aHUt",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "A Face Kept",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "A Face Kept",
+    "unlimited": false,
+    "notes": "Glamour · 2 missed sleep(s). Keep the spell's printed prerequisites. one borrowed face, held until you take it off",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The working fails. No effect or rest.",
+    "stages": [
+      {
+        "goal": "Night 1 · everyone pays 1. Prepare the signs and maintain the vigil",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Night 2 · everyone pays 1. one borrowed face, held until you take it off",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "A Face Kept",
+      "book": "Glamour",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 2,
+      "stageCosts": [
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        },
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

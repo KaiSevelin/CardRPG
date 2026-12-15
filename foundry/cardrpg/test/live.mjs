@@ -28,6 +28,7 @@
  *
  *   npm run live                 the default world, the default browser
  *   npm run live -- --keep       leave the scratch world behind to look at
+ *   npm run live -- --progress    print each probe as it starts
  *   npm run live -- --show       a visible browser, for watching it go wrong
  *   npm run live -- --app=<dir>  where Foundry is, if it is somewhere unusual
  *   npm run live -- --only=a,b    only the probes whose names contain a or b
@@ -649,6 +650,7 @@ let PAGE = null;
  */
 async function probe(name, fn, { settle: wanted = true } = {}) {
   if (ONLY.length && !ONLY.some(part => name.includes(part))) return;
+  if (flag("progress")) console.log("Testing · " + name);
   const from = pageErrors.length;
   const first = results.length;
   try {
@@ -1042,6 +1044,762 @@ async function advancementAcrossClients(page, { sameGM = false } = {}) {
 async function probes(page) {
   /* The gate settles before every probe, and this is where it is handed the browser to do it. */
   PAGE = page;
+  await probe("ritual control lifecycle", async () => {
+    return page.evaluate(async () => {
+      const api = game.cardrpg.control;
+      const scene = canvas.scene, results = [];
+      for (const combat of [...game.combats]) await combat.delete();
+      const hero = await LIVE.copyActor(LIVE.hero,"Conjurer");
+      const [caster] = await scene.createEmbeddedDocuments("Token",[(await hero.getTokenDocument({
+        x:1500,y:1500,actorLink:true,hidden:false})).toObject()]);
+      const combat = await Combat.create({scene:scene.id,active:true});
+      await combat.createEmbeddedDocuments("Combatant",[{tokenId:caster.id,sceneId:scene.id,actorId:hero.id,initiative:20}]);
+      try {
+        await combat.startCombat();
+        await new Promise(resolve=>setTimeout(resolve,450));
+        const [spell] = await hero.createEmbeddedDocuments("Item",[{name:"Call the Unquiet",type:"spell",system:{strength:3}}]);
+        const point = {x:1500+scene.grid.size,y:1500};
+        await api.cast(hero,spell,point);
+        const link = hero.getFlag("cardrpg","control");
+        const subject = scene.tokens.get(link.token);
+        const base = game.actors.get(subject.getFlag("cardrpg","bond").old);
+        results.push(["one creature in combat",combat.combatants.size,2],
+          ["control condition",hero.system.conditions.some(c=>c.key==="controlling"),true],
+          ["private deck",subject.actor.system.decks.intent!==base.system.decks.intent,true],
+          ["held intent",LIVE.deckOf(subject.actor,"intent").cards.size,1]);
+        let blocked = false;
+        try { await api.cast(hero,spell,point); } catch(e) { blocked = /One summoning/.test(e.message); }
+        results.push(["second summon blocked",blocked,true]);
+        await subject.actor.update({"system.health.value":4});
+        const fate = LIVE.deckOf(hero,"fate");
+        const miss = fate.cards.find(c=>!c.drawn && c.system.special==="miss");
+        await miss.update({sort:Math.min(...fate.cards.map(c=>c.sort))-1000});
+        await hero.update({"system.health.value":hero.system.health.value-1});
+        await api.flush();
+        results.push(["failed concentration clears bond",!!hero.getFlag("cardrpg","control"),false],
+          ["independent after concentration",subject.actorId,base.id],
+          ["keeps damage on release",subject.actor.system.health.value,4]);
+        await combat.delete();
+        await api.flush();
+        results.push(["temporary corpse expires",scene.tokens.has(subject.id),false]);
+      } finally {
+        if (game.combats.has(combat.id)) await combat.delete();
+        await api.flush();
+        await caster.delete();
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  await probe("ritual Long Table and Grave's Bargain",async()=>page.evaluate(async()=>{
+    const api=game.cardrpg.challenges, service=game.cardrpg.control;
+    const {harmCardData}=await import("/systems/cardrpg/module/decks/carddata.mjs");
+    const {dyingState}=await import("/systems/cardrpg/module/dying.mjs");
+    const scene=canvas.scene, results=[];
+    for(const combat of [...game.combats]) await combat.delete();
+    const caster=await LIVE.copyActor(LIVE.hero,"Host");
+    const ally=await LIVE.copyActor(LIVE.hero,"Guest");
+    const count=(actor,kind)=>LIVE.allStacks(actor).reduce((n,s)=>n+s.cards.filter(c=>c.type===kind).length,0);
+    const tokens=[];
+    try {
+      for(const actor of [caster,ally]){
+        await LIVE.until(()=>!!LIVE.deckOf(actor,"actionDiscard"));
+        await actor.update({"system.rest.max":3,"system.rest.tokens":actor===caster ? 3 : 0});
+        await LIVE.deckOf(actor,"actionDiscard").createEmbeddedDocuments("Card",[harmCardData("wound"),harmCardData("wound")]);
+      }
+      const table=(await game.packs.get("cardrpg.challenges").getDocuments()).find(d=>d.name==="The Long Table");
+      await api.startStaged(table.toObject().system,[caster.id],{guests:[caster.id,ally.id]});
+      await api.stageAction(api.staged(),"bypass",caster);
+      results.push(["guest sheds all wounds",count(ally,"wound"),0],["guest regains tokens",ally.system.rest.tokens,3],
+        ["participant pays sleep",caster.system.rest.tokens,2],["participant keeps wounds",count(caster,"wound"),2]);
+      await api.stageAction(api.staged(),"close");
+      for(const [i,actor] of [caster,ally].entries()){
+        const [t]=await scene.createEmbeddedDocuments("Token",[(await actor.getTokenDocument({
+          x:1500+i*scene.grid.size,y:1500,actorLink:true,hidden:false})).toObject()]);
+        tokens.push(t);
+      }
+      const combat=await Combat.create({scene:scene.id,active:true});
+      await combat.createEmbeddedDocuments("Combatant",tokens.map((t,i)=>({
+        tokenId:t.id,sceneId:scene.id,actorId:t.actorId,initiative:10-i})));
+      await combat.startCombat();
+      const [spell]=await caster.createEmbeddedDocuments("Item",[{name:"The Grave's Bargain",type:"spell",system:{strength:5}}]);
+      const taint=count(caster,"taint");
+      async function revive(){
+        await ally.update({"system.health.value":0,"flags.cardrpg.dyingState":"dead"});
+        await LIVE.until(()=>ally.statuses.has("dead"));
+        await service.cast(caster,spell,null,tokens[1]);
+        await LIVE.until(()=>!ally.statuses.has("dead"));
+      }
+      await revive();
+      results.push(["ally returns at one Health",ally.system.health.value,1],
+        ["ally stays with their player",!!tokens[1].getFlag("cardrpg","bond"),false],
+        ["no Controlling required",caster.system.conditions.some(c=>c.key==="controlling"),false],
+        ["initial Mind Taint",count(caster,"taint")-taint,1]);
+      await combat.update({round:combat.round+1});
+      await service.flush();
+      results.push(["upkeep once each round",count(caster,"taint")-taint,2]);
+      await ally.update({"system.health.value":0});
+      await service.flush();
+      results.push(["zero Health ends a borrowed life",dyingState(ally),"dead"],
+        ["no further upkeep after death",!!ally.getFlag("cardrpg","grave"),false]);
+      await revive();
+      await combat.delete();
+      await service.flush();
+      results.push(["battle ending restores death",dyingState(ally),"dead"]);
+      return results;
+    } finally {
+      if(api.staged()) await api.stageAction(api.staged(),"close");
+      for(const combat of [...game.combats]) await combat.delete();
+      await service.flush();
+      for(const t of tokens) await t.delete();
+      for(const actor of [caster,ally]){
+        for(const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    }
+  }));
+
+  await probe("ritual failed invocation and banishment",async()=>page.evaluate(async()=>{
+    for (const c of [...game.combats]) await c.delete();
+    const scene=canvas.scene, api=game.cardrpg.challenges, service=game.cardrpg.control;
+    const a=await LIVE.copyActor(LIVE.hero,"Invoker");
+    const point={x:1500+scene.grid.size,y:1500};
+    const [caster]=await scene.createEmbeddedDocuments("Token",[(await a.getTokenDocument({
+      x:1500,y:1500,actorLink:true,hidden:false})).toObject()]);
+    const results=[];
+    const existing=new Set(scene.tokens.map(t=>t.id));
+    const visitors=()=>scene.tokens.filter(t=>!existing.has(t.id) && t.getFlag("cardrpg","manifest")?.planar);
+    try {
+      await LIVE.until(()=>!!LIVE.deckOf(a,"skillHand"));
+      const defs=await game.packs.get("cardrpg.challenges").getDocuments();
+      const challenge=name=>defs.find(d=>d.name===name).toObject().system;
+      const call=async()=>{
+        const deck=game.cards.find(d=>d.getFlag("cardrpg","cardrpgContent")==="ritual-twist-deck");
+        const {cardName}=await import("/systems/cardrpg/module/decks.mjs");
+        const top=deck.cards.find(c=>!c.drawn && cardName(c)==="It Answers");
+        if(!top) throw new Error("Missing It Answers in "+deck.cards.map(cardName).join("/"));
+        await top.update({sort:Math.min(...deck.cards.map(c=>c.sort))-1000});
+        await api.startStaged(challenge("Call a Visitor"),[a.id],{point,visitor:"Imp",supplied:true});
+        await api.stageAction(api.staged(),"bypass",a);
+        await api.stageAction(api.staged(),"close");
+      };
+      await api.startStaged(challenge("The Hushed Bell"),[a.id],{for:"Call a Visitor",supplied:true});
+      await api.stageAction(api.staged(),"bypass",a);
+      await api.stageAction(api.staged(),"close");
+      await call();
+      results.push(["the ward stops an unwanted arrival",visitors().length,0]);
+      await call();
+      const [visitor]=visitors();
+      results.push(["failed invocation brings one unbound visitor",visitors().length,1],
+        ["no control granted",!!visitor.getFlag("cardrpg","bond"),false]);
+      const combat=await Combat.create({scene:scene.id,active:true});
+      await combat.createEmbeddedDocuments("Combatant",[caster,visitor].map((t,i)=>({
+        tokenId:t.id,sceneId:scene.id,actorId:t.actorId,initiative:10-i})));
+      await combat.startCombat();
+      const [spell]=await a.createEmbeddedDocuments("Item",[{name:"Banish",type:"spell",system:{strength:3,effect:{range:4}}}]);
+      const {reshuffleFate}=await import("/systems/cardrpg/module/decks/fate.mjs");
+      await reshuffleFate(visitor.actor);
+      const fate=LIVE.deckOf(visitor.actor,"fate");
+      const miss=fate.cards.find(c=>!c.drawn && c.system.special==="miss");
+      if(!miss) throw new Error("Missing visitor Miss in "+fate.cards.map(c=>c.name).join("/"));
+      await miss.update({sort:Math.min(...fate.cards.map(c=>c.sort))-1000});
+      await service.cast(a,spell,null,visitor);
+      results.push(["Banish returns an unbound visitor",visitors().length,0]);
+      return results;
+    } finally {
+      if(api.staged()) await api.stageAction(api.staged(),"close");
+      for(const c of [...game.combats]) await c.delete();
+      await service.flush();
+      for(const t of visitors()) await service.depart(t);
+      await caster.delete();
+      for (const stack of LIVE.allStacks(a)) await stack.delete();
+      await a.delete();
+    }
+  }));
+
+  await probe("ritual vessel and player permissions",async()=>{
+    const fixture=await page.evaluate(async()=>{
+      for (const combat of [...game.combats]) await combat.delete();
+      const player=await User.create({name:"Vessel owner",role:CONST.USER_ROLES.PLAYER});
+      const actor=await LIVE.copyActor(LIVE.hero,"Vessel maker");
+      await actor.update({["ownership."+player.id]:3,"system.cash.gold":100,"system.rest.max":3,"system.rest.tokens":3});
+      await player.update({character:actor.id});
+      return {actor:actor.id,user:player.id};
+    });
+    const context=await page.context().browser().newContext({viewport:page.viewportSize()});
+    const player=await context.newPage();
+    try {
+      await join(player,fixture.user);
+      const data=await page.evaluate(async id=>{
+        const actor=game.actors.get(id), scene=canvas.scene;
+        const { craftVessel }=await import("/systems/cardrpg/module/challenges/working.mjs");
+        const template=(await game.packs.get("cardrpg.items").getDocuments()).find(d=>d.name==="Lesser Vessel");
+        const vessel=await craftVessel(actor,template,"");
+        const point={x:1500+scene.grid.size,y:1500};
+        const token=await game.cardrpg.control.manifest("Imp",point,{planar:true});
+        const api=game.cardrpg.challenges;
+        const def=(await game.packs.get("cardrpg.challenges").getDocuments()).find(d=>d.name==="Binding to a Vessel");
+        await api.startStaged(def.toObject().system,[actor.id],{supplied:true,target:token.id,vessel:vessel.uuid});
+        await api.stageAction(api.staged(),"bypass",actor);
+        await api.stageAction(api.staged(),"bypass",actor);
+        await api.stageAction(api.staged(),"close");
+        const [caster]=await scene.createEmbeddedDocuments("Token",[(await actor.getTokenDocument({
+          x:1500,y:1500,actorLink:true,hidden:false})).toObject()]);
+        const combat=await Combat.create({scene:scene.id,active:true});
+        await combat.createEmbeddedDocuments("Combatant",[{tokenId:caster.id,sceneId:scene.id,actorId:actor.id,initiative:20}]);
+        await combat.startCombat();
+        return {vessel:vessel.id,point,old:token.id,gold:actor.system.cash.gold,bound:vessel.getFlag("cardrpg","occupant")?.name};
+      },fixture.actor);
+      await player.waitForFunction(()=>game.combat?.started && game.user.character?.system.decks.skillHand);
+      const cast=player.evaluate(async ({vessel,point})=>{
+        const a=game.user.character;
+        return game.cardrpg.control.cast(a,a.items.get(vessel),point);
+      },data);
+      await page.getByRole("button",{name:"Resolve",exact:true}).click({timeout:8000});
+      await cast;
+      await player.waitForFunction(()=>game.user.character?.getFlag("cardrpg","control"));
+      const access=await player.evaluate(async()=>{
+        const { canDirect }=await import("/systems/cardrpg/module/challenges/control.mjs");
+        const t=canvas.scene.tokens.get(game.user.character.getFlag("cardrpg","control").token);
+        const deck=game.cards.get(t.actor.system.decks.intent);
+        return {direct:canDirect(t.actor),stack:deck.isOwner,token:t.id,deck:deck.id,base:game.actors.get(t.getFlag("cardrpg","bond").old)?.isOwner ?? false};
+      });
+      const broken=await page.evaluate(async ({actor,vessel,token})=>{
+        const { breakVessel }=await import("/systems/cardrpg/module/challenges/working.mjs");
+        const item=game.actors.get(actor).items.get(vessel);
+        await breakVessel(item);
+        await game.combat.delete();
+        await game.cardrpg.control.flush();
+        return {free:canvas.scene.tokens.has(token),broken:item.getFlag("cardrpg","broken")};
+      },{...fixture,...data,...access});
+      await player.waitForFunction(()=>!game.user.character.getFlag("cardrpg","control"));
+      const revoked=await player.evaluate(({token,deck})=>!game.cards.get(deck)?.isOwner && !canvas.scene.tokens.get(token)?.actor?.isOwner,access);
+      return [["materials charged",data.gold,0],["one imp stored",data.bound,"Imp"],
+        ["player can direct",access.direct,true],["intent rights",access.stack,true],["shared base private",access.base,false],
+        ["vessel broken",broken.broken,true],["independent visitor remains",broken.free,true],["temporary rights revoked",revoked,true]];
+    } finally {
+      await context.close();
+      await page.evaluate(async ({actor,user})=>{
+        for(const c of [...game.combats]) await c.delete();
+        await game.cardrpg.control.flush();
+        const a=game.actors.get(actor);
+        for (const t of [...canvas.scene.tokens]) if (t.actorId===actor || t.getFlag("cardrpg","manifest")?.planar) await t.delete();
+        for(const stack of LIVE.allStacks(a)) await stack.delete();
+        await a.delete();
+        await game.users.get(user)?.delete();
+      },fixture);
+    }
+  });
+
+  await probe("ritual grimoire discovery and recopy",async()=>page.evaluate(async()=>{
+    const {openStagedBoard,chooseCast}=await import("/systems/cardrpg/module/challenges/gm.mjs");
+    const {stageContext}=await import("/systems/cardrpg/module/challenges/player.mjs");
+    const api=game.cardrpg.challenges;
+    const owner=await LIVE.copyActor(LIVE.hero,"Book carrier");
+    const scribe=await LIVE.copyActor(LIVE.hero,"Scribe");
+    const results=[];
+    const button=label=>Array.from(document.querySelectorAll("dialog button")).find(b=>b.textContent.trim()===label);
+    const ready=async label=>{
+      if(!await LIVE.until(()=>!!button(label))) throw new Error("Missing "+label);
+      return button(label);
+    };
+    let original;
+    try {
+      const defs=await game.packs.get("cardrpg.challenges").getDocuments();
+      const variant=defs.find(d=>d.name==="The Trial of the Empty Chair").toObject().system;
+      variant.objective="The Sealed Deposition";
+      variant.notes="GM secret";
+      variant.stages[0].modifier=2;
+      original=await Item.create({name:variant.objective,type:"challenge",system:variant},{renderSheet:false});
+      const gift=openStagedBoard([owner.id]);
+      const first=await ready("Continue");
+      first.form.elements.actionChoice.value="grimoire";
+      first.click();
+      const give=await ready("Give grimoire");
+      give.form.querySelector("[name=title]").value="Hidden Depositions";
+      for(const field of give.form.querySelectorAll("[name=page]")) {
+        field.checked=field.value===original.uuid || field.value===defs.find(d=>d.name==="The Door Home").uuid;
+      }
+      give.click();
+      const book=await gift;
+      const pages=book.getFlag("cardrpg","pages");
+      results.push(["treasure book has two pages",pages.length,2],
+        ["custom GM notes stay private",pages.find(p=>p.uuid===original.uuid).system.notes,""],
+        ["treasure belongs to selected character",book.parent.id,owner.id]);
+      await original.delete();
+      original=null;
+      const copy=defs.find(d=>d.name==="Copy Recipe").toObject().system;
+      const work=chooseCast(copy,[scribe.id,owner.id]);
+      (await ready("Begin challenge")).click();
+      const begin=await ready("Begin continuous work");
+      const form=begin.form;
+      form.elements.reader.value=scribe.id;
+      form.elements.subject.value=scribe.id;
+      form.elements.book.value="Translated depositions";
+      form.elements.language.value="Demonic";
+      form.elements.supplied.checked=true;
+      form.elements.original.value=[...form.elements.original.options].find(o=>o.text.includes(variant.objective)).value;
+      begin.click();
+      await work;
+      const run=api.staged();
+      results.push(["no manuscript on the public scene",JSON.stringify(run).includes(variant.objective),false],
+        ["scribe can attempt",stageContext(scribe,run).canLead,true],
+        ["helper cannot lead",stageContext(owner,run).canLead,false]);
+      let denied=false;
+      try { await api.stageAction(run,"lead",owner,{}); } catch(e) { denied=/scribe/.test(e.message); }
+      results.push(["server requires the scribe",denied,true]);
+      const fate=LIVE.deckOf(scribe,"fate");
+      const crit=fate.cards.find(c=>!c.drawn && c.system.special==="crit");
+      await crit.update({sort:Math.min(...fate.cards.map(c=>c.sort))-1000});
+      const card=LIVE.deckOf(scribe,"skillHand").cards.find(c=>c.type==="skill");
+      await api.stageAction(run,"lead",scribe,{card:card.id,approach:card.system.wild?"lore":card.system.approach,
+        mode:0,motive:0,method:"Translate the deposition"});
+      const folio=scribe.items.find(i=>i.name==="Translated depositions").getFlag("cardrpg","pages")[0];
+      results.push(["copy preserves the deleted edition",folio.system.stages[0].modifier,2],
+        ["shared calling effect",folio.system.recipe.effect,"The Long Calling"],
+        ["copied language",folio.system.recipe.language,"Demonic"],
+        ["source language unchanged",book.getFlag("cardrpg","pages").find(p=>p.name===variant.objective).language,"Imperial"],
+        ["copying hours",folio.hours,2]);
+      return results;
+    } finally {
+      if(api.staged()) await api.stageAction(api.staged(),"close");
+      if(original) await original.delete();
+      for(const actor of [owner,scribe]){
+        for(const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    }
+  }));
+
+  await probe("ritual Toxicity and Borrowed Dawn", async () => {
+    return page.evaluate(async () => {
+      const { deckOf } = LIVE;
+      const { rest } = await import("/systems/cardrpg/module/decks.mjs");
+      const { resolveUse } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { twistCounts } = await import("/systems/cardrpg/module/checks.mjs");
+      const api = game.cardrpg.challenges;
+      const actor = await LIVE.copyActor(LIVE.hero,"Ritual test");
+      const level = () => actor.system.conditions.find(c => c.key === "toxicity")?.value ?? 0;
+      const count = (slot,type) => deckOf(actor,slot).cards.filter(c => c.type === type).length;
+      const putFirst = async face => {
+        const fate = deckOf(actor,"fate");
+        const top = fate.cards.find(c => !c.drawn && (c.system.special || c.system.value) === face);
+        if (!top) throw new Error("Missing test face " + face);
+        await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i) => ({
+          _id:c.id,sort:c.id === top.id ? 1 : i+2
+        })));
+      };
+      const results = [];
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        await actor.update({"system.rest.max":3,"system.rest.tokens":0});
+        const pack = game.packs.get("cardrpg.items");
+        const source = (await pack.getDocuments()).find(d => d.name === "Draught of Borrowed Dawn");
+        const bottle = async () => {
+          const data = source.toObject();
+          delete data._id;
+          data.system.equipped = true;
+          data.system.equippedTo = "belt";
+          return (await actor.createEmbeddedDocuments("Item",[data]))[0];
+        };
+        const recipes = (await game.packs.get("cardrpg.challenges").getDocuments()).filter(d => d.system.ritual);
+        const definition = recipes.find(d => d.name === "The Long Calling").toObject().system;
+        await api.startStaged(definition,[actor.id],{supplied:true});
+        results.push(["prepared ritual count", recipes.length,37], ["calling stages",api.staged().stages.length,3],
+          ["calling failure allowance",api.staged().allowed,1]);
+        results.push(["ritual uses its own deck",twistCounts().kind,"ritual"]);
+        const taint = count("skillDiscard","taint");
+        const wounds = count("actionDiscard","wound");
+        for (const [i,face] of [0,0,"miss"].entries()) {
+          const item = await bottle();
+          await putFirst(face);
+          await api.stageAction(api.staged(),"drink",actor,{item:item.id});
+          results.push(["dose "+(i+1)+" consumes the bottle",actor.items.has(item.id),false],
+            ["dose "+(i+1)+" increases Toxicity",level(),i+1],
+            ["dose "+(i+1)+" restores one token",actor.system.rest.tokens,i+1],
+            ["dose "+(i+1)+" applies the correct Taint",count("skillDiscard","taint"),taint+i]);
+        }
+        results.push(["a potion Miss inflicts one Wound",count("actionDiscard","wound"),wounds+1],
+          ["no action spent",api.staged().round,1],["no ritual failure",api.staged().failures,0]);
+        await api.stageAction(api.staged(),"close");
+        const full = await bottle();
+        await resolveUse(actor,{item:full});
+        results.push(["full pool preserves the bottle",actor.items.has(full.id),true]);
+        await rest(actor);
+        results.push(["short rest keeps Toxicity",level(),3]);
+        await rest(actor,{long:true});
+        results.push(["long rest clears Toxicity",level(),0]);
+        await actor.update({"system.nodes":["root","mind","mind.letters","mind.ritual","mind.ritual.ash","mind.demon.lore"],
+          "system.languages":[], "system.knowHow":["Dance"]});
+        const learned = actor.system.learned;
+        results.push(["learned recipes",learned.recipes.join(", "),"Mending, The Ashen Skin"],
+          ["knowledge without language",learned.knowHow.includes("Demonic Lore") && !learned.languages.includes("Demonic"),true],
+          ["copy skill",learned.knowHow.includes("Copy Recipe"),true]);
+        const copy = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name === "Copy Recipe");
+        const system=recipes.find(d=>d.name==="Mending").toObject().system;
+        await api.startStaged(copy.toObject().system,[actor.id],{supplied:true,book:"Test book",page:{name:"Mending",hours:1,language:"Imperial",system}});
+        results.push(["copy is an ordinary challenge",api.staged().ritual,false]);
+        const card = deckOf(actor,"skillHand").cards.find(c => c.type === "skill" && !c.system.wild);
+        const lead = knowledge => api.stageAction(api.staged(),"lead",actor,{card:card.id, approach:card.system.approach,
+          method:"Compare the manuscript", mode:0, motive:0, knowledge});
+        let denied = false;
+        try { await lead("Invented tag"); } catch (e) { denied = /Unknown skill tag/.test(e.message); }
+        results.push(["unowned tag refused",denied,true]);
+        await putFirst("miss");
+        await lead("Copy Recipe");
+        results.push(["Copy Recipe advantage discards a Miss",!api.staged().lost && api.staged().failures===0,true]);
+        if(api.staged().pending) await api.stageAction(api.staged(),"pay",actor);
+        const book=actor.items.find(i=>i.name==="Test book");
+        results.push(["copied page preserves its steps",book?.getFlag("cardrpg","pages")?.[0]?.system?.stages?.length,1]);
+        await api.stageAction(api.staged(),"close");
+        const find=label=>Array.from(document.querySelectorAll("dialog button")).find(b=>b.textContent.trim()===label);
+        const launch=book.sheet.options.actions.readPage.call(book.sheet,new Event("click"),{dataset:{index:"0"}});
+        if (!await LIVE.until(()=>!!find("Begin challenge"))) throw new Error("Missing grimoire request");
+        find("Begin challenge").click();
+        if (!await LIVE.until(()=>!!find("Begin continuous work"))) throw new Error("Missing grimoire setup");
+        const button=find("Begin continuous work");
+        button.form.querySelector("[name=supplied]").checked=true;
+        button.click();
+        await launch;
+        results.push(["grimoire works without source",game.items.get(api.staged().session).getFlag("cardrpg","workingContext").source,book.uuid]);
+      } finally {
+        if (api.staged()) await api.stageAction(api.staged(),"close");
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+      return results;
+    });
+  });
+
+  await probe("staged prison challenge", async () => {
+    return page.evaluate(async () => {
+      const { deckOf } = LIVE;
+      for (const combat of [...game.combats]) await combat.delete();
+      const hero = await LIVE.copyActor(LIVE.hero,"Prison lead");
+      const api = game.cardrpg.challenges;
+      const prison = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name.startsWith("Escape"));
+      const def = prison.toObject().system;
+      const deck = await fromUuid(def.stages[0].deck);
+      const before = JSON.stringify(deck.toObject());
+      await hero.update({ "system.rest.max": 3, "system.rest.tokens": 3 });
+      const fate = deckOf(hero, "fate");
+      await fate.updateEmbeddedDocuments("Card", fate.cards.map((c,i) => ({
+        _id: c.id, sort: (c.system.special ? 100 : 1) + i
+      })));
+      def.stages[0].modifier = 100;
+      const results = [];
+      const act = (action,data) => api.stageAction(api.staged(), action, hero, data);
+      try {
+        await api.startStaged(def, [hero.id]);
+        const hand = deckOf(hero,"skillHand");
+        const skill = deckOf(hero,"skill");
+        if (!hand.cards.some(c => c.name === "Inspiration")) {
+          const { move } = await import("/systems/cardrpg/module/decks.mjs");
+          await move(hand,skill,[hand.cards.contents[0].id]);
+          await move(skill,hand,[skill.cards.find(c => c.name === "Inspiration" && !c.drawn).id]);
+        }
+        const card = hand.cards.find(c => c.name === "Inspiration");
+        await act("lead",{ card: card.id, approach: card.system.wild ? "might" : card.system.approach,
+          method: "Force the lock", motive: 0, mode: 0 });
+        const at = api.staged();
+        results.push(["the lead can pay", at.pending?.actor, hero.id]);
+        await act("pay");
+        const paid = api.staged();
+        let stale = false;
+        try { await api.stageAction(at, "pay", hero); } catch { stale = true; }
+        results.push(["one partial", paid.stage, 1], ["no failure", paid.failures, 0],
+          ["duplicate rejected", stale, true], ["charged once", hero.system.rest.tokens, 2]);
+        if (!paid.returns.length) throw new Error("Missing Inspiration return " +
+          JSON.stringify([card.name,hand.cards.size,hero.system.skillHandSize.max,skill.cards.filter(c => !c.drawn).length]));
+        const returned = hand.cards.find(c => c.type === "skill").id;
+        await act("return", {card:returned});
+        const draw = deckOf(hero,"skill").cards.filter(c => !c.drawn);
+        results.push(["Inspiration return at bottom",draw.sort((a,b) => b.sort-a.sort)[0].id,returned]);
+        await act("refresh", { cards: [hand.cards.find(c => c.type === "skill").id] });
+        results.push(["refresh uses same pool", hero.system.rest.tokens, 1]);
+        await act("bypass");
+        await act("bypass");
+        results.push(["victory", api.staged().won, true], ["source unchanged", JSON.stringify(deck.toObject()) === before, true],
+          ["returned hand", hand.cards.size, 0]);
+      } finally {
+        if (api.staged()) await act("close");
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  await probe("staged prison multiplayer and reload", async () => {
+    const context = await page.context().browser().newContext({ viewport: page.viewportSize() });
+    const fixture = await page.evaluate(async () => {
+      const player = await User.create({ name: "Prison Player", role: CONST.USER_ROLES.PLAYER });
+      const actor = await Actor.create({ name: "Prisoner", type: "character",
+        ownership: { [player.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER } });
+      await player.update({ character: actor.id });
+      return { userId: player.id, actorId: actor.id };
+    });
+    try {
+      const player = await context.newPage();
+      await join(player,fixture.userId);
+      await player.waitForFunction(id => game.actors.get(id)?.system.decks.skillHand, fixture.actorId);
+      await page.evaluate(async id => {
+        for (const combat of [...game.combats]) await combat.delete();
+        const api = game.cardrpg.challenges;
+        const actor = game.actors.get(id);
+        const fate = LIVE.deckOf(actor,"fate");
+        await fate.updateEmbeddedDocuments("Card", fate.cards.map((c,i) => ({
+          _id: c.id, sort: (c.system.special ? 100 : 1) + i
+        })));
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name.startsWith("Escape")).toObject().system;
+        def.stages[0].modifier = 100;
+        await api.startStaged(def,[id,LIVE.hero.id]);
+        const help = LIVE.deckOf(LIVE.hero,"skillHand").cards.find(c => c.type === "skill");
+        await api.stageAction(api.staged(),"offer",LIVE.hero,{
+          lead: id, card: help.id, approach: help.system.wild ? "might" : help.system.approach, method: "Before withdrawal"
+        });
+        await api.stageAction(api.staged(),"withdraw",LIVE.hero);
+        if (api.staged().offers.length || !LIVE.deckOf(LIVE.hero,"skillHand").cards.has(help.id)) {
+          throw new Error("Withdrawing an offer must preserve the card and the action.");
+        }
+        await api.stageAction(api.staged(),"offer",LIVE.hero,{
+          lead: id, card: help.id, approach: help.system.wild ? "might" : help.system.approach, method: "Brace the door"
+        });
+      }, fixture.actorId);
+      await player.waitForFunction(() => game.cardrpg.challenges.staged()?.offers?.length);
+      const openHand = () => player.evaluate(async () => {
+        const tray = game.cardrpg.openTray(game.user.character);
+        tray.side = "skill";
+        await tray.render({force:true});
+      });
+      await openHand();
+      await player.locator(".cr-stage [data-step=lead]").click({timeout:5000});
+      await player.locator(".cr-stage-form input[name=method]").fill("Lift the latch");
+      await player.locator(".cr-stage-form select[name=helper]").selectOption({index:1});
+      await player.getByRole("button",{name:"Commit",exact:true}).click();
+      await page.getByRole("button",{name:"Commit cards",exact:true}).click();
+      await player.waitForFunction(() => game.cardrpg.challenges.staged()?.pending,null,{timeout:5000});
+      await player.reload();
+      await player.waitForFunction(() => game.ready && game.cardrpg?.challenges.staged()?.pending);
+      await openHand();
+      await player.locator(".cr-stage [data-step=pay]").waitFor({timeout:5000});
+      const results = await player.evaluate(async () => {
+        const api = game.cardrpg.challenges;
+        const run = api.staged();
+        const actor = game.user.character;
+        const tokens = actor.system.rest.tokens;
+        const hidden = !game.items.get(run.session)?.visible;
+        return [["GM pile hidden",hidden,true],["both actions spent",run.round,2],
+          ["choice restored",run.pending.actor,actor.id],["three starting tokens",tokens,3]];
+      });
+      await player.locator(".cr-stage [data-step=pay]").click();
+      await page.waitForFunction(() => game.cardrpg.challenges.staged().stage === 1,null,{timeout:5000});
+      await page.evaluate(async () => {
+        const api = game.cardrpg.challenges;
+        for (const id of api.staged().returns) {
+          const actor = game.actors.get(id);
+          const card = LIVE.deckOf(actor,"skillHand").cards.find(c => c.type === "skill");
+          await api.stageAction(api.staged(),"return",actor,{card:card.id});
+        }
+      });
+      await player.locator(".cr-stage [data-step=refresh]").click({timeout:5000});
+      await player.locator(".cr-stage-form input[name=cards]").first().check({timeout:5000});
+      await player.getByRole("button",{name:"Exchange",exact:true}).click();
+      await player.waitForFunction(() => game.user.character.system.rest.tokens === 1,null,{timeout:5000});
+      return results.concat(await player.evaluate(() => [
+        ["player pays and refreshes",game.user.character.system.rest.tokens,1],
+        ["second stage",game.cardrpg.challenges.staged().stage,1]
+      ]));
+    } finally {
+      await context.close();
+      await page.evaluate(async ({actorId,userId}) => {
+        const api = game.cardrpg.challenges;
+        if (api.staged()) await api.stageAction(api.staged(),"close");
+        const actor = game.actors.get(actorId);
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+        await game.users.get(userId).delete();
+      },fixture);
+    }
+  });
+
+  await probe("staged prison GM tools", async () => {
+    const hero = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      const old = foundry.utils.deepClone(hero._source.system.rest);
+      await hero.update({ "system.rest.max": 1, "system.rest.tokens": 0 });
+      const { openTableBoard } = await import("/systems/cardrpg/module/table.mjs");
+      window.boardAnswer = openTableBoard();
+      return {id:hero.id,old};
+    });
+    try {
+      await page.locator("[data-staged-board]").click({timeout:5000});
+      const pick = page.locator("select[name=actionChoice]");
+      await pick.selectOption("tokens",{timeout:5000});
+      await page.getByRole("button",{name:"Continue",exact:true}).click();
+      await page.locator('input[name=actor][value="'+hero.id+'"]').check({timeout:5000});
+      await page.getByRole("button",{name:"Apply selected"}).click();
+      await page.waitForFunction(() => LIVE.hero.system.rest.max === 3,null,{timeout:5000});
+      const left = await page.evaluate(() => LIVE.hero.system.rest.tokens);
+      await page.evaluate(() => { window.deckBuild = game.cardrpg.challenges.buildDeck(); });
+      await page.locator(".cr-stage-form input[name=title]").fill("Prison Lock",{timeout:5000});
+      await page.locator(".cr-stage-form:has([data-stack]) select[name=deck]").selectOption({label:"Delicacy · Pack"});
+      await page.locator("[data-do=deck]").click();
+      for (let i=0;i<3;i++) await page.locator("[data-do=card]").click();
+      await page.getByRole("button",{name:"Save new deck"}).click();
+      const count = await page.evaluate(async () => {
+        const d = await window.deckBuild;
+        const card = d.cards.contents[0];
+        await card.sheet.render({force:true});
+        const field = card.sheet.element.querySelector("[name='system.overrides.lore']");
+        if (!field) throw new Error("Missing resistance input");
+        field.value = "2";
+        field.dispatchEvent(new Event("change",{bubbles:true}));
+        return d.cards.size;
+      });
+      await page.waitForFunction(async () => (await window.deckBuild).cards.contents[0].system.overrides.lore === 2,
+        null,{timeout:5000});
+      await page.evaluate(async () => {
+        const d = await window.deckBuild;
+        await d.cards.contents[0].sheet.close();
+        await d.sheet.close();
+        await d.delete();
+        const doc = (await game.packs.get("cardrpg.challenges").getDocuments())[0];
+        await doc.sheet.render({force:true});
+      });
+      const start = page.locator("[data-action=beginStages]");
+      await start.click({timeout:5000});
+      await page.getByRole("button",{name:"Begin challenge"}).waitFor({timeout:5000});
+      await page.keyboard.press("Escape");
+      return [["spent token stays spent",left,2],["whole deck and three copies",count,9],
+        ["pack sheet opens cast chooser",true,true]];
+    } finally {
+      await page.evaluate(async old => {
+        await LIVE.hero.update({ "system.rest": old });
+        for (const app of foundry.applications.instances.values()) {
+          if (app.element?.querySelector(".cr-stage-form")) await app.close();
+        }
+      },hero.old);
+    }
+  });
+
+  await probe("staged prison NPC and journal links", async () => {
+    const actorId = await page.evaluate(async () => {
+      const npc = await Actor.create({type:"npc", name:"Captain Aldric"});
+      await npc.sheet.render({force:true});
+      return npc.id;
+    });
+    try {
+      await page.locator("[data-stage-links]").waitFor({timeout:5000});
+      const result = await page.evaluate(async id => {
+        const npc = game.actors.get(id);
+        const challenge = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name.includes("Aldric"));
+        const zone = npc.sheet.element.querySelector("[data-stage-links]");
+        const transfer = new DataTransfer();
+        transfer.setData("text/plain",JSON.stringify(challenge.toDragData()));
+        zone.dispatchEvent(new DragEvent("drop",{dataTransfer:transfer,bubbles:true,cancelable:true}));
+        const editor = foundry.applications.ux.TextEditor.implementation;
+        const html = await editor.enrichHTML("@Staged["+challenge.uuid+"]{Open Aldric}");
+        const text = document.createElement("section");
+        text.innerHTML = html;
+        document.body.append(text);
+        text.querySelector('[data-cr-kind=staged]').click();
+        text.remove();
+        return challenge.uuid;
+      },actorId);
+      await page.getByRole("button",{name:"Begin challenge"}).waitFor({timeout:5000});
+      await page.keyboard.press("Escape");
+      await page.waitForFunction(id => game.actors.get(id).system.challengeLinks.length === 1,
+        actorId,{timeout:5000});
+      const linked = await page.evaluate(id => {
+        const a = game.actors.get(id);
+        return a.system.challengeLinks[0] + ":" + a.items.filter(i => i.type === "challenge").length;
+      },actorId);
+      await page.locator("[data-stage-links] [data-link-action=remove]").click({timeout:5000});
+      await page.waitForFunction(id => !game.actors.get(id).system.challengeLinks.length,actorId,{timeout:5000});
+      return [["NPC stores only the UUID",linked,result+":0"],
+        ["unlink preserves the source",await page.evaluate(async uuid => !!await fromUuid(uuid),result),true]];
+    } finally {
+      await page.evaluate(async id => {
+        const npc = game.actors.get(id);
+        for (const stack of LIVE.allStacks(npc)) await stack.delete();
+        await npc.delete();
+      },actorId);
+    }
+  });
+
+  await probe("staged prison Fate, Secrets and Twist", async () => {
+    return page.evaluate(async () => {
+      const { deckOf } = LIVE;
+      const { rest } = await import("/systems/cardrpg/module/decks.mjs");
+      const { drawTwist } = await import("/systems/cardrpg/module/checks.mjs");
+      const { passiveScore } = await import("/systems/cardrpg/module/resolve.mjs");
+      const api = game.cardrpg.challenges;
+      const hero = await LIVE.copyActor(LIVE.hero,"Fate probe");
+      const act = (action,data) => api.stageAction(api.staged(), action, hero, data);
+      const results = [];
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        await hero.update({"system.rest.max":3,"system.rest.tokens":3});
+        const [secret] = await hero.createEmbeddedDocuments("Item",[{type:"secret", name:"Aldric owes us",
+          system:{about:"Aldric",shared:true}}]);
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name.startsWith("Escape")).toObject().system;
+        def.stages[0].modifier = -100;
+        def.allowed = 0;
+        await api.startStaged(def,[hero.id]);
+        const hand = deckOf(hero,"skillHand");
+        const fate = deckOf(hero,"fate");
+        const firstMiss = () => fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i) => ({
+          _id:c.id,sort:(c.system.special === "miss" ? 1 : c.system.special ? 200 : 100)+i
+        })));
+        const attempt = (card,extra) => act("lead",{card:card.id,method:"Use the key",mode:0,motive:0,
+          approach: card.system.wild ? "might" : card.system.approach, ...extra});
+        await firstMiss();
+        const card = hand.cards.find(c => c.type === "skill" && !c.system.wild);
+        const other = card.system.approach === "might" ? "lore" : "might";
+        await card.update({ ["system.ratings."+other]:3 });
+        results.push(["secondary skill rating",card.system.worth(other),3],
+          ["secondary rating contributes to passive",passiveScore(hero,other)>=5,true]);
+        await attempt(card,{secret:secret.uuid,approach:other});
+        results.push(["discarded Miss does not fail",api.staged().stage,1],["secret spent",secret.system.spent,true]);
+        const lead = hand.cards.find(c => c.type === "skill" && c.name !== "Inspiration");
+        let refused = false;
+        try { await attempt(lead,{secret:secret.uuid}); } catch (e) { refused = /Secret unavailable/.test(e.message); }
+        results.push(["cannot replay a Secret",refused,true]);
+        await firstMiss();
+        await attempt(lead);
+        const run = api.staged();
+        results.push(["kept Miss is final",run.lost && !run.pending && run.failures===1,true],
+          ["no token charge",hero.system.rest.tokens,3]);
+        await act("close");
+        await rest(hero);
+        results.push(["short rest uses the same pool",hero.system.rest.tokens,2],
+          ["rest leaves secret spent",secret.system.spent,true]);
+        def.stages = def.stages.slice(0,1);
+        def.stages[0].modifier = 100;
+        await api.startStaged(def,[hero.id]);
+        await fate.updateEmbeddedDocuments("Card", fate.cards.map((c,i) => ({
+          _id:c.id,sort:(c.system.special ? 100 : 1)+i
+        })));
+        await attempt(hand.cards.find(c => c.type === "skill"));
+        await act("pay");
+        const twist = await drawTwist();
+        results.push(["optional Twist drawn",!!twist?.length,true],["paid final victory stands",api.staged().won,true],
+          ["Twist adds no failure",api.staged().failures,0],["one token left",hero.system.rest.tokens,1]);
+      } finally {
+        if (api.staged()) await act("close");
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
   /*
    * **The whole hand turns through one gate, and it sets rather than toggles.**
    *
@@ -12932,7 +13690,35 @@ async function probes(page) {
       const chatBefore = game.messages.size;
       await tray.render();
       await pause(250);
-      const clicked = await clickSlate(pot, () => !!pot.system.drained);
+      const resolveRecipe=async (slate,nights)=>{
+        const api=game.cardrpg.challenges;
+        await hero.update({"system.rest.max":3,"system.rest.tokens":3});
+        tray.side="action";
+        tray.openPiles=new Set(["spells"]);
+        const find=label=>Array.from(document.querySelectorAll("dialog button")).find(b=>b.textContent.trim()===label);
+        const opened=await clickSlate(slate,()=>!!find("Begin challenge"));
+        if (!opened) throw new Error("Missing participant dialog");
+        find("Begin challenge").click();
+        if (!await LIVE.until(()=>!!find("Begin continuous work"))) throw new Error("Missing supply dialog");
+        find("Begin continuous work").click();
+        if (!await LIVE.until(()=>api.staged()?.work?.name===slate.name)) throw new Error("Missing recipe");
+        if (slate.system.drained || api.staged().stages.length!==nights) throw new Error("Wrong payment timing or duration");
+        try {
+          if (api.staged().who.join()!==hero.id) throw new Error("Unintended participant list "+api.staged().who.join());
+          for (let n=0;n<nights;n++) {
+            if(hero.system.rest.tokens!==3-n) throw new Error("Before stage "+n+" got "+hero.system.rest.tokens+" tokens");
+            await api.stageAction(api.staged(),"bypass",hero);
+          }
+        } finally {
+          if (api.staged()) await api.stageAction(api.staged(),"close");
+        }
+        if (hero.system.rest.tokens!==hero.system.rest.max-nights) throw new Error("Missed sleep debit");
+        tray.side="action";
+        tray.openPiles=new Set(["spells"]);
+        await tray.render();
+        return true;
+      };
+      const clicked = await resolveRecipe(pot,1);
       const castDrained = pot.system.drained;
       const castSaid = heard();
       const lines = game.messages.contents.slice(chatBefore)
@@ -13109,7 +13895,7 @@ async function probes(page) {
       phase("8 nights");
       await door.update({ "system.drained": false, "system.nightsLeft": null });
       await clearSaid();
-      const cast3 = await clickSlate(door, () => !!door.system.drained);
+      const cast3 = await resolveRecipe(door,3);
       const booked = door.system.nightsLeft;
       const readRecovery = number => LIVE.until(() => {
         const face = faceOf(door);
@@ -13188,7 +13974,7 @@ async function probes(page) {
        * a cast turned away for its hands read as *nothing refused it*. A probe that names the
        * refusal it expects can only ever find that one. */
       ["and nothing was said about it at all", out.castSaid, ""],
-      ["and it says how many nights it took", /a ritual: 1 night/.test(out.lines), true],
+      ["and it says how many nights it took", /1 missed sleep/.test(out.lines), true],
       ["and the step itself resolved", /day's rations/.test(out.lines), true],
       /* **In a fight it is the timing that refuses**, not the sentence that names a card half --
        * which for a ritual is advice no card in the game can satisfy. */
@@ -13330,101 +14116,55 @@ async function probes(page) {
   });
 
   /* Exercise the recipe's sheet action and the deck selected by the resulting scene obstacle. */
-  await probe("a recipe puts its own ritual on the board", async () => {
-    const out = await page.evaluate(async () => {
-      const { hero } = LIVE;
-      const { RITUALS } = await import("/systems/cardrpg/module/content.mjs");
-      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
-      const checks = await import("/systems/cardrpg/module/checks.mjs");
-
-      for (const c of [...game.combats]) await c.delete();
-      await checks.endChallenge();
-      await checks.clearCall();
-
-      const def = RITUALS.find(r => r.name === "Recipe: Regrowth");
-      if (!def) return { missing: "Recipe: Regrowth" };
-      const patient = await LIVE.copyActor(hero, "Probe Regrowth Subject");
-      try {
-        if (!await LIVE.until(() => !!LIVE.deckOf(patient, "actionHand"))) {
-          throw new Error("The Regrowth subject's action stacks were never created.");
-        }
-        const [recipe] = await patient.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
-        const reads = recipe.system.ritualChallenge;
-        const known = reads
-          ? `${reads.name}/${reads.lifts}/${reads.approach}/${reads.progress}/${reads.pressure}/${reads.permanent}`
-          : "nothing";
-        const injury = await LIVE.applyInjury(hero, "Bad Leg", { target: patient });
-        const covered = injury?.system.permanent && injury.system.liftedBy === reads?.name;
-
-        // Use the sheet action and give its resulting Challenge a covered injury on the participant.
-        const sheet = recipe.sheet;
-        const begin = sheet?.options?.actions?.beginRitual;
-        if (typeof begin !== "function") return { missing: "the beginRitual action" };
-        await begin.call(sheet, new Event("click"), { dataset: {} });
-        const live = checks.readChallenge();
-        const board = live
-          ? `${live.progressMax}/${live.pressureMax}/${live.ritual}/${live.who.includes(patient.id)}`
-          : "no challenge";
-        const call = checks.readCall();
-        const asked = call ? call.approaches.join("+") : "no call";
-        const dc = call?.dc ?? null;
-
-        const counts = checks.twistCounts();
-        const deck = `${counts?.kind ?? "?"}/${counts?.label ?? "?"}`;
-        const drawn = await checks.drawTwist();
-        const fromRitual = Array.isArray(drawn) && drawn.length > 0
-          && (drawn[0]?.name ?? "").length > 0;
-        const stillRitual = checks.twistCounts()?.kind ?? "?";
-
-        for (let progress = 0; progress < (live?.progressMax ?? 0); progress += 2) {
-          await checks.advanceChallenge("critical");
-        }
-        const afterWin = patient.items.get(injury?.id);
-        const won = checks.readChallenge()?.won;
-        const lifted = await LIVE.liftInjury(patient, afterWin);
-        const remains = patient.items.has(injury?.id);
-
-        return {
-          missing: "", known, board, asked, dc, deck, fromRitual, stillRitual,
-          twist: Array.isArray(drawn) ? (drawn[0]?.name ?? "nameless") : `${drawn}`,
-          dcDefault: LIVE.CARDRPG.difficulties.normal,
-          covered, won, presentAfterWin: !!afterWin, lifted, remains
-        };
-      } finally {
-        await checks.endChallenge();
-        await checks.clearCall();
-        for (const stack of LIVE.allStacks(patient)) await stack.delete();
-        await patient.delete();
-      }
-    });
-
-    if (out.missing) return [["the recipe and its button exist", out.missing, "both"]];
-
-    return [
-      /* One place says what a Regrowth costs, and it is `injuryCategories`. The recipe reads it. */
-      ["the recipe reads its own challenge out of the one table", out.known,
-        "Regrowth/maiming/lore/6/4/true"],
-      /* **The numbers reach the board**, which is the half that had no caller: a GM typed these. */
-      ["pressing it puts those numbers and the recipe holder on the board", out.board, "6/4/true/true"],
-      ["and sets the call to the recipe's approach", out.asked, "lore"],
-      /* **And invents no difficulty.** No ritual in the content states a DC, so the call takes the
-       * engine's own default and the GM moves it -- a number chosen here would have been a fifth
-       * place a ritual's difficulty is described. */
-      ["and leaves the difficulty at the engine's default", out.dc, out.dcDefault],
-      /* **The deck is the point of `ritual: true`.** A ritual twist is about the injury being
-       * lifted rather than about the scene, and the pile is chosen by reading the challenge. */
-      ["a twist comes off the ritual pile", out.deck, "ritual/Ritual twist"],
-      /* And a real card came off it, named: the pile being chosen correctly and the pile having
-       * anything in it are two different claims, and an empty deck would have passed the first. */
-      ["and one really does", out.fromRitual, true],
-      ["and it is a ritual twist by name", out.twist.length > 0 && out.twist !== "nameless", true],
-      ["and the pile is still the ritual one afterwards", out.stillRitual, "ritual"],
-      ["the subject has a permanent maiming Regrowth covers", out.covered, true],
-      ["winning the recipe keeps the injury on the subject for the GM to settle",
-        `${out.won}/${out.presentAfterWin}`, "true/true"],
-      ["the GM's separate lift removes the injury", `${out.lifted}/${out.remains}`, "true/false"]
-    ];
-  });
+  await probe("a recipe puts its own ritual on the board", async () => page.evaluate(async () => {
+    const { hero } = LIVE;
+    const api=game.cardrpg.challenges;
+    const { rest }=await import("/systems/cardrpg/module/decks.mjs");
+    const { endChallenge,clearCall }=await import("/systems/cardrpg/module/checks.mjs");
+    for (const c of [...game.combats]) await c.delete();
+    await endChallenge();
+    await clearCall();
+    const patient=await LIVE.copyActor(hero,"Regrowth subject");
+    const results=[];
+    const advance=()=>api.stageAction(api.staged(),"bypass",patient);
+    try {
+      await LIVE.until(()=>!!LIVE.deckOf(patient,"actionHand"));
+      const docs=await game.packs.get("cardrpg.challenges").getDocuments();
+      const recipe=name=>docs.find(d=>d.name===name).toObject().system;
+      const injury=await LIVE.applyInjury(hero,"Bad Leg",{target:patient});
+      await patient.update({"system.rest.max":3,"system.rest.tokens":3});
+      await patient.createEmbeddedDocuments("Item",["Wax","Likeness","Linen","Iron Stake"].map(name=>({name,type:"item"})));
+      await api.startStaged(recipe("The Ashen Skin"),[patient.id],{for:"Regrowth"});
+      await advance();
+      await api.stageAction(api.staged(),"close");
+      await api.startStaged(recipe("Regrowth"),[patient.id],{subjectEffect:injury.uuid});
+      results.push(["prepared ward follows the attempt",api.staged().work.wards[0]?.name,"The Ashen Skin"]);
+      await advance();
+      await rest(patient,{long:true});
+      const has=name=>patient.items.some(i=>i.name===name);
+      results.push(["the first sleep is paid and rest blocked",patient.system.rest.tokens,2],
+        ["wax consumed, linen remains",!has("Wax") && has("Linen"),true]);
+      await advance();
+      results.push(["second sleep and strain",patient.system.rest.tokens,0],
+        ["Regrowth lifts only on success",api.staged().won && !patient.items.has(injury.id),true],
+        ["implements kept",has("Likeness") && !has("Linen"),true]);
+      await api.stageAction(api.staged(),"close");
+      await patient.update({"system.rest.tokens":2});
+      await api.startStaged(recipe("Regrowth"),[patient.id],{supplied:true});
+      await advance();
+      let short=false;
+      try { await advance(); } catch {short=true;}
+      await api.stageAction(api.staged(),"close");
+      results.push(["unaffordable stage refused",short,true],
+        ["interruption retains paid costs",patient.system.rest.tokens,1],
+        ["interruption clears work lock",!!patient.getFlag("cardrpg","working"),false]);
+      return results;
+    } finally {
+      if(api.staged()) await api.stageAction(api.staged(),"close");
+      for(const stack of LIVE.allStacks(patient)) await stack.delete();
+      await patient.delete();
+    }
+  }));
 
   await probe("a caster can see and prepare their spells", async () => {
     const out = await page.evaluate(async () => {

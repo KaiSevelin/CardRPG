@@ -21,7 +21,7 @@
 
 import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
-import { deckOf, move, moveTop, available, dealSkillHand, discardSkillCards } from "./decks.mjs";
+import { cardName, deckOf, move, moveTop, available, dealSkillHand, discardSkillCards } from "./decks.mjs";
 
 const OBSTACLE = "obstacle";
 
@@ -29,7 +29,7 @@ function idsOf(ids) {
   return Array.isArray(ids) ? ids.filter(id => typeof id === "string") : [];
 }
 
-function readObstacle(scene) {
+export function readObstacle(scene) {
   const flag = name => scene?.getFlag?.("cardrpg", name);
   const obstacle = flag(OBSTACLE);
   if (obstacle?.version === 1) return obstacle;
@@ -50,7 +50,7 @@ function readObstacle(scene) {
   return { version: 1, id, cast, call, challenge, debts, choices: [] };
 }
 
-async function writeObstacle(scene, obstacle) {
+export async function writeObstacle(scene, obstacle) {
   await scene.setFlag("cardrpg", OBSTACLE, obstacle);
   return obstacle;
 }
@@ -127,6 +127,7 @@ export function setCall(options = {}) {
   return inTurn(async () => {
     if (!game.user.isGM || !scene) return null;
     const obstacle = readObstacle(scene);
+    if (obstacle.challenge?.mode === "staged") return null;
     const call = callData(options);
     const next = obstacle.challenge ? { ...obstacle, call }
       : { ...obstacle, id: call.id, cast: call.who ?? [], call: { ...call, who: null } };
@@ -156,6 +157,7 @@ function debtContext(obstacle) {
 }
 
 function addDebt(obstacle, { actor, name, kind }) {
+  if (obstacle.challenge?.mode === "staged") return obstacle;
   const { debts } = obstacle;
   const context = debtContext(obstacle);
   const already = debts.find(debt => debt.actor === actor && debt.obstacle === context.obstacle
@@ -355,7 +357,7 @@ export function helpOptions(actor) {
 
 function canHelp(actor) {
   const challenge = readChallenge();
-  return !challenge?.won && !challenge?.lost
+  return challenge?.mode !== "staged" && !challenge?.won && !challenge?.lost
     && (!challenge?.who.length || challenge.who.includes(actor?.id));
 }
 
@@ -577,7 +579,7 @@ export const TRACK_MOVES = {
  * scene flags. A failed operation does not stop future work.
  */
 let bookkeeping = Promise.resolve();
-function inTurn(work) {
+export function inTurn(work) {
   const next = bookkeeping.then(work, work);
   bookkeeping = next.catch(() => {});
   return next;
@@ -586,6 +588,7 @@ function inTurn(work) {
 function challengeView(obstacle) {
   const { challenge, cast } = obstacle;
   if (!challenge || typeof challenge !== "object") return null;
+  if (challenge.mode === "staged") return challenge;
   const progress = Math.max(0, Number(challenge.progress) || 0);
   const pressure = Math.max(0, Number(challenge.pressure) || 0);
   const progressMax = Math.max(1, Number(challenge.progressMax) || 5);
@@ -621,14 +624,14 @@ export function sameScope(scope, scene = game.scenes?.active) {
 export function canAnswerCheck(actor, scene = game.scenes?.active) {
   const call = readCall(scene);
   const challenge = readChallenge(scene);
-  return !challenge?.won && !challenge?.lost
+  return challenge?.mode !== "staged" && !challenge?.won && !challenge?.lost
     && (!challenge?.who.length || challenge.who.includes(actor?.id))
     && (!call?.who.length || call.who.includes(actor?.id));
 }
 
 function canBreathe(actor, scene) {
   const live = readChallenge(scene);
-  return !!live && !live.won && !live.lost && (!live.who.length || live.who.includes(actor?.id));
+  return !!live && live.mode !== "staged" && !live.won && !live.lost && (!live.who.length || live.who.includes(actor?.id));
 }
 
 /** Start the tracks and the first check on a single scene update. */
@@ -662,14 +665,14 @@ export function endChallenge() {
   return inTurn(async () => {
     if (!game.user.isGM || !scene) return;
     const obstacle = readObstacle(scene);
-    if (!obstacle.challenge) return;
+    if (!obstacle.challenge || obstacle.challenge.mode === "staged") return;
     await writeObstacle(scene, { ...obstacle, id: null, cast: [], call: null, challenge: null });
   });
 }
 
 function moveTracks(obstacle, move) {
   const live = challengeView(obstacle);
-  if (!live || live.won || live.lost || !move) return obstacle;
+  if (!live || live.mode === "staged" || live.won || live.lost || !move) return obstacle;
   return {
     ...obstacle,
     challenge: {
@@ -803,6 +806,26 @@ function twistStacks(which = "scene") {
  *
  * Reshuffled when it runs out, which is the only shuffle rule the deck has.
  */
+// Called from inside the staged challenge queue. Do not enqueue a second GM action.
+export async function ritualMishap(work, label) {
+  const {deck,discard} = twistStacks("ritual");
+  if (!deck || !discard) return null;
+  if (!available(deck).length) {
+    await move(discard,deck,available(discard).map(c=>c.id));
+    await deck.shuffle({chatNotification:false});
+  }
+  const [card] = await moveTop(deck,discard,1);
+  if (!card) return null;
+  const { RITUAL_TWISTS } = await import("./content/harm.mjs");
+  const name=cardName(card);
+  const ward = card.system.ward || RITUAL_TWISTS.find(t=>t.name===name)?.ward;
+  const {spendWard}=await import("./challenges/recipe-rules.mjs");
+  const {blocked,remaining}=spendWard(work.wards,{ward});
+  work.wards=remaining;
+  await sayTwist([{name,ward,cost:blocked ? "Ward spent. Consequence prevented." : card.system.cost}],label);
+  return {name,blocked};
+}
+
 export function drawTwist({ two = false, pay = null, label = "", debt = null } = {}) {
   const scene = game.scenes?.active;
   return inTurn(async () => {
@@ -829,7 +852,7 @@ export function drawTwist({ two = false, pay = null, label = "", debt = null } =
     const taken = await moveTop(deck, discard, want);
     if (!taken.length) return null;
     const drawn = taken.map(card => ({
-      name: card.name, cost: card.system?.cost ?? "",
+      name: card.name, cost: card.system?.cost ?? "", ward: card.system?.ward ?? "",
       pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives
     }));
     const heading = label || (row ? `${row.label}${row.shared ? " (shared)" : ""}` : "");
@@ -882,7 +905,7 @@ export function chooseTwist(choiceId, index) {
 
 function applyTwistPressure(obstacle, origin, selected) {
   const extra = Number(selected?.pressure) || 0;
-  if (!extra || !obstacle.challenge || obstacle.id !== origin.obstacle) return obstacle;
+  if (!extra || !obstacle.challenge || obstacle.challenge.mode === "staged" || obstacle.id !== origin.obstacle) return obstacle;
   // A terminal result stays terminal. Extra Pressure can still record the cost of the same win.
   const live = challengeView(obstacle);
   return { ...obstacle, challenge: { ...obstacle.challenge, pressure: live.pressure + extra } };
@@ -892,6 +915,7 @@ function sayTwist(cards, label, choiceId = null) {
   const esc = foundry.utils.escapeHTML;
   const heading = label ? `<p class="cr-note">${esc(label)}</p>` : "";
   const body = cards.map(twist => `<p><strong>${esc(twist.name)}</strong>`
+    + (twist.ward ? ` · Ward: ${esc(twist.ward)}` : "")
     + `${twist.pressure ? ` (Pressure +${twist.pressure})` : ""}`
     + `${twist.gives ? " &mdash; this one gives" : ""}<br>${esc(twist.cost)}</p>`).join("");
   return ChatMessage.create({

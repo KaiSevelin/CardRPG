@@ -1,0 +1,198 @@
+{
+  "_id": "famLVJAHL009sKSP",
+  "_key": "!cards!famLVJAHL009sKSP",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Vigilance",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "7NSKyaGgOvFzOWWe",
+      "_key": "!cards.cards!famLVJAHL009sKSP.7NSKyaGgOvFzOWWe",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Changing watch",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Changing watch",
+          "img": "systems/cardrpg/icons/spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "agility": 3,
+          "wits": 3
+        },
+        "trouble": "A fresh patrol blocks the way back.",
+        "tags": "Stealth, Observation"
+      }
+    },
+    {
+      "_id": "mbpXio0C2ZbKAVew",
+      "_key": "!cards.cards!famLVJAHL009sKSP.mbpXio0C2ZbKAVew",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Distracted guard",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Distracted guard",
+          "img": "systems/cardrpg/icons/spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "shadow": 2
+        },
+        "trouble": "The guard looks up and starts listening.",
+        "tags": "Stealth, Observation"
+      }
+    },
+    {
+      "_id": "XalQHbxUwIN30Y9W",
+      "_key": "!cards.cards!famLVJAHL009sKSP.XalQHbxUwIN30Y9W",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Familiar faces",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Familiar faces",
+          "img": "systems/cardrpg/icons/spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "presence": 3,
+          "shadow": 7
+        },
+        "trouble": "Someone asks who invited you.",
+        "tags": "Stealth, Observation"
+      }
+    },
+    {
+      "_id": "lPyYKTxthdibsCHh",
+      "_key": "!cards.cards!famLVJAHL009sKSP.lPyYKTxthdibsCHh",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Inspection",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Inspection",
+          "img": "systems/cardrpg/icons/spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "lore": 3
+        },
+        "trouble": "The watch wants to examine your pack.",
+        "tags": "Stealth, Observation"
+      }
+    },
+    {
+      "_id": "RI0Zi3DX7H3YH5B3",
+      "_key": "!cards.cards!famLVJAHL009sKSP.RI0Zi3DX7H3YH5B3",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Bright light",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Bright light",
+          "img": "systems/cardrpg/icons/spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "wits": 4,
+          "shadow": 7
+        },
+        "trouble": "A witness sees something out of place.",
+        "tags": "Stealth, Observation"
+      }
+    },
+    {
+      "_id": "4AeyfglsrbozZGeJ",
+      "_key": "!cards.cards!famLVJAHL009sKSP.4AeyfglsrbozZGeJ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Crowded passage",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Crowded passage",
+          "img": "systems/cardrpg/icons/spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "shadow": 3,
+          "presence": 4
+        },
+        "trouble": "A bystander starts following you.",
+        "tags": "Stealth, Observation"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

@@ -1,6 +1,6 @@
 # Art prompts
 
-**919 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**939 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 908 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 928 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -6985,7 +6985,7 @@ Draw two figures exchanging places, landing 4 squares from the one who threw it,
 
 ## Formulas — Way of Mind pool
 
-**87 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/mind/`.
+**96 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/spells/mind/`.
 
 Blood magic and spiritualism: the working, not the worker.
 
@@ -7098,6 +7098,18 @@ Two nights' work and something of theirs. The face is yours until you take it of
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
 
+### Animate Object
+
+File: `spells/mind/animate-object.webp`
+
+```text
+SUBJECT. "Animate Object" — strength 3 · range 3 An unattended object within 3 unfolds into a walking figure under your control until the fight ends.
+
+An unattended object within 3 unfolds into a walking figure under your control until the fight ends.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
 ### Ask the Dead
 
 File: `spells/mind/ask-the-dead.webp`
@@ -7106,6 +7118,18 @@ File: `spells/mind/ask-the-dead.webp`
 SUBJECT. "Ask the Dead" — strength 1 · a corpse answers three questions, as truthfully as it knew
 
 It answers three questions truthfully, as far as it knew — which is usually less than you hoped and occasionally much more.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### Banish
+
+File: `spells/mind/banish.webp`
+
+```text
+SUBJECT. "Banish" — strength 4 · range 4 Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.
+
+Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7142,6 +7166,54 @@ File: `spells/mind/cast-no-shadow.webp`
 SUBJECT. "Cast No Shadow" — strength 2 · until your next turn nothing further than 1 square away can target you
 
 For one round you are only there if they are standing next to you. Archers and casters are simply out of the conversation.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### Command Undead
+
+File: `spells/mind/command-undead.webp`
+
+```text
+SUBJECT. "Command Undead" — strength 3 · range 3 Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.
+
+Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### Control Demon
+
+File: `spells/mind/control-demon.webp`
+
+```text
+SUBJECT. "Control Demon" — strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.
+
+A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### Dominate Beast
+
+File: `spells/mind/dominate-beast.webp`
+
+```text
+SUBJECT. "Dominate Beast" — strength 2 · range 3 Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.
+
+Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
+### Elemental Servant
+
+File: `spells/mind/elemental-servant.webp`
+
+```text
+SUBJECT. "Elemental Servant" — strength 4 · range 3 A whorl of earth or water within 3 becomes a controlled elemental until the fight ends.
+
+A whorl of earth or water within 3 becomes a controlled elemental until the fight ends.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7264,6 +7336,16 @@ It was going to fail. Something intervened, once, because it owes you.
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
 
+### Illusory Servant
+
+File: `spells/mind/illusory-servant.webp`
+
+```text
+SUBJECT. "Illusory Servant" — strength 2 · range 2 A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds.
+
+Draw a man's shadow lifts from a sheet of yellowed paper and bows. Only warm brown ink with honey washes. Keep the top quarter untouched..
+```
+
 ### Ink Spray
 
 File: `spells/mind/ink-spray.webp`
@@ -7346,6 +7428,16 @@ Your own blood, thrown. It goes round a shield rather than through it.
 Draw the shape forming between the hands, thrown with the whole body, nothing held back, landing 2 squares from the one who threw it, going round the shield rather than through it.
 ```
 
+### Possession
+
+File: `spells/mind/possession.webp`
+
+```text
+SUBJECT. "Possession" — strength 5 · range 3 On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.
+
+Draw two profiles sharing an eye, one made of the folds in the other's hood. Centre both eyes a third down the page. The top quarter must be completely empty parchment..
+```
+
 ### Rupture
 
 File: `spells/mind/rupture.webp`
@@ -7356,6 +7448,16 @@ SUBJECT. "Rupture" — strength 2 · Cast range 3
 Choose one figure within 3 squares. The Cast deals 1 base damage for each active condition on that figure. Every condition stays in place. Resolve Fate, armour and Block as for any other Cast.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it.
+```
+
+### Sever the Bond
+
+File: `spells/mind/sever-the-bond.webp`
+
+```text
+SUBJECT. "Sever the Bond" — strength 3 · range 4 Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent.
+
+Draw a taut flax cord suspended between a pair of hands breaks at the centre, fibres springing away. Restrict every mark to burnt umber and golden ochre, blank cream top quarter..
 ```
 
 ### Shake It Off
@@ -7505,7 +7607,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-door-home.webp`
 
 ```text
-SUBJECT. "The Door Home" — once a day: a door you have opened leads to any other you have opened
+SUBJECT. "The Door Home" — Open a passage between two doors you have opened before. Recover after three long rests.
 
 A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been.
 
@@ -7565,7 +7667,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-graves-bargain.webp`
 
 ```text
-SUBJECT. "The Grave's Bargain" — strength 5 · Conjure a dead ally, and they stand at 1 Health
+SUBJECT. "The Grave's Bargain" — strength 5 · Conjure A dead ally returns on 1 Health and acts for themselves until battle ends. The caster takes 1 Mind Taint now and at the start of each later round.
 
 They stand up at one Health, and they are themselves, and they know. When the fight ends they are dead again, and you are a little less alive for it.
 
@@ -7745,9 +7847,9 @@ Draw the ground covered, thrown with the whole body, nothing held back.
 File: `spells/mind/the-long-table.webp`
 
 ```text
-SUBJECT. "The Long Table" — once a day: the party sheds every Wound and all rest tokens return
+SUBJECT. "The Long Table" — Invited guests shed every Wound and recover all tokens. Participants cannot benefit.
 
-One meal, taken together, and nobody is carrying anything from before it. Once a day, and the elf-kin keep the tally — which is this school's price doing exactly what a price should.
+Prepare a meal through the night. The cooks keep the vigil while the invited guests recover.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7887,9 +7989,9 @@ Draw the hour that was bought, never the price that bought it -- a thick tallow 
 File: `spells/mind/the-risen-rank.webp`
 
 ```text
-SUBJECT. "The Risen Rank" — strength 4 · Conjure range 3 corpses rise, and fall again when the round ends
+SUBJECT. "The Risen Rank" — strength 4 · Conjure range 3 one formation of corpses rises, and falls again when the round ends
 
-Every body within three squares, up at once, for one round. Then they are bodies again, and the ground is worse than it was.
+One formation of the fallen within three squares rises for one round. Then they are bodies again, and the ground is worse than it was.
 
 Draw the arrival, landing 3 squares from the one who threw it.
 ```
@@ -8883,7 +8985,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 
 ## Conditions
 
-**28 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
+**30 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
 
 On the table all fight, face up under a duration that is counting down. Draw **the condition and never who has it**: one picture serves a goblin, a dragon and the player alike, so the body stays out of frame or is cropped to a limb. An object, a mark or a gesture -- the evidence, not the victim.
 
@@ -9007,6 +9109,16 @@ File: `conditions/compelled.webp`
 
 ```text
 SUBJECT. "Compelled" — A line of footprints in dust turning hard mid-stride: the last two face a way the first three were not going. No figure, no cord, no hand.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
+
+### Controlling
+
+File: `conditions/controlling.webp`
+
+```text
+SUBJECT. "Controlling" — A hand suspended above a tiny dancing shadow, joined by a single taut strand.
 
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```
@@ -9227,6 +9339,16 @@ File: `conditions/stunned.webp`
 
 ```text
 SUBJECT. "Stunned" — An open hand falling away from a grip it has lost, fingers still curled to the shape of what they held. The thing itself is out of frame below.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
+
+### Toxicity
+
+File: `conditions/toxicity.webp`
+
+```text
+SUBJECT. "Toxicity" — Three drops cling to the rim of an amber glass vial at dawn.
 
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```
@@ -9483,7 +9605,7 @@ Draw what is left behind and never the person -- the thing that compensates, the
 
 ## Features
 
-**23 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
+**24 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
 
 Always on, so this picture sits on a character's sheet for their whole life. A quality rather than an action.
 
@@ -9739,6 +9861,18 @@ Draw an object that means nothing except in trained hands.
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Ritual Magic
+
+File: `features/ritual-magic.webp`
+
+```text
+SUBJECT. "Ritual Magic" — +1 to every ritual check you lead, including mundane stages.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Seen Worse
 
 File: `features/seen-worse.webp`
@@ -9849,7 +9983,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 
 ## Items
 
-**182 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**186 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -10252,7 +10386,7 @@ MADE OF. 70gp -- green glass, cork and sealing wax.
 File: `items/clay-sump.webp`
 
 ```text
-SUBJECT. "Clay Sump" — Ward · Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it takes it. · An unglazed bowl, thrown badly on purpose. Good clay does not drink.
+SUBJECT. "Clay Sump" — Ward · Spend during The Silver Sieve to guard one attempt against Residue or Spoiled. · An unglazed bowl, thrown badly on purpose. Good clay does not drink.
 
 Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
 
@@ -10394,11 +10528,23 @@ Draw held, or just set down, the grip polished by gripping.
 File: `items/doubled-components.webp`
 
 ```text
-SUBJECT. "Doubled Components" — Ward · Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the spares takes. · Everything the recipe asks for, twice, in two bundles that never travel together.
+SUBJECT. "Doubled Components" — Ward · Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue. · Everything the recipe asks for, twice, in two bundles that never travel together.
 
 Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
 
 MADE OF. 120gp -- silver, worked bronze and fine leather.
+```
+
+### Draught of Borrowed Dawn
+
+File: `items/draught-of-borrowed-dawn.webp`
+
+```text
+SUBJECT. "Draught of Borrowed Dawn" — Potion · For a moment you remember how it felt to wake up rested.
+
+Draw a glass vial, stoppered, with less in it than there was.
+
+MADE OF. 120gp -- clear glass, a turned stopper and a written label.
 ```
 
 ### Draught of Lead
@@ -10481,6 +10627,18 @@ SUBJECT. "Elixir of the Long Night" — Potion · It lends. It is very clear abo
 Draw a glass vial, stoppered, with less in it than there was.
 
 MADE OF. 200gp -- clear glass, a turned stopper and a written label.
+```
+
+### Exalted Vessel
+
+File: `items/exalted-vessel.webp`
+
+```text
+SUBJECT. "Exalted Vessel" — Vessel · An ornate brass lamp closed with three wax seals.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 1000gp -- gold, gilt and gems.
 ```
 
 ### Far-sight Monocle
@@ -10697,6 +10855,18 @@ Draw a glass vial, stoppered, with less in it than there was.
 MADE OF. 150gp -- clear glass, a turned stopper and a written label.
 ```
 
+### Greater Vessel
+
+File: `items/greater-vessel.webp`
+
+```text
+SUBJECT. "Greater Vessel" — Vessel · A silvered mirror bound by a double braid.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 350gp -- silver, worked bronze and fine leather.
+```
+
 ### Greatsword
 
 File: `items/greatsword.webp`
@@ -10870,7 +11040,7 @@ Draw a palm of grey stone lying face down on bare boards, the prayer cut into it
 File: `items/iron-stake.webp`
 
 ```text
-SUBJECT. "Iron Stake" — Ward · Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for a second working. · Cold-forged, a foot long, and driven through whatever floor you are working on.
+SUBJECT. "Iron Stake" — Ward · Spend during The Ashen Skin to guard one attempt against Backlash or Deeper. · Cold-forged, a foot long, and driven through whatever floor you are working on.
 
 Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
 
@@ -10935,6 +11105,18 @@ SUBJECT. "Leather Armor" — Armor · Boiled and riveted, and it still smells of
 Draw armour as worn metal and strap, not as a costume.
 
 MADE OF. 20gp -- riveted iron and leather strap.
+```
+
+### Lesser Vessel
+
+File: `items/lesser-vessel.webp`
+
+```text
+SUBJECT. "Lesser Vessel" — Vessel · A small bronze casket with a single seal.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 100gp -- wrought iron, brass or horn.
 ```
 
 ### Light Helm
@@ -11388,7 +11570,7 @@ MADE OF. 30gp -- wrought iron, brass or horn.
 File: `items/ring-of-salt.webp`
 
 ```text
-SUBJECT. "Ring of Salt" — Ward · Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the card aside. The salt goes black. · A sack of grey sea salt. Poured, not scattered: the line has to close.
+SUBJECT. "Ring of Salt" — Ward · Spend during The Hushed Bell to guard one attempt against It Answers or Not Alone. · A sack of grey sea salt. Poured, not scattered: the line has to close.
 
 Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
 
@@ -12497,7 +12679,7 @@ Draw two curved tusks worn smooth along their undersides by digging, swung upwar
 
 ## Creature tokens
 
-**115 prompts.** **1:1, 1024 × 1024, transparent.** Files go under `cardrpg/art/tokens/`.
+**119 prompts.** **1:1, 1024 × 1024, transparent.** Files go under `cardrpg/art/tokens/`.
 
 One picture per creature, used as both the sheet portrait and the map token.
 
@@ -12579,6 +12761,16 @@ File: `tokens/alp.webp`
 
 ```text
 SUBJECT. "Alp" — Health 12 · speed 4 · Draining Bite, Tarnkappe — a small hunched night-thing wearing a shabby grey cap pulled low -- the Tarnkappe, and it is the only thing on it that reads as clothing. Thin, long-fingered, far too light for its size, drawn crouching as though on someone's ribs
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
+### Animated Object
+
+File: `tokens/animated-object.webp`
+
+```text
+SUBJECT. "Animated Object" — Health 8 · armour 1 · speed 3 · Claws — a carved oak stool with four crooked feet, caught in mid-stride
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -12799,6 +12991,16 @@ File: `tokens/ecstatic.webp`
 
 ```text
 SUBJECT. "Ecstatic" — Health 14 · speed 5 · Warhammer — A Flagellant: stripped to the shoulders under a rough habit, back and shoulders a mess of old and new scourging, a knotted cord at the belt and a mace in the hand. Ecstatic rather than angry, which is worse This one further gone than the rest: the habit discarded entirely, the body a map of old scarring, a warhammer in both hands and the head thrown back. Running, not marching Draw this one as a woman of Nordic appearance, past fifty -- that is fixed, not a suggestion.
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
+### Elemental Servant
+
+File: `tokens/elemental-servant.webp`
+
+```text
+SUBJECT. "Elemental Servant" — Health 12 · armour 1 · speed 4 · Claws — a twisting figure of river water and round stones, foam at its shoulders
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -13039,6 +13241,16 @@ File: `tokens/holy-sword.webp`
 
 ```text
 SUBJECT. "Holy Sword" — Health 18 · armour 4 · speed 4 · Longsword, Mail Shirt, Great Helm — A Holy Shield: a knight of the order in full plate and a great helm, kite shield up, the faith's mark on the surcoat. Heavy, closed, and faceless -- th... This one the other church's knight: mail rather than plate, **a longsword held in both hands** and no shield at all, a surcoat with a different mark on it. Lighter, faster and visibly poorer -- the two orders are not equally funded and both of them know it Draw this one as a man of North African appearance, in their forties -- that is fixed, not a suggestion.
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
+### Illusory Servant
+
+File: `tokens/illusory-servant.webp`
+
+```text
+SUBJECT. "Illusory Servant" — Health 1 · speed 4 · Nip — a translucent figure in a long cloak with a second offset outline and empty hood
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -13339,6 +13551,16 @@ File: `tokens/risen-corpse.webp`
 
 ```text
 SUBJECT. "Risen Corpse" — Health 6 · speed 3 · Claws — a body that was lying on the field a minute ago, standing up badly: the clothes it fell in, the wound that dropped it, eyes open and looking at nothing. It moves like a puppet with half its strings cut
+
+The whole creature, three-quarter from above, filling the square on full transparency.
+```
+
+### Risen Rank
+
+File: `tokens/risen-rank.webp`
+
+```text
+SUBJECT. "Risen Rank" — Health 14 · armour 2 · speed 3 · Claws — a tight rank of pallid soldiers in torn coats marching as a single indistinct shape in the fog
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -13813,18 +14035,19 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**374 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**381 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
-**13 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
+**14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
 Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and regenerating. The row shrinks or disappears when it is done.
 
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
 | **11** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+6 |
+| **9** | 3 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/exalted-vessel` `items/greater-vessel` …+4 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
-| **18** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-lead` `items/draught-of-second-breath` `items/draught-of-the-hollow` …+13 |
+| **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **8** | 2 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
@@ -13838,7 +14061,6 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/hard-hands` `features/light-step` `features/quick-eye` `features/quiet-worker` …+2 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **6** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` …+1 |
-| **6** | 1 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/iron-stake` `items/marshals-field-colours` …+1 |
 | **6** | 1 | made well, by somebody who signed nothing | `items/dreamwort-tin` `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` …+1 |
 | **5** | 1 | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
@@ -13849,8 +14071,8 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
 | **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
-| **76** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+71 |
-| **28** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/cursed` …+23 |
+| **77** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+72 |
+| **30** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/controlling` …+25 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |
 | **13** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+8 |

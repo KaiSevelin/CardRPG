@@ -248,38 +248,25 @@ export const TWISTS = [
  * **Nothing here inflicts an injury**, and that is deliberate rather than an oversight. Permanence
  * passes through one gate in this game -- the fate draw on falling Unconscious (core-rules 8) --
  * and a ritual twist that handed out a fresh injury would be the second, which is how the most
- * consequential rule in a game comes to be stated in two places. **It Sets** is the worst card
- * here and it does the other thing instead: it makes the injury *bound*, which is Bound Taint's
- * existing rule and needs no new vocabulary.
+ * consequential rule in a game comes to be stated in two places. It Sets binds the site.
  */
 export const RITUAL_TWISTS = [
-  { name: "Backlash", copies: 4,
-    cost: "The working turns. The subject takes 2 damage, ignoring armor." },
-  { name: "It Answers", copies: 4,
-    cost: "Whatever did this knows the ritual is happening. The curser, the god, the rot "
-      + "itself \u2014 and it has time to arrive before you finish." },
-  { name: "Residue", copies: 3,
-    cost: "Magic leaves marks. 1 Taint into the subject's deck, in the flavour that fits." },
-  { name: "Deeper", copies: 3,
-    cost: "The injury speaks for itself: it lands as a condition that fits, for the rest of the "
-      + "ritual. A bad leg is Slowed, a shattered nerve is Stunned." },
-  { name: "Spoiled", copies: 3,
-    cost: "A component is consumed wrongly. No further check until it is replaced, and the GM "
-      + "says what replacing it takes." },
-  { name: "Not Alone", copies: 3,
-    cost: "The working reaches somebody else present. One ally takes a Doubt, or the condition "
-      + "the subject just took." },
-  { name: "The Long Way", copies: 3, pressure: 1,
-    cost: "The recipe was wrong about the order. Pressure +1, and the next check needs a "
-      + "different approach than the one you have been using." },
-  /*
-   * One copy, and it is the only card in either twist deck that changes a character permanently
-   * -- by *closing* a door rather than opening one, which is the only way to do that without
-   * becoming a second gate for permanence.
-   */
-  { name: "It Sets", copies: 1,
-    cost: "The injury becomes **bound**: no ritual lifts it until the GM's own condition is met, "
-      + "the way an obligation's Taint is bound (core-rules \u00a78). The recipe is not spent." }
+  { name: "Backlash", copies: 4, ward: "The Ashen Skin",
+    cost: "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it." },
+  { name: "It Answers", copies: 4, ward: "The Hushed Bell",
+    cost: "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call." },
+  { name: "Residue", copies: 3, ward: "The Silver Sieve",
+    cost: "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it." },
+  { name: "Deeper", copies: 3, ward: "The Ashen Skin",
+    cost: "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test." },
+  { name: "Spoiled", copies: 3, ward: "The Silver Sieve",
+    cost: "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead." },
+  { name: "Not Alone", copies: 3, ward: "The Hushed Bell",
+    cost: "Another participant takes a Doubt. If the lead works alone, they take it." },
+  { name: "The Long Way", copies: 3, ward: "The Last Knot",
+    cost: "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty." },
+  { name: "It Sets", copies: 1, ward: "The Last Knot",
+    cost: "The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand." }
 ];
 
 /**

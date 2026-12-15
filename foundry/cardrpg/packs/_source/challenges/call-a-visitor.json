@@ -1,0 +1,52 @@
+{
+  "_id": "Id2FtjfLuA5pGYYc",
+  "_key": "!items!Id2FtjfLuA5pGYYc",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Call a Visitor",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Call a Visitor",
+    "unlimited": false,
+    "notes": "The Book of the Shut Gate · Demonic · Require a true name, bell and circle of chalk and salt. The named visitor manifests independently for negotiation. One night.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The power learns where the callers are. Draw a Ritual Twist.",
+    "stages": [
+      {
+        "goal": "Trace the sign and speak the true name",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Everyone pays 1. Invite the visitor across",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "Call a Visitor",
+      "book": "The Book of the Shut Gate",
+      "language": "Demonic",
+      "implementsList": "Bell",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Chalk,Salt"
+        },
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

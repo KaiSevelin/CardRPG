@@ -1,0 +1,41 @@
+{
+  "_id": "B1q0epuZCocGANJb",
+  "_key": "!items!B1q0epuZCocGANJb",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Copy Recipe",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Copy Recipe",
+    "unlimited": false,
+    "notes": "One complete recipe per copy, including learned texts and translations. Understand the source and output languages. Spend a folio and ink. One hour per original stage. Invoke Copy Recipe for advantage. A Partial produces a reliable copy. Use an ordinary Twist.",
+    "allowed": 0,
+    "recipe": {
+      "effect": "Copy Recipe",
+      "book": "",
+      "language": "Imperial",
+      "implementsList": "Writing tools",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Folio,Ink"
+        }
+      ]
+    },
+    "consequence": "The copy is unusable. Lose the time, ink and folio. The source survives.",
+    "stages": [
+      {
+        "goal": "Reproduce one complete recipe and verify every line (Lore, Wits or Agility)",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
+        "modifier": 0
+      }
+    ]
+  }
+}

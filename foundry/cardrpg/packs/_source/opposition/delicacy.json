@@ -1,0 +1,197 @@
+{
+  "_id": "jaCNHpcdlZoGJG5p",
+  "_key": "!cards!jaCNHpcdlZoGJG5p",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Delicacy",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "MJscIKVgOkD4zPrT",
+      "_key": "!cards.cards!jaCNHpcdlZoGJG5p.MJscIKVgOkD4zPrT",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Worn catch",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Worn catch",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "agility": 3
+        },
+        "trouble": "A small part snaps with an audible crack.",
+        "tags": "Mechanical, Precision"
+      }
+    },
+    {
+      "_id": "abrXF0NNYIuajv8Y",
+      "_key": "!cards.cards!jaCNHpcdlZoGJG5p.abrXF0NNYIuajv8Y",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Concealed spring",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Concealed spring",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "wits": 3,
+          "might": 7
+        },
+        "trouble": "A hidden part shifts out of reach.",
+        "tags": "Mechanical, Precision"
+      }
+    },
+    {
+      "_id": "H8aPvDT6bSfHcgTt",
+      "_key": "!cards.cards!jaCNHpcdlZoGJG5p.H8aPvDT6bSfHcgTt",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Familiar pattern",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Familiar pattern",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "lore": 2
+        },
+        "trouble": "The obvious method leaves a telltale mark.",
+        "tags": "Mechanical, Precision"
+      }
+    },
+    {
+      "_id": "9Tc5V0BgQp46maga",
+      "_key": "!cards.cards!jaCNHpcdlZoGJG5p.9Tc5V0BgQp46maga",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Telltale seal",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Telltale seal",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "shadow": 3
+        },
+        "trouble": "Someone will know the object was disturbed.",
+        "tags": "Mechanical, Precision"
+      }
+    },
+    {
+      "_id": "OzIvQgW1ZMrrTsxR",
+      "_key": "!cards.cards!jaCNHpcdlZoGJG5p.OzIvQgW1ZMrrTsxR",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Slipping grip",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Slipping grip",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "might": 4,
+          "agility": 4
+        },
+        "trouble": "You need a brace or a second pair of hands.",
+        "tags": "Mechanical, Precision"
+      }
+    },
+    {
+      "_id": "OOlys1XuPIObbVRF",
+      "_key": "!cards.cards!jaCNHpcdlZoGJG5p.OOlys1XuPIObbVRF",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Last adjustment",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Last adjustment",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "agility": 4,
+          "lore": 5
+        },
+        "trouble": "Your tool jams and must be freed.",
+        "tags": "Mechanical, Precision"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

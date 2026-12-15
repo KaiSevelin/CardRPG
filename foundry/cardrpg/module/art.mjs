@@ -140,6 +140,8 @@ export const CONDITION_LOOKS = {
    */
   heckled: "A thumb turned down at the end of a bare arm thrust in from the lower edge, drawn large and crude. Whoever it belongs to is not in the picture.",
   burning: "Heavy cloth catching: one corner curling black, the flame eating inward along a line. No figure, no torch, no pyre -- fabric and the edge of the burn.",
+  controlling: "A hand suspended above a tiny dancing shadow, joined by a single taut strand.",
+  toxicity: "Three drops cling to the rim of an amber glass vial at dawn.",
   poisoned: "A shallow bowl tipped over on the ground, a dark residue running out of it in one slow line. Nothing drinking, nobody holding it.",
   exposed: "A breastplate strap cut through, the ends hanging apart, the plate swinging away from what it covered. The body only as the shape it is leaving.",
   frozen: "A boot taken into a sheet of grey ice, the ice risen past the ankle and holding it. Cut off at the shin; nothing above.",

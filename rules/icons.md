@@ -243,7 +243,13 @@ crowded inventory.
 
 ---
 
-## Status: complete — 85 icons, all chosen and downloaded  **[2026-12-13]**
+## Challenge card back
+
+| Use | File stem (game-icons.net or original) | Source |
+|---|---|---|
+| Challenge deck | challenge | Original Card RPG artwork |
+
+## Status: complete — 86 icons **[2026-12-14]**
 
 The count is **icons first named in that tier**, so the column sums to the folder:
 
@@ -252,13 +258,14 @@ The count is **icons first named in that tier**, so the column sums to the folde
 | 1 | 30 | Card layout and the card schema |
 | 2 | 30 | Playable combat |
 | 3 | 16 | Polish |
+| Challenge back | 1 | Staged challenges |
 | *optional tags* | *9* | *nothing* |
 
 Tier 2 **names** 31 and 30 are new, because `virus` is spent twice on purpose: once as the
 Tainting effect in tier 1 and again as the Taint card's own face. It is the only icon in the set
 doing two jobs, and the Injury categories reuse theirs for the reason written above them.
 
-**85 icons**, including the optional tags, all downloaded to
+**86 icons**, including the optional tags, in
 [../foundry/cardrpg/icons/](../foundry/cardrpg/icons/) with per-icon credits in
 [ATTRIBUTION.md](../foundry/cardrpg/icons/ATTRIBUTION.md). Nothing in the rules or the system is
 waiting on an icon decision.

@@ -13,7 +13,7 @@
     "slot": "pack",
     "weight": 1,
     "value": 900,
-    "description": "<p>ideas.md calls regeneration magic <em>\"rare and expensive, more of a quest than a service\"</em>. Progress 6 is the quest, and the likeness is what the party has to go and get.</p>",
-    "text": "Lore, Progress 6, Pressure 4. Regrows what was lost. Needs the part, or a likeness of it."
+    "description": "<ol><li>Day 1 · everyone pays 1. Spend wax and model the part (Agility or Lore) · Workshop</li><li>Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth (Might or Lore) · Hazard +1</li></ol><p>The Maiming remains.</p>",
+    "text": "The Infirmary of Last Resort · Imperial · Two days. Bring the lost part or a likeness. Lift one Maiming. 2 stages · Failures allowed 1."
   }
 }

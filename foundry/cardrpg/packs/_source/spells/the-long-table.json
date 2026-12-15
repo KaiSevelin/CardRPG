@@ -13,10 +13,10 @@
     "strength": 0,
     "nights": 1,
     "source": "Household Magic",
-    "description": "<p>One meal, taken together, and nobody is carrying anything from before it. Once a day, and the elf-kin keep the tally &mdash; which is this school's price doing exactly what a price should.</p>",
+    "description": "<p>Prepare a meal through the night. The cooks keep the vigil while the invited guests recover.</p>",
     "effect": {
       "timing": "ritual",
-      "text": "once a day: the party sheds every Wound and all rest tokens return"
+      "text": "Invited guests shed every Wound and recover all tokens. Participants cannot benefit."
     },
     "kind": "formula",
     "prepared": false

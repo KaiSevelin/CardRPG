@@ -528,6 +528,18 @@ CARDRPG.conditions = {
     liftable: true,
     temporaryFate: "miss"
   },
+  controlling: {
+    label: "CARDRPG.Condition.Controlling",
+    icon: "aura",
+    noDuration: true
+  },
+  toxicity: {
+    label: "CARDRPG.Condition.Toxicity",
+    icon: "vomiting",
+    valued: true,
+    noDuration: true,
+    clearsOnLongRest: true
+  },
   burdened: {
     label: "CARDRPG.Condition.Burdened",
     icon: "weight-crush",
@@ -588,9 +600,7 @@ CARDRPG.shakeable = key => {
  * Can this condition be **lifted** (core-rules 7)? The complement of `shakeable`: it has no duration
  * to spend, and something can still take it away.
  *
- * Between them the two predicates and three stated exceptions cover every condition exactly once --
- * shakeable, liftable, `derived` (drop weight), `opening` (the clock, by design) and Unconscious
- * (Health). The validator checks that partition is still exhaustive.
+ * The validator checks these alongside derived, opening, permanent, long-rest and Health rules.
  */
 CARDRPG.liftable = key => !!CARDRPG.conditions[key]?.liftable;
 
@@ -1477,11 +1487,7 @@ CARDRPG.timings = {
  * A `null` cap is uncapped; it is not the absence of an answer, which is why every category
  * states one.
  *
- * `progress` and `pressure` are a **challenge** (skill-rules 3 and 6), not a check, and the world
- * document is what chose that: Ritual Magic's price is *"Time, and a recipe that can go wrong"*,
- * which is a Progress track and a Pressure track in the two words it took to say it. Cleansing's
- * numbers are not new here -- core-rules 8 has published them as Lore, Progress 4 since Taint was
- * written, and this is the table that finally holds them.
+ * The named recipe supplies its own stages, opposition and failure allowance.
  *
  * **Obligation lifts for nobody, and `ritual: null` is how it says so.** Bound Taint already has
  * this exact asymmetry -- *neither a cure nor Cleansing lifts it; the obligation names the one
@@ -1492,7 +1498,7 @@ CARDRPG.injuryCategories = {
   /* Flesh and bone that did not grow back: an eye, fingers, a hand, a leg that sets wrong. */
   maiming: {
     label: "CARDRPG.Injury.Maiming", icon: "severed-hand",
-    ritual: "Regrowth", approach: "lore", progress: 6, pressure: 4,
+    ritual: "Regrowth",
     /* The one uncapped kind. A Regrowth lifts ONE, so three maimings is three rituals. */
     cap: null
   },
@@ -1509,7 +1515,7 @@ CARDRPG.injuryCategories = {
    */
   breaking: {
     label: "CARDRPG.Injury.Breaking", icon: "broken-bone",
-    ritual: "Quieting", approach: "presence", progress: 6, pressure: 4, cap: 2
+    ritual: "Quieting", cap: 2
   },
   /*
    * Somebody did this on purpose, which is the only category that names a person -- so the ritual
@@ -1518,13 +1524,13 @@ CARDRPG.injuryCategories = {
    */
   curse: {
     label: "CARDRPG.Injury.Curse", icon: "voodoo-doll",
-    ritual: "Unbinding", approach: "lore", progress: 8, pressure: 3, needsName: true,
+    ritual: "Unbinding", needsName: true,
     cap: 2
   },
   /* Taint nobody ever cured, gone past the point a cure reaches. Cleansing's own numbers. */
   corruption: {
     label: "CARDRPG.Injury.Corruption", icon: "virus",
-    ritual: "Cleansing", approach: "lore", progress: 4, pressure: 4, cap: 2
+    ritual: "Cleansing", cap: 2
   },
   /*
    * A pact, a debt, a curse you picked up knowingly. No ritual, on purpose.
@@ -1538,7 +1544,7 @@ CARDRPG.injuryCategories = {
    */
   obligation: {
     label: "CARDRPG.Injury.Obligation", icon: "manacles",
-    ritual: null, approach: null, progress: null, pressure: null, cap: 1
+    ritual: null, cap: 1
   }
 };
 
@@ -1580,22 +1586,19 @@ CARDRPG.injuryHealsIn = { lasting: 14, permanent: 0 };
  * There is deliberately **no Taint recipe**: a Cleansing already removes Taint (core-rules 8), and
  * a second one would be the fourth name for a rule this game states twice already.
  *
- * They are cheap in Progress and that is the point: a ritual specialist should be the person who
- * tidies up after a fight, which is a thing worth being and is not worth eight checks.
+ * Each lesser remedy takes one stage.
  */
 CARDRPG.lesserRituals = {
   wounds: {
-    label: "CARDRPG.Ritual.Mending", ritual: "Mending", approach: "lore", progress: 2, pressure: 4,
+    label: "CARDRPG.Ritual.Mending", ritual: "Mending",
     text: "Removes every Wound from one character's deck."
   },
   lasting: {
-    label: "CARDRPG.Ritual.QuietNight", ritual: "Quiet Night", approach: "presence",
-    progress: 2, pressure: 3,
+    label: "CARDRPG.Ritual.QuietNight", ritual: "Quiet Night",
     text: "A lasting injury's remaining days of rest are spent at once."
   },
   held: {
-    label: "CARDRPG.Ritual.Unknotting", ritual: "Unknotting", approach: "lore",
-    progress: 3, pressure: 3,
+    label: "CARDRPG.Ritual.Unknotting", ritual: "Unknotting",
     text: "Lifts one condition that has no duration to spend \u2014 what Shake Off cannot reach."
   }
 };
@@ -1745,7 +1748,7 @@ CARDRPG.defaults = {
    * The NPC's 5 Health stays a literal there: it is a template's default, not a player's stat.
    */
   startingHealth: 12,
-  restTokens: 1,
+  restTokens: 3,
   /*
    * **What *Elite or boss* is worth.**  **[BUILT 2026-11-24]**
    *

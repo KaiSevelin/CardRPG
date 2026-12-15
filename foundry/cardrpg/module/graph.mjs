@@ -18,6 +18,7 @@
  *      *never again*, and only the second is worth a confirmation.
  */
 
+import { treasure } from "./challenges/recipe-rules.mjs";
 import {
   NODES, LANGUAGES, SHADE_POOL, STRENGTH_POOL, MIND_CARDS, FAITH_CARDS, WARRIOR_SKILLS,
   TACTICS, STRENGTH_TACTICS, MIND_TACTICS, FAITH_TACTICS
@@ -179,7 +180,7 @@ export const SPELLS = byName(TEACHINGS.filter(teaching => contentEntryFor(teachi
 export const SPELLS_BY_SOURCE = (() => {
   const out = new Map();
   for (const spell of TEACHINGS) {
-    if (!spell.source) continue;
+    if (!spell.source || treasure.includes(spell.name)) continue;
     if (!out.has(spell.source)) out.set(spell.source, []);
     out.get(spell.source).push(spell);
   }
@@ -641,7 +642,7 @@ export function waysOf(owned) {
 export function grantsOf(owned) {
   const out = {
     health: 0, stamina: 0, handSize: 0, skillHandSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
-    trainings: [], knowHow: [], languages: [], cards: [], features: [], spells: [], prunes: 0,
+    trainings: [], knowHow: [], languages: [], recipes: [], cards: [], features: [], spells: [], prunes: 0,
     injuryPrunes: 0,
     /*
      * The two steps a skill card can climb (skill-rules 8). **Expertise is a question and mastery
@@ -702,6 +703,8 @@ export function grantsOf(owned) {
     }
     out.prunes += g.prune ?? 0;
     out.injuryPrunes += g.pruneInjury ?? 0;
+    if (g.recipe) out.recipes.push(g.recipe);
+    if (typeof g.item === "string" && g.item.startsWith("Recipe: ")) out.recipes.push(g.item.slice(8));
     if (g.training) out.trainings.push(g.training);
     if (g.knowHow) out.knowHow.push(g.knowHow);
     if (g.language) out.languages.push(g.language);
@@ -816,6 +819,7 @@ export function describeGrants(node) {
         source: g.choose.from, n: choiceList(g.choose.from)?.length ?? 0
       }));
   }
+  if (g.recipe) lines.push("Recipe: " + g.recipe);
   if (g.training) lines.push(`${game.i18n.localize("CARDRPG.Level.Training")}: ${g.training}`);
   if (g.knowHow) lines.push(`${game.i18n.localize("CARDRPG.Level.KnowHow")}: ${g.knowHow}`);
   if (g.language) {
@@ -1161,9 +1165,10 @@ async function grantSpellChoice(actor, source, receipt, context) {
  */
 export async function raiseSkillCard(actor, approach, receipt = null, context = localAdvancement) {
   const cap = 3;
+  const rating = card => card.system?.approach === approach ? card.system.value : card.system?.ratings?.[approach];
   const cards = ownedCards(actor)
     .filter(card => card.type === "skill" && !card.system?.wild
-      && card.system?.approach === approach && (card.system?.value ?? 0) < cap);
+      && rating(card) != null && rating(card) < cap);
 
   const label = game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
   if (!cards.length) {
@@ -1171,10 +1176,10 @@ export async function raiseSkillCard(actor, approach, receipt = null, context = 
     return false;
   }
 
-  const options = cards.sort((a, b) => (b.system.value ?? 0) - (a.system.value ?? 0)
+  const options = cards.sort((a, b) => rating(b) - rating(a)
     || a.name.localeCompare(b.name))
     .map(card => `<option value="${card.id}">${foundry.utils.escapeHTML(card.name)}`
-      + ` (${card.system.value} \u2192 ${(card.system.value ?? 0) + 1})</option>`).join("");
+      + ` (${rating(card)} → ${rating(card) + 1})</option>`).join("");
 
   const chosen = await context.choose({
     window: {
@@ -1189,9 +1194,9 @@ export async function raiseSkillCard(actor, approach, receipt = null, context = 
   const card = ownedCards(actor).find(c => c.id === chosen && cards.some(offered => offered.id === c.id));
   if (!card) return false;
   const home = deckOf(actor, "skill")?.cards.get(card.id) ?? card;
-  const value = Math.max(card.system.value ?? 0, home.system.value ?? 0);
+  const value = Math.max(rating(card) ?? 0, rating(home) ?? 0);
   if (value >= cap) return false;
-  const update = { "system.value": value + 1 };
+  const update = { [card.system.approach === approach ? "system.value" : "system.ratings." + approach]: value + 1 };
   if (receipt) update[ADVANCEMENT_PATH] = [...advancementRecords(home), { ...receipt, name: card.name }];
   // A dealt copy disappears when it goes home. Update the original and the player's visible copy.
   context.check?.();
@@ -1201,7 +1206,7 @@ export async function raiseSkillCard(actor, approach, receipt = null, context = 
     await card.update(update);
   }
   context.notice("info", game.i18n.format("CARDRPG.Level.ExpertiseDone",
-    { card: card.name, value: card.system.value }));
+    { card: card.name, value: rating(card) }));
   return receipt ? card.name : true;
 }
 

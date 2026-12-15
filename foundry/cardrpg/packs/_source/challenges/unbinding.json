@@ -1,0 +1,62 @@
+{
+  "_id": "1gusszKFuXosutR8",
+  "_key": "!items!1gusszKFuXosutR8",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Unbinding",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Unbinding",
+    "unlimited": false,
+    "notes": "The Infirmary of Last Resort · Imperial · Overnight. Name the curser. Bring a mirror and spend black thread. Surrender a silver coin on success. Lift one Curse.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The Curse remains. Keep the silver coin.",
+    "stages": [
+      {
+        "goal": "Match the name to its reflection (Wits or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      },
+      {
+        "goal": "Lead pays 1. Trace the curse back through its knots (Agility or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 1
+      },
+      {
+        "goal": "Everyone pays 1. Speak the name without accepting the curse (Presence or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Unbinding",
+      "book": "The Infirmary of Last Resort",
+      "language": "Imperial",
+      "implementsList": "Mirror",
+      "offering": "Silver coin",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Black thread"
+        },
+        {
+          "sleep": 0,
+          "strain": "lead",
+          "ingredients": ""
+        },
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

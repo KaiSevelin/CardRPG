@@ -328,6 +328,14 @@
 
     <section class="cr-block">
       <h3>Back face</h3>
+      {{#if pages}}
+        <h3>Grimoire</h3>
+        {{#each pages}}<p>{{name}} · {{language}} · {{book}} · {{scribe}}<br>{{system.notes}}</p><button type="button" data-action="readPage" data-index="{{@index}}">Begin {{name}}</button>{{/each}}
+      {{/if}}
+      {{#if system.vessel}}
+        <label>Vessel form <input name="system.vesselForm" value="{{system.vesselForm}}" placeholder="Ring, lamp, mirror…"></label>
+        <p>Grade {{system.vessel}} · {{#if vesselBroken}}Broken{{else}}{{#if occupant}}{{occupant.name}} · {{#if occupant.token}}Released{{else}}Occupied{{/if}}{{else}}Empty{{/if}}{{/if}}</p>
+      {{/if}}
       <label>Kind <input type="text" name="system.kind" value="{{system.kind}}" placeholder="Tool"></label>
       <label>Blurb <input type="text" name="system.blurb" value="{{system.blurb}}"
              placeholder="Slim picks in an oilcloth roll."></label>
@@ -343,20 +351,12 @@
       <h3>The ritual this runs</h3>
       {{#if ritual}}
         <p class="cr-note"><strong>{{ritual.name}}</strong> &mdash; lifts
-          <strong>{{ritual.lifts}}</strong>. A downtime challenge:
-          <strong>Progress {{ritual.progress}}</strong> against
-          <strong>Pressure {{ritual.pressure}}</strong>, answered with
-          <strong>{{localize (lookup (lookup config.approaches ritual.approach) "label")}}</strong>.
+          <strong>{{ritual.lifts}}</strong>. Follow the stages on the prepared recipe.
           {{#if ritual.needsName}}You must <strong>name who laid it</strong>.{{/if}}
           {{#unless ritual.permanent}}One of the lesser rituals: it mends rather than
           lifts.{{/unless}}</p>
-        {{#if isGM}}
-          <button type="button" data-action="beginRitual">Begin the ritual</button>
-          <p class="cr-note">Sets the Challenge tracks and first check. Use the <strong>ritual</strong>
-            deck for twists. You set the difficulty and apply the result when Progress fills.</p>
-        {{else}}
-          <p class="cr-note">The GM puts a challenge on the board.</p>
-        {{/if}}
+        <button type="button" data-action="beginRitual">Begin the ritual</button>
+        <p class="cr-note">The GM confirms participants, supplies and the subject. Complete each stage without resting.</p>
       {{else}}
         <p class="cr-note">This recipe names no ritual the game knows. Set
           <code>system.ritual</code> to an injury category or a lesser ritual.</p>
@@ -459,6 +459,9 @@
     {{!-- skill-rules 5: who it is about, what it is, and whether it has been played. --}}
     <section class="cr-block">
       <h3>Secret</h3>
+      <label class="cr-stat cr-stat--check">
+        <input type="checkbox" name="system.shared" {{#if system.shared}}checked{{/if}}> Share for staged challenges
+      </label>
       <label>About whom
         <input type="text" name="system.about" value="{{system.about}}" placeholder="Baron Aldric">
       </label>

@@ -1,0 +1,22 @@
+<div class="cr-sheet">
+  <header class="cr-sheet__header"><strong>{{document.name}}</strong> · Challenge</header>
+  <div class="cr-sheet__body cr-stage-form">
+    <strong>{{system.objective}}</strong>
+    <p>Failures allowed · {{#if system.unlimited}}Unlimited{{else}}{{system.allowed}}{{/if}}</p>
+    <p>{{system.consequence}}</p>
+    {{#if system.ritual}}<p>Uses the Ritual Twist deck</p>{{/if}}
+    <ol>
+      {{#each stages}}
+        <li><strong>{{goal}}</strong> · {{label}} ({{modifier}})</li>
+      {{/each}}
+    </ol>
+    {{#if isGM}}
+      <p>{{system.notes}}</p>
+      {{#unless working}}
+        <a class="button" role="button" tabindex="0" data-action="beginStages">Choose participants and start</a>
+        <a class="button" role="button" tabindex="0" data-action="editStages">{{#if packed}}Copy and edit{{else}}Edit stages{{/if}}</a>
+        <label>Journal launch link <code style="user-select:text;overflow-wrap:anywhere">@Staged[{{document.uuid}}]{Start challenge}</code></label>
+      {{/unless}}
+    {{/if}}
+  </div>
+</div>

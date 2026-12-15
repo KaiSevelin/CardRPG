@@ -632,6 +632,10 @@ works — you can pour one into an unconscious friend.
 | **Potion of the Bear** | 60 g | For the scene, **carry +20 kg** and ✊ Might **+2** |
 | **Philtre of Borrowed Courage** | 65 g | For the fight you cannot be **Compelled** |
 | **Potion of the Owl** | 70 g | For the fight **no square is shadowed** for you |
+| **Lesser Vessel** | 100 g | Holds one Lesser visitor. Match any required form. |
+| **Greater Vessel** | 350 g | Holds one visitor up to Greater. |
+| **Exalted Vessel** | 1,000 g | Holds one visitor up to Exalted. |
+| **Draught of Borrowed Dawn** | 120 g | Regain one token and test cumulative [Toxicity](rituals-v0.4.md#borrowed-dawn). |
 | **Draught of Second Breath** | 90 g | **Catch Breath** without spending your turn |
 | **Potion of the Quick Hand** | 110 g | **One extra reaction** this round |
 | **Potion of Iron Skin** | 120 g | For the fight, **armor +2** |
@@ -1164,7 +1168,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Fifty-three of the 186 items are consumed** — 18 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-four of the 190 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1194,7 +1198,7 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 
 | Band of the fight guarding it | Best permanent item present | Drawn from |
 |---|---|---|
-| **Easy** | none — consumables only | 53 |
+| **Easy** | none — consumables only | 54 |
 | **Moderate** | **minor**, 50–150 g | 24 |
 | **Hard** | **lesser**, 300–700 g | 34 |
 | **Deadly** | **greater**, 800–2000 g | 19 |
@@ -1253,8 +1257,8 @@ validator can hold this page to it:
 | | In the catalogue | Rate |
 |---|---|---|
 | **Cursed** | 8 of the 77 findable permanent magic items | **1 in 10** |
-| **A bad potion** | 6 of the 18 potions | **1 in 3** |
-| **Arrives unidentified** | 16 of 186 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **A bad potion** | 6 of the 19 potions | **32%** |
+| **Arrives unidentified** | 16 of 190 items — the 7 cursed, the 6 bad and one relic | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest
@@ -1393,7 +1397,7 @@ Which means the rules for it already exist and need no additions:
 > **[CHANGED 2026-11-08] Two of the six said "lifted by a Cleansing" and now say "an Unbinding".**
 > Once the categories of permanent harm were written (core-rules §8), a **Cleansing** is the ritual
 > for **Corruption** — Taint gone past where a cure reaches — and a curse somebody laid on purpose
-> is an **Unbinding**, which costs more (Progress 8) and demands the curser's **name**. That name is
+> is an **Unbinding**, which takes three stages and demands the curser's **name**. That name is
 > the better story anyway: it turns taking a curse off into finding out who put it on.
 
 - **The text names the one thing that lifts it** — and the price should be what the curse bought,
@@ -1541,7 +1545,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   Musketeer's ammunition is a relationship with a church rather than a purchase.
 
 - **Settled: all of it is in the system** — **163 items** in `content.mjs`, up from nine. **Forty
-  three wonders**, 5 relics, 6 smith-works, 7 jeweller's pieces, **18 potions** (6 of them bad), **13
+  three wonders**, 5 relics, 6 smith-works, 7 jeweller's pieces, **19 potions** (6 of them bad), **13
   pieces of magical ammunition**, **7 poisons** and **6 cursed items**. The validator checks the count, that every key exists on the schema, that no bonus group
   is left unused but `body` and `training` (which belong to features), that the magic items still
   reach **every** mechanic §9.4 lists, that **nothing touches Brace**, that **no relic is free of

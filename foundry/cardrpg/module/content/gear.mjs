@@ -9,6 +9,12 @@ import { verb } from "./helpers.mjs";
 
 /** Player gear. Weight in whole kilograms, value in gold. */
 export const ITEMS = [
+  { name: "Lesser Vessel", slot: "pack", weight: 1, value: 100, kind: "Vessel", vessel: 1,
+    blurb: "A small bronze casket with a single seal." },
+  { name: "Greater Vessel", slot: "pack", weight: 1, value: 350, kind: "Vessel", vessel: 2,
+    blurb: "A silvered mirror bound by a double braid." },
+  { name: "Exalted Vessel", slot: "pack", weight: 1, value: 1000, kind: "Vessel", vessel: 3,
+    blurb: "An ornate brass lamp closed with three wax seals." },
   {
     name: "Longsword", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
     weight: 2, value: 15, kind: "Weapon",
@@ -783,26 +789,22 @@ export const ITEMS = [
   {
     name: "Iron Stake", slot: "pack", weight: 2, value: 30, kind: "Ward",
     blurb: "Cold-forged, a foot long, and driven through whatever floor you are working on.",
-    text: "Laid before a ritual. The first Backlash goes into the iron instead of the subject. "
-      + "The stake comes out of the floor bent and is no good for a second working."
+    text: "Spend during The Ashen Skin to guard one attempt against Backlash or Deeper."
   },
   {
     name: "Ring of Salt", slot: "pack", weight: 1, value: 20, kind: "Ward",
     blurb: "A sack of grey sea salt. Poured, not scattered: the line has to close.",
-    text: "Laid before a ritual, around the work. Nothing outside the ring learns the working is "
-      + "happening, so the first It Answers does not: set the card aside. The salt goes black."
+    text: "Spend during The Hushed Bell to guard one attempt against It Answers or Not Alone."
   },
   {
     name: "Clay Sump", slot: "pack", weight: 2, value: 45, kind: "Ward",
     blurb: "An unglazed bowl, thrown badly on purpose. Good clay does not drink.",
-    text: "Laid before a ritual, at the subject's head. The first Residue goes into the clay "
-      + "rather than into their deck. The bowl cracks across as it takes it."
+    text: "Spend during The Silver Sieve to guard one attempt against Residue or Spoiled."
   },
   {
     name: "Doubled Components", slot: "pack", weight: 1, value: 120, kind: "Ward",
     blurb: "Everything the recipe asks for, twice, in two bundles that never travel together.",
-    text: "Laid out before a ritual. The first Spoiled costs you the spares instead of the "
-      + "working: the checks go on. The GM says what replacing the spares takes."
+    text: "Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue."
   },
 
   /* ---- one thing you carry for other people --------------------------------
@@ -1501,6 +1503,14 @@ export const ITEMS = [
     weight: 0, value: 70, kind: "Potion", consumed: true,
     blurb: "Your eyes do not change. What they are willing to see does.",
     verbs: { use: verb(0, { text: "for the fight no square is shadowed for you" }) }
+  },
+  {
+    name: "Draught of Borrowed Dawn", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
+    weight: 0, value: 120, kind: "Potion", consumed: true, borrowedDawn: true,
+    blurb: "For a moment you remember how it felt to wake up rested.",
+    verbs: { use: verb(0, { text: "Restore 1 token. Raise Toxicity by 1 (max 3) until a long rest. "
+      + "Draw Fate. Mind Taint on a negative at 1, also zero at 2, any face except Critical at 3. "
+      + "Miss always adds Mind Taint and a Wound." }) }
   },
   {
     name: "Draught of Second Breath", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],

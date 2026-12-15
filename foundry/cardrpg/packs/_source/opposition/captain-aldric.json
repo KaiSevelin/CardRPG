@@ -1,0 +1,134 @@
+{
+  "_id": "RqzVUFxykXPY6MBV",
+  "_key": "!cards!RqzVUFxykXPY6MBV",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Captain Aldric",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "l8S4MNQzjSr3fcab",
+      "_key": "!cards.cards!RqzVUFxykXPY6MBV.l8S4MNQzjSr3fcab",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Orders from above",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Orders from above",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "lore": 3
+        },
+        "trouble": "He sends for confirmation.",
+        "tags": "Social, Authority"
+      }
+    },
+    {
+      "_id": "psH30oRCDKaWEubI",
+      "_key": "!cards.cards!RqzVUFxykXPY6MBV.psH30oRCDKaWEubI",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "A father's worry",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "A father's worry",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "presence": 3
+        },
+        "trouble": "He demands your personal guarantee.",
+        "tags": "Social, Authority"
+      }
+    },
+    {
+      "_id": "dDGlZUkSNu1EA7vO",
+      "_key": "!cards.cards!RqzVUFxykXPY6MBV.dDGlZUkSNu1EA7vO",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Duty to the watch",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Duty to the watch",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "wits": 4
+        },
+        "trouble": "He assigns an escort.",
+        "tags": "Social, Authority"
+      }
+    },
+    {
+      "_id": "xaBxNsTSP52PptvY",
+      "_key": "!cards.cards!RqzVUFxykXPY6MBV.xaBxNsTSP52PptvY",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "A written record",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "A written record",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "lore": 4
+        },
+        "trouble": "Your names go into the register.",
+        "tags": "Social, Authority"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

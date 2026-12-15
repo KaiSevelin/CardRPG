@@ -15,6 +15,7 @@
       "base": 38
     },
     "kind": "div",
+    "binding": 3,
     "armorBase": 3,
     "speed": 3,
     "capabilities": [

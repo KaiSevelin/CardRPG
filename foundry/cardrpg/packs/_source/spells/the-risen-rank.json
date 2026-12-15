@@ -13,15 +13,15 @@
     "strength": 4,
     "source": "Necromancy",
     "bindsTaint": 1,
-    "description": "<p>Every body within three squares, up at once, for one round. Then they are bodies again, and the ground is worse than it was.</p>",
+    "description": "<p>One formation of the fallen within three squares rises for one round. Then they are bodies again, and the ground is worse than it was.</p>",
     "effect": {
       "verb": "conjure",
       "range": 3,
       "duration": 1,
       "conjure": {
-        "creature": "Risen Corpse"
+        "creature": "Risen Rank"
       },
-      "text": "corpses rise, and fall again when the round ends"
+      "text": "one formation of corpses rises, and falls again when the round ends"
     },
     "kind": "formula",
     "prepared": false

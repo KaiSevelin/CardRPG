@@ -55,6 +55,8 @@ priest put on you, and they are timed and written the same way.
 | **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen** (§6). |
 | **Exposed** | `exposed` | drop-weapon | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. No value: there is no depth to write, only a duration. |
 | **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
+| **Controlling** | `controlling` | aura | Direct one creature in combat. Damage tests Presence. Losing concentration returns it to the GM. |
+| **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
@@ -417,6 +419,7 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 | `invisible` | | |
 | `burning` | | `valued`, `damagePerTurn`, `cancels` → `wet`, `frozen` |
 | `frozen` | | `valued`, `reducesMove`, `cancels` → `burning` |
+| `toxicity` | | `valued`, `noDuration`, `clearsOnLongRest` |
 | `poisoned` | | `valued`, `damagePerTurn`, `blocksSecondary` |
 | `prone` | | |
 | `unconscious` | | `blocksTurn`, `blocksReactions` |
@@ -582,6 +585,8 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Dazed** | *Dirty Trick* (goblin) · *Mock* (Shade) · *Wrong Face* (Glamour) · *Grave Chill* (Necromancy) · *Smoke in the Lungs* (Elemental) |
 | **Slowed** | *Set* (Trapmaker) · *Pin the Shadow* (Shade) |
 | **Stunned** | *Lightning* (Elemental) |
+| **Controlling** | Battle control or a vessel release |
+| **Toxicity** | *Draught of Borrowed Dawn* |
 | **Graven** | *Graven Strength* (Tattoo Magic) · *The Whole Skin* (Tattoo Magic) |
 | **Imbued** | *The Great Bargain* (Spiritualism) — and nothing else, because one god at a time is the whole point of a pact |
 | **Halted** | *The Grey Hour* (The Grey) |
@@ -657,6 +662,8 @@ removal in the content, and the gaps are the point.
 | **Dazed**, **Stunned**, **Grappled**, **Silenced**, **Disarmed**, **Compelled**, **Halted** | **Shake Off** (§9.2) · the duration |
 | **Heckled** | **Shake Off** · the duration, which is the heckler's next turn |
 | **Marked**, **Judged** | **the duration**, and only the duration — an opening cannot be shaken off, *by design* |
+| **Controlling** | Loss of concentration, release, expiry or combat ending |
+| **Toxicity** | **Long rest** |
 | **Graven** | **nothing** |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
 | **Rallied** | **walking out of reach** stops the renewal and lets the duration expire · **Shake Off**, if a man would rather not be led |
@@ -728,6 +735,8 @@ the first would leave a Miss in there that nothing would ever account for.
 | **Drop weight** — free, any time, never an action | **2** | Burdened, Overloaded |
 | **The clock**, *by design* | **4** | the four openings |
 | **Health above 0** | **1** | Unconscious |
+| **Concentration** | **1** | Controlling |
+| **Long rest** | **1** | Toxicity |
 | **Nothing**, by design | **1** | Graven: ink does not wash off |
 
 `test/validate.mjs` checks each bucket's size and that they add to the whole list, so a condition in

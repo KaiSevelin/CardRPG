@@ -20,7 +20,8 @@ import {
 } from "./equipment.mjs";
 import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
-import { applyHarm, roomForInjury } from "./harm.mjs";
+import { doseRisk, takeDose, toxicity } from "./challenges/toxicity.mjs";
+import { applyHarm, resolveWound, roomForInjury } from "./harm.mjs";
 import { dyingState } from "./dying.mjs";
 import { afflictionKeyFor, afflictionOf, afflictionText } from "./afflictions.mjs";
 export { DROPPED, injuryCategoriesTaken, openInjuryCategories, resolveInjury, resolveWound, roomForInjury }
@@ -2490,83 +2491,19 @@ export function godsByName() {
   return new Map(MINOR_GODS.map(g => [g.name, g]));
 }
 
-/**
- * **Conjure: the card names the creature, the table says how many, the player gets control.**
- *
- * What this does is deliberately small. It asks for a number, makes sure the creature exists as an
- * actor, and gives the conjurer **OWNER** on it -- which is what "under their control" means in a
- * form the software can grant. It does not place the tokens, because where a conjured thing appears
- * is a judgement about the map that no card can make: *within 2* is a region, not a square.
- *
- * The number is asked rather than configured. A first pass had `count` on the card, with `0`
- * meaning every eligible body in range, and that was the engine holding an opinion about the state
- * of a battlefield it cannot see. A player who says *three* with the GM nodding has settled it
- * better than a field could.
- *
- * The upkeep is announced, not charged. It is paid per round the thing stands and nothing here
- * knows when it falls, so charging now would be charging for a round that may not happen.
- */
-export async function resolveConjure(actor, { step }) {
-  const cfg = step.conjure ?? {};
-  const creatures = creaturesByName();
-  const named = cfg.creature || "";
-
-  if (named && !creatures.has(named) && !godsByName().has(named)) {
-    ui.notifications?.warn(`Nothing called ${named} in the roster or among the minor gods.`);
+/** Legacy single-creature action. Printed spells use the GM control service before paying. */
+export async function resolveConjure(actor, {step}) {
+  const name=step.conjure?.creature;
+  if (!name || !game.user.isGM || !creaturesByName().has(name)) {
+    ui.notifications.warn("Select a named creature with the GM.");
     return false;
   }
-
-  /* The number, asked once. `DialogV2` rather than a field, because this is the one decision the
-   * card deliberately leaves to the table. */
-  const asked = await foundry.applications.api.DialogV2.prompt({
-    window: { title: named ? `Conjure ${named}` : "Conjure" },
-    content: `<p>How many${step.range ? `, within ${step.range}` : ""}?</p>`
-      + `<input type="number" name="count" value="1" min="1" max="20" autofocus>`,
-    ok: { label: "Conjure", callback: (_e, button) => Number(button.form.elements.count.value) }
-  }).catch(() => null);
-  const count = Number.isFinite(asked) && asked > 0 ? Math.min(asked, 20) : 0;
-  if (!count) return false;
-
-  /*
-   * The actor, built if the roster can make it. `buildMonster` is the one builder for this -- it
-   * earns the creature its intent deck from its capabilities -- so a conjuration does not get a
-   * second, thinner way of making a creature exist.
-   *
-   * And then OWNER for the conjurer, which is the only part of "under their control" that is not a
-   * sentence: a token the player cannot move is a conjuration the GM has to play for them.
-   */
-  /*
-   * **A named minor god used to be accepted here and then built by nothing.** The guard above
-   * passes a god, and this line only built what `creaturesByName()` knew -- so The Great Bargain
-   * could name one and put no actor on the table, which is the same silent-drop the gear lookup
-   * had. The eight gods are roster creatures now, so one lookup answers for both and the guard
-   * above is belt and braces rather than the only thing holding it.
-   */
-  let built = named ? game.actors.find(a => a.name === named) : null;
-  if (!built && named && creatures.has(named) && game.user.isGM) {
-    const { buildMonster } = await import("./setup.mjs");
-    built = await buildMonster(named);
-  }
-  if (built && game.user.isGM) {
-    await built.update({ ownership: { ...built.ownership, [game.user.id]: 3 } });
-  }
-
-  const upkeep = [];
-  if (cfg.upkeep?.taint) upkeep.push(`${cfg.upkeep.taint} Taint`);
-  if (cfg.upkeep?.health) upkeep.push(`${cfg.upkeep.health} Health`);
-
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> conjures `
-      + `${count} \u00d7 ${named || "whatever the GM decides"}`
-      + `${step.range ? `, within ${step.range}` : ""}`
-      + `${step.duration ? `, for ${step.duration} round${step.duration === 1 ? "" : "s"}`
-        : ""}.</p>`
-      + (upkeep.length ? `<p>Upkeep, each round it stands: ${upkeep.join(" and ")}.</p>` : "")
-      + (built ? `<p><em>${built.name}</em> is yours to place and to play.</p>`
-        : "<p>The GM places them.</p>")
-      + "</div>"
-  });
+  const { pickSquare, squaresBetween } = await import("./board.mjs");
+  const point=await pickSquare();
+  if (!point || step.range && squaresBetween(actor,point)>step.range) return false;
+  const { manifest } = await import("./challenges/control.mjs");
+  await manifest(name,point,{source:actor.name,combat:game.combat?.id,planar:false,
+    until:step.duration ? game.combat.round+step.duration:null});
   return true;
 }
 
@@ -5470,7 +5407,7 @@ export async function resolveHeal(actor, { amount, target = actor, source = "", 
 }
 
 /** Use a belt consumable. Consumed items are deleted when spent. */
-export async function resolveUse(actor, { item, target = actor, flat = false }) {
+export async function resolveUse(actor, { item, target = actor, flat = false, stagedDose = false }) {
   if (!flat && refusesAction(actor, { what: `using ${item?.name ?? "that"}` })) return null;
   const line = item?.system.verbs?.use;
   if (!line) {
@@ -5479,6 +5416,9 @@ export async function resolveUse(actor, { item, target = actor, flat = false }) 
   }
 
   let result = null;
+  if (item.system.borrowedDawn) {
+    return drinkBorrowedDawn(item, target, stagedDose);
+  }
   if (line.value) {
     result = await resolveHeal(actor, { amount: line.value, target, source: item.name, flat });
     if (!result) return null;
@@ -5518,6 +5458,44 @@ export async function resolveUse(actor, { item, target = actor, flat = false }) 
 
   if (item.system.consumed) await item.delete();
   return result;
+}
+
+// One condition on the drinker, irrespective of which bottle or owner supplied the dose.
+const drinking = new Set();
+async function drinkBorrowedDawn(item, actor, stagedDose) {
+  const run = game.scenes?.active?.getFlag("cardrpg", "obstacle")?.challenge;
+  const participating = run?.mode === "staged" && run.who.includes(actor?.id) && !run.won && !run.lost;
+  if (participating && (!stagedDose || !game.users.activeGM?.isSelf || run.pending || run.returns.length)) {
+    ui.notifications.warn("Drink between tests from the Skill tray.");
+    return null;
+  }
+  if (actor?.type !== "character" || !actor.isOwner || actor.system.rest.tokens >= actor.system.rest.max
+    || !item.parent?.items.has(item.id) || !item.system.consumed || drinking.has(actor.uuid)) {
+    ui.notifications.warn("Choose a character you control with room for a token and an unused bottle.");
+    return null;
+  }
+  if (!["fate", "fateDiscard", "skillDiscard", "actionDiscard"].every(slot => deckOf(actor, slot))
+    || ![...available(deckOf(actor, "fate")), ...available(deckOf(actor, "fateDiscard"))].length) {
+    ui.notifications.warn("Set up the drinker's decks first.");
+    return null;
+  }
+  drinking.add(actor.uuid);
+  try {
+    const conditions = takeDose(actor.system.toObject().conditions);
+    const level = toxicity(conditions);
+    await item.delete();
+    await actor.update({ "system.conditions": conditions, "system.rest.tokens": actor.system.rest.tokens + 1 });
+    const { used } = await drawFate(actor, 0, 0, { why: "Draught of Borrowed Dawn" });
+    const risk = doseRisk(level, used.system);
+    if (risk.taint) await resolveTaint(actor, { target: actor, flavour: "mind", source: item.name, quiet: true });
+    if (risk.wound) await resolveWound(actor, { reason: item.name });
+    const side = risk.wound ? "Mind Taint and a Wound" : risk.taint ? "Mind Taint" : "no side effect";
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+      content: '<div class="cardrpg">Borrowed Dawn · +1 token · Toxicity ' + level + ' · ' + side + '</div>' });
+    return { level, ...risk };
+  } finally {
+    drinking.delete(actor.uuid);
+  }
 }
 
 /* -------------------------------------------- */
@@ -5970,7 +5948,7 @@ export function passiveScore(actor, approach) {
       for (const card of stack.cards) {
         if (card.type !== "skill") continue;
         if (!card.system?.serves?.(approach)) continue;
-        best = Math.max(best, card.system.value ?? 0);
+        best = Math.max(best, card.system.worth?.(approach) ?? card.system.value ?? 0);
       }
     }
     /* And a mastery, which is the one thing that raises a passive without touching a card: the

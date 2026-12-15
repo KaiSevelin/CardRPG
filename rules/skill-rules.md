@@ -958,16 +958,17 @@ Resolve magical items through the way they are found or awarded.
 
 ### Spellbook rituals and recipe rituals
 
-**Spellbook rituals** are cast from the book outside combat. Foundry resolves the spell's effect
-when you cast it and posts how many nights of work to account for. Each long rest counts down one
-night toward the next use. The spellbook lists these spells outside the preparation budget.
-[Spells and preparation](core-rules.md#spells-and-preparation)
+**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or choose **Table Board → Staged challenges**. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-**Recipe rituals** are downtime Challenges anyone literate can undertake with the recipe. In
-Foundry, **Begin the ritual** opens the recipe's approach, Progress, and Pressure on the Table Board.
-Each check takes a unit of time set by the GM. When Progress fills, the GM applies the recipe's
-result to the chosen subject. Pressure filling first tells the GM the working has gone wrong.
-[Recipe Challenges](core-rules.md#recipe-challenges)
+Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
+
+Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
+
+A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token for a **Partial**. The stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
+
+**Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. Understand both languages to translate. Letters gives the Copy Recipe tag for advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
+
+**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. Raise Toxicity by one, up to 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
 
 ### The ritual twist deck  **[BUILT 2026-11-08]**
 
@@ -976,54 +977,27 @@ It contains 24 cards across eight kinds.
 
 | Card | Copies | What it costs |
 |---|---|---|
-| **Backlash** | 4 | The subject takes 2 damage, ignoring armor. |
-| **It Answers** | 4 | Whatever did this knows the ritual is happening, and has time to arrive. |
-| **Residue** | 3 | 1 Taint into the subject's deck. |
-| **Deeper** | 3 | The injury lands as a condition that fits, for the rest of the ritual. |
-| **Spoiled** | 3 | A component is consumed wrongly. No further check until it is replaced. |
-| **Not Alone** | 3 | The working reaches an ally present: a Doubt, or the subject's condition. |
-| **The Long Way** | 3 | Pressure +1, and the next check needs a different approach. |
-| **It Sets** | 1 | The injury becomes **bound**: no ritual lifts it until the GM's own condition is met. |
+| **Backlash** | 4 | The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it. |
+| **It Answers** | 4 | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call. |
+| **Residue** | 3 | The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it. |
+| **Deeper** | 3 | The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test. |
+| **Spoiled** | 3 | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead. |
+| **Not Alone** | 3 | Another participant takes a Doubt. If the lead works alone, they take it. |
+| **The Long Way** | 3 | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty. |
+| **It Sets** | 1 | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. |
 
-#### Wards: what you lay down first  **[BUILT 2026-12-02]**
+#### Preparing wards
 
-A ritualist who knows what can go wrong can lay something down against it. Four of the eight kinds
-have a ward; four do not.
+Prepare one ward per named recipe and site before starting. The ward protects the whole group once. An unused ward expires when its maker completes a long rest or the attempt ends.
 
-| Ward | Answers | Value | What it does |
-|---|---|---|---|
-| **Iron Stake** | *Backlash* | 30 g | The first Backlash goes into the iron instead of the subject. The stake comes out bent. |
-| **Ring of Salt** | *It Answers* | 20 g | Nothing outside the ring learns the working is happening. The salt goes black. |
-| **Clay Sump** | *Residue* | 45 g | The first Residue goes into the clay rather than the subject's deck. The bowl cracks. |
-| **Doubled Components** | *Spoiled* | 120 g | The first Spoiled costs you the spares instead of the working. The checks go on. |
+| Ward ritual | Supply spent | Cancels the first of either |
+|---|---|---|
+| The Ashen Skin | **Iron Stake** | Backlash or Deeper |
+| The Hushed Bell | **Ring of Salt** | It Answers or Not Alone |
+| The Silver Sieve | **Clay Sump** or **Doubled Components** | Residue or Spoiled |
+| The Last Knot | Knotted thread | The Long Way or It Sets |
 
-> **Nothing in the engine reads a ward.** This section is §4's own rule pointed at a ritual: *the
-> GM can always choose a cost directly... never force a twist that makes no sense — put it back and
-> draw again.* A ward is a written reason to use that, not a second rule beside it. The deck is not
-> filtered, the draw takes no argument, and nothing is spent by a button — a GM who has laid a ward
-> and draws its kind **sets the card aside, and the ward is spent**. One each, and then it is gone.
->
-> **The four with no ward are four decisions.** *Deeper* is the injury speaking for itself and there
-> is nothing to put between you and it. *The Long Way* is the recipe having been wrong about the
-> order, which no object fixes. *Not Alone* reaches somebody who chose to be in the room. And **It
-> Sets has no ward at all**, which is the same decision *Graven* is: the worst card in a deck should
-> be the one nothing answers, and saying so is better than pricing a way out of it.
-
-> **Why a second deck rather than the twist deck.** A deck has to earn itself or it is a fourth
-> name for a rule the game already has — which is what a *Burden* card would have been, and what a
-> *Hex* avoided by turning out to be a Miss (core-rules §8). This one earns it because a ritual's
-> failures are **about the thing being lifted**: every card is the injury, the curse or the rot
-> answering back, which is a shape no general twist can take. *Noise* costs you attention;
-> **It Answers** costs you the attention of whoever did this to you.
->
-> **Nothing in it inflicts an injury**, and that is deliberate. Permanence passes through one gate
-> in this game — the fate draw on dropping to 0 Health — and a ritual twist handing out a fresh
-> injury would be a second one. **It Sets** does the opposite instead: it closes a door rather than
-> opening one, by making the injury *bound*, which is Bound Taint's existing rule and needed no new
-> vocabulary.
->
-> It is also the **one deck on the GM's side with an audience**, which is why its cards are drawn
-> and a twist's are not.
+Foundry spends a matching ward when drawing a Ritual Twist. The GM settles the remaining consequences. See [Rituals and conjuration](rituals-v0.4.md).
 
 ---
 
@@ -1066,7 +1040,7 @@ separated, or reaching a worse position.
 > | **A feature** | whatever it prints | **no feature in the game carries a skill bonus** |
 > | A language, a rest token | nothing to a total | |
 >
-> At level 8 the cheapest route to a tier-2 title carries **0.9 trainings, 0.8 know-how, 0.6
+> At level 8 the cheapest route to a tier-2 title carries **0.6 trainings, 1.1 know-how, 0.6
 > languages and 0.2 rest tokens** &mdash; against **2.9 action cards, 2.2 spell slots, 1.8 carry and 0.7
 > Health** on the other side. The combat half compounds and the skill half adds about one point,
 > situationally, for the whole of a career.

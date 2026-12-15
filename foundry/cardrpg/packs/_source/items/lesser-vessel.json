@@ -1,0 +1,19 @@
+{
+  "_id": "OMIBrGwStbZ7ELiu",
+  "_key": "!items!OMIBrGwStbZ7ELiu",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Lesser Vessel",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/lesser-vessel.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 1,
+    "value": 100,
+    "vessel": 1,
+    "blurb": "A small bronze casket with a single seal."
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "_id": "kr8E1RBhhp6N4WEN",
+  "_key": "!items!kr8E1RBhhp6N4WEN",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Ritual Magic",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/ritual-magic.webp",
+  "system": {
+    "text": "+1 to every ritual check you lead, including mundane stages."
+  }
+}

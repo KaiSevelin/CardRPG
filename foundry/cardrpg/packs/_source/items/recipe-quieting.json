@@ -13,7 +13,7 @@
     "slot": "pack",
     "weight": 1,
     "value": 450,
-    "description": "<p>The one ritual that is not Lore, and the only approach that could have been: what mends a nerve is a person, and Presence is the approach for a person. It is also the cheapest of the four to attempt and the easiest to attempt badly.</p>",
-    "text": "Presence, Progress 6, Pressure 4. Settles what was broken. Needs somebody who knew you before."
+    "description": "<ol><li>Recover a shared memory (Presence or Wits) · Distrust</li><li>Everyone pays 1. Keep the memory intact until dawn (Presence or Lore) · Vigilance</li></ol><p>The Breaking remains.</p>",
+    "text": "The Infirmary of Last Resort · Imperial · Overnight. Bring a keepsake and someone who knew the patient before. Spend incense. Lift one Breaking. 2 stages · Failures allowed 1."
   }
 }

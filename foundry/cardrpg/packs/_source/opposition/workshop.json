@@ -1,0 +1,76 @@
+{
+  "_id": "9rkFbLxymmmCmuxe",
+  "_key": "!cards!9rkFbLxymmmCmuxe",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Workshop",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "hY9IzocAR4Qngn4X",
+      "_key": "!cards.cards!9rkFbLxymmmCmuxe.hY9IzocAR4Qngn4X",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Corroded pins",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Corroded pins",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "might": 3,
+          "lore": 4
+        },
+        "trouble": "A pin breaks off inside the lock.",
+        "tags": "Mechanical, Decay, Obstruction"
+      }
+    },
+    {
+      "_id": "477n4BBSBnUFzt8Q",
+      "_key": "!cards.cards!9rkFbLxymmmCmuxe.477n4BBSBnUFzt8Q",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Hair trigger",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Hair trigger",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "wits": 4,
+          "agility": 4
+        },
+        "trouble": "A warning bell sounds nearby.",
+        "tags": "Mechanical, Trap, Precision"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

@@ -1,0 +1,42 @@
+{
+  "_id": "IUJQNUP5KAvLy3qN",
+  "_key": "!items!IUJQNUP5KAvLy3qN",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Ashen Skin",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Ashen Skin",
+    "unlimited": false,
+    "notes": "The Warder's Primer · Imperial · 15 minutes. Spend an Iron Stake. Name the attempt at this site. No protection during preparation. Cancel the first Backlash or Deeper. Expires at the maker's next long rest before starting or when the attempt ends.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The supply is spent and no ward forms.",
+    "stages": [
+      {
+        "goal": "Pattern the workers' hands (Agility or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Ashen Skin",
+      "book": "The Warder's Primer",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Iron Stake"
+        }
+      ]
+    }
+  }
+}

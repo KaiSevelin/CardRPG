@@ -1,0 +1,36 @@
+{
+  "_id": "Oo3c3eZ82cVjKZFP",
+  "_key": "!items!Oo3c3eZ82cVjKZFP",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Escape the Flooded Prison",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Escape the Flooded Prison",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The watch closes the gate.",
+    "stages": [
+      {
+        "goal": "Open the cell",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Pass the watch",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      },
+      {
+        "goal": "Cross the spillway",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      }
+    ]
+  }
+}

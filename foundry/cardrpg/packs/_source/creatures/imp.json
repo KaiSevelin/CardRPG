@@ -15,6 +15,7 @@
       "base": 6
     },
     "kind": "imp",
+    "binding": 1,
     "armorBase": 0,
     "speed": 7,
     "capabilities": [

@@ -1,0 +1,196 @@
+{
+  "_id": "xS3XDoIR44SooCJC",
+  "_key": "!cards!xS3XDoIR44SooCJC",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Distrust",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "h3qAGFHLvu5tx6QG",
+      "_key": "!cards.cards!xS3XDoIR44SooCJC.h3qAGFHLvu5tx6QG",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Missing detail",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Missing detail",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "wits": 3
+        },
+        "trouble": "They ask for a name you did not expect to give.",
+        "tags": "Social, Suspicion"
+      }
+    },
+    {
+      "_id": "qfGJcTUq2Vm51bYz",
+      "_key": "!cards.cards!xS3XDoIR44SooCJC.qfGJcTUq2Vm51bYz",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Formal objection",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Formal objection",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "lore": 3
+        },
+        "trouble": "They insist on a written record.",
+        "tags": "Social, Suspicion"
+      }
+    },
+    {
+      "_id": "KZcFjV0EuQB7D8po",
+      "_key": "!cards.cards!xS3XDoIR44SooCJC.KZcFjV0EuQB7D8po",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Bad reputation",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Bad reputation",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 6,
+        "overrides": {
+          "presence": 4
+        },
+        "trouble": "They name a rival who has warned them.",
+        "tags": "Social, Suspicion"
+      }
+    },
+    {
+      "_id": "Z0Frsez74czTFP4s",
+      "_key": "!cards.cards!xS3XDoIR44SooCJC.Z0Frsez74czTFP4s",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "A private doubt",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "A private doubt",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "shadow": 3,
+          "wits": 4
+        },
+        "trouble": "They want to speak to one of you alone.",
+        "tags": "Social, Suspicion"
+      }
+    },
+    {
+      "_id": "5hKZAbBbqLf29MkH",
+      "_key": "!cards.cards!xS3XDoIR44SooCJC.5hKZAbBbqLf29MkH",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Contradiction",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Contradiction",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 5,
+        "overrides": {
+          "wits": 3,
+          "shadow": 6
+        },
+        "trouble": "They want a witness to confirm the story.",
+        "tags": "Social, Suspicion"
+      }
+    },
+    {
+      "_id": "sLGprtfECbRF7kRI",
+      "_key": "!cards.cards!xS3XDoIR44SooCJC.sLGprtfECbRF7kRI",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "A little goodwill",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "A little goodwill",
+          "img": "systems/cardrpg/icons/scales.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "base": 4,
+        "overrides": {
+          "presence": 2
+        },
+        "trouble": "They ask for a small favour in return.",
+        "tags": "Social, Suspicion"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

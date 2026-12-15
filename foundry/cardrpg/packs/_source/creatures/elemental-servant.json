@@ -1,0 +1,78 @@
+{
+  "_id": "psVSkwgTzvDyMGCy",
+  "_key": "!actors!psVSkwgTzvDyMGCy",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Elemental Servant",
+  "type": "npc",
+  "system": {
+    "health": {
+      "value": 12,
+      "base": 12
+    },
+    "kind": "elemental-servant",
+    "armorBase": 1,
+    "speed": 4,
+    "capabilities": [
+      "legs",
+      "brute",
+      "feral"
+    ],
+    "tactics": [
+      "grappler"
+    ],
+    "targetPriority": "nearest",
+    "passive": 4,
+    "passives": {
+      "might": 6,
+      "agility": 3,
+      "shadow": 3,
+      "wits": 3,
+      "lore": 2,
+      "presence": 3
+    }
+  },
+  "items": [
+    {
+      "_id": "i903eo0knK8dc2uL",
+      "_key": "!actors.items!psVSkwgTzvDyMGCy.i903eo0knK8dc2uL",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Claws",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/natural/claws.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 0,
+        "tags": [
+          "melee",
+          "natural",
+          "light"
+        ],
+        "weight": 0,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Natural",
+        "verbs": {
+          "strike": {
+            "value": 4
+          }
+        },
+        "equipped": true
+      }
+    }
+  ],
+  "prototypeToken": {
+    "actorLink": false,
+    "name": "Elemental Servant",
+    "width": 1,
+    "height": 1,
+    "depth": 1
+  }
+}

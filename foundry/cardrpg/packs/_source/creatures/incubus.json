@@ -15,6 +15,7 @@
       "base": 18
     },
     "kind": "incubus",
+    "binding": 2,
     "armorBase": 1,
     "speed": 5,
     "capabilities": [

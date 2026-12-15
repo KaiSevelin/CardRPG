@@ -130,6 +130,24 @@ export const MIND_CARDS = [
  * castable. A formula is never wasted, only unprepared.
  */
 export const MIND_POOL = [
+  { name: "Sever the Bond", strength: 3, pool: "mind", source: "Demonology", needs: [],
+    description: "<p>Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent.</p>", effect: { range: 4, text: "Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent." } },
+  { name: "Banish", strength: 4, pool: "mind", source: "Demonology", needs: [],
+    description: "<p>Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty." } },
+  { name: "Control Demon", strength: 5, pool: "mind", source: "Demonology", needs: [],
+    description: "<p>A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7." } },
+  { name: "Command Undead", strength: 3, pool: "mind", source: "Necromancy", needs: [],
+    description: "<p>Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds." } },
+  { name: "Dominate Beast", strength: 2, pool: "mind", source: "Spiritualism", needs: [],
+    description: "<p>Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.</p>", effect: { range: 3, text: "Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds." } },
+  { name: "Possession", strength: 5, pool: "mind", source: "Spiritualism", needs: [],
+    description: "<p>On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.</p>", effect: { range: 3, text: "On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it." } },
+  { name: "Animate Object", strength: 3, pool: "mind", source: "Elemental Magic", needs: [],
+    description: "<p>An unattended object within 3 unfolds into a walking figure under your control until the fight ends.</p>", effect: { range: 3, text: "An unattended object within 3 unfolds into a walking figure under your control until the fight ends." } },
+  { name: "Elemental Servant", strength: 4, pool: "mind", source: "Elemental Magic", needs: [],
+    description: "<p>A whorl of earth or water within 3 becomes a controlled elemental until the fight ends.</p>", effect: { range: 3, text: "A whorl of earth or water within 3 becomes a controlled elemental until the fight ends." } },
+  { name: "Illusory Servant", strength: 2, pool: "mind", source: "Glamour", needs: [],
+    description: "<p>A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds.</p>", effect: { range: 2, text: "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds." } },
   {
     name: "Open the Vein", strength: 1, pool: "mind", source: "Blood Magic",
     /*
@@ -327,15 +345,13 @@ export const MIND_POOL = [
   {
     name: "The Risen Rank", strength: 4, pool: "mind", source: "Necromancy", bindsTaint: 1,
     needs: [],
-    description: "<p>Every body within three squares, up at once, for one round. Then they are "
+    description: "<p>One formation of the fallen within three squares rises for one round. Then they are "
       + "bodies again, and the ground is worse than it was.</p>",
     effect: {
       verb: "conjure", range: 3, duration: 1,
-      /* The rank is a number the player and the GM settle from what is actually lying there;
-       * what this card fixes is the one round, which is what it costs for being a rank. What rises
-       * is a Risen Corpse (rules review B14: a conjured figure is a monster document). */
-      conjure: { creature: "Risen Corpse" },
-      text: "corpses rise, and fall again when the round ends"
+      /* One formation uses the Risen Rank deck and one token. */
+      conjure: { creature: "Risen Rank" },
+      text: "one formation of corpses rises, and falls again when the round ends"
     }
   },
   {
@@ -345,7 +361,7 @@ export const MIND_POOL = [
      * the caster makes against their own deck, which is what makes this Preparation.
      */
     name: "The Grave's Bargain", strength: 5, pool: "mind", source: "Necromancy", bindsTaint: 1,
-    needs: ["a price that grows for every round an effect lasts"],
+    needs: [],
     description: "<p>They stand up at one Health, and they are themselves, and they know. When "
       + "the fight ends they are dead again, and you are a little less alive for it.</p>",
     effect: {
@@ -354,7 +370,7 @@ export const MIND_POOL = [
       /* The one thing no field carries: it is an ALLY's body, and they come back at 1. No monster
        * document on purpose: what stands up is your friend, whose sheet is already in the world. */
       targets: "oneAlly",
-      text: "a dead ally, and they stand at 1 Health"
+      text: "A dead ally returns on 1 Health and acts for themselves until battle ends. The caster takes 1 Mind Taint now and at the start of each later round."
     }
   },
 
@@ -1174,23 +1190,11 @@ export const MIND_POOL = [
   },
   {
     name: "The Long Table", strength: 0, nights: 1, pool: "mind", source: "Household Magic",
-    needs: ["every Wound shed and every rest token returned"],
-    description: "<p>One meal, taken together, and nobody is carrying anything from before it. "
-      + "Once a day, and the elf-kin keep the tally &mdash; which is this school's price doing "
-      + "exactly what a price should.</p>",
+    needs: [],
+    description: "<p>Prepare a meal through the night. The cooks keep the vigil while the invited guests recover.</p>",
     effect: {
       timing: "ritual",
-      /*
-       * *Once a day* used to be in the text with a note saying it was the GM's to keep, *because a
-       * ritual is never prepared and never cast, so nothing in the engine could enforce it from a
-       * field*. **[CHANGED 2026-11-27]** Half of that was wrong before it was written and the
-       * other half is wrong now: a ritual is never *prepared*, but it is certainly cast -- out of
-       * the book, which is the one road it has -- and a cast drains the slate until a long rest.
-       * A long rest is a night's sleep (core-rules 8), so *once a day* is exactly what the engine
-       * was already enforcing, and had been since the day a cast began spending what it was cast
-       * from. The text keeps the sentence because a player should be able to read the rule.
-       */
-      text: "once a day: the party sheds every Wound and all rest tokens return"
+      text: "Invited guests shed every Wound and recover all tokens. Participants cannot benefit."
     }
   },
   {
@@ -1201,7 +1205,7 @@ export const MIND_POOL = [
       + "they have been.</p>",
     effect: {
       timing: "ritual",
-      text: "once a day: a door you have opened leads to any other you have opened"
+      text: "Open a passage between two doors you have opened before. Recover after three long rests."
     }
   },
 

@@ -435,6 +435,9 @@ one thing instead of another.
 > &mdash; so issuing one moves the fight the whole game is balanced against, and would want
 > measuring before it wanted writing. A tool changes a check nobody has simulated and caps at +2.
 > The line is between a number this project has pinned and one it has not.
+| **Ritual Magic** | Add 1 to every ritual check you lead | The Recipe Book also grants Mending. Quiet Nights leads to Ritual Ascetism, which raises your token maximum by one. |
+| **Ritual skills** | Invoke one relevant tag for advantage | Letters gives Copy Recipe. Demonic Language and Demonic Lore are separate choices after Letters. Find [treasure rituals](rituals-v0.4.md) in play. |
+| **Recipe** | Learn one standard ritual permanently | The Ashen Skin, The Hushed Bell, The Silver Sieve and The Last Knot each have their own node after The Recipe Book. Each still requires preparation. |
 | **Know-how** | A situation you have **advantage** in | A background gives one; a Way gives more |
 | **Expertise** | Raise one skill card of a named approach by 1, to the cap of 3 | The chosen card improves checks made with it. If the upgrade raises the character's best matching value, it also raises their passive and saving throws in that approach. [Skill-card upgrades](skill-rules.md#8-growing-and-pruning-the-skill-deck) |
 | **Mastery** | Your passive score in a named approach is 1 higher | Each Mastery adds directly to passive comparisons and saving throws in that approach. Every Way can grant Mastery in each approach it teaches through Expertise. |
@@ -606,7 +609,7 @@ one thing instead of another.
 > | **Imperial** | *Letters* (Mind trunk), *Spy* (Shade), *Politician* (Shade) | The diplomatic lingua franca, so it belongs where reading does — and a spy speaks what a scholar reads, which is why more than one node teaches one tongue. **[2026-11-07]** The Politician is the third, and it arrived by subtraction: that node granted a training in `oratory` that no tool could ever uncap, and a diplomat's tongue is the rung-1 reward it should have had |
 > | **Elvish** | *Debts* (Spiritualism) | The elves' and *most of the lesser gods'*, and that node already knows who owes whom among them |
 > | **Troll** | *Nine Names* (Spiritualism) | The Troll King is a minor god and *essentially all trolls follow him* |
-> | **Demonic** | **Blood Magic** | Blood is the currency it is spoken in: the demons let the necromancers use the Third Side *in exchange for human sacrifices* |
+> | **Demonic** | **Demonic Language** after Letters or **Blood Magic** | Blood is the currency it is spoken in: the demons let the necromancers use the Third Side *in exchange for human sacrifices* |
 > | **Reversed** | **Necromancy** | *Reversed elvish used by undead* — the only school with anybody to practise it on |
 > | **Valgar** | **Divination** | A *lost* language is not learned from a speaker. It is read |
 > | **Burrowing** | *Driven Out* (Vulpet) | Vulpet was driven out and rules the land beneath, and the mole men down there follow the Queen of the Dark |
@@ -996,7 +999,7 @@ list rather than on a new one:
 
 | Weight | Rewards | Why that rung |
 |---|---|---|
-| **3** | action card, formula or miracle, a §4a choice, feature, item, **Signature**, **hand size** | §4: *cards are the backbone, features are the spice* |
+| **3** | action card, formula or miracle, a §4a choice, feature, item, recipe, **Signature**, **hand size** | §4: *cards are the backbone, features are the spice* |
 | **2** | Health, spell slot, prune, expertise, **stamina** | a permanent number that is always on |
 | **1** | training, know-how, mastery, a language, carry, rest token | narrow, binary, or conditional on fiction |
 

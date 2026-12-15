@@ -19,6 +19,15 @@
   <section class="cr-block">
     <h3>Face</h3>
 
+    {{#if isChallenge}}
+      <label class="cr-stat">Base resistance <input type="number" name="system.base" value="{{system.base}}"></label>
+      <p class="cr-note">A filled approach replaces the base. Leave blank to use the base.</p>
+      {{#each ratingRows}}
+        <label class="cr-stat">{{this.label}} <input type="number" name="system.overrides.{{this.key}}" value="{{this.value}}"></label>
+      {{/each}}
+      <label>Tags · comma separated<input type="text" name="system.tags" value="{{system.tags}}"></label>
+      <label>Suggested trouble<textarea name="system.trouble">{{system.trouble}}</textarea></label>
+    {{/if}}
     {{#if isAction}}
       <div class="cr-card" {{#if art}}style="--cr-art: {{crArt art}}"{{/if}}>
         <div class="cr-card__name">{{card.name}}</div>
@@ -225,6 +234,11 @@
       </label>
     </section>
     <section class="cr-block">
+      <h3>Additional approaches</h3>
+      <p class="cr-note">Optional ratings. The primary rating and wild cards take precedence.</p>
+      {{#each ratingRows}}
+        <label class="cr-stat">{{this.label}} <input type="number" name="system.ratings.{{this.key}}" min="1" max="3" value="{{this.value}}"></label>
+      {{/each}}
       <h3>Edge</h3>
       <p class="cr-note">What playing it does whether or not the check succeeds. Prose: the table
         resolves it, not the engine.</p>

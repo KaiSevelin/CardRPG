@@ -201,7 +201,7 @@
                  data-tooltip="The smallest your action deck may get. A prune is refused below this, because a prune is the one reward that can make a character illegal. It is not your stamina: stamina is how many cards you may play, and it is above.">
         </label>
 
-        <label class="cr-stat">Rest tokens
+        <label class="cr-stat">Tokens
           <span class="cr-stat__pair">
             <input type="number" name="system.rest.tokens" value="{{system.rest.tokens}}" min="0">
             <span class="cr-stat__sep">/</span>
@@ -292,8 +292,8 @@
         <p class="cr-note">Structured &mdash; an untrained user caps a tool bonus at +1.</p>
         {{> "systems/cardrpg/templates/parts/entries.hbs" list=system.trainings field="trainings" hint="lockpicks"}}
 
-        <h3>Know-how</h3>
-        <p class="cr-note">A situation, not an approach. The GM reads this; nothing automates it.</p>
+        <h3>Know-how and skill tags</h3>
+        <p class="cr-note">Use Craftsmanship, Artistry, Performance or Scholarship. Invoke one relevant tag for advantage when leading a staged test.</p>
         {{> "systems/cardrpg/templates/parts/entries.hbs" list=system.knowHow field="knowHow" hint="forests and tracking"}}
 
         <h3>Languages</h3>
@@ -307,6 +307,12 @@
           (leveling 9), so correcting it means correcting the node. The field above holds what a
           background gave you and stays yours to type in; these are the ones you levelled for.
         --}}
+        {{#if system.learned.recipes.length}}
+          <h3>Learned recipes</h3>
+          <ul class="cr-learned">
+            {{#each system.learned.recipes}}<li>{{this}}</li>{{/each}}
+          </ul>
+        {{/if}}
         {{#if fromNodes.trainings.length}}
           <h3>Trained by your nodes</h3>
           <ul class="cr-learned">

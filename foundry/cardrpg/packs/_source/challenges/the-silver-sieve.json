@@ -1,0 +1,42 @@
+{
+  "_id": "JHdDEBYjCStRjDzM",
+  "_key": "!items!JHdDEBYjCStRjDzM",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Silver Sieve",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Silver Sieve",
+    "unlimited": false,
+    "notes": "The Warder's Primer · Imperial · 15 minutes. Spend a Clay Sump or Doubled Components. Name the attempt at this site. No protection during preparation. Cancel the first Residue or Spoiled. Expires at the maker's next long rest before starting or when the attempt ends.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The supply is spent and no ward forms.",
+    "stages": [
+      {
+        "goal": "Form a filter around the supplies (Agility or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Silver Sieve",
+      "book": "The Warder's Primer",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Clay Sump/Doubled Components"
+        }
+      ]
+    }
+  }
+}

@@ -23,7 +23,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working turns. The subject takes 2 damage, ignoring armor.",
+        "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -41,7 +42,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working turns. The subject takes 2 damage, ignoring armor.",
+        "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -59,7 +61,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working turns. The subject takes 2 damage, ignoring armor.",
+        "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -77,7 +80,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working turns. The subject takes 2 damage, ignoring armor.",
+        "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -95,7 +99,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Whatever did this knows the ritual is happening. The curser, the god, the rot itself — and it has time to arrive before you finish.",
+        "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -113,7 +118,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Whatever did this knows the ritual is happening. The curser, the god, the rot itself — and it has time to arrive before you finish.",
+        "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -131,7 +137,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Whatever did this knows the ritual is happening. The curser, the god, the rot itself — and it has time to arrive before you finish.",
+        "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -149,7 +156,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Whatever did this knows the ritual is happening. The curser, the god, the rot itself — and it has time to arrive before you finish.",
+        "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -167,7 +175,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Magic leaves marks. 1 Taint into the subject's deck, in the flavour that fits.",
+        "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
+        "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false
       }
@@ -185,7 +194,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Magic leaves marks. 1 Taint into the subject's deck, in the flavour that fits.",
+        "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
+        "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false
       }
@@ -203,7 +213,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Magic leaves marks. 1 Taint into the subject's deck, in the flavour that fits.",
+        "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
+        "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false
       }
@@ -221,7 +232,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The injury speaks for itself: it lands as a condition that fits, for the rest of the ritual. A bad leg is Slowed, a shattered nerve is Stunned.",
+        "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -239,7 +251,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The injury speaks for itself: it lands as a condition that fits, for the rest of the ritual. A bad leg is Slowed, a shattered nerve is Stunned.",
+        "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -257,7 +270,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The injury speaks for itself: it lands as a condition that fits, for the rest of the ritual. A bad leg is Slowed, a shattered nerve is Stunned.",
+        "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
+        "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
       }
@@ -275,7 +289,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A component is consumed wrongly. No further check until it is replaced, and the GM says what replacing it takes.",
+        "cost": "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead.",
+        "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false
       }
@@ -293,7 +308,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A component is consumed wrongly. No further check until it is replaced, and the GM says what replacing it takes.",
+        "cost": "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead.",
+        "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false
       }
@@ -311,7 +327,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A component is consumed wrongly. No further check until it is replaced, and the GM says what replacing it takes.",
+        "cost": "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead.",
+        "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false
       }
@@ -329,7 +346,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working reaches somebody else present. One ally takes a Doubt, or the condition the subject just took.",
+        "cost": "Another participant takes a Doubt. If the lead works alone, they take it.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -347,7 +365,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working reaches somebody else present. One ally takes a Doubt, or the condition the subject just took.",
+        "cost": "Another participant takes a Doubt. If the lead works alone, they take it.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -365,7 +384,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The working reaches somebody else present. One ally takes a Doubt, or the condition the subject just took.",
+        "cost": "Another participant takes a Doubt. If the lead works alone, they take it.",
+        "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false
       }
@@ -383,8 +403,9 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The recipe was wrong about the order. Pressure +1, and the next check needs a different approach than the one you have been using.",
-        "pressure": 1,
+        "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
+        "ward": "The Last Knot",
+        "pressure": 0,
         "gives": false
       }
     },
@@ -401,8 +422,9 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The recipe was wrong about the order. Pressure +1, and the next check needs a different approach than the one you have been using.",
-        "pressure": 1,
+        "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
+        "ward": "The Last Knot",
+        "pressure": 0,
         "gives": false
       }
     },
@@ -419,8 +441,9 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The recipe was wrong about the order. Pressure +1, and the next check needs a different approach than the one you have been using.",
-        "pressure": 1,
+        "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
+        "ward": "The Last Knot",
+        "pressure": 0,
         "gives": false
       }
     },
@@ -437,7 +460,8 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The injury becomes **bound**: no ritual lifts it until the GM's own condition is met, the way an obligation's Taint is bound (core-rules §8). The recipe is not spent.",
+        "cost": "The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand.",
+        "ward": "The Last Knot",
         "pressure": 0,
         "gives": false
       }

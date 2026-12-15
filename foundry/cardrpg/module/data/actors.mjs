@@ -594,6 +594,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.learned = {
       trainings: [...new Set([...this.trainings, ...fromNodes.trainings])],
       knowHow: [...this.knowHow, ...fromNodes.knowHow],
+      recipes: [...new Set(fromNodes.recipes)].sort(),
       /* Deduped like a training and for the same reason: two nodes may teach one tongue, and
        * knowing Imperial twice is knowing Imperial. */
       languages: [...new Set([...this.languages, ...fromNodes.languages])].sort(),
@@ -929,12 +930,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 
   /** True while a condition costs you the whole turn (Halted). */
   get noTurn() {
-    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksTurn);
+    return this.parent?.flags?.cardrpg?.control?.spell === "Possession" || this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksTurn);
   }
 
   /** True while a condition costs you your reactions (Stunned, Unconscious). */
   get noReactions() {
-    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksReactions);
+    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksReactions)
+      || this.parent?.flags?.cardrpg?.control?.spell === "Possession";
   }
 
   /**
@@ -1137,6 +1139,9 @@ export class NpcData extends foundry.abstract.TypeDataModel {
        * not the actor (core-rules 3, 6, 9): five goblins reference one of each. Unlinked tokens of
        * one prototype get their own health while sharing these ids, which is exactly what we want.
        */
+      family: new fields.StringField({ initial: "", blank: true }),
+      binding: new fields.NumberField({ integer: true, min: 0, max: 3, initial: 0 }),
+      vesselRequirement: new fields.StringField({ initial: "", blank: true }),
       kind: new fields.StringField({ required: true, blank: true, initial: "" }),
 
       decks: new fields.SchemaField({
@@ -1146,6 +1151,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
         fateDiscard: new fields.DocumentIdField(),
         intent: new fields.DocumentIdField()
       }),
+      challengeLinks: new fields.ArrayField(new fields.StringField()),
 
       /*
        * **An NPC's baseline passive score**: its weight class, and what any approach that has

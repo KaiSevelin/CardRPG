@@ -1,0 +1,23 @@
+{
+  "_id": "KlZ1uJPwAItTXDKF",
+  "_key": "!items!KlZ1uJPwAItTXDKF",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Sever the Bond",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/sever-the-bond.webp",
+  "system": {
+    "strength": 3,
+    "source": "Demonology",
+    "description": "<p>Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent.</p>",
+    "effect": {
+      "range": 4,
+      "text": "Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent."
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

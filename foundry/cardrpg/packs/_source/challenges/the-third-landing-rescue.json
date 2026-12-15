@@ -1,0 +1,41 @@
+{
+  "_id": "LuRwR65Jpg7AQvsU",
+  "_key": "!items!LuRwR65Jpg7AQvsU",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Third Landing • Rescue",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Third Landing • Rescue",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 2,
+    "consequence": "The rising water cuts off the inspection stair.",
+    "stages": [
+      {
+        "goal": "Locate the inspection stair",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      },
+      {
+        "goal": "Rig the line",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Persuade Iven to open the service hatch",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      },
+      {
+        "goal": "Bring both survivors across",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      }
+    ]
+  }
+}

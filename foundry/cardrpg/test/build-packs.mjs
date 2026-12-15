@@ -22,6 +22,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { compilePack, extractPack } from "@foundryvtt/foundryvtt-cli";
 
+import { opposition, samples } from "../module/content/challenges.mjs";
 import * as content from "../module/content.mjs";
 import {
   CATALOGUE, contentEntry, contentEntryFor, contentDocument
@@ -398,6 +399,20 @@ const PACK_PLAN = [
     ].map(deck => cardsDoc(deck, "decks"))
   },
   {
+    name: "opposition", label: "Challenge Decks", type: "Cards", gmOnly: true,
+    docs: () => opposition.map(deck => ({
+      ...cardsDoc(deck, "opposition"), img: "systems/cardrpg/icons/challenge.svg"
+    }))
+  },
+  {
+    name: "challenges", label: "Prepared Challenges", type: "Item", gmOnly: true,
+    docs: () => samples(name => "Compendium.cardrpg.opposition.Cards." + id16("opposition:" + name))
+      .map(data => {
+        const _id = id16("challenges:" + data.name);
+        return { _id, _key: `!items!${_id}`, _stats: { ...STATS }, ...data };
+      })
+  },
+  {
     name: "macros", label: "Macros", type: "Macro", folder: "Card RPG",
     docs: () => MACROS.map(macro => macroDoc(macro, "macros"))
   }
@@ -429,6 +444,11 @@ async function build() {
   const summary = [];
   for (const plan of PACK_PLAN) {
     const docs = plan.docs();
+    // Rebuild just the GM packs during challenge development.
+    if (process.argv.includes("--challenges") && !plan.gmOnly) {
+      summary.push({ ...plan, count: docs.length, embedded: docs.reduce((n, d) => n + (d.items ?? d.cards ?? []).length, 0) });
+      continue;
+    }
     const dir = path.join(SOURCE, plan.name);
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
@@ -533,7 +553,7 @@ manifest.packs = summary.map(p => ({
   path: `packs/${p.name}`,
   type: p.type,
   system: "cardrpg",
-  ownership: { PLAYER: "OBSERVER", TRUSTED: "OBSERVER", ASSISTANT: "OWNER" }
+  ownership: p.gmOnly ? { PLAYER: "NONE", TRUSTED: "NONE", ASSISTANT: "OWNER" } : { PLAYER: "OBSERVER", TRUSTED: "OBSERVER", ASSISTANT: "OWNER" }
 }));
 manifest.packFolders = [{
   name: "Card RPG",

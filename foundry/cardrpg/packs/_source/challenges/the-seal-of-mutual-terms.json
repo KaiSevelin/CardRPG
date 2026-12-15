@@ -1,0 +1,42 @@
+{
+  "_id": "8e0LnWrH9NnKhgzw",
+  "_key": "!items!8e0LnWrH9NnKhgzw",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Seal of Mutual Terms",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Seal of Mutual Terms",
+    "unlimited": false,
+    "notes": "Depositions of the Unseen Court · Imperial · 15 minutes. Require both parties' consent, written terms and signets. Spend wax. Enforce only the agreed penalty once on proof of breach. Fulfilment, mutual release or the penalty ends the seal.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "No magical enforcement. Any prior promise stands.",
+    "stages": [
+      {
+        "goal": "Match the declarations before the visitor leaves (Lore or Presence)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "The Seal of Mutual Terms",
+      "book": "Depositions of the Unseen Court",
+      "language": "Imperial",
+      "implementsList": "Signets",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Wax"
+        }
+      ]
+    }
+  }
+}

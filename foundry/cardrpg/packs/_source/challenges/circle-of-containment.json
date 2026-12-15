@@ -1,0 +1,42 @@
+{
+  "_id": "UqnMa9jVVnNsTGWd",
+  "_key": "!items!UqnMa9jVVnNsTGWd",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Circle of Containment",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Circle of Containment",
+    "unlimited": false,
+    "notes": "The Book of the Shut Gate · Demonic · One hour. Bring cord and spend chalk and salt. Name one visitor and call. Start before your next long rest. Only speech crosses the line. Ends on failed call, broken line, departure or one hour after arrival.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The boundary offers no protection.",
+    "stages": [
+      {
+        "goal": "Close the line without gaps (Agility or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Circle of Containment",
+      "book": "The Book of the Shut Gate",
+      "language": "Demonic",
+      "implementsList": "Measuring cord",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Chalk,Salt"
+        }
+      ]
+    }
+  }
+}

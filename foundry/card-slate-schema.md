@@ -71,7 +71,7 @@ schema too, so a face can render without a second convention.
 > card half all follow, because they are the timing's flags. A `nights` on a step would have been
 > a fourth place to say *this is a ritual*.
 
-**Of 517 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
+**Of 526 steps, 127 carried prose** `-` and a step that is only prose used to do *nothing at all*
 when played. `case ""` in the tray broke out of a switch that
 is the end of the method: no effect, no prompt, not a line in chat. The branch below it already
 announced any verb the engine did not recognise, so the arrangement was exactly backwards `-` **a
@@ -217,7 +217,7 @@ varied half stays prose.**
 > condition. Seven of the nine carry prose, because what Demonology spends is a debt that
 > compounds and no `cost` field holds an obligation with an opinion.
 
-**136 steps still carry prose, 35 of them prose alone** `-` two more on 2026-12-06, and both are
+**145 steps still carry prose, 35 of them prose alone** `-` two more on 2026-12-06, and both are
 the same thing: the two Ward Magic formulas on the new `save` trigger are **reactions whose whole
 effect is that something does not happen**, which is a sentence and cannot be anything else -- the
 step says when it is played and the engine reads the trigger, not the step. Before them, ten more

@@ -23,7 +23,7 @@
         }
       },
       "targets": "oneAlly",
-      "text": "a dead ally, and they stand at 1 Health"
+      "text": "A dead ally returns on 1 Health and acts for themselves until battle ends. The caster takes 1 Mind Taint now and at the start of each later round."
     },
     "kind": "formula",
     "prepared": false

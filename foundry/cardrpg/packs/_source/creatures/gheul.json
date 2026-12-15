@@ -15,6 +15,7 @@
       "base": 14
     },
     "kind": "gheul",
+    "binding": 1,
     "armorBase": 1,
     "speed": 5,
     "capabilities": [

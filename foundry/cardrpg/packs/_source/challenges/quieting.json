@@ -1,0 +1,52 @@
+{
+  "_id": "ndfgIerFkzc83fic",
+  "_key": "!items!ndfgIerFkzc83fic",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Quieting",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Quieting",
+    "unlimited": false,
+    "notes": "The Infirmary of Last Resort · Imperial · Overnight. Bring a keepsake and someone who knew the patient before. Spend incense. Lift one Breaking.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The Breaking remains.",
+    "stages": [
+      {
+        "goal": "Recover a shared memory (Presence or Wits)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      },
+      {
+        "goal": "Everyone pays 1. Keep the memory intact until dawn (Presence or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "Quieting",
+      "book": "The Infirmary of Last Resort",
+      "language": "Imperial",
+      "implementsList": "Keepsake",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Incense"
+        },
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

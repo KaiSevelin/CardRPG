@@ -1,0 +1,23 @@
+{
+  "_id": "wyQQuXkqBQztZ41v",
+  "_key": "!items!wyQQuXkqBQztZ41v",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Command Undead",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/command-undead.webp",
+  "system": {
+    "strength": 3,
+    "source": "Necromancy",
+    "description": "<p>Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.</p>",
+    "effect": {
+      "range": 3,
+      "text": "Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds."
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

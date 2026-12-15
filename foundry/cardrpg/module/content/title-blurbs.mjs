@@ -115,9 +115,8 @@ export const TITLE_BLURBS = [
   { titles: ["Asceticism"],
     text: "**Ascetics** focus on withstanding elements and force." },
   { titles: ["Demonology"],
-    text: "**Demonologists** deal with the Third Side. The summoning itself is ritual work and "
-      + "takes days, so what a demonologist carries into a fight is not a demon but the debt owed "
-      + "for one, and the names it gave up along the way." },
+    text: "**Demonologists** deal with the Third Side. They can call a visitor during downtime and "
+      + "carry a bound visitor into battle in a suitable vessel." },
   { titles: ["Poison"],
     text: "**Poisoners** use draughts and poison spells to overcome opponents." },
   { titles: ["Shadow Magic"],

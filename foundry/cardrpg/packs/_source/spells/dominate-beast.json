@@ -1,0 +1,23 @@
+{
+  "_id": "TSBKxPDx9tuQtAsV",
+  "_key": "!items!TSBKxPDx9tuQtAsV",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Dominate Beast",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/dominate-beast.webp",
+  "system": {
+    "strength": 2,
+    "source": "Spiritualism",
+    "description": "<p>Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.</p>",
+    "effect": {
+      "range": 3,
+      "text": "Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds."
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

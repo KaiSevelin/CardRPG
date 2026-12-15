@@ -1,0 +1,42 @@
+{
+  "_id": "FiyfYIRa9Do3LWqJ",
+  "_key": "!items!FiyfYIRa9Do3LWqJ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Unknotting",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Unknotting",
+    "unlimited": false,
+    "notes": "The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Lift one removable condition without duration. Exclude Toxicity and Graven.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The ailment remains. Spent ingredients are lost.",
+    "stages": [
+      {
+        "goal": "Untie the binding strand (Lore or Agility)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Unknotting",
+      "book": "The Household Physic",
+      "language": "Imperial",
+      "implementsList": "Shuttle",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Thread"
+        }
+      ]
+    }
+  }
+}

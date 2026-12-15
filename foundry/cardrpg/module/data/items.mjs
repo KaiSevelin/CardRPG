@@ -745,6 +745,9 @@ export class ItemSlateData extends SlateData {
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 })
       }),
       consumed: new fields.BooleanField({ initial: false }),
+      vessel: new fields.NumberField({ integer: true, initial: 0, min: 0, max: 3 }),
+      vesselForm: new fields.StringField({ initial: "", blank: true }),
+      borrowedDawn: new fields.BooleanField({ initial: false }),
       lightRadius: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
       lit: new fields.BooleanField({ initial: false }),
 
@@ -1097,22 +1100,13 @@ export class ItemSlateData extends SlateData {
     return !!this.ritual;
   }
 
-  /**
-   * The challenge this recipe lets a party run, or null.
-   *
-   * Two tables, one answer. A recipe either lifts a **category of permanent injury** or mends one
-   * of the **lesser** things, and the shape a caller gets back is the same either way -- a name,
-   * an approach and two tracks -- because what a ritual *is* does not differ between them.
-   */
+  /** Resolve the physical item to its named working even if a player renamed the item. */
   get ritualChallenge() {
     const entry = CARDRPG.injuryCategories[this.ritual] ?? CARDRPG.lesserRituals[this.ritual];
     if (!entry?.ritual) return null;
     return {
       name: entry.ritual,
       lifts: this.ritual,
-      approach: entry.approach,
-      progress: entry.progress,
-      pressure: entry.pressure,
       needsName: !!entry.needsName,
       /* Whether it is one of the four that touch something permanent, which is the only place a
        * caller needs to tell them apart: the cap and the one-per-category rule are about those. */
@@ -1465,6 +1459,7 @@ export class FeatureSlateData extends SlateData {
 export class SecretSlateData extends SlateData {
   static defineSchema() {
     return {
+      shared: new fields.BooleanField({ initial: false }),
       /* Who it is about: the person a check must be against for it to be played. A name and not
        * an actor link, because most of the people worth knowing something about are never on a
        * scene. */
@@ -1611,20 +1606,12 @@ export class InjurySlateData extends FeatureSlateData {
     return CARDRPG.injuryCategories[this.category]?.ritual ?? null;
   }
 
-  /**
-   * The challenge that lifting it is, or null.
-   *
-   * A ritual is a **challenge** and not a check (skill-rules 3, 6), and the reason is in the world
-   * document rather than here: Ritual Magic's price is *"Time, and a recipe that can go wrong"*,
-   * which is a Progress track and a Pressure track already. A check could only ever say whether
-   * it worked.
-   */
+  /** The prepared remedy sets the stages and the cost. */
   get ritual() {
     const cat = CARDRPG.injuryCategories[this.category];
     if (!cat?.ritual) return null;
     return {
-      name: cat.ritual, approach: cat.approach,
-      progress: cat.progress, pressure: cat.pressure,
+      name: cat.ritual,
       needsName: !!cat.needsName
     };
   }

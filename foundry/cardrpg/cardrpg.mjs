@@ -5,6 +5,10 @@
  * Design docs live beside this folder in foundry/ and rules/.
  */
 
+import { registerControl, controlAPI } from "./module/challenges/control.mjs";
+import { registerStaged, startStaged, stageAction, staged } from "./module/challenges/runtime.mjs";
+import { openStagedBoard, buildDeck, editChallenge } from "./module/challenges/gm.mjs";
+import { ChallengeData, ChallengeCardData } from "./module/challenges/models.mjs";
 import { renameRetiredCards } from "./module/renames.mjs";
 import { CARDRPG } from "./module/config.mjs";
 import { registerSheets } from "./module/sheets.mjs";
@@ -76,6 +80,7 @@ Hooks.once("init", () => {
   };
 
   CONFIG.Item.dataModels = {
+    challenge: ChallengeData,
     item: ItemSlateData,
     feature: FeatureSlateData,
     // The fourth slate kind core-rules 1 has always listed: a feature you did not choose, which a
@@ -91,6 +96,7 @@ Hooks.once("init", () => {
   // Card and Cards support document subtypes with a TypeDataModel on `system`, which is what lets
   // action, fate and NPC cards be native typed documents rather than Items pretending to be cards.
   CONFIG.Card.dataModels = {
+    challenge: ChallengeCardData,
     action: ActionCardData,
     fate: FateCardData,
     npc: NpcCardData,
@@ -137,6 +143,8 @@ Hooks.once("init", () => {
   /* A check's result moves a challenge track, and only the GM's client may write a scene
    * flag -- so the recording hangs off the message rather than off the roll (checks.mjs). */
   registerCheckHooks();
+  registerStaged();
+  registerControl();
   registerObedienceHooks();
   registerMountHooks();
   registerSceneUseQuery();
@@ -393,6 +401,8 @@ Hooks.once("ready", async () => {
 
   // Exposed so the setup routine can be run from a macro or the console.
   game.cardrpg = {
+    control: controlAPI,
+    challenges: { openStagedBoard, buildDeck, editChallenge, startStaged, stageAction, staged },
     createStarterContent,
     /* The settings button's routine, exposed too, so the thing in the menu and the thing in a
      * macro are the same function and not two spellings of it. */

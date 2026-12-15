@@ -1,0 +1,19 @@
+{
+  "_id": "1X5HZDsIlLC7y3vo",
+  "_key": "!items!1X5HZDsIlLC7y3vo",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Greater Vessel",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/greater-vessel.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 1,
+    "value": 350,
+    "vessel": 2,
+    "blurb": "A silvered mirror bound by a double braid."
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "_id": "4FUeTAeA1okVFmP3",
+  "_key": "!items!4FUeTAeA1okVFmP3",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Trial of the Empty Chair",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Trial of the Empty Chair",
+    "unlimited": false,
+    "notes": "Depositions of the Unseen Court · Imperial · Overnight. Bring three witnesses with different names for the visitor, an empty chair and register. Spend wax. Surrender signed testimonies on success. Know the true name and speak the invocation in Demonic. The named power attends, cannot touch the callers and will bargain. Agree any service separately. Either party can end the audience early. It lasts at most one hour. Recharge The Long Calling for three long rests.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The power learns the witnesses' identities and owes no audience.",
+    "stages": [
+      {
+        "goal": "Reconcile three testimonies (Wits or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "modifier": 0
+      },
+      {
+        "goal": "Everyone pays 1. Perform the verdict (Presence or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "The Long Calling",
+      "book": "Depositions of the Unseen Court",
+      "language": "Imperial",
+      "implementsList": "Chair,Register",
+      "offering": "Signed testimonies",
+      "recharge": 3,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Wax"
+        },
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

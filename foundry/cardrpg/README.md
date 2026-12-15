@@ -1,6 +1,7 @@
 # Card RPG — Foundry VTT system
 
-Playtest build, **combat only**. Out-of-combat play, character creation and levelling come later.
+Playtest build with combat, ordinary checks, Progress and Pressure challenges, recipe rituals
+and [staged skill challenges](../skill-challenges-playtest.md).
 
 Target: **Foundry VTT 14**. Design docs are in [../](../) (system specs) and [../../rules/](../../rules/) (the game).
 
@@ -15,22 +16,37 @@ mklink /J "C:\Users\kaise\AppData\Local\FoundryVTT\Data\systems\cardrpg" "C:\Use
 
 Then restart Foundry and create a world with the **Card RPG** system.
 
-## The compendium  **[BUILT 2026-11-02, LOADED 2026-11-03]**
+## Staged skill challenges · December 2026
+
+Open **Table Board → Staged challenges**, select **Escape the Flooded Prison**, continue and
+choose participants. Use the Skill side of the tray to play. The GM can also open a prepared
+challenge from its pack, an NPC link or a journal. Entering a staged challenge keeps the
+characters' current resources. To update older characters, use **Review existing characters’
+tokens** before starting. The [playtest guide](../skill-challenges-playtest.md) covers the
+deck builder, recovery and the differences from the tabletop draft.
+
+## The compendium
 
 **Everything the system knows ships as compendium packs**, so a GM can browse and drag without
-running anything. Seven packs, 394 documents, in a **Card RPG** folder in the compendium sidebar:
+running anything. Eleven packs, 645 documents, in a **Card RPG** folder in the compendium sidebar:
 
 | Pack | | |
 |---|---|---|
-| **Creatures** | 47 | every creature in the roster, bases and variants, with gear embedded |
+| **Creatures** | 119 | every creature in the roster, bases and variants, with gear embedded |
 | **Pregenerated Characters** | 1 | the starter Warrior |
-| **Items** | 166 | the catalogue, NPC gear and the natural weapons |
-| **Features** | 22 | including the 8 a school teaches: the 7 tattoos and a renunciation |
-| **Formulas and Miracles** | 117 | the school spells the setup routine never created |
-| **Signatures** | 30 | the 7 features, 1 item and 22 spells a title hands over |
-| **Decks** | 11 | the action pools, skills, Wild Magic, fate, twists and the intent pool |
+| **Items** | 227 | the catalogue, NPC gear and the natural weapons |
+| **Features** | 33 | character abilities and school features |
+| **Injuries** | 14 | injury effects |
+| **Formulas and Miracles** | 153 | the school spells the setup routine never created |
+| **Signatures** | 31 | features, items and spells granted by titles |
+| **Decks** | 18 | the action pools, skills, Wild Magic, fate, twists and the intent pool |
+| **Challenge Decks** | 7 | GM opposition decks, including Manuscript, Workshop and Captain Aldric |
+| **Prepared Challenges** | 41 | prison, captain, staged rescue, Copy Recipe and 37 [ritual recipes](../../rules/ritual-recipes-v0.4.md) |
+| **Macros** | 1 | The Third Landing |
 
-The 21 Signatures that are **cards** are in the *Signature Cards* deck rather than the Signatures
+See [Rituals and conjuration](../../rules/rituals-v0.4.md) for the player rules and [implementation and verification](../rituals-implementation-plan.md) for existing worlds.
+
+Signatures that are **cards** are in the *Signature Cards* deck rather than the Signatures
 pack: a Card is a different document class, and a pack holds one class.
 
 ### A pack is built, not kept
@@ -85,7 +101,7 @@ both named in the dialog before it runs:
   because a picture is derived from the name and the shelf and so there is no edit of anybody's to
   lose. Wording, grants and tags are authored, and a world may have changed them.
 
-**The other 110 creatures arrive one at a time**, because a starter world with 115 monsters in it is a
+**The other 114 creatures arrive one at a time**, because a starter world with 119 monsters in it is a
 world nobody can find anything in:
 
 ```js
@@ -93,7 +109,7 @@ game.cardrpg.buildMonster("Mole Beast");
 ```
 
 Each gets the intent deck its capabilities earn. Or drag one out of the **Creatures** compendium,
-which holds all 115 ready-made.
+which holds all 119 ready-made.
 
 **Place creatures as unlinked tokens.** Each *kind* owns its own intent deck and intent pile, and
 the goblin line shares one fate deck — so five Flat Bugs on the table draw one intent between them,

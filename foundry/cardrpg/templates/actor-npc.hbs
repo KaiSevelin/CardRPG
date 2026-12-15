@@ -18,6 +18,19 @@
   </header>
 
   <div class="cr-sheet__body">
+    {{#if isGM}}
+    <section class="cr-block">
+      <h3>Conjuration</h3>
+      <label>Binding <select name="system.binding">
+        <option value="0">None</option>
+        <option value="1" {{#if (crEq system.binding 1)}}selected{{/if}}>Lesser</option>
+        <option value="2" {{#if (crEq system.binding 2)}}selected{{/if}}>Greater</option>
+        <option value="3" {{#if (crEq system.binding 3)}}selected{{/if}}>Exalted</option>
+      </select></label>
+      <label>Vessel requirement <input name="system.vesselRequirement" value="{{system.vesselRequirement}}" placeholder="None"></label>
+      <label>Family override <input name="system.family" value="{{system.family}}" placeholder="beast, undead or demon"></label>
+    </section>
+    {{/if}}
 
 
   <section class="cr-vitals">
@@ -160,6 +173,22 @@
     {{/if}}
   </section>
 
+  {{#if isGM}}
+  <section class="cr-block cr-stage-drop" data-stage-links>
+    <h3>Challenges</h3>
+    <p>Drop a prepared challenge or deck here to link it.</p>
+    {{#each challengeLinks}}
+      <div class="cr-stage-row" data-ref="{{uuid}}">
+        <button type="button" data-link-action="open" {{#if missing}}disabled{{/if}}>{{name}}</button>
+        {{#unless missing}}
+          {{#if challenge}}<button type="button" data-link-action="start">Start</button>
+          {{else}}<button type="button" data-link-action="use">Use deck</button>{{/if}}
+        {{/unless}}
+        <button type="button" data-link-action="remove">Unlink</button>
+      </div>
+    {{/each}}
+  </section>
+  {{/if}}
   <section class="cr-block">
     <h3>Notes</h3>
     <textarea name="system.notes" rows="4">{{system.notes}}</textarea>

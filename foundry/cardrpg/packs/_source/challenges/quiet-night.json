@@ -1,0 +1,42 @@
+{
+  "_id": "jTHQaN8PNoF8mGWn",
+  "_key": "!items!jTHQaN8PNoF8mGWn",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Quiet Night",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Quiet Night",
+    "unlimited": false,
+    "notes": "The Household Physic · Imperial · 1 hour. Bring a chime and spend a candle. Resolve the remaining days of one lasting injury without resting.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The ailment remains. Spent ingredients are lost.",
+    "stages": [
+      {
+        "goal": "Recreate a night of peaceful sleep (Presence or Wits)",
+        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "Quiet Night",
+      "book": "The Household Physic",
+      "language": "Imperial",
+      "implementsList": "Chime",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Candle"
+        }
+      ]
+    }
+  }
+}

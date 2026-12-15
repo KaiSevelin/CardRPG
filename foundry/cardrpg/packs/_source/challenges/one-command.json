@@ -1,0 +1,42 @@
+{
+  "_id": "NtjbvjSESQbswW6R",
+  "_key": "!items!NtjbvjSESQbswW6R",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "One Command",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "One Command",
+    "unlimited": false,
+    "notes": "The Book of the Shut Gate · Demonic · Treasure · 5 minutes. Require Binding of the Name, an intact Circle and the same speaker. Speak one feasible, immediate instruction in Demonic. Agree the exact result before committing. No self-destruction, transfers of power, further orders or overriding a pact. The bond ends after this one attempt.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "No service. The visitor learns the speaker's name and departs. Apply existing obligations.",
+    "stages": [
+      {
+        "goal": "Lead pays 1. Enforce one agreed act or truthful answer (Presence or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 2
+      }
+    ],
+    "recipe": {
+      "effect": "One Command",
+      "book": "The Book of the Shut Gate",
+      "language": "Demonic",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "lead",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

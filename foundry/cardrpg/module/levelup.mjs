@@ -592,6 +592,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
                 foundry.utils.escapeHTML(src)} (${list.length})</option>`).join("")}
           </select></label>
           <label>Training <input type="text" name="training" value="${foundry.utils.escapeHTML(grants.training ?? "")}"></label>
+          <label>Learned recipe <input type="text" name="recipe" value="${foundry.utils.escapeHTML(grants.recipe ?? "")}"></label>
           <label>Know-how <input type="text" name="knowHow" value="${foundry.utils.escapeHTML(grants.knowHow ?? "")}"></label>
           <!-- A dropdown and not a text box: the nine are the world's, and a tenth is a fault the
                graph check would refuse anyway -- but it should be refused before the typing. -->
@@ -624,7 +625,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
           const num = key => (f[key]?.value === "" ? undefined : Number(f[key].value));
           const grant = {};
           for (const key of ["card", "feature", "item", "spell", "training", "knowHow",
-            "language", "expertise", "mastery"]) {
+            "language", "expertise", "mastery", "recipe"]) {
             if (text(key)) grant[key] = text(key);
           }
           /* A dropdown rather than a text box, so an authored menu node cannot name a school

@@ -12,7 +12,7 @@ import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import { shedNightlyFate } from "./fate.mjs";
 import {
-  allStacks, available, deckOf, move, moveRandom, normalizeDeck, reserveHand
+  allStacks, available, deckOf, move, moveRandom, moveTop, normalizeDeck, reserveHand
 } from "./stacks.mjs";
 
 /**
@@ -376,7 +376,9 @@ export async function spendStamina(actor, n = 1) {
  * not on a shuffle, so a deck that has run out stays run out until somebody rests, and the
  * improvising rule is what a character has instead.
  */
-export async function dealSkillHand(actor, { newScene = true } = {}) {
+export async function dealSkillHand(actor, { newScene = true, count = null } = {}) {
+  const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
+  if (newScene && run?.mode === "staged" && run.who.includes(actor.id)) return { drawn: 0, cleared: 0 };
   const deck = deckOf(actor, "skill");
   const hand = deckOf(actor, "skillHand");
   if (!deck || !hand) return { drawn: 0, cleared: 0 };
@@ -395,9 +397,11 @@ export async function dealSkillHand(actor, { newScene = true } = {}) {
   /* The character's own skill hand (a base and its grants, to the cap); a figure without one
    * draws to the world's number. */
   const size = actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize;
-  const want = Math.max(0, size - hand.cards.size);
+  const want = count ?? Math.max(0, size - hand.cards.size);
   if (!want) return { drawn: 0, cleared: stale.length };
-  const moved = await moveRandom(deck, hand, want);
+  // Staged hands have a shuffled order so an Inspiration return can go to the bottom.
+  const moved = run?.mode === "staged" && run.who.includes(actor.id)
+    ? await moveTop(deck, hand, want) : await moveRandom(deck, hand, want);
   for (const card of moved) {
     if (drawEffect(card) !== "taint") continue;
     await applyTaint(actor, card);
@@ -665,12 +669,17 @@ export async function removeWound(actor, { how = "rest" } = {}) {
  * @returns {Promise<object|null>} what the rest did, or null if it was refused.
  */
 export async function rest(actor, { long = false } = {}) {
+  const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
+  if (actor.getFlag?.("cardrpg","working") || run?.mode === "staged" && run.who.includes(actor.id)) {
+    ui.notifications?.warn("Finish the challenge before resting.");
+    return null;
+  }
   if (dyingState(actor) === "dead") return null;
   const deck = deckOf(actor, "action");
   const spent = deckOf(actor, "actionSpent");
 
   if (!long && (actor.system.rest?.tokens ?? 0) < 1) {
-    ui.notifications?.warn(`${actor.name} has no rest token left. A short rest costs one; `
+    ui.notifications?.warn(`${actor.name} has no token left. A short rest costs one; `
       + "a long rest returns them all.");
     return null;
   }
@@ -707,9 +716,17 @@ export async function rest(actor, { long = false } = {}) {
   const before = actor.system.health.value;
   update["system.health.value"] = Math.min(actor.system.health.max, before + heal);
   const healed = update["system.health.value"] - before;
+  if (long && actor.system.conditions?.some(c => CARDRPG.conditions[c.key]?.clearsOnLongRest)) {
+    const conditions = actor.system.toObject?.().conditions ?? actor.system.conditions;
+    update["system.conditions"] = conditions.filter(c => !CARDRPG.conditions[c.key]?.clearsOnLongRest);
+  }
   if (long) update["system.rest.tokens"] = actor.system.rest.max;
   else update["system.rest.tokens"] = Math.max(0, actor.system.rest.tokens - 1);
   await actor.update(update);
+  if (long && globalThis.game?.users?.activeGM && actor.getFlag) {
+    if (game.users.activeGM.isSelf) await (await import("../challenges/working.mjs")).recoverWork(actor);
+    else await game.users.activeGM.query("cardrpg.ritualRest",{actor:actor.id});
+  }
 
   /*
    * **And the slates a rest brings back, which nothing ever did.**  **[FIXED 2026-11-24]**
@@ -803,8 +820,8 @@ export async function rest(actor, { long = false } = {}) {
 
   const left = actor.system.rest?.tokens ?? 0;
   const tokens = long
-    ? `Rest tokens back to <strong>${left}</strong>.`
-    : `<strong>${left}</strong> rest token${left === 1 ? "" : "s"} left.`;
+    ? `Tokens back to <strong>${left}</strong>.`
+    : `<strong>${left}</strong> token${left === 1 ? "" : "s"} left.`;
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),

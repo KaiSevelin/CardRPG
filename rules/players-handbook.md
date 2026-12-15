@@ -434,7 +434,7 @@ deck you have left.
 | **Armour** | What you wear | Armour, and Corrode takes it off | *Armour, Block and getting past them* |
 | **Carrying limit** | 40 kg | Some features | *Carrying and equipping* |
 | **Spell slots** | None | A Way of Mind or Way of Faith node | *Casting and preparation* |
-| **Rest tokens** | 1 | Levelling | *Rests* |
+| **Tokens** | 3 | Levelling | *Rests* |
 | **Gold** | What your origin and occupation give | Spending it | *Items* |
 
 <!-- /generated: stats -->
@@ -975,6 +975,7 @@ condition that ground or an aura renews every round keeps the longer duration ra
 | **Exposed** | Your armour counts 0. Block is untouched. |
 | **Burning N** | N damage at the start of your turn, past armour and Block. Cancels with Wet and Frozen. |
 | **Frozen N** | Your Move values are reduced by N. Cancels with Burning. |
+| **Toxicity N** | Borrowed Dawn raises this to a maximum of 3. Only a long rest clears it. |
 | **Poisoned N** | You are Dazed, and take N damage at the start of your turn. N may be 0. |
 | **Invisible** | Enemies can't target you, though an area still reaches you. Ends if you Strike or Cast at one. |
 | **Compelled** | You must spend your primary attacking whoever compelled you. |
@@ -1171,16 +1172,21 @@ The preparation stays spent until a long rest.
 
 ### Ritual spells and recipes
 
-**A ritual spell** takes the working time printed on the spell. Cast it from your spellbook outside
-combat. The usual free-hand rule and any other listed price still apply. Foundry resolves the cast
-when you click it and announces the number of nights. The GM accounts for that time in the story
-and handles any effect the spell leaves to them. Each long rest advances the spell's recharge by
-one night. The spell face shows how many long rests remain.
+**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or choose **Table Board → Staged challenges**. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-**A ritual recipe** starts a downtime Challenge. In Foundry, the GM uses **Begin the ritual** on the
-recipe to open its first check and its Progress and Pressure tracks on the Table Board. Partials
-and failures use the ritual twist deck. The GM settles the twists and applies the outcome when the
-Challenge ends, such as lifting an injury on a win.
+Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
+
+Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
+
+A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token for a **Partial**. The stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
+
+**Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. Understand both languages to translate. Letters gives the Copy Recipe tag for advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
+
+**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. Raise Toxicity by one, up to 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
+
+**Conjuration** brings one creature. A ritual visitor is independent, even when called successfully. On a failed invocation the GM draws a Ritual Twist. It Answers can bring the named visitor and Not Alone can bring another. Either arrives free. Negotiate terms, or bind a willing or contained visitor to a compatible vessel.
+
+**Battle control** lets you play the creature's own deck on its turn for free. Each character can summon once per battle, including release from a vessel. Taking a new creature ends the old bond. If you lose Health, save with Presence against 5, or 7 for a single loss of 5 or more. Failure removes Controlling and the GM takes the creature. Sever the Bond can break control. Banish can send a conjured visitor home. Familiars act by agreement under the GM.
 
 ---
 
@@ -1405,6 +1411,30 @@ Nobody pays for your bad hand, and you do not pay for theirs.
 The GM draws **at most two** twists however many of you came up short: the worst result gets its
 own, and the rest of you share one. So a bad crossing costs the party two complications, not five.
 
+### Staged challenges
+
+When the GM starts a staged challenge, open the Skill hand. The tray shows the current goal,
+the next stages and how many failures the party can afford. Each character can act once per
+round. You can act in any order. Changing stage leaves the remaining actions intact.
+
+- **Lead** with one printed approach and describe your method. You may Push with another card
+  showing the same approach. Only the first card grants its edge.
+- **Assist** by offering a card and explaining how it helps. The lead can accept one offer.
+  Add the helper's chosen rating, even for a different approach. Both characters get their edges.
+- **Refresh** by spending one token to exchange selected cards, **Prepare** for an agreed benefit,
+  or **Pass**. Risky preparation uses a test. Success earns the benefit and leaves the stage open.
+
+Commit before revealing resistance. Use the lead's approach, apply the stage modifier and
+add double the lead's Fate draw to the party's score. A tie wins. A kept Critical wins with a
+benefit. **A kept Fate Miss always fails.** On any other shortfall the lead can spend one
+token for a **Partial**. It succeeds with a consequence chosen by the GM, who may draw a Twist.
+Only a Miss adds a failure. Exceeding the allowance ends the challenge. Completing the last stage
+wins, even on a Partial. There are no automatic Partials or effects that cancel a Miss in this mode.
+
+You have three tokens by default. Keep some for short rests. You cannot rest during the challenge.
+Everyone who spends cards refills from the available deck. At the end, return unplayed cards
+and leave spent cards in the discard until you rest.
+
 ### Challenges
 
 A big situation is not one check. Getting into a manor, chasing a thief over rooftops, crossing a
@@ -1487,14 +1517,14 @@ Twenty-four cards for recipe Challenges. Each one is the thing you are trying to
 
 | Twist | Copies | What it costs |
 |---|---|---|
-| **Backlash** | 4 | The working turns. The subject takes 2 damage, ignoring armor. |
-| **It Answers** | 4 | Whatever did this knows the ritual is happening. The curser, the god, the rot itself, and it has time to arrive before you finish. |
-| **Residue** | 3 | Magic leaves marks. 1 Taint into the subject's deck, in the flavour that fits. |
-| **Deeper** | 3 | The injury speaks for itself: it lands as a condition that fits, for the rest of the ritual. A bad leg is Slowed, a shattered nerve is Stunned. |
-| **Spoiled** | 3 | A component is consumed wrongly. No further check until it is replaced, and the GM says what replacing it takes. |
-| **Not Alone** | 3 | The working reaches somebody else present. One ally takes a Doubt, or the condition the subject just took. |
-| **The Long Way** | 3 | The recipe was wrong about the order. Pressure +1, and the next check needs a different approach than the one you have been using. |
-| **It Sets** | 1 | The injury becomes **bound**: no ritual lifts it until the GM's own condition is met, the way an obligation's Taint is bound. The recipe is not spent. |
+| **Backlash** | 4 | The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it. |
+| **It Answers** | 4 | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call. |
+| **Residue** | 3 | The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it. |
+| **Deeper** | 3 | The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test. |
+| **Spoiled** | 3 | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead. |
+| **Not Alone** | 3 | Another participant takes a Doubt. If the lead works alone, they take it. |
+| **The Long Way** | 3 | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty. |
+| **It Sets** | 1 | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. |
 
 That is **24** cards.
 
@@ -1725,15 +1755,15 @@ Both need a safe place, and neither can be taken during a fight or a challenge.
 | | Short rest | Long rest |
 |---|---|---|
 | **Takes** | About an hour | A night |
-| **Limit** | Costs a rest token | Once a day |
+| **Limit** | Costs a token | Once a day |
 | **Action deck** | Spent cards return | Spent cards return |
 | **Skill deck** | Discard and Spent shuffle back in | Same |
-| **Rest tokens** | | Regain all |
+| **Tokens** | | Regain all |
 | **Health** | Heal 1 | Heal 5 |
 | **Wounds** | | Remove 1 |
 | **Prepared spells** | | Restore spent preparations |
 
-You start with **one rest token**. More come from levelling.
+You start with **three tokens**. More come from levelling. You may spend one on a short rest, a Refresh or a Partial in a staged challenge.
 
 **After a fight**, refill your Stamina and shuffle your hand and discard back into your action
 deck. **Spent cards stay out** until a rest. Taint needs a cure or Cleansing. Rest alone cannot
@@ -2700,7 +2730,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Ascetics** focus on withstanding elements and force.
 
-**Demonologists** deal with the Third Side. The summoning itself is ritual work and takes days, so what a demonologist carries into a fight is not a demon but the debt owed for one, and the names it gave up along the way.
+**Demonologists** deal with the Third Side. They can call a visitor during downtime and carry a bound visitor into battle in a suitable vessel.
 
 **Poisoners** use draughts and poison spells to overcome opponents.
 
@@ -3114,6 +3144,14 @@ what you will ever carry.
 
 <!-- generated: items -->
 
+### Vessels
+
+| Item | Slot | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|
+| **Lesser Vessel** | pack | 1 | 100 | Binds one visitor up to Lesser grade in the required form. | A small bronze casket with a single seal. |
+| **Greater Vessel** | pack | 1 | 350 | Binds one visitor up to Greater grade in the required form. | A silvered mirror bound by a double braid. |
+| **Exalted Vessel** | pack | 1 | 1000 | Binds one visitor up to Exalted grade in the required form. | An ornate brass lamp closed with three wax seals. |
+
 ### Weapons
 
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
@@ -3228,10 +3266,10 @@ what you will ever carry.
 
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
-| **Iron Stake** | pack | 2 | 30 | Laid before a ritual. The first Backlash goes into the iron instead of the subject. The stake comes out of the floor bent and is no good for a second working | Cold-forged, a foot long, and driven through whatever floor you are working on. |
-| **Ring of Salt** | pack | 1 | 20 | Laid before a ritual, around the work. Nothing outside the ring learns the working is happening, so the first It Answers does not: set the card aside. The salt goes black | A sack of grey sea salt. Poured, not scattered: the line has to close. |
-| **Clay Sump** | pack | 2 | 45 | Laid before a ritual, at the subject's head. The first Residue goes into the clay rather than into their deck. The bowl cracks across as it takes it | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
-| **Doubled Components** | pack | 1 | 120 | Laid out before a ritual. The first Spoiled costs you the spares instead of the working: the checks go on. The GM says what replacing the spares takes | Everything the recipe asks for, twice, in two bundles that never travel together. |
+| **Iron Stake** | pack | 2 | 30 | Spend during The Ashen Skin to guard one attempt against Backlash or Deeper | Cold-forged, a foot long, and driven through whatever floor you are working on. |
+| **Ring of Salt** | pack | 1 | 20 | Spend during The Hushed Bell to guard one attempt against It Answers or Not Alone | A sack of grey sea salt. Poured, not scattered: the line has to close. |
+| **Clay Sump** | pack | 2 | 45 | Spend during The Silver Sieve to guard one attempt against Residue or Spoiled | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
+| **Doubled Components** | pack | 1 | 120 | Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue | Everything the recipe asks for, twice, in two bundles that never travel together. |
 
 ### Standards
 
@@ -3316,6 +3354,7 @@ Permanent traits. A feature is never shuffled and never spent: it is simply true
 
 | Feature | What it does |
 |---|---|
+| **Ritual Magic** | +1 to every ritual check you lead, including mundane stages. |
 | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. |
 | **Hard Hands** | +1 on Might checks. Lifting, breaking, and not letting go. |
 | **Light Step** | +1 on Agility checks. Where to put a foot, decided before you need it. |
@@ -3358,42 +3397,6 @@ handles at the table.
 
 <!-- generated: spells -->
 
-### Blood Magic
-
-| Spell | Strength | Timing and costs | What it does |
-|---|---|---|---|
-| **Open the Vein** | 1 | 1 Health | **Cast 3 base damage (ignores Block) at range 2.** Your own blood, thrown. It goes round a shield rather than through it. |
-| **Blood Price** | 2 | 2 Health | **Cast 4 base damage (ignores armour) at range 3.** Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school. |
-| **Boil** | 3 | 2 Health | **Cast → Burning 3 (2) (Might save 7).** Not your blood this time. Theirs, and it does not stop. |
-| **The Second Heartbeat** | 3 | 4 Health | Spent: play a second primary this turn. Two hearts for one turn. The second one is paid for. |
-| **The Red Hour** | 4 | 1 Health per ally affected | **At range 2 (every ally in range).** Every ally within 2 may play a second secondary. You open a vein for each of them, and for an hour nobody is tired. |
-| **The Last Drop** | 5 | 2 Health | Take your whole turn again, now. A little blood, and the world waits while you move twice. |
-
-### Spiritualism
-
-| Spell | Strength or ritual time | Timing and costs | What it does |
-|---|---|---|---|
-| **The Standing Offer** | 1 night (ritual) | – | One of the Nine attends the party while they stay. A night's offering at a place that has somebody in it. One of the Nine attends the party until they leave the place behind: the GM says what it notices, and what it will want for noticing. |
-| **The Small Pact** | 1 | – | The god grants the favour written on your pact. Name the god you are pacted with, and it does the thing written on the pact. The same thing, every time, which is what makes this a spell and not a wish. |
-| **The Nine Names** | 1 | Out of combat | A minor god names who here it is angry with. Out of combat. A minor god names who in this place it is angry with, and will not say why. |
-| **Hold to the Bargain** | 2 | Reaction (a check fails) | **(one ally).** An ally's failed check becomes a Partial. It was going to fail. Something intervened, once, because it owes you. |
-| **The Borrowed Body** | 3 | – | **Shape.** A spirit lends you its shape. Your deck, your Health and whatever is wrong with you come along, a body is what you fight with, not who you are. |
-| **The Bargain** | 3 | – | **(yourself).** A minor god acts once, and the GM decides how. A minor god acts, once, from wherever it is. The GM decides how, and that is not a hole in the spell, it is the spell. |
-| **The Gathered Pact** | 4 | – | Every god you are pacted with grants its written favour, this turn. Every pact at once, called in on the same turn. Each god does exactly what it promised and no more, which is why this is worth four slots and not five. |
-| **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** The god you name lends its bonus, and takes its price when it leaves. It does not come. It fills you, three rounds of a minor god's own power in your hands. Name the god: each lends its own strength and takes its own price when it leaves, and the price is not negotiable. |
-
-### Necromancy
-
-| Spell | Strength or ritual time | Timing and costs | What it does |
-|---|---|---|---|
-| **The Quiet Ground** | 1 night (ritual) | – | One burial ground: nothing in it rises or answers. A night's work over the ground, and what is buried in it stays buried: nothing rises, nothing walks, and nothing that was laid here answers anybody. It holds until the ground is opened. |
-| **The Long Preparation** | 1 | Before the fight | Name one enemy type: your Casts against it are +2 all fight. You read about them the night before. It is not insight; it is homework, and it only works on the thing you did it for. |
-| **Ask the Dead** | 1 | Out of combat | A corpse answers three questions, as truthfully as it knew. It answers three questions truthfully, as far as it knew, which is usually less than you hoped and occasionally much more. |
-| **Grave Chill** | 2 | – | **Cast in Aimed 2 → Dazed (1) (Might save 5).** The cold that comes off a body, aimed. Two squares of it, and everything in them is slow to understand what happened. |
-| **Call the Unquiet** | 3 | – | **Conjure at range 2.** A corpse rises and fights for you. It does not know it died. It will stop when the fight does. |
-| **The Risen Rank** | 4 | – | **Conjure at range 3.** Corpses rise, and fall again when the round ends. Every body within three squares, up at once, for one round. Then they are bodies again, and the ground is worse than it was. |
-| **The Grave's Bargain** | 5 | – | **Conjure (one ally).** A dead ally, and they stand at 1 Health. They stand up at one Health, and they are themselves, and they know. When the fight ends they are dead again, and you are a little less alive for it. |
-
 ### Demonology
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
@@ -3403,9 +3406,40 @@ handles at the table.
 | **Terms** | 1 | Out of combat | One honest answer about what it wants from you. Out of combat: one question to whatever you are indebted to, about what it wants. It answers honestly, because honesty costs it nothing. |
 | **The Borrowed Hand** | 2 | 1 mind Taint | **Cast 4 base damage (ignores Block) at range 4.** Something reaches through for exactly as long as a blow takes. Four damage at four squares, round a shield rather than through it, and the hand is not yours, which is the entire legal defence and has never once worked. |
 | **The Binding Circle** | 2 | – | **At range 3 applies Grappled (2) (Lore save 7).** Chalk, salt and a name. What is inside it is Grappled and does not leave it. A hold is a contract, and a contract wants attending. |
+| **Sever the Bond** | 3 | – | **At range 4.** Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent. |
 | **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (Presence save 7).** The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
+| **Banish** | 4 | – | **At range 4.** Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty. |
 | **The Open Door** | 4 | – | **Cast in an area of 2 at range 2.** A hand's width of the Third Side, here, for three rounds. Lava under the flagstones and an air nothing breathes: what stands in it is burned and slowed, and nothing comes through, because nothing has been asked to. |
+| **Control Demon** | 5 | – | **At range 3.** A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7. |
 | **The Reckoning** | 5 | – | **Cast 6 base damage (ignores armour) (ignores Block) at range 6.** And the GM then collects the whole ledger. You call in the whole tab at once and something large enough to settle it attends to one thing. Six damage at six squares, past armour and past a shield. Then the ledger is settled, out of you, or out of whoever is standing nearest, and the GM chooses which. |
+
+### Necromancy
+
+| Spell | Strength or ritual time | Timing and costs | What it does |
+|---|---|---|---|
+| **The Quiet Ground** | 1 night (ritual) | – | One burial ground: nothing in it rises or answers. A night's work over the ground, and what is buried in it stays buried: nothing rises, nothing walks, and nothing that was laid here answers anybody. It holds until the ground is opened. |
+| **The Long Preparation** | 1 | Before the fight | Name one enemy type: your Casts against it are +2 all fight. You read about them the night before. It is not insight; it is homework, and it only works on the thing you did it for. |
+| **Ask the Dead** | 1 | Out of combat | A corpse answers three questions, as truthfully as it knew. It answers three questions truthfully, as far as it knew, which is usually less than you hoped and occasionally much more. |
+| **Grave Chill** | 2 | – | **Cast in Aimed 2 → Dazed (1) (Might save 5).** The cold that comes off a body, aimed. Two squares of it, and everything in them is slow to understand what happened. |
+| **Command Undead** | 3 | – | **At range 3.** Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds. |
+| **Call the Unquiet** | 3 | – | **Conjure at range 2.** A corpse rises and fights for you. It does not know it died. It will stop when the fight does. |
+| **The Risen Rank** | 4 | – | **Conjure at range 3.** One formation of corpses rises, and falls again when the round ends. One formation of the fallen within three squares rises for one round. Then they are bodies again, and the ground is worse than it was. |
+| **The Grave's Bargain** | 5 | – | **Conjure (one ally).** A dead ally returns on 1 Health and acts for themselves until battle ends. The caster takes 1 Mind Taint now and at the start of each later round. They stand up at one Health, and they are themselves, and they know. When the fight ends they are dead again, and you are a little less alive for it. |
+
+### Spiritualism
+
+| Spell | Strength or ritual time | Timing and costs | What it does |
+|---|---|---|---|
+| **The Standing Offer** | 1 night (ritual) | – | One of the Nine attends the party while they stay. A night's offering at a place that has somebody in it. One of the Nine attends the party until they leave the place behind: the GM says what it notices, and what it will want for noticing. |
+| **The Small Pact** | 1 | – | The god grants the favour written on your pact. Name the god you are pacted with, and it does the thing written on the pact. The same thing, every time, which is what makes this a spell and not a wish. |
+| **The Nine Names** | 1 | Out of combat | A minor god names who here it is angry with. Out of combat. A minor god names who in this place it is angry with, and will not say why. |
+| **Dominate Beast** | 2 | – | **At range 3.** Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds. |
+| **Hold to the Bargain** | 2 | Reaction (a check fails) | **(one ally).** An ally's failed check becomes a Partial. It was going to fail. Something intervened, once, because it owes you. |
+| **The Borrowed Body** | 3 | – | **Shape.** A spirit lends you its shape. Your deck, your Health and whatever is wrong with you come along, a body is what you fight with, not who you are. |
+| **The Bargain** | 3 | – | **(yourself).** A minor god acts once, and the GM decides how. A minor god acts, once, from wherever it is. The GM decides how, and that is not a hole in the spell, it is the spell. |
+| **The Gathered Pact** | 4 | – | Every god you are pacted with grants its written favour, this turn. Every pact at once, called in on the same turn. Each god does exactly what it promised and no more, which is why this is worth four slots and not five. |
+| **Possession** | 5 | – | **At range 3.** On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it. |
+| **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** The god you name lends its bonus, and takes its price when it leaves. It does not come. It fills you, three rounds of a minor god's own power in your hands. Name the god: each lends its own strength and takes its own price when it leaves, and the price is not negotiable. |
 
 ### Elemental Magic
 
@@ -3421,9 +3455,37 @@ handles at the table.
 | **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it. |
 | **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (Lore save 7) (on a Partial, Off-Balance) (Lore save 9 against Wet targets) (against Wet targets, +4 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
 | **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
+| **Animate Object** | 3 | – | **At range 3.** An unattended object within 3 unfolds into a walking figure under your control until the fight ends. |
 | **The Standing Flood** | 3 | – | **In an area of 3 at range 3 applies Wet (2).** Deep water: and its Move is halved. Deep water where there was a floor. Everything in it is Wet, which is the opening half this school is built to set up. |
+| **Elemental Servant** | 4 | – | **At range 3.** A whorl of earth or water within 3 becomes a controlled elemental until the fight ends. |
 | **The Sphere Entire** | 4 | – | **In an area of 5 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Five squares of whichever sphere is yours, and standing in it costs you something every turn you stay. |
 | **Unmake the Ground** | 5 | – | **(everyone on the field).** All fight. A line across the battlefield that is no longer there. For the rest of the fight, nobody crosses it, you included, which is the half of this that gets casters killed. |
+
+### Glamour
+
+| Spell | Strength or ritual time | Timing and costs | What it does |
+|---|---|---|---|
+| **A Face Kept** | 2 nights (ritual) | – | One borrowed face, held until you take it off. Two nights' work and something of theirs. The face is yours until you take it off, no slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it. |
+| **Ink Spray** | 1 | – | **Blast in an area of 2.** End Invisible in the area, and nothing in it may become Invisible until your next turn. Two squares of ink in the air. Nobody in it is invisible, and nobody in it is going to be. |
+| **A Clear Head** | 1 | – | **Shake Off 1 at range 3 (reduce Dazed duration).** And they may play a secondary this turn even if they already have. You say the thing they needed to hear, and they come back to themselves in time to do something about it. |
+| **Illusory Servant** | 2 | – | **At range 2.** A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. |
+| **Wrong Face** | 2 | – | **Cast → Dazed (2) (Wits save 7).** Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at. |
+| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (Wits save 5).** A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself, which is why the pair of these needed no mechanism of their own. |
+| **Not Here** | 2 | – | **Applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
+| **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. It will not attack you. It will take a hit meant for you. It will do both until the moment you attack it, and then it will remember everything. |
+| **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. |
+| **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat: you and your whole party are other people for a day. Only magic sees through it, and most places have none. |
+
+### Blood Magic
+
+| Spell | Strength | Timing and costs | What it does |
+|---|---|---|---|
+| **Open the Vein** | 1 | 1 Health | **Cast 3 base damage (ignores Block) at range 2.** Your own blood, thrown. It goes round a shield rather than through it. |
+| **Blood Price** | 2 | 2 Health | **Cast 4 base damage (ignores armour) at range 3.** Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school. |
+| **Boil** | 3 | 2 Health | **Cast → Burning 3 (2) (Might save 7).** Not your blood this time. Theirs, and it does not stop. |
+| **The Second Heartbeat** | 3 | 4 Health | Spent: play a second primary this turn. Two hearts for one turn. The second one is paid for. |
+| **The Red Hour** | 4 | 1 Health per ally affected | **At range 2 (every ally in range).** Every ally within 2 may play a second secondary. You open a vein for each of them, and for an hour nobody is tired. |
+| **The Last Drop** | 5 | 2 Health | Take your whole turn again, now. A little blood, and the world waits while you move twice. |
 
 ### Poison
 
@@ -3436,20 +3498,6 @@ handles at the table.
 | **The Quick Dose** | 3 | 3 skill cards set aside to prepare | **Cast → Poisoned 2 (2) (Might save 7).** Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation. |
 | **The Shared Cup** | 4 | 4 skill cards set aside to prepare | **Cast in Aimed 3 → Poisoned 1 (3) (Might save 7).** Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula. |
 | **The Kingmaker's Draught** | 5 | 5 skill cards set aside to prepare | **Applies Poisoned 3 (3) (Might save 9).** If it dies while poisoned, set aside no skill cards for this formula. Three rounds of three against a Heroic Might save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face. |
-
-### Glamour
-
-| Spell | Strength or ritual time | Timing and costs | What it does |
-|---|---|---|---|
-| **A Face Kept** | 2 nights (ritual) | – | One borrowed face, held until you take it off. Two nights' work and something of theirs. The face is yours until you take it off, no slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it. |
-| **Ink Spray** | 1 | – | **Blast in an area of 2.** End Invisible in the area, and nothing in it may become Invisible until your next turn. Two squares of ink in the air. Nobody in it is invisible, and nobody in it is going to be. |
-| **A Clear Head** | 1 | – | **Shake Off 1 at range 3 (reduce Dazed duration).** And they may play a secondary this turn even if they already have. You say the thing they needed to hear, and they come back to themselves in time to do something about it. |
-| **Wrong Face** | 2 | – | **Cast → Dazed (2) (Wits save 7).** Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at. |
-| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (Wits save 5).** A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself, which is why the pair of these needed no mechanism of their own. |
-| **Not Here** | 2 | – | **Applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
-| **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. It will not attack you. It will take a hit meant for you. It will do both until the moment you attack it, and then it will remember everything. |
-| **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. |
-| **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat: you and your whole party are other people for a day. Only magic sees through it, and most places have none. |
 
 ### Tattoo Magic
 
@@ -3504,8 +3552,8 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. One item, overnight, including corroded armour, which until now was the only damage in the game nothing undid. |
 | **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Any door or lock that was ever opened by somebody who lived there opens for you. Most doors were, which is the joke and also the spell. |
 | **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a house, and the party rests as in a town. Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere. |
-| **The Long Table** | 1 night (ritual) | – | Once a day: the party sheds every Wound and all rest tokens return. One meal, taken together, and nobody is carrying anything from before it. Once a day, and the elf-kin keep the tally, which is this school's price doing exactly what a price should. |
-| **The Door Home** | 3 nights (ritual) | – | Once a day: a door you have opened leads to any other you have opened. A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been. |
+| **The Long Table** | 1 night (ritual) | – | Invited guests shed every Wound and recover all tokens. Participants cannot benefit. Prepare a meal through the night. The cooks keep the vigil while the invited guests recover. |
+| **The Door Home** | 3 nights (ritual) | – | Open a passage between two doors you have opened before. Recover after three long rests. A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been. |
 | **Hearth and Home** | 1 night (ritual) | – | Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words. |
 
 ### Ward Magic
@@ -3694,6 +3742,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Difficulty and Partial | Easy **3**, Normal **5**, Hard **7**, Heroic **9**. A Partial is **1–4** below the difficulty. |
 | [Passives and saves](#passive-scores-and-saves) | Passive is best matching skill card in the whole deck + **2** + Mastery. A save adds **twice** the Fate number. |
 | [Traps](#searching-and-dealing-with-traps) | Use the higher Agility or Shadow passive and add **twice** the Fate number against **Normal 5**. A Partial halves damage. |
+| [Staged challenge](#staged-challenges) | Win each stage. Spend 1 token on a numerical shortfall to succeed with a consequence. A kept Fate Miss always fails. |
 | [Challenge](#challenges) | Advance Progress before Pressure fills. A Partial or Fail can bring a twist as well as Pressure. |
 
 ### Health, gear, and magic at a glance
@@ -3706,4 +3755,4 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | [Falling](#falls-and-exposure) | **2 damage per full 10 feet (3 metres)** plus the signed Fate number. Special faces add **0** damage. |
 | [Gear](#21-carrying-and-equipping) | Start with **40 kg** capacity. Ready changes one item. The belt and drawing from your Back are free. |
 | [Prepared spell](#16-casting-and-preparation) | Strength sets the slot cost. Cast once per preparation. A long rest restores it. |
-| [Rest](#20-rests) | Start with **1 rest token**. A short rest spends a token and heals **1**. A long rest heals **5**, restores tokens, and removes one Wound. |
+| [Rest](#20-rests) | Start with **3 tokens**. A short rest spends a token and heals **1**. A long rest heals **5**, restores tokens, and removes one Wound. |

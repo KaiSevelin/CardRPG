@@ -1,0 +1,62 @@
+{
+  "_id": "KuekrUsGWIedRHGd",
+  "_key": "!items!KuekrUsGWIedRHGd",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Long Calling",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Long Calling",
+    "unlimited": false,
+    "notes": "The Book of the Shut Gate · Demonic · Three days and nights. Bring a brass face, engraving tool, empty chair and clapperless bell. Spend chalk and salt. Know the true name and speak the invocation in Demonic. The named power attends, cannot touch the callers and will bargain. Agree any service separately. Either party can end the audience early. It lasts at most one hour. Recharge The Long Calling for three long rests.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The power learns the callers' location and owes no audience.",
+    "stages": [
+      {
+        "goal": "Day 1 · everyone pays 1. Give the brass face its expression (Agility or Wits)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Day 2 · everyone pays 1, lead pays 1 extra. Keep the shadow dancing (Agility or Might)",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      },
+      {
+        "goal": "Day 3 · everyone pays 1. Identify the voice (Lore or Presence)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Long Calling",
+      "book": "The Book of the Shut Gate",
+      "language": "Demonic",
+      "implementsList": "Brass face,Engraving tool,Chair,Bell",
+      "offering": "",
+      "recharge": 3,
+      "stageCosts": [
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": "Chalk,Salt"
+        },
+        {
+          "sleep": 1,
+          "strain": "lead",
+          "ingredients": ""
+        },
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

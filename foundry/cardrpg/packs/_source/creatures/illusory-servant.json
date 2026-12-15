@@ -1,0 +1,79 @@
+{
+  "_id": "EZCvhk9wE7w9SHGN",
+  "_key": "!actors!EZCvhk9wE7w9SHGN",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Illusory Servant",
+  "type": "npc",
+  "system": {
+    "health": {
+      "value": 1,
+      "base": 1
+    },
+    "kind": "illusory-servant",
+    "armorBase": 0,
+    "speed": 4,
+    "capabilities": [
+      "legs",
+      "fast",
+      "stealth",
+      "wits"
+    ],
+    "tactics": [
+      "skirmisher"
+    ],
+    "targetPriority": "nearest",
+    "passive": 2,
+    "passives": {
+      "might": 2,
+      "agility": 4,
+      "shadow": 4,
+      "wits": 3,
+      "lore": 2,
+      "presence": 3
+    }
+  },
+  "items": [
+    {
+      "_id": "3H6jkHGmRrYO4cTz",
+      "_key": "!actors.items!EZCvhk9wE7w9SHGN.3H6jkHGmRrYO4cTz",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Nip",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/natural/nip.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 0,
+        "tags": [
+          "melee",
+          "natural",
+          "light"
+        ],
+        "weight": 0,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Natural",
+        "verbs": {
+          "strike": {
+            "value": 1
+          }
+        },
+        "equipped": true
+      }
+    }
+  ],
+  "prototypeToken": {
+    "actorLink": false,
+    "name": "Illusory Servant",
+    "width": 1,
+    "height": 1,
+    "depth": 1
+  }
+}

@@ -1449,32 +1449,47 @@ export const NODES = [
     /* **Imperial** is *the old language and the diplomatic lingua franca* (worldinfo/Firma.md), so
      * it belongs where reading does: the first node of the scholar's trunk teaches the alphabet
      * that everything else in this Way is written in. */
-    grants: { training: "reading and writing", spellSlots: 1, language: "Imperial",
+    grants: { knowHow: "Copy Recipe", spellSlots: 1, language: "Imperial",
       expertise: "lore" }
   },
   /*
-   * --- ritual magic: three ordinary nodes off Letters ---
+   * --- ritual magic and specialist knowledge off Letters ---
    *
-   * **Off `mind.letters` and nowhere else, because that node grants *reading and writing*** and
-   * the world document's gate for this entire school is *"anyone literate can do it"*
-   * (specializations.md). The prerequisite was already in the graph; nothing had hung off it.
+   * Letters gives the Copy Recipe tag. Familiarity with a text and
+   * a language are separate from advantage when making a copy.
    *
    * **Ordinary nodes and not a title**, which is the same finding specializations.md records for
    * the crafts: a major node is a fighting identity, and ritual magic is explicitly not one -- it
    * sits outside the Way's count of twelve for that reason. What it is instead is a thing to be
    * between fights, and skill-rules puts those on minor nodes.
    *
-   * Each grants a **recipe**, which is an item. That is the whole mechanism: the gate on a ritual
+   * Three grant a recipe Item. Ritual Ascetism raises the token maximum. The gate on a ritual
    * is the recipe rather than the caster, so handing one over is how a graph rewards this at all.
    * A spell slot would have been the wrong currency -- a ritual is never prepared and never cast.
    */
+  { id: "mind.demon.language", name: "Demonic Language", after: ["mind.letters"],
+    grants: { language: "Demonic" } },
+  { id: "mind.demon.lore", name: "Demonic Lore", after: ["mind.letters"],
+    grants: { knowHow: "Demonic Lore" } },
   {
     id: "mind.ritual", name: "The Recipe Book", after: ["mind.letters"],
-    grants: { item: "Recipe: Mending", training: "ritual magic" }
+    grants: { item: "Recipe: Mending", feature: "Ritual Magic" }
   },
+  { id: "mind.ritual.ash", name: "The Ashen Skin", after: ["mind.ritual"],
+    grants: { recipe: "The Ashen Skin" } },
+  { id: "mind.ritual.bell", name: "The Hushed Bell", after: ["mind.ritual"],
+    grants: { recipe: "The Hushed Bell" } },
+  { id: "mind.ritual.sieve", name: "The Silver Sieve", after: ["mind.ritual"],
+    grants: { recipe: "The Silver Sieve" } },
+  { id: "mind.ritual.knot", name: "The Last Knot", after: ["mind.ritual"],
+    grants: { recipe: "The Last Knot" } },
   {
     id: "mind.ritual.nights", name: "Quiet Nights", after: ["mind.ritual"],
     grants: { item: "Recipe: Quiet Night" }
+  },
+  {
+    id: "mind.ritual.ascetism", name: "Ritual Ascetism", after: ["mind.ritual.nights"],
+    grants: { restTokens: 1 }
   },
   {
     id: "mind.ritual.knots", name: "Knots and Bindings", after: ["mind.ritual.nights"],
@@ -1485,7 +1500,7 @@ export const NODES = [
    * --- the Engineer, and the first of Way of Mind's four crafts to be built ---
    *
    * **Off `mind.letters` and not off `mind.vigil`**, which is the whole point of putting it in this
-   * Way at all. The Vigil is where the spell slots are; Letters is where *reading and writing* is.
+   * Way at all. Letters grants Copy Recipe and access to the crafts.
    * A Furnace engineer studies as hard as a necromancer and casts nothing, so the branch takes the
    * trunk's literacy and then leaves -- and nothing on it grants a slot, which is what makes the
    * claim true rather than decorative.
@@ -1698,8 +1713,7 @@ export const NODES = [
    *
    * So it is a fourth root, which on reflection is the better reading anyway. The three roots are
    * the body, the world and the spirits; the Third Side is its own subject and not a corner of the
-   * blood. **Demonic moves onto this branch** for the same reason: a demonologist who never took
-   * Blood Magic still has to be able to say the words.
+   * blood. Demonic Language and Demonic Lore are separate options off Letters.
    *
    * **And it is taken straight off the Vigil, with nothing in front of it**, which is how all four
    * roots work and is a rule rather than a convenience: a minor node hands over its TRUNK school's
@@ -1709,25 +1723,18 @@ export const NODES = [
    * given away for nothing. The other six formulas are reached the way every root school's are:
    * through the menu node behind the title.
    *
-   * **Nothing on it teaches summoning.** The calling is ritual work, lives on `mind.ritual`, and is
-   * open to anyone literate -- which is the world document's gate and not a choice made here.
+   * A calling requires a discovered recipe. The title alone grants no summoning.
    */
   {
     id: "mind.demonology", name: "Demonology", after: ["mind.vigil"], title: "Demonology",
     axis: "Control", resource: "a compounding debt",
     signature: "The True Name", tactic: "The Terms Are Binding",
-    /* **Demonic here as well as on `mind.blood`**, and the duplication is the point: the Third Side
-     * is reachable two ways -- by paying it in blood, or by keeping a ledger with it -- and a
-     * demonologist who never studied Blood Magic still has to be able to say the words. Imperial
-     * and Valgar are already taught from two directions for less reason than this. */
-    grants: { slotLimit: 1, spell: "The True Name", language: "Demonic", expertise: "presence",
-      knowHow: "which of the Third Side keep their word" },
+    grants: { slotLimit: 1, spell: "The True Name", expertise: "presence" },
     lore:
       "The Third Side had no school, which is the strangest gap in the Way: Glamour answers the "
       + "Second and Spiritualism and Necromancy the Fourth, while the side the founding war was "
-      + "fought over had nobody studying it.\n\nA demonologist summons nothing. The calling is "
-      + "ritual work and takes days, and what you carry into a fight is not a demon but **a "
-      + "compounding debt** and the names the thing gave up along the way. The GM keeps the "
+      + "fought over had nobody studying it.\n\nA demonologist calls a visitor in downtime. A vessel can "
+      + "carry it into battle. Bargains leave **a compounding debt** and the GM keeps the "
       + "ledger. The terms are binding, and they bind in both directions."
   },
   { id: "mind.demon.ledger", name: "The Standing Debt", after: ["mind.demonology"],

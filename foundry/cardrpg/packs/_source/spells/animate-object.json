@@ -1,0 +1,23 @@
+{
+  "_id": "OyJMevteKUdgR1tz",
+  "_key": "!items!OyJMevteKUdgR1tz",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Animate Object",
+  "type": "spell",
+  "img": "systems/cardrpg/art/spells/mind/animate-object.webp",
+  "system": {
+    "strength": 3,
+    "source": "Elemental Magic",
+    "description": "<p>An unattended object within 3 unfolds into a walking figure under your control until the fight ends.</p>",
+    "effect": {
+      "range": 3,
+      "text": "An unattended object within 3 unfolds into a walking figure under your control until the fight ends."
+    },
+    "kind": "formula",
+    "prepared": false
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "_id": "j9gsFKQsxkDxFmXI",
+  "_key": "!items!j9gsFKQsxkDxFmXI",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Unlatched Door",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Unlatched Door",
+    "unlimited": false,
+    "notes": "Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a door ever opened by one who lived there opens for you",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The working fails. No effect or rest.",
+    "stages": [
+      {
+        "goal": "Night 1 · everyone pays 1. a door ever opened by one who lived there opens for you",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Unlatched Door",
+      "book": "Household Magic",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 1,
+      "stageCosts": [
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

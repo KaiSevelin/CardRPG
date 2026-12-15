@@ -1,0 +1,52 @@
+{
+  "_id": "HIsUYxBKLDOXg75p",
+  "_key": "!items!HIsUYxBKLDOXg75p",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Release from Servitude",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Release from Servitude",
+    "unlimited": false,
+    "notes": "The Book of the Shut Gate · Demonic · One hour. Name the bond and bring the occupied vessel or agreement. Spend salt. A captive is freed as an independent visitor.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The binding remains.",
+    "stages": [
+      {
+        "goal": "Read the release clause",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
+        "modifier": 0
+      },
+      {
+        "goal": "Lead pays 1. Undo the seal",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Release from Servitude",
+      "book": "The Book of the Shut Gate",
+      "language": "Demonic",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Salt"
+        },
+        {
+          "sleep": 0,
+          "strain": "lead",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

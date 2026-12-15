@@ -1,0 +1,52 @@
+{
+  "_id": "CgwlgF7x9QEKyTiy",
+  "_key": "!items!CgwlgF7x9QEKyTiy",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Binding of the Name",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Binding of the Name",
+    "unlimited": false,
+    "notes": "The Book of the Shut Gate · Demonic · Treasure · 15 minutes. At the start of an audience, name a susceptible visitor inside an intact Circle. Require its true name and a Demonic speaker. Spend a silver thread. Bind it for one command or until the audience or Circle ends. One attempt per audience. No service yet.",
+    "ritual": true,
+    "allowed": 0,
+    "consequence": "The visitor departs safely knowing the binder's name. Prior debts survive.",
+    "stages": [
+      {
+        "goal": "Trace the true name inside the boundary (Lore or Agility)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Lead pays 1. Hold the visitor to its name (Lore or Presence)",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Binding of the Name",
+      "book": "The Book of the Shut Gate",
+      "language": "Demonic",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Silver thread"
+        },
+        {
+          "sleep": 0,
+          "strain": "lead",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

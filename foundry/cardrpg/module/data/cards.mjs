@@ -7,6 +7,7 @@
  */
 
 import { CARDRPG } from "../config.mjs";
+import { ratingsField } from "../challenges/models.mjs";
 import { fields, pick, oneOf, bonusField } from "./fields.mjs";
 
 /* -------------------------------------------- */
@@ -810,6 +811,7 @@ export class NpcCardData extends foundry.abstract.TypeDataModel {
 export class SkillCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
+      ratings: ratingsField(true),
       /* As on an action card: an intelligent weapon that lends a Lore card takes it back. */
       lentBy: new fields.StringField({ required: false, blank: true, initial: "" }),
       approach: pick(CARDRPG.approaches),
@@ -823,12 +825,12 @@ export class SkillCardData extends foundry.abstract.TypeDataModel {
 
   /** Does this card serve that approach? A wild serves all six. */
   serves(approach) {
-    return this.wild || this.approach === approach;
+    return this.wild || this.approach === approach || this.ratings?.[approach] != null;
   }
 
   /** What it is worth on a check of that approach, or null when it does not serve it at all. */
   worth(approach) {
-    return this.serves(approach) ? this.value : null;
+    return this.wild || this.approach === approach ? this.value : this.ratings?.[approach] ?? null;
   }
 }
 
@@ -896,6 +898,7 @@ export class CritCardData extends foundry.abstract.TypeDataModel {
 export class TwistCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
+      ward: new fields.StringField({ initial: "", blank: true }),
       /** What it costs, in the GM's hands. */
       cost: new fields.StringField({ required: true, blank: true, initial: "" }),
       /** Pressure beyond the normal cost. Only Time has any (skill-rules 4). */

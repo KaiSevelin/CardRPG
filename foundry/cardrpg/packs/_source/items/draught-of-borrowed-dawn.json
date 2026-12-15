@@ -1,0 +1,33 @@
+{
+  "_id": "uALCd5ZAWGNgCczE",
+  "_key": "!items!uALCd5ZAWGNgCczE",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Draught of Borrowed Dawn",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/draught-of-borrowed-dawn.webp",
+  "system": {
+    "slot": "belt",
+    "fits": [
+      "hands"
+    ],
+    "hands": 1,
+    "tags": [
+      "consumable"
+    ],
+    "weight": 0,
+    "value": 120,
+    "consumed": true,
+    "borrowedDawn": true,
+    "blurb": "For a moment you remember how it felt to wake up rested.",
+    "verbs": {
+      "use": {
+        "value": 0,
+        "text": "Restore 1 token. Raise Toxicity by 1 (max 3) until a long rest. Draw Fate. Mind Taint on a negative at 1, also zero at 2, any face except Critical at 3. Miss always adds Mind Taint and a Wound."
+      }
+    }
+  }
+}

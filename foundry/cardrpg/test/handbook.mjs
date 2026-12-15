@@ -109,6 +109,7 @@ function reachAndArea({ range, area, areaKind }) {
  * is noise rather than information.
  */
 function does(item) {
+  if (item.vessel) return "Binds one visitor up to " + ["","Lesser","Greater","Exalted"][item.vessel] + " grade in the required form.";
   /* The numbers first, comma-joined, because a player scanning a long table wants those. */
   const stats = [];
   /*
@@ -833,7 +834,7 @@ export const STAT_ROWS = () => {
       "Armour, Block and getting past them"],
     ["Carrying limit", `${d.carryLimit} kg`, "Some features", "Carrying and equipping"],
     ["Spell slots", "None", "A Way of Mind or Way of Faith node", "Casting and preparation"],
-    ["Rest tokens", `${d.restTokens}`, "Levelling", "Rests"],
+    ["Tokens", `${d.restTokens}`, "Levelling", "Rests"],
     ["Gold", "What your origin and occupation give", "Spending it", "Items"]
   ];
 };

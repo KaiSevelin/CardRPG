@@ -1,0 +1,42 @@
+{
+  "_id": "U2m8vwOLaaDDhcOL",
+  "_key": "!items!U2m8vwOLaaDDhcOL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Threshold",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "The Threshold",
+    "unlimited": false,
+    "notes": "Ward Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one threshold: nothing hostile crosses it unfelt, and the warder wakes",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The working fails. No effect or rest.",
+    "stages": [
+      {
+        "goal": "Night 1 · everyone pays 1. one threshold: nothing hostile crosses it unfelt, and the warder wakes",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "The Threshold",
+      "book": "Ward Magic",
+      "language": "Imperial",
+      "implementsList": "",
+      "offering": "",
+      "recharge": 1,
+      "stageCosts": [
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

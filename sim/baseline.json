@@ -902,6 +902,18 @@
    "liftable": true,
    "temporaryFate": "miss"
   },
+  "controlling": {
+   "label": "CARDRPG.Condition.Controlling",
+   "icon": "aura",
+   "noDuration": true
+  },
+  "toxicity": {
+   "label": "CARDRPG.Condition.Toxicity",
+   "icon": "vomiting",
+   "valued": true,
+   "noDuration": true,
+   "clearsOnLongRest": true
+  },
   "burdened": {
    "label": "CARDRPG.Condition.Burdened",
    "icon": "weight-crush",

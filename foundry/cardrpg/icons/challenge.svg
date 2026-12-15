@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420" role="img" aria-label="Challenge">
+<defs><radialGradient id="stone"><stop stop-color="#285954"/><stop offset="1" stop-color="#10242a"/></radialGradient>
+<path id="ray" d="M150 80l11 91-11 20-11-20Z" fill="#d9b469"/></defs>
+<rect width="300" height="420" rx="18" fill="url(#stone)"/>
+<g fill="none" stroke="#d9b469" stroke-width="2">
+<rect x="11" y="11" width="278" height="398" rx="12"/><path d="M22 48l26-26h204l26 26v324l-26 26H48l-26-26Z"/>
+<circle cx="150" cy="210" r="95"/><circle cx="150" cy="210" r="88" stroke-dasharray="2 6"/>
+<path d="M45 210L150 55l105 155-105 155Z" opacity=".6"/>
+<g id="axes"><use href="#ray"/><use href="#ray" transform="rotate(180 150 210)"/></g>
+<use href="#axes" transform="rotate(60 150 210)"/><use href="#axes" transform="rotate(-60 150 210)"/>
+<path fill="#10242a" d="M118 258v-68a32 32 0 0 1 64 0v68Z"/><path d="M129 258v-68a21 21 0 0 1 42 0v68M99 258h102M113 266h74"/>
+<path fill="#d9b469" d="M146 210a8 8 0 1 1 8 0l4 21h-16Z"/>
+</g></svg>

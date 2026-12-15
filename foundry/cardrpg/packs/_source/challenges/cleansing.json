@@ -1,0 +1,52 @@
+{
+  "_id": "aiEmDOR9YEIL0EJy",
+  "_key": "!items!aiEmDOR9YEIL0EJy",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Cleansing",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Cleansing",
+    "unlimited": false,
+    "notes": "The Infirmary of Last Resort · Imperial · Four hours. Require a healer or temple. Bring a bowl and spend water and salt. Choose unbound Taint or one Corruption to remove.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The chosen affliction remains.",
+    "stages": [
+      {
+        "goal": "Separate what can be removed (Wits or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Draw it into the water or steady the patient (Lore or Presence)",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      }
+    ],
+    "recipe": {
+      "effect": "Cleansing",
+      "book": "The Infirmary of Last Resort",
+      "language": "Imperial",
+      "implementsList": "Bowl",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Water,Salt"
+        },
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}

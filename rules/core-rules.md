@@ -807,7 +807,7 @@ book is where your spells live and where you read them, and in a fight it is not
 | What bounds how many | your hand and the two-halves turn | your slots |
 
 **A ritual is neither column.** It is never prepared and never fits in a half, so it has a rule of
-its own: see *A ritual is the work of a night*, below.
+its own: see *A ritual is continuous work*, below.
 
 **The preparation is still spent either way.** Everything in *Casting spends the preparation* above
 holds unchanged: the spell stays in its slot, used up, and a long rest is what puts it back. The
@@ -874,60 +874,17 @@ never different.**
 > them a fighter's card. The trunk said so out loud: a scholar's guaranteed card was **Measure**, a
 > Strike +1. See [way-cards.md](way-cards.md) §3.1, §3.4 and §3.5.
 
-#### A ritual is the work of a night  **[RULED 2026-11-27]**
+#### A ritual is continuous work
 
-**Cast a spellbook ritual from your book during downtime.** Its printed time is measured in
-**nights**, and any other listed spell costs still apply.
+**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or choose **Table Board → Staged challenges**. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-Seventeen spells are rituals and every one of them prints the word **ritual** where the rest print
-a strength. That is not a missing number: a strength is a **slot cost**, and a ritual never
-occupies a slot, because a ritual is never *prepared*. There is nothing to hold ready. You open the
-book on the night and do the work.
+Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
 
-| | **A prepared spell** | **A ritual** |
-|---|---|---|
-| What it costs to keep | its **strength** in slots, while prepared | nothing &mdash; never prepared |
-| What it costs to cast | its price, and **in a fight a ✦ Cast half** | **nights**, and its price |
-| In a fight | yes, off a ✦ Cast half | **never** |
-| Off a card half | yes | **never**, in a fight or out of one |
-| Where it is cast from | your hand, in a fight; your book, out of one | your book, always |
-| What puts it back | a long rest | **as many long rests as it took nights** |
+Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
 
-- **Never in a fight**, because a ritual is overnight work and a round is six seconds. The refusal
-  says so in those words.
-- **Never off a card half, even out of a fight.** A half is a *turn*, whether or not anybody is
-  counting rounds, and a night does not fit in a turn. A ✦ Cast half offers you a menu of what you
-  may cast (*Casting costs a half*, above) and a ritual is never on it.
-- **Never prepared.** Preparing is *putting a spell in your head for the day*, and a ritual is not
-  in your head: it is on the page. The Prepare button refuses one and says why.
-- **The GM accounts for the time in the story.** In Foundry, clicking the ritual in the spellbook
-  resolves its effect and starts recovery. Each long rest clears one of the printed nights from
-  the recovery counter. A one-night ritual is available after one long rest, and *The Door Home*
-  is available after three.
+A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token for a **Partial**. The stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
 
-**Nights run from one to three.** One for most of them: a pot that keeps, a door that opens, a
-grave that stays quiet. Two for the ones that take a real sitting &mdash; a chart of the coming
-days, a face worn until you take it off. Three for the two that are somebody's week: *The Door
-Home*, which joins every door you have ever opened, and *The Long Calling*, which brings one of
-the greater names to the circle.
-
-> **Rituals are no longer one school's business.** Household Magic has seven of them and is still
-> the ritual school &mdash; it teaches nothing else, which is why it is the one school with no
-> strength ladder at all ([way-cards.md](way-cards.md) §3.4). But nine other schools and gods now
-> teach exactly one each: Necromancy quiets a burial ground, Divination reads two nights of sky,
-> Spiritualism keeps one of the Nine beside the party, Ward Magic lays a line across a threshold,
-> Glamour keeps a face, Demonology calls a greater name, and Brendan, the Eternal God, Vulpet and
-> the Grey each have one rite. One apiece on purpose: a ritual is what a caster does on the days
-> nobody is fighting, and a list of them is a different game.
-
-> **Why the number moved.** `strength` was required and ran 1 to 5, so seven slates that spend
-> nothing out of the slot budget had to print a number that was spent out of nothing &mdash; and
-> two pieces of content said so in their own margins for weeks (*six formulas written as numbers
-> that are standing in for nothing*). The floor is 0 now, and the number that means something is
-> the nights. A ritual's price was always time; there was simply nowhere to write it down.
-
-> **[Recipe Challenges](#recipe-challenges)** are how a party performs Regrowth, Quieting,
-> Unbinding, Cleansing, and the lesser workings. The GM can start one from the recipe item.
+See [Rituals and conjuration](rituals-v0.4.md) and [Recipe Challenges](#recipe-challenges).
 
 > **[CLOSED 2026-11-27] A caster's deck was not dense enough in ✦ Cast, and now there is a deck
 > for it.** A fighter has a Strike in hand almost always — 9 of the Warrior's 16 cards print one,
@@ -2648,7 +2605,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   discard** and mind Taint in your **skill discard**. Draw no replacement.
 - **Taint survives rests.** Only these remove it:
   - a **cure**: priest magic, a rare potion or a special item;
-  - **Cleansing**: a downtime challenge (Lore, Progress 4) with a healer or a temple.
+  - **Cleansing** takes two stages, Delicacy and Hazard, with a healer or a temple.
 - **Bound Taint** is the exception: Taint an **obligation** put in your deck is not a sickness and
   neither a cure nor Cleansing lifts it. The obligation names the one thing that does, and the price
   is whatever the Taint bought — a necromancer's formula is forgotten along with the hole it left
@@ -3272,10 +3229,10 @@ A category does exactly one job: **it names the ritual that lifts it.**
 
 | Category | What it is | Lifted by | The challenge |
 |---|---|---|---|
-| **Maiming** | flesh and bone that did not grow back | **Regrowth** | Lore, Progress 6, Pressure 4 |
-| **Breaking** | nerve, memory, conviction | **Quieting** | Presence, Progress 6, Pressure 4 |
-| **Curse** | somebody did this on purpose | **Unbinding** | Lore, Progress 8, Pressure 3 &mdash; *and you must name who laid it* |
-| **Corruption** | Taint gone past where a cure reaches | **Cleansing** | Lore, Progress 4, Pressure 4 |
+| **Maiming** | flesh and bone that did not grow back | **Regrowth** | Workshop then Hazard +1, one failure allowed |
+| **Breaking** | nerve, memory, conviction | **Quieting** | Distrust then Vigilance, one failure allowed |
+| **Curse** | somebody did this on purpose | **Unbinding** | Vigilance, Delicacy +1 and Distrust +1, no failures allowed &mdash; *and you must name who laid it* |
+| **Corruption** | Taint gone past where a cure reaches | **Cleansing** | Delicacy then Hazard |
 | **Obligation** | a pact, a debt, a bargain you made | **nothing** | &mdash; |
 
 **You may carry at most two injuries of each category &mdash; except Maimings, which are
@@ -3333,63 +3290,9 @@ still lifts **one**, so three maimings is three rituals.
 
 ##### Recipe Challenges
 
-Lifting an injury is a **downtime challenge** (skill-rules.md §3, §6) with a Progress track and a
-Pressure track. It is not a check, and the world document is what decided that: **Ritual Magic's**
-price is *"Time, and a recipe that can go wrong"* (specializations.md), which is those two tracks in
-the words it took to say it. Pressure filling is the recipe going wrong.
+Use [the prepared stages](ritual-recipes-v0.4.md). Select the injury before committing. Success lifts the chosen injury and its associated cards. The recipe identifies any required name, person or place. An Obligation survives these remedies.
 
-In Foundry the GM opens the recipe and selects **Begin the ritual**. The Table Board gets the
-recipe's tracks and first check. Draw any twists for the Challenge from the ritual deck. When
-Progress fills, the board records the win and the GM applies the recipe's result to the subject.
-
-**The gate is the recipe, not the caster** &mdash; *"anyone literate can do it."* A party cannot be
-locked out of mending a character because nobody levelled the right way, and what the GM hands out
-instead is the recipe, which is a thing you find.
-
-**So a recipe is an item**, carried in a pack like anything else:
-
-| Recipe | Lifts | The challenge | Gold |
-|---|---|---|---|
-| **Recipe: Regrowth** | a Maiming | Lore, Progress 6, Pressure 4 | 900 |
-| **Recipe: Quieting** | a Breaking | Presence, Progress 6, Pressure 4 | 450 |
-| **Recipe: Unbinding** | a Curse | Lore, Progress 8, Pressure 3, *and the curser's name* | 1200 |
-| **Recipe: Cleansing** | a Corruption, or Taint | Lore, Progress 4, Pressure 4 | 300 |
-
-**And three lesser recipes, which a levelling branch hands out.**  **[BUILT 2026-11-08]**
-
-| Recipe | Mends | The challenge | Gold |
-|---|---|---|---|
-| **Recipe: Mending** | **every** Wound in one character's deck | Lore, Progress 2, Pressure 4 | 120 |
-| **Recipe: Quiet Night** | a **lasting** injury: its remaining days are spent at once | Presence, Progress 2, Pressure 3 | 200 |
-| **Recipe: Unknotting** | one condition with **no duration to spend** | Lore, Progress 3, Pressure 3 | 250 |
-
-> **The four greater rituals are found; these three are learned.** A Regrowth is *more of a quest
-> than a service*, so it belongs in the world where a GM can place it. Mending a deck full of
-> Wounds is what somebody who studied rituals should simply be able to do &mdash; so they sit on a
-> run of three ordinary nodes off **Letters**, the node that grants *reading and writing*, because
-> the world document's gate for this whole school is *"anyone literate can do it."* The
-> prerequisite was in the levelling graph already and nothing had ever hung off it.
->
-> **Each earns itself against something that exists**, which is the test a *Burden* card failed:
-> treatment and a long rest each take **one** Wound, and *Mending* takes all of them, which is a
-> different thing to want; nothing else in the game shortens a **lasting** injury; and *Shake Off*
-> spends a condition's duration, so a condition with none is beyond it. There is deliberately **no**
-> Taint recipe &mdash; a Cleansing already removes Taint.
-
-> **[RESOLVED 2026-11-08] These were formulas, and a formula could not say this.** On a spell,
-> strength is the **slot cost** &mdash; and a ritual is the only slate in the game that is never
-> prepared and never cast, so a slot cost had nothing to mean. Any number above zero quietly closed
-> the hardest ritual to a character with no spell slots, which is the exact opposite of *anyone
-> literate can do it*. An item has no slot budget, nothing to prepare and nothing to cast, so the
-> contradiction is not expressible &mdash; and a recipe can be bought, stolen, copied and lent,
-> which puts the scarcity somewhere a party can act on.
->
-> The gold is the first number anybody has put on *"more of a quest than a service"*: a Cleansing
-> recipe is 300 against the Cleansing Draught's 150, and an Unbinding is 1200. **[RULED 2026-12-13]**
-> They stay as placed. There is nothing to measure them against: gold is not a reward (leveling.md
-> §4), it arrives at the GM's pace, and a Value is a yardstick on the item ladder rather than a
-> market price (equipment.md §10.1). What the numbers say is where each recipe sits on that ladder,
-> a Cleansing at twice the draught it outlasts and an Unbinding beside the greater relics.
+The Recipe Book grants Mending, which removes all Wounds from one patient. Quiet Nights grants Quiet Night for a lasting injury. Knots and Bindings grants Unknotting for a liftable condition. Each uses one stage. Find greater remedies as treasure. See [Rituals and conjuration](rituals-v0.4.md) for copying, wards, supply costs and continuous work.
 
 ##### Living with one
 

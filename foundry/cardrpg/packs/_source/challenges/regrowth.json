@@ -1,0 +1,52 @@
+{
+  "_id": "tiN8lbOhqxIyCzGR",
+  "_key": "!items!tiN8lbOhqxIyCzGR",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Regrowth",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Regrowth",
+    "unlimited": false,
+    "notes": "The Infirmary of Last Resort · Imperial · Two days. Bring the lost part or a likeness. Lift one Maiming.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The Maiming remains.",
+    "stages": [
+      {
+        "goal": "Day 1 · everyone pays 1. Spend wax and model the part (Agility or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "modifier": 0
+      },
+      {
+        "goal": "Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth (Might or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Regrowth",
+      "book": "The Infirmary of Last Resort",
+      "language": "Imperial",
+      "implementsList": "Likeness/Lost part",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 1,
+          "strain": "none",
+          "ingredients": "Wax"
+        },
+        {
+          "sleep": 1,
+          "strain": "lead",
+          "ingredients": "Linen"
+        }
+      ]
+    }
+  }
+}

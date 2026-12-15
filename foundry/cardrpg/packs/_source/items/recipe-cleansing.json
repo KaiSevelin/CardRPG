@@ -13,7 +13,7 @@
     "slot": "pack",
     "weight": 1,
     "value": 300,
-    "description": "<p>Published in core-rules 8 as <em>a downtime challenge (Lore, Progress 4)</em> before any of this existed, and the numbers here are those numbers. The easiest of the four, and the one a town can actually provide.</p>",
-    "text": "Lore, Progress 4, Pressure 4. Removes Taint, or one Corruption. Needs a healer or a temple."
+    "description": "<ol><li>Separate what can be removed (Wits or Lore) · Delicacy</li><li>Draw it into the water or steady the patient (Lore or Presence) · Hazard</li></ol><p>The chosen affliction remains.</p>",
+    "text": "The Infirmary of Last Resort · Imperial · Four hours. Require a healer or temple. Bring a bowl and spend water and salt. Choose unbound Taint or one Corruption to remove. 2 stages · Failures allowed 1."
   }
 }

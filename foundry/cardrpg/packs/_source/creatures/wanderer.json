@@ -15,6 +15,7 @@
       "base": 18
     },
     "kind": "wanderer",
+    "binding": 2,
     "armorBase": 1,
     "speed": 7,
     "capabilities": [

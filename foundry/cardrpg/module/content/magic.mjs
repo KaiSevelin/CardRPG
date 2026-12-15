@@ -4,6 +4,8 @@
  * Part of the content set: see content.mjs, which is the one door onto all of it.
  */
 
+import { ritualRecipes } from "./ritual-recipes.mjs";
+
 /* -------------------------------------------- */
 /*  Transformations                             */
 /* -------------------------------------------- */
@@ -117,115 +119,24 @@ export const MINOR_GODS = [
 
 
 
-/**
- * **The four rituals, and Ritual Magic's first content of any kind.**
- *
- * These are not new spells in a school. specializations.md has listed **Ritual Magic** as a node of
- * Way of Mind since the Way was written, with a price already stated -- *"Time, and a recipe that
- * can go wrong"* -- and a gate already stated: *"Direct magic is cast in combat. Ritual magic is
- * not, and anyone literate can do it."* Nothing had ever been written for it. The count even says
- * so out loud: *"13 for Mind only if ritual magic counts."*
- *
- * Both halves of that price are a **challenge** (skill-rules 3 and 6), in the two words it took to
- * say it: *time* is the Progress track, one check per unit of time, and *a recipe that can go
- * wrong* is the Pressure track. So a ritual is not a check and not a cast. It is the thing the
- * downtime system was already for, which is why **Cleansing** could be published as a challenge in
- * core-rules 8 long before anything could run one.
- *
- * **And the gate is the recipe, not the caster.** That is the world document's line, not a choice
- * made here, and it is the better design: a party cannot be locked out of mending a character
- * because nobody levelled the right way, and the GM keeps a real scarcity to hand out. A recipe is
- * a thing you find.
- *
- * **[RESOLVED 2026-11-08] They are recipes, which is what *the gate is the recipe* always meant.**
- *
- * They were spells, carried at `strength: 1` with an `[OPEN]` against them, because on a spell
- * `strength` is the **slot cost** and a ritual is the first slate in the game that is never
- * prepared and never cast. Any number above zero quietly closed the hardest ritual to a non-mage
- * with no slots, which is the opposite of *"anyone literate can do it"* -- and a 1 was a floor
- * rather than a judgement, which is a value nobody chose.
- *
- * An **item** has no slot budget, no preparation and nothing to cast, so the contradiction simply
- * is not expressible: a recipe is bought, stolen, copied and lent, and a GM hands one out the way
- * they hand out a key. It also puts the scarcity somewhere a party can act on. Difficulty is
- * still said where it was always said -- Progress against Pressure, in `injuryCategories`.
- *
- * The prices are the first thing in the game to put a number on *"more of a quest than a
- * service"*: a Cleansing recipe is 300 gold against the Cleansing Draught's 150, and an Unbinding
- * is 1200. **[OPEN]** Those are placed against the equipment ladder by eye and have not been
- * measured against what a party actually earns.
- * `timing: "ritual"` is likewise not new. It has been a timing with a reader (`outsideBudget`,
- * renamed from `isRitual` after this was written) and five
- * users in this file since Household Magic was built, documented as *overnight work and not a thing
- * you hold ready*. A `permanent` timing was removed from config.mjs earlier as "a slot budget
- * wearing a timing's clothes"; this is what the word was actually for.
- */
+// The physical recipe and the prepared challenge use the same edition.
+// Inventory value and injury category belong to the item.
+const printedRecipes = ritualRecipes((goal, deck, modifier=0)=>({goal, deck, modifier}));
 export const RITUALS = [
-  {
-    name: "Recipe: Regrowth", ritual: "maiming", slot: "pack", weight: 1, value: 900, kind: "Recipe",
-    text: "Lore, Progress 6, Pressure 4. Regrows what was lost. Needs the part, or a likeness of it.",
-    description: "<p>ideas.md calls regeneration magic <em>\"rare and expensive, more of a quest "
-      + "than a service\"</em>. Progress 6 is the quest, and the likeness is what the party has to "
-      + "go and get.</p>"
-  },
-  {
-    name: "Recipe: Quieting", ritual: "breaking", slot: "pack", weight: 1, value: 450, kind: "Recipe",
-    text: "Presence, Progress 6, Pressure 4. Settles what was broken. Needs somebody who knew you before.",
-    description: "<p>The one ritual that is not Lore, and the only approach that could have been: "
-      + "what mends a nerve is a person, and Presence is the approach for a person. It is also the "
-      + "cheapest of the four to attempt and the easiest to attempt badly.</p>"
-  },
-  {
-    name: "Recipe: Unbinding", ritual: "curse", slot: "pack", weight: 1, value: 1200, kind: "Recipe",
-    text: "Lore, Progress 8, Pressure 3. Lifts a curse &mdash; and you must name who laid it.",
-    description: "<p>The hardest and the shortest-fused: Progress 8 against Pressure 3, so there "
-      + "is very little room to go wrong. The name is the real gate &mdash; it is the one thing in "
-      + "the four that no amount of coin buys, because somebody has to find out who did this.</p>"
-  },
-  /*
-   * --- and the three lesser recipes, which the levelling graph hands out ---
-   *
-   * **The four above are found and these three are learned**, which is the split worth stating.
-   * A Regrowth is *more of a quest than a service* (ideas.md) and belongs in the world where a GM
-   * can place it; mending a deck full of Wounds is what a person who studied rituals should simply
-   * be able to do. So these sit on nodes off **Letters** -- the node that grants *reading and
-   * writing*, which is the world document's own gate for the whole school: *anyone literate can
-   * do it*.
-   *
-   * Cheap in Progress on purpose. A ritual specialist should be the person who tidies up after a
-   * fight, and that is worth being without being worth eight checks.
-   */
-  {
-    name: "Recipe: Mending", ritual: "wounds", slot: "pack", weight: 1, value: 120, kind: "Recipe",
-    text: "Lore, Progress 2, Pressure 4. Removes every Wound from one character's deck.",
-    description: "<p>A long rest takes one Wound and a treatment takes one. This takes all of "
-      + "them, which is a different thing to want: a party out of its third fight has a deck "
-      + "nobody can play, and one a night is not an answer to that.</p>"
-  },
-  {
-    name: "Recipe: Quiet Night", ritual: "lasting", slot: "pack", weight: 1, value: 200,
-    kind: "Recipe",
-    text: "Presence, Progress 2, Pressure 3. A lasting injury's remaining days are spent at once.",
-    description: "<p>The only thing in the game that shortens a lasting injury. The four greater "
-      + "rituals lift the <em>permanent</em> kind and have nothing to say about the other, so "
-      + "a &minus;1 on the injury draw used to mean two weeks and no recourse.</p>"
-  },
-  {
-    name: "Recipe: Unknotting", ritual: "held", slot: "pack", weight: 1, value: 250,
-    kind: "Recipe",
-    text: "Lore, Progress 3, Pressure 3. Lifts one condition that has no duration to spend.",
-    description: "<p>Shake Off pays in the number a condition already has, so a condition with no "
-      + "number is beyond it &mdash; Blessed, Cursed, and the rest that simply sit there. That is "
-      + "the other half of core-rules &sect;7, and what the Lift effect was written for.</p>"
-  },
-  {
-    name: "Recipe: Cleansing", ritual: "corruption", slot: "pack", weight: 1, value: 300, kind: "Recipe",
-    text: "Lore, Progress 4, Pressure 4. Removes Taint, or one Corruption. Needs a healer or a temple.",
-    description: "<p>Published in core-rules 8 as <em>a downtime challenge (Lore, Progress 4)</em> "
-      + "before any of this existed, and the numbers here are those numbers. The easiest of the "
-      + "four, and the one a town can actually provide.</p>"
-  }
-];
+  ["Regrowth", "maiming", 900],
+  ["Quieting", "breaking", 450],
+  ["Unbinding", "curse", 1200],
+  ["Mending", "wounds", 120],
+  ["Quiet Night", "lasting", 200],
+  ["Unknotting", "held", 250],
+  ["Cleansing", "corruption", 300]
+].map(([name,ritual,value])=>{
+  const {stages,allowed,notes,consequence}=printedRecipes.find(r=>r.name===name);
+  const steps=stages.map(s=>"<li>"+s.goal+" · "+s.deck+(s.modifier ? " +"+s.modifier : "")+"</li>").join("");
+  return {name:"Recipe: "+name,ritual,slot:"pack",weight:1,value,kind:"Recipe",
+    text:notes+" "+stages.length+" "+(stages.length===1?"stage":"stages")+" · Failures allowed "+allowed+".",
+    description:"<ol>"+steps+"</ol><p>"+consequence+"</p>"};
+});
 
 /* -------------------------------------------- */
 /*  Formulas                                    */

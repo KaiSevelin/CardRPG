@@ -1,0 +1,52 @@
+{
+  "_id": "StP9pbt8FOQxoTRJ",
+  "_key": "!items!StP9pbt8FOQxoTRJ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Closing the Uninvited Door",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "system": {
+    "objective": "Closing the Uninvited Door",
+    "unlimited": false,
+    "notes": "The Warder's Primer · sealed appendix · Imperial · 30 minutes. At the entry site with the intruder, require its name or token, bring a bell and spend salt. Return it to its side. Debts survive.",
+    "ritual": true,
+    "allowed": 1,
+    "consequence": "The visitor remains free and knows who attempted dismissal.",
+    "stages": [
+      {
+        "goal": "Reconstruct the path of entry (Wits or Lore)",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      },
+      {
+        "goal": "Lead pays 1. Hold the threshold until the last echo dies (Might or Presence)",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 1
+      }
+    ],
+    "recipe": {
+      "effect": "Closing the Uninvited Door",
+      "book": "The Warder's Primer · appendix",
+      "language": "Imperial",
+      "implementsList": "Bell",
+      "offering": "",
+      "recharge": 0,
+      "stageCosts": [
+        {
+          "sleep": 0,
+          "strain": "none",
+          "ingredients": "Salt"
+        },
+        {
+          "sleep": 0,
+          "strain": "lead",
+          "ingredients": ""
+        }
+      ]
+    }
+  }
+}
