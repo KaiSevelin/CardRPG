@@ -4,11 +4,15 @@ A guide to playing Card RPG in Foundry VTT
 
 ## 1. Start playing
 
-The bridge has lost its middle span. On the far bank a girl holds the last ferry rope. Behind her, a bell begins to ring. You have time to do one thing.
+The year is 1034. On **Firma**, the insectoid **Horde** rules the land. Its countless bodies share one mind. If a single scout spots your caravan, the whole Horde knows where you are.
 
-Do you throw her a line, shout instructions, or search the bridge for a safer crossing? **Tell the table what you want to happen and how you try to make it happen.** You can start with the story and find the card afterwards.
+Civilization survives on scattered patches of land protected by **magical wards**. Every year, blood mages renew those wards with human sacrifices. Everyone inside the boundary knows what another year of safety costs.
 
-Welcome to **Firma**. The year is 1034. People live behind walls, the dead have a country of their own, and the same mountain casts a shadow in several worlds. Your first choice might be who to save. Your second might be what you are willing to spend.
+Most trade and travel between settlements goes underground. In the tunnels, you can buy a hot meal at a roadside inn, catch a train or walk for days by lantern light.
+
+Your caravan has been underground for three days. When you step back into daylight, you hear the river before you see it. The bridge has lost its middle span. A girl stands stranded on the far bank beside the old ferry winch. Behind her, the alarm bell rings.
+
+Do you throw her a line, shout instructions or look for a safer crossing? **Tell the table what you want to happen and how you try to make it happen.** You can start with the story and find the card afterwards.
 
 ### Take your seat in Foundry
 
