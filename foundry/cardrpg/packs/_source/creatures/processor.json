@@ -22,16 +22,7 @@
       "wits"
     ],
     "tactics": [],
-    "targetPriority": "nearest",
-    "passive": 2,
-    "passives": {
-      "might": 2,
-      "agility": 2,
-      "shadow": 2,
-      "wits": 3,
-      "lore": 2,
-      "presence": 3
-    }
+    "targetPriority": "nearest"
   },
   "items": [
     {

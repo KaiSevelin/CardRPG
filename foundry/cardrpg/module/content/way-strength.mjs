@@ -107,7 +107,7 @@ export const STRENGTH_POOL = [
      */
     name: "Sweep the Leg", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{
-      verb: "strike", condition: "prone", duration: 1, resist: "agility", dc: 5,
+      verb: "strike", condition: "prone", duration: 1, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
       lesser: "offBalance",
       when: { needs: "offBalance", dc: 9 }
     }],
@@ -121,7 +121,7 @@ export const STRENGTH_POOL = [
      */
     name: "Overbear", reaction: "block", copies: 1, pool: "strength", needs: [],
     primary: [{
-      condition: "grappled", duration: 2, resist: "might", dc: 5,
+      condition: "grappled", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
       when: { needs: "offBalance", dc: 7 }
     }],
     secondary: [{ verb: "move", param: 1 }]
@@ -271,7 +271,7 @@ export const STRENGTH_POOL = [
      * somebody can spend it. */
     name: "Beat the Blade", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{
-      verb: "strike", condition: "disarmed", duration: 1, resist: "might", dc: 5,
+      verb: "strike", condition: "disarmed", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
       lesser: "offBalance"
     }],
     secondary: [{ verb: "move", param: 1 }]
@@ -279,7 +279,7 @@ export const STRENGTH_POOL = [
   {
     name: "Roar", reaction: "heckle", copies: 1, pool: "strength",
     needs: ["a condition applied to an area"],
-    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5 }],
+    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } },
     text: "Every adjacent enemy."
@@ -439,7 +439,7 @@ export const STRENGTH_SIGNATURES = [
   {
     name: "Play to the Crowd", reaction: "heckle", kind: "card", node: "strength.gladiator",
     needs: ["a reaction that grants Block and applies a condition"],
-    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5 }],
+    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because "
       + "you have already been hit once."
@@ -447,7 +447,7 @@ export const STRENGTH_SIGNATURES = [
   {
     name: "Get a Grip", reaction: "sidestep", kind: "card", node: "strength.street-fighter",
     needs: ["waiving a save when both hands are empty"],
-    primary: [{ condition: "grappled", duration: 2, resist: "might", dc: 5 }],
+    primary: [{ condition: "grappled", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "No save at all if both your hands are empty."
   },

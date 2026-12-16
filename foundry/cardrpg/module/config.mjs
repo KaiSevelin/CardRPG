@@ -528,6 +528,7 @@ CARDRPG.conditions = {
     liftable: true,
     temporaryFate: "miss"
   },
+  signsOfCorruption: { label: "CARDRPG.Condition.SignsOfCorruption", icon: "aura", noDuration: true },
   controlling: {
     label: "CARDRPG.Condition.Controlling",
     icon: "aura",
@@ -1748,7 +1749,8 @@ CARDRPG.defaults = {
    * The NPC's 5 Health stays a literal there: it is a template's default, not a player's stat.
    */
   startingHealth: 12,
-  restTokens: 3,
+  restTokens: 4,
+  focus: 12,
   /*
    * **What *Elite or boss* is worth.**  **[BUILT 2026-11-24]**
    *
@@ -1774,7 +1776,7 @@ CARDRPG.defaults = {
    */
   eliteHealth: 1.5,
   eliteArmor: 1,
-  elitePassive: 1,
+  eliteSave: 1,
   handSize: 5,
   /*
    * **[2026-11-12] The ceiling on hand size, and the first one the stat has ever had.**
@@ -1832,7 +1834,6 @@ CARDRPG.defaults = {
   actionDeckMin: 12,
   goldPerKilo: 100,
   afflictedAt: 3,
-  afflictedHealthPenalty: 3,
 
   // Exactly the Exhausted threshold (core-rules 8): breathing buys one turn that is not Exhausted.
   breathRecovery: 2,

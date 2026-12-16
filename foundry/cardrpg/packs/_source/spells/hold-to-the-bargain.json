@@ -18,7 +18,7 @@
     "effect": {
       "timing": "reaction",
       "targets": "oneAlly",
-      "text": "an ally's failed check becomes a Partial"
+      "text": "an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails"
     },
     "kind": "formula",
     "prepared": false

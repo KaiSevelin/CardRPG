@@ -1,27 +1,19 @@
 /**
  * Clickable checks in prepared text.
  *
- * **This is where the table's time actually goes.** A call for a check (checks.mjs) fixed who sets
- * the difficulty; it did not change the fact that the GM has to set it again every time, while
- * reading from a page that already says what it should be. Most out-of-combat checks come from
- * prepared material -- a journal page of a manor, a handout, an item's description -- so the
- * cheapest streamlining available is to let the preparation carry the call.
+ * Journal links use the same staged checks as the Table Board. The GM chooses participants.
  *
+ *     @Check[might 4|lore 2]{Test the hinges}
  *     @Check[wits|hard]{Spot the tripwire}
  *     @Check[shadow|7|advantage]{The shutter is unlatched}
  *     @Staged[Item.UUID]{Start the prison escape}
  *     @Challenge[5|3|shadow|hard]{Into the baron's manor}
  *
- * Writing one in a journal gives a button. The GM clicks it and the call (or the challenge) is set
- * for the whole party, exactly as if they had filled in the dialog.
- *
- * **A player clicking one gets nothing but a reminder**, because step 1 is still the GM's: an
- * enricher is a shortcut for the person who was always allowed to do it, not a way round the rule.
- * And nothing here resolves anything -- the player still plays a card.
+ * The first two Challenge arguments give the number of stages and which failure ends the run.
  */
 
 import { CARDRPG } from "./config.mjs";
-import { setCall, describeCall, startChallenge } from "./checks.mjs";
+import { APPROACHES } from "./challenges/rules.mjs";
 
 /** The class every button of ours carries, so one delegated listener serves all of them. */
 const CLICK = "cr-enriched";
@@ -36,10 +28,15 @@ const CLICK = "cr-enriched";
  * button.
  */
 function parseCheck(args) {
-  const out = { approaches: [], dc: CARDRPG.difficulties.normal, mode: 0 };
+  const out = { ratings:{}, approaches: [], dc: CARDRPG.difficulties.normal, mode: 0 };
   for (const raw of args) {
     const part = raw.trim().toLowerCase();
     if (!part) continue;
+    const rated = /^(\w+)\s+(\d+)$/.exec(part);
+    if (rated && APPROACHES.includes(rated[1])) {
+      out.ratings[rated[1]]=Number(rated[2]);
+      continue;
+    }
     /* Several are allowed and they accumulate: `@Check[might|agility|hard]` is one obstacle
      * with two honest answers, which is the commonest kind. */
     if (part in CARDRPG.approaches && part !== "any") { out.approaches.push(part); continue; }
@@ -49,18 +46,6 @@ function parseCheck(args) {
     if (part === "disadvantage" || part === "dis") { out.mode = -1; continue; }
   }
   return out;
-}
-
-/** `@Challenge[progress|pressure|approach|difficulty|edge]{label}`. */
-function parseChallenge(args) {
-  const [progress, pressure, ...check] = args;
-  const track = (value, fallback) => {
-    const number = Number(value);
-    return Number.isFinite(number) && number > 0 ? number : fallback;
-  };
-  return {
-    progressMax: track(progress, 5), pressureMax: track(pressure, 3), check: parseCheck(check)
-  };
 }
 
 /** One button, in Foundry's own content-link shape so it inherits the styling of a document link. */
@@ -76,8 +61,19 @@ function button({ kind, label, tip, data }) {
   return a;
 }
 
-function checkData({ approaches, dc, mode }) {
-  return { crApproaches: approaches.join(","), crDc: dc, crMode: mode };
+function journalButton(match, challenge=false) {
+  const parts=match[1].split("|");
+  const count=challenge ? Number(parts.shift()) : 1;
+  const limit=challenge ? Number(parts.shift()) : 1;
+  if (![count,limit].every(n=>Number.isSafeInteger(n) && n>0)) return null;
+  const {ratings,approaches,dc,mode}=parseCheck(parts);
+  for (const key of approaches) ratings[key] ??= dc;
+  if (!Object.keys(ratings).length) for (const key of APPROACHES) ratings[key]=dc;
+  const summary=Object.entries(ratings).map(([a,d])=>a+" "+d).join(" or ");
+  const label=match[2]?.trim() || summary;
+  return button({kind:challenge?"challenge":"check",label,
+    tip:summary+" · "+count+" stage(s) · Choose participants",
+    data:{crNote:label,crTargets:JSON.stringify(ratings),crCount:count,crLimit:limit,crMode:mode}});
 }
 
 /**
@@ -98,28 +94,11 @@ export function registerEnrichers() {
 
   enrichers.push({
     pattern: /@Check\[([^\]]+)\](?:\{([^}]+)\})?/g,
-    enricher: (match) => {
-      const parsed = parseCheck((match[1] ?? "").split("|"));
-      const label = (match[2] ?? "").trim() || describeCall({ ...parsed, note: "" });
-      return button({
-        kind: "check", label,
-        tip: `${describeCall({ ...parsed, note: "" })} — click to call it for the party.`,
-        data: { ...checkData(parsed), crNote: label }
-      });
-    }
+    enricher: match=>journalButton(match)
   });
-
   enrichers.push({
     pattern: /@Challenge\[([^\]]+)\](?:\{([^}]+)\})?/g,
-    enricher: (match) => {
-      const { progressMax, pressureMax, check } = parseChallenge((match[1] ?? "").split("|"));
-      const label = (match[2] ?? "").trim() || `Challenge ${progressMax}/${pressureMax}`;
-      return button({
-        kind: "challenge", label,
-        tip: `Progress ${progressMax}, Pressure ${pressureMax} — click to begin it.`,
-        data: { ...checkData(check), crProgress: progressMax, crPressure: pressureMax, crNote: label }
-      });
-    }
+    enricher: match=>journalButton(match,true)
   });
 }
 
@@ -142,27 +121,14 @@ export function registerEnricherClicks() {
       const gm = await import("./challenges/gm.mjs");
       return gm.launch(d.crUuid).catch(error => ui.notifications.warn(error.message));
     }
-    const note = d.crNote ?? "";
-    const check = {
-      approaches: (d.crApproaches ?? d.crApproach ?? "").split(",").filter(Boolean),
-      dc: Number(d.crDc) || CARDRPG.difficulties.normal,
-      mode: Number(d.crMode ?? 0)
-    };
-    if (d.crKind === "challenge") {
-      const started = await startChallenge({
-        progressMax: Number(d.crProgress), pressureMax: Number(d.crPressure), note, check
-      });
-      const message = started ? "CARDRPG.Challenge.Started"
-        : game.scenes?.active ? "CARDRPG.Board.AlreadyRunning" : "CARDRPG.Check.NoScene";
-      if (started) return ui.notifications.info(game.i18n.localize(message));
-      return ui.notifications.warn(game.i18n.localize(message));
-    }
-    const call = await setCall({ ...check, note });
-    if (call) {
-      await ChatMessage.create({
-        content: `<div class="cardrpg"><p><strong>${describeCall(call)}</strong>`
-          + `${call.note ? ` &mdash; ${foundry.utils.escapeHTML(call.note)}` : ""}</p></div>`
-      });
-    }
+    try {
+      const {chooseCast}=await import("./challenges/gm.mjs");
+      const objective=d.crNote;
+      const count=Number(d.crCount);
+      if (!Number.isSafeInteger(count) || count<1 || count>1000) throw new Error("Check the stage count in this journal link.");
+      await chooseCast({objective,consequence:"",allowed:Number(d.crLimit)-1,
+        stages:Array.from({length:count},(_,i)=>({goal:count===1?objective:objective+" · "+(i+1),
+          deck:"fixed/"+d.crTargets,modifier:0,mode:Number(d.crMode)}))});
+    } catch (error) { ui.notifications.warn(error.message); }
   });
 }

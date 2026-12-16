@@ -11,7 +11,7 @@ export function ratingsField(skill = false) {
 
 export class ChallengeCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
-    return { base: integer(5), overrides: ratingsField(), trouble: text(), tags: text() };
+    return { base: integer(5), allowed: new fields.ArrayField(new fields.StringField({choices:APPROACHES})), overrides: ratingsField(), trouble: text(), tags: text() };
   }
 }
 

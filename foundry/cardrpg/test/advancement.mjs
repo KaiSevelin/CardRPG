@@ -738,20 +738,18 @@ test("a remembered miracle choice keeps its type and remains unprepared", async 
   assert.equal(prompts.length, 1);
 });
 
-test("repair does not spend a delivered Expertise reward on another eligible card", async t => {
-  const { actor, cards, seedCard, prompts, responses } = fixture(t, ["strength"]);
-  seedCard("Set Against It", "skill");
-  const chosen = seedCard("Heave", "skill", { approach: "might", value: 2 });
-  const other = seedCard("Hold Fast", "skill", { approach: "might", value: 1 });
-  responses.push(chosen.id);
-
+test("advancement gives a Mastery feature and repair never duplicates it", async t => {
+  const { actor, cards, seedCard, prompts } = fixture(t, ["strength"]);
+  seedCard("Set Against It","skill");
+  const card = seedCard("Heave","skill",{approach:"might",value:2});
   assert.equal(await takeNode(actor, "strength.drill"), true);
-  assert.equal(chosen.system.value, 3);
   assert.equal(cards("Hold the Line").length, 1);
-  responses.push(other.id);
+  const copies = ()=>[...actor.items].filter(i=>i.name==="Might Mastery").length;
+  assert.equal(copies(),1);
   await repairCharacter(actor);
-  assert.equal(other.system.value, 1);
-  assert.equal(prompts.length, 1);
+  assert.equal(copies(),1);
+  assert.equal(card.system.value,2);
+  assert.equal(prompts.length,0);
 });
 
 test("repair reports an unused prune without asking a second time or removing a card", async t => {

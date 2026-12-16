@@ -22,7 +22,11 @@
       "duration": 1,
       "doubleWhen": "burning",
       "resist": "agility",
-      "dc": 5
+      "dc": 5,
+      "saves": {
+        "agility": 3,
+        "shadow": 4
+      }
     },
     "kind": "formula",
     "prepared": false

@@ -17,7 +17,7 @@
     "blurb": "Three hooks along the knuckle, set the wrong way round.",
     "group": "wonder",
     "active": {
-      "text": "An adjacent enemy is Disarmed (1), resist Might 5.",
+      "text": "An adjacent enemy is Disarmed (1), save with Might 3 or Agility 4.",
       "boundary": "combat"
     }
   }

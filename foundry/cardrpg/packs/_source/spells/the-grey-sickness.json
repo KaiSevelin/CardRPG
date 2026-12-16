@@ -21,6 +21,10 @@
       "param": 1,
       "resist": "might",
       "dc": 7,
+      "saves": {
+        "might": 5,
+        "agility": 6
+      },
       "text": "slow: a disease, not a poison"
     },
     "kind": "formula",

@@ -1,12 +1,13 @@
+import { registerSaves } from "./saves.mjs";
 import { beginWorking, unlockWorking, payStage, settleWorking, workingData, recoverWork } from "./working.mjs";
 import { ritualBonus } from "./recipe-rules.mjs";
 import { ritualMishap, readObstacle, writeObstacle, inTurn, skillToolBonus } from "../checks.mjs";
 import { available, isReserved, deckOf, dealSkillHand, discardSkillCards, move } from "../decks.mjs";
-import { resolveUse, collectSkillBonuses, readEdge, clearEdge, conditionSway, resolveFateCheck, SKILL_FLOOR, refusesAction } from "../resolve.mjs";
+import { resolveUse, answerCheck, collectSkillBonuses, readEdge, clearEdge, conditionSway, resolveFateCheck, SKILL_FLOOR, refusesAction } from "../resolve.mjs";
 import { runMoment } from "../triggers.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { field, option, library } from "./forms.mjs";
-import { APPROACHES, beginRun, canAct, drawOpposition, requireRule, resistance, resultFor, sameTurn, settle, spendActions, stageSkills } from "./rules.mjs";
+import { APPROACHES, bestApproach, beginRun, canAct, drawOpposition, requireRule, resistance, resultFor, sameTurn, settle, spendActions, stageSkills } from "./rules.mjs";
 
 const QUERY = "cardrpg.stageAction";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
@@ -30,19 +31,7 @@ function checkDeck(deck, goal) {
   };
 }
 
-async function returnHands(run) {
-  for (const id of run.who) {
-    const actor = actorFor(id);
-    if (!actor) continue;
-    const hand = handOf(actor);
-    const ids = available(hand).filter(c => c.type === "skill" && !isReserved(c)).map(c => c.id);
-    if (ids.length) {
-      await move(hand, drawOf(actor), ids);
-      await drawOf(actor).shuffle({ chatNotification: false });
-    }
-  }
-}
-
+// A paid draw stays in hand between encounters. Rest handles spent cards.
 async function publish(scene, run) {
   run.revision++;
   const obstacle = readObstacle(scene);
@@ -73,6 +62,18 @@ export function startStaged(definition, participants, context={}) {
     }
     const piles = {};
     for (const [index, stage] of def.stages.entries()) {
+      if (stage.deck.startsWith("fixed/")) {
+        const overrides=JSON.parse(stage.deck.slice(6));
+        bestApproach(overrides,()=>0);
+        const allowed=Object.keys(overrides);
+        piles[stage.deck]={remaining:[],cards:[{name:stage.goal,allowed,overrides}]};
+        run.stages[index].label=allowed.map(a=>a+" "+overrides[a]).join(" or ");
+        if (stage.mode) {
+          run.stages[index].mode=Math.sign(stage.mode);
+          run.stages[index].label+=stage.mode>0 ? " · advantage" : " · disadvantage";
+        }
+        continue;
+      }
       const deck = await fromUuid(stage.deck).catch(() => null);
       piles[stage.deck] ??= checkDeck(deck, stage.goal);
       run.stages[index].label = deck.name;
@@ -121,7 +122,7 @@ async function spend(actor) {
 
 async function refill(actor, card, run) {
   await dealSkillHand(actor, { newScene: false });
-  if (card.name === "Inspiration" && available(drawOf(actor)).length) {
+  if (card.name === "Inspiration" && actor.system.focus.value > 0) {
     await dealSkillHand(actor, { newScene: false, count: 1 });
     if (handOf(actor).cards.size > actor.system.skillHandSize.max) run.returns.push(actor.id);
   }
@@ -131,7 +132,6 @@ async function finish(scene, run, test, outcome) {
   const next = settle(run, test, outcome);
   await publish(scene, next);
   if (next.won || next.lost) {
-    await returnHands(next);
     if (next.work) {
       try { await settleWorking(scene,next); }
       catch (error) { await announce("GM settlement required · "+error.message); }
@@ -141,7 +141,7 @@ async function finish(scene, run, test, outcome) {
   const suffix = next.won ? " · Challenge won" : next.lost ? " · " + next.consequence
     : " · " + next.stages[next.stage].goal;
   const benefit = outcome === "critical" ? " · GM grants a benefit" : "";
-  await announce(test.name + (test.prepare ? " · Preparation" : "") + " · " + outcome + benefit + (outcome === "partial" ? " · 1 token spent. GM may draw a Twist." : "")
+  await announce(test.name + (test.prepare ? " · Preparation" : "") + " · " + outcome + benefit + (outcome === "partial" ? " · " + (test.pact || "1 token spent") + ". The GM may add a consequence." : "")
     + " · Failures " + next.failures + "/" + (next.allowed ?? "∞") + suffix);
 }
 
@@ -165,12 +165,11 @@ async function askGM(actor, request, helper, tool, secret) {
 }
 
 async function attempt(scene, run, request, actor, user, session) {
-  const { approach, training, knowledge, method, prepare } = request;
+  const { training, knowledge, method, prepare } = request;
   requireRule(typeof method === "string" && method.trim(), "Describe the method or preparation benefit.");
   requireRule(!refusesAction(actor, { what: "a check" }), "Cannot make a check.");
-  requireRule(APPROACHES.includes(approach), "Choose a printed approach.");
-  const card = skill(actor, request.card, approach);
-  const push = request.push ? skill(actor, request.push, approach) : null;
+  const card = skill(actor, request.card);
+  const push = request.push ? skill(actor, request.push) : null;
   requireRule(card !== push, "Push needs a second card.");
   const offer = run.offers.find(o => o.actor === request.helper && o.lead === actor.id);
   requireRule(!request.helper || offer && canAct(run, offer.actor), "This offer has expired.");
@@ -178,7 +177,7 @@ async function attempt(scene, run, request, actor, user, session) {
   const help = ally && skill(ally, offer.card, offer.approach);
   const tool = actor.items.get(request.tool);
   requireRule(!request.tool || tool && usableEquipment(tool)
-    && [approach, "any"].includes(tool.system.bonus?.approach), "Choose a matching, accessible tool.");
+    && [...APPROACHES,"any"].includes(tool.system.bonus?.approach), "Choose a matching, accessible tool.");
   const learned = stageSkills(actor.system.learned,actor.system.nodes);
   requireRule(!training || learned.trainings?.includes(training), "Unknown training.");
   requireRule(!knowledge || learned.tags.includes(knowledge), "Unknown skill tag or Know-how.");
@@ -206,17 +205,28 @@ async function attempt(scene, run, request, actor, user, session) {
       }
     }
   }
-  const base = Math.max(training ? SKILL_FLOOR : 0, card.system.worth(approach));
-  const tools = skillToolBonus(actor, tool, approach).value;
-  const features = collectSkillBonuses(actor, approach).total + ritualBonus(actor,run);
+  // Evaluate the hidden draw locally. Nothing is disclosed until costs are committed.
+  const face = drawOpposition(pile);
+  const modifier = prepare && ruling.prepDeck ? 0 : stage.modifier;
   const assistance = help?.system.worth(offer.approach) ?? 0;
   requireRule(!offer || assistance === offer.rating, "The offered rating has changed.");
-  const pushed = push?.system.worth(approach) ?? 0;
-  const score = base + tools + features + assistance + pushed + ruling.motive;
+  const parts = {};
+  const allowed = face.allowed?.length ? face.allowed : APPROACHES;
+  const targets = Object.fromEntries(allowed.map(a => [a,resistance(face,a,modifier)]));
+  const { approach, score, dc } = bestApproach(targets, a => {
+    const printed = card.system.worth(a) ?? 0;
+    const base = training && printed ? Math.max(SKILL_FLOOR,printed) : printed;
+    const tools = skillToolBonus(actor,tool,a).value;
+    const features = collectSkillBonuses(actor,a).total + ritualBonus(actor,run);
+    const pushed = printed ? push?.system.worth(a) ?? 0 : 0;
+    parts[a] = {base,tools,features,pushed};
+    return base + tools + features + assistance + pushed + ruling.motive;
+  });
+  const {base,tools,features,pushed} = parts[approach];
   const edge = readEdge(actor);
   const sway = conditionSway(actor, { approach });
-  const up = ruling.mode > 0 || edge?.mode > 0 || knowledge || secret || sway.advantage;
-  const down = ruling.mode < 0 || edge?.mode < 0 || sway.disadvantage;
+  const up = stage.mode > 0 || ruling.mode > 0 || edge?.mode > 0 || knowledge || secret || sway.advantage;
+  const down = stage.mode < 0 || ruling.mode < 0 || edge?.mode < 0 || sway.disadvantage;
   const mode = Number(!!up) - Number(!!down);
   const ids = [card.id, ...(push ? [push.id] : [])];
   requireRule(ids.every(id => handOf(actor).cards.has(id)) && (!ally || handOf(ally).cards.has(help.id))
@@ -236,20 +246,26 @@ async function attempt(scene, run, request, actor, user, session) {
   await clearEdge(actor);
   await announce([actor.name, method, card.name, card.system.edge, knowledge, ally?.name, offer?.method, help?.system.edge]
     .filter(Boolean).join(" · "));
-  const face = drawOpposition(pile);
-  const dc = resistance(face, approach, prepare && ruling.prepDeck ? 0 : stage.modifier);
   await session.setFlag("cardrpg", "piles", piles);
   const roll = await resolveFateCheck(actor, { score, dc, mode, why: face.name });
   const test = { id: [run.id, run.stage, run.round, run.revision].join("-"),
-    actor: actor.id, name: actor.name, prepare: !!prepare, method, face: face.name,
+    actor: actor.id, name: actor.name, prepare: !!prepare, method, approach, face: face.name,
     total: roll.result, dc, special: roll.special, trouble: face.trouble };
-  const outcome = resultFor({ ...test, tokens: actor.system.rest.tokens });
+  let outcome = resultFor({ ...test, tokens: actor.system.rest.tokens });
   await announce(face.name + " · " + approach + " " + base + " · tool " + tools + " · features " + features
     + " · Assist " + assistance + " · Push " + pushed + " · stage " + (run.stage + 1)
     + " · Fate " + (roll.special || roll.swing) + " → " + roll.result + " vs " + dc);
   await runMoment(actor, "check", { targets: [actor] });
   await refill(actor, card, next);
   if (ally) await refill(ally, help, next);
+  // A prepared pact pays its own reaction cost before the ordinary token decision.
+  if ((outcome === "miss" || outcome === "choice") && roll.special !== "miss") {
+    const held = await answerCheck(actor);
+    if (held) {
+      outcome = "partial";
+      test.pact = held.pact;
+    }
+  }
   if (outcome === "choice") await publish(scene, { ...next, pending: test });
   else await finish(scene, next, test, outcome);
 }
@@ -273,7 +289,6 @@ async function execute(request, user) {
   if (action === "close") {
     requireRule(user.isGM, "GM only.");
     if (!run.won && !run.lost) {
-      await returnHands(run);
       if (run.work) {
         try { await settleWorking(scene,run); }
         catch(error) { await announce("GM settlement required · "+error.message); }
@@ -315,6 +330,14 @@ async function execute(request, user) {
     return publish(scene, run);
   }
   requireRule(canAct(run, actor.id), "Wait for the next round.");
+  if (action === "noCard") {
+    requireRule(!available(handOf(actor)).some(c=>c.type==="skill" && !isReserved(c)),"Use a card in hand.");
+    requireRule(run.work?.recipe.effect!=="Copy Recipe" || run.work.reader===actor.id,"Only the scribe can lead.");
+    if (run.work) await payStage(scene,run,actor.id);
+    const next=spendActions(run,[actor.id]);
+    next.offers=[];
+    return finish(scene,next,{actor:actor.id,name:actor.name,face:"No card",special:""},"miss");
+  }
   if (action === "lead") {
     requireRule(request.prepare || run.work?.recipe.effect!=="Copy Recipe" || run.work.reader===actor.id,
       "Only the designated scribe can lead Copy Recipe.");
@@ -334,7 +357,7 @@ async function execute(request, user) {
   requireRule(["pass","refresh","prepare"].includes(action), "Unknown action.");
   if (action === "refresh") {
     const ids = [...new Set(request.cards)];
-    requireRule(ids.length && ids.length <= available(drawOf(actor)).length, "Choose cards you can replace.");
+    requireRule(ids.length && ids.length <= actor.system.focus.value, "Choose cards you can replace.");
     for (const id of ids) skill(actor, id);
     await spend(actor);
     await discardSkillCards(actor, ids);
@@ -377,12 +400,12 @@ export function listSecrets(run, actor) {
 }
 
 export function registerStaged() {
+  registerSaves();
   Hooks.on("deleteScene",scene=>{
     const run=staged(scene);
     if (!game.users.activeGM?.isSelf || !run) return;
     return inTurn(async()=>{
       if (run.work) await unlockWorking(run);
-      await returnHands(run);
       const session=game.items.get(run.session);
       if (session?.getFlag("cardrpg","runId")===run.id) await session.delete();
     });

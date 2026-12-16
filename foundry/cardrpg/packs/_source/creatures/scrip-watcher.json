@@ -23,20 +23,12 @@
       "feral",
       "stealth"
     ],
-    "passives": {
-      "might": 2,
-      "agility": 3,
-      "shadow": 3,
-      "wits": 5,
-      "lore": 2,
-      "presence": 2
-    },
+    "approachProfile": "scout",
     "tactics": [
       "skirmisher",
       "ambusher"
     ],
-    "targetPriority": "nearest",
-    "passive": 2
+    "targetPriority": "nearest"
   },
   "items": [
     {

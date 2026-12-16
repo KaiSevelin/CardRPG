@@ -28,6 +28,7 @@ const d = CARDRPG.defaults;
  * beside it that moves with the base (Health and stamina are pools). */
 export const RULES_NUMBERS = [
   { key: "startingHealth", group: "start", path: "system.health", pool: true, min: 1 },
+  { key: "focus", group: "start", path: "system.focus", pool: true, min: 1 },
   { key: "stamina", group: "start", path: "system.stamina", pool: true, min: 1 },
   { key: "handSize", group: "start", path: "system.handSize.base", min: 1 },
   { key: "skillHandSize", group: "start", path: "system.skillHandSize.base", min: 1 },
@@ -42,7 +43,6 @@ export const RULES_NUMBERS = [
   { key: "rageStrike", group: "table", min: 0 },
   { key: "actionDeckMin", group: "table", min: 1 },
   { key: "afflictedAt", group: "table", min: 1 },
-  { key: "afflictedHealthPenalty", group: "table", min: 0 },
   { key: "goldPerKilo", group: "table", min: 1 },
   { key: "spellSlotLimit", group: "table", min: 0 },
   ...["easy", "normal", "hard", "heroic"].map(level => ({
@@ -51,7 +51,7 @@ export const RULES_NUMBERS = [
   })),
   { key: "eliteHealth", group: "table", min: 1, step: 0.1 },
   { key: "eliteArmor", group: "table", min: 0 },
-  { key: "elitePassive", group: "table", min: 0 }
+  { key: "eliteSave", group: "table", min: 0 }
 ].map(n => ({ get: () => d[n.key], set: v => { d[n.key] = v; }, step: 1, ...n }));
 
 /* What the system shipped with, taken before any world's overrides touch the objects. */

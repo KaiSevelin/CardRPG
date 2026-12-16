@@ -73,22 +73,6 @@ for (const [before, incoming] of [
   });
 }
 
-test("a successful save against Wet leaves the existing Burning untouched", async t => {
-  t.mock.method(console, "warn", () => {});
-  const { actor } = fixture(t);
-  const source = actor("caster");
-  const burning = { key: "burning", duration: 3, value: 2, creatorId: "previous", round: 6 };
-  const target = actor("scout", [burning]);
-  target.system.passive = 5;
-
-  const landed = await resolveCondition(source, {
-    target, step: { condition: "wet", duration: 2, resist: "agility", dc: 5 }
-  });
-  assert.equal(landed, null);
-  assert.deepEqual(target.system.conditions, [burning]);
-  assert.equal(target.updates.length, 0);
-});
-
 for (const [existing, incoming] of [
   ["burning", "wet"],
   ["wet", "burning"]

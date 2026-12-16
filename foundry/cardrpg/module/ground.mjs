@@ -230,7 +230,7 @@ export function squaresFor(scene, { shape, origin, radius = 1, facing = "" }) {
 export async function layGround(scene, { shape, effects, damage = null, condition = "",
   /* **What a trap here does to whoever fails its save**, as opposed to `condition`, which is what
    * the square is to everybody standing in it. See the step schema. */
-  catches = "",
+  catches = "", saves = null,
   /*
    * **How far the effect reaches when it springs, which is not the trigger.**
    * **[BUILT 2026-12-04]**
@@ -263,7 +263,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
     shapes: rects,
     color: CARDRPG.groundColor ?? "#5a7d9a",
     flags: { cardrpg: { [FLAG]: {
-      effects: [...(effects ?? [])], damage, condition, catches, burst, lasts, intensity,
+      effects: [...(effects ?? [])], damage, condition, catches, burst, lasts, intensity, saves,
       until, ...(nextTurn ? { nextTurn } : {}), by, once: !!once,
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
@@ -344,6 +344,7 @@ export async function layStepGround(actor, step, { by = "", facing = "", at = ac
     /* A step's own condition, or the one its ground is made of (`elementStep`). */
     condition: g.onCancel ? "" : step?.condition || g.condition || "",
     catches: g.catches ?? "",
+    saves: step?.saves ?? g.saves ?? null,
     burst: g.burst ?? 0,
     /* A trap's `duration` is the clock on what it releases, not on the trap: the three rounds a
      * Choke Jar's gas holds are counted from the moment the jar breaks. A zone that is not a trap

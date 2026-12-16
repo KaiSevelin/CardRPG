@@ -14,6 +14,10 @@ draft Signature for each of the 48 major nodes.
 
 ---
 
+### Approach features
+
+Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery each add one to their named approach on every card, including a zero. Each copy stacks. Advancement awards the same feature for each mastery or expertise grant. Only features sharing a named group compete for the same bonus.
+
 ## 1. One graph, one root
 
 Every character stands on the same **root node**, and the root points at the four Ways. Levelling up
@@ -447,6 +451,7 @@ one thing instead of another.
 | **Item** | A slate you keep | For signature gear a Way grants, not ordinary loot |
 | **Prune** | Remove one card from your action deck **or your skill deck**, permanently | The only way to drop a dead card (§8). **[BUILT 2026-11-01, WIDENED 2026-11-12, SPLIT 2026-12-11]** — the one reward that asks the player a question, since only they know which card died. It reaches the cards nobody chose and the injuries you are done carrying: see below **[WIDENED 2026-12-13]** It reaches the skill deck too, at the player's choice: 27 nodes add skill cards and until now nothing could take one out (approach-deck 7) |
 | **Injury prune** | Lift one permanent injury, for good | **[BUILT 2026-12-11]** The other half of what a prune used to be. Only Way of Oblivion's second line grants it (§6a), and it goes out through the ritual's door, so the cards the injury dealt leave with it. It does not reach an Obligation or a lasting injury |
+| **Focus** | Raise your maximum number of approach draws between rests | Each draw costs one Focus, including replacement cards. |
 | **Stamina** | Raise how many cards you may play in a fight (core-rules §8) | **[RULED 2026-11-12]** Replaced the deck cap when stamina stopped meaning deck. A flat trait, so **not** bonus-grouped — and **one point is the whole of what a node may grant**, for the reason in §5b |
 | **Skill hand size** | Hold one more skill card, to the cap of **6** | **[BUILT 2026-12-13]** A better choice among the skill cards you own, not an extra check, so **rung 2**, a step below the action hand. The **Way of Mind** and **Way of Faith** nodes each grant one: the two Ways whose trade is knowing things. A character in both reaches the cap |
 | **Hand size** | Raise how many cards you hold, to the cap of **7 cards** | **[BUILT 2026-11-12]** The one reward on this list that **takes something back**: **one card more in hand, one card fewer you may play**. Unpriced it is the dearest reward in the game and had no row here at all. See below |

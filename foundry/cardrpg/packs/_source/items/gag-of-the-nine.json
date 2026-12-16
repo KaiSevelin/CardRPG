@@ -16,7 +16,7 @@
     "blurb": "Nine knots in a cord. Somebody counted them out loud, once.",
     "group": "wonder",
     "active": {
-      "text": "One enemy within 3 is Silenced (1), resist Lore 5.",
+      "text": "One enemy within 3 is Silenced (1), save with Lore 3 or Presence 4.",
       "boundary": "combat"
     }
   }

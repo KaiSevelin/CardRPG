@@ -16,6 +16,7 @@
  * rules' "either order" is expressed without a separate sequencing step.
  */
 
+import { saveTargets } from "./challenges/approaches.mjs";
 import { stageContext, playStage } from "./challenges/player.mjs";
 import { CARDRPG } from "./config.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
@@ -47,7 +48,7 @@ import {
   liftCondition, resolveForesee, collectBonuses,
   resolveConjure, resolveShape,
   BARE_HANDS,
-  itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock, resolveCheck, passiveScore,
+  itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock,
   refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead,
   planTradePlaces, resolveTradePlaces,
   effectMagnitude, meetsTargetRequirement, targetRequirementText,
@@ -80,10 +81,9 @@ import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unl
   usableEquipment } from "./equipment.mjs";
 import { commitEquipment } from "./triggers.mjs";
 import {
-  readCall, clearCall, describeCall, cardAnswers, bestTool, helpOptions, checkScope, sameScope,
-  canAnswerCheck, readChallenge, endChallenge, catchBreathInChallenge, breathOptions, drawTwist, twistCounts,
+  readChallenge, drawTwist, twistCounts,
   chooseTwist, forgiveTwist,
-  partyPassives, readAgainst
+
 } from "./checks.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -270,19 +270,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       dealSkills: CardRPGTray.#onDealSkills,
       check: CardRPGTray.#onCheck,
       checkOptions: CardRPGTray.#onCheck,
-      // The GM's half of a check, and withdrawing it again (skill-rules 2, step 1).
-      clearCall: CardRPGTray.#onClearCall,
-      // A challenge is two tracks and a GM who starts and ends it (skill-rules 3).
       stageAction: CardRPGTray.#onStageAction,
-      endChallenge: CardRPGTray.#onEndChallenge,
-      // Catch Breath on the skill side, which costs Pressure rather than a turn.
-      breatheScene: CardRPGTray.#onBreatheScene,
       // The GM's own deck, drawn by hand because the rules say it is never forced.
       twist: CardRPGTray.#onTwist,
       forgiveTwist: CardRPGTray.#onForgiveTwist,
       chooseTwist: CardRPGTray.#onChooseTwist,
       // The GM's passive panel, folded open or shut and remembered per client.
-      togglePassives: CardRPGTray.#onTogglePassives,
+
       // The claim: what somebody says should make this draw easier or harder, and why.
       setEdge: CardRPGTray.#onSetEdge,
       sayWhy: CardRPGTray.#onSayWhy,
@@ -921,6 +915,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * informative thing on the board, and it is a count rather than a hand's contents.
        */
       stamina: system.stamina,
+      focus: system.focus,
       outOfStamina: system.outOfStamina,
       /*
        * Whether the whole hand is already held back, so one button can say both things. A hand
@@ -984,7 +979,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       scene: (npc || side !== "skill") ? null : this.#sceneTray(),
       /* Above the character panel, in both modes: a passive does not move during play. */
-      passives: npc ? null : this.#passivePanel(),
+
       side,
       onSkill: side === "skill",
       /* The toggle itself. Not offered to a monster, which has one deck and nothing to turn to. */
@@ -1966,8 +1961,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * that reached for the skill deck and got nothing -- in a corner whose entire job is to be the
    * deck you are playing from.
    *
-   * Who decides has not moved: `#onDealSkills` still turns a player away, and still says why.
-   * The GM now has two places to press rather than one, which is what a deck back should mean.
+   * Drawing uses Focus. Only the GM may clear Doubt for a new scene.
    */
   #skillDeck() {
     const deck = deckOf(this.actor, "skill");
@@ -1975,18 +1969,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const hand = deckOf(this.actor, "skillHand");
     const full = (hand?.cards.size ?? 0)
       >= (this.actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize);
+    const exhausted = !this.actor.system.focus.value;
+    const count = available(deck).length;
     return {
       label: "Skill deck",
-      count: deck?.cards.size ?? 0,
-      /* Dimmed on a full hand for the same reason the action deck dims on a dealt one: there is
-       * nothing more to come out of it, and a lit deck that draws nothing is a broken promise. */
-      spent: full,
+      count,
+      spent: full || exhausted,
       art: backOf("skill"),
-      state: full ? "hand full" : `${discard?.cards.size ?? 0} discarded`,
-      tip: full
-        ? "Your skill hand is already full. The discard comes back on a rest."
-        : "Your skill deck. Click to deal a new scene's hand \u2014 the GM's call \u2014 and the "
-          + "discard comes back on a rest rather than on a shuffle."
+      state: full ? "hand full" : exhausted ? "no Focus" : `${discard?.cards.size ?? 0} discarded`,
+      tip: full ? "Your hand is full. Unplayed cards stay in hand."
+        : exhausted ? "Rest to restore Focus. You can still play cards in hand."
+        : "Fill your hand for one Focus per card. When the deck empties, shuffle the discard."
     };
   }
 
@@ -2168,28 +2161,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return { id, label: labels[id] ?? id, count: `${cards.length}`, cards };
   }
 
-  /**
-   * The scene side: the skill hand, the six passive scores, and the counts.
-   *
-   * **Values are not pre-resolved here**, and that is the one real difference from the combat tray
-   * (hud-spec 5): a tool bonus is situational -- *Shadow +2 (locks)* -- so the card shows its base
-   * and the check asks which tool. Combat answers the same question by where the slate sits, and
-   * there is no equivalent place to put a lockpick.
-   *
-   * **A passive score is static.** It is the best card of an approach in the WHOLE deck plus 2,
-   * counting the discard, so it does not move during play and renders as a constant rather than a
-   * live stat (skill-rules 2).
-   */
+  /** The scene tray shows cards in hand. Resolve bonuses on commitment. */
   #sceneTray() {
     const actor = this.actor;
     const hand = deckOf(actor, "skillHand");
     const deck = deckOf(actor, "skill");
     const discard = deckOf(actor, "skillDiscard");
 
-    const call = readCall();
     const run = readChallenge();
     const staged = run?.mode === "staged" ? stageContext(actor, run) : null;
-    const canCheck = staged ? staged.acting : canAnswerCheck(actor) && (!!call || game.user.isGM);
+    const canCheck = !!staged?.acting;
     const cards = [...(hand?.cards?.contents ?? [])].map(card => ({
       id: card.id,
       name: card.name,
@@ -2205,9 +2186,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         : CARDRPG.approaches[card.system.approach]?.icon,
       value: card.system.value,
       edge: card.system.edge ?? "",
-      /* Whether this card may answer the call at all: the approach must fit the description, and a
-       * wild fits any. Cards that cannot are dimmed rather than hidden, like a blocked card half. */
-      canAnswer: card.type === "skill" && cardAnswers(card, call)
+      canAnswer: card.type === "skill" && !isReserved(card)
     })).sort((a, b) => b.value - a.value || a.approach.localeCompare(b.approach));
 
     /* A dimmed card says why; the options button has its own accessible label. */
@@ -2215,140 +2194,25 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       card.answers = canCheck && card.canAnswer;
       card.why = card.answers
         ? game.i18n.localize("CARDRPG.Check.Playable")
-        : game.i18n.format("CARDRPG.Check.WrongApproach",
-          { card: card.name, approach: describeCall(call) });
+        : game.i18n.format(staged ? "CARDRPG.Check.Wait" : "CARDRPG.Check.Idle", {card:card.name});
       card.modifiersLabel = game.i18n.format("CARDRPG.Check.ModifiersFor", { card: card.name });
     }
 
     return {
       cards,
-      /*
-       * The obstacle in front of the party, which is the GM's half of a check and the half the
-       * first build left to the player (skill-rules 2, step 1). A banner rather than a dialog
-       * field: it is true until the GM withdraws it, and several characters answer the same one in
-       * turn inside a challenge.
-       */
-      call: call ? { ...call, label: describeCall(call) } : null,
       isGM: game.user.isGM,
-      /*
-       * The two tracks, as fractions and as widths. A challenge shows only while one is running
-       * (hud-spec 5), and both tracks are printed even when one has not moved: *how much can go
-       * wrong before this turns ugly* is the number a player is deciding against.
-       */
       staged,
-      challenge: (() => {
-        if (staged) return null;
-        const live = readChallenge();
-        if (!live) return null;
-        const pct = (n, max) => `${Math.min(100, Math.round(100 * n / max))}%`;
-        return {
-          ...live,
-          canBreathe: !live.won && !live.lost && (!live.who.length || live.who.includes(actor.id)),
-          progressPct: pct(live.progress, live.progressMax),
-          pressurePct: pct(live.pressure, live.pressureMax)
-        };
-      })(),
       twists: game.user.isGM ? twistCounts() : null,
       deck: available(deck).length,
       discard: discard?.cards?.size ?? 0,
       /* The secrets still to play, which the sketch has always put on this line (hud-spec 5). */
       secrets: actor.items.filter(i => i.type === "secret" && !i.system.spent).length,
-      full: cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
-      /* Deck and hand both empty is the improvising case, and it is worth saying out loud. */
-      improvising: !staged && !!deck && !!hand && !cards.length && !available(deck).length,
+      full: !actor.system.focus.value || cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
+
       canCheck
     };
   }
 
-  /**
-   * **What the party notices, which is now its own panel.**  [MOVED 2026-11-15]
-   *
-   * These six numbers used to live at the bottom of the scene section, which meant they were
-   * drawn beside the skill hand in the far corner from the character they describe, and vanished
-   * the moment a fight started. A passive is read while deciding whether to call for anything at
-   * all, so it belongs beside the character panel and not beside the cards.
-   *
-   * Lifted out of `#sceneTray` to a context key of its own so it does not depend on the scene
-   * side being the one on show: the numbers are static (hud-spec 5) and true in both modes.
-   */
-  #passivePanel() {
-    const actor = this.actor;
-    const call = readCall();
-    return {
-    /*
-     * **What the party notices, for the GM only.** Not a secret-roll panel: a passive score is
-     * static by design (hud-spec 5), which is exactly what makes it safe to read in the open.
-     * When a call is live each row is marked against it, because the only rows that need a check
-     * are the ones a card could still carry.
-     */
-    gm: (() => {
-      if (!game.user.isGM) return null;
-      const open = game.settings.get("cardrpg", "passivesOpen");
-      const reading = partyPassives(passiveScore);
-      const best = actorName => {
-        const actor = game.actors.getName(actorName);
-        const hand = actor ? deckOf(actor, "skillHand") : null;
-        const cards = [...(hand?.cards?.contents ?? [])];
-        if (!cards.length) return 0;
-        /* A call may name several approaches, so the best card for it is the best across the
-         * ones it accepts: a *Might or Agility* door is answered by whichever of the two this
-         * character is better at. */
-        const keys = call?.approaches ?? [];
-        return Math.max(...cards.map(c => (keys.length
-          ? Math.max(...keys.map(k => c.system.worth?.(k) ?? 0))
-          : c.system.value) ?? 0));
-      };
-      return {
-        open,
-        fromScene: reading.fromScene,
-        party: reading.party.join(", "),
-        rows: reading.rows.map(row => {
-          /* Marked only against a call that names this approach, or an open one: a Wits call
-           * says nothing about whether anybody could manage the Might obstacle. */
-          const mark = call && (!call.approaches.length || call.approaches.includes(row.key))
-            ? readAgainst(row.best, call.dc, best(row.who))
-            : "";
-          /* The tooltip is built here rather than in the template: three branches of prose in a
-           * `data-tooltip` attribute is markup doing arithmetic's job, and the template has one
-           * comparison helper where this needs three. */
-          const said = {
-            over: game.i18n.localize("CARDRPG.Check.PassiveOver"),
-            close: game.i18n.localize("CARDRPG.Check.PassiveClose"),
-            under: game.i18n.localize("CARDRPG.Check.PassiveUnder")
-          }[mark] ?? "";
-          return {
-            ...row,
-            mark,
-            tip: `${row.label} ${row.best} — ${row.who}`
-              + (said ? ` · ${said}` : "")
-          };
-        })
-      };
-    })(),
-    /* The six, always all six: a deck that covers every approach is the composition rule. */
-    mine: Object.entries(CARDRPG.approaches)
-      .filter(([key]) => key !== "any")
-      .map(([key, cfg]) => ({
-        key,
-        label: game.i18n.localize(cfg.label ?? key),
-        icon: cfg.icon,
-        score: passiveScore(actor, key)
-      }))
-    };
-  }
-
-  /**
-   * **Has this figure already been dealt to, for the turn that is running?**
-   *
-   * **Out of combat the answer is always no**, and that is the whole of this method. The marker
-   * is a round:turn key, and out of a fight every turn is `no-combat` -- so a flag written once
-   * would have made the deck corner dead for ever, where the tray field it replaced forgot
-   * itself whenever the window was closed. A persistent marker needs a clock behind it, and out
-   * of combat there is not one.
-   *
-   * Nothing is lost by letting it be pressed: a refill tops a hand up to size, so pressing it
-   * twice draws nothing the second time and says nothing, now that *short* is asked of the hand.
-   */
   static #dealtThisTurn(actor, combat) {
     if (!combat) return false;
     return actor.getFlag("cardrpg", "dealtAt") === CardRPGTray.#turnKey(combat);
@@ -2527,8 +2391,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * condition step can carry and it changes nothing about which card you would rather play:
        * every condition in the game is resisted the same way, and only the number moves.
        */
-      if (step.resist) {
-        const approach = CARDRPG.approaches[step.resist];
+      if (step.resist || Object.values(step.saves ?? {}).some(Number.isInteger)) {
         /*
          * **And what a Partial is worth, which is sometimes nothing.**  **[BUILT 2026-12-01]**
          *
@@ -2554,9 +2417,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             ? `A Partial halves it to ${half}.`
             : "A Partial lands nothing: half of one round is none, and no lesser condition is "
               + "printed.";
-        notes.push(`${label} is resisted with a `
-          + `${game.i18n.localize(approach?.label ?? step.resist)} check against `
-          + `${step.dc ?? CARDRPG.difficulties.normal}. ${partial}`);
+        const targets=Object.entries(saveTargets(step)).map(([a,d])=>a+" "+d).join(" or ");
+        notes.push(label+" · Save with "+targets+". Spend one token on a failed save for a partial. "+partial);
       }
       const mark = CARDRPG.conditions[step.condition]?.icon;
       if (mark) icons.push(mark);
@@ -3244,58 +3106,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * from the first, which is exactly what the call dialog had already started doing.
    */
 
-  /**
-   * Draw up to the skill hand size. The GM says when, because a scene is not an event the engine
-   * has -- the same reason granting a level is a GM action and not a hook.
-   */
+  /** A player can top up between checks without starting a scene or clearing Doubt. */
   static async #onDealSkills() {
-    if (!game.user.isGM) {
-      return ui.notifications.info("The GM says when a new scene starts.");
-    }
-    const { drawn } = await dealSkillHand(this.actor);
-    if (!drawn) ui.notifications.info("Nothing to draw: the skill deck is empty until a rest.");
-    this.render();
-  }
-
-  /** End it. Either track filling is a reason, and so is the GM deciding it is over. */
-  static async #onEndChallenge() {
-    if (!game.user.isGM) return;
-    await endChallenge();
-    for (const tray of CardRPGTray.openTrays) tray.render();
-  }
-
-  /**
-   * Regroup inside a challenge (skill-rules 3), which is not the combat Catch Breath.
-   *
-   * Pressure +1, the discard comes back, **one card of your choice** is set aside as Spent, and you
-   * draw up to hand size. The choice is the player's and the dialog asks for it, the same way a
-   * prune does: only they know which card they can do without today.
-   */
-  static async #onBreatheScene() {
-    const live = readChallenge();
-    if (!live || live.won || live.lost) {
-      return ui.notifications.info(game.i18n.localize("CARDRPG.Challenge.NotInOne"));
-    }
-    const scope = checkScope();
-    const pool = breathOptions(this.actor);
-    if (!pool.length) return ui.notifications.info("No skill card is available to set aside.");
-    const answer = await foundry.applications.api.DialogV2.prompt({
-      window: { title: game.i18n.localize("CARDRPG.Challenge.Breathe") },
-      content: `<div class="cardrpg cr-check">
-        <p class="cr-note">${game.i18n.localize("CARDRPG.Challenge.BreatheBody")}</p>
-        <label>${game.i18n.localize("CARDRPG.Challenge.SetAside")} <select name="spent">
-          ${pool.map(c => `<option value="${c.id}">${foundry.utils.escapeHTML(c.name)}`
-            + ` (${c.system.value})</option>`).join("")}
-        </select></label>
-      </div>`,
-      ok: {
-        label: game.i18n.localize("CARDRPG.Challenge.Breathe"),
-        callback: (ev, button) => ({ spent: button.form.elements.spent.value })
-      },
-      rejectClose: false
-    });
-    if (!answer?.spent || !sameScope(scope)) return;
-    await catchBreathInChallenge(this.actor, answer.spent);
+    if (!this.actor.isOwner || readChallenge()?.mode === "staged") return;
+    const { drawn } = await dealSkillHand(this.actor, { newScene: game.user.isGM });
+    if (!drawn) ui.notifications.info(this.actor.system.focus.value ? "Hand full or no cards available." : "Rest to restore Focus.");
     this.render();
   }
 
@@ -3331,26 +3146,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!game.user.isGM || !target.dataset.choice) return;
     const index = target.dataset.index === undefined ? null : Number(target.dataset.index);
     await chooseTwist(target.dataset.choice, index);
-    for (const tray of CardRPGTray.openTrays) tray.render();
-  }
-
-  /**
-   * Fold the passive panel open or shut.
-   *
-   * A client setting rather than state on the tray, so a GM who folds it away once finds it away
-   * after a reload -- which is what makes it collapsible rather than merely foldable.
-   */
-  static async #onTogglePassives() {
-    if (!game.user.isGM) return;
-    await game.settings.set("cardrpg", "passivesOpen",
-      !game.settings.get("cardrpg", "passivesOpen"));
-    this.render();
-  }
-
-  /** Withdraw it. The obstacle is gone, or it was the wrong call. */
-  static async #onClearCall() {
-    if (!game.user.isGM) return;
-    await clearCall();
     for (const tray of CardRPGTray.openTrays) tray.render();
   }
 
@@ -3544,237 +3339,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         await playStage(this.actor, "lead", target.dataset.cardId).catch(error => ui.notifications.warn(error.message));
         return;
       }
-      await this.#playSkillCheck(target.dataset);
-    } finally {
-      this.#skillCheckPending = false;
-    }
+      ui.notifications.info("The GM calls for checks from the Table Board.");
+    } finally { this.#skillCheckPending = false; }
   }
 
-  /** Play directly unless the approach or difficulty is still unknown. Modifiers are opt-in. */
-  async #playSkillCheck({ action, cardId, improvise: improvised }) {
-    const modifiers = action === "checkOptions";
-    const hand = deckOf(this.actor, "skillHand");
-    const improvise = improvised === "yes";
-    const card = hand?.cards.get(cardId);
-    const deck = improvise ? deckOf(this.actor, "skill") : null;
-    if (improvise ? (!deck || !hand || hand.cards.size || available(deck).length)
-      : card?.type !== "skill") return;
-
-    const call = readCall();
-    const scope = checkScope();
-    /*
-     * **A player cannot set their own difficulty**, which is step 1 of the rules belonging to the
-     * GM. Without a call there is nothing to answer, and the GM is one button away -- so this
-     * refuses rather than guessing a Normal 5, which would be the same defect wearing a default.
-     */
-    if (!call && !game.user.isGM) {
-      return ui.notifications.info(game.i18n.localize("CARDRPG.Check.WaitForCall"));
-    }
-    if (!canAnswerCheck(this.actor)) {
-      return ui.notifications.info("This character cannot answer the current check.");
-    }
-    if (!improvise && call && !cardAnswers(card, call)) {
-      return ui.notifications.warn(game.i18n.format("CARDRPG.Check.WrongApproach",
-        { card: card.name, approach: describeCall(call) }));
-    }
-
-    /*
-     * **The card settles it; the call only narrows what may be played.**  [2026-11-15]
-     *
-     * This read `called ?? own`, which was right while a call named at most one approach: the
-     * call WAS the approach. Now that it may name several, the card is the thing that says which
-     * of them is happening -- a Might 2 answering a *Might or Agility* door is a Might check --
-     * and `cardAnswers` has already refused any card that serves none of them.
-     *
-     * A wild serves all six and so settles nothing: it takes the call's approach when there is
-     * exactly one, and otherwise the player is asked, which is what a wild is for.
-     */
-    const printed = card && !card.system.wild
-      ? Object.keys(CARDRPG.approaches).filter(key => key !== "any" && card.system.serves(key))
-      : [];
-    const allowed = printed.length
-      ? printed.filter(key => !call?.approaches.length || call.approaches.includes(key))
-      : call?.approaches ?? [];
-    const own = printed.length === 1 ? printed[0] : null;
-    const approach = own ?? (allowed.length === 1 ? allowed[0] : null);
-
-    const pushable = modifiers ? [...hand.cards.contents]
-      .filter(c => c.type === "skill" && c.id !== card?.id
-        && (approach ? c.system.serves(approach) : c.system.value > 0)) : [];
-    /*
-     * **Ordered by what is likeliest, selected by nobody.**  [2026-11-15] The best tool for the
-     * approach leads the list so the common case is one click away, and the list opens on *no
-     * tool* -- see `bestTool`. A rope that is `Might +2 (climbing)` must not arrive already
-     * added to the check for shoving a stuck door.
-     */
-    const tool = modifiers && approach ? bestTool(this.actor, approach) : null;
-    const tools = modifiers ? this.actor.items.filter(i => usableEquipment(i)
-      && i.system.bonus?.approach)
-      .sort((a, b) => (b.id === tool?.id) - (a.id === tool?.id)
-        || (b.system.bonus.approach === approach) - (a.system.bonus.approach === approach)
-        || a.name.localeCompare(b.name)) : [];
-    const allies = modifiers ? helpOptions(this.actor) : [];
-
-    /*
-     * **What the character has been taught, and what this card says it can do.**
-     * [BUILT 2026-11-15]
-     *
-     * Both are claims the GM rules on out loud, so both are offered and neither is checked
-     * against the obstacle: the engine knows a character holds *lockpicks* and cannot know
-     * whether the thing in front of them is a lock. Only trainings they actually hold are listed,
-     * which is the half that IS the engine's to know.
-     */
-    const trainings = modifiers ? (this.actor.system.learned?.trainings ?? []) : [];
-    const edge = modifiers ? (card?.system.edge ?? "") : "";
-    /*
-     * **A secret, played on the one it is about.**  **[RULED 2026-12-13]** Offered and not
-     * checked, like a training: the engine knows who a secret names and cannot know whether the
-     * obstacle is that person, so the GM rules on it out loud. Not on an improvised check, which
-     * draws with disadvantage whatever is played on it and would spend the secret on nothing.
-     */
-    const secrets = modifiers && !improvise
-      ? this.actor.items.filter(i => i.type === "secret" && !i.system.spent) : [];
-
-    /* What is still a decision. An empty list means the click was the whole check. */
-    const asks = [
-      !approach ? "approach" : null,
-      tools.length ? "tool" : null,
-      pushable.length ? "push" : null,
-      allies.length ? "help" : null,
-      /* A floor can only lift a 1, so a 2 or a 3 is not asked a question with one answer. */
-      trainings.length && card && (approach ? card.system.worth(approach) < SKILL_FLOOR
-        : !printed.length || allowed.some(key => card.system.worth(key) < SKILL_FLOOR)) ? "training" : null,
-      edge ? "edge" : null,
-      secrets.length ? "secret" : null,
-      !call ? "dc" : null
-    ].filter(Boolean);
-
-    let answer = {
-      approach, dc: call?.dc ?? CARDRPG.difficulties.normal, mode: call?.mode ?? 0,
-      tool: "", push: "", help: "", training: "", useEdge: false, secret: ""
-    };
-
-    if (modifiers && !asks.length) {
-      return ui.notifications.info(game.i18n.localize("CARDRPG.Check.NoModifiers"));
-    }
-
-    if (asks.length) {
-      const row = (label, body) => `<label>${label} ${body}</label>`;
-      const fields = [
-        asks.includes("dc") ? row(game.i18n.localize("CARDRPG.Check.Difficulty"),
-          `<select name="dc">${Object.entries(CARDRPG.difficulties)
-            .map(([name, dc]) => `<option value="${dc}">${name} (${dc})</option>`).join("")}`
-          + "</select>") : "",
-        asks.includes("approach") ? row(game.i18n.localize("CARDRPG.Check.Approach"),
-          `<select name="approach">${Object.entries(CARDRPG.approaches)
-            .filter(([key]) => !allowed.length || allowed.includes(key))
-            .filter(([key]) => key !== "any")
-            .map(([key, cfg]) => `<option value="${key}">`
-              + `${game.i18n.localize(cfg.label ?? key)}</option>`).join("")}</select>`) : "",
-        asks.includes("tool") ? row(game.i18n.localize("CARDRPG.Check.Tool"),
-          `<select name="tool"><option value="">`
-          + `${game.i18n.localize("CARDRPG.Check.NoTool")}</option>`
-          + tools.map(i => `<option value="${i.id}">`
-            + `${foundry.utils.escapeHTML(i.name)} (${i.system.bonus.approach} `
-            + `+${i.system.bonus.value ?? 0}${i.system.bonus.situation
-              ? `, ${foundry.utils.escapeHTML(i.system.bonus.situation)}` : ""})</option>`).join("")
-          + "</select>") : "",
-        asks.includes("push") ? row(game.i18n.localize("CARDRPG.Check.Push"),
-          `<select name="push"><option value="">`
-          + `${game.i18n.localize("CARDRPG.Check.NoPush")}</option>`
-          + pushable.map(c => `<option value="${c.id}">${foundry.utils.escapeHTML(c.name)}`
-            + ` (${c.system.value})</option>`).join("") + "</select>") : "",
-        asks.includes("help") ? row(game.i18n.localize("CARDRPG.Check.Help"),
-          `<select name="help"><option value="">`
-          + `${game.i18n.localize("CARDRPG.Check.NoHelp")}</option>`
-          + allies.map(ally => `<option value="${ally.id}">`
-            + `${foundry.utils.escapeHTML(ally.name)}</option>`).join("")
-          + "</select>") : "",
-        asks.includes("training") ? row(game.i18n.localize("CARDRPG.Check.Training"),
-          `<select name="training"><option value="">`
-          + `${game.i18n.localize("CARDRPG.Check.NoTraining")}</option>`
-          + trainings.map(t => `<option value="${foundry.utils.escapeHTML(t)}">`
-            + `${foundry.utils.escapeHTML(t)}</option>`).join("")
-          + `</select> <span class="cr-note">${game.i18n.format("CARDRPG.Check.FloorHint",
-            { floor: SKILL_FLOOR })}</span>`) : "",
-        /* The card's own clause, shown in full: it is the thing being claimed, so hiding it
-         * behind a label would be asking the player to remember what they are asking for. */
-        asks.includes("edge") ? row(game.i18n.localize("CARDRPG.Check.CardEdge"),
-          `<input type="checkbox" name="useEdge"> `
-          + `<span class="cr-note">${foundry.utils.escapeHTML(edge)}</span>`) : "",
-        asks.includes("secret") ? row(game.i18n.localize("CARDRPG.Check.Secret"),
-          `<select name="secret"><option value="">`
-          + `${game.i18n.localize("CARDRPG.Check.NoSecret")}</option>`
-          + secrets.map(s => `<option value="${s.id}">${foundry.utils.escapeHTML(s.system.about)}`
-            + ` &mdash; ${foundry.utils.escapeHTML(s.system.text)}</option>`).join("")
-          + `</select> <span class="cr-note">`
-          + `${game.i18n.localize("CARDRPG.Check.SecretHint")}</span>`) : ""
-      ].filter(Boolean).join("");
-
-      const got = await foundry.applications.api.DialogV2.prompt({
-        window: { title: card?.name ?? "Improvise" },
-        content: `<div class="cardrpg cr-check">`
-          + (call ? `<p class="cr-note"><strong>${describeCall(call)}</strong>`
-            + `${call.note ? ` &mdash; ${foundry.utils.escapeHTML(call.note)}` : ""}</p>` : "")
-          + fields + "</div>",
-        ok: {
-          label: game.i18n.localize("CARDRPG.Check.Make"),
-          callback: (ev, button) => {
-            const f = button.form.elements;
-            return {
-              dc: f.dc ? Number(f.dc.value) : (call?.dc ?? CARDRPG.difficulties.normal),
-              approach: f.approach ? f.approach.value : approach,
-              tool: f.tool ? f.tool.value : "",
-              push: f.push ? f.push.value : "",
-              help: f.help ? String(f.help.value) : "",
-              training: f.training ? f.training.value : "",
-              useEdge: f.useEdge ? f.useEdge.checked : false,
-              secret: f.secret ? f.secret.value : ""
-            };
-          }
-        },
-        rejectClose: false
-      });
-      if (!got) return;
-      answer = { ...answer, ...got };
-    }
-
-    if (!sameScope(scope) || !canAnswerCheck(this.actor)
-      || (improvise ? (hand.cards.size || available(deck).length) : !hand.cards.get(card.id))) return;
-    const push = answer.push ? hand.cards.get(answer.push) : null;
-    const pushed = push?.system?.serves?.(answer.approach) ? push : null;
-    const check = await resolveCheck(this.actor, {
-      approach: answer.approach,
-      dc: answer.dc,
-      mode: answer.mode,
-      card,
-      push: pushed,
-      help: allies.find(ally => ally.id === answer.help) ?? null,
-      scope,
-      improvise,
-      item: answer.tool ? this.actor.items.get(answer.tool) : null,
-      training: answer.training,
-      useEdge: answer.useEdge,
-      secret: answer.secret ? this.actor.items.get(answer.secret) : null
-    });
-
-    /* Played cards go to the skill discard, and the push went with them. */
-    if (check && card) await discardSkillCards(this.actor, [card.id, ...(pushed ? [pushed.id] : [])]);
-    this.render();
-  }
-
-  /**
-   * **Turn the window over to the other deck.**  [BUILT 2026-11-14]
-   *
-   * It pins rather than nudges: once somebody has said *I want the skill side* the window stays
-   * there until they say otherwise, including across a fight starting. A toggle that un-pinned
-   * itself on the next mode change would lose the click at the exact moment it mattered -- a
-   * check called in the middle of a fight is the whole reason this exists.
-   *
-   * The play area is emptied on the way, because what is staged belongs to the side it was staged
-   * on: an action half sitting in a stack while the window shows a skill hand is a turn nobody
-   * can see they are holding.
-   */
   static async #onFlipSide() {
     if (this.#playing) return;
     this.side = this.#sideNow() === "action" ? "skill" : "action";

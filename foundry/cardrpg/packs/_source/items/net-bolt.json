@@ -27,11 +27,15 @@
           "condition": "grappled",
           "duration": 1,
           "resist": "might",
-          "dc": 5
+          "dc": 5,
+          "saves": {
+            "might": 3,
+            "agility": 4
+          }
         }
       }
     ],
     "blurb": "A folded net on a blunt head. It opens in the air.",
-    "text": "Crossbow. Grappled (1), resist Might 5."
+    "text": "Crossbow. Grappled (1), save with Might 3 or Agility 4."
   }
 }

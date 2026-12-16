@@ -23,14 +23,10 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Clean Hand", kind: "spell", node: "faith.eternalgod", strength: 2,
     source: "The Eternal God",
-    needs: ["a promise that the next draw cannot fail"],
-    description: "<p>An ally's next check or attack cannot fail. One cheaper on a brother or "
-      + "sister in faith, which is the third tenet made arithmetic.</p>",
-    /* *Cannot fail* is **no Fail**, not certain success (ruled 2026-12-13, way-cards 4): the worst a
-     * check comes to is a Partial, which is Hold to the Bargain's effect cast ahead of time. */
+    needs: ["a blessing on the next check or attack"],
+    description: "<p>Promises bind the faithful. This blessing costs one less for an ally who shares your faith.</p>",
     effect: { range: 3, targets: "oneAlly",
-    text: "an ally's next check or attack cannot fail: a check's worst result is a Partial, "
-      + "and an attack's Miss counts as +0" }
+    text: "an ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0" }
   },
   {
     name: "Breath of the Spirit", kind: "spell", node: "faith.eternalspirit", strength: 2,
@@ -99,7 +95,7 @@ export const FAITH_SIGNATURES = [
       + "turns on. That is not a side effect; it is the prayer.</p>",
     effect: {
       verb: "cast", area: 1, areaKind: "blast",
-      condition: "compelled", duration: 2, resist: "presence", dc: 5
+      condition: "compelled", duration: 2, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }
     }
   },
   {
@@ -123,7 +119,7 @@ export const FAITH_SIGNATURES = [
      * given Halted when the condition was built, which flattened a deliberate pair into two
      * identical cards -- and the break test found it by matching one anchor twice.
      */
-    effect: { range: 1, timing: "reaction", condition: "dazed", duration: 1, resist: "presence", dc: 5 }
+    effect: { range: 1, timing: "reaction", condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }
   },
   {
     name: "The First Taste", kind: "spell", node: "faith.purple", strength: 2,
@@ -394,7 +390,7 @@ export const FAITH_POOL = [
      * description says *this round*, and a duration this card does not print is a rule the player
      * cannot read off it. */
     effect: {
-      range: 3, condition: "dazed", duration: 1, resist: "presence", dc: 7, lesser: "marked"
+      range: 3, condition: "dazed", duration: 1, resist: "presence", dc: 7, saves: { presence: 5, wits: 6 }, lesser: "marked"
     }
   },
   {
@@ -413,8 +409,8 @@ export const FAITH_POOL = [
   {
     name: "Full Belly", strength: 1, pool: "faith", source: "Brendan",
     needs: ["a one-off bonus to the next rest"],
-    description: "<p>Out of combat: the party's next rest returns one extra rest token.</p>",
-    effect: { text: "the party's next rest returns one extra rest token" }
+    description: "<p>Out of combat: the party's next rest returns one extra token.</p>",
+    effect: { text: "the party's next rest returns one extra token" }
   },
   {
     name: "Grey Judgement", strength: 2, pool: "faith", source: "The Grey",
@@ -468,7 +464,7 @@ export const FAITH_POOL = [
     description: "<p>One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already "
       + "Poisoned. Might 5 resists. The second dose is the one that was meant.</p>",
     effect: {
-      range: 1, condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5,
+      range: 1, condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
       doubleWhen: "poisoned"
     }
   },
@@ -839,7 +835,7 @@ export const FAITH_POOL = [
       + "three Block better off for each one of them. It is a good trade and a terrible "
       + "position.</p>",
     effect: {
-      area: 3, condition: "compelled", duration: 1, resist: "presence", dc: 7,
+      area: 3, condition: "compelled", duration: 1, resist: "presence", dc: 7, saves: { presence: 5, wits: 6 },
       text: "and you gain Block 3 for each enemy Compelled"
     }
   },
@@ -969,7 +965,7 @@ export const FAITH_POOL = [
     description: "<p>Its whole turn does not happen. Not interrupted &mdash; it simply never "
       + "took place, and the round moves on without it.</p>",
     /* A Lore save 7 since the rules review (C1): a whole lost turn costs the target on its own. */
-    effect: { range: 1, timing: "reaction", condition: "halted", duration: 1, resist: "lore", dc: 7 }
+    effect: { range: 1, timing: "reaction", condition: "halted", duration: 1, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 } }
   },
   {
     /*
@@ -1008,7 +1004,7 @@ export const FAITH_POOL = [
     name: "The Slow Failure", strength: 5, pool: "faith", source: "The Purple",
     needs: [],
     description: "<p>Tainting 3 on them and two Taint on you &mdash; which with the first taste "
-      + "is Afflicted. A priest of The Purple who casts their thesis is ill for good.</p>",
+      + "brings Signs of Corruption.</p>",
     cost: { taint: 2 },
     effect: { verb: "tainting", param: 3 }
   },

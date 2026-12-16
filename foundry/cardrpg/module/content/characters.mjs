@@ -67,46 +67,30 @@ export const FEATURES = [
    * > for nothing a fight can see. What a healed injury leaves is fiction, and fiction needs no
    * > document.
    */
-  /*
-   * --- six features that help a skill check, one per approach ---
-   *
-   * **The schema has held `bonus.approach` since tools were built and no feature ever used it**,
-   * so step 3 of a check (skill-rules 2) had nothing to add even after the engine was repaired to
-   * look in the right field. These are what it reads.
-   *
-   * All six are **+1 and grouped**, which is what keeps them from being the thing that breaks the
-   * ladder: a group caps one bonus per action (core-rules 5), so two features of one approach **in
-   * the same group** do not stack, and a trained tool still adds beside them because a tool is a
-   * different half of the sum. One point is also exactly what the audit found levelling was worth
-   * to a check -- these double that, rather than replacing the arithmetic with a bigger number.
-   *
-   * **[AMENDED 2026-12-05] *two features of one approach do not stack* used to have no qualifier**,
-   * and it was true only because every feature that bonused an approach was in this one group. The
-   * three below are the other half of that sentence.
-   */
+  // Each copy grants one point, including on cards with a blank rating.
   {
-    name: "Hard Hands", group: "training",
-    text: "+1 on Might checks. Lifting, breaking, and not letting go.",
+    name: "Might Mastery", group: "",
+    text: "+1 on Might checks and saves. Lifting, breaking, and not letting go.",
     bonus: { approach: "might", value: 1 }
   },
   {
-    name: "Light Step", group: "training",
-    text: "+1 on Agility checks. Where to put a foot, decided before you need it.",
+    name: "Agility Mastery", group: "",
+    text: "+1 on Agility checks and saves. Where to put a foot, decided before you need it.",
     bonus: { approach: "agility", value: 1 }
   },
   {
-    name: "Quiet Worker", group: "training",
-    text: "+1 on Shadow checks. Slowly is quietly, and you have the patience for it.",
+    name: "Shadow Mastery", group: "",
+    text: "+1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it.",
     bonus: { approach: "shadow", value: 1 }
   },
   {
-    name: "Quick Eye", group: "training",
-    text: "+1 on Wits checks. You notice the thing that is about to happen.",
+    name: "Wits Mastery", group: "",
+    text: "+1 on Wits checks and saves. You notice the thing that is about to happen.",
     bonus: { approach: "wits", value: 1 }
   },
   {
-    name: "Well Read", group: "training",
-    text: "+1 on Lore checks. Somebody has written this down, and you have read them.",
+    name: "Lore Mastery", group: "",
+    text: "+1 on Lore checks and saves. Somebody has written this down, and you have read them.",
     bonus: { approach: "lore", value: 1 }
   },
   /*
@@ -161,13 +145,13 @@ export const FEATURES = [
    * *Well Read* is the Lore practice and this is its answer.
    */
   {
-    name: "Well Spoken", group: "training",
-    text: "+1 on Presence checks. You have said this before, to a worse room.",
+    name: "Presence Mastery", group: "",
+    text: "+1 on Presence checks and saves. You have said this before, to a worse room.",
     bonus: { approach: "presence", value: 1 }
   },
   {
     name: "Good Name", group: "station",
-    text: "+1 on Presence checks. People have heard of you, and most of it was good.",
+    text: "+1 on Presence checks and saves. People have heard of you, and most of it was good.",
     bonus: { approach: "presence", value: 1 }
   },
   /*
@@ -216,17 +200,17 @@ export const FEATURES = [
    */
   {
     name: "Heavy Bones", group: "body",
-    text: "+1 on Might checks. Not practice -- there is simply more of you than of other people.",
+    text: "+1 on Might checks and saves. Not practice -- there is simply more of you than of other people.",
     bonus: { approach: "might", value: 1 }
   },
   {
     name: "Loose Joints", group: "body",
-    text: "+1 on Agility checks. You bend where other people brace.",
+    text: "+1 on Agility checks and saves. You bend where other people brace.",
     bonus: { approach: "agility", value: 1 }
   },
   {
     name: "Sharp Ears", group: "body",
-    text: "+1 on Wits checks. You heard it through a door, and you were not listening.",
+    text: "+1 on Wits checks and saves. You heard it through a door, and you were not listening.",
     bonus: { approach: "wits", value: 1 }
   },
   /*
@@ -245,7 +229,7 @@ export const FEATURES = [
    */
   {
     name: "Small Hands", group: "body",
-    text: "+1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed.",
+    text: "+1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed.",
     bonus: { approach: "shadow", value: 1 }
   },
   {

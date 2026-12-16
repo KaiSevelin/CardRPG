@@ -28,6 +28,10 @@
       {
         "at": "use",
         "step": {
+          "saves": {
+            "might": 3,
+            "agility": 4
+          },
           "ground": {
             "shape": "underfoot",
             "effects": [
@@ -38,7 +42,7 @@
             "catches": "grappled",
             "burst": 0
           },
-          "text": "The square takes 2 off the first figure into it and holds them, resisted with Agility or Shadow."
+          "text": "The square takes 2 off the first figure into it and holds them, resisted with Might 3 or Agility 4."
         }
       }
     ]

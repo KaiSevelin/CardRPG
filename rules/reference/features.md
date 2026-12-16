@@ -1,0 +1,32 @@
+# Features
+
+<!-- generated: features -->
+
+| Feature | What it does |
+|---|---|
+| **Ritual Magic** | +1 to every ritual check you lead, including mundane stages. |
+| **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. |
+| **Might Mastery** | +1 on Might checks and saves. Lifting, breaking, and not letting go. |
+| **Agility Mastery** | +1 on Agility checks and saves. Where to put a foot, decided before you need it. |
+| **Shadow Mastery** | +1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it. |
+| **Wits Mastery** | +1 on Wits checks and saves. You notice the thing that is about to happen. |
+| **Lore Mastery** | +1 on Lore checks and saves. Somebody has written this down, and you have read them. |
+| **Presence Mastery** | +1 on Presence checks and saves. You have said this before, to a worse room. |
+| **Good Name** | +1 on Presence checks and saves. People have heard of you, and most of it was good. |
+| **Heavy Bones** | +1 on Might checks and saves. Not practice -- there is simply more of you than of other people. |
+| **Loose Joints** | +1 on Agility checks and saves. You bend where other people brace. |
+| **Sharp Ears** | +1 on Wits checks and saves. You heard it through a door, and you were not listening. |
+| **Small Hands** | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. |
+| **Strong** | +1 damage on Strike with Heavy items. |
+| **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. |
+| **Good Aim** | +2 range on Ranged and Thrown items. |
+| **Quick** | Hand size +1, max Stamina -1. |
+| **Tough** | +4 max Health. |
+| **Arcane Focus** | +1 to all Cast values. |
+| **Steady** | You don't become Dazed. |
+| **Alert** | You draw with advantage on initiative. |
+| **Packhorse** | +20 kg carry allowance. |
+| **Seen Worse** | You take one less Fear card. Whatever this is, you have stood in front of worse. |
+| **No Worse Than That** | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. |
+
+<!-- /generated: features -->

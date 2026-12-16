@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "The Purple",
-    "description": "<p>Tainting 3 on them and two Taint on you &mdash; which with the first taste is Afflicted. A priest of The Purple who casts their thesis is ill for good.</p>",
+    "description": "<p>Tainting 3 on them and two Taint on you &mdash; which with the first taste brings Signs of Corruption.</p>",
     "cost": {
       "taint": 2
     },

@@ -12,10 +12,10 @@
   "system": {
     "strength": 2,
     "source": "Spiritualism",
-    "description": "<p>Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.</p>",
+    "description": "<p>Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.</p>",
     "effect": {
       "range": 3,
-      "text": "Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds."
+      "text": "Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds."
     },
     "kind": "formula",
     "prepared": false

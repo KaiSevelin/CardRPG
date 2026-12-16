@@ -415,7 +415,7 @@ export const INTENTS = [
      */
     name: "Lay It On", needs: ["caster", "signature"],
     text: "No blow: what you carry, laid on one figure within 6. Presence 5 resists.",
-    sequence: [{ signature: true, range: 6, resist: "presence", dc: 5 }]
+    sequence: [{ signature: true, range: 6, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }]
   },
   {
     /*
@@ -485,7 +485,7 @@ export const INTENTS = [
      */
     name: "Foul the Air", needs: ["spray", "signature"],
     text: "No blow. Everything you can reach breathes what you breathe, and resists it or carries it.",
-    sequence: [{ signature: true, resist: "agility", dc: 5 }]
+    sequence: [{ signature: true, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 } }]
   },
   {
     /*
@@ -525,7 +525,7 @@ export const INTENTS = [
     name: "Bear It Down", needs: ["grapple"],
     text: "No blow: it simply has you. Resist or be Grappled.",
     sequence: [{
-      condition: "grappled", duration: 2, resist: "might", dc: 5,
+      condition: "grappled", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
       lesser: "slowed", lesserDuration: 1
     }]
   },

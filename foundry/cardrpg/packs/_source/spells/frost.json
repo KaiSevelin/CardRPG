@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "water",
-    "description": "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
+    "description": "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet.</p>",
     "effect": {
       "range": 3,
       "condition": "frozen",
@@ -21,6 +21,10 @@
       "duration": 1,
       "resist": "agility",
       "dc": 5,
+      "saves": {
+        "agility": 3,
+        "shadow": 4
+      },
       "lesser": "wet",
       "when": {
         "needs": "wet",

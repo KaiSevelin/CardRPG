@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reactions · Card RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the handbook</a>
+<nav id="toc" aria-label="Contents">
+<details class="toc__book" open>
+<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>
+<ol>
+
+</ol>
+</details>
+</nav>
+<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>
+<h1 id="reactions">Reactions</h1>
+<div class="reference" data-chapter="reactions">
+<div class="scroller"><table>
+<thead><tr><th>Reaction</th><th>Fires when</th><th>What it does</th><th>Printed on</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>Endure</strong></th><td>a saving throw you have failed</td><td>If you accept a failed save, a prepared ward can still prevent the condition. A ward that names a condition protects against that condition alone.</td><td>a prepared spell</td></tr>
+<tr><th scope="row"><strong>Overwatch</strong></th><td>an enemy walks into the ground you are watching</td><td>A held shot, loosed at the first enemy to walk into the ground you are watching: your weapon's own range, through a sixty degree arc on the way you are facing, and no further than you can see. The weapon decides what arrives, so a thrown knife and a musket are the same card and nothing like each other.</td><td>15 cards</td></tr>
+<tr><th scope="row"><strong>Parry</strong></th><td>you are hit</td><td>Turn the blow with what you are already holding. Reduces the damage by your weapon's own Defend value, so a sword parries better than a knife.</td><td>30 cards</td></tr>
+<tr><th scope="row"><strong>Block</strong></th><td>you are hit</td><td>The shield comes up. Reduces the damage by the shield's Defend value. With no shield equipped there is nothing to raise, and the card is kept.</td><td>13 cards</td></tr>
+<tr><th scope="row"><strong>Use</strong></th><td>you are hit</td><td>Something off your belt, drunk or broken open as the blow lands. Heals you by the item's Use value, and the item is spent doing it.</td><td>19 cards</td></tr>
+<tr><th scope="row"><strong>Deflect</strong></th><td>you are hit</td><td>You move the attacker's arm, and one of their own takes the blow instead. It has to be a serious one, and it has to be somebody standing next to them.</td><td>a prepared spell</td></tr>
+<tr><th scope="row"><strong>Sidestep</strong></th><td>an enemy ends its move next to you</td><td>Step out of reach as they arrive, by the number the card prints. The attack that was walking toward you never arrives.</td><td>31 cards</td></tr>
+<tr><th scope="row"><strong>Counter</strong></th><td>an enemy ends its move next to you</td><td>Strike the enemy that just arrived using your weapon's Strike value.</td><td>8 cards</td></tr>
+<tr><th scope="row"><strong>Heckle</strong></th><td>an enemy ends its move next to you</td><td>A word, at the moment they close. The enemy that just arrived draws fate with disadvantage, so the attack it came to make is already spoiled.</td><td>15 cards</td></tr>
+<tr><th scope="row"><strong>Bodyguard</strong></th><td>an ally within reach is hit</td><td>The blow meant for your friend arrives at you instead. It is settled before any other answer, because stepping in front of somebody has to happen first.</td><td>11 cards</td></tr>
+<tr><th scope="row"><strong>Mend</strong></th><td>an ally within reach is hit</td><td>Help reaches an ally on the turn they were hit rather than on yours, which is most of what makes it worth a prepared slot.</td><td>a prepared spell</td></tr>
+<tr><th scope="row"><strong>Unmake</strong></th><td>a spell is cast</td><td>You have felt this spell before, and that is the only reason you can stop it.</td><td>a prepared spell</td></tr>
+<tr><th scope="row"><strong>Hold to the Bargain</strong></th><td>a check fails</td><td>A prepared pact turns an ordinary failed check into a Partial. A kept Fate Miss still fails.</td><td>a prepared spell</td></tr>
+</tbody></table></div>
+</div>
+</main>
+<!--
+  One dialog for all 320 pictures, and its src is set on the click.
+
+  The map has a dialog of its own because there is one map. A dialog per row would put 320 more
+  elements and a second 320 "img" tags on a page that already carries 320, in order to show one
+  at a time. The thumbnail is a real link to the file, so this element is an upgrade and not the
+  mechanism: with no script, or a browser without "dialog", the link shows the picture.
+
+  No scroll box either. The continent is 3504 pixels across and needs a window you drag; a piece
+  of card art is 1024x1536 and fits any screen, so the image is sized to the viewport and there is
+  nothing to scroll.
+-->
+<dialog id="artview" class="artview" aria-label="The picture, at full size">
+<form method="dialog"><button class="artview__close" aria-label="Close the picture">&times;</button></form>
+<img class="artview__img" alt="" decoding="async">
+<p class="artview__name"></p>
+</dialog>
+<script>
+/* Leave the contents visible without JavaScript and start collapsed on smaller screens. */
+const contents = document.querySelector(".toc__book");
+if (matchMedia("(width < 72rem)").matches) contents.open = false;
+
+/* Marks the section being read, so the contents list says where you are. Progressive: with no
+   script the page is the whole document and every link still works. */
+const marks = [...document.querySelectorAll("main h2[id]")];
+const links = new Map([...document.querySelectorAll("#toc a")].map(a => [a.hash.slice(1), a]));
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    for (const a of links.values()) a.removeAttribute("aria-current");
+    links.get(e.target.id)?.setAttribute("aria-current", "true");
+  }
+}, { rootMargin: "-10% 0px -85% 0px" });
+for (const m of marks) spy.observe(m);
+
+/* The map opens at its own size in a dialog you scroll. The link it upgrades is a real link to
+   the image, so with no script, or a browser without dialog, clicking still shows the map. */
+for (const open of document.querySelectorAll(".map__open")) {
+  const dialog = document.getElementById(open.dataset.map);
+  if (!dialog || typeof dialog.showModal !== "function") continue;
+  open.addEventListener("click", e => {
+    e.preventDefault();
+    dialog.showModal();
+    /* Start in the middle rather than the top-left corner, which is open sea. */
+    const box = dialog.querySelector(".mapview__scroll");
+    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+  });
+  /* Clicking the backdrop closes it: the dialog's own box is the image, so a click that lands on
+     the element itself rather than on anything inside it landed outside the picture. */
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+}
+
+/* A row's picture opens at full size. One handler on the document rather than 320 listeners, and
+   one dialog rather than 320: the link in the row carries everything the dialog needs. */
+const artview = document.getElementById("artview");
+if (artview && typeof artview.showModal === "function") {
+  const shown = artview.querySelector(".artview__img");
+  const caption = artview.querySelector(".artview__name");
+  document.addEventListener("click", e => {
+    const open = e.target.closest(".art__open");
+    if (!open) return;
+    e.preventDefault();
+    /* Set before showing, so the dialog never opens on the picture it showed last. */
+    shown.src = open.getAttribute("href");
+    shown.alt = open.dataset.name || "";
+    caption.textContent = open.dataset.name || "";
+    artview.showModal();
+  });
+  /* The backdrop closes it, the same way the map's does: a click on the dialog element itself
+     rather than on anything inside it landed outside the picture. */
+  artview.addEventListener("click", e => { if (e.target === artview) artview.close(); });
+  /* And the src is dropped on close, so a page left open is not holding a decoded image. */
+  artview.addEventListener("close", () => { shown.removeAttribute("src"); });
+}
+</script>
+</body>
+</html>

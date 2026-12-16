@@ -79,7 +79,7 @@ jobs:
       - name: and nothing in it moved
         run: |
           STALE=0
-          for path in packs/_source ../art-list.md ../art-prompts.md ../../rules/players-handbook.md ../../rules/players-handbook.html; do
+          for path in packs/_source ../art-list.md ../art-prompts.md ../../rules/players-handbook.md ../../rules/players-handbook.html ../../rules/reference ../../rules/gm/twists.md ../../index.html; do
             if ! git diff --quiet -- "$path"; then
               echo "::error::$path disagrees with the content"
               git diff --stat -- "$path"

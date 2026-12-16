@@ -381,6 +381,7 @@ export function stepField() {
      */
     intensity: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     resist: pick(CARDRPG.approaches),
+    saves: ratingsField(),
     dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     lesser: pick(CARDRPG.conditions),
     /*
@@ -791,13 +792,8 @@ export class NpcCardData extends foundry.abstract.TypeDataModel {
 /* -------------------------------------------- */
 
 /**
- * A skill card: one **approach** and a **value** (skill-rules 1).
- *
- * This is the oldest documented thing in the project with no code behind it, and the omission was
- * load-bearing rather than cosmetic. `passiveScore` reads `system.decks.skill` -- a field that was
- * never declared -- so for every player character it fell through to `system.passive`, which only
- * the NPC model has. **Every saving throw a character has ever made used a flat 2**, for every
- * approach, however good their deck was supposed to be.
+ * A skill card carries a printed rating and may have other approach ratings.
+ * Checks and saves add feature bonuses even to a printed zero.
  *
  * `edge` is a sentence that happens when the card is played *even if the check fails*, which is
  * what makes a skill card a card rather than a die: skill-rules prints *Edge: ask the GM one
@@ -828,9 +824,9 @@ export class SkillCardData extends foundry.abstract.TypeDataModel {
     return this.wild || this.approach === approach || this.ratings?.[approach] != null;
   }
 
-  /** What it is worth on a check of that approach, or null when it does not serve it at all. */
+  /** Every approach has a rating. A blank is zero before feature bonuses. */
   worth(approach) {
-    return this.wild || this.approach === approach ? this.value : this.ratings?.[approach] ?? null;
+    return this.wild || this.approach === approach ? this.value : this.ratings?.[approach] ?? 0;
   }
 }
 

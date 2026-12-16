@@ -29,16 +29,7 @@
       "commander",
       "grappler"
     ],
-    "targetPriority": "leader",
-    "passive": 5,
-    "passives": {
-      "might": 7,
-      "agility": 5,
-      "shadow": 4,
-      "wits": 7,
-      "lore": 5,
-      "presence": 7
-    }
+    "targetPriority": "leader"
   },
   "items": [
     {

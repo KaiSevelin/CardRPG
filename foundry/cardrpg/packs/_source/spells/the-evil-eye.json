@@ -17,7 +17,11 @@
       "range": 3,
       "condition": "cursed",
       "resist": "wits",
-      "dc": 5
+      "dc": 5,
+      "saves": {
+        "wits": 3,
+        "lore": 4
+      }
     },
     "kind": "formula",
     "prepared": false

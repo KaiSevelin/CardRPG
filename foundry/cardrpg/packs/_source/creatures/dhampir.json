@@ -25,16 +25,7 @@
     "tactics": [
       "skirmisher"
     ],
-    "targetPriority": "caster",
-    "passive": 4,
-    "passives": {
-      "might": 4,
-      "agility": 4,
-      "shadow": 4,
-      "wits": 5,
-      "lore": 4,
-      "presence": 6
-    }
+    "targetPriority": "caster"
   },
   "items": [
     {

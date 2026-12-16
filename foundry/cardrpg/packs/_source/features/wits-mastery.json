@@ -1,20 +1,19 @@
 {
-  "_id": "WqXD6acNJFAGeiJP",
-  "_key": "!items!WqXD6acNJFAGeiJP",
+  "_id": "ncTHLz6Y6ixDvniY",
+  "_key": "!items!ncTHLz6Y6ixDvniY",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Quick Eye",
+  "name": "Wits Mastery",
   "type": "feature",
   "img": "systems/cardrpg/art/features/quick-eye.webp",
   "system": {
-    "group": "training",
     "bonus": {
       "approach": "wits",
       "value": 1
     },
-    "text": "+1 on Wits checks. You notice the thing that is about to happen."
+    "text": "+1 on Wits checks and saves. You notice the thing that is about to happen."
   }
 }

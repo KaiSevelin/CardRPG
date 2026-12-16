@@ -8,6 +8,7 @@
   },
   "name": "Elemental Servant",
   "type": "npc",
+  "img": "systems/cardrpg/art/tokens/elemental-servant.webp",
   "system": {
     "health": {
       "value": 12,
@@ -24,16 +25,7 @@
     "tactics": [
       "grappler"
     ],
-    "targetPriority": "nearest",
-    "passive": 4,
-    "passives": {
-      "might": 6,
-      "agility": 3,
-      "shadow": 3,
-      "wits": 3,
-      "lore": 2,
-      "presence": 3
-    }
+    "targetPriority": "nearest"
   },
   "items": [
     {
@@ -73,6 +65,9 @@
     "name": "Elemental Servant",
     "width": 1,
     "height": 1,
-    "depth": 1
+    "depth": 1,
+    "texture": {
+      "src": "systems/cardrpg/art/tokens/elemental-servant.webp"
+    }
   }
 }

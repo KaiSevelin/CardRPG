@@ -27,16 +27,7 @@
       "skirmisher",
       "ambusher"
     ],
-    "targetPriority": "caster",
-    "passive": 3,
-    "passives": {
-      "might": 3,
-      "agility": 6,
-      "shadow": 5,
-      "wits": 2,
-      "lore": 2,
-      "presence": 2
-    }
+    "targetPriority": "caster"
   },
   "items": [
     {

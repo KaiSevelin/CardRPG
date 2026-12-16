@@ -64,65 +64,6 @@
       of these is drawn from by hand. It also keeps the column short enough that Foundry's own
       toasts have somewhere to land.
     --}}
-    {{#if passives}}
-      {{!-- Above the character panel and sharing its right edge: the six numbers that
-            say what this party notices without drawing anything. Static by design, so
-            they sit beside the vitals rather than among the cards. --}}
-      <div class="cr-hud__passives">
-      {{#if passives.gm}}
-        {{!--
-          What the party notices, for the GM. Collapsed to one line by default, because the question
-          is usually only "does anyone notice" and the answer is the best score and a name. Folded
-          open it says who else could be asked.
-
-          Not a secret-roll panel, and deliberately not: a passive score is static (hud-spec 5),
-          which is what makes it safe to read in the open. Uncertainty is what a check is for.
-        --}}
-        <div class="cr-passives{{#if passives.gm.open}} cr-passives--open{{/if}}">
-          <button type="button" data-action="togglePassives" class="cr-passives__fold"
-                  aria-expanded="{{#if passives.gm.open}}true{{else}}false{{/if}}"
-                  data-tooltip="What the party notices without drawing anything. The best card of that approach in the whole deck, plus 2 — it counts the discard and never changes during play.">
-            {{#if passives.gm.open}}&minus;{{else}}+{{/if}} Passives
-          </button>
-          <div class="cr-passives__row">
-            {{#each passives.gm.rows}}
-              <span class="cr-passive cr-passive--gm{{#if this.mark}} cr-passive--{{this.mark}}{{/if}}"
-                    data-tooltip="{{this.tip}}">
-                {{crIcon this.icon}}<span class="cr-passive__n">{{this.best}}</span>
-              </span>
-            {{/each}}
-          </div>
-          {{#if passives.gm.open}}
-            <table class="cr-passives__grid">
-              {{#each passives.gm.rows}}
-                <tr>
-                  <th>{{crIcon this.icon}} {{this.label}}</th>
-                  {{#each this.all}}
-                    <td>{{this.name}} <strong>{{this.score}}</strong></td>
-                  {{/each}}
-                </tr>
-              {{/each}}
-            </table>
-            <p class="cr-note">
-              {{#if passives.gm.fromScene}}Tokens on this scene{{else}}Every character, since this scene has no tokens{{/if}}:
-              {{passives.gm.party}}
-            </p>
-          {{/if}}
-        </div>
-      {{/if}}
-
-      <div class="cr-passives__mine">
-        {{#each passives.mine}}
-          {{!-- Static: the best card of this approach in the WHOLE deck plus 2, counting the
-                discard. It does not move during play, so it is a constant and not a live stat. --}}
-          <span class="cr-passive" data-tooltip="{{this.label}} passive: the best {{this.label}} card in your whole deck, plus 2. It does not change during play.">
-            {{crIcon this.icon}}<span class="cr-passive__n">{{this.score}}</span>
-          </span>
-        {{/each}}
-      </div>
-      </div>
-    {{/if}}
-
     <div class="cr-options">
       {{!--
         The face, beside the name. Every other picture in this system is a card's: this is the one
@@ -156,6 +97,7 @@
       </div>
       {{/if}}
       {{!-- The clock. Not the draw pile: the deck cycles for free, so this is what runs out. --}}
+      {{#if focus}}<span class="cr-tray__flag" data-tooltip="One Focus per Approach card drawn. A rest restores Focus.">Focus {{focus.value}}/{{focus.max}}</span>{{/if}}
       {{#if stamina}}
       <div class="cr-tray__stamina{{#if outOfStamina}} cr-tray__stamina--out{{/if}}"
            data-tooltip="Cards you can still play this fight, as primaries, secondaries or reactions. Your deck cycles for free; this is what runs out. A breath buys back 2.">
@@ -520,37 +462,6 @@
       a second window would have to draw it twice.
     --}}
     <section class="cr-scene" data-group-label="Scene">
-      {{!--
-        The obstacle, which is the GM's half of a check (skill-rules 2, step 1). It is a banner and
-        not a field in the player's dialog, because it is a state of the table rather than a thing
-        each player decides: one call, in front of everybody, until the GM withdraws it.
-      --}}
-      {{#if scene.call}}
-        <div class="cr-call" data-tooltip="The GM has called for a check. Play a card that fits.">
-          <span class="cr-call__dc">{{scene.call.label}}</span>
-          {{#if scene.call.note}}<span class="cr-call__note">{{scene.call.note}}</span>{{/if}}
-          {{#if scene.isGM}}
-            <button type="button" data-action="clearCall" class="cr-call__clear"
-                    data-tooltip="Withdraw the call.">&times;</button>
-          {{/if}}
-        </div>
-      {{/if}}
-      {{!--
-        **No "Call for a check" button here, and no "Challenge" or "Re-call" below.**
-        [RETIRED 2026-11-15]
-
-        All three opened the board, which is now one press on the token of whoever the thing is
-        happening to -- and that is the gesture a GM makes anyway. Three buttons in a player's
-        window, in a panel that only renders out of combat, were three ways to reach a dialog
-        that has a better door. The banner stays because it is a readout, and its cross stays
-        because withdrawing the call is not reaching for the dialog again.
-      --}}
-
-      {{!--
-        The two tracks of a challenge (skill-rules 3), which appear only while one is running.
-        Both are printed even before either moves: how much can go wrong before this turns ugly is
-        the number a player is deciding against, and a bar at zero still says what the limit is.
-      --}}
       {{#if scene.staged}}
         {{#with scene.staged}}
         <div class="cr-stage" data-stage-run="{{id}}">
@@ -571,7 +482,7 @@
                 <strong>{{pending.name}} · {{pending.total}} vs {{pending.dc}} · {{pending.face}}</strong>
                 {{#if pay}}
                   <button type="button" data-action="stageAction" data-step="pay">Spend 1 token · Partial</button>
-                  <button type="button" data-action="stageAction" data-step="accept">Accept Miss</button>
+                  <button type="button" data-action="stageAction" data-step="accept">Accept failure</button>
                 {{else}}Waiting for a decision{{/if}}
               </div>
             {{else if waiting}}
@@ -582,7 +493,7 @@
                 {{#if canLead}}<button type="button" data-action="stageAction" data-step="lead">Attempt</button>{{/if}}
                 {{#if offered}}<button type="button" data-action="stageAction" data-step="withdraw">Withdraw help</button>
                 {{else if choices}}<button type="button" data-action="stageAction" data-step="offer">Assist</button>{{/if}}
-                <button type="button" data-action="stageAction" data-step="refresh" {{#unless tokens}}disabled{{/unless}}>Refresh · 1 token</button>
+                <button type="button" data-action="stageAction" data-step="refresh" {{#unless canRefresh}}disabled{{/unless}}>Refresh · 1 token</button>
                 <button type="button" data-action="stageAction" data-step="prepare">Prepare</button>
                 <button type="button" data-action="stageAction" data-step="pass">Pass</button>
                 {{#if offerNames}}Help offered by {{offerNames}}{{/if}}
@@ -595,35 +506,13 @@
         </div>
         {{/with}}
       {{/if}}
-      {{#if scene.challenge}}
-        <div class="cr-track{{#if scene.challenge.won}} cr-track--won{{/if}}{{#if scene.challenge.lost}} cr-track--lost{{/if}}">
-          {{#if scene.challenge.note}}<span class="cr-track__note">{{scene.challenge.note}}</span>{{/if}}
-          <span class="cr-track__bar" data-tooltip="Progress: how much you still need to achieve.">
-            <span class="cr-track__label">Progress {{scene.challenge.progress}}/{{scene.challenge.progressMax}}</span>
-            <span class="cr-track__fill cr-track__fill--progress" style="width: {{scene.challenge.progressPct}}"></span>
-          </span>
-          <span class="cr-track__bar" data-tooltip="Pressure: how much can go wrong before this turns ugly.">
-            <span class="cr-track__label">Pressure {{scene.challenge.pressure}}/{{scene.challenge.pressureMax}}</span>
-            <span class="cr-track__fill cr-track__fill--pressure" style="width: {{scene.challenge.pressurePct}}"></span>
-          </span>
-          {{#if scene.challenge.canBreathe}}
-            <button type="button" data-action="breatheScene"
-                    data-tooltip="Regroup: Pressure +1, your discard comes back, one card is set aside as Spent, and you draw up to hand size.">Regroup</button>
-          {{/if}}
-          {{#if scene.isGM}}
-            <button type="button" data-action="endChallenge" class="cr-call__clear"
-                    data-tooltip="End the challenge.">&times;</button>
-          {{/if}}
-        </div>
-      {{/if}}
-
       <div class="cr-scene__hand">
         {{#each scene.cards}}
           <div>
             {{!-- A card that cannot answer stays visible and explains why. --}}
             <div class="cr-card cr-card--skill{{#if this.wild}} cr-card--wild{{/if}}{{#unless this.answers}} cr-card--mute{{/unless}}"
                  {{#if this.art}}style="--cr-art: {{crArt this.art}}"{{/if}}
-                 role="button" tabindex="0" data-action="check" data-card-id="{{this.id}}"
+                 role="button" tabindex="0" {{#if this.answers}}data-action="check"{{else}}aria-disabled="true"{{/if}} data-card-id="{{this.id}}"
                  data-tooltip="{{this.why}}">
               <div class="cr-card__name">
                 {{#if this.icon}}{{crIcon this.icon}}{{/if}}
@@ -643,18 +532,7 @@
           </div>
         {{/each}}
         {{#unless scene.cards.length}}
-          {{#if scene.improvising}}
-            <button type="button" data-action="check" data-improvise="yes"
-                    {{#unless scene.canCheck}}disabled{{/unless}}
-                    data-tooltip="Make a check at value 0, with disadvantage.">Improvise</button>
-            {{#if scene.canCheck}}
-              <button type="button" data-action="checkOptions" data-improvise="yes">
-                {{localize "CARDRPG.Check.Modifiers"}}
-              </button>
-            {{/if}}
-          {{else}}
-            <span class="cr-note">No skill hand dealt. The GM says when a new scene starts.</span>
-          {{/if}}
+          <span class="cr-note">No approach cards in hand. Without a card a check fails automatically.</span>
         {{/unless}}
       </div>
 
@@ -684,7 +562,7 @@
               <span class="cr-owed__who">{{this.label}}</span>
               {{#each this.cards}}
                 <button type="button" data-action="chooseTwist" data-choice="{{../id}}" data-index="{{@index}}"
-                        data-tooltip="{{this.cost}}">{{this.name}}{{#if this.pressure}} (+{{this.pressure}} Pressure){{/if}}</button>
+                        data-tooltip="{{this.cost}}">{{this.name}}</button>
               {{/each}}
               <button type="button" data-action="chooseTwist" data-choice="{{this.id}}"
                       data-tooltip="Settle the consequence yourself.">&times;</button>
@@ -692,10 +570,10 @@
           {{/each}}
         {{/if}}
         {{#unless scene.staged}}<button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
-                data-tooltip="Draw up to your skill hand size. A new scene: a new location, a new conversation, or time passing.">New scene</button>{{/unless}}
+                data-tooltip="Fill your hand for one Focus per card.">Draw approaches</button>{{/unless}}
         <span class="cr-note">Skill deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}
           &middot; <span data-tooltip="Secrets to play: Modifiers on a check against the one it is about, for advantage.">secrets {{scene.secrets}}</span>{{/if}} &mdash;
-          the discard comes back on a rest, never on a shuffle.</span>
+          when the deck runs out, shuffle the discard and keep drawing while you have Focus.</span>
       </div>
     </section>
   {{/if}}

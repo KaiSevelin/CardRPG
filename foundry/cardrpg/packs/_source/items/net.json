@@ -26,7 +26,7 @@
       "strike": {
         "value": 0,
         "range": 3,
-        "text": "Grappled (1) (Might save 5)"
+        "text": "Grappled (1) (save with Might 3 or Agility 4)"
       }
     }
   }

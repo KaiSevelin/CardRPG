@@ -234,8 +234,8 @@ export const TITLE_PLAY = [
 
   /* --- Way of Faith ------------------------------------------------------- */
   { title: "The Eternal God",
-    text: "**Certainty, handed to somebody else.** *The Clean Hand* makes an ally's next check or "
-      + "attack unable to fail, and *No Shelter for the Guilty* denies every enemy cover from "
+    text: "**A promise to an ally.** *The Clean Hand* can soften a failed check or protect an attack. "
+      + "A Fate Miss still fails a check. *No Shelter for the Guilty* denies every enemy cover from "
       + "figures against you. It spends **deck size**, and the gift is never yours: this is a "
       + "title that decides which of your party's rolls is the important one." },
   { title: "The Eternal Spirit",
@@ -287,7 +287,7 @@ export const TITLE_PLAY = [
     text: "**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent "
       + "enemy's own deck, and *The Cup Passes* means an enemy will not willingly end its movement "
       + "beside you and pays a half if it does. It spends **Taint**: one into you every time, and "
-      + "at three you are Afflicted and down three Health." },
+      + "at three the Signs of Corruption appear." },
   { title: "The Yellow",
     text: "**A lie, maintained.** *The Rumour* names something untrue before the fight and one "
       + "enemy type acts as though it were, and *Nobody Knows Where You Are* has enemies treat you "

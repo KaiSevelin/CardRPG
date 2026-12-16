@@ -21,6 +21,9 @@
 
     {{#if isChallenge}}
       <label class="cr-stat">Base resistance <input type="number" name="system.base" value="{{system.base}}"></label>
+      <label>Allowed approaches (leave empty for all)
+        <select name="system.allowed" multiple>{{#each ratingRows}}<option value="{{key}}" {{#if allowed}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+      </label>
       <p class="cr-note">A filled approach replaces the base. Leave blank to use the base.</p>
       {{#each ratingRows}}
         <label class="cr-stat">{{this.label}} <input type="number" name="system.overrides.{{this.key}}" value="{{this.value}}"></label>

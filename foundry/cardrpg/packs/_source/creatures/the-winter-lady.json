@@ -34,16 +34,7 @@
       "sniper",
       "ambusher"
     ],
-    "targetPriority": "caster",
-    "passive": 7,
-    "passives": {
-      "might": 7,
-      "agility": 7,
-      "shadow": 8,
-      "wits": 9,
-      "lore": 9,
-      "presence": 10
-    }
+    "targetPriority": "caster"
   },
   "items": [
     {

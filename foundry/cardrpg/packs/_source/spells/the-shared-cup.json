@@ -24,7 +24,11 @@
       "intensity": 1,
       "duration": 3,
       "resist": "might",
-      "dc": 7
+      "dc": 7,
+      "saves": {
+        "might": 5,
+        "agility": 6
+      }
     },
     "kind": "formula",
     "prepared": false

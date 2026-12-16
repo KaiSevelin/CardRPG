@@ -12,10 +12,10 @@
   "system": {
     "strength": 3,
     "source": "Demonology",
-    "description": "<p>Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent.</p>",
+    "description": "<p>Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent.</p>",
     "effect": {
       "range": 4,
-      "text": "Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent."
+      "text": "Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent."
     },
     "kind": "formula",
     "prepared": false

@@ -12,11 +12,11 @@
   "system": {
     "strength": 2,
     "source": "The Eternal God",
-    "description": "<p>An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic.</p>",
+    "description": "<p>Promises bind the faithful. This blessing costs one less for an ally who shares your faith.</p>",
     "effect": {
       "range": 3,
       "targets": "oneAlly",
-      "text": "an ally's next check or attack cannot fail: a check's worst result is a Partial, and an attack's Miss counts as +0"
+      "text": "an ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0"
     },
     "kind": "miracle",
     "prepared": false

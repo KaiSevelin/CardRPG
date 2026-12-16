@@ -21,7 +21,11 @@
       "condition": "dazed",
       "duration": 1,
       "resist": "might",
-      "dc": 5
+      "dc": 5,
+      "saves": {
+        "might": 3,
+        "agility": 4
+      }
     },
     "kind": "formula",
     "prepared": false

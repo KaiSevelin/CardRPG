@@ -29,10 +29,14 @@
           "intensity": 3,
           "duration": 2,
           "resist": "might",
-          "dc": 9
+          "dc": 9,
+          "saves": {
+            "might": 7,
+            "agility": 8
+          }
         }
       }
     ],
-    "text": "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9."
+    "text": "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8."
   }
 }

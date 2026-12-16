@@ -131,17 +131,17 @@ export const MIND_CARDS = [
  */
 export const MIND_POOL = [
   { name: "Sever the Bond", strength: 3, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent.</p>", effect: { range: 4, text: "Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent." } },
+    description: "<p>Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent.</p>", effect: { range: 4, text: "Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent." } },
   { name: "Banish", strength: 4, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty." } },
+    description: "<p>Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty." } },
   { name: "Control Demon", strength: 5, pool: "mind", source: "Demonology", needs: [],
     description: "<p>A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7." } },
   { name: "Command Undead", strength: 3, pool: "mind", source: "Necromancy", needs: [],
-    description: "<p>Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds." } },
+    description: "<p>Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds." } },
   { name: "Dominate Beast", strength: 2, pool: "mind", source: "Spiritualism", needs: [],
-    description: "<p>Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.</p>", effect: { range: 3, text: "Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds." } },
+    description: "<p>Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.</p>", effect: { range: 3, text: "Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds." } },
   { name: "Possession", strength: 5, pool: "mind", source: "Spiritualism", needs: [],
-    description: "<p>On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.</p>", effect: { range: 3, text: "On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it." } },
+    description: "<p>On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.</p>", effect: { range: 3, text: "On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it." } },
   { name: "Animate Object", strength: 3, pool: "mind", source: "Elemental Magic", needs: [],
     description: "<p>An unattended object within 3 unfolds into a walking figure under your control until the fight ends.</p>", effect: { range: 3, text: "An unattended object within 3 unfolds into a walking figure under your control until the fight ends." } },
   { name: "Elemental Servant", strength: 4, pool: "mind", source: "Elemental Magic", needs: [],
@@ -171,7 +171,7 @@ export const MIND_POOL = [
     cost: { health: 2 },
     description: "<p>Not your blood this time. Theirs, and it does not stop.</p>",
     effect: {
-      verb: "cast", condition: "burning", intensity: 3, duration: 2, resist: "might", dc: 7
+      verb: "cast", condition: "burning", intensity: 3, duration: 2, resist: "might", dc: 7, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -219,7 +219,7 @@ export const MIND_POOL = [
       /* No *once per fight* on it any more: casting a prepared spell spends it and a long rest is
        * what brings it back, which is the only rule a spell has (core-rules, *Casting spends the
        * preparation*). A reaction spends the same way. */
-      text: "an ally's failed check becomes a Partial"
+      text: "an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails"
     }
   },
   {
@@ -305,7 +305,7 @@ export const MIND_POOL = [
       + "them is slow to understand what happened.</p>",
     effect: {
       verb: "cast", area: 2, areaKind: "aimed",
-      condition: "dazed", duration: 1, resist: "might", dc: 5
+      condition: "dazed", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 }
     }
   },
   {
@@ -406,7 +406,7 @@ export const MIND_POOL = [
     description: "<p>One of its smaller names, said out loud. For a round the thing that hears "
       + "it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a "
       + "small name is worth.</p>",
-    effect: { range: 3, condition: "compelled", duration: 1, resist: "presence", dc: 5 }
+    effect: { range: 3, condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }
   },
   {
     /*
@@ -444,7 +444,7 @@ export const MIND_POOL = [
       + "A hold is a contract, and a contract wants attending.</p>",
     /* Grappled with a Lore save 7 since the rules review (C3): it was Halted (2) with no save, two
      * whole lost turns, which is a crit's effect and not a strength-2 formula's. */
-    effect: { range: 3, condition: "grappled", duration: 2, resist: "lore", dc: 7 }
+    effect: { range: 3, condition: "grappled", duration: 2, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 } }
   },
   {
     /*
@@ -514,7 +514,7 @@ export const MIND_POOL = [
     description: "<p>Acid, out of the earth. It eats the armour as well as the man, and "
       + "the man notices second.</p>",
     effect: {
-      verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, resist: "agility", dc: 5,
+      verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
       text: "and Corrode 1: it eats the armour as well as the man"
     }
   },
@@ -611,7 +611,7 @@ export const MIND_POOL = [
     description: "<p>Adjacent, because it has to go in them. Two rounds, two damage a round, and "
       + "armour is no part of the conversation.</p>",
     effect: {
-      verb: "cast", condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7
+      verb: "cast", condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -627,7 +627,7 @@ export const MIND_POOL = [
       + "in a fight is worse than three damage and lasts longer.</p>",
     effect: {
       verb: "cast", range: 2, condition: "poisoned", intensity: 0, duration: 3,
-      resist: "might", dc: 5
+      resist: "might", dc: 5, saves: { might: 3, agility: 4 }
     }
   },
   {
@@ -637,7 +637,7 @@ export const MIND_POOL = [
     description: "<p>Not a poison. A disease, which is the difference between a bad afternoon and "
       + "something still with them next week.</p>",
     effect: {
-      verb: "tainting", param: 1, resist: "might", dc: 7, text: "slow: a disease, not a poison"
+      verb: "tainting", param: 1, resist: "might", dc: 7, saves: { might: 5, agility: 6 }, text: "slow: a disease, not a poison"
     }
   },
   {
@@ -648,7 +648,7 @@ export const MIND_POOL = [
       + "the only mercy in the formula.</p>",
     effect: {
       verb: "cast", area: 3, areaKind: "aimed",
-      condition: "poisoned", intensity: 1, duration: 3, resist: "might", dc: 7
+      condition: "poisoned", intensity: 1, duration: 3, resist: "might", dc: 7, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -660,14 +660,14 @@ export const MIND_POOL = [
     name: "The Kingmaker's Draught", strength: 5, pool: "mind", source: "Poison",
     cost: { skillCards: 5 },
     needs: ["a price refunded when the target dies carrying the condition"],
-    description: "<p>Three rounds of three against a Heroic Might save, and no cost at all if it "
+    description: "<p>The poison lasts three rounds. Pay no preparation cost if it "
       + "finishes him. If it does not, you have paid five cards for an angry survivor who knows "
       + "your face.</p>",
     /* A Might save 9 since the rules review (C1): it was the one offensive formula with no save at
      * all. Heroic, because it is the school's capstone and five cards; a Partial still leaves one
      * round of three. */
     effect: {
-      condition: "poisoned", intensity: 3, duration: 3, resist: "might", dc: 9,
+      condition: "poisoned", intensity: 3, duration: 3, resist: "might", dc: 9, saves: { might: 7, agility: 8 },
       text: "if it dies while poisoned, set aside no skill cards for this formula"
     }
   },
@@ -688,7 +688,7 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>Your face is briefly somebody they were not expecting. Two rounds of trying "
       + "to work out what they are looking at.</p>",
-    effect: { verb: "cast", condition: "dazed", duration: 2, resist: "wits", dc: 7 }
+    effect: { verb: "cast", condition: "dazed", duration: 2, resist: "wits", dc: 7, saves: { wits: 5, lore: 6 } }
   },
   {
     name: "The Evil Eye", strength: 2, pool: "mind", source: "Glamour",
@@ -696,7 +696,7 @@ export const MIND_POOL = [
     description: "<p>A temporary Miss in their fate deck, until it is drawn. The condition "
       + "shuffles the card in by itself (core-rules 6), which is why the pair of these needed no "
       + "mechanism of their own.</p>",
-    effect: { range: 3, condition: "cursed", resist: "wits", dc: 5 }
+    effect: { range: 3, condition: "cursed", resist: "wits", dc: 5, saves: { wits: 3, lore: 4 } }
   },
   {
     name: "Ink Spray", strength: 1, pool: "mind", source: "Glamour",
@@ -1296,7 +1296,7 @@ export const MIND_POOL = [
      * be rewritten to take the same treatment.
      */
     effect: {
-      verb: "cast", range: 3, condition: "silenced", duration: 2, resist: "lore", dc: 7
+      verb: "cast", range: 3, condition: "silenced", duration: 2, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 }
     }
   },
   {
@@ -1518,7 +1518,7 @@ export const MIND_SIGNATURES = [
     description: "<p>The name it carried before it was ever on the Third Side. For three rounds "
       + "the creature you name is Compelled: it can spend its primary on nobody but you, and then "
       + "it remembers that you know. The debt doubles.</p>",
-    effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true, resist: "presence", dc: 7 }
+    effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true, resist: "presence", dc: 7, saves: { presence: 5, wits: 6 } }
   },
   {
     /*
@@ -1578,7 +1578,7 @@ export const MIND_SIGNATURES = [
     cost: { skillCards: 2 },
     description: "<p>Dazed while it lasts, and one damage a turn that armour does not stop.</p>",
     effect: {
-      verb: "cast", condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5
+      verb: "cast", condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 }
     }
   },
   {

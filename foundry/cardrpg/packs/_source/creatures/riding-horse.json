@@ -25,16 +25,7 @@
       "feral"
     ],
     "tactics": [],
-    "targetPriority": "nearest",
-    "passive": 4,
-    "passives": {
-      "might": 4,
-      "agility": 6,
-      "shadow": 4,
-      "wits": 3,
-      "lore": 2,
-      "presence": 3
-    }
+    "targetPriority": "nearest"
   },
   "items": [],
   "prototypeToken": {

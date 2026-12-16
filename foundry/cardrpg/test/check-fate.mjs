@@ -30,7 +30,7 @@ function stack(id, type, entries = []) {
   };
 }
 
-function fixture(t, faces, { softens = [], passive = 3, conditions = [], wired = true } = {}) {
+function fixture(t, faces, { softens = [], rating = 3, tokens=0, conditions = [], wired = true } = {}) {
   const saved = new Map(
     ["game", "canvas", "foundry", "ui", "Hooks", "ChatMessage"]
       .map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
@@ -56,11 +56,19 @@ function fixture(t, faces, { softens = [], passive = 3, conditions = [], wired =
   const draws = [];
   const messages = [];
   globalThis.game = {
-    cards: new Cards([[deck.id, deck], [discard.id, discard]]),
+    users:[], user:{isGM:true}, cards: new Cards([[deck.id, deck], [discard.id, discard]]),
     scenes: {}, i18n: { localize: key => key }
   };
+  const skills=stack("skillHand","hand",Array.from({length:4},(_,i)=>({
+    id:"a"+i,name:"Skill "+i,type:"skill",system:{worth:()=>rating},getFlag(){}
+  })));
+  game.cards.set("skillHand",skills);
+  game.cards.set("skillDiscard",stack("skillDiscard","pile"));
+  game.cards.set("skill",stack("skill","deck"));
   globalThis.canvas = { ready: false };
-  globalThis.foundry = { utils: { escapeHTML: value => String(value) }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
+  globalThis.foundry = { applications:{api:{DialogV2:{prompt:async ({ok})=>({
+    get:()=>ok.label==="Resolve save" ? "pay" : skills.cards.contents[0]?.id
+  })}}}, utils: { escapeHTML: value => String(value) }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
   globalThis.ui = { notifications: { info() {}, warn() {} } };
   globalThis.Hooks = {
     callAll(name, data) {
@@ -75,11 +83,12 @@ function fixture(t, faces, { softens = [], passive = 3, conditions = [], wired =
   const actor = {
     id: "actor", type: "character", name: "Scout", items: [],
     system: {
-      decks: wired ? { fate: deck.id, fateDiscard: discard.id } : {},
-      fateSoftened: new Set(softens), passive, health: { value: 10 },
+      decks: wired ? { fate: deck.id, fateDiscard: discard.id,skill:"skill",skillHand:"skillHand",skillDiscard:"skillDiscard" } : {},
+      fateSoftened: new Set(softens), rest:{tokens},focus:{value:0}, health: { value: 10 },
       activeConditions: conditions.map(key => ({ key })), conditions: []
     },
     async update(changes) {
+      if (changes["system.rest.tokens"] !== undefined) this.system.rest.tokens=changes["system.rest.tokens"];
       if (changes["system.health.value"] !== undefined) this.system.health.value = changes["system.health.value"];
       if (changes["system.conditions"]) this.system.conditions = changes["system.conditions"];
     }
@@ -144,15 +153,15 @@ test("the shared check softens printed fate before choosing and before measuring
     const chosen = await resolveFateCheck(actor, { score: 5, dc: 5, mode: -1 });
     assert.equal(chosen.used.system.value, -1);
     assert.equal(chosen.softened, false);
-    assert.deepEqual(numbers(chosen), { swing: -2, result: 3, margin: -2, outcome: "partial" });
+    assert.deepEqual(numbers(chosen), { swing: -2, result: 3, margin: -2, outcome: "fail" });
   });
 });
 
-test("Miss, Critical, and the Partial threshold keep their distinct outcomes", async t => {
+test("raw results have no automatic Partial band", async t => {
   for (const [face, score, dc, outcome] of [
     ["miss", 20, 1, "fail"],
     ["crit", 0, 9, "critical"],
-    [0, 1, 5, "partial"],
+    [0, 1, 5, "fail"],
     [0, 0, 5, "fail"]
   ]) {
     await t.test(`${face} with margin ${score - dc}`, async child => {
@@ -179,12 +188,19 @@ test("an ordinary check cancels a call's advantage against Heckled", async t => 
     approach: "might", mode: 1, dc: 5,
     card: { name: "Heave", system: { worth: () => 3 } }
   });
-  assert.equal(check.result, "partial");
+  assert.equal(check.result, "fail");
   assert.equal(draws[0].mode, 0);
   assert.equal(draws[0].drawn.length, 1);
-  assert.equal(messages.at(-1).flags.cardrpg.outcome, "partial");
+  assert.equal(messages.at(-1).flags.cardrpg.outcome, "fail");
 });
 
+test("a successful save against Wet leaves the existing Burning untouched",async t=>{
+  const {actor}=fixture(t,[0]);
+  const burning={key:"burning",duration:3,value:2,creatorId:"previous",round:6};
+  actor.system.conditions=[burning];
+  assert.equal(await resolveCondition(actor,{target:actor,step:{condition:"wet",duration:2,resist:"agility",dc:5}}),null);
+  assert.deepEqual(actor.system.conditions,[burning]);
+});
 test("a condition save reads Heckled and leaves the full condition on failure", async t => {
   const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"] });
   const landed = await resolveCondition(actor, {
@@ -197,7 +213,7 @@ test("a condition save reads Heckled and leaves the full condition on failure", 
 });
 
 test("Frost doubles the printed intensity against Frozen and refreshes at 2", async t => {
-  const { actor } = fixture(t, [0, 0, 0], { passive: 0 });
+  const { actor } = fixture(t, [0, 0, 0], { rating: 0 });
   const { effect } = FORMULAS.find(formula => formula.name === "Frost");
   for (const intensity of [1, 2, 2]) {
     const landed = await resolveCondition(actor, { target: actor, step: effect });
@@ -210,7 +226,7 @@ test("Frost doubles the printed intensity against Frozen and refreshes at 2", as
 
 test("Scorch applies Burning 1, then refreshes at Burning 2 without compounding", async t => {
   /* Scorch has an Agility save 5 now (rules review C1), so the target fails it three times. */
-  const { actor } = fixture(t, [0, 0, 0], { passive: 0 });
+  const { actor } = fixture(t, [0, 0, 0], { rating: 0 });
   const { effect } = FORMULAS.find(formula => formula.name === "Scorch");
   for (const intensity of [1, 2, 2]) {
     const burning = await resolveCondition(actor, { target: actor, step: effect });
@@ -235,7 +251,7 @@ test("Steam Veil leaves Wet on an ordinary target and quenching is mutually excl
 });
 
 test("Smoke in the Lungs turns a Partial into Dazed against Burning", async t => {
-  const { actor } = fixture(t, [0, 0], { passive: 2 });
+  const { actor } = fixture(t, [0, 0], { rating: 2,tokens:1 });
   const { effect } = FORMULAS.find(formula => formula.name === "Smoke in the Lungs");
   const smoke = () => resolveCondition(actor, { target: actor, step: effect });
   assert.equal(await smoke(), null);
@@ -249,7 +265,7 @@ test("Smoke in the Lungs turns a Partial into Dazed against Burning", async t =>
 });
 
 test("Wet raises Frost's save DC and a Partial leaves Wet with no intensity", async t => {
-  const { actor } = fixture(t, [0, 0, 0], { passive: 5 });
+  const { actor } = fixture(t, [0, 0, 0], { rating: 3,tokens:1 });
   const { effect } = FORMULAS.find(formula => formula.name === "Frost");
   const frost = () => resolveCondition(actor, { target: actor, step: effect });
 
@@ -259,22 +275,23 @@ test("Wet raises Frost's save DC and a Partial leaves Wet with no intensity", as
   assert.equal(partial.key, "wet");
   assert.equal(partial.value, undefined);
 
-  actor.system.passive = 4;
+  assert.equal(actor.system.rest.tokens,0);
   const failed = await frost();
   assert.equal(failed.key, "frozen");
   assert.equal(failed.value, 2);
 });
 
-test("a trap save stays neutral, halves damage on a Partial, and skips its rider", async t => {
-  const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"] });
+test("a trap save uses disadvantage, halves damage with a token, and skips its rider", async t => {
+  const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"],tokens:1 });
   const trap = { effects: ["trap"], damage: 4, catches: "grappled", once: false };
   canvas.scene = { regions: [{
     id: "trap", getFlag: (_namespace, key) => key === "ground" ? trap : undefined,
     object: { testPoint: () => true }
   }] };
   assert.deepEqual(await springTraps(actor, { x: 1, y: 1 }), ["trap"]);
-  assert.equal(draws[0].mode, 0);
-  assert.equal(draws[0].drawn.length, 1);
+  assert.equal(draws[0].mode, -1);
+  assert.equal(draws[0].drawn.length, 2);
+  assert.equal(actor.system.rest.tokens,0);
   assert.equal(actor.system.health.value, 8);
   assert.deepEqual(actor.system.conditions, []);
 });

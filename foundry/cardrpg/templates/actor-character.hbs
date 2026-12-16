@@ -126,7 +126,7 @@
           <span class="cr-stat__pair">
             <input type="number" name="system.health.value" value="{{system.health.value}}" min="0">
             <span class="cr-stat__sep">/</span>
-            <span class="cr-stat__derived" data-tooltip="Base {{system.health.base}}{{#if system.afflicted}}, &minus;3 Afflicted ({{system.affliction.name}}){{/if}}">{{system.health.max}}</span>
+            <span class="cr-stat__derived" data-tooltip="Base {{system.health.base}}">{{system.health.max}}</span>
           </span>
         </label>
 
@@ -181,7 +181,13 @@
           <span class="cr-warn" data-tooltip="You hold grants for {{system.handSize.wasted}} more card(s) than the cap of {{system.handSize.cap}} allows, so that many are doing nothing. Hand size is the dearest stat in the game and 7 is where the priced curve flattens.">at the cap, {{system.handSize.wasted}} wasted</span>
           {{/if}}
         </label>
-        <label class="cr-stat">Skill hand
+        <label class="cr-stat">Focus
+          <span class="cr-stat__pair"><input type="number" name="system.focus.value" value="{{system.focus.value}}" min="0" max="{{system.focus.max}}"> / {{system.focus.max}}</span>
+        </label>
+        <label class="cr-stat">Base Focus
+          <input type="number" name="system.focus.base" value="{{system.focus.base}}" min="1">
+        </label>
+        <label class="cr-stat">Approach hand
           <input type="number" name="system.skillHandSize.base" value="{{system.skillHandSize.base}}" min="1">
           <span class="cr-stat__derived" data-tooltip="Base plus features and nodes, to the cap of {{system.skillHandSize.cap}}. Drawn up to at the start of a scene.">&rarr; {{system.skillHandSize.max}}</span>
           {{#if system.skillHandSize.wasted}}
@@ -388,17 +394,15 @@
             <li class="cr-note">No skill deck yet. The GM deals a hand when a scene starts.</li>
           {{/each}}
         </ul>
-        <p class="cr-note">The skill discard comes back on a rest, never on a shuffle.</p>
+        <p class="cr-note">Draws cost one Focus each. Discards reshuffle as needed. Rest to restore Focus.</p>
       </section>
 
       <section class="cr-block">
         <h3>Lingering damage</h3>
         <p>Wounds {{system.wounds}} &middot; Taint {{system.taint.total}}
-          (body {{system.taint.body}}, mind {{system.taint.mind}}){{#if system.afflicted}}
-          &mdash; <span class="cr-warn-inline">Afflicted</span>{{/if}}</p>
-        {{#if system.affliction}}<p class="cr-affliction">{{system.affliction.text}}</p>{{/if}}
-        <p class="cr-note">Afflicted at 3 or more Taint: max Health &minus;3 until you are below 3 again,
-          and the look of whatever gave you most of it.</p>
+          (body {{system.taint.body}}, mind {{system.taint.mind}}){{#if system.showSigns}}
+          &mdash; <span class="cr-warn-inline">Signs of Corruption</span>{{/if}}</p>
+        <p class="cr-note">Cleansing removes unbound Taint and heals Signs of Corruption.</p>
       </section>
 
       <section class="cr-block">

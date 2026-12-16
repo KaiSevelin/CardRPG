@@ -145,7 +145,7 @@ export const ITEMS = [
     name: "Net", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "thrown"],
     weight: 1, value: 5, kind: "Weapon",
     blurb: "Weighted at the edges. The other half of a trident.",
-    verbs: { strike: verb(0, { range: 3, text: "Grappled (1) (Might save 5)" }) }
+    verbs: { strike: verb(0, { range: 3, text: "Grappled (1) (save with Might 3 or Agility 4)" }) }
   },
 
   /* ---- bows and crossbows ---- */
@@ -1038,10 +1038,11 @@ export const ITEMS = [
      * with the jaws open goes off when it lands. It is set, carefully, where you are standing. */
     verbs: { use: verb(0, { text: "set where you stand; it takes the first ankle into the square" }) },
     triggers: [{ at: "use", step: {
+      saves: { might: 3, agility: 4 },
       ground: { shape: "underfoot", effects: ["trap"], damage: 2, once: true,
         catches: "grappled", burst: 0 },
       text: "The square takes 2 off the first figure into it and holds them, resisted with "
-        + "Agility or Shadow."
+        + "Might 3 or Agility 4."
     } }]
   },
   {
@@ -1099,10 +1100,11 @@ export const ITEMS = [
     triggers: [{ at: "use", step: {
       /* Slid rather than thrown: it is a palm of stone and it has to land face down, so two
        * squares along the floor is the whole of its reach. */
+      saves: { lore: 3, wits: 2 },
       ground: { shape: "underfoot", effects: ["trap"], damage: 0, once: true,
         catches: "silenced", burst: 1, range: 2 },
       text: "No damage. Tread on it and everyone in the three-by-three block around it is "
-        + "Silenced unless they make an Agility or Shadow save."
+        + "Silenced unless they save with Lore 3 or Wits 2."
     } }]
   },
   {
@@ -1569,9 +1571,9 @@ export const ITEMS = [
     weight: 0, value: 35, kind: "Ammunition", consumed: true,
     ammoFor: ["bow"],
     triggers: [{ at: "hit",
-      step: { condition: "dazed", duration: 1, resist: "presence", dc: 5 } }],
+      step: { condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } } }],
     blurb: "Bored through so the air goes through it wrong.",
-    text: "Bow. Dazed (1), resist Presence 5."
+    text: "Bow. Dazed (1), save with Presence 3 or Wits 4."
   },
   {
     name: "Chalked Shaft", slot: "belt", tags: ["consumable"],
@@ -1602,9 +1604,9 @@ export const ITEMS = [
     weight: 0, value: 50, kind: "Ammunition", consumed: true,
     ammoFor: ["crossbow"],
     triggers: [{ at: "hit",
-      step: { condition: "grappled", duration: 1, resist: "might", dc: 5 } }],
+      step: { condition: "grappled", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 } } }],
     blurb: "A folded net on a blunt head. It opens in the air.",
-    text: "Crossbow. Grappled (1), resist Might 5."
+    text: "Crossbow. Grappled (1), save with Might 3 or Agility 4."
   },
   {
     name: "Whistling Shaft", slot: "belt", tags: ["consumable"],
@@ -1668,13 +1670,13 @@ export const ITEMS = [
     name: "Hooked Gauntlet", slot: "hands", hands: 1, weight: 2, value: 600,
     kind: "Wonder", group: "wonder",
     blurb: "Three hooks along the knuckle, set the wrong way round.",
-    active: { text: "An adjacent enemy is Disarmed (1), resist Might 5.", boundary: "combat" }
+    active: { text: "An adjacent enemy is Disarmed (1), save with Might 3 or Agility 4.", boundary: "combat" }
   },
   {
     name: "Thunderstone", slot: "pack", weight: 1, value: 650,
     kind: "Wonder", group: "wonder",
     blurb: "Throw it down hard. Do not be holding it.",
-    active: { text: "One enemy within 3 is Stunned (1), resist Might 7.", boundary: "combat" }
+    active: { text: "One enemy within 3 is Stunned (1), save with Might 5 or Agility 6.", boundary: "combat" }
   },
   {
     name: "Gag of the Nine", slot: "neck", weight: 0, value: 700,
@@ -1682,7 +1684,7 @@ export const ITEMS = [
     // Silenced is the only condition that can empty a turn, and only a caster's. A Drain at range 3
     // is a specific answer to enemy magic; two of these should not silence everybody.
     blurb: "Nine knots in a cord. Somebody counted them out loud, once.",
-    active: { text: "One enemy within 3 is Silenced (1), resist Lore 5.", boundary: "combat" }
+    active: { text: "One enemy within 3 is Silenced (1), save with Lore 3 or Presence 4.", boundary: "combat" }
   },
   {
     name: "Winter Cloak", slot: "cloak", weight: 2, value: 750,
@@ -1936,16 +1938,16 @@ export const ITEMS = [
     name: "Blade Venom", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 40, kind: "Poison", consumed: true,
     blurb: "Brewed from something that was already unpleasant.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5.",
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), save with Might 3 or Agility 4.",
     triggers: [{ at: "hit",
-      step: { condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5 } }]
+      step: { condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 } } }]
   },
   {
     name: "Drowsing Oil", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 50, kind: "Poison", consumed: true,
     blurb: "It does not kill. It makes a man slow about objecting.",
-    text: "Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5.",
-    triggers: [{ at: "hit", step: { condition: "dazed", duration: 2, resist: "might", dc: 5 } }]
+    text: "Apply with a Ready. Next Strike that hits: Dazed (2), save with Might 3 or Agility 4.",
+    triggers: [{ at: "hit", step: { condition: "dazed", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 } } }]
   },
   {
     name: "Weeping Resin", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
@@ -1964,9 +1966,9 @@ export const ITEMS = [
     name: "Grave-cap Extract", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 90, kind: "Poison", consumed: true,
     blurb: "The cap grows on what is under the cairn, not on the cairn.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 2 (2), resist Might 7.",
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 2 (2), save with Might 5 or Agility 6.",
     triggers: [{ at: "hit",
-      step: { condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7 } }]
+      step: { condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7, saves: { might: 5, agility: 6 } } }]
   },
   {
     name: "Assassin's Tincture", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
@@ -1979,9 +1981,9 @@ export const ITEMS = [
     name: "Black Lotus", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 250, kind: "Poison", consumed: true,
     blurb: "Illegal in every district, which is how you know the price is right.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9.",
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8.",
     triggers: [{ at: "hit",
-      step: { condition: "poisoned", intensity: 3, duration: 2, resist: "might", dc: 9 } }]
+      step: { condition: "poisoned", intensity: 3, duration: 2, resist: "might", dc: 9, saves: { might: 7, agility: 8 } } }]
   }
 ];
 

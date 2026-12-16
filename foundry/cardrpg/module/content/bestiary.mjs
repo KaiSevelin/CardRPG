@@ -55,7 +55,7 @@ export const MONSTERS = [
       capabilities: ["flight", "pack", "feral"],
       /* **Eyes and ears**, which is the note and not a capability it could declare: noticing is
        * the whole of what a Scrip is for, and a beast of this weight class derives a Wits of 2. */
-      passives: { wits: 5 },
+      approachProfile: "scout",
       tactics: ["skirmisher"], targetPriority: "nearest"
     },
     equipped: ["Nip"],
@@ -356,7 +356,7 @@ export const MONSTERS = [
       /* **It has been in the house for years and nobody said so.** `stealth` says it can arrive
        * unheard; passing as the child of the house for a decade is a different claim, and the
        * only one this creature has. */
-      passives: { shadow: 7 },
+      approachProfile: "skulker",
       /* Not `cowardly`: that is the goblins own tactic and the suite pins it to them. A
        * changeling does not run when found -- it has not been found for years. */
       tactics: ["ambusher"], targetPriority: "weakest"
@@ -794,7 +794,7 @@ export const MONSTERS = [
       /* **The Church's most committed**, and the derivation reads `feral` as *cannot be reasoned
        * with*, which is the right shape and far too cheap a number: being unable to reason with
        * this one is the point of it. */
-      passives: { presence: 5 },
+      approachProfile: "spirit",
       tactics: ["packTactics", "brute"], targetPriority: "nearest"
     },
     equipped: ["Mace"],
@@ -837,7 +837,7 @@ export const MONSTERS = [
       signature: { condition: "poisoned", intensity: 1, duration: 2 },
       /* The roster's one creature whose profession is this. `stealth` is a capability a bandit
        * also has; a sect that has trained for it since the Rote was a state is not a bandit. */
-      passives: { shadow: 7 },
+      approachProfile: "skulker",
       tactics: ["ambusher", "skirmisher"], targetPriority: "caster"
     },
     equipped: ["Balanced Dagger", "Blade Venom"],
@@ -962,7 +962,7 @@ export const MONSTERS = [
       capabilities: ["legs", "caster", "summon", "wits", "enrage"],
       /* **It has not asked you for anything yet, and it will not ask for the thing it wants.**
        * Every number this creature has is the conversation; `caster` sends its score to Lore. */
-      passives: { presence: 7 },
+      approachProfile: "demon",
       tactics: ["ambusher"], targetPriority: "caster"
     },
     equipped: ["Demon's Sigil"],

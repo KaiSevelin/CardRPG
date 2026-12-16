@@ -27,11 +27,15 @@
           "condition": "dazed",
           "duration": 1,
           "resist": "presence",
-          "dc": 5
+          "dc": 5,
+          "saves": {
+            "presence": 3,
+            "wits": 4
+          }
         }
       }
     ],
     "blurb": "Bored through so the air goes through it wrong.",
-    "text": "Bow. Dazed (1), resist Presence 5."
+    "text": "Bow. Dazed (1), save with Presence 3 or Wits 4."
   }
 }

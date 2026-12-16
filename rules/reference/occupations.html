@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Occupations · Card RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the handbook</a>
+<nav id="toc" aria-label="Contents">
+<details class="toc__book" open>
+<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>
+<ol>
+
+</ol>
+</details>
+</nav>
+<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>
+<h1 id="occupations">Occupations</h1>
+<div class="reference" data-chapter="occupations">
+<div class="scroller"><table>
+<thead><tr><th>Occupation</th><th>Skill cards</th><th>Feature</th><th>Trained with</th><th>Know-how, which is advantage</th><th>Gear</th><th>Gold</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>Soldier</strong></th><td>Soldier's Learning, Set Your Feet</td><td>Steady</td><td>armour and its repair</td><td>military matters, soldiers and camps</td><td>Repair Kit, Spear, Leather Armor</td><td>4</td></tr>
+<tr><th scope="row"><strong>Street Urchin</strong></th><td>Out of the Light, Quick Hands</td><td>Agility Mastery</td><td>lockpicks</td><td>streets, alleys and the poor of big cities</td><td>Lockpicks, Dagger</td><td>0</td></tr>
+<tr><th scope="row"><strong>Acolyte</strong></th><td>The Loud Voice, Sharp Eyes</td><td>Lore Mastery</td><td>treating wounds</td><td>temples, rituals and clergy</td><td>Healer's Kit, Mace</td><td>3</td></tr>
+<tr><th scope="row"><strong>Sailor</strong></th><td>Keep Your Footing, Heave</td><td>Quick</td><td>rope and climbing</td><td>ships, harbours and the sea</td><td>Climbing Rope, Dagger</td><td>8</td></tr>
+<tr><th scope="row"><strong>Miner</strong></th><td>Break It, Set Your Feet</td><td>Might Mastery</td><td>traps</td><td>stone, tunnels and what is under the ground</td><td>Hunting Traps, Mace</td><td>5</td></tr>
+<tr><th scope="row"><strong>Caravan Guard</strong></th><td>Sharp Eyes, Keep Your Footing</td><td>Alert</td><td>armour and its repair</td><td>roads, caravans and the country between towns</td><td>Repair Kit, Shortbow, Leather Armor</td><td>4</td></tr>
+<tr><th scope="row"><strong>Vintner</strong></th><td>The Loud Voice, Quick Hands</td><td>Good Name</td><td>games of chance</td><td>merchants, prices and a bad bargain</td><td>Gaming Set, Dagger</td><td>12</td></tr>
+<tr><th scope="row"><strong>Forester</strong></th><td>Out of the Light, Sharp Eyes</td><td>Good Aim</td><td>traps</td><td>game, snares and what has passed this way</td><td>Hunting Traps, Shortbow</td><td>3</td></tr>
+<tr><th scope="row"><strong>Guild Apprentice</strong></th><td>Break It, Sharp Eyes</td><td>Wits Mastery</td><td>lockpicks</td><td>workshops, apprentices and a master's temper</td><td>Lockpicks, Dagger</td><td>4</td></tr>
+<tr><th scope="row"><strong>Hedge Healer</strong></th><td>Soldier's Learning, Inspiration</td><td>Shadow Mastery</td><td>treating wounds</td><td>sickness, herbs and a village with no physician</td><td>Healer's Kit, Dagger</td><td>2</td></tr>
+<tr><th scope="row"><strong>Card Sharp</strong></th><td>Quick Hands, Sharp Eyes</td><td>Tough</td><td>games of chance</td><td>gambling houses, marks and a crooked table</td><td>Gaming Set, Dagger</td><td>12</td></tr>
+<tr><th scope="row"><strong>Porter</strong></th><td>Heave, Set Your Feet</td><td>Packhorse</td><td>rope and climbing</td><td>loads, markets and what a thing weighs</td><td>Climbing Rope, Mace</td><td>5</td></tr>
+</tbody></table></div>
+<p><strong>Starting gold</strong> is your origin's gold plus your occupation's, from 0 to 22. The places and trades with money in them give more, and the ones whose kit is already worth a lot give less. Nobody starts able to buy a Healing Potion.</p>
+</div>
+</main>
+<!--
+  One dialog for all 320 pictures, and its src is set on the click.
+
+  The map has a dialog of its own because there is one map. A dialog per row would put 320 more
+  elements and a second 320 "img" tags on a page that already carries 320, in order to show one
+  at a time. The thumbnail is a real link to the file, so this element is an upgrade and not the
+  mechanism: with no script, or a browser without "dialog", the link shows the picture.
+
+  No scroll box either. The continent is 3504 pixels across and needs a window you drag; a piece
+  of card art is 1024x1536 and fits any screen, so the image is sized to the viewport and there is
+  nothing to scroll.
+-->
+<dialog id="artview" class="artview" aria-label="The picture, at full size">
+<form method="dialog"><button class="artview__close" aria-label="Close the picture">&times;</button></form>
+<img class="artview__img" alt="" decoding="async">
+<p class="artview__name"></p>
+</dialog>
+<script>
+/* Leave the contents visible without JavaScript and start collapsed on smaller screens. */
+const contents = document.querySelector(".toc__book");
+if (matchMedia("(width < 72rem)").matches) contents.open = false;
+
+/* Marks the section being read, so the contents list says where you are. Progressive: with no
+   script the page is the whole document and every link still works. */
+const marks = [...document.querySelectorAll("main h2[id]")];
+const links = new Map([...document.querySelectorAll("#toc a")].map(a => [a.hash.slice(1), a]));
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    for (const a of links.values()) a.removeAttribute("aria-current");
+    links.get(e.target.id)?.setAttribute("aria-current", "true");
+  }
+}, { rootMargin: "-10% 0px -85% 0px" });
+for (const m of marks) spy.observe(m);
+
+/* The map opens at its own size in a dialog you scroll. The link it upgrades is a real link to
+   the image, so with no script, or a browser without dialog, clicking still shows the map. */
+for (const open of document.querySelectorAll(".map__open")) {
+  const dialog = document.getElementById(open.dataset.map);
+  if (!dialog || typeof dialog.showModal !== "function") continue;
+  open.addEventListener("click", e => {
+    e.preventDefault();
+    dialog.showModal();
+    /* Start in the middle rather than the top-left corner, which is open sea. */
+    const box = dialog.querySelector(".mapview__scroll");
+    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+  });
+  /* Clicking the backdrop closes it: the dialog's own box is the image, so a click that lands on
+     the element itself rather than on anything inside it landed outside the picture. */
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+}
+
+/* A row's picture opens at full size. One handler on the document rather than 320 listeners, and
+   one dialog rather than 320: the link in the row carries everything the dialog needs. */
+const artview = document.getElementById("artview");
+if (artview && typeof artview.showModal === "function") {
+  const shown = artview.querySelector(".artview__img");
+  const caption = artview.querySelector(".artview__name");
+  document.addEventListener("click", e => {
+    const open = e.target.closest(".art__open");
+    if (!open) return;
+    e.preventDefault();
+    /* Set before showing, so the dialog never opens on the picture it showed last. */
+    shown.src = open.getAttribute("href");
+    shown.alt = open.dataset.name || "";
+    caption.textContent = open.dataset.name || "";
+    artview.showModal();
+  });
+  /* The backdrop closes it, the same way the map's does: a click on the dialog element itself
+     rather than on anything inside it landed outside the picture. */
+  artview.addEventListener("click", e => { if (e.target === artview) artview.close(); });
+  /* And the src is dropped on close, so a page left open is not holding a decoded image. */
+  artview.addEventListener("close", () => { shown.removeAttribute("src"); });
+}
+</script>
+</body>
+</html>

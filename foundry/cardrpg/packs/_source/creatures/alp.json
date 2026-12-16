@@ -26,16 +26,7 @@
     "tactics": [
       "ambusher"
     ],
-    "targetPriority": "weakest",
-    "passive": 4,
-    "passives": {
-      "might": 4,
-      "agility": 4,
-      "shadow": 6,
-      "wits": 5,
-      "lore": 4,
-      "presence": 6
-    }
+    "targetPriority": "weakest"
   },
   "items": [
     {

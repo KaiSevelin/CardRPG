@@ -30,6 +30,10 @@
       {
         "at": "use",
         "step": {
+          "saves": {
+            "lore": 3,
+            "wits": 2
+          },
           "ground": {
             "shape": "underfoot",
             "effects": [
@@ -41,7 +45,7 @@
             "burst": 1,
             "range": 2
           },
-          "text": "No damage. Tread on it and everyone in the three-by-three block around it is Silenced unless they make an Agility or Shadow save."
+          "text": "No damage. Tread on it and everyone in the three-by-three block around it is Silenced unless they save with Lore 3 or Wits 2."
         }
       }
     ]

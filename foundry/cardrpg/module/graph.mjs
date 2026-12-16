@@ -18,6 +18,7 @@
  *      *never again*, and only the second is worth a confirmation.
  */
 
+import { masteryNames } from "./art.mjs";
 import { treasure } from "./challenges/recipe-rules.mjs";
 import {
   NODES, LANGUAGES, SHADE_POOL, STRENGTH_POOL, MIND_CARDS, FAITH_CARDS, WARRIOR_SKILLS,
@@ -641,7 +642,7 @@ export function waysOf(owned) {
  */
 export function grantsOf(owned) {
   const out = {
-    health: 0, stamina: 0, handSize: 0, skillHandSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
+    health: 0, focus: 0, stamina: 0, handSize: 0, skillHandSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
     trainings: [], knowHow: [], languages: [], recipes: [], cards: [], features: [], spells: [], prunes: 0,
     injuryPrunes: 0,
     /*
@@ -697,7 +698,7 @@ export function grantsOf(owned) {
   for (const id of owned) {
     const g = GRAPH.get(id)?.grants;
     if (!g) continue;
-    for (const key of ["health", "stamina", "handSize", "skillHandSize", "carry", "spellSlots",
+    for (const key of ["health", "focus", "stamina", "handSize", "skillHandSize", "carry", "spellSlots",
       "restTokens", "slotLimit"]) {
       out[key] += g[key] ?? 0;
     }
@@ -825,15 +826,11 @@ export function describeGrants(node) {
   if (g.language) {
     lines.push(`${game.i18n.localize("CARDRPG.Level.Language")}: ${g.language}`);
   }
-  if (g.expertise) {
-    lines.push(game.i18n.format("CARDRPG.Level.Expertise",
-      { approach: game.i18n.localize(CARDRPG.approaches[g.expertise]?.label ?? g.expertise) }));
-  }
-  if (g.mastery) {
-    lines.push(game.i18n.format("CARDRPG.Level.Mastery",
-      { approach: game.i18n.localize(CARDRPG.approaches[g.mastery]?.label ?? g.mastery) }));
+  for (const key of [g.expertise,g.mastery]) {
+    if (key) lines.push(key[0].toUpperCase()+key.slice(1)+" Mastery (+1)");
   }
   number("health", game.i18n.localize("CARDRPG.Health"));
+  number("focus", "Focus");
   number("stamina", game.i18n.localize("CARDRPG.Stamina"));
   number("handSize", game.i18n.localize("CARDRPG.HandSize"));
   number("skillHandSize", game.i18n.localize("CARDRPG.SkillHandSize"));
@@ -922,7 +919,9 @@ function nodeRewards({ grants = {} }) {
   add("spell", grants.spell);
   add(CARDS_BY_SOURCE.has(grants.choose?.from) ? "cardChoice" : "spellChoice", grants.choose?.from);
   add("skill", grants.skill);
-  add("expertise", grants.expertise);
+  for (const key of [grants.expertise, grants.mastery]) {
+    if (key) add("feature", key[0].toUpperCase()+key.slice(1)+" Mastery");
+  }
   for (let n = 0; n < (grants.prune ?? 0); n++) add("prune", "");
   /* An injury prune is the same reward with the other half of the list (leveling 4, split
    * 2026-12-11), so it shares the receipts, the pending log and the repair path a card prune has
@@ -938,7 +937,10 @@ function advancementRecords(doc) {
 
 async function confirmRewardDelivery(actor, nodeId, { key, kind }, context) {
   const record = advancementRecords(actor).find(entry => entry.nodeId === nodeId);
-  if (record?.rewards?.some(reward => reward.key === key)) return true;
+  const [type,name,index] = JSON.parse(key);
+  const oldKey = type === "feature" && masteryNames.has(name)
+    ? JSON.stringify([type,masteryNames.get(name),index]) : key;
+  if (record?.rewards?.some(reward => reward.key === key || reward.key === oldKey)) return true;
 
   // Documents commit their receipt with the effect, so retry can recover a failed journal write.
   const cards = allStacks(actor).flatMap(stack => stack.cards.contents);
@@ -947,7 +949,7 @@ async function confirmRewardDelivery(actor, nodeId, { key, kind }, context) {
     receipts.push(...(entry.receipts ?? []));
   }
   const receipt = receipts.find(receipt => receipt.actorId === (actor.uuid ?? actor.id)
-    && receipt.nodeId === nodeId && receipt.key === key);
+    && receipt.nodeId === nodeId && (receipt.key === key || receipt.key === oldKey));
   if (!receipt) return false;
   if (kind !== "prune") await recordReward(actor, nodeId, key, receipt.name, context);
   return true;
@@ -1568,6 +1570,18 @@ export async function repairCharacter(actor) {
 async function repairAdvancement(actor, context) {
   const stacks = await buildCharacterDecks(actor);
   const report = { name: actor.name, stacks, items: [], cards: [], skills: [], owed: [] };
+  // Only rename an original feature with the corresponding printed bonus.
+  for (const [name,oldName] of masteryNames) {
+    const feature=contentEntry("feature",name)?.definition;
+    if (!feature) continue;
+    for (const item of actor.items) {
+      if (item.type!=="feature" || item.name!==oldName || item.system.bonus?.approach!==feature.bonus.approach
+          || item.system.bonus?.value!==1) continue;
+      context.check();
+      await item.update({name,"system.group":"","system.text":feature.text});
+      report.items.push(name);
+    }
+  }
   const nodes = [...ownedIds(actor)].map(id => GRAPH.get(id)).filter(Boolean);
   const tracked = new Set(advancementRecords(actor).filter(entry => entry.tracked).map(entry => entry.nodeId));
   const historical = nodes.filter(node => !tracked.has(node.id));

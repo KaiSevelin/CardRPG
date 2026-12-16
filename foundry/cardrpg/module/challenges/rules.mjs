@@ -44,6 +44,21 @@ export function resistance(card, approach, modifier = 0) {
   return dc + modifier;
 }
 
+/** Only listed approaches are eligible for a save. Missing ratings on a played
+ * card contribute zero. Use one Fate draw for all candidates, so the greatest
+ * margin wins regardless of the face. Stable ties follow the printed order. */
+export function bestApproach(difficulties, rating) {
+  let best;
+  for (const [approach, dc] of Object.entries(difficulties)) {
+    if (!APPROACHES.includes(approach) || !Number.isSafeInteger(dc)) continue;
+    const score = rating(approach);
+    if (!Number.isFinite(score)) continue;
+    if (!best || score - dc > best.score - best.dc) best = { approach, score, dc };
+  }
+  requireRule(best, "Choose at least one approach with a difficulty.");
+  return best;
+}
+
 export function resultFor({ special, total, dc, tokens }) {
   if (special === "miss") return "miss";
   if (special === "crit") return "critical";

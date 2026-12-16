@@ -558,12 +558,12 @@ These chances use one fresh standard Fate deck without advantage, injuries or al
 
 | Passive Presence | Lose 1–4 Health | Lose 5+ Health |
 |---:|---:|---:|
-| 1 | 30% | 70% |
-| 2 | 30% | 70% |
-| 3 | 10% | 30% |
-| 4 | 10% | 30% |
-| 5 | 5% | 10% |
-| 6 | 5% | 10% |
+| 1 | 90% | 95% |
+| 2 | 90% | 95% |
+| 3 | 70% | 90% |
+| 4 | 70% | 90% |
+| 5 | 30% | 70% |
+| 6 | 30% | 70% |
 
 The risk of Mind Taint at Toxicity 1, 2 and 3 is 30%, 70%, 95% respectively. A Miss also deals a Wound.
 

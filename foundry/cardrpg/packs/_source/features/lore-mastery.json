@@ -1,20 +1,19 @@
 {
-  "_id": "2SVphmODTcN9E63w",
-  "_key": "!items!2SVphmODTcN9E63w",
+  "_id": "154BUDvFrDzXN4yZ",
+  "_key": "!items!154BUDvFrDzXN4yZ",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Well Read",
+  "name": "Lore Mastery",
   "type": "feature",
   "img": "systems/cardrpg/art/features/well-read.webp",
   "system": {
-    "group": "training",
     "bonus": {
       "approach": "lore",
       "value": 1
     },
-    "text": "+1 on Lore checks. Somebody has written this down, and you have read them."
+    "text": "+1 on Lore checks and saves. Somebody has written this down, and you have read them."
   }
 }

@@ -22,19 +22,11 @@
       "stealth",
       "wits"
     ],
-    "passives": {
-      "might": 3,
-      "agility": 3,
-      "shadow": 7,
-      "wits": 4,
-      "lore": 3,
-      "presence": 4
-    },
+    "approachProfile": "skulker",
     "tactics": [
       "ambusher"
     ],
-    "targetPriority": "weakest",
-    "passive": 3
+    "targetPriority": "weakest"
   },
   "items": [
     {

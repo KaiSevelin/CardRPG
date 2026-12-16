@@ -1,20 +1,19 @@
 {
-  "_id": "3sWA3UcFl5rXKO2C",
-  "_key": "!items!3sWA3UcFl5rXKO2C",
+  "_id": "TKMGa4EEJ8xFUQeO",
+  "_key": "!items!TKMGa4EEJ8xFUQeO",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Well Spoken",
+  "name": "Presence Mastery",
   "type": "feature",
   "img": "systems/cardrpg/art/features/well-spoken.webp",
   "system": {
-    "group": "training",
     "bonus": {
       "approach": "presence",
       "value": 1
     },
-    "text": "+1 on Presence checks. You have said this before, to a worse room."
+    "text": "+1 on Presence checks and saves. You have said this before, to a worse room."
   }
 }

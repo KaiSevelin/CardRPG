@@ -606,13 +606,13 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
           <!-- The two steps a skill card can climb (skill-rules 8). Dropdowns, because an
                approach that is not one of the six is a reward that can never apply. -->
           ${["expertise", "mastery"].map(key => `<label>${
-            key === "expertise" ? "Expertise" : "Mastery"} <select name="${key}">
+            key === "expertise" ? "Mastery feature" : "Additional Mastery feature"} <select name="${key}">
             <option value="">none</option>
             ${Object.entries(CARDRPG.approaches).filter(([k]) => k !== "any")
               .map(([k, cfg]) => `<option value="${k}"${grants[key] === k ? " selected" : ""}>${
                 game.i18n.localize(cfg.label ?? k)}</option>`).join("")}
           </select></label>`).join("")}
-          ${["health", "handSize", "skillHandSize", "carry", "spellSlots", "restTokens", "prune",
+          ${["health", "focus", "handSize", "skillHandSize", "carry", "spellSlots", "restTokens", "prune",
             "pruneInjury"]
             .map(k => numberRow(k, k)).join("")}
         </fieldset>
@@ -631,7 +631,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
           /* A dropdown rather than a text box, so an authored menu node cannot name a school
            * nobody wrote -- which `graphFaults` would refuse anyway, but after the typing. */
           if (text("choose")) grant.choose = { from: text("choose") };
-          for (const key of ["health", "handSize", "skillHandSize", "carry", "spellSlots",
+          for (const key of ["health", "focus", "handSize", "skillHandSize", "carry", "spellSlots",
             "restTokens", "prune", "pruneInjury"]) {
             if (num(key) !== undefined) grant[key] = num(key);
           }

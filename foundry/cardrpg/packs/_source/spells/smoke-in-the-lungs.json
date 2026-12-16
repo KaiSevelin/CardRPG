@@ -13,13 +13,17 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "fire",
-    "description": "<p>One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.</p>",
+    "description": "<p>One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. On a failure, it is Dazed for one round and loses its secondary.</p>",
     "effect": {
       "range": 3,
       "condition": "dazed",
       "duration": 1,
       "resist": "might",
       "dc": 5,
+      "saves": {
+        "might": 3,
+        "agility": 4
+      },
       "when": {
         "needs": "burning",
         "dc": 7

@@ -27,16 +27,7 @@
       "ambusher",
       "brute"
     ],
-    "targetPriority": "weakest",
-    "passive": 4,
-    "passives": {
-      "might": 6,
-      "agility": 3,
-      "shadow": 5,
-      "wits": 3,
-      "lore": 2,
-      "presence": 3
-    }
+    "targetPriority": "weakest"
   },
   "items": [
     {

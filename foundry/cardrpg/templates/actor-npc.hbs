@@ -54,39 +54,23 @@
           because the numbers beside it move when it is ticked and nothing else would explain why.
           Every point of it is derived, so unticking takes all of it back. --}}
     <label class="cr-stat cr-stat--check"
-           data-tooltip="Health x1.5 rounded up, +1 armour, +1 to every passive. What it deals is unchanged. Unticking reverses it.">
+           data-tooltip="Health x1.5 rounded up, +1 armour, +1 on saves. What it deals is unchanged. Unticking reverses it.">
       <input type="checkbox" name="system.elite" {{#if system.elite}}checked{{/if}}> Elite or boss
     </label>
     {{#if system.elite}}
-      <div class="cr-stat cr-stat--wide cr-note">Elite: Health &times;1.5, +1 armour, +1 to every
-        passive. What it deals is unchanged.</div>
+      <div class="cr-stat cr-stat--wide cr-note">Elite: Health &times;1.5, +1 armour, +1 on saves. What it deals is unchanged.</div>
     {{/if}}
   </section>
 
   {{!--
-    **What it is hard to beat at.** The six passive scores, plus the weight class behind them.
-
-    A passive is the difficulty of an opposed check against this creature and its saving throw
-    against being held, blinded or frightened. The roster derives all six from a creature's health
-    and its capabilities, so an empty box here is not a missing number: it means *whatever the
-    weight class says*, and the hint beside it says what that is.
   --}}
-  <section class="cr-block cr-npc__passives">
-    <h3>Passive scores</h3>
-    <label class="cr-stat">Weight class
-      <input type="number" name="system.passive" value="{{system.passive}}" min="0"
-             data-tooltip="What any approach with nothing of its own falls back to. Chaff 2, rank and file 3, lieutenant 4, general 5, great 6, a god 7.">
-    </label>
-    <div class="cr-npc__sixes">
-      {{#each passives as |row|}}
-        <label class="cr-stat cr-stat--passive">
-          <span>{{crIcon row.icon}} {{row.label}}</span>
-          <input type="number" name="system.passives.{{row.key}}" value="{{row.value}}" min="0"
-                 placeholder="{{row.fallback}}"
-                 data-tooltip="The difficulty of beating this creature with {{row.label}}, and its saving throw when {{row.label}} is what resists. Empty falls back to {{row.fallback}}.">
-        </label>
-      {{/each}}
-    </div>
+  <section class="cr-block">
+    <h3>Approach deck</h3>
+    <label>Deck <select name="system.approachProfile">{{#each profiles}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{key}}</option>{{/each}}</select></label>
+    <label>Focus <input type="number" min="0" name="system.focus.value" value="{{system.focus.value}}"></label>
+    <label>Maximum Focus <input type="number" min="1" name="system.focus.base" value="{{system.focus.base}}"></label>
+    <label>Hand size <input type="number" min="1" name="system.skillHandSize.max" value="{{system.skillHandSize.max}}"></label>
+    <label>Tokens <input type="number" min="0" name="system.rest.tokens" value="{{system.rest.tokens}}"></label>
   </section>
 
   {{!-- Keep a weak enemy's Strike at least 2 above the heroes' armor (core-rules 9). --}}

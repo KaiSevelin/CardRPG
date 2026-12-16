@@ -1,0 +1,35 @@
+# Conditions
+
+| Condition | Effect |
+|---|---|
+| **Blessed** | Shuffles a temporary **Critical** into the fate deck. Removed when drawn, or **Lifted**. |
+| **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. |
+| **Burning** | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen**. |
+| **Compelled** | You must spend your **primary** attacking whoever compelled you. |
+| **Controlling** | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
+| **Cursed** | Shuffles a temporary **Miss** into the fate deck. Removed when drawn, or **Lifted**. |
+| **Dazed** | You can't play a secondary. |
+| **Disarmed** | Blocks ⇄ Ready, and ⚔ with the disarmed item. |
+| **Exposed** | Your **armor counts 0**. Block is untouched — that is Off-Balance's half. No value: there is no depth to write, only a duration. |
+| **Frozen** | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning**. |
+| **Grappled** | Blocks 👣 Move. |
+| **Graven** | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
+| **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
+| **Heckled** | You draw fate with **disadvantage**. |
+| **Imbued** | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does — and then the god takes its price. |
+| **Invisible** | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
+| **Judged** | Nothing by itself. |
+| **Marked** | Nothing by itself. |
+| **Off-Balance** | Your **Block counts 0**. |
+| **Overloaded** | Over half again your limit: Burdened, and 2 off your maximum Stamina while it lasts. |
+| **Poisoned** | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
+| **Prone** | Melee Strikes against you have advantage. Standing up costs Move 1. |
+| **Rallied** | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
+| **Signs of Corruption** | A persistent sign of accumulated Taint. No Health penalty. |
+| **Silenced** | Blocks ✦ Cast — casting needs speech. |
+| **Slowed** | All Move values are halved, rounding down. |
+| **Steadfast** | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
+| **Stunned** | You can't play reactions. |
+| **Toxicity** | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. |
+| **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
+| **Wet** | Nothing by itself. |

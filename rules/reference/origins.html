@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Origins · Card RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the handbook</a>
+<nav id="toc" aria-label="Contents">
+<details class="toc__book" open>
+<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>
+<ol>
+
+</ol>
+</details>
+</nav>
+<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>
+<h1 id="origins">Origins</h1>
+<div class="reference" data-chapter="origins">
+<div class="scroller"><table>
+<thead><tr><th>Origin</th><th>Know-how, which is advantage</th><th>It also gives</th><th>Gold</th><th>Occupations it opens</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>The Core</strong></th><td>courts, clerks and who outranks whom</td><td>Fine Clothes</td><td>8</td><td>Soldier, Street Urchin, Acolyte, Caravan Guard, Vintner, Guild Apprentice, Card Sharp, Porter</td></tr>
+<tr><th scope="row"><strong>The Fiord</strong></th><td>boats, tides and harbour business</td><td>Lantern</td><td>6</td><td>Soldier, Street Urchin, Acolyte, Sailor, Vintner, Hedge Healer, Porter</td></tr>
+<tr><th scope="row"><strong>The Ruby</strong></th><td>wine, trade and a good table</td><td>Signet Ring</td><td>10</td><td>Sailor, Caravan Guard, Vintner, Guild Apprentice, Hedge Healer, Card Sharp, Porter</td></tr>
+<tr><th scope="row"><strong>The Iron</strong></th><td>deserts, caravans and what water is worth</td><td>Travelling Cloak, the Heavy Bones feature</td><td>5</td><td>Soldier, Street Urchin, Miner, Caravan Guard, Guild Apprentice, Hedge Healer, Card Sharp, Porter</td></tr>
+<tr><th scope="row"><strong>The Amber</strong></th><td>forests, tracking and living rough</td><td>Travelling Cloak, the Loose Joints feature</td><td>2</td><td>Soldier, Acolyte, Sailor, Caravan Guard, Forester, Hedge Healer</td></tr>
+<tr><th scope="row"><strong>Furnace Stock</strong></th><td>machinery, guilds and how a thing was made</td><td>Lantern, the Valgar language</td><td>5</td><td>Miner, Forester, Guild Apprentice, Porter</td></tr>
+<tr><th scope="row"><strong>Wolf Peak</strong></th><td>fire, powder and the discipline of a closed order</td><td>Flask of Oil, the Perga language</td><td>3</td><td>Soldier, Acolyte, Miner, Forester</td></tr>
+<tr><th scope="row"><strong>Saag et Haar</strong></th><td>the dead, tyranny and keeping very quiet</td><td>Antidote, the Veche language</td><td>1</td><td>Street Urchin, Acolyte, Miner, Porter</td></tr>
+<tr><th scope="row"><strong>Echterhof-born</strong></th><td>vampires, guest law and whose turn it is</td><td>Fine Clothes</td><td>8</td><td>Soldier, Street Urchin, Hedge Healer, Card Sharp</td></tr>
+<tr><th scope="row"><strong>Xtchaargh</strong></th><td>the Horde: its hives, its castes and what it will bargain for</td><td>Travelling Cloak</td><td>0</td><td>Street Urchin, Forester, Card Sharp, Porter</td></tr>
+<tr><th scope="row"><strong>The Triple Enclave</strong></th><td>dreamwort, the Dream Guild and which duke is owed what</td><td>Flask of Ink</td><td>8</td><td>Soldier, Acolyte, Caravan Guard, Hedge Healer</td></tr>
+<tr><th scope="row"><strong>Regensburg</strong></th><td>drill, rank and the business of holding a wall</td><td>Light Helm</td><td>4</td><td>Soldier, Caravan Guard, Guild Apprentice, Porter</td></tr>
+<tr><th scope="row"><strong>Solemn</strong></th><td>witches, the Primal Mother and ground that is thin</td><td>Healing Potion, the Sharp Ears feature</td><td>0</td><td>Acolyte, Sailor, Guild Apprentice, Hedge Healer</td></tr>
+<tr><th scope="row"><strong>Kelp Bay</strong></th><td>docks, cartels and who is worth trusting on a bad night</td><td>Lantern, the Small Hands feature</td><td>6</td><td>Street Urchin, Sailor, Vintner, Card Sharp, Porter</td></tr>
+<tr><th scope="row"><strong>Hyrlock</strong></th><td>blood magic, castes and what the tax is really for</td><td>Signet Ring</td><td>6</td><td>Acolyte, Sailor, Guild Apprentice, Porter</td></tr>
+</tbody></table></div>
+<p>Every origin keeps at least 4 of the 12 occupations open, and none keeps more than 8. So the place never decides your character for you, and it never fails to narrow it either.</p>
+</div>
+</main>
+<!--
+  One dialog for all 320 pictures, and its src is set on the click.
+
+  The map has a dialog of its own because there is one map. A dialog per row would put 320 more
+  elements and a second 320 "img" tags on a page that already carries 320, in order to show one
+  at a time. The thumbnail is a real link to the file, so this element is an upgrade and not the
+  mechanism: with no script, or a browser without "dialog", the link shows the picture.
+
+  No scroll box either. The continent is 3504 pixels across and needs a window you drag; a piece
+  of card art is 1024x1536 and fits any screen, so the image is sized to the viewport and there is
+  nothing to scroll.
+-->
+<dialog id="artview" class="artview" aria-label="The picture, at full size">
+<form method="dialog"><button class="artview__close" aria-label="Close the picture">&times;</button></form>
+<img class="artview__img" alt="" decoding="async">
+<p class="artview__name"></p>
+</dialog>
+<script>
+/* Leave the contents visible without JavaScript and start collapsed on smaller screens. */
+const contents = document.querySelector(".toc__book");
+if (matchMedia("(width < 72rem)").matches) contents.open = false;
+
+/* Marks the section being read, so the contents list says where you are. Progressive: with no
+   script the page is the whole document and every link still works. */
+const marks = [...document.querySelectorAll("main h2[id]")];
+const links = new Map([...document.querySelectorAll("#toc a")].map(a => [a.hash.slice(1), a]));
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    for (const a of links.values()) a.removeAttribute("aria-current");
+    links.get(e.target.id)?.setAttribute("aria-current", "true");
+  }
+}, { rootMargin: "-10% 0px -85% 0px" });
+for (const m of marks) spy.observe(m);
+
+/* The map opens at its own size in a dialog you scroll. The link it upgrades is a real link to
+   the image, so with no script, or a browser without dialog, clicking still shows the map. */
+for (const open of document.querySelectorAll(".map__open")) {
+  const dialog = document.getElementById(open.dataset.map);
+  if (!dialog || typeof dialog.showModal !== "function") continue;
+  open.addEventListener("click", e => {
+    e.preventDefault();
+    dialog.showModal();
+    /* Start in the middle rather than the top-left corner, which is open sea. */
+    const box = dialog.querySelector(".mapview__scroll");
+    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+  });
+  /* Clicking the backdrop closes it: the dialog's own box is the image, so a click that lands on
+     the element itself rather than on anything inside it landed outside the picture. */
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+}
+
+/* A row's picture opens at full size. One handler on the document rather than 320 listeners, and
+   one dialog rather than 320: the link in the row carries everything the dialog needs. */
+const artview = document.getElementById("artview");
+if (artview && typeof artview.showModal === "function") {
+  const shown = artview.querySelector(".artview__img");
+  const caption = artview.querySelector(".artview__name");
+  document.addEventListener("click", e => {
+    const open = e.target.closest(".art__open");
+    if (!open) return;
+    e.preventDefault();
+    /* Set before showing, so the dialog never opens on the picture it showed last. */
+    shown.src = open.getAttribute("href");
+    shown.alt = open.dataset.name || "";
+    caption.textContent = open.dataset.name || "";
+    artview.showModal();
+  });
+  /* The backdrop closes it, the same way the map's does: a click on the dialog element itself
+     rather than on anything inside it landed outside the picture. */
+  artview.addEventListener("click", e => { if (e.target === artview) artview.close(); });
+  /* And the src is dropped on close, so a page left open is not holding a decoded image. */
+  artview.addEventListener("close", () => { shown.removeAttribute("src"); });
+}
+</script>
+</body>
+</html>

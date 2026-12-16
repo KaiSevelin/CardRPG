@@ -1,7 +1,9 @@
 import { CARDRPG } from "../config.mjs";
 import { pickSquare, squaresBetween } from "../board.mjs";
 import { deckOf, privateDeck, moveRandom } from "../decks/stacks.mjs";
-import { conditionSway, passiveScore, resolveFateCheck, resolveTaint } from "../resolve.mjs";
+import { makeSave } from "./saves.mjs";
+import { saveTargets } from "./approaches.mjs";
+import { resolveTaint } from "../resolve.mjs";
 import { DYING_FLAG, dyingState } from "../dying.mjs";
 import { requireRule as check } from "./rules.mjs";
 import { prompt, esc, option, field } from "./forms.mjs";
@@ -23,10 +25,8 @@ function serialize(fn) {
 }
 
 async function resisted(actor, approach, dc, why) {
-  const sway = conditionSway(actor,{approach});
-  const save = await resolveFateCheck(actor,{score:passiveScore(actor,approach),dc,
-    mode:Number(!!sway.advantage)-Number(!!sway.disadvantage), why});
-  await say(actor.name + " · " + why + " · " + approach + " " + save.result + " vs " + dc + " · " + save.outcome);
+  const save = await makeSave(actor,saveTargets({resist:approach,dc}),why,{partial:"Avoid the effect"});
+  await say(actor.name+" · "+why+" · "+save.approach+" "+save.result+" vs "+save.dc+" · "+save.outcome);
   return save.outcome !== "fail";
 }
 

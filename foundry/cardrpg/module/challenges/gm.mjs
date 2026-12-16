@@ -188,19 +188,35 @@ export async function launch(uuid, selected = []) {
 
 async function previewTokens() {
   const target = CARDRPG.defaults.restTokens;
-  const actors = game.actors.filter(a => a.type === "character" && a._source.system.rest.max === 1);
+  const actors = game.actors.filter(a => a.type === "character" && [1,3].includes(a._source.system.rest.max) && a._source.system.rest.max < target);
   requireRule(actors.length && target !== 1, "No characters on the previous starting maximum.");
-  const form = await prompt("Review token maxima", "<p>Change the base maximum from 1 to " + target
+  const form = await prompt("Review token maxima", "<p>Raise the old base maximum to " + target
     + ". Keep spent tokens spent. Select characters to update.</p>"
     + actors.map(a => `<label><input type="checkbox" name="actor" value="${a.id}"> ${esc(a.name)} · ${a.system.rest.tokens} left</label>`).join(""),
   "Apply selected");
   if (!form) return;
   for (const actor of actors) {
-    if (form.getAll("actor").includes(actor.id) && actor._source.system.rest.max === 1) {
-      await actor.update({ "system.rest.max": target, "system.rest.tokens": Math.max(0, actor.system.rest.tokens + target - 1) });
+    if (form.getAll("actor").includes(actor.id) && [1,3].includes(actor._source.system.rest.max) && actor._source.system.rest.max < target) {
+      await actor.update({ "system.rest.max": target, "system.rest.tokens": Math.max(0, actor.system.rest.tokens + target - actor._source.system.rest.max) });
     }
   }
 }
+
+import { APPROACHES as saveApproaches } from "./rules.mjs";
+async function singleCheck(selected) {
+  const data = await prompt("One-step check", '<label>Objective<input required name="goal"></label>'
+    + '<label>Consequence of failure<input name="consequence"></label>'
+    + '<p>Enter a difficulty for each approach you allow.</p>'
+    + saveApproaches.map(a=>'<label>'+a+' <input type="number" min="1" name="'+a+'"></label>').join(""),"Choose participants");
+  if (!data) return;
+  const targets=Object.fromEntries(saveApproaches.filter(a=>data.get(a)).map(a=>[a,Number(data.get(a))]));
+  requireRule(Object.keys(targets).length,"Give at least one approach a difficulty.");
+  const objective=data.get("goal");
+  return chooseCast({objective,consequence:data.get("consequence"),allowed:0,
+    stages:[{goal:objective,deck:"fixed/"+JSON.stringify(targets),modifier:0}]},selected);
+}
+
+import { callSaves } from "./saves.mjs";
 
 export async function openStagedBoard(selected = []) {
   requireRule(game.user.isGM, "GM only.");
@@ -210,12 +226,14 @@ export async function openStagedBoard(selected = []) {
     const status = run.won ? "Won" : run.lost ? "Lost" : run.stages[run.stage].goal;
     const commands = [["twist", "Draw Twist"], ["close",run.work && !run.won && !run.lost ? "Interrupt working" : "End challenge"]];
     if (!run.pending && !run.returns.length && !run.won && !run.lost) commands.unshift(["bypass","Bypass stage"]);
+    commands.push(["save","Call for saves"]);
     commands.unshift(["view", "Keep playing"]);
     const workInfo=run.work ? "<p>"+esc("Paid stages · "+run.work.paid.map(i=>i+1).join(", ")+" · Wards · "+run.work.wards.map(w=>w.name).join(", ")+" · Spent · "+run.work.spent.join(", "))+"</p>":"";
     const data = await prompt(run.note, workInfo+ '<p>' + esc(status) + ' · Failures ' + run.failures + "/" + (run.allowed ?? "∞")
       + '</p><p>' + esc(session?.system.notes) + '</p><p>' + esc(run.last?.trouble) + '</p>'
       + field("command", "GM action", commands.map(([key,title]) => option(key,title)).join("")), "Apply");
     if (!data || data.get("command") === "view") return;
+    if (data.get("command") === "save") return callSaves(selected);
     if (data.get("command") === "twist") return run.ritual && run.work ? stageAction(run,"mishap") : drawTwist();
     return stageAction(run, data.get("command"));
   }
@@ -223,7 +241,7 @@ export async function openStagedBoard(selected = []) {
   const data = await prompt("Staged challenges", field("challenge","Prepared challenge",choices(challenges))
     + field("deck","Deck for a new challenge or copy",choices(decks))
     + field("actionChoice","Action",[
-      ["start","Start prepared challenge"],["view","Open prepared challenge"],
+      ["single","One-step check"],["save","Call for saves"],["start","Start prepared challenge"],["view","Open prepared challenge"],
       ["quick","Improvise a challenge"],["new","Create a saved challenge"],
       ["build","Build a new deck"],["copy","Copy and modify selected deck"],
       ["grimoire","Give a found grimoire"],
@@ -234,6 +252,8 @@ export async function openStagedBoard(selected = []) {
   const uuid = data.get("challenge");
   const deck = decks.find(d => d.uuid === data.get("deck"));
   switch (data.get("actionChoice")) {
+    case "single": return singleCheck(selected);
+    case "save": return callSaves(selected);
     case "start": return launch(uuid, selected);
     case "view": return (await fromUuid(uuid)).sheet.render({force: true});
     case "quick": return editChallenge(null, deck, true);

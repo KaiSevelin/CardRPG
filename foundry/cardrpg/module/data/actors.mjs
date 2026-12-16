@@ -10,7 +10,6 @@ import { CARDRPG } from "../config.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { available } from "../decks.mjs";
 import { isMounted, mountOf } from "../mount-link.mjs";
-import { afflictionOf, afflictionText } from "../afflictions.mjs";
 import {
   ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier, elementOf,
   refusedTagsOf
@@ -418,6 +417,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
        * through a rule that already existed rather than through a new state.
        */
       stamina: poolField(d.stamina),
+      focus: poolField(d.focus),
 
       // Transient: cleared at the start of your turn. A Defend primary holds for the round.
       block: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
@@ -492,11 +492,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         fate: new fields.DocumentIdField(),
         fateDiscard: new fields.DocumentIdField(),
         /*
-         * The skill deck (skill-rules 1), and `skill` is the id `passiveScore` has been reading
-         * since it was written. It was never declared, so it was always undefined and a character's
-         * passive score was always the flat 2 an NPC uses. Three stacks like the action side, and
-         * for the same reasons -- except the discard does NOT come back by itself: skill-rules 1 is
-         * explicit that it returns on a rest and not on a shuffle.
+         * Each draw costs one Focus. Recycle the discard when the draw pile runs out.
          */
         skill: new fields.DocumentIdField(),
         skillHand: new fields.DocumentIdField(),
@@ -598,30 +594,17 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       /* Deduped like a training and for the same reason: two nodes may teach one tongue, and
        * knowing Imperial twice is knowing Imperial. */
       languages: [...new Set([...this.languages, ...fromNodes.languages])].sort(),
-      /*
-       * Masteries are derived and never stored: a mastery raises a passive score, and a passive is
-       * computed from the deck every time it is asked for (resolve.mjs). Nothing to migrate when a
-       * node is corrected, which is leveling 9's promise.
-       */
-      masteries: [...fromNodes.masteries].sort(),
-      /* What the graph has offered. Whether a card was actually raised lives on the card. */
-      expertise: [...fromNodes.expertise].sort()
+      // Older grant keys both deliver independent Mastery feature items.
+      masteries: [...fromNodes.masteries, ...fromNodes.expertise].sort()
     };
 
-    // --- taint and afflicted (counted from the decks, so derived)
-    const taint = this.#countCards("taint");
-    this.taint = taint;
-    this.afflicted = taint.total >= d.afflictedAt;
-    /* What it looks like, named by where most of the Taint came from (afflictions.mjs). */
-    const affliction = this.afflicted ? afflictionOf(taint.cards) : null;
-    this.affliction = affliction
-      ? { key: affliction.key, name: affliction.name, text: afflictionText(affliction) }
-      : null;
+    this.taint = this.#countCards("taint");
+    this.showSigns = this.conditions.some(c=>c.key==="signsOfCorruption");
     this.wounds = this.#countCards("wound").total;
 
     // --- health
     this.health.max = Math.max(1,
-      this.health.base + grants.health - (this.afflicted ? d.afflictedHealthPenalty : 0));
+      this.health.base + grants.health);
     this.health.value = Math.min(this.health.value, this.health.max);
 
     /*
@@ -633,6 +616,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * rises ([../../../sim/analysis-2026-11-12.md](../../../sim/analysis-2026-11-12.md) §3), so
      * nothing should ever grant two at once.
      */
+    this.focus.max = Math.max(1, this.focus.base + fromNodes.focus);
+    this.focus.value = Math.min(this.focus.value, this.focus.max);
     this.stamina.max = Math.max(1, this.stamina.base + grants.stamina);
     this.stamina.value = Math.min(this.stamina.value, this.stamina.max);
 
@@ -1125,6 +1110,15 @@ export class NpcData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       health: poolField(5),
+      focus: poolField(7),
+      skillHandSize: new fields.SchemaField({
+        max: new fields.NumberField({required:true,integer:true,min:1,initial:3})
+      }),
+      approachProfile: new fields.StringField({initial:"auto"}),
+      rest: new fields.SchemaField({
+        tokens: new fields.NumberField({integer:true,min:0,initial:0}),
+        max: new fields.NumberField({integer:true,min:0,initial:0})
+      }),
       block: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       blockPersists: new fields.BooleanField({ initial: false }),
       /*
@@ -1153,37 +1147,6 @@ export class NpcData extends foundry.abstract.TypeDataModel {
       }),
       challengeLinks: new fields.ArrayField(new fields.StringField()),
 
-      /*
-       * **An NPC's baseline passive score**: its weight class, and what any approach that has
-       * nothing more specific to say falls back to.
-       *
-       * A character derives this from their skill deck; an NPC has none, so it carries numbers
-       * instead -- and until 2026-11-15 it carried exactly one, which no creature in the roster
-       * authored, so **every creature in the game had a passive of 4 on all six approaches**.
-       * That is the difficulty the GM's board suggests for an opposed check, so sneaking past the
-       * Cat God and out-arguing a townsfolk were the same number.
-       */
-      passive: new fields.NumberField({ required: true, integer: true, min: 0, initial: 4 }),
-
-      /*
-       * **And the six, which is the knob that was missing.**  [BUILT 2026-11-15]
-       *
-       * `null` rather than a number as the initial value, so *nothing said about this approach*
-       * is a state the schema can hold: `passiveScore` falls back to `passive` for an approach
-       * left empty, which is what an NPC a GM typed by hand in two minutes should do. The roster
-       * fills all six, derived from health and capabilities (`passivesOf` in monsters.mjs).
-       *
-       * Six named fields rather than a map keyed by approach, for the reason every other
-       * enumerated schema here is written out: a typo in a key is a field the model drops
-       * silently, and a creature whose Shadow quietly reverted to its baseline is the kind of
-       * fault that is noticed by losing a fight.
-       */
-      passives: new fields.SchemaField(Object.fromEntries(
-        Object.keys(CARDRPG.approaches).filter(key => key !== "any")
-          .map(key => [key, new fields.NumberField({
-            required: false, integer: true, min: 0, nullable: true, initial: null
-          })])
-      )),
 
       // Flat, for a creature with no body slate. Overridden by gear when it has some.
       armorBase: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
@@ -1259,6 +1222,8 @@ export class NpcData extends foundry.abstract.TypeDataModel {
      * The same shape as the character's, deliberately: a feature is simply true, an item has to be
      * EQUIPPED, so a looted amulet stops working when it is taken off the thing you looted it from.
      */
+    this.focus.max = this.focus.base;
+    this.focus.value = Math.min(this.focus.value,this.focus.max);
     const granted = sumGrants(this.parent.items, NPC_GRANTS);
 
     /*
@@ -1283,13 +1248,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
     if (this.elite) this.health.max = Math.ceil(this.health.max * d.eliteHealth);
     this.health.value = Math.min(this.health.value, this.health.max);
     if (this.elite && !this.armorZeroed) this.armor += d.eliteArmor;
-    /*
-     * Read by `passiveScore`, which is the one place a passive is turned into a number -- rather
-     * than added to `this.passive`, which is a STORED field the sheet edits: raising it here would
-     * put the boosted number in the box and the next form submit would save it, and the tick would
-     * stop being reversible the first time a GM touched the sheet.
-     */
-    this.elitePassive = this.elite ? d.elitePassive : 0;
+    this.saveBonus = this.elite ? d.eliteSave : 0;
     // NPCs never exhaust and hold no hand (core-rules 9).
     this.exhausted = false;
   }

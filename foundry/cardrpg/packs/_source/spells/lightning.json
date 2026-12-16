@@ -21,6 +21,10 @@
       "duration": 1,
       "resist": "lore",
       "dc": 7,
+      "saves": {
+        "lore": 5,
+        "presence": 6
+      },
       "lesser": "offBalance",
       "when": {
         "needs": "wet",

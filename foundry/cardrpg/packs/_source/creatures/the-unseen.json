@@ -23,19 +23,11 @@
       "fast",
       "wits"
     ],
-    "passives": {
-      "might": 4,
-      "agility": 6,
-      "shadow": 7,
-      "wits": 5,
-      "lore": 4,
-      "presence": 5
-    },
+    "approachProfile": "skulker",
     "tactics": [
       "ambusher"
     ],
-    "targetPriority": "caster",
-    "passive": 4
+    "targetPriority": "caster"
   },
   "items": [
     {

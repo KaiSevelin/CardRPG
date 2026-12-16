@@ -1,9 +1,10 @@
-# Card RPG – Skill Rules (Draft 0.2)
+# Card RPG – Skill rules in Foundry
 
-> Everything outside combat: sneaking, persuading, climbing, investigating, travelling.
-> Status: rules complete. Every procedure needed to play is here. What remains is **content**
-> (card lists per Way) and it waits on the world and the Way trees — see section 9.
+For current play, see [Checks and challenges](players-handbook.md#3-checks-and-challenges) and [Saves](players-handbook.md#4-saves). The [Table Board guide](gm/table-board.md) covers setup, costs and updating a world.
 
+## Historical design notes from draft 0.2
+
+The following draft records earlier playtests. Its passive scores, opposed and group procedures, automatic partial results, progress and pressure tracks and card upgrades are retired.
 ## Design goals
 
 Out-of-combat play should be fun, not just "draw to pass". The rules aim for:
@@ -1041,7 +1042,7 @@ separated, or reaching a worse position.
 > | A language, a rest token | nothing to a total | |
 >
 > At level 8 the cheapest route to a tier-2 title carries **0.6 trainings, 1.1 know-how, 0.6
-> languages and 0.2 rest tokens** &mdash; against **2.9 action cards, 2.2 spell slots, 1.8 carry and 0.7
+> languages and 0.5 rest tokens** &mdash; against **2.9 action cards, 2.2 spell slots, 1.8 carry and 0.7
 > Health** on the other side. The combat half compounds and the skill half adds about one point,
 > situationally, for the whole of a career.
 >

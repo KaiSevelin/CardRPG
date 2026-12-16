@@ -25,21 +25,13 @@
       "fast",
       "enrage"
     ],
-    "passives": {
-      "might": 4,
-      "agility": 6,
-      "shadow": 3,
-      "wits": 3,
-      "lore": 2,
-      "presence": 5
-    },
+    "approachProfile": "spirit",
     "tactics": [
       "packTactics",
       "brute",
       "skirmisher"
     ],
-    "targetPriority": "caster",
-    "passive": 4
+    "targetPriority": "caster"
   },
   "items": [
     {

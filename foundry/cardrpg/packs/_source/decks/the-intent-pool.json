@@ -1304,7 +1304,11 @@
             "signature": true,
             "range": 6,
             "resist": "presence",
-            "dc": 5
+            "dc": 5,
+            "saves": {
+              "presence": 3,
+              "wits": 4
+            }
           }
         ],
         "needs": [
@@ -1534,7 +1538,11 @@
           {
             "signature": true,
             "resist": "agility",
-            "dc": 5
+            "dc": 5,
+            "saves": {
+              "agility": 3,
+              "shadow": 4
+            }
           }
         ],
         "needs": [
@@ -1575,6 +1583,10 @@
             "duration": 2,
             "resist": "might",
             "dc": 5,
+            "saves": {
+              "might": 3,
+              "agility": 4
+            },
             "lesser": "slowed",
             "lesserDuration": 1
           }

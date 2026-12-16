@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conditions · Card RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../book.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the handbook</a>
+<nav id="toc" aria-label="Contents">
+<details class="toc__book" open>
+<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>
+<ol>
+
+</ol>
+</details>
+</nav>
+<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>
+<h1 id="conditions">Conditions</h1>
+<div class="scroller"><table>
+<thead><tr><th>Condition</th><th>Effect</th></tr></thead>
+<tbody>
+<tr><th scope="row"><strong>Blessed</strong></th><td>Shuffles a temporary <strong>Critical</strong> into the fate deck. Removed when drawn, or <strong>Lifted</strong>.</td></tr>
+<tr><th scope="row"><strong>Burdened</strong></th><td>Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks.</td></tr>
+<tr><th scope="row"><strong>Burning</strong></th><td><strong>Burning N</strong>: N damage at the start of your turn. Meets neither armor nor Block. <strong>Cancels with Wet and Frozen</strong>.</td></tr>
+<tr><th scope="row"><strong>Compelled</strong></th><td>You must spend your <strong>primary</strong> attacking whoever compelled you.</td></tr>
+<tr><th scope="row"><strong>Controlling</strong></th><td>Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM.</td></tr>
+<tr><th scope="row"><strong>Cursed</strong></th><td>Shuffles a temporary <strong>Miss</strong> into the fate deck. Removed when drawn, or <strong>Lifted</strong>.</td></tr>
+<tr><th scope="row"><strong>Dazed</strong></th><td>You can't play a secondary.</td></tr>
+<tr><th scope="row"><strong>Disarmed</strong></th><td>Blocks ⇄ Ready, and ⚔ with the disarmed item.</td></tr>
+<tr><th scope="row"><strong>Exposed</strong></th><td>Your <strong>armor counts 0</strong>. Block is untouched — that is Off-Balance's half. No value: there is no depth to write, only a duration.</td></tr>
+<tr><th scope="row"><strong>Frozen</strong></th><td><strong>Frozen N</strong>: your Move values are <strong>reduced by N</strong>, floor 0. You still play both halves and keep your reactions. <strong>Cancels with Burning</strong>.</td></tr>
+<tr><th scope="row"><strong>Grappled</strong></th><td>Blocks 👣 Move.</td></tr>
+<tr><th scope="row"><strong>Graven</strong></th><td><strong>Ink in your skin.</strong> It carries the bonus the tattoo grants, and nothing takes it off.</td></tr>
+<tr><th scope="row"><strong>Halted</strong></th><td><strong>Your turn does not happen.</strong> Not interrupted — it never took place, and the round moves on without you.</td></tr>
+<tr><th scope="row"><strong>Heckled</strong></th><td>You draw fate with <strong>disadvantage</strong>.</td></tr>
+<tr><th scope="row"><strong>Imbued</strong></th><td><strong>A minor god's power, on loan.</strong> It carries the bonus the named god lends, and it ends when the god's time does — and then the god takes its price.</td></tr>
+<tr><th scope="row"><strong>Invisible</strong></th><td><strong>Enemies cannot target you.</strong> An <strong>area</strong> still reaches you. Ends early if you Strike or Cast at an enemy.</td></tr>
+<tr><th scope="row"><strong>Judged</strong></th><td>Nothing by itself.</td></tr>
+<tr><th scope="row"><strong>Marked</strong></th><td>Nothing by itself.</td></tr>
+<tr><th scope="row"><strong>Off-Balance</strong></th><td>Your <strong>Block counts 0</strong>.</td></tr>
+<tr><th scope="row"><strong>Overloaded</strong></th><td>Over half again your limit: Burdened, and 2 off your maximum Stamina while it lasts.</td></tr>
+<tr><th scope="row"><strong>Poisoned</strong></th><td><strong>Poisoned N</strong>: you are <strong>Dazed</strong>, and take N damage at the start of your turn, past armor and Block. <strong>N may be 0</strong> — the sickness with nothing behind it. Water does nothing for it.</td></tr>
+<tr><th scope="row"><strong>Prone</strong></th><td>Melee Strikes against you have advantage. Standing up costs Move 1.</td></tr>
+<tr><th scope="row"><strong>Rallied</strong></th><td><strong>The rally's source</strong>: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns.</td></tr>
+<tr><th scope="row"><strong>Signs of Corruption</strong></th><td>A persistent sign of accumulated Taint. No Health penalty.</td></tr>
+<tr><th scope="row"><strong>Silenced</strong></th><td>Blocks ✦ Cast — casting needs speech.</td></tr>
+<tr><th scope="row"><strong>Slowed</strong></th><td>All Move values are halved, rounding down.</td></tr>
+<tr><th scope="row"><strong>Steadfast</strong></th><td><strong>Health cannot fall below 1</strong> while it lasts. The one condition that adds a floor rather than taking something away.</td></tr>
+<tr><th scope="row"><strong>Stunned</strong></th><td>You can't play reactions.</td></tr>
+<tr><th scope="row"><strong>Toxicity</strong></th><td><strong>Toxicity 1–3</strong> tracks doses of Borrowed Dawn. A completed long rest clears it.</td></tr>
+<tr><th scope="row"><strong>Unconscious</strong></th><td>At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws.</td></tr>
+<tr><th scope="row"><strong>Wet</strong></th><td>Nothing by itself.</td></tr>
+</tbody></table></div>
+</main>
+<!--
+  One dialog for all 320 pictures, and its src is set on the click.
+
+  The map has a dialog of its own because there is one map. A dialog per row would put 320 more
+  elements and a second 320 "img" tags on a page that already carries 320, in order to show one
+  at a time. The thumbnail is a real link to the file, so this element is an upgrade and not the
+  mechanism: with no script, or a browser without "dialog", the link shows the picture.
+
+  No scroll box either. The continent is 3504 pixels across and needs a window you drag; a piece
+  of card art is 1024x1536 and fits any screen, so the image is sized to the viewport and there is
+  nothing to scroll.
+-->
+<dialog id="artview" class="artview" aria-label="The picture, at full size">
+<form method="dialog"><button class="artview__close" aria-label="Close the picture">&times;</button></form>
+<img class="artview__img" alt="" decoding="async">
+<p class="artview__name"></p>
+</dialog>
+<script>
+/* Leave the contents visible without JavaScript and start collapsed on smaller screens. */
+const contents = document.querySelector(".toc__book");
+if (matchMedia("(width < 72rem)").matches) contents.open = false;
+
+/* Marks the section being read, so the contents list says where you are. Progressive: with no
+   script the page is the whole document and every link still works. */
+const marks = [...document.querySelectorAll("main h2[id]")];
+const links = new Map([...document.querySelectorAll("#toc a")].map(a => [a.hash.slice(1), a]));
+const spy = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    for (const a of links.values()) a.removeAttribute("aria-current");
+    links.get(e.target.id)?.setAttribute("aria-current", "true");
+  }
+}, { rootMargin: "-10% 0px -85% 0px" });
+for (const m of marks) spy.observe(m);
+
+/* The map opens at its own size in a dialog you scroll. The link it upgrades is a real link to
+   the image, so with no script, or a browser without dialog, clicking still shows the map. */
+for (const open of document.querySelectorAll(".map__open")) {
+  const dialog = document.getElementById(open.dataset.map);
+  if (!dialog || typeof dialog.showModal !== "function") continue;
+  open.addEventListener("click", e => {
+    e.preventDefault();
+    dialog.showModal();
+    /* Start in the middle rather than the top-left corner, which is open sea. */
+    const box = dialog.querySelector(".mapview__scroll");
+    box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+  });
+  /* Clicking the backdrop closes it: the dialog's own box is the image, so a click that lands on
+     the element itself rather than on anything inside it landed outside the picture. */
+  dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+}
+
+/* A row's picture opens at full size. One handler on the document rather than 320 listeners, and
+   one dialog rather than 320: the link in the row carries everything the dialog needs. */
+const artview = document.getElementById("artview");
+if (artview && typeof artview.showModal === "function") {
+  const shown = artview.querySelector(".artview__img");
+  const caption = artview.querySelector(".artview__name");
+  document.addEventListener("click", e => {
+    const open = e.target.closest(".art__open");
+    if (!open) return;
+    e.preventDefault();
+    /* Set before showing, so the dialog never opens on the picture it showed last. */
+    shown.src = open.getAttribute("href");
+    shown.alt = open.dataset.name || "";
+    caption.textContent = open.dataset.name || "";
+    artview.showModal();
+  });
+  /* The backdrop closes it, the same way the map's does: a click on the dialog element itself
+     rather than on anything inside it landed outside the picture. */
+  artview.addEventListener("click", e => { if (e.target === artview) artview.close(); });
+  /* And the src is dropped on close, so a page left open is not holding a decoded image. */
+  artview.addEventListener("close", () => { shown.removeAttribute("src"); });
+}
+</script>
+</body>
+</html>

@@ -12,10 +12,10 @@
   "system": {
     "strength": 5,
     "source": "Spiritualism",
-    "description": "<p>On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.</p>",
+    "description": "<p>On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.</p>",
     "effect": {
       "range": 3,
-      "text": "On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it."
+      "text": "On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it."
     },
     "kind": "formula",
     "prepared": false

@@ -1,6 +1,6 @@
 # Art prompts
 
-**939 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**940 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 928 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 929 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -6529,9 +6529,9 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Med
 File: `signatures/faith/the-clean-hand.webp`
 
 ```text
-SUBJECT. "The Clean Hand" — strength 2 · range 3 an ally's next check or attack cannot fail: a check's worst result is a Partial, and an attack's Miss counts as +0
+SUBJECT. "The Clean Hand" — strength 2 · range 3 an ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0
 
-An ally's next check or attack cannot fail. One cheaper on a brother or sister in faith, which is the third tenet made arithmetic.
+Promises bind the faithful. This blessing costs one less for an ally who shares your faith.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -6791,7 +6791,7 @@ File: `spells/elemental/frost.webp`
 ```text
 SUBJECT. "Frost" — strength 1 · range 3 Frozen 1 (1)
 
-Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.
+Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet.
 
 Draw ice closing over.
 ```
@@ -6851,7 +6851,7 @@ File: `spells/elemental/smoke-in-the-lungs.webp`
 ```text
 SUBJECT. "Smoke in the Lungs" — strength 1 · range 3 Dazed (1)
 
-One target within 3 squares makes a Might save 5, or 7 if already Burning. On a failure, it is Dazed for one round and loses its secondary.
+One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. On a failure, it is Dazed for one round and loses its secondary.
 
 Draw sight swimming.
 ```
@@ -6978,7 +6978,7 @@ File: `spells/shadow/trade-places.webp`
 ```text
 SUBJECT. "Trade Places" — strength 2 · SwapPlaces range 4
 
-Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.
+Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.
 
 Draw two figures exchanging places, landing 4 squares from the one who threw it, against a target already Marked -- singled out of a crowd.
 ```
@@ -7127,9 +7127,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/banish.webp`
 
 ```text
-SUBJECT. "Banish" — strength 4 · range 4 Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.
+SUBJECT. "Banish" — strength 4 · range 4 Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty.
 
-Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.
+Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7175,9 +7175,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/command-undead.webp`
 
 ```text
-SUBJECT. "Command Undead" — strength 3 · range 3 Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.
+SUBJECT. "Command Undead" — strength 3 · range 3 Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.
 
-Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.
+Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7199,9 +7199,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/dominate-beast.webp`
 
 ```text
-SUBJECT. "Dominate Beast" — strength 2 · range 3 Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.
+SUBJECT. "Dominate Beast" — strength 2 · range 3 Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.
 
-Meet the gaze of a snarling beast within 3. If it fails a Presence save against 5, it obeys for three rounds.
+Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7329,7 +7329,7 @@ Draw a hand turning one thing over and letting it drop.
 File: `spells/mind/hold-to-the-bargain.webp`
 
 ```text
-SUBJECT. "Hold to the Bargain" — strength 2 · an ally's failed check becomes a Partial
+SUBJECT. "Hold to the Bargain" — strength 2 · an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails
 
 It was going to fail. Something intervened, once, because it owes you.
 
@@ -7433,7 +7433,7 @@ Draw the shape forming between the hands, thrown with the whole body, nothing he
 File: `spells/mind/possession.webp`
 
 ```text
-SUBJECT. "Possession" — strength 5 · range 3 On a failed Presence save 7, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.
+SUBJECT. "Possession" — strength 5 · range 3 On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.
 
 Draw two profiles sharing an eye, one made of the folds in the other's hood. Centre both eyes a third down the page. The top quarter must be completely empty parchment..
 ```
@@ -7455,7 +7455,7 @@ Draw the shape forming between the hands, landing 3 squares from the one who thr
 File: `spells/mind/sever-the-bond.webp`
 
 ```text
-SUBJECT. "Sever the Bond" — strength 3 · range 4 Target a controller within 4. On a failed Presence save 7, remove Controlling. The creature remains independent.
+SUBJECT. "Sever the Bond" — strength 3 · range 4 Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent.
 
 Draw a taut flax cord suspended between a pair of hands breaks at the centre, fibres springing away. Restrict every mark to burnt umber and golden ochre, blank cream top quarter..
 ```
@@ -7729,7 +7729,7 @@ File: `spells/mind/the-kingmakers-draught.webp`
 ```text
 SUBJECT. "The Kingmaker's Draught" — strength 5 · Poisoned 3 (3) if it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside
 
-Three rounds of three against a Heroic Might save, and no cost at all if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.
+The poison lasts three rounds. Pay no preparation cost if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.
 
 Draw colour draining out.
 ```
@@ -8392,9 +8392,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/full-belly.webp`
 
 ```text
-SUBJECT. "Full Belly" — strength 1 · the party's next rest returns one extra rest token
+SUBJECT. "Full Belly" — strength 1 · the party's next rest returns one extra token
 
-Out of combat: the party's next rest returns one extra rest token.
+Out of combat: the party's next rest returns one extra token.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8834,7 +8834,7 @@ File: `spells/faith/the-slow-failure.webp`
 ```text
 SUBJECT. "The Slow Failure" — strength 5 · Tainting 3 · costs 2 Taint
 
-Tainting 3 on them and two Taint on you — which with the first taste is Afflicted. A priest of The Purple who casts their thesis is ill for good.
+Tainting 3 on them and two Taint on you — which with the first taste brings Signs of Corruption.
 
 Draw something going wrong under the skin.
 ```
@@ -8985,7 +8985,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 
 ## Conditions
 
-**30 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
+**31 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
 
 On the table all fight, face up under a duration that is counting down. Draw **the condition and never who has it**: one picture serves a goblin, a dragon and the player alike, so the body stays out of frame or is cropped to a limb. An object, a mark or a gesture -- the evidence, not the victim.
 
@@ -9299,6 +9299,16 @@ File: `conditions/rallied.webp`
 
 ```text
 SUBJECT. "Rallied" — Three boot-heels planted in one line on packed earth, every toe facing the same way and the dust between them unbroken. Below the ankle only -- no legs, no banner, nothing in the air.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
+
+### Signs of Corruption
+
+File: `conditions/signs-of-corruption.webp`
+
+```text
+SUBJECT. "Signs of Corruption" — A human hand emerging from a dark wool sleeve. Fine branching veins of amber catch the candlelight in warm sepia ink, an unmistakable trace of otherworldly magic.
 
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```
@@ -9693,6 +9703,18 @@ Use the full range, both ends of it:
 
 </details>
 
+### Agility Mastery
+
+File: `features/light-step.webp`
+
+```text
+SUBJECT. "Agility Mastery" — +1 on Agility checks and saves. Where to put a foot, decided before you need it.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Alert
 
 File: `features/alert.webp`
@@ -9746,23 +9768,11 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of W
 File: `features/good-name.webp`
 
 ```text
-SUBJECT. "Good Name" — +1 on Presence checks. People have heard of you, and most of it was good.
+SUBJECT. "Good Name" — +1 on Presence checks and saves. People have heard of you, and most of it was good.
 
 Draw a thing that says who somebody is before they speak.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Hard Hands
-
-File: `features/hard-hands.webp`
-
-```text
-SUBJECT. "Hard Hands" — +1 on Might checks. Lifting, breaking, and not letting go.
-
-Draw an object that means nothing except in trained hands.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Heavy Bones
@@ -9770,23 +9780,11 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `features/heavy-bones.webp`
 
 ```text
-SUBJECT. "Heavy Bones" — +1 on Might checks. Not practice -- there is simply more of you than of other people.
+SUBJECT. "Heavy Bones" — +1 on Might checks and saves. Not practice -- there is simply more of you than of other people.
 
 Draw something worn against the skin, shaped by the body that wore it.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Light Step
-
-File: `features/light-step.webp`
-
-```text
-SUBJECT. "Light Step" — +1 on Agility checks. Where to put a foot, decided before you need it.
-
-Draw an object that means nothing except in trained hands.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Loose Joints
@@ -9794,11 +9792,35 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of H
 File: `features/loose-joints.webp`
 
 ```text
-SUBJECT. "Loose Joints" — +1 on Agility checks. You bend where other people brace.
+SUBJECT. "Loose Joints" — +1 on Agility checks and saves. You bend where other people brace.
 
 Draw something worn against the skin, shaped by the body that wore it.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Persian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Lore Mastery
+
+File: `features/well-read.webp`
+
+```text
+SUBJECT. "Lore Mastery" — +1 on Lore checks and saves. Somebody has written this down, and you have read them.
+
+Draw a weathered scholar surrounded by open books holds two illuminated manuscript pages side by side, comparing border drawings by candlelight.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Might Mastery
+
+File: `features/hard-hands.webp`
+
+```text
+SUBJECT. "Might Mastery" — +1 on Might checks and saves. Lifting, breaking, and not letting go.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### No Worse Than That
@@ -9825,6 +9847,18 @@ Draw a back under a load that would stop anybody else, straps biting in, the str
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Presence Mastery
+
+File: `features/well-spoken.webp`
+
+```text
+SUBJECT. "Presence Mastery" — +1 on Presence checks and saves. You have said this before, to a worse room.
+
+Draw a traveller with a hand on their heart greets a seated magistrate, the wary faces around the table slowly relaxing.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Caribbean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Quick
 
 File: `features/quick.webp`
@@ -9835,30 +9869,6 @@ SUBJECT. "Quick" — Hand size +1, max Stamina -1.
 Draw two things done in the time for one: a hand finishing one motion while the body has already committed to the next.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Quick Eye
-
-File: `features/quick-eye.webp`
-
-```text
-SUBJECT. "Quick Eye" — +1 on Wits checks. You notice the thing that is about to happen.
-
-Draw an object that means nothing except in trained hands.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Quiet Worker
-
-File: `features/quiet-worker.webp`
-
-```text
-SUBJECT. "Quiet Worker" — +1 on Shadow checks. Slowly is quietly, and you have the patience for it.
-
-Draw an object that means nothing except in trained hands.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Ritual Magic
@@ -9885,12 +9895,24 @@ Draw the quality itself as one human moment -- the person it describes, caught i
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Shadow Mastery
+
+File: `features/quiet-worker.webp`
+
+```text
+SUBJECT. "Shadow Mastery" — +1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it.
+
+Draw a darkened attic, a figure in soft slippers easing a heavy chest lid open, the sleeper beside it undisturbed.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Sharp Ears
 
 File: `features/sharp-ears.webp`
 
 ```text
-SUBJECT. "Sharp Ears" — +1 on Wits checks. You heard it through a door, and you were not listening.
+SUBJECT. "Sharp Ears" — +1 on Wits checks and saves. You heard it through a door, and you were not listening.
 
 Draw something worn against the skin, shaped by the body that wore it.
 
@@ -9902,7 +9924,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/small-hands.webp`
 
 ```text
-SUBJECT. "Small Hands" — +1 on Shadow checks. Narrow fingers, and a wrist that goes where it is pointed.
+SUBJECT. "Small Hands" — +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed.
 
 Draw something worn against the skin, shaped by the body that wore it.
 
@@ -9957,28 +9979,16 @@ Draw a body that has been opened and closed several times already, old seams sho
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Well Read
+### Wits Mastery
 
-File: `features/well-read.webp`
-
-```text
-SUBJECT. "Well Read" — +1 on Lore checks. Somebody has written this down, and you have read them.
-
-Draw an object that means nothing except in trained hands.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Well Spoken
-
-File: `features/well-spoken.webp`
+File: `features/quick-eye.webp`
 
 ```text
-SUBJECT. "Well Spoken" — +1 on Presence checks. You have said this before, to a worse room.
+SUBJECT. "Wits Mastery" — +1 on Wits checks and saves. You notice the thing that is about to happen.
 
-Draw an object that means nothing except in trained hands.
+Draw a watchful courier notices the warm glow of a lamp beneath a closed shutter, one raised finger signalling the rest of the party to wait.
 
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Caribbean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ## Items
@@ -10196,7 +10206,7 @@ Draw set down on nothing, carried a long way among other things.
 File: `items/black-lotus.webp`
 
 ```text
-SUBJECT. "Black Lotus" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 3 (2), resist Might 9. · Illegal in every district, which is how you know the price is right.
+SUBJECT. "Black Lotus" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8. · Illegal in every district, which is how you know the price is right.
 
 Draw a small dark bottle, labelled, a residue dried at the lip.
 
@@ -10218,7 +10228,7 @@ Draw held, or just set down, the grip polished by gripping.
 File: `items/blade-venom.webp`
 
 ```text
-SUBJECT. "Blade Venom" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 1 (2), resist Might 5. · Brewed from something that was already unpleasant.
+SUBJECT. "Blade Venom" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 1 (2), save with Might 3 or Agility 4. · Brewed from something that was already unpleasant.
 
 Draw a small dark bottle, labelled, a residue dried at the lip.
 
@@ -10610,7 +10620,7 @@ Draw hung at the hip, the strap cut off at the frame.
 File: `items/drowsing-oil.webp`
 
 ```text
-SUBJECT. "Drowsing Oil" — Poison · Apply with a Ready. Next Strike that hits: Dazed (2), resist Might 5. · It does not kill. It makes a man slow about objecting.
+SUBJECT. "Drowsing Oil" — Poison · Apply with a Ready. Next Strike that hits: Dazed (2), save with Might 3 or Agility 4. · It does not kill. It makes a man slow about objecting.
 
 Draw a small dark bottle, labelled, a residue dried at the lip.
 
@@ -10748,7 +10758,7 @@ MADE OF. 60gp -- true ash, goose fletching and a forged head.
 File: `items/gag-of-the-nine.webp`
 
 ```text
-SUBJECT. "Gag of the Nine" — Wonder · Nine knots in a cord. Somebody counted them out loud, once. · One enemy within 3 is Silenced (1), resist Lore 5.
+SUBJECT. "Gag of the Nine" — Wonder · Nine knots in a cord. Somebody counted them out loud, once. · One enemy within 3 is Silenced (1), save with Lore 3 or Presence 4.
 
 Draw hung on a cord and drawn hanging, turned off square.
 ```
@@ -10812,7 +10822,7 @@ MADE OF. 70gp -- true ash, goose fletching and a forged head.
 File: `items/grave-cap-extract.webp`
 
 ```text
-SUBJECT. "Grave-cap Extract" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 2 (2), resist Might 7. · The cap grows on what is under the cairn, not on the cairn.
+SUBJECT. "Grave-cap Extract" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 2 (2), save with Might 5 or Agility 6. · The cap grows on what is under the cairn, not on the cairn.
 
 Draw a small dark bottle, labelled, a residue dried at the lip.
 
@@ -10998,7 +11008,7 @@ Draw an object with more inside it than its size allows.
 File: `items/hooked-gauntlet.webp`
 
 ```text
-SUBJECT. "Hooked Gauntlet" — Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), resist Might 5.
+SUBJECT. "Hooked Gauntlet" — Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), save with Might 3 or Agility 4.
 
 Draw held, or just set down, the grip polished by gripping.
 ```
@@ -11330,7 +11340,7 @@ MADE OF. 5gp -- plain iron, barely better than a tool.
 File: `items/net-bolt.webp`
 
 ```text
-SUBJECT. "Net Bolt" — Ammunition · Crossbow. Grappled (1), resist Might 5. · A folded net on a blunt head. It opens in the air.
+SUBJECT. "Net Bolt" — Ammunition · Crossbow. Grappled (1), save with Might 3 or Agility 4. · A folded net on a blunt head. It opens in the air.
 
 Draw one round out of the bundle, its point drawn sharply.
 
@@ -11602,7 +11612,7 @@ Draw one hand's worth of object, drawn close and large.
 File: `items/screaming-shaft.webp`
 
 ```text
-SUBJECT. "Screaming Shaft" — Ammunition · Bow. Dazed (1), resist Presence 5. · Bored through so the air goes through it wrong.
+SUBJECT. "Screaming Shaft" — Ammunition · Bow. Dazed (1), save with Presence 3 or Wits 4. · Bored through so the air goes through it wrong.
 
 Draw one round out of the bundle, its point drawn sharply.
 
@@ -11976,7 +11986,7 @@ MADE OF. 80gp -- true ash, goose fletching and a forged head.
 File: `items/thunderstone.webp`
 
 ```text
-SUBJECT. "Thunderstone" — Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), resist Might 7.
+SUBJECT. "Thunderstone" — Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), save with Might 5 or Agility 6.
 
 Draw set down on nothing, carried a long way among other things.
 ```
@@ -14035,7 +14045,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**381 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**377 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -14058,7 +14068,6 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
-| **7** | 1 | an object that means nothing except in trained hands | `features/good-aim` `features/hard-hands` `features/light-step` `features/quick-eye` `features/quiet-worker` …+2 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **6** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` …+1 |
 | **6** | 1 | made well, by somebody who signed nothing | `items/dreamwort-tin` `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` …+1 |
@@ -14071,8 +14080,8 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
 | **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
-| **77** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+72 |
-| **30** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/controlling` …+25 |
+| **79** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+74 |
+| **31** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/controlling` …+26 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |
 | **13** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+8 |

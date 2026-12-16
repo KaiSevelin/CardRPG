@@ -151,8 +151,7 @@ export const INJURIES = [
     name: "Rotted", category: "corruption",
     text: "Maximum Health &minus;2. A cure does nothing; the rot is what you are made of now.",
     grants: { health: -2 },
-    description: "<p>Afflicted ends when you are under three Taint (core-rules 8). This does "
-      + "not end.</p>"
+    description: "<p>Only Cleansing can heal this permanent injury.</p>"
   },
   {
     name: "Hollow Eyes", category: "corruption",

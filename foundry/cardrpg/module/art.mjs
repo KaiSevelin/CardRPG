@@ -74,8 +74,10 @@ const ROOT = "systems/cardrpg/art";
  * `accuser-s-ring` -- which is the sort of thing nobody notices until a hundred and fifty files
  * are named that way.
  */
+// Preserve illustration URLs and link the old printed names to their replacements.
+export const masteryNames = new Map([["Might Mastery","Hard Hands"],["Agility Mastery","Light Step"],["Shadow Mastery","Quiet Worker"],["Wits Mastery","Quick Eye"],["Lore Mastery","Well Read"],["Presence Mastery","Well Spoken"]]);
 export function slug(name) {
-  return String(name).toLowerCase()
+  return String(masteryNames.get(name) ?? name).toLowerCase()
     .replace(/['’]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
@@ -105,7 +107,7 @@ export function backPath(key) {
  * can drift. The suite checks this derivation against that file, so a condition whose name stops
  * matching its key fails rather than filing its picture under a name nobody uses.
  */
-export const conditionName = key =>
+export const conditionName = key => key === "signsOfCorruption" ? "Signs of Corruption" :
   key.replace(/([a-z])([A-Z])/g, "$1-$2").replace(/^./, c => c.toUpperCase());
 
 /**
@@ -140,6 +142,7 @@ export const CONDITION_LOOKS = {
    */
   heckled: "A thumb turned down at the end of a bare arm thrust in from the lower edge, drawn large and crude. Whoever it belongs to is not in the picture.",
   burning: "Heavy cloth catching: one corner curling black, the flame eating inward along a line. No figure, no torch, no pyre -- fabric and the edge of the burn.",
+  signsOfCorruption: "A human hand emerging from a dark wool sleeve. Fine branching veins of amber catch the candlelight in warm sepia ink, an unmistakable trace of otherworldly magic.",
   controlling: "A hand suspended above a tiny dancing shadow, joined by a single taut strand.",
   toxicity: "Three drops cling to the rim of an amber glass vial at dawn.",
   poisoned: "A shallow bowl tipped over on the ground, a dark residue running out of it in one slow line. Nothing drinking, nobody holding it.",

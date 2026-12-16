@@ -174,7 +174,7 @@ export const FORMULAS = [
       + "opening sharpens the card, it does not switch it on.</p>",
     effect: {
       verb: "cast", range: 4,
-      condition: "stunned", duration: 1, resist: "lore", dc: 7,
+      condition: "stunned", duration: 1, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 },
       /* The jolt that rocked them without locking them. Off Balance rather than Wet -- the card
        * READS Wet, and a bolt of lightning does not leave water behind. See Taunt for why a
        * Partial pays an opening at all. */
@@ -185,10 +185,10 @@ export const FORMULAS = [
   {
     name: "Frost", strength: 1, kind: "formula", source: "Elemental Magic", element: "water",
     description: "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is "
-      + "already Frozen. Agility save 5, or 9 if the target is Wet. A Partial leaves them Wet.</p>",
+      + "already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet.</p>",
     effect: {
       range: 3,
-      condition: "frozen", intensity: 1, duration: 1, resist: "agility", dc: 5,
+      condition: "frozen", intensity: 1, duration: 1, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
       lesser: "wet",
       when: { needs: "wet", dc: 9 },
       doubleWhen: "frozen"
@@ -205,14 +205,14 @@ export const FORMULAS = [
     description: "<p>Apply Burning 1 for one round, or Burning 2 if the target is "
       + "already Burning. Wet and Frozen cancel the new Burning.</p>",
     effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1, doubleWhen: "burning",
-      resist: "agility", dc: 5 }
+      resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 } }
   },
   {
     name: "Smoke in the Lungs", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
-    description: "<p>One target within 3 squares makes a Might save 5, or 7 if already Burning. "
+    description: "<p>One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. "
       + "On a failure, it is Dazed for one round and loses its secondary.</p>",
     effect: {
-      range: 3, condition: "dazed", duration: 1, resist: "might", dc: 5,
+      range: 3, condition: "dazed", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
       when: { needs: "burning", dc: 7 }
     }
   }
@@ -244,9 +244,9 @@ export const SHADOW_FORMULAS = [
     name: "Trade Places", strength: 2, kind: "formula", source: "Shadow Magic", wilds: 1,
     needs: [],
     description: "<p>Choose one visible figure within 4 squares on your level. Swap positions "
-      + "with a willing ally. An enemy swaps only on a failed Might 5 save, raised to 7 while "
+      + "with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while "
       + "Marked. Both figures must fit and either figure's Immovable prevents the swap. Each "
       + "arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.</p>",
-    effect: { verb: "swapPlaces", range: 4, resist: "might", dc: 5, when: { needs: "marked", dc: 7 } }
+    effect: { verb: "swapPlaces", range: 4, resist: "might", dc: 5, saves: { might: 3, agility: 4 }, when: { needs: "marked", dc: 7 } }
   }
 ];

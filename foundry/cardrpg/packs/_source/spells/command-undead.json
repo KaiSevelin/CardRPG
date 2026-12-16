@@ -12,10 +12,10 @@
   "system": {
     "strength": 3,
     "source": "Necromancy",
-    "description": "<p>Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds.</p>",
+    "description": "<p>Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.</p>",
     "effect": {
       "range": 3,
-      "text": "Point a bone baton at one undead creature within 3. A failed Lore 5 save puts it under your direction for three rounds."
+      "text": "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds."
     },
     "kind": "formula",
     "prepared": false

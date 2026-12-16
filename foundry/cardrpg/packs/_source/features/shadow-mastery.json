@@ -1,20 +1,19 @@
 {
-  "_id": "hLpSyA9Q7eADJtvl",
-  "_key": "!items!hLpSyA9Q7eADJtvl",
+  "_id": "8YYpq81DMBrtq3b2",
+  "_key": "!items!8YYpq81DMBrtq3b2",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Quiet Worker",
+  "name": "Shadow Mastery",
   "type": "feature",
   "img": "systems/cardrpg/art/features/quiet-worker.webp",
   "system": {
-    "group": "training",
     "bonus": {
       "approach": "shadow",
       "value": 1
     },
-    "text": "+1 on Shadow checks. Slowly is quietly, and you have the patience for it."
+    "text": "+1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it."
   }
 }

@@ -1,20 +1,19 @@
 {
-  "_id": "NtIda3xfxW4yWCN3",
-  "_key": "!items!NtIda3xfxW4yWCN3",
+  "_id": "occLDtH80NdcwfCc",
+  "_key": "!items!occLDtH80NdcwfCc",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Hard Hands",
+  "name": "Might Mastery",
   "type": "feature",
   "img": "systems/cardrpg/art/features/hard-hands.webp",
   "system": {
-    "group": "training",
     "bonus": {
       "approach": "might",
       "value": 1
     },
-    "text": "+1 on Might checks. Lifting, breaking, and not letting go."
+    "text": "+1 on Might checks and saves. Lifting, breaking, and not letting go."
   }
 }

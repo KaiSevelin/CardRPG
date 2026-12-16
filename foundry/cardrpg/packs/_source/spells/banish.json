@@ -12,10 +12,10 @@
   "system": {
     "strength": 4,
     "source": "Demonology",
-    "description": "<p>Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty.</p>",
+    "description": "<p>Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty.</p>",
     "effect": {
       "range": 4,
-      "text": "Force one conjured visitor within 4 back to its home plane on a failed Presence save 7. Its vessel stays empty."
+      "text": "Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty."
     },
     "kind": "formula",
     "prepared": false

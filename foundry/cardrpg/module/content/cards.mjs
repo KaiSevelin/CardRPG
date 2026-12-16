@@ -149,7 +149,7 @@ export const WARRIOR_DECK = [
      * through a payoff card and not by itself.
      */
     primary: [{
-      condition: "compelled", duration: 1, resist: "presence", dc: 5, lesser: "marked"
+      condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -313,7 +313,7 @@ export const SHADE_DECK = [
     name: "Jeer", reaction: "heckle", copies: 1,
     /* Marked, for the reason Taunt takes it: the jeer landed and the rattle did not. */
     primary: [{
-      condition: "dazed", duration: 1, resist: "presence", dc: 5, lesser: "marked"
+      condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -480,7 +480,7 @@ export const CASTER_DECK = [
      *
      * **And an opening is never resisted, so this printed no saving throw.**  **[FIXED 2026-11-29]**
      *
-     * It carried `resist: "agility", dc: 5`, which core-rules 7 forbids in as many words: *there is
+     * It carried `resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 }`, which core-rules 7 forbids in as many words: *there is
      * nothing to save against -- it does nothing. The saving throw happens on the payoff, where the
      * real effect is.* The comment directly above knew Off-Balance was an opening and the data
      * disagreed with it, which is the shape this project keeps finding -- a rule stated beside a

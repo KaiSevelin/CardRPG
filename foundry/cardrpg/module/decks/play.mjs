@@ -364,44 +364,51 @@ export async function spendStamina(actor, n = 1) {
 }
 
 /**
- * Draw up to the skill hand size, which happens **at the start of a scene** rather than on a turn.
- *
- * That is the whole difference between the two decks' rhythms and it is a difference in kind: an
- * action hand refills once a round because a round is a thing the engine knows about, and a scene
- * is a thing only the GM knows about (skill-rules 1: *the GM says when a new scene starts, e.g. a
- * new location, a new conversation, or time passing*). So this is not on a hook -- nothing could
- * raise it -- and it is the same shape as granting a level: the GM says when.
- *
- * **The discard does not come back here.** skill-rules is explicit that it returns on a rest and
- * not on a shuffle, so a deck that has run out stays run out until somebody rests, and the
- * improvising rule is what a character has instead.
+ * Fill the approach hand before checks and saves and after cards leave play.
+ * Keep drawing until the request, Focus or available cards run out. Serialize refills
+ * per actor so a double click cannot draw twice against the same Focus.
  */
-export async function dealSkillHand(actor, { newScene = true, count = null } = {}) {
+const pendingHands = new Map();
+export async function dealSkillHand(actor, options = {}) {
+  const prior = pendingHands.get(actor.uuid) ?? Promise.resolve();
+  const task = prior.catch(() => {}).then(() => fillApproachHand(actor, options));
+  pendingHands.set(actor.uuid, task);
+  try { return await task; }
+  finally { if (pendingHands.get(actor.uuid) === task) pendingHands.delete(actor.uuid); }
+}
+
+async function fillApproachHand(actor, { newScene = true, count = null } = {}) {
   const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
   if (newScene && run?.mode === "staged" && run.who.includes(actor.id)) return { drawn: 0, cleared: 0 };
   const deck = deckOf(actor, "skill");
   const hand = deckOf(actor, "skillHand");
   if (!deck || !hand) return { drawn: 0, cleared: 0 };
 
-  /*
-   * **A Doubt is discarded when the scene it clogged ends** (core-rules 8), and this is the only
-   * moment the engine is ever told that a scene ended: the skill hand is dealt at the start of one
-   * and nothing else marks the boundary. So the old fright goes out before the new hand comes in,
-   * which is that sentence read from the only hook there is. It goes to the skill discard like any
-   * played card, and the skill discard comes back on a rest rather than on a shuffle -- so a Doubt
-   * costs one scene now and waits to cost another.
-   */
+  // Doubt blocks a slot until the GM starts a new scene. A normal refill leaves it in place.
   const stale = newScene ? [...hand.cards].filter(c => c.type === "doubt") : [];
   if (stale.length) await discardSkillCards(actor, stale.map(c => c.id));
 
   /* The character's own skill hand (a base and its grants, to the cap); a figure without one
    * draws to the world's number. */
   const size = actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize;
-  const want = count ?? Math.max(0, size - hand.cards.size);
-  if (!want) return { drawn: 0, cleared: stale.length };
-  // Staged hands have a shuffled order so an Inspiration return can go to the bottom.
-  const moved = run?.mode === "staged" && run.who.includes(actor.id)
-    ? await moveTop(deck, hand, want) : await moveRandom(deck, hand, want);
+  const want = Math.min(actor.system.focus?.value ?? CARDRPG.defaults.focus, count ?? Math.max(0, size - hand.cards.size));
+  const discard = deckOf(actor, "skillDiscard");
+  const moved = [];
+  while (moved.length < want) {
+    if (!available(deck).length) {
+      const ids = discard ? [...discard.cards].map(c => c.id) : [];
+      if (!ids.length) break;
+      await move(discard, deck, ids);
+      await deck.shuffle({ chatNotification: false });
+    }
+    const n = Math.min(want - moved.length, available(deck).length);
+    if (!n) break;
+    const batch = run?.mode === "staged" && run.who.includes(actor.id)
+      ? await moveTop(deck, hand, n) : await moveRandom(deck, hand, n);
+    if (!batch.length) break;
+    moved.push(...batch);
+    if (actor.system.focus) await actor.update({ "system.focus.value": Math.max(0, actor.system.focus.value - batch.length) });
+  }
   for (const card of moved) {
     if (drawEffect(card) !== "taint") continue;
     await applyTaint(actor, card);
@@ -410,7 +417,7 @@ export async function dealSkillHand(actor, { newScene = true, count = null } = {
   return { drawn: moved.length, cleared: stale.length };
 }
 
-/** A played skill card goes to the skill discard, which only a rest brings back. */
+/** Discarded Approach cards can cycle while Focus remains. */
 export async function discardSkillCards(actor, cardIds) {
   return move(deckOf(actor, "skillHand"), deckOf(actor, "skillDiscard"), cardIds);
 }
@@ -709,7 +716,8 @@ export async function rest(actor, { long = false } = {}) {
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
   const shed = long ? await shedNightlyFate(actor) : 0;
 
-  const update = { "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina };
+  const update = { "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina,
+    "system.focus.value": actor.system.focus?.max ?? CARDRPG.defaults.focus };
   const heal = long ? 5 : 1;
   /* What was actually gained rather than what was offered: *heals 5* beside a character who was
    * one short of full is a line that is wrong about the only number it carries. */
@@ -828,7 +836,7 @@ export async function rest(actor, { long = false } = {}) {
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> takes `
       + `${long ? "a long rest" : "a short rest"}`
       + (did.length ? ` and ${did.join(", ")}.` : " and there was nothing to put right.")
-      + `</p><p class="cr-note">${tokens}</p></div>`
+      + `</p><p class="cr-note">${tokens} Focus restored to ${actor.system.focus?.max ?? CARDRPG.defaults.focus}.</p></div>`
   });
 
   /*

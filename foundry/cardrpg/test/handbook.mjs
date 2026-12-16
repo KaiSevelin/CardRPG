@@ -22,6 +22,7 @@ import { contentDocument, contentEntryFor } from "../module/catalogue.mjs";
 import { SPELLS, TEACHINGS, GRAPH, ALL_TACTICS } from "../module/graph.mjs";
 import { CARDRPG } from "../module/config.mjs";
 
+import { saveTargets } from "../module/challenges/approaches.mjs";
 const OUT = path.join(import.meta.dirname, "..", "..", "..", "rules", "players-handbook.md");
 
 /*
@@ -401,10 +402,9 @@ function half(steps, { spell = false } = {}) {
       else if (s.verb === "lift") bits.push(`(remove ${name})`);
       else bits.push(`${s.verb ? "→ " : "applies "}${name}${intensity}${s.duration ? ` (${s.duration})` : ""}`);
     }
-    if (s.resist) {
-      const approach = say(CARDRPG.approaches[s.resist]?.label) || cap(s.resist);
-      const who = s.verb === "swapPlaces" ? "enemy " : "";
-      bits.push(`(${who}${approach} save ${s.dc ?? CARDRPG.difficulties.normal})`);
+    if (s.resist || Object.values(s.saves ?? {}).some(Number.isInteger)) {
+      const targets = Object.entries(saveTargets(s)).map(([a,d])=>cap(a)+" "+d).join(" or ");
+      bits.push("(save with "+targets+")");
     }
     if (s.lesser) bits.push(`(on a Partial, ${say(CARDRPG.conditions[s.lesser]?.label) || s.lesser})`);
     if (s.read) bits.push(`Read ${s.read}`);
@@ -443,8 +443,8 @@ function half(steps, { spell = false } = {}) {
       /* The raised save is written the way the save itself is (rules review C2): one phrasing,
        * `(Might save 9 against Off-Balance targets)`, rather than a *resistance DC* nothing defined. */
       if (when.dc) {
-        const approach = say(CARDRPG.approaches[s.resist]?.label) || cap(s.resist ?? "");
-        bits.push(`(${approach} save ${when.dc} against ${opening} targets)`);
+        const alternatives=Object.entries(saveTargets(s,when.dc)).map(([a,d])=>cap(a)+" "+d).join(" or ");
+        bits.push("(save with "+alternatives+" against "+opening+" targets)");
       }
       if (when.allyMove) payoff.push(`on a hit, one ally adjacent to the target may immediately Move ${when.allyMove}`);
       if (when.remove) payoff.push(`end ${opening} on a hit`);
@@ -611,9 +611,8 @@ function actionChapter() {
  * reaction could not fire; there is no fallback now, and such a card is simply kept.
  */
 export const REACTION_TEXT = {
-  endure: "A prepared ward against something landing on you. It answers a saving throw you have "
-    + "failed, and it is the only thing that does: it stops the effect outright. A ward that names a "
-    + "condition answers only that one, and a ward that names none answers whatever came.",
+  endure: "If you accept a failed save, a prepared ward can still prevent the condition. "
+    + "A ward that names a condition protects against that condition alone.",
   parry: "Turn the blow with what you are already holding. Reduces the damage by your weapon's "
     + "own Defend value, so a sword parries better than a knife.",
   block: "The shield comes up. Reduces the damage by the shield's Defend value. With no shield "
@@ -630,7 +629,7 @@ export const REACTION_TEXT = {
   unmake: "You have felt this spell before, and that is the only reason you can stop it.",
   mend: "Help reaches an ally on the turn they were hit rather than on yours, which is most of "
     + "what makes it worth a prepared slot.",
-  bargain: "A check you had just failed is intervened in, once, by something that owes you.",
+  bargain: "A prepared pact turns an ordinary failed check into a Partial. A kept Fate Miss still fails.",
   deflect: "You move the attacker's arm, and one of their own takes the blow instead. It has to "
     + "be a serious one, and it has to be somebody standing next to them.",
   overwatch: "A held shot, loosed at the first enemy to walk into the ground you are watching: "
@@ -821,6 +820,7 @@ export const STAT_ROWS = () => {
      * listed ten stats and not this one.
      */
     ["Stamina", `${d.stamina} cards`, "Levelling, and what you carry", "Running out"],
+    ["Focus", String(d.focus), "Levelling. Spend one per approach draw", "Checks and challenges"],
     ["Hand size", `${d.handSize} cards`,
       `Levelling and some features, to a cap of ${d.handSizeMax}`, "A round"],
     /* A floor and no ceiling (2026-12-11): a bigger deck is a measured drawback, so nothing
@@ -829,7 +829,7 @@ export const STAT_ROWS = () => {
       "Cards from levelling, and Way of Oblivion's prunes", "What you have"],
     /* [2026-12-13] A base on the sheet now, so levelling can raise it, to a cap of its own. */
     ["Skill hand", `${d.skillHandSize} cards`,
-      `Levelling, to a cap of ${d.skillHandSizeMax}. Refill at scene start and after playing in a staged challenge`,
+      `Levelling, to a cap of ${d.skillHandSizeMax}. Refill while Focus remains`,
       "Checks, outside a fight"],
     ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],
     ["Block", "None", "A Defend, and only for as long as the card says",
@@ -846,7 +846,11 @@ export const STAT_ROWS = () => {
 function statsChapter() {
   const out = ["| | Starts at | What moves it | Where the rule is |", "|---|---|---|---|"];
   for (const [name, start, moves, where] of STAT_ROWS()) {
-    out.push(`| **${name}** | ${start} | ${moves} | *${where}* |`);
+    const chapter = ({"Running out":"Harm and recovery","A round":"Your turn in combat","What you have":"Make a character",
+      "Checks, outside a fight":"Checks and challenges","The fate deck":"Checks and challenges",
+      "Armour, Block and getting past them":"When someone else acts","Carrying and equipping":"Make a character",
+      "Casting and preparation":"Magic and rituals","Rests":"Harm and recovery","Items":"Make a character"})[where] ?? where;
+    out.push(`| **${name}** | ${start} | ${moves} | *${chapter}* |`);
   }
   out.push("");
   return out;
@@ -1136,29 +1140,36 @@ export const CHAPTERS = {
   titles: titleChapter
 };
 
-/** Replace what lies between a pair of markers, and leave the rest of the file alone. */
-export function fill(text) {
-  let out = text;
-  for (const [name, build] of Object.entries(CHAPTERS)) {
-    const open = `<!-- generated: ${name} -->`;
-    const close = `<!-- /generated: ${name} -->`;
-    const a = out.indexOf(open);
-    const b = out.indexOf(close);
-    if (a < 0 || b < 0) throw new Error(`no markers for "${name}" in the handbook`);
-    out = out.slice(0, a + open.length) + "\n\n" + build().join("\n").trimEnd() + "\n\n"
-      + out.slice(b);
+// The narrative handbook is edited by hand. Only the type-specific catalogues
+// are derived from game content. Never route a GM catalogue into player navigation.
+export function references() {
+  const files = {};
+  const labels={stats:"Starting numbers",titles:"Specializations",skills:"Approach cards",creeds:"Creeds and orders"};
+  for (const [name,build] of Object.entries(CHAPTERS)) {
+    const title=labels[name] ?? cap(name);
+    const file=(name==="twists" ? "gm/" : "reference/")+name+".md";
+    files[file]="# "+title+"\n\n<!-- generated: "+name+" -->\n\n"
+      +build().join("\n").trimEnd()+"\n\n<!-- /generated: "+name+" -->\n";
   }
-  return out;
+  const doc=fs.readFileSync(path.join(path.dirname(OUT),"conditions.md"),"utf8");
+  const conditions=doc.split("\n").filter(line=>line.startsWith("| **") && line.includes("| "+String.fromCharCode(96)))
+    .map(line=>line.split("|").map(s=>s.trim())).filter(row=>row[2]?.startsWith(String.fromCharCode(96))
+      && Object.hasOwn(CARDRPG.conditions,row[2].slice(1,-1))).sort((a,b)=>a[1].localeCompare(b[1],"en"));
+  files["reference/conditions.md"]="# Conditions\n\n| Condition | Effect |\n|---|---|\n"
+    +conditions.map(row=>"| "+row[1]+" | "+row[4].replaceAll("&mdash;","—").split(" See [rituals]")[0].replace(/ \(§[\d.]+\)/g,"")+" |").join("\n")+"\n";
+  return files;
 }
 
 if (process.argv[1] && process.argv[1].endsWith("handbook.mjs")) {
-  const before = fs.readFileSync(OUT, "utf8");
-  const after = fill(before);
-  fs.writeFileSync(OUT, after, "utf8");
+  for (const [file,body] of Object.entries(references())) {
+    const dest=path.join(path.dirname(OUT),file);
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    fs.writeFileSync(dest,body,"utf8");
+  }
   /* Counted off what was WRITTEN, not off the content: the item chapter leaves the magical gear
    * out, and a summary reading `ITEMS.length` would have claimed 150 rows while printing 57. */
   const rows = name => CHAPTERS[name]().filter(l => l.startsWith("| **")).length;
-  console.log(`wrote the handbook's reference chapters: ${rows("actions")} action cards, `
+  console.log(`wrote separate reference files: ${rows("actions")} action cards, `
     + `${rows("items")} of ${ITEMS.length} items (the magical gear is the GM's), `
     + `${rows("features")} features, ${rows("spells")} spells, ${rows("skills")} skill cards, `
     + `${rows("creeds")} creeds and orders, ${rows("twists")} twists, `

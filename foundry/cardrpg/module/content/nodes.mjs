@@ -372,7 +372,7 @@ export const NODES = [
     grants: {
       gold: 0,
       skill: ["Out of the Light", "Quick Hands"],
-      feature: "Light Step", training: "lockpicks", item: ["Lockpicks", "Dagger"],
+      feature: "Agility Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "streets, alleys and the poor of big cities"
     },
     lore:
@@ -387,7 +387,7 @@ export const NODES = [
     grants: {
       gold: 3,
       skill: ["The Loud Voice", "Sharp Eyes"],
-      feature: "Well Read", training: "treating wounds", item: ["Healer's Kit", "Mace"],
+      feature: "Lore Mastery", training: "treating wounds", item: ["Healer's Kit", "Mace"],
       knowHow: "temples, rituals and clergy"
     },
     lore:
@@ -417,7 +417,7 @@ export const NODES = [
     grants: {
       gold: 5,
       skill: ["Break It", "Set Your Feet"],
-      feature: "Hard Hands", training: "traps", item: ["Hunting Traps", "Mace"],
+      feature: "Might Mastery", training: "traps", item: ["Hunting Traps", "Mace"],
       knowHow: "stone, tunnels and what is under the ground"
     },
     lore:
@@ -477,7 +477,7 @@ export const NODES = [
     grants: {
       gold: 4,
       skill: ["Break It", "Sharp Eyes"],
-      feature: "Quick Eye", training: "lockpicks", item: ["Lockpicks", "Dagger"],
+      feature: "Wits Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "workshops, apprentices and a master's temper"
     },
     lore:
@@ -492,7 +492,7 @@ export const NODES = [
     grants: {
       gold: 2,
       skill: ["Soldier's Learning", "Inspiration"],
-      feature: "Quiet Worker", training: "treating wounds", item: ["Healer's Kit", "Dagger"],
+      feature: "Shadow Mastery", training: "treating wounds", item: ["Healer's Kit", "Dagger"],
       knowHow: "sickness, herbs and a village with no physician"
     },
     lore:
@@ -734,7 +734,7 @@ export const NODES = [
   {
     id: "shade.thief.shadowing", name: "Shadowing", after: ["shade.thief.wait"], bespoke: true,
     grants: { knowHow: "following someone through a city without being seen",
-      feature: "Quiet Worker" }
+      feature: "Shadow Mastery" }
   },
   {
     /*
@@ -837,7 +837,7 @@ export const NODES = [
 
   /* The other half of the ruling above: Shade's second approach gets its deep step too. */
   { id: "shade.scout.groundwork", name: "Groundwork", after: ["shade.scout"],
-    grants: { restTokens: 1, expertise: "wits", mastery: "wits" } },
+    grants: { restTokens: 1, focus: 1, expertise: "wits", mastery: "wits" } },
   {
     /* And Spy, the second of the three demoted professions. */
     id: "shade.scout.spy", name: "Spy", after: ["shade.scout.groundwork"], bespoke: true,
@@ -861,7 +861,7 @@ export const NODES = [
   /* --- Duellist's four --- */
   { id: "shade.duellist.balance", name: "Balance", after: ["shade.duellist"], grants: { card: "Light Feet" } },
   { id: "shade.duellist.tumbling", name: "Tumbling", after: ["shade.duellist.balance"],
-    grants: { knowHow: "falling", feature: "Light Step" } },
+    grants: { knowHow: "falling", feature: "Agility Mastery" } },
   {
     id: "shade.acrobat", name: "Acrobat", after: ["shade.duellist.tumbling", "shade.cross.ledges"],
     title: "Acrobat", axis: "Position", resource: "weight",
@@ -1109,7 +1109,7 @@ export const NODES = [
    * > reward; two lands it level with the prune it mirrors.
    */
   { id: "strength.march", name: "The March", after: ["strength.drill"],
-    grants: { carry: 5, stamina: 1 } },
+    grants: { carry: 5, stamina: 1, focus: 1, restTokens: 1 } },
   { id: "strength.scars", name: "Old Scars", after: ["strength.march"], grants: { card: "Press", health: 1 } },
 
   /* --- the three titles off the trunk: how you stand, how you strike, who you stand in front of --- */
@@ -1257,7 +1257,7 @@ export const NODES = [
   {
     id: "strength.exec.stable", name: "Stablework", after: ["strength.exec.seat"],
     /* Reading an animal that has decided something is Wits, and this node already says so. */
-    bespoke: true, grants: { knowHow: "a horse that is about to refuse", feature: "Quick Eye" }
+    bespoke: true, grants: { knowHow: "a horse that is about to refuse", feature: "Wits Mastery" }
   },
   {
     id: "strength.knight", name: "Knight", after: ["strength.exec.stable"], title: "Knight",
@@ -1450,7 +1450,7 @@ export const NODES = [
      * it belongs where reading does: the first node of the scholar's trunk teaches the alphabet
      * that everything else in this Way is written in. */
     grants: { knowHow: "Copy Recipe", spellSlots: 1, language: "Imperial",
-      expertise: "lore" }
+      focus: 1, expertise: "lore" }
   },
   /*
    * --- ritual magic and specialist knowledge off Letters ---
@@ -1665,7 +1665,7 @@ export const NODES = [
      * Healer's Kit to its printed value, and a training granted twice is one training (actors.mjs
      * dedupes `learned`). */
     grants: { item: "Healer's Kit", knowHow: "what a body is made of, living or dead", training: "treating wounds",
-      feature: "Well Read" }
+      feature: "Lore Mastery" }
   },
   {
     id: "mind.necromancy", name: "Necromancy", after: ["mind.blood.anatomy"], title: "Necromancy",
@@ -2010,7 +2010,7 @@ export const NODES = [
      * the note on `mind.candle` is the whole reason it is a Cast now. Same change, same day, and
      * for the Way whose own Signature cards are four and cast on none of them. */
     id: "faith.pilgrimage", name: "Pilgrimage", after: ["faith.vows"],
-    grants: { card: "Say the Words", spellSlots: 1, expertise: "presence" }
+    grants: { card: "Say the Words", spellSlots: 1, focus: 1, expertise: "presence" }
   },
   { id: "faith.calling", name: "The Calling", after: ["faith.pilgrimage"],
     grants: { skill: ["The Petition"], restTokens: 1, spellSlots: 1 } },
@@ -2112,7 +2112,7 @@ export const NODES = [
   /* Vax is war plainly, and `shield and club` named two weapons rather than a tool type. A soldier
    * of Vax knows the fight nobody chose: close, crowded, and no room to swing. */
   { id: "faith.vax.drill", name: "Drill", after: ["faith.vax.ranks"],
-    grants: { knowHow: "a brawl in a confined space", feature: "Hard Hands" } },
+    grants: { knowHow: "a brawl in a confined space", feature: "Might Mastery" } },
   { id: "faith.vax.blood", name: "Blood Paid", after: ["faith.vax.drill"], grants: { health: 1 } },
   {
     /*
@@ -2494,7 +2494,7 @@ export const NODES = [
    * half of the same pair, so no character is obliged to take orders to learn to talk.
    */
   { id: "faith.order.drums", name: "The Drums", after: ["faith.ordination"],
-    grants: { knowHow: "working a crowd into a state", feature: "Well Spoken" } },
+    grants: { knowHow: "working a crowd into a state", feature: "Presence Mastery" } },
 
   {
     id: "faith.inquisitor", name: "Inquisitor", after: ["faith.order.circle"],

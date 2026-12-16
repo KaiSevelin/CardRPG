@@ -30,16 +30,7 @@
       "ambusher",
       "packTactics"
     ],
-    "targetPriority": "leader",
-    "passive": 4,
-    "passives": {
-      "might": 4,
-      "agility": 4,
-      "shadow": 4,
-      "wits": 6,
-      "lore": 4,
-      "presence": 7
-    }
+    "targetPriority": "leader"
   },
   "items": [
     {

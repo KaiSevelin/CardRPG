@@ -26,19 +26,11 @@
       "wits",
       "enrage"
     ],
-    "passives": {
-      "might": 4,
-      "agility": 4,
-      "shadow": 4,
-      "wits": 5,
-      "lore": 7,
-      "presence": 7
-    },
+    "approachProfile": "demon",
     "tactics": [
       "ambusher"
     ],
-    "targetPriority": "caster",
-    "passive": 4
+    "targetPriority": "caster"
   },
   "items": [
     {

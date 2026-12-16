@@ -35,6 +35,7 @@ export function stageContext(actor, run) {
   const stage = run.stages[run.stage];
   const returning = !run.pending && run.returns.includes(actor.id) && !run.won && !run.lost;
   return { ...run, tokens: actor.system.rest.tokens, current: stage,
+    canRefresh:actor.system.rest.tokens>0 && actor.system.focus.value>0 && !!skills(actor).length,
     paymentLine:paymentLine(run), canLead:canLead(run,actor.id), copy:isCopy(run),
     toxicity: toxicity(actor.system.conditions),
     canDrink: run.who.includes(actor.id) && !run.pending && !run.returns.length &&
@@ -54,13 +55,20 @@ export function stageContext(actor, run) {
 async function lead(actor, run, preselect, assist = false, prepare = false) {
   requireRule(canAct(run, actor.id), "Wait for your next action.");
   const cards = skills(actor);
-  requireRule(cards.length, "No Skill cards available.");
-  const pairs = cards.flatMap(card => APPROACHES.filter(a => card.system.worth(a) > 0)
-    .map(approach => ({ card, approach, value: card.system.worth(approach) })));
+  if (!cards.length && !assist && !prepare) {
+    if (await prompt("No approach card", "<p>This attempt will fail automatically. You may instead let another participant lead.</p>", "Accept failure"))
+      return stageAction(run,"noCard",actor);
+    return;
+  }
+  requireRule(cards.length, "No approach cards available.");
+  const pairs = cards.flatMap(card => assist
+    ? APPROACHES.filter(a => card.system.worth(a) > 0)
+      .map(approach => ({card,approach,value:card.system.worth(approach)}))
+    : [{card}]);
   requireRule(pairs.length, "No positive Skill rating available.");
   const byName = value => option(value, value);
   const cardOptions = pairs.map(({card,approach,value},i) => option(i,
-    card.name + " · " + approach + " " + value, preselect === card.id)).join("");
+    card.name + " · " + (assist ? approach + " " + value : APPROACHES.filter(a=>card.system.worth(a)).map(a=>a+" "+card.system.worth(a)).join(", ")), preselect === card.id)).join("");
   const offers = run.offers.filter(o => o.lead === actor.id);
   const allies = assistTargets(run,actor.id);
   const tools = actor.items.filter(i => usableEquipment(i) && i.system.bonus?.approach);
@@ -69,7 +77,7 @@ async function lead(actor, run, preselect, assist = false, prepare = false) {
   const prep = prepare && game.user.isGM ? field("prepDeck", "Preparation deck",
     list((await library("Cards")).map(d => option(d.uuid,d.name)), "Current opposition")) : "";
   const form = await prompt(assist ? "Offer assistance" : prepare ? "Risky preparation" : run.stages[run.stage].goal,
-    field("pair","Skill and approach",cardOptions) + '<p data-edge></p>'
+    field("pair",assist ? "Card and approach" : "Approach card",cardOptions) + '<p data-edge></p>'
     + '<label>' + (prepare ? "Plan and benefit" : "How do you help or act?") + '<input required name="method"></label>'
     + (assist ? field("lead","Help",allies.map(id => option(id,nameOf(id))).join("")) :
       prep + field("push","Push","") + field("tool","Tool","")
@@ -87,11 +95,10 @@ async function lead(actor, run, preselect, assist = false, prepare = false) {
         const { card, approach } = pairs[fields.pair.value];
         root.querySelector("[data-edge]").textContent = card.system.edge;
         if (assist) return;
-        fields.push.innerHTML = list(cards.filter(c => c !== card && c.system.worth(approach) > 0)
-          .map(c => option(c.id, c.name + " +" + c.system.worth(approach))));
-        fields.tool.innerHTML = list(tools.filter(i => [approach,"any"].includes(i.system.bonus.approach))
-          .map(i => option(i.id,i.name + " · " + (i.system.bonus.situation ?? ""))));
-      };
+        fields.push.innerHTML = list(cards.filter(c=>c!==card && APPROACHES.some(a=>card.system.worth(a)>0 && c.system.worth(a)>0))
+        .map(c=>option(c.id,c.name)));
+      fields.tool.innerHTML = list(tools.map(i=>option(i.id,i.name+" · "+i.system.bonus.approach)));
+    };
       fields.pair.addEventListener("change",update);
       update();
     });
@@ -127,14 +134,15 @@ export async function playStage(actor, action, cardId) {
   if (action === "return" || action === "refresh") {
     const back = action === "return";
     const data = await prompt(back ? "Inspiration · return one" : "Refresh · spend 1 token",
-      skills(actor).map(c => '<label><input type="' + (back ? "radio" : "checkbox")
+      (back ? "" : "<p>Choose up to "+actor.system.focus.value+" cards. Each replacement costs one Focus.</p>")
+      + skills(actor).map(c => '<label><input type="' + (back ? "radio" : "checkbox")
         + '" name="cards" value="' + c.id + '"> ' + esc(c.name) + '</label>').join(""),
       back ? "Return to deck" : "Exchange");
     if (!data) return;
     return stageAction(run,action,actor,{ cards: data.getAll("cards"), card: data.get("cards") });
   }
   if (action === "close" && !run.won && !run.lost) {
-    if (!await prompt("End this attempt?", "<p>Return unplayed cards. Spent resources stay spent.</p>", "End challenge")) return;
+    if (!await prompt("End this attempt?", "<p>Keep unplayed cards. Spent resources stay spent.</p>", "End challenge")) return;
   }
   return stageAction(run,action,actor);
 }

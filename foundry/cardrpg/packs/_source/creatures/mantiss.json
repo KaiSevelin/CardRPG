@@ -27,16 +27,7 @@
       "commander",
       "skirmisher"
     ],
-    "targetPriority": "leader",
-    "passive": 4,
-    "passives": {
-      "might": 5,
-      "agility": 4,
-      "shadow": 3,
-      "wits": 6,
-      "lore": 3,
-      "presence": 6
-    }
+    "targetPriority": "leader"
   },
   "items": [
     {

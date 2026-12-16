@@ -269,6 +269,12 @@
       </select>
     </label>
     <label>DC <input type="number" name="{{path}}.dc" value="{{step.dc}}" min="0"></label>
+    <details><summary>Save difficulties by approach</summary>
+      <p>Fill in each available approach. These numbers replace the default resist and difficulty.</p>
+      {{#each config.approaches}}
+        {{#unless (crEq @key "any")}}<label>{{localize this.label}} <input type="number" min="1" name="{{../path}}.saves.{{@key}}" value="{{lookup ../step.saves @key}}"></label>{{/unless}}
+      {{/each}}
+    </details>
     <label>Lesser
       <select name="{{path}}.lesser">
         <option value="">&mdash; half the duration</option>

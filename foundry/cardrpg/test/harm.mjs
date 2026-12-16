@@ -304,15 +304,18 @@ for (const [reaction, fire, health, hit, blockPersists, left] of [
 }
 
 /* Five or more at once is a Wound from any source (2026-12-11), Taint included. */
-test("a heavy dose of fast Taint leaves a Wound, as five at once from anything does", async t => {
+test("even a heavy dose adds only cards and a persistent sign", async t => {
   const { figure, draws } = fixture(t);
   const { actor, slots } = figure("scout", { health: 9 });
 
+  actor.system.conditions=[];
+  actor.system.toObject=()=>({conditions:actor.system.conditions});
   const result = await resolveTaint(actor, { target: actor, amount: 6, fast: true });
-
-  assert.equal(result.dealt, 6);
-  assert.equal(actor.system.health.value, 3);
-  assert.equal(wounds(slots).length, 1);
+  assert.equal(result.dealt, 0);
+  assert.equal(actor.system.health.value, 9);
+  assert.equal(wounds(slots).length, 0);
+  assert.equal(slots.actionDiscard.cards.contents.filter(c=>c.type==="taint").length,6);
+  assert.deepEqual(actor.system.conditions,[{key:"signsOfCorruption"}]);
   assert.deepEqual(draws, []);
 });
 

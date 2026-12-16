@@ -134,6 +134,7 @@ const escape = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g,
 
 /** Local links and emphasis. */
 const inline = s => escape(s)
+  .replace(/\[([^\[\]]+)\]\(reference\/([a-z-]+)\.md\)/g, '<a href="reference/$2.html">$1</a>')
   .replace(/\[([^\[\]]+)\]\((#[a-z0-9][a-z0-9-]*)\)/g, '<a href="$2">$1</a>')
   .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
   .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, "<em>$1</em>");
@@ -284,6 +285,21 @@ function render(md) {
         parents.push(entry);
       }
       out.push(`<h${level} id="${id}">${inline(heading[2])}</h${level}>`);
+      const plate = {
+        "1-start-playing":["items/climbing-rope","Climbing Rope"],
+        "2-make-a-character":["nodes/background/guild-apprentice","Guild Apprentice"],
+        "read-an-approach-card":["cards/skill/sharp-eyes","Sharp Eyes"],
+        "read-fate-and-decide":["cards/fate/plus-one","Fate +1"],
+        "health-wounds-and-taint":["conditions/signs-of-corruption","Signs of Corruption"],
+        "way-of-strength":["nodes/title/bodyguard","Bodyguard"],
+        "way-of-shade":["nodes/title/acrobat","Acrobat"],
+        "way-of-mind":["nodes/title/blood-magic","Blood Magic"],
+        "way-of-faith":["nodes/title/anchorite","Anchorite"]
+      }[id];
+      if (plate && md.includes("## 1. Start playing")) {
+        const [file,name]=plate, url=ART_HREF+"/"+file+".webp";
+        out.push(`<a class="art__open plate" data-name="${name}" href="${url}" aria-label="View ${name}"><img width="160" height="240" loading="lazy" src="${url}" alt="${name}"></a>`);
+      }
       continue;
     }
 
@@ -507,13 +523,10 @@ export function buildFront({ chapters, tables, art }) {
   <h1>Card RPG</h1>
   <p class="front__sub">A tabletop role-playing game played with cards instead of dice.</p>
 
-  <p>Every character carries two decks &mdash; what they can do, and what the world does back.
-    There are no dice and no attributes: a card is both the thing you are good at and the thing
-    you spend to use it, so an adventuring day runs out rather than resetting.</p>
+  <p>Begin with a broken bridge, a ferry rope and a choice. Learn to play in Foundry VTT, then explore the four Ways and the Way of Oblivion.</p>
 
   <a class="front__go" href="rules/players-handbook.html">Read the player's handbook</a>
-  <p class="front__count">${chapters} chapters, ${tables} tables, ${art} pieces of art.
-    One page &mdash; it is long, and it is meant to be read in a browser.</p>
+  <p class="front__count">${chapters} chapters with a separate illustrated reference library.</p>
 
   <p class="front__rest">The game runs as a system for <strong>Foundry VTT</strong>, which lives in
     this repository alongside the handbook it is built from.
@@ -544,14 +557,28 @@ export function buildPage(md) {
     /* Counted off the rows, so the map's two copies of one picture do not read as two pieces. */
     /* The `a` went in on 2026-11-12: the count follows the link rather than the img, because the
        img is now one tag deeper and a count that missed it would have read zero and said nothing. */
-    art: (body.match(/<th scope="row" class="named"><a class="art__open"/g) ?? []).length,
+    art: (body.match(/<a class="art__open(?: plate)?"/g) ?? []).length,
     maps: (body.match(/<figure class="map">/g) ?? []).length,
     icons: swapped,
     missed: [...MISSED]
   };
 }
 
+export function buildReference(md) {
+  const title=md.split("\n")[0].replace(/^# /,"");
+  return buildPage(md).html.replace("CardRPG Player's Handbook",escape(title)+" · Card RPG")
+    .replace('href="book.css"','href="../book.css"')
+    .replaceAll("../foundry/","../../foundry/")
+    .replace('<summary class="toc__title">Contents</summary>','<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>')
+    .replace('<main id="main">','<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>');
+}
+
 if (process.argv[1] && process.argv[1].endsWith("book.mjs")) {
+  const dir=path.join(path.dirname(MD),"reference");
+  for (const file of fs.readdirSync(dir).filter(f=>f.endsWith(".md"))) {
+    const text=fs.readFileSync(path.join(dir,file),"utf8");
+    fs.writeFileSync(path.join(dir,file.replace(/\.md$/,".html")),buildReference(text),"utf8");
+  }
   const built = buildPage(fs.readFileSync(MD, "utf8"));
   fs.writeFileSync(OUT, built.html, "utf8");
   fs.writeFileSync(FRONT, buildFront(built), "utf8");

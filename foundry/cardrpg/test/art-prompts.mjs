@@ -811,7 +811,7 @@ export const CONDITION_MOTIF = {
   dazed: "sight swimming", slowed: "movement dragging, as if through water",
   stunned: "a body gone still in the middle of an action", halted: "stopped dead at a line",
   invisible: "only the shape the air makes", heckled: "attention pulled the wrong way",
-  controlling: "one thread to a shadow", toxicity: "three drops of dawn light", burning: "fire taking hold", poisoned: "colour draining out",
+  signsOfCorruption: "amber veins on a hand", controlling: "one thread to a shadow", toxicity: "three drops of dawn light", burning: "fire taking hold", poisoned: "colour draining out",
   frozen: "ice closing over", prone: "down, and the ground very close",
   unconscious: "gone slack", grappled: "held, and not letting go",
   silenced: "a mouth stopped", disarmed: "a weapon leaving the hand",
@@ -2098,6 +2098,10 @@ export const DIRECTION = {
   "cards/ritual/it-sets":
     "a thing closing rather than opening: the work gone still and settled, the room's tension "
     + "simply absent, and nothing to show for the days but a subject unchanged",
+  "features/quick-eye": "a watchful courier notices the warm glow of a lamp beneath a closed shutter, one raised finger signalling the rest of the party to wait",
+  "features/quiet-worker": "a darkened attic, a figure in soft slippers easing a heavy chest lid open, the sleeper beside it undisturbed",
+  "features/well-read": "a weathered scholar surrounded by open books holds two illuminated manuscript pages side by side, comparing border drawings by candlelight",
+  "features/well-spoken": "a traveller with a hand on their heart greets a seated magistrate, the wary faces around the table slowly relaxing",
   "features/alert":
     "a head already turned toward a sound nobody else has heard yet, the body still facing the "
     + "way it was going",

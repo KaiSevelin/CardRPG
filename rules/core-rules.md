@@ -3,7 +3,7 @@
 > Status: third draft. Individual initiative and intent cards (section 3) are new; numbers in
 > sections 4, 8 and 9 are balance-tested against the simulator in [../sim/](../sim/).
 > Items marked **[OPEN]** still need a decision.
-> Out-of-combat play is covered in [skill-rules.md](skill-rules.md).
+> The [current handbook](players-handbook.md) supersedes this draft on saves, Focus, tokens, Mastery and Taint. See the [Table Board guide](gm/table-board.md) for Foundry setup.
 
 ---
 

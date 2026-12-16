@@ -22,6 +22,10 @@
       "duration": 2,
       "resist": "agility",
       "dc": 5,
+      "saves": {
+        "agility": 3,
+        "shadow": 4
+      },
       "text": "and Corrode 1: it eats the armour as well as the man"
     },
     "kind": "formula",

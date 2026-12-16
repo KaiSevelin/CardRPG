@@ -322,7 +322,11 @@
             "condition": "heckled",
             "duration": 1,
             "resist": "presence",
-            "dc": 5
+            "dc": 5,
+            "saves": {
+              "presence": 3,
+              "wits": 4
+            }
           }
         ],
         "secondary": [
@@ -610,7 +614,11 @@
             "condition": "compelled",
             "duration": 1,
             "resist": "presence",
-            "dc": 5
+            "dc": 5,
+            "saves": {
+              "presence": 3,
+              "wits": 4
+            }
           }
         ],
         "secondary": [
@@ -651,7 +659,11 @@
             "condition": "grappled",
             "duration": 2,
             "resist": "might",
-            "dc": 5
+            "dc": 5,
+            "saves": {
+              "might": 3,
+              "agility": 4
+            }
           }
         ],
         "secondary": [

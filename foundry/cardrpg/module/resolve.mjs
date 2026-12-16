@@ -23,7 +23,7 @@ import { healthFloor, previewHarm } from "./health.mjs";
 import { doseRisk, takeDose, toxicity } from "./challenges/toxicity.mjs";
 import { applyHarm, resolveWound, roomForInjury } from "./harm.mjs";
 import { dyingState } from "./dying.mjs";
-import { afflictionKeyFor, afflictionOf, afflictionText } from "./afflictions.mjs";
+import { afflictionKeyFor } from "./afflictions.mjs";
 export { DROPPED, injuryCategoriesTaken, openInjuryCategories, resolveInjury, resolveWound, roomForInjury }
   from "./harm.mjs";
 import {
@@ -1353,15 +1353,9 @@ export async function resolveTradePlaces(actor, step, plan) {
     const opening = step.when?.needs && carries(target.actor, step.when.needs) ? step.when : null;
     const dc = opening?.dc ?? step.dc ?? CARDRPG.difficulties.normal;
     const resist = step.resist || "might";
-    const score = passiveScore(target.actor, resist);
-    const sway = conditionSway(target.actor, { approach: resist });
-    const { used, swing, result, outcome } = await resolveFateCheck(target.actor, {
-      score, dc, mode: checkDrawMode(sway.advantage, sway.disadvantage), why: "saving throw: Trade Places"
-    });
-    const approach = game.i18n.localize(CARDRPG.approaches[resist].label);
-    await say(`<strong>${escape(target.name)}</strong> rolls ${score} ${fateWorth(used, swing)} = ${result} `
-      + `against ${approach} ${dc} for Trade Places `
-      + (outcome === "fail" ? "and fails." : "and holds position."));
+    const {outcome}=await makeSave(target.actor,saveTargets({...step,resist},dc),"Trade Places",
+      {partial:"Hold your position",failure:"Swap places"});
+    await say(escape(target.name)+(outcome==="fail" ? " swaps places." : " holds position."));
     if (outcome !== "fail") return false;
     // The positions and terrain may have changed while the save and chat were resolving.
     ({ updates, reason } = checkTradePlaces(source, target, step));
@@ -1632,9 +1626,9 @@ export async function resolveTaint(actor,
   { amount = 1, target, flavour = "body", fast = false, source = "", school = "", quiet = false,
     bound = false }) {
   if (!target) return null;
-  const which = flavour === "mind"
-    ? (fast ? "skillHand" : "skillDiscard")
-    : (fast ? "actionHand" : "actionDiscard");
+  // Taint has an effect only when the card is drawn.
+  fast = false;
+  const which = flavour === "mind" ? "skillDiscard" : "actionDiscard";
   const stack = deckOf(target, which);
   if (!stack) {
     ui.notifications.warn(`${target.name} has no ${which} to be tainted in.`);
@@ -1644,7 +1638,7 @@ export async function resolveTaint(actor,
   const n = Math.max(1, amount);
   /*
    * **The family is stamped now, because now is the only time the school is in hand.** A spell's
-   * card says *Grave Chill* and the affliction belongs to *Necromancy*; the school first, then
+   * card says *Grave Chill* and the school is *Necromancy*. The school first, then
    * the thing's own name, then whoever dealt it -- which is how a Goblin Shaman's dose is
    * recognised when the card it played was only called *Rattle*.
    */
@@ -1654,15 +1648,7 @@ export async function resolveTaint(actor,
     Array.from({ length: n }, () =>
       harmCardData("taint", { source: source || actor?.name || "", flavour, affliction, bound })));
 
-  /*
-   * Fast taint resolves on arrival, because the card's own text fires "when drawn" and a card put
-   * into a hand was never drawn. Doing it here keeps that text true rather than adding a case to it.
-   */
-  let dealt = 0;
-  if (fast) {
-    ({ dealt } = await applyHarm(target, n));
-  }
-
+  const dealt = 0;
   if (!quiet) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
@@ -1672,21 +1658,11 @@ export async function resolveTaint(actor,
         + `.</p></div>`
     });
   }
-  /*
-   * **Afflicted is announced on the card that crosses the line, quiet or not.** A price is quiet
-   * because the casting already said what it cost; becoming ill is not part of the price line,
-   * and it is the one moment the table should hear the affliction's name.
-   */
-  const at = CARDRPG.defaults.afflictedAt;
-  if (before !== null && before < at && before + n >= at) {
-    const cards = allStacks(target).flatMap(s => available(s)).filter(c => c.type === "taint");
-    const afflicted = afflictionOf(cards);
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> is <strong>Afflicted</strong>`
-        + `${afflicted.key ? ` &mdash; ${afflicted.name}` : ""}: max Health `
-        + `&minus;${CARDRPG.defaults.afflictedHealthPenalty}. ${afflictionText(afflicted)}</p></div>`
-    });
+  if (before !== null && before + n >= CARDRPG.defaults.afflictedAt &&
+      !target.system.conditions.some(c=>c.key==="signsOfCorruption")) {
+    await target.update({"system.conditions":[...target.system.toObject().conditions,{key:"signsOfCorruption"}]});
+    await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),
+      content:"<p>Signs of Corruption appear. They remain until healed.</p>"});
   }
   return { amount: n, flavour, fast, dealt };
 }
@@ -1697,8 +1673,8 @@ export async function resolveTaint(actor,
  * Necromancy's price (way-cards 3.4): *every formula costs a bound Taint (mind) card, permanently
  * -- a hole in the deck you play from that no cure lifts*. Counted against what is already bound to
  * this formula, so Character Repair re-granting a lost slate does not charge twice. Into the skill
- * discard, as any slow mind Taint goes, and through `resolveTaint`, so the third one announces
- * Afflicted like any other.
+ * discard, as any slow mind Taint goes, and through `resolveTaint`, so the third one adds
+ * Signs of Corruption like any other.
  */
 export async function bindTaintFor(actor, spell) {
   const n = spell?.bindsTaint ?? 0;
@@ -2009,7 +1985,8 @@ export async function resolveCleansing(actor, { amount = null, how = "a Cleansin
   const found = [];
   let bound = 0;
   for (const stack of allStacks(actor)) {
-    for (const card of [...(stack?.cards ?? [])]) {
+    // Dealt cards have a drawn home record. Cleanse the active copy once.
+    for (const card of available(stack)) {
       if (card.type !== "taint") continue;
       if (card.system.bound) { bound++; continue; }
       found.push(card);
@@ -2018,6 +1995,10 @@ export async function resolveCleansing(actor, { amount = null, how = "a Cleansin
 
   const take = amount === null ? found.length : Math.max(0, Math.min(amount, found.length));
   for (const card of found.slice(0, take)) await removeCard(actor, card);
+  // A full Cleansing heals the sign even when bound Taint remains.
+  if (amount === null && actor.system.conditions?.some(c=>c.key==="signsOfCorruption")) {
+    await actor.update({"system.conditions":actor.system.toObject().conditions.filter(c=>c.key!=="signsOfCorruption")});
+  }
 
   /*
    * Said even when it took nothing, because *there was none to take* and *the ritual did not work*
@@ -2353,24 +2334,7 @@ export async function resolveRepair(actor, { item, amount = 1, which = "" } = {}
   return { item: item.name, ...fix };
 }
 
-/**
- * **A repair is a skill**, which is the half the user asked for and the content already assumed.
- *
- * The approach is `lore` because that is what the two backgrounds that grant *armour and its
- * repair* put their bonus on, so the training a character bought is the training that pays here --
- * no new field, no second vocabulary, and a character without it may still try.
- *
- * The four results are the four results (skill-rules 2), read through `checkOutcome` like every
- * other check rather than scored again here:
- *
- *  - **Critical**: 2 points back. It went better than the work deserved.
- *  - **Success**: 1.
- *  - **Partial**: nothing back, and the action is spent. That is the honest reading of *partly
- *    repaired* for a thing that either holds or does not -- and it is what gives the action its
- *    price, now that it is taken in play rather than between sessions.
- *  - **Fail**: nothing. Nothing worse, either -- a failed repair does not eat the item, for the
- *    same reason Corrode does not: gear here is spent, not deleted.
- */
+/** Repair consumes an approach card. A paid success restores one point. */
 export async function resolveRepairCheck(actor,
   { item, tool = null, dc = CARDRPG.difficulties.normal } = {}) {
   if (!actor || !item) return null;
@@ -2378,35 +2342,12 @@ export async function resolveRepairCheck(actor,
     ui.notifications?.info(`${item.name} has nothing wrong with it.`);
     return null;
   }
-  /*
-   * **`improvise`, and no `item`, and both of those were wrong when this shipped.**
-   *
-   * `resolveCheck` reads its base off a CARD -- that is what a check is in this game -- and
-   * refuses with *"That card is not a Lore card"* when there is none. **No card from the skill
-   * deck is spent on a repair**, which is exactly what `improvise` means: the base is 0 and the
-   * tools are the whole of the difference. Without it this routine could not succeed once -- it
-   * would warn about a card nobody had played and return null, which is the shape of defect this
-   * file is full of notes about: a path that looks wired and silently does nothing.
-   *
-   * And `item` on `resolveCheck` means **the tool**, not the thing being worked on. Passing the
-   * broken armour there read its `bonus` as a tool bonus -- a breastplate helping you mend a
-   * breastplate. The thing being repaired goes to `resolveRepair` below and nowhere else.
-   *
-   * **`tool` is separate, and it is the whole reason the Repair Kit has a `bonus`.** *Lore +2,
-   * training "armour and its repair", situation "repairs"* is the tool mechanism spelled out, and
-   * a first version of this threw it away by passing nothing: a character with the right kit got
-   * no more out of a repair than one with bare hands. `resolveCheck` caps an untrained user at +1
-   * however good the tool is, which is the rule that makes the training worth buying.
-   *
-   * Which tool is the player's to choose, as it is in the skill pane: `situation` exists to be
-   * read by a person -- *repairs*, *metalwork* -- and the pane prints it beside each tool for
-   * exactly that reason. Picking for them would mean matching that sentence by hand, which this
-   * file already warns about: the tool bonus once matched a tool's LAST WORD against the
-   * trainings a character held, and eleven of fourteen tools could never be trained.
-   */
-  const check = await resolveCheck(actor, { approach: "lore", dc, improvise: true, item: tool });
-  if (!check) return null;
-  const back = check.result === "critical" ? 2 : check.result === "success" ? 1 : 0;
+  const roll = await makeSave(actor,{lore:dc,wits:dc+1},"Repair "+item.name,{
+    check:true,bonus:a=>skillToolBonus(actor,tool,a).value,
+    failure:"No improvement",partial:"Repair one point with a consequence"
+  });
+  const check={result:roll.outcome};
+  const back=roll.outcome==="critical" ? 2 : roll.outcome==="fail" ? 0 : 1;
   if (!back) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
@@ -3317,7 +3258,7 @@ export async function redirectHit(attacker, target, incoming) {
     const step = slate.system.effect;
     if (step?.verb === "heal") return step.param > 0 && target.system.health.value < target.system.health.max;
     if (step?.verb === "shake") return !!lastShakeable(target, step.condition);
-    return !!step?.condition && !step.resist;
+    return !!step?.condition && !step.resist && !Object.values(step.saves ?? {}).some(Number.isInteger);
   };
   const allies = canvas?.ready
     ? canvas.tokens.placeables.map(t => t.actor).filter(who => who
@@ -5555,18 +5496,6 @@ export const CHECK_SWING = 2;
 export const SKILL_FLOOR = 2;
 
 /**
- * How far below the difficulty a total may be and still be a **Partial** (skill-rules 2).
- *
- * **It widened with the swing, and had to.** A doubled card jumps over a two-point band: at one
- * below the difficulty the old floor turned 60% partials into 40% partials and 30% flat failures,
- * which is a harsher game rather than a swingier one. At four, the bands come out at **70/25/5** on
- * the difficulty and **30/60/10** one below -- exactly what they were before the swing doubled, and
- * exactly what section 2 prints. What changed is the far end: two below the difficulty went from
- * 10/60/30 to **30/60/10**, so a long shot is a real gamble instead of a formality.
- */
-export const PARTIAL_FLOOR = -4;
-
-/**
  * **What the drawn card is worth to a check or a save.**  **[BUILT 2026-12-01]**
  *
  * `(value ?? 0) * CHECK_SWING`, and nought for a Critical or a Miss because those are decided by
@@ -5614,8 +5543,7 @@ export function swingOf(used, softened = false) {
 export function checkOutcome(margin, special = "") {
   if (special === "crit") return "critical";
   if (special === "miss") return "fail";
-  if (margin >= 0) return "success";
-  return margin >= PARTIAL_FLOOR ? "partial" : "fail";
+  return margin >= 0 ? "success" : "fail";
 }
 
 function checkDrawMode(advantage, disadvantage) {
@@ -5623,6 +5551,11 @@ function checkDrawMode(advantage, disadvantage) {
 }
 
 /** Draw and score one check or save. The caller supplies the score and the consequences. */
+import { saveTargets } from "./challenges/approaches.mjs";
+async function makeSave(...args) {
+  return (await import("./challenges/saves.mjs")).makeSave(...args);
+}
+
 export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" }) {
   const { used, softened = false } = await drawFate(actor, score, mode, { why, doubled: true });
   const special = used?.system?.special ?? "";
@@ -5795,11 +5728,22 @@ export async function resolveCheck(actor, {
 
   await runMoment(actor, "check", { targets: [actor] });
   let bargain = null;
-  if (rolledOutcome === "fail" && !improvise) {
+  if (rolledOutcome === "fail" && !improvise && special !== "miss") {
     const held = await answerCheck(actor);
     bargain = held;
   }
-  const outcome = bargain ? "partial" : rolledOutcome;
+  let paid = false;
+  if (!bargain && rolledOutcome==="fail" && special!=="miss" && !improvise && actor.system.rest?.tokens>0) {
+    const accept = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Failed check" }, rejectClose:false, defaultYes:false,
+      content: "<p>Spend one token to succeed with a possible consequence?</p>"
+    });
+    if (accept && actor.system.rest.tokens>0) {
+      await actor.update({"system.rest.tokens":actor.system.rest.tokens-1});
+      paid = true;
+    }
+  }
+  const outcome = bargain || paid ? "partial" : rolledOutcome;
 
   const esc = value => foundry.utils.escapeHTML(value);
   const label = {
@@ -5849,9 +5793,9 @@ export async function resolveCheck(actor, {
       + `: <strong>${used ? (special || fateWorth(used, swing)) : "\u2014"}</strong>`
       + ` &rarr; ${result} against ${dc}</p>`
       + `<p><strong>${label}</strong>`
-      + (outcome === "partial" ? " &mdash; you do it, and it costs something. Draw a twist."
+      + (outcome === "partial" ? " &mdash; you succeed. The GM may add a consequence."
         : "")
-      + (outcome === "fail" ? " &mdash; and the situation changes. Draw a twist." : "")
+      + (outcome === "fail" ? " &mdash; the situation changes." : "")
       + `</p>`
       /* The claim, under the result, in the words whoever made it chose. A claim the table
        * cannot see is the only kind that could be abused. */
@@ -5892,118 +5836,6 @@ export async function answerCheck(actor) {
   }
   return null;
 }
-
-/**
- * A passive score: the highest matching value in the whole skill deck, plus 2 and Mastery
- * (skill-rules 2).
- *
- * The whole deck, not the hand -- draw pile, discard and Spent alike -- so the number does not
- * wander as the day is played, and nobody is caught unaware for having drawn badly.
- *
- * Until the skill deck exists there is nothing to count, so this falls back to the NPC's own
- * numbers -- **the approach's own score first and the baseline behind it** (data/actors.mjs
- * `passives`) -- and then to the floor of 2 that a character with no cards of an approach would
- * have anyway.
- *
- * The approach-by-approach lookup is why an opposed check is worth asking about at all: a flat
- * number meant the board suggested the same difficulty for sneaking past a thing as for shouting
- * it down, and a difficulty that does not depend on what you are attempting is not an answer.
- */
-export function passiveScore(actor, approach) {
-  /*
-   * **It read the draw pile alone, so a passive moved during play.** hud-spec 5 says a passive is
-   * static -- *it never changes during play, so it renders as a constant* -- and skill-rules 2
-   * calls it the best card of that approach in the WHOLE deck, counting the discard. The lookup
-   * was `decks.skill`, which is the pile you have not drawn yet: playing your Wits 3 lowered your
-   * passive Wits by one, and drawing it into hand did too. Exactly backwards, and the panel built
-   * yesterday is what made it visible.
-   *
-   * So it reads every stack the character owns and takes the skill cards out of them, which is
-   * what "the whole deck" means and is immune to where a card happens to be sitting.
-   */
-  /*
-   * **The gate is the SKILL deck, not "owns any stacks at all".**  [FOUND IN PLAY 2026-11-15]
-   *
-   * It was `held.length` -- any resolvable stack -- and **a creature has four of them**: an action
-   * deck, a fate deck, its discard and an intent. So every monster ever built went down the
-   * counting branch, found no skill cards in any of its stacks, and returned `0 + 2`. The flat
-   * `passive: 4` in the schema had never once been read for a creature that was actually in a
-   * world, which is why nothing noticed: 2 and 4 are both *a number that does not vary*, and
-   * until the six scores arrived there was nothing to compare either of them against.
-   *
-   * Caught by the live harness reading `passiveScore` off a creature that had been through the
-   * pack round trip. Every source check about this function agreed with the function.
-   *
-   * The skill deck's slot is the honest gate because it is the thing that means *this actor counts
-   * cards*: only a character has one. The scan then reads EVERY stack, because a card sitting in
-   * the discard is still in the deck (skill-rules 2), and that part was always right.
-   */
-  const counts = actor?.system?.decks?.skill ? game.cards.get(actor.system.decks.skill) : null;
-  const held = counts
-    ? Object.values(actor.system.decks).map(id => game.cards.get(id)).filter(Boolean)
-    : [];
-  if (counts) {
-    let best = 0;
-    for (const stack of held) {
-      for (const card of stack.cards) {
-        if (card.type !== "skill") continue;
-        if (!card.system?.serves?.(approach)) continue;
-        best = Math.max(best, card.system.worth?.(approach) ?? card.system.value ?? 0);
-      }
-    }
-    /* And a mastery, which is the one thing that raises a passive without touching a card: the
-     * deeper half of skill-rules 8's scaling, and the only part of levelling that moves what a
-     * character notices without trying (skill-rules 8's measurement). */
-    const mastery = (actor.system.learned?.masteries ?? [])
-      .filter(m => m === approach).length;
-    return best + 2 + mastery;
-  }
-  /* An approach the creature says nothing about falls through to its weight class. `null` is the
-   * schema's way of saying nothing, so `??` and not `||`: a passive of 0 is a real number. */
-  const printed = actor?.system.passives?.[approach] ?? actor?.system.passive ?? 2;
-  /*
-   * **And the elite's step, on top of whichever baseline applied.**  **[BUILT 2026-11-24]**
-   *
-   * On top rather than instead: an authored override says what that creature is specialist at, and
-   * a boss version of a specialist is still a specialist. A character has no such field, so the
-   * `?? 0` is what makes this one line serve both types -- the same shape the rest of this
-   * function already has.
-   */
-  return printed + (actor?.system.elitePassive ?? 0);
-}
-
-/**
- * **The better of two approaches, and which one it was.**  **[BUILT 2026-12-01]**
- *
- * A saving throw against a trap may be answered with **Agility or Shadow** -- you got out of the
- * way, or you saw the trick -- and nothing in the engine could ask a question that way: every save
- * named one approach and read it.
- *
- * The better of the two, not a choice and not a sum. A choice is a dialog in the middle of somebody
- * else's turn, and a sum would make two mediocre approaches beat one good one, which is not what
- * *either of these will do* means.
- *
- * **Ties go to the first named**, so the card's own order decides -- and the line says which
- * answered, because *resisted with Shadow 5* is the sentence a player wants and *resisted with 5*
- * is not.
- */
-export function bestPassive(actor, approaches = []) {
-  let best = null;
-  for (const approach of approaches) {
-    const score = passiveScore(actor, approach);
-    if (!best || score > best.score) best = { approach, score };
-  }
-  return best ?? { approach: "", score: 0 };
-}
-
-/**
- * **The two approaches a trap is answered with.**  [RULED 2026-12-01]
- *
- * Agility is getting out of the way and Shadow is seeing it coming, and the Way of Shadow is where
- * traps are made -- so the people who set them are the people who spot them. Named once because the
- * engine, the chat line and the rules all have to agree about it.
- */
-export const TRAP_RESISTS = ["agility", "shadow"];
 
 /**
  * **What a sprung trap turned out to be, drawn rather than assumed.**  **[BUILT 2026-12-03]**
@@ -6094,7 +5926,6 @@ export async function springTraps(actor, point) {
      * and the live suite threw `hurt is not a function` on two probes. A local that shadows an
      * import is the one collision a reader cannot see from either end. */
     const toll = Math.max(0, ground.damage ?? 0);
-    const dc = CARDRPG.difficulties.normal;
     /*
      * **The trigger is not the effect, and this is the line where they part.**
      * **[BUILT 2026-12-04]**
@@ -6140,9 +5971,9 @@ export async function springTraps(actor, point) {
      * trod on it -- and the four results are four results for each of them. */
     const rows = [];
     for (const figure of inBurst) {
-      const { approach, score } = bestPassive(figure, TRAP_RESISTS);
-      // Traps use a normal draw and the better of the two resistance scores.
-      const { used, swing, result, outcome } = await resolveFateCheck(figure, { score, dc, why: "a trap" });
+      const {approach,score,dc,used,swing,result,outcome}=await makeSave(figure,
+        saveTargets({saves:ground.saves,resist:"agility",dc:5}),"Trap",
+        {partial:"Half damage and avoid capture",failure:"Take "+toll+" damage"});
       const clear = outcome === "critical" || outcome === "success";
       let partial = outcome === "partial";
 
@@ -6281,9 +6112,8 @@ export async function springTraps(actor, point) {
  *
  * How it lands depends on whether the condition IS the action or rides on one:
  *
- * - With a `resist` approach, the target makes a **saving throw** -- passive score plus a fate
- *   card against the printed difficulty. A Partial halves the duration, or gives the `lesser`
- *   condition if the step names one.
+ * - A step with save difficulties or a legacy resistance asks for a card and Fate.
+ *   On an ordinary failure a token buys the lesser condition or halves the duration.
  * - Without one, it simply lands. The attack it rode in on already drew fate, and drawing again to
  *   say the same thing twice is how a turn gets slow.
  *
@@ -6340,47 +6170,14 @@ export async function resolveCondition(actor, {
   };
   let line;
 
-  if (step.resist) {
-    const score = passiveScore(target, step.resist);
-    // An opening the target already carries makes the save harder; it never decides whether the
-    // condition is attempted at all, so the half is playable against anyone (data/cards.mjs).
-    const when = step.when?.needs && step.when.dc && carries(target, step.when.needs) ? step.when : null;
-    const dc = when ? when.dc : (step.dc ?? CARDRPG.difficulties.normal);
-    /*
-     * **And what the target is carrying reaches the save.**  **[BUILT 2026-12-01]**
-     *
-     * `drawFate` was handed a flat `0`, so a saving throw was the one fate draw in the game that
-     * no condition could touch. **Heckled's entire text is *you draw fate with disadvantage***,
-     * and the moment it most obviously means is the moment somebody tries to put something on
-     * you -- it reached attacks (`advantageFor`) and checks (`resolveCheck`) and stopped at the
-     * door of the third draw. `conditionSway` exists precisely so a flag declared in the config
-     * reaches every half of the game or none, and this was the half it did not reach.
-     *
-     * **Narrowed by the approach it resists with**, which is what the `approach` argument is for:
-     * a condition that names where it helps does not help anywhere else. Invisible is
-     * `advantageOn: ["shadow"]`, so being unseen helps you slip a snare and does nothing for
-     * shrugging off a poison -- and the step already names which approach the save is made with,
-     * so the narrowing costs nothing to pass.
-     */
-    const carried = conditionSway(target, { approach: step.resist });
-    /*
-     * **A save-only Cast from a caster with an enemy adjacent is easier to resist** (rules review
-     * C6): the same disadvantage a damaging Cast draws its fate with, given to the side that draws.
-     */
+  if (step.resist || Object.values(step.saves ?? {}).some(Number.isInteger)) {
+    const when = step.when?.needs && step.when.dc && carries(target,step.when.needs) ? step.when:null;
     const crowded = cast && target !== actor && actorHasAdjacentEnemy(actor);
-    if (crowded) carried.labels.push("the caster has an enemy adjacent");
-    const draw = checkDrawMode(carried.advantage || crowded, carried.disadvantage);
-    const { used, swing, result, outcome } = await resolveFateCheck(target, {
-      score, dc, mode: draw, why: `saving throw: ${label(key)}`
-    });
-
-    /*
-     * **What a Partial leaves**, lifted out of the branch below because a Brace now needs the same
-     * answer. One function, so *a Fail a reaction turned into a Partial* and *a Partial* cannot
-     * come out as two different conditions.
-     */
-    /* Set by the reaction below and read by the one line this function prints, because a save
-     * answered and a save failed are one sentence and not two messages. */
+    const {score,dc,approach:chosen,carried,draw,used,swing,result,outcome}=await makeSave(target,
+      saveTargets(step,when?.dc ?? step.dc ?? CARDRPG.difficulties.normal),label(key),{
+        advantage:crowded, failure:label(key),
+        partial:step.lesser ? label(step.lesser) : full>1 ? "Halve the duration" : "Avoid the effect"
+      });
     let answered = "";
     const lessen = () => step.lesser
       ? {
@@ -6414,22 +6211,8 @@ export async function resolveCondition(actor, {
       landed = lessen();
     }
     /*
-     * **And a full failure may be answered.**  **[BUILT 2026-12-06]**
-     *
-     * The save against something landing on you was the one roll in the game with a card reaction
-     * and no formula: `reactionsFor(target, "save")` has offered a Brace since a trap could be
-     * braced, and a trap's failure is **damage**, so everything downstream of it measured the blow
-     * and nothing measured the condition. A character could be Halted for a turn with a full hand
-     * and no way to spend any of it.
-     *
-     * **One answer, the ward.**  **[RULED 2026-12-11]** A card in the hand used to Brace this into
-     * a Partial; there is no Brace now, so a prepared **Endure** ward is the only thing that
-     * answers a failed save, and it stops the condition outright -- which is what *immunity to a
-     * named condition* means and why it belongs on something you prepared this morning.
-     *
-     * `chooseReaction` decides, unchanged, because its doctrine is the thing that must not be
-     * written twice -- and the condition arm of `worthAnswering` is what lets it read a Halted and
-     * a Burning in the same units as a blow.
+     * If the save fails and the player takes the effect, a prepared ward may block it.
+     * The save still failed. The ward pays its own reaction cost.
      */
     else if (landed) {
       const spellOf = o => !!CARDRPG.reactions[o.key]?.spell;
@@ -6454,7 +6237,7 @@ export async function resolveCondition(actor, {
       }
     }
 
-    const approach = game.i18n.localize(CARDRPG.approaches[step.resist]?.label ?? step.resist);
+    const approach = game.i18n.localize(CARDRPG.approaches[chosen]?.label ?? chosen);
     const why = when
       ? ` (${game.i18n.localize(CARDRPG.conditions[when.needs]?.label ?? when.needs)})`
       : "";

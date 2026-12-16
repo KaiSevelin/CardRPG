@@ -25,16 +25,7 @@
     "tactics": [
       "grappler"
     ],
-    "targetPriority": "nearest",
-    "passive": 3,
-    "passives": {
-      "might": 4,
-      "agility": 3,
-      "shadow": 3,
-      "wits": 2,
-      "lore": 2,
-      "presence": 2
-    }
+    "targetPriority": "nearest"
   },
   "items": [
     {

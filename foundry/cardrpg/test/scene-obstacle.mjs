@@ -146,6 +146,7 @@ function tracks() {
 
 test("The Third Landing resolves a two-player Challenge without losing its final twist", async () => {
   const { scene, makePlayer, makeStack, asUser, messages } = fixture();
+  foundry.applications={api:{DialogV2:{confirm:async()=>true}}};
   const climb = skill("Climb to the ledge", "might");
   const lift = skill("Lift Iven", "might");
   const brace = skill("Brace the sluice", "lore");
@@ -158,6 +159,10 @@ test("The Third Landing resolves a two-player Challenge without losing its final
   makeStack("twists", "deck", [twist("time", "Time", 1), twist("opening", "Opening", 0, true)], "twist-deck");
   makeStack("twist-discard", "pile", [], "twist-discard");
 
+  for (const {actor} of [mira,tavi]) {
+    actor.system.rest={tokens:1};
+    actor.update=async changes=>{actor.system.rest.tokens=changes["system.rest.tokens"];};
+  }
   await checks.startChallenge({ note: "Rescue Iven and Nella", progressMax: 4, pressureMax: 3,
     who: [mira.actor.id, tavi.actor.id], check: { approaches: ["might", "lore"], dc: 5 } });
   assert.deepEqual(checks.readCall().approaches, ["might", "lore"]);
@@ -196,6 +201,7 @@ test("The Third Landing resolves a two-player Challenge without losing its final
   assert.equal((await attempt(mira, lift)).result, "critical");
   assert.deepEqual(tracks(), { progress: 3, pressure: 2, won: false, lost: false });
   assert.equal((await attempt(tavi, brace)).result, "partial");
+  assert.deepEqual([mira.actor.system.rest.tokens,tavi.actor.system.rest.tokens],[0,0]);
   assert.deepEqual(tracks(), { progress: 4, pressure: 3, won: true, lost: false });
   assert.deepEqual(checks.readDebts().map(({ actor }) => actor), [tavi.actor.id]);
   assert.equal(checks.canAnswerCheck(tavi.actor), false);

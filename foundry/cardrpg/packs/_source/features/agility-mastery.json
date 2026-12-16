@@ -1,20 +1,19 @@
 {
-  "_id": "b9zo0Je3ErBKAr8D",
-  "_key": "!items!b9zo0Je3ErBKAr8D",
+  "_id": "G7SZRHVIiC817Z8G",
+  "_key": "!items!G7SZRHVIiC817Z8G",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Light Step",
+  "name": "Agility Mastery",
   "type": "feature",
   "img": "systems/cardrpg/art/features/light-step.webp",
   "system": {
-    "group": "training",
     "bonus": {
       "approach": "agility",
       "value": 1
     },
-    "text": "+1 on Agility checks. Where to put a foot, decided before you need it."
+    "text": "+1 on Agility checks and saves. Where to put a foot, decided before you need it."
   }
 }
