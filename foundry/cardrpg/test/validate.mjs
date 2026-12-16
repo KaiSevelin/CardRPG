@@ -12564,7 +12564,9 @@ for (const file of fs.readdirSync(path.join(refDir,"reference")).filter(f=>f.end
   const relative="reference/"+file;
   check("linked "+relative,handbook.includes("("+relative+")"),true);
   const html=fs.readFileSync(path.join(refDir,relative.replace(/\.md$/,".html")),"utf8");
-  check("rendered "+relative,buildReference(fs.readFileSync(path.join(refDir,relative),"utf8"))===html,true);
+  const source = fs.readFileSync(path.join(refDir,relative),"utf8").replace(/\r\n?/g,"\n");
+  check("rendered "+relative,buildReference(source)===html,true);
+  check("Windows line endings in "+relative,buildReference(source.replaceAll("\n","\r\n"))===html,true);
 }
 const pageIds = [...bookPage.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 const fragmentTargets = [...bookPage.matchAll(/href="#([^"]+)"/g)].map(match => match[1]);

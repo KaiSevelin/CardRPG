@@ -565,6 +565,8 @@ export function buildPage(md) {
 }
 
 export function buildReference(md) {
+  // Normalise before extracting the title as well as rendering the body.
+  md = md.replace(/\r\n?/g, "\n");
   const title=md.split("\n")[0].replace(/^# /,"");
   return buildPage(md).html.replace("CardRPG Player's Handbook",escape(title)+" · Card RPG")
     .replace('href="book.css"','href="../book.css"')
