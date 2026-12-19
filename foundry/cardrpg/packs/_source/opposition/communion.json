@@ -1,0 +1,224 @@
+{
+  "_id": "S0m3Uxywhxb2caHN",
+  "_key": "!cards!S0m3Uxywhxb2caHN",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Communion",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "pZ8DqQbpvkCHnKHV",
+      "_key": "!cards.cards!S0m3Uxywhxb2caHN.pZ8DqQbpvkCHnKHV",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Twin memories",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Twin memories",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Two voices claim the same memory.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 2,
+          "lore": 3
+        },
+        "trouble": "You remember a stranger's grief.",
+        "tags": "Communion"
+      }
+    },
+    {
+      "_id": "kNNXT9wqnj1A00li",
+      "_key": "!cards.cards!S0m3Uxywhxb2caHN.kNNXT9wqnj1A00li",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Withdrawn spirit",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Withdrawn spirit",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The visitor turns away at every question.",
+        "allowed": [
+          "presence",
+          "shadow"
+        ],
+        "overrides": {
+          "presence": 3,
+          "shadow": 4
+        },
+        "trouble": "It asks for a favour.",
+        "tags": "Communion"
+      }
+    },
+    {
+      "_id": "nE2l4mm3RYGwbNju",
+      "_key": "!cards.cards!S0m3Uxywhxb2caHN.nE2l4mm3RYGwbNju",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Buried name",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Buried name",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A familiar name hides beneath the whispers.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "Someone else hears it.",
+        "tags": "Communion"
+      }
+    },
+    {
+      "_id": "HhIKL8ogW8VK15sQ",
+      "_key": "!cards.cards!S0m3Uxywhxb2caHN.HhIKL8ogW8VK15sQ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Borrowed face",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Borrowed face",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Your reflection mouths unfamiliar words.",
+        "allowed": [
+          "presence",
+          "wits"
+        ],
+        "overrides": {
+          "presence": 3,
+          "wits": 4
+        },
+        "trouble": "A mirror clouds over.",
+        "tags": "Communion"
+      }
+    },
+    {
+      "_id": "3woqRTwkP0Hjke1m",
+      "_key": "!cards.cards!S0m3Uxywhxb2caHN.3woqRTwkP0Hjke1m",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Open channel",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Open channel",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Other voices gather just out of sight.",
+        "allowed": [
+          "shadow",
+          "lore"
+        ],
+        "overrides": {
+          "shadow": 3,
+          "lore": 4
+        },
+        "trouble": "A listener learns the meeting place.",
+        "tags": "Communion"
+      }
+    },
+    {
+      "_id": "8HDlLMIwAS9Dmple",
+      "_key": "!cards.cards!S0m3Uxywhxb2caHN.8HDlLMIwAS9Dmple",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Last farewell",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Last farewell",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The visitor asks you to stay.",
+        "allowed": [
+          "presence",
+          "lore"
+        ],
+        "overrides": {
+          "presence": 4,
+          "lore": 3
+        },
+        "trouble": "You carry a message for the dead.",
+        "tags": "Communion"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

@@ -18,18 +18,18 @@
     "consequence": "The power learns the callers' location and owes no audience.",
     "stages": [
       {
-        "goal": "Day 1 · everyone pays 1. Give the brass face its expression (Agility or Wits)",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Day 1 · everyone pays 1. Give the brass face its expression",
+        "deck": "Compendium.cardrpg.opposition.Cards.JYI4axCrj6w2KPcq",
         "modifier": 0
       },
       {
-        "goal": "Day 2 · everyone pays 1, lead pays 1 extra. Keep the shadow dancing (Agility or Might)",
-        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "goal": "Day 2 · everyone pays 1, lead pays 1 extra. Keep the shadow dancing",
+        "deck": "Compendium.cardrpg.opposition.Cards.XQMB7JOqkORGf2i3",
         "modifier": 0
       },
       {
-        "goal": "Day 3 · everyone pays 1. Identify the voice (Lore or Presence)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Day 3 · everyone pays 1. Identify the voice",
+        "deck": "Compendium.cardrpg.opposition.Cards.S0m3Uxywhxb2caHN",
         "modifier": 0
       }
     ],

@@ -31,10 +31,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "Rust fills the pinholes.",
+        "allowed": [
+          "might",
+          "lore"
+        ],
         "overrides": {
-          "might": 3,
-          "lore": 4
+          "might": 2,
+          "lore": 3
         },
         "trouble": "A pin breaks off inside the lock.",
         "tags": "Mechanical, Decay, Obstruction"
@@ -62,10 +66,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 6,
+        "hint": "A taut wire leads to a bell.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
         "overrides": {
-          "wits": 4,
-          "agility": 4
+          "wits": 3,
+          "agility": 3
         },
         "trouble": "A warning bell sounds nearby.",
         "tags": "Mechanical, Trap, Precision"

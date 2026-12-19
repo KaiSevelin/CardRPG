@@ -1,3 +1,4 @@
+import { draughtRefunds } from "./module/conditions.mjs";
 /**
  * Card RPG for Foundry VTT 14.
  *
@@ -19,7 +20,7 @@ import {
 } from "./module/setup.mjs";
 /* A transformation is ended by somebody, because nothing here owns a timer that survives a
  * reload -- so the duration on the card is what the table reads and this is how it is settled. */
-import { endTransformation, payToPrepare, resolveCleansing } from "./module/resolve.mjs";
+import { endTransformation, resolveCleansing } from "./module/resolve.mjs";
 import { CardRPGCombat, registerCombatHooks } from "./module/combat.mjs";
 import { CardRPGTray, registerTrayHooks } from "./module/tray.mjs";
 import { registerAllySupportQuery } from "./module/ally-support.mjs";
@@ -470,18 +471,6 @@ Hooks.once("ready", async () => {
    * crossing the line changes `stamina.max` on the next recompute and there is nothing to fire.
    */
   /*
-   * **A spell going into somebody's head, which nothing used to notice.**
-   *
-   * `prepared` is a checkbox on the item sheet and there has never been anything listening -- the
-   * slot budget got away with that because it is derived, but the Poison school's price is paid AT
-   * preparing and so needs a moment. This is the moment.
-   *
-   * The change object is what makes it one: `prepared` has to have been turned ON by this update
-   * rather than merely be true, or every unrelated edit to a prepared spell would charge for it
-   * again. `updateItem` is given that object for exactly this, and the load watcher below is the
-   * precedent for reading it.
-   */
-  /*
    * **A new character gets the ten stacks it plays out of.**  [BUILT 2026-11-14]
    *
    * The schema has had the slots since it was written and nothing but `createStarterContent`
@@ -616,11 +605,31 @@ Hooks.once("ready", async () => {
   };
   for (const hook of ["createCard", "updateCard", "deleteCard"]) Hooks.on(hook, recount);
 
-  Hooks.on("updateItem", async (item, change) => {
-    if (item.type !== "spell" || change?.system?.prepared !== true) return;
-    if (!item.parent) return;
-    if (!(game.users.activeGM?.isSelf ?? game.user.isGM)) return;
-    await payToPrepare(item.parent, item);
+  // A defeated monster dies at zero. A dying character may still be stabilized.
+  const refunds=new Set();
+  Hooks.on("updateActor",async (actor,changes)=>{
+    if (!game.users.activeGM?.isSelf || refunds.has(actor.uuid)) return;
+    const dead=actor.type==="npc" ? changes.system?.health?.value===0
+      : changes.flags?.cardrpg?.dyingState==="dead";
+    if (!dead) return;
+    const conditions=actor.system.toObject().conditions;
+    const poison=conditions.find(c=>c.key==="poisoned" && c.poisonCasts?.length);
+    if (!poison) return;
+    refunds.add(actor.uuid);
+    try {
+      const amounts=draughtRefunds(poison.poisonCasts);
+      poison.poisonCasts=[];
+      await actor.update({"system.conditions":conditions});
+      for (const [uuid,amount] of amounts) {
+        const caster=await fromUuid(uuid);
+        if (!caster) continue;
+        const {max,value}=caster.system.focus;
+        const restored=Math.max(0,Math.min(max-value,amount));
+        if (restored) await caster.update({"system.focus.value":value+restored});
+        await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:caster}),
+          content:"<p>The Kingmaker's Draught restores "+restored+" Focus.</p>"});
+      }
+    } finally { refunds.delete(actor.uuid); }
   });
   /*
    * **[2026-11-12] Three item hooks went with `onLoadChanged`.** They fired on every item create,

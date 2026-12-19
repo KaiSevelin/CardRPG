@@ -52,6 +52,7 @@ export function skillCardData(def) {
       value: def.value ?? 1,
       ...(def.ratings ? { ratings: def.ratings } : {}),
       wild: !!def.wild,
+      benefit: def.benefit ?? "", support: def.support ?? null,
       ...(def.edge !== undefined ? { edge: def.edge } : {})
     }
   });

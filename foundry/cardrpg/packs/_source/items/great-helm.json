@@ -19,6 +19,7 @@
     "value": 40,
     "armor": 1,
     "blurb": "Safe, and you cannot hear a thing through it.",
-    "text": "Disadvantage on Wits checks."
+    "approachDrawback": "wits",
+    "text": "Disadvantage on Wits checks and saves while worn."
   }
 }

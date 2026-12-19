@@ -31,10 +31,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "Two patrols cross paths here.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
         "overrides": {
-          "agility": 3,
-          "wits": 3
+          "agility": 2,
+          "wits": 2
         },
         "trouble": "A fresh patrol blocks the way back.",
         "tags": "Stealth, Observation"
@@ -62,9 +66,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "The guard is watching the dice.",
+        "allowed": [
+          "shadow",
+          "agility"
+        ],
         "overrides": {
-          "shadow": 2
+          "shadow": 1,
+          "agility": 3
         },
         "trouble": "The guard looks up and starts listening.",
         "tags": "Stealth, Observation"
@@ -92,10 +101,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The guards greet each regular by name.",
+        "allowed": [
+          "presence",
+          "shadow"
+        ],
         "overrides": {
-          "presence": 3,
-          "shadow": 7
+          "presence": 2,
+          "shadow": 6
         },
         "trouble": "Someone asks who invited you.",
         "tags": "Stealth, Observation"
@@ -123,9 +136,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "A clerk is checking the seals.",
+        "allowed": [
+          "lore",
+          "presence"
+        ],
         "overrides": {
-          "lore": 3
+          "lore": 2,
+          "presence": 4
         },
         "trouble": "The watch wants to examine your pack.",
         "tags": "Stealth, Observation"
@@ -153,10 +171,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 6,
+        "hint": "The lamps leave hardly any shade.",
+        "allowed": [
+          "wits",
+          "shadow"
+        ],
         "overrides": {
-          "wits": 4,
-          "shadow": 7
+          "wits": 3,
+          "shadow": 6
         },
         "trouble": "A witness sees something out of place.",
         "tags": "Stealth, Observation"
@@ -184,10 +206,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The crowd moves in tight groups.",
+        "allowed": [
+          "shadow",
+          "presence"
+        ],
         "overrides": {
-          "shadow": 3,
-          "presence": 4
+          "shadow": 2,
+          "presence": 3
         },
         "trouble": "A bystander starts following you.",
         "tags": "Stealth, Observation"

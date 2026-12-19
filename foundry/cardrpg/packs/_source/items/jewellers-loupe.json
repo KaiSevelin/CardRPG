@@ -17,8 +17,7 @@
     "group": "tool",
     "bonus": {
       "approach": "wits",
-      "value": 2,
-      "training": "jewellery",
+      "value": 1,
       "situation": "jewellery and settings"
     }
   }

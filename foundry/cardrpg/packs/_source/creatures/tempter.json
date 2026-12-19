@@ -10,6 +10,11 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/tempter.webp",
   "system": {
+    "rest": {
+      "tokens": 1,
+      "max": 1
+    },
+    "approachBenefit": "decisive",
     "health": {
       "value": 20,
       "base": 20

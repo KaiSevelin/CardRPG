@@ -17,8 +17,7 @@
     "group": "tool",
     "bonus": {
       "approach": "shadow",
-      "value": 2,
-      "training": "lockpicks",
+      "value": 1,
       "situation": "locks and mechanisms"
     }
   }

@@ -18,13 +18,13 @@
     "consequence": "The power learns the witnesses' identities and owes no audience.",
     "stages": [
       {
-        "goal": "Reconcile three testimonies (Wits or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "goal": "Reconcile three testimonies",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
         "modifier": 0
       },
       {
-        "goal": "Everyone pays 1. Perform the verdict (Presence or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Everyone pays 1. Perform the verdict",
+        "deck": "Compendium.cardrpg.opposition.Cards.XQMB7JOqkORGf2i3",
         "modifier": 1
       }
     ],

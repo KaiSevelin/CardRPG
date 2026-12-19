@@ -76,3 +76,20 @@ export async function renewConditions(actor, effects) {
   await actor.update({ "system.conditions": conditions });
   return landed;
 }
+
+// The visible Poisoned condition can be refreshed by another source. Each
+// Kingmaker casting keeps its own original turn and expiry within that condition.
+export function tickDraughts(casts, endedRound, ticks) {
+  return casts.map(c=>ticks(c.creatorId) && c.round!==endedRound ? {...c,duration:c.duration-1} : c)
+    .filter(c=>c.duration>0);
+}
+
+export function draughtRefunds(casts) {
+  const refunds=new Map(), seen=new Set();
+  for (const {id,caster,duration} of casts) {
+    if (!caster || duration<=0 || seen.has(id)) continue;
+    seen.add(id);
+    refunds.set(caster,(refunds.get(caster)??0)+5);
+  }
+  return refunds;
+}

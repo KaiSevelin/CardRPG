@@ -334,7 +334,7 @@ now*.
 | `taint` | `payToCast`, through `resolveTaint` | at casting, into the body or the head |
 | `strain` | `payToCast`, through `askStrain` | at casting, cards out of the action hand |
 | `scale` | `scaledCost`, for the three above | whenever an amount is worked out |
-| `skillCards` | `payToPrepare` | at preparing, and only there |
+| `focus` | `payToPrepare` | once for each new Poison preparation |
 
 Three things fell out of the wiring that the field names alone do not say.
 

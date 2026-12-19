@@ -10,6 +10,11 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/queen-of-the-dark.webp",
   "system": {
+    "rest": {
+      "tokens": 3,
+      "max": 3
+    },
+    "approachBenefit": "decisive",
     "health": {
       "value": 70,
       "base": 70

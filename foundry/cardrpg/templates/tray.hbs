@@ -97,7 +97,8 @@
       </div>
       {{/if}}
       {{!-- The clock. Not the draw pile: the deck cycles for free, so this is what runs out. --}}
-      {{#if focus}}<span class="cr-tray__flag" data-tooltip="One Focus per Approach card drawn. A rest restores Focus.">Focus {{focus.value}}/{{focus.max}}</span>{{/if}}
+      {{#if pendingSave}}<button type="button" class="cr-tray__flag" data-action="resumeSave">Resume save</button>{{/if}}
+      {{#if focus}}<span class="cr-tray__flag" data-tooltip="One Focus per approach card committed. A rest restores Focus.">Focus {{focus.value}}/{{focus.max}}</span>{{/if}}
       {{#if stamina}}
       <div class="cr-tray__stamina{{#if outOfStamina}} cr-tray__stamina--out{{/if}}"
            data-tooltip="Cards you can still play this fight, as primaries, secondaries or reactions. Your deck cycles for free; this is what runs out. A breath buys back 2.">
@@ -467,40 +468,35 @@
         <div class="cr-stage" data-stage-run="{{id}}">
           <div class="cr-stage-row">
             <strong>{{note}}</strong>
-            <span>Stage {{position}}/{{stages.length}} · Round {{round}} · Failures {{failures}}/{{limit}} · Tokens {{tokens}}</span>
+            <span>Stage {{position}}/{{stages.length}} · Failures {{failures}}/{{limit}} · Tokens {{tokens}}</span>
             {{#if ../scene.isGM}}
               <button type="button" data-action="stageAction" data-step="close">End</button>
             {{/if}}
           </div>
           {{#if won}}<strong>Challenge won</strong>{{else if lost}}<strong>Challenge failed · {{consequence}}</strong>
           {{else}}
-            <div><strong>{{current.goal}}</strong> · {{current.label}} (modifier {{current.modifier}})</div>
+            <div><strong>{{current.goal}}</strong> {{current.label}}</div>
             {{#if paymentLine}}<small>{{paymentLine}}</small>{{/if}}
-            {{#if remaining}}<small>Next · {{remaining}}</small>{{/if}}
+            {{#if danger}}<strong>One more failure ends this challenge.</strong>{{/if}}
             {{#if pending}}
               <div class="cr-stage-row">
                 <strong>{{pending.name}} · {{pending.total}} vs {{pending.dc}} · {{pending.face}}</strong>
                 {{#if pay}}
-                  <button type="button" data-action="stageAction" data-step="pay">Spend 1 token · Partial</button>
-                  <button type="button" data-action="stageAction" data-step="accept">Accept failure</button>
+                  <button type="button" data-action="stageAction" data-step="pay">Spend 1 token · +{{pending.boost}} · {{#if pending.decisive}}Full success{{else}}Partial{{/if}}</button>
+                  <button type="button" data-action="stageAction" data-step="accept">Accept failure</button>{{#if danger}}Accepting this failure will end the challenge.{{/if}}
                 {{else}}Waiting for a decision{{/if}}
               </div>
-            {{else if waiting}}
-              Inspiration · {{returningNames}} must return a card.
-              {{#if returning}}<button type="button" data-action="stageAction" data-step="return">Choose card</button>{{/if}}
             {{else if acting}}
               <div class="cr-stage-row">
                 {{#if canLead}}<button type="button" data-action="stageAction" data-step="lead">Attempt</button>{{/if}}
                 {{#if offered}}<button type="button" data-action="stageAction" data-step="withdraw">Withdraw help</button>
                 {{else if choices}}<button type="button" data-action="stageAction" data-step="offer">Assist</button>{{/if}}
                 <button type="button" data-action="stageAction" data-step="refresh" {{#unless canRefresh}}disabled{{/unless}}>Refresh · 1 token</button>
-                <button type="button" data-action="stageAction" data-step="prepare">Prepare</button>
-                <button type="button" data-action="stageAction" data-step="pass">Pass</button>
                 {{#if offerNames}}Help offered by {{offerNames}}{{/if}}
               </div>
             {{else}}Waiting for the other participants.{{/if}}
             {{#if canDrink}}<button type="button" data-action="stageAction" data-step="drink">Borrowed Dawn · Toxicity {{toxicity}}</button>{{/if}}
-            {{#unless copy}}{{#if ../scene.isGM}}<button type="button" data-action="stageAction" data-step="bypass" {{#if pending}}disabled{{/if}}>Bypass solved stage</button>{{/if}}{{/unless}}
+            {{#if canBypass}}{{#if ../scene.isGM}}<button type="button" data-action="stageAction" data-step="bypass" {{#if pending}}disabled{{/if}}>Bypass solved stage</button>{{/if}}{{/if}}
           {{/if}}
           {{#if last}}<small>{{last.name}} · {{last.outcome}} {{#if ../scene.isGM}}{{last.trouble}}{{/if}}</small>{{/if}}
         </div>
@@ -520,7 +516,7 @@
               </div>
               <div class="cr-card__front">
                 <div class="cr-card__line">{{this.name}}</div>
-                {{#if this.edge}}<p class="cr-note">Edge: {{this.edge}}</p>{{/if}}
+
               </div>
             </div>
             {{#if this.answers}}
@@ -570,10 +566,10 @@
           {{/each}}
         {{/if}}
         {{#unless scene.staged}}<button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
-                data-tooltip="Fill your hand for one Focus per card.">Draw approaches</button>{{/unless}}
+                data-tooltip="Fill your hand for free.">Draw approaches</button>{{/unless}}
         <span class="cr-note">Skill deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}
-          &middot; <span data-tooltip="Secrets to play: Modifiers on a check against the one it is about, for advantage.">secrets {{scene.secrets}}</span>{{/if}} &mdash;
-          when the deck runs out, shuffle the discard and keep drawing while you have Focus.</span>
+          &middot; <span data-tooltip="Information you can share or discuss with the GM.">secrets {{scene.secrets}}</span>{{/if}} &mdash;
+          when the deck runs out, shuffle the discard and keep drawing for free.</span>
       </div>
     </section>
   {{/if}}

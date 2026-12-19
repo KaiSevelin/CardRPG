@@ -10,6 +10,11 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/the-queen.webp",
   "system": {
+    "rest": {
+      "tokens": 3,
+      "max": 3
+    },
+    "approachBenefit": "steadfast",
     "health": {
       "value": 60,
       "base": 60

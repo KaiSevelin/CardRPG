@@ -12,7 +12,7 @@
   "system": {
     "objective": "Convince Captain Aldric",
     "unlimited": false,
-    "notes": "Duty 3, family 2. His daughter needs treatment. He will never sacrifice his soldiers.",
+    "notes": "His duty and his family pull him in different directions. His daughter needs treatment. He will never sacrifice his soldiers.",
     "allowed": 2,
     "consequence": "Aldric summons his superior.",
     "stages": [

@@ -10,7 +10,7 @@ export function prompt(title, content, label, render, width = 540) {
   return foundry.applications.api.DialogV2.prompt({
     window: { title }, position: { width }, rejectClose: false,
     content: '<div class="cr-stage-form">' + content + '</div>',
-    render: (_, app) => render?.(app.element.querySelector("form") ?? app.element),
+    render: (_, app) => render?.(app.element.querySelector("form") ?? app.element,app),
     ok: { label, callback: (_, button) => new FormData(button.form) }
   });
 }
@@ -25,7 +25,7 @@ export async function library(type) {
   const world = decks ? game.cards : game.items;
   const pack = game.packs.get(decks ? "cardrpg.opposition" : "cardrpg.challenges");
   const docs = [...world, ...(pack?.visible ? await pack.getDocuments() : [])];
-  return docs.filter(d => decks ? deckOK(d) : d.type === "challenge" && !d.getFlag("cardrpg", "runId"));
+  return docs.filter(d => decks ? deckOK(d) : d.type === "challenge" && !d.getFlag("cardrpg", "runId") && !d.getFlag("cardrpg","edition"));
 }
 
 export async function dropped(event) {

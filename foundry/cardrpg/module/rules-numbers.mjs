@@ -41,6 +41,7 @@ export const RULES_NUMBERS = [
   { key: "overloadedStamina", group: "table", min: 0 },
   { key: "woundAt", group: "table", min: 1 },
   { key: "rageStrike", group: "table", min: 0 },
+  { key: "tokenBoost", group: "table", min: 0 },
   { key: "actionDeckMin", group: "table", min: 1 },
   { key: "afflictedAt", group: "table", min: 1 },
   { key: "goldPerKilo", group: "table", min: 1 },

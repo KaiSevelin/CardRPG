@@ -270,6 +270,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       dealSkills: CardRPGTray.#onDealSkills,
       check: CardRPGTray.#onCheck,
       checkOptions: CardRPGTray.#onCheck,
+      resumeSave: CardRPGTray.#onResumeSave,
       stageAction: CardRPGTray.#onStageAction,
       // The GM's own deck, drawn by hand because the rules say it is never forced.
       twist: CardRPGTray.#onTwist,
@@ -981,6 +982,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       /* Above the character panel, in both modes: a passive does not move during play. */
 
       side,
+      pendingSave: !!actor.getFlag?.("cardrpg","pendingSave")?.id,
       onSkill: side === "skill",
       /* The toggle itself. Not offered to a monster, which has one deck and nothing to turn to. */
       flip: npc ? null : {
@@ -1961,7 +1963,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * that reached for the skill deck and got nothing -- in a corner whose entire job is to be the
    * deck you are playing from.
    *
-   * Drawing uses Focus. Only the GM may clear Doubt for a new scene.
+   * Drawing is free. Only the GM may clear Doubt for a new scene.
    */
   #skillDeck() {
     const deck = deckOf(this.actor, "skill");
@@ -1974,12 +1976,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       label: "Skill deck",
       count,
-      spent: full || exhausted,
+      spent: full,
       art: backOf("skill"),
       state: full ? "hand full" : exhausted ? "no Focus" : `${discard?.cards.size ?? 0} discarded`,
       tip: full ? "Your hand is full. Unplayed cards stay in hand."
-        : exhausted ? "Rest to restore Focus. You can still play cards in hand."
-        : "Fill your hand for one Focus per card. When the deck empties, shuffle the discard."
+        : exhausted ? "You can draw for free. Rest to regain Focus before committing a card."
+        : "Fill your hand for free. When the deck empties, shuffle the discard."
     };
   }
 
@@ -2175,8 +2177,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       id: card.id,
       name: card.name,
       art: artOf(card),
-      otherRatings: Object.entries(card.system.ratings ?? {}).filter(([key,v]) => key !== card.system.approach && v != null)
-        .map(([key,v]) => key + " " + v).join(" · "),
+      otherRatings: [card.system.benefit,card.system.support ?
+        " / "+(card.system.support.wild?"Versatile":card.system.support.approach)+" "+card.system.support.value+
+          (card.system.support.benefit?" · "+card.system.support.benefit:""):""].filter(Boolean).join(" "),
       wild: !!card.system.wild,
       approach: card.system.wild
         ? game.i18n.localize("CARDRPG.Approach.Any")
@@ -2206,8 +2209,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       deck: available(deck).length,
       discard: discard?.cards?.size ?? 0,
       /* The secrets still to play, which the sketch has always put on this line (hud-spec 5). */
-      secrets: actor.items.filter(i => i.type === "secret" && !i.system.spent).length,
-      full: !actor.system.focus.value || cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
+      secrets: actor.items.filter(i => i.type === "secret").length,
+      full: cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
 
       canCheck
     };
@@ -3109,7 +3112,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /** A player can top up between checks without starting a scene or clearing Doubt. */
   static async #onDealSkills() {
     if (!this.actor.isOwner || readChallenge()?.mode === "staged") return;
-    const { drawn } = await dealSkillHand(this.actor, { newScene: game.user.isGM });
+    const { drawn } = await dealSkillHand(this.actor, { newScene: false });
     if (!drawn) ui.notifications.info(this.actor.system.focus.value ? "Hand full or no cards available." : "Rest to restore Focus.");
     this.render();
   }
@@ -3319,6 +3322,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (got === null || got === undefined) return;
     await setEdge(this.actor, claim.mode, got);
     this.render();
+  }
+
+  static async #onResumeSave() {
+    return (await import("./challenges/saves.mjs")).resumeSave(this.actor);
   }
 
   static async #onStageAction(event, target) {
@@ -4146,7 +4153,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * `resolveCondition` asks for when the step prints one. It used to land on a Miss too.
          */
         if (step.condition && contact) {
-          for (const target of targets) await resolveCondition(actor, { step, target });
+          await Promise.all(targets.map(target=>resolveCondition(actor,{step,target})));
         }
         if (step.shove && contact) await this.#shove(step, targets);
         /* A Goad's Rage, on the same contact rule as a condition (core-rules 8). */
@@ -4273,30 +4280,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           await resolveRepair(actor, { item: pick, amount: step.param });
           break;
         }
-        /*
-         * A check, so the kit matters. Same eligibility rule as the skill pane -- an equipped item
-         * with a bonus on this approach -- and the same reason the player chooses rather than the
-         * engine: `situation` is a sentence for a person to read, and picking for them would mean
-         * matching it by hand.
-         */
-        const kit = actor.items.filter(i => usableEquipment(i)
-          && ["lore", "any"].includes(i.system.bonus?.approach));
-        const toolId = !kit.length ? "" : await foundry.applications.api.DialogV2.wait({
-          window: { title: "Repair" },
-          content: `<div class="cardrpg"><p>What are you working with?</p></div>`,
-          buttons: [
-            ...kit.map(i => ({
-              action: i.id,
-              label: `${i.name} (+${i.system.bonus.value ?? 0}`
-                + `${i.system.bonus.situation ? `, ${i.system.bonus.situation}` : ""})`
-            })),
-            { action: "", label: "Bare hands" }
-          ],
-          modal: true,
-          rejectClose: false
-        });
-        await resolveRepairCheck(actor,
-          { item: pick, tool: kit.find(i => i.id === toolId) ?? null });
+        await resolveRepairCheck(actor,{item:pick});
         break;
       }
 
@@ -4533,7 +4517,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             : targets;
           /* A spell's condition is a Cast, which an adjacent enemy makes easier to resist (C6). */
           const cast = source?.type === "spell";
-          for (const target of affected) await resolveCondition(actor, { step, target, cast });
+          await Promise.all(affected.map(target=>resolveCondition(actor,{step,target,cast,
+            poisonCaster:source?.name==="The Kingmaker's Draught" ? actor.uuid : null})));
           return;
         }
         /*

@@ -237,7 +237,7 @@ export const ITEMS = [
     name: "Great Helm", slot: "head", tags: ["armor", "heavy"],
     weight: 3, value: 40, kind: "Armor", armor: 1,
     blurb: "Safe, and you cannot hear a thing through it.",
-    text: "Disadvantage on Wits checks."
+    approachDrawback: "wits", text: "Disadvantage on Wits checks and saves while worn."
   },
 
   /* ---- the five worn slots that had no item in them at all ---- */
@@ -275,7 +275,7 @@ export const ITEMS = [
   {
     name: "Lockpicks", slot: "belt", weight: 0, value: 25, kind: "Tool", group: "tool",
     blurb: "A roll of picks and a torsion wrench, in oiled cloth.",
-    bonus: { approach: "shadow", value: 2, training: "lockpicks",
+    bonus: { approach: "shadow", value: 1,
       situation: "locks and mechanisms" }
   },
   /* **[RULED 2026-12-13] The two crafts' tools**, handed over with the training by *The Forge*
@@ -283,23 +283,23 @@ export const ITEMS = [
   {
     name: "Smith's Tools", slot: "pack", weight: 8, value: 30, kind: "Tool", group: "tool",
     blurb: "Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one.",
-    bonus: { approach: "might", value: 2, training: "smith-work", situation: "smith-work" }
+    bonus: { approach: "might", value: 1, situation: "smith-work" }
   },
   {
     name: "Jeweller's Loupe", slot: "belt", weight: 0, value: 40, kind: "Tool", group: "tool",
     blurb: "A glass, a set of fine pliers and a burnisher, in a case the size of a hand.",
-    bonus: { approach: "wits", value: 2, training: "jewellery", situation: "jewellery and settings" }
+    bonus: { approach: "wits", value: 1, situation: "jewellery and settings" }
   },
   {
     name: "Climbing Rope", slot: "pack", weight: 3, value: 5, kind: "Tool", group: "tool",
     blurb: "Fifty feet of hemp. Nobody falls alone.",
-    bonus: { approach: "might", value: 2, training: "rope and climbing", situation: "climbing" }
+    bonus: { approach: "might", value: 1, situation: "climbing" }
   },
   {
     name: "Healer's Kit", slot: "pack", weight: 2, value: 20, kind: "Tool", group: "tool",
     blurb: "Needle, gut, lint and spirit.",
-    bonus: { approach: "lore", value: 2, training: "treating wounds",
-      situation: "treating wounds; removes 1 Wound on a Normal 5" }
+    bonus: { approach: "lore", value: 1,
+      situation: "treat one Wound with Lore 4 or Agility 4, once per patient between long rests" }
   },
   {
     name: "Repair Kit", slot: "pack", weight: 3, value: 30, kind: "Tool", group: "tool",
@@ -307,13 +307,13 @@ export const ITEMS = [
     /* The flat *overnight it clears 1 Corrode* went with downtime (core-rules 8, 2026-11-09).
      * A repair is an action and a check now, so what this kit is for is the check: `situation` is
      * what the tool dropdown prints beside it, and `training` is what lifts the cap from +1. */
-    bonus: { approach: "lore", value: 2, training: "armour and its repair",
+    bonus: { approach: "lore", value: 1,
       situation: "repairs" }
   },
   {
     name: "Hunting Traps", slot: "pack", weight: 4, value: 15, kind: "Tool", group: "tool",
     blurb: "Jaws and a stake. Patience, mostly.",
-    bonus: { approach: "wits", value: 2, training: "traps",
+    bonus: { approach: "wits", value: 1,
       situation: "tracking and trapping animals" }
   },
   {
@@ -327,8 +327,8 @@ export const ITEMS = [
   {
     name: "The Kit", slot: "pack", weight: 3, value: 0, kind: "Tool", group: "tool",
     blurb: "A burglar's whole trade in a roll of canvas, and they never put it down.",
-    bonus: { approach: "shadow", value: 2, training: "lockpicks",
-      situation: "every Hard physical obstacle counts as Normal" }
+    bonus: { approach: "shadow", value: 2,
+      situation: "overcoming physical obstacles" }
   },
   {
     name: "Holy Symbol", slot: "hands", hands: 1, weight: 0, value: 10, kind: "Power", group: "power",
@@ -338,13 +338,13 @@ export const ITEMS = [
   {
     name: "Gaming Set", slot: "pack", weight: 1, value: 5, kind: "Station", group: "station",
     blurb: "Dice, a board and a cup. Soldiers will tell a stranger anything over it.",
-    bonus: { approach: "presence", value: 2, training: "games of chance",
+    bonus: { approach: "presence", value: 1,
       situation: "soldiers, taverns, gamblers" }
   },
   {
     name: "Smith's Hammer", slot: "pack", weight: 2, value: 18, kind: "Make", group: "make",
     blurb: "A cross-pein and a sense of what metal wants.",
-    bonus: { approach: "lore", value: 2, training: "armour and its repair",
+    bonus: { approach: "lore", value: 1,
       situation: "metalwork" }
   },
 

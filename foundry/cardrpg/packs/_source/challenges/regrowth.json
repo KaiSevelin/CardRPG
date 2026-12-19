@@ -18,13 +18,13 @@
     "consequence": "The Maiming remains.",
     "stages": [
       {
-        "goal": "Day 1 · everyone pays 1. Spend wax and model the part (Agility or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "goal": "Day 1 · everyone pays 1. Spend wax and model the part",
+        "deck": "Compendium.cardrpg.opposition.Cards.JYI4axCrj6w2KPcq",
         "modifier": 0
       },
       {
-        "goal": "Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth (Might or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "goal": "Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth",
+        "deck": "Compendium.cardrpg.opposition.Cards.sK7C64WhkblCxdnj",
         "modifier": 1
       }
     ],

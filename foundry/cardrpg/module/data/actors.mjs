@@ -45,6 +45,11 @@ function conditionField() {
      * A valued condition is free to have a bottom rung that does nothing but its side effect.
      */
     value: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+    poisonCasts: new fields.ArrayField(new fields.SchemaField({
+      id:new fields.StringField(), caster:new fields.StringField(), creatorId:new fields.StringField(),
+      round:new fields.NumberField({integer:true,nullable:true,initial:null}),
+      duration:new fields.NumberField({integer:true,min:1})
+    })),
     creatorId: new fields.StringField({ required: false, blank: true, initial: "" }),
     /*
      * **The round it was applied in, which is what makes *starts after my turn* implementable.**
@@ -492,7 +497,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         fate: new fields.DocumentIdField(),
         fateDiscard: new fields.DocumentIdField(),
         /*
-         * Each draw costs one Focus. Recycle the discard when the draw pile runs out.
+         * Each committed card costs one Focus. Recycle the discard when the draw pile runs out.
          */
         skill: new fields.DocumentIdField(),
         skillHand: new fields.DocumentIdField(),
@@ -526,6 +531,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       background: new fields.StringField({ required: false, blank: true, initial: "" }),
 
       // Structured, because training changes a number: an untrained user caps a tool bonus at +1.
+      skillTags: new fields.ArrayField(new fields.StringField()),
       trainings: new fields.ArrayField(new fields.StringField()),
       // Prose, because know-how names a situation no engine can evaluate.
       knowHow: new fields.ArrayField(new fields.StringField()),
@@ -588,6 +594,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     /* Trainings and know-how are additive rather than overwritten: a background gives some and the
      * graph gives more (leveling 4, "the skill side"), and the stored ones stay editable. */
     this.learned = {
+      skillTags: [...new Set([...this.skillTags,...fromNodes.skillTags])],
       trainings: [...new Set([...this.trainings, ...fromNodes.trainings])],
       knowHow: [...this.knowHow, ...fromNodes.knowHow],
       recipes: [...new Set(fromNodes.recipes)].sort(),
@@ -1114,6 +1121,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
       skillHandSize: new fields.SchemaField({
         max: new fields.NumberField({required:true,integer:true,min:1,initial:3})
       }),
+      approachBenefit: new fields.StringField({initial:"",blank:true,choices:["","advantage","steadfast","decisive"]}),
       approachProfile: new fields.StringField({initial:"auto"}),
       rest: new fields.SchemaField({
         tokens: new fields.NumberField({integer:true,min:0,initial:0}),

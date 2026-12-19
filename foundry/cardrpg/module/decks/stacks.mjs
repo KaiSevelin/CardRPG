@@ -463,9 +463,9 @@ export function cardLine(card) {
   // One line per intruder, read from the table that defines them rather than retyped here.
   if (isIntruder(card)) return intruderLine(card);
   if (card.type === "skill") {
-    const worth = card.system.wild ? "any" : (card.system.approach ?? "");
-    return `${worth} ${card.system.value ?? 0}`
-      + (card.system.edge ? ` · edge: ${card.system.edge}` : "");
+    const half = side => [side.wild ? "Versatile" : side.approach, side.value ?? 0, side.benefit]
+      .filter(x=>x!=="" && x!=null).join(" ");
+    return [card.system,card.system.support].filter(Boolean).map(half).join(" / ");
   }
   const steps = list => (list ?? [])
     .map(s => `${s.verb ?? ""}${s.param ? ` ${s.param}` : ""}`

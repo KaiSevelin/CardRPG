@@ -1,0 +1,94 @@
+import { APPROACHES, requireRule } from "./rules.mjs";
+
+// A selection identifies a physical copy, one side, and the choice made for a Versatile side.
+export function optionsFor(cards) {
+  return cards.flatMap(card => {
+    const data = card.system ?? card;
+    return [data, data.support].flatMap((side, index) => {
+      if (!side?.value || (!side.wild && !APPROACHES.includes(side.approach))) return [];
+      return (side.wild ? APPROACHES : [side.approach]).map(approach => ({
+        card: card.id, side: index, approach, value: side.value, benefit: side.benefit || "",
+        title: card.name, versatile: !!side.wild
+      }));
+    });
+  });
+}
+
+export function selectHalf(options, pick) {
+  const match = options.find(h => h.card === pick?.card && h.side === pick.side && h.approach === pick.approach);
+  requireRule(match, "That half is no longer available.");
+  return match;
+}
+
+export function combine(parts, { ritual = 0, mode = 0 } = {}) {
+  requireRule(parts.length === 1 || parts.length === 2, "Play one or two cards.");
+  const [a,b] = parts;
+  if (b) {
+    requireRule(a.side !== b.side, "Pair a primary with a secondary.");
+    requireRule(a.owner !== b.owner || a.card !== b.card, "Use two different cards.");
+  }
+  const scores = {}, seen = new Set();
+  let advantage = mode > 0, disadvantage = mode < 0;
+  const benefits = new Set(parts.map(p=>p.benefit));
+  // The reasons travel with the suggestion so the chat line can say what moved the draw.
+  const reasons = new Set(mode ? ["circumstances"] : []);
+  for (const p of parts) {
+    const key = p.owner + "/" + p.approach;
+    const bonus = seen.has(key) ? 0 : (p.bonus ?? 0);
+    seen.add(key);
+    scores[p.approach] = (scores[p.approach] ?? ritual) + p.value + bonus;
+    advantage ||= !!p.advantage || benefits.has("advantage");
+    disadvantage ||= !!p.disadvantage;
+    if (p.advantage || p.disadvantage) for (const r of p.reasons ?? []) reasons.add(r);
+  }
+  if (benefits.has("advantage")) reasons.add("Advantage half");
+  if (benefits.has("steadfast") && disadvantage) { disadvantage = false; reasons.add("Steadfast"); }
+  return { scores, mode: Number(advantage) - Number(disadvantage), decisive: benefits.has("decisive"),
+    reasons: [...reasons] };
+}
+
+export function routes(play, targets, swing = 0) {
+  return Object.entries(play.scores).filter(([a])=>Number.isSafeInteger(targets[a]))
+    .map(([approach,score])=>({approach,score,dc:targets[approach],total:score+swing}))
+    .sort((a,b)=>(b.total-b.dc)-(a.total-a.dc));
+}
+
+// Whether a token's +boost lifts any route to its difficulty after this draw.
+export function tokenReaches(play, targets, swing, boost) {
+  return routes(play,targets,swing+boost).some(r=>r.total>=r.dc);
+}
+
+export function verdict(play, targets, fate) {
+  if (fate.special === "miss") return "miss";
+  if (fate.special === "crit") return "critical";
+  return routes(play,targets,fate.swing).some(r=>r.total>=r.dc) ? "victory" : "fail";
+}
+
+export function chooseMonster(halves, targets, focus, canPay = false, mode = 0) {
+  if (!halves.length || focus < 1) return [];
+  function rank(parts) {
+    const play = combine(parts,{mode});
+    const best = routes(play,targets)[0];
+    return { parts, margin: best ? best.score-best.dc : -Infinity, mode: play.mode,
+      decisive: Number(canPay && play.decisive) };
+  }
+  const better = (x,y) => y.margin-x.margin || y.mode-x.mode || y.decisive-x.decisive;
+  const single = halves.map(h=>rank([h])).sort(better)[0];
+  if (single.margin >= 0 || focus < 2) return single.parts;
+  const pairs = halves.filter(h=>!h.side).flatMap(a=>halves.filter(b=>b.side && a.card!==b.card)
+    .map(b=>rank([a,b])));
+  return [single,...pairs].sort(better)[0].parts;
+}
+
+export const describe = h => (h.side ? "Secondary" : "Primary") + " · " + h.title + " · "
+  + (h.versatile ? "Versatile → " : "") + h.approach + " " + h.value + (h.benefit ? " · " + h.benefit : "");
+export const totals = (scores,swing=0) => Object.entries(scores).filter(([,n])=>Number.isFinite(n)).map(([a,n])=>a+" "+(n+swing)).join(" / ");
+
+export const modeName = n => n>0 ? "Advantage" : n<0 ? "Disadvantage" : "Normal";
+
+/** The chat words for a draw: its mode, why, and whether the player overrode the suggestion. */
+export function modeLine(mode, suggestion) {
+  const why = suggestion.reasons?.length ? " ("+suggestion.reasons.join(", ")+")" : "";
+  return modeName(mode) + (mode===suggestion.mode ? why
+    : " · player override of suggested "+modeName(suggestion.mode)+why);
+}

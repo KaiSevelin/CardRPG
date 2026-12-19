@@ -387,7 +387,7 @@ export const SHADE_SIGNATURES = [
      * is why this one was dropped on the way into the document rather than stored as zero. */
     name: "The Kit", kind: "item", node: "shade.burglar", needs: [],
     slot: "pack", weight: 3,
-    text: "You may never put it down. Every Hard physical obstacle becomes Normal."
+    text: "You may never put it down. Gain +2 Shadow on physical obstacles."
   },
   {
     name: "Loose and Step", reaction: "sidestep", kind: "card", node: "shade.archer", needs: [],

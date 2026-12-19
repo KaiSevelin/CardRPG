@@ -356,7 +356,7 @@ export const NODES = [
       "origin.wolfpeak", "origin.echterhof", "origin.regensburg", "origin.triple"], free: true, exclusive: "background",
     grants: {
       gold: 4,
-      skill: ["Soldier's Learning", "Set Your Feet"],
+      skill: ["Soldier's Learning", "Set Your Feet"], skillTag: "Soldiering",
       feature: "Steady", training: "armour and its repair", item: ["Repair Kit", "Spear", "Leather Armor"],
       knowHow: "military matters, soldiers and camps"
     },
@@ -371,7 +371,7 @@ export const NODES = [
       "origin.echterhof", "origin.kelpbay", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
       gold: 0,
-      skill: ["Out of the Light", "Quick Hands"],
+      skill: ["Out of the Light", "Quick Hands"], skillTag: "Streetwise",
       feature: "Agility Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "streets, alleys and the poor of big cities"
     },
@@ -386,7 +386,7 @@ export const NODES = [
       "origin.saag", "origin.solemn", "origin.triple", "origin.hyrlock"], free: true, exclusive: "background",
     grants: {
       gold: 3,
-      skill: ["The Loud Voice", "Sharp Eyes"],
+      skill: ["The Loud Voice", "Read the Signs"], skillTag: "Religion",
       feature: "Lore Mastery", training: "treating wounds", item: ["Healer's Kit", "Mace"],
       knowHow: "temples, rituals and clergy"
     },
@@ -402,7 +402,7 @@ export const NODES = [
       "origin.hyrlock", "origin.solemn"], free: true, exclusive: "background",
     grants: {
       gold: 8,
-      skill: ["Keep Your Footing", "Heave"],
+      skill: ["Keep Your Footing", "Heave"], skillTag: "Seamanship",
       feature: "Quick", training: "rope and climbing", item: ["Climbing Rope", "Dagger"],
       knowHow: "ships, harbours and the sea"
     },
@@ -416,7 +416,7 @@ export const NODES = [
     id: "background.miner", name: "Miner", after: ["origin.iron", "origin.furnace", "origin.saag", "origin.wolfpeak"], free: true, exclusive: "background",
     grants: {
       gold: 5,
-      skill: ["Break It", "Set Your Feet"],
+      skill: ["Break It", "Set Your Feet"], skillTag: "Mining",
       feature: "Might Mastery", training: "traps", item: ["Hunting Traps", "Mace"],
       knowHow: "stone, tunnels and what is under the ground"
     },
@@ -431,7 +431,7 @@ export const NODES = [
       "origin.regensburg", "origin.triple"], free: true, exclusive: "background",
     grants: {
       gold: 4,
-      skill: ["Sharp Eyes", "Keep Your Footing"],
+      skill: ["Sharp Eyes", "Keep Your Footing"], skillTag: "Caravan Travel",
       feature: "Alert", training: "armour and its repair", item: ["Repair Kit", "Shortbow", "Leather Armor"],
       knowHow: "roads, caravans and the country between towns"
     },
@@ -446,7 +446,7 @@ export const NODES = [
     id: "background.vintner", name: "Vintner", after: ["origin.core", "origin.fiord", "origin.ruby", "origin.kelpbay"], free: true, exclusive: "background",
     grants: {
       gold: 12,
-      skill: ["The Loud Voice", "Quick Hands"],
+      skill: ["The Loud Voice", "Inspiration"], skillTag: "Trade",
       feature: "Good Name", training: "games of chance", item: ["Gaming Set", "Dagger"],
       knowHow: "merchants, prices and a bad bargain"
     },
@@ -460,7 +460,7 @@ export const NODES = [
     id: "background.forester", name: "Forester", after: ["origin.amber", "origin.furnace", "origin.wolfpeak", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
       gold: 3,
-      skill: ["Out of the Light", "Sharp Eyes"],
+      skill: ["Out of the Light", "Sharp Eyes"], skillTag: "Woodcraft",
       feature: "Good Aim", training: "traps", item: ["Hunting Traps", "Shortbow"],
       knowHow: "game, snares and what has passed this way"
     },
@@ -476,7 +476,7 @@ export const NODES = [
       "origin.regensburg", "origin.hyrlock", "origin.solemn"], free: true, exclusive: "background",
     grants: {
       gold: 4,
-      skill: ["Break It", "Sharp Eyes"],
+      skill: ["Break It", "The Mender's Hand"], skillTag: "Crafting",
       feature: "Wits Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "workshops, apprentices and a master's temper"
     },
@@ -491,8 +491,8 @@ export const NODES = [
       "origin.echterhof", "origin.solemn", "origin.triple"], free: true, exclusive: "background",
     grants: {
       gold: 2,
-      skill: ["Soldier's Learning", "Inspiration"],
-      feature: "Shadow Mastery", training: "treating wounds", item: ["Healer's Kit", "Dagger"],
+      skill: ["The Mender's Hand", "Read the Signs"], skillTag: "Medicine",
+      feature: "Lore Mastery", training: "treating wounds", item: ["Healer's Kit", "Dagger"],
       knowHow: "sickness, herbs and a village with no physician"
     },
     lore:
@@ -506,7 +506,7 @@ export const NODES = [
       "origin.kelpbay", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
       gold: 12,
-      skill: ["Quick Hands", "Sharp Eyes"],
+      skill: ["Quick Hands", "A Borrowed Name"], skillTag: "Gambling",
       feature: "Tough", training: "games of chance", item: ["Gaming Set", "Dagger"],
       knowHow: "gambling houses, marks and a crooked table"
     },
@@ -522,7 +522,7 @@ export const NODES = [
       "origin.xtchaargh", "origin.regensburg"], free: true, exclusive: "background",
     grants: {
       gold: 5,
-      skill: ["Heave", "Set Your Feet"],
+      skill: ["Heave", "Set Your Feet"], skillTag: "Hauling",
       feature: "Packhorse", training: "rope and climbing", item: ["Climbing Rope", "Mace"],
       knowHow: "loads, markets and what a thing weighs"
     },
@@ -1750,14 +1750,12 @@ export const NODES = [
   },
   {
     id: "mind.poison", name: "Poison", after: ["mind.blood.measures"], title: "Poison",
-    axis: "Control", resource: "skill cards",
+    axis: "Control", resource: "Focus",
     signature: "Wither", tactic: "The Patient Hand",
     grants: { slotLimit: 1, spell: "Wither" },
     lore:
       "Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a "
-      + "poisoner arranged the fight three days ago.\n\nYou spend **skill cards** -- the "
-      + "out-of-combat deck, which is where the work actually happens. The patient hand is the whole "
-      + "title: everything a poisoner does is slow and nothing about it is reversible."
+      + "poisoner arranged the fight three days ago.\n\nEach preparation costs **Focus** equal to the spell’s strength. A long rest frees used slots and keeps unused preparations."
   },
 
   /* --- Elemental's three ---

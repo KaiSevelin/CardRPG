@@ -18,13 +18,13 @@
     "consequence": "The visitor departs safely knowing the binder's name. Prior debts survive.",
     "stages": [
       {
-        "goal": "Trace the true name inside the boundary (Lore or Agility)",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Trace the true name inside the boundary",
+        "deck": "Compendium.cardrpg.opposition.Cards.jSCzF9tZNH5mwYek",
         "modifier": 0
       },
       {
-        "goal": "Lead pays 1. Hold the visitor to its name (Lore or Presence)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Lead pays 1. Hold the visitor to its name",
+        "deck": "Compendium.cardrpg.opposition.Cards.tylFieVs6rRtLtLF",
         "modifier": 1
       }
     ],

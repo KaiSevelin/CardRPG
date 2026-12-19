@@ -13,7 +13,7 @@ import { LevelUpPane } from "./levelup.mjs";
 import { GRAPH, nothingToRemove } from "./graph.mjs";
 /* One answer to "is there art on this", shared with the tray rather than spelled twice -- and
  * one answer to "what does this card say", for the deck list the Deck tab grew. */
-import { artOf, isIntruder, intruderLine, deckOf, cardName, cardLine } from "./decks.mjs";
+import { artOf, isIntruder, intruderLine, deckOf, cardName, cardLine, available } from "./decks.mjs";
 import { isSole } from "./monsters.mjs";
 import { chargesLeft } from "./charges.mjs";
 /* What a spell costs, asked of the one routine that charges it: the sheet and the card in the tray
@@ -81,7 +81,7 @@ function describeDeck(actor, piles) {
   const rows = [];
   for (const [which, where] of piles) {
     const stack = actor.system.decks?.[which] ? deckOf(actor, which) : null;
-    for (const card of stack?.cards ?? []) {
+    for (const card of available(stack)) {
       rows.push({
         id: card.id,
         name: cardName(card),
@@ -171,9 +171,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
      * read together or not at all.
      */
     const injuries = slates.filter(i => i.type === "injury");
-    /* **What the party has on people** (skill-rules 5, ruled 2026-12-13): unspent first. */
-    const secrets = slates.filter(i => i.type === "secret")
-      .sort((a, b) => (a.system.spent ? 1 : 0) - (b.system.spent ? 1 : 0) || a.name.localeCompare(b.name));
+    const secrets = slates.filter(i=>i.type==="secret").sort((a,b)=>a.name.localeCompare(b.name));
     /*
      * **The spells, which this sheet had never shown.**  **[FIXED 2026-11-24]**
      *
@@ -350,7 +348,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       },
       features: features.map(f => ({ doc: f, drain: describeDrain(f) })),
       secrets,
-      secretsLeft: secrets.filter(s => !s.system.spent).length,
       injuries: injuries.map(i => {
         const cat = CARDRPG.injuryCategories[i.system.category] ?? {};
         return {
@@ -763,9 +760,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * not have, and nothing anywhere would have objected. Un-preparing is never refused: putting a
    * spell back in the book cannot break a budget.
    *
-   * **The price is not charged here**, and that is deliberate. `payToPrepare` hangs off the
-   * `updateItem` hook, which is what makes the item sheet's checkbox cost the same as this button
-   * -- one charger for two doors. A charge here as well would bill a caster twice for one spell.
+   * Poison is charged here and when adding a copy, after checking the slot budget.
    */
   static async #onTogglePrepared(event, target) {
     const slate = this.document.items.get(target.dataset.slateId);
@@ -784,7 +779,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
      * fights* and that was never the thing being limited.
      */
     /* A copy already cast holds its slot the same way, so nothing goes back while one is spent. */
-    if (!want && (slate.system.drained || slate.system.copiesUsed > 0)) {
+    if (!want && (slate.system.drained || (slate.system.copiesUsed > 0 && !slate.system.cost?.focus))) {
       return ui.notifications.warn(`${slate.name} has been cast. A used-up spell stays in its `
         + "slot until a long rest, so it cannot go back in the book yet.");
     }
@@ -825,8 +820,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     /* With two or more prepared, putting one back takes one copy out rather than all of them. */
     if (!want && (slate.system.copies ?? 1) > 1) {
-      return slate.update({ "system.copies": slate.system.copies - 1 });
+      const copies=slate.system.copies-1;
+      return slate.update({ "system.copies":copies, "system.drained":copies===slate.system.copiesUsed });
     }
+    if (want && !await (await import("./resolve.mjs")).payToPrepare(this.document,slate)) return;
     await slate.update({ "system.prepared": want, "system.copies": 1 });
   }
 
@@ -848,7 +845,11 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       return ui.notifications.warn(`Another ${slate.name} takes ${cost} slot`
         + `${cost === 1 ? "" : "s"} and ${this.document.name} has ${free} free.`);
     }
-    await slate.update({ "system.copies": (slate.system.copies ?? 1) + 1 });
+    if (!await (await import("./resolve.mjs")).payToPrepare(this.document,slate)) return;
+    const copies=slate.system.copies??1;
+    const reopen=slate.system.cost?.focus && slate.system.drained;
+    await slate.update({ "system.copies":copies+1,
+      ...(reopen ? {"system.drained":false,"system.copiesUsed":copies,"system.drainedFor":null} : {}) });
   }
 
   static async #onDeleteSlate(event, target) {

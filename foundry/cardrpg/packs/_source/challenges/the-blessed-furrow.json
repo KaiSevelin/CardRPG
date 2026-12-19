@@ -18,8 +18,8 @@
     "consequence": "The working fails. No effect or rest.",
     "stages": [
       {
-        "goal": "Night 1 · everyone pays 1. one barren field carries one crop",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Night 1 · Call the crop by name as you open the first furrow.",
+        "deck": "Compendium.cardrpg.opposition.Cards.tylFieVs6rRtLtLF",
         "modifier": 0
       }
     ],

@@ -1,14 +1,9 @@
-/** Print the player reference from the same recipe definitions as the Foundry packs. */
+/** Print the GM reference from the same recipe definitions as the Foundry packs. */
 import fs from "node:fs";
 import { comparison } from "./ritual-balance.mjs";
 import { samples } from "../module/content/challenges.mjs";
-import { CARDRPG } from "../module/config.mjs";
-import { swingOf, checkOutcome } from "../module/resolve.mjs";
-import { concentrationDC } from "../module/challenges/bonds.mjs";
-import { doseRisk } from "../module/challenges/toxicity.mjs";
-
-const lines=["# Ritual recipes · v0.4","",
-  "Use the [ritual rules](rituals-v0.4.md). The allowance is the number of failures you may survive. The next one ends the attempt. A slash separates alternatives. Every missed sleep costs each participant one token. Strain adds one token for the indicated people. Repeated attempts at a paid stage keep its payments.",""];
+const lines=["# Ritual recipes · GM reference · v0.4","",
+  "This catalogue includes hidden opposition and failure consequences. Share the grimoire page with players. Use the [ritual rules](rituals-v0.4.md). The allowance is the number of failures you may survive. The next one ends the attempt. A slash separates alternatives. Every missed sleep costs each participant one token. Strain adds one token for the indicated people. Repeated attempts at a paid stage keep its payments.",""];
 const defs=samples(name=>name).filter(d=>d.system.recipe);
 for (const {name,system:s} of defs) {
   const r=s.recipe;
@@ -25,15 +20,10 @@ for (const {name,system:s} of defs) {
   lines.push("","**On failure** "+s.consequence,"");
 }
 
-const fate=CARDRPG.fateDeck.flatMap(face=>Array(face.count).fill(face));
-const risk=fn=>(100*fate.filter(fn).length/fate.length)+"%";
-lines.push("## Balance checks","","These chances use one fresh standard Fate deck without advantage, injuries or altered cards. A Partial on a concentration save holds the bond. No token is spent on that save.","",
-  "| Passive Presence | Lose 1–4 Health | Lose 5+ Health |","|---:|---:|---:|");
-for (const score of [1,2,3,4,5,6]) {
-  const risks=[1,5].map(loss=>risk(system=>checkOutcome(score+swingOf({system})-concentrationDC(loss,CARDRPG.defaults.woundAt),system.special)==="fail"));
-  lines.push("| "+[score,...risks].join(" | ")+" |");
-}
-lines.push("","The risk of Mind Taint at Toxicity 1, 2 and 3 is "+[1,2,3].map(n=>risk(face=>doseRisk(n,face).taint)).join(", ")+" respectively. A Miss also deals a Wound.","");
+lines.push("## Concentration","",
+  "After protection, use the Health lost from one hit. A fully blocked hit needs no save. A loss of 1–4 Health offers Presence 3 or Wits 4. A loss of 5 or more offers Presence 5 or Wits 6. Creature control calls for this save automatically. For a ritual, the GM decides whether the injured participant must save.","",
+  "On an ordinary failure, spend one token to keep concentrating. A kept Miss ends concentration. The damage stands either way.","",
+  "## Playtest estimates","");
 lines.push(...comparison);
 fs.writeFileSync(new URL("../../../rules/ritual-recipes-v0.4.md",import.meta.url),lines.join("\n"));
 console.log("Wrote "+defs.length+" recipes including Copy Recipe.");

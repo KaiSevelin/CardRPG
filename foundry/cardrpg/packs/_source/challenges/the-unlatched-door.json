@@ -18,7 +18,7 @@
     "consequence": "The working fails. No effect or rest.",
     "stages": [
       {
-        "goal": "Night 1 · everyone pays 1. a door ever opened by one who lived there opens for you",
+        "goal": "Night 1 · Follow the marks left on the latch by someone who lived here.",
         "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
         "modifier": 0
       }

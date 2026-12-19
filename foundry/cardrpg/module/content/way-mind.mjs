@@ -579,26 +579,10 @@ export const MIND_POOL = [
     }
   },
 
-  /*
-   * --- Poison, six formulas, and a price the engine DOES keep ---
-   *
-   * Skill cards set aside, equal to the strength (specializations.md 2) -- which is a price on the
-   * deck a character makes checks with, and the engine keeps that deck (data/actors.mjs). So it is
-   * a gap rather than a sentence, and it is the same gap six times.
-   *
-   * Everything else in this school is a condition with a saving throw, which is the oldest
-   * finished part of the engine. Four of the six need nothing else at all.
-   *
-   * **And those four are finished, which this column went on denying for four increments.**
-   * [FIXED 2026-11-21] `payToPrepare` has set these cards aside since the Poison price was built;
-   * all six formulas went on naming *skill cards set aside to pay for a formula* as a gap, and the
-   * audit's own rot check could not see it because its map had no entry for `cost.skillCards` --
-   * a gap is only checked against the engine if somebody thought to map it. Six mentions made this
-   * the joint-largest piece of work in the game, and it had been done all along.
-   */
+  // Poison costs Focus once per copy prepared. Casting spends that copy.
   {
     name: "Slick", strength: 1, pool: "mind", source: "Poison",
-    cost: { skillCards: 1 },
+    cost: { focus: 1 },
     needs: [],
     description: "<p>Oil of something. No save: a man whose feet have gone is not resisting "
       + "anything.</p>",
@@ -606,7 +590,7 @@ export const MIND_POOL = [
   },
   {
     name: "The Quick Dose", strength: 3, pool: "mind", source: "Poison",
-    cost: { skillCards: 3 },
+    cost: { focus: 3 },
     needs: [],
     description: "<p>Adjacent, because it has to go in them. Two rounds, two damage a round, and "
       + "armour is no part of the conversation.</p>",
@@ -621,7 +605,7 @@ export const MIND_POOL = [
      * this one existed to need it.
      */
     name: "The Long Dose", strength: 1, pool: "mind", source: "Poison",
-    cost: { skillCards: 1 },
+    cost: { focus: 1 },
     needs: [],
     description: "<p>No damage at all. Three rounds of a man who cannot use his off hand, which "
       + "in a fight is worse than three damage and lasts longer.</p>",
@@ -632,7 +616,7 @@ export const MIND_POOL = [
   },
   {
     name: "The Grey Sickness", strength: 2, pool: "mind", source: "Poison",
-    cost: { skillCards: 2 },
+    cost: { focus: 2 },
     needs: [],
     description: "<p>Not a poison. A disease, which is the difference between a bad afternoon and "
       + "something still with them next week.</p>",
@@ -642,7 +626,7 @@ export const MIND_POOL = [
   },
   {
     name: "The Shared Cup", strength: 4, pool: "mind", source: "Poison",
-    cost: { skillCards: 4 },
+    cost: { focus: 4 },
     needs: ["a condition applied to an area"],
     description: "<p>Everyone who drank. Three rounds of it, over three squares, and the save is "
       + "the only mercy in the formula.</p>",
@@ -652,23 +636,13 @@ export const MIND_POOL = [
     }
   },
   {
-    /*
-     * The school's 5, and the only price in the game that is REFUNDED: kill the man and you set
-     * nothing aside. A poisoner who finishes the job pays nothing, and one who does not pays five
-     * skill cards -- which is the school's axis, Control, written as a bill.
-     */
     name: "The Kingmaker's Draught", strength: 5, pool: "mind", source: "Poison",
-    cost: { skillCards: 5 },
-    needs: ["a price refunded when the target dies carrying the condition"],
-    description: "<p>The poison lasts three rounds. Pay no preparation cost if it "
-      + "finishes him. If it does not, you have paid five cards for an angry survivor who knows "
-      + "your face.</p>",
-    /* A Might save 9 since the rules review (C1): it was the one offensive formula with no save at
-     * all. Heroic, because it is the school's capstone and five cards; a Partial still leaves one
-     * round of three. */
+    cost: { focus: 5 },
+    needs: [],
+    description: "<p>You can recover that Focus even if an ally deals the killing blow.</p>",
     effect: {
       condition: "poisoned", intensity: 3, duration: 3, resist: "might", dc: 9, saves: { might: 7, agility: 8 },
-      text: "if it dies while poisoned, set aside no skill cards for this formula"
+      text: "recover up to 5 Focus once if the victim dies while this casting lasts"
     }
   },
 
@@ -1575,7 +1549,7 @@ export const MIND_SIGNATURES = [
     needs: [],
     /* The school's thesis Signature, and it pays the school's price like the other six -- it never
      * named the gap, which is why the sweep found it only when the check counted the school. */
-    cost: { skillCards: 2 },
+    cost: { focus: 2 },
     description: "<p>Dazed while it lasts, and one damage a turn that armour does not stop.</p>",
     effect: {
       verb: "cast", condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 }

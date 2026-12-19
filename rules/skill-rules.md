@@ -1,5 +1,7 @@
 # Card RPG – Skill rules in Foundry
 
+> **Approach card revision, December 2026.** See the [current Foundry rules](players-handbook.md#3-checks-and-challenges) and [both halves of every card](reference/skills.md). The design history below describes earlier versions. A Borrowed Name, Read the Signs and The Mender's Hand complete the shared thirteen. Add the two occupation cards and one Way card for a starting deck of sixteen. Each committed card costs one Focus. Draws and replacements are free.
+
 For current play, see [Checks and challenges](players-handbook.md#3-checks-and-challenges) and [Saves](players-handbook.md#4-saves). The [Table Board guide](gm/table-board.md) covers setup, costs and updating a world.
 
 ## Historical design notes from draft 0.2
@@ -965,7 +967,7 @@ Each stage has a goal and an opposition deck. Explain your method and play a Ski
 
 Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
 
-A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token for a **Partial**. The stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
+A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token to add 2 after the draw. If that reaches a difficulty, the result is a **Partial**: the stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
 
 **Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. Understand both languages to translate. Letters gives the Copy Recipe tag for advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
 

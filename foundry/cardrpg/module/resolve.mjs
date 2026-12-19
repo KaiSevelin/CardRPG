@@ -381,49 +381,15 @@ export function targetRequirementText(step) {
  *
  * @returns {boolean} whether it was cast, so the caller knows not to resolve the effect
  */
-/**
- * **Pay for PREPARING a spell**, which until now was a checkbox with no consequence.
- *
- * `prepared` is set from the item sheet and nothing else: no function, no hook, nothing that
- * happens when a spell goes into your head. The slot budget survived that because it is derived --
- * `slotCost` sums the prepared spells whenever anything asks -- but a cost paid AT preparing has no
- * such luck, which is why the Poison school's price sat in six cards' audit column instead of in
- * the engine.
- *
- * Strain takes from the hand first and the draw pile after. A strength-5 formula wants five cards
- * and the skill hand is four, so taking only from the hand would make the school's own thesis
- * formula unpayable -- and `moveRandom` is what Overloaded already uses to take cards nobody chose.
- *
- * Nothing is refunded on UN-preparing, and that is Strain's rule rather than an omission: what
- * Strain costs you is the time until the cards come back, and they come back on a rest.
- */
+/** A preparation spends Focus once per added copy. Removing one never refunds it. */
 export async function payToPrepare(actor, slate) {
-  const want = slate?.system?.cost?.skillCards ?? 0;
-  if (!want) return true;
-
-  const hand = deckOf(actor, "skillHand");
-  const deck = deckOf(actor, "skill");
-  const discard = deckOf(actor, "skillDiscard");
-  if (!discard) {
-    ui.notifications?.warn("No skill discard on this actor; the price goes uncollected.");
-    return true;
+  const cost=slate.system.cost?.focus ?? 0;
+  if (!cost) return true;
+  if (actor.system.focus.value<cost) {
+    ui.notifications.warn("Preparing "+slate.name+" needs "+cost+" Focus.");
+    return false;
   }
-
-  let paid = 0;
-  for (const from of [hand, deck]) {
-    if (paid >= want || !from?.cards?.size) continue;
-    const take = Math.min(want - paid, from.cards.size);
-    const moved = await moveRandom(from, discard, take);
-    paid += moved.length;
-  }
-
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> prepares `
-      + `<em>${slate.name}</em> and sets aside ${paid} skill card${paid === 1 ? "" : "s"}`
-      + `${paid < want ? ` of ${want} \u2014 there were no more to set aside` : ""}.</p>`
-      + "<p>They come back on a rest.</p></div>"
-  });
+  await actor.update({"system.focus.value":actor.system.focus.value-cost});
   return true;
 }
 
@@ -1628,9 +1594,10 @@ export async function resolveTaint(actor,
   if (!target) return null;
   // Taint has an effect only when the card is drawn.
   fast = false;
+  if (target.type==="npc" && flavour==="body" && !await (await import("./decks/stacks.mjs")).privateDeck(target)) return null;
   const which = flavour === "mind" ? "skillDiscard" : "actionDiscard";
   const stack = deckOf(target, which);
-  if (!stack) {
+  if (!stack && !(target.type==="npc" && flavour==="mind")) {
     ui.notifications.warn(`${target.name} has no ${which} to be tainted in.`);
     return null;
   }
@@ -1643,8 +1610,14 @@ export async function resolveTaint(actor,
    * recognised when the card it played was only called *Rattle*.
    */
   const affliction = afflictionKeyFor(school, source, actor?.name);
-  const before = target.type === "character" ? (target.system.taint?.total ?? 0) : null;
-  await stack.createEmbeddedDocuments("Card",
+  const extra=target.getFlag?.("cardrpg","intruders")??[];
+  const before=target.type==="character" ? (target.system.taint?.total??0)
+    : allStacks(target).flatMap(d=>available(d)).filter(c=>c.type==="taint").length+extra.filter(c=>c.type==="taint").length;
+  if (target.type==="npc" && flavour==="mind") {
+    await target.setFlag("cardrpg","intruders",[...extra,...Array.from({length:n},()=>({
+      id:foundry.utils.randomID(),type:"taint",name:"Mind Taint",bound,source
+    }))]);
+  } else await stack.createEmbeddedDocuments("Card",
     Array.from({ length: n }, () =>
       harmCardData("taint", { source: source || actor?.name || "", flavour, affliction, bound })));
 
@@ -1796,11 +1769,17 @@ export async function resolveFear(actor, { amount = 1, target, fast = false, sou
  * is in. The action deck launders itself every Catch Breath; the skill discard comes back only on a
  * rest (skill-rules 1), so a dose bought here is paid for across a session rather than a fight.
  */
+async function moveRandomSkill(target,playable) {
+  const {discardSkillCards}=await import("./decks.mjs");
+  const card=playable[Math.floor(Math.random()*playable.length)];
+  await discardSkillCards(target,[card.id]);
+}
+
 export async function resolveDoubt(actor, { amount = 1, target, fast = false, source = "" }) {
   if (!target) return null;
   const which = intruderStack("doubt", fast);
   const stack = deckOf(target, which);
-  if (!stack) {
+  if (!stack && target.type!=="npc") {
     ui.notifications.warn(`${target.name} has no ${which} to be shaken in.`);
     return null;
   }
@@ -1810,8 +1789,21 @@ export async function resolveDoubt(actor, { amount = 1, target, fast = false, so
     await sayShrugged(actor, target, "Doubt");
     return { amount: 0, fast, shrugged };
   }
-  await stack.createEmbeddedDocuments("Card",
-    Array.from({ length: n }, () => harmCardData("doubt", { source })));
+  if (target.type==="npc") {
+    const extra=target.getFlag("cardrpg","intruders")??[];
+    await target.setFlag("cardrpg","intruders",[...extra,...Array.from({length:n},()=>({
+      id:foundry.utils.randomID(),type:"doubt",name:"Doubt",fast,source
+    }))]);
+    if (fast) await (await import("./challenges/saves.mjs")).monsterHand(target);
+  } else for (let i=0;i<n;i++) {
+    let destination=stack;
+    if (fast && stack.cards.size>=target.system.skillHandSize.max) {
+      const playable=stack.cards.filter(c=>c.type==="skill");
+      if (playable.length) await moveRandomSkill(target,playable);
+      else destination=deckOf(target,"skillDiscard");
+    }
+    await destination.createEmbeddedDocuments("Card",[harmCardData("doubt",{source})]);
+  }
 
   /*
    * Nothing resolves on arrival, fast or slow, because a Doubt has nothing to resolve. `fast` still
@@ -1993,8 +1985,22 @@ export async function resolveCleansing(actor, { amount = null, how = "a Cleansin
     }
   }
 
+  const extras=actor.type==="npc" ? actor.getFlag("cardrpg","intruders")??[] : [];
+  for (const card of extras) {
+    if (card.type!=="taint") continue;
+    if (card.bound) bound++;
+    else found.push(card);
+  }
   const take = amount === null ? found.length : Math.max(0, Math.min(amount, found.length));
-  for (const card of found.slice(0, take)) await removeCard(actor, card);
+  if (amount !== null) for (let i=0;i<take;i++) {
+    const j=i+Math.floor(Math.random()*(found.length-i));
+    [found[i],found[j]]=[found[j],found[i]];
+  }
+  const chosen=found.slice(0,take);
+  for (const card of chosen) if (!extras.includes(card)) await removeCard(actor,card);
+  if (chosen.some(c=>extras.includes(c))) {
+    await actor.setFlag("cardrpg","intruders",extras.filter(c=>!chosen.includes(c)));
+  }
   // A full Cleansing heals the sign even when bound Taint remains.
   if (amount === null && actor.system.conditions?.some(c=>c.key==="signsOfCorruption")) {
     await actor.update({"system.conditions":actor.system.toObject().conditions.filter(c=>c.key!=="signsOfCorruption")});
@@ -2335,29 +2341,17 @@ export async function resolveRepair(actor, { item, amount = 1, which = "" } = {}
 }
 
 /** Repair consumes an approach card. A paid success restores one point. */
-export async function resolveRepairCheck(actor,
-  { item, tool = null, dc = CARDRPG.difficulties.normal } = {}) {
-  if (!actor || !item) return null;
-  if (!item.system?.needsRepair) {
-    ui.notifications?.info(`${item.name} has nothing wrong with it.`);
-    return null;
-  }
-  const roll = await makeSave(actor,{lore:dc,wits:dc+1},"Repair "+item.name,{
-    check:true,bonus:a=>skillToolBonus(actor,tool,a).value,
-    failure:"No improvement",partial:"Repair one point with a consequence"
-  });
-  const check={result:roll.outcome};
-  const back=roll.outcome==="critical" ? 2 : roll.outcome==="fail" ? 0 : 1;
-  if (!back) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> works on `
-        + `<strong>${item.name}</strong> and it is no better than it was.</p></div>`
-    });
-    return { result: check.result, back: 0 };
-  }
-  const done = await resolveRepair(actor, { item, amount: back });
-  return { result: check.result, back, ...done };
+export async function resolveRepairCheck(actor,{item,dc=CARDRPG.difficulties.normal}={}) {
+  if (!actor || !item?.system?.needsRepair || item.parent?.id!==actor.id) return null;
+  const gm=game.users.activeGM;
+  if (!gm) return ui.notifications.warn("Connect a GM to start a repair.");
+  if (!gm.isSelf) return gm.query("cardrpg.repairRequest",{actor:actor.id,item:item.id},{timeout:120000});
+  const {chooseCast}=await import("./challenges/gm.mjs");
+  const {staged}=await import("./challenges/runtime.mjs");
+  const objective="Repair "+item.name;
+  return chooseCast({objective,allowed:0,consequence:"The damage remains.",
+    stages:[{goal:objective,deck:"fixed/"+JSON.stringify({lore:dc-1,wits:dc}),modifier:0}]},
+    [actor.id],null,{pause:staged()?.id,repair:{owner:actor.id,item:item.id}});
 }
 
 /**
@@ -2744,6 +2738,7 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
   // Stunned and Unconscious take every reaction: "you can't play reactions" has no exception, which
   // is why this is tested here and not through `blockedReactions`, which names what gear takes.
   if (!canReact(actor)) return [];
+  if (globalThis.game?.combat?.started && actor.getFlag?.("cardrpg","working")?.ritual) return [];
 
   const off = actor.system.blockedReactions ?? new Set();
   const equipped = (actor.items ?? []).filter(i =>
@@ -5357,10 +5352,15 @@ export async function resolveUse(actor, { item, target = actor, flat = false, st
   }
 
   let result = null;
+  if (item.system.borrowedDawn && target.getFlag?.("cardrpg","pendingSave")) {
+    ui.notifications.warn("Finish the save first."); return false;
+  }
   if (item.system.borrowedDawn) {
     return drinkBorrowedDawn(item, target, stagedDose);
   }
-  if (line.value) {
+  if (item.name==="Cleansing Draught") {
+    result = await resolveCleansing(target,{amount:1,how:item.name});
+  } else if (line.value) {
     result = await resolveHeal(actor, { amount: line.value, target, source: item.name, flat });
     if (!result) return null;
   }
@@ -5406,7 +5406,7 @@ const drinking = new Set();
 async function drinkBorrowedDawn(item, actor, stagedDose) {
   const run = game.scenes?.active?.getFlag("cardrpg", "obstacle")?.challenge;
   const participating = run?.mode === "staged" && run.who.includes(actor?.id) && !run.won && !run.lost;
-  if (participating && (!stagedDose || !game.users.activeGM?.isSelf || run.pending || run.returns.length)) {
+  if (participating && (!stagedDose || !game.users.activeGM?.isSelf || run.pending)) {
     ui.notifications.warn("Drink between tests from the Skill tray.");
     return null;
   }
@@ -5426,8 +5426,8 @@ async function drinkBorrowedDawn(item, actor, stagedDose) {
     const level = toxicity(conditions);
     await item.delete();
     await actor.update({ "system.conditions": conditions, "system.rest.tokens": actor.system.rest.tokens + 1 });
-    const { used } = await drawFate(actor, 0, 0, { why: "Draught of Borrowed Dawn" });
-    const risk = doseRisk(level, used.system);
+    const { used, softened } = await drawFate(actor, 0, 0, { why: "Draught of Borrowed Dawn" });
+    const risk = doseRisk(level, softened ? {value:0} : used.system);
     if (risk.taint) await resolveTaint(actor, { target: actor, flavour: "mind", source: item.name, quiet: true });
     if (risk.wound) await resolveWound(actor, { reason: item.name });
     const side = risk.wound ? "Mind Taint and a Wound" : risk.taint ? "Mind Taint" : "no side effect";
@@ -5592,8 +5592,7 @@ export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" })
  */
 export async function resolveCheck(actor, {
   approach, dc = CARDRPG.difficulties.normal, card = null, push = null, help = null,
-  item = null, mode = 0, improvise = false, training = "", useEdge = false, scope = checkScope(),
-  secret = null
+  item = null, mode = 0, improvise = false, training = "", useEdge = false, scope = checkScope()
 } = {}) {
   if (!actor || !approach) return null;
   /* A check is an action of the turn like any other. An ANSWER to somebody else's check is not,
@@ -5705,14 +5704,7 @@ export async function resolveCheck(actor, {
    * a condition -- and *advantage does not stack* is the rule, so two of a thing cannot outweigh
    * one of the other. Any advantage and any disadvantage cancel, however many of each there are.
    */
-  /*
-   * **And a secret, played on the one it is about.**  **[RULED 2026-12-13]** One more source of
-   * advantage, so it cancels a disadvantage and never stacks (skill-rules 5), and it is spent by
-   * the check it was played on whatever the check does.
-   */
-  const leaned = secret?.type === "secret" && !secret.system.spent && !improvise ? secret : null;
-  if (leaned) reasons.push(`played a secret about ${leaned.system.about}`);
-  const up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage || !!leaned;
+  const up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage;
   const down = Math.sign(mode) < 0 || claimed?.mode < 0 || carried.disadvantage;
   if (up && down) reasons.push("advantage and disadvantage cancel");
   const draw = improvise ? -1 : checkDrawMode(up, down);
@@ -5724,7 +5716,7 @@ export async function resolveCheck(actor, {
     });
   /* Spent by the check it was claimed for, the same way an attack spends it. */
   await clearEdge(actor);
-  if (leaned) await leaned.update({ "system.spent": true });
+
 
   await runMoment(actor, "check", { targets: [actor] });
   let bargain = null;
@@ -5733,10 +5725,14 @@ export async function resolveCheck(actor, {
     bargain = held;
   }
   let paid = false;
-  if (!bargain && rolledOutcome==="fail" && special!=="miss" && !improvise && actor.system.rest?.tokens>0) {
+  // A token adds a modifier after the draw, never a success by itself: it is offered only when
+  // the boost reaches the difficulty, and what it buys is a Partial.
+  const boost = CARDRPG.defaults.tokenBoost;
+  if (!bargain && rolledOutcome==="fail" && special!=="miss" && !improvise && actor.system.rest?.tokens>0
+    && margin + boost >= 0) {
     const accept = await foundry.applications.api.DialogV2.confirm({
       window: { title: "Failed check" }, rejectClose:false, defaultYes:false,
-      content: "<p>Spend one token to succeed with a possible consequence?</p>"
+      content: `<p>Spend one token for +${boost}? That reaches the difficulty: success with a possible consequence.</p>`
     });
     if (accept && actor.system.rest.tokens>0) {
       await actor.update({"system.rest.tokens":actor.system.rest.tokens-1});
@@ -5969,8 +5965,7 @@ export async function springTraps(actor, point) {
 
     /* One saving throw each, because a figure two squares from the pot is not the figure who
      * trod on it -- and the four results are four results for each of them. */
-    const rows = [];
-    for (const figure of inBurst) {
+    const rows = await Promise.all([...inBurst].map(async figure=>{
       const {approach,score,dc,used,swing,result,outcome}=await makeSave(figure,
         saveTargets({saves:ground.saves,resist:"agility",dc:5}),"Trap",
         {partial:"Half damage and avoid capture",failure:"Take "+toll+" damage"});
@@ -6023,14 +6018,14 @@ export async function springTraps(actor, point) {
       const says = clear ? "and is clear of it"
         : partial ? `and takes <strong>${dealt}</strong>, half of it`
           : `and takes <strong>${dealt}</strong>`;
-      rows.push(`<p><strong>${figure.name}</strong> resists with ${named} ${score}`
+      return (`<p><strong>${figure.name}</strong> resists with ${named} ${score}`
         + `${used ? ` ${fateWorth(used, swing)}` : ""} = ${result} against ${dc}: ${says}.`
         + `${ground.catches
           ? (clear || partial ? " It does not close on them."
             : ` It closes: <strong>${game.i18n.localize(
               CARDRPG.conditions[ground.catches]?.label ?? ground.catches)}</strong>.`)
           : ""}</p>`);
-    }
+    }));
 
     /*
      * **And what the going-off LEAVES, which is the other half of a burst.**  **[BUILT 2026-12-04]**
@@ -6081,7 +6076,7 @@ export async function springTraps(actor, point) {
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> walks into `
         + `${ground.by ? `<strong>${ground.by}</strong>'s trap` : "a trap"}`
         + `${toll > 0 ? "" : ", and it springs"}`
-        + `${inBurst.length > 1 ? `, and it catches <strong>${inBurst.length}</strong>` : ""}.</p>`
+        + `${inBurst.size > 1 ? `, and it catches <strong>${inBurst.size}</strong>` : ""}.</p>`
         /*
          * **The face, and whether it reached anybody.** Printed even when it did not, because the
          * card is the answer to *what was that* -- and a player who reads what they got out of the
@@ -6130,7 +6125,7 @@ export async function springTraps(actor, point) {
  * condition, by the field that was already carrying it for the Graven line.
  */
 export async function resolveCondition(actor, {
-  step, target, creatorId = null, announce = true, cast = false
+  step, target, creatorId = null, announce = true, cast = false, poisonCaster = null
 }) {
   const key = step.condition;
   if (!key || !target) return null;
@@ -6275,6 +6270,11 @@ export async function resolveCondition(actor, {
           ? ` &mdash; a temporary ${label} joins the fate deck`
           : " &mdash; but there is no fate deck to shuffle it into";
       }
+    }
+    if (poisonCaster && landed?.key==="poisoned") {
+      const current=conditions.find(c=>c.key==="poisoned");
+      if (current) (current.poisonCasts??=[]).push({id:foundry.utils.randomID(),caster:poisonCaster,
+        creatorId:creatorId??actor.id,round:game.combat?.round??null,duration:landed.duration});
     }
     await target.update({ "system.conditions": conditions });
     if (step.ground?.shape && cancelled.includes(step.ground.onCancel)) {

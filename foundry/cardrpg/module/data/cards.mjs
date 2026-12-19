@@ -808,6 +808,13 @@ export class SkillCardData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       ratings: ratingsField(true),
+      benefit: new fields.StringField({ initial: "", blank: true, choices: ["", "advantage", "steadfast", "decisive"] }),
+      support: new fields.SchemaField({
+        approach: pick(CARDRPG.approaches),
+        value: new fields.NumberField({ integer: true, min: 1, max: 3, initial: 1 }),
+        wild: new fields.BooleanField({ initial: false }),
+        benefit: new fields.StringField({ initial: "", blank: true, choices: ["", "advantage", "steadfast", "decisive"] })
+      }, { required: false, nullable: true, initial: null }),
       /* As on an action card: an intelligent weapon that lends a Lore card takes it back. */
       lentBy: new fields.StringField({ required: false, blank: true, initial: "" }),
       approach: pick(CARDRPG.approaches),
@@ -957,7 +964,7 @@ export class WoundCardData extends foundry.abstract.TypeDataModel {
 }
 
 /**
- * Taint resolves the moment it is drawn: 1 damage ignoring armor, discard, draw no replacement.
+ * Taint resolves the moment it is drawn: 1 damage ignoring armor, discard, draw a free replacement.
  * One subtype with a flavour field rather than two subtypes; the flavour picks the face.
  */
 export class TaintCardData extends foundry.abstract.TypeDataModel {

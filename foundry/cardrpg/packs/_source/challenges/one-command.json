@@ -18,8 +18,8 @@
     "consequence": "No service. The visitor learns the speaker's name and departs. Apply existing obligations.",
     "stages": [
       {
-        "goal": "Lead pays 1. Enforce one agreed act or truthful answer (Presence or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Lead pays 1. Enforce one agreed act or truthful answer",
+        "deck": "Compendium.cardrpg.opposition.Cards.tylFieVs6rRtLtLF",
         "modifier": 2
       }
     ],

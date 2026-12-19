@@ -181,9 +181,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Takes things, and keeps them.** *Up the Sleeve* moves a card out of the target's deck into yours for good, and *Light Fingers* takes an item off an enemy's belt once a fight, so a Cutpurse ends a fight richer than they started. It spends **deck size**: a growing deck cycles slower, and a slower cycle is fewer good cards per fight.
 
-**Burglar** -- ***The Kit*** (feature): You may never put it down. Every Hard physical obstacle becomes Normal.
+**Burglar** -- ***The Kit*** (feature): You may never put it down. Gain +2 Shadow on physical obstacles.
 
-**Doors and walls rather than fights.** *The Kit* turns every Hard physical obstacle into a Normal one and *Through the Window* takes difficult ground and blocking figures out of your way, so no building keeps you out and no terrain slows you. It spends **weight** -- the kit may never be put down -- and none of it is damage.
+**Through the window.** *The Kit* adds +2 Shadow on physical obstacles, and *Through the Window* takes difficult ground and blocking figures out of your way, so no building keeps you out and no terrain slows you. It spends **weight** -- the kit may never be put down -- and none of it is damage.
 
 **Archer** -- ***Loose and Step*** (card): Strike (needs a Ranged item), then Move 1 · Move 1 · ⚡ Sidestep
 
@@ -248,7 +248,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Necromancy** | Preparation | a bound Taint | Call the Unquiet | **The Dead Are Furniture.** Corpses are cover for you and difficult ground for your enemies. |
 | **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
-| **Poison** | Control | skill cards | Wither | **The Patient Hand.** An enemy you have put a condition on this fight has disadvantage against you. |
+| **Poison** | Control | Focus | Wither | **The Patient Hand.** An enemy you have put a condition on this fight has disadvantage against you. |
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** One extra reaction each round, usable only to answer a Cast. |
 | **Household Magic** | Support | a place you know | Hearth and Home | **The House Helps.** Indoors you ignore difficult ground, and you know where every door is before you see it. |
@@ -286,9 +286,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Takes an enemy off the board and points it the other way.** *The True Name* Compels for three rounds at range four through cover, and *The Terms Are Binding* means the creature cannot shake it off by its own action -- the longest and surest control anywhere in the game. It spends **a compounding debt**, which doubles every time you use it.
 
-**Poison** -- ***Wither*** (spell): strength 2 · Cast → Poisoned 1 (2) (save with Might 3 or Agility 4) · 2 skill cards set aside to prepare. Dazed while it lasts, and one damage a turn that armour does not stop.
+**Poison** -- ***Wither*** (spell): strength 2 · Cast → Poisoned 1 (2) (save with Might 3 or Agility 4) · 2 Focus per copy prepared. Dazed while it lasts, and one damage a turn that armour does not stop.
 
-**Slow, and certain.** *Wither* is one damage a turn that armour does not stop plus the loss of their secondary, and *The Patient Hand* gives you disadvantage-proofing against anything you have already conditioned this fight. It spends **skill cards**, so every dose makes the rest of the day's checks harder.
+**Slow, and certain.** *Wither* is one damage a turn that armour does not stop plus the loss of their secondary, and *The Patient Hand* gives you disadvantage-proofing against anything you have already conditioned this fight. Preparing a dose spends **Focus**, so every dose makes the rest of the day's checks harder.
 
 **Shadow Magic** -- ***Step Through*** (spell): strength 2 · teleport to any shadowed square you can see · 1 Wild card into your Fate deck. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept.
 

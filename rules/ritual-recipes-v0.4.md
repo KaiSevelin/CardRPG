@@ -1,18 +1,18 @@
-# Ritual recipes · v0.4
+# Ritual recipes · GM reference · v0.4
 
-Use the [ritual rules](rituals-v0.4.md). The allowance is the number of failures you may survive. The next one ends the attempt. A slash separates alternatives. Every missed sleep costs each participant one token. Strain adds one token for the indicated people. Repeated attempts at a paid stage keep its payments.
+This catalogue includes hidden opposition and failure consequences. Share the grimoire page with players. Use the [ritual rules](rituals-v0.4.md). The allowance is the number of failures you may survive. The next one ends the attempt. A slash separates alternatives. Every missed sleep costs each participant one token. Strain adds one token for the indicated people. Repeated attempts at a paid stage keep its payments.
 
 ## Copy Recipe
 
 Imperial | Failures allowed · 0
 
-One complete recipe per copy, including learned texts and translations. Understand the source and output languages. Spend a folio and ink. One hour per original stage. Invoke Copy Recipe for advantage. A Partial produces a reliable copy. Use an ordinary Twist.
+One complete recipe per copy, including learned texts and translations. Understand the source and output languages. Spend a folio and ink. One hour per original stage. Discuss Copy Recipe with the GM for advantage. A Partial produces a reliable copy. Use an ordinary Twist.
 
 Keep **Writing tools**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Reproduce one complete recipe and verify every line (Lore, Wits or Agility) | Manuscript | 0 | none | Folio, Ink |
+| Reproduce one complete recipe and verify every line | Manuscript | 0 | none | Folio, Ink |
 
 **On failure** The copy is unusable. Lose the time, ink and folio. The source survives.
 
@@ -26,7 +26,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. one of the Nine attends the party while they stay | Delicacy | 1 | none | none |
+| Night 1 · Leave a place for one of the Nine and wait for an answer to your invitation. | Communion | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -40,7 +40,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. one burial ground: nothing in it rises or answers | Delicacy | 1 | none | none |
+| Night 1 · Walk the burial ground’s boundary and close the last gap in the ward. | Containment | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -54,8 +54,8 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. Prepare the signs and maintain the vigil | Delicacy | 1 | none | none |
-| Night 2 · everyone pays 1. one borrowed face, held until you take it off | Vigilance | 1 | none | none |
+| Night 1 · Shape the borrowed face, down to its smallest scar. | Craftsmanship | 1 | none | none |
+| Night 2 · Speak and move as its owner until the face follows your expression. | Performance | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -69,7 +69,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. a day's rations for the party, every day | Delicacy | 1 | none | none |
+| Night 1 · Scour the pot and work the signs of plenty around its rim. | Craftsmanship | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -83,7 +83,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. repair one item overnight, including corroded armour | Workshop | 1 | none | none |
+| Night 1 · Find the break and work the damaged edges back together. | Craftsmanship | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -97,7 +97,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. a door ever opened by one who lived there opens for you | Delicacy | 1 | none | none |
+| Night 1 · Follow the marks left on the latch by someone who lived here. | Delicacy | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -111,7 +111,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. overnight a ruin becomes a house, and the party rests as in a town | Delicacy | 1 | none | none |
+| Night 1 · Fit the surviving stones back into the pattern of the ruined house. | Craftsmanship | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -125,7 +125,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. Invited guests shed every Wound and recover all tokens. Participants cannot benefit. | Delicacy | 1 | none | none |
+| Night 1 · Serve the invited guests through the night. Keep every place set until dawn. | Endurance | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -139,9 +139,9 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. Prepare the signs and maintain the vigil | Delicacy | 1 | none | none |
-| Night 2 · everyone pays 1. Prepare the signs and maintain the vigil | Vigilance | 1 | none | none |
-| Night 3 · everyone pays 1. Open a passage between two doors you have opened before. Recover after three long rests. | Vigilance | 1 | none | none |
+| Night 1 · Trace the two doorframes together, matching hinge to hinge. | Craftsmanship | 1 | none | none |
+| Night 2 · Call through the first door and listen for the echo from the second. | Communion | 1 | none | none |
+| Night 3 · Hold the passage steady while the two thresholds meet. | Containment | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -155,7 +155,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. one threshold: nothing hostile crosses it unfelt, and the warder wakes | Delicacy | 1 | none | none |
+| Night 1 · Seal the lintel and sill so each footfall reaches the warder in sleep. | Containment | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -169,8 +169,8 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. Prepare the signs and maintain the vigil | Delicacy | 1 | none | none |
-| Night 2 · everyone pays 1. one question about the days ahead, answered as far as it is settled | Vigilance | 1 | none | none |
+| Night 1 · Chart the paths of the stars around your written question. | Manuscript | 1 | none | none |
+| Night 2 · Watch through the night and mark the last change before dawn. | Endurance | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -184,7 +184,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. a camp nobody unfriendly can find, for one night | Delicacy | 1 | none | none |
+| Night 1 · Trace the edge of the camp and close it behind the last traveller. | Containment | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -198,7 +198,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. one body laid properly: nothing of them walks or answers | Delicacy | 1 | none | none |
+| Night 1 · Wash the body and speak the words that put the dead to rest. | Invocation | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -212,8 +212,8 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. Prepare the signs and maintain the vigil | Delicacy | 1 | none | none |
-| Night 2 · everyone pays 1. the party cannot be tracked or asked after while they keep walking | Vigilance | 1 | none | none |
+| Night 1 · Speak the names of the travellers into the wind. | Invocation | 1 | none | none |
+| Night 2 · Keep walking until the road forgets your tracks. | Endurance | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -227,7 +227,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. one barren field carries one crop | Delicacy | 1 | none | none |
+| Night 1 · Call the crop by name as you open the first furrow. | Invocation | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -241,7 +241,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Night 1 · everyone pays 1. one burial nobody can find, name or ask after | Delicacy | 1 | none | none |
+| Night 1 · Seal the grave and erase the last sign of the burial. | Containment | 1 | none | none |
 
 **On failure** The working fails. No effect or rest.
 
@@ -255,8 +255,8 @@ Keep **Bell**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Trace the sign and speak the true name | Delicacy | 0 | none | Chalk, Salt |
-| Everyone pays 1. Invite the visitor across | Distrust | 1 | none | none |
+| Trace the sign and speak the true name | Invocation | 0 | none | Chalk, Salt |
+| Everyone pays 1. Invite the visitor across | Communion | 1 | none | none |
 
 **On failure** The power learns where the callers are. Draw a Ritual Twist.
 
@@ -270,8 +270,8 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Match the vessel seal to the visitor | Delicacy | 0 | none | Silver thread |
-| Lead pays 1. Seal the terms | Distrust +1 | 0 | lead | none |
+| Match the vessel seal to the visitor | Containment | 0 | none | Silver thread |
+| Lead pays 1. Seal the terms | Invocation +1 | 0 | lead | none |
 
 **On failure** The visitor remains independent.
 
@@ -286,7 +286,7 @@ Keep **none**. Offer on success **none**.
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
 | Read the release clause | Manuscript | 0 | none | Salt |
-| Lead pays 1. Undo the seal | Distrust +1 | 0 | lead | none |
+| Lead pays 1. Undo the seal | Containment +1 | 0 | lead | none |
 
 **On failure** The binding remains.
 
@@ -300,7 +300,7 @@ Keep **Basin**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Draw the wounds into the cloth (Lore or Agility) | Delicacy | 0 | none | Bandage |
+| Draw the wounds into the cloth | Healing | 0 | none | Bandage |
 
 **On failure** The ailment remains. Spent ingredients are lost.
 
@@ -314,7 +314,7 @@ Keep **Chime**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Recreate a night of peaceful sleep (Presence or Wits) | Workshop | 0 | none | Candle |
+| Recreate a night of peaceful sleep | Healing | 0 | none | Candle |
 
 **On failure** The ailment remains. Spent ingredients are lost.
 
@@ -328,7 +328,7 @@ Keep **Shuttle**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Untie the binding strand (Lore or Agility) | Delicacy +1 | 0 | none | Thread |
+| Untie the binding strand | Craftsmanship +1 | 0 | none | Thread |
 
 **On failure** The ailment remains. Spent ingredients are lost.
 
@@ -342,8 +342,8 @@ Keep **Likeness/Lost part**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Day 1 · everyone pays 1. Spend wax and model the part (Agility or Lore) | Workshop | 1 | none | Wax |
-| Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth (Might or Lore) | Hazard +1 | 1 | lead | Linen |
+| Day 1 · everyone pays 1. Spend wax and model the part | Craftsmanship | 1 | none | Wax |
+| Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth | Healing +1 | 1 | lead | Linen |
 
 **On failure** The Maiming remains.
 
@@ -357,8 +357,8 @@ Keep **Keepsake**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Recover a shared memory (Presence or Wits) | Distrust | 0 | none | Incense |
-| Everyone pays 1. Keep the memory intact until dawn (Presence or Lore) | Vigilance | 1 | none | none |
+| Recover a shared memory | Communion | 0 | none | Incense |
+| Everyone pays 1. Keep the memory intact until dawn | Endurance | 1 | none | none |
 
 **On failure** The Breaking remains.
 
@@ -372,9 +372,9 @@ Keep **Mirror**. Offer on success **Silver coin**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Match the name to its reflection (Wits or Lore) | Vigilance | 0 | none | Black thread |
-| Lead pays 1. Trace the curse back through its knots (Agility or Lore) | Delicacy +1 | 0 | lead | none |
-| Everyone pays 1. Speak the name without accepting the curse (Presence or Lore) | Distrust +1 | 1 | none | none |
+| Match the name to its reflection | Communion | 0 | none | Black thread |
+| Lead pays 1. Trace the curse back through its knots | Craftsmanship +1 | 0 | lead | none |
+| Everyone pays 1. Speak the name without accepting the curse | Invocation +1 | 1 | none | none |
 
 **On failure** The Curse remains. Keep the silver coin.
 
@@ -388,8 +388,8 @@ Keep **Bowl**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Separate what can be removed (Wits or Lore) | Delicacy | 0 | none | Water, Salt |
-| Draw it into the water or steady the patient (Lore or Presence) | Hazard | 0 | none | none |
+| Separate what can be removed | Healing | 0 | none | Water, Salt |
+| Draw it into the water or steady the patient | Healing | 0 | none | none |
 
 **On failure** The chosen affliction remains.
 
@@ -403,7 +403,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Pattern the workers' hands (Agility or Lore) | Delicacy | 0 | none | Iron Stake |
+| Pattern the workers' hands | Containment | 0 | none | Iron Stake |
 
 **On failure** The supply is spent and no ward forms.
 
@@ -417,7 +417,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| End the refrain in silence (Presence or Wits) | Vigilance | 0 | none | Ring of Salt |
+| End the refrain in silence | Performance | 0 | none | Ring of Salt |
 
 **On failure** The supply is spent and no ward forms.
 
@@ -431,7 +431,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Form a filter around the supplies (Agility or Lore) | Workshop | 0 | none | Clay Sump/Doubled Components |
+| Form a filter around the supplies | Craftsmanship | 0 | none | Clay Sump/Doubled Components |
 
 **On failure** The supply is spent and no ward forms.
 
@@ -445,7 +445,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Tie the closure and recite backwards (Wits or Lore) | Delicacy | 0 | none | Knotted thread |
+| Tie the closure and recite backwards | Containment | 0 | none | Knotted thread |
 
 **On failure** The supply is spent and no ward forms.
 
@@ -459,7 +459,7 @@ Keep **Measuring cord**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Close the line without gaps (Agility or Lore) | Delicacy +1 | 0 | none | Chalk, Salt |
+| Close the line without gaps | Containment +1 | 0 | none | Chalk, Salt |
 
 **On failure** The boundary offers no protection.
 
@@ -473,9 +473,9 @@ Keep **Brass face, Engraving tool, Chair, Bell**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Day 1 · everyone pays 1. Give the brass face its expression (Agility or Wits) | Delicacy | 1 | none | Chalk, Salt |
-| Day 2 · everyone pays 1, lead pays 1 extra. Keep the shadow dancing (Agility or Might) | Hazard | 1 | lead | none |
-| Day 3 · everyone pays 1. Identify the voice (Lore or Presence) | Distrust | 1 | none | none |
+| Day 1 · everyone pays 1. Give the brass face its expression | Craftsmanship | 1 | none | Chalk, Salt |
+| Day 2 · everyone pays 1, lead pays 1 extra. Keep the shadow dancing | Performance | 1 | lead | none |
+| Day 3 · everyone pays 1. Identify the voice | Communion | 1 | none | none |
 
 **On failure** The power learns the callers' location and owes no audience.
 
@@ -489,8 +489,8 @@ Keep **Chair, Register**. Offer on success **Signed testimonies**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Reconcile three testimonies (Wits or Lore) | Workshop | 0 | none | Wax |
-| Everyone pays 1. Perform the verdict (Presence or Lore) | Distrust +1 | 1 | none | none |
+| Reconcile three testimonies | Manuscript | 0 | none | Wax |
+| Everyone pays 1. Perform the verdict | Performance +1 | 1 | none | none |
 
 **On failure** The power learns the witnesses' identities and owes no audience.
 
@@ -504,7 +504,7 @@ Keep **Signets**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Match the declarations before the visitor leaves (Lore or Presence) | Distrust +1 | 0 | none | Wax |
+| Match the declarations before the visitor leaves | Manuscript +1 | 0 | none | Wax |
 
 **On failure** No magical enforcement. Any prior promise stands.
 
@@ -518,8 +518,8 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Trace the true name inside the boundary (Lore or Agility) | Delicacy | 0 | none | Silver thread |
-| Lead pays 1. Hold the visitor to its name (Lore or Presence) | Distrust +1 | 0 | lead | none |
+| Trace the true name inside the boundary | Containment | 0 | none | Silver thread |
+| Lead pays 1. Hold the visitor to its name | Invocation +1 | 0 | lead | none |
 
 **On failure** The visitor departs safely knowing the binder's name. Prior debts survive.
 
@@ -533,7 +533,7 @@ Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Lead pays 1. Enforce one agreed act or truthful answer (Presence or Lore) | Distrust +2 | 0 | lead | none |
+| Lead pays 1. Enforce one agreed act or truthful answer | Invocation +2 | 0 | lead | none |
 
 **On failure** No service. The visitor learns the speaker's name and departs. Apply existing obligations.
 
@@ -547,25 +547,18 @@ Keep **Bell**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strain | Spend |
 |---|---|---:|---|---|
-| Reconstruct the path of entry (Wits or Lore) | Vigilance | 0 | none | Salt |
-| Lead pays 1. Hold the threshold until the last echo dies (Might or Presence) | Hazard +1 | 0 | lead | none |
+| Reconstruct the path of entry | Communion | 0 | none | Salt |
+| Lead pays 1. Hold the threshold until the last echo dies | Containment +1 | 0 | lead | none |
 
 **On failure** The visitor remains free and knows who attempted dismissal.
 
-## Balance checks
+## Concentration
 
-These chances use one fresh standard Fate deck without advantage, injuries or altered cards. A Partial on a concentration save holds the bond. No token is spent on that save.
+After protection, use the Health lost from one hit. A fully blocked hit needs no save. A loss of 1–4 Health offers Presence 3 or Wits 4. A loss of 5 or more offers Presence 5 or Wits 6. Creature control calls for this save automatically. For a ritual, the GM decides whether the injured participant must save.
 
-| Passive Presence | Lose 1–4 Health | Lose 5+ Health |
-|---:|---:|---:|
-| 1 | 90% | 95% |
-| 2 | 90% | 95% |
-| 3 | 70% | 90% |
-| 4 | 70% | 90% |
-| 5 | 30% | 70% |
-| 6 | 30% | 70% |
+On an ordinary failure, spend one token to keep concentrating. A kept Miss ends concentration. The damage stands either way.
 
-The risk of Mind Taint at Toxicity 1, 2 and 3 is 30%, 70%, 95% respectively. A Miss also deals a Wound.
+## Playtest estimates
 
 ### How much the token budget matters
 
@@ -573,13 +566,13 @@ Each column adds one benefit to the previous one. Start with a rating of 2 and t
 
 | Working | Approach by stage | Required tokens | Rating 2 | With feature | With helper too | With fourth token too |
 |---|---|---:|---:|---:|---:|---:|
-| Mending | lore | 0 | 99.8% | 99.8% | 99.8% | 99.8% |
-| The Hushed Bell | wits | 0 | 95.0% | 95.0% | 95.0% | 95.0% |
-| Regrowth | lore → lore | 3 | 5.2% | 10.0% | 52.2% | 88.4% |
-| Unbinding | wits → agility → lore | 2 | 5.4% | 15.5% | 59.8% | 82.0% |
-| Call a Visitor | lore → presence | 1 | 99.3% | 99.3% | 99.3% | 99.3% |
-| The Long Calling | agility → agility → presence | 4 | Unavailable | Unavailable | Unavailable | 69.8% |
-| The Trial of the Empty Chair | wits → presence | 1 | 90.0% | 90.0% | 90.0% | 90.0% |
+| Mending | lore | 0 | 65.8% | 67.0% | 69.7% | 69.7% |
+| The Hushed Bell | wits | 0 | 30.0% | 33.3% | 35.0% | 35.0% |
+| Regrowth | lore → lore | 3 | 8.4% | 20.6% | 35.0% | 37.8% |
+| Unbinding | wits → agility → lore | 2 | 2.5% | 6.1% | 14.1% | 14.8% |
+| Call a Visitor | lore → presence | 1 | 25.1% | 27.8% | 29.8% | 29.8% |
+| The Long Calling | agility → agility → presence | 4 | Unavailable | Unavailable | Unavailable | 18.9% |
+| The Trial of the Empty Chair | wits → presence | 1 | 20.2% | 28.1% | 37.8% | 37.8% |
 
 ### If the lead declines every Partial
 
@@ -587,13 +580,13 @@ Assume all mandatory costs can be met. This comparison shows what the cards alon
 
 | Working | Rating 2 | With feature | With helper too |
 |---|---:|---:|---:|
-| Mending | 42.5% | 61.1% | 93.7% |
-| The Hushed Bell | 20.0% | 36.7% | 73.3% |
-| Regrowth | 5.2% | 10.0% | 52.2% |
-| Unbinding | 0.3% | 1.4% | 19.7% |
-| Call a Visitor | 15.7% | 30.2% | 83.5% |
-| The Long Calling | 3.6% | 14.5% | 69.8% |
-| The Trial of the Empty Chair | 2.4% | 7.6% | 36.8% |
+| Mending | 44.7% | 51.3% | 67.0% |
+| The Hushed Bell | 20.0% | 26.7% | 33.3% |
+| Regrowth | 8.4% | 20.6% | 35.0% |
+| Unbinding | 0.6% | 2.0% | 9.2% |
+| Call a Visitor | 9.6% | 17.8% | 27.8% |
+| The Long Calling | 3.2% | 10.5% | 18.9% |
+| The Trial of the Empty Chair | 5.4% | 10.9% | 28.1% |
 
 ### When a failed call brings a visitor
 
@@ -603,8 +596,8 @@ For Call a Visitor at rating 2, the last column counts attempts that both fail a
 
 | Starting tokens | Call succeeds | Call fails and a visitor arrives |
 |---:|---:|---:|
-| 1 | 15.7% | 24.59% |
-| 2 | 59.9% | 11.70% |
-| 3 | 99.3% | 0.22% |
+| 1 | 9.6% | 26.36% |
+| 2 | 21.1% | 23.00% |
+| 3 | 25.1% | 21.84% |
 
-These estimates assume the stated ratings are always in hand. The calculation enumerates Fate and opposition draws without replacement and resets Fate on a Miss or Critical. In the first and last tables the lead reserves all mandatory costs and pays for every eligible Partial while tokens last. The calculations omit advantage, potion use, mid-ritual Twist consequences, other modifiers and interruption.
+These estimates assume the stated ratings are always in hand. On a retry the same obstacle stays in play. An unmatched approach needs a Critical. A token adds 2 after the draw and is spent only when that reaches the difficulty. The calculation enumerates Fate and opposition draws without replacement and resets Fate on a Miss or Critical. In the first and last tables the lead reserves all mandatory costs and pays for every eligible Partial while tokens last. The calculations omit advantage, potion use, mid-ritual Twist consequences, other modifiers and interruption.

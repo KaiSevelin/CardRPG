@@ -4,54 +4,57 @@
 
 ### The deck everybody starts with
 
-Fifteen cards, all six approaches, and two more from your occupation.
+Thirteen cards, plus two from your occupation and one from your first Way. Play one half or pair a primary and a secondary from different cards.
 
-| Card | Approach | Value | Copies | Edge |
-|---|---|---|---|---|
-| **Set Your Feet** | Might | 3 | 1 | You are not moved, and you do not drop what you are holding. |
-| **Heave** | Might | 2 | 2 | What you shift stays shifted: the way is open behind you for everybody else. |
-| **Break It** | Might | 1 | 1 | Something gives whether or not you get through: the GM says what broke. |
-| **Quick Hands** | Agility | 2 | 2 | You do it one-handed, without setting down what you were already carrying. |
-| **Keep Your Footing** | Agility | 1 | 1 | You do not fall, whatever else happens. |
-| **Out of the Light** | Shadow | 1 | 2 | Nobody can say afterwards that it was you. |
-| **Sharp Eyes** | Wits | 1 | 2 | Ask the GM one yes-or-no question about the scene. |
-| **Soldier's Learning** | Lore | 1 | 2 | You have watched somebody try this: the GM tells you one thing that went wrong for them. |
-| **The Loud Voice** | Presence | 1 | 1 | Everyone nearby hears you, and knows it was you. |
-| **Inspiration** | any | 1 | 1 | Draw 1 skill card. |
+| Card | Primary | Secondary |
+|---|---|---|
+| **Set Your Feet** | Might 2 | Presence 1 |
+| **Heave** | Might 1 | Agility 2 |
+| **Break It** | Wits 2 | Might 1 · Decisive |
+| **Quick Hands** | Agility 2 | Shadow 1 |
+| **Keep Your Footing** | Agility 1 · Steadfast | Might 2 |
+| **Out of the Light** | Shadow 1 | Wits 2 |
+| **Sharp Eyes** | Shadow 2 | Wits 1 |
+| **Soldier's Learning** | Lore 1 | Presence 2 |
+| **The Loud Voice** | Presence 2 | Lore 1 |
+| **A Borrowed Name** | Presence 1 | Shadow 2 |
+| **Read the Signs** | Wits 1 · Advantage | Lore 2 |
+| **The Mender's Hand** | Lore 2 | Agility 1 |
+| **Inspiration** | Versatile 1 | Versatile 1 |
 
 ### Way of Shade deals in
 
-| Card | Approach | Value | Copies | Edge |
-|---|---|---|---|---|
-| **The Quiet Way** | Shadow | 2 | 1 | You leave nothing behind that says how long you were there. |
-| **Pockets** | Agility | 2 | 1 | Whatever you took, you took without looking at it. |
-| **Dead Ground** | Wits | 2 | 1 | You know one way out of here that nobody is watching. |
-| **Read the Room** | Presence | 1 | 1 | Name one person here who is armed, or one who is frightened. You are right. |
+| Card | Primary | Secondary |
+|---|---|---|
+| **The Quiet Way** | Shadow 2 | Agility 2 |
+| **Pockets** | Agility 2 | Shadow 2 · Advantage |
+| **Dead Ground** | Shadow 3 | Wits 1 |
+| **Read the Room** | Presence 2 | Wits 2 · Advantage |
 
 ### Way of Strength deals in
 
-| Card | Approach | Value | Copies | Edge |
-|---|---|---|---|---|
-| **Set Against It** | Might | 2 | 1 | Whatever you braced stays where you put it until you move. |
-| **Shoulder to It** | Might | 3 | 1 | You do not have to say anything: the others move with you. |
-| **The Reputation** | Presence | 1 | 1 | Anybody here who knows what you are stops arguing with you. |
-| **Feet Under You** | Agility | 2 | 1 | However that ended, you are standing. |
+| Card | Primary | Secondary |
+|---|---|---|
+| **Set Against It** | Might 2 | Presence 2 |
+| **Shoulder to It** | Might 3 | Might 1 |
+| **The Reputation** | Presence 2 · Decisive | Might 2 |
+| **Feet Under You** | Agility 3 | Might 1 |
 
 ### Way of Mind deals in
 
-| Card | Approach | Value | Copies | Edge |
-|---|---|---|---|---|
-| **The Long Study** | Lore | 2 | 1 | You have read about this. The GM tells you what it is called. |
-| **What a Body Is** | Lore | 3 | 1 | You can say what killed it, if something did. |
-| **The Shape of It** | Wits | 2 | 1 | You see which way it will go when it goes. |
-| **Owed and Owing** | Presence | 1 | 1 | Name one thing the dead here still want. The GM says whether it is cheap. |
+| Card | Primary | Secondary |
+|---|---|---|
+| **The Long Study** | Lore 2 | Wits 2 |
+| **What a Body Is** | Lore 3 | Lore 1 |
+| **The Shape of It** | Wits 3 | Lore 1 |
+| **Owed and Owing** | Presence 2 · Decisive | Shadow 2 |
 
 ### Way of Faith deals in
 
-| Card | Approach | Value | Copies | Edge |
-|---|---|---|---|---|
-| **The Words** | Presence | 2 | 1 | Everyone who hears you knows which god you serve, whether or not that helps. |
-| **Kept Faith** | Lore | 2 | 1 | You know what the observance here is, and what breaking it would cost. |
-| **The Petition** | Presence | 1 | 1 | Somebody here was going to ask you for something. Now they do. |
+| Card | Primary | Secondary |
+|---|---|---|
+| **The Words** | Presence 2 | Lore 2 |
+| **Kept Faith** | Lore 2 · Steadfast | Presence 2 |
+| **The Petition** | Presence 3 | Lore 1 |
 
 <!-- /generated: skills -->

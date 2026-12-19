@@ -1,0 +1,226 @@
+{
+  "_id": "JYI4axCrj6w2KPcq",
+  "_key": "!cards!JYI4axCrj6w2KPcq",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Craftsmanship",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "C0u7J3ZG3L1vIQuT",
+      "_key": "!cards.cards!JYI4axCrj6w2KPcq.C0u7J3ZG3L1vIQuT",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Warped frame",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Warped frame",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The frame bows when the clamps close.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 3,
+          "agility": 2
+        },
+        "trouble": "A brace splits.",
+        "tags": "Craftsmanship"
+      }
+    },
+    {
+      "_id": "8wtXz3VDA7DnAvd9",
+      "_key": "!cards.cards!JYI4axCrj6w2KPcq.8wtXz3VDA7DnAvd9",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Brittle seam",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Brittle seam",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A thin crack glitters in the seam.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "The joint needs regular tending.",
+        "tags": "Craftsmanship"
+      }
+    },
+    {
+      "_id": "Ykk64vkMUv8wUPmC",
+      "_key": "!cards.cards!JYI4axCrj6w2KPcq.Ykk64vkMUv8wUPmC",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Fading heat",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Fading heat",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The metal is already losing colour.",
+        "allowed": [
+          "agility",
+          "might"
+        ],
+        "overrides": {
+          "agility": 3,
+          "might": 4
+        },
+        "trouble": "The tool warps.",
+        "tags": "Craftsmanship"
+      }
+    },
+    {
+      "_id": "n2KhVL7LND6nqRvh",
+      "_key": "!cards.cards!JYI4axCrj6w2KPcq.n2KhVL7LND6nqRvh",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Uneven grain",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Uneven grain",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The grain changes direction at the knot.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "A distinctive scar remains.",
+        "tags": "Craftsmanship"
+      }
+    },
+    {
+      "_id": "tBPnCKq6EyNhP8zD",
+      "_key": "!cards.cards!JYI4axCrj6w2KPcq.tBPnCKq6EyNhP8zD",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Missing tooth",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Missing tooth",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A gear skips every third turn.",
+        "allowed": [
+          "lore",
+          "wits",
+          "might"
+        ],
+        "overrides": {
+          "lore": 3,
+          "wits": 2,
+          "might": 5
+        },
+        "trouble": "A spare cog is spent.",
+        "tags": "Craftsmanship"
+      }
+    },
+    {
+      "_id": "QIA237IDEeuwqjon",
+      "_key": "!cards.cards!JYI4axCrj6w2KPcq.QIA237IDEeuwqjon",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Fine filigree",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Fine filigree",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Even a breath moves the wire.",
+        "allowed": [
+          "agility",
+          "lore"
+        ],
+        "overrides": {
+          "agility": 4,
+          "lore": 3
+        },
+        "trouble": "The pattern reveals its maker.",
+        "tags": "Craftsmanship"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

@@ -294,12 +294,11 @@
           number, so "lockpicks, gaming set" being one string meant a typo or a stray comma
           silently became a different training -- and nothing could ever offer, count or check one.
         --}}
-        <h3>Training</h3>
-        <p class="cr-note">Structured &mdash; an untrained user caps a tool bonus at +1.</p>
-        {{> "systems/cardrpg/templates/parts/entries.hbs" list=system.trainings field="trainings" hint="lockpicks"}}
-
-        <h3>Know-how and skill tags</h3>
-        <p class="cr-note">Use Craftsmanship, Artistry, Performance or Scholarship. Invoke one relevant tag for advantage when leading a staged test.</p>
+        <h3>Skill tags</h3>
+        <p>Explain how a tag helps. The GM decides whether you have advantage.</p>
+        {{#each system.learned.skillTags}}<strong>{{this}}</strong> {{/each}}
+        {{#if isGM}}{{> "systems/cardrpg/templates/parts/entries.hbs" list=system.skillTags field="skillTags" hint="Crafting"}}{{/if}}
+        <h3>Background knowledge</h3>
         {{> "systems/cardrpg/templates/parts/entries.hbs" list=system.knowHow field="knowHow" hint="forests and tracking"}}
 
         <h3>Languages</h3>
@@ -391,10 +390,10 @@
               <span class="cr-cardlist__where" data-tooltip="Which pile it is in right now">{{this.where}}</span>
             </li>
           {{else}}
-            <li class="cr-note">No skill deck yet. The GM deals a hand when a scene starts.</li>
+            <li class="cr-note">No approach cards yet.</li>
           {{/each}}
         </ul>
-        <p class="cr-note">Draws cost one Focus each. Discards reshuffle as needed. Rest to restore Focus.</p>
+        <p class="cr-note">Play either half. With two cards, use one primary and one secondary. Each card you commit costs one Focus. Your hand refills for free.</p>
       </section>
 
       <section class="cr-block">
@@ -555,11 +554,12 @@
                 {{/if}}
               {{/if}}
               <span class="cr-note">{{entry.keep}}</span>
+              {{#if entry.doc.system.cost.focus}}<span class="cr-note">{{entry.doc.system.cost.focus}} Focus to prepare each copy</span>{{/if}}
               {{#if entry.spent}}
                 {{!-- Cast, and holding its slot until you sleep. Marked rather than hidden: it is
                       the row that explains where a slot has gone. --}}
                 <span class="cr-recharge" data-tooltip="A cast spends the preparation">
-                  Cast &mdash; back on a long rest
+                  {{#if entry.doc.system.cost.focus}}Cast &mdash; slots free after a long rest{{else}}Cast &mdash; back on a long rest{{/if}}
                 </span>
               {{else}}
                 <span class="cr-note"><strong>Each cast:</strong> {{entry.cast}}</span>
@@ -654,14 +654,13 @@
 
       {{!-- The fifth slate (skill-rules 5, ruled 2026-12-13): what the party has on people. --}}
       <section class="cr-block cr-secrets">
-        <h3>Secrets {{#if secretsLeft}}<span class="cr-note">{{secretsLeft}} to play</span>{{/if}}</h3>
-        <p class="cr-note">Play one on a check against the one it is about, for advantage; then it is
-          spent, and they remember.</p>
+        <h3>Secrets</h3>
+        <p class="cr-note">Tell the GM how you use what you know. The GM decides whether it gives you advantage.</p>
         <ul class="cr-slates">
           {{#each secrets as |doc|}}
-            <li class="cr-slate-row{{#if doc.system.spent}} cr-slate-row--drained{{/if}}">
+            <li class="cr-slate-row">
               <span class="cr-slate-row__name">{{doc.system.about}}</span>
-              <span class="cr-note">{{doc.system.text}}{{#if doc.system.spent}} &mdash; spent{{/if}}</span>
+              <span class="cr-note">{{doc.system.text}}</span>
               <span class="cr-menu">
                 <button type="button" class="cr-menu__dots" data-action="rowMenu"
                         data-tooltip="More" aria-label="More">&#8943;</button>

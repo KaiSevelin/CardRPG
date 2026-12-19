@@ -1,0 +1,224 @@
+{
+  "_id": "sK7C64WhkblCxdnj",
+  "_key": "!cards!sK7C64WhkblCxdnj",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Healing",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "AoDrTOIpB6mmAY51",
+      "_key": "!cards.cards!sK7C64WhkblCxdnj.AoDrTOIpB6mmAY51",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Shallow breaths",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Shallow breaths",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The chest barely rises.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "The patient needs warmth.",
+        "tags": "Healing"
+      }
+    },
+    {
+      "_id": "6kl6ojdSOvnMBL9P",
+      "_key": "!cards.cards!sK7C64WhkblCxdnj.6kl6ojdSOvnMBL9P",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Shaking hands",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Shaking hands",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The patient recoils from the needle.",
+        "allowed": [
+          "presence",
+          "agility"
+        ],
+        "overrides": {
+          "presence": 2,
+          "agility": 3
+        },
+        "trouble": "The patient cries out.",
+        "tags": "Healing"
+      }
+    },
+    {
+      "_id": "NMF6u4wwrRfNFn1B",
+      "_key": "!cards.cards!sK7C64WhkblCxdnj.NMF6u4wwrRfNFn1B",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Swelling",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Swelling",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The skin tightens under the bandage.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 2,
+          "lore": 3
+        },
+        "trouble": "Use a fresh dressing.",
+        "tags": "Healing"
+      }
+    },
+    {
+      "_id": "AtDccnlyZ6ZG9FQH",
+      "_key": "!cards.cards!sK7C64WhkblCxdnj.AtDccnlyZ6ZG9FQH",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Spasm",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Spasm",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The patient arches off the table.",
+        "allowed": [
+          "might",
+          "presence"
+        ],
+        "overrides": {
+          "might": 3,
+          "presence": 3
+        },
+        "trouble": "The table cracks.",
+        "tags": "Healing"
+      }
+    },
+    {
+      "_id": "QkGqLjrb7iyzAObB",
+      "_key": "!cards.cards!sK7C64WhkblCxdnj.QkGqLjrb7iyzAObB",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Faint pulse",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Faint pulse",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The pulse fades at each exhalation.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 4,
+          "wits": 3
+        },
+        "trouble": "The patient must be carried.",
+        "tags": "Healing"
+      }
+    },
+    {
+      "_id": "dBWnbwhEuM3EHVqN",
+      "_key": "!cards.cards!sK7C64WhkblCxdnj.dBWnbwhEuM3EHVqN",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Closing wound",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Closing wound",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The edges meet before you can finish.",
+        "allowed": [
+          "agility",
+          "lore"
+        ],
+        "overrides": {
+          "agility": 3,
+          "lore": 4
+        },
+        "trouble": "An unmistakable scar forms.",
+        "tags": "Healing"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

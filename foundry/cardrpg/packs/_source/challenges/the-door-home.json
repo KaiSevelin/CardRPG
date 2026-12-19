@@ -18,18 +18,18 @@
     "consequence": "The working fails. No effect or rest.",
     "stages": [
       {
-        "goal": "Night 1 · everyone pays 1. Prepare the signs and maintain the vigil",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Night 1 · Trace the two doorframes together, matching hinge to hinge.",
+        "deck": "Compendium.cardrpg.opposition.Cards.JYI4axCrj6w2KPcq",
         "modifier": 0
       },
       {
-        "goal": "Night 2 · everyone pays 1. Prepare the signs and maintain the vigil",
-        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "goal": "Night 2 · Call through the first door and listen for the echo from the second.",
+        "deck": "Compendium.cardrpg.opposition.Cards.S0m3Uxywhxb2caHN",
         "modifier": 0
       },
       {
-        "goal": "Night 3 · everyone pays 1. Open a passage between two doors you have opened before. Recover after three long rests.",
-        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "goal": "Night 3 · Hold the passage steady while the two thresholds meet.",
+        "deck": "Compendium.cardrpg.opposition.Cards.jSCzF9tZNH5mwYek",
         "modifier": 0
       }
     ],

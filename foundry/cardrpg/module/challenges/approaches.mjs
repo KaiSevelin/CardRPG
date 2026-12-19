@@ -27,7 +27,11 @@ export function monsterCards(system) {
     : /mage|caster|wizard/i.test(hint) ? "scholar" : "general";
   return (profiles[system.approachProfile] ?? profiles[auto]).split(" ").map((spec,id)=>{
     const approach=spec.slice(0,-1), value=Number(spec.slice(-1));
-    return {id:String(id), name:approach+" "+value, approach, value};
+    const next = profiles[system.approachProfile] ?? profiles[auto];
+    const specs = next.split(" ");
+    const other = specs[(id+1)%specs.length].slice(0,-1);
+    return { id:String(id), name:approach+" "+value, approach, value,
+      support: { approach: id%2 ? other : approach, value: 1, benefit: system.approachBenefit && !id ? system.approachBenefit : "" } };
   });
 }
 
@@ -35,11 +39,10 @@ export function fillMonster(cards, last, focus, limit, random=Math.random) {
   const signature=JSON.stringify(cards);
   const state=last?.signature===signature ? structuredClone(last)
     : {signature,pile:cards.map(c=>c.id),hand:[],discard:[]};
-  while (focus>0 && state.hand.length<limit) {
+  while (state.hand.length<limit) {
     if (!state.pile.length) state.pile=state.discard.splice(0);
     if (!state.pile.length) break;
     state.hand.push(...state.pile.splice(Math.floor(random()*state.pile.length),1));
-    focus--;
   }
   return {state,focus};
 }

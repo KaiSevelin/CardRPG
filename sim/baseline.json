@@ -611,77 +611,158 @@
   {
    "name": "Set Your Feet",
    "approach": "might",
-   "value": 3
+   "value": 2,
+   "benefit": "",
+   "support": {
+    "approach": "presence",
+    "value": 1,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "Heave",
    "approach": "might",
-   "value": 2
-  },
-  {
-   "name": "Heave",
-   "approach": "might",
-   "value": 2
+   "value": 1,
+   "benefit": "",
+   "support": {
+    "approach": "agility",
+    "value": 2,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "Break It",
-   "approach": "might",
-   "value": 1
+   "approach": "wits",
+   "value": 2,
+   "benefit": "",
+   "support": {
+    "approach": "might",
+    "value": 1,
+    "wild": false,
+    "benefit": "decisive"
+   }
   },
   {
    "name": "Quick Hands",
    "approach": "agility",
-   "value": 2
-  },
-  {
-   "name": "Quick Hands",
-   "approach": "agility",
-   "value": 2
+   "value": 2,
+   "benefit": "",
+   "support": {
+    "approach": "shadow",
+    "value": 1,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "Keep Your Footing",
    "approach": "agility",
-   "value": 1
+   "value": 1,
+   "benefit": "steadfast",
+   "support": {
+    "approach": "might",
+    "value": 2,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "Out of the Light",
    "approach": "shadow",
-   "value": 1
+   "value": 1,
+   "benefit": "",
+   "support": {
+    "approach": "wits",
+    "value": 2,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
-   "name": "Out of the Light",
+   "name": "Sharp Eyes",
    "approach": "shadow",
-   "value": 1
-  },
-  {
-   "name": "Sharp Eyes",
-   "approach": "wits",
-   "value": 1
-  },
-  {
-   "name": "Sharp Eyes",
-   "approach": "wits",
-   "value": 1
+   "value": 2,
+   "benefit": "",
+   "support": {
+    "approach": "wits",
+    "value": 1,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "Soldier's Learning",
    "approach": "lore",
-   "value": 1
-  },
-  {
-   "name": "Soldier's Learning",
-   "approach": "lore",
-   "value": 1
+   "value": 1,
+   "benefit": "",
+   "support": {
+    "approach": "presence",
+    "value": 2,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "The Loud Voice",
    "approach": "presence",
-   "value": 1
+   "value": 2,
+   "benefit": "",
+   "support": {
+    "approach": "lore",
+    "value": 1,
+    "wild": false,
+    "benefit": ""
+   }
+  },
+  {
+   "name": "A Borrowed Name",
+   "approach": "presence",
+   "value": 1,
+   "benefit": "",
+   "support": {
+    "approach": "shadow",
+    "value": 2,
+    "wild": false,
+    "benefit": ""
+   }
+  },
+  {
+   "name": "Read the Signs",
+   "approach": "wits",
+   "value": 1,
+   "benefit": "advantage",
+   "support": {
+    "approach": "lore",
+    "value": 2,
+    "wild": false,
+    "benefit": ""
+   }
+  },
+  {
+   "name": "The Mender's Hand",
+   "approach": "lore",
+   "value": 2,
+   "benefit": "",
+   "support": {
+    "approach": "agility",
+    "value": 1,
+    "wild": false,
+    "benefit": ""
+   }
   },
   {
    "name": "Inspiration",
    "approach": "any",
-   "value": 1
+   "value": 1,
+   "benefit": "",
+   "support": {
+    "approach": "",
+    "value": 1,
+    "wild": true,
+    "benefit": ""
+   }
   }
  ],
  "approaches": [

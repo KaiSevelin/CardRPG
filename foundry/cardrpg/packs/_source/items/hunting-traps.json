@@ -17,8 +17,7 @@
     "group": "tool",
     "bonus": {
       "approach": "wits",
-      "value": 2,
-      "training": "traps",
+      "value": 1,
       "situation": "tracking and trapping animals"
     }
   }

@@ -18,8 +18,8 @@
     "consequence": "No magical enforcement. Any prior promise stands.",
     "stages": [
       {
-        "goal": "Match the declarations before the visitor leaves (Lore or Presence)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Match the declarations before the visitor leaves",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
         "modifier": 1
       }
     ],

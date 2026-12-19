@@ -18,8 +18,8 @@
     "consequence": "The boundary offers no protection.",
     "stages": [
       {
-        "goal": "Close the line without gaps (Agility or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Close the line without gaps",
+        "deck": "Compendium.cardrpg.opposition.Cards.jSCzF9tZNH5mwYek",
         "modifier": 1
       }
     ],

@@ -230,7 +230,7 @@ for (const [flavour, slot, draw, handSize] of [
   ["body", "action", refill, 2],
   ["mind", "skill", dealSkillHand, CARDRPG.defaults.skillHandSize]
 ]) {
-  test(`drawn ${flavour} Taint causes a drop, one Wound, and a short hand`, async t => {
+  test(`drawn ${flavour} Taint causes a drop, one Wound, and a free replacement`, async t => {
     const { figure, draws } = fixture(t);
     const { actor, slots } = figure("scout", { health: 1, armor: 9, block: 4, handSize });
     const taint = slots[slot].add(harmCardData("taint", { flavour }));
@@ -246,15 +246,15 @@ for (const [flavour, slot, draw, handSize] of [
     assert.equal(actor.system.health.value, 0);
     assert.equal(actor.system.block, 4);
     assert.ok(slots[`${slot}Discard`].cards.has(taint.id));
-    assert.equal(slots[`${slot}Hand`].cards.size, handSize - 1);
-    assert.equal(available(slots[slot]).length, 1);
+    assert.equal(slots[`${slot}Hand`].cards.size, handSize);
+    assert.equal(available(slots[slot]).length, 0);
     assert.equal(wounds(slots).length, 1);
     assert.deepEqual(injuries(draws), [[actor.id, "injury draw"]]);
     assert.deepEqual(drops, [{ target: actor, health: 0, wounds: 0, draws: 0 }]);
   });
 }
 
-test("Steadfast stops drawn Taint damage without refunding the hand slot", async t => {
+test("Steadfast stops drawn Taint damage and still draws a replacement", async t => {
   const { figure, messages, draws } = fixture(t);
   const { actor, slots } = figure("guardian", { health: 1, steadfast: true, handSize: 1 });
   const taint = slots.action.add(harmCardData("taint", { flavour: "body" }));
@@ -263,7 +263,7 @@ test("Steadfast stops drawn Taint damage without refunding the hand slot", async
   await refill(actor);
 
   assert.equal(actor.system.health.value, 1);
-  assert.equal(slots.actionHand.cards.size, 0);
+  assert.equal(slots.actionHand.cards.size, 1);
   assert.ok(slots.actionDiscard.cards.has(taint.id));
   assert.equal(wounds(slots).length, 0);
   assert.deepEqual(draws, []);

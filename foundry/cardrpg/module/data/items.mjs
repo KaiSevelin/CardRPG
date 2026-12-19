@@ -458,9 +458,9 @@ export class SpellSlateData extends SlateData {
        * | `taint` | `payToCast`, through `resolveTaint` | at casting, into the body or the head |
        * | `strain` | `payToCast`, through `askStrain` | at casting, cards out of the action hand |
        * | `scale` | `scaledCost`, for all three above | whenever an amount is worked out |
-       * | `skillCards` | `payToPrepare` | at preparing, and only there |
+       * | `focus` | `payToPrepare` | at preparing, and only there |
        *
-       * `scale` deliberately does not reach `skillCards`: the Poison school's price is the
+       * `scale` deliberately does not reach `focus`: the Poison school's price is the
        * formula's strength, which is a number the card already knows, and a rate makes no sense of
        * it. No spell writes both.
        */
@@ -468,22 +468,7 @@ export class SpellSlateData extends SlateData {
         health: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
         taint: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
         strain: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-        /*
-         * **Skill cards set aside to PREPARE it**, which is the Poison school's whole price and
-         * the only cost in the game paid at preparing rather than at casting.
-         *
-         * specializations.md 1 states the rule -- *preparing costs skill cards set aside equal to
-         * the formula's strength* -- and names the mechanism as Strain on the skill deck.
-         * core-rules 1208 says what Strain is: discard N, and they come back. The skill discard
-         * returns on a rest, which makes this per-rest, which is per-preparation: you prepare after
-         * a rest and the cards are back by the next one, when you would re-prepare anyway.
-         *
-         * It is its own currency rather than `strain` with a deck beside it, because the two are
-         * not the same thing being spent. Blood Magic pays in *your own substance* and Poison in
-         * *your competence outside the fight* (specializations.md 5) -- one is Health and one is
-         * the deck you make skill checks with.
-         */
-        skillCards: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+        focus: new fields.NumberField({required:true,integer:true,min:0,initial:0}),
         scale: pick(CARDRPG.costScales)
       }),
 
@@ -832,6 +817,7 @@ export class ItemSlateData extends SlateData {
        * and what it cost to find out, is written over `bonusField`.
        */
       bonus: bonusField({ skill: true, ranged: true, tool: true }),
+      approachDrawback: pick(CARDRPG.approaches),
 
       /*
        * **Two things a slate can refuse.**  **[BUILT 2026-12-02]**

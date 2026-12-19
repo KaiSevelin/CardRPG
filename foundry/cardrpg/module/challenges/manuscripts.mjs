@@ -9,10 +9,29 @@ export function snapshot(doc) {
   check(doc,"Choose a recipe from the library.");
   const system=doc.toObject().system;
   check(system.ritual && system.recipe?.effect && system.stages?.length,"Select a ritual recipe.");
-  // Custom challenge notes are for the GM. Printed pack notes are public instructions.
-  if (!doc.pack) system.notes="";
-  return {name:system.objective,uuid:doc.uuid,book:system.recipe.book,
+  return {name:system.objective,uuid:doc.uuid,book:system.recipe.book,printed:!!doc.pack,
     language:system.recipe.language,hours:system.stages.length,system};
+}
+
+// The player's book carries reading material. The GM keeps the original edition
+// independently of the library, including the private fields used to resolve it.
+export async function sealPage(page) {
+  check(game.users.activeGM?.isSelf,"Only the active GM can create an edition.");
+  const {objective,notes,recipe,stages}=page.system;
+  const {book,effect,language,implementsList,offering,recharge,stageCosts}=recipe;
+  const edition=await Item.create({type:"challenge",name:"Edition · "+objective,system:page.system,
+    ownership:{default:0},flags:{cardrpg:{edition:JSON.stringify(page)}}},{renderSheet:false});
+  return {name:objective,edition:edition.id,book,language,hours:stages.length,scribe:page.scribe??"",
+    system:{objective,ritual:true,notes:page.printed?notes:"",
+      recipe:{book,effect,language,implementsList,offering,recharge,stageCosts},
+      stages:stages.map(({goal})=>({goal}))}};
+}
+
+export function privatePage(page) {
+  if (!page.edition) return page;
+  const original=game.items.get(page.edition)?.getFlag(ns,"edition");
+  check(game.user.isGM && original,"The private grimoire edition is missing.");
+  return JSON.parse(original);
 }
 
 export function transcribe(page,scribe,language) {
@@ -33,7 +52,7 @@ export async function makeBook(holder,title,pages) {
   check(title.trim() && pages.length,"Name the grimoire and select at least one recipe.");
   const [book]=await holder.createEmbeddedDocuments("Item",[{
     name:title.trim(),type:"item",system:{slot:"pack",weight:1,kind:"Grimoire"},
-    flags:{cardrpg:{pages}}
+    flags:{cardrpg:{pages:await Promise.all(pages.map(sealPage))}}
   }]);
   return book;
 }

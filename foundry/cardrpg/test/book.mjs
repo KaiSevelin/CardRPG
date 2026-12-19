@@ -579,7 +579,9 @@ if (process.argv[1] && process.argv[1].endsWith("book.mjs")) {
   const dir=path.join(path.dirname(MD),"reference");
   for (const file of fs.readdirSync(dir).filter(f=>f.endsWith(".md"))) {
     const text=fs.readFileSync(path.join(dir,file),"utf8");
-    fs.writeFileSync(path.join(dir,file.replace(/\.md$/,".html")),buildReference(text),"utf8");
+    const dest=path.join(dir,file.replace(/\.md$/,".html"));
+    const html=buildReference(text);
+    if (!fs.existsSync(dest) || fs.readFileSync(dest,"utf8")!==html) fs.writeFileSync(dest,html,"utf8");
   }
   const built = buildPage(fs.readFileSync(MD, "utf8"));
   fs.writeFileSync(OUT, built.html, "utf8");

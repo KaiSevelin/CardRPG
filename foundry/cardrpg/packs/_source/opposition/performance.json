@@ -1,0 +1,224 @@
+{
+  "_id": "XQMB7JOqkORGf2i3",
+  "_key": "!cards!XQMB7JOqkORGf2i3",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Performance",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "s8kyXEn2Oa4A2O9e",
+      "_key": "!cards.cards!XQMB7JOqkORGf2i3.s8kyXEn2Oa4A2O9e",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Missed beat",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Missed beat",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A drum skips a beat.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 2,
+          "wits": 3
+        },
+        "trouble": "The audience sees the stumble.",
+        "tags": "Performance"
+      }
+    },
+    {
+      "_id": "Nsp2gpIOSNWEnb8i",
+      "_key": "!cards.cards!XQMB7JOqkORGf2i3.Nsp2gpIOSNWEnb8i",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Hostile crowd",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Hostile crowd",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A heckler calls for an encore.",
+        "allowed": [
+          "presence",
+          "shadow"
+        ],
+        "overrides": {
+          "presence": 3,
+          "shadow": 4
+        },
+        "trouble": "A rival takes offence.",
+        "tags": "Performance"
+      }
+    },
+    {
+      "_id": "8D3cvcIlEPHIkdNT",
+      "_key": "!cards.cards!XQMB7JOqkORGf2i3.8D3cvcIlEPHIkdNT",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Broken string",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Broken string",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A string frays beneath your fingers.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 3,
+          "wits": 2
+        },
+        "trouble": "The instrument needs repair.",
+        "tags": "Performance"
+      }
+    },
+    {
+      "_id": "SIbHN47jiRrIjpZV",
+      "_key": "!cards.cards!XQMB7JOqkORGf2i3.SIbHN47jiRrIjpZV",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Forgotten verse",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Forgotten verse",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The singer looks to you for a line.",
+        "allowed": [
+          "presence",
+          "lore"
+        ],
+        "overrides": {
+          "presence": 2,
+          "lore": 3
+        },
+        "trouble": "The improvisation becomes gossip.",
+        "tags": "Performance"
+      }
+    },
+    {
+      "_id": "Q3GIk4uvDtlVeHH7",
+      "_key": "!cards.cards!XQMB7JOqkORGf2i3.Q3GIk4uvDtlVeHH7",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Narrow stage",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Narrow stage",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A floorboard bends beneath your heel.",
+        "allowed": [
+          "agility",
+          "shadow"
+        ],
+        "overrides": {
+          "agility": 3,
+          "shadow": 4
+        },
+        "trouble": "A board snaps.",
+        "tags": "Performance"
+      }
+    },
+    {
+      "_id": "TiJXGfbEB29nZFSx",
+      "_key": "!cards.cards!XQMB7JOqkORGf2i3.TiJXGfbEB29nZFSx",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Final note",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Final note",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The last note must carry down the tunnel.",
+        "allowed": [
+          "presence",
+          "might"
+        ],
+        "overrides": {
+          "presence": 4,
+          "might": 3
+        },
+        "trouble": "Something distant answers.",
+        "tags": "Performance"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

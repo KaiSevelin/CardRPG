@@ -19,7 +19,8 @@
 5. The GM approves the method, circumstances and net motivation. Refusing by closing the
    approval leaves the cards unspent. For risky preparation, choose a deck and agree on
    the benefit before committing. For simple preparation, describe the action in the tray.
-6. On a numerical shortfall, the lead chooses **Spend 1 token** or **Accept Miss**. Leave
+6. When a token's +2 would reach the difficulty, the lead chooses **Spend 1 token · +2 ·
+   Partial** or **Accept Miss**. A larger shortfall is a Miss, and no token is offered. Leave
    the prompt outstanding and reload the player client to check that the choice persists.
    A kept Fate Miss goes straight to failure. A kept Critical earns a benefit from the GM.
 7. For a Partial, grant the success and describe a consequence. The GM can open **Table Board**
@@ -62,28 +63,33 @@ or encounter can be edited without changing a running copy. Each scene holds one
 Leave the GM-only **In play** item in place until the GM ends the run.
 
 Staged tests use token-only Partials. Hold to the Bargain and The Clean Hand cannot overturn
-a staged Miss. Ordinary checks, legacy journal buttons and Progress and Pressure challenges keep their existing resolution. [Ritual recipes](../rules/rituals-v0.4.md) now use staged challenges, with their own costs and Twist deck. Run **The Third Landing • Rescue** from the new
-pack to compare it with [the original rescue](third-landing-playtest.md).
+a staged Miss. Ordinary checks, legacy journal buttons and Progress and Pressure challenges keep their existing resolution. [Ritual recipes](../rules/rituals-v0.4.md) now use staged challenges, with their own costs and Twist deck. Run **The Third Landing • Rescue** as the opening of
+[The Third Landing](third-landing-playtest.md#the-rescue).
 
 ## Repeatable balance check
 
 From `foundry/cardrpg`, run `npm run staged-balance`. Each scenario simulates 5,000 days
-with two basic 15-card Skill decks and the prison, captain and rescue in sequence. Leads
-alternate and use their highest rating. They pay for any available Partial, exchange two
-cards from a weak hand when they can spare a token, and rest between encounters below nine
-available cards if they can pay. The helper uses their highest card when available.
+with two characters running the prison, the captain and the rescue in order. Each character has
+the Warrior's approach cards plus three more, a hand of four and 12 Focus. Leads alternate and
+commit their highest half. A second half, their own or the helper's, is added if possible, and a
+half with the same approach is preferred. A lead whose best half is 1 and who has two tokens spends
+one to exchange two cards. A token is spent after a failed draw only where its +2 reaches the
+difficulty. A character below 3 Focus spends a token to rest before the next encounter.
+
+| Starting tokens each | Help | Encounters lost | Partials | Refreshes | Rests | Assists | Checks | Focus left |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 3 | None | 84.6% | 1.27 | 0 | 0.07 | 0 | 11.09 | 2.49 |
+| 3 | Available | 85.1% | 1.14 | 0 | 0 | 10.98 | 10.98 | 2.04 |
+| 4 | None | 84.6% | 1.28 | 0 | 0.07 | 0 | 11.10 | 2.50 |
+| 4 | Available | 85.1% | 1.15 | 0 | 0 | 10.98 | 10.98 | 2.04 |
+
+Counts are party averages per day. The leads never see the opposition card and get no clues from
+the GM, so they often commit an approach the card does not list. That needs a Critical, and no
+token can help it. This makes the table a worst case. The fourth token changes almost nothing,
+because it is rarely in reach. At the table, record how often a clued approach matched the card,
+and how many failures came from a shortfall of 1 or 2.
+
 The model omits occupation cards, tools, training, Push, narrative consequences and GM rulings.
-
-| Starting tokens each | Help | Encounters lost | Partials | Refreshes | Short rests | Assists | Skill cards left |
-|---|---|---:|---:|---:|---:|---:|---:|
-| 1 | None | 80.2% | 2.00 | 0 | 0 | 0 | 19.04 |
-| 1 | Available | 61.3% | 1.97 | 0 | 0.03 | 11.57 | 7.09 |
-| 3 | None | 42.8% | 4.77 | 1.21 | 0 | 0 | 16.66 |
-| 3 | Available | 41.0% | 3.10 | 2.30 | 0.59 | 10.99 | 8.19 |
-
-Counts are party averages per day. With one token each, this strategy spends nearly everything
-on Partials. Check at the table whether players save a token for a rest, and whether helpers
-still have enough cards for the rescue.
 
 Run `npm test` for the validator and automated rules tests. With the local smoke world
 configured, run `npm run live -- --only="staged prison,the Table Board,a recipe puts"`

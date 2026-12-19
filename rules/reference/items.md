@@ -53,7 +53,7 @@
 | **Brigandine** | body | 12 | 140 | Armor 3. Blocks Sidestep reactions | Plates riveted between canvas. Heavy enough that you stop dodging. |
 | **Plate** | body | 20 | 400 | Armor 4. Blocks Sidestep reactions | Half your carry allowance, and nothing short of a ball goes through it. |
 | **Light Helm** | head | 1 | 15 | Armor 1 | An open kettle. You can still hear and still see. |
-| **Great Helm** | head | 3 | 40 | Armor 1. Disadvantage on Wits checks | Safe, and you cannot hear a thing through it. |
+| **Great Helm** | head | 3 | 40 | Armor 1. Disadvantage on Wits checks and saves while worn | Safe, and you cannot hear a thing through it. |
 
 ### Consumables
 
@@ -82,7 +82,7 @@
 | **Travelling Cloak** | cloak | 2 | 8 | shadow +1 (outdoors, and you stay dry) | Oiled wool. The difference between a wet night and an unbearable one. |
 | **Fine Clothes** | body | 2 | 30 | presence +1 (nobles and merchants) | Cut well enough that nobody asks who you are. |
 | **Signet Ring** | fingers | 0 | 60 | presence +1 (where your house is known) | A house, a seal, and somebody who will answer for you. |
-| **Gaming Set** | pack | 1 | 5 | presence +2 (soldiers, taverns, gamblers) | Dice, a board and a cup. Soldiers will tell a stranger anything over it. |
+| **Gaming Set** | pack | 1 | 5 | presence +1 (soldiers, taverns, gamblers) | Dice, a board and a cup. Soldiers will tell a stranger anything over it. |
 | **Guest Token of Echterhof** | neck | 0 | 25 | presence +1 (inside Echterhof). Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you | A sun cross in cheap tin, stamped with a number and a date. |
 
 ### Powers
@@ -98,7 +98,7 @@
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|---|
 | **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you 1 instead of 2 | Nailed soles. Rubble and mud stop being a decision. |
-| **Smith's Hammer** | pack | – | 2 | 18 | lore +2 (metalwork) | A cross-pein and a sense of what metal wants. |
+| **Smith's Hammer** | pack | – | 2 | 18 | lore +1 (metalwork) | A cross-pein and a sense of what metal wants. |
 | **Dreamwort Tin** | belt | – | 0 | 90 | wits +1 (what the dream showed you). Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck | A flat tin of brown seeds that smell of wet peat and something sweeter. |
 | **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 3 (reach 1), Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
@@ -109,15 +109,15 @@
 
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
-| **Lockpicks** | belt | 0 | 25 | shadow +2 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
-| **Smith's Tools** | pack | 8 | 30 | might +2 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
-| **Jeweller's Loupe** | belt | 0 | 40 | wits +2 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
-| **Climbing Rope** | pack | 3 | 5 | might +2 (climbing) | Fifty feet of hemp. Nobody falls alone. |
-| **Healer's Kit** | pack | 2 | 20 | lore +2 (treating wounds; removes 1 Wound on a Normal 5) | Needle, gut, lint and spirit. |
-| **Repair Kit** | pack | 3 | 30 | lore +2 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
-| **Hunting Traps** | pack | 4 | 15 | wits +2 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
+| **Lockpicks** | belt | 0 | 25 | shadow +1 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
+| **Smith's Tools** | pack | 8 | 30 | might +1 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
+| **Jeweller's Loupe** | belt | 0 | 40 | wits +1 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
+| **Climbing Rope** | pack | 3 | 5 | might +1 (climbing) | Fifty feet of hemp. Nobody falls alone. |
+| **Healer's Kit** | pack | 2 | 20 | lore +1 (treat one Wound with Lore 4 or Agility 4, once per patient between long rests) | Needle, gut, lint and spirit. |
+| **Repair Kit** | pack | 3 | 30 | lore +1 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
+| **Hunting Traps** | pack | 4 | 15 | wits +1 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
 | **Lantern** | hands (1h) | 2 | 5 | Light: bright to 2, dim to 4 squares, wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
-| **The Kit** | pack | 3 | 0 | shadow +2 (every Hard physical obstacle counts as Normal) | A burglar's whole trade in a roll of canvas, and they never put it down. |
+| **The Kit** | pack | 3 | 0 | shadow +2 (overcoming physical obstacles) | A burglar's whole trade in a roll of canvas, and they never put it down. |
 | **The Purple's Alembic** | belt | 2 | 400 | Every long rest it brews one dose of Blade Venom, if you are not already carrying one | Glass, lead and a very small fire. The residue at the bottom is not for sale. |
 
 ### Wards

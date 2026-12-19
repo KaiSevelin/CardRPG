@@ -18,8 +18,7 @@
     "bonus": {
       "approach": "shadow",
       "value": 2,
-      "training": "lockpicks",
-      "situation": "every Hard physical obstacle counts as Normal"
+      "situation": "overcoming physical obstacles"
     }
   }
 }

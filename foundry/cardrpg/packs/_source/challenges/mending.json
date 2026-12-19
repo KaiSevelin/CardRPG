@@ -18,8 +18,8 @@
     "consequence": "The ailment remains. Spent ingredients are lost.",
     "stages": [
       {
-        "goal": "Draw the wounds into the cloth (Lore or Agility)",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Draw the wounds into the cloth",
+        "deck": "Compendium.cardrpg.opposition.Cards.sK7C64WhkblCxdnj",
         "modifier": 0
       }
     ],

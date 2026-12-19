@@ -1,4 +1,4 @@
-import { carriedPages, makeBook, snapshot, transcribe } from "./manuscripts.mjs";
+import { carriedPages, makeBook, privatePage, sealPage, snapshot, transcribe } from "./manuscripts.mjs";
 import { option, field, prompt, esc, library } from "./forms.mjs";
 import { requireRule as check } from "./rules.mjs";
 import { arrival, calls, dues, reserveMaterials, splitList, wards } from "./recipe-rules.mjs";
@@ -58,14 +58,14 @@ export async function planWorking(def,who,book=null) {
     +recipe.stageCosts.map((c,i)=>'<p>'+esc("Stage "+(i+1)+" · sleep "+c.sleep+" · strain "+c.strain+" · consume "+(c.ingredients||"none"))+'</p>').join("")
     +'<label><input name="access" type="checkbox"> GM confirms an external text or discovery</label>'
     +'<label><input name="supplied" type="checkbox"> Missing supplies are present off-sheet and will be spent</label>'
-    +'<p>Confirm literacy, language, prerequisites and site. No rest until the work ends.</p>',"Begin continuous work");
+    +'<p>Confirm literacy, language, prerequisites and site. No rest until the work ends. Interrupting a ritual after it begins counts as failure.</p>',copy ? "Begin copying" : "Begin Ritual");
   if (!input) return null;
   const context=Object.fromEntries(input);
   context.guests=input.getAll("guest");
   const reader=actor(context.reader), patient=actor(context.subject);
   const selection=copy ? context.original : context.protect;
   const carriedText=carried.find((entry,i)=>selection==="page-"+i);
-  const original=copy && (carriedText?.page ?? snapshot(docs.find(d=>d.uuid===selection)));
+  const original=copy && (carriedText ? privatePage(carriedText.page) : snapshot(docs.find(d=>d.uuid===selection)));
   const text=original?.name ?? def.objective;
   const source=book ?? (copy && carriedText ? carriedText.item : physical(reader,text));
   const learned=reader.system.learned.recipes.includes(text);
@@ -75,7 +75,23 @@ export async function planWorking(def,who,book=null) {
     check(false,hasPage ? "Use the page in the grimoire to keep its edition and language." : "Reader needs access to "+text+".");
   }
   if (source && (book || copy && carriedText || !context.access && !learned)) context.source=source.uuid;
+  const knows=(person,lang)=>person.system.learned.languages.some(l=>l.toLowerCase()===lang.toLowerCase());
+  if (!copy) check(knows(reader,recipe.language),"The reader must know "+recipe.language+".");
   if (copy) {
+    check(knows(reader,context.language.trim() || original.language),"The scribe must know the written language.");
+    if (!knows(reader,original.language)) {
+      const translators=who.map(actor).filter(a=>a!==reader && knows(a,original.language)
+        && a.system.learned.languages.some(l=>knows(reader,l)));
+      check(translators.length,"A translator must read the source and share a language with the scribe.");
+      const pick=await prompt("Translator",field("translator","Translator supplies the second card",peopleOptions(translators)),"Choose");
+      if (!pick) return null;
+      context.translator=pick.get("translator");
+      for (const a of [actor(context.translator),reader]) {
+        const {dealSkillHand}=await import("../decks.mjs");
+        await dealSkillHand(a);
+        check(a.system.focus.value && (await import("./selection.mjs")).hand(a).length,"Both participants need a card and Focus.");
+      }
+    }
     context.book=context.book.trim();
     check(context.book,"Name the destination grimoire.");
     context.page=transcribe(original,reader.name,context.language);
@@ -141,7 +157,23 @@ export async function beginWorking(scene,run) {
     w.wards=ready.filter(p=>p.for===w.name);
     await scene.setFlag(ns,"protections",ready.filter(p=>p.for!==w.name));
   }
-  await Actor.updateDocuments(run.who.map(_id=>({_id,"flags.cardrpg.working":{scene:scene.id,run:run.id}})));
+  await Actor.updateDocuments(run.who.map(_id=>({_id,"flags.cardrpg.working":{scene:scene.id,run:run.id,ritual:!!run.ritual}})));
+  if (run.ritual) await beginStep(run);
+}
+
+export async function beginStep(run) {
+  const w=run.work;
+  if (w.consumed?.includes(run.stage)) return;
+  const cost=w.recipe.stageCosts[run.stage];
+  const required=[...splitList(w.recipe.implementsList),...splitList(w.recipe.offering)];
+  const reserved=reserveMaterials([...required,...splitList(cost.ingredients)],stock(run.who));
+  if (!w.context.supplied && !reserved.every(r=>r.uuid))
+    throw Object.assign(new Error("A required supply is missing."),{missing:true});
+  const spend=reserved.slice(required.length);
+  for (const r of spend) if (r.uuid) await (await fromUuid(r.uuid)).delete();
+  w.spent.push(...spend.map(r=>r.line));
+  (w.consumed??=[]).push(run.stage);
+  w.started=true;
 }
 
 export async function payStage(scene,run,lead) {
@@ -156,24 +188,17 @@ export async function payStage(scene,run,lead) {
   }
   const bills=dues(w,run.stage,run.who,lead);
   const short=bills.filter(b=>actor(b.id).system.rest.tokens<b.amount);
-  check(!short.length,short.map(b=>actor(b.id).name+" needs "+b.amount).join(", ")+". Drink before committing or interrupt the working.");
-  const cost=w.recipe.stageCosts[run.stage];
-  const required=[...splitList(w.recipe.implementsList),...splitList(w.recipe.offering)];
-  const reserved=reserveMaterials([...required,...splitList(cost.ingredients)],supply);
-  check(w.context.supplied || reserved.every(r=>r.uuid),"A required supply is missing.");
-  const spend=reserved.slice(required.length);
+  if (short.length) throw Object.assign(new Error("Unpaid ritual costs."),{unpaid:true});
+  await beginStep(run);
   if (bills.length) await Actor.updateDocuments(bills.map(b=>({_id:b.id,"system.rest.tokens":actor(b.id).system.rest.tokens-b.amount})));
-  for (const r of spend) if (r.uuid) await (await fromUuid(r.uuid)).delete();
   w.paid.push(run.stage);
-  w.spent.push(...spend.map(r=>r.line));
-  w.started=true;
-  if (bills.length || spend.length) await say("Stage "+(run.stage+1)+" paid · "+[...bills.map(b=>actor(b.id).name+" −"+b.amount),...spend.map(r=>r.line)].join(" · "));
+  if (bills.length) await say("Stage "+(run.stage+1)+" paid · "+bills.map(b=>actor(b.id).name+" −"+b.amount).join(", "));
 }
 
 async function grantPage(recipient,c) {
   let book=recipient.items.find(i=>i.name===c.book && flag(i,"pages"));
   if (!book) book=await makeBook(recipient,c.book,[c.page]);
-  else await book.setFlag(ns,"pages",[...flag(book,"pages"),c.page]);
+  else await book.setFlag(ns,"pages",[...flag(book,"pages"),await sealPage(c.page)]);
   await say(c.page.name+" · reliable copy in "+book.name+" · "+c.page.hours+" hour(s) · "+c.page.language);
 }
 

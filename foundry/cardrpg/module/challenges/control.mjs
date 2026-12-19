@@ -47,7 +47,7 @@ async function join(token) {
 async function ensureIntent(actor) {
   const intent = deckOf(actor,"intent");
   if (game.combat?.started && intent && !intent.cards.size) {
-    await moveRandom(deckOf(actor,"action"),intent,1);
+    await (await import("../combat.mjs")).drawIntentCard(actor,deckOf(actor,"action"),intent);
     await intent.setFlag(ns,"revealed",false);
   }
 }

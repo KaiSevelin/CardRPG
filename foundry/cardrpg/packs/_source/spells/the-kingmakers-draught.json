@@ -13,9 +13,9 @@
     "strength": 5,
     "source": "Poison",
     "cost": {
-      "skillCards": 5
+      "focus": 5
     },
-    "description": "<p>The poison lasts three rounds. Pay no preparation cost if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.</p>",
+    "description": "<p>You can recover that Focus even if an ally deals the killing blow.</p>",
     "effect": {
       "condition": "poisoned",
       "intensity": 3,
@@ -26,7 +26,7 @@
         "might": 7,
         "agility": 8
       },
-      "text": "if it dies while poisoned, set aside no skill cards for this formula"
+      "text": "recover up to 5 Focus once if the victim dies while this casting lasts"
     },
     "kind": "formula",
     "prepared": false

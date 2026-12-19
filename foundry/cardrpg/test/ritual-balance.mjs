@@ -39,13 +39,14 @@ export function odds(name,approaches,score,tokens) {
     if(memo.has(key)) return memo.get(key);
     const {deck,modifier}=system.stages[r.stage];
     const cards=decks.get(deck);
-    const pool=piles[deck]?.length ? piles[deck] : cards.map((_,i)=>i);
+    const pool=piles.retry ?? (piles[deck]?.length ? piles[deck] : cards.map((_,i)=>i));
     const approach=approaches[r.stage];
     const totalCards=sum(fate);
     let p=0;
     for(const id of pool) {
-      const dc=resistance(cards[id],approach,modifier);
-      const nextPiles={...piles,[deck]:pool.filter(j=>j!==id)};
+      const dc=Number.isInteger(cards[id].overrides[approach]) ? resistance(cards[id],approach,modifier) : Infinity;
+      const nextPiles={...piles,[deck]:piles.retry ? piles[deck] : pool.filter(j=>j!==id)};
+      delete nextPiles.retry;
       if (!system.stages.slice(r.stage+1).some(s=>s.deck===deck)) {
         // Keep the remaining cards for a retry only.
         delete nextPiles[deck];
@@ -59,7 +60,7 @@ export function odds(name,approaches,score,tokens) {
         const next=settle(r,{special:face.special},paid?"partial":result);
         const nextFate=CARDRPG.fateSpecials[face.special]?.reshuffles || totalCards===1
           ? full : fate.map((n,j)=>n-Number(j===i));
-        const pilesAfter=next.stage===r.stage ? {...piles,[deck]:pool.filter(j=>j!==id)} : nextPiles;
+        const pilesAfter=next.stage===r.stage ? {...nextPiles,retry:[id]} : nextPiles;
         p+=count/(totalCards*pool.length)*solve(next,budget-Number(paid),nextFate,pilesAfter);
       }
     }
@@ -81,10 +82,13 @@ for(const [name,approaches] of trials) {
   table.push([name,approaches.join(" → "),due,...values.map(percent)].join(" | "));
   risk.push([name,...[2,3,5].map(score=>percent(odds(name,approaches,score,due).chance))].join(" | "));
 }
-// With ample tokens, only a kept Miss can use the allowance. On a
-// one-stage rite a retry after a Miss uses the full deck again.
-assert.ok(Math.abs(odds("Mending",["lore"],2,3).chance-(1-1/400))<1e-10);
-assert.ok(Math.abs(odds("The Hushed Bell",["wits"],2,3).chance-0.95)<1e-10);
+// A token adds +2 after the draw, so it no longer covers every shortfall. With a rating no
+// printed difficulty can stop, a token has nothing left to reach: only an opposition card that
+// does not list the approach, or a kept Miss, can fail, and tokens change neither.
+for (const [name,approaches] of [["Mending",["lore"]],["The Hushed Bell",["wits"]]])
+  assert.equal(odds(name,approaches,20,3).chance,odds(name,approaches,20,0).chance);
+// At rating 2 the +2 does reach some shortfalls, so tokens still help.
+assert.ok(odds("Mending",["lore"],2,3).chance>odds("Mending",["lore"],2,0).chance);
 
 const twistCount=sum(RITUAL_TWISTS.map(t=>t.copies));
 const visitors=sum(RITUAL_TWISTS.filter(t=>arrival(t.name)).map(t=>t.copies));
@@ -108,6 +112,6 @@ export const comparison=[
   "After a failed invocation, "+visitors+" of the "+twistCount+" cards in a fresh Ritual Twist deck bring an independent visitor. It Answers brings the intended creature. Not Alone brings a different one. The Hushed Bell blocks either result if still available.","",
   "For Call a Visitor at rating 2, the last column counts attempts that both fail and bring a creature. It assumes no ward and no earlier Twist draws. A successful call also brings an independent creature.","",
   "| Starting tokens | Call succeeds | Call fails and a visitor arrives |","|---:|---:|---:|",...visitorRows,"",
-  "These estimates assume the stated ratings are always in hand. The calculation enumerates Fate and opposition draws without replacement and resets Fate on a Miss or Critical. In the first and last tables the lead reserves all mandatory costs and pays for every eligible Partial while tokens last. The calculations omit advantage, potion use, mid-ritual Twist consequences, other modifiers and interruption.",""
+  "These estimates assume the stated ratings are always in hand. On a retry the same obstacle stays in play. An unmatched approach needs a Critical. A token adds 2 after the draw and is spent only when that reaches the difficulty. The calculation enumerates Fate and opposition draws without replacement and resets Fate on a Miss or Critical. In the first and last tables the lead reserves all mandatory costs and pays for every eligible Partial while tokens last. The calculations omit advantage, potion use, mid-ritual Twist consequences, other modifiers and interruption.",""
 ];
 if (import.meta.main) console.log(comparison.join("\n"));

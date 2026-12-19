@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { stageSkills, beginRun, canAct, drawOpposition, resistance, resultFor, sameTurn, settle, spendActions }
+import { beginRun, canAct, drawOpposition, resistance, resultFor, sameTurn, settle }
   from "../module/challenges/rules.mjs";
 import { toxicity, takeDose, doseRisk } from "../module/challenges/toxicity.mjs";
 import { CARDRPG } from "../module/config.mjs";
@@ -15,6 +15,7 @@ const recipe=name=>recipes.find(d=>d.name===name).system.recipe;
 
 test("ritual variants have distinct costs and share recovery by effect",()=>{
   assert.equal(recipes.length,37);
+  assert.equal(recipes.flatMap(d=>d.system.stages).length,55);
   for (const {system} of recipes) {
     const r=system.recipe;
     assert.ok(r.effect && r.book && r.language);
@@ -83,7 +84,7 @@ test("dose risk uses the printed face including Miss, Critical and Wild", () => 
   for (const n of [1,2,3]) {
     assert.deepEqual(doseRisk(n,{special:"miss"}),{taint:true,wound:true});
     assert.deepEqual(doseRisk(n,{special:"crit"}),{taint:false,wound:false});
-    assert.equal(doseRisk(n,{special:"wild"}).taint,n===3);
+    assert.equal(doseRisk(n,{special:"wild"}).taint,n>=2);
   }
 });
 
@@ -98,12 +99,87 @@ test("each ritual mishap has one named ward and no Pressure", () => {
   assert.equal(start().ritual,false);
 });
 
-test("legacy trades collapse to broad tags and ritual training becomes a feature", () => {
-  const learned = { trainings:["ritual magic","smith-work","jewellery","reading and writing","Dance"],
-    knowHow:["Demonic Lore","Copy Recipe","Singing"] };
-  assert.deepEqual(stageSkills(learned), {
-    trainings:[], tags:["Demonic Lore","Copy Recipe","Performance","Craftsmanship","Artistry"]
-  });
+import { ALL_SKILLS, WARRIOR_SKILLS } from "../module/content/cards.mjs";
+import { LIVE_NODES, grantsOf } from "../module/graph.mjs";
+import { combine, optionsFor, selectHalf, routes, verdict, chooseMonster, totals, modeLine } from "../module/challenges/play.mjs";
+import { saveTargets } from "../module/challenges/approaches.mjs";
+
+const printed=optionsFor(ALL_SKILLS.map(c=>({...c,id:c.name})));
+const half=(name,side=0,owner="lead",bonus=0)=>({...printed.find(h=>h.card===name && h.side===side),owner,bonus});
+
+test("each of 48 starting decks contains 16 physical cards and one occupation tag",()=>{
+  assert.equal(ALL_SKILLS.length,28);
+  assert.equal(printed.length,66);
+  assert.equal(opposition.length,14);
+  assert.equal(opposition.flatMap(d=>d.list).length,78);
+  const jobs=LIVE_NODES.filter(n=>n.exclusive==="background");
+  assert.equal(jobs.length,12);
+  for (const job of jobs) for (const way of ["strength","shade","mind","faith"]) {
+    const node=LIVE_NODES.find(n=>n.id===way);
+    const titles=[...WARRIOR_SKILLS.map(c=>c.name),...job.grants.skill,...node.grants.skill];
+    assert.equal(titles.length,16);
+    for (const title of titles) for (const side of [0,1]) assert.ok(half(title,side).value,title);
+    const grants=grantsOf([job.id,way]);
+    assert.deepEqual(grants.skillTags,[job.grants.skillTag]);
+    assert.deepEqual(grants.trainings,[]);
+  }
+});
+
+test("a lone secondary works, two halves of one copy and two primaries do not",()=>{
+  assert.deepEqual(combine([half("Heave",1)]).scores,{agility:2});
+  assert.throws(()=>combine([half("Heave"),half("Heave",1)]),/different cards/);
+  assert.throws(()=>combine([half("Heave"),half("Break It")]),/primary/);
+  assert.throws(()=>selectHalf(printed,{card:"Heave",side:0,approach:"lore"}),/available/);
+  assert.equal(selectHalf(printed,{...half("Heave"),value:10}).value,1);
+});
+
+test("Hedge Healer scores Lore 5 and ignores the unplayed Advantage",()=>{
+  const primary=half("The Mender's Hand",0,"lead",1);
+  const second=half("Read the Signs",1,"lead",1);
+  const solo=combine([primary,second]);
+  assert.deepEqual(solo.scores,{lore:5});
+  assert.equal(solo.mode,0);
+  assert.deepEqual(combine([primary,{...second,owner:"helper"}],{ritual:1}).scores,{lore:7});
+});
+
+test("the suggested draw names its reasons and chat marks a player override",()=>{
+  const helm={...half("Sharp Eyes"),disadvantage:true,reasons:["Great Helm"]};
+  const plain=combine([helm]);
+  assert.equal(plain.mode,-1);
+  assert.deepEqual(plain.reasons,["Great Helm"]);
+  assert.equal(modeLine(-1,plain),"Disadvantage (Great Helm)");
+  assert.equal(modeLine(1,plain),"Advantage · player override of suggested Disadvantage (Great Helm)");
+  const steady=combine([helm,{...half("Keep Your Footing",1),benefit:"steadfast"}],{mode:1});
+  assert.equal(steady.mode,1);
+  assert.deepEqual(steady.reasons,["circumstances","Great Helm","Steadfast"]);
+  assert.equal(modeLine(0,{mode:0,reasons:[]}),"Normal");
+});
+
+test("one numerical Fate applies to both routes and no match can still draw a Critical",()=>{
+  const pair=combine([half("The Mender's Hand"),half("Read the Room",1)]);
+  assert.deepEqual(routes(pair,{lore:5,wits:4},2).map(r=>r.total),[4,4]);
+  assert.equal(verdict(pair,{lore:5,wits:4},{swing:2}),"victory");
+  assert.equal(verdict(pair,{might:1},{swing:6}),"fail");
+  assert.equal(verdict(pair,{might:1},{special:"crit"}),"critical");
+  assert.equal(verdict(pair,{wits:1},{special:"miss"}),"miss");
+  assert.equal(totals({might:null,wits:4}),"wits 4");
+});
+
+test("Versatile copies choose independently and benefits apply to the whole attempt",()=>{
+  const options=printed.filter(h=>h.card==="Inspiration");
+  assert.equal(options.length,12);
+  assert.deepEqual(combine([options[0],{...options[7],card:"other"}]).scores,{might:1,agility:1});
+  assert.equal(combine([half("Keep Your Footing"),half("Read the Room",1)],{mode:-1}).mode,1);
+  assert.equal(combine([half("Read the Signs"),half("Read the Room",1)],{mode:-1}).mode,0);
+  assert.equal(combine([half("Heave"),half("Break It",1,"helper")]).decisive,true);
+});
+
+test("creatures conserve Focus when one half is enough and concentration uses the control targets",()=>{
+  const hand=[half("The Mender's Hand"),half("Read the Signs",1)];
+  assert.deepEqual([0,1,2].map(n=>chooseMonster(hand,{lore:4},n).length),[0,1,2]);
+  assert.equal(chooseMonster(hand,{lore:2},2).length,1);
+  for (const loss of [1,4,5,10]) assert.deepEqual(saveTargets({resist:"presence",dc:concentrationDC(loss)}),
+    loss<5?{presence:3,wits:4}:{presence:5,wits:6});
 });
 
 test("copies, hostile bindings and commands use distinct bounded challenges", () => {
@@ -129,7 +205,11 @@ test("each sample references a real, non-empty deck with valid resistances", () 
     for (const { deck } of system.stages) {
       const cards = opposition.find(d => d.name === deck).list;
       assert.ok(cards.length);
-      for (const card of cards) assert.ok(Number.isInteger(resistance(card.system,"wits")));
+      for (const card of cards) {
+        const keys=Object.keys(card.system.overrides);
+        assert.ok([2,3].includes(keys.length) && card.system.hint);
+        for (const key of keys) assert.ok(Number.isInteger(resistance(card.system,key)));
+      }
     }
   }
   assert.throws(() => start({stages:[]}));
@@ -137,20 +217,23 @@ test("each sample references a real, non-empty deck with valid resistances", () 
   assert.throws(() => start({stages:[{goal:"Go", deck:"", modifier:0}]}));
 });
 
-test("an approach replaces the base before applying signed modifiers", () => {
+test("only listed approaches accept signed modifiers", () => {
   const face = { base: 6, overrides: {wits: 0, lore: null} };
   assert.equal(resistance(face,"wits",2),2);
-  assert.equal(resistance(face,"lore",-1),5);
-  assert.equal(resistance(face,"might",1),7);
+  assert.throws(()=>resistance(face,"lore",-1));
+  assert.throws(()=>resistance(face,"might",1));
   assert.throws(() => resistance(face,"invalid"));
 });
 
-test("only numerical shortfalls with a token offer payment", () => {
+test("a token is offered only when its +2 closes the shortfall", () => {
   for (const tokens of [0,1,3,100]) {
     const test = {tokens, dc:5};
     assert.equal(resultFor({...test, total:5}),"victory");
     assert.equal(resultFor({...test, total:4}),tokens ? "choice" : "miss");
-    assert.equal(resultFor({...test, total:-80}),tokens ? "choice" : "miss");
+    assert.equal(resultFor({...test, total:3}),tokens ? "choice" : "miss");
+    assert.equal(resultFor({...test, total:2}),"miss");
+    assert.equal(resultFor({...test, total:2, boost:3}),tokens ? "choice" : "miss");
+    assert.equal(resultFor({...test, total:-80}),"miss");
     assert.equal(resultFor({...test, total:100, special:"miss"}),"miss");
     assert.equal(resultFor({...test, total:0, special:"crit"}),"critical");
   }
@@ -173,27 +256,13 @@ test("zero and unlimited allowances are distinct", () => {
   for (let i=0;i<12;i++) run = settle(run,{},"miss");
   assert.equal(run.lost,false);
   assert.equal(run.allowed,null);
-  assert.equal(run.failures,0);
+  assert.equal(run.failures,12);
 });
 
-test("Assist consumes both actions and stages do not start a new round", () => {
-  let run = settle(spendActions(start(),["a","b"]),{},"critical");
-  assert.equal(run.round,1);
-  assert.ok(!canAct(run,"b") && canAct(run,"c"));
-  assert.throws(() => spendActions(run,["a"]));
-  assert.throws(() => spendActions(run,["c","c"]));
-  run = spendActions(run,["c"]);
-  assert.equal(run.round,2);
-  assert.ok(canAct(run,"b"));
-  assert.ok(!canAct({...run,pending:{actor:"a"}},"b"));
-});
-
-test("risky preparation shares the allowance but cannot complete the main stage", () => {
-  for (const outcome of ["critical","victory","partial","miss"]) {
-    const run = settle(start(),{prepare:true},outcome);
-    assert.equal(run.stage,0);
-    assert.equal(run.failures,Number(outcome === "miss"));
-  }
+test("players can lead consecutive stages without waiting for a round",()=>{
+  const next=settle(start(),{actor:"a",helper:"b"},"victory");
+  assert.ok(canAct(next,"a") && canAct(next,"b"));
+  assert.ok(!canAct({...next,pending:{actor:"a"}},"b"));
 });
 
 test("a run draws each copy once per cycle and can use a one-card deck", () => {
@@ -212,4 +281,18 @@ test("a revision pins a reply to the current run and action", () => {
   assert.ok(!sameTurn(run,{run:"id",revision:1}));
   assert.ok(!sameTurn(run,{run:"old",revision:0}));
   assert.ok(!sameTurn(null,{run:"id",revision:0}));
+});
+
+import {tickDraughts,draughtRefunds,applyCondition} from "../module/conditions.mjs";
+
+test("Kingmaker keeps its own expiry across unrelated poisons and pays once per casting",()=>{
+  const casts=[{id:"first",caster:"A",creatorId:"a",duration:1,round:1},
+    {id:"second",caster:"B",creatorId:"b",duration:2,round:2}];
+  const stored=[{key:"poisoned",duration:2,poisonCasts:casts}];
+  const poison=applyCondition(stored,{key:"poisoned",duration:3},{creatorId:"other",round:3}).conditions[0];
+  assert.equal(poison.duration,3);
+  assert.deepEqual(tickDraughts(poison.poisonCasts,2,id=>id==="b"),casts);
+  assert.deepEqual(tickDraughts(poison.poisonCasts,2,id=>id==="a"),[casts[1]]);
+  assert.deepEqual([...draughtRefunds([...casts,casts[1],{...casts[0],id:"third"}])],[["A",10],["B",5]]);
+  assert.equal(draughtRefunds([]).size,0);
 });

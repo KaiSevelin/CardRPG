@@ -12,7 +12,7 @@
   "system": {
     "objective": "Copy Recipe",
     "unlimited": false,
-    "notes": "One complete recipe per copy, including learned texts and translations. Understand the source and output languages. Spend a folio and ink. One hour per original stage. Invoke Copy Recipe for advantage. A Partial produces a reliable copy. Use an ordinary Twist.",
+    "notes": "One complete recipe per copy, including learned texts and translations. Understand the source and output languages. Spend a folio and ink. One hour per original stage. Discuss Copy Recipe with the GM for advantage. A Partial produces a reliable copy. Use an ordinary Twist.",
     "allowed": 0,
     "recipe": {
       "effect": "Copy Recipe",
@@ -32,7 +32,7 @@
     "consequence": "The copy is unusable. Lose the time, ink and folio. The source survives.",
     "stages": [
       {
-        "goal": "Reproduce one complete recipe and verify every line (Lore, Wits or Agility)",
+        "goal": "Reproduce one complete recipe and verify every line",
         "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
         "modifier": 0
       }

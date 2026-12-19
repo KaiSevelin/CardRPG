@@ -18,18 +18,18 @@
     "consequence": "The Curse remains. Keep the silver coin.",
     "stages": [
       {
-        "goal": "Match the name to its reflection (Wits or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "goal": "Match the name to its reflection",
+        "deck": "Compendium.cardrpg.opposition.Cards.S0m3Uxywhxb2caHN",
         "modifier": 0
       },
       {
-        "goal": "Lead pays 1. Trace the curse back through its knots (Agility or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Lead pays 1. Trace the curse back through its knots",
+        "deck": "Compendium.cardrpg.opposition.Cards.JYI4axCrj6w2KPcq",
         "modifier": 1
       },
       {
-        "goal": "Everyone pays 1. Speak the name without accepting the curse (Presence or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Everyone pays 1. Speak the name without accepting the curse",
+        "deck": "Compendium.cardrpg.opposition.Cards.tylFieVs6rRtLtLF",
         "modifier": 1
       }
     ],

@@ -10,6 +10,11 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/dragon.webp",
   "system": {
+    "rest": {
+      "tokens": 2,
+      "max": 2
+    },
+    "approachBenefit": "advantage",
     "health": {
       "value": 50,
       "base": 50

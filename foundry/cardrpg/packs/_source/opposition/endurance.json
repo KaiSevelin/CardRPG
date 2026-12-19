@@ -1,0 +1,226 @@
+{
+  "_id": "DCYYDqY2cNR3WKIc",
+  "_key": "!cards!DCYYDqY2cNR3WKIc",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Endurance",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "kMX7BGNQu2HbbLI0",
+      "_key": "!cards.cards!DCYYDqY2cNR3WKIc.kMX7BGNQu2HbbLI0",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Heavy eyelids",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Heavy eyelids",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Every pause feels longer.",
+        "allowed": [
+          "might",
+          "wits"
+        ],
+        "overrides": {
+          "might": 2,
+          "wits": 3
+        },
+        "trouble": "You miss a distant signal.",
+        "tags": "Endurance"
+      }
+    },
+    {
+      "_id": "gI8PQI1tn36IB0DP",
+      "_key": "!cards.cards!DCYYDqY2cNR3WKIc.gI8PQI1tn36IB0DP",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Cold stone",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Cold stone",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Your fingertips are turning white.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 3,
+          "agility": 4
+        },
+        "trouble": "A glove tears.",
+        "tags": "Endurance"
+      }
+    },
+    {
+      "_id": "j2WUf5x18BBABAOe",
+      "_key": "!cards.cards!DCYYDqY2cNR3WKIc.j2WUf5x18BBABAOe",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Long silence",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Long silence",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A companion starts to nod.",
+        "allowed": [
+          "presence",
+          "wits"
+        ],
+        "overrides": {
+          "presence": 2,
+          "wits": 3
+        },
+        "trouble": "Your voice carries down the hall.",
+        "tags": "Endurance"
+      }
+    },
+    {
+      "_id": "8IhNtqaUgDbJrxnn",
+      "_key": "!cards.cards!DCYYDqY2cNR3WKIc.8IhNtqaUgDbJrxnn",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Failing light",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Failing light",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The wick sputters.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "The oil runs out.",
+        "tags": "Endurance"
+      }
+    },
+    {
+      "_id": "uMiXJZMvKJIWl0eR",
+      "_key": "!cards.cards!DCYYDqY2cNR3WKIc.uMiXJZMvKJIWl0eR",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Punishing rhythm",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Punishing rhythm",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Every beat jars your shoulders.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 4,
+          "agility": 3
+        },
+        "trouble": "Your hands blister.",
+        "tags": "Endurance"
+      }
+    },
+    {
+      "_id": "CZndb7A5O8Bu4eR8",
+      "_key": "!cards.cards!DCYYDqY2cNR3WKIc.CZndb7A5O8Bu4eR8",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Last watch",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Last watch",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The last hour seems to repeat.",
+        "allowed": [
+          "lore",
+          "might",
+          "presence"
+        ],
+        "overrides": {
+          "lore": 4,
+          "might": 3,
+          "presence": 5
+        },
+        "trouble": "Dawn catches you in plain sight.",
+        "tags": "Endurance"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

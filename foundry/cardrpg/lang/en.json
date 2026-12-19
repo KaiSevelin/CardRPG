@@ -199,6 +199,7 @@
   "CARDRPG.RulesNumbers.overloadedStamina": "Stamina Overloaded costs",
   "CARDRPG.RulesNumbers.woundAt": "Health lost at once that leaves a Wound",
   "CARDRPG.RulesNumbers.rageStrike": "What a Rage card strikes for",
+  "CARDRPG.RulesNumbers.tokenBoost": "What a token adds to a failed check",
   "CARDRPG.RulesNumbers.actionDeckMin": "Smallest action deck",
   "CARDRPG.RulesNumbers.afflictedAt": "Taint that causes Signs of Corruption",
   "CARDRPG.RulesNumbers.goldPerKilo": "Gold per kilo of coin",

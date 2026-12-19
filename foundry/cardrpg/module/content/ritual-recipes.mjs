@@ -2,8 +2,160 @@ import { MIND_POOL, MIND_SIGNATURES } from "./way-mind.mjs";
 import { FAITH_POOL } from "./way-faith.mjs";
 import { recipeData } from "../challenges/recipe-rules.mjs";
 const workings = [...MIND_POOL,...MIND_SIGNATURES,...FAITH_POOL].filter(s=>s.effect?.timing==="ritual");
+const recipeDecks = {
+  "A Face Kept": [
+    "Craftsmanship",
+    "Performance"
+  ],
+  "The Ashen Skin": [
+    "Containment"
+  ],
+  "Binding of the Name": [
+    "Containment",
+    "Invocation"
+  ],
+  "Binding to a Vessel": [
+    "Containment",
+    "Invocation"
+  ],
+  "The Blessed Furrow": [
+    "Invocation"
+  ],
+  "Call a Visitor": [
+    "Invocation",
+    "Communion"
+  ],
+  "Circle of Containment": [
+    "Containment"
+  ],
+  "The Clean Pot": [
+    "Craftsmanship"
+  ],
+  "Cleansing": [
+    "Healing",
+    "Healing"
+  ],
+  "Closing the Uninvited Door": [
+    "Communion",
+    "Containment"
+  ],
+  "The Door Home": [
+    "Craftsmanship",
+    "Communion",
+    "Containment"
+  ],
+  "Hearth and Home": [
+    "Containment"
+  ],
+  "The House That Was": [
+    "Craftsmanship"
+  ],
+  "The Hushed Bell": [
+    "Performance"
+  ],
+  "The Last Knot": [
+    "Containment"
+  ],
+  "The Long Calling": [
+    "Craftsmanship",
+    "Performance",
+    "Communion"
+  ],
+  "The Long Table": [
+    "Endurance"
+  ],
+  "The Mended Seam": [
+    "Craftsmanship"
+  ],
+  "Mending": [
+    "Healing"
+  ],
+  "The Night Chart": [
+    "Manuscript",
+    "Endurance"
+  ],
+  "One Command": [
+    "Invocation"
+  ],
+  "The Outcast's Road": [
+    "Invocation",
+    "Endurance"
+  ],
+  "The Quiet Ground": [
+    "Containment"
+  ],
+  "Quiet Night": [
+    "Healing"
+  ],
+  "Quieting": [
+    "Communion",
+    "Endurance"
+  ],
+  "Regrowth": [
+    "Craftsmanship",
+    "Healing"
+  ],
+  "Release from Servitude": [
+    "Manuscript",
+    "Containment"
+  ],
+  "The Seal of Mutual Terms": [
+    "Manuscript"
+  ],
+  "The Silver Sieve": [
+    "Craftsmanship"
+  ],
+  "The Standing Offer": [
+    "Communion"
+  ],
+  "The Threshold": [
+    "Containment"
+  ],
+  "The Trial of the Empty Chair": [
+    "Manuscript",
+    "Performance"
+  ],
+  "Unbinding": [
+    "Communion",
+    "Craftsmanship",
+    "Invocation"
+  ],
+  "Unknotting": [
+    "Craftsmanship"
+  ],
+  "The Unlatched Door": [
+    "Delicacy"
+  ],
+  "The Unnamed Grave": [
+    "Containment"
+  ],
+  "The Washing of the Dead": [
+    "Invocation"
+  ]
+};
+// The book describes the effect. Each step gives the reader a concrete task.
+const vigils = {
+  "The Standing Offer": ["Leave a place for one of the Nine and wait for an answer to your invitation."],
+  "The Quiet Ground": ["Walk the burial ground’s boundary and close the last gap in the ward."],
+  "A Face Kept": ["Shape the borrowed face, down to its smallest scar.", "Speak and move as its owner until the face follows your expression."],
+  "The Clean Pot": ["Scour the pot and work the signs of plenty around its rim."],
+  "The Mended Seam": ["Find the break and work the damaged edges back together."],
+  "The Unlatched Door": ["Follow the marks left on the latch by someone who lived here."],
+  "The House That Was": ["Fit the surviving stones back into the pattern of the ruined house."],
+  "The Long Table": ["Serve the invited guests through the night. Keep every place set until dawn."],
+  "The Door Home": ["Trace the two doorframes together, matching hinge to hinge.", "Call through the first door and listen for the echo from the second.", "Hold the passage steady while the two thresholds meet."],
+  "The Threshold": ["Seal the lintel and sill so each footfall reaches the warder in sleep."],
+  "The Night Chart": ["Chart the paths of the stars around your written question.", "Watch through the night and mark the last change before dawn."],
+  "Hearth and Home": ["Trace the edge of the camp and close it behind the last traveller."],
+  "The Washing of the Dead": ["Wash the body and speak the words that put the dead to rest."],
+  "The Outcast's Road": ["Speak the names of the travellers into the wind.", "Keep walking until the road forgets your tracks."],
+  "The Blessed Furrow": ["Call the crop by name as you open the first furrow."],
+  "The Unnamed Grave": ["Seal the grave and erase the last sign of the burial."]
+};
+
 export function ritualRecipes(stage) {
   function recipe(name, allowed, notes, consequence, ...stages) {
+    stages = stages.map(({goal,modifier},i)=>stage(goal.replace(/ *\([^()]*\b(?:Lore|Wits|Might|Shadow|Agility|Presence)\b[^()]*\)/gi,""),recipeDecks[name][i],modifier));
     return { name, ritual: true, allowed, notes, consequence, stages, recipe:recipeData(name,stages,workings.find(s=>s.name===name)) };
   }
   const remedy = (name, effect, materials, goal, deck, modifier) =>
@@ -24,9 +176,7 @@ export function ritualRecipes(stage) {
     ...workings.filter(s=>s.name!=="The Long Calling").map(s=>recipe(s.name,1,
       s.source+" · "+s.nights+" missed sleep(s). Keep the spell's printed prerequisites. "+s.effect.text,
       "The working fails. No effect or rest.",
-      ...Array.from({length:s.nights},(_,i)=>stage("Night "+(i+1)+" · everyone pays 1. "+
-        (i===s.nights-1 ? s.effect.text:"Prepare the signs and maintain the vigil"),
-        s.effect.verb==="repair"?"Workshop":i===0?"Delicacy":"Vigilance")))),
+      ...vigils[s.name].map((goal,i)=>stage("Night "+(i+1)+" · "+goal,recipeDecks[s.name][i])))),
     recipe("Call a Visitor",1,gate+"Require a true name, bell and circle of chalk and salt. The named visitor manifests independently for negotiation. One night.",
       "The power learns where the callers are. Draw a Ritual Twist.",
       stage("Trace the sign and speak the true name","Delicacy"),stage("Everyone pays 1. Invite the visitor across","Distrust")),

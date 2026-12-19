@@ -569,7 +569,6 @@ test("concurrent occupation purchases deliver the named starter skill copies onc
   actor.uuid = "Actor.advancement";
   seedItem("Fine Clothes");
   seedCard("Soldier's Learning", "skill");
-  seedCard("Soldier's Learning", "skill");
   seedCard("Set Your Feet", "skill");
 
   const [bought] = await Promise.all([
@@ -577,7 +576,7 @@ test("concurrent occupation purchases deliver the named starter skill copies onc
     takeNode({ ...actor }, "background.soldier")
   ]);
   assert.equal(bought, true);
-  assert.equal(cards("Soldier's Learning", "skill").length, 3);
+  assert.equal(cards("Soldier's Learning", "skill").length, 2);
   assert.equal(cards("Set Your Feet", "skill").length, 2);
   assert.equal(items("Steady", "feature").length, 1);
   for (const name of ["Repair Kit", "Spear", "Leather Armor"]) {
@@ -585,7 +584,7 @@ test("concurrent occupation purchases deliver the named starter skill copies onc
   }
 
   assert.equal((await repairCharacter(actor)).changed, 0);
-  assert.equal(cards("Soldier's Learning", "skill").length, 3);
+  assert.equal(cards("Soldier's Learning", "skill").length, 2);
   assert.equal(actor.system.nodes.filter(id => id === "background.soldier").length, 1);
 
   const [spear] = items("Spear", "item");
@@ -612,12 +611,11 @@ test("repair leaves ambiguous legacy starter skill copies alone", async t => {
   for (const name of ["Fine Clothes", "Repair Kit", "Spear", "Leather Armor"]) seedItem(name);
   seedItem("Steady", "feature");
   seedCard("Soldier's Learning", "skill");
-  seedCard("Soldier's Learning", "skill");
   seedCard("Set Your Feet", "skill");
 
   const repair = await repairCharacter(actor);
   assert.equal(repair.changed, 0);
-  assert.equal(cards("Soldier's Learning", "skill").length, 2);
+  assert.equal(cards("Soldier's Learning", "skill").length, 1);
   assert.equal(cards("Set Your Feet", "skill").length, 1);
   assert.ok(repair.owed.some(label => /review.*Soldier's Learning/.test(label)));
 });

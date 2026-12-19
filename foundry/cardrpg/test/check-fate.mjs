@@ -60,15 +60,20 @@ function fixture(t, faces, { softens = [], rating = 3, tokens=0, conditions = []
     scenes: {}, i18n: { localize: key => key }
   };
   const skills=stack("skillHand","hand",Array.from({length:4},(_,i)=>({
-    id:"a"+i,name:"Skill "+i,type:"skill",system:{worth:()=>rating},getFlag(){}
+    id:"a"+i,name:"Skill "+i,type:"skill",system:{worth:()=>rating,approach:"agility",wild:true,value:rating},getFlag(){}
   })));
   game.cards.set("skillHand",skills);
   game.cards.set("skillDiscard",stack("skillDiscard","pile"));
   game.cards.set("skill",stack("skill","deck"));
   globalThis.canvas = { ready: false };
-  globalThis.foundry = { applications:{api:{DialogV2:{prompt:async ({ok})=>({
-    get:()=>ok.label==="Resolve save" ? "pay" : skills.cards.contents[0]?.id
-  })}}}, utils: { escapeHTML: value => String(value) }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
+  globalThis.foundry = { applications:{api:{DialogV2:{prompt:async ({render,ok,content})=>{
+    const f={first:{value:"0"},second:{value:""},tool:{},worn:{},circumstance:{},override:{}};
+    const label=content.match(/<p>([a-z]+) \d/i)?.[1];
+    f.first.value=String(Math.max(0,["might","agility","shadow","wits","lore","presence"].indexOf(label)));
+    const root={elements:f,addEventListener(){},querySelector(){return {};}};
+    render?.(null,{element:{querySelector:()=>root}});
+    return {has:()=>false,get:()=>ok.label==="Resolve"?"pay":skills.cards.contents[0]?.id};
+  }}}}, utils: { randomID:()=>String(Math.random()), escapeHTML: value => String(value) }, data: { operators: { ForcedDeletion: class ForcedDeletion {} } } };
   globalThis.ui = { notifications: { info() {}, warn() {} } };
   globalThis.Hooks = {
     callAll(name, data) {
@@ -81,10 +86,11 @@ function fixture(t, faces, { softens = [], rating = 3, tokens=0, conditions = []
   };
 
   const actor = {
+    async setFlag(){}, async unsetFlag(){},getFlag(){},testUserPermission(){return true;},
     id: "actor", type: "character", name: "Scout", items: [],
     system: {
       decks: wired ? { fate: deck.id, fateDiscard: discard.id,skill:"skill",skillHand:"skillHand",skillDiscard:"skillDiscard" } : {},
-      fateSoftened: new Set(softens), rest:{tokens},focus:{value:0}, health: { value: 10 },
+      fateSoftened: new Set(softens), rest:{tokens},focus:{value:12}, health: { value: 10 },
       activeConditions: conditions.map(key => ({ key })), conditions: []
     },
     async update(changes) {
@@ -294,4 +300,35 @@ test("a trap save uses disadvantage, halves damage with a token, and skips its r
   assert.equal(actor.system.rest.tokens,0);
   assert.equal(actor.system.health.value, 8);
   assert.deepEqual(actor.system.conditions, []);
+});
+
+test("only the kept Wild triggers a surge, including ties against effective zero",async t=>{
+  for (const other of [0,-2,-1,1,"wild"]) for (const first of [true,false]) for (const mode of [-1,1]) {
+    const faces=first?["wild",other]:[other,"wild"];
+    await t.test(faces.join(" / ")+" mode "+mode,async child=>{
+      const {actor,messages}=fixture(child,faces,{softens:[-2]});
+      const result=await resolveFateCheck(actor,{score:2,dc:4,mode});
+      const wild=other==="wild" || (other===-1 ? mode>0 : mode<0);
+      assert.equal(result.special==="wild",wild);
+      assert.equal(messages.filter(m=>m.content.includes("Wild Magic")).length,Number(wild));
+      if (wild || other===-2) assert.equal(result.swing,0);
+    });
+  }
+});
+
+test("drawing two temporary specials removes both and reshuffles once",async t=>{
+  const {actor}=fixture(t,["miss","crit","miss","crit"]);
+  const deck=game.cards.get("fate"),discard=game.cards.get("fateDiscard");
+  let shuffles=0;
+  deck.shuffle=async()=>shuffles++;
+  deck.deleteEmbeddedDocuments=async(_type,ids)=>ids.forEach(id=>deck.cards.delete(id));
+  for (const card of deck.cards.contents.slice(0,2)) {
+    card.system.temporary=true;
+    card.delete=async()=>discard.cards.delete(card.id);
+  }
+  const fate=await resolveFateCheck(actor,{score:1,dc:4,mode:1});
+  assert.equal(fate.special,"crit");
+  assert.equal(shuffles,1);
+  assert.equal(discard.cards.size,0);
+  assert.deepEqual(deck.cards.map(c=>c.id),["2","3"]);
 });

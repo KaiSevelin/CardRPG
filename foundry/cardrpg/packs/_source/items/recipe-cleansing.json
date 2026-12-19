@@ -13,7 +13,7 @@
     "slot": "pack",
     "weight": 1,
     "value": 300,
-    "description": "<ol><li>Separate what can be removed (Wits or Lore) · Delicacy</li><li>Draw it into the water or steady the patient (Lore or Presence) · Hazard</li></ol><p>The chosen affliction remains.</p>",
+    "description": "<ol><li>Separate what can be removed · Healing</li><li>Draw it into the water or steady the patient · Healing</li></ol><p>The chosen affliction remains.</p>",
     "text": "The Infirmary of Last Resort · Imperial · Four hours. Require a healer or temple. Bring a bowl and spend water and salt. Choose unbound Taint or one Corruption to remove. 2 stages · Failures allowed 1."
   }
 }

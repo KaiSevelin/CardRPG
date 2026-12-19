@@ -31,9 +31,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 6,
+        "hint": "He points to the seal on his orders.",
+        "allowed": [
+          "lore",
+          "presence"
+        ],
         "overrides": {
-          "lore": 3
+          "lore": 2,
+          "presence": 5
         },
         "trouble": "He sends for confirmation.",
         "tags": "Social, Authority"
@@ -61,9 +66,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "He keeps a small portrait beside the register.",
+        "allowed": [
+          "presence",
+          "wits"
+        ],
         "overrides": {
-          "presence": 3
+          "presence": 2,
+          "wits": 3
         },
         "trouble": "He demands your personal guarantee.",
         "tags": "Social, Authority"
@@ -91,9 +101,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "He watches the clock.",
+        "allowed": [
+          "wits",
+          "presence"
+        ],
         "overrides": {
-          "wits": 4
+          "wits": 3,
+          "presence": 4
         },
         "trouble": "He assigns an escort.",
         "tags": "Social, Authority"
@@ -121,9 +136,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "He pushes a pen towards you.",
+        "allowed": [
+          "lore",
+          "agility"
+        ],
         "overrides": {
-          "lore": 4
+          "lore": 3,
+          "agility": 4
         },
         "trouble": "Your names go into the register.",
         "tags": "Social, Authority"

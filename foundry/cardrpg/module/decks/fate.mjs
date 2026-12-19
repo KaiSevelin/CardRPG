@@ -92,7 +92,28 @@ export async function drawWildMagic(actor) {
 /* Nothing to soften, shared rather than built on every draw of every fight. */
 const EMPTY_SOFT = new Set();
 
-export async function drawFate(actor, value, mode = 0, { why = "", reveal = true, doubled = false } = {}) {
+/*
+ * Creatures of one kind share a Fate deck, and a trap or an area spell asks all of them to save at
+ * once. Each draw takes its turn at the deck, so two of them cannot move the same top card.
+ * Wild Magic is drawn after the turn ends, from its own deck.
+ */
+const fateTurns = new Map();
+function takeTurn(deck, work) {
+  const key = deck?.uuid ?? "none";
+  const task = (fateTurns.get(key) ?? Promise.resolve()).catch(() => {}).then(work);
+  fateTurns.set(key, task);
+  task.catch(() => {}).finally(() => { if (fateTurns.get(key) === task) fateTurns.delete(key); });
+  return task;
+}
+
+export async function drawFate(actor, value, mode = 0, options = {}) {
+  const out = await takeTurn(deckOf(actor, "fate"), () => drawFateNow(actor, value, mode, options));
+  const wilds = out.wilds ?? 0;
+  for (let i = 0; i < wilds; i++) await drawWildMagic(actor);
+  return out;
+}
+
+async function drawFateNow(actor, value, mode, { why = "", reveal = true, doubled = false } = {}) {
   const deck = deckOf(actor, "fate");
   const discard = deckOf(actor, "fateDiscard");
   if (!deck) return { result: value, rank: 0, drawn: [], used: null, reshuffled: false };
@@ -152,6 +173,8 @@ export async function drawFate(actor, value, mode = 0, { why = "", reveal = true
   const used = mode === 0
     ? drawn[0]
     : drawn.reduce((best, card) => {
+      if (rank(card) === rank(best) && (card.system.special === "wild") !== (best.system.special === "wild"))
+        return (card.system.special === "wild") === (mode < 0) ? card : best;
       const better = rank(card) > rank(best);
       return (mode > 0 ? better : !better) ? card : best;
     });
@@ -198,8 +221,7 @@ export async function drawFate(actor, value, mode = 0, { why = "", reveal = true
    * whose result is a question for the table (the Wild Magic draw, ideas.md) instead of a number,
    * and a heal, an initiative and a Strike would otherwise each have to remember to mention it.
    */
-  const wilds = drawn.filter(c => c.system.special === "wild").length;
-  for (let i = 0; i < wilds; i++) await drawWildMagic(actor);
+  const wilds = Number(used.system.special === "wild");
 
   return { result, rank: usedRank, drawn, used, reshuffled, softened, temporary: temporary.length, wilds };
 }

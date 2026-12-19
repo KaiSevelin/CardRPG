@@ -1,0 +1,224 @@
+{
+  "_id": "jSCzF9tZNH5mwYek",
+  "_key": "!cards!jSCzF9tZNH5mwYek",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Containment",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "LQhhZw6l23RwAg7s",
+      "_key": "!cards.cards!jSCzF9tZNH5mwYek.LQhhZw6l23RwAg7s",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Running water",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Running water",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A trickle cuts across the boundary.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 2,
+          "wits": 3
+        },
+        "trouble": "The room floods slowly.",
+        "tags": "Containment"
+      }
+    },
+    {
+      "_id": "wnnpGjycs5tLEtHw",
+      "_key": "!cards.cards!jSCzF9tZNH5mwYek.wnnpGjycs5tLEtHw",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Gap in the line",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Gap in the line",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A hairline gap opens where two signs meet.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 2,
+          "lore": 3
+        },
+        "trouble": "Use the last of the chalk.",
+        "tags": "Containment"
+      }
+    },
+    {
+      "_id": "mYwbGibldwksAqHo",
+      "_key": "!cards.cards!jSCzF9tZNH5mwYek.mYwbGibldwksAqHo",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Buckling seal",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Buckling seal",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The door strains against its bolts.",
+        "allowed": [
+          "might",
+          "lore"
+        ],
+        "overrides": {
+          "might": 3,
+          "lore": 4
+        },
+        "trouble": "The lock is ruined.",
+        "tags": "Containment"
+      }
+    },
+    {
+      "_id": "mLJ0s4cBXZ3x1uVl",
+      "_key": "!cards.cards!jSCzF9tZNH5mwYek.mLJ0s4cBXZ3x1uVl",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Moving shadow",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Moving shadow",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The shadow slips across the circle.",
+        "allowed": [
+          "shadow",
+          "agility"
+        ],
+        "overrides": {
+          "shadow": 3,
+          "agility": 4
+        },
+        "trouble": "It leaves a footprint outside.",
+        "tags": "Containment"
+      }
+    },
+    {
+      "_id": "k1QgidUCmnpiLdS4",
+      "_key": "!cards.cards!jSCzF9tZNH5mwYek.k1QgidUCmnpiLdS4",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Loose stopper",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Loose stopper",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The stopper jumps with each breath.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 2,
+          "agility": 3
+        },
+        "trouble": "The vessel rattles from now on.",
+        "tags": "Containment"
+      }
+    },
+    {
+      "_id": "Ij9D9145xjHJuwCX",
+      "_key": "!cards.cards!jSCzF9tZNH5mwYek.Ij9D9145xjHJuwCX",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Reversed rune",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Reversed rune",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A line reflects the wrong way.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 3,
+          "wits": 4
+        },
+        "trouble": "The mark burns into the floor.",
+        "tags": "Containment"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

@@ -1,22 +1,4 @@
-"""What a dead card costs in a skill hand -- exactly, by enumeration rather than by sampling.
-
-The action deck has a simulator because a fight is a sequence of decisions. A check is not: it is
-one card out of a hand of four against a difficulty (skill-rules 2), so the honest instrument is
-arithmetic over every hand that hand could be. This enumerates them.
-
-  total = card value + tool + feature, then + 2x the fate card  (skill-rules 2, step 3-4)
-
-Two things it answers, and they are different questions:
-
-  * **the reach** -- the expected value of the best card you hold for the approach that was called,
-    which is what a point of difficulty is measured against;
-  * **the shutout** -- how often you hold no card of that approach at all. The chance a card
-    is available is separate from the chance a played card passes a check.
-
-The base deck comes from `sim/baseline.json`. To run from the repository root:
-
-  python sim/skill_hand.py
-"""
+"""Enumerate legal single halves and matching pairs in a shared approach hand."""
 import itertools
 from fractions import Fraction
 from math import comb
@@ -35,13 +17,15 @@ def load_deck():
 
 
 def best_for(hand, approach):
-    """The value of the best card in this hand for that approach, or None if there is none.
-
-    Inspiration is `any` and worth 1 (skill-rules 1), so it answers every call and is usually the
-    floor rather than the ceiling.
-    """
-    vals = [c["value"] for c in hand if c["approach"] in (approach, "any")]
-    return max(vals) if vals else None
+    """Highest printed total from distinct copies, before modifiers and Fate."""
+    def value(half):
+        if half and (half.get("wild") or half["approach"] in (approach, "any")):
+            return half["value"]
+        return 0
+    primary = [value(c) for c in hand]
+    secondary = [value(c.get("support")) for c in hand]
+    pairs = [p + s for i, p in enumerate(primary) for j, s in enumerate(secondary) if i != j]
+    return max(primary + secondary + pairs, default=0) or None
 
 
 def measure(deck, dead, hand_size=HAND):

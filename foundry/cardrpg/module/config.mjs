@@ -780,7 +780,11 @@ CARDRPG.itemTags = [
   "heavy", "medium", "light", "melee", "ranged", "thrown", "arcane", "shield", "armor", "consumable",
   "natural",
   /* **[RULED 2026-12-13]** Usable only from the saddle: the Lance. */
-  "mounted"
+  "mounted",
+  /* **[FIXED 2026-12-19]** The empty hand: `BARE_HANDS` carries it and Bare-Knuckle requires it.
+   * It was in neither list, so the schema refused the feature and "Rebuild world content" stopped
+   * on it. */
+  "bare"
 ];
 
 /*
@@ -1573,7 +1577,7 @@ CARDRPG.injuryHealsIn = { lasting: 14, permanent: 0 };
  * **Each one has to earn itself against something that already exists**, which is the test a
  * Burden card failed and a Hex passed by turning out to be a Miss:
  *
- * - `wounds` against **treatment** (Lore 5 and a Healer's Kit) and a **long rest**, both of which
+ * - `wounds` against **treatment** (Lore 4 and a Healer's Kit) and a **long rest**, both of which
  *   take **one** Wound. This takes *all* of them, which is a different thing to want: a party
  *   limping out of three fights has a deck nobody can play, and one Wound a night is not an
  *   answer to it.
@@ -1841,6 +1845,10 @@ CARDRPG.defaults = {
    * **[RULED 2026-12-13]** The starter warrior's swing, Longsword 3 and Strong, so the party
    * simulator's price is the price of this number (sim/analysis-2026-12-13f.md). */
   rageStrike: 4,
+  /* What one token adds to a failed skill check, after the Fate draw. Reaching the difficulty
+   * this way is a Partial, and Decisive upgrades it. **[RULED 2026-12-17]** A token buys a
+   * modifier rather than a success, so a far miss stays a miss. */
+  tokenBoost: 2,
   /* A Wound when one source takes this much Health at once, after armour, Block and reactions --
    * a hit, a tick, a trap or a fall alike.  **[RULED 2026-12-11]** (There is no Brace now, and no
    * default for it: every reaction reads its number off an item or its card.) */

@@ -230,6 +230,7 @@ export const MONSTERS = [
   {
     name: "The Queen", type: "npc", size: 3,
     system: {
+      rest: { tokens: 3, max: 3 }, approachBenefit: "steadfast",
       health: { value: 60, base: 60 }, kind: "queen", armorBase: 4, speed: 0,
       capabilities: ["commander", "summon", "drilled"],
       tactics: ["commander"], targetPriority: "nearest"
@@ -640,6 +641,7 @@ export const MONSTERS = [
   {
     name: "Dragon", type: "npc", size: 2,
     system: {
+      rest: { tokens: 2, max: 2 }, approachBenefit: "advantage",
       health: { value: 50, base: 50 }, kind: "dragon", armorBase: 5, speed: 6,
       capabilities: ["flight", "spray", "brute", "caster", "wits"],
       signature: { condition: "burning", intensity: 3, duration: 2 },
@@ -958,6 +960,7 @@ export const MONSTERS = [
   {
     name: "Tempter", type: "npc",
     system: {
+      rest: { tokens: 1, max: 1 }, approachBenefit: "decisive",
       health: { value: 20, base: 20 }, kind: "tempter", binding: 2, vesselRequirement: "Mirror", armorBase: 1, speed: 4,
       capabilities: ["legs", "caster", "summon", "wits", "enrage"],
       /* **It has not asked you for anything yet, and it will not ask for the thing it wants.**
@@ -1119,6 +1122,7 @@ export const MONSTERS = [
   {
     name: "Queen of the Dark", type: "npc",
     system: {
+      rest: { tokens: 3, max: 3 }, approachBenefit: "decisive",
       health: { value: 70, base: 70 }, kind: "dark-queen", armorBase: 5, speed: 3,
       capabilities: ["burrow", "caster", "summon", "commander", "shelter", "wits"],
       tactics: ["ambusher"], targetPriority: "caster"
@@ -1133,6 +1137,7 @@ export const MONSTERS = [
   {
     name: "The Troll King", type: "npc",
     system: {
+      rest: { tokens: 2, max: 2 }, approachBenefit: "steadfast",
       health: { value: 85, base: 85 }, kind: "troll-king", armorBase: 6, speed: 4,
       capabilities: ["legs", "brute", "siege", "dormant", "commander", "feral"],
       tactics: ["brute"], targetPriority: "nearest"

@@ -332,11 +332,7 @@ export function bestTool(actor, approach) {
 export function skillToolBonus(actor, item, approach) {
   const bonus = item?.system?.bonus;
   const serves = bonus && (bonus.approach === approach || bonus.approach === "any");
-  const want = (bonus?.training ?? "").trim().toLowerCase();
-  const trained = !want || (actor.system.learned?.trainings ?? [])
-    .some(training => String(training).trim().toLowerCase() === want);
-  const value = bonus?.value ?? 0;
-  return { trained, value: serves ? (trained ? value : Math.min(1, value)) : 0 };
+  return { trained: true, value: serves ? (bonus.value ?? 0) : 0 };
 }
 
 /**

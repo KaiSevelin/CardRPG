@@ -1,6 +1,6 @@
 # Art list
 
-**940 pieces**, of which **940** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**943 pieces**, of which **943** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 929 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 932 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -327,20 +327,23 @@ Written for the reach weapons and shared between Ways.
 
 The scene tray's hand: four of these are face up whenever nobody is fighting.
 
-**10 pieces**, 10 wired up. Suggested path: `cardrpg/art/cards/skill/`
+**13 pieces**, 13 wired up. Suggested path: `cardrpg/art/cards/skill/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Break It** | might 1 · Edge: Something gives whether or not you get through: the GM says what broke. | `cards/skill/break-it.webp` |
-| ✓ | **Heave** | might 2 · Edge: What you shift stays shifted: the way is open behind you for everybody else. | `cards/skill/heave.webp` |
-| ✓ | **Inspiration** | Edge: Draw 1 skill card. | `cards/skill/inspiration.webp` |
-| ✓ | **Keep Your Footing** | agility 1 · Edge: You do not fall, whatever else happens. | `cards/skill/keep-your-footing.webp` |
-| ✓ | **Out of the Light** | shadow 1 · Edge: Nobody can say afterwards that it was you. | `cards/skill/out-of-the-light.webp` |
-| ✓ | **Quick Hands** | agility 2 · Edge: You do it one-handed, without setting down what you were already carrying. | `cards/skill/quick-hands.webp` |
-| ✓ | **Set Your Feet** | might 3 · Edge: You are not moved, and you do not drop what you are holding. | `cards/skill/set-your-feet.webp` |
-| ✓ | **Sharp Eyes** | wits 1 · Edge: Ask the GM one yes-or-no question about the scene. | `cards/skill/sharp-eyes.webp` |
-| ✓ | **Soldier's Learning** | lore 1 · Edge: You have watched somebody try this: the GM tells you one thing that went wrong for them. | `cards/skill/soldiers-learning.webp` |
-| ✓ | **The Loud Voice** | presence 1 · Edge: Everyone nearby hears you, and knows it was you. | `cards/skill/the-loud-voice.webp` |
+| ✓ | **A Borrowed Name** | presence 1 | `cards/skill/a-borrowed-name.webp` |
+| ✓ | **Break It** | wits 2 | `cards/skill/break-it.webp` |
+| ✓ | **Heave** | might 1 | `cards/skill/heave.webp` |
+| ✓ | **Inspiration** | — | `cards/skill/inspiration.webp` |
+| ✓ | **Keep Your Footing** | agility 1 | `cards/skill/keep-your-footing.webp` |
+| ✓ | **Out of the Light** | shadow 1 | `cards/skill/out-of-the-light.webp` |
+| ✓ | **Quick Hands** | agility 2 | `cards/skill/quick-hands.webp` |
+| ✓ | **Read the Signs** | wits 1 | `cards/skill/read-the-signs.webp` |
+| ✓ | **Set Your Feet** | might 2 | `cards/skill/set-your-feet.webp` |
+| ✓ | **Sharp Eyes** | shadow 2 | `cards/skill/sharp-eyes.webp` |
+| ✓ | **Soldier's Learning** | lore 1 | `cards/skill/soldiers-learning.webp` |
+| ✓ | **The Loud Voice** | presence 2 | `cards/skill/the-loud-voice.webp` |
+| ✓ | **The Mender's Hand** | lore 2 | `cards/skill/the-menders-hand.webp` |
 
 ## Wild Magic
 
@@ -546,7 +549,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Knight** | Knight · Position / gear you can lose — A charge, a lance and about four hundred pounds of trained animal. The Knight is the Core District's own id... | `nodes/title/knight.webp` |
 | ✓ | **Musketeer** | Musketeer · Preparation / range — Powder and a long reload. The best firearms on the continent come off Wolf Peak, and a musketeer's whole discipli... | `nodes/title/musketeer.webp` |
 | ✓ | **Necromancy** | Necromancy · Preparation / a bound Taint — Saag et Haar's export. Raising the dead is cheaper than the alternative in sacrifices, which is the near... | `nodes/title/necromancy.webp` |
-| ✓ | **Poison** | Poison · Control / skill cards — Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a poisoner arranged the fight t... | `nodes/title/poison.webp` |
+| ✓ | **Poison** | Poison · Control / Focus — Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a poisoner arranged the fight three d... | `nodes/title/poison.webp` |
 | ✓ | **Scout** | Scout · Support / being alone — The one who is already a mile ahead and has been since dawn. A scout is not a sneak: the job is to see and come bac... | `nodes/title/scout.webp` |
 | ✓ | **Sessyfyn** | Sessyfyn · Support / the fate deck — One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is tide, catch and the se... | `nodes/title/sessyfyn.webp` |
 | ✓ | **Shadow Magic** | Shadow Magic · Position / a Wild until you sleep — Stepping through. Shadow magic is the school that moves you, and it pays in your own luck. | `nodes/title/shadow-magic.webp` |
@@ -606,7 +609,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Over and Past** | Move 3 · / Move 1 · You may move through enemy squares. | `signatures/shade/over-and-past.webp` |
 | ✓ | **Point Man** | Foresee · / Move 1 · While you are the furthest forward of your party, Foresee one extra type. | `signatures/shade/point-man.webp` |
 | ✓ | **Set** | Ready Slowed (2) an adjacent square; the first enemy to enter takes your Strike value · / Ready · Place a trap on an adjacent square. | `signatures/shade/set.webp` |
-| ✓ | **The Kit** | item · You may never put it down. Every Hard physical obstacle becomes Normal. | `signatures/shade/the-kit.webp` |
+| ✓ | **The Kit** | item · You may never put it down. Gain +2 Shadow on physical obstacles. | `signatures/shade/the-kit.webp` |
 | ✓ | **The Opening** | Advantage against anyone carrying an opening -- whoever set it. | `signatures/shade/the-opening.webp` |
 | ✓ | **Up the Sleeve** | Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good. | `signatures/shade/up-the-sleeve.webp` |
 
@@ -651,7 +654,7 @@ Eleven, not twelve: *Step Through* is in the Shadow formulas below.
 | ✓ | **The True Name** | strength 3 · range 4 Compelled (3) | `signatures/mind/the-true-name.webp` |
 | ✓ | **Unmake** | strength 2 · a Cast you have survived before does not resolve | `signatures/mind/unmake.webp` |
 | ✓ | **Wall of the Sphere** | strength 2 · range 3 area 3 of your element: whoever enters it or starts a turn in it takes your element's condition | `signatures/mind/wall-of-the-sphere.webp` |
-| ✓ | **Wither** | strength 2 · Cast Poisoned 1 (2) · costs 2 skill cards set aside | `signatures/mind/wither.webp` |
+| ✓ | **Wither** | strength 2 · Cast Poisoned 1 (2) | `signatures/mind/wither.webp` |
 
 ## Signatures — Way of Faith
 
@@ -747,7 +750,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Rupture** | strength 2 · Cast range 3 | `spells/mind/rupture.webp` |
 | ✓ | **Sever the Bond** | strength 3 · range 4 Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent. | `spells/mind/sever-the-bond.webp` |
 | ✓ | **Shake It Off** | strength 2 · Shake 3 range 3 | `spells/mind/shake-it-off.webp` |
-| ✓ | **Slick** | strength 1 · range 3 Off Balance (1) · costs 1 skill cards set aside | `spells/mind/slick.webp` |
+| ✓ | **Slick** | strength 1 · range 3 Off Balance (1) | `spells/mind/slick.webp` |
 | ✓ | **Slippery** | strength 1 · Shake 1 range 2 Grappled until your next turn they cannot be Grappled again | `spells/mind/slippery.webp` |
 | ✓ | **Terms** | strength 1 · one honest answer about what it wants from you | `spells/mind/terms.webp` |
 | ✓ | **The Binding Circle** | strength 2 · range 3 Grappled (2) | `spells/mind/the-binding-circle.webp` |
@@ -765,15 +768,15 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Gathered Pact** | strength 4 · every god you are pacted with grants its written favour, this turn | `spells/mind/the-gathered-pact.webp` |
 | ✓ | **The Grave's Bargain** | strength 5 · Conjure A dead ally returns on 1 Health and acts for themselves until battle ends. The caster takes 1 Mind Taint now and at the start ... | `spells/mind/the-graves-bargain.webp` |
 | ✓ | **The Great Bargain** | strength 5 · Imbued (3) the god you name lends its bonus, and takes its price when it leaves | `spells/mind/the-great-bargain.webp` |
-| ✓ | **The Grey Sickness** | strength 2 · Tainting 1 slow: a disease, not a poison · costs 2 skill cards set aside | `spells/mind/the-grey-sickness.webp` |
+| ✓ | **The Grey Sickness** | strength 2 · Tainting 1 slow: a disease, not a poison | `spells/mind/the-grey-sickness.webp` |
 | ✓ | **The Hand Given** | strength 3 · and it costs a hand: your bare Strike is a Heavy weapon at Strike 4 | `spells/mind/the-hand-given.webp` |
 | ✓ | **The House That Was** | overnight a ruin becomes a house, and the party rests as in a town | `spells/mind/the-house-that-was.webp` |
-| ✓ | **The Kingmaker's Draught** | strength 5 · Poisoned 3 (3) if it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside | `spells/mind/the-kingmakers-draught.webp` |
+| ✓ | **The Kingmaker's Draught** | strength 5 · Poisoned 3 (3) recover up to 5 Focus once if the victim dies while this casting lasts | `spells/mind/the-kingmakers-draught.webp` |
 | ✓ | **The Last Card** | strength 2 · you may play that card for both halves | `spells/mind/the-last-card.webp` |
 | ✓ | **The Last Drop** | strength 5 · take your whole turn again, now · costs 2 Health | `spells/mind/the-last-drop.webp` |
 | ✓ | **The Lesser Name** | strength 1 · range 3 Compelled (1) | `spells/mind/the-lesser-name.webp` |
 | ✓ | **The Long Calling** | one greater name attends and will bargain | `spells/mind/the-long-calling.webp` |
-| ✓ | **The Long Dose** | strength 1 · Cast range 2 Poisoned (3) · costs 1 skill cards set aside | `spells/mind/the-long-dose.webp` |
+| ✓ | **The Long Dose** | strength 1 · Cast range 2 Poisoned (3) | `spells/mind/the-long-dose.webp` |
 | ✓ | **The Long Look** | strength 3 · one true answer about the next scene, and the GM writes a prophecy | `spells/mind/the-long-look.webp` |
 | ✓ | **The Long Masquerade** | strength 5 · you and your whole party appear to be other people for a day | `spells/mind/the-long-masquerade.webp` |
 | ✓ | **The Long Preparation** | strength 1 · name one enemy type: your Casts against it are +2 all fight | `spells/mind/the-long-preparation.webp` |
@@ -786,14 +789,14 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Nine Names** | strength 1 · a minor god names who here it is angry with | `spells/mind/the-nine-names.webp` |
 | ✓ | **The Open Book** | strength 4 · every ally draws fate with advantage | `spells/mind/the-open-book.webp` |
 | ✓ | **The Open Door** | strength 4 · Cast range 2 area 2 | `spells/mind/the-open-door.webp` |
-| ✓ | **The Quick Dose** | strength 3 · Cast Poisoned 2 (2) · costs 3 skill cards set aside | `spells/mind/the-quick-dose.webp` |
+| ✓ | **The Quick Dose** | strength 3 · Cast Poisoned 2 (2) | `spells/mind/the-quick-dose.webp` |
 | ✓ | **The Quiet Ground** | one burial ground: nothing in it rises or answers | `spells/mind/the-quiet-ground.webp` |
 | ✓ | **The Reckoning** | strength 5 · Cast +6 range 6 ignores armour ignores Block and the GM then collects the whole ledger | `spells/mind/the-reckoning.webp` |
 | ✓ | **The Red Hour** | strength 4 · range 2 every ally within 2 may play a second secondary · costs 1 Health | `spells/mind/the-red-hour.webp` |
 | ✓ | **The Risen Rank** | strength 4 · Conjure range 3 one formation of corpses rises, and falls again when the round ends | `spells/mind/the-risen-rank.webp` |
 | ✓ | **The Second Heartbeat** | strength 3 · Spent: play a second primary this turn · costs 4 Health | `spells/mind/the-second-heartbeat.webp` |
 | ✓ | **The Shadow Road** | strength 4 · area 1 you and every ally within 1 teleport to any shadowed square on the map | `spells/mind/the-shadow-road.webp` |
-| ✓ | **The Shared Cup** | strength 4 · Cast aimed 3 Poisoned 1 (3) · costs 4 skill cards set aside | `spells/mind/the-shared-cup.webp` |
+| ✓ | **The Shared Cup** | strength 4 · Cast aimed 3 Poisoned 1 (3) | `spells/mind/the-shared-cup.webp` |
 | ✓ | **The Shut Mouth** | strength 2 · Cast range 3 Silenced (2) | `spells/mind/the-shut-mouth.webp` |
 | ✓ | **The Small Pact** | strength 1 · the god grants the favour written on your pact | `spells/mind/the-small-pact.webp` |
 | ✓ | **The Sphere Entire** | strength 4 · range 3 area 5 of your element: whoever enters it or starts a turn in it takes your element's condition | `spells/mind/the-sphere-entire.webp` |
@@ -1053,7 +1056,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Grapnel Bolt** | Ammunition · Crossbow. YOU are pulled to a square adjacent to the target. · Barbed, with fifty feet of silk line. A bolt for closing. | `items/grapnel-bolt.webp` |
 | ✓ | **Grave-cap Extract** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 2 (2), save with Might 5 or Agility 6. · The cap grows on what is under the cairn, not... | `items/grave-cap-extract.webp` |
 | ✓ | **Great Axe** | Weapon · Cheaper than a greatsword and it does not care. | `items/great-axe.webp` |
-| ✓ | **Great Helm** | Armor · Disadvantage on Wits checks. · Safe, and you cannot hear a thing through it. | `items/great-helm.webp` |
+| ✓ | **Great Helm** | Armor · Disadvantage on Wits checks and saves while worn. · Safe, and you cannot hear a thing through it. | `items/great-helm.webp` |
 | ✓ | **Greater Healing Potion** | Potion · Twice the price of the ordinary sort and rather more than twice the work. | `items/greater-healing-potion.webp` |
 | ✓ | **Greater Vessel** | Vessel · A silvered mirror bound by a double braid. | `items/greater-vessel.webp` |
 | ✓ | **Greatsword** | Weapon · Four feet of edge. Both hands, and nothing held back. | `items/greatsword.webp` |

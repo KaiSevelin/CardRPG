@@ -1,4 +1,5 @@
-import { awardGrimoire } from "./manuscripts.mjs";
+import { totals } from "./play.mjs";
+import { awardGrimoire, privatePage } from "./manuscripts.mjs";
 import { planWorking, workshop } from "./working.mjs";
 import { CARDRPG } from "../config.mjs";
 import { esc, field, option, prompt, warn, dropZone, deckOK, library } from "./forms.mjs";
@@ -33,11 +34,11 @@ export async function buildDeck(source) {
       const term = form.elements.search.value.toLowerCase().trim();
       form.elements.library.innerHTML = cards.map((c,i) =>
         (c.name + " " + c.system.tags).toLowerCase().includes(term)
-          ? option(i, c.name + " · " + c.system.base + " · " + c.system.tags) : "").join("");
+          ? option(i, c.name + " · " + totals(c.system.overrides) + " · " + c.system.tags) : "").join("");
     };
     const show = () => {
       list.innerHTML = "<strong>" + stack.length + " cards</strong>" + stack.map((c,i) =>
-        `<div class="cr-stage-row" data-idx="${i}"><span>${esc(c.name)} · ${c.system.base}</span>`
+        `<div class="cr-stage-row" data-idx="${i}"><span>${esc(c.name)} · ${totals(c.system.overrides)}</span>`
         + btn("copy","Duplicate") + btn("remove","Remove") + "</div>").join("");
     };
     form.elements.search.addEventListener("input", filter);
@@ -61,7 +62,7 @@ export async function buildDeck(source) {
       if (action === "new") {
         const name = "New opposition " + (stack.length + 1);
         stack.push({ type: "challenge", name, faces: [{ name, img: icon }], back: { img: icon },
-          system: { base: 5, tags: "", trouble: "", overrides: {} } });
+          system: { hint: "Describe what the characters notice.", tags: "", trouble: "", overrides: {might:4,wits:4} } });
       }
       if (action === "remove") stack.splice(i, 1);
       if (action === "copy") stack.splice(i, 0, foundry.utils.deepClone(stack[i]));
@@ -102,8 +103,8 @@ export async function editChallenge(doc = null, initialDeck = null, quick = fals
       const row = document.createElement("section");
       row.innerHTML = text("goal","Stage objective",stage.goal)
         + '<div class="cr-stage-row">' + field("deck","Deck",choices(decks))
-        + '<label>Modifier<input name="modifier" type="number" value="' + (stage.modifier ?? 0) + '"></label>'
-        + '<details><summary>Ritual costs</summary>'+text("ingredients","Ingredients on commitment",cost.ingredients)
+        + '<label>Modifier (usually −1 to +2)<input name="modifier" type="number" value="' + (stage.modifier ?? 0) + '"></label>'
+        + '<details><summary>Ritual costs</summary>'+text("ingredients","Ingredients at step start",cost.ingredients)
         + text("sleep","Missed sleeps",cost.sleep ?? 0) + field("strain","Strain",["none","lead","group"].map(v=>option(v,v,cost.strain===v)).join(""))+'</details>'
         + btn("up","↑") + btn("down","↓") + btn("remove","Remove") + '</div>';
       const pick = row.querySelector("select");
@@ -151,7 +152,7 @@ export async function editChallenge(doc = null, initialDeck = null, quick = fals
   return result;
 }
 
-export async function chooseCast(def, selected = [],book=null) {
+export async function chooseCast(def, selected = [],book=null,context={}) {
   requireRule(game.user.isGM, "GM only.");
   const actors = game.actors.filter(a => a.type === "character");
   const data = await prompt(def.objective, '<p>' + esc(def.consequence) + '</p>'
@@ -159,7 +160,7 @@ export async function chooseCast(def, selected = [],book=null) {
   "Begin challenge");
   if (!data) return;
   const who=data.getAll("cast");
-  const ctx=def.recipe?.effect ? await planWorking(def,who,book) : {};
+  const ctx=def.recipe?.effect ? await planWorking(def,who,book) : context;
   if (ctx) return startStaged(def,who,ctx);
 }
 
@@ -172,7 +173,7 @@ export async function launchRecipe(name,actor,source=null) {
     const book=actor.items.get(source.book);
     const page=book?.getFlag("cardrpg","pages")?.[source.page];
     requireRule(page?.name===name && page.system?.recipe?.effect,"Missing grimoire page.");
-    return chooseCast(page.system,[actor.id],book);
+    return chooseCast(privatePage(page).system,[actor.id],book);
   }
   const doc=(await library("Item")).find(d=>d.name===name && d.system.recipe?.effect);
   requireRule(doc,"No prepared recipe for "+name);
@@ -203,20 +204,85 @@ async function previewTokens() {
 }
 
 import { APPROACHES as saveApproaches } from "./rules.mjs";
-async function singleCheck(selected) {
+async function singleCheck(selected,pause=null) {
   const data = await prompt("One-step check", '<label>Objective<input required name="goal"></label>'
     + '<label>Consequence of failure<input name="consequence"></label>'
     + '<p>Enter a difficulty for each approach you allow.</p>'
     + saveApproaches.map(a=>'<label>'+a+' <input type="number" min="1" name="'+a+'"></label>').join(""),"Choose participants");
   if (!data) return;
   const targets=Object.fromEntries(saveApproaches.filter(a=>data.get(a)).map(a=>[a,Number(data.get(a))]));
-  requireRule(Object.keys(targets).length,"Give at least one approach a difficulty.");
+  requireRule([2,3].includes(Object.keys(targets).length),"Choose two or three different approaches.");
   const objective=data.get("goal");
   return chooseCast({objective,consequence:data.get("consequence"),allowed:0,
-    stages:[{goal:objective,deck:"fixed/"+JSON.stringify(targets),modifier:0}]},selected);
+    stages:[{goal:objective,deck:"fixed/"+JSON.stringify(targets),modifier:0}]},selected,null,{pause});
 }
 
-import { callSaves } from "./saves.mjs";
+import { callSaves, makeSave, monsterHand } from "./saves.mjs";
+import { canTreat } from "./runtime.mjs";
+import { concentrationDC } from "./bonds.mjs";
+import { saveTargets } from "./approaches.mjs";
+import { available, deckOf, dealSkillHand, removeCard } from "../decks.mjs";
+
+async function treatment(selected) {
+  const people=game.actors.filter(a=>a.type==="character" && deckOf(a,"skillHand"));
+  const kit=a=>a.items.find(i=>i.type==="item" && i.name==="Healer's Kit");
+  const healers=people.filter(kit), patients=game.actors.filter(canTreat);
+  requireRule(patients.length && healers.length,"You need an untreated wounded patient and a healer carrying a Healer's Kit.");
+  const data=await prompt("Treat a Wound",field("patient","Patient",patients.map(a=>option(a.id,a.name,selected[0]===a.id)).join(""))
+    +field("healer","Healer",healers.map(a=>option(a.id,a.name)).join(""))
+    +"<p>Lore 4 or Agility 4. The kit adds one to Lore. One attempt per patient between long rests.</p>"
+    +people.map(a=>'<label><input type="checkbox" name="helper" value="'+a.id+'"> May help · '+esc(a.name)+'</label>').join(""),"Begin treatment");
+  if (!data) return;
+  const patient=game.actors.get(data.get("patient")), healer=game.actors.get(data.get("healer"));
+  const objective="Treat a Wound · "+patient.name;
+  return startStaged({objective,allowed:0,consequence:"The Wound remains until healed. Wait until the patient’s next long rest to try again.",
+    stages:[{goal:objective,deck:'fixed/{"lore":4,"agility":4}',modifier:0}]},
+    [...new Set([healer.id,...data.getAll("helper")])],{treatment:{healer:healer.id,patient:patient.id,kit:kit(healer).id}});
+}
+
+async function concentration(run) {
+  const data=await prompt("Call for saves · Ritual concentration",
+    field("participant","Injured participant",run.who.map(id=>option(id,game.actors.get(id).name)).join(""))
+    +'<label>Health lost after protection from this hit<input required name="loss" type="number" min="0"></label>',"Call for save");
+  if (!data) return;
+  const dc=concentrationDC(Number(data.get("loss")),CARDRPG.defaults.woundAt);
+  if (!dc) return;
+  const actor=game.actors.get(data.get("participant"));
+  const result=await makeSave(actor,saveTargets({resist:"presence",dc}),"Ritual concentration",
+    {failure:"Interrupt the ritual",partial:"Maintain concentration"});
+  const current=staged();
+  if (result.outcome==="fail" && current?.id===run.id && !current.lost && !current.won)
+    await stageAction(current,"interrupt");
+}
+
+async function sceneHands(selected,remove=false) {
+  const actors=game.actors.filter(a=>a.type==="character" && deckOf(a,"skillHand"));
+  const npcs=game.scenes.active?.tokens.map(t=>t.actor).filter(a=>a?.type==="npc" &&
+    (a.getFlag("cardrpg","approachPile") || a.getFlag("cardrpg","intruders")?.length)) ?? [];
+  const people=[...new Set([...actors,...npcs])];
+  const doubts=a=>a.type==="npc" ? (a.getFlag("cardrpg","intruders")??[]).filter(c=>c.type==="doubt")
+    : ["skillHand","skill","skillDiscard"].flatMap(k=>available(deckOf(a,k))).filter(c=>c.type==="doubt");
+  const choices=people.flatMap((actor,i)=>remove ? doubts(actor).map(card=>({actor,card,
+    label:actor.name+" · "+((card.system??card).source || "Unknown source")})) : [{actor,label:actor.name}]);
+  requireRule(choices.length,remove?"No Doubt to remove.":"No participants with approach hands.");
+  const data=await prompt(remove?"Resolve a source of Doubt":"End Scene",
+    (remove?"<p>Remove the chosen copies permanently.</p>":"<p>Discard held Doubt and refill. Focus is unchanged.</p>")
+    +choices.map(({actor,label},i)=>'<label><input type="checkbox" name="choice" value="'+i+'" '
+      +(!remove && (!selected.length || selected.includes(actor.id))?"checked":"")+'> '+esc(label)+'</label>').join(""),remove?"Remove Doubt":"End Scene");
+  if (!data) return;
+  const chosen=data.getAll("choice").map(i=>choices[i]);
+  for (const actor of new Set(chosen.map(c=>c.actor))) {
+    requireRule(!actor.getFlag("cardrpg","pendingSave"),"Finish pending saves first.");
+    const cards=chosen.filter(c=>c.actor===actor).map(c=>c.card);
+    if (actor.type==="npc") {
+      if (remove) await actor.setFlag("cardrpg","intruders",actor.getFlag("cardrpg","intruders").filter(c=>!cards.some(d=>d.id===c.id)));
+      await monsterHand(actor,false,!remove);
+    } else {
+      if (remove) for (const card of cards) await removeCard(actor,card);
+      await dealSkillHand(actor,{newScene:!remove});
+    }
+  }
+}
 
 export async function openStagedBoard(selected = []) {
   requireRule(game.user.isGM, "GM only.");
@@ -224,15 +290,31 @@ export async function openStagedBoard(selected = []) {
   if (run) {
     const session = game.items.get(run.session);
     const status = run.won ? "Won" : run.lost ? "Lost" : run.stages[run.stage].goal;
-    const commands = [["twist", "Draw Twist"], ["close",run.work && !run.won && !run.lost ? "Interrupt working" : "End challenge"]];
-    if (!run.pending && !run.returns.length && !run.won && !run.lost) commands.unshift(["bypass","Bypass stage"]);
+    const commands = [["twist", "Draw Twist"], [run.work && !run.won && !run.lost ? "interrupt" : "close",run.work && !run.won && !run.lost ? "Interrupt working" : "End challenge"]];
+    if (!run.pending && !run.treatment && !run.repair && !run.won && !run.lost) commands.unshift(["bypass","Bypass stage"]);
+    const pile=session?.getFlag("cardrpg","piles")?.[session.getFlag("cardrpg","slots")[run.stage]];
+    if (!run.pending && !run.lost && !run.won && pile) {
+      commands.push(["draw","Draw new hidden opposition"],...pile.cards.map((c,i)=>["select/"+i,"Select · "+c.name]));
+    }
+    if (run.ritual && !run.pending && !run.lost)
+      for (const w of run.work.wards.filter(w=>w.name!=="Circle of Containment")) commands.push(["ward/"+w.name,"Spend Ward · "+w.name]);
     commands.push(["save","Call for saves"]);
+    if (!run.pending && !run.won && !run.lost && !run.parentSession)
+      commands.push(["separate","Pause for a separate one-step check"]);
+    if (run.ritual && run.work && !run.won && !run.lost) commands.push(["concentrate","Call for saves · Ritual concentration"]);
     commands.unshift(["view", "Keep playing"]);
     const workInfo=run.work ? "<p>"+esc("Paid stages · "+run.work.paid.map(i=>i+1).join(", ")+" · Wards · "+run.work.wards.map(w=>w.name).join(", ")+" · Spent · "+run.work.spent.join(", "))+"</p>":"";
-    const data = await prompt(run.note, workInfo+ '<p>' + esc(status) + ' · Failures ' + run.failures + "/" + (run.allowed ?? "∞")
+    const data = await prompt(run.note, workInfo+'<p>'+esc(run.stages.map(s=>s.goal).join(" → "))+'</p>'
+      +(!run.lost && !run.won ? '<p>'+esc([run.face.name,totals(run.targets),run.face.hint].join(" · "))+'</p>':"")
+      + '<p>' + esc(status) + ' · Failures ' + run.failures + "/" + (run.allowed ?? "∞")
       + '</p><p>' + esc(session?.system.notes) + '</p><p>' + esc(run.last?.trouble) + '</p>'
       + field("command", "GM action", commands.map(([key,title]) => option(key,title)).join("")), "Apply");
     if (!data || data.get("command") === "view") return;
+    const [action,value]=data.get("command").split("/");
+    if (action==="separate") return singleCheck(selected.length?selected:run.who,run.id);
+    if (action==="concentrate") return concentration(run);
+    if (action==="select" || action==="draw") return stageAction(run,"opposition",null,{index:value==null?null:Number(value)});
+    if (action==="ward") return stageAction(run,"ward",null,{ward:value});
     if (data.get("command") === "save") return callSaves(selected);
     if (data.get("command") === "twist") return run.ritual && run.work ? stageAction(run,"mishap") : drawTwist();
     return stageAction(run, data.get("command"));
@@ -242,6 +324,7 @@ export async function openStagedBoard(selected = []) {
     + field("deck","Deck for a new challenge or copy",choices(decks))
     + field("actionChoice","Action",[
       ["single","One-step check"],["save","Call for saves"],["start","Start prepared challenge"],["view","Open prepared challenge"],
+      ["treat","Treat a Wound"],["endScene","End Scene"],["doubt","Resolve a source of Doubt"],
       ["quick","Improvise a challenge"],["new","Create a saved challenge"],
       ["build","Build a new deck"],["copy","Copy and modify selected deck"],
       ["grimoire","Give a found grimoire"],
@@ -252,6 +335,9 @@ export async function openStagedBoard(selected = []) {
   const uuid = data.get("challenge");
   const deck = decks.find(d => d.uuid === data.get("deck"));
   switch (data.get("actionChoice")) {
+    case "treat": return treatment(selected);
+    case "endScene": return sceneHands(selected);
+    case "doubt": return sceneHands(selected,true);
     case "single": return singleCheck(selected);
     case "save": return callSaves(selected);
     case "start": return launch(uuid, selected);

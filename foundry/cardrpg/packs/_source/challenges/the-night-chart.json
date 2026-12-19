@@ -18,13 +18,13 @@
     "consequence": "The working fails. No effect or rest.",
     "stages": [
       {
-        "goal": "Night 1 · everyone pays 1. Prepare the signs and maintain the vigil",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Night 1 · Chart the paths of the stars around your written question.",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
         "modifier": 0
       },
       {
-        "goal": "Night 2 · everyone pays 1. one question about the days ahead, answered as far as it is settled",
-        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "goal": "Night 2 · Watch through the night and mark the last change before dawn.",
+        "deck": "Compendium.cardrpg.opposition.Cards.DCYYDqY2cNR3WKIc",
         "modifier": 0
       }
     ],

@@ -643,7 +643,7 @@ export function waysOf(owned) {
 export function grantsOf(owned) {
   const out = {
     health: 0, focus: 0, stamina: 0, handSize: 0, skillHandSize: 0, carry: 0, spellSlots: 0, restTokens: 0,
-    trainings: [], knowHow: [], languages: [], recipes: [], cards: [], features: [], spells: [], prunes: 0,
+    skillTags: [], trainings: [], knowHow: [], languages: [], recipes: [], cards: [], features: [], spells: [], prunes: 0,
     injuryPrunes: 0,
     /*
      * The two steps a skill card can climb (skill-rules 8). **Expertise is a question and mastery
@@ -706,7 +706,9 @@ export function grantsOf(owned) {
     out.injuryPrunes += g.pruneInjury ?? 0;
     if (g.recipe) out.recipes.push(g.recipe);
     if (typeof g.item === "string" && g.item.startsWith("Recipe: ")) out.recipes.push(g.item.slice(8));
-    if (g.training) out.trainings.push(g.training);
+    if (g.skillTag) out.skillTags.push(g.skillTag);
+    if (!id.startsWith("background.") && ["Demonic Lore","Copy Recipe","Craftsmanship","Artistry","Performance","Scholarship"].includes(g.knowHow))
+      out.skillTags.push(g.knowHow);
     if (g.knowHow) out.knowHow.push(g.knowHow);
     if (g.language) out.languages.push(g.language);
     if (g.expertise) out.expertise.push(g.expertise);
@@ -821,7 +823,7 @@ export function describeGrants(node) {
       }));
   }
   if (g.recipe) lines.push("Recipe: " + g.recipe);
-  if (g.training) lines.push(`${game.i18n.localize("CARDRPG.Level.Training")}: ${g.training}`);
+  if (g.skillTag) lines.push("Skill tag · "+g.skillTag);
   if (g.knowHow) lines.push(`${game.i18n.localize("CARDRPG.Level.KnowHow")}: ${g.knowHow}`);
   if (g.language) {
     lines.push(`${game.i18n.localize("CARDRPG.Level.Language")}: ${g.language}`);
@@ -1278,6 +1280,7 @@ function prunable(actor) {
    * the improvising case skill-rules already covers.
    */
   const skillCards = inDecks.filter(card => card.type === "skill");
+  if (skillCards.length <= (actor.system.actionDeck?.min ?? 12)) skillCards.length=0;
   /* `isIntruder` rather than a list of type names: the table in decks.mjs is the rule, and a
    * fourth kind of unwanted card should not have to be remembered here as well. */
   const intruders = inDecks.filter(isIntruder).filter(card => !boundToItsSource(actor, card));
@@ -1430,7 +1433,7 @@ function pruneTarget(actor, { targetId, injury }) {
 
 async function finishPrune(actor, entry, target, context, recorded = false) {
   const floor = actor.system.actionDeck?.min ?? 0;
-  if (target.type === "action" && ownedCards(actor).filter(card => card.type === "action").length <= floor) {
+  if (["action","skill"].includes(target.type) && ownedCards(actor).filter(card => card.type === target.type).length <= floor) {
     context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor", { min: floor }));
     return false;
   }

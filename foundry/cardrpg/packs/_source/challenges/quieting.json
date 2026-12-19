@@ -18,13 +18,13 @@
     "consequence": "The Breaking remains.",
     "stages": [
       {
-        "goal": "Recover a shared memory (Presence or Wits)",
-        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "goal": "Recover a shared memory",
+        "deck": "Compendium.cardrpg.opposition.Cards.S0m3Uxywhxb2caHN",
         "modifier": 0
       },
       {
-        "goal": "Everyone pays 1. Keep the memory intact until dawn (Presence or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "goal": "Everyone pays 1. Keep the memory intact until dawn",
+        "deck": "Compendium.cardrpg.opposition.Cards.DCYYDqY2cNR3WKIc",
         "modifier": 0
       }
     ],

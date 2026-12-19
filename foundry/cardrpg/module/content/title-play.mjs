@@ -124,8 +124,8 @@ export const TITLE_PLAY = [
       + "Cutpurse ends a fight richer than they started. It spends **deck size**: a growing deck "
       + "cycles slower, and a slower cycle is fewer good cards per fight." },
   { title: "Burglar",
-    text: "**Doors and walls rather than fights.** *The Kit* turns every Hard physical obstacle "
-      + "into a Normal one and *Through the Window* takes difficult ground and blocking figures "
+    text: "**Through the window.** *The Kit* adds +2 Shadow on physical obstacles, "
+      + "and *Through the Window* takes difficult ground and blocking figures "
       + "out of your way, so no building keeps you out and no terrain slows you. It spends "
       + "**weight** -- the kit may never be put down -- and none of it is damage." },
   { title: "Archer",
@@ -198,7 +198,7 @@ export const TITLE_PLAY = [
   { title: "Poison",
     text: "**Slow, and certain.** *Wither* is one damage a turn that armour does not stop plus the "
       + "loss of their secondary, and *The Patient Hand* gives you disadvantage-proofing against "
-      + "anything you have already conditioned this fight. It spends **skill cards**, so every "
+      + "anything you have already conditioned this fight. Preparing a dose spends **Focus**, so every "
       + "dose makes the rest of the day's checks harder." },
   { title: "Shadow Magic",
     text: "**Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can "

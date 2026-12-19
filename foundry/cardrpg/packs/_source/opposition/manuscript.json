@@ -31,9 +31,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "Water has lifted the ink.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
         "overrides": {
-          "wits": 3
+          "wits": 2,
+          "lore": 3
         },
         "trouble": "Comparing the faint letters costs another hour.",
         "tags": "Writing, Precision"
@@ -61,9 +66,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The strokes overlap.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
         "overrides": {
-          "agility": 3
+          "agility": 2,
+          "wits": 4
         },
         "trouble": "A second sheet is spoiled.",
         "tags": "Writing, Precision"
@@ -91,9 +101,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The date uses an older calendar.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
         "overrides": {
-          "lore": 3
+          "lore": 2,
+          "wits": 4
         },
         "trouble": "A conspicuous correction betrays the scribe.",
         "tags": "Writing, Precision"
@@ -121,10 +136,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "A line appears twice.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
         "overrides": {
-          "wits": 3,
-          "lore": 3
+          "wits": 2,
+          "lore": 2
         },
         "trouble": "The work runs an hour late.",
         "tags": "Writing, Precision"
@@ -152,10 +171,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The letters look reversed.",
+        "allowed": [
+          "agility",
+          "lore"
+        ],
         "overrides": {
-          "agility": 4,
-          "lore": 4
+          "agility": 3,
+          "lore": 3
         },
         "trouble": "A discarded draft reveals a passage.",
         "tags": "Writing, Precision"
@@ -183,10 +206,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 6,
+        "hint": "The final column is torn.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
         "overrides": {
-          "wits": 4,
-          "agility": 4
+          "wits": 3,
+          "agility": 3
         },
         "trouble": "The owner recognises traces of the copying.",
         "tags": "Writing, Precision"

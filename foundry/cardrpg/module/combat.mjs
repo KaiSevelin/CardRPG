@@ -1,3 +1,4 @@
+import { tickDraughts } from "./conditions.mjs";
 /**
  * Combat: individual initiative, intent cards, and condition ticking.
  *
@@ -186,6 +187,24 @@ export async function onRoundStart(combat, updateData = null) {
  * One card per NPC type, not per NPC. Five goblins share one draw, which is why the deck and the
  * intent pile belong to the type and the actors only reference them.
  */
+export async function drawIntentCard(actor, deck, intent) {
+  const discard=deckOf(actor,"actionDiscard");
+  const resolved=new Set();
+  while (true) {
+    if (!available(deck).length && discard) {
+      const ids=discard.cards.filter(c=>!resolved.has(c.id)).map(c=>c.id);
+      if (!ids.length) return null;
+      await move(discard,deck,ids);
+      await deck.shuffle({chatNotification:false});
+    }
+    const [card]=await moveRandom(deck,intent,1);
+    if (card?.type!=="taint") return card;
+    resolved.add(card.id);
+    await (await import("./decks/play.mjs")).applyTaint(actor,card);
+    await move(intent,discard,[card.id]);
+  }
+}
+
 export async function drawIntents(combat) {
   /*
    * **One intent card per DECK, which is one per type for as long as a type shares a deck.**
@@ -265,7 +284,7 @@ export async function drawIntents(combat) {
     }
 
     await normalizeDeck(deck, allStacks(actor));
-    const [card] = await moveRandom(deck, intent, 1);
+    const card = await drawIntentCard(actor,deck,intent);
     if (card) {
       await card.update({ face: null });   // face down until the first of its type acts
       await intent.setFlag("cardrpg", "revealed", false);
@@ -583,6 +602,13 @@ async function tickConditionsCreatedBy(combat, creator, endedRound) {
       const cfg = CARDRPG.conditions[condition.key] ?? {};
       if (cfg.noDuration || condition.duration === null) { kept.push(condition); continue; }
 
+      if (condition.poisonCasts?.length) {
+        const before=condition.poisonCasts;
+        condition.poisonCasts=tickDraughts(before,endedRound,id=>id===creator.id ||
+          (victim.id===creator.id && !combat.combatants.some(c=>c.actor?.id===id)));
+        changed ||= condition.poisonCasts.length!==before.length || condition.poisonCasts.some((c,i)=>c!==before[i]);
+      }
+
       // Its own creator's turn, or the victim's own turn if the creator has left the fight.
       const creatorGone = condition.creatorId
         && !combat.combatants.some(c => c.actor?.id === condition.creatorId);
@@ -758,10 +784,16 @@ export async function onCombatEnd(combat) {
   /* Including the ones that said *all fight*, which is this and not a round comparison. */
   await clearGround(combat.scene ?? canvas?.scene);
   const { afterCombat } = await import("./decks.mjs");
+  const restored=new Set();
 
   for (const combatant of combat.combatants) {
     const actor = combatant.actor;
     if (!actor) continue;
+    if (actor.type==="npc" && !restored.has(actor.uuid)) {
+      restored.add(actor.uuid);
+      await actor.update({"system.focus.value":actor.system.focus.max,"system.rest.tokens":actor.system.rest.max});
+      await (await import("./challenges/saves.mjs")).monsterHand(actor,true);
+    }
 
     for (const slate of actor.items) {
       if (slate.system.drained && slate.system.active?.boundary === "combat") {

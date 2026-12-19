@@ -96,13 +96,13 @@
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **Slick** | 1 | 1 skill card set aside to prepare | **At range 3 applies Off-Balance (1).** Oil of something. No save: a man whose feet have gone is not resisting anything. |
-| **The Long Dose** | 1 | 1 skill card set aside to prepare | **Cast at range 2 → Poisoned 0 (3) (save with Might 3 or Agility 4).** No damage at all. Three rounds of a man who cannot use his off hand, which in a fight is worse than three damage and lasts longer. |
-| **The Grey Sickness** | 2 | 2 skill cards set aside to prepare | **Tainting 1 (save with Might 5 or Agility 6).** Slow: a disease, not a poison. Not a poison. A disease, which is the difference between a bad afternoon and something still with them next week. |
-| **Wither** | 2 | 2 skill cards set aside to prepare | **Cast → Poisoned 1 (2) (save with Might 3 or Agility 4).** Dazed while it lasts, and one damage a turn that armour does not stop. |
-| **The Quick Dose** | 3 | 3 skill cards set aside to prepare | **Cast → Poisoned 2 (2) (save with Might 5 or Agility 6).** Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation. |
-| **The Shared Cup** | 4 | 4 skill cards set aside to prepare | **Cast in Aimed 3 → Poisoned 1 (3) (save with Might 5 or Agility 6).** Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula. |
-| **The Kingmaker's Draught** | 5 | 5 skill cards set aside to prepare | **Applies Poisoned 3 (3) (save with Might 7 or Agility 8).** If it dies while poisoned, set aside no skill cards for this formula. The poison lasts three rounds. Pay no preparation cost if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face. |
+| **Slick** | 1 | 1 Focus per copy prepared | **At range 3 applies Off-Balance (1).** Oil of something. No save: a man whose feet have gone is not resisting anything. |
+| **The Long Dose** | 1 | 1 Focus per copy prepared | **Cast at range 2 → Poisoned 0 (3) (save with Might 3 or Agility 4).** No damage at all. Three rounds of a man who cannot use his off hand, which in a fight is worse than three damage and lasts longer. |
+| **The Grey Sickness** | 2 | 2 Focus per copy prepared | **Tainting 1 (save with Might 5 or Agility 6).** Slow: a disease, not a poison. Not a poison. A disease, which is the difference between a bad afternoon and something still with them next week. |
+| **Wither** | 2 | 2 Focus per copy prepared | **Cast → Poisoned 1 (2) (save with Might 3 or Agility 4).** Dazed while it lasts, and one damage a turn that armour does not stop. |
+| **The Quick Dose** | 3 | 3 Focus per copy prepared | **Cast → Poisoned 2 (2) (save with Might 5 or Agility 6).** Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation. |
+| **The Shared Cup** | 4 | 4 Focus per copy prepared | **Cast in Aimed 3 → Poisoned 1 (3) (save with Might 5 or Agility 6).** Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula. |
+| **The Kingmaker's Draught** | 5 | 5 Focus per copy prepared | **Applies Poisoned 3 (3) (save with Might 7 or Agility 8).** Recover up to 5 Focus once if the victim dies while this casting lasts. You can recover that Focus even if an ally deals the killing blow. |
 
 ### Tattoo Magic
 

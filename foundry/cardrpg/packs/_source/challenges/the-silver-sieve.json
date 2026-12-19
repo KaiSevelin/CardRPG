@@ -18,8 +18,8 @@
     "consequence": "The supply is spent and no ward forms.",
     "stages": [
       {
-        "goal": "Form a filter around the supplies (Agility or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "goal": "Form a filter around the supplies",
+        "deck": "Compendium.cardrpg.opposition.Cards.JYI4axCrj6w2KPcq",
         "modifier": 0
       }
     ],

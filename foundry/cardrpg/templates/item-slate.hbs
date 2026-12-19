@@ -47,9 +47,9 @@
         <input type="number" name="system.cost.strain" value="{{system.cost.strain}}" min="0"
                data-tooltip="Cards out of the action hand, the player's choice. They come back on a rest.">
       </label>
-      <label class="cr-stat">Skill cards to prepare
-        <input type="number" name="system.cost.skillCards" value="{{system.cost.skillCards}}" min="0"
-               data-tooltip="Set aside at preparing, not at casting. The Poison school's whole price.">
+      <label class="cr-stat">Focus to prepare
+        <input type="number" name="system.cost.focus" value="{{system.cost.focus}}" min="0"
+               data-tooltip="Spend this much Focus for each copy prepared.">
       </label>
       <label class="cr-stat">How the price is worked out
         <select name="system.cost.scale">
@@ -69,10 +69,14 @@
           {{selectOptions reactions selected=system.reaction labelAttr="label" localize=true}}
         </select>
       </label>
+      {{#if system.cost.focus}}
+      <span class="cr-note">Use Prepare on your character sheet. Each copy costs {{system.cost.focus}} Focus.</span>
+      {{else}}
       <label class="cr-stat">
         <input type="checkbox" name="system.prepared" {{#if system.prepared}}checked{{/if}}>
         Prepared
       </label>
+      {{/if}}
       {{!-- Which of two wards answers first, and the control that stops one answering at all.
             Both are only meaningful on a reaction, and both are shown anyway rather than hidden
             behind the select: a field that appears when you pick something is a field nobody
@@ -330,7 +334,11 @@
       <h3>Back face</h3>
       {{#if pages}}
         <h3>Grimoire</h3>
-        {{#each pages}}<p>{{name}} · {{language}} · {{book}} · {{scribe}}<br>{{system.notes}}</p><button type="button" data-action="readPage" data-index="{{@index}}">Begin {{name}}</button>{{/each}}
+        {{#each pages}}<p>{{name}} · {{language}} · {{book}} · {{scribe}}<br>{{system.notes}}</p>
+        <ol>{{#each system.stages}}<li>{{goal}}</li>{{/each}}</ol>
+        <p>Implements · {{system.recipe.implementsList}}<br>Offering on success · {{system.recipe.offering}}</p>
+        {{#each system.recipe.stageCosts}}<p>{{ingredients}} · Missed nights {{sleep}} · Strain {{strain}}</p>{{/each}}
+        <button type="button" data-action="readPage" data-index="{{@index}}">Begin {{name}}</button>{{/each}}
       {{/if}}
       {{#if system.vessel}}
         <label>Vessel form <input name="system.vesselForm" value="{{system.vesselForm}}" placeholder="Ring, lamp, mirror…"></label>
@@ -456,21 +464,15 @@
   {{/if}}
 
   {{#if isSecret}}
-    {{!-- skill-rules 5: who it is about, what it is, and whether it has been played. --}}
     <section class="cr-block">
       <h3>Secret</h3>
-      <label class="cr-stat cr-stat--check">
-        <input type="checkbox" name="system.shared" {{#if system.shared}}checked{{/if}}> Share for staged challenges
-      </label>
+      <label class="cr-stat cr-stat--check"><input type="checkbox" name="system.shared" {{#if system.shared}}checked{{/if}}> Share with the party</label>
       <label>About whom
         <input type="text" name="system.about" value="{{system.about}}" placeholder="Baron Aldric">
       </label>
       <label>What it is
         <input type="text" name="system.text" value="{{system.text}}"
                placeholder="Owes 400 gold to the Night Market.">
-      </label>
-      <label class="cr-stat cr-stat--check">
-        <input type="checkbox" name="system.spent" {{#if system.spent}}checked{{/if}}> Spent
       </label>
     </section>
   {{else}}

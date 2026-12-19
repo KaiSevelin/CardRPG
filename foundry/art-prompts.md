@@ -1,6 +1,6 @@
 # Art prompts
 
-**940 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**943 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 929 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 932 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -2924,7 +2924,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 
 ## Skill cards
 
-**10 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/skill/`.
+**13 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/skill/`.
 
 Played out of combat, in a scene rather than a fight. Hands, tools and attention -- no weapons drawn.
 
@@ -3012,12 +3012,24 @@ Use the full range, both ends of it:
 
 </details>
 
+### A Borrowed Name
+
+File: `cards/skill/a-borrowed-name.webp`
+
+```text
+SUBJECT. "A Borrowed Name" — presence 1
+
+Draw A traveller in a borrowed guild cloak confidently presses a stranger's signet into soft wax at a gate beneath the earth. The watchman's open palm waits in the foreground. No writing..
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Break It
 
 File: `cards/skill/break-it.webp`
 
 ```text
-SUBJECT. "Break It" — might 1 · Edge: Something gives whether or not you get through: the GM says what broke.
+SUBJECT. "Break It" — wits 2
 
 Draw the instant something gives -- a board, a hasp, a shutter going at its weakest point with a hand still on it. The break is the subject and the person is barely in frame.
 
@@ -3029,7 +3041,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/skill/heave.webp`
 
 ```text
-SUBJECT. "Heave" — might 2 · Edge: What you shift stays shifted: the way is open behind you for everybody else.
+SUBJECT. "Heave" — might 1
 
 Draw a load shifting at last -- shoulder into it, feet skidding, the thing finally moving.
 
@@ -3041,7 +3053,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `cards/skill/inspiration.webp`
 
 ```text
-SUBJECT. "Inspiration" — Edge: Draw 1 skill card.
+SUBJECT. "Inspiration"
 
 Draw the moment a face changes because the person has just thought of the thing. Nothing in the hands; all of it in the eyes.
 
@@ -3053,7 +3065,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `cards/skill/keep-your-footing.webp`
 
 ```text
-SUBJECT. "Keep Your Footing" — agility 1 · Edge: You do not fall, whatever else happens.
+SUBJECT. "Keep Your Footing" — agility 1
 
 Draw a body gone past the angle at which it should fall, and not falling: one foot has found the only solid thing left.
 
@@ -3065,7 +3077,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Per
 File: `cards/skill/out-of-the-light.webp`
 
 ```text
-SUBJECT. "Out of the Light" — shadow 1 · Edge: Nobody can say afterwards that it was you.
+SUBJECT. "Out of the Light" — shadow 1
 
 Draw somebody stepping backwards out of a lit place into one that is not, more than half of them already gone.
 
@@ -3077,11 +3089,23 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 File: `cards/skill/quick-hands.webp`
 
 ```text
-SUBJECT. "Quick Hands" — agility 2 · Edge: You do it one-handed, without setting down what you were already carrying.
+SUBJECT. "Quick Hands" — agility 2
 
 Draw fingers working a catch or a knot faster than an eye follows, the other hand already started on what comes after.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Read the Signs
+
+File: `cards/skill/read-the-signs.webp`
+
+```text
+SUBJECT. "Read the Signs" — wits 1
+
+Draw A tunnel scout crouching to study the broken edge of a fresh three-pronged insect track in pale dust, one lamp held low to reveal a second trail. Keep the crouched figure entirely in the lower two thirds, with the upper quarter bare, pure parchment. Only burnt umber and ochre inks. No cold hues..
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Set Your Feet
@@ -3089,7 +3113,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `cards/skill/set-your-feet.webp`
 
 ```text
-SUBJECT. "Set Your Feet" — might 3 · Edge: You are not moved, and you do not drop what you are holding.
+SUBJECT. "Set Your Feet" — might 2
 
 Draw the instant before a pull rather than during it: weight dropped, heels dug, the line gone tight and nothing moving yet.
 
@@ -3101,7 +3125,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 File: `cards/skill/sharp-eyes.webp`
 
 ```text
-SUBJECT. "Sharp Eyes" — wits 1 · Edge: Ask the GM one yes-or-no question about the scene.
+SUBJECT. "Sharp Eyes" — shadow 2
 
 Draw a look held one second longer than anybody else's, on the single thing in the room that is wrong.
 
@@ -3113,7 +3137,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of L
 File: `cards/skill/soldiers-learning.webp`
 
 ```text
-SUBJECT. "Soldier's Learning" — lore 1 · Edge: You have watched somebody try this: the GM tells you one thing that went wrong for them.
+SUBJECT. "Soldier's Learning" — lore 1
 
 Draw a hand reading something by touch that it has handled a thousand times before. Recognition, not study.
 
@@ -3125,11 +3149,23 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `cards/skill/the-loud-voice.webp`
 
 ```text
-SUBJECT. "The Loud Voice" — presence 1 · Edge: Everyone nearby hears you, and knows it was you.
+SUBJECT. "The Loud Voice" — presence 2
 
 Draw a shout thrown across a space with the whole chest behind it, and every head in frame already turning toward it.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Mender's Hand
+
+File: `cards/skill/the-menders-hand.webp`
+
+```text
+SUBJECT. "The Mender's Hand" — lore 2
+
+Draw A mender at a battered wooden bench, the precise hand of an artisan stitching a split leather harness around a small brass buckle with a curved needle. Warm side light on the thread..
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ## Wild Magic
@@ -5169,7 +5205,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `nodes/title/poison.webp`
 
 ```text
-SUBJECT. "Poison" — Poison · Control / skill cards — Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a poisoner arranged the fight three days ago.
+SUBJECT. "Poison" — Poison · Control / Focus — Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a poisoner arranged the fight three days ago.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5854,7 +5890,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `signatures/shade/the-kit.webp`
 
 ```text
-SUBJECT. "The Kit" — item · You may never put it down. Every Hard physical obstacle becomes Normal.
+SUBJECT. "The Kit" — item · You may never put it down. Gain +2 Shadow on physical obstacles.
 
 Draw a worn canvas roll laid open on a workbench, its loops and pockets each shaped to something that is not in them, the canvas gone dark along every fold from years of being rolled and unrolled. The subject is how used it is. No tool, no metal, no lock, no keyhole, no door and no person anywhere in the frame.
 
@@ -6382,7 +6418,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of H
 File: `signatures/mind/wither.webp`
 
 ```text
-SUBJECT. "Wither" — strength 2 · Cast Poisoned 1 (2) · costs 2 skill cards set aside
+SUBJECT. "Wither" — strength 2 · Cast Poisoned 1 (2)
 
 Dazed while it lasts, and one damage a turn that armour does not stop.
 
@@ -7477,7 +7513,7 @@ Draw footing lost, landing 3 squares from the one who threw it.
 File: `spells/mind/slick.webp`
 
 ```text
-SUBJECT. "Slick" — strength 1 · range 3 Off Balance (1) · costs 1 skill cards set aside
+SUBJECT. "Slick" — strength 1 · range 3 Off Balance (1)
 
 Oil of something. No save: a man whose feet have gone is not resisting anything.
 
@@ -7691,7 +7727,7 @@ Draw something much larger briefly working through a person.
 File: `spells/mind/the-grey-sickness.webp`
 
 ```text
-SUBJECT. "The Grey Sickness" — strength 2 · Tainting 1 slow: a disease, not a poison · costs 2 skill cards set aside
+SUBJECT. "The Grey Sickness" — strength 2 · Tainting 1 slow: a disease, not a poison
 
 Not a poison. A disease, which is the difference between a bad afternoon and something still with them next week.
 
@@ -7727,9 +7763,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-kingmakers-draught.webp`
 
 ```text
-SUBJECT. "The Kingmaker's Draught" — strength 5 · Poisoned 3 (3) if it dies while poisoned, set aside no skill cards for this formula · costs 5 skill cards set aside
+SUBJECT. "The Kingmaker's Draught" — strength 5 · Poisoned 3 (3) recover up to 5 Focus once if the victim dies while this casting lasts
 
-The poison lasts three rounds. Pay no preparation cost if it finishes him. If it does not, you have paid five cards for an angry survivor who knows your face.
+You can recover that Focus even if an ally deals the killing blow.
 
 Draw colour draining out.
 ```
@@ -7787,7 +7823,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-long-dose.webp`
 
 ```text
-SUBJECT. "The Long Dose" — strength 1 · Cast range 2 Poisoned (3) · costs 1 skill cards set aside
+SUBJECT. "The Long Dose" — strength 1 · Cast range 2 Poisoned (3)
 
 No damage at all. Three rounds of a man who cannot use his off hand, which in a fight is worse than three damage and lasts longer.
 
@@ -7943,7 +7979,7 @@ Draw the shape forming between the hands, landing 2 squares from the one who thr
 File: `spells/mind/the-quick-dose.webp`
 
 ```text
-SUBJECT. "The Quick Dose" — strength 3 · Cast Poisoned 2 (2) · costs 3 skill cards set aside
+SUBJECT. "The Quick Dose" — strength 3 · Cast Poisoned 2 (2)
 
 Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation.
 
@@ -8025,7 +8061,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-shared-cup.webp`
 
 ```text
-SUBJECT. "The Shared Cup" — strength 4 · Cast aimed 3 Poisoned 1 (3) · costs 4 skill cards set aside
+SUBJECT. "The Shared Cup" — strength 4 · Cast aimed 3 Poisoned 1 (3)
 
 Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula.
 
@@ -10846,7 +10882,7 @@ MADE OF. 30gp -- wrought iron and seasoned wood.
 File: `items/great-helm.webp`
 
 ```text
-SUBJECT. "Great Helm" — Armor · Disadvantage on Wits checks. · Safe, and you cannot hear a thing through it.
+SUBJECT. "Great Helm" — Armor · Disadvantage on Wits checks and saves while worn. · Safe, and you cannot hear a thing through it.
 
 Draw armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows.
 

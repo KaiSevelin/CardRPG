@@ -2171,6 +2171,12 @@ export const DIRECTION = {
     + "out at the rim. The top is plain, worn smooth, uncarved. Nothing else on the boards: no "
     + "cloth, no wrapping, no wax, no powder",
 
+  "cards/skill/a-borrowed-name":
+    "A traveller in a borrowed guild cloak confidently presses a stranger's signet into soft wax at a gate beneath the earth. The watchman's open palm waits in the foreground. No writing.",
+  "cards/skill/read-the-signs":
+    "A tunnel scout crouching to study the broken edge of a fresh three-pronged insect track in pale dust, one lamp held low to reveal a second trail. Keep the crouched figure entirely in the lower two thirds, with the upper quarter bare, pure parchment. Only burnt umber and ochre inks. No cold hues.",
+  "cards/skill/the-menders-hand":
+    "A mender at a battered wooden bench, the precise hand of an artisan stitching a split leather harness around a small brass buckle with a curved needle. Warm side light on the thread.",
   "cards/skill/heave":
     "a load shifting at last -- shoulder into it, feet skidding, the thing finally moving",
   "cards/skill/set-your-feet":

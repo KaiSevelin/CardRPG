@@ -34,7 +34,7 @@ is a rule this game already has or has already parked:
 | School | The world's price | The rule it already is |
 |---|---|---|
 | **Necromancy** | each formula learned means **forgetting something else** | **Taint** of the mind, bound (core-rules §8) |
-| **Poison** | preparing costs **skill cards set aside equal to the formula's strength** | **Strain**, on the skill deck (core-rules §8) |
+| **Poison** | each preparation costs **Focus equal to the formula’s strength** | Spend it once per copy. Used slots clear on a long rest. |
 | **Shadow** | a **Wild card** in your deck per cast, until you sleep | **Wild magic** (core-rules §6) |
 | **Blood** | learning costs **damage equal to the strength**; 4–5 is permanent | Health, and **permanent injuries** ([ideas.md](ideas.md)) |
 | **Tattoo Magic** | each formula gives the GM a **secret** against you | **Secrets** (skill-rules §5) |
@@ -230,7 +230,7 @@ turns out to be wrong it can be cut without reshaping a branch.
   ├─ BLOOD MAGIC        (Tempo       / your own Health)
   │  ├─ NECROMANCY      (Preparation / a bound Taint)
   │  ├─ ASCETICISM      (Deck shape  / an empty hand)
-  │  └─ POISON          (Control     / skill cards)
+  │  └─ POISON          (Control     / Focus)
   ├─ ELEMENTAL MAGIC    (Position    / reagents)
   │  ├─ SHADOW MAGIC    (Position    / a Wild until you sleep)
   │  ├─ WARD MAGIC      (Reactions   / Spent)

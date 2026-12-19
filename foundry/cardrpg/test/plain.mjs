@@ -58,6 +58,6 @@ if (process.argv[1] && process.argv[1].endsWith("plain.mjs")) {
     process.exit(1);
   }
   const out = plainHandbook(md);
-  fs.writeFileSync(OUT, out, "utf8");
+  if (!fs.existsSync(OUT) || fs.readFileSync(OUT,"utf8")!==out) fs.writeFileSync(OUT, out, "utf8");
   console.log(`wrote rules/players-handbook-no-html.md: ${out.split("\n").length} lines`);
 }

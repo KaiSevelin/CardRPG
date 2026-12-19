@@ -6,19 +6,21 @@ Use the [recipe catalogue](ritual-recipes-v0.4.md) for all 37 workings and the c
 
 **A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or choose **Table Board → Staged challenges**. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
+Explain how you tackle the current step. Play either half of an approach card. You can add the other half from a different card, or accept one offer from another participant. Each contributor spends one Focus per card. Matching approaches add together. Mixed approaches each try their own difficulty. Draw Fate once. **Ritual Magic adds one to each approach on a ritual check you lead**, including a dance or a craft. Discuss tags such as Performance or Demonic Lore with the GM before committing.
 
-Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
+**Begin Ritual** fixes the participants. Spend ingredients as each step starts. Keep implements and give offerings only on success. On the first attempt at a step, everyone pays one token per missed sleep. Strain costs another token for the lead or the whole group as printed. A retry costs Focus again and keeps earlier payments. If anyone cannot pay, change the lead or drink a draught before committing. An unpaid cost interrupts the ritual.
 
-A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token for a **Partial**. The stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
+Nobody rests during a ritual. If battle begins, use **End turn** to keep working. You can save but cannot react. After an injury the GM may call for a [concentration save](ritual-recipes-v0.4.md#concentration). Interruption applies the recipe’s failure once, even before the first check. Keep unused supplies and lose any time, ingredients and resources already spent.
 
-**Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. Understand both languages to translate. Letters gives the Copy Recipe tag for advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
+A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token to add 2 after the draw. If that reaches a difficulty, the result is a **Partial**: the stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
+
+**Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. The scribe must know the output language. If they cannot read the original, a translator who can read it and shares a language with them must supply the second card. Letters grants the Copy Recipe tag. Ask the GM if it gives you advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
 
 ## Borrowed Dawn
 
 **Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. Raise Toxicity by one, up to 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
 
-The standard deck gives a 30%, 70% and 95% chance of Taint on successive doses. Wild follows its normal rule and also gives Taint at level 3. Short rests leave Toxicity in place.
+Wild counts as zero. It triggers Wild Magic and gives Mind Taint at Toxicity 2 or 3. Short rests leave Toxicity in place.
 
 ## Who can do what
 
@@ -28,7 +30,7 @@ The standard deck gives a 30%, 70% and 95% chance of Taint on successive doses. 
 | Demonic Language | Read and speak Demonic. A translation does not replace a spoken invocation. |
 | Demonic Lore | Invoke the tag for advantage when knowledge of demons matters. |
 | The Recipe Book | Learn Mending and gain the Ritual Magic feature. Its +1 applies once, even with multiple sources. |
-| Quiet Nights → Ritual Ascetism | Learn Quiet Night, then raise the shared token maximum by one, normally from three to four. |
+| Quiet Nights → Ritual Ascetism | Learn Quiet Night, then raise the shared token maximum by one, normally from four to five. |
 | Knots and Bindings | Learn Unknotting. |
 | Individual wards | Each node after The Recipe Book grants one named ward recipe. Prepare it afresh before use. |
 
@@ -46,9 +48,9 @@ To reproduce a page, put the book carrier and scribe in the same challenge. Choo
 
 A copied page preserves the original stages, language or agreed translation, materials and effect. It travels with the destination grimoire. A failed copy consumes the ink, folio and time. **Every copy requires a challenge**, even for a memorised recipe. A successful copy conveys access to the text. It grants no advancement.
 
-When writing a variant, give it a distinct title. Record the shared effect, book, language, prerequisites, reader, subject, duration, recovery in long rests, reusable implements, offering, failure allowance and consequence. Each stage lists a task, suggested approaches, opposition deck, modifier, missed sleeps, strain and ingredients. Use commas between units and a slash for alternatives. A simple recipe has one stage. Recovery begins on success and applies to the reader across variants.
+When writing a variant, give it a distinct title. Record the shared effect, book, language, prerequisites, reader, subject, duration, recovery in long rests, reusable implements, offering, failure allowance and consequence. Each stage lists a task, opposition deck, modifier, missed sleeps, strain and ingredients. Use commas between units and a slash for alternatives. A simple recipe has one stage. Recovery begins on success and applies to the reader across variants.
 
-**Example.** The Long Calling takes three days. A worker who leads the second stage needs four tokens. A starting character with three must arrange a dose or increase their maximum. Changing leads moves that extra cost to another participant who also needs four. A paid Partial needs a further token. The Trial of the Empty Chair reaches the same audience overnight with witnesses, signed testimony and zero failures allowed. Both take three long rests to recover.
+**Example.** The Long Calling takes three days. A worker who leads the second stage needs four tokens. A starting character can cover this with all four tokens. Changing leads moves that extra cost to another participant who also needs four. A paid Partial needs a further token. The Trial of the Empty Chair reaches the same audience overnight with witnesses, signed testimony and zero failures allowed. Both take three long rests to recover.
 
 ## Wards and mishaps
 
@@ -97,7 +99,7 @@ New summons act at the end of the current initiative order. A vessel release use
 | Banish | Conjured visitor saves Presence 7 or returns home. |
 | The Grave's Bargain | A dead ally returns on one Health under their own player. Pay one Mind Taint on casting and each subsequent round. Death resumes at zero Health or battle end. |
 
-**Controlling** is a temporary condition on the caster. A Partial or better on a concentration save holds it. A Miss breaks it. The controller may relinquish it freely. Unconsciousness, losing the creature, expiration and combat ending also end control. A creature that remains takes orders from the GM. See the [concentration table](ritual-recipes-v0.4.md#balance-checks).
+**Controlling** is a temporary condition on the caster. On an ordinary failed save, spend a token to keep control or let the bond break. A kept Miss always breaks it. The controller may relinquish it freely. Unconsciousness, losing the creature, expiration and combat ending also end control. A creature that remains takes orders from the GM. See the [concentration rules](ritual-recipes-v0.4.md#concentration).
 
 ## Foundry adjudication
 

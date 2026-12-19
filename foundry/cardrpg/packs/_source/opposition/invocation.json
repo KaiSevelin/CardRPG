@@ -1,0 +1,226 @@
+{
+  "_id": "tylFieVs6rRtLtLF",
+  "_key": "!cards!tylFieVs6rRtLtLF",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Invocation",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "4FHBtfesP5uGtxxn",
+      "_key": "!cards.cards!tylFieVs6rRtLtLF.4FHBtfesP5uGtxxn",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "False echo",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "False echo",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "An echo adds a syllable.",
+        "allowed": [
+          "lore",
+          "presence"
+        ],
+        "overrides": {
+          "lore": 2,
+          "presence": 3
+        },
+        "trouble": "Someone outside hears the name.",
+        "tags": "Invocation"
+      }
+    },
+    {
+      "_id": "U8Ii8AXNcQIRixFg",
+      "_key": "!cards.cards!tylFieVs6rRtLtLF.U8Ii8AXNcQIRixFg",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Broken metre",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Broken metre",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The refrain ends a beat early.",
+        "allowed": [
+          "wits",
+          "presence"
+        ],
+        "overrides": {
+          "wits": 2,
+          "presence": 3
+        },
+        "trouble": "The chorus loses its voice.",
+        "tags": "Invocation"
+      }
+    },
+    {
+      "_id": "R7Fu3L3isgf8zJOq",
+      "_key": "!cards.cards!tylFieVs6rRtLtLF.R7Fu3L3isgf8zJOq",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Old dialect",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Old dialect",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The final sign has two readings.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 3,
+          "wits": 4
+        },
+        "trouble": "The words betray your origin.",
+        "tags": "Invocation"
+      }
+    },
+    {
+      "_id": "9BqkIFksAHcazHmU",
+      "_key": "!cards.cards!tylFieVs6rRtLtLF.9BqkIFksAHcazHmU",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Faltering voice",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Faltering voice",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The air tastes of ash.",
+        "allowed": [
+          "might",
+          "presence"
+        ],
+        "overrides": {
+          "might": 3,
+          "presence": 2
+        },
+        "trouble": "A cough alerts a guard.",
+        "tags": "Invocation"
+      }
+    },
+    {
+      "_id": "DQFQxgvMw4gQhi8d",
+      "_key": "!cards.cards!tylFieVs6rRtLtLF.DQFQxgvMw4gQhi8d",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Listening dark",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Listening dark",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A second voice waits for a pause.",
+        "allowed": [
+          "shadow",
+          "presence"
+        ],
+        "overrides": {
+          "shadow": 3,
+          "presence": 4
+        },
+        "trouble": "The voice learns your name.",
+        "tags": "Invocation"
+      }
+    },
+    {
+      "_id": "Mk7HDVF9LcCDwooc",
+      "_key": "!cards.cards!tylFieVs6rRtLtLF.Mk7HDVF9LcCDwooc",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Unwritten ending",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Unwritten ending",
+          "img": "systems/cardrpg/icons/challenge.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The last line is blank.",
+        "allowed": [
+          "lore",
+          "presence",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 4,
+          "presence": 5,
+          "wits": 3
+        },
+        "trouble": "A witness remembers the words.",
+        "tags": "Invocation"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

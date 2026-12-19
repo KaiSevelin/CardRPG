@@ -10,6 +10,11 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/the-troll-king.webp",
   "system": {
+    "rest": {
+      "tokens": 2,
+      "max": 2
+    },
+    "approachBenefit": "steadfast",
     "health": {
       "value": 85,
       "base": 85

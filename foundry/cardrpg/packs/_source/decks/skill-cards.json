@@ -33,9 +33,15 @@
       },
       "system": {
         "approach": "might",
-        "value": 3,
+        "value": 2,
         "wild": false,
-        "edge": "You are not moved, and you do not drop what you are holding."
+        "benefit": "",
+        "support": {
+          "approach": "presence",
+          "value": 1,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -61,9 +67,15 @@
       },
       "system": {
         "approach": "might",
-        "value": 2,
+        "value": 1,
         "wild": false,
-        "edge": "What you shift stays shifted: the way is open behind you for everybody else."
+        "benefit": "",
+        "support": {
+          "approach": "agility",
+          "value": 2,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -88,10 +100,16 @@
         "img": "systems/cardrpg/art/backs/skill.webp"
       },
       "system": {
-        "approach": "might",
-        "value": 1,
+        "approach": "wits",
+        "value": 2,
         "wild": false,
-        "edge": "Something gives whether or not you get through: the GM says what broke."
+        "benefit": "",
+        "support": {
+          "approach": "might",
+          "value": 1,
+          "wild": false,
+          "benefit": "decisive"
+        }
       }
     },
     {
@@ -119,7 +137,13 @@
         "approach": "agility",
         "value": 2,
         "wild": false,
-        "edge": "You do it one-handed, without setting down what you were already carrying."
+        "benefit": "",
+        "support": {
+          "approach": "shadow",
+          "value": 1,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -147,7 +171,13 @@
         "approach": "agility",
         "value": 1,
         "wild": false,
-        "edge": "You do not fall, whatever else happens."
+        "benefit": "steadfast",
+        "support": {
+          "approach": "might",
+          "value": 2,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -175,7 +205,13 @@
         "approach": "shadow",
         "value": 1,
         "wild": false,
-        "edge": "Nobody can say afterwards that it was you."
+        "benefit": "",
+        "support": {
+          "approach": "wits",
+          "value": 2,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -200,10 +236,16 @@
         "img": "systems/cardrpg/art/backs/skill.webp"
       },
       "system": {
-        "approach": "wits",
-        "value": 1,
+        "approach": "shadow",
+        "value": 2,
         "wild": false,
-        "edge": "Ask the GM one yes-or-no question about the scene."
+        "benefit": "",
+        "support": {
+          "approach": "wits",
+          "value": 1,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -231,7 +273,13 @@
         "approach": "lore",
         "value": 1,
         "wild": false,
-        "edge": "You have watched somebody try this: the GM tells you one thing that went wrong for them."
+        "benefit": "",
+        "support": {
+          "approach": "presence",
+          "value": 2,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -257,9 +305,117 @@
       },
       "system": {
         "approach": "presence",
+        "value": 2,
+        "wild": false,
+        "benefit": "",
+        "support": {
+          "approach": "lore",
+          "value": 1,
+          "wild": false,
+          "benefit": ""
+        }
+      }
+    },
+    {
+      "_id": "GyvBiwdV9U0wMT33",
+      "_key": "!cards.cards!AYD8Fo48MjyCS9av.GyvBiwdV9U0wMT33",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1000,
+      "name": "A Borrowed Name",
+      "type": "skill",
+      "face": 0,
+      "faces": [
+        {
+          "name": "A Borrowed Name",
+          "img": "systems/cardrpg/art/cards/skill/a-borrowed-name.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/skill.webp"
+      },
+      "system": {
+        "approach": "presence",
         "value": 1,
         "wild": false,
-        "edge": "Everyone nearby hears you, and knows it was you."
+        "benefit": "",
+        "support": {
+          "approach": "shadow",
+          "value": 2,
+          "wild": false,
+          "benefit": ""
+        }
+      }
+    },
+    {
+      "_id": "TLqgHoKAGncRuzox",
+      "_key": "!cards.cards!AYD8Fo48MjyCS9av.TLqgHoKAGncRuzox",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1100,
+      "name": "Read the Signs",
+      "type": "skill",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Read the Signs",
+          "img": "systems/cardrpg/art/cards/skill/read-the-signs.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/skill.webp"
+      },
+      "system": {
+        "approach": "wits",
+        "value": 1,
+        "wild": false,
+        "benefit": "advantage",
+        "support": {
+          "approach": "lore",
+          "value": 2,
+          "wild": false,
+          "benefit": ""
+        }
+      }
+    },
+    {
+      "_id": "fhYIJaMxywkyqayk",
+      "_key": "!cards.cards!AYD8Fo48MjyCS9av.fhYIJaMxywkyqayk",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 1200,
+      "name": "The Mender's Hand",
+      "type": "skill",
+      "face": 0,
+      "faces": [
+        {
+          "name": "The Mender's Hand",
+          "img": "systems/cardrpg/art/cards/skill/the-menders-hand.webp"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/art/backs/skill.webp"
+      },
+      "system": {
+        "approach": "lore",
+        "value": 2,
+        "wild": false,
+        "benefit": "",
+        "support": {
+          "approach": "agility",
+          "value": 1,
+          "wild": false,
+          "benefit": ""
+        }
       }
     },
     {
@@ -270,7 +426,7 @@
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "sort": 1000,
+      "sort": 1300,
       "name": "Inspiration",
       "type": "skill",
       "face": 0,
@@ -287,7 +443,13 @@
         "approach": "",
         "value": 1,
         "wild": true,
-        "edge": "Draw 1 skill card."
+        "benefit": "",
+        "support": {
+          "approach": "",
+          "value": 1,
+          "wild": true,
+          "benefit": ""
+        }
       }
     }
   ]

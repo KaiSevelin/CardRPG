@@ -286,7 +286,7 @@ function spellCosts(spell) {
   if (cost.health) amounts.push(`${cost.health} Health${perAlly}`);
   if (cost.taint) amounts.push(`${cost.taint} ${kind === "miracle" ? "body" : "mind"} Taint${perAlly}`);
   if (cost.strain) amounts.push(cost.scale === "wholeHand" ? "Discard your action hand" : `Strain ${cost.strain}${perAlly}`);
-  if (cost.skillCards) amounts.push(`${plural(cost.skillCards, "skill card")} set aside to prepare`);
+  if (cost.focus) amounts.push(cost.focus+" Focus per copy prepared");
   if (wilds) amounts.push(`${plural(wilds, "Wild card")} into your Fate deck`);
   return amounts;
 }
@@ -820,7 +820,7 @@ export const STAT_ROWS = () => {
      * listed ten stats and not this one.
      */
     ["Stamina", `${d.stamina} cards`, "Levelling, and what you carry", "Running out"],
-    ["Focus", String(d.focus), "Levelling. Spend one per approach draw", "Checks and challenges"],
+    ["Focus", String(d.focus), "Spend one per approach card committed. Rest restores Focus. Levelling can increase it.", "Checks and challenges"],
     ["Hand size", `${d.handSize} cards`,
       `Levelling and some features, to a cap of ${d.handSizeMax}`, "A round"],
     /* A floor and no ceiling (2026-12-11): a bigger deck is a measured drawback, so nothing
@@ -828,8 +828,9 @@ export const STAT_ROWS = () => {
     ["Action deck", `At least ${d.actionDeckMin} cards`,
       "Cards from levelling, and Way of Oblivion's prunes", "What you have"],
     /* [2026-12-13] A base on the sheet now, so levelling can raise it, to a cap of its own. */
-    ["Skill hand", `${d.skillHandSize} cards`,
-      `Levelling, to a cap of ${d.skillHandSizeMax}. Refill while Focus remains`,
+    ["Approach deck", `${CONTENT.WARRIOR_SKILLS.length + 3} cards`, `Levelling adds cards. Forgetting leaves at least ${d.actionDeckMin}.`, "Checks and challenges"],
+    ["Approach hand", `${d.skillHandSize} cards`,
+      `Levelling, to a cap of ${d.skillHandSizeMax}. Refill for free after each attempt`,
       "Checks, outside a fight"],
     ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],
     ["Block", "None", "A Defend, and only for as long as the card says",
@@ -870,19 +871,15 @@ function statsChapter() {
  */
 function skillChapter() {
   const rows = list => {
-    const out = ["| Card | Approach | Value | Copies | Edge |", "|---|---|---|---|---|"];
-    for (const c of list) {
-      const approach = c.wild
-        ? "any"
-        : say(CARDRPG.approaches[c.approach]?.label) || c.approach;
-      out.push(`| **${c.name}** | ${approach} | ${c.value} | ${c.copies ?? 1} `
-        + `| ${cell(c.edge ?? "")} |`);
-    }
+    const out=["| Card | Primary | Secondary |","|---|---|---|"];
+    const half=h=>(h.wild?"Versatile":say(CARDRPG.approaches[h.approach]?.label)||h.approach)
+      +" "+h.value+(h.benefit?" · "+h.benefit[0].toUpperCase()+h.benefit.slice(1):"");
+    for (const c of list) out.push("| **"+c.name+"** | "+half(c)+" | "+half(c.support)+" |");
     out.push("");
     return out;
   };
   const out = ["### The deck everybody starts with", ""];
-  out.push("Fifteen cards, all six approaches, and two more from your occupation.", "");
+  out.push("Thirteen cards, plus two from your occupation and one from your first Way. Play one half or pair a primary and a secondary from different cards.", "");
   out.push(...rows(CONTENT.WARRIOR_SKILLS));
   for (const [title, list] of [
     ["Way of Shade", CONTENT.SHADE_SKILLS],
@@ -928,7 +925,7 @@ const listOf = v => (Array.isArray(v) ? v : [v]).filter(Boolean);
 
 function originChapter() {
   const occupations = freeNodes("background");
-  const out = ["| Origin | Know-how, which is advantage | It also gives | Gold "
+  const out = ["| Origin | Background knowledge | It also gives | Gold "
     + "| Occupations it opens |", "|---|---|---|---|---|"];
   const opened = [];
   for (const n of freeNodes("origin")) {
@@ -962,11 +959,11 @@ function originChapter() {
 }
 
 function occupationChapter() {
-  const out = ["| Occupation | Skill cards | Feature | Trained with "
-    + "| Know-how, which is advantage | Gear | Gold |", "|---|---|---|---|---|---|---|"];
+  const out = ["| Occupation | Approach cards | Feature | Skill tag "
+    + "| Background knowledge | Gear | Gold |", "|---|---|---|---|---|---|---|"];
   for (const n of freeNodes("background")) {
     out.push(`| **${n.name}** | ${cell(listOf(n.grants.skill).join(", "))} `
-      + `| ${cell(n.grants.feature)} | ${cell(n.grants.training)} `
+      + `| ${cell(n.grants.feature)} | ${cell(n.grants.skillTag)} `
       + `| ${cell(n.grants.knowHow)} | ${cell(listOf(n.grants.item).join(", "))} `
       + `| ${n.grants.gold ?? 0} |`);
   }
@@ -1164,7 +1161,7 @@ if (process.argv[1] && process.argv[1].endsWith("handbook.mjs")) {
   for (const [file,body] of Object.entries(references())) {
     const dest=path.join(path.dirname(OUT),file);
     fs.mkdirSync(path.dirname(dest),{recursive:true});
-    fs.writeFileSync(dest,body,"utf8");
+    if (!fs.existsSync(dest) || fs.readFileSync(dest,"utf8")!==body) fs.writeFileSync(dest,body,"utf8");
   }
   /* Counted off what was WRITTEN, not off the content: the item chapter leaves the magical gear
    * out, and a summary reading `ITEMS.length` would have claimed 150 rows while printing 57. */

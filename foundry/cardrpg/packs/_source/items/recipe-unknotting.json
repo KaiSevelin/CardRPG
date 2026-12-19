@@ -13,7 +13,7 @@
     "slot": "pack",
     "weight": 1,
     "value": 250,
-    "description": "<ol><li>Untie the binding strand (Lore or Agility) · Delicacy +1</li></ol><p>The ailment remains. Spent ingredients are lost.</p>",
+    "description": "<ol><li>Untie the binding strand · Craftsmanship +1</li></ol><p>The ailment remains. Spent ingredients are lost.</p>",
     "text": "The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Lift one removable condition without duration. Exclude Toxicity and Graven. 1 stage · Failures allowed 1."
   }
 }

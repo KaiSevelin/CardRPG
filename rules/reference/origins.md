@@ -2,7 +2,7 @@
 
 <!-- generated: origins -->
 
-| Origin | Know-how, which is advantage | It also gives | Gold | Occupations it opens |
+| Origin | Background knowledge | It also gives | Gold | Occupations it opens |
 |---|---|---|---|---|
 | **The Core** | courts, clerks and who outranks whom | Fine Clothes | 8 | Soldier, Street Urchin, Acolyte, Caravan Guard, Vintner, Guild Apprentice, Card Sharp, Porter |
 | **The Fiord** | boats, tides and harbour business | Lantern | 6 | Soldier, Street Urchin, Acolyte, Sailor, Vintner, Hedge Healer, Porter |

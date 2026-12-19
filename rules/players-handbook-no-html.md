@@ -26,7 +26,7 @@ Do you throw her a line, shout instructions or look for a safer crossing? **Tell
 | Resource | What it lets you do | When it returns |
 |---|---|---|
 | **Stamina** | Play action cards, including reactions. You start with 14. | After combat or a rest. |
-| **Focus** | Draw approach cards. You start with 12. | After a short or long rest. |
+| **Focus** | Commit approach cards. You start with 12. | After a short or long rest. |
 | **Tokens** | Take a short rest, refresh your hand, pay ritual costs or soften a failure. You start with four. | After a long rest. Some magic can restore a token. |
 
 These tokens are counters on your sheet. When Foundry asks you to select a token on the map, it means the figure representing a character.
@@ -42,11 +42,11 @@ Start with a question. Who taught you to earn a living, and what made you leave?
 3. Spend your first level on one of the [four Ways](#9-the-four-ways-and-the-way-of-oblivion). Any occupation can lead into any Way. Strength gives the Warrior starter deck, Shade the Shade deck, and Mind and Faith the Caster deck.
 4. Check your sheet for your decks and equipment. Put the items you want to use in their equipment slots. What stays in your pack counts towards your load. If you know magic, [prepare a spell](#8-magic-and-rituals).
 
-A **Furnace Stock Guild Apprentice** starts with a lantern, lockpicks and a reason to know every workshop in the district. You speak Valgar. *Break It* and *Sharp Eyes* join your approach deck. Wits Mastery makes you observant even when neither card turns up. What did you see in the workshop on your last night there?
+A **Furnace Stock Guild Apprentice** starts with a lantern, lockpicks and a reason to know every workshop in the district. You speak Valgar. *Break It* and *The Mender’s Hand* join your approach deck. Your Crafting tag can help you explain how you spot a fault. Wits Mastery adds one when you play Wits. What did you see in the workshop on your last night there?
 
 ### Three decks to recognise
 
-Your **action deck** gives you options in battle. Your **skill deck** holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
+Your **action deck** gives you options in battle. Your **approach deck** starts with 13 shared cards, two from your occupation and one from your first Way. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
 
 Your hand is the set of cards you can use now. Played cards usually go into a discard pile. A card marked **Spent** stays out until a rest.
 
@@ -57,30 +57,28 @@ Your hand is the set of cards you can use now. Played cards usually go into a di
 The girl cannot hear you over the river. You tell the GM, “I tie my belt to the rope and swing the weight across.” The GM calls for a check. You could get it there by strength or by timing the throw.
 
 1. Find the objective on your tray. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
-2. Click **Attempt** or select a card. Describe your method. Choose any relevant training, tool or skill tag, then click **Commit**.
-3. Foundry compares the card with each permitted approach, adds your bonuses and draws Fate. Meeting **any one** of the listed difficulties wins the stage.
+2. Click **Attempt** and describe your method. The GM describes what you notice. Listen for clues about which approaches might work.
+3. Choose a half from your hand. Add a second card if you like. Check your bonuses and the GM’s ruling on advantage, then click **Commit**. Foundry reveals the opposition and draws Fate once for the attempt.
 
 ### Read an approach card
 
-| Approach | One way to help at the river |
-|---|---|
-| **Might** ✊ | Hold the line against the current. |
-| **Agility** 🌀 | Catch the swinging rope. |
-| **Shadow** 🌑 | Slip past the watch on the bridge. |
-| **Wits** 👁 | Notice which piling is about to give way. |
-| **Lore** 📜 | Recognise how the old ferry winch works. |
-| **Presence** 👑 | Steady the girl enough to follow your signals. |
+Each card has a **primary** and a **secondary**. Play either half alone. To play two cards, choose a primary from one and a secondary from the other. You can use two different copies of the same title.
 
-Every card has a value in all six approaches. A blank is **zero**. Suppose the throw needs **Might 3 or Agility 2**. You play Agility 2. Fate adds zero. The rope reaches her.
+- **Match** to make one approach stronger. *Heave* gives you Might 1 on its primary. Add the Might 2 secondary from *Keep Your Footing* for Might 3.
+- **Mix** to try two ways through. *Heave* and the Wits 1 secondary from *Sharp Eyes* give you Might 1 and Wits 1. Perhaps you spot a lull in the current. Either approach can win, but each must meet its own difficulty.
 
-Now imagine you have two copies of **Lore Mastery**. Your Presence card has no printed Lore. Each copy adds one, so you have Lore 2 before Fate. If Lore is an option, that can be enough.
+Each copy of **Mastery** adds one to the matching approach you play. With Might Mastery, your Might 3 becomes Might 4. You add the bonus once even when both cards show Might. Only a played approach can meet a difficulty. If neither matches, you still draw Fate and a Critical can save the attempt.
+
+A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes disadvantage before it can cancel advantage. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
+
+Explain how your **skill tag**, a Secret or your preparations help. The GM decides whether you have advantage. Agree on any equipment and select up to one tool and one worn item. Each helps once on a matching approach you contribute.
 
 ### Read Fate and decide
 
 For checks and saves, double the number on Fate. A +1 adds two to your score. A −1 takes two away. **Advantage** draws twice and keeps the better result. **Disadvantage** keeps the worse. Having both cancels them out.
 
 - **Success** achieves your goal. A **Critical** also earns a benefit.
-- **Ordinary failure** gives you a decision if you have a token. Choose **Spend 1 token** to turn that attempt into a **Partial**, or **Accept failure** to take the failure.
+- **Ordinary failure** gives you a decision if a token can close the gap. A token adds two to your score after the draw. If that reaches the difficulty, choose **Spend 1 token** for a **Partial**, or **Accept failure** to take the failure. If you would still fall short, the failure stands and you keep your token.
 - **A Partial wins the stage.** The GM may add a consequence. The rope reaches the girl, but your belt vanishes downstream. You keep the win.
 - **A kept Fate Miss always fails.** No bonus or token changes it.
 
@@ -90,27 +88,29 @@ On a longer challenge, make the decision separately each time you fail. If you a
 
 ### Work together
 
-Each participant acts once per challenge round. Choose **Assist**, pick a card and one of its printed ratings, then name the lead and explain your help. The lead can accept one offer. The chosen rating adds to the attempt and both cards are spent. You might use Might 2 to brace the winch while a friend works the mechanism with Lore.
+Click **Assist** and tell the lead how you help. Offer one half. If the lead accepts, your card fills the second slot and you each pay one Focus. Each of you brings your own matching Mastery, equipment and conditions. The lead draws Fate. You keep your card and Focus if the lead declines.
 
-Some cards describe an **edge**. Read it aloud when it fits your plan. It gives you an extra effect instead of adding to your rating.
-
-A relevant **skill tag** can give you advantage. Invoke Performance when the plan depends on holding an audience, or Demonic Lore when interpreting a pact. A matching **training** can raise a printed one to two. You can also **Push** with a second card sharing an approach, or **Prepare** to set up a benefit. Use **Pass** to leave the next move to someone else.
+Outside combat you can lead again immediately. In combat a voluntary check or helping takes your whole turn. Agree on timing with the GM and click **End turn**.
 
 ### Watch your Focus
 
-Your starting approach hand holds four cards. Drawing it costs four Focus. Use **Draw approaches** between challenges to fill an empty space. Foundry refills after play while Focus lasts. Unplayed cards stay in hand. **Refresh** costs one token and each replacement still costs one Focus.
+You start with 12 Focus. **Spend one Focus per card you commit.** Your hand refills for free, even at zero Focus. Keep the cards you did not play. When the deck runs out, Foundry shuffles your discards back in.
 
-With a four-card deck and seven Focus, you can draw four, then draw three more from the shuffled discard. With ten cards and seven Focus, you still get seven draws. At zero Focus you can play what you hold. With no playable card, an attempt fails automatically. You may want someone else to lead.
+**Refresh** costs one token to exchange as many playable cards as you like. Doubt blocks a slot until the GM ends the scene. The discarded Doubt can come back when you refill. A long rest removes one Doubt for good.
+
+At zero Focus or with no playable cards, let someone else lead. If nobody can, the attempt fails without Fate or token relief. A short or long rest restores Focus.
 
 ## 4. Saves
 
 The bell tower collapses. This time the danger comes to you. The GM can call for a save, and an attack that needs a save opens the prompt automatically.
 
 1. Read the danger and the choices. A falling beam might allow **Might 3 or Agility 4**. A magical snare might allow **Lore 3 or Wits 2**.
-2. Select an approach card. The prompt shows the best eligible rating for each card. Click **Play and draw Fate**. This uses the same hand, bonuses, Focus and Fate as a check.
+2. Choose one or two cards from your own hand and click **Commit**. You see the difficulties before choosing. Saves cost Focus as usual and never cost your turn. Nobody can help. You can also **Accept full effect** to keep your cards and Focus and waive token relief.
 3. On success you escape the effect. On an ordinary failure, **you decide** whether to take it or spend one token for the relief shown. You might avoid being caught, take half damage or suffer a shorter condition.
 
-**No card left?** You fail without drawing Fate. You can still spend a token on the offered relief. If you actually drew and kept a Fate Miss, the failure stands.
+Use **Resume save** if you close the prompt. Finish your save before using Refresh or drinking Borrowed Dawn.
+
+**No playable card or Focus left?** You fail without drawing Fate. You can still spend a token on the offered relief. If you actually drew and kept a Fate Miss, the failure stands.
 
 ## 5. Your turn in combat
 
@@ -158,9 +158,11 @@ A **condition** is a card that describes something currently true about you. It 
 
 You normally start with 12 Health. At zero you fall unconscious. A companion can stabilise you. Healing can wake you. If you take damage while stabilised, you are dying again. Damage while dying can kill you.
 
-Wounds and Taint put unwanted cards into your decks. **Body Taint** goes into the action deck and **Mind Taint** into the skill deck. Gaining Taint adds cards. When you draw one, it deals one damage past armour and takes the place of a useful card.
+Wounds and Taint put unwanted cards into your decks. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. Each goes into the discard pile. When you draw one, take one damage ignoring armour, discard it and draw a free replacement.
 
-At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. Removing one Taint card leaves the sign in place. A full cleansing heals it. Bound cards follow their own release rules.
+**Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way. It adds one to Lore. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
+
+At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. A Cleansing Draught removes one random unbound Taint card and leaves the sign in place. A full cleansing heals it. Bound cards follow their own release rules.
 
 ### When to rest
 
@@ -177,7 +179,7 @@ After a fight you recover Stamina. Your approach hand and remaining Focus carry 
 
 ### Prepare a spell
 
-Open your spells on the character sheet. Check the strength of the spell, your free preparation slots and the cost printed on the card. Set aside any cards the preparation asks for. A preparation is a use of the spell. A long rest restores spent preparations.
+Open your spells on the character sheet. Check the strength of the spell, your free preparation slots and the cost printed on the card. A preparation is one use of the spell. A long rest restores spent preparations with one exception. For Poison spells, pay Focus for each copy you prepare. Removing one gives no refund. A long rest frees spent copies’ slots and keeps unused copies ready.
 
 To cast in combat, stage a **Cast** half and select the preparation or the Cast line on an implement. A prepared spell normally needs speech and a free hand. An implement can supply its own magic while you hold it. A reaction spell also needs a suitable upright action card.
 
@@ -188,12 +190,12 @@ A recipe might tell you to carve a mask, sing a name and dance until sunrise. Th
 Open the recipe or grimoire page. Agree who will read, who will help, and what the ritual will affect. Check your supplies and how long the work will take. A simple ritual has one stage. Each stage uses the [challenge rules](#3-checks-and-challenges). Ritual Magic adds one to every ritual check you lead, including a dance or a piece of craft.
 
 - **Before you begin**, consider wards. Each protects against particular mishaps. Combining them covers more dangers.
-- **At a stage**, spend the listed ingredients. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
-- **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. Interrupting the work costs the time and supplies already used.
+- **When a stage begins**, spend the listed ingredients. Pay sleep and strain together on its first attempt. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
+- **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. If you lose Health, the GM may ask you to save with Presence or Wits to keep concentrating. A token can keep the ritual going on an ordinary failure. A kept Fate Miss ends it.
 
 A **Draught of Borrowed Dawn** can restore one token between tests. Each dose raises Toxicity, up to three. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
 
-**Copy Recipe** is a challenge. Bring writing tools, a folio, ink and an hour per stage of the original. To translate, understand both languages. Invoke your Copy Recipe tag for advantage. A Partial produces a reliable copy. A failure spoils the copy and leaves the original intact.
+**Copy Recipe** uses one check for the entire text. Bring writing tools, a folio, ink and an hour per stage of the original. You must understand the language you write. If you cannot read the original, a translator who shares a language with you must supply the second card. Ask the GM if your Copy Recipe tag gives you advantage. A Partial produces a reliable copy. A failure spoils the copy and leaves the original intact.
 
 ### When something answers
 
@@ -291,7 +293,7 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 
 A scar has started to dictate how you fight. A card you dread keeps finding its way back to your hand. Here you can spend a level to begin letting go.
 
-After entering Oblivion, **Forgetting** removes an eligible action card. Your deck must keep at least twelve. **Mending** lifts a permanent injury and its associated cards. Two kinds of card can't be forgotten. Bound Taint and cards tied to a lasting injury follow their own release rules. Obligations remain. Oblivion grants no title.
+After entering Oblivion, **Forgetting** removes an eligible action or approach card. Each deck must keep at least twelve. **Mending** lifts a permanent injury and its associated cards. Two kinds of card can't be forgotten. Bound Taint and cards tied to a lasting injury follow their own release rules. Obligations remain. Oblivion grants no title.
 
 ## 10. Advanced tactics
 

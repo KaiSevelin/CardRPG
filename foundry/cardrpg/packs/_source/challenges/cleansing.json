@@ -18,13 +18,13 @@
     "consequence": "The chosen affliction remains.",
     "stages": [
       {
-        "goal": "Separate what can be removed (Wits or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Separate what can be removed",
+        "deck": "Compendium.cardrpg.opposition.Cards.sK7C64WhkblCxdnj",
         "modifier": 0
       },
       {
-        "goal": "Draw it into the water or steady the patient (Lore or Presence)",
-        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "goal": "Draw it into the water or steady the patient",
+        "deck": "Compendium.cardrpg.opposition.Cards.sK7C64WhkblCxdnj",
         "modifier": 0
       }
     ],

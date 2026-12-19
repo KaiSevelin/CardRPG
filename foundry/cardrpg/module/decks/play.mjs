@@ -62,18 +62,9 @@ export async function removeCard(actor, card) {
 /**
  * Refill the hand at the start of a round.
  *
- * An intruder that resolves on draw does so here, and the table says what that costs. Taint takes
- * its damage and the slot with it, so the hand legitimately comes up a card short. Fear moves you
- * and replaces itself, so a full hand stays full and what it spends is the square you were
- * standing in. A Wound does nothing on arrival and just sits there as a dead card until the end
- * of the turn.
- *
- * **The shortfall used to be wrong, and it was wrong in the expensive direction.** The old code
- * `break`-ed out of the refill on the first Taint, which does not mean "draw no replacement" --
- * it means "stop refilling". A hand of five that drew its Taint fourth came up with three cards
- * rather than four, and a second Taint behind it cost nothing at all because the loop had already
- * gone. The shortfall is counted now and the refill carries on, which is what core-rules 8 says:
- * *you don't draw a replacement, so your hand is one card short* -- one per dose.
+ * Taint deals damage and draws a free replacement. Leave resolved copies out
+ * of the reshuffle until the refill finishes so even an all-Taint deck stops.
+ * Wounds occupy a slot in the hand. Fear moves the actor and replaces itself.
  *
  * **And the hand comes upright first**, because a round is a fresh question. See the note on
  * `roused` below.
@@ -109,6 +100,7 @@ export async function refill(actor, { handlers = {} } = {}) {
 
   const size = actor.system.handSize?.max ?? CARDRPG.defaults.handSize;
   let drawn = 0;
+  const tainted = new Set();
   let short = 0;            // slots an intruder took away with it, so the hand comes up short
   const resolved = {};      // how many of each kind resolved on the way in
 
@@ -122,7 +114,7 @@ export async function refill(actor, { handlers = {} } = {}) {
      * already emptied the draw pile into the discard, and this is the line that leaves it there.
      */
     if (!available(deck).length && discard?.cards.size && (actor.system?.stamina?.value ?? 0) > 0) {
-      await move(discard, deck, discard.cards.map(c => c.id));
+      await move(discard, deck, discard.cards.filter(c => !tainted.has(c.id)).map(c => c.id));
       await deck.shuffle({ chatNotification: false });
     }
     if (!available(deck).length) break;
@@ -146,6 +138,7 @@ export async function refill(actor, { handlers = {} } = {}) {
         ui.notifications?.error(`A ${effect} card was drawn and nothing can resolve it.`);
         console.error(`Card RPG | refill: no handler for "${effect}"`);
       }
+      if (effect === "taint") tainted.add(card.id);
       await resolveIt?.(actor, card);
       resolved[effect] = (resolved[effect] ?? 0) + 1;
       if (afterDrawing(card) === "gone") await removeCard(actor, card);
@@ -209,13 +202,13 @@ const ON_DRAW = { taint: applyTaint, fear: applyFear };
  */
 const FROM_CALLER = ["rage"];
 
-/** Drawn Taint takes Health past armor and costs a slot in either hand. */
-async function applyTaint(actor, card) {
+/** Drawn Taint bypasses armour and gets a free replacement in either hand. */
+export async function applyTaint(actor, card) {
   const { dealt } = await applyHarm(actor, 1);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<p><strong>${actor.name}</strong> draws <em>${card.name}</em> and takes ${dealt} damage, ignoring armor. `
-      + `No replacement card.</p>`
+      + `Draw a replacement for free.</p>`
   });
 }
 
@@ -223,7 +216,7 @@ async function applyTaint(actor, card) {
  * Fear: one square directly away from the nearest enemy, and then the card is gone.
  *
  * **What it spends is the square you chose to be standing in, and nothing else.** A replacement
- * IS drawn, unlike Taint, so a full hand stays full -- the whole price is tempo and position. That
+ * IS drawn, as with Taint, so a full hand stays full -- the whole price is tempo and position. That
  * makes it the first intruder whose cost depends on how well you were doing: it is worth most
  * against the Way whose stated thesis is that *standing next to somebody is worth something*, and
  * very nearly nothing to an archer who wanted the distance anyway. The asymmetry is the point.
@@ -365,8 +358,8 @@ export async function spendStamina(actor, n = 1) {
 
 /**
  * Fill the approach hand before checks and saves and after cards leave play.
- * Keep drawing until the request, Focus or available cards run out. Serialize refills
- * per actor so a double click cannot draw twice against the same Focus.
+ * Drawing is free, even at zero Focus. Serialize refills
+ * per actor so a double click cannot draw twice into the same slot.
  */
 const pendingHands = new Map();
 export async function dealSkillHand(actor, options = {}) {
@@ -377,9 +370,8 @@ export async function dealSkillHand(actor, options = {}) {
   finally { if (pendingHands.get(actor.uuid) === task) pendingHands.delete(actor.uuid); }
 }
 
-async function fillApproachHand(actor, { newScene = true, count = null } = {}) {
+async function fillApproachHand(actor, { newScene = false, count = null } = {}) {
   const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
-  if (newScene && run?.mode === "staged" && run.who.includes(actor.id)) return { drawn: 0, cleared: 0 };
   const deck = deckOf(actor, "skill");
   const hand = deckOf(actor, "skillHand");
   if (!deck || !hand) return { drawn: 0, cleared: 0 };
@@ -391,33 +383,30 @@ async function fillApproachHand(actor, { newScene = true, count = null } = {}) {
   /* The character's own skill hand (a base and its grants, to the cap); a figure without one
    * draws to the world's number. */
   const size = actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize;
-  const want = Math.min(actor.system.focus?.value ?? CARDRPG.defaults.focus, count ?? Math.max(0, size - hand.cards.size));
-  const discard = deckOf(actor, "skillDiscard");
-  const moved = [];
-  while (moved.length < want) {
+  const wanted = Math.min(size,hand.cards.size+(count ?? size));
+  const discard = deckOf(actor,"skillDiscard");
+  const resolved = new Set();
+  let drawn=0;
+  while (hand.cards.size < wanted) {
     if (!available(deck).length) {
-      const ids = discard ? [...discard.cards].map(c => c.id) : [];
+      const ids=discard?.cards.filter(c=>!resolved.has(c.id)).map(c=>c.id) ?? [];
       if (!ids.length) break;
-      await move(discard, deck, ids);
-      await deck.shuffle({ chatNotification: false });
+      await move(discard,deck,ids);
+      await deck.shuffle({chatNotification:false});
     }
-    const n = Math.min(want - moved.length, available(deck).length);
-    if (!n) break;
-    const batch = run?.mode === "staged" && run.who.includes(actor.id)
-      ? await moveTop(deck, hand, n) : await moveRandom(deck, hand, n);
-    if (!batch.length) break;
-    moved.push(...batch);
-    if (actor.system.focus) await actor.update({ "system.focus.value": Math.max(0, actor.system.focus.value - batch.length) });
+    const pick=run?.mode==="staged" && run.who.includes(actor.id) ? moveTop : moveRandom;
+    const [card]=await pick(deck,hand,1);
+    if (!card) break;
+    if (drawEffect(card)==="taint") {
+      resolved.add(card.id);
+      await applyTaint(actor,card);
+      await discardSkillCards(actor,[card.id]);
+    } else drawn++;
   }
-  for (const card of moved) {
-    if (drawEffect(card) !== "taint") continue;
-    await applyTaint(actor, card);
-    await discardSkillCards(actor, [card.id]);
-  }
-  return { drawn: moved.length, cleared: stale.length };
+  return {drawn,cleared:stale.length};
 }
 
-/** Discarded Approach cards can cycle while Focus remains. */
+/** Discarded approach cards cycle when the deck runs out. */
 export async function discardSkillCards(actor, cardIds) {
   return move(deckOf(actor, "skillHand"), deckOf(actor, "skillDiscard"), cardIds);
 }
@@ -714,6 +703,11 @@ export async function rest(actor, { long = false } = {}) {
    */
   const wound = long ? await removeWound(actor, { how: "a long rest" }) : false;
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
+  if (long) {
+    const doubt = ["skillHand","skillDiscard","skill"].flatMap(key=>available(deckOf(actor,key))).find(c=>c.type==="doubt");
+    if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
+    if (actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");
+  }
   const shed = long ? await shedNightlyFate(actor) : 0;
 
   const update = { "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina,
@@ -761,6 +755,12 @@ export async function rest(actor, { long = false } = {}) {
       ? long
       : boundary === "shortRest" || (boundary === "longRest" && long);
     if (!back) continue;
+    if (slate.type==="spell" && slate.system.cost?.focus) {
+      const remaining=slate.system.drained?0:(slate.system.copies??1)-(slate.system.copiesUsed??0);
+      await slate.update({"system.prepared":remaining>0,"system.copies":Math.max(1,remaining),
+        "system.copiesUsed":0,"system.drained":false,"system.drainedFor":null});
+      continue;
+    }
     /*
      * **A night of a longer working passes, and that is all.**  **[BUILT 2026-11-27]**
      *

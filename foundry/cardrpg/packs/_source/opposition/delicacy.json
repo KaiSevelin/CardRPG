@@ -31,9 +31,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "The catch drags along a polished groove.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
         "overrides": {
-          "agility": 3
+          "agility": 2,
+          "wits": 3
         },
         "trouble": "A small part snaps with an audible crack.",
         "tags": "Mechanical, Precision"
@@ -61,10 +66,16 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "A fine click sounds inside the lock.",
+        "allowed": [
+          "wits",
+          "might",
+          "agility"
+        ],
         "overrides": {
-          "wits": 3,
-          "might": 7
+          "wits": 2,
+          "might": 6,
+          "agility": 4
         },
         "trouble": "A hidden part shifts out of reach.",
         "tags": "Mechanical, Precision"
@@ -92,9 +103,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 4,
+        "hint": "Three identical cuts mark the rim.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
         "overrides": {
-          "lore": 2
+          "lore": 1,
+          "wits": 3
         },
         "trouble": "The obvious method leaves a telltale mark.",
         "tags": "Mechanical, Precision"
@@ -122,9 +138,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The wax shows every touch.",
+        "allowed": [
+          "shadow",
+          "agility"
+        ],
         "overrides": {
-          "shadow": 3
+          "shadow": 2,
+          "agility": 4
         },
         "trouble": "Someone will know the object was disturbed.",
         "tags": "Mechanical, Precision"
@@ -152,10 +173,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 5,
+        "hint": "The handle is slick with oil.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
         "overrides": {
-          "might": 4,
-          "agility": 4
+          "might": 3,
+          "agility": 3
         },
         "trouble": "You need a brace or a second pair of hands.",
         "tags": "Mechanical, Precision"
@@ -183,10 +208,14 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "base": 6,
+        "hint": "The last pin bends easily.",
+        "allowed": [
+          "agility",
+          "lore"
+        ],
         "overrides": {
-          "agility": 4,
-          "lore": 5
+          "agility": 3,
+          "lore": 4
         },
         "trouble": "Your tool jams and must be freed.",
         "tags": "Mechanical, Precision"

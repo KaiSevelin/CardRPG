@@ -18,13 +18,13 @@
     "consequence": "The visitor remains free and knows who attempted dismissal.",
     "stages": [
       {
-        "goal": "Reconstruct the path of entry (Wits or Lore)",
-        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "goal": "Reconstruct the path of entry",
+        "deck": "Compendium.cardrpg.opposition.Cards.S0m3Uxywhxb2caHN",
         "modifier": 0
       },
       {
-        "goal": "Lead pays 1. Hold the threshold until the last echo dies (Might or Presence)",
-        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "goal": "Lead pays 1. Hold the threshold until the last echo dies",
+        "deck": "Compendium.cardrpg.opposition.Cards.jSCzF9tZNH5mwYek",
         "modifier": 1
       }
     ],

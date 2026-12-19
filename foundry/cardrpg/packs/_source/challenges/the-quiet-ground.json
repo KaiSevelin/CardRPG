@@ -18,8 +18,8 @@
     "consequence": "The working fails. No effect or rest.",
     "stages": [
       {
-        "goal": "Night 1 · everyone pays 1. one burial ground: nothing in it rises or answers",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Night 1 · Walk the burial ground’s boundary and close the last gap in the ward.",
+        "deck": "Compendium.cardrpg.opposition.Cards.jSCzF9tZNH5mwYek",
         "modifier": 0
       }
     ],

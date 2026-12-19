@@ -8,7 +8,8 @@ Run the [prison and deck-building playtest](skill-challenges-playtest.md) with t
 Repeat with a one-token party. Record the number of Assists, Partials, Refreshes and rests,
 the cards left per character and which encounters failed. Check whether each player can explain
 what a Partial costs and what it accomplishes. Ask the GM to describe a Time Twist on the final
-stage without undoing the win. Then compare the staged rescue with the original Third Landing.
+stage without undoing the win. Then run [the Third Landing rescue](third-landing-playtest.md#the-rescue)
+and carry its outcome into the bell scene.
 
 ## Why this document exists
 
@@ -853,11 +854,15 @@ no rule read.
 ## 2g.3 A Cleansing  **[2026-11-24]**
 
 **Do.** Give a character three Taint (or play until they have it) and check they are **Afflicted**
-— max Health —3. Then, as GM, run the Cleansing challenge at the table (Lore, Progress 4,
-Pressure 4) and when it is won call `game.cardrpg.cleanse(actor)` from a macro or the console.
+— max Health —3. Then, as GM, start the **Cleansing** ritual from its recipe with that
+character as the patient. It needs a healer or temple, a bowl, water and salt. Choose **Remove
+unbound Taint** when it asks for the effect, and play both stages: Delicacy (Wits or Lore), then
+Hazard (Lore or Presence). One failure is allowed.
 
-**Expect.** A chat line naming how many Taint left the decks, and the Taint is gone from every pile
-— the deck, the discard and the hand. Afflicted lifts once the character's sheet next updates.
+**Expect.** On a win, a chat line names how many Taint left the decks, and the Taint is gone from
+every pile: the deck, the discard and the hand. Afflicted lifts once the character's sheet next
+updates. On a loss the Taint stays, as the recipe's consequence says. Repeat with
+a Corruption injury as the effect to check it is lifted instead.
 
 **And the exception.** If any of that Taint was **bound** — put there by an obligation — it
 **stays**, and the line says so: *only what the obligation names takes it back*. That sentence has

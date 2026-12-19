@@ -17,8 +17,7 @@
     "group": "tool",
     "bonus": {
       "approach": "lore",
-      "value": 2,
-      "training": "armour and its repair",
+      "value": 1,
       "situation": "repairs"
     }
   }

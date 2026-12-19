@@ -12,15 +12,20 @@ Iven heard the same bell ring just before cart traffic vanished last week. Nella
 
 ## The rescue
 
-Start a [Challenge](../rules/skill-rules.md) at **Progress 4, Pressure 3** with both characters. Set the current check to **Normal 5**. Call the approach that fits what the players are doing and change the check between steps.
+Run the rescue as a [staged challenge](skill-challenges-playtest.md) with both characters. In Foundry, open **Table Board → Staged challenges**, choose **The Third Landing • Rescue**, select **Start prepared challenge**, select the party and click **Begin challenge**. The party can fail two checks. A third failure ends the rescue, because the rising water cuts off the inspection stair.
 
-| Approach | What it can accomplish |
-|---|---|
-| Wits or Lore | Read the flood marks and locate the inspection stair. The water has risen past the older brace marks. |
-| Might or Agility | Rig a line, reach the inspection shelf, or bring a trapped person across. |
-| Presence | Persuade Iven to open the service hatch. He fears another collapse under loaded wagons. An offer to shore up the breach or close the lane to traffic earns advantage if it answers that fear. |
+Each stage draws a card from its opposition deck. The card lists the approaches that work and their difficulties, and any other approach needs a Critical. Use the card's hint and this table to tell the players which approaches the scene supports.
 
-On a win, Iven and Nella reach the road. Iven points out the service hatch, so one character may start the bell scene on the ledge at **G2**. If Pressure fills first, the stair collapses after the pair retreat into a dry niche. Start both characters at the breach. They can come back with a rope after dealing with the bell. If both tracks fill together, the rescue succeeds and the final twist still applies. [Foundry Challenge fixture](cardrpg/test/scene-obstacle.mjs#L147)
+| Stage | Deck | Clues to give |
+|---|---|---|
+| Locate the inspection stair | Hazard | The water has risen past the older brace marks. Wits or Lore reads the flood marks. Might or Agility gets through the water. |
+| Rig the line | Delicacy | The anchor ring is slick and half rusted through. Agility or Might sets and holds the line. Wits or Lore finds a sound fixing. |
+| Persuade Iven to open the service hatch | Distrust | Iven fears another collapse under loaded wagons. Presence or Wits wins him over. An offer to shore up the breach or close the lane to traffic earns advantage if it answers that fear. |
+| Bring both survivors across | Hazard | Nella will not leave her survey copies behind. Might or Agility carries a person across. Wits or Lore picks the safe moment. |
+
+If a check falls short by 1 or 2, the lead can spend a token for +2 and take a Partial. Give a consequence for every Partial, or use **Draw Twist** from the Table Board.
+
+On a win, including one built from Partials, Iven and Nella reach the road. Iven points out the service hatch, so one character may start the bell scene on the ledge at **G2**. Consequences from Partials still apply. If the rescue fails, the stair collapses after the pair retreat into a dry niche. Start both characters at the breach. They can come back with a rope after dealing with the bell. The rescue is one of the three encounters in `npm run staged-balance`.
 
 ## The bell
 
@@ -249,7 +254,7 @@ The quickest way is the **The Third Landing** macro in the system's **Macros** c
 
 The scripts below do the same thing by hand.
 
-Run the trial macro as GM. It creates fresh characters with their personal stacks, paired loadouts, and a new scene with the runners and bell ready. Activate the scene when the players are ready to enter. If you also run the rescue Challenge, build the world's skill and Twist content using the [manual test plan](manual-test-plan.md#setting-up).
+Run the trial macro as GM. It creates fresh characters with their personal stacks, paired loadouts, and a new scene with the runners and bell ready. Activate the scene when the players are ready to enter. If you also run the rescue, build the world content first using the [manual test plan](manual-test-plan.md#setting-up). The rescue then appears under **Table Board → Staged challenges**.
 
 ```js
 const scene = await game.cardrpg.buildThirdLandingTrial({

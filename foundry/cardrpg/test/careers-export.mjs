@@ -38,7 +38,7 @@ function starterChassis() {
 
 function starterSkills() {
   return content.WARRIOR_SKILLS.flatMap(card => Array.from({ length: card.copies ?? 1 }, () => ({
-    name: card.name, approach: card.wild ? "any" : card.approach, value: card.value
+    name: card.name, approach: card.wild ? "any" : card.approach, value: card.value, benefit: card.benefit, support: card.support
   })));
 }
 

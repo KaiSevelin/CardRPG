@@ -17,8 +17,7 @@
     "group": "station",
     "bonus": {
       "approach": "presence",
-      "value": 2,
-      "training": "games of chance",
+      "value": 1,
       "situation": "soldiers, taverns, gamblers"
     }
   }
