@@ -1,0 +1,17 @@
+{
+  "_id": "ADSiZ1AkSq6sR0zH",
+  "_key": "!folders!ADSiZ1AkSq6sR0zH",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Prepared",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "a",
+  "sort": 1,
+  "color": null,
+  "flags": {}
+}

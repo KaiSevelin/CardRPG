@@ -9,6 +9,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseSave, saveLink, stagedLink, SAVE_DEFAULTS } from "../module/enrichers.mjs";
 import { placeForTag } from "../module/decks/folders.mjs";
+import { shelve, placeOf, failuresLabel, EXAMPLES } from "../module/challenges/shelves.mjs";
+import { samples, COMMON_FOLDERS } from "../module/content/challenges.mjs";
 
 const body = link => /^@Save\[([^\]]+)\]/.exec(link)[1];
 
@@ -53,4 +55,57 @@ test("every stack tag files into the folder of whoever it belongs to", () => {
     { group: "creatures", key: "goblin", label: "Goblin" });
   for (const tag of ["twist-deck", "ritual-twist-discard", "crit-deck", "trap-discard", "wild.deck", "wild.discard"])
     assert.deepEqual(placeForTag(tag, "x"), { group: "table" });
+});
+
+/* [BUILT 2026-12-21] The challenge library's shelves. */
+test("every shipped challenge lands on the shelf its flag names", () => {
+  const entries = samples(name => name).map(d => ({ uuid: d.name, name: d.name, pack: true,
+    ritual: !!d.system.recipe, shelf: d.flags.cardrpg.shelf }));
+  const shelves = shelve(entries);
+  assert.deepEqual(shelves.map(s => s.key), ["Prepared", "Common", "Rituals"]);
+  const by = Object.fromEntries(shelves.map(s => [s.key, s]));
+  assert.deepEqual(by.Prepared.groups.map(g => g.label), [EXAMPLES]);
+  assert.ok(by.Prepared.groups[0].items.some(i => i.name === "Convince Captain Aldric"));
+  assert.deepEqual(by.Common.groups.map(g => g.label), COMMON_FOLDERS);
+  assert.ok(by.Common.groups[0].items.some(i => i.name === "Pick a Simple Lock"));
+  assert.deepEqual(by.Rituals.groups.map(g => g.label), [null]);
+  assert.ok(by.Rituals.groups[0].items.some(i => i.name === "Copy Recipe"));
+  assert.equal(shelves.reduce((n, s) => n + s.count, 0), entries.length);
+});
+
+test("a world challenge goes by its folder, before the shipped examples", () => {
+  const shelves = shelve([
+    { uuid: "a", name: "Aldric", pack: true, shelf: "Prepared" },
+    { uuid: "w1", name: "Bribe the Harbourmaster", pack: false, path: ["Act 1", "Harbour"] },
+    { uuid: "w2", name: "Loose", pack: false, path: [] },
+    { uuid: "w3", name: "My Ward", pack: false, ritual: true, path: [] }
+  ]);
+  const prepared = shelves.find(s => s.key === "Prepared");
+  assert.deepEqual(prepared.groups.map(g => g.label), [null, "Act 1 › Harbour", EXAMPLES]);
+  assert.equal(prepared.own, 2);
+  assert.deepEqual(shelves.find(s => s.key === "Rituals").groups[0].items.map(i => i.uuid), ["w3"]);
+});
+
+test("folders start closed, open when toggled, and always open on the focus", () => {
+  const entries = [{ uuid: "x", name: "Pick", pack: true, shelf: "Common/Locks and Traps" },
+    { uuid: "r", name: "Rite", pack: true, shelf: "Rituals" }];
+  let [common, rituals] = shelve(entries);
+  assert.equal(common.open, true);
+  assert.equal(common.groups[0].open, false);
+  assert.equal(rituals.open, false);
+  [common, rituals] = shelve(entries, { open: { Common: false, "Common/Locks and Traps": true, Rituals: true } });
+  assert.deepEqual([common.open, common.groups[0].open, rituals.open], [false, true, true]);
+  [common] = shelve(entries, { open: { Common: false }, focus: "x" });
+  assert.deepEqual([common.open, common.groups[0].open], [true, true]);
+});
+
+test("a pack challenge without a shelf still finds one", () => {
+  assert.deepEqual(placeOf({ pack: true, ritual: true }), { shelf: "Rituals", folder: null });
+  assert.deepEqual(placeOf({ pack: true }), { shelf: "Prepared", folder: EXAMPLES });
+  assert.deepEqual(placeOf({ pack: true, shelf: "Nonsense/Deep" }), { shelf: "Prepared", folder: "Deep" });
+});
+
+test("the failure allowance reads as English", () => {
+  assert.deepEqual([0, 1, 2].map(n => failuresLabel(n)), ["no failures allowed", "1 failure allowed", "2 failures allowed"]);
+  assert.equal(failuresLabel(3, true), "failures uncounted");
 });

@@ -9,6 +9,11 @@
   "name": "The Silver Sieve",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Rituals"
+    }
+  },
   "system": {
     "objective": "The Silver Sieve",
     "unlimited": false,
@@ -38,5 +43,6 @@
         }
       ]
     }
-  }
+  },
+  "folder": "POSPvxyEuVHXvdEZ"
 }

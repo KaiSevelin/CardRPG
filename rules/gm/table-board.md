@@ -8,9 +8,17 @@ Select the participants’ tokens on the canvas and click **Table Board** (the d
 
 | Situation | Table Board tab | What to do |
 |---|---|---|
-| A problem with several stages | Challenge | Find the prepared challenge or ritual and click ▶. Use **Improvise from a deck** for an objective, a deck, a number of stages and an allowance |
+| A problem with several stages | Challenge | Find the challenge or ritual and click ▶. Use **Improvise from a deck** for an objective, a deck, a number of stages and an allowance |
 | A single risky action | Check | Enter the objective, tick two or three approaches with a difficulty each, and start |
 | A danger that affects several people | Save | Enter the danger, tick the approaches that can save, and say what failing costs and what one token avoids. Creatures’ tokens can be ticked too |
+
+The Challenge tab sorts the library onto three shelves. Click a shelf or a folder to open it, or type in the search box to open every folder with a match.
+
+- **Prepared** holds your own challenges, such as *Convince Captain Aldric* for your campaign. They are grouped by the folders you give them in the Items tab, so make a folder per adventure or location there. The system’s worked examples come last, under *Card RPG examples*.
+- **Common** holds generic challenges for situations that come up in any campaign. They are sorted into *Locks and Traps*, *Persuasion*, *Stealth*, *Chases*, *Wilderness*, *Hazards*, *Knowledge and Craft* and *Endurance*. Examples are *Pick a Simple Lock*, *Convince a Guard*, *Sneak Past a Sentry*, *Find the Way* and *Treat a Serious Wound*.
+- **Rituals** holds every ritual recipe, yours and the system’s.
+
+The **Challenges** compendium uses the same folders. To adapt a common challenge, import it into the world, edit it and file it in one of your folders. It then appears under Prepared.
 
 Challenges and checks run on the active scene. The board warns you when you are looking at another one. Saves work on any scene. **Recent** keeps your last six saves, so a trap can be called again in one click. Everything else is under **More GM actions**: building and copying decks, saved challenges, treating a Wound, ending a scene, resolving Doubt, a found grimoire, the ritual workshop and the token review. While a challenge runs, **Manage** opens its controls.
 

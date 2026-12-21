@@ -9,6 +9,11 @@
   "name": "Closing the Uninvited Door",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Rituals"
+    }
+  },
   "system": {
     "objective": "Closing the Uninvited Door",
     "unlimited": false,
@@ -48,5 +53,6 @@
         }
       ]
     }
-  }
+  },
+  "folder": "POSPvxyEuVHXvdEZ"
 }

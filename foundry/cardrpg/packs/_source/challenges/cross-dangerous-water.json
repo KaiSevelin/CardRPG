@@ -1,0 +1,32 @@
+{
+  "_id": "4lqYIloG4EKeInha",
+  "_key": "!items!4lqYIloG4EKeInha",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Cross Dangerous Water",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Hazards"
+    }
+  },
+  "system": {
+    "objective": "Cross Dangerous Water",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "Someone is swept away, and gear is lost.",
+    "stages": [
+      {
+        "goal": "Cross",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "OlPOlYreQ3wmmrAH"
+}

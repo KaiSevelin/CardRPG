@@ -9,6 +9,11 @@
   "name": "A Face Kept",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Rituals"
+    }
+  },
   "system": {
     "objective": "A Face Kept",
     "unlimited": false,
@@ -48,5 +53,6 @@
         }
       ]
     }
-  }
+  },
+  "folder": "POSPvxyEuVHXvdEZ"
 }

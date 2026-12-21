@@ -9,6 +9,11 @@
   "name": "The Unnamed Grave",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Rituals"
+    }
+  },
   "system": {
     "objective": "The Unnamed Grave",
     "unlimited": false,
@@ -38,5 +43,6 @@
         }
       ]
     }
-  }
+  },
+  "folder": "POSPvxyEuVHXvdEZ"
 }

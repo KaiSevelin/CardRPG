@@ -9,6 +9,11 @@
   "name": "The Trial of the Empty Chair",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Rituals"
+    }
+  },
   "system": {
     "objective": "The Trial of the Empty Chair",
     "unlimited": false,
@@ -48,5 +53,6 @@
         }
       ]
     }
-  }
+  },
+  "folder": "POSPvxyEuVHXvdEZ"
 }

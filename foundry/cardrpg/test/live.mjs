@@ -1882,7 +1882,7 @@ async function probes(page) {
       for (const combat of [...game.combats]) await combat.delete();
       const hero = await LIVE.copyActor(LIVE.hero,"Prison lead");
       const api = game.cardrpg.challenges;
-      const prison = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name.startsWith("Escape"));
+      const prison = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name === "Escape the Flooded Prison");
       const def = prison.toObject().system;
       const deck = await fromUuid(def.stages[0].deck);
       const before = JSON.stringify(deck.toObject());
@@ -1975,7 +1975,7 @@ async function probes(page) {
         }
         const half = (who,side) => [{card:LIVE.deckOf(who,"skillHand").cards.find(c => c.type === "skill").id,side,approach:"might"}];
         const def = (await game.packs.get("cardrpg.challenges").getDocuments())
-          .find(d => d.name.startsWith("Escape")).toObject().system;
+          .find(d => d.name === "Escape the Flooded Prison").toObject().system;
         // A token adds 2 after the draw. Short by one at a plain 0, so the lead can pay.
         def.stages[0].deck = LIVE.nearMiss("might",LIVE.scoreOf([[actor,half(actor,0)],[ally,half(ally,1)]],"might"));
         def.stages[0].modifier = 0;
@@ -2221,7 +2221,7 @@ async function probes(page) {
         const [secret] = await hero.createEmbeddedDocuments("Item",[{type:"secret", name:"Aldric owes us",
           system:{about:"Aldric",shared:true}}]);
         const def = (await game.packs.get("cardrpg.challenges").getDocuments())
-          .find(d => d.name.startsWith("Escape")).toObject().system;
+          .find(d => d.name === "Escape the Flooded Prison").toObject().system;
         def.stages[0].modifier = -100;
         def.allowed = 0;
         await api.startStaged(def,[hero.id]);
@@ -2400,7 +2400,7 @@ async function probes(page) {
         tokens[1].object.control({ releaseOthers: false });
         await until(() => app.picked.characters.size === 2);
         results.push(["selecting a second ticks it too", [...app.picked.characters].sort().join(), [one.id, two.id].sort().join()]);
-        const prison = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name.startsWith("Escape"));
+        const prison = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name === "Escape the Flooded Prison");
         await until(() => app.element.querySelector(`[data-action="start"][data-uuid="${prison.uuid}"]`));
         app.element.querySelector(`[data-action="start"][data-uuid="${prison.uuid}"]`).click();
         await until(() => api.staged());
@@ -2454,6 +2454,84 @@ async function probes(page) {
         await foundry.applications.instances.get("cardrpg-table-board")?.close();
         await entry.sheet.close();
         await entry.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
+   * **The board's tabs are clicked, and its library is shelved.**  **[BUILT 2026-12-21]**
+   *
+   * The tabs are clicked rather than set: a button named `tab` is ApplicationV2's own action, which
+   * swallowed the click while every probe that set `app.tab` passed. Then the three shelves, the
+   * common challenges' folders, a search that opens the folder it finds in, and a world challenge
+   * in a world folder, which lands on *Prepared* under that folder's name.
+   */
+  await probe("the Table Board's tabs click and its challenges are shelved", async () => {
+    return page.evaluate(async () => {
+      const { until } = LIVE;
+      const pack = game.packs.get("cardrpg.challenges");
+      const index = await pack.getIndex({ fields: ["folder"] });
+      const lock = index.find(e => e.name === "Pick a Simple Lock");
+      const results = [["the compendium keeps its challenges in folders", pack.folders.size, 11],
+        ["a common one in its kind's folder", pack.folders.get(lock?.folder)?.name, "Locks and Traps"],
+        ["which is inside Common", pack.folders.get(lock?.folder)?.folder?.name, "Common"]];
+      let folder, mine;
+      try {
+        await game.cardrpg.openTableBoard();
+        const app = foundry.applications.instances.get("cardrpg-table-board");
+        await until(() => app?.rendered && app.element.querySelector(".cr-board__shelf"));
+        const el = () => app.element;
+        const click = async (tab, ready) => {
+          el().querySelector(`[data-action="boardTab"][data-tab="${tab}"]`).click();
+          return until(() => app.tab === tab && el().querySelector(ready));
+        };
+        results.push(["clicking Check opens it", await click("check", '[name="checkGoal"]'), true],
+          ["clicking Save opens it", await click("save", '[name="saveDanger"]'), true],
+          ["and Challenge brings the list back", await click("challenge", ".cr-board__shelf"), true]);
+        const shelves = () => [...el().querySelectorAll(".cr-board__shelf")].map(d => d.dataset.shelf);
+        const box = key => el().querySelector(`details[data-shelf="${key}"]`);
+        results.push(["three shelves", shelves().join(), "Prepared,Common,Rituals"],
+          ["the common folders start closed", box("Common/Locks and Traps")?.open, false],
+          ["and rituals too", box("Rituals")?.open, false],
+          ["the lock is in its folder", !!box("Common/Locks and Traps")?.querySelector(`[data-uuid="${lock.uuid}"]`), true]);
+        const search = el().querySelector('[name="search"]');
+        search.value = "simple lock";
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+        await until(() => box("Common/Locks and Traps")?.open);
+        results.push(["a search opens the folder it finds in", box("Common/Locks and Traps")?.open, true],
+          ["and hides a shelf with nothing found", box("Rituals")?.hidden, true]);
+        search.value = "";
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+        await until(() => !box("Common/Locks and Traps")?.open);
+        results.push(["clearing it closes the folder again", box("Common/Locks and Traps")?.open, false]);
+
+        folder = await Folder.create({ name: "Probe act", type: "Item" });
+        const prison = (await pack.getDocuments()).find(d => d.name === "Escape the Flooded Prison");
+        [mine] = await Item.createDocuments([{ ...prison.toObject(), _id: null, name: "Probe heist", folder: folder.id }]);
+        /* No Reload: the board restocks itself when a challenge is made. */
+        await until(() => box("Prepared/Probe act")?.querySelector(`[data-uuid="${mine.uuid}"]`));
+        const groups = [...box("Prepared").querySelectorAll(".cr-board__folder")].map(d => d.dataset.shelf);
+        results.push(["a world challenge sits under its world folder", !!box("Prepared/Probe act")?.querySelector(`[data-uuid="${mine.uuid}"]`), true],
+          ["before the shipped examples", groups.join(), "Prepared/Probe act,Prepared/Card RPG examples"],
+          ["and the failure count reads as English", /1 failure allowed/.test(box("Prepared/Probe act")?.textContent), true]);
+        /* The macro's list is grouped the same way. */
+        const asked = game.cardrpg.insertChallengeLink();
+        const dialog = () => document.querySelector('dialog select[name="uuid"]');
+        await until(() => dialog());
+        const labels = [...dialog().querySelectorAll("optgroup")].map(g => g.label);
+        results.push(["Insert challenge link groups its list as the board does",
+          [labels.indexOf("Prepared › Probe act") >= 0
+            && labels.indexOf("Prepared › Probe act") < labels.indexOf("Prepared › Card RPG examples"),
+          labels.indexOf("Prepared › Card RPG examples") < labels.indexOf("Common › Locks and Traps"),
+          labels.indexOf("Common › Locks and Traps") < labels.indexOf("Rituals")].join(),
+          "true,true,true"]);
+        dialog().closest("dialog").querySelector('[data-action="close"], .header-control[data-action="close"]')?.click();
+        await asked;
+      } finally {
+        await foundry.applications.instances.get("cardrpg-table-board")?.close();
+        if (mine) await mine.delete();
+        if (folder) await folder.delete();
       }
       return results;
     });

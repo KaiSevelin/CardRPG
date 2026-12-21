@@ -1,0 +1,42 @@
+{
+  "_id": "9tB9BZ1yhysNnOs9",
+  "_key": "!items!9tB9BZ1yhysNnOs9",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Escape a Collapsing Building",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Hazards"
+    }
+  },
+  "system": {
+    "objective": "Escape a Collapsing Building",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "Someone is trapped under the rubble.",
+    "stages": [
+      {
+        "goal": "Find a way out",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      },
+      {
+        "goal": "Get through the dust",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      },
+      {
+        "goal": "Get everyone clear",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 1
+      }
+    ]
+  },
+  "folder": "OlPOlYreQ3wmmrAH"
+}

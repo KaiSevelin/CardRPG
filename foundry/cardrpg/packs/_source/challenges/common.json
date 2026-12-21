@@ -1,0 +1,17 @@
+{
+  "_id": "lpOQALPKX12azubv",
+  "_key": "!folders!lpOQALPKX12azubv",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Common",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "a",
+  "sort": 2,
+  "color": null,
+  "flags": {}
+}

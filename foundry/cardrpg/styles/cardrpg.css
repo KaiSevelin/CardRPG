@@ -2809,11 +2809,20 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-board__run span { flex: 1; display: flex; flex-direction: column; }
 .cr-board__searchrow { display: flex; gap: .3rem; }
 .cr-board__searchrow input { flex: 1; }
-.cr-board__list { display: flex; flex-direction: column; gap: .15rem; max-height: 42vh; overflow-y: auto; padding-right: 2px; }
+.cr-board__list { display: flex; flex-direction: column; gap: .15rem; max-height: 50vh; overflow-y: auto; padding-right: 2px; }
 .cr-board__row { display: flex; align-items: center; gap: .25rem; padding: .15rem .3rem; border-radius: .25rem; }
 .cr-board__row:hover { background: rgba(255, 255, 255, .05); }
 .cr-board__row.is-focus { background: rgba(213, 173, 104, .16); }
 .cr-board__row[hidden] { display: none; }
+.cr-board__shelf, .cr-board__folder { display: flex; flex-direction: column; gap: .1rem; }
+.cr-board__shelf[hidden], .cr-board__folder[hidden] { display: none; }
+.cr-board__shelf > summary { cursor: pointer; font-weight: bold; padding: .25rem .3rem; border-bottom: 1px solid rgba(213, 173, 104, .35); }
+.cr-board__shelf > summary small, .cr-board__folder > summary small { opacity: .6; font-weight: normal; margin-left: .3rem; }
+.cr-board__shelf > .cr-board__hint { margin: .2rem .3rem; }
+.cr-board__folder { margin-left: .6rem; }
+.cr-board__folder > summary { cursor: pointer; padding: .15rem .3rem; opacity: .9; }
+.cr-board__folder > summary i { color: #d5ad68; margin-right: .2rem; }
+.cr-board__folder > .cr-board__row { margin-left: .6rem; }
 .cr-board__row button { padding: .1rem .45rem; }
 .cr-board__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .cr-board__name small { opacity: .65; }

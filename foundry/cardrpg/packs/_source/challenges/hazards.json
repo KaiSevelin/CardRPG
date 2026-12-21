@@ -1,0 +1,17 @@
+{
+  "_id": "OlPOlYreQ3wmmrAH",
+  "_key": "!folders!OlPOlYreQ3wmmrAH",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Hazards",
+  "type": "Item",
+  "description": "",
+  "folder": "lpOQALPKX12azubv",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

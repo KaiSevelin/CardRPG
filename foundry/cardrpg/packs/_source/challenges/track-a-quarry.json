@@ -1,0 +1,37 @@
+{
+  "_id": "WgxOtDPTwWOBtKJv",
+  "_key": "!items!WgxOtDPTwWOBtKJv",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Track a Quarry",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Wilderness"
+    }
+  },
+  "system": {
+    "objective": "Track a Quarry",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The trail goes cold.",
+    "stages": [
+      {
+        "goal": "Find the trail",
+        "deck": "Compendium.cardrpg.opposition.Cards.l5EUHdPRCu1LfQ1j",
+        "modifier": 0
+      },
+      {
+        "goal": "Follow it to the end",
+        "deck": "Compendium.cardrpg.opposition.Cards.l5EUHdPRCu1LfQ1j",
+        "modifier": 1
+      }
+    ]
+  },
+  "folder": "QkFbhoJEqqXbfrNm"
+}

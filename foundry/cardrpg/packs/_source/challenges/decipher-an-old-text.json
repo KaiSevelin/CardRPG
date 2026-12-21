@@ -1,0 +1,37 @@
+{
+  "_id": "BqWm2hzplmOMhuL0",
+  "_key": "!items!BqWm2hzplmOMhuL0",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Decipher an Old Text",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Knowledge and Craft"
+    }
+  },
+  "system": {
+    "objective": "Decipher an Old Text",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "You read it wrong, and do not know it.",
+    "stages": [
+      {
+        "goal": "Make out the letters",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
+        "modifier": 0
+      },
+      {
+        "goal": "Work out what it means",
+        "deck": "Compendium.cardrpg.opposition.Cards.DOhzCbVIQ2PeE0O9",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "HQh0lJUZVNbddDdc"
+}

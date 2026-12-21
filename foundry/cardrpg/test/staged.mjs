@@ -110,8 +110,9 @@ const half=(name,side=0,owner="lead",bonus=0)=>({...printed.find(h=>h.card===nam
 test("each of 48 starting decks contains 16 physical cards and one occupation tag",()=>{
   assert.equal(ALL_SKILLS.length,28);
   assert.equal(printed.length,66);
-  assert.equal(opposition.length,14);
-  assert.equal(opposition.flatMap(d=>d.list).length,78);
+  // 14 to 17 on 2026-12-21: Wilderness, Pursuit and Bargaining, for the common challenges.
+  assert.equal(opposition.length,17);
+  assert.equal(opposition.flatMap(d=>d.list).length,96);
   const jobs=LIVE_NODES.filter(n=>n.exclusive==="background");
   assert.equal(jobs.length,12);
   for (const job of jobs) for (const way of ["strength","shade","mind","faith"]) {

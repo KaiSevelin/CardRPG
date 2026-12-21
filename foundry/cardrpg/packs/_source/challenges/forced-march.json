@@ -1,0 +1,42 @@
+{
+  "_id": "RKCXOPgD0JxVO3y1",
+  "_key": "!items!RKCXOPgD0JxVO3y1",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Forced March",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Endurance"
+    }
+  },
+  "system": {
+    "objective": "Forced March",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "You arrive late, or spent.",
+    "stages": [
+      {
+        "goal": "Set the pace",
+        "deck": "Compendium.cardrpg.opposition.Cards.DCYYDqY2cNR3WKIc",
+        "modifier": 0
+      },
+      {
+        "goal": "Keep going",
+        "deck": "Compendium.cardrpg.opposition.Cards.DCYYDqY2cNR3WKIc",
+        "modifier": 0
+      },
+      {
+        "goal": "Arrive in time",
+        "deck": "Compendium.cardrpg.opposition.Cards.DCYYDqY2cNR3WKIc",
+        "modifier": 1
+      }
+    ]
+  },
+  "folder": "ceHFlX7hzBmpI9ob"
+}

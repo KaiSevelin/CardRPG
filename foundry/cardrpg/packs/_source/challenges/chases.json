@@ -1,0 +1,17 @@
+{
+  "_id": "XAnqZCGVyFC89dwA",
+  "_key": "!folders!XAnqZCGVyFC89dwA",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Chases",
+  "type": "Item",
+  "description": "",
+  "folder": "lpOQALPKX12azubv",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

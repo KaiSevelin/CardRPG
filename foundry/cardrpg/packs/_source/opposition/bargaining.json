@@ -1,0 +1,224 @@
+{
+  "_id": "2hyYdOUpBrr8QuuK",
+  "_key": "!cards!2hyYdOUpBrr8QuuK",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Bargaining",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "PtEyY4AD1caahLVf",
+      "_key": "!cards.cards!2hyYdOUpBrr8QuuK.PtEyY4AD1caahLVf",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Opening price",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Opening price",
+          "img": "systems/cardrpg/icons/hand.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The first price is an insult.",
+        "allowed": [
+          "presence",
+          "wits"
+        ],
+        "overrides": {
+          "presence": 2,
+          "wits": 3
+        },
+        "trouble": "You pay more than you meant to.",
+        "tags": "Social, Trade"
+      }
+    },
+    {
+      "_id": "mzeGCZ7UFeOMAGOA",
+      "_key": "!cards.cards!2hyYdOUpBrr8QuuK.mzeGCZ7UFeOMAGOA",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Close inspection",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Close inspection",
+          "img": "systems/cardrpg/icons/hand.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "They turn your offer over in their hands.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 4
+        },
+        "trouble": "They find a flaw in what you offered.",
+        "tags": "Social, Trade"
+      }
+    },
+    {
+      "_id": "SBuh6uz5aEPL7Q5g",
+      "_key": "!cards.cards!2hyYdOUpBrr8QuuK.SBuh6uz5aEPL7Q5g",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Rival buyer",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Rival buyer",
+          "img": "systems/cardrpg/icons/hand.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Someone else is interested.",
+        "allowed": [
+          "presence",
+          "shadow"
+        ],
+        "overrides": {
+          "presence": 3,
+          "shadow": 4
+        },
+        "trouble": "The rival will remember you.",
+        "tags": "Social, Trade"
+      }
+    },
+    {
+      "_id": "pYvxqCS83y5BPb0u",
+      "_key": "!cards.cards!2hyYdOUpBrr8QuuK.pYvxqCS83y5BPb0u",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Hard terms",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Hard terms",
+          "img": "systems/cardrpg/icons/hand.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "They want payment in advance.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 2,
+          "lore": 3
+        },
+        "trouble": "You accept a condition you will regret.",
+        "tags": "Social, Trade"
+      }
+    },
+    {
+      "_id": "fyu8GGAkYAN18HEk",
+      "_key": "!cards.cards!2hyYdOUpBrr8QuuK.fyu8GGAkYAN18HEk",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Old debt",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Old debt",
+          "img": "systems/cardrpg/icons/hand.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "They mention what your people still owe.",
+        "allowed": [
+          "presence",
+          "lore"
+        ],
+        "overrides": {
+          "presence": 3,
+          "lore": 4
+        },
+        "trouble": "The debt must be settled first.",
+        "tags": "Social, Trade"
+      }
+    },
+    {
+      "_id": "j34iRTwkz3U6xngl",
+      "_key": "!cards.cards!2hyYdOUpBrr8QuuK.j34iRTwkz3U6xngl",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Handshake",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Handshake",
+          "img": "systems/cardrpg/icons/hand.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "They spit in their palm and hold it out.",
+        "allowed": [
+          "presence",
+          "might"
+        ],
+        "overrides": {
+          "presence": 1,
+          "might": 3
+        },
+        "trouble": "Witnesses hear the price.",
+        "tags": "Social, Trade"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

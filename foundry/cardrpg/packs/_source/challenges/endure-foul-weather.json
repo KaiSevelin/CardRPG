@@ -1,0 +1,37 @@
+{
+  "_id": "ooxUiPsuxExocdPL",
+  "_key": "!items!ooxUiPsuxExocdPL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Endure Foul Weather",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Wilderness"
+    }
+  },
+  "system": {
+    "objective": "Endure Foul Weather",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "Everyone wakes exhausted.",
+    "stages": [
+      {
+        "goal": "Find shelter",
+        "deck": "Compendium.cardrpg.opposition.Cards.l5EUHdPRCu1LfQ1j",
+        "modifier": 0
+      },
+      {
+        "goal": "Last the night",
+        "deck": "Compendium.cardrpg.opposition.Cards.DCYYDqY2cNR3WKIc",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "QkFbhoJEqqXbfrNm"
+}

@@ -1,0 +1,37 @@
+{
+  "_id": "AN86IA2MbAfw0Baf",
+  "_key": "!items!AN86IA2MbAfw0Baf",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Tail Someone Through a Crowd",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Stealth"
+    }
+  },
+  "system": {
+    "objective": "Tail Someone Through a Crowd",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "They notice you, or vanish.",
+    "stages": [
+      {
+        "goal": "Keep them in sight",
+        "deck": "Compendium.cardrpg.opposition.Cards.puj1HzfpjfDpHnMJ",
+        "modifier": 0
+      },
+      {
+        "goal": "Stay unseen",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "ZzveZnleoD8ozIY9"
+}

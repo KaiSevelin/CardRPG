@@ -16161,13 +16161,20 @@ const packs = await import("./build-packs.mjs");
 /* The manifest is read at the top of this suite; one reading, so the two sections cannot be
  * looking at different files. */
 const planned = packs.planDocuments();
+/* [BUILT 2026-12-21] A pack can hold its own folders: the challenge library is shelved in them. A
+ * folder is a document of the pack with a file and an id like any other, but it has no subtype and
+ * no system data, so the sweeps that read those leave it out. */
+const isPackFolder = doc => String(doc._key ?? "").startsWith("!folders!");
+const library = await import("../module/content/challenges.mjs");
 
 check("compendium packs", planned.length, 11);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
   "creatures:119 characters:1 items:227 features:33 spells:153 injuries:14 signatures:31 "
   /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
-  + "decks:18 opposition:14 challenges:41 macros:4");
+  /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
+   * challenges and the eleven folders they are shelved in. */
+  + "decks:18 opposition:17 challenges:75 macros:4");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -16212,14 +16219,15 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("documents the stamp sweep read", everyPackDoc.length, 655);
+check("documents the stamp sweep read", everyPackDoc.length, 692);
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +2 on 2026-12-11: *Single It Out* and *Close on the Mark*. */
 /* +2 the same day: *Accuse* and *Scourge the Accused*. */
 /* +8 the same day: six intents and two Way cards. */
-check("and children beneath them", everyPackChild.length, 566);
+/* +18 on 2026-12-21: the Wilderness, Pursuit and Bargaining decks. */
+check("and children beneath them", everyPackChild.length, 584);
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -16389,7 +16397,7 @@ const storedDocs = [];
 for (const p of planned) {
   const kind = ["creatures", "characters"].includes(p.name) ? "Actor"
     : p.name === "decks" ? "Cards" : "Item";
-  for (const d of p.docs) {
+  for (const d of p.docs.filter(d => !isPackFolder(d))) {
     storedDocs.push({ kind, type: d.type, name: d.name, system: d.system });
     for (const c of d.cards ?? []) {
       storedDocs.push({ kind: "Card", type: c.type, name: c.name, system: c.system });
@@ -16399,7 +16407,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1221);
+check("documents the text sweep read", storedDocs.length, 1265);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -16447,7 +16455,9 @@ const packedFromContent = {
     .filter(s => !graph.SIGNATURES.some(g => g.kind === "spell" && g.name === s.name)).length,
   injuries: content.INJURIES.length,
   signatures: graph.SIGNATURES.filter(s => s.kind !== "card").length,
-  decks: 18, opposition: 14, challenges: 41,
+  /* The library and its folders: the shelves, plus a folder per common kind. */
+  decks: 18, opposition: library.opposition.length,
+  challenges: library.samples(x => x).length + library.SHELVES.length + library.COMMON_FOLDERS.length,
   /* No table behind this one: each macro is a line in build-packs.mjs, checked below. 1 to 4 on
    * 2026-12-21: Table Board, Insert challenge link and Insert save link. */
   macros: 4
@@ -16497,7 +16507,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 655);
+  planned.reduce((n, p) => n + p.docs.length, 0), 692);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -16531,7 +16541,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1221);
+check("ids the rule actually read", everyId.size, 1276);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -16569,7 +16579,7 @@ const keyFaults = [];
 for (const pack of planned) {
   const collection = COLLECTION[pack.type];
   for (const doc of pack.docs) {
-    if (doc._key !== `!${collection}!${doc._id}`) keyFaults.push(`${pack.name}/${doc.name}`);
+    if (doc._key !== `!${isPackFolder(doc) ? "folders" : collection}!${doc._id}`) keyFaults.push(`${pack.name}/${doc.name}`);
     for (const child of doc.items ?? doc.cards ?? []) {
       const want = `!${collection}.${EMBEDDED[pack.type]}!${doc._id}.${child._id}`;
       if (child._key !== want) keyFaults.push(`${doc.name}/${child.name}`);
@@ -16578,6 +16588,21 @@ for (const pack of planned) {
 }
 check("documents whose LevelDB key is wrong",
   keyFaults.length ? keyFaults.slice(0, 4).join(", ") : "none", "none");
+/* A folder of one pack is a folder of that document type, and whatever sits in a folder sits in
+ * one of its own pack's: a dangling folder id files a document under nothing, and Foundry shows
+ * it nowhere. */
+const folderFaults = [];
+for (const pack of planned) {
+  const own = new Set(pack.docs.filter(isPackFolder).map(f => f._id));
+  for (const doc of pack.docs) {
+    if (isPackFolder(doc) && doc.type !== pack.type) folderFaults.push(`${pack.name}/${doc.name}: a ${doc.type} folder`);
+    if (doc.folder && !own.has(doc.folder)) folderFaults.push(`${pack.name}/${doc.name}: folder ${doc.folder}`);
+  }
+}
+check("pack documents filed in a folder their pack has not got", folderFaults.join(", ") || "none", "none");
+check("folders the packs hold", planned.map(p => p.docs.filter(isPackFolder).length).reduce((a, b) => a + b, 0), 11);
+check("and every challenge is in one",
+  planned.find(p => p.name === "challenges").docs.filter(d => !isPackFolder(d) && !d.folder).length, 0);
 check("and the builder reads every pack back through Foundry's own packer",
   /await extractPack\(dest, check, \{ clean: true \}\)/.test(packSource) ? "yes" : "no", "yes");
 check("comparing what came back with what went in",
@@ -16655,7 +16680,7 @@ const registeredSubtypes = {
 };
 const typeFaults = new Set();
 for (const pack of planned) {
-  for (const doc of pack.docs) {
+  for (const doc of pack.docs.filter(d => !isPackFolder(d))) {
     if (!registeredSubtypes[pack.type].includes(doc.type)) {
       typeFaults.add(`${pack.type}/${doc.type}`);
     }
@@ -16674,7 +16699,7 @@ check("subtypes used in a pack that the manifest does not register",
 /* A parse that found no types would report "none" for a manifest declaring nothing. */
 check("subtypes the rule read",
   [...new Set(planned.flatMap(p => [
-    ...p.docs.map(d => `${p.type}/${d.type}`),
+    ...p.docs.filter(d => !isPackFolder(d)).map(d => `${p.type}/${d.type}`),
     ...p.docs.flatMap(d => (d.items ?? []).map(c => `Item/${c.type}`)),
     ...p.docs.flatMap(d => (d.cards ?? []).map(c => `Card/${c.type}`))
   ]))].sort().join(", "),

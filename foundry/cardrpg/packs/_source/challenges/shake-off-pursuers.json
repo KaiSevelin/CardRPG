@@ -1,0 +1,37 @@
+{
+  "_id": "NC5uXmlQGrA98LtQ",
+  "_key": "!items!NC5uXmlQGrA98LtQ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Shake Off Pursuers",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Chases"
+    }
+  },
+  "system": {
+    "objective": "Shake Off Pursuers",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "They corner you.",
+    "stages": [
+      {
+        "goal": "Break line of sight",
+        "deck": "Compendium.cardrpg.opposition.Cards.puj1HzfpjfDpHnMJ",
+        "modifier": 0
+      },
+      {
+        "goal": "Go to ground",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "XAnqZCGVyFC89dwA"
+}

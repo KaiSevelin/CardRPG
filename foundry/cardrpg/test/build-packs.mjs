@@ -22,7 +22,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { compilePack, extractPack } from "@foundryvtt/foundryvtt-cli";
 
-import { opposition, samples } from "../module/content/challenges.mjs";
+import { opposition, samples, SHELVES, COMMON_FOLDERS } from "../module/content/challenges.mjs";
 import * as content from "../module/content.mjs";
 import {
   CATALOGUE, contentEntry, contentEntryFor, contentDocument
@@ -405,12 +405,8 @@ const PACK_PLAN = [
     }))
   },
   {
-    name: "challenges", label: "Prepared Challenges", type: "Item", gmOnly: true,
-    docs: () => samples(name => "Compendium.cardrpg.opposition.Cards." + id16("opposition:" + name))
-      .map(data => {
-        const _id = id16("challenges:" + data.name);
-        return { _id, _key: `!items!${_id}`, _stats: { ...STATS }, ...data };
-      })
+    name: "challenges", label: "Challenges", type: "Item", gmOnly: true,
+    docs: () => challengeDocs()
   },
   {
     name: "macros", label: "Macros", type: "Macro", folder: "Card RPG",
@@ -436,6 +432,35 @@ const MACROS = [
   { name: "Insert save link", img: "systems/cardrpg/icons/griffin-shield.svg",
     command: "game.cardrpg.insertSaveLink();" }
 ];
+
+/*
+ * **The challenge library, in folders.**  **[BUILT 2026-12-21]**
+ *
+ * Each challenge's `shelf` flag ("Prepared", "Common/Locks and Traps", "Rituals") becomes a
+ * compendium folder, so the pack a GM browses is sorted the way the Table Board shows it. The
+ * folders are documents of the pack like any other: an id from their name, a file in `_source`.
+ */
+function challengeDocs() {
+  const folders = new Map();
+  const folder = (name, parent = null) => {
+    if (!folders.has(name)) {
+      const _id = id16("challenges:" + name);
+      folders.set(name, { _id, _key: `!folders!${_id}`, _stats: { ...STATS }, name, type: "Item",
+        description: "", folder: parent, sorting: "a", sort: SHELVES.indexOf(name) + 1, color: null, flags: {} });
+    }
+    return folders.get(name)._id;
+  };
+  for (const shelf of SHELVES) folder(shelf);
+  for (const name of COMMON_FOLDERS) folder(name, folder("Common"));
+  const items = samples(name => "Compendium.cardrpg.opposition.Cards." + id16("opposition:" + name))
+    .map(data => {
+      const _id = id16("challenges:" + data.name);
+      const shelf = data.flags.cardrpg.shelf;
+      return { _id, _key: `!items!${_id}`, _stats: { ...STATS }, ...data,
+        folder: folder(shelf.split("/").pop(), shelf.includes("/") ? folder(shelf.split("/")[0]) : null) };
+    });
+  return [...folders.values(), ...items];
+}
 
 function macroDoc({ name, img, command }, pack) {
   const _id = id16(`${pack}:${name}`);

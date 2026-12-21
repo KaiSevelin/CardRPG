@@ -1,0 +1,32 @@
+{
+  "_id": "0fmZRXGjTyMVz75D",
+  "_key": "!items!0fmZRXGjTyMVz75D",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Sneak Past a Sentry",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Stealth"
+    }
+  },
+  "system": {
+    "objective": "Sneak Past a Sentry",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 0,
+    "consequence": "The sentry raises the alarm.",
+    "stages": [
+      {
+        "goal": "Slip past",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "ZzveZnleoD8ozIY9"
+}

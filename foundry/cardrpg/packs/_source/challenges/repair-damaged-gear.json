@@ -1,0 +1,32 @@
+{
+  "_id": "WRVg9UbXc1rJuu3L",
+  "_key": "!items!WRVg9UbXc1rJuu3L",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Repair Damaged Gear",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Knowledge and Craft"
+    }
+  },
+  "system": {
+    "objective": "Repair Damaged Gear",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "It is beyond repair here.",
+    "stages": [
+      {
+        "goal": "Repair it",
+        "deck": "Compendium.cardrpg.opposition.Cards.JYI4axCrj6w2KPcq",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "HQh0lJUZVNbddDdc"
+}

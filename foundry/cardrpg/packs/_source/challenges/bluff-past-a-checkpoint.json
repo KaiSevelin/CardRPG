@@ -1,0 +1,37 @@
+{
+  "_id": "quUR9c7KREFaXSHf",
+  "_key": "!items!quUR9c7KREFaXSHf",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Bluff Past a Checkpoint",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Persuasion"
+    }
+  },
+  "system": {
+    "objective": "Bluff Past a Checkpoint",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "You are held for questioning.",
+    "stages": [
+      {
+        "goal": "Blend into the queue",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      },
+      {
+        "goal": "Answer the clerk",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "BoA0aaxSx7FeQUd5"
+}

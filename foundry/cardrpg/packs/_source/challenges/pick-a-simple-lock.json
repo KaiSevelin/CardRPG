@@ -1,0 +1,32 @@
+{
+  "_id": "jj5TcQLoxjlvmzzQ",
+  "_key": "!items!jj5TcQLoxjlvmzzQ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Pick a Simple Lock",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Locks and Traps"
+    }
+  },
+  "system": {
+    "objective": "Pick a Simple Lock",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The lock jams. Force it, leave it or find the key.",
+    "stages": [
+      {
+        "goal": "Work the lock",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "CcK0R54qk8WgMCQy"
+}

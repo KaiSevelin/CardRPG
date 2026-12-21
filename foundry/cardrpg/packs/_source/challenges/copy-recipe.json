@@ -9,6 +9,11 @@
   "name": "Copy Recipe",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Rituals"
+    }
+  },
   "system": {
     "objective": "Copy Recipe",
     "unlimited": false,
@@ -37,5 +42,6 @@
         "modifier": 0
       }
     ]
-  }
+  },
+  "folder": "POSPvxyEuVHXvdEZ"
 }

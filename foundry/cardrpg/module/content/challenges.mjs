@@ -118,7 +118,94 @@ export const opposition = [
     ["Failing light","The wick sputters.",{"wits":2,"agility":3},"The oil runs out."],
     ["Punishing rhythm","Every beat jars your shoulders.",{"might":4,"agility":3},"Your hands blister."],
     ["Last watch","The last hour seems to repeat.",{"lore":4,"might":3,"presence":5},"Dawn catches you in plain sight."]
+  ]),
+  /* [BUILT 2026-12-21] Three decks for the common challenges: the road, a chase and a deal. */
+  deck("Wilderness","boot-prints","Survival, Navigation",[
+    ["Washed-out trail","Rain has turned the tracks to mud.",{"wits":2,"lore":3},"You double back and lose an hour."],
+    ["Thick undergrowth","Thorns close over the path.",{"might":2,"agility":3},"Packs and cloaks are torn."],
+    ["Bad water","The stream smells faintly of rot.",{"lore":2,"wits":3},"Someone drinks before anyone notices."],
+    ["Early dusk","The light fails early under the trees.",{"wits":3,"might":4},"You make camp in a poor place."],
+    ["Fresh sign","Broken branches and fresh droppings.",{"lore":1,"shadow":3},"Something large follows you."],
+    ["Turning weather","The wind swings round and the air chills.",{"lore":2,"might":4},"Everyone is soaked and cold."]
+  ]),
+  deck("Pursuit","run","Chase, Speed",[
+    ["Crowded lane","A cart blocks half the lane.",{"agility":2,"presence":4},"You knock over a stall."],
+    ["Sudden turn","They dart into an alley.",{"wits":2,"agility":3},"You lose sight of them for a moment."],
+    ["Rooftop gap","The next roof is further than it looked.",{"agility":3,"might":4},"You land hard and limp."],
+    ["Doubling back","The footsteps ahead stop.",{"wits":3,"shadow":3},"They see who is following."],
+    ["Open ground","There is nowhere to hide and nothing to slow them.",{"might":2,"agility":3},"You are winded."],
+    ["Shut gate","A gate swings shut behind them.",{"lore":2,"might":4},"You take the long way round."]
+  ]),
+  deck("Bargaining","hand","Social, Trade",[
+    ["Opening price","The first price is an insult.",{"presence":2,"wits":3},"You pay more than you meant to."],
+    ["Close inspection","They turn your offer over in their hands.",{"lore":2,"wits":4},"They find a flaw in what you offered."],
+    ["Rival buyer","Someone else is interested.",{"presence":3,"shadow":4},"The rival will remember you."],
+    ["Hard terms","They want payment in advance.",{"wits":2,"lore":3},"You accept a condition you will regret."],
+    ["Old debt","They mention what your people still owe.",{"presence":3,"lore":4},"The debt must be settled first."],
+    ["Handshake","They spit in their palm and hold it out.",{"presence":1,"might":3},"Witnesses hear the price."]
   ])
+];
+
+/**
+ * **The shelves of the challenge library.**  **[BUILT 2026-12-21]**
+ *
+ * Every challenge the system ships says where it belongs: *Prepared* for the worked examples tied
+ * to a place and a person, *Common/<folder>* for the generic ones a GM reaches for mid-session,
+ * and *Rituals* for recipes. The builder turns these into compendium folders, and the Table Board
+ * reads the same flag, so the two cannot disagree about where a challenge lives.
+ */
+export const SHELVES = ["Prepared", "Common", "Rituals"];
+export const COMMON_FOLDERS = ["Locks and Traps", "Persuasion", "Stealth", "Chases", "Wilderness",
+  "Hazards", "Knowledge and Craft", "Endurance"];
+
+/** Generic challenges: [folder, name, allowed, consequence, [goal, deck, modifier?]...]. */
+const COMMON = [
+  ["Locks and Traps", "Pick a Simple Lock", 1, "The lock jams. Force it, leave it or find the key.",
+    ["Work the lock", "Delicacy"]],
+  ["Locks and Traps", "Open a Strongbox", 1, "The box is ruined, or the noise brings someone.",
+    ["Find the mechanism", "Delicacy"], ["Release the bolts", "Delicacy", 1]],
+  ["Locks and Traps", "Disarm a Trap", 0, "The trap goes off.",
+    ["Find the trigger", "Workshop"], ["Make it safe", "Delicacy"]],
+  ["Persuasion", "Convince a Guard", 1, "The guard calls for the sergeant.",
+    ["Explain who you are", "Distrust"], ["Give a reason to let you pass", "Distrust"]],
+  ["Persuasion", "Bluff Past a Checkpoint", 1, "You are held for questioning.",
+    ["Blend into the queue", "Vigilance"], ["Answer the clerk", "Distrust"]],
+  ["Persuasion", "Strike a Bargain", 1, "No deal, or a price that hurts.",
+    ["Open the haggling", "Bargaining"], ["Settle the terms", "Bargaining"]],
+  ["Persuasion", "Calm a Crowd", 1, "The crowd turns on someone.",
+    ["Get their attention", "Performance"], ["Turn the mood", "Performance", 1]],
+  ["Stealth", "Sneak Past a Sentry", 0, "The sentry raises the alarm.",
+    ["Slip past", "Vigilance"]],
+  ["Stealth", "Slip Into a Guarded Building", 1, "The alarm is raised inside.",
+    ["Cross the yard", "Vigilance"], ["Open a side door", "Delicacy"], ["Find the way inside", "Vigilance"]],
+  ["Stealth", "Tail Someone Through a Crowd", 1, "They notice you, or vanish.",
+    ["Keep them in sight", "Pursuit"], ["Stay unseen", "Vigilance"]],
+  ["Chases", "Chase Down a Fugitive", 1, "They get away.",
+    ["Close the distance", "Pursuit"], ["Cut them off", "Pursuit"], ["Bring them down", "Pursuit", 1]],
+  ["Chases", "Shake Off Pursuers", 1, "They corner you.",
+    ["Break line of sight", "Pursuit"], ["Go to ground", "Vigilance"]],
+  ["Wilderness", "Find the Way", 1, "You are lost. A day is gone, and the supplies with it.",
+    ["Pick a route", "Wilderness"], ["Hold the course", "Wilderness"]],
+  ["Wilderness", "Track a Quarry", 1, "The trail goes cold.",
+    ["Find the trail", "Wilderness"], ["Follow it to the end", "Wilderness", 1]],
+  ["Wilderness", "Endure Foul Weather", 1, "Everyone wakes exhausted.",
+    ["Find shelter", "Wilderness"], ["Last the night", "Endurance"]],
+  ["Hazards", "Climb a Wall or Cliff", 1, "Someone falls.",
+    ["Find holds", "Hazard"], ["Reach the top", "Hazard"]],
+  ["Hazards", "Cross Dangerous Water", 1, "Someone is swept away, and gear is lost.",
+    ["Cross", "Hazard"]],
+  ["Hazards", "Escape a Collapsing Building", 1, "Someone is trapped under the rubble.",
+    ["Find a way out", "Hazard"], ["Get through the dust", "Hazard"], ["Get everyone clear", "Hazard", 1]],
+  ["Knowledge and Craft", "Decipher an Old Text", 1, "You read it wrong, and do not know it.",
+    ["Make out the letters", "Manuscript"], ["Work out what it means", "Manuscript"]],
+  ["Knowledge and Craft", "Treat a Serious Wound", 1, "The patient gets worse.",
+    ["Stop the bleeding", "Healing"], ["Close the wound", "Healing"]],
+  ["Knowledge and Craft", "Repair Damaged Gear", 1, "It is beyond repair here.",
+    ["Repair it", "Craftsmanship"]],
+  ["Endurance", "Keep Watch Through the Night", 1, "Something reaches the camp unseen.",
+    ["Stay awake", "Endurance"], ["Notice what comes", "Vigilance"]],
+  ["Endurance", "Forced March", 1, "You arrive late, or spent.",
+    ["Set the pace", "Endurance"], ["Keep going", "Endurance"], ["Arrive in time", "Endurance", 1]]
 ];
 
 export function samples(reference) {
@@ -138,7 +225,10 @@ export function samples(reference) {
       notes: "One complete recipe per copy, including learned texts and translations. Understand the source and output languages. Spend a folio and ink. One hour per original stage. Discuss Copy Recipe with the GM for advantage. A Partial produces a reliable copy. Use an ordinary Twist.",
       consequence: "The copy is unusable. Lose the time, ink and folio. The source survives.",
       stages: [stage("Reproduce one complete recipe and verify every line", "Manuscript")] },
-    ...ritualRecipes(stage)
-  ].map(({ name, ...def }) => ({ name, type: "challenge", img: "systems/cardrpg/icons/challenge.svg",
+    ...ritualRecipes(stage),
+    ...COMMON.map(([folder, name, allowed, consequence, ...stages]) => ({ name, allowed, consequence,
+      shelf: "Common/" + folder, stages: stages.map(([goal, deck, modifier]) => stage(goal, deck, modifier)) }))
+  ].map(({ name, shelf, ...def }) => ({ name, type: "challenge", img: "systems/cardrpg/icons/challenge.svg",
+    flags: { cardrpg: { shelf: shelf ?? (def.recipe ? "Rituals" : "Prepared") } },
     system: { objective: name, unlimited: false, notes: "", ...def } }));
 }

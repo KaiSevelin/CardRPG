@@ -1,0 +1,224 @@
+{
+  "_id": "l5EUHdPRCu1LfQ1j",
+  "_key": "!cards!l5EUHdPRCu1LfQ1j",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Wilderness",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "FOEeUJZANvMHqknN",
+      "_key": "!cards.cards!l5EUHdPRCu1LfQ1j.FOEeUJZANvMHqknN",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Washed-out trail",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Washed-out trail",
+          "img": "systems/cardrpg/icons/boot-prints.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Rain has turned the tracks to mud.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 2,
+          "lore": 3
+        },
+        "trouble": "You double back and lose an hour.",
+        "tags": "Survival, Navigation"
+      }
+    },
+    {
+      "_id": "IgOfQeU6pUAtJoM1",
+      "_key": "!cards.cards!l5EUHdPRCu1LfQ1j.IgOfQeU6pUAtJoM1",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Thick undergrowth",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Thick undergrowth",
+          "img": "systems/cardrpg/icons/boot-prints.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Thorns close over the path.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 2,
+          "agility": 3
+        },
+        "trouble": "Packs and cloaks are torn.",
+        "tags": "Survival, Navigation"
+      }
+    },
+    {
+      "_id": "R7pcdjE1WumGgtj3",
+      "_key": "!cards.cards!l5EUHdPRCu1LfQ1j.R7pcdjE1WumGgtj3",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Bad water",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Bad water",
+          "img": "systems/cardrpg/icons/boot-prints.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The stream smells faintly of rot.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "Someone drinks before anyone notices.",
+        "tags": "Survival, Navigation"
+      }
+    },
+    {
+      "_id": "DiguyrklfuIFCa6F",
+      "_key": "!cards.cards!l5EUHdPRCu1LfQ1j.DiguyrklfuIFCa6F",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Early dusk",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Early dusk",
+          "img": "systems/cardrpg/icons/boot-prints.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The light fails early under the trees.",
+        "allowed": [
+          "wits",
+          "might"
+        ],
+        "overrides": {
+          "wits": 3,
+          "might": 4
+        },
+        "trouble": "You make camp in a poor place.",
+        "tags": "Survival, Navigation"
+      }
+    },
+    {
+      "_id": "5aiz1YcM0JGnLK3e",
+      "_key": "!cards.cards!l5EUHdPRCu1LfQ1j.5aiz1YcM0JGnLK3e",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Fresh sign",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Fresh sign",
+          "img": "systems/cardrpg/icons/boot-prints.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Broken branches and fresh droppings.",
+        "allowed": [
+          "lore",
+          "shadow"
+        ],
+        "overrides": {
+          "lore": 1,
+          "shadow": 3
+        },
+        "trouble": "Something large follows you.",
+        "tags": "Survival, Navigation"
+      }
+    },
+    {
+      "_id": "oqFMIOAHZaHMQOfE",
+      "_key": "!cards.cards!l5EUHdPRCu1LfQ1j.oqFMIOAHZaHMQOfE",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Turning weather",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Turning weather",
+          "img": "systems/cardrpg/icons/boot-prints.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The wind swings round and the air chills.",
+        "allowed": [
+          "lore",
+          "might"
+        ],
+        "overrides": {
+          "lore": 2,
+          "might": 4
+        },
+        "trouble": "Everyone is soaked and cold.",
+        "tags": "Survival, Navigation"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

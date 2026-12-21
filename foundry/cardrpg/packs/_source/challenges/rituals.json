@@ -1,0 +1,17 @@
+{
+  "_id": "POSPvxyEuVHXvdEZ",
+  "_key": "!folders!POSPvxyEuVHXvdEZ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Rituals",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "a",
+  "sort": 3,
+  "color": null,
+  "flags": {}
+}

@@ -16,8 +16,13 @@
     <button type="button" data-action="reload" data-tooltip="Reload the list"><i class="fa-solid fa-rotate"></i></button>
   </div>
   <div class="cr-board__list">
-    {{#each groups}}
-      <h4>{{label}}</h4>
+    {{#each shelves}}
+      <details class="cr-board__shelf" data-shelf="{{key}}" data-open="{{open}}" {{#if open}}open{{/if}}>
+      <summary>{{label}} <small>{{count}}</small></summary>
+      {{#if hint}}<p class="cr-board__hint">{{hint}}</p>{{/if}}
+      {{#each groups}}
+      {{#if label}}<details class="cr-board__folder" data-shelf="{{key}}" data-open="{{open}}" {{#if open}}open{{/if}}>
+        <summary><i class="fa-solid fa-folder"></i> {{label}} <small>{{items.length}}</small></summary>{{/if}}
       {{#each items}}
         <div class="cr-board__row {{#if focus}}is-focus{{/if}}" data-name="{{lower}}" {{#if hidden}}hidden{{/if}}>
           <span class="cr-board__name">{{name}}<small>{{meta}}</small></span>
@@ -30,6 +35,9 @@
             aria-label="Open {{name}}"><i class="fa-solid fa-book-open"></i></button>
         </div>
       {{/each}}
+      {{#if label}}</details>{{/if}}
+      {{/each}}
+      </details>
     {{else}}
       <p class="cr-board__hint">No prepared challenges. Create one under More GM actions.</p>
     {{/each}}

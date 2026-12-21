@@ -8,8 +8,9 @@
  *
  *   - **Who** is the top row. It follows the token selection on the canvas: select tokens and the
  *     board ticks their actors. A click on a name changes the ticks until the selection changes.
- *   - **Challenge** lists every prepared challenge and ritual, world and pack, with a search box.
- *     One click starts one with the ticked characters. *Improvise* runs any deck on the spot.
+ *   - **Challenge** lists the library on three shelves -- the GM's own *Prepared* challenges in
+ *     their Items-tab folders, the *Common* ones in the system's folders, and *Rituals* -- with a
+ *     search box. One click starts one with the ticked characters. *Improvise* runs any deck.
  *   - **Check** is a one-step check with two or three printed difficulties.
  *   - **Save** calls a save for every ticked token, creatures included, and remembers the last few.
  *
@@ -19,6 +20,7 @@
 import { CARDRPG } from "./config.mjs";
 import { APPROACHES, requireRule, validateChallenge } from "./challenges/rules.mjs";
 import { esc, field, option, prompt, library } from "./challenges/forms.mjs";
+import { shelve, failuresLabel } from "./challenges/shelves.mjs";
 import { begin, openStagedBoard } from "./challenges/gm.mjs";
 import { runSaves } from "./challenges/saves.mjs";
 import { staged } from "./challenges/runtime.mjs";
@@ -82,6 +84,21 @@ function fillGrid(values, prefix, targets = {}) {
   }
 }
 
+/**
+ * One challenge as the library lists it: where it is shelved, and its one-line summary. A world
+ * challenge's folder path is its Items-tab folders from the top down.
+ */
+function shelfEntry(doc) {
+  const s = doc.system;
+  const stages = s.stages?.length ?? 0;
+  const folder = doc.pack ? null : doc.folder;
+  return { uuid: doc.uuid, name: doc.name, lower: doc.name.toLowerCase(),
+    /* `recipe` is an object on every challenge; `ritual` is the mark. */
+    ritual: !!(s.ritual || s.recipe?.effect), pack: !!doc.pack, shelf: doc.getFlag("cardrpg", "shelf"),
+    path: folder ? [...folder.ancestors].reverse().map(f => f.name).concat(folder.name) : [],
+    meta: [stages + (stages === 1 ? " stage" : " stages"), failuresLabel(s.allowed, s.unlimited)].join(" · ") };
+}
+
 /* -------------------------------------------- */
 /*  The window                                  */
 /* -------------------------------------------- */
@@ -96,6 +113,8 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       this.values[prefix + "Dc-" + a] = CARDRPG.difficulties.normal;
     this.picked = { characters: new Set(), savers: new Set() };
     this.focus = null;
+    /** Shelves and folders the GM has opened or closed, by key, kept across renders. */
+    this.open = {};
   }
 
   static DEFAULT_OPTIONS = {
@@ -103,8 +122,9 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     classes: ["cardrpg", "cr-board"],
     window: { title: "CARDRPG.Board.Title", icon: "fa-solid fa-dice-d20", resizable: true },
     position: { width: 500, height: "auto" },
+    /* Not `tab`: ApplicationV2 keeps that action for its own tab groups and never calls ours. */
     actions: {
-      tab: TableBoard.#onTab,
+      boardTab: TableBoard.#onTab,
       who: TableBoard.#onWho,
       start: TableBoard.#onStart,
       link: TableBoard.#onLink,
@@ -181,9 +201,42 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       ["deleteToken", Hooks.on("deleteToken", who)],
       ["updateScene", Hooks.on("updateScene", run)]
     ];
+    /* A challenge made, renamed or filed while the board is open shows up where it now belongs. */
+    const restock = foundry.utils.debounce(() => {
+      this.#library = null;
+      if (this.rendered) this.render({ parts: ["body"] });
+    }, 120);
+    const challenge = doc => doc.type === "challenge" && restock();
+    const itemFolder = folder => folder.type === "Item" && restock();
+    for (const [hook, react] of [["createItem", challenge], ["updateItem", challenge], ["deleteItem", challenge],
+      ["createFolder", itemFolder], ["updateFolder", itemFolder], ["deleteFolder", itemFolder]])
+      this.#hooks.push([hook, Hooks.on(hook, react)]);
     const remember = event => this.#remember(event.target);
     this.element.addEventListener("input", remember);
     this.element.addEventListener("change", remember);
+    /* A shelf or folder opened by hand stays open; one a search opened does not. `toggle` does
+     * not bubble, so this listens on the way down. */
+    this.element.addEventListener("toggle", event => {
+      const box = event.target;
+      if (box.dataset?.shelf && !String(this.values.search ?? "").trim()) this.open[box.dataset.shelf] = box.open;
+    }, true);
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    if (String(this.values.search ?? "").trim()) this.#applySearch();
+  }
+
+  /** Show only the rows the search matches, and open every shelf and folder that has one. */
+  #applySearch() {
+    const term = String(this.values.search ?? "").trim().toLowerCase();
+    for (const row of this.element.querySelectorAll(".cr-board__row"))
+      row.hidden = !!term && !row.dataset.name.includes(term);
+    for (const box of [...this.element.querySelectorAll(".cr-board__list details[data-shelf]")].reverse()) {
+      const any = !!box.querySelector(".cr-board__row:not([hidden])");
+      box.hidden = !!term && !any;
+      box.open = term ? any : this.open[box.dataset.shelf] ?? box.dataset.open === "true";
+    }
   }
 
   async _onClose(options) {
@@ -201,11 +254,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     this.values[input.name] = input.type === "checkbox" ? input.checked : input.value;
     if (input.type === "checkbox") input.closest("label")?.classList.toggle("is-on", input.checked);
-    if (input.name === "search") {
-      const term = input.value.trim().toLowerCase();
-      for (const row of this.element.querySelectorAll(".cr-board__row"))
-        row.hidden = !!term && !row.dataset.name.includes(term);
-    }
+    if (input.name === "search") this.#applySearch();
   }
 
   /* -------------------------------------------- */
@@ -218,15 +267,12 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     const run = staged();
     const term = String(values.search ?? "").trim().toLowerCase();
 
-    const rows = challenges.map(doc => {
-      const s = doc.system;
-      const stages = s.stages?.length ?? 0;
-      return { uuid: doc.uuid, name: doc.name, lower: doc.name.toLowerCase(), focus: doc.uuid === this.focus,
-        ritual: !!s.recipe?.effect, hidden: !!term && !doc.name.toLowerCase().includes(term),
-        meta: [stages + (stages === 1 ? " stage" : " stages"),
-          s.unlimited ? "failures uncounted" : (s.allowed ?? 0) + " failures allowed",
-          doc.pack ? "pack" : "world"].join(" · ") };
-    }).sort((a, b) => (b.focus - a.focus) || a.name.localeCompare(b.name));
+    const entries = challenges.map(doc => ({ ...shelfEntry(doc), focus: doc.uuid === this.focus,
+      hidden: !!term && !doc.name.toLowerCase().includes(term) }));
+    const shelves = shelve(entries, { open: this.open, focus: this.focus });
+    /* A shelf with none of the GM's own says where they come from. */
+    const prepared = shelves.find(s => s.key === "Prepared");
+    if (prepared && !prepared.own) prepared.hint = "Your own challenges appear here, in the folders you give them in the Items tab.";
 
     const grid = prefix => APPROACHES.map(key => ({ key, label: approachLabel(key),
       on: !!values[prefix + "On-" + key], dc: values[prefix + "Dc-" + key],
@@ -257,8 +303,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       run: run && { note: run.note ?? run.stages?.map(s => s.goal).join(" → "),
         status: run.won ? "Won" : run.lost ? "Lost" : run.stages?.[run.stage]?.goal,
         failures: run.failures + " / " + (run.allowed ?? "∞") },
-      groups: [{ label: "Challenges", items: rows.filter(r => !r.ritual) },
-        { label: "Rituals", items: rows.filter(r => r.ritual) }].filter(g => g.items.length),
+      shelves,
       values,
       decks: decks.map(d => ({ uuid: d.uuid, name: d.name + (d.pack ? " · Pack" : ""), selected: d.uuid === values.quickDeck })),
       checkGrid: grid("check"), saveGrid: grid("save"),
@@ -454,12 +499,16 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
 export async function insertChallengeLink() {
   if (!game.user.isGM) return ui.notifications.info("Only a GM writes challenge links.");
   try {
-    const docs = (await library("Item")).sort((a, b) => a.name.localeCompare(b.name));
+    const docs = await library("Item");
     requireRule(docs.length, "There are no prepared challenges yet.");
     const open = [...foundry.applications.instances.values()]
       .find(app => app.rendered && app.document?.documentName === "Item" && app.document.type === "challenge");
+    /* Grouped as the board shelves them, so the list reads Prepared, Common by kind, Rituals. */
+    const groups = shelve(docs.map(shelfEntry)).flatMap(shelf => shelf.groups.map(group =>
+      '<optgroup label="' + esc(group.label ? shelf.label + " › " + group.label : shelf.label) + '">'
+      + group.items.map(d => option(d.uuid, d.name, d.uuid === open?.document.uuid)).join("") + "</optgroup>"));
     const data = await prompt("Insert challenge link",
-      field("uuid", "Challenge", docs.map(d => option(d.uuid, d.name + (d.pack ? " · Pack" : ""), d.uuid === open?.document.uuid)).join(""))
+      field("uuid", "Challenge", groups.join(""))
       + '<label>Link text<input name="label" placeholder="The challenge’s name"></label>', "Insert");
     if (!data) return;
     const doc = docs.find(d => d.uuid === data.get("uuid"));

@@ -1,0 +1,37 @@
+{
+  "_id": "bw0uxdjO6PY8l5LV",
+  "_key": "!items!bw0uxdjO6PY8l5LV",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Climb a Wall or Cliff",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Hazards"
+    }
+  },
+  "system": {
+    "objective": "Climb a Wall or Cliff",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "Someone falls.",
+    "stages": [
+      {
+        "goal": "Find holds",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      },
+      {
+        "goal": "Reach the top",
+        "deck": "Compendium.cardrpg.opposition.Cards.MhvyKr9kk1DOw8fc",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "OlPOlYreQ3wmmrAH"
+}

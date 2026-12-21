@@ -1,0 +1,17 @@
+{
+  "_id": "BoA0aaxSx7FeQUd5",
+  "_key": "!folders!BoA0aaxSx7FeQUd5",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Persuasion",
+  "type": "Item",
+  "description": "",
+  "folder": "lpOQALPKX12azubv",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

@@ -1,0 +1,42 @@
+{
+  "_id": "EkndzeOwaEVCpsLW",
+  "_key": "!items!EkndzeOwaEVCpsLW",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Slip Into a Guarded Building",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Stealth"
+    }
+  },
+  "system": {
+    "objective": "Slip Into a Guarded Building",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The alarm is raised inside.",
+    "stages": [
+      {
+        "goal": "Cross the yard",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      },
+      {
+        "goal": "Open a side door",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Find the way inside",
+        "deck": "Compendium.cardrpg.opposition.Cards.famLVJAHL009sKSP",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "ZzveZnleoD8ozIY9"
+}

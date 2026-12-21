@@ -1,0 +1,37 @@
+{
+  "_id": "k3dN4m9gUHHGNxbG",
+  "_key": "!items!k3dN4m9gUHHGNxbG",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Calm a Crowd",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Persuasion"
+    }
+  },
+  "system": {
+    "objective": "Calm a Crowd",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The crowd turns on someone.",
+    "stages": [
+      {
+        "goal": "Get their attention",
+        "deck": "Compendium.cardrpg.opposition.Cards.XQMB7JOqkORGf2i3",
+        "modifier": 0
+      },
+      {
+        "goal": "Turn the mood",
+        "deck": "Compendium.cardrpg.opposition.Cards.XQMB7JOqkORGf2i3",
+        "modifier": 1
+      }
+    ]
+  },
+  "folder": "BoA0aaxSx7FeQUd5"
+}

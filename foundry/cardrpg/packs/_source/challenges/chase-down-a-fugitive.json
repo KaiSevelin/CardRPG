@@ -1,0 +1,42 @@
+{
+  "_id": "7XfodN5xHATa6nix",
+  "_key": "!items!7XfodN5xHATa6nix",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Chase Down a Fugitive",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Chases"
+    }
+  },
+  "system": {
+    "objective": "Chase Down a Fugitive",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "They get away.",
+    "stages": [
+      {
+        "goal": "Close the distance",
+        "deck": "Compendium.cardrpg.opposition.Cards.puj1HzfpjfDpHnMJ",
+        "modifier": 0
+      },
+      {
+        "goal": "Cut them off",
+        "deck": "Compendium.cardrpg.opposition.Cards.puj1HzfpjfDpHnMJ",
+        "modifier": 0
+      },
+      {
+        "goal": "Bring them down",
+        "deck": "Compendium.cardrpg.opposition.Cards.puj1HzfpjfDpHnMJ",
+        "modifier": 1
+      }
+    ]
+  },
+  "folder": "XAnqZCGVyFC89dwA"
+}

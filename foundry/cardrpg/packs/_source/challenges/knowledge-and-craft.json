@@ -1,0 +1,17 @@
+{
+  "_id": "HQh0lJUZVNbddDdc",
+  "_key": "!folders!HQh0lJUZVNbddDdc",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Knowledge and Craft",
+  "type": "Item",
+  "description": "",
+  "folder": "lpOQALPKX12azubv",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

@@ -1,0 +1,224 @@
+{
+  "_id": "puj1HzfpjfDpHnMJ",
+  "_key": "!cards!puj1HzfpjfDpHnMJ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Pursuit",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "smBagp1fFzu74tCH",
+      "_key": "!cards.cards!puj1HzfpjfDpHnMJ.smBagp1fFzu74tCH",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Crowded lane",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Crowded lane",
+          "img": "systems/cardrpg/icons/run.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A cart blocks half the lane.",
+        "allowed": [
+          "agility",
+          "presence"
+        ],
+        "overrides": {
+          "agility": 2,
+          "presence": 4
+        },
+        "trouble": "You knock over a stall.",
+        "tags": "Chase, Speed"
+      }
+    },
+    {
+      "_id": "sYKfjUDmk5IKRH4a",
+      "_key": "!cards.cards!puj1HzfpjfDpHnMJ.sYKfjUDmk5IKRH4a",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Sudden turn",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Sudden turn",
+          "img": "systems/cardrpg/icons/run.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "They dart into an alley.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "You lose sight of them for a moment.",
+        "tags": "Chase, Speed"
+      }
+    },
+    {
+      "_id": "cJtttopR8ApjRAGH",
+      "_key": "!cards.cards!puj1HzfpjfDpHnMJ.cJtttopR8ApjRAGH",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Rooftop gap",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Rooftop gap",
+          "img": "systems/cardrpg/icons/run.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The next roof is further than it looked.",
+        "allowed": [
+          "agility",
+          "might"
+        ],
+        "overrides": {
+          "agility": 3,
+          "might": 4
+        },
+        "trouble": "You land hard and limp.",
+        "tags": "Chase, Speed"
+      }
+    },
+    {
+      "_id": "XWeLhmmk1FjXlMHZ",
+      "_key": "!cards.cards!puj1HzfpjfDpHnMJ.XWeLhmmk1FjXlMHZ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Doubling back",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Doubling back",
+          "img": "systems/cardrpg/icons/run.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The footsteps ahead stop.",
+        "allowed": [
+          "wits",
+          "shadow"
+        ],
+        "overrides": {
+          "wits": 3,
+          "shadow": 3
+        },
+        "trouble": "They see who is following.",
+        "tags": "Chase, Speed"
+      }
+    },
+    {
+      "_id": "fw5AGcADHc4GR8u9",
+      "_key": "!cards.cards!puj1HzfpjfDpHnMJ.fw5AGcADHc4GR8u9",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Open ground",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Open ground",
+          "img": "systems/cardrpg/icons/run.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "There is nowhere to hide and nothing to slow them.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 2,
+          "agility": 3
+        },
+        "trouble": "You are winded.",
+        "tags": "Chase, Speed"
+      }
+    },
+    {
+      "_id": "WzF7OXd0NGpmKvB7",
+      "_key": "!cards.cards!puj1HzfpjfDpHnMJ.WzF7OXd0NGpmKvB7",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Shut gate",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Shut gate",
+          "img": "systems/cardrpg/icons/run.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A gate swings shut behind them.",
+        "allowed": [
+          "lore",
+          "might"
+        ],
+        "overrides": {
+          "lore": 2,
+          "might": 4
+        },
+        "trouble": "You take the long way round.",
+        "tags": "Chase, Speed"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

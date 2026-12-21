@@ -1,0 +1,37 @@
+{
+  "_id": "GfSpDUZwJON6Kxmj",
+  "_key": "!items!GfSpDUZwJON6Kxmj",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Strike a Bargain",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Persuasion"
+    }
+  },
+  "system": {
+    "objective": "Strike a Bargain",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "No deal, or a price that hurts.",
+    "stages": [
+      {
+        "goal": "Open the haggling",
+        "deck": "Compendium.cardrpg.opposition.Cards.2hyYdOUpBrr8QuuK",
+        "modifier": 0
+      },
+      {
+        "goal": "Settle the terms",
+        "deck": "Compendium.cardrpg.opposition.Cards.2hyYdOUpBrr8QuuK",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "BoA0aaxSx7FeQUd5"
+}

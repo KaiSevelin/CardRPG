@@ -203,7 +203,7 @@
     },
     {
       "name": "challenges",
-      "label": "Prepared Challenges",
+      "label": "Challenges",
       "path": "packs/challenges",
       "type": "Item",
       "system": "cardrpg",

@@ -1,0 +1,37 @@
+{
+  "_id": "01MWClXB12HE0s0S",
+  "_key": "!items!01MWClXB12HE0s0S",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Disarm a Trap",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Locks and Traps"
+    }
+  },
+  "system": {
+    "objective": "Disarm a Trap",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 0,
+    "consequence": "The trap goes off.",
+    "stages": [
+      {
+        "goal": "Find the trigger",
+        "deck": "Compendium.cardrpg.opposition.Cards.9rkFbLxymmmCmuxe",
+        "modifier": 0
+      },
+      {
+        "goal": "Make it safe",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "CcK0R54qk8WgMCQy"
+}

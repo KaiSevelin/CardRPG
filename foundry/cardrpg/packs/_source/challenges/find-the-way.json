@@ -1,0 +1,37 @@
+{
+  "_id": "cyNCmT5zrDFlzWh0",
+  "_key": "!items!cyNCmT5zrDFlzWh0",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Find the Way",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Wilderness"
+    }
+  },
+  "system": {
+    "objective": "Find the Way",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "You are lost. A day is gone, and the supplies with it.",
+    "stages": [
+      {
+        "goal": "Pick a route",
+        "deck": "Compendium.cardrpg.opposition.Cards.l5EUHdPRCu1LfQ1j",
+        "modifier": 0
+      },
+      {
+        "goal": "Hold the course",
+        "deck": "Compendium.cardrpg.opposition.Cards.l5EUHdPRCu1LfQ1j",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "QkFbhoJEqqXbfrNm"
+}

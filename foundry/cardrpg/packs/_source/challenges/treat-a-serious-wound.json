@@ -1,0 +1,37 @@
+{
+  "_id": "UqC7OBUzf4KFfQVZ",
+  "_key": "!items!UqC7OBUzf4KFfQVZ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Treat a Serious Wound",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Knowledge and Craft"
+    }
+  },
+  "system": {
+    "objective": "Treat a Serious Wound",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The patient gets worse.",
+    "stages": [
+      {
+        "goal": "Stop the bleeding",
+        "deck": "Compendium.cardrpg.opposition.Cards.sK7C64WhkblCxdnj",
+        "modifier": 0
+      },
+      {
+        "goal": "Close the wound",
+        "deck": "Compendium.cardrpg.opposition.Cards.sK7C64WhkblCxdnj",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "HQh0lJUZVNbddDdc"
+}

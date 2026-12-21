@@ -9,6 +9,11 @@
   "name": "Convince Captain Aldric",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Prepared"
+    }
+  },
   "system": {
     "objective": "Convince Captain Aldric",
     "unlimited": false,
@@ -32,5 +37,6 @@
         "modifier": 0
       }
     ]
-  }
+  },
+  "folder": "ADSiZ1AkSq6sR0zH"
 }

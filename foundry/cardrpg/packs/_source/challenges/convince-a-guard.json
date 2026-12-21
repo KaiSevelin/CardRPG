@@ -1,0 +1,37 @@
+{
+  "_id": "qZiZKBhTCzoBuPhn",
+  "_key": "!items!qZiZKBhTCzoBuPhn",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Convince a Guard",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Persuasion"
+    }
+  },
+  "system": {
+    "objective": "Convince a Guard",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The guard calls for the sergeant.",
+    "stages": [
+      {
+        "goal": "Explain who you are",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      },
+      {
+        "goal": "Give a reason to let you pass",
+        "deck": "Compendium.cardrpg.opposition.Cards.xS3XDoIR44SooCJC",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "BoA0aaxSx7FeQUd5"
+}

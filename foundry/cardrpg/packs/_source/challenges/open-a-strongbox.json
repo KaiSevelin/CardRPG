@@ -1,0 +1,37 @@
+{
+  "_id": "0yYuPe8qrc7mHP3j",
+  "_key": "!items!0yYuPe8qrc7mHP3j",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Open a Strongbox",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Locks and Traps"
+    }
+  },
+  "system": {
+    "objective": "Open a Strongbox",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The box is ruined, or the noise brings someone.",
+    "stages": [
+      {
+        "goal": "Find the mechanism",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 0
+      },
+      {
+        "goal": "Release the bolts",
+        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "modifier": 1
+      }
+    ]
+  },
+  "folder": "CcK0R54qk8WgMCQy"
+}

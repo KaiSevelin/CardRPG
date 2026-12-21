@@ -5,7 +5,7 @@
 <section class="cr-board__head">
   <nav class="cr-board__tabs">
     {{#each tabs}}
-      <button type="button" data-action="tab" data-tab="{{id}}" class="{{#if active}}is-active{{/if}}"
+      <button type="button" data-action="boardTab" data-tab="{{id}}" class="{{#if active}}is-active{{/if}}"
         aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>
     {{/each}}
   </nav>

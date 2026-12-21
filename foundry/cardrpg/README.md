@@ -40,9 +40,9 @@ running anything. Eleven packs, 645 documents, in a **Card RPG** folder in the c
 | **Formulas and Miracles** | 153 | the school spells the setup routine never created |
 | **Signatures** | 31 | features, items and spells granted by titles |
 | **Decks** | 18 | the action pools, skills, Wild Magic, fate, twists and the intent pool |
-| **Challenge Decks** | 7 | GM opposition decks, including Manuscript, Workshop and Captain Aldric |
-| **Prepared Challenges** | 41 | prison, captain, staged rescue, Copy Recipe and 37 [ritual recipes](../../rules/ritual-recipes-v0.4.md) |
-| **Macros** | 1 | The Third Landing |
+| **Challenge Decks** | 17 | GM opposition decks, including Manuscript, Workshop, Captain Aldric, Wilderness, Pursuit and Bargaining |
+| **Challenges** | 64 | in folders: *Prepared* (prison, captain, staged rescue), *Common* (23 generic challenges such as Pick a Simple Lock and Convince a Guard, in eight folders) and *Rituals* (Copy Recipe and 37 [ritual recipes](../../rules/ritual-recipes-v0.4.md)) |
+| **Macros** | 4 | The Third Landing, Table Board, Insert challenge link, Insert save link |
 
 See [Rituals and conjuration](../../rules/rituals-v0.4.md) for the player rules and [implementation and verification](../rituals-implementation-plan.md) for existing worlds.
 

@@ -37,6 +37,12 @@ and an existing world.
 6. **An existing world.** Load a world built before this version. Its card stacks are filed into
    **Characters**, **Creatures**, **Table decks** and **Challenge decks**, with a notice giving the
    number. Delete a test character: its ten stacks and its folder disappear a second later.
+7. **The tabs.** Click **Check**, then **Save**, then **Challenge**: each one opens. (Until this
+   was fixed a click on a tab did nothing, and the live suite had set the tab in code.)
+8. **The shelves.** On Challenge, open **Common** › **Locks and Traps** and start *Pick a Simple
+   Lock*. In the Items tab, make a folder *Act 1* and create a challenge in it: with the board
+   still open, it appears under **Prepared** › *Act 1*, above *Card RPG examples*. Open the
+   **Challenges** compendium and check it shows the same Prepared, Common and Rituals folders.
 
 ## Why this document exists
 

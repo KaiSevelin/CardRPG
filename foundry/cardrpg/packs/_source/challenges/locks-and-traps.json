@@ -1,0 +1,17 @@
+{
+  "_id": "CcK0R54qk8WgMCQy",
+  "_key": "!folders!CcK0R54qk8WgMCQy",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Locks and Traps",
+  "type": "Item",
+  "description": "",
+  "folder": "lpOQALPKX12azubv",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}
