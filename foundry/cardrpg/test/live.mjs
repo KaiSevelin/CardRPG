@@ -1739,8 +1739,9 @@ async function probes(page) {
   await probe("Focus one-step check and a kept Miss", async () => {
     const id=await page.evaluate(async () => {
       const actor=await LIVE.copyActor(LIVE.hero,"Ferry rope");
-      const {openTableBoard}=await import("/systems/cardrpg/module/table.mjs");
-      window.fixedCheck=openTableBoard({preselect:actor.id});
+      /* The dialog, which the Table Board keeps under More GM actions (2026-12-21). */
+      const {openStagedBoard}=await import("/systems/cardrpg/module/challenges/gm.mjs");
+      window.fixedCheck=openStagedBoard([actor.id]);
       return actor.id;
     });
     try {
@@ -2099,8 +2100,8 @@ async function probes(page) {
       const { hero } = LIVE;
       const old = foundry.utils.deepClone(hero._source.system.rest);
       await hero.update({ "system.rest.max": 1, "system.rest.tokens": 0 });
-      const { openTableBoard } = await import("/systems/cardrpg/module/table.mjs");
-      window.boardAnswer = openTableBoard();
+      const { openStagedBoard } = await import("/systems/cardrpg/module/challenges/gm.mjs");
+      window.boardAnswer = openStagedBoard();
       return {id:hero.id,old};
     });
     try {
@@ -2179,8 +2180,12 @@ async function probes(page) {
         text.remove();
         return challenge.uuid;
       },actorId);
-      await page.getByRole("button",{name:"Begin challenge"}).waitFor({timeout:5000});
-      await page.keyboard.press("Escape");
+      /* [CHANGED 2026-12-21] The link opens the Table Board with its challenge at the top. */
+      await page.waitForFunction(uuid => foundry.applications.instances.get("cardrpg-table-board")?.rendered
+        && foundry.applications.instances.get("cardrpg-table-board").focus === uuid
+        && !!document.querySelector(`#cardrpg-table-board .cr-board__row.is-focus [data-uuid="${uuid}"]`),
+        result,{timeout:5000});
+      await page.evaluate(() => foundry.applications.instances.get("cardrpg-table-board")?.close());
       await page.waitForFunction(id => game.actors.get(id).system.challengeLinks.length === 1,
         actorId,{timeout:5000});
       const linked = await page.evaluate(id => {
@@ -2307,6 +2312,148 @@ async function probes(page) {
         if (api.staged()) await act("close");
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
         await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
+   * **A character's stacks are filed under it, and leave with it.**  **[BUILT 2026-12-21]**
+   *
+   * The createActor hook builds ten stacks; every one goes into the character's own subfolder of
+   * Characters. A rename follows into the folder and the stack names, and deleting the character
+   * deletes the stacks and then the empty folder, after the hook's one-second wait.
+   */
+  await probe("a character's stacks are filed under it and leave with it", async () => {
+    return page.evaluate(async () => {
+      const { until, allStacks } = LIVE;
+      /* The smoke world was built before folders existed, so loading it filed what it had. */
+      const results = [["an older world's stacks are filed when it loads",
+        allStacks(LIVE.hero).every(s => s.folder?.getFlag("cardrpg", "stackKey")), true],
+        ["once", game.settings.get("cardrpg", "stackFoldersFiled"), 1]];
+      let actor = await Actor.create({ name: "Folder probe", type: "character" });
+      try {
+        await until(() => allStacks(actor).length === 10, { tries: 100 });
+        const stacks = allStacks(actor);
+        const folder = stacks[0]?.folder;
+        results.push(["the ten stacks were built", stacks.length, 10],
+          ["all of them in one folder", new Set(stacks.map(s => s.folder?.id)).size, 1],
+          ["the character's own", folder?.getFlag("cardrpg", "stackKey"), actor.id],
+          ["inside Characters", folder?.folder?.getFlag("cardrpg", "stackGroup"), "characters"],
+          ["named for it", folder?.name, "Folder probe"]);
+        await actor.update({ name: "Folder probe renamed" });
+        await until(() => folder?.name === "Folder probe renamed"
+          && allStacks(actor).every(s => s.name.startsWith("Folder probe renamed \u2014 ")));
+        results.push(["a rename follows into the folder", folder?.name, "Folder probe renamed"],
+          ["and into every stack name", allStacks(actor).every(s => s.name.startsWith("Folder probe renamed \u2014 ")), true]);
+        const ids = stacks.map(s => s.id);
+        const chatBefore = game.messages.size;
+        await actor.delete();
+        actor = null;
+        await until(() => ids.every(id => !game.cards.get(id)) && !game.folders.get(folder.id), { tries: 80, gap: 100 });
+        results.push(["deleting the character deletes its stacks", ids.filter(id => game.cards.get(id)).length, 0],
+          ["and the folder they leave empty", !!game.folders.get(folder?.id), false],
+          /* Deleting a stack recalls it, and a recall says so in chat unless told not to. */
+          ["without a 'cards returned' line per stack", game.messages.size - chatBefore, 0]);
+      } finally {
+        if (actor) { await Cards.deleteDocuments(allStacks(actor).map(s => s.id)); await actor.delete(); }
+      }
+      return results;
+    });
+  });
+
+  /*
+   * **The Table Board follows the selection.**  **[BUILT 2026-12-21]**
+   *
+   * Two characters on the scene, one selected: the board opens with that one ticked, ticks the
+   * second when it is selected too, and a prepared challenge started from its row runs with
+   * exactly those two.
+   */
+  await probe("the Table Board follows the selection and starts a challenge", async () => {
+    return page.evaluate(async () => {
+      const { until, copyActor, allStacks } = LIVE;
+      const api = game.cardrpg.challenges;
+      const scene = canvas.scene;
+      const grid = scene.grid.size;
+      const occupied = new Set(scene.tokens.map(t => `${t.x},${t.y}`));
+      let spot;
+      for (let y = 400; y < 1500 && !spot; y += grid)
+        for (let x = 400; x < 1500 && !spot; x += grid)
+          if (!occupied.has(`${x},${y}`) && !occupied.has(`${x + grid},${y}`)) spot = { x, y };
+      const one = await copyActor(LIVE.hero, "Board probe one");
+      const two = await copyActor(LIVE.hero, "Board probe two");
+      const results = [["the board is a Tokens control",
+        !!ui.controls.controls?.tokens?.tools?.cardrpgBoard, true]];
+      let tokens = [];
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+          one.getTokenDocument({ x: spot.x, y: spot.y }).then(t => t.toObject()),
+          two.getTokenDocument({ x: spot.x + grid, y: spot.y }).then(t => t.toObject())]));
+        await until(() => tokens.every(t => t.object));
+        tokens[0].object.control({ releaseOthers: true });
+        await game.cardrpg.openTableBoard();
+        const app = foundry.applications.instances.get("cardrpg-table-board");
+        await until(() => app?.rendered);
+        results.push(["it opens with the selected character ticked", [...app.picked.characters].join(), one.id],
+          ["and shows it ticked", app.element.querySelectorAll(".cr-board__chip.is-on").length, 1]);
+        tokens[1].object.control({ releaseOthers: false });
+        await until(() => app.picked.characters.size === 2);
+        results.push(["selecting a second ticks it too", [...app.picked.characters].sort().join(), [one.id, two.id].sort().join()]);
+        const prison = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name.startsWith("Escape"));
+        await until(() => app.element.querySelector(`[data-action="start"][data-uuid="${prison.uuid}"]`));
+        app.element.querySelector(`[data-action="start"][data-uuid="${prison.uuid}"]`).click();
+        await until(() => api.staged());
+        results.push(["a row's Start runs it with the ticked characters", [...(api.staged()?.who ?? [])].sort().join(),
+          [one.id, two.id].sort().join()]);
+        await api.stageAction(api.staged(), "close");
+        await app.close();
+      } finally {
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        await foundry.applications.instances.get("cardrpg-table-board")?.close();
+        if (tokens.length) await scene.deleteEmbeddedDocuments("Token", tokens.map(t => t.id).filter(id => scene.tokens.get(id)));
+        await Cards.deleteDocuments([...new Set([...allStacks(one), ...allStacks(two)].map(s => s.id))]);
+        await Actor.deleteDocuments([one.id, two.id]);
+      }
+      return results;
+    });
+  });
+
+  /*
+   * **The links the two macros write, written and clicked.**  **[BUILT 2026-12-21]**
+   */
+  await probe("a save link is written into a journal and opens the board", async () => {
+    return page.evaluate(async () => {
+      const { until } = LIVE;
+      const { insertText } = await import("/systems/cardrpg/module/journal-insert.mjs");
+      const { saveLink } = await import("/systems/cardrpg/module/enrichers.mjs");
+      const link = saveLink({ danger: "Falling stones", targets: { agility: 5, might: 3 }, failure: "Bruised" });
+      const html = await foundry.applications.ux.TextEditor.implementation.enrichHTML(link);
+      const results = [["the link enriches to a save button", /data-cr-kind="save"/.test(html), true]];
+      const entry = await JournalEntry.create({ name: "Link probe",
+        pages: [{ name: "Prep", type: "text", text: { content: "<p>Prep.</p>" } }] });
+      try {
+        await entry.sheet.render({ force: true });
+        await until(() => entry.sheet.rendered && entry.sheet.pageId);
+        const where = await insertText(link);
+        const page = entry.pages.contents[0];
+        results.push(["it goes into the open page", where, "page"],
+          ["as a paragraph of its own", page.text.content.includes("<p>" + link + "</p>"), true]);
+        await until(() => entry.sheet.element?.querySelector('a.cr-enriched[data-cr-kind="save"]'));
+        entry.sheet.element.querySelector('a.cr-enriched[data-cr-kind="save"]').click();
+        await until(() => foundry.applications.instances.get("cardrpg-table-board")?.rendered);
+        const app = foundry.applications.instances.get("cardrpg-table-board");
+        results.push(["clicking it opens the board on Save", app?.tab, "save"],
+          ["with the danger filled in", app?.values.saveDanger, "Falling stones"],
+          ["and its approaches ticked", ["agility", "might"].every(a => app?.values["saveOn-" + a]), true],
+          ["at their difficulties", app?.values["saveDc-might"], 3]);
+        const macros = (await game.packs.get("cardrpg.macros").getIndex()).map(m => m.name);
+        results.push(["the macros are in the pack",
+          ["Table Board", "Insert challenge link", "Insert save link"].every(n => macros.includes(n)), true]);
+      } finally {
+        await foundry.applications.instances.get("cardrpg-table-board")?.close();
+        await entry.sheet.close();
+        await entry.delete();
       }
       return results;
     });
@@ -14308,8 +14455,8 @@ async function probes(page) {
       const fate=LIVE.deckOf(actor,"fate");
       await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i)=>({_id:c.id,sort:(c.system.special==="miss"?0:100)+i})));
       await actor.update({"system.rest.max":4,"system.rest.tokens":4});
-      const {openTableBoard}=await import("/systems/cardrpg/module/table.mjs");
-      window.boardAnswer=openTableBoard({preselect:actor.id});
+      const {openStagedBoard}=await import("/systems/cardrpg/module/challenges/gm.mjs");
+      window.boardAnswer=openStagedBoard([actor.id]);
       return actor.id;
     });
     try {

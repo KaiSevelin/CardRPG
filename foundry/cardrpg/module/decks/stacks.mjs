@@ -6,6 +6,7 @@
  */
 
 import { isDeadCard, isIntruder, intruderLine } from "./intruders.mjs";
+import { stackFolder } from "./folders.mjs";
 
 /* -------------------------------------------- */
 /*  Primitives                                  */
@@ -152,8 +153,10 @@ export async function privateDeck(actor) {
     { slot: "intent", type: "pile", label: "Intent" }
   ];
   const decks = {};
+  const folder = await stackFolder({ group: "creatures", key: actor.system.kind || actor.id, label: actor.name });
   for (const step of plan) {
     const made = await Cards.create({
+      folder,
       name: `${actor.name} — ${step.label} (its own)`,
       type: step.type,
       cards: step.cards ?? [],

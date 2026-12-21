@@ -1,0 +1,14 @@
+{
+  "_id": "kgigSwlk73YuDTPS",
+  "_key": "!macros!kgigSwlk73YuDTPS",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Insert save link",
+  "type": "script",
+  "scope": "global",
+  "img": "systems/cardrpg/icons/griffin-shield.svg",
+  "command": "game.cardrpg.insertSaveLink();"
+}

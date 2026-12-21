@@ -4,7 +4,7 @@
   "description": "Validation tooling for the Card RPG Foundry system, and the one runtime library it vendors. There is still no build step: cytoscape is here so it can be updated and copied into lib/, which is the copy that actually ships.",
   "type": "module",
   "scripts": {
-    "test": "node test/validate.mjs && node --test test/scene-obstacle.mjs test/check-fate.mjs test/conditions.mjs test/advancement.mjs test/harm.mjs test/equipment.mjs test/relay.mjs test/rage.mjs test/staged.mjs",
+    "test": "node test/validate.mjs && node --test test/scene-obstacle.mjs test/check-fate.mjs test/conditions.mjs test/advancement.mjs test/harm.mjs test/equipment.mjs test/relay.mjs test/rage.mjs test/staged.mjs test/board.mjs",
     "recipes": "node test/recipes.mjs",
     "ritual-balance": "node test/ritual-balance.mjs",
     "staged-balance": "node test/staged-balance.mjs",

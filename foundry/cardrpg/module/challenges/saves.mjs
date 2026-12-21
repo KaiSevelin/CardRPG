@@ -225,13 +225,24 @@ export async function callSaves(selected=[]) {
     + actors.map(a=>'<label><input type="checkbox" name="actor" value="'+a.id+'" '+(selected.includes(a.id)?"checked":"")+'> '+esc(a.name)+'</label>').join(""),"Call for saves");
   if (!form) return;
   const targets=Object.fromEntries(APPROACHES.filter(a=>form.get(a)).map(a=>[a,Number(form.get(a))]));
+  return runSaves(actors.filter(a=>form.getAll("actor").includes(a.id)),
+    {danger:form.get("danger"),targets,failure:form.get("failure"),partial:form.get("partial")});
+}
+
+/**
+ * Call one save for each of these actors and post each result. Shared by the dialog above, the
+ * Table Board's Save tab and the `@Save` journal link. Creatures save too: `makeSave` draws
+ * their card from the kind's approach pile.
+ */
+export async function runSaves(actors,{danger,targets,failure,partial="Avoid the effect"}) {
+  requireRule(game.user.isGM,"GM only.");
   bestApproach(targets,()=>0);
-  requireRule(form.getAll("actor").length,"Select at least one character.");
-  await Promise.all(actors.filter(a=>form.getAll("actor").includes(a.id)).map(async actor=>{
-    const failure=form.get("failure"), partial=form.get("partial");
-    const result=await makeSave(actor,targets,form.get("danger"),{failure,partial});
+  requireRule(actors.length,"Select at least one character.");
+  requireRule(String(danger ?? "").trim() && String(failure ?? "").trim(),"Name the danger and what failing costs.");
+  await Promise.all(actors.map(async actor=>{
+    const result=await makeSave(actor,targets,danger,{failure,partial});
     const note=result.outcome==="fail" ? failure : result.outcome==="partial" ? partial : "Clear";
-    const line=[actor.name,form.get("danger"),result.played ? result.approach+" "+result.result+" vs "+result.dc : "No card",
+    const line=[actor.name,danger,result.played ? result.approach+" "+result.result+" vs "+result.dc : "No card",
       result.special || result.outcome,note].join(" · ");
     await ChatMessage.create({content:"<p>"+esc(line)+"</p>"});
   }));

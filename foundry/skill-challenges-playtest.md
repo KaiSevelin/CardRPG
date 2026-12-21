@@ -6,12 +6,12 @@
 
 1. Reload the Card RPG system in Foundry v14. Use the active GM account and an active scene.
    Characters need their normal Skill and Fate stacks. The new packs are available directly.
-2. Open **Table Board → Staged challenges**. For an older world, choose **Review existing
-   characters’ tokens**. Only selected characters with a base maximum of 1 change. A character
+2. Click **Table Board** (the d20) in the Tokens controls. For an older world, choose **More GM
+   actions → Review existing characters’ tokens**. Only selected characters with a base maximum of 1 change. A character
    who already spent their only token goes to 2 of 3. Other characters keep their values.
    The world's starting number takes precedence over the default of 3.
-3. Choose **Escape the Flooded Prison**, select **Start prepared challenge**, select the party
-   and click **Begin challenge**. The first Miss is allowed. A second closes the gate.
+3. Select the party’s tokens. The board ticks them. Click ▶ beside **Escape the Flooded
+   Prison**. The first Miss is allowed. A second closes the gate.
 4. Players open the **Skill** side of the tray. Anyone still able to act can go first.
    One player can **Assist** by choosing a lead, a card and an explanation. The lead opens
    **Attempt** after the offer, chooses a printed rating and can accept one offer. An offer
@@ -23,7 +23,7 @@
    Partial** or **Accept Miss**. A larger shortfall is a Miss, and no token is offered. Leave
    the prompt outstanding and reload the player client to check that the choice persists.
    A kept Fate Miss goes straight to failure. A kept Critical earns a benefit from the GM.
-7. For a Partial, grant the success and describe a consequence. The GM can open **Table Board**
+7. For a Partial, grant the success and describe a consequence. The GM can click **Manage** on the **Table Board**
    to read suggested trouble or **Draw Twist**. A Time result can bring the watch closer.
    It leaves the stage won and the failure count intact. Use **Bypass stage** if play has
    already solved the obstacle.

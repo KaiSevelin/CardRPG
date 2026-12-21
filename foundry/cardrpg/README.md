@@ -18,11 +18,11 @@ Then restart Foundry and create a world with the **Card RPG** system.
 
 ## Staged skill challenges · December 2026
 
-Open **Table Board → Staged challenges**, select **Escape the Flooded Prison**, continue and
-choose participants. Use the Skill side of the tray to play. The GM can also open a prepared
+Select the party’s tokens, click **Table Board** in the Tokens controls and click ▶ beside
+**Escape the Flooded Prison**. Use the Skill side of the tray to play. The GM can also open a prepared
 challenge from its pack, an NPC link or a journal. Entering a staged challenge keeps the
-characters' current resources. To update older characters, use **Review existing characters’
-tokens** before starting. The [playtest guide](../skill-challenges-playtest.md) covers the
+characters' current resources. To update older characters, use **More GM actions → Review
+existing characters’ tokens** before starting. The [playtest guide](../skill-challenges-playtest.md) covers the
 deck builder, recovery and the differences from the tabletop draft.
 
 ## The compendium

@@ -961,7 +961,7 @@ Resolve magical items through the way they are found or awarded.
 
 ### Spellbook rituals and recipe rituals
 
-**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or choose **Table Board → Staged challenges**. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
+**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
 Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
 

@@ -1,0 +1,100 @@
+{{!--
+  The Table Board's lower half: the open tab. Field names are flat (checkGoal, saveOn-might), and
+  launcher.mjs keeps every value as it is typed, so a re-render puts it back.
+--}}
+<section class="cr-board__body">
+
+{{#if isChallenge}}
+  {{#if run}}
+    <div class="cr-board__run">
+      <span><strong>Running · {{run.note}}</strong><small>{{run.status}} · failures {{run.failures}}</small></span>
+      <button type="button" data-action="more">Manage</button>
+    </div>
+  {{/if}}
+  <div class="cr-board__searchrow">
+    <input type="search" name="search" value="{{values.search}}" placeholder="Find a challenge or ritual" aria-label="Find a challenge or ritual">
+    <button type="button" data-action="reload" data-tooltip="Reload the list"><i class="fa-solid fa-rotate"></i></button>
+  </div>
+  <div class="cr-board__list">
+    {{#each groups}}
+      <h4>{{label}}</h4>
+      {{#each items}}
+        <div class="cr-board__row {{#if focus}}is-focus{{/if}}" data-name="{{lower}}" {{#if hidden}}hidden{{/if}}>
+          <span class="cr-board__name">{{name}}<small>{{meta}}</small></span>
+          <button type="button" data-action="start" data-uuid="{{uuid}}" {{#if @root.busy}}disabled{{/if}}
+            data-tooltip="{{#if @root.busy}}Finish the running challenge first{{else}}Start with the ticked characters{{/if}}"
+            aria-label="Start {{name}}"><i class="fa-solid fa-play"></i></button>
+          <button type="button" data-action="link" data-uuid="{{uuid}}" data-name="{{name}}"
+            data-tooltip="Insert a link to it into the journal" aria-label="Insert a link to {{name}}"><i class="fa-solid fa-link"></i></button>
+          <button type="button" data-action="open" data-uuid="{{uuid}}" data-tooltip="Open the challenge"
+            aria-label="Open {{name}}"><i class="fa-solid fa-book-open"></i></button>
+        </div>
+      {{/each}}
+    {{else}}
+      <p class="cr-board__hint">No prepared challenges. Create one under More GM actions.</p>
+    {{/each}}
+  </div>
+  <details class="cr-board__quick">
+    <summary>Improvise from a deck</summary>
+    <label>Objective <input name="quickGoal" value="{{values.quickGoal}}" placeholder="Climb the sea wall"></label>
+    <label>Deck <select name="quickDeck">
+      <option value="">Choose a deck</option>
+      {{#each decks}}<option value="{{uuid}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}
+    </select></label>
+    <div class="cr-board__row2">
+      <label>Stages <input type="number" name="quickStages" min="1" max="12" value="{{values.quickStages}}"></label>
+      <label>Failures allowed <input type="number" name="quickAllowed" min="0" value="{{values.quickAllowed}}"></label>
+    </div>
+    <label>On failure <input name="quickConsequence" value="{{values.quickConsequence}}"></label>
+    <button type="button" data-action="improvise" {{#if busy}}disabled{{/if}}><i class="fa-solid fa-play"></i> Start</button>
+  </details>
+{{/if}}
+
+{{#if isCheck}}
+  <label>Objective <input name="checkGoal" value="{{values.checkGoal}}" placeholder="Force the hatch"></label>
+  <p class="cr-board__hint">Tick two or three approaches that can work and give each a difficulty.</p>
+  <div class="cr-board__presets">
+    {{#each checkPresets}}<button type="button" data-action="preset" data-prefix="{{prefix}}" data-dc="{{dc}}">{{label}}</button>{{/each}}
+  </div>
+  <div class="cr-board__grid">
+    {{#each checkGrid}}
+      <label class="{{#if on}}is-on{{/if}}"><input type="checkbox" name="{{onName}}" {{#if on}}checked{{/if}}> {{label}}
+        <input type="number" name="{{dcName}}" min="1" max="20" value="{{dc}}" aria-label="{{label}} difficulty"></label>
+    {{/each}}
+  </div>
+  <div class="cr-board__row2">
+    <label>Edge <select name="checkEdge">{{#each edges}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+    <label>On failure <input name="checkConsequence" value="{{values.checkConsequence}}"></label>
+  </div>
+  <button type="button" class="cr-board__go" data-action="check" {{#if busy}}disabled{{/if}}><i class="fa-solid fa-play"></i> Start check</button>
+{{/if}}
+
+{{#if isSave}}
+  <label>Danger <input name="saveDanger" value="{{values.saveDanger}}" placeholder="Falling masonry"></label>
+  <div class="cr-board__presets">
+    {{#each savePresets}}<button type="button" data-action="preset" data-prefix="{{prefix}}" data-dc="{{dc}}">{{label}}</button>{{/each}}
+  </div>
+  <div class="cr-board__grid">
+    {{#each saveGrid}}
+      <label class="{{#if on}}is-on{{/if}}"><input type="checkbox" name="{{onName}}" {{#if on}}checked{{/if}}> {{label}}
+        <input type="number" name="{{dcName}}" min="1" max="20" value="{{dc}}" aria-label="{{label}} difficulty"></label>
+    {{/each}}
+  </div>
+  <label>On failure <input name="saveFailure" value="{{values.saveFailure}}" placeholder="Take 2 damage"></label>
+  <label>With one token <input name="savePartial" value="{{values.savePartial}}"></label>
+  <div class="cr-board__actions">
+    <button type="button" class="cr-board__go" data-action="save"><i class="fa-solid fa-shield-halved"></i> Call save</button>
+    <button type="button" data-action="saveLink" data-tooltip="Insert this save into the journal as a link"><i class="fa-solid fa-link"></i> Insert link</button>
+  </div>
+  {{#if recent.length}}
+    <h4>Recent</h4>
+    <div class="cr-board__recent">
+      {{#each recent}}<button type="button" data-action="recent" data-index="{{index}}">{{label}}</button>{{/each}}
+    </div>
+  {{/if}}
+{{/if}}
+
+<footer class="cr-board__foot">
+  <button type="button" data-action="more"><i class="fa-solid fa-ellipsis"></i> More GM actions</button>
+</footer>
+</section>

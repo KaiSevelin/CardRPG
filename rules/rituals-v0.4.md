@@ -4,7 +4,7 @@ Use the [recipe catalogue](ritual-recipes-v0.4.md) for all 37 workings and the c
 
 ## At the table
 
-**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or choose **Table Board → Staged challenges**. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
+**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
 Explain how you tackle the current step. Play either half of an approach card. You can add the other half from a different card, or accept one offer from another participant. Each contributor spends one Focus per card. Matching approaches add together. Mixed approaches each try their own difficulty. Draw Fate once. **Ritual Magic adds one to each approach on a ritual check you lead**, including a dance or a craft. Discuss tags such as Performance or Demonic Lore with the GM before committing.
 
@@ -42,7 +42,7 @@ Demonology and Ward Magic remain combat schools. A combat title grants no ritual
 
 A literate reader needs the text or a learned recipe. A helper can lead a stage without reading the whole book. Confirm the reader, named participants, subject, languages, site and prerequisites before starting. Keep the source and implements available. Distinguish participants from guests. For instance, The Long Table restores the invited guests while the cooks work through the night.
 
-The GM can use **Table Board → Staged challenges → Give a found grimoire** to put one or more discovered recipes in a named book on a character’s sheet. Open the book and select a page to use that edition. Custom GM notes stay private. Include any instructions the reader needs in the stage objectives.
+The GM can use **Table Board → More GM actions → Give a found grimoire** to put one or more discovered recipes in a named book on a character’s sheet. Open the book and select a page to use that edition. Custom GM notes stay private. Include any instructions the reader needs in the stage objectives.
 
 To reproduce a page, put the book carrier and scribe in the same challenge. Choose the carried edition under **Text to reproduce**, then choose the recipient, destination book and output language. Only the scribe can lead. Others may assist.
 
@@ -80,7 +80,7 @@ All four cover every kind once. Repeating a kind after the ward is spent still h
 | Greater | 350 g | Watcher, Wanderer, Incubus, Tempter (mirror) |
 | Exalted | 1,000 g | Div, Djinn (lamp) |
 
-A higher grade covers a lower one. A blank form requirement permits any form. Use **Table Board → Staged challenges → Vessels, visitors and ritual site** to buy materials and make a vessel, break one, end a Circle, dismiss a visitor or record that the task for It Sets is done.
+A higher grade covers a lower one. A blank form requirement permits any form. Use **Table Board → More GM actions → Vessels, visitors and ritual site** to buy materials and make a vessel, break one, end a Circle, dismiss a visitor or record that the task for It Sets is done.
 
 ## Combat
 

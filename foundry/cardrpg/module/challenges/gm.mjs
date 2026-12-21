@@ -6,6 +6,7 @@ import { esc, field, option, prompt, warn, dropZone, deckOK, library } from "./f
 import { requireRule, validateChallenge } from "./rules.mjs";
 import { staged, startStaged, stageAction } from "./runtime.mjs";
 import { drawTwist } from "../checks.mjs";
+import { stackFolder } from "../decks/folders.mjs";
 
 const choices = docs => docs.map(doc => option(doc.uuid, doc.name + (doc.pack ? " · Pack" : ""))).join("");
 const btn = (key, title) => `<button type="button" data-do="${key}">${title}</button>`;
@@ -73,7 +74,7 @@ export async function buildDeck(source) {
   const name = data.get("title").trim();
   requireRule(name && stack.length, "A deck needs a name and at least one card.");
   const deck = await Cards.create({ name, type: "deck", img: icon,
-    ownership: { default: 0 }, cards: stack.map((c,i) => ({ ...c, sort: (i+1)*100 })) });
+    folder: await stackFolder({ group: "challenges" }), ownership: { default: 0 }, cards: stack.map((c,i) => ({ ...c, sort: (i+1)*100 })) });
   deck.sheet.render({ force: true });
   return deck;
 }
@@ -159,7 +160,16 @@ export async function chooseCast(def, selected = [],book=null,context={}) {
     + actors.map(a => `<label><input type="checkbox" name="cast" value="${a.id}" ${selected.includes(a.id) ? "checked" : ""}> ${esc(a.name)} · ${a.system.rest.tokens} tokens</label>`).join(""),
   "Begin challenge");
   if (!data) return;
-  const who=data.getAll("cast");
+  return begin(def,data.getAll("cast"),book,context);
+}
+
+/**
+ * Start a definition with these participants, with no participant dialog: the Table Board has
+ * already asked. A ritual recipe still plans its working first, which is its own questions.
+ */
+export async function begin(def, who, book=null, context={}) {
+  requireRule(game.user.isGM, "GM only.");
+  requireRule(who.length, "Choose at least one participant.");
   const ctx=def.recipe?.effect ? await planWorking(def,who,book) : context;
   if (ctx) return startStaged(def,who,ctx);
 }

@@ -145,7 +145,8 @@ check("modules using CARDRPG without importing it",
  * has to say the number the world's swing will use. */
 /* 32 since 2026-12-17: `challenges/runtime.mjs` reads `tokenBoost`, the +2 a token adds to a
  * failed staged check, so a world that moves the number moves the offer. */
-check("modules that use it at all", importers, 32);
+/* 33 since 2026-12-21: `launcher.mjs`, the Table Board, reads `difficulties` and `approaches`. */
+check("modules that use it at all", importers, 33);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -6584,7 +6585,9 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
 const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
-  "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers", ...CONTENT_MODULES];
+  "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
+  /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
+  "journal-insert", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -6592,7 +6595,8 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
  * worth naming as a rule rather than a list, because a twelfth module that needs Foundry for any
  * other reason is a design decision rather than an inheritance.
  */
-const NEEDS_FOUNDRY = ["combat", "levelup", "sheets", "tray",
+/* `launcher` since 2026-12-21: the Table Board, an ApplicationV2 like the level-up pane. */
+const NEEDS_FOUNDRY = ["combat", "launcher", "levelup", "sheets", "tray",
   "data/actors", "data/cards", "data/items"];
 /*
  * **`data/fields` is the fourth file in that folder and it is on the other list.**
@@ -16162,7 +16166,8 @@ check("compendium packs", planned.length, 11);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
   "creatures:119 characters:1 items:227 features:33 spells:153 injuries:14 signatures:31 "
-  + "decks:18 opposition:14 challenges:41 macros:1");
+  /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
+  + "decks:18 opposition:14 challenges:41 macros:4");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -16207,7 +16212,7 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("documents the stamp sweep read", everyPackDoc.length, 652);
+check("documents the stamp sweep read", everyPackDoc.length, 655);
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16394,7 +16399,7 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1218);
+check("documents the text sweep read", storedDocs.length, 1221);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -16443,8 +16448,9 @@ const packedFromContent = {
   injuries: content.INJURIES.length,
   signatures: graph.SIGNATURES.filter(s => s.kind !== "card").length,
   decks: 18, opposition: 14, challenges: 41,
-  /* No table behind this one: each macro is a line in build-packs.mjs, checked below. */
-  macros: 1
+  /* No table behind this one: each macro is a line in build-packs.mjs, checked below. 1 to 4 on
+   * 2026-12-21: Table Board, Insert challenge link and Insert save link. */
+  macros: 4
 };
 /*
  * And the features count as a literal beside the derivation. This check's own comment says why -- *a
@@ -16491,7 +16497,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 652);
+  planned.reduce((n, p) => n + p.docs.length, 0), 655);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -16525,7 +16531,7 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1218);
+check("ids the rule actually read", everyId.size, 1221);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -19352,7 +19358,9 @@ check("the macro API", api.join(", "), "control, challenges, config, sceneUse, h
 const apiShorthand = [...apiBlock.matchAll(/^ {4}([a-zA-Z]+),$/gm)].map(m => m[1]);
 check("and the shorthand members beside them", apiShorthand.join(", "),
   /* editRulesNumbers since 2026-12-13: the rules-numbers menu, for a macro as much as the panel. */
-  "createStarterContent, rebuildWorldContent, repairCharacters, editRulesNumbers, clearAdvancementLock, decks, buildMonster, "
+  /* The Table Board and its two link macros, and stack filing, since 2026-12-21. */
+  "openTableBoard, insertChallengeLink, insertSaveLink, fileStacks, "
+  + "createStarterContent, rebuildWorldContent, repairCharacters, editRulesNumbers, clearAdvancementLock, decks, buildMonster, "
   + "buildThirdLanding, buildThirdLandingTrial, openThirdLanding, endTransformation");
 
 const { THIRD_LANDING_ROWS } = await import("../module/third-landing.mjs");
@@ -22509,7 +22517,12 @@ check("and it is added once",
   /column\.querySelector\("\.cr-hud-board"\)\) return;/.test(tableSource) ? "yes" : "no", "yes");
 
 check("the board handles fixed checks, saves and authored challenges",["singleCheck(selected)","callSaves(selected)","launch(uuid, selected)"].every(k=>stageGM.includes(k)),true);
-check("controlled or preselected participants reach the board",tableSource.includes("controlled || actor.id===preselect") && tableSource.includes("openStagedBoard(selected)"),true);
+/* [CHANGED 2026-12-21] The board is a window that ticks the selected tokens itself, and the HUD
+ * adds the token it was opened on. */
+const launcherSource = fs.readFileSync(path.join(root, "module/launcher.mjs"), "utf8");
+check("controlled or preselected participants reach the board",
+  tableSource.includes(".open({ add: preselect })")
+  && launcherSource.includes("this.picked.characters = new Set(selectedCharacterIds())"), true);
 check("the board has no opposed difficulty calculator",!tableSource.includes("passiveScore"),true);
 check("nested checks require the active parent and no pending attempt",stageRun.includes("previous.id===context.pause && !previous.parentSession && !previous.pending"),true);
 
@@ -28277,7 +28290,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* Harm resolution is read separately after the Health consequence extraction. */
 /* 109 to 110 on 2026-12-13: `pactsSource`, the minor gods' prices. */
 /* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
-check("files this suite greps by name", readFiles.size, 112);
+/* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
+check("files this suite greps by name", readFiles.size, 113);
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

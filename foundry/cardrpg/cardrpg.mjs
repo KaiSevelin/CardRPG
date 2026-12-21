@@ -42,7 +42,10 @@ import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./m
 import { registerCheckHooks } from "./module/checks.mjs";
 import { registerObedienceHooks } from "./module/obediences.mjs";
 import { registerMountHooks } from "./module/mounts.mjs";
-import { registerTableBoard } from "./module/table.mjs";
+import { registerTableBoard, openTableBoard } from "./module/table.mjs";
+import { insertChallengeLink, insertSaveLink } from "./module/launcher.mjs";
+import { trackEditors } from "./module/journal-insert.mjs";
+import { registerStackFolders, fileStacks } from "./module/decks/folders.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
 import { applyRulesNumbers, rulesNumbersMenu, editRulesNumbers } from "./module/rules-numbers.mjs";
@@ -155,8 +158,10 @@ Hooks.once("init", () => {
   registerOpeningItemQuery();
   registerAdvancementQueries();
   registerAdvancementLockHooks();
-  /* The GM's own controls, on the token rather than inside a player's window. */
+  /* The GM's own controls: a Tokens scene control and a button on the token HUD. */
   registerTableBoard();
+  /* Stacks go into folders, and a character's go with it when it is deleted. */
+  registerStackFolders();
   /* Enrichment happens the first time anything renders a journal page, so the patterns must be
    * registered at init; the delegated click listener can wait for a document to exist. */
   registerEnrichers();
@@ -384,6 +389,8 @@ function registerSettings() {
 Hooks.once("ready", async () => {
   /* One listener for every enriched button we will ever render, in journals, chat or a tooltip. */
   registerEnricherClicks();
+  /* So the insert-link macros know which editor the GM was writing in. */
+  trackEditors();
   /* Cards the game has renamed since this world was built (renames.mjs). The active GM only. */
   renameRetiredCards().catch(err => console.error("cardrpg | renaming retired cards failed", err));
 
@@ -391,6 +398,12 @@ Hooks.once("ready", async () => {
   game.cardrpg = {
     control: controlAPI,
     challenges: { openStagedBoard, buildDeck, editChallenge, startStaged, stageAction, staged },
+    /* The Table Board, and the two macros that write its links into a journal. */
+    openTableBoard,
+    insertChallengeLink,
+    insertSaveLink,
+    /* Files unfiled stacks into the Characters, Creatures, Table and Challenge folders. */
+    fileStacks,
     createStarterContent,
     /* The settings button's routine, exposed too, so the thing in the menu and the thing in a
      * macro are the same function and not two spellings of it. */

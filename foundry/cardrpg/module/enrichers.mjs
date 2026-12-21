@@ -8,8 +8,12 @@
  *     @Check[shadow|7|advantage]{The shutter is unlatched}
  *     @Staged[Item.UUID]{Start the prison escape}
  *     @Challenge[5|3|shadow|hard]{Into the baron's manor}
+ *     @Save[agility 5|might 3|failure: Take 2 damage|partial: Drop what you carry]{Falling masonry}
  *
  * The first two Challenge arguments give the number of stages and which failure ends the run.
+ *
+ * **[BUILT 2026-12-21]** Clicking `@Staged` or `@Save` opens the Table Board with it filled in and
+ * the selected tokens ticked. Shift-click skips the board and runs it for the selected tokens.
  */
 
 import { CARDRPG } from "./config.mjs";
@@ -48,6 +52,47 @@ function parseCheck(args) {
   return out;
 }
 
+/** What a save does when its link does not say. */
+export const SAVE_DEFAULTS = Object.freeze({ failure: "Suffer the danger", partial: "Avoid the effect" });
+
+/**
+ * `@Save[approach difficulty|...|failure: text|partial: text]{danger}`, as `{targets, failure,
+ * partial}`, or null when it names no approach. The approach parts read exactly as `@Check`'s do,
+ * so `@Save[agility|might|hard]` is Agility 7 or Might 7.
+ */
+export function parseSave(body) {
+  const keyed = { failure: "", partial: "" };
+  const rest = [];
+  for (const raw of String(body ?? "").split("|")) {
+    const said = /^\s*(failure|fail|partial)\s*:\s*(.*)$/i.exec(raw);
+    if (said) keyed[said[1].toLowerCase() === "partial" ? "partial" : "failure"] = said[2].trim();
+    else rest.push(raw);
+  }
+  const { ratings, approaches, dc } = parseCheck(rest);
+  for (const key of approaches) ratings[key] ??= dc;
+  if (!Object.keys(ratings).length) return null;
+  return { targets: ratings, failure: keyed.failure || SAVE_DEFAULTS.failure,
+    partial: keyed.partial || SAVE_DEFAULTS.partial };
+}
+
+/** Text that goes inside a link: none of the characters that end one. */
+const linkText = value => String(value ?? "").replace(/[\[\]{}|\n\r]+/g, " ").replace(/\s+/g, " ").trim();
+
+/** The `@Save` link for a save, the inverse of `parseSave`. */
+export function saveLink({ danger, targets, failure, partial }) {
+  const parts = Object.entries(targets ?? {}).filter(([, dc]) => Number.isSafeInteger(dc) && dc > 0)
+    .map(([approach, dc]) => approach + " " + dc);
+  if (!parts.length) throw new Error("Give at least one approach a difficulty.");
+  if (linkText(failure)) parts.push("failure: " + linkText(failure));
+  if (linkText(partial) && linkText(partial) !== SAVE_DEFAULTS.partial) parts.push("partial: " + linkText(partial));
+  return "@Save[" + parts.join("|") + "]" + (linkText(danger) ? "{" + linkText(danger) + "}" : "");
+}
+
+/** The `@Staged` link that starts a prepared challenge. */
+export function stagedLink(uuid, label = "") {
+  return "@Staged[" + uuid + "]" + (linkText(label) ? "{" + linkText(label) + "}" : "");
+}
+
 /** One button, in Foundry's own content-link shape so it inherits the styling of a document link. */
 function button({ kind, label, tip, data }) {
   const a = document.createElement("a");
@@ -56,7 +101,8 @@ function button({ kind, label, tip, data }) {
   for (const [key, value] of Object.entries(data)) a.dataset[key] = String(value);
   a.dataset.tooltip = tip;
   const icon = document.createElement("i");
-  icon.className = kind === "challenge" ? "fa-solid fa-tower-observation" : "fa-solid fa-dice-d20";
+  icon.className = kind === "challenge" ? "fa-solid fa-tower-observation"
+    : kind === "save" ? "fa-solid fa-shield-halved" : "fa-solid fa-dice-d20";
   a.append(icon, document.createTextNode(` ${label}`));
   return a;
 }
@@ -89,7 +135,19 @@ export function registerEnrichers() {
   enrichers.push({
     pattern: /@Staged\[([^\]]+)\](?:\{([^}]+)\})?/g,
     enricher: match => button({ kind: "staged", label: match[2] || "Start challenge",
-      tip: "Choose participants", data: { crUuid: match[1] } })
+      tip: "Open on the Table Board · Shift-click to start with the selected tokens", data: { crUuid: match[1] } })
+  });
+  enrichers.push({
+    pattern: /@Save\[([^\]]+)\](?:\{([^}]+)\})?/g,
+    enricher: match => {
+      const save = parseSave(match[1]);
+      if (!save) return null;
+      const danger = match[2]?.trim() || "Save";
+      const summary = Object.entries(save.targets).map(([a, dc]) => a + " " + dc).join(" or ");
+      return button({ kind: "save", label: danger,
+        tip: "Save · " + summary + " · Shift-click to call it for the selected tokens",
+        data: { crSave: JSON.stringify({ danger, ...save }) } });
+    }
   });
 
   enrichers.push({
@@ -117,9 +175,15 @@ export function registerEnricherClicks() {
       return ui.notifications.info(game.i18n.localize("CARDRPG.Check.GMCalls"));
     }
     const d = link.dataset;
+    const board = await import("./launcher.mjs");
     if (d.crKind === "staged") {
-      const gm = await import("./challenges/gm.mjs");
-      return gm.launch(d.crUuid).catch(error => ui.notifications.warn(error.message));
+      if (!event.shiftKey) return board.TableBoard.open({ tab: "challenge", challenge: d.crUuid });
+      return board.startPrepared(d.crUuid).catch(error => ui.notifications.warn(error.message));
+    }
+    if (d.crKind === "save") {
+      const save = JSON.parse(d.crSave);
+      if (!event.shiftKey) return board.TableBoard.open({ tab: "save", save });
+      return board.callSelectedSaves(save).catch(error => ui.notifications.warn(error.message));
     }
     try {
       const {chooseCast}=await import("./challenges/gm.mjs");
@@ -128,7 +192,7 @@ export function registerEnricherClicks() {
       if (!Number.isSafeInteger(count) || count<1 || count>1000) throw new Error("Check the stage count in this journal link.");
       await chooseCast({objective,consequence:"",allowed:Number(d.crLimit)-1,
         stages:Array.from({length:count},(_,i)=>({goal:count===1?objective:objective+" · "+(i+1),
-          deck:"fixed/"+d.crTargets,modifier:0,mode:Number(d.crMode)}))});
+          deck:"fixed/"+d.crTargets,modifier:0,mode:Number(d.crMode)}))},board.selectedCharacterIds());
     } catch (error) { ui.notifications.warn(error.message); }
   });
 }

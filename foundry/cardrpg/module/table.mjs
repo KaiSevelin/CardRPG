@@ -1,5 +1,7 @@
 /** The Table Board starts a single check, a staged challenge or a save. */
-import { openStagedBoard } from "./challenges/gm.mjs";
+/* The window subclasses ApplicationV2, and this file has to load outside Foundry, so the window
+ * is imported when it is opened rather than when this module is. */
+const board = () => import("./launcher.mjs").then(m => m.TableBoard);
 
 export function castCandidates() {
   const seen = new Map();
@@ -12,16 +14,32 @@ export function castCandidates() {
   return [...seen.values()].sort((a, b) => a.actor.name.localeCompare(b.actor.name));
 }
 
+/**
+ * **[CHANGED 2026-12-21]** Opens the Table Board window (launcher.mjs) rather than the dialog,
+ * with the token the HUD was opened on ticked as well as the selection. The dialog is still there
+ * under the board's *More GM actions*.
+ */
 export async function openTableBoard({ preselect = null } = {}) {
   if (!game.user.isGM) return ui.notifications.info(game.i18n.localize("CARDRPG.Check.GMCalls"));
-  if (!game.scenes?.active) return ui.notifications.warn(game.i18n.localize("CARDRPG.Check.NoScene"));
-  const selected = castCandidates().filter(({actor, controlled}) => controlled || actor.id===preselect)
-    .map(({actor})=>actor.id);
-  if (preselect && !selected.includes(preselect)) selected.push(preselect);
-  return openStagedBoard(selected).catch(error=>ui.notifications.warn(error.message));
+  return (await board()).open({ add: preselect });
 }
 
 export function registerTableBoard() {
+  /* A button in the Tokens controls, beside select and target: the GM's way in without a token. */
+  Hooks.on("getSceneControlButtons", controls => {
+    const tokens = controls.tokens;
+    if (!tokens?.tools) return;
+    tokens.tools.cardrpgBoard = {
+      name: "cardrpgBoard",
+      title: "CARDRPG.Board.Title",
+      icon: "fa-solid fa-dice-d20",
+      order: Object.keys(tokens.tools).length,
+      button: true,
+      visible: game.user.isGM,
+      onChange: async () => (await board()).toggle()
+    };
+  });
+
   Hooks.on("renderTokenHUD", (hud, html) => {
     if (!game.user.isGM) return;
     const root = html instanceof HTMLElement ? html : html?.[0];

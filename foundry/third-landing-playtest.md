@@ -12,7 +12,7 @@ Iven heard the same bell ring just before cart traffic vanished last week. Nella
 
 ## The rescue
 
-Run the rescue as a [staged challenge](skill-challenges-playtest.md) with both characters. In Foundry, open **Table Board → Staged challenges**, choose **The Third Landing • Rescue**, select **Start prepared challenge**, select the party and click **Begin challenge**. The party can fail two checks. A third failure ends the rescue, because the rising water cuts off the inspection stair.
+Run the rescue as a [staged challenge](skill-challenges-playtest.md) with both characters. In Foundry, select both characters’ tokens, click **Table Board** (the d20) in the Tokens controls and click ▶ beside **The Third Landing • Rescue**. The party can fail two checks. A third failure ends the rescue, because the rising water cuts off the inspection stair.
 
 Each stage draws a card from its opposition deck. The card lists the approaches that work and their difficulties, and any other approach needs a Critical. Use the card's hint and this table to tell the players which approaches the scene supports.
 
@@ -23,7 +23,7 @@ Each stage draws a card from its opposition deck. The card lists the approaches 
 | Persuade Iven to open the service hatch | Distrust | Iven fears another collapse under loaded wagons. Presence or Wits wins him over. An offer to shore up the breach or close the lane to traffic earns advantage if it answers that fear. |
 | Bring both survivors across | Hazard | Nella will not leave her survey copies behind. Might or Agility carries a person across. Wits or Lore picks the safe moment. |
 
-If a check falls short by 1 or 2, the lead can spend a token for +2 and take a Partial. Give a consequence for every Partial, or use **Draw Twist** from the Table Board.
+If a check falls short by 1 or 2, the lead can spend a token for +2 and take a Partial. Give a consequence for every Partial, or click **Manage** on the Table Board and choose **Draw Twist**.
 
 On a win, including one built from Partials, Iven and Nella reach the road. Iven points out the service hatch, so one character may start the bell scene on the ledge at **G2**. Consequences from Partials still apply. If the rescue fails, the stair collapses after the pair retreat into a dry niche. Start both characters at the breach. They can come back with a rope after dealing with the bell. The rescue is one of the three encounters in `npm run staged-balance`.
 
@@ -254,7 +254,7 @@ The quickest way is the **The Third Landing** macro in the system's **Macros** c
 
 The scripts below do the same thing by hand.
 
-Run the trial macro as GM. It creates fresh characters with their personal stacks, paired loadouts, and a new scene with the runners and bell ready. Activate the scene when the players are ready to enter. If you also run the rescue, build the world content first using the [manual test plan](manual-test-plan.md#setting-up). The rescue then appears under **Table Board → Staged challenges**.
+Run the trial macro as GM. It creates fresh characters with their personal stacks, paired loadouts, and a new scene with the runners and bell ready. Activate the scene when the players are ready to enter. If you also run the rescue, build the world content first using the [manual test plan](manual-test-plan.md#setting-up). The rescue then appears on the Table Board’s Challenge tab.
 
 ```js
 const scene = await game.cardrpg.buildThirdLandingTrial({

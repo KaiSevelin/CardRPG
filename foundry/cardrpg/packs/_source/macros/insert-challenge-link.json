@@ -1,0 +1,14 @@
+{
+  "_id": "Cirrd4AFIbHR3S2X",
+  "_key": "!macros!Cirrd4AFIbHR3S2X",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Insert challenge link",
+  "type": "script",
+  "scope": "global",
+  "img": "systems/cardrpg/icons/book-cover.svg",
+  "command": "game.cardrpg.insertChallengeLink();"
+}

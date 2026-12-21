@@ -1,0 +1,486 @@
+/**
+ * **The Table Board: a challenge, a check or a save, for the tokens you have selected.**
+ * **[BUILT 2026-12-21]**
+ *
+ * It replaces the dialog on the token HUD, which asked for a challenge, a deck and an action in
+ * one form and then for the participants in a second. The board opens from the Tokens scene
+ * controls, from the HUD and from `@Staged` and `@Save` links, and stays open:
+ *
+ *   - **Who** is the top row. It follows the token selection on the canvas: select tokens and the
+ *     board ticks their actors. A click on a name changes the ticks until the selection changes.
+ *   - **Challenge** lists every prepared challenge and ritual, world and pack, with a search box.
+ *     One click starts one with the ticked characters. *Improvise* runs any deck on the spot.
+ *   - **Check** is a one-step check with two or three printed difficulties.
+ *   - **Save** calls a save for every ticked token, creatures included, and remembers the last few.
+ *
+ * Everything the old dialog did that is not one of those (building decks, the workshop, a found
+ * grimoire, treating a Wound, ending a scene) is still one click away under *More GM actions*.
+ */
+import { CARDRPG } from "./config.mjs";
+import { APPROACHES, requireRule, validateChallenge } from "./challenges/rules.mjs";
+import { esc, field, option, prompt, library } from "./challenges/forms.mjs";
+import { begin, openStagedBoard } from "./challenges/gm.mjs";
+import { runSaves } from "./challenges/saves.mjs";
+import { staged } from "./challenges/runtime.mjs";
+import { saveLink, stagedLink, SAVE_DEFAULTS } from "./enrichers.mjs";
+import { insertText } from "./journal-insert.mjs";
+
+const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
+const ID = "cardrpg-table-board";
+const RECENT = 6;
+
+/* -------------------------------------------- */
+/*  The selection                               */
+/* -------------------------------------------- */
+
+const controlled = () => (canvas?.ready ? canvas.tokens.controlled : []);
+
+/** World ids of the characters whose tokens are selected. A challenge is run by characters. */
+export function selectedCharacterIds() {
+  return [...new Set(controlled().map(t => game.actors.get(t.document.actorId))
+    .filter(a => a?.type === "character").map(a => a.id))];
+}
+
+/** The actors of the selected tokens, creatures included: anyone can be made to save. */
+function selectedSavers() {
+  const seen = new Map();
+  for (const token of controlled()) if (token.actor) seen.set(token.actor.uuid, token.actor);
+  return [...seen.values()];
+}
+
+/** Start a prepared challenge with the selected characters, no board. Shift-click on `@Staged`. */
+export async function startPrepared(uuid, who = selectedCharacterIds()) {
+  const doc = await fromUuid(uuid);
+  requireRule(doc?.documentName === "Item" && doc.type === "challenge", "Relink the missing challenge.");
+  requireRule(who.length, "Select the characters' tokens first.");
+  return begin(doc.toObject().system, who);
+}
+
+/** Call a save for the selected tokens, no board. Shift-click on `@Save`. */
+export async function callSelectedSaves(save, actors = selectedSavers()) {
+  requireRule(actors.length, "Select the tokens that save first.");
+  return runSaves(actors, save);
+}
+
+/* -------------------------------------------- */
+/*  The approach grid                           */
+/* -------------------------------------------- */
+
+const approachLabel = key => game.i18n.localize(CARDRPG.approaches[key]?.label ?? key);
+
+/** Difficulties by approach, from the ticked rows of one grid. */
+function targetsFrom(values, prefix) {
+  return Object.fromEntries(APPROACHES.filter(a => values[prefix + "On-" + a])
+    .map(a => [a, Number(values[prefix + "Dc-" + a])]));
+}
+
+/** Put a save's difficulties into the grid, replacing whatever was ticked. */
+function fillGrid(values, prefix, targets = {}) {
+  for (const a of APPROACHES) {
+    values[prefix + "On-" + a] = a in targets;
+    if (a in targets) values[prefix + "Dc-" + a] = targets[a];
+  }
+}
+
+/* -------------------------------------------- */
+/*  The window                                  */
+/* -------------------------------------------- */
+
+export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
+  constructor(options = {}) {
+    super(options);
+    this.tab = "challenge";
+    this.values = { search: "", quickStages: 1, quickAllowed: 0, checkEdge: "0",
+      savePartial: SAVE_DEFAULTS.partial };
+    for (const prefix of ["check", "save"]) for (const a of APPROACHES)
+      this.values[prefix + "Dc-" + a] = CARDRPG.difficulties.normal;
+    this.picked = { characters: new Set(), savers: new Set() };
+    this.focus = null;
+  }
+
+  static DEFAULT_OPTIONS = {
+    id: ID,
+    classes: ["cardrpg", "cr-board"],
+    window: { title: "CARDRPG.Board.Title", icon: "fa-solid fa-dice-d20", resizable: true },
+    position: { width: 500, height: "auto" },
+    actions: {
+      tab: TableBoard.#onTab,
+      who: TableBoard.#onWho,
+      start: TableBoard.#onStart,
+      link: TableBoard.#onLink,
+      open: TableBoard.#onOpen,
+      improvise: TableBoard.#onImprovise,
+      check: TableBoard.#onCheck,
+      save: TableBoard.#onSave,
+      saveLink: TableBoard.#onSaveLink,
+      preset: TableBoard.#onPreset,
+      recent: TableBoard.#onRecent,
+      more: TableBoard.#onMore,
+      reload: TableBoard.#onReload
+    }
+  };
+
+  static PARTS = {
+    who: { template: "systems/cardrpg/templates/board-who.hbs" },
+    body: { template: "systems/cardrpg/templates/board-body.hbs", scrollable: [".cr-board__list"] }
+  };
+
+  /** Open the board, or bring it forward, on a tab and with a challenge or a save filled in. */
+  static open({ tab, challenge, save, add } = {}) {
+    if (!game.user.isGM) return ui.notifications.info(game.i18n.localize("CARDRPG.Check.GMCalls"));
+    const app = foundry.applications.instances.get(ID) ?? new TableBoard();
+    if (tab) app.tab = tab;
+    if (challenge) { app.focus = challenge; app.values.search = ""; }
+    if (save) {
+      fillGrid(app.values, "save", save.targets);
+      Object.assign(app.values, { saveDanger: save.danger ?? "", saveFailure: save.failure ?? "",
+        savePartial: save.partial ?? SAVE_DEFAULTS.partial });
+    }
+    app.syncSelection(true);
+    if (add) app.picked.characters.add(add);
+    return app.render({ force: true });
+  }
+
+  /** The scene control: open the board, or close it if it is open. */
+  static toggle() {
+    const app = foundry.applications.instances.get(ID);
+    return app?.rendered ? app.close() : TableBoard.open();
+  }
+
+  /**
+   * Tick whoever is selected. Called when the board opens and whenever the selection changes; an
+   * empty selection leaves the ticks alone unless the board is opening, so clicking empty canvas
+   * does not wipe a party the GM has just ticked by hand.
+   */
+  syncSelection(opening = false) {
+    if (!controlled().length && !opening) return false;
+    this.picked.characters = new Set(selectedCharacterIds());
+    this.picked.savers = new Set(selectedSavers().map(a => a.uuid));
+    return true;
+  }
+
+  get #savesTab() { return this.tab === "save"; }
+
+  /* -------------------------------------------- */
+
+  #library = null;
+  #hooks = [];
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender(context, options);
+    const who = foundry.utils.debounce(() => {
+      if (!this.rendered) return;
+      this.syncSelection();
+      this.render({ parts: ["who"] });
+    }, 60);
+    const run = foundry.utils.debounce(() => this.rendered && this.render({ parts: ["body"] }), 120);
+    this.#hooks = [
+      ["controlToken", Hooks.on("controlToken", who)],
+      ["canvasReady", Hooks.on("canvasReady", who)],
+      ["createToken", Hooks.on("createToken", who)],
+      ["deleteToken", Hooks.on("deleteToken", who)],
+      ["updateScene", Hooks.on("updateScene", run)]
+    ];
+    const remember = event => this.#remember(event.target);
+    this.element.addEventListener("input", remember);
+    this.element.addEventListener("change", remember);
+  }
+
+  async _onClose(options) {
+    for (const [hook, id] of this.#hooks) Hooks.off(hook, id);
+    this.#hooks = [];
+    return super._onClose(options);
+  }
+
+  /** Keep what was typed, so a re-render or a change of tab does not lose it. */
+  #remember(input) {
+    if (!input?.name) return;
+    if (input.name === "addWho") {
+      if (input.value) this.picked.characters.add(input.value);
+      return this.render({ parts: ["who"] });
+    }
+    this.values[input.name] = input.type === "checkbox" ? input.checked : input.value;
+    if (input.type === "checkbox") input.closest("label")?.classList.toggle("is-on", input.checked);
+    if (input.name === "search") {
+      const term = input.value.trim().toLowerCase();
+      for (const row of this.element.querySelectorAll(".cr-board__row"))
+        row.hidden = !!term && !row.dataset.name.includes(term);
+    }
+  }
+
+  /* -------------------------------------------- */
+
+  async _prepareContext(options) {
+    const context = await super._prepareContext(options);
+    this.#library ??= Promise.all([library("Item"), library("Cards")]);
+    const [challenges, decks] = await this.#library;
+    const values = this.values;
+    const run = staged();
+    const term = String(values.search ?? "").trim().toLowerCase();
+
+    const rows = challenges.map(doc => {
+      const s = doc.system;
+      const stages = s.stages?.length ?? 0;
+      return { uuid: doc.uuid, name: doc.name, lower: doc.name.toLowerCase(), focus: doc.uuid === this.focus,
+        ritual: !!s.recipe?.effect, hidden: !!term && !doc.name.toLowerCase().includes(term),
+        meta: [stages + (stages === 1 ? " stage" : " stages"),
+          s.unlimited ? "failures uncounted" : (s.allowed ?? 0) + " failures allowed",
+          doc.pack ? "pack" : "world"].join(" · ") };
+    }).sort((a, b) => (b.focus - a.focus) || a.name.localeCompare(b.name));
+
+    const grid = prefix => APPROACHES.map(key => ({ key, label: approachLabel(key),
+      on: !!values[prefix + "On-" + key], dc: values[prefix + "Dc-" + key],
+      onName: prefix + "On-" + key, dcName: prefix + "Dc-" + key }));
+    const presets = prefix => Object.entries(CARDRPG.difficulties).map(([word, dc]) =>
+      ({ prefix, dc, label: word[0].toUpperCase() + word.slice(1) + " " + dc }));
+    const recent = (game.user.getFlag("cardrpg", "recentSaves") ?? []).map((save, index) => ({ index,
+      label: save.danger + " · " + Object.entries(save.targets).map(([a, dc]) => approachLabel(a) + " " + dc).join(" or ") }));
+
+    const people = this.#people();
+    const picked = people.filter(p => p.picked).length;
+    const selected = people.filter(p => p.selected).length;
+    const active = game.scenes.active;
+    const sceneNote = this.#savesTab ? ""
+      : !active ? "No scene is active. Activate one to run a challenge or a check."
+      : canvas?.scene && canvas.scene !== active ? "Challenges and checks run on the active scene, " + active.name + "." : "";
+
+    return Object.assign(context, {
+      tabs: [["challenge", "Challenge"], ["check", "Check"], ["save", "Save"]]
+        .map(([id, label]) => ({ id, label, active: id === this.tab })),
+      isChallenge: this.tab === "challenge", isCheck: this.tab === "check", isSave: this.tab === "save",
+      people, others: this.#others(people),
+      whoTitle: this.#savesTab ? "Who saves" : "Who takes part",
+      hint: selected ? selected + " selected on the scene" + (picked !== selected ? " · " + picked + " ticked" : "")
+        : picked ? picked + " ticked · select tokens to follow the selection"
+        : "Select tokens, or tick who takes part",
+      sceneNote, busy: !!run && !run.won && !run.lost,
+      run: run && { note: run.note ?? run.stages?.map(s => s.goal).join(" → "),
+        status: run.won ? "Won" : run.lost ? "Lost" : run.stages?.[run.stage]?.goal,
+        failures: run.failures + " / " + (run.allowed ?? "∞") },
+      groups: [{ label: "Challenges", items: rows.filter(r => !r.ritual) },
+        { label: "Rituals", items: rows.filter(r => r.ritual) }].filter(g => g.items.length),
+      values,
+      decks: decks.map(d => ({ uuid: d.uuid, name: d.name + (d.pack ? " · Pack" : ""), selected: d.uuid === values.quickDeck })),
+      checkGrid: grid("check"), saveGrid: grid("save"),
+      checkPresets: presets("check"), savePresets: presets("save"),
+      edges: [["-1", "Disadvantage"], ["0", "Normal"], ["1", "Advantage"]]
+        .map(([value, label]) => ({ value, label, selected: String(values.checkEdge) === value })),
+      recent
+    });
+  }
+
+  /** The names on the Who row: everyone this tab can tick, with what is ticked and selected. */
+  #people() {
+    const scene = canvas?.ready ? canvas.scene : null;
+    const tokens = scene?.tokens.contents ?? [];
+    const selected = new Set(controlled().map(t => t.document.id));
+    if (this.#savesTab) {
+      const seen = new Map();
+      for (const t of tokens) {
+        if (!t.actor) continue;
+        const entry = seen.get(t.actor.uuid) ?? { key: t.actor.uuid, name: t.name, img: t.texture.src,
+          npc: t.actor.type === "npc", selected: false };
+        entry.selected ||= selected.has(t.id);
+        seen.set(entry.key, entry);
+      }
+      for (const uuid of this.picked.savers) {
+        if (seen.has(uuid)) continue;
+        const actor = fromUuidSync(uuid);
+        if (actor) seen.set(uuid, { key: uuid, name: actor.name, img: actor.img, npc: actor.type === "npc", selected: false });
+      }
+      if (!seen.size) for (const a of game.actors.filter(a => a.type === "character"))
+        seen.set(a.uuid, { key: a.uuid, name: a.name, img: a.img, npc: false, selected: false });
+      return [...seen.values()].map(p => ({ ...p, picked: this.picked.savers.has(p.key) }))
+        .sort((a, b) => (a.npc - b.npc) || a.name.localeCompare(b.name));
+    }
+    const seen = new Map();
+    for (const t of tokens) {
+      const actor = game.actors.get(t.actorId);
+      if (actor?.type !== "character") continue;
+      const entry = seen.get(actor.id) ?? { actor, selected: false };
+      entry.selected ||= selected.has(t.id);
+      seen.set(actor.id, entry);
+    }
+    if (!seen.size) for (const actor of game.actors.filter(a => a.type === "character")) seen.set(actor.id, { actor, selected: false });
+    for (const id of this.picked.characters) {
+      const actor = game.actors.get(id);
+      if (actor && !seen.has(id)) seen.set(id, { actor, selected: false });
+    }
+    return [...seen.values()].map(({ actor, selected }) => ({ key: actor.id, name: actor.name, img: actor.img,
+      selected, picked: this.picked.characters.has(actor.id),
+      note: Number.isFinite(actor.system.rest?.tokens) ? actor.system.rest.tokens + " tokens" : "" }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Characters not on the row, for the *Add* menu. Challenges only: a save lists the scene. */
+  #others(people) {
+    if (this.#savesTab) return [];
+    const shown = new Set(people.map(p => p.key));
+    return game.actors.filter(a => a.type === "character" && !shown.has(a.id))
+      .sort((a, b) => a.name.localeCompare(b.name)).map(a => ({ id: a.id, name: a.name }));
+  }
+
+  /** Who is ticked, as the ids `begin` takes or the actors `runSaves` takes. */
+  #characters() { return [...this.picked.characters].filter(id => game.actors.get(id)?.type === "character"); }
+  #savers() { return [...this.picked.savers].map(uuid => fromUuidSync(uuid)).filter(Boolean); }
+
+  /* -------------------------------------------- */
+  /*  Actions                                     */
+  /* -------------------------------------------- */
+
+  /** Every action reports a refusal as a warning and leaves the board as it was. */
+  async #try(work) {
+    try { return await work(); } catch (error) { ui.notifications.warn(error.message ?? String(error)); }
+  }
+
+  static #onTab(event, target) {
+    this.tab = target.dataset.tab;
+    return this.render({ parts: ["who", "body"] });
+  }
+
+  static #onWho(event, target) {
+    const set = this.#savesTab ? this.picked.savers : this.picked.characters;
+    const key = target.dataset.key;
+    if (set.has(key)) set.delete(key); else set.add(key);
+    return this.render({ parts: ["who"] });
+  }
+
+  static #onStart(event, target) {
+    return this.#try(async () => {
+      await startPrepared(target.dataset.uuid, this.#characters());
+      this.focus = null;
+      return this.render({ parts: ["body"] });
+    });
+  }
+
+  static #onLink(event, target) {
+    return this.#try(() => insertText(stagedLink(target.dataset.uuid, target.dataset.name)));
+  }
+
+  static #onOpen(event, target) {
+    return this.#try(async () => (await fromUuid(target.dataset.uuid))?.sheet.render({ force: true }));
+  }
+
+  static #onImprovise() {
+    return this.#try(async () => {
+      const v = this.values;
+      const goal = String(v.quickGoal ?? "").trim();
+      const count = Number(v.quickStages);
+      requireRule(goal, "Name what the characters are trying to do.");
+      requireRule(v.quickDeck, "Choose a deck.");
+      requireRule(Number.isSafeInteger(count) && count >= 1 && count <= 12, "Use 1 to 12 stages.");
+      const def = { objective: goal, consequence: v.quickConsequence ?? "", notes: "",
+        allowed: Math.max(0, Number(v.quickAllowed) || 0), unlimited: false,
+        stages: Array.from({ length: count }, (_, i) => ({ goal: count === 1 ? goal : goal + " · " + (i + 1),
+          deck: v.quickDeck, modifier: 0 })) };
+      validateChallenge(def);
+      await begin(def, this.#characters());
+      return this.render({ parts: ["body"] });
+    });
+  }
+
+  static #onCheck() {
+    return this.#try(async () => {
+      const v = this.values;
+      const goal = String(v.checkGoal ?? "").trim();
+      requireRule(goal, "Name what the characters are trying to do.");
+      const targets = targetsFrom(v, "check");
+      requireRule([2, 3].includes(Object.keys(targets).length), "Tick two or three approaches.");
+      const def = { objective: goal, consequence: v.checkConsequence ?? "", allowed: 0,
+        stages: [{ goal, deck: "fixed/" + JSON.stringify(targets), modifier: 0, mode: Number(v.checkEdge) || 0 }] };
+      await begin(def, this.#characters());
+      return this.render({ parts: ["body"] });
+    });
+  }
+
+  #save() {
+    const v = this.values;
+    return { danger: String(v.saveDanger ?? "").trim(), targets: targetsFrom(v, "save"),
+      failure: String(v.saveFailure ?? "").trim(), partial: String(v.savePartial ?? "").trim() || SAVE_DEFAULTS.partial };
+  }
+
+  static #onSave() {
+    return this.#try(async () => {
+      const save = this.#save();
+      requireRule(Object.keys(save.targets).length, "Tick at least one approach.");
+      await runSaves(this.#savers(), save);
+      const recent = (game.user.getFlag("cardrpg", "recentSaves") ?? [])
+        .filter(r => r.danger !== save.danger || JSON.stringify(r.targets) !== JSON.stringify(save.targets));
+      await game.user.setFlag("cardrpg", "recentSaves", [save, ...recent].slice(0, RECENT));
+      return this.render({ parts: ["body"] });
+    });
+  }
+
+  static #onSaveLink() {
+    return this.#try(() => {
+      const save = this.#save();
+      return insertText(saveLink(save));
+    });
+  }
+
+  static #onPreset(event, target) {
+    const prefix = target.dataset.prefix;
+    const ticked = APPROACHES.filter(a => this.values[prefix + "On-" + a]);
+    for (const a of ticked.length ? ticked : APPROACHES) this.values[prefix + "Dc-" + a] = Number(target.dataset.dc);
+    return this.render({ parts: ["body"] });
+  }
+
+  static #onRecent(event, target) {
+    const save = (game.user.getFlag("cardrpg", "recentSaves") ?? [])[Number(target.dataset.index)];
+    if (!save) return;
+    fillGrid(this.values, "save", save.targets);
+    Object.assign(this.values, { saveDanger: save.danger, saveFailure: save.failure, savePartial: save.partial });
+    return this.render({ parts: ["body"] });
+  }
+
+  static #onMore() {
+    return this.#try(() => openStagedBoard(this.#characters()));
+  }
+
+  static #onReload() {
+    this.#library = null;
+    return this.render({ parts: ["body"] });
+  }
+}
+
+/* -------------------------------------------- */
+/*  The two macros                              */
+/* -------------------------------------------- */
+
+/**
+ * **Insert challenge link**: choose a prepared challenge and put its `@Staged` link into the
+ * journal being written. The challenge sheet open on screen, if there is one, is chosen already.
+ */
+export async function insertChallengeLink() {
+  if (!game.user.isGM) return ui.notifications.info("Only a GM writes challenge links.");
+  try {
+    const docs = (await library("Item")).sort((a, b) => a.name.localeCompare(b.name));
+    requireRule(docs.length, "There are no prepared challenges yet.");
+    const open = [...foundry.applications.instances.values()]
+      .find(app => app.rendered && app.document?.documentName === "Item" && app.document.type === "challenge");
+    const data = await prompt("Insert challenge link",
+      field("uuid", "Challenge", docs.map(d => option(d.uuid, d.name + (d.pack ? " · Pack" : ""), d.uuid === open?.document.uuid)).join(""))
+      + '<label>Link text<input name="label" placeholder="The challenge’s name"></label>', "Insert");
+    if (!data) return;
+    const doc = docs.find(d => d.uuid === data.get("uuid"));
+    return insertText(stagedLink(doc.uuid, String(data.get("label") ?? "").trim() || doc.name));
+  } catch (error) { ui.notifications.warn(error.message); }
+}
+
+/** **Insert save link**: describe a save and put its `@Save` link into the journal being written. */
+export async function insertSaveLink() {
+  if (!game.user.isGM) return ui.notifications.info("Only a GM writes save links.");
+  try {
+    const presets = Object.entries(CARDRPG.difficulties).map(([w, dc]) => w + " " + dc).join(", ");
+    const data = await prompt("Insert save link",
+      '<label>Danger<input name="danger" required placeholder="Falling masonry"></label>'
+      + "<p>Give a difficulty to each approach that can save (" + esc(presets) + ").</p>"
+      + '<div class="cr-board__grid">' + APPROACHES.map(a => '<label>' + esc(approachLabel(a))
+        + ' <input type="number" min="1" max="20" name="' + a + '"></label>').join("") + "</div>"
+      + '<label>On failure<input name="failure" required placeholder="Take 2 damage"></label>'
+      + '<label>With one token<input name="partial" value="' + esc(SAVE_DEFAULTS.partial) + '"></label>', "Insert");
+    if (!data) return;
+    const targets = Object.fromEntries(APPROACHES.filter(a => data.get(a)).map(a => [a, Number(data.get(a))]));
+    return insertText(saveLink({ danger: data.get("danger"), targets, failure: data.get("failure"), partial: data.get("partial") }));
+  } catch (error) { ui.notifications.warn(error.message); }
+}

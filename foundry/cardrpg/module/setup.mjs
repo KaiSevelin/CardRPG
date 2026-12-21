@@ -26,7 +26,8 @@ import {
   WARRIOR, GOBLIN, GOBLIN_ARCHER
 } from "./content.mjs";
 
-const FLAG = "cardrpgContent";
+/* One spelling of the tag, shared with the folders that file what it marks. */
+import { STACK_TAG as FLAG, stackFolder, placeForTag } from "./decks/folders.mjs";
 /**
  * **What setup last built into a stack**, which is the field that lets a re-run tell a content
  * change from a game in progress.
@@ -188,6 +189,7 @@ async function makeCards(name, type, tag, cards = [], back = "", ownership = nul
     name, type, cards,
     ...(art ? { img: art } : {}),
     ...(ownership ? { ownership } : {}),
+    folder: await stackFolder(placeForTag(tag, name)),
     ...stamp(tag, cards)
   });
   /*

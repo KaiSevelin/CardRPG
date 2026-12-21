@@ -427,7 +427,14 @@ const PACK_PLAN = [
  */
 const MACROS = [
   { name: "The Third Landing", img: "systems/cardrpg/art/tokens/scrip-watcher.webp",
-    command: "game.cardrpg.openThirdLanding();" }
+    command: "game.cardrpg.openThirdLanding();" },
+  /* [BUILT 2026-12-21] The Table Board, and the two links it can write into a journal. */
+  { name: "Table Board", img: "systems/cardrpg/icons/challenge.svg",
+    command: "game.cardrpg.openTableBoard();" },
+  { name: "Insert challenge link", img: "systems/cardrpg/icons/book-cover.svg",
+    command: "game.cardrpg.insertChallengeLink();" },
+  { name: "Insert save link", img: "systems/cardrpg/icons/griffin-shield.svg",
+    command: "game.cardrpg.insertSaveLink();" }
 ];
 
 function macroDoc({ name, img, command }, pack) {

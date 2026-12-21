@@ -1,0 +1,35 @@
+{{!--
+  The Table Board's top half: the tabs, and who takes part. Re-rendered on its own whenever the
+  token selection changes, so what is typed below it survives (launcher.mjs).
+--}}
+<section class="cr-board__head">
+  <nav class="cr-board__tabs">
+    {{#each tabs}}
+      <button type="button" data-action="tab" data-tab="{{id}}" class="{{#if active}}is-active{{/if}}"
+        aria-pressed="{{#if active}}true{{else}}false{{/if}}">{{label}}</button>
+    {{/each}}
+  </nav>
+  <header class="cr-board__whohead">
+    <strong>{{whoTitle}}</strong>
+    <span class="cr-board__hint">{{hint}}</span>
+  </header>
+  <div class="cr-board__chips">
+    {{#each people}}
+      <button type="button" class="cr-board__chip {{#if picked}}is-on{{/if}} {{#if selected}}is-selected{{/if}}"
+        data-action="who" data-key="{{key}}" aria-pressed="{{#if picked}}true{{else}}false{{/if}}"
+        data-tooltip="{{#if selected}}Selected on the scene{{else}}Click to tick or untick{{/if}}">
+        <img src="{{img}}" alt="">
+        <span>{{name}}{{#if note}} <small>{{note}}</small>{{/if}}</span>
+      </button>
+    {{else}}
+      <p class="cr-board__hint">There are no characters in this world yet.</p>
+    {{/each}}
+    {{#if others.length}}
+      <select name="addWho" class="cr-board__add" aria-label="Add a character">
+        <option value="">Add…</option>
+        {{#each others}}<option value="{{id}}">{{name}}</option>{{/each}}
+      </select>
+    {{/if}}
+  </div>
+  {{#if sceneNote}}<p class="cr-board__warn">{{sceneNote}}</p>{{/if}}
+</section>

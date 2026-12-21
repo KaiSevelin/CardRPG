@@ -11,6 +11,33 @@ what a Partial costs and what it accomplishes. Ask the GM to describe a Time Twi
 stage without undoing the win. Then run [the Third Landing rescue](third-landing-playtest.md#the-rescue)
 and carry its outcome into the bell scene.
 
+## The Table Board and its links  **[2026-12-21]**
+
+The live suite opens the board, follows a selection, starts a challenge from a row and clicks a
+save link. These are the parts it cannot reach: a real click on a control, typing into an editor,
+and an existing world.
+
+1. **The control.** As GM, click **Table Board** (the d20) in the Tokens controls. Click it again
+   and the board closes. As a player, check the button is not there.
+2. **Following the selection.** With the board open, drag-select two characters’ tokens. Both
+   names light up. Click empty canvas: the ticks stay. Click a name to untick it. Switch to
+   **Save** and select a goblin token as well: it appears and is ticked.
+3. **A save.** On the Save tab, enter *Falling masonry*, tick Agility 4 and Might 3, enter a
+   failure and click **Call save**. Each ticked token saves and posts a line in chat. The save
+   appears under **Recent**. Click it on a fresh board and the form fills in again.
+4. **Insert challenge link.** Open a journal page in edit mode and put the cursor mid-sentence.
+   Run **Insert challenge link** from the Macros compendium and choose *The Third Landing •
+   Rescue*. The link appears at the cursor. Save the page, then click the link: the board opens
+   on Challenge with the rescue highlighted at the top. Shift-click it with two tokens selected:
+   the rescue starts at once.
+5. **Insert save link.** Same page, run **Insert save link**, fill in a save, and check the link
+   lands at the cursor. With the journal open but not in edit mode, run it again: the link is
+   added as a new paragraph at the end of the page. With no journal open, it goes to the
+   clipboard and a notice says so.
+6. **An existing world.** Load a world built before this version. Its card stacks are filed into
+   **Characters**, **Creatures**, **Table decks** and **Challenge decks**, with a notice giving the
+   number. Delete a test character: its ten stacks and its folder disappear a second later.
+
 ## Why this document exists
 
 `npm test` runs about three thousand checks and `npm run live` drives a real browser against a
