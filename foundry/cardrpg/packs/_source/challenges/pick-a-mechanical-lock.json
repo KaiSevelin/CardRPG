@@ -1,0 +1,32 @@
+{
+  "_id": "GdPFqWeLRrHRDcDH",
+  "_key": "!items!GdPFqWeLRrHRDcDH",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Pick a Mechanical Lock",
+  "type": "challenge",
+  "img": "systems/cardrpg/icons/challenge.svg",
+  "flags": {
+    "cardrpg": {
+      "shelf": "Common/Locks and Traps"
+    }
+  },
+  "system": {
+    "objective": "Pick a Mechanical Lock",
+    "unlimited": false,
+    "notes": "",
+    "allowed": 1,
+    "consequence": "The lock jams. Force it, leave it or find the key.",
+    "stages": [
+      {
+        "goal": "Work the tumblers",
+        "deck": "Compendium.cardrpg.opposition.Cards.nmbMy3yrRMVyoB1P",
+        "modifier": 0
+      }
+    ]
+  },
+  "folder": "CcK0R54qk8WgMCQy"
+}

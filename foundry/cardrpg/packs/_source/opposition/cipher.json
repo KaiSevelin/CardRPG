@@ -1,0 +1,226 @@
+{
+  "_id": "R2vAcWaMVeplJJtz",
+  "_key": "!cards!R2vAcWaMVeplJJtz",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Cipher",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "Q6Os7jFDJS4qTiws",
+      "_key": "!cards.cards!R2vAcWaMVeplJJtz.Q6Os7jFDJS4qTiws",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Worn numbers",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Worn numbers",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Three of the dials are worn smooth.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 2,
+          "lore": 3
+        },
+        "trouble": "A wrong guess locks the dials for an hour.",
+        "tags": "Puzzle, Code"
+      }
+    },
+    {
+      "_id": "sJoudv6y814Y21JY",
+      "_key": "!cards.cards!R2vAcWaMVeplJJtz.sJoudv6y814Y21JY",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Old calendar",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Old calendar",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The symbols are the months of an older calendar.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "The lock seals until dawn.",
+        "tags": "Puzzle, Code"
+      }
+    },
+    {
+      "_id": "dYpZxGbdHwHJNqTg",
+      "_key": "!cards.cards!R2vAcWaMVeplJJtz.dYpZxGbdHwHJNqTg",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Feel of the dial",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Feel of the dial",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Each dial clicks faintly at one point.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 2,
+          "wits": 4
+        },
+        "trouble": "A dial sticks halfway.",
+        "tags": "Puzzle, Code"
+      }
+    },
+    {
+      "_id": "yxtWerfDJ4bHemwl",
+      "_key": "!cards.cards!R2vAcWaMVeplJJtz.yxtWerfDJ4bHemwl",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Riddle plate",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Riddle plate",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A verse is engraved above the dials.",
+        "allowed": [
+          "lore",
+          "wits",
+          "presence"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3,
+          "presence": 5
+        },
+        "trouble": "The verse meant something else entirely.",
+        "tags": "Puzzle, Code"
+      }
+    },
+    {
+      "_id": "kPDSneLaUBwtJ3hn",
+      "_key": "!cards.cards!R2vAcWaMVeplJJtz.kPDSneLaUBwtJ3hn",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Decoy sequence",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Decoy sequence",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "An obvious pattern is scratched beside the lock.",
+        "allowed": [
+          "wits",
+          "lore"
+        ],
+        "overrides": {
+          "wits": 3,
+          "lore": 4
+        },
+        "trouble": "The decoy sets off an alarm.",
+        "tags": "Puzzle, Code"
+      }
+    },
+    {
+      "_id": "eFBWOQIVx6HW7uU2",
+      "_key": "!cards.cards!R2vAcWaMVeplJJtz.eFBWOQIVx6HW7uU2",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Counterweight",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Counterweight",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Something heavy shifts inside at each turn.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "The mechanism drops and must be reset.",
+        "tags": "Puzzle, Code"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

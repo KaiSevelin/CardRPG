@@ -1,0 +1,224 @@
+{
+  "_id": "MSHl8mMqU5DvCFGO",
+  "_key": "!cards!MSHl8mMqU5DvCFGO",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Brute Force",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "jqau1igko55Gn2eT",
+      "_key": "!cards.cards!MSHl8mMqU5DvCFGO.jqau1igko55Gn2eT",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Heavy hasp",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Heavy hasp",
+          "img": "systems/cardrpg/icons/breaking-chain.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The hasp is as thick as a thumb.",
+        "allowed": [
+          "might",
+          "lore"
+        ],
+        "overrides": {
+          "might": 2,
+          "lore": 4
+        },
+        "trouble": "The noise carries through the building.",
+        "tags": "Physical, Force"
+      }
+    },
+    {
+      "_id": "zzcxFmiPfc7YQECh",
+      "_key": "!cards.cards!MSHl8mMqU5DvCFGO.zzcxFmiPfc7YQECh",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Rusted bolt",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Rusted bolt",
+          "img": "systems/cardrpg/icons/breaking-chain.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Rust has welded the bolt in place.",
+        "allowed": [
+          "might",
+          "lore"
+        ],
+        "overrides": {
+          "might": 3,
+          "lore": 3
+        },
+        "trouble": "The tool bends beyond use.",
+        "tags": "Physical, Force"
+      }
+    },
+    {
+      "_id": "ui4yu3Cyby8AlXzU",
+      "_key": "!cards.cards!MSHl8mMqU5DvCFGO.ui4yu3Cyby8AlXzU",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Weak hinge",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Weak hinge",
+          "img": "systems/cardrpg/icons/breaking-chain.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The hinge pins are older than the lock.",
+        "allowed": [
+          "lore",
+          "might"
+        ],
+        "overrides": {
+          "lore": 2,
+          "might": 4
+        },
+        "trouble": "The door comes down with a crash.",
+        "tags": "Physical, Force"
+      }
+    },
+    {
+      "_id": "XwHejSgHhyBAxTne",
+      "_key": "!cards.cards!MSHl8mMqU5DvCFGO.XwHejSgHhyBAxTne",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Iron bands",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Iron bands",
+          "img": "systems/cardrpg/icons/breaking-chain.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The box is bound in iron.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 3,
+          "agility": 4
+        },
+        "trouble": "Something inside breaks.",
+        "tags": "Physical, Force"
+      }
+    },
+    {
+      "_id": "AMhu0j09ONCHYRRR",
+      "_key": "!cards.cards!MSHl8mMqU5DvCFGO.AMhu0j09ONCHYRRR",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Leverage",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Leverage",
+          "img": "systems/cardrpg/icons/breaking-chain.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A crowbar would do it, if it held.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 2,
+          "agility": 3
+        },
+        "trouble": "Your hands are cut and bleeding.",
+        "tags": "Physical, Force"
+      }
+    },
+    {
+      "_id": "FDD7atqCRQASrKmb",
+      "_key": "!cards.cards!MSHl8mMqU5DvCFGO.FDD7atqCRQASrKmb",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Set in stone",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Set in stone",
+          "img": "systems/cardrpg/icons/breaking-chain.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The frame is mortared into the wall.",
+        "allowed": [
+          "might",
+          "wits"
+        ],
+        "overrides": {
+          "might": 4,
+          "wits": 3
+        },
+        "trouble": "You are winded, and someone is coming.",
+        "tags": "Physical, Force"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

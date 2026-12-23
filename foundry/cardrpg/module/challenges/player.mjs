@@ -2,8 +2,8 @@ import { available, isReserved, deckOf } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { canAct, requireRule } from "./rules.mjs";
 import { toxicity, doseWarning } from "./toxicity.mjs";
-import { choosePlay } from "./selection.mjs";
 import { ritualBonus, dues } from "./recipe-rules.mjs";
+import { totals } from "./play.mjs";
 import { staged, stageAction } from "./runtime.mjs";
 import { esc, prompt } from "./forms.mjs";
 
@@ -36,9 +36,26 @@ function paymentLine(run,lead) {
   return lines.join("  ·  ");
 }
 
+/*
+ * **What the challenge card in the play column says.**  [CHANGED 2026-12-23]
+ *
+ * The GM's copy of the run carries the opposition card itself, so a GM sees its hint and the
+ * difficulties from the start; a player sees the stage, the card's name, and the difficulties once
+ * an attempt has revealed them. `assist` lists who this character can lend a half to.
+ */
 export function stageContext(actor, run) {
   const stage = run.stages[run.stage];
-  return { ...run, tokens: actor.system.rest.tokens, current: stage,
+  const gm = game.user.isGM && run.face ? {
+    hint: run.face.hint ?? "", trouble: run.face.trouble ?? "",
+    difficulties: run.targets ? totals(run.targets) : "",
+    face: run.face.name && run.face.name !== stage?.goal ? run.face.name : ""
+  } : null;
+  return { ...run, tokens: actor.system.rest.tokens, current: stage, gm,
+    face: gm?.face ?? stage?.face ?? "",
+    difficulties: gm?.difficulties || stage?.label || "",
+    revealed: !!(gm?.difficulties || stage?.label),
+    assist: assistTargets(run,actor.id).map(id=>({id,name:nameOf(id)})),
+    ritualBonus: ritualBonus(actor,run), requiredTool: run.treatment?.kit ?? "",
     canRefresh:actor.system.rest.tokens>0 && !!skills(actor).length,
     paymentLine:paymentLine(run,actor.id), canLead:canLead(run,actor.id), copy:isCopy(run), canBypass:!isCopy(run) && !run.treatment && !run.repair,
     toxicity: toxicity(actor.system.conditions),
@@ -54,22 +71,24 @@ export function stageContext(actor, run) {
   };
 }
 
-async function lead(actor, run, preselect, assist = false) {
+/*
+ * The halves come from the tray's two stacks, already chosen: `play` is `{picks, tool, worn,
+ * helper}` for an attempt and `{picks, tool, worn, lead}` for an offer of help.
+ */
+async function lead(actor, run, play, assist = false) {
   requireRule(canAct(run,actor.id),"This attempt is closed.");
   if (!skills(actor).length || !actor.system.focus.value) {
     if (!assist && await prompt("Cannot commit", "<p>You can let someone else lead. Proceeding counts as a failure without Fate or token relief.</p>", "Accept failure"))
       return stageAction(run,"noCard",actor);
     return;
   }
-  const play=await choosePlay(actor,{run,currentRun:staged,title:assist?"Offer help":run.stages[run.stage].goal,
-    info:[paymentLine(run,actor.id),run.revealed ? Object.entries(run.targets).map(([a,n])=>a+" "+n).join(" / ") : run.stages[run.stage].label].filter(Boolean).join(" · "),preselect,assist,ritual:assist?0:ritualBonus(actor,run),
-    requiredTool:!assist && run.treatment?.kit,
-    offers:run.offers.filter(o=>o.lead===actor.id), mode:run.stages[run.stage].mode??0,
-    tags:actor.system.learned?.skillTags??[],allies:assistTargets(run,actor.id).map(id=>({id,name:nameOf(id)}))});
-  if (play) await stageAction({...run,revision:play.revision},assist?"offer":"lead",actor,play);
+  requireRule(play?.picks?.length,"Play a half from your hand first.");
+  if (assist) requireRule(play.picks.length===1 && assistTargets(run,actor.id).includes(play.lead),"Offer one half to someone who can still lead.");
+  if (!assist && run.treatment) play={...play,tool:run.treatment.kit};
+  await stageAction(run,assist?"offer":"lead",actor,play);
 }
 
-export async function playStage(actor, action, cardId) {
+export async function playStage(actor, action, play = {}) {
   const run = staged();
   requireRule(run, "No active staged challenge.");
   if (action === "drink") {
@@ -80,15 +99,16 @@ export async function playStage(actor, action, cardId) {
       + ". " + doseWarning(level) + "</p>", "Drink")) return;
     return stageAction(run,action,actor,{ item: item.id });
   }
-  if (action === "lead" && !canLead(run,actor.id)) return lead(actor,run,cardId,true);
-  if (action === "lead" || action === "offer") return lead(actor, run, cardId, action === "offer");
+  if (action === "lead" || action === "offer") return lead(actor, run, play, action === "offer");
   if (action === "refresh") {
     const data=await prompt("Refresh · spend 1 token","<p>Exchange any playable cards. Your Focus stays the same.</p>"
       +skills(actor).map(c=>'<label><input type="checkbox" name="cards" value="'+c.id+'"> '+esc(c.name)+'</label>').join(""),"Exchange");
     if (data) return stageAction(run,action,actor,{cards:data.getAll("cards")});
     return;
   }
-  if (action === "close" && !run.won && !run.lost) {
+  if (action === "adjust") return stageAction(run, action, actor, { by: play.by });
+  // The X asks only when it would throw away progress: a stage won or a failure counted.
+  if (action === "close" && !run.won && !run.lost && (run.stage || run.failures)) {
     if (!await prompt("End this attempt?", "<p>Keep unplayed cards. Spent resources stay spent.</p>", "End challenge")) return;
   }
   return stageAction(run,action,actor);

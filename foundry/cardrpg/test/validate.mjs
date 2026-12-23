@@ -145,8 +145,10 @@ check("modules using CARDRPG without importing it",
  * has to say the number the world's swing will use. */
 /* 32 since 2026-12-17: `challenges/runtime.mjs` reads `tokenBoost`, the +2 a token adds to a
  * failed staged check, so a world that moves the number moves the offer. */
-/* 33 since 2026-12-21: `launcher.mjs`, the Table Board, reads `difficulties` and `approaches`. */
-check("modules that use it at all", importers, 33);
+/* 33 since 2026-12-21: `launcher.mjs`, the Table Board, reads `difficulties` and `approaches`.
+ * 34 since 2026-12-23: `challenges/skill-tray.mjs` reads `approaches` and `conditions` to print an
+ * approach card's halves and the conditions laid in its stack. */
+check("modules that use it at all", importers, 34);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -16173,8 +16175,9 @@ check("and what each one holds",
   "creatures:119 characters:1 items:227 features:33 spells:153 injuries:14 signatures:31 "
   /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
   /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
-   * challenges and the eleven folders they are shelved in. */
-  + "decks:18 opposition:17 challenges:75 macros:4");
+   * challenges and the eleven folders they are shelved in. opposition 17 to 23 and challenges 75 to
+   * 76 on 2026-12-23: a deck for each kind of check, and the lock split by the skill it wants. */
+  + "decks:18 opposition:23 challenges:76 macros:4");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -16219,7 +16222,8 @@ check("and the group it asks for", DIMENSIONS.join("+"), "width+height+depth");
 const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("documents the stamp sweep read", everyPackDoc.length, 692);
+/* +7 on 2026-12-23: six decks, one for each kind of check, and the lock split three ways. */
+check("documents the stamp sweep read", everyPackDoc.length, 699);
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16227,7 +16231,8 @@ check("documents the stamp sweep read", everyPackDoc.length, 692);
 /* +2 the same day: *Accuse* and *Scourge the Accused*. */
 /* +8 the same day: six intents and two Way cards. */
 /* +18 on 2026-12-21: the Wilderness, Pursuit and Bargaining decks. */
-check("and children beneath them", everyPackChild.length, 584);
+/* +36 on 2026-12-23: Tumblers, Brute Force, Cipher, Trap, Climb and Current, six cards each. */
+check("and children beneath them", everyPackChild.length, 620);
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -16407,7 +16412,8 @@ for (const p of planned) {
     }
   }
 }
-check("documents the text sweep read", storedDocs.length, 1265);
+/* +43 on 2026-12-23: the six decks of a kind of check, their 36 cards and one challenge more. */
+check("documents the text sweep read", storedDocs.length, 1308);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
@@ -16507,7 +16513,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 692);
+  planned.reduce((n, p) => n + p.docs.length, 0), 699);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -16541,7 +16547,8 @@ for (const pack of planned) {
 check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
-check("ids the rule actually read", everyId.size, 1276);
+/* +43 on 2026-12-23, the same documents and cards. */
+check("ids the rule actually read", everyId.size, 1319);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -20590,8 +20597,11 @@ check("and improvising is not rescued by it",
   /!improvise && !!training/.test(resolveSource) ? "yes" : "no", "yes");
 const [stageUI,stageGM,stageRun,saveSource]=["player","gm","runtime","saves"].map(n=>fs.readFileSync(path.join(root,"module/challenges/"+n+".mjs"),"utf8"));
 const selectionSource=fs.readFileSync(path.join(root,"module/challenges/selection.mjs"),"utf8");
+/* [2026-12-23] The skill side of the tray, which replaced the selection dialog. */
+const skillTraySource=fs.readFileSync(path.join(root,"module/challenges/skill-tray.mjs"),"utf8");
 check("approach cards are read from hand",selectionSource.includes('deckOf(actor,"skillHand")'),true);
-check("the tray offers skill tags without training",stageUI.includes("skillTags") && !stageRun.includes("request.training"),true);
+/* The tags are argued on the tray's claim, and the claim reaches the draw; nothing trains in a request. */
+check("the tray offers skill tags without training",traySource.includes("const tags = this.#edgeTags();") && stageRun.includes("edge:claim?.mode??0") && !stageRun.includes("request.training"),true);
 /* The claim is printed where the person ruling on it is already looking. */
 check("a claimed training is said out loud",
   /reasons\.push\(`trained in \$\{training\}`/.test(resolveSource) ? "yes" : "no", "yes");
@@ -20619,7 +20629,7 @@ check("and says which of the two happened",
  * `asks` is what decides whether a check pauses, and an entry every card satisfies makes it
  * never empty.
  */
-check("the dialog shows the selected benefits",selectionSource.includes("describe(o)"),true);
+check("a half shows its benefit on the card",skillTraySource.includes('(h.benefit ? " · " + h.benefit : "")'),true);
 
 /* ---- the check itself ---- */
 
@@ -20950,8 +20960,8 @@ check("and says why it is not a second window",
  * of which could be played. The mode still picks the side; the toggle overrules it.
  */
 check("the tray has a scene mode",
-  /scene: \(npc \|\| side !== "skill"\) \? null : this\.#sceneTray\(\),/.test(traySource)
-    ? "yes" : "no", "yes");
+  /const skillSide = !npc && side === "skill";/.test(traySource)
+    && /scene: skillSide \? this\.#sceneTray\(call\) : null,/.test(traySource) ? "yes" : "no", "yes");
 check("and a fight picks the side when nobody has said otherwise",
   /this\.side \?\? \(game\.combat\?\.combatants\.some/.test(traySource) ? "yes" : "no", "yes");
 check("and only one hand is drawn at a time",
@@ -20966,8 +20976,10 @@ check("a monster is never offered the toggle",
   /flip: npc \? null :/.test(traySource) ? "yes" : "no", "yes");
 check("and the template draws it",
   /\{\{#if scene\}\}/.test(trayTemplate) ? "yes" : "no", "yes");
+/* [2026-12-23] Half by half, like an action card: a blocked half is a span, a live one a button. */
 check("only eligible approach cards are playable",
-  trayTemplate.includes('{{#if this.answers}}data-action="check"{{else}}aria-disabled="true"') && traySource.includes("!isReserved(card)"),true);
+  /\{\{#if half\.blocked\}\}\s*<span class="cr-half__why"[\s\S]{0,400}data-action="skillStage"/.test(trayTemplate)
+    && skillTraySource.includes('isReserved(card) ? "Held back."'),true);
 
 /*
  * **The monster tray (hud-spec 7.1).**  [BUILT 2026-11-14]
@@ -21253,7 +21265,8 @@ check("the scene tray omits calculated scores", !sceneBody.includes("passiveScor
 check("and nothing narrows it to one",
   /key === "/.test(sceneBody) ? "no" : "yes", "yes");
 /* Push offers same-approach cards only, which is the rule and not a convenience. */
-check("the second card uses the other side",selectionSource.includes("b.side!==a.side && b.card!==a.card"),true);
+check("the second card uses the other side",skillTraySource.includes('if (state.picks.some(p => p.card === cardId)) return "Both halves must come from different cards.";')
+  && skillTraySource.includes("const others = state.picks.filter(p => p.side !== side);"),true);
 
 /* The hand refills per SCENE, and only the GM knows when one starts. */
 check("the skill hand is four",  CARDRPG.defaults.skillHandSize, 4);
@@ -21376,9 +21389,10 @@ check("answering a call does not withdraw it",
 
 /* The player cannot set a difficulty, and the refusal is a refusal rather than a default: a
  * Normal 5 for an uncalled check would be the same defect wearing a sensible-looking number. */
-check("a check needs a live turn",traySource.includes("const canCheck = !!staged?.acting") && stageRun.includes("canAct(run, actor.id)"),true);
+check("a check needs a live turn",skillTraySource.includes('if (!ctx.acting) return "Not your attempt to make right now.";') && stageRun.includes("canAct(run, actor.id)"),true);
 check("the GM enters a number per approach",stageGM.includes("saveApproaches.map") && stageGM.includes("Number(data.get(a))"),true);
-check("the approved draw mode reaches Fate",stageRun.includes("const mode=request.mode") && stageRun.includes("mode,why:run.face.name"),true);
+/* [2026-12-23] No ruling is picked on the tray any more: the GM's side works the draw out. */
+check("the approved draw mode reaches Fate",stageRun.includes("const mode=play.mode;") && stageRun.includes("mode,why:run.face.name"),true);
 
 /*
  * **One dialog, and one door to it.** The scene panel built a call dialog of its own, then
@@ -21428,10 +21442,13 @@ check("and serves says a wild serves everything",
   /return this\.wild \|\| this\.approach === approach \|\| this\.ratings/.test(
     fs.readFileSync(path.join(root, "module/data/cards.mjs"), "utf8")) ? "yes" : "no", "yes");
 /* Dimmed in place, never hidden: the same rule a blocked card half follows (hud-spec 3.2). */
+/* Read in the skill hand only: the action hand dims its halves the same way, in the same words. */
+const skillHandBlock = trayTemplate.slice(trayTemplate.indexOf("{{#each scene.cards as |card|}}"),
+  trayTemplate.indexOf("{{#unless scene.cards.length}}"));
 check("the hand dims what cannot answer",
-  /cr-card--mute/.test(trayTemplate) ? "yes" : "no", "yes");
+  /cr-half--\{\{half\.name\}\}\{\{#if half\.blocked\}\} cr-half--blocked/.test(skillHandBlock) ? "yes" : "no", "yes");
 check("and the stylesheet dims rather than hides",
-  /\.cr-card--mute \{ opacity/.test(
+  /\.cardrpg \.cr-half--blocked \{/.test(
     fs.readFileSync(path.join(root, "styles/cardrpg.css"), "utf8")) ? "yes" : "no", "yes");
 
 /*
@@ -21440,7 +21457,7 @@ check("and the stylesheet dims rather than hides",
  * which approach it serves -- and push, help and approach appear only when they have an answer. An
  * empty list means the click was the whole check, which is the common case at a table.
  */
-check("the prompt reads the current hand",selectionSource.includes("choices = hand(actor)"), true);
+check("the prompt reads the current hand",skillTraySource.includes("const options = hand(actor);"), true);
 
 check("a missing card fails without improvisation",stageRun.includes('action === "noCard"') && !trayTemplate.includes("data-improvise"), true);
 
@@ -21467,7 +21484,8 @@ check("a tool shows its matching approach",selectionSource.includes("i.system.bo
  */
 const bannerBlock = trayTemplate.slice(trayTemplate.indexOf('data-group-label="Scene"'),
   trayTemplate.indexOf('class="cr-scene__counts"'));
-check("the tray shows the current staged challenge", bannerBlock.includes("{{#if scene.staged}}"),true);
+/* [2026-12-23] The banner is a card in the play column now, where a creature's intent card sits. */
+check("the tray shows the current staged challenge", trayTemplate.includes("{{#if challenge}}") && traySource.includes("challenge: skillSide ? challengeCard(actor, call) : null,"),true);
 /*
  * **The three GM buttons are gone from the panel.**  [RETIRED 2026-11-15] Call for a check,
  * Challenge and Re-call all opened the board, which is now one press on the token of whoever the
@@ -21484,7 +21502,10 @@ check("nor starts a challenge",
  * so a file-wide grep is answered by the note that says they are gone. */
 check("and the handlers went with them",
   /#onCallCheck|#onStartChallenge/.test(trayCode) ? "still there" : "none", "none");
-check("the banner shows the objective and allows the GM to end play",bannerBlock.includes("{{current.goal}}") && bannerBlock.includes('data-step="close"'),true);
+/* The GM's End became the card's X on 2026-12-23, beside a modifier for every difficulty. */
+check("the banner shows the objective and allows the GM to end play",skillTraySource.includes('goal: c.won || c.lost ? "" : c.current?.goal ?? ""')
+  && trayTemplate.includes('data-action="challengeClose"') && trayTemplate.includes('data-action="challengeAdjust" data-by="-1"')
+  && trayTemplate.includes('data-action="stageAction" data-step="{{step}}"'),true);
 /*
  * `deleteCombat` left that list on 2026-11-13: ending a fight now closes the HUDs the fight
  * opened and refreshes only what is left, which an entry in a refresh-everything loop cannot do.
@@ -21508,20 +21529,14 @@ check("a scene change redraws every tray",
  * disagree, and the one on hover is the one nobody would notice going stale.
  */
 check("a dimmed card wears its own reason",
-  /data-tooltip="\{\{this\.why\}\}"/.test(trayTemplate) ? "yes" : "no", "yes");
+  /<span class="cr-half__why" data-tooltip="\{\{half\.tip\}\}">/.test(trayTemplate)
+    && skillTraySource.includes("tip: blocked || (pick ?") ? "yes" : "no", "yes");
 /* Counted rather than grepped: TWO places must use it -- the hover and the click -- so a grep
  * either one could answer is a grep about neither. */
-check("the tray waits for a check",traySource.includes("The GM calls for checks"), true);
+check("the tray waits for a check",skillTraySource.includes("Nothing to answer yet. The GM calls for checks"), true);
 
 check("while a card that can answer still says how to play it",
-  /game\.i18n\.localize\("CARDRPG\.Check\.Playable"\)/.test(traySource) ? "yes" : "no", "yes");
-/* And the refusal says what happens next, because a card that cannot be played is not a dead end:
- * the call is the GM's to re-set, and the card stays in hand either way. */
-check("and the refusal says the card stays in your hand",
-  /It stays in your hand/.test(lang["CARDRPG.Check.Idle"] ?? "") ? "yes" : "no", "yes");
-
-check("every string the call needs is translated",
-  ["Modifiers", "ModifiersFor", "NoModifiers"].every(key => `CARDRPG.Check.${key}` in lang), true);
+  /"Play this as your " \+ name/.test(skillTraySource) ? "yes" : "no", "yes");
 check("and nothing it uses is missing",
   [...traySource.matchAll(/CARDRPG\.Check\.[A-Za-z]+/g)].map(m => m[0])
     .filter(k => !(k in lang)).join(", ") || "none", "none");
@@ -22028,7 +22043,7 @@ check("the discard comes back",
     "await move(source, spent, [spentCardId])", "await move(discard, deck, ids)",
     "await dealSkillHand(actor, { newScene: false })"
   ]), "in order");
-check("the tray offers a token refresh and tracks failures",trayTemplate.includes('data-step="refresh"') && trayTemplate.includes("Failures {{failures}}"),true);
+check("the tray offers a token refresh and tracks failures",skillTraySource.includes('step: "refresh"') && skillTraySource.includes('" · Failures " + c.failures'),true);
 check("the tray has no old tracks", !trayTemplate.includes("Pressure"),true);
 /*
  * **Enrichers: the call written where the prep is.** Most out-of-combat checks come from prepared

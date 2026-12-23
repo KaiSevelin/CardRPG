@@ -5,17 +5,11 @@
 <section class="cr-board__body">
 
 {{#if isChallenge}}
-  {{#if run}}
-    <div class="cr-board__run">
-      <span><strong>Running · {{run.note}}</strong><small>{{run.status}} · failures {{run.failures}}</small></span>
-      <button type="button" data-action="more">Manage</button>
-    </div>
-  {{/if}}
   <div class="cr-board__searchrow">
     <input type="search" name="search" value="{{values.search}}" placeholder="Find a challenge or ritual" aria-label="Find a challenge or ritual">
     <button type="button" data-action="reload" data-tooltip="Reload the list"><i class="fa-solid fa-rotate"></i></button>
   </div>
-  <div class="cr-board__list">
+  <div class="cr-board__list" data-search>
     {{#each shelves}}
       <details class="cr-board__shelf" data-shelf="{{key}}" data-open="{{open}}" {{#if open}}open{{/if}}>
       <summary>{{label}} <small>{{count}}</small></summary>
@@ -27,7 +21,7 @@
         <div class="cr-board__row {{#if focus}}is-focus{{/if}}" data-name="{{lower}}" {{#if hidden}}hidden{{/if}}>
           <span class="cr-board__name">{{name}}<small>{{meta}}</small></span>
           <button type="button" data-action="start" data-uuid="{{uuid}}" {{#if @root.busy}}disabled{{/if}}
-            data-tooltip="{{#if @root.busy}}Finish the running challenge first{{else}}Start with the ticked characters{{/if}}"
+            data-tooltip="{{#if @root.busy}}A challenge is running. Close it with the X on its card in the tray.{{else}}Start with the ticked characters{{/if}}"
             aria-label="Start {{name}}"><i class="fa-solid fa-play"></i></button>
           <button type="button" data-action="link" data-uuid="{{uuid}}" data-name="{{name}}"
             data-tooltip="Insert a link to it into the journal" aria-label="Insert a link to {{name}}"><i class="fa-solid fa-link"></i></button>
@@ -59,6 +53,25 @@
 {{/if}}
 
 {{#if isCheck}}
+  {{#if pauseNote}}<p class="cr-board__hint">{{pauseNote}}</p>{{/if}}
+  <div class="cr-board__list">
+    {{#each checkFolders}}
+      <details class="cr-board__folder" data-shelf="{{key}}" {{#if open}}open{{/if}}>
+        <summary><i class="fa-solid fa-folder"></i> {{label}} <small>{{items.length}}</small></summary>
+        {{#each items}}
+          <div class="cr-board__row">
+            <span class="cr-board__name">{{name}}<small>{{meta}}</small></span>
+            <button type="button" data-action="check" data-preset="{{index}}" data-tooltip="Call this check for the ticked characters"
+              aria-label="Call {{name}}"><i class="fa-solid fa-play"></i></button>
+            <button type="button" data-action="fill" data-kind="check" data-preset="{{index}}" data-tooltip="Copy it into Make your own to change it"
+              aria-label="Change {{name}}"><i class="fa-solid fa-pen"></i></button>
+          </div>
+        {{/each}}
+      </details>
+    {{/each}}
+  </div>
+  <details class="cr-board__quick" data-shelf="own/check" {{#if ownCheck}}open{{/if}}>
+  <summary>Make your own</summary>
   <label>Objective <input name="checkGoal" value="{{values.checkGoal}}" placeholder="Force the hatch"></label>
   <p class="cr-board__hint">Tick two or three approaches that can work and give each a difficulty.</p>
   <div class="cr-board__presets">
@@ -74,10 +87,31 @@
     <label>Edge <select name="checkEdge">{{#each edges}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
     <label>On failure <input name="checkConsequence" value="{{values.checkConsequence}}"></label>
   </div>
-  <button type="button" class="cr-board__go" data-action="check" {{#if busy}}disabled{{/if}}><i class="fa-solid fa-play"></i> Start check</button>
+  <button type="button" class="cr-board__go" data-action="check"><i class="fa-solid fa-play"></i> Start check</button>
+  </details>
 {{/if}}
 
 {{#if isSave}}
+  <div class="cr-board__list">
+    {{#each saveFolders}}
+      <details class="cr-board__folder" data-shelf="{{key}}" {{#if open}}open{{/if}}>
+        <summary><i class="fa-solid fa-folder"></i> {{label}} <small>{{items.length}}</small></summary>
+        {{#each items}}
+          <div class="cr-board__row">
+            <span class="cr-board__name">{{name}}<small>{{meta}}</small></span>
+            <button type="button" data-action="save" data-preset="{{index}}" data-tooltip="Call this save for the ticked tokens"
+              aria-label="Call {{name}}"><i class="fa-solid fa-play"></i></button>
+            <button type="button" data-action="saveLink" data-preset="{{index}}" data-tooltip="Insert this save into the journal as a link"
+              aria-label="Insert a link to {{name}}"><i class="fa-solid fa-link"></i></button>
+            <button type="button" data-action="fill" data-kind="save" data-preset="{{index}}" data-tooltip="Copy it into Make your own to change it"
+              aria-label="Change {{name}}"><i class="fa-solid fa-pen"></i></button>
+          </div>
+        {{/each}}
+      </details>
+    {{/each}}
+  </div>
+  <details class="cr-board__quick" data-shelf="own/save" {{#if ownSave}}open{{/if}}>
+  <summary>Make your own</summary>
   <label>Danger <input name="saveDanger" value="{{values.saveDanger}}" placeholder="Falling masonry"></label>
   <div class="cr-board__presets">
     {{#each savePresets}}<button type="button" data-action="preset" data-prefix="{{prefix}}" data-dc="{{dc}}">{{label}}</button>{{/each}}
@@ -94,6 +128,7 @@
     <button type="button" class="cr-board__go" data-action="save"><i class="fa-solid fa-shield-halved"></i> Call save</button>
     <button type="button" data-action="saveLink" data-tooltip="Insert this save into the journal as a link"><i class="fa-solid fa-link"></i> Insert link</button>
   </div>
+  </details>
   {{#if recent.length}}
     <h4>Recent</h4>
     <div class="cr-board__recent">

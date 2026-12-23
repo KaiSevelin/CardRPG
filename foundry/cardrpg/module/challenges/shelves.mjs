@@ -68,3 +68,30 @@ export function shelve(entries, { open = {}, focus = null } = {}) {
       open: focused || (open[s.key] ?? DEFAULT_OPEN[s.key]) };
   });
 }
+
+/**
+ * **What a challenge tests, as two or three approaches.**  [BUILT 2026-12-23]
+ *
+ * Read off the opposition its stages draw from: every card counts each approach it prints once,
+ * and once more for the approach it is easiest by, which is the one the card is about. What
+ * scores at least half the best is in the profile, best first, and never more than three. `decks`
+ * is one list of printed difficulties (`{might: 3, ...}`) for each stage.
+ */
+export function approachProfile(decks, order = []) {
+  const score = new Map();
+  for (const cards of decks) for (const printed of cards ?? []) {
+    const entries = Object.entries(printed ?? {}).filter(([, dc]) => Number.isSafeInteger(dc));
+    if (!entries.length) continue;
+    const low = Math.min(...entries.map(([, dc]) => dc));
+    for (const [a, dc] of entries) score.set(a, (score.get(a) ?? 0) + 1 + Number(dc === low));
+  }
+  const best = Math.max(0, ...score.values());
+  const rank = a => (order.includes(a) ? order.indexOf(a) : order.length);
+  return [...score].filter(([, s]) => s * 2 >= best).sort((x, y) => (y[1] - x[1]) || (rank(x[0]) - rank(y[0])))
+    .slice(0, 3).map(([a]) => a);
+}
+
+/** A ready-made check or save's difficulties: the first approach at normal − 2, then − 1, then normal. */
+export function priced(approaches, normal) {
+  return Object.fromEntries(approaches.map((a, i) => [a, Math.max(1, normal - 2 + i)]));
+}

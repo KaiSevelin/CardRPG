@@ -1,0 +1,224 @@
+{
+  "_id": "1TdwBRQRE6JQxiaL",
+  "_key": "!cards!1TdwBRQRE6JQxiaL",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Current",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "VNhTgn4pBGDgX2Ir",
+      "_key": "!cards.cards!1TdwBRQRE6JQxiaL.VNhTgn4pBGDgX2Ir",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Strong current",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Strong current",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The water drags at your legs.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 2,
+          "agility": 4
+        },
+        "trouble": "Someone is swept downstream.",
+        "tags": "Physical, Water"
+      }
+    },
+    {
+      "_id": "onwtskWW0sh4puF2",
+      "_key": "!cards.cards!1TdwBRQRE6JQxiaL.onwtskWW0sh4puF2",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Hidden snag",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Hidden snag",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Branches lurk under the surface.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "Clothing tears and gear is lost.",
+        "tags": "Physical, Water"
+      }
+    },
+    {
+      "_id": "fhStrFjWSQ00wPvr",
+      "_key": "!cards.cards!1TdwBRQRE6JQxiaL.fhStrFjWSQ00wPvr",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Cold water",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Cold water",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The cold steals your breath.",
+        "allowed": [
+          "might",
+          "presence"
+        ],
+        "overrides": {
+          "might": 3,
+          "presence": 4
+        },
+        "trouble": "Everyone is numb and shaking.",
+        "tags": "Physical, Water"
+      }
+    },
+    {
+      "_id": "Qltj9HhHBIYVit5R",
+      "_key": "!cards.cards!1TdwBRQRE6JQxiaL.Qltj9HhHBIYVit5R",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Ford stones",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Ford stones",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Old stones mark a ford, half sunk.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "The ford is deeper than it looked.",
+        "tags": "Physical, Water"
+      }
+    },
+    {
+      "_id": "912bqSJMSF9qYm8D",
+      "_key": "!cards.cards!1TdwBRQRE6JQxiaL.912bqSJMSF9qYm8D",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Slippery bed",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Slippery bed",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The stones underfoot are slick with weed.",
+        "allowed": [
+          "agility",
+          "might"
+        ],
+        "overrides": {
+          "agility": 2,
+          "might": 3
+        },
+        "trouble": "Someone goes under.",
+        "tags": "Physical, Water"
+      }
+    },
+    {
+      "_id": "qlL8AtVGuQHh2win",
+      "_key": "!cards.cards!1TdwBRQRE6JQxiaL.qlL8AtVGuQHh2win",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Rising flood",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Rising flood",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The water rises as you watch.",
+        "allowed": [
+          "might",
+          "wits"
+        ],
+        "overrides": {
+          "might": 3,
+          "wits": 3
+        },
+        "trouble": "The far bank is out of reach for now.",
+        "tags": "Physical, Water"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

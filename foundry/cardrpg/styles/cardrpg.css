@@ -2003,6 +2003,69 @@
   aspect-ratio: auto;
 }
 
+/*
+ * **The challenge card** [2026-12-23]: a stage, a check or a save, in the intent card's place. It
+ * is read before anything is played, so it keeps its own paper and never overlays its art on text.
+ */
+.cr-hud-layer .cr-challenge {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  padding-bottom: 0.4em;
+}
+.cr-hud-layer .cr-challenge__goal { font-weight: 700; padding: 0 0.45em; }
+.cr-hud-layer .cr-challenge__face { font-weight: 400; color: var(--cardrpg-dim); }
+.cr-hud-layer .cr-challenge__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1em 0.5em;
+  padding: 0 0.45em;
+  font-size: 0.78rem;
+}
+.cr-hud-layer .cr-challenge__label { color: var(--cardrpg-dim); }
+.cr-hud-layer .cr-challenge__value { font-variant-numeric: tabular-nums; }
+/* What only the GM can see wears the GM's colour, so it is never read out by mistake. */
+.cr-hud-layer .cr-challenge__gm { color: #7a4f12; font-style: italic; }
+.cr-hud-layer .cr-challenge__alert { padding: 0 0.45em; color: #8a2a1a; }
+.cr-hud-layer .cr-challenge > .cr-note { margin: 0; padding: 0 0.45em; }
+.cr-hud-layer .cr-challenge__steps { display: flex; flex-wrap: wrap; gap: 0.25em; padding: 0 0.45em; }
+.cr-hud-layer .cr-challenge__steps button { flex: 1 1 auto; width: auto; font-size: 0.72rem; padding: 0.15em 0.45em; }
+/* The GM's X, in the corner where a window's is, and the modifier: minus, the value, plus. */
+.cr-hud-layer .cr-challenge > .cr-card__name { position: relative; padding-right: 1.9em; }
+.cr-hud-layer .cr-challenge__close {
+  position: absolute;
+  top: 0.1em;
+  right: 0.15em;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  line-height: 1;
+  font-size: 0.75rem;
+  border: none;
+  background: none;
+  color: var(--cardrpg-dim);
+}
+.cr-hud-layer .cr-challenge__close:hover:not(:disabled) { color: #8a2a1a; }
+.cr-hud-layer .cr-challenge__adjust {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0 0.45em;
+  font-size: 0.78rem;
+}
+.cr-hud-layer .cr-challenge__adjust .cr-challenge__label { flex: 1 1 auto; }
+.cr-hud-layer .cr-challenge__adjust button { flex: 0 0 auto; width: 1.7em; height: 1.5em; padding: 0; line-height: 1; font-size: 0.7rem; }
+.cr-hud-layer .cr-challenge__mod { min-width: 2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* What the stacks add up to, on paper so it reads over a lit map. */
+.cr-hud-layer .cr-play__preview {
+  margin: 0;
+  padding: 0.25em 0.45em;
+  background: var(--cardrpg-paper);
+  color: var(--cardrpg-ink);
+  border: 1px solid var(--cardrpg-rule);
+  border-radius: 5px;
+}
+
 /* Face down to the table, face up to the GM. The word says which, so a flip is never a surprise. */
 .cr-hud-layer .cr-card__hidden {
   float: right;
@@ -2591,12 +2654,11 @@
 .cr-stage strong { color: #f6d5a1; }
 .cr-stage-chat { white-space: pre-wrap; overflow-wrap: anywhere; }
 .cr-scene__hand { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: flex-start; }
-.cr-card--skill { cursor: pointer; min-width: 7rem; }
+.cr-card--skill { min-width: 7rem; }
+/* A half that cannot be staged now: its tooltip says why, so the pointer says there is one. */
+.cardrpg .cr-half__why { cursor: help; }
 /* The one card in the deck that is never the wrong card, so it reads as different. */
 .cr-card--wild { box-shadow: 0 0 0 1px #c9a227 inset; }
-/* A card that cannot answer the call: dimmed in place, never hidden, the same way a blocked card
-   half is. It is still clickable, and the click says why. */
-.cr-card--mute { opacity: 0.45; filter: saturate(0.4); }
 /* The call for a check: the GM's half of step 1, in front of everybody. */
 .cr-call {
   display: flex; align-items: center; gap: 0.4rem;
@@ -2804,9 +2866,6 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-board__chip.is-on { opacity: 1; border-color: #d5ad68; background: rgba(213, 173, 104, .18); }
 .cr-board__chip.is-selected img { outline: 2px solid #ff9829; outline-offset: 1px; }
 .cr-board__add { width: auto; flex: none; }
-.cr-board__run { display: flex; gap: .5rem; align-items: center; padding: .4rem .6rem; border-left: 3px solid #d5ad68;
-  background: rgba(16, 38, 41, .6); border-radius: .25rem; }
-.cr-board__run span { flex: 1; display: flex; flex-direction: column; }
 .cr-board__searchrow { display: flex; gap: .3rem; }
 .cr-board__searchrow input { flex: 1; }
 .cr-board__list { display: flex; flex-direction: column; gap: .15rem; max-height: 50vh; overflow-y: auto; padding-right: 2px; }

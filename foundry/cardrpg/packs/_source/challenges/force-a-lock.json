@@ -1,12 +1,12 @@
 {
-  "_id": "jj5TcQLoxjlvmzzQ",
-  "_key": "!items!jj5TcQLoxjlvmzzQ",
+  "_id": "p0ZQGRFH5fyu5U8H",
+  "_key": "!items!p0ZQGRFH5fyu5U8H",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Pick a Simple Lock",
+  "name": "Force a Lock",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
   "flags": {
@@ -15,15 +15,15 @@
     }
   },
   "system": {
-    "objective": "Pick a Simple Lock",
+    "objective": "Force a Lock",
     "unlimited": false,
     "notes": "",
     "allowed": 1,
-    "consequence": "The lock jams. Force it, leave it or find the key.",
+    "consequence": "The lock is ruined, and the noise brings someone.",
     "stages": [
       {
-        "goal": "Work the lock",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Break it open",
+        "deck": "Compendium.cardrpg.opposition.Cards.MSHl8mMqU5DvCFGO",
         "modifier": 0
       }
     ]

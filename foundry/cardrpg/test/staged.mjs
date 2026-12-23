@@ -101,7 +101,7 @@ test("each ritual mishap has one named ward and no Pressure", () => {
 
 import { ALL_SKILLS, WARRIOR_SKILLS } from "../module/content/cards.mjs";
 import { LIVE_NODES, grantsOf } from "../module/graph.mjs";
-import { combine, optionsFor, selectHalf, routes, verdict, chooseMonster, totals, modeLine } from "../module/challenges/play.mjs";
+import { combine, optionsFor, selectHalf, routes, verdict, chooseMonster, totals, modeLine, halvesOf, versatileApproach } from "../module/challenges/play.mjs";
 import { saveTargets } from "../module/challenges/approaches.mjs";
 
 const printed=optionsFor(ALL_SKILLS.map(c=>({...c,id:c.name})));
@@ -111,8 +111,8 @@ test("each of 48 starting decks contains 16 physical cards and one occupation ta
   assert.equal(ALL_SKILLS.length,28);
   assert.equal(printed.length,66);
   // 14 to 17 on 2026-12-21: Wilderness, Pursuit and Bargaining, for the common challenges.
-  assert.equal(opposition.length,17);
-  assert.equal(opposition.flatMap(d=>d.list).length,96);
+  assert.equal(opposition.length,23);
+  assert.equal(opposition.flatMap(d=>d.list).length,132);
   const jobs=LIVE_NODES.filter(n=>n.exclusive==="background");
   assert.equal(jobs.length,12);
   for (const job of jobs) for (const way of ["strength","shade","mind","faith"]) {
@@ -154,6 +154,28 @@ test("the suggested draw names its reasons and chat marks a player override",()=
   assert.equal(steady.mode,1);
   assert.deepEqual(steady.reasons,["circumstances","Great Helm","Steadfast"]);
   assert.equal(modeLine(0,{mode:0,reasons:[]}),"Normal");
+});
+
+test("the tray's claim moves the draw the way any other source does",()=>{
+  const helm={...half("Sharp Eyes"),disadvantage:true,reasons:["Great Helm"]};
+  const claimed=combine([half("Sharp Eyes")],{edge:1,edgeWhy:"advantage claimed: high ground"});
+  assert.equal(claimed.mode,1);
+  assert.deepEqual(claimed.reasons,["advantage claimed: high ground"]);
+  // One of each cancels, and a second advantage is still one.
+  assert.equal(combine([helm],{edge:1}).mode,0);
+  assert.equal(combine([half("Sharp Eyes")],{mode:1,edge:1}).mode,1);
+  assert.equal(combine([half("Sharp Eyes")],{edge:-1}).mode,-1);
+});
+
+test("an approach card is played for two halves, and a Versatile half follows its partner",()=>{
+  const card=ALL_SKILLS.find(c=>c.name==="Inspiration");
+  const halves=halvesOf(card);
+  assert.deepEqual(halves.map(h=>h.side),[0,1]);
+  assert.ok(halves.some(h=>h.wild && h.approach==="any"));
+  for (const c of ALL_SKILLS) assert.equal(halvesOf(c).length,c.support?.value ? 2 : 1,c.name);
+  assert.equal(versatileApproach([{approach:"lore"}]),"lore");
+  assert.equal(versatileApproach([],{shadow:6,wits:3}),"wits");
+  assert.equal(versatileApproach([]),"might");
 });
 
 test("one numerical Fate applies to both routes and no match can still draw a Critical",()=>{

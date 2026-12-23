@@ -1,0 +1,224 @@
+{
+  "_id": "EvuVOrio76ZGzJIV",
+  "_key": "!cards!EvuVOrio76ZGzJIV",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Climb",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "mycDXGNPpSEuWB0u",
+      "_key": "!cards.cards!EvuVOrio76ZGzJIV.mycDXGNPpSEuWB0u",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Loose stone",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Loose stone",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A hold crumbles in your hand.",
+        "allowed": [
+          "agility",
+          "might"
+        ],
+        "overrides": {
+          "agility": 2,
+          "might": 4
+        },
+        "trouble": "A stone falls on whoever is below.",
+        "tags": "Physical, Climbing"
+      }
+    },
+    {
+      "_id": "gM4GG4hCZkEXzBFC",
+      "_key": "!cards.cards!EvuVOrio76ZGzJIV.gM4GG4hCZkEXzBFC",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Sheer face",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Sheer face",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "There is nothing to hold for an arm's length.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 2,
+          "agility": 3
+        },
+        "trouble": "Someone has to be hauled up.",
+        "tags": "Physical, Climbing"
+      }
+    },
+    {
+      "_id": "lf9puyYmBrP1ZtmZ",
+      "_key": "!cards.cards!EvuVOrio76ZGzJIV.lf9puyYmBrP1ZtmZ",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Overhang",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Overhang",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The wall leans out above you.",
+        "allowed": [
+          "might",
+          "agility"
+        ],
+        "overrides": {
+          "might": 3,
+          "agility": 3
+        },
+        "trouble": "Your arms give out and you slide back.",
+        "tags": "Physical, Climbing"
+      }
+    },
+    {
+      "_id": "0vbjEJpYAbVnXZ6X",
+      "_key": "!cards.cards!EvuVOrio76ZGzJIV.0vbjEJpYAbVnXZ6X",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Wet rock",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Wet rock",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Spray has slicked every hold.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 3,
+          "wits": 3
+        },
+        "trouble": "A pack slips loose and falls.",
+        "tags": "Physical, Climbing"
+      }
+    },
+    {
+      "_id": "pa06ev6t6wzeVzSK",
+      "_key": "!cards.cards!EvuVOrio76ZGzJIV.pa06ev6t6wzeVzSK",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Hidden route",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Hidden route",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A crack runs up the wall, if you can see it.",
+        "allowed": [
+          "wits",
+          "might"
+        ],
+        "overrides": {
+          "wits": 2,
+          "might": 4
+        },
+        "trouble": "The route ends in a dead end.",
+        "tags": "Physical, Climbing"
+      }
+    },
+    {
+      "_id": "TIPpdPnfO2cwrmGq",
+      "_key": "!cards.cards!EvuVOrio76ZGzJIV.TIPpdPnfO2cwrmGq",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "High wind",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "High wind",
+          "img": "systems/cardrpg/icons/falling.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The wind tugs at cloaks and ropes.",
+        "allowed": [
+          "might",
+          "presence"
+        ],
+        "overrides": {
+          "might": 2,
+          "presence": 4
+        },
+        "trouble": "Someone freezes and will not move.",
+        "tags": "Physical, Climbing"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

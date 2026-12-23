@@ -5,7 +5,6 @@ import { CARDRPG } from "../config.mjs";
 import { esc, field, option, prompt, warn, dropZone, deckOK, library } from "./forms.mjs";
 import { requireRule, validateChallenge } from "./rules.mjs";
 import { staged, startStaged, stageAction } from "./runtime.mjs";
-import { drawTwist } from "../checks.mjs";
 import { stackFolder } from "../decks/folders.mjs";
 
 const choices = docs => docs.map(doc => option(doc.uuid, doc.name + (doc.pack ? " · Pack" : ""))).join("");
@@ -250,20 +249,42 @@ async function treatment(selected) {
     [...new Set([healer.id,...data.getAll("helper")])],{treatment:{healer:healer.id,patient:patient.id,kit:kit(healer).id}});
 }
 
-async function concentration(run) {
-  const data=await prompt("Call for saves · Ritual concentration",
-    field("participant","Injured participant",run.who.map(id=>option(id,game.actors.get(id).name)).join(""))
-    +'<label>Health lost after protection from this hit<input required name="loss" type="number" min="0"></label>',"Call for save");
-  if (!data) return;
-  const dc=concentrationDC(Number(data.get("loss")),CARDRPG.defaults.woundAt);
+/*
+ * **A hurt ritual participant saves to keep concentrating, without being asked.**  [BUILT 2026-12-23]
+ *
+ * The GM used to call this by hand, from the Manage window and then from More GM actions. Now the
+ * Health a participant loses in one update (after protection, as the hit lands) sets the
+ * difficulty exactly as it does for creature control (bonds.mjs), and a failed save interrupts
+ * the working. Hits are answered in turn, one save after another, on the GM's client.
+ */
+let concentrating = Promise.resolve();
+async function concentration(actor, loss) {
+  const held = actor.getFlag("cardrpg","working");
+  const run = staged();
+  if (!held?.ritual || run?.id !== held.run || run.won || run.lost) return;
+  const dc = concentrationDC(loss,CARDRPG.defaults.woundAt);
   if (!dc) return;
-  const actor=game.actors.get(data.get("participant"));
-  const result=await makeSave(actor,saveTargets({resist:"presence",dc}),"Ritual concentration",
+  const result = await makeSave(actor,saveTargets({resist:"presence",dc}),"Ritual concentration",
     {failure:"Interrupt the ritual",partial:"Maintain concentration"});
-  const current=staged();
-  if (result.outcome==="fail" && current?.id===run.id && !current.lost && !current.won)
-    await stageAction(current,"interrupt");
+  const current = staged();
+  if (result.outcome !== "fail" || current?.id !== run.id || current.won || current.lost) return;
+  if (current.pending) return warn("Concentration broke. Close the working with the X once the attempt resolves.");
+  await stageAction(current,"interrupt");
 }
+
+export function registerRitualConcentration() {
+  Hooks.on("preUpdateActor",(actor,change,options)=>{
+    if (actor.getFlag("cardrpg","working")?.ritual && change.system?.health?.value != null)
+      options.ritualLoss = actor.system.health.value - change.system.health.value;
+  });
+  Hooks.on("updateActor",(actor,change,options)=>{
+    if (!game.users.activeGM?.isSelf || !(options.ritualLoss > 0)) return;
+    concentrating = concentrating.then(()=>concentration(actor,options.ritualLoss))
+      .catch(error=>console.warn("CardRPG | concentration",error.message));
+  });
+}
+/** Resolves once every concentration save already asked for has been answered. */
+export const concentrationSettled = () => concentrating;
 
 async function sceneHands(selected,remove=false) {
   const actors=game.actors.filter(a=>a.type==="character" && deckOf(a,"skillHand"));
@@ -294,41 +315,19 @@ async function sceneHands(selected,remove=false) {
   }
 }
 
+/*
+ * **More GM actions.**  [CHANGED 2026-12-23]
+ *
+ * While a challenge ran, this opened a *Manage* window instead: bypass, a new opposition card, a
+ * Twist, wards, interrupting a working, a paused check, saves and ending the run. The card in the
+ * tray now carries what a running challenge needs (the difficulty, Bypass and an X that ends it or
+ * interrupts its working), the Table Board's Check and Save tabs work at any time, and the tray
+ * already draws Twists. A ritual working needs nothing here either: concentration is saved
+ * automatically when a participant is hurt, a ward is spent by the Twist it cancels, and the card
+ * offers a Ritual Twist after a Partial.
+ */
 export async function openStagedBoard(selected = []) {
   requireRule(game.user.isGM, "GM only.");
-  const run = staged();
-  if (run) {
-    const session = game.items.get(run.session);
-    const status = run.won ? "Won" : run.lost ? "Lost" : run.stages[run.stage].goal;
-    const commands = [["twist", "Draw Twist"], [run.work && !run.won && !run.lost ? "interrupt" : "close",run.work && !run.won && !run.lost ? "Interrupt working" : "End challenge"]];
-    if (!run.pending && !run.treatment && !run.repair && !run.won && !run.lost) commands.unshift(["bypass","Bypass stage"]);
-    const pile=session?.getFlag("cardrpg","piles")?.[session.getFlag("cardrpg","slots")[run.stage]];
-    if (!run.pending && !run.lost && !run.won && pile) {
-      commands.push(["draw","Draw new hidden opposition"],...pile.cards.map((c,i)=>["select/"+i,"Select · "+c.name]));
-    }
-    if (run.ritual && !run.pending && !run.lost)
-      for (const w of run.work.wards.filter(w=>w.name!=="Circle of Containment")) commands.push(["ward/"+w.name,"Spend Ward · "+w.name]);
-    commands.push(["save","Call for saves"]);
-    if (!run.pending && !run.won && !run.lost && !run.parentSession)
-      commands.push(["separate","Pause for a separate one-step check"]);
-    if (run.ritual && run.work && !run.won && !run.lost) commands.push(["concentrate","Call for saves · Ritual concentration"]);
-    commands.unshift(["view", "Keep playing"]);
-    const workInfo=run.work ? "<p>"+esc("Paid stages · "+run.work.paid.map(i=>i+1).join(", ")+" · Wards · "+run.work.wards.map(w=>w.name).join(", ")+" · Spent · "+run.work.spent.join(", "))+"</p>":"";
-    const data = await prompt(run.note, workInfo+'<p>'+esc(run.stages.map(s=>s.goal).join(" → "))+'</p>'
-      +(!run.lost && !run.won ? '<p>'+esc([run.face.name,totals(run.targets),run.face.hint].join(" · "))+'</p>':"")
-      + '<p>' + esc(status) + ' · Failures ' + run.failures + "/" + (run.allowed ?? "∞")
-      + '</p><p>' + esc(session?.system.notes) + '</p><p>' + esc(run.last?.trouble) + '</p>'
-      + field("command", "GM action", commands.map(([key,title]) => option(key,title)).join("")), "Apply");
-    if (!data || data.get("command") === "view") return;
-    const [action,value]=data.get("command").split("/");
-    if (action==="separate") return singleCheck(selected.length?selected:run.who,run.id);
-    if (action==="concentrate") return concentration(run);
-    if (action==="select" || action==="draw") return stageAction(run,"opposition",null,{index:value==null?null:Number(value)});
-    if (action==="ward") return stageAction(run,"ward",null,{ward:value});
-    if (data.get("command") === "save") return callSaves(selected);
-    if (data.get("command") === "twist") return run.ritual && run.work ? stageAction(run,"mishap") : drawTwist();
-    return stageAction(run, data.get("command"));
-  }
   const [challenges,decks] = await Promise.all([library("Item"),library("Cards")]);
   const data = await prompt("Staged challenges", field("challenge","Prepared challenge",choices(challenges))
     + field("deck","Deck for a new challenge or copy",choices(decks))

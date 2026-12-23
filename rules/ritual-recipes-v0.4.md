@@ -554,7 +554,7 @@ Keep **Bell**. Offer on success **none**.
 
 ## Concentration
 
-After protection, use the Health lost from one hit. A fully blocked hit needs no save. A loss of 1–4 Health offers Presence 3 or Wits 4. A loss of 5 or more offers Presence 5 or Wits 6. Creature control calls for this save automatically. For a ritual, the GM decides whether the injured participant must save.
+After protection, use the Health lost from one hit. A fully blocked hit needs no save. A loss of 1–4 Health offers Presence 3 or Wits 4. A loss of 5 or more offers Presence 5 or Wits 6. Creature control and ritual workings call for this save automatically. Only the injured participant saves, and a failure interrupts the working.
 
 On an ordinary failure, spend one token to keep concentrating. A kept Miss ends concentration. The damage stands either way.
 

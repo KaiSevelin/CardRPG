@@ -56,9 +56,9 @@ Your hand is the set of cards you can use now. Played cards usually go into a di
 
 The girl cannot hear you over the river. You tell the GM, “I tie my belt to the rope and swing the weight across.” The GM calls for a check. You could get it there by strength or by timing the throw.
 
-1. Find the objective on your tray. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
-2. Click **Attempt** and describe your method. The GM describes what you notice. Listen for clues about which approaches might work.
-3. Choose a half from your hand. Add a second card if you like. Check your bonuses and the GM’s ruling on advantage, then click **Commit**. Foundry reveals the opposition and draws Fate once for the attempt.
+1. Find the challenge card on your tray, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
+2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
+3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. Foundry reveals the opposition and draws Fate once for the attempt.
 
 ### Read an approach card
 
@@ -71,7 +71,9 @@ Each copy of **Mastery** adds one to the matching approach you play. With Might 
 
 A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes disadvantage before it can cancel advantage. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
 
-Explain how your **skill tag**, a Secret or your preparations help. The GM decides whether you have advantage. Agree on any equipment and select up to one tool and one worn item. Each helps once on a matching approach you contribute.
+Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on your tray and say why; the GM decides whether it stands. A tool belongs to a kind of task, so add it yourself from the Items deck. Your best worn item is added for you. Each helps once on a matching approach you contribute.
+
+To help, play one half and click **Assist** with the leader’s name. It waits in their stack until they take it.
 
 ### Read Fate and decide
 
@@ -102,13 +104,13 @@ At zero Focus or with no playable cards, let someone else lead. If nobody can, t
 
 ## 4. Saves
 
-The bell tower collapses. This time the danger comes to you. The GM can call for a save, and an attack that needs a save opens the prompt automatically.
+The bell tower collapses. This time the danger comes to you. The GM can call for a save, and an attack that needs a save turns your tray to it automatically.
 
 1. Read the danger and the choices. A falling beam might allow **Might 3 or Agility 4**. A magical snare might allow **Lore 3 or Wits 2**.
-2. Choose one or two cards from your own hand and click **Commit**. You see the difficulties before choosing. Saves cost Focus as usual and never cost your turn. Nobody can help. You can also **Accept full effect** to keep your cards and Focus and waive token relief.
-3. On success you escape the effect. On an ordinary failure, **you decide** whether to take it or spend one token for the relief shown. You might avoid being caught, take half damage or suffer a shorter condition.
+2. Play one or two halves from your own hand into the stacks and click **Save**. The save’s card shows the difficulties before you choose. Saves cost Focus as usual and never cost your turn. Nobody can help. You can also **Accept full effect** to keep your cards and Focus and waive token relief.
+3. On success you escape the effect. On an ordinary failure, **you decide** on the save’s card whether to take it or spend one token for the relief shown. You might avoid being caught, take half damage or suffer a shorter condition.
 
-Use **Resume save** if you close the prompt. Finish your save before using Refresh or drinking Borrowed Dawn.
+Use **Resume save** if you close your tray. Finish your save before using Refresh or drinking Borrowed Dawn.
 
 **No playable card or Focus left?** You fail without drawing Fate. You can still spend a token on the offered relief. If you actually drew and kept a Fate Miss, the failure stands.
 

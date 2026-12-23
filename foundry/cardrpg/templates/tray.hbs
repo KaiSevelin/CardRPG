@@ -191,6 +191,48 @@
       </div>
     </div>
 
+    {{!--
+      **The challenge, the check or the save, as a card** [BUILT 2026-12-23], in the place a
+      creature's intent card sits: what you are up against, above the stacks you answer it with.
+      The GM's copy carries the opposition's hint and its difficulties; a player sees the
+      difficulties once an attempt has revealed them.
+    --}}
+    {{#if challenge}}
+      {{#with challenge}}
+      <div class="cr-card cr-card--intent cr-challenge" data-kind="{{kind}}">
+        <div class="cr-card__name">{{title}}<span class="cr-card__hidden">{{meta}}</span>
+          {{#if close}}<button type="button" class="cr-challenge__close" data-action="challengeClose" data-tooltip="{{close.tip}}"
+            aria-label="Close" {{#if close.disabled}}disabled{{/if}}><i class="fa-solid fa-xmark"></i></button>{{/if}}</div>
+        {{#if goal}}<div class="cr-challenge__goal">{{goal}}{{#if face}} <span class="cr-challenge__face">&middot; {{face}}</span>{{/if}}</div>{{/if}}
+        {{#if rows.length}}
+          <div class="cr-challenge__facts">
+            {{#each rows}}<span class="cr-challenge__label{{#if gm}} cr-challenge__gm{{/if}}"{{#if gm}} data-tooltip="Only the GM sees this."{{/if}}>{{label}}</span><span class="cr-challenge__value{{#if gm}} cr-challenge__gm{{/if}}">{{value}}</span>{{/each}}
+          </div>
+        {{/if}}
+        {{#if adjust}}
+          <div class="cr-challenge__adjust" data-tooltip="{{#if adjust.tip}}{{adjust.tip}}{{else}}Raise or lower every difficulty by one. Only the GM sees this.{{/if}}">
+            <span class="cr-challenge__label cr-challenge__gm">Modifier</span>
+            <button type="button" data-action="challengeAdjust" data-by="-1" aria-label="Lower every difficulty" {{#if adjust.locked}}disabled{{/if}}><i class="fa-solid fa-minus"></i></button>
+            <span class="cr-challenge__mod">{{adjust.value}}</span>
+            <button type="button" data-action="challengeAdjust" data-by="1" aria-label="Raise every difficulty" {{#if adjust.locked}}disabled{{/if}}><i class="fa-solid fa-plus"></i></button>
+          </div>
+        {{/if}}
+        {{#each strong}}<strong class="cr-challenge__alert">{{this}}</strong>{{/each}}
+        {{#each notes}}<p class="cr-note">{{this}}</p>{{/each}}
+        {{#if steps.length}}
+          <div class="cr-challenge__steps">
+            {{#each steps}}<button type="button" data-action="stageAction" data-step="{{step}}" {{#if disabled}}disabled{{/if}}>{{label}}</button>{{/each}}
+          </div>
+        {{/if}}
+        {{#if decisions.length}}
+          <div class="cr-challenge__steps">
+            {{#each decisions}}<button type="button" data-action="saveDecision" data-choice="{{choice}}" {{#if disabled}}disabled{{/if}} {{#if tip}}data-tooltip="{{tip}}"{{/if}}>{{label}}</button>{{/each}}
+          </div>
+        {{/if}}
+      </div>
+      {{/with}}
+    {{/if}}
+
     {{!-- A monster stages nothing: its turn is one intent card's sequence, in order (core-rules
           3 and 9). The two stacks and the Play that resolves them are a character's. --}}
     {{#unless isNpc}}
@@ -224,12 +266,18 @@
                style="--cr-depth: {{@index}}{{#if this.art}}; --cr-art: {{crArt this.art}}{{/if}}"
                data-group="{{this.group}}" data-tooltip="{{this.tip}}"
                {{#unless this.fixed}}role="button" tabindex="0" data-action="unstack" data-half="{{../half}}"{{/unless}}
-               {{#if this.slate}}data-slate-id="{{this.id}}"{{/if}}>
+               {{#if this.slate}}data-slate-id="{{this.id}}"{{/if}}
+               {{#if this.helper}}data-helper="{{this.helper}}"{{/if}}
+               {{#if this.tool}}data-tool="{{this.tool}}"{{/if}}>
             <div class="cr-card__name">
               {{#if this.icon}}{{crIcon this.icon}}{{/if}}
               <button type="button" class="cr-card__title" data-action="frontCard"
                       data-half="{{../half}}" data-slot="{{this.slot}}"
                       data-tooltip="Bring it to the front">{{this.name}}</button>
+              {{#if this.cycle}}
+                <button type="button" class="cr-card__half" data-action="skillApproach"
+                        data-half="{{../half}}" data-tooltip="Versatile: play it as the next approach">&#8635;</button>
+              {{/if}}
               {{#if this.moveTo}}
                 <button type="button" class="cr-card__half" data-action="moveHalf"
                         data-slate-id="{{this.id}}"
@@ -279,6 +327,18 @@
     {{/each}}
     </div>
 
+    {{#if skillPlay}}
+      {{!-- The skill side: what the stacks add up to, then Attempt or Save, and an offer of help. --}}
+      {{#if skillPlay.preview}}<p class="cr-note cr-play__preview">{{skillPlay.preview}}</p>{{/if}}
+      {{#if skillPlay.main}}
+        <button type="button" class="cr-play" data-action="skillPlay" {{#if skillPlay.main.disabled}}disabled{{/if}}
+                data-tooltip="{{skillPlay.main.tip}}">{{skillPlay.main.label}}</button>
+      {{/if}}
+      {{#each skillPlay.assist}}
+        <button type="button" class="cr-play" data-action="skillAssist" data-lead="{{this.id}}"
+                {{#if this.disabled}}disabled{{/if}} data-tooltip="{{this.tip}}">{{this.label}}</button>
+      {{/each}}
+    {{else}}
     {{!-- Directly under the stacks: the button that resolves them both. --}}
     <button type="button" class="cr-play" data-action="play" {{#unless canPlay}}disabled{{/unless}}
           data-tooltip="{{#if canPlay}}Resolve the staged actions in order.{{else}}{{playHint}}{{/if}}">
@@ -298,6 +358,7 @@
         <p class="cr-note">{{name}} · {{status}}</p>
       {{/if}}
     {{/each}}
+    {{/if}}
     {{/unless}}
 
     {{!--
@@ -463,68 +524,26 @@
       a second window would have to draw it twice.
     --}}
     <section class="cr-scene" data-group-label="Scene">
-      {{#if scene.staged}}
-        {{#with scene.staged}}
-        <div class="cr-stage" data-stage-run="{{id}}">
-          <div class="cr-stage-row">
-            <strong>{{note}}</strong>
-            <span>Stage {{position}}/{{stages.length}} · Failures {{failures}}/{{limit}} · Tokens {{tokens}}</span>
-            {{#if ../scene.isGM}}
-              <button type="button" data-action="stageAction" data-step="close">End</button>
-            {{/if}}
-          </div>
-          {{#if won}}<strong>Challenge won</strong>{{else if lost}}<strong>Challenge failed · {{consequence}}</strong>
-          {{else}}
-            <div><strong>{{current.goal}}</strong> {{current.label}}</div>
-            {{#if paymentLine}}<small>{{paymentLine}}</small>{{/if}}
-            {{#if danger}}<strong>One more failure ends this challenge.</strong>{{/if}}
-            {{#if pending}}
-              <div class="cr-stage-row">
-                <strong>{{pending.name}} · {{pending.total}} vs {{pending.dc}} · {{pending.face}}</strong>
-                {{#if pay}}
-                  <button type="button" data-action="stageAction" data-step="pay">Spend 1 token · +{{pending.boost}} · {{#if pending.decisive}}Full success{{else}}Partial{{/if}}</button>
-                  <button type="button" data-action="stageAction" data-step="accept">Accept failure</button>{{#if danger}}Accepting this failure will end the challenge.{{/if}}
-                {{else}}Waiting for a decision{{/if}}
-              </div>
-            {{else if acting}}
-              <div class="cr-stage-row">
-                {{#if canLead}}<button type="button" data-action="stageAction" data-step="lead">Attempt</button>{{/if}}
-                {{#if offered}}<button type="button" data-action="stageAction" data-step="withdraw">Withdraw help</button>
-                {{else if choices}}<button type="button" data-action="stageAction" data-step="offer">Assist</button>{{/if}}
-                <button type="button" data-action="stageAction" data-step="refresh" {{#unless canRefresh}}disabled{{/unless}}>Refresh · 1 token</button>
-                {{#if offerNames}}Help offered by {{offerNames}}{{/if}}
-              </div>
-            {{else}}Waiting for the other participants.{{/if}}
-            {{#if canDrink}}<button type="button" data-action="stageAction" data-step="drink">Borrowed Dawn · Toxicity {{toxicity}}</button>{{/if}}
-            {{#if canBypass}}{{#if ../scene.isGM}}<button type="button" data-action="stageAction" data-step="bypass" {{#if pending}}disabled{{/if}}>Bypass solved stage</button>{{/if}}{{/if}}
-          {{/if}}
-          {{#if last}}<small>{{last.name}} · {{last.outcome}} {{#if ../scene.isGM}}{{last.trouble}}{{/if}}</small>{{/if}}
-        </div>
-        {{/with}}
-      {{/if}}
       <div class="cr-scene__hand">
-        {{#each scene.cards}}
-          <div>
-            {{!-- A card that cannot answer stays visible and explains why. --}}
-            <div class="cr-card cr-card--skill{{#if this.wild}} cr-card--wild{{/if}}{{#unless this.answers}} cr-card--mute{{/unless}}"
-                 {{#if this.art}}style="--cr-art: {{crArt this.art}}"{{/if}}
-                 role="button" tabindex="0" {{#if this.answers}}data-action="check"{{else}}aria-disabled="true"{{/if}} data-card-id="{{this.id}}"
-                 data-tooltip="{{this.why}}">
-              <div class="cr-card__name">
-                {{#if this.icon}}{{crIcon this.icon}}{{/if}}
-                {{this.approach}} <strong>{{this.value}}</strong> {{this.otherRatings}}
+        {{!-- [CHANGED 2026-12-23] An approach card shows both halves, like an action card: the
+              primary on its face and the secondary on its support line. A half goes into its
+              stack in the play column; a blocked half says why. --}}
+        {{#each scene.cards as |card|}}
+          <div class="cr-card cr-card--skill{{#if card.wild}} cr-card--wild{{/if}}"
+               {{#if card.art}}style="--cr-art: {{crArt card.art}}"{{/if}}
+               {{#if card.edge}}data-tooltip="{{card.edge}}"{{/if}}>
+            <div class="cr-card__name">{{card.name}}</div>
+            {{#each card.halves as |half|}}
+              <div class="cr-half cr-half--{{half.name}}{{#if half.blocked}} cr-half--blocked{{/if}}{{#if half.staged}} cr-half--staged{{/if}}">
+                <span class="cr-half__marker">{{crIcon half.icon}}</span>
+                {{#if half.blocked}}
+                  <span class="cr-half__why" data-tooltip="{{half.tip}}">{{half.text}}</span>
+                {{else}}
+                  <button type="button" class="cr-half__play" data-tooltip="{{half.tip}}"
+                          data-action="skillStage" data-card-id="{{card.id}}" data-side="{{half.side}}">{{half.text}}</button>
+                {{/if}}
               </div>
-              <div class="cr-card__front">
-                <div class="cr-card__line">{{this.name}}</div>
-
-              </div>
-            </div>
-            {{#if this.answers}}
-              <button type="button" data-action="checkOptions" data-card-id="{{this.id}}"
-                      aria-label="{{this.modifiersLabel}}" data-tooltip="{{this.modifiersLabel}}">
-                {{localize "CARDRPG.Check.Modifiers"}}
-              </button>
-            {{/if}}
+            {{/each}}
           </div>
         {{/each}}
         {{#unless scene.cards.length}}

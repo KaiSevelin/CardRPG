@@ -1,12 +1,12 @@
 {
-  "_id": "0yYuPe8qrc7mHP3j",
-  "_key": "!items!0yYuPe8qrc7mHP3j",
+  "_id": "98DqVKYiF2368ogh",
+  "_key": "!items!98DqVKYiF2368ogh",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Open a Strongbox",
+  "name": "Crack a Code Lock",
   "type": "challenge",
   "img": "systems/cardrpg/icons/challenge.svg",
   "flags": {
@@ -15,21 +15,21 @@
     }
   },
   "system": {
-    "objective": "Open a Strongbox",
+    "objective": "Crack a Code Lock",
     "unlimited": false,
     "notes": "",
     "allowed": 1,
-    "consequence": "The box is ruined, or the noise brings someone.",
+    "consequence": "The lock seals itself, or an alarm sounds.",
     "stages": [
       {
-        "goal": "Find the mechanism",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
+        "goal": "Find the pattern",
+        "deck": "Compendium.cardrpg.opposition.Cards.R2vAcWaMVeplJJtz",
         "modifier": 0
       },
       {
-        "goal": "Release the bolts",
-        "deck": "Compendium.cardrpg.opposition.Cards.jaCNHpcdlZoGJG5p",
-        "modifier": 1
+        "goal": "Set the sequence",
+        "deck": "Compendium.cardrpg.opposition.Cards.R2vAcWaMVeplJJtz",
+        "modifier": 0
       }
     ]
   },

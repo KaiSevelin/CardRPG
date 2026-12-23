@@ -6,7 +6,7 @@ import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workin
 import { ritualBonus } from "./recipe-rules.mjs";
 import { ritualMishap, readObstacle, writeObstacle, inTurn } from "../checks.mjs";
 import { allStacks, removeWound, available, isReserved, deckOf, dealSkillHand, discardSkillCards } from "../decks.mjs";
-import { resolveUse, answerCheck, resolveRepair, resolveFateCheck, refusesAction } from "../resolve.mjs";
+import { resolveUse, answerCheck, resolveRepair, resolveFateCheck, refusesAction, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
 import { runMoment } from "../triggers.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { APPROACHES, bestApproach, beginRun, canAct, drawOpposition, requireRule, resistance, sameTurn, settle } from "./rules.mjs";
@@ -38,10 +38,20 @@ function checkDeck(deck, goal) {
   };
 }
 
-function difficulties(face, stage) {
+/*
+ * The card's printed difficulties, the stage's own modifier and the GM's: `adjust` is the whole
+ * run's, moved on the challenge card [BUILT 2026-12-23], and it lasts until the GM moves it again.
+ * The GM's minus stops at 1, so lowering an easy card never makes a free success; what the
+ * challenge itself sets (a stage's modifier) is left as written.
+ */
+export const ADJUST_RANGE = [-4, 6];
+function difficulties(face, stage, adjust = 0) {
   const keys=APPROACHES.filter(a=>Number.isSafeInteger(face.overrides?.[a]));
   requireRule([2,3].includes(keys.length),"Set two or three explicit difficulties for "+face.name+".");
-  return Object.fromEntries(keys.map(a=>[a,resistance(face,a,stage.modifier)]));
+  return Object.fromEntries(keys.map(a=>{
+    const base=resistance(face,a,stage.modifier ?? 0);
+    return [a,Math.max(Math.min(base,1),base+adjust)];
+  }));
 }
 
 async function drawFace(run, index = null) {
@@ -50,7 +60,7 @@ async function drawFace(run, index = null) {
   const pile=piles[session.getFlag("cardrpg","slots")[run.stage]];
   const face=index===null ? drawOpposition(pile) : pile.cards[index];
   requireRule(face,"Choose a valid opposition card.");
-  run.targets=difficulties(face,run.stages[run.stage]);
+  run.targets=difficulties(face,run.stages[run.stage],run.adjust ?? 0);
   run.face=face;
   run.attemptId=foundry.utils.randomID();
   run.revealed=false;
@@ -65,10 +75,11 @@ export function playerView(run) {
     attemptId:run.attemptId,treatment:run.treatment??null,repair:run.repair??null,
     consequence:lost ? run.consequence : "",
     stages:run.stages.map((s,i)=>i===stage ? {goal:s.goal,mode:s.mode??0,
+      face:run.face?.name && run.face.name!==s.goal ? run.face.name : "",
       label:run.revealed ? totals(run.targets) : ""} : {}),
     pending:pending ? {actor:pending.actor,name:pending.name,total:pending.total,dc:pending.dc,
       face:pending.face,helper:pending.helper,decisive:pending.decisive,boost:pending.boost} : null,
-    last:last ? {name:last.name,outcome:last.outcome} : null,
+    last:last ? {name:last.name,outcome:last.outcome,twisted:!!last.twisted} : null,
     work:work ? {reader:work.reader,paid:work.paid,wards:work.wards.map(w=>({name:w.name})),
       recipe:{effect:work.recipe.effect,stageCosts:work.recipe.stageCosts}} : null};
 }
@@ -233,8 +244,8 @@ async function finish(scene, run, test, outcome) {
 }
 
 async function attempt(scene, run, request, actor) {
-  const method=request.method;
-  requireRule(typeof method==="string" && method.trim(),"Describe how you act.");
+  // Said at the table now; a line is still printed when a caller sends one.
+  const method=typeof request.method==="string" ? request.method.trim() : "";
   requireRule(!refusesAction(actor,{what:"a check"}),"Cannot make a check.");
   const offer=run.offers.find(o=>o.actor===request.helper && o.lead===actor.id);
   requireRule(!request.helper || offer && canAct(run,offer.actor),"This offer has expired.");
@@ -246,16 +257,16 @@ async function attempt(scene, run, request, actor) {
     requireRule(!ally.getFlag("cardrpg","pendingSave"),"The helper must save first.");
     parts.push(...readSelection(ally,offer));
   }
-  const circumstance=request.circumstance ?? 0;
-  requireRule([-1,0,1].includes(circumstance),"Choose the circumstances.");
-  // The player may override the suggestion (approach-cards 4). The GM computes its own
-  // suggestion from the validated halves so chat shows what moved the draw and any override.
-  const play=combine(parts,{ritual:ritualBonus(actor,run),mode:circumstance});
-  const mode=request.mode;
-  requireRule([-1,0,1].includes(mode),"Choose a draw mode.");
+  // The draw is worked out here from the validated halves, the stage's own advantage and the
+  // claim standing on the tray, so chat can say what moved it.
+  const claim=readEdge(actor);
+  const play=combine(parts,{ritual:ritualBonus(actor,run),mode:run.stages[run.stage].mode??0,
+    edge:claim?.mode??0,edgeWhy:edgeLine(claim)});
+  const mode=play.mode;
   requireRule(available(deckOf(actor,"fate")).length + available(deckOf(actor,"fateDiscard")).length
     >= (mode ? 2 : 1),"Too few Fate cards.");
   if (!(await commitCosts(scene,run,actor))) return;
+  if (claim) await clearEdge(actor);
   for (const [owner,data] of [[actor,request],[ally,offer]]) {
     if (!owner) continue;
     await owner.update({"system.focus.value":owner.system.focus.value-data.picks.length});
@@ -309,26 +320,25 @@ async function execute(request, user) {
   const session = game.items.get(run.session);
 
   const { action } = request;
-  if (action==="opposition" || action==="ward") {
+  if (action==="opposition") {
     requireRule(user.isGM && !run.pending && !run.lost,"GM only. Finish any pending attempt first.");
-    if (action==="opposition") {
-      requireRule(!run.won,"Challenge complete.");
-      await drawFace(run,request.index);
-    } else {
-      const i=run.work?.wards.findIndex(w=>w.name===request.ward);
-      requireRule(run.ritual && i>=0 && request.ward!=="Circle of Containment","Ward unavailable.");
-      run.work.wards.splice(i,1);
-      await announce(request.ward+" prevents the mishap.");
-    }
+    requireRule(!run.won,"Challenge complete.");
+    await drawFace(run,request.index);
     return publish(scene,run);
   }
+  /*
+   * **A ritual Partial may cost a Ritual Twist, drawn once from the card.**  [BUILT 2026-12-23]
+   * A failed working draws its own (settleWorking). Wards are spent by the draw itself
+   * (ritualMishap), never by hand: a ward exists to cancel the Twist it matches.
+   */
   if (action==="mishap") {
     requireRule(user.isGM && run.work && run.ritual && !run.pending && !run.lost,"Resolve the stage first.");
+    requireRule(run.last?.outcome==="partial" && !run.last.twisted,"A Ritual Twist follows a Partial, once.");
     const twist=await ritualMishap(run.work,run.note);
     requireRule(twist,"Set up the Ritual Twist deck.");
     if (!twist.blocked && twist.name==="It Sets") await scene.setFlag("cardrpg","ritualBlock",true);
-    await publish(scene,run);
-    return;
+    run.last.twisted=true;
+    return publish(scene,run);
   }
   if (action==="interrupt") {
     requireRule(user.isGM && run.work && !run.pending && !run.won && !run.lost,"No interruptible working.");
@@ -349,6 +359,13 @@ async function execute(request, user) {
   }
   requireRule(session?.getFlag("cardrpg", "runId") === run.id, "The GM's working copy is missing. End this run.");
   requireRule(!run.won && !run.lost, "Challenge complete.");
+  if (action === "adjust") {
+    requireRule(user.isGM && !run.pending, "Finish the pending attempt first.");
+    const [low, high] = ADJUST_RANGE;
+    run.adjust = Math.max(low, Math.min(high, (run.adjust ?? 0) + Math.sign(Number(request.by) || 0)));
+    run.targets = difficulties(run.face, run.stages[run.stage], run.adjust);
+    return publish(scene, run);
+  }
   if (action === "bypass") {
     requireRule(user.isGM && !run.pending, "Finish pending choices first.");
     requireRule(!run.treatment && !run.repair,"Treatment and repair require a check.");
@@ -388,8 +405,9 @@ async function execute(request, user) {
   }
   run.offers = run.offers.filter(o => o.actor !== actor.id);
   if (action === "offer") {
-    const {lead,method,picks,tool,worn}=request;
-    requireRule(lead!==actor.id && canAct(run,lead) && !actorFor(lead).getFlag("cardrpg","pendingSave") && typeof method==="string" && method.trim(),"Describe your help.");
+    const {lead,picks,tool,worn}=request;
+    const method=typeof request.method==="string" ? request.method.trim() : "";
+    requireRule(lead!==actor.id && canAct(run,lead) && !actorFor(lead).getFlag("cardrpg","pendingSave"),"Choose someone who can still act.");
     requireRule(picks?.length===1,"Offer a single half.");
     const [half]=readSelection(actor,request);
     run.offers.push({lead,actor:actor.id,name:actor.name,half,picks:[half],tool,worn,method});

@@ -1,0 +1,224 @@
+{
+  "_id": "2bvJIxvKrRy5pNz1",
+  "_key": "!cards!2bvJIxvKrRy5pNz1",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Trap",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "GFOCcVtRM9zAjy2e",
+      "_key": "!cards.cards!2bvJIxvKrRy5pNz1.GFOCcVtRM9zAjy2e",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Pressure plate",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Pressure plate",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "One flagstone sits a finger lower than the rest.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "The plate clicks under someone's foot.",
+        "tags": "Trap, Precision"
+      }
+    },
+    {
+      "_id": "rsZg0d2HLmtpwH0m",
+      "_key": "!cards.cards!2bvJIxvKrRy5pNz1.rsZg0d2HLmtpwH0m",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "Tripwire",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Tripwire",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A thread glints at ankle height.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 4
+        },
+        "trouble": "The wire snaps.",
+        "tags": "Trap, Precision"
+      }
+    },
+    {
+      "_id": "4yPrBmFwWeOSo1GK",
+      "_key": "!cards.cards!2bvJIxvKrRy5pNz1.4yPrBmFwWeOSo1GK",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Poisoned needle",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Poisoned needle",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A needle hides in the latch.",
+        "allowed": [
+          "agility",
+          "lore"
+        ],
+        "overrides": {
+          "agility": 2,
+          "lore": 3
+        },
+        "trouble": "Someone is pricked.",
+        "tags": "Trap, Precision"
+      }
+    },
+    {
+      "_id": "OVaHyFPE0K5E4HGl",
+      "_key": "!cards.cards!2bvJIxvKrRy5pNz1.OVaHyFPE0K5E4HGl",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Known design",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Known design",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "It is a soldier's trap from the old wars.",
+        "allowed": [
+          "lore",
+          "wits"
+        ],
+        "overrides": {
+          "lore": 2,
+          "wits": 3
+        },
+        "trouble": "A second trap was laid under the first.",
+        "tags": "Trap, Precision"
+      }
+    },
+    {
+      "_id": "SdQWIcxXBVINKpM5",
+      "_key": "!cards.cards!2bvJIxvKrRy5pNz1.SdQWIcxXBVINKpM5",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Spring blade",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Spring blade",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "A slot runs along the wall.",
+        "allowed": [
+          "agility",
+          "might"
+        ],
+        "overrides": {
+          "agility": 3,
+          "might": 4
+        },
+        "trouble": "The blade fires into the corridor.",
+        "tags": "Trap, Precision"
+      }
+    },
+    {
+      "_id": "9bNggqPSCECHZ7yv",
+      "_key": "!cards.cards!2bvJIxvKrRy5pNz1.9bNggqPSCECHZ7yv",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Counterweight",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Counterweight",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The trap hangs on a balance.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 3,
+          "agility": 3
+        },
+        "trouble": "The mechanism resets, armed.",
+        "tags": "Trap, Precision"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

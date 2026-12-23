@@ -8,7 +8,7 @@ import { draughtRefunds } from "./module/conditions.mjs";
 
 import { registerControl, controlAPI } from "./module/challenges/control.mjs";
 import { registerStaged, startStaged, stageAction, staged } from "./module/challenges/runtime.mjs";
-import { openStagedBoard, buildDeck, editChallenge } from "./module/challenges/gm.mjs";
+import { openStagedBoard, buildDeck, editChallenge, registerRitualConcentration, concentrationSettled } from "./module/challenges/gm.mjs";
 import { ChallengeData, ChallengeCardData } from "./module/challenges/models.mjs";
 import { renameRetiredCards } from "./module/renames.mjs";
 import { CARDRPG } from "./module/config.mjs";
@@ -148,6 +148,8 @@ Hooks.once("init", () => {
    * flag -- so the recording hangs off the message rather than off the roll (checks.mjs). */
   registerCheckHooks();
   registerStaged();
+  /* A ritual participant who is hurt saves to keep concentrating (gm.mjs). */
+  registerRitualConcentration();
   registerControl();
   registerObedienceHooks();
   registerMountHooks();
@@ -397,7 +399,7 @@ Hooks.once("ready", async () => {
   // Exposed so the setup routine can be run from a macro or the console.
   game.cardrpg = {
     control: controlAPI,
-    challenges: { openStagedBoard, buildDeck, editChallenge, startStaged, stageAction, staged },
+    challenges: { openStagedBoard, buildDeck, editChallenge, startStaged, stageAction, staged, concentrationSettled },
     /* The Table Board, and the two macros that write its links into a journal. */
     openTableBoard,
     insertChallengeLink,

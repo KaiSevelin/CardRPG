@@ -20,7 +20,12 @@ export function selectHalf(options, pick) {
   return match;
 }
 
-export function combine(parts, { ritual = 0, mode = 0 } = {}) {
+/*
+ * `mode` is the stage's or the save's own advantage; `edge` is the claim the player made on the
+ * tray (readEdge). Both go through the same two booleans as everything else, so a second
+ * advantage is still one and advantage against disadvantage cancels.
+ */
+export function combine(parts, { ritual = 0, mode = 0, edge = 0, edgeWhy = "" } = {}) {
   requireRule(parts.length === 1 || parts.length === 2, "Play one or two cards.");
   const [a,b] = parts;
   if (b) {
@@ -28,10 +33,11 @@ export function combine(parts, { ritual = 0, mode = 0 } = {}) {
     requireRule(a.owner !== b.owner || a.card !== b.card, "Use two different cards.");
   }
   const scores = {}, seen = new Set();
-  let advantage = mode > 0, disadvantage = mode < 0;
+  let advantage = mode > 0 || edge > 0, disadvantage = mode < 0 || edge < 0;
   const benefits = new Set(parts.map(p=>p.benefit));
   // The reasons travel with the suggestion so the chat line can say what moved the draw.
   const reasons = new Set(mode ? ["circumstances"] : []);
+  if (edge) reasons.add(edgeWhy || (edge > 0 ? "advantage claimed" : "disadvantage claimed"));
   for (const p of parts) {
     const key = p.owner + "/" + p.approach;
     const bonus = seen.has(key) ? 0 : (p.bonus ?? 0);
@@ -78,6 +84,32 @@ export function chooseMonster(halves, targets, focus, canPay = false, mode = 0) 
   const pairs = halves.filter(h=>!h.side).flatMap(a=>halves.filter(b=>b.side && a.card!==b.card)
     .map(b=>rank([a,b])));
   return [single,...pairs].sort(better)[0].parts;
+}
+
+/**
+ * **The two halves a skill card can be played for**, as the tray prints them: the primary on the
+ * card's face and the secondary on its support line. A Versatile half names no approach until it is
+ * played, so it reads `any`.
+ */
+export function halvesOf(card) {
+  const data = card.system ?? card;
+  return [data, data.support].map((s, side) => {
+    if (!s?.value || (!s.wild && !APPROACHES.includes(s.approach))) return null;
+    return { side, approach: s.wild ? "any" : s.approach, wild: !!s.wild, value: s.value,
+      benefit: s.benefit || "" };
+  }).filter(Boolean);
+}
+
+/**
+ * **Which approach a Versatile half takes when it is staged.** The other staged half's, so the two
+ * add up; failing that the best known difficulty; failing that the first approach.
+ */
+export function versatileApproach(others = [], targets = null) {
+  const named = others.find(o => APPROACHES.includes(o.approach));
+  if (named) return named.approach;
+  const known = Object.entries(targets ?? {}).filter(([a, n]) => APPROACHES.includes(a) && Number.isFinite(n))
+    .sort((a, b) => a[1] - b[1]);
+  return known[0]?.[0] ?? APPROACHES[0];
 }
 
 export const describe = h => (h.side ? "Secondary" : "Primary") + " · " + h.title + " · "

@@ -9,18 +9,20 @@ Select the participants’ tokens on the canvas and click **Table Board** (the d
 | Situation | Table Board tab | What to do |
 |---|---|---|
 | A problem with several stages | Challenge | Find the challenge or ritual and click ▶. Use **Improvise from a deck** for an objective, a deck, a number of stages and an allowance |
-| A single risky action | Check | Enter the objective, tick two or three approaches with a difficulty each, and start |
-| A danger that affects several people | Save | Enter the danger, tick the approaches that can save, and say what failing costs and what one token avoids. Creatures’ tokens can be ticked too |
+| A single risky action | Check | Click ▶ beside a ready-made check, such as *Climb* or *Read a person*. Under **Make your own**, enter the objective, tick two or three approaches with a difficulty each, and start |
+| A danger that affects several people | Save | Click ▶ beside a ready-made save, such as *Falling rocks* or *Poison*. Under **Make your own**, enter the danger, tick the approaches that can save, and say what failing costs and what one token avoids. Creatures’ tokens can be ticked too |
 
 The Challenge tab sorts the library onto three shelves. Click a shelf or a folder to open it, or type in the search box to open every folder with a match.
 
 - **Prepared** holds your own challenges, such as *Convince Captain Aldric* for your campaign. They are grouped by the folders you give them in the Items tab, so make a folder per adventure or location there. The system’s worked examples come last, under *Card RPG examples*.
-- **Common** holds generic challenges for situations that come up in any campaign. They are sorted into *Locks and Traps*, *Persuasion*, *Stealth*, *Chases*, *Wilderness*, *Hazards*, *Knowledge and Craft* and *Endurance*. Examples are *Pick a Simple Lock*, *Convince a Guard*, *Sneak Past a Sentry*, *Find the Way* and *Treat a Serious Wound*.
+- **Common** holds generic challenges for situations that come up in any campaign. They are sorted into *Locks and Traps*, *Persuasion*, *Stealth*, *Chases*, *Wilderness*, *Hazards*, *Knowledge and Craft* and *Endurance*. Examples are *Pick a Mechanical Lock*, *Convince a Guard*, *Sneak Past a Sentry*, *Find the Way* and *Treat a Serious Wound*. Each one is a kind of check rather than a level of difficulty. *Pick a Mechanical Lock*, *Force a Lock* and *Crack a Code Lock* call for different skills, and each row starts with the approaches it tests. Set how hard it is on the challenge’s card once it is running.
 - **Rituals** holds every ritual recipe, yours and the system’s.
 
 The **Challenges** compendium uses the same folders. To adapt a common challenge, import it into the world, edit it and file it in one of your folders. It then appears under Prepared.
 
-Challenges and checks run on the active scene. The board warns you when you are looking at another one. Saves work on any scene. **Recent** keeps your last six saves, so a trap can be called again in one click. Everything else is under **More GM actions**: building and copying decks, saved challenges, treating a Wound, ending a scene, resolving Doubt, a found grimoire, the ritual workshop and the token review. While a challenge runs, **Manage** opens its controls.
+The ready-made checks and saves are listed by what they test. None has a difficulty of its own. The first approach is two below the normal difficulty, the second is one below, and a third is at the normal difficulty. Click the pencil to copy one into **Make your own** and change it before you call it.
+
+Challenges and checks run on the active scene. The board warns you when you are looking at another one. Saves work on any scene. You can call a check or a save at any time, even while a challenge runs. A check called then pauses the challenge, and closing the check’s card returns the table to the challenge. **Recent** keeps your last six saves, so a trap can be called again in one click. Everything else is under **More GM actions**: building and copying decks, saved challenges, treating a Wound, ending a scene, resolving Doubt, a found grimoire, the ritual workshop and the token review. A ritual working needs nothing from that list: a participant who loses Health makes the concentration save automatically, a ward is spent by the Twist it cancels, and after a Partial the challenge card offers **Draw a Ritual Twist** once.
 
 The stage allowance is how many failures the party can absorb. With one allowed failure, a second failure ends the attempt. A paid Partial advances the stage. You may introduce a complication or draw a [twist](twists.md). Preserve the success. Treat opponents as part of the situation. When several characters work together, one leads and one may offer an approach card to help.
 
@@ -40,11 +42,15 @@ You do not need to type the links. The system’s **Macros** compendium has **In
 
 Under **More GM actions**, use **Build a new deck** to add whole decks, individual cards, extra copies or new faces. Give the deck a name and edit the faces. Each face has a base resistance, optional numeric overrides and an optional list of permitted approaches. Leaving the list empty allows all six. Any nonempty deck of challenge cards can supply a stage.
 
+## On the tray
+
+A running stage shows as a card in the column on the right, where a creature’s intent card sits in a fight. You see the opposition’s hint and its difficulties from the start; the players see the difficulties after the first attempt reveals them. **Bypass solved stage** is on the same card. Under the difficulties, **Modifier** has a minus and a plus. Each click moves every difficulty by one for the rest of the challenge. The X in the card’s corner closes it. If a stage has been won or a failure counted, it asks first. A check from the Check tab plays the same way. A save’s card has the same modifier while the save waits to be played, and its X calls the save off: the danger passes and nothing is spent. A player plays a half off one card and the other half off another into the two stacks, and their features, worn gear and conditions join by themselves. The draw takes the stage’s advantage, the halves’ own benefits and conditions, and any advantage the player claimed on their tray. Rule on the claim before they click **Attempt**.
+
 ## Resolve a save
 
 For falling stonework, try Might 3 or Agility 4. For a magical alarm, try Lore 3 or Wits 2. Choose numbers to fit the fiction. On an attack, open the step’s **Save difficulties by approach** fields. Blank entries are unavailable when any difficulty is set. The older resist field supplies defaults for attacks without a list. A conditional increase applies to all listed alternatives.
 
-An automated attack asks the active owner to play a card. You handle an offline player. A numbered Fate card counts double. A kept Miss is final. A player with no card takes an automatic failure and can still spend a token for the save’s stated relief. A scene save reports the chosen outcome in chat. Apply its narrative or mechanical consequences yourself. An attack applies its configured effect automatically.
+An automated attack turns the active owner’s tray to the save, where they play halves into the stacks as they would in a fight. You answer for an offline player: their tray opens on your screen, and after each answer it moves to the next character still waiting. A numbered Fate card counts double. A kept Miss is final. A player with no card takes an automatic failure and can still spend a token for the save’s stated relief. A scene save reports the chosen outcome in chat. Apply its narrative or mechanical consequences yourself. An attack applies its configured effect automatically.
 
 On an NPC sheet choose the deck profile, Focus and hand size. A typical creature has seven Focus, draws to three and has no tokens. Use tokens only for exceptional creatures. A creature without a player automatically chooses the strongest margin in its hand. A player controlling a summoned creature makes that choice. Elite creatures gain a save bonus, normally one.
 

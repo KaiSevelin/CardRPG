@@ -17,7 +17,10 @@
  */
 
 import { saveTargets } from "./challenges/approaches.mjs";
-import { stageContext, playStage } from "./challenges/player.mjs";
+import { playStage } from "./challenges/player.mjs";
+import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, toggleTool, selectionFor,
+  handCards, skillStacks, preview, challengeCard, skillButtons } from "./challenges/skill-tray.mjs";
+import { isTool } from "./challenges/selection.mjs";
 import { CARDRPG } from "./config.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
 import { dyingAllyInReach, isAllyMove, isAllyShake, isAllySupport, isPassItem, playAllySupport } from "./ally-support.mjs";
@@ -170,6 +173,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * @type {{primary: number, secondary: number}}
      */
     this.tops = { primary: 0, secondary: 0 };
+    /**
+     * **The skill side's staged play**: the halves, the tool, the ally whose half was accepted,
+     * and which call they were staged for, so a new attempt or save starts from empty.
+     */
+    this.skill = emptySkill();
 
     /** Proposed item placements, in selection order. The actor keeps its current gear until Play. */
     this.pendingEquips = [];
@@ -268,10 +276,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       reserveAll: CardRPGTray.#onReserveAll,
       // The scene side: the GM says when a scene starts, and a card is played AT a difficulty.
       dealSkills: CardRPGTray.#onDealSkills,
-      check: CardRPGTray.#onCheck,
-      checkOptions: CardRPGTray.#onCheck,
+      // The skill side plays like the action side: a half into a stack, then one button.
+      skillStage: CardRPGTray.#onSkillStage,
+      skillApproach: CardRPGTray.#onSkillApproach,
+      skillPlay: CardRPGTray.#onSkillPlay,
+      skillAssist: CardRPGTray.#onSkillAssist,
+      saveDecision: CardRPGTray.#onSaveDecision,
       resumeSave: CardRPGTray.#onResumeSave,
       stageAction: CardRPGTray.#onStageAction,
+      // The GM's two controls on the challenge card: every difficulty up or down, and the X.
+      challengeAdjust: CardRPGTray.#onChallengeAdjust,
+      challengeClose: CardRPGTray.#onChallengeClose,
       // The GM's own deck, drawn by hand because the rules say it is never forced.
       twist: CardRPGTray.#onTwist,
       forgiveTwist: CardRPGTray.#onForgiveTwist,
@@ -802,6 +817,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const npc = actor.type === "npc";
     /* Which of the two decks this window is turned to; the mode picks unless somebody pinned. */
     const side = this.#sideNow();
+    /* What the skill side is answering, and the staged play reset when that changes. */
+    const call = (!npc && side === "skill") ? skillCall(actor) : null;
+    if ((call?.key ?? "") !== this.skill.key) {
+      this.skill = { ...emptySkill(), key: call?.key ?? "" };
+      this.tops = { primary: 0, secondary: 0 };
+    }
+    tidy(actor, this.skill, call);
+    const skillSide = !npc && side === "skill";
     const blocked = system.blockedIcons ?? new Set();
     const hand = npc ? null : deckOf(actor, "actionHand");
 
@@ -887,7 +910,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       sceneUses: npc || side === "skill" ? [] : sceneUseOptions(actor),
       canSceneUse: canPlay && this.staged.some(({ cardId, half }) => sceneUseStep(hand?.cards.get(cardId), half)),
       // Clear empties the play area, so it is live whenever there is anything in it to empty.
-      canClear: this.staged.length > 0
+      canClear: (skillSide && (this.skill.picks.length > 0 || !!this.skill.tool || !!this.skill.help))
+        || this.staged.length > 0
         || this.pendingEquips.length > 0
         || ["primary", "secondary"].some(h => this.#assigned(h).length > 0),
       // A breath recovers a fixed 2, so a discard that cannot cover it buys nothing: the button
@@ -958,7 +982,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       // Exactly one Miss and one Critical between reshuffles, which is what makes 2/k true. Wilds
       // do not reshuffle and are not swings, so they are in `k` and not in the 2.
       fateSwing: counts.fate ? Math.min(100, Math.round(200 / counts.fate)) : null,
-      playArea: this.#playArea(),
+      playArea: skillSide ? this.#skillArea(call) : this.#playArea(),
+      /* The challenge, the check or the save, where a creature's intent card sits. */
+      challenge: skillSide ? challengeCard(actor, call) : null,
+      skillPlay: skillSide ? { ...skillButtons(actor, this.skill, call),
+        preview: preview(actor, this.skill, call).line } : null,
       leftDecks,
       /* The corner means the same thing on both sides: the deck you are playing from. */
       actionDeck: side === "skill" ? this.#skillDeck() : this.#actionDeck(combat),
@@ -978,7 +1006,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * A monster has no skill deck and makes no checks of its own (core-rules 9), so it is never
        * drawn for one: it would be four empty panels and a New scene button.
        */
-      scene: (npc || side !== "skill") ? null : this.#sceneTray(),
+      scene: skillSide ? this.#sceneTray(call) : null,
       /* Above the character panel, in both modes: a passive does not move during play. */
 
       side,
@@ -1947,6 +1975,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #sideNow() {
     if (this.actor.type === "npc") return "action";
+    /* A save waiting on this character is answered from the skill side, whatever was pinned. */
+    if (this.actor.getFlag("cardrpg", "pendingSave")?.phase) return "skill";
     return this.side ?? (game.combat?.combatants.some(c => c.actor?.id === this.actor.id)
       ? "action" : "skill");
   }
@@ -2163,57 +2193,39 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return { id, label: labels[id] ?? id, count: `${cards.length}`, cards };
   }
 
-  /** The scene tray shows cards in hand. Resolve bonuses on commitment. */
-  #sceneTray() {
+  /**
+   * The scene tray: the skill hand, each card showing the two halves it can be played for.
+   * [CHANGED 2026-12-23] A half is staged into the play column's stacks, the way an action card's
+   * is; nothing here opens a dialog.
+   */
+  #sceneTray(call) {
     const actor = this.actor;
     const hand = deckOf(actor, "skillHand");
     const deck = deckOf(actor, "skill");
     const discard = deckOf(actor, "skillDiscard");
-
-    const run = readChallenge();
-    const staged = run?.mode === "staged" ? stageContext(actor, run) : null;
-    const canCheck = !!staged?.acting;
-    const cards = [...(hand?.cards?.contents ?? [])].map(card => ({
-      id: card.id,
-      name: card.name,
-      art: artOf(card),
-      otherRatings: [card.system.benefit,card.system.support ?
-        " / "+(card.system.support.wild?"Versatile":card.system.support.approach)+" "+card.system.support.value+
-          (card.system.support.benefit?" · "+card.system.support.benefit:""):""].filter(Boolean).join(" "),
-      wild: !!card.system.wild,
-      approach: card.system.wild
-        ? game.i18n.localize("CARDRPG.Approach.Any")
-        : game.i18n.localize(CARDRPG.approaches[card.system.approach]?.label ?? card.system.approach),
-      icon: card.system.wild
-        ? CARDRPG.approaches.any?.icon
-        : CARDRPG.approaches[card.system.approach]?.icon,
-      value: card.system.value,
-      edge: card.system.edge ?? "",
-      canAnswer: card.type === "skill" && !isReserved(card)
-    })).sort((a, b) => b.value - a.value || a.approach.localeCompare(b.approach));
-
-    /* A dimmed card says why; the options button has its own accessible label. */
-    for (const card of cards) {
-      card.answers = canCheck && card.canAnswer;
-      card.why = card.answers
-        ? game.i18n.localize("CARDRPG.Check.Playable")
-        : game.i18n.format(staged ? "CARDRPG.Check.Wait" : "CARDRPG.Check.Idle", {card:card.name});
-      card.modifiersLabel = game.i18n.format("CARDRPG.Check.ModifiersFor", { card: card.name });
-    }
-
+    const cards = handCards(actor, this.skill, call);
     return {
       cards,
       isGM: game.user.isGM,
-      staged,
+      staged: call?.kind === "stage",
       twists: game.user.isGM ? twistCounts() : null,
       deck: available(deck).length,
       discard: discard?.cards?.size ?? 0,
       /* The secrets still to play, which the sketch has always put on this line (hud-spec 5). */
       secrets: actor.items.filter(i => i.type === "secret").length,
-      full: cards.length >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize),
-
-      canCheck
+      full: (hand?.cards.size ?? 0) >= (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize)
     };
+  }
+
+  /** The two stacks on the skill side, turned by the same carousel as the action side's. */
+  #skillArea(call) {
+    return skillStacks(this.actor, this.skill, call).map(({ half, label, cards }) => {
+      cards.forEach((card, slot) => { card.slot = slot; });
+      const n = cards.length;
+      const top = n ? ((this.tops[half] % n) + n) % n : 0;
+      return { half, label, count: n, span: Math.max(1, n),
+        cards: cards.map((_, k) => cards[(top + 1 + k) % n]), carousel: n > 1 };
+    });
   }
 
   static #dealtThisTurn(actor, combat) {
@@ -3338,16 +3350,100 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     } finally { this.#skillCheckPending = false; }
   }
 
-  static async #onCheck(event, target) {
+  /** Move every difficulty of the challenge or save on the card by one. GM only. */
+  static async #onChallengeAdjust(event, target) {
+    const call = skillCall(this.actor);
+    if (!call || !game.user.isGM) return;
+    try {
+      const by = Number(target.dataset.by);
+      if (call.kind === "save") await (await import("./challenges/saves.mjs")).adjustSave(this.actor, by);
+      else await playStage(this.actor, "adjust", { by });
+    } catch (error) { ui.notifications.warn(error.message); }
+  }
+
+  /** The X: end the challenge or check, or call off the save. GM only. */
+  static async #onChallengeClose() {
+    const call = skillCall(this.actor);
+    if (!call || !game.user.isGM || this.#skillCheckPending) return;
+    this.#skillCheckPending = true;
+    try {
+      if (call.kind === "save") await (await import("./challenges/saves.mjs")).waiveSave(this.actor);
+      else await playStage(this.actor, "close");
+      this.skill = emptySkill();
+    } catch (error) {
+      ui.notifications.warn(error.message);
+    } finally {
+      this.#skillCheckPending = false;
+      this.render();
+    }
+  }
+
+  /** Stage a skill card's half, or take it back. */
+  static #onSkillStage(event, target) {
+    const why = stageHalf(this.actor, this.skill, skillCall(this.actor), target.dataset.cardId,
+      Number(target.dataset.side));
+    if (why) ui.notifications.warn(why);
+    this.render();
+  }
+
+  /** Turn a staged Versatile half to the next approach. */
+  static #onSkillApproach(event, target) {
+    cycleApproach(this.skill, target.dataset.half === "secondary" ? 1 : 0);
+    this.render();
+  }
+
+  /** Attempt the stage, or make the save, with what is in the stacks. */
+  static async #onSkillPlay() {
+    if (this.#skillCheckPending) return;
+    const call = skillCall(this.actor);
+    if (!call) return;
+    this.#skillCheckPending = true;
+    try {
+      const play = selectionFor(this.actor, this.skill, call);
+      if (call.kind === "save") {
+        if (await (await import("./challenges/saves.mjs")).answerSave(this.actor, play)) this.skill = emptySkill();
+      } else {
+        await playStage(this.actor, "lead", play);
+        this.skill = emptySkill();
+      }
+    } catch (error) {
+      ui.notifications.warn(error.message);
+    } finally {
+      this.#skillCheckPending = false;
+      this.render();
+    }
+  }
+
+  /** Offer the one staged half to another participant. */
+  static async #onSkillAssist(event, target) {
+    if (this.#skillCheckPending) return;
+    const call = skillCall(this.actor);
+    if (call?.kind !== "stage") return;
+    this.#skillCheckPending = true;
+    try {
+      await playStage(this.actor, "offer", { ...selectionFor(this.actor, this.skill, call), helper: "",
+        lead: target.dataset.lead });
+      this.skill = emptySkill();
+    } catch (error) {
+      ui.notifications.warn(error.message);
+    } finally {
+      this.#skillCheckPending = false;
+      this.render();
+    }
+  }
+
+  /** A save's other answers: take the effect, or decide about the token after the draw. */
+  static async #onSaveDecision(event, target) {
     if (this.#skillCheckPending) return;
     this.#skillCheckPending = true;
     try {
-      if (readChallenge()?.mode === "staged") {
-        await playStage(this.actor, "lead", target.dataset.cardId).catch(error => ui.notifications.warn(error.message));
-        return;
-      }
-      ui.notifications.info("The GM calls for checks from the Table Board.");
-    } finally { this.#skillCheckPending = false; }
+      const choice = target.dataset.choice;
+      const { answerSave } = await import("./challenges/saves.mjs");
+      if (await answerSave(this.actor, choice === "accept" ? { accept: true } : choice)) this.skill = emptySkill();
+    } finally {
+      this.#skillCheckPending = false;
+      this.render();
+    }
   }
 
   static async #onFlipSide() {
@@ -3374,6 +3470,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Clear the proposed action and equipment changes. */
   static async #onClear() {
     if (this.#playing) return;
+    this.skill = { ...emptySkill(), key: this.skill.key };
     for (const half of ["primary", "secondary"]) {
       // Only a used feature has a slate operation to undo here. Equipment drafts live on the tray.
       const placed = this.#assigned(half).filter(s => s.type === "feature" && s.system.drained);
@@ -4696,6 +4793,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return this.render();
     }
 
+    /* On the skill side a tool goes into the stack the check is built in, not onto a Ready. */
+    if (slate.type === "item" && this.#sideNow() === "skill" && isTool(slate)) {
+      const call = skillCall(this.actor);
+      if (call) {
+        const why = toggleTool(this.actor, this.skill, slate);
+        if (why) ui.notifications.warn(why);
+        return this.render();
+      }
+    }
+
     return this.stageEquipment(slate);
   }
 
@@ -4813,6 +4920,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onUnstack(event, target) {
     if (this.#playing) return;
     const { half, slateId } = target.dataset;
+
+    /* The skill side's stacks: a card goes back to hand, a tool to its deck, help is declined. */
+    if (this.actor.type === "character" && this.#sideNow() === "skill") {
+      const { helper, tool } = target.dataset;
+      if (helper) {
+        const why = toggleHelp(this.actor, this.skill, skillCall(this.actor), helper);
+        if (why) ui.notifications.warn(why);
+      } else if (tool) this.skill.tool = "";
+      else this.skill.picks = this.skill.picks.filter(p => p.side !== (half === "secondary" ? 1 : 0));
+      this.tops[half] = 0;
+      return this.render();
+    }
 
     if (slateId) {
       const slate = this.actor.items.get(slateId);

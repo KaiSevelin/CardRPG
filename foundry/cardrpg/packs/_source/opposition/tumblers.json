@@ -1,0 +1,226 @@
+{
+  "_id": "nmbMy3yrRMVyoB1P",
+  "_key": "!cards!nmbMy3yrRMVyoB1P",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Tumblers",
+  "type": "deck",
+  "cards": [
+    {
+      "_id": "lORqK7lcvahvfM5H",
+      "_key": "!cards.cards!nmbMy3yrRMVyoB1P.lORqK7lcvahvfM5H",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 100,
+      "name": "Stiff pins",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Stiff pins",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The pins only rise under steady pressure.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 2,
+          "wits": 3
+        },
+        "trouble": "A pick snaps inside the lock.",
+        "tags": "Mechanical, Lock"
+      }
+    },
+    {
+      "_id": "ozRDwXkbX6wnPuv6",
+      "_key": "!cards.cards!nmbMy3yrRMVyoB1P.ozRDwXkbX6wnPuv6",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 200,
+      "name": "False set",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "False set",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The cylinder turns a hair, then stops.",
+        "allowed": [
+          "wits",
+          "agility"
+        ],
+        "overrides": {
+          "wits": 2,
+          "agility": 3
+        },
+        "trouble": "The lock resets and an hour is gone.",
+        "tags": "Mechanical, Lock"
+      }
+    },
+    {
+      "_id": "YHNJbDflc4Eqxhxm",
+      "_key": "!cards.cards!nmbMy3yrRMVyoB1P.YHNJbDflc4Eqxhxm",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 300,
+      "name": "Tight keyway",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Tight keyway",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "There is barely room for one tool.",
+        "allowed": [
+          "agility",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 3,
+          "wits": 4
+        },
+        "trouble": "The pick scratches the face of the lock.",
+        "tags": "Mechanical, Lock"
+      }
+    },
+    {
+      "_id": "GqK9gik2064LOJMs",
+      "_key": "!cards.cards!nmbMy3yrRMVyoB1P.GqK9gik2064LOJMs",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 400,
+      "name": "Grit in the works",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Grit in the works",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "Something grinds when the pins move.",
+        "allowed": [
+          "agility",
+          "lore"
+        ],
+        "overrides": {
+          "agility": 2,
+          "lore": 3
+        },
+        "trouble": "The lock jams until it is cleaned.",
+        "tags": "Mechanical, Lock"
+      }
+    },
+    {
+      "_id": "bjzEX1GPqobEbgD0",
+      "_key": "!cards.cards!nmbMy3yrRMVyoB1P.bjzEX1GPqobEbgD0",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 500,
+      "name": "Familiar maker",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Familiar maker",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The maker's mark belongs to a guild you know.",
+        "allowed": [
+          "lore",
+          "agility"
+        ],
+        "overrides": {
+          "lore": 2,
+          "agility": 3
+        },
+        "trouble": "The guild will hear that the lock was opened.",
+        "tags": "Mechanical, Lock"
+      }
+    },
+    {
+      "_id": "H0qt4XRUlOqYoOn5",
+      "_key": "!cards.cards!nmbMy3yrRMVyoB1P.H0qt4XRUlOqYoOn5",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "sort": 600,
+      "name": "Creaking door",
+      "type": "challenge",
+      "face": 0,
+      "faces": [
+        {
+          "name": "Creaking door",
+          "img": "systems/cardrpg/icons/lock-spy.svg"
+        }
+      ],
+      "back": {
+        "img": "systems/cardrpg/icons/challenge.svg"
+      },
+      "system": {
+        "hint": "The door beyond creaks at every touch.",
+        "allowed": [
+          "agility",
+          "shadow",
+          "wits"
+        ],
+        "overrides": {
+          "agility": 2,
+          "shadow": 3,
+          "wits": 5
+        },
+        "trouble": "Someone inside hears the lock give.",
+        "tags": "Mechanical, Lock"
+      }
+    }
+  ],
+  "img": "systems/cardrpg/icons/challenge.svg"
+}

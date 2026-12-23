@@ -11,8 +11,14 @@
  *   - **Challenge** lists the library on three shelves -- the GM's own *Prepared* challenges in
  *     their Items-tab folders, the *Common* ones in the system's folders, and *Rituals* -- with a
  *     search box. One click starts one with the ticked characters. *Improvise* runs any deck.
- *   - **Check** is a one-step check with two or three printed difficulties.
- *   - **Save** calls a save for every ticked token, creatures included, and remembers the last few.
+ *   - **Check** lists ready-made checks by what they test, and builds one with two or three
+ *     difficulties. A check called while a challenge runs pauses it until the check's card closes.
+ *   - **Save** lists ready-made saves the same way, calls one for every ticked token, creatures
+ *     included, and remembers the last few.
+ *
+ * [CHANGED 2026-12-23] A running challenge is managed on its card in the tray, not from here: the
+ * GM moves its difficulty there and closes it with the card's X, and a check or a save can still be
+ * called at any time.
  *
  * Everything the old dialog did that is not one of those (building decks, the workshop, a found
  * grimoire, treating a Wound, ending a scene) is still one click away under *More GM actions*.
@@ -20,10 +26,11 @@
 import { CARDRPG } from "./config.mjs";
 import { APPROACHES, requireRule, validateChallenge } from "./challenges/rules.mjs";
 import { esc, field, option, prompt, library } from "./challenges/forms.mjs";
-import { shelve, failuresLabel } from "./challenges/shelves.mjs";
+import { shelve, failuresLabel, approachProfile, priced } from "./challenges/shelves.mjs";
 import { begin, openStagedBoard } from "./challenges/gm.mjs";
 import { runSaves } from "./challenges/saves.mjs";
-import { staged } from "./challenges/runtime.mjs";
+import { staged, stageAction } from "./challenges/runtime.mjs";
+import { COMMON_CHECKS, CHECK_FOLDERS, COMMON_SAVES, SAVE_FOLDERS } from "./content/challenges.mjs";
 import { saveLink, stagedLink, SAVE_DEFAULTS } from "./enrichers.mjs";
 import { insertText } from "./journal-insert.mjs";
 
@@ -50,12 +57,50 @@ function selectedSavers() {
   return [...seen.values()];
 }
 
+/** A challenge or check that has ended but is still on the table is cleared before the next starts. */
+async function clearFinished() {
+  const run = staged();
+  if (run && (run.won || run.lost)) await stageAction(run, "close");
+}
+
 /** Start a prepared challenge with the selected characters, no board. Shift-click on `@Staged`. */
 export async function startPrepared(uuid, who = selectedCharacterIds()) {
   const doc = await fromUuid(uuid);
   requireRule(doc?.documentName === "Item" && doc.type === "challenge", "Relink the missing challenge.");
   requireRule(who.length, "Select the characters' tokens first.");
+  await clearFinished();
   return begin(doc.toObject().system, who);
+}
+
+/**
+ * A check can always be called. One called while a challenge runs pauses the challenge, and the
+ * check's X hands the table back to it, so nobody has to end a challenge to ask for a roll.
+ */
+async function startCheck(def, who) {
+  await clearFinished();
+  const run = staged();
+  requireRule(!run?.parentSession, "Close the check that is running first.");
+  requireRule(!run?.pending, "Settle the pending token decision first.");
+  return begin(def, who, null, run ? { pause: run.id } : {});
+}
+
+/** A ready-made check, as the one-stage challenge the runtime plays. */
+function presetCheck(index) {
+  const [, name, approaches, failure] = COMMON_CHECKS[index] ?? [];
+  requireRule(name, "Choose a check.");
+  return { name, targets: priced(approaches, CARDRPG.difficulties.normal), failure };
+}
+
+/** A ready-made save, in the shape `runSaves` and `saveLink` take. */
+function presetSave(index) {
+  const [, danger, approaches, failure, partial] = COMMON_SAVES[index] ?? [];
+  requireRule(danger, "Choose a save.");
+  return { danger, targets: priced(approaches, CARDRPG.difficulties.normal), failure, partial };
+}
+
+function checkDef(goal, targets, consequence = "", mode = 0) {
+  return { objective: goal, consequence, allowed: 0,
+    stages: [{ goal, deck: "fixed/" + JSON.stringify(targets), modifier: 0, mode }] };
 }
 
 /** Call a save for the selected tokens, no board. Shift-click on `@Save`. */
@@ -69,6 +114,21 @@ export async function callSelectedSaves(save, actors = selectedSavers()) {
 /* -------------------------------------------- */
 
 const approachLabel = key => game.i18n.localize(CARDRPG.approaches[key]?.label ?? key);
+
+/** "Might 3 or Lore 4". */
+const targetLine = targets => Object.entries(targets).map(([a, dc]) => approachLabel(a) + " " + dc).join(" or ");
+
+/** Ready-made rows in their folders, for the Check and Save tabs. */
+function presetFolders(kind, list, folders, open) {
+  const normal = CARDRPG.difficulties.normal;
+  return folders.map(label => {
+    const key = kind + "/" + label;
+    const items = list.map((row, index) => ({ row, index })).filter(({ row }) => row[0] === label)
+      .map(({ row: [, name, approaches, failure], index }) => ({ index, name,
+        meta: targetLine(priced(approaches, normal)) + " · " + failure }));
+    return { key, label, items, open: !!open[key] };
+  });
+}
 
 /** Difficulties by approach, from the ticked rows of one grid. */
 function targetsFrom(values, prefix) {
@@ -88,15 +148,19 @@ function fillGrid(values, prefix, targets = {}) {
  * One challenge as the library lists it: where it is shelved, and its one-line summary. A world
  * challenge's folder path is its Items-tab folders from the top down.
  */
-function shelfEntry(doc) {
+function shelfEntry(doc, decks = new Map()) {
   const s = doc.system;
   const stages = s.stages?.length ?? 0;
+  /* What it tests, read off the decks its stages draw from: the reason to pick it, so it goes first. */
+  const printed = deck => String(deck ?? "").startsWith("fixed/") ? [JSON.parse(deck.slice(6))] : decks.get(deck);
+  const tests = approachProfile((s.stages ?? []).map(stage => printed(stage.deck)), APPROACHES).map(approachLabel);
   const folder = doc.pack ? null : doc.folder;
   return { uuid: doc.uuid, name: doc.name, lower: doc.name.toLowerCase(),
     /* `recipe` is an object on every challenge; `ritual` is the mark. */
     ritual: !!(s.ritual || s.recipe?.effect), pack: !!doc.pack, shelf: doc.getFlag("cardrpg", "shelf"),
     path: folder ? [...folder.ancestors].reverse().map(f => f.name).concat(folder.name) : [],
-    meta: [stages + (stages === 1 ? " stage" : " stages"), failuresLabel(s.allowed, s.unlimited)].join(" · ") };
+    meta: [tests.join(", "), stages + (stages === 1 ? " stage" : " stages"), failuresLabel(s.allowed, s.unlimited)]
+      .filter(Boolean).join(" · ") };
 }
 
 /* -------------------------------------------- */
@@ -134,6 +198,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       save: TableBoard.#onSave,
       saveLink: TableBoard.#onSaveLink,
       preset: TableBoard.#onPreset,
+      fill: TableBoard.#onFill,
       recent: TableBoard.#onRecent,
       more: TableBoard.#onMore,
       reload: TableBoard.#onReload
@@ -218,7 +283,8 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
      * not bubble, so this listens on the way down. */
     this.element.addEventListener("toggle", event => {
       const box = event.target;
-      if (box.dataset?.shelf && !String(this.values.search ?? "").trim()) this.open[box.dataset.shelf] = box.open;
+      if (box.dataset?.shelf && (!box.closest("[data-search]") || !String(this.values.search ?? "").trim()))
+        this.open[box.dataset.shelf] = box.open;
     }, true);
   }
 
@@ -230,9 +296,10 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Show only the rows the search matches, and open every shelf and folder that has one. */
   #applySearch() {
     const term = String(this.values.search ?? "").trim().toLowerCase();
-    for (const row of this.element.querySelectorAll(".cr-board__row"))
+    /* The challenge list only: the search box is on that tab, and the Check and Save lists keep theirs. */
+    for (const row of this.element.querySelectorAll("[data-search] .cr-board__row"))
       row.hidden = !!term && !row.dataset.name.includes(term);
-    for (const box of [...this.element.querySelectorAll(".cr-board__list details[data-shelf]")].reverse()) {
+    for (const box of [...this.element.querySelectorAll("[data-search] details[data-shelf]")].reverse()) {
       const any = !!box.querySelector(".cr-board__row:not([hidden])");
       box.hidden = !!term && !any;
       box.open = term ? any : this.open[box.dataset.shelf] ?? box.dataset.open === "true";
@@ -267,7 +334,8 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     const run = staged();
     const term = String(values.search ?? "").trim().toLowerCase();
 
-    const entries = challenges.map(doc => ({ ...shelfEntry(doc), focus: doc.uuid === this.focus,
+    const printed = new Map(decks.map(d => [d.uuid, d.cards.contents.map(c => c.system.overrides)]));
+    const entries = challenges.map(doc => ({ ...shelfEntry(doc, printed), focus: doc.uuid === this.focus,
       hidden: !!term && !doc.name.toLowerCase().includes(term) }));
     const shelves = shelve(entries, { open: this.open, focus: this.focus });
     /* A shelf with none of the GM's own says where they come from. */
@@ -289,6 +357,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     const sceneNote = this.#savesTab ? ""
       : !active ? "No scene is active. Activate one to run a challenge or a check."
       : canvas?.scene && canvas.scene !== active ? "Challenges and checks run on the active scene, " + active.name + "." : "";
+    const running = run && !run.won && !run.lost;
 
     return Object.assign(context, {
       tabs: [["challenge", "Challenge"], ["check", "Check"], ["save", "Save"]]
@@ -299,10 +368,11 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       hint: selected ? selected + " selected on the scene" + (picked !== selected ? " · " + picked + " ticked" : "")
         : picked ? picked + " ticked · select tokens to follow the selection"
         : "Select tokens, or tick who takes part",
-      sceneNote, busy: !!run && !run.won && !run.lost,
-      run: run && { note: run.note ?? run.stages?.map(s => s.goal).join(" → "),
-        status: run.won ? "Won" : run.lost ? "Lost" : run.stages?.[run.stage]?.goal,
-        failures: run.failures + " / " + (run.allowed ?? "∞") },
+      sceneNote, busy: !!running,
+      pauseNote: running && !run.parentSession ? "A check called now pauses " + run.note + " until the check's card is closed." : "",
+      checkFolders: presetFolders("check", COMMON_CHECKS, CHECK_FOLDERS, this.open),
+      saveFolders: presetFolders("save", COMMON_SAVES, SAVE_FOLDERS, this.open),
+      ownCheck: !!this.open["own/check"], ownSave: !!this.open["own/save"],
       shelves,
       values,
       decks: decks.map(d => ({ uuid: d.uuid, name: d.name + (d.pack ? " · Pack" : ""), selected: d.uuid === values.quickDeck })),
@@ -419,34 +489,59 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
         stages: Array.from({ length: count }, (_, i) => ({ goal: count === 1 ? goal : goal + " · " + (i + 1),
           deck: v.quickDeck, modifier: 0 })) };
       validateChallenge(def);
+      await clearFinished();
       await begin(def, this.#characters());
       return this.render({ parts: ["body"] });
     });
   }
 
-  static #onCheck() {
+  /** A ready-made check (`data-preset`), or the one built under *Make your own*. */
+  static #onCheck(event, target) {
     return this.#try(async () => {
-      const v = this.values;
-      const goal = String(v.checkGoal ?? "").trim();
-      requireRule(goal, "Name what the characters are trying to do.");
-      const targets = targetsFrom(v, "check");
-      requireRule([2, 3].includes(Object.keys(targets).length), "Tick two or three approaches.");
-      const def = { objective: goal, consequence: v.checkConsequence ?? "", allowed: 0,
-        stages: [{ goal, deck: "fixed/" + JSON.stringify(targets), modifier: 0, mode: Number(v.checkEdge) || 0 }] };
-      await begin(def, this.#characters());
+      let def;
+      if (target.dataset.preset !== undefined) {
+        const { name, targets, failure } = presetCheck(Number(target.dataset.preset));
+        def = checkDef(name, targets, failure);
+      } else {
+        const v = this.values;
+        const goal = String(v.checkGoal ?? "").trim();
+        requireRule(goal, "Name what the characters are trying to do.");
+        const targets = targetsFrom(v, "check");
+        requireRule([2, 3].includes(Object.keys(targets).length), "Tick two or three approaches.");
+        def = checkDef(goal, targets, v.checkConsequence ?? "", Number(v.checkEdge) || 0);
+      }
+      await startCheck(def, this.#characters());
       return this.render({ parts: ["body"] });
     });
   }
 
-  #save() {
+  /** The save a button means: a ready-made one (`data-preset`), or the one under *Make your own*. */
+  #save(target) {
+    if (target?.dataset.preset !== undefined) return presetSave(Number(target.dataset.preset));
     const v = this.values;
     return { danger: String(v.saveDanger ?? "").trim(), targets: targetsFrom(v, "save"),
       failure: String(v.saveFailure ?? "").trim(), partial: String(v.savePartial ?? "").trim() || SAVE_DEFAULTS.partial };
   }
 
-  static #onSave() {
+  /** Copy a ready-made check or save into *Make your own*, to change before calling it. */
+  static #onFill(event, target) {
+    const index = Number(target.dataset.preset);
+    if (target.dataset.kind === "check") {
+      const { name, targets, failure } = presetCheck(index);
+      fillGrid(this.values, "check", targets);
+      Object.assign(this.values, { checkGoal: name, checkConsequence: failure });
+    } else {
+      const save = presetSave(index);
+      fillGrid(this.values, "save", save.targets);
+      Object.assign(this.values, { saveDanger: save.danger, saveFailure: save.failure, savePartial: save.partial });
+    }
+    this.open["own/" + target.dataset.kind] = true;
+    return this.render({ parts: ["body"] });
+  }
+
+  static #onSave(event, target) {
     return this.#try(async () => {
-      const save = this.#save();
+      const save = this.#save(target);
       requireRule(Object.keys(save.targets).length, "Tick at least one approach.");
       await runSaves(this.#savers(), save);
       const recent = (game.user.getFlag("cardrpg", "recentSaves") ?? [])
@@ -456,9 +551,9 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     });
   }
 
-  static #onSaveLink() {
+  static #onSaveLink(event, target) {
     return this.#try(() => {
-      const save = this.#save();
+      const save = this.#save(target);
       return insertText(saveLink(save));
     });
   }
@@ -475,6 +570,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!save) return;
     fillGrid(this.values, "save", save.targets);
     Object.assign(this.values, { saveDanger: save.danger, saveFailure: save.failure, savePartial: save.partial });
+    this.open["own/save"] = true;
     return this.render({ parts: ["body"] });
   }
 
@@ -504,7 +600,7 @@ export async function insertChallengeLink() {
     const open = [...foundry.applications.instances.values()]
       .find(app => app.rendered && app.document?.documentName === "Item" && app.document.type === "challenge");
     /* Grouped as the board shelves them, so the list reads Prepared, Common by kind, Rituals. */
-    const groups = shelve(docs.map(shelfEntry)).flatMap(shelf => shelf.groups.map(group =>
+    const groups = shelve(docs.map(doc => shelfEntry(doc))).flatMap(shelf => shelf.groups.map(group =>
       '<optgroup label="' + esc(group.label ? shelf.label + " › " + group.label : shelf.label) + '">'
       + group.items.map(d => option(d.uuid, d.name, d.uuid === open?.document.uuid)).join("") + "</optgroup>"));
     const data = await prompt("Insert challenge link",

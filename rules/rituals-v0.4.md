@@ -10,7 +10,7 @@ Explain how you tackle the current step. Play either half of an approach card. Y
 
 **Begin Ritual** fixes the participants. Spend ingredients as each step starts. Keep implements and give offerings only on success. On the first attempt at a step, everyone pays one token per missed sleep. Strain costs another token for the lead or the whole group as printed. A retry costs Focus again and keeps earlier payments. If anyone cannot pay, change the lead or drink a draught before committing. An unpaid cost interrupts the ritual.
 
-Nobody rests during a ritual. If battle begins, use **End turn** to keep working. You can save but cannot react. After an injury the GM may call for a [concentration save](ritual-recipes-v0.4.md#concentration). Interruption applies the recipe’s failure once, even before the first check. Keep unused supplies and lose any time, ingredients and resources already spent.
+Nobody rests during a ritual. If battle begins, use **End turn** to keep working. You can save but cannot react. An injury calls for a [concentration save](ritual-recipes-v0.4.md#concentration). Interruption applies the recipe’s failure once, even before the first check. Keep unused supplies and lose any time, ingredients and resources already spent.
 
 A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token to add 2 after the draw. If that reaches a difficulty, the result is a **Partial**: the stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
 

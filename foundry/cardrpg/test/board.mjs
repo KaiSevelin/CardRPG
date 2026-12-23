@@ -9,8 +9,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { parseSave, saveLink, stagedLink, SAVE_DEFAULTS } from "../module/enrichers.mjs";
 import { placeForTag } from "../module/decks/folders.mjs";
-import { shelve, placeOf, failuresLabel, EXAMPLES } from "../module/challenges/shelves.mjs";
-import { samples, COMMON_FOLDERS } from "../module/content/challenges.mjs";
+import { shelve, placeOf, failuresLabel, EXAMPLES, approachProfile, priced } from "../module/challenges/shelves.mjs";
+import { samples, opposition, COMMON_FOLDERS, COMMON_CHECKS, CHECK_FOLDERS, COMMON_SAVES, SAVE_FOLDERS } from "../module/content/challenges.mjs";
 
 const body = link => /^@Save\[([^\]]+)\]/.exec(link)[1];
 
@@ -67,7 +67,7 @@ test("every shipped challenge lands on the shelf its flag names", () => {
   assert.deepEqual(by.Prepared.groups.map(g => g.label), [EXAMPLES]);
   assert.ok(by.Prepared.groups[0].items.some(i => i.name === "Convince Captain Aldric"));
   assert.deepEqual(by.Common.groups.map(g => g.label), COMMON_FOLDERS);
-  assert.ok(by.Common.groups[0].items.some(i => i.name === "Pick a Simple Lock"));
+  assert.ok(by.Common.groups[0].items.some(i => i.name === "Pick a Mechanical Lock"));
   assert.deepEqual(by.Rituals.groups.map(g => g.label), [null]);
   assert.ok(by.Rituals.groups[0].items.some(i => i.name === "Copy Recipe"));
   assert.equal(shelves.reduce((n, s) => n + s.count, 0), entries.length);
@@ -108,4 +108,43 @@ test("a pack challenge without a shelf still finds one", () => {
 test("the failure allowance reads as English", () => {
   assert.deepEqual([0, 1, 2].map(n => failuresLabel(n)), ["no failures allowed", "1 failure allowed", "2 failures allowed"]);
   assert.equal(failuresLabel(3, true), "failures uncounted");
+});
+
+/* [BUILT 2026-12-23] What a challenge tests, and the ready-made checks and saves. */
+test("a challenge's profile is what its opposition is easiest by", () => {
+  const order = ["might", "agility", "shadow", "wits", "lore", "presence"];
+  const decks = new Map(opposition.map(d => [d.name, d.list.map(c => c.system.overrides)]));
+  const tests = name => approachProfile(samples(n => n).find(s => s.name === name).system.stages
+    .map(stage => decks.get(stage.deck)), order);
+  /* Three locks, three different skills: the reason they are three challenges and not one. */
+  assert.deepEqual(tests("Pick a Mechanical Lock"), ["agility", "wits"]);
+  assert.deepEqual(tests("Force a Lock"), ["might", "lore"]);
+  assert.deepEqual(tests("Crack a Code Lock"), ["wits", "lore"]);
+  assert.deepEqual(approachProfile([[{ might: 4, wits: 3 }]], order), ["wits", "might"]);
+  assert.deepEqual(approachProfile([], order), []);
+});
+
+test("no common challenge carries a difficulty of its own", () => {
+  const common = samples(n => n).filter(s => s.flags.cardrpg.shelf.startsWith("Common/"));
+  assert.ok(common.length >= 20);
+  assert.deepEqual(common.flatMap(s => s.system.stages).filter(st => st.modifier).map(st => st.goal), []);
+  assert.ok(!common.some(s => /simple|hard|easy|strongbox/i.test(s.name)));
+});
+
+test("the ready-made checks and saves are priced from the normal difficulty", () => {
+  assert.deepEqual(priced(["might", "lore"], 5), { might: 3, lore: 4 });
+  assert.deepEqual(priced(["wits", "lore", "agility"], 5), { wits: 3, lore: 4, agility: 5 });
+  assert.deepEqual(priced(["might", "lore"], 2), { might: 1, lore: 1 });
+  const approaches = new Set(["might", "agility", "shadow", "wits", "lore", "presence"]);
+  for (const [list, folders, size] of [[COMMON_CHECKS, CHECK_FOLDERS, 4], [COMMON_SAVES, SAVE_FOLDERS, 5]]) {
+    for (const row of list) {
+      assert.equal(row.length, size, row[1]);
+      assert.ok(folders.includes(row[0]), row[1]);
+      assert.ok([2, 3].includes(row[2].length) && new Set(row[2]).size === row[2].length, row[1]);
+      assert.ok(row[2].every(a => approaches.has(a)), row[1]);
+      assert.ok(row.slice(3).every(text => typeof text === "string" && text.trim()), row[1]);
+    }
+    assert.ok(folders.every(f => list.some(row => row[0] === f)));
+    assert.equal(new Set(list.map(row => row[1])).size, list.length);
+  }
 });

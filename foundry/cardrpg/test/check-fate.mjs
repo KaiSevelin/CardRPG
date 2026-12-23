@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { COMMON_POOL, FORMULAS } from "../module/content.mjs";
 import { advantageFor, resolveCheck, resolveCondition, resolveFateCheck, springTraps } from "../module/resolve.mjs";
+import { answerSave } from "../module/challenges/saves.mjs";
 
 class Cards extends Map {
   get contents() { return [...this.values()]; }
@@ -56,8 +57,8 @@ function fixture(t, faces, { softens = [], rating = 3, tokens=0, conditions = []
   const draws = [];
   const messages = [];
   globalThis.game = {
-    users:[], user:{isGM:true}, cards: new Cards([[deck.id, deck], [discard.id, discard]]),
-    scenes: {}, i18n: { localize: key => key }
+    users:Object.assign([],{activeGM:{isSelf:true}}), user:{isGM:true}, cards: new Cards([[deck.id, deck], [discard.id, discard]]),
+    scenes: {}, i18n: { localize: key => key }, actors: { find: () => undefined }
   };
   const skills=stack("skillHand","hand",Array.from({length:4},(_,i)=>({
     id:"a"+i,name:"Skill "+i,type:"skill",system:{worth:()=>rating,approach:"agility",wild:true,value:rating},getFlag(){}
@@ -85,8 +86,20 @@ function fixture(t, faces, { softens = [], rating = 3, tokens=0, conditions = []
     async create(data) { messages.push(data); }
   };
 
+  /*
+   * A save waits on the actor's flag and is answered on the tray [2026-12-23]. This stands in for
+   * the tray: the first card, played for the first approach the save allows, and a token when one
+   * is offered -- what the dialog this replaced was answered with.
+   */
+  const flags = {};
+  // The tray itself cannot load outside Foundry; bringing it up is all that fails here.
+  t.mock.method(console, "warn", () => {});
+  const answer = data => setTimeout(() => answerSave(actor, data.phase === "token" ? "pay"
+    : { picks: [{ card: skills.cards.contents[0].id, side: 0, approach: Object.keys(data.targets)[0] }], tool: "", worn: "" }));
   const actor = {
-    async setFlag(){}, async unsetFlag(){},getFlag(){},testUserPermission(){return true;},
+    async setFlag(_scope, key, value) { flags[key] = value; if (key === "pendingSave" && value?.phase) answer(value); },
+    async unsetFlag(_scope, key) { delete flags[key]; },
+    getFlag(_scope, key) { return flags[key]; }, isOwner: true, testUserPermission(){return true;},
     id: "actor", type: "character", name: "Scout", items: [],
     system: {
       decks: wired ? { fate: deck.id, fateDiscard: discard.id,skill:"skill",skillHand:"skillHand",skillDiscard:"skillDiscard" } : {},

@@ -39,10 +39,46 @@ and an existing world.
    number. Delete a test character: its ten stacks and its folder disappear a second later.
 7. **The tabs.** Click **Check**, then **Save**, then **Challenge**: each one opens. (Until this
    was fixed a click on a tab did nothing, and the live suite had set the tab in code.)
-8. **The shelves.** On Challenge, open **Common** › **Locks and Traps** and start *Pick a Simple
-   Lock*. In the Items tab, make a folder *Act 1* and create a challenge in it: with the board
+8. **The shelves.** On Challenge, open **Common** › **Locks and Traps** and start *Pick a Mechanical
+   Lock*. Its row starts with *Agility, Wits*, *Force a Lock*'s with *Might, Lore*. In the Items tab, make a folder *Act 1* and create a challenge in it: with the board
    still open, it appears under **Prepared** › *Act 1*, above *Card RPG examples*. Open the
    **Challenges** compendium and check it shows the same Prepared, Common and Rituals folders.
+
+## Playing a challenge from the tray  **[2026-12-23]**
+
+The live suite stages halves and clicks Attempt and Save. What it cannot judge is whether it reads
+well at a table, so look at these with a player logged in beside you.
+
+1. **The card.** Start *Pick a Mechanical Lock* for one character. On the GM's screen, with that token
+   selected, the right-hand column shows a card where a creature's intent card sits: the
+   challenge's name, *Stage 1/1 · Failures 0/1 · Tokens …*, the stage, the opposition's name, and in
+   brown italics its **GM hint** and **Difficulties**. On the player's screen the same card has no
+   hint and says the difficulties are hidden until the first attempt.
+2. **The halves.** In the player's hand each card shows two rows, a primary and a secondary.
+   Click a primary: it moves into the **Primary** stack, with any Mastery for that approach and
+   the best worn item beside it. Click a secondary on another card: it fills **Secondary**. Try a
+   secondary on the same card as the primary: a notice says both halves must come from different
+   cards. A Versatile half has a ↻ that turns it to the next approach.
+3. **The line under the stacks** gives the scores, Normal / Advantage / Disadvantage and why, and
+   the Focus it will cost. Click **Advantage** on the tray and say why: the line changes to
+   Advantage and names the claim. Click **Attempt**: no dialog opens, and chat shows the draw.
+4. **A tool.** Open the Items deck and click a lockpick while a half is staged: it joins the
+   stack. Click it in the stack to take it back out.
+5. **Help.** With two characters in a challenge, the second stages one half and clicks
+   **Assist** with the first one's name. It appears faded in the leader's stack; clicking it takes it.
+6. **A save.** Hit a character with a save-forcing attack. The player's tray turns to the skill
+   side with the save as its card. Stage a half and click **Save**; on a near miss the card offers
+   **Spend one token** and **Accept the effect**. Do the same with nobody logged in for that
+   character: the tray opens on the GM's screen instead.
+7. **The modifier and the X.** With a challenge running, the GM's card shows **Modifier ±0**
+   with a minus and a plus; the player's card has neither. Click the plus twice: the GM's
+   difficulties go up by two, and after the first attempt the player sees the raised numbers.
+   Click the X in the corner: the card goes. Do the same on a save before it is played: the plus
+   raises its difficulties on both screens, and the X calls it off with a chat line saying so.
+8. **Checks and saves at any time.** On the Table Board's **Check** tab, open **Body** and click ▶
+   beside *Climb* while a challenge runs. The tray shows the check's card instead of the
+   challenge's; close it with the X and the challenge's card comes back where it was. On **Save**,
+   click ▶ beside *Falling rocks* and check that each ticked token gets the save's card.
 
 ## Why this document exists
 
@@ -1112,8 +1148,8 @@ Use The Clean Pot with one token available. Confirm that cancelling the working 
 
 ## 2g.11 Rituals, copying and control
 
-- Start Regrowth from its recipe and select a Maiming. Bring a likeness, wax and linen. The first step costs wax and one token per participant. The second costs linen and one token each plus one for the lead. Fail and retry. Check the stage is paid once. Interrupt before completion and check the injury remains.
-- Prepare The Hushed Bell for one invocation here. Draw It Answers twice. Only the first should be cancelled. Try It Sets and use Vessels, visitors and ritual site to clear it once the party has completed the task.
+- Start Regrowth from its recipe and select a Maiming. Bring a likeness, wax and linen. The first step costs wax and one token per participant. The second costs linen and one token each plus one for the lead. Fail and retry. Check the stage is paid once. Take 5 Health from a participant: a Presence 5 or Wits 6 concentration save appears without anyone calling it, and failing it interrupts the working. Start again, interrupt before completion with the card's X and check the injury remains.
+- Prepare The Hushed Bell for one invocation here. Put two It Answers on top of the Ritual Twist deck. In that invocation, pay for a Partial and press **Draw a Ritual Twist** on the challenge card: the button goes once it is used. Then fail the invocation, which draws again by itself. Only the first It Answers should be cancelled. Try It Sets and use Vessels, visitors and ritual site to clear it once the party has completed the task.
 - Copy a two-stage recipe into a grimoire. Check the one Manuscript challenge, a paid Partial, the two hours and a working copy. Start the page after removing the source. Try a kept Fate Miss and check there is no second page.
 - Call an Imp, make a Lesser Vessel and bind it. As a player release it in battle, verify its turn and attempt a second summon. Check an unrelated Imp is inaccessible. Damage the controller. On failed Presence, verify the GM takes the same creature at its current Health.
 - Try a Djinn with a Greater Lamp and an Exalted Mirror. Both fail the vessel check. An Exalted Lamp qualifies. Compare breaking a vessel with Banish and with Release from Servitude. Confirm a familiar stays with the GM.

@@ -266,12 +266,24 @@ async function waitForGame(page) {
           // The failed-check token prompt ("Spend one token for +2? ..."), declined so a probe never waits on it.
           if (root.textContent.includes("Spend one token for +")) {
             setTimeout(()=>root.querySelector('button[data-action="no"]')?.click(),50);
-            return;
           }
-          if (!root.querySelector(".cr-stage-form select[name=choice], .cr-stage-form input[name=accept]")) return;
-          const ok = [...root.querySelectorAll("button")].find(b =>
-            ["Commit", "Resolve"].includes(b.textContent.trim()));
-          if (ok) setTimeout(() => ok.click(), 50);
+        });
+        /* A save waits on the actor and is answered on the tray [2026-12-23]. Unless a probe is
+         * playing it by hand, the client that answers for the actor plays its first half alone and
+         * declines the token, which is what the dialog's defaults did. */
+        const answered = new Set();
+        window.trayResponder = Hooks.on("updateActor", actor => {
+          const data = actor.getFlag?.("cardrpg","pendingSave");
+          if (window.manualSave || !data?.id || !data.phase || answered.has(data.id+data.phase)) return;
+          setTimeout(async () => {
+            const saves = await import("/systems/cardrpg/module/challenges/saves.mjs");
+            if (window.manualSave || !saves.answersFor(actor) || answered.has(data.id+data.phase)) return;
+            answered.add(data.id+data.phase);
+            if (data.phase === "token") return saves.answerSave(actor, "fail");
+            const { hand } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+            const first = hand(actor)[0];
+            await saves.answerSave(actor, first ? { picks:[first], tool:"", worn:"" } : { accept:true });
+          }, 50);
         });
       },interactiveSave);
       return attempt;
@@ -338,6 +350,10 @@ async function arm(page) {
       delete data.system.decks;
       const made = await Actor.create(data, { keepId: false });
       await new Promise(res => setTimeout(res, 200));
+      /* A character's stacks are built by a hook, and in a busy run 200ms was not always enough:
+       * wait for the three every probe reaches for, for up to six seconds more. */
+      if (made.type === "character")
+        await LIVE.until(() => ["fate", "skillHand", "actionHand"].every(k => LIVE.deckOf(made, k)), { tries: 120 });
       return made;
     };
     /*
@@ -1530,14 +1546,9 @@ async function probes(page) {
         ["same ingredients consumed",resumed.work.spent.join(),beforePause.work.spent.join()],
         ["stale preparation revision rejected",resumed.revision>beforePause.revision,true]);
       await actor.update({"system.focus.value":0,"system.rest.tokens":0});
-      const call=openStagedBoard();
-      const apply=await ready("Apply");
-      apply.form.elements.command.value="concentrate";
-      apply.click();
-      const save=await ready("Call for save");
-      save.form.elements.loss.value="5";
-      save.click();
-      await call;
+      /* Nobody calls it since 2026-12-23: five Health lost in one hit asks for the save itself. */
+      await actor.update({"system.health.value":actor.system.health.value-5});
+      await api.concentrationSettled();
       results.push(["concentration failure interrupts before commitment",api.staged().lost,true],
         ["participant unlocked",!!actor.getFlag("cardrpg","working"),false]);
       return results;
@@ -1711,8 +1722,10 @@ async function probes(page) {
         const crit = fateDeck.cards.find(c => !c.drawn && c.system.special === "crit");
         await fateDeck.updateEmbeddedDocuments("Card",fateDeck.cards.map((c,i) => ({
           _id:c.id, sort:c.id === miss.id ? 1 : c.id === crit.id ? 2 : i+3 })));
+        // Advantage comes from the claim on the tray now; the attempt reads it and spends it.
+        await LIVE.setEdge(actor,1,"the manuscript is in good light");
         await api.stageAction(api.staged(),"lead",actor,{picks:[{card:card.id,side:0,approach:card.system.approach}],
-          method:"Compare the manuscript", mode:1});
+          method:"Compare the manuscript"});
         results.push(["Copy Recipe advantage discards a Miss",!api.staged().lost && api.staged().failures===0,true]);
         const book=actor.items.find(i=>i.name==="Test book");
         results.push(["copied page preserves its steps",book?.getFlag("cardrpg","pages")?.[0]?.system?.stages?.length,1]);
@@ -1837,10 +1850,9 @@ async function probes(page) {
       return out;
     });
     try {
-      await page.getByRole("button",{name:"Commit"}).click({timeout:6000});
-      await page.locator("select[name=choice] option[value=pay]").waitFor({state:"attached",timeout:6000});
-      await page.locator("select[name=choice]:has(option[value=pay])").selectOption("pay");
-      await page.getByRole("button",{name:"Resolve"}).last().click();
+      await page.locator('.cr-hud-app [data-action=skillStage]').first().click({timeout:6000});
+      await page.locator('.cr-hud-app [data-action=skillPlay]').click({timeout:6000});
+      await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:6000});
       data.push(...await page.evaluate(async()=>{
         const actor=window.focusProbe;
         const out=[["paid save",(await window.probeSave).outcome,"partial"],["token paid",actor.system.rest.tokens,3]];
@@ -1852,8 +1864,7 @@ async function probes(page) {
         window.probeSave=makeSave(actor,{agility:3},"No card");
         return out;
       }));
-      await page.locator("select[name=choice]:has(option[value=pay])").selectOption("pay",{timeout:6000});
-      await page.getByRole("button",{name:"Resolve"}).last().click();
+      await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:6000});
       data.push(...await page.evaluate(async()=>{
         const actor=window.focusProbe;
         const out=[["no card still offers relief",(await window.probeSave).outcome,"partial"],["spent once",actor.system.rest.tokens,2]];
@@ -2005,20 +2016,23 @@ async function probes(page) {
       },fixture.actorId);
       await player.waitForFunction(() => game.cardrpg.challenges.staged()?.offers?.length);
       await openHand();
-      await player.locator(".cr-stage [data-step=lead]").click({timeout:5000});
-      await player.locator(".cr-stage-form input[name=method]").fill("Lift the latch");
-      await player.locator(".cr-stage-form select[name=second]").selectOption(await player.locator("select[name=second] option[value^='help/']").first().getAttribute("value"));
+      // The lead's primary goes into its stack; the offered secondary is waiting in the other.
+      await player.locator('.cr-hud-app .cr-scene__hand [data-action=skillStage][data-side="0"]').first().click({timeout:5000});
+      await player.locator('.cr-hud-app .cr-stack [data-helper]').click({timeout:5000});
+      await player.waitForFunction(()=>document.querySelector(".cr-play__preview")?.textContent.includes("Prison helper"),null,{timeout:5000});
       await helper.evaluate(()=>game.cardrpg.challenges.stageAction(game.cardrpg.challenges.staged(),"withdraw",game.user.character));
-      await player.waitForFunction(()=>document.querySelector("select[name=second]")?.value==="" &&
-        !document.querySelector("[data-preview]")?.textContent.includes("Prison helper"),null,{timeout:5000});
+      await player.waitForFunction(()=>!document.querySelector(".cr-hud-app .cr-stack [data-helper]") &&
+        !document.querySelector(".cr-play__preview")?.textContent.includes("Prison helper"),null,{timeout:5000});
       await helper.evaluate(()=>window.offerAgain("Hold the door"));
-      await player.locator(".cr-stage-form select[name=second]").selectOption("help/"+fixture.allyId,{timeout:5000});
-      await player.getByRole("button",{name:"Commit",exact:true}).click();
+      // Offered again, it waits to be taken rather than coming back taken.
+      await player.locator('.cr-hud-app .cr-stack [data-helper].cr-card--disabled').click({timeout:5000});
+      await player.waitForFunction(()=>document.querySelector(".cr-play__preview")?.textContent.includes("Prison helper"),null,{timeout:5000});
+      await player.locator('.cr-hud-app [data-action=skillPlay]').click();
       await player.waitForFunction(() => game.cardrpg.challenges.staged()?.pending,null,{timeout:5000});
       await player.reload();
       await player.waitForFunction(() => game.ready && game.cardrpg?.challenges.staged()?.pending);
       await openHand();
-      await player.locator(".cr-stage [data-step=pay]").waitFor({timeout:5000});
+      await player.locator(".cr-challenge [data-step=pay]").waitFor({timeout:5000});
       const results = await player.evaluate(async () => {
         const api = game.cardrpg.challenges;
         const run = api.staged();
@@ -2028,10 +2042,10 @@ async function probes(page) {
         return [["GM pile hidden",hidden,true],["one Focus for lead",actor.system.focus.value,11],["future stages private",run.stages[1].goal,undefined],["consequence private",run.consequence,""],
           ["choice restored",run.pending.actor,actor.id],["four starting tokens",tokens,4]];
       });
-      await player.locator(".cr-stage [data-step=pay]").click();
+      await player.locator(".cr-challenge [data-step=pay]").click();
       await page.waitForFunction(() => game.cardrpg.challenges.staged().stage === 1,null,{timeout:5000});
       results.push(["one Focus for remote helper",await helper.evaluate(()=>game.user.character.system.focus.value),11]);
-      await player.locator(".cr-stage [data-step=refresh]").click({timeout:5000});
+      await player.locator(".cr-challenge [data-step=refresh]").click({timeout:5000});
       await player.locator(".cr-stage-form input[name=cards]").first().check({timeout:5000});
       await player.getByRole("button",{name:"Exchange",exact:true}).click();
       await player.waitForFunction(() => game.user.character.system.rest.tokens === 2,null,{timeout:5000});
@@ -2043,14 +2057,16 @@ async function probes(page) {
         await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i)=>({_id:c.id,sort:(c.system.special ? 100 : 1)+i})));
         window.attackAnswer=resolveCondition(LIVE.hero,{target:actor,step:{condition:"dazed",duration:1,saves:{lore:90,wits:92}}});
       },fixture.actorId);
-      await player.getByRole("button",{name:"Commit",exact:true}).click({timeout:8000});
-      await player.locator("select[name=choice]:has(option[value=pay])").waitFor({timeout:8000});
+      // The save turns the player's tray to it; a half is staged and saved like any other.
+      await player.locator('.cr-hud-app .cr-challenge[data-kind=save]').waitFor({timeout:8000});
+      await player.locator('.cr-hud-app .cr-scene__hand [data-action=skillStage]').first().click({timeout:8000});
+      await player.locator('.cr-hud-app [data-action=skillPlay]').click({timeout:8000});
+      await player.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').waitFor({timeout:8000});
       await player.reload();
       await player.waitForFunction(()=>game.ready && game.user.character?.getFlag("cardrpg","pendingSave")?.phase==="token");
       await openHand();
       await player.locator("[data-action=resumeSave]").click({timeout:6000});
-      await player.locator("select[name=choice]:has(option[value=pay])").selectOption("pay",{timeout:8000});
-      await player.getByRole("button",{name:"Resolve",exact:true}).click();
+      await player.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:8000});
       results.push(["a remote paid save avoids a one-round condition",await page.evaluate(async()=>await window.attackAnswer),null]);
       await player.waitForFunction(()=>game.user.character.system.rest.tokens===1,null,{timeout:5000});
       results.push(["resumed save spends only one Focus",await player.evaluate(()=>game.user.character.system.focus.value),10]);
@@ -2058,14 +2074,12 @@ async function probes(page) {
         const {makeSave}=await import("/systems/cardrpg/module/challenges/saves.mjs");
         window.parallelSaves=[actorId,allyId].map(id=>makeSave(game.actors.get(id),{might:4,wits:3},"Floodwater"));
       },fixture);
-      for(const client of [player,helper]) await client.locator("input[name=accept]").waitFor({timeout:7000});
-      const accept=async client=>{
-        await client.locator("input[name=accept]").check();
-        await client.getByRole("button",{name:"Commit",exact:true}).click();
-      };
+      const acceptButton=client=>client.locator('.cr-hud-app [data-action=saveDecision][data-choice=accept]');
+      for(const client of [player,helper]) await acceptButton(client).waitFor({timeout:7000});
+      const accept=client=>acceptButton(client).click();
       await accept(helper);
       await page.waitForFunction(id=>!game.actors.get(id).getFlag("cardrpg","pendingSave"),fixture.allyId,{timeout:5000});
-      results.push(["lead still deciding after helper resolves",await player.locator("input[name=accept]").isVisible(),true]);
+      results.push(["lead still deciding after helper resolves",await acceptButton(player).isVisible(),true]);
       await accept(player);
       const accepted=await page.evaluate(async()=>Promise.all(window.parallelSaves.map(async p=>{
         const result=await p;
@@ -2235,8 +2249,11 @@ async function probes(page) {
         const card=hand.cards.find(c=>c.type==="skill");
         const match=Object.keys(api.staged().targets)[0];
         await card.update({"system.approach":match});
-        await attempt(card,{mode:1,picks:[{card:card.id,side:0,approach:match}]});
-        results.push(["discarded Miss does not fail",api.staged().stage,1],["Secret stays narrative",!!secret.system.spent,false]);
+        // The draw is the GM's to work out: a claim on the tray is what buys advantage now.
+        await LIVE.setEdge(hero,1,"we know the guard's rounds");
+        await attempt(card,{picks:[{card:card.id,side:0,approach:match}]});
+        results.push(["discarded Miss does not fail",api.staged().stage,1],["Secret stays narrative",!!secret.system.spent,false],
+          ["the attempt spends the claim",LIVE.readEdge(hero),null]);
         const lead = hand.cards.find(c => c.type === "skill" && c.name !== "Inspiration");
         await firstMiss();
         await attempt(lead);
@@ -2308,6 +2325,57 @@ async function probes(page) {
         const far = await shortBy(3);
         results.push(["short by three offers nothing",!!far.pending,false],["and the failure counts",far.failures,1],
           ["no token spent",hero.system.rest.tokens,2]);
+      } finally {
+        if (api.staged()) await act("close");
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
+   * **A ritual Partial offers one Ritual Twist, on the card.**  [BUILT 2026-12-23]
+   *
+   * The GM's ward and mishap commands are gone from More GM actions. A failed working still draws
+   * its own mishap; what is left by hand is the rules' optional Twist after a Partial, which the
+   * challenge card offers once and nowhere else, and a blocked hit asks no concentration save.
+   */
+  await probe("a ritual Partial offers one Ritual Twist, on the card", async () => {
+    return page.evaluate(async () => {
+      const { deckOf } = LIVE;
+      const api = game.cardrpg.challenges;
+      const { challengeCard, skillCall } = await import("/systems/cardrpg/module/challenges/skill-tray.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero,"Ritual partial");
+      const act = (action,data) => api.stageAction(api.staged(), action, hero, data);
+      const offered = () => (challengeCard(hero,skillCall(hero))?.steps ?? []).some(s => s.step === "mishap");
+      const results = [];
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        await hero.update({"system.rest.max":3,"system.rest.tokens":3});
+        await LIVE.dealSkillHand(hero);
+        const card = deckOf(hero,"skillHand").cards.find(c => c.type === "skill");
+        const approach = card.system.wild ? "might" : card.system.approach;
+        const picks = [{card:card.id,side:0,approach}];
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name === "The Hushed Bell").toObject().system;
+        def.stages[0].deck = LIVE.nearMiss(approach,LIVE.scoreOf([[hero,picks]],approach),2);
+        def.stages[0].modifier = 0;
+        await api.startStaged(def,[hero.id],{for:"Call a Visitor",supplied:true});
+        results.push(["no Twist before an attempt",offered(),false]);
+        const health = hero.system.health.value;
+        await hero.update({"system.health.value":health});
+        await api.concentrationSettled();
+        results.push(["a hit that costs nothing asks no save",!!hero.getFlag("cardrpg","pendingSave"),false]);
+        await LIVE.plainFateFirst(hero);
+        await act("lead",{picks});
+        await act("pay");
+        results.push(["the token makes it a Partial",api.staged().last?.outcome,"partial"],
+          ["the card offers a Ritual Twist",offered(),true]);
+        await act("mishap");
+        let again = "";
+        try { await act("mishap"); } catch (error) { again = error.message; }
+        results.push(["drawn, the offer is gone",offered(),false],["and a second draw is refused",/once/.test(again),true]);
       } finally {
         if (api.staged()) await act("close");
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
@@ -2472,7 +2540,7 @@ async function probes(page) {
       const { until } = LIVE;
       const pack = game.packs.get("cardrpg.challenges");
       const index = await pack.getIndex({ fields: ["folder"] });
-      const lock = index.find(e => e.name === "Pick a Simple Lock");
+      const lock = index.find(e => e.name === "Pick a Mechanical Lock");
       const results = [["the compendium keeps its challenges in folders", pack.folders.size, 11],
         ["a common one in its kind's folder", pack.folders.get(lock?.folder)?.name, "Locks and Traps"],
         ["which is inside Common", pack.folders.get(lock?.folder)?.folder?.name, "Common"]];
@@ -2496,7 +2564,7 @@ async function probes(page) {
           ["and rituals too", box("Rituals")?.open, false],
           ["the lock is in its folder", !!box("Common/Locks and Traps")?.querySelector(`[data-uuid="${lock.uuid}"]`), true]);
         const search = el().querySelector('[name="search"]');
-        search.value = "simple lock";
+        search.value = "mechanical lock";
         search.dispatchEvent(new Event("input", { bubbles: true }));
         await until(() => box("Common/Locks and Traps")?.open);
         results.push(["a search opens the folder it finds in", box("Common/Locks and Traps")?.open, true],
@@ -2532,6 +2600,104 @@ async function probes(page) {
         await foundry.applications.instances.get("cardrpg-table-board")?.close();
         if (mine) await mine.delete();
         if (folder) await folder.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
+   * **The GM's controls on the card, and a check called in the middle of a challenge.**  [2026-12-23]
+   *
+   * The plus moves every difficulty of the run and the card says by how much; a ready-made check
+   * from the board pauses the challenge rather than being refused; the check's X hands the table
+   * back with the modifier still on; and on a save the plus moves its difficulties while it waits
+   * and the X calls it off as a success that spent nothing.
+   */
+  await probe("the card's modifier and X, and a check called mid-challenge", async () => {
+    return page.evaluate(async () => {
+      const { until, hero } = LIVE;
+      const api = game.cardrpg.challenges;
+      const results = [];
+      const manual = window.manualSave;
+      window.manualSave = true;
+      let saving = null;
+      try {
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        await hero.update({ "system.focus.value": hero.system.focus.max });
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name === "Force a Lock").toObject().system;
+        await api.startStaged(def, [hero.id]);
+        const run = api.staged();
+        const base = { ...run.targets };
+        const tray = game.cardrpg.openTray(hero);
+        tray.side = "skill";
+        await tray.render();
+        const plus = () => tray.element?.querySelector('.cr-challenge [data-action="challengeAdjust"][data-by="1"]');
+        const mod = () => tray.element?.querySelector(".cr-challenge__mod")?.textContent.trim();
+        await until(() => plus());
+        results.push(["the GM's card has a modifier", mod(), "\u00b10"],
+          ["and an X", !!tray.element.querySelector('.cr-challenge [data-action="challengeClose"]'), true]);
+        plus().click();
+        await until(() => api.staged()?.adjust === 1);
+        const up = api.staged().targets;
+        results.push(["a plus raises every difficulty by one", Object.keys(base).every(a => up[a] === base[a] + 1), true]);
+        await until(() => mod() === "+1");
+        results.push(["and the card says so", mod(), "+1"]);
+
+        await game.cardrpg.openTableBoard();
+        const app = foundry.applications.instances.get("cardrpg-table-board");
+        await until(() => app?.rendered);
+        app.picked.characters = new Set([hero.id]);
+        app.element.querySelector('[data-action="boardTab"][data-tab="check"]').click();
+        await until(() => app.element.querySelector('[data-action="check"][data-preset]'));
+        const climb = [...app.element.querySelectorAll('[data-action="check"][data-preset]')]
+          .find(b => b.closest(".cr-board__row")?.textContent.includes("Climb"));
+        results.push(["the Check tab lists ready-made checks in folders",
+          [...app.element.querySelectorAll(".cr-board__folder summary")].map(s => s.textContent.trim().split(" ")[0]).join(),
+          "Body,Senses,Mind,People,Stealth"],
+          ["and says a check will pause the challenge", /pauses Force a Lock/.test(app.element.textContent), true]);
+        climb.click();
+        await until(() => api.staged()?.parentSession === run.session);
+        const check = api.staged();
+        results.push(["a check called mid-challenge pauses it", check.note, "Climb"],
+          ["priced from the normal difficulty, the natural approach first", check.targets.agility - check.targets.might, 1]);
+        await tray.render();
+        await until(() => tray.element?.querySelector(".cr-challenge .cr-card__name")?.textContent.includes("Climb"));
+        tray.element.querySelector('.cr-challenge [data-action="challengeClose"]').click();
+        await until(() => api.staged()?.id === run.id);
+        results.push(["its X hands the table back to the challenge", api.staged().id, run.id],
+          ["with the modifier still on it", api.staged().adjust, 1]);
+        await tray.render();
+        await until(() => tray.element?.querySelector(".cr-challenge .cr-card__name")?.textContent.includes("Force a Lock"));
+        tray.element.querySelector('.cr-challenge [data-action="challengeClose"]').click();
+        await until(() => !api.staged());
+        results.push(["and the challenge's X ends it without a question", api.staged(), null]);
+
+        const { makeSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+        saving = makeSave(hero, { agility: 3, might: 4 }, "Probe rocks", { failure: "Take 2 damage", partial: "Take 1 damage" });
+        await until(() => hero.getFlag("cardrpg", "pendingSave")?.phase === "play");
+        await tray.render();
+        await until(() => tray.element?.querySelector('.cr-challenge[data-kind="save"] [data-action="challengeAdjust"][data-by="1"]'));
+        tray.element.querySelector('.cr-challenge[data-kind="save"] [data-action="challengeAdjust"][data-by="1"]').click();
+        await until(() => hero.getFlag("cardrpg", "pendingSave")?.targets?.agility === 4);
+        results.push(["a save's plus moves its difficulties while it waits",
+          JSON.stringify(hero.getFlag("cardrpg", "pendingSave").targets), JSON.stringify({ agility: 4, might: 5 })]);
+        await until(() => tray.element?.querySelector('.cr-challenge[data-kind="save"] .cr-challenge__mod')?.textContent.trim() === "+1");
+        tray.element.querySelector('.cr-challenge[data-kind="save"] [data-action="challengeClose"]').click();
+        const result = await saving;
+        saving = null;
+        results.push(["and its X calls the save off: the danger passes", `${result.waived} ${result.outcome}`, "true success"],
+          ["and nothing waits any more", hero.getFlag("cardrpg", "pendingSave") ?? null, null]);
+      } finally {
+        window.manualSave = manual;
+        if (saving) {
+          const { waiveSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+          await waiveSave(hero).catch(() => {});
+          await saving.catch(() => {});
+        }
+        await foundry.applications.instances.get("cardrpg-table-board")?.close();
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        if (api.staged()) await api.stageAction(api.staged(), "close");
       }
       return results;
     });
@@ -8229,13 +8395,12 @@ async function probes(page) {
                 ...(kind==="printed"?{lesserDuration:1}:{})};
           window.lesser=LIVE.resolveCondition(npc,{step,target:actor,announce:false});
         },{id,kind});
-        await page.locator("select[name=choice]:has(option[value=pay])").selectOption("pay",{timeout:5000});
-        await page.getByRole("button",{name:"Resolve",exact:true}).click();
+        await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:5000});
         const value=await page.evaluate(async id=>{
           await window.lesser;
           return game.actors.get(id).system.conditions.map(c=>c.key+" ("+c.duration+")").join(", ");
         },id);
-        await page.locator("select[name=choice]:has(option[value=pay])").waitFor({state:"detached",timeout:5000});
+        await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').waitFor({state:"detached",timeout:5000});
         rows.push([kind,value,expected]);
       }
       rows.push(["each lesser result cost a token",await page.evaluate(id=>game.actors.get(id).system.rest.tokens,id),1]);
@@ -9312,8 +9477,8 @@ async function probes(page) {
       tray.side="skill";
       await tray.render();
       await LIVE.drawn(".cr-card--skill",tray);
-      const idle=[...tray.element.querySelectorAll(".cr-card--skill")].filter(el=>el.getAttribute("aria-disabled")==="true"
-        && el.dataset.tooltip.includes("next check or save")).length;
+      const idle=[...tray.element.querySelectorAll(".cr-card--skill .cr-half__why")]
+        .filter(el=>el.dataset.tooltip.includes("Nothing to answer yet")).length;
       const editor=foundry.applications.ux.TextEditor.implementation;
       const text=document.createElement("section");
       text.innerHTML=await editor.enrichHTML("@Check[might 4|lore 2]{Test the hinges}");
@@ -9326,31 +9491,27 @@ async function probes(page) {
       await page.locator('input[name=cast][value="'+id+'"]').check({timeout:5000});
       await page.getByRole("button",{name:"Begin challenge",exact:true}).click();
       const root=page.locator('[id="'+trayId+'"]');
-      const card=root.locator('[data-action=check][data-card-id="'+main+'"]');
+      // The primary off one card and the secondary off the other, each into its own stack.
+      const card=root.locator('[data-action=skillStage][data-card-id="'+main+'"][data-side="0"]');
       await card.waitFor({timeout:6000});
-      const ready=(await card.getAttribute("data-tooltip")).includes("review");
+      const ready=(await card.getAttribute("data-tooltip")).includes("Play this as your primary");
+      const facing=await root.locator(".cr-challenge").innerText();
       await card.click();
-      const form=page.locator("form:has(select[name=first])");
-      const idx=await page.evaluate(async({id,second})=>{
-        const {hand}=await import("/systems/cardrpg/module/challenges/selection.mjs");
-        return hand(game.actors.get(id)).findIndex(h=>h.card===second && h.side===1);
-      },{id,second});
-      const pick=form.locator("select[name=second]");
-      await pick.waitFor({timeout:5000});
-      if(!await pick.locator('option[value="'+idx+'"]').count()) throw new Error("Missing "+idx+" in "+await form.innerText());
-      await pick.selectOption(String(idx),{timeout:5000});
+      await root.locator('[data-action=skillStage][data-card-id="'+second+'"][data-side="1"]').click({timeout:5000});
+      const stacked=await root.locator(".cr-stack .cr-card--base").count();
       const held=await page.evaluate(id=>LIVE.deckOf(game.actors.get(id),"skillHand").cards.size,id);
-      await form.locator("input[name=method]").fill("Lift the gate");
-      await page.getByRole("button",{name:"Commit",exact:true}).click();
+      await root.locator("[data-action=skillPlay]").click({timeout:5000});
       await page.waitForFunction(()=>game.cardrpg.challenges.staged()?.last,null,{timeout:6000});
-      return await page.evaluate(({id,main,second,idle,ready,held})=>{
+      return await page.evaluate(({id,main,second,idle,ready,held,stacked,facing})=>{
         const actor=game.actors.get(id),run=game.cardrpg.challenges.staged();
         const discard=LIVE.deckOf(actor,"skillDiscard");
-        return [["idle hand explains why cards wait",idle,2],["active hand explains play",ready,true],
+        return [["idle hand explains why halves wait",idle,4],["active hand explains play",ready,true],
+          ["the GM sees the difficulties on the challenge card",facing.includes("might 4 / lore 2"),true],
+          ["each half sits in its own stack",stacked,2],
           ["journal preserves separate difficulties",run.stages[0].label,"might 4 or lore 2"],
           ["both cards held before commitment",held,actor.system.skillHandSize.max],
           ["both halves cost Focus",actor.system.focus.value,0],["committed cards both discarded",discard.cards.has(main)&&discard.cards.has(second),true]];
-      },{id,main,second,idle,ready,held});
+      },{id,main,second,idle,ready,held,stacked,facing});
     } finally {
       await page.evaluate(async({id,trayId})=>{
         const actor=game.actors.get(id),api=game.cardrpg.challenges;
@@ -14550,10 +14711,11 @@ async function probes(page) {
         if(await box.getAttribute('value')!==id)await box.uncheck();
       }
       await page.getByRole("button",{name:"Call for saves",exact:true}).click();
-      const play=page.getByRole("button",{name:"Commit",exact:true});
-      await play.waitFor({timeout:5000});
-      const options=await page.locator("form:has(select[name=first])").filter({has:play}).innerText();
-      await play.click();
+      const card=page.locator('.cr-hud-app .cr-challenge[data-kind=save]');
+      await card.waitFor({timeout:5000});
+      const options=await card.innerText();
+      await page.locator('.cr-hud-app .cr-scene__hand [data-action=skillStage]').first().click({timeout:5000});
+      await page.locator('.cr-hud-app [data-action=skillPlay]').click({timeout:5000});
       await page.waitForFunction(()=>game.messages.contents.some(m=>m.content.includes("Pinned beneath the stones")),null,{timeout:5000});
       return [["selected actor prefilled",selected,true],["both difficulties shown",options.includes("might 3 / agility 4"),true],
         ["no token spent on a Miss",await page.evaluate(async id=>{await window.boardAnswer;return game.actors.get(id).system.rest.tokens;},id),4]];
@@ -19851,6 +20013,69 @@ async function shots(page, dir) {
     await el.screenshot({ path: path.join(dir, `${name}.png`) });
     console.log(`shot    : ${path.join(dir, `${name}.png`)}`);
   };
+  /* A challenge on the tray [2026-12-23]: its card in the play column, and a half in each stack. */
+  await page.evaluate(async () => {
+    const api = game.cardrpg.challenges;
+    if (api.staged()) await api.stageAction(api.staged(), "close");
+    const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+      .find(d => d.name === "Pick a Mechanical Lock").toObject().system;
+    await api.startStaged(def, [LIVE.hero.id]);
+    /* The smoke world's starter cards predate the secondary half; give them the printed one. */
+    const { ALL_SKILLS: printed } = await import("/systems/cardrpg/module/content/cards.mjs");
+    const hand = LIVE.deckOf(LIVE.hero, "skillHand");
+    await hand.updateEmbeddedDocuments("Card", hand.cards.filter(c => c.type === "skill" && !c.system.support)
+      .map(c => ({ _id: c.id, "system.support": printed.find(p => p.name === c.name)?.support ?? null }))
+      .filter(u => u["system.support"]));
+    const tray = game.cardrpg.openTray(LIVE.hero);
+    tray.side = "skill";
+    await tray.render();
+  });
+  await page.waitForSelector(".cr-challenge", { timeout: 20000 });
+  await page.locator(".cr-scene__hand [data-action=skillStage][data-side='0']").first().click();
+  await page.locator(".cr-scene__hand .cr-card--skill:nth-child(2) [data-action=skillStage][data-side='1']").click()
+    .catch(() => {});
+  await page.locator(".cr-challenge [data-action=challengeAdjust][data-by='1']").click().catch(() => {});
+  await page.waitForTimeout(600);
+  await save("challenge", ".cr-hud__play");
+  await save("challengehand", ".cr-scene");
+  await page.evaluate(async () => {
+    const api = game.cardrpg.challenges;
+    if (api.staged()) await api.stageAction(api.staged(), "close");
+  });
+  /* The board's ready-made checks and saves [2026-12-23], each tab with its first folder open. */
+  for (const [tab, folder] of [["check", "check/Body"], ["save", "save/Harm"]]) {
+    await page.evaluate(async ({ tab, folder }) => {
+      await game.cardrpg.openTableBoard();
+      const app = foundry.applications.instances.get("cardrpg-table-board");
+      await LIVE.until(() => app?.rendered);
+      app.tab = tab;
+      app.open[folder] = true;
+      await app.render({ parts: ["who", "body"] });
+    }, { tab, folder });
+    await page.waitForTimeout(400);
+    await save("board" + tab, "#cardrpg-table-board");
+  }
+  /* A save's card, as the GM sees it while it waits. */
+  await page.evaluate(async () => {
+    await foundry.applications.instances.get("cardrpg-table-board")?.close();
+    window.manualSave = true;
+    const { makeSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+    window.shotSave = makeSave(LIVE.hero, { agility: 3, might: 4 }, "Falling rocks",
+      { failure: "Take 2 damage", partial: "Take 1 damage" });
+    await LIVE.until(() => LIVE.hero.getFlag("cardrpg", "pendingSave")?.phase === "play");
+    const tray = game.cardrpg.openTray(LIVE.hero);
+    tray.side = "skill";
+    await tray.render();
+  });
+  await page.waitForSelector(".cr-challenge[data-kind='save']", { timeout: 20000 }).catch(() => {});
+  await save("savecard", ".cr-hud__play");
+  await page.evaluate(async () => {
+    const { waiveSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+    await waiveSave(LIVE.hero).catch(() => {});
+    await window.shotSave?.catch(() => {});
+    window.manualSave = false;
+  });
+
   await page.evaluate(() => game.cardrpg.openTray(LIVE.hero));
   await page.waitForSelector(".cr-hud__hand", { timeout: 20000 });
   await save("hand", ".cr-hud__hand");

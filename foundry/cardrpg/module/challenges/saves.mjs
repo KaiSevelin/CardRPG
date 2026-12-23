@@ -1,25 +1,69 @@
-import { resolveFateCheck } from "../resolve.mjs";
+import { resolveFateCheck, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
 import { deckOf, dealSkillHand, discardSkillCards, isReserved } from "../decks.mjs";
 import { APPROACHES, bestApproach, resultFor, requireRule } from "./rules.mjs";
 import { monsterCards, fillMonster } from "./approaches.mjs";
-import { prompt, field, option, esc } from "./forms.mjs";
+import { prompt, esc } from "./forms.mjs";
 
 const ns = "cardrpg";
 const queued = new Map();
 
 import { combine, optionsFor, routes, verdict, chooseMonster, totals } from "./play.mjs";
-import { choosePlay, hand, contribute, readSelection, modeLine } from "./selection.mjs";
+import { hand, contribute, readSelection, modeLine } from "./selection.mjs";
 import { applyTaint } from "../decks/play.mjs";
 
 const decisions=new Map();
+/** Difficulties the GM has moved a waiting save to, by its id. Kept here, on the GM, not on the actor. */
+const adjusted=new Map();
+const ADJUST=[-4,6];
+const shifted=(targets,by)=>Object.fromEntries(Object.entries(targets).map(([a,dc])=>[a,Math.max(Math.min(dc,1),dc+by)]));
+/** What a save the GM called off returns: the danger passes, and nothing is spent. */
+const WAIVED={outcome:"success",waived:true,result:0,score:0,dc:0,draw:0,special:"",swing:0,approach:"—",
+  carried:{labels:[]},played:null};
 
-async function dialog(actor, data) {
-  if (data.phase==="token") {
-    const form=await prompt(data.title,"<p>"+esc(data.info)+"</p>"+
-      field("choice","Choose",option("fail","Accept the effect")+option("pay","Spend one token · "+data.relief)),"Resolve");
-    return form?.get("choice") ?? null;
-  }
-  return choosePlay(actor,{...data,save:true,tags:actor.system.learned?.skillTags??[]});
+/**
+ * **The GM moves a waiting save's difficulty, or calls it off.**  [BUILT 2026-12-23]
+ *
+ * Both are buttons on the save's card: a minus and a plus for every difficulty at once, and an X.
+ * The difficulty can move only while the save is waiting to be played, because after the draw it
+ * has already been compared. Calling it off works at either point and counts as the danger passing.
+ */
+export async function adjustSave(actor, by) {
+  requireRule(game.users.activeGM?.isSelf, "Only the active GM changes a save.");
+  const data=actor.getFlag(ns,"pendingSave");
+  requireRule(data?.phase==="play" && decisions.has(data.id), "Change the difficulty before the save is made.");
+  const adjust=Math.max(ADJUST[0],Math.min(ADJUST[1],(data.adjust ?? 0)+Math.sign(Number(by) || 0)));
+  const base=data.base ?? data.targets;
+  const targets=shifted(base,adjust);
+  adjusted.set(data.id,targets);
+  await actor.setFlag(ns,"pendingSave",{...data,base,adjust,targets});
+}
+
+export async function waiveSave(actor) {
+  requireRule(game.users.activeGM?.isSelf, "Only the active GM calls off a save.");
+  const data=actor.getFlag(ns,"pendingSave");
+  requireRule(data?.id && decisions.has(data.id), "This save is no longer waiting.");
+  return deliver({id:data.id,answer:{waive:true}},game.user);
+}
+
+/*
+ * **A save is answered on the tray, not in a dialog.**  [CHANGED 2026-12-23]
+ *
+ * The question waits on the actor as `pendingSave`, which every client can see, so the tray of
+ * whoever answers for this actor turns to the skill side and shows it where a creature's intent
+ * card sits: the difficulties, what failing costs, and the buttons. The halves go into the two
+ * stacks the way an action card's do. Nothing here opens a window any more; this only brings the
+ * tray up on the client that is meant to answer.
+ */
+async function showSave(actor) {
+  const { CardRPGTray } = await import("../tray.mjs");
+  CardRPGTray.openFor(actor);
+}
+
+/** Whether this client is the one that answers for this actor: its player, or the GM if none is on. */
+export function answersFor(actor) {
+  if (!actor?.isOwner) return false;
+  const player = game.users.some(u=>u.active && !u.isGM && actor.testUserPermission(u,"OWNER"));
+  return player ? !game.user.isGM : game.user.isGM;
 }
 
 function deliver({id,answer},user) {
@@ -31,21 +75,27 @@ function deliver({id,answer},user) {
 }
 
 // The owner answers in their own time and sends the answer separately, so a slow reply
-// is never lost to a query timeout. Closing the window leaves the decision in the tray.
-async function answer(actor, data) {
-  const reply=await dialog(actor,data);
-  if (!reply) return;
+// is never lost to a query timeout. Until then the decision waits on the tray.
+export async function answerSave(actor, reply) {
+  const data=actor.getFlag(ns,"pendingSave");
+  if (!data?.id || !reply) return false;
   const gm=game.users.activeGM;
-  if (!gm) return ui.notifications.warn("Connect a GM to resolve this save.");
+  if (!gm) { ui.notifications.warn("Connect a GM to resolve this save."); return false; }
   const request={id:data.id,answer:reply};
   const ok=gm.isSelf ? deliver(request,game.user) : await gm.query("cardrpg.saveAnswer",request);
   if (!ok) ui.notifications.warn("This save is no longer waiting for that decision.");
+  // A GM answering for several characters at once is taken to the next one still waiting.
+  else if (game.user.isGM) {
+    const next=game.actors.find(a=>a.id!==actor.id && a.getFlag(ns,"pendingSave")?.phase && answersFor(a));
+    if (next) void showSave(next);
+  }
+  return !!ok;
 }
 
 export async function resumeSave(actor) {
   const data=actor.getFlag(ns,"pendingSave");
   if (!data?.id || !actor.isOwner) return;
-  return answer(actor,data);
+  return showSave(actor);
 }
 
 // A player's spell or trap can force a save on a creature or a character they do not own.
@@ -68,7 +118,7 @@ export function registerSaves() {
     if (!user.isGM) return false;
     const actor=await fromUuid(uuid);
     if (!actor?.isOwner) return false;
-    void answer(actor,data);
+    void showSave(actor);
     return true;
   };
   CONFIG.queries["cardrpg.saveAnswer"]=(request,{user})=>deliver(request,user);
@@ -89,7 +139,7 @@ async function ask(actor,data) {
   // The owner's client sends its answer through cardrpg.saveAnswer whenever it is ready.
   // A closed window, a disconnect or a failed request leaves the same decision in the tray.
   if (owner) owner.query("cardrpg.saveChoice",{uuid:actor.uuid,data},{timeout:30000}).catch(console.warn);
-  else dialog(actor,data).then(answer=>deliver({id,answer},game.user)).catch(console.warn);
+  else void showSave(actor).catch(console.warn);
   return reply;
 }
 
@@ -159,7 +209,9 @@ export async function monsterHand(actor, reset=false, endScene=false) {
 async function save(actor,targets,why,{advantage=false,partial="Lessen the effect",failure="",bonus,bonuses={},check=false}={}) {
   const npc=actor.type==="npc";
   const title=actor.name+" · "+why;
-  const info=totals(targets)+" · "+(failure||"Full effect on failure")+" · One token: "+partial;
+  let info=totals(targets)+" · "+(failure||"Full effect on failure")+" · One token: "+partial;
+  // What the tray prints on the save's card, in pieces rather than one sentence.
+  const card={why,targets,failure:failure||"Full effect on failure",partial};
   const context={save:!check,bonus:bonus??(a=>bonuses[a]??0)};
   const mode=Number(advantage);
   let parts=[],draw=mode,suggested=mode;
@@ -171,18 +223,24 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
   } else {
     await dealSkillHand(actor);
     if (actor.system.focus.value && hand(actor).length) {
-      const request=await ask(actor,{title,info,phase:"play",mode,check,
+      const request=await ask(actor,{title,info,...card,phase:"play",mode,check,
         bonuses:Object.fromEntries(APPROACHES.map(a=>[a,context.bonus(a)]))});
+      const id=actor.getFlag(ns,"pendingSave")?.id;
+      if (adjusted.has(id)) {
+        targets=adjusted.get(id);
+        adjusted.delete(id);
+        card.targets=targets;
+        info=totals(targets)+info.slice(info.indexOf(" · "));
+      }
+      if (request.waive) return WAIVED;
       if (request.accept && !check) return {outcome:"fail",result:0,score:0,dc:0,draw:0,special:"",swing:0,carried:{labels:[]}};
       parts=readSelection(actor,request,context);
-      requireRule([-1,0,1].includes(request.mode),"Invalid draw mode.");
-      draw=request.mode;
-      // The dialog starts from the save's own advantage, so its circumstances replace it.
-      if ([-1,0,1].includes(request.circumstance)) suggested=request.circumstance;
     }
   }
-  // The suggestion the GM computes. A player may still override it (approach-cards 4).
-  const play=parts.length ? combine(parts,{mode:suggested}) : {scores:{}};
+  // The draw the GM works out: the save's own advantage, the halves, and the tray's claim.
+  const claim=npc ? null : readEdge(actor);
+  const play=parts.length ? combine(parts,{mode:suggested,edge:claim?.mode??0,edgeWhy:edgeLine(claim)}) : {scores:{}};
+  if (parts.length && !npc) draw=play.mode;
   const best=routes(play,targets)[0]??{approach:"—",score:0,dc:0};
   if (parts.length) {
     const ids=parts.map(p=>p.card);
@@ -194,6 +252,7 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
       update["flags.cardrpg.approachPile"]=pile.state;
     } else await discardSkillCards(actor,ids);
     await actor.update(update);
+    if (claim) await clearEdge(actor);
   }
   const fate=parts.length ? await resolveFateCheck(actor,{...best,mode:draw,why})
     : {used:null,swing:0,result:0,special:""};
@@ -205,7 +264,9 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
     if (npc) await monsterHand(actor); else await dealSkillHand(actor);
   }
   if (result==="fail" && actor.system.rest.tokens>0 && (!check || parts.length) && partial) {
-    const spend=npc || (await ask(actor,{title,phase:"token",info,relief:play.decisive?"Full success":partial}))==="pay";
+    const answer=npc ? "pay" : await ask(actor,{title,phase:"token",info,...card,relief:play.decisive?"Full success":partial});
+    if (answer?.waive) return {...WAIVED,draw,played:parts.map(p=>p.title).join(" + ")||null};
+    const spend=answer==="pay";
     if (spend && actor.system.rest.tokens>0) {
       await actor.update({"system.rest.tokens":actor.system.rest.tokens-1});
       outcome=play.decisive?"success":"partial";
@@ -242,8 +303,9 @@ export async function runSaves(actors,{danger,targets,failure,partial="Avoid the
   await Promise.all(actors.map(async actor=>{
     const result=await makeSave(actor,targets,danger,{failure,partial});
     const note=result.outcome==="fail" ? failure : result.outcome==="partial" ? partial : "Clear";
-    const line=[actor.name,danger,result.played ? result.approach+" "+result.result+" vs "+result.dc : "No card",
-      result.special || result.outcome,note].join(" · ");
+    const line=result.waived ? [actor.name,danger,"Called off by the GM"].join(" · ")
+      : [actor.name,danger,result.played ? result.approach+" "+result.result+" vs "+result.dc : "No card",
+        result.special || result.outcome,note].join(" · ");
     await ChatMessage.create({content:"<p>"+esc(line)+"</p>"});
   }));
 }
