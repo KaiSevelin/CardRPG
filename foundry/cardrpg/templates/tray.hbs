@@ -329,7 +329,7 @@
 
     {{#if skillPlay}}
       {{!-- The skill side: what the stacks add up to, then Attempt or Save, and an offer of help. --}}
-      {{#if skillPlay.preview}}<p class="cr-note cr-play__preview">{{skillPlay.preview}}</p>{{/if}}
+      {{#if skillPlay.preview}}<p class="cr-note cr-play__preview">{{{skillPlay.preview}}}</p>{{/if}}
       {{#if skillPlay.main}}
         <button type="button" class="cr-play" data-action="skillPlay" {{#if skillPlay.main.disabled}}disabled{{/if}}
                 data-tooltip="{{skillPlay.main.tip}}">{{skillPlay.main.label}}</button>

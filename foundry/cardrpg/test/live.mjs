@@ -2739,7 +2739,10 @@ async function probes(page) {
           { ...old, system: { ...old.system, approach: "shadow", value: 2, support: null },
             flags: { cardrpg: { advancement: [{ kind: "expertise", name: "Out of the Light" }] } } }]);
         await reprintSkillCards();
-        const a = hand.cards.get(plain.id).system, b = hand.cards.get(raised.id).system;
+        /* Told apart by the raise each carries, not by the order the server returned them in. */
+        const ours = [plain.id, raised.id].map(id => hand.cards.get(id));
+        const flagged = c => !!c?.getFlag("cardrpg", "advancement")?.length;
+        const a = ours.find(c => !flagged(c)).system, b = ours.find(flagged).system;
         results.push(["a single-half card gets its secondary back", a.support?.approach + " " + a.support?.value, "wits 2"],
           ["and keeps its printed primary", a.approach + " " + a.value, "shadow 1"],
           ["a recorded Expertise raise is kept", b.approach + " " + b.value, "shadow 2"],
@@ -9582,6 +9585,68 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **A night shuffles both decks and deals fresh hands**  [BUILT 2026-12-24], and a rest inside a
+   * running challenge is refused in a sentence that says who can end it. Reported as *insufficient
+   * Focus even after a long rest*: the rest had been refused and nobody read why.
+   */
+  await probe("a long rest shuffles both decks and deals fresh hands", async () => {
+    return page.evaluate(async () => {
+      for (const combat of [...game.combats]) await combat.delete();
+      const api = game.cardrpg.challenges;
+      if (api.staged()) await api.stageAction(api.staged(), "close");
+      const actor = await LIVE.copyActor(LIVE.hero, "Probe Night");
+      const warns = [];
+      const warn = ui.notifications.warn;
+      ui.notifications.warn = (...args) => { warns.push(String(args[0])); return warn.apply(ui.notifications, args); };
+      try {
+        await LIVE.until(() => !!LIVE.deckOf(actor, "skillHand") && !!LIVE.deckOf(actor, "actionHand"));
+        const decks = await import("/systems/cardrpg/module/decks.mjs");
+        const hand = LIVE.deckOf(actor, "actionHand"), discard = LIVE.deckOf(actor, "actionDiscard");
+        const skillHand = LIVE.deckOf(actor, "skillHand"), skillDiscard = LIVE.deckOf(actor, "skillDiscard");
+        /* A copied hero has no action cards of its own: a deck of Strikes to deal from. */
+        const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+        await LIVE.deckOf(actor, "action").createEmbeddedDocuments("Card",
+          Array.from({ length: 12 }, () => LIVE.actionCardData(strike)));
+        await decks.refill(actor);
+        await decks.dealSkillHand(actor);
+        await LIVE.move(hand, discard, hand.cards.contents.slice(0, 2).map(c => c.id));
+        await decks.discardSkillCards(actor, skillHand.cards.contents.slice(0, 1).map(c => c.id));
+        await actor.update({ "system.focus.value": 0 });
+
+        /* In a running challenge the rest is refused, and says who can end it. */
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name === "Pick a Mechanical Lock").toObject().system;
+        await api.startStaged(def, [actor.id]);
+        await LIVE.until(() => api.staged()?.who?.includes(actor.id));
+        const refused = await decks.rest(actor, { long: true });
+        const said = warns.join(" ");
+        await api.stageAction(api.staged(), "close");
+        await LIVE.until(() => !api.staged());
+
+        const before = game.messages.size;
+        await decks.rest(actor, { long: true });
+        await LIVE.until(() => game.messages.size > before);
+        const last = game.messages.contents.at(-1)?.content ?? "";
+        return [
+          ["a rest in a running challenge is refused", refused, null],
+          ["and says who can end it", /GM ends it with the X/.test(said), true],
+          ["a long rest restores Focus", actor.system.focus.value, actor.system.focus.max],
+          ["and deals a full action hand", hand.cards.size, actor.system.handSize.max],
+          ["with nothing left in the discard", discard.cards.size, 0],
+          ["and a full skill hand", skillHand.cards.size, actor.system.skillHandSize.max],
+          ["with nothing left in the skill discard", skillDiscard.cards.size, 0],
+          ["and it says so", /shuffles both decks and deals fresh hands/.test(last), true]
+        ];
+      } finally {
+        ui.notifications.warn = warn;
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("Focus tray plays a matching pair from a journal check", async () => {
     const {id,main,second,trayId,idle,sized}=await page.evaluate(async()=>{
       for(const combat of [...game.combats])await combat.delete();
@@ -9627,20 +9692,23 @@ async function probes(page) {
       await card.click();
       await root.locator('[data-action=skillStage][data-card-id="'+second+'"][data-side="1"]').click({timeout:5000});
       const stacked=await root.locator(".cr-stack .cr-card--base").count();
+      const line=await root.locator(".cr-play__preview").innerHTML();
       const held=await page.evaluate(id=>LIVE.deckOf(game.actors.get(id),"skillHand").cards.size,id);
       await root.locator("[data-action=skillPlay]").click({timeout:5000});
       await page.waitForFunction(()=>game.cardrpg.challenges.staged()?.last,null,{timeout:6000});
-      return await page.evaluate(({id,main,second,idle,ready,held,stacked,facing,sized})=>{
+      return await page.evaluate(({id,main,second,idle,ready,held,stacked,facing,sized,line})=>{
         const actor=game.actors.get(id),run=game.cardrpg.challenges.staged();
         const discard=LIVE.deckOf(actor,"skillDiscard");
         return [["an idle hand offers all four halves, as a free check",idle,4],["active hand explains play",ready,true],
           ["an approach card is an action card's size",sized,true],
+          ["the play line names the approaches in bold capitals",/<strong>Might \d+<\/strong>/.test(line),true],
+          ["and the Focus it costs",/<strong>2 Focus<\/strong>/.test(line),true],
           ["the GM sees the difficulties on the challenge card",facing.includes("might 4 / lore 2"),true],
           ["each half sits in its own stack",stacked,2],
           ["journal preserves separate difficulties",run.stages[0].label,"might 4 or lore 2"],
           ["both cards held before commitment",held,actor.system.skillHandSize.max],
           ["both halves cost Focus",actor.system.focus.value,0],["committed cards both discarded",discard.cards.has(main)&&discard.cards.has(second),true]];
-      },{id,main,second,idle,ready,held,stacked,facing,sized});
+      },{id,main,second,idle,ready,held,stacked,facing,sized,line});
     } finally {
       await page.evaluate(async({id,trayId})=>{
         const actor=game.actors.get(id),api=game.cardrpg.challenges;

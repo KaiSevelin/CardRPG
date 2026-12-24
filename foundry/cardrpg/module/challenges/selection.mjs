@@ -28,7 +28,12 @@ export function bestWorn(actor, approaches) {
 }
 
 export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0 }={}) {
-  requireRule(halves.length && halves.length<=actor.system.focus.value,"Insufficient Focus.");
+  requireRule(halves.length,"Play a half first.");
+  /* [CHANGED 2026-12-24] It said *Insufficient Focus.*, which did not say how short or what to do. */
+  const focus=actor.system.focus.value;
+  requireRule(halves.length<=focus,focus
+    ? halves.length+" cards cost "+halves.length+" Focus and "+actor.name+" has "+focus+". Play one half, or rest."
+    : actor.name+" has no Focus left. A long rest restores it.");
   const parts = halves.map(h=>{
     const sway = conditionSway(actor,{approach:h.approach});
     const drawbacks = actor.items.filter(i=>i.system.approachDrawback===h.approach && usableEquipment(i));

@@ -993,7 +993,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * running challenge in every tray, so its X is never out of reach (skill-tray.mjs). */
       challenge: (skillSide ? challengeCard(actor, call) : null) ?? (call?.kind === "save" ? null : gmChallenge()),
       skillPlay: skillSide ? { ...skillButtons(actor, this.skill, call),
-        preview: preview(actor, this.skill, call).line } : null,
+        preview: preview(actor, this.skill, call).html } : null,
       leftDecks,
       /* The corner means the same thing on both sides: the deck you are playing from. */
       actionDeck: side === "skill" ? this.#skillDeck() : this.#actionDeck(combat),

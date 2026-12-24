@@ -220,6 +220,17 @@
         </label>
       </section>
 
+      {{!-- [MOVED 2026-12-24] From the Deck tab: a rest is the first thing asked of a sheet. --}}
+      <section class="cr-block">
+        <h3>Rests</h3>
+        <span class="cr-row">
+          <button type="button" data-action="shortRest" {{#unless system.rest.tokens}}disabled{{/unless}}>Short rest</button>
+          <button type="button" data-action="longRest">Long rest</button>
+        </span>
+        <p class="cr-note">Both return Spent cards and restore Focus. A short rest costs a token and
+          heals 1; a long rest heals 5, refills your tokens, shuffles both decks and deals fresh hands.</p>
+      </section>
+
       {{!-- Slots govern what you can use; weight governs what you can haul. --}}
       <section class="cr-block">
         <h3>Carrying <span class="cr-tier cr-tier--{{encumbrance.tier}}">{{encumbrance.label}}</span></h3>
@@ -403,16 +414,6 @@
           &mdash; <span class="cr-warn-inline">Signs of Corruption</span>{{/if}}</p>
         <p class="cr-note">Cleansing removes unbound Taint and heals Signs of Corruption.</p>
       </section>
-
-      <section class="cr-block">
-        <h3>Rests</h3>
-        <span class="cr-row">
-          <button type="button" data-action="shortRest" {{#unless system.rest.tokens}}disabled{{/unless}}>Short rest</button>
-          <button type="button" data-action="longRest">Long rest</button>
-        </span>
-        <p class="cr-note">Both return Spent cards. A short rest costs a token and heals 1; a long
-          rest heals 5 and refills your tokens.</p>
-      </section>
     {{/if}}
 
     {{#if onGear}}
@@ -566,12 +567,14 @@
               {{/if}}
               {{#if entry.text}}<span class="cr-note">{{entry.text}}</span>{{/if}}
               {{#if entry.several}}<span class="cr-note">Prepared &times;{{entry.copies}}</span>{{/if}}
-              <button type="button" data-action="togglePrepared" data-slate-id="{{entry.doc.id}}">
-                {{#if entry.prepared}}{{#if entry.several}}Put one back{{else}}Put back in the book{{/if}}{{else}}Prepare{{/if}}
+              <button type="button" data-action="togglePrepared" data-slate-id="{{entry.doc.id}}"
+                      data-tooltip="{{#if entry.prepared}}Put it back in the book and free its slot{{else}}Take it from the book into a slot{{/if}}">
+                {{#if entry.prepared}}{{#if entry.several}}Unprepare one{{else}}Unprepare{{/if}}{{else}}Prepare{{/if}}
               </button>
               {{#if entry.another}}
                 {{!-- The same spell in another slot (C8): one more cast before the long rest. --}}
-                <button type="button" data-action="prepareAgain" data-slate-id="{{entry.doc.id}}">Prepare another</button>
+                <button type="button" data-action="prepareAgain" data-slate-id="{{entry.doc.id}}"
+                        data-tooltip="Prepare it in another slot too: one more cast before a long rest">Prepare again</button>
               {{/if}}
               <span class="cr-menu">
                 <button type="button" class="cr-menu__dots" data-action="rowMenu"

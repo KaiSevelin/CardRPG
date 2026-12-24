@@ -734,13 +734,39 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static async #onShortRest() {
+    if (!await this.#readyToRest()) return;
     const { rest } = await import("./decks.mjs");
     await rest(this.document, { long: false });
   }
 
   static async #onLongRest() {
+    if (!await this.#readyToRest()) return;
     const { rest } = await import("./decks.mjs");
-    await rest(this.document, { long: true });
+    const { applyRage } = await import("./resolve.mjs");
+    await rest(this.document, { long: true, handlers: { rage: applyRage } });
+  }
+
+  /**
+   * **A rest in the middle of a challenge**  [BUILT 2026-12-24]. Reported as *insufficient Focus
+   * even after a long rest*: the rest had been refused, because the character was still in a
+   * challenge nobody had closed, and the warning went by unread. The GM is asked whether to end it
+   * and rest; a player is told who can (`rest` says so).
+   */
+  async #readyToRest() {
+    const { staged, stageAction } = await import("./challenges/runtime.mjs");
+    const run = staged();
+    const actor = this.document;
+    if (!run?.who?.includes(actor.id) || run.won || run.lost || !game.user.isGM) return true;
+    const end = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "Rest" },
+      content: `<p>${foundry.utils.escapeHTML(actor.name)} is in `
+        + `<em>${foundry.utils.escapeHTML(run.note ?? "a challenge")}</em>. End the challenge and rest?</p>`,
+      rejectClose: false
+    });
+    if (!end) return false;
+    try { await stageAction(run, "close", actor); }
+    catch (error) { ui.notifications.warn(error.message); return false; }
+    return true;
   }
 
   static #onEditSlate(event, target) {

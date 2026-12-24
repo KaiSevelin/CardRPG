@@ -20,6 +20,7 @@
  * (`{ picks, tool, help }`) and calls back in with it.
  */
 import { CARDRPG } from "../config.mjs";
+const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
 import { collectSkillBonuses, readEdge, edgeLine } from "../resolve.mjs";
 import { deckOf, isReserved, artOf, conditionArt } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
@@ -309,10 +310,21 @@ export function preview(actor, state, call) {
       edge: claim?.mode ?? 0, edgeWhy: edgeLine(claim) });
     const versus = call?.targets ? " vs " + totals(call.targets) : "";
     const why = play.reasons.length ? " (" + play.reasons.join(", ") + ")" : "";
-    return { ok: true, line: totals(play.scores) + versus + " · " + modeName(play.mode) + why
+    /*
+     * **The figures in bold, the reasons in plain**  [CHANGED 2026-12-24]: each approach and its
+     * number, the draw's mode and the Focus it costs are what a player reads before pressing Play;
+     * what is in brackets says why, and stays quiet.
+     */
+    const bold = text => "<strong>" + esc(text) + "</strong>";
+    const named = scores => Object.entries(scores).filter(([, n]) => Number.isFinite(n))
+      .map(([a, n]) => bold(a.charAt(0).toUpperCase() + a.slice(1) + " " + n)).join(" / ");
+    const html = named(play.scores) + (call?.targets ? " vs " + named(call.targets) : "")
+      + " · " + bold(modeName(play.mode)) + esc(why) + " · " + bold(picks.length + " Focus")
+      + (offer ? " · " + esc(offer.name) + " spends 1" : "");
+    return { ok: true, html, line: totals(play.scores) + versus + " · " + modeName(play.mode) + why
       + " · " + picks.length + " Focus" + (offer ? " · " + offer.name + " spends 1" : "") };
   } catch (error) {
-    return { ok: false, line: error.message };
+    return { ok: false, line: error.message, html: esc(error.message) };
   }
 }
 

@@ -25304,7 +25304,8 @@ check("and so does the one door every cast comes through",
  * campaign, and Ward Magic's counterspell promised *back on a rest* about a field no routine
  * looked at. Three places said a rest restores things and the routine that rests did not.
  */
-const restBody = bodyOf(decksSource, "export async function rest(actor, { long = false } = {}) {");
+/* 2026-12-24: handlers, so a long rest can deal a hand with a Rage card in it. */
+const restBody = bodyOf(decksSource, "export async function rest(actor, { long = false, handlers = {} } = {}) {");
 check("a rest brings back what printed a rest boundary",
   /boundary === "shortRest" \|\| \(boundary === "longRest" && long\)/.test(restBody)
     ? "yes" : "no", "yes");

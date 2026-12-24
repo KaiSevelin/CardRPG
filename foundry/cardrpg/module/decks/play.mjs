@@ -664,10 +664,13 @@ export async function removeWound(actor, { how = "rest" } = {}) {
  *
  * @returns {Promise<object|null>} what the rest did, or null if it was refused.
  */
-export async function rest(actor, { long = false } = {}) {
+export async function rest(actor, { long = false, handlers = {} } = {}) {
   const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
-  if (actor.getFlag?.("cardrpg","working") || run?.mode === "staged" && run.who.includes(actor.id)) {
-    ui.notifications?.warn("Finish the challenge before resting.");
+  /* A challenge that is won or lost and only waiting for its X no longer holds anybody. */
+  const inRun = run?.mode === "staged" && run.who.includes(actor.id) && !run.won && !run.lost;
+  if (actor.getFlag?.("cardrpg","working") || inRun) {
+    ui.notifications?.warn(`${actor.name} is still in ${run?.note ? `"${run.note}"` : "a challenge"}. `
+      + "The GM ends it with the X on its card; then rest.");
     return null;
   }
   if (dyingState(actor) === "dead") return null;
@@ -725,6 +728,35 @@ export async function rest(actor, { long = false } = {}) {
   if (long) update["system.rest.tokens"] = actor.system.rest.max;
   else update["system.rest.tokens"] = Math.max(0, actor.system.rest.tokens - 1);
   await actor.update(update);
+  /*
+   * **A night shuffles both decks and deals fresh hands.**  [BUILT 2026-12-24] The action hand
+   * and its discard go back into the action deck and the skill hand and its discard into the
+   * skill deck, each shuffled. The skill hand is dealt again at once; the action hand is dealt
+   * again if one was out, with the caller's handlers (a Rage card is the resolver's), and
+   * otherwise the deck is left ready for its next deal.
+   */
+  let reshuffled = false;
+  if (long) {
+    const hand = deckOf(actor, "actionHand");
+    const discard = deckOf(actor, "actionDiscard");
+    const held = hand?.cards.size ?? 0;
+    if (deck && (held || discard?.cards.size)) {
+      await move(hand, deck, hand?.cards.map(card => card.id) ?? []);
+      await move(discard, deck, discard?.cards.map(card => card.id) ?? []);
+      await deck.shuffle({ chatNotification: false });
+      reshuffled = true;
+    }
+    if (held) await refill(actor, { handlers });
+    else if (actor.getFlag?.("cardrpg", "dealtAt") !== undefined) await actor.unsetFlag("cardrpg", "dealtAt");
+    const skillHand = deckOf(actor, "skillHand");
+    if (skill && skillHand?.cards.size) {
+      await move(skillHand, skill, skillHand.cards.map(card => card.id));
+      await move(skillDiscard, skill, skillDiscard?.cards.map(card => card.id) ?? []);
+      await skill.shuffle({ chatNotification: false });
+      reshuffled = true;
+    }
+    await dealSkillHand(actor);
+  }
   if (long && globalThis.game?.users?.activeGM && actor.getFlag) {
     if (game.users.activeGM.isSelf) await (await import("../challenges/working.mjs")).recoverWork(actor);
     else await game.users.activeGM.query("cardrpg.ritualRest",{actor:actor.id});
@@ -825,6 +857,7 @@ export async function rest(actor, { long = false } = {}) {
   if (recovering.length) {
     did.push(`advances recovery for <em>${recovering.join("</em>, <em>")}</em>`);
   }
+  if (reshuffled) did.push("shuffles both decks and deals fresh hands");
 
   const left = actor.system.rest?.tokens ?? 0;
   const tokens = long
