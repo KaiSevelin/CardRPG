@@ -116,6 +116,25 @@ export const describe = h => (h.side ? "Secondary" : "Primary") + " · " + h.tit
   + (h.versatile ? "Versatile → " : "") + h.approach + " " + h.value + (h.benefit ? " · " + h.benefit : "");
 export const totals = (scores,swing=0) => Object.entries(scores).filter(([,n])=>Number.isFinite(n)).map(([a,n])=>a+" "+(n+swing)).join(" / ");
 
+/**
+ * **What was compared, said as the comparison**  [FIXED 2026-12-24]
+ *
+ * The result card printed every played score against every difficulty, `might 1 vs agility 3`, which
+ * reads as Might measured against an Agility target. Only an approach the target takes is compared:
+ * each one is its score, the draw and its difficulty, and a played approach the target does not
+ * take is said not to count.
+ */
+export function scoreLine(play, targets = {}, swing = 0) {
+  const sign = swing > 0 ? " + " + swing : swing < 0 ? " − " + -swing : "";
+  const counted = routes(play, targets, swing)
+    .map(r => r.approach + " " + r.score + (sign ? sign + " = " + r.total : "") + " vs " + r.dc);
+  const idle = Object.entries(play.scores ?? {})
+    .filter(([a, n]) => Number.isFinite(n) && !Number.isSafeInteger(targets?.[a])).map(([a, n]) => a + " " + n);
+  if (!counted.length) return "Played " + (idle.join(" / ") || "nothing") + ", which does not count against "
+    + totals(targets);
+  return counted.join(" · ") + (idle.length ? " (" + idle.join(" / ") + " does not count)" : "");
+}
+
 export const modeName = n => n>0 ? "Advantage" : n<0 ? "Disadvantage" : "Normal";
 
 /** The chat words for a draw: its mode, why, and whether the player overrode the suggestion. */

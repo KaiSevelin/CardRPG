@@ -7,7 +7,7 @@ import { prompt, esc } from "./forms.mjs";
 const ns = "cardrpg";
 const queued = new Map();
 
-import { combine, optionsFor, routes, verdict, chooseMonster, totals } from "./play.mjs";
+import { combine, optionsFor, routes, verdict, chooseMonster, totals, scoreLine } from "./play.mjs";
 import { hand, contribute, readSelection, modeLine } from "./selection.mjs";
 import { applyTaint } from "../decks/play.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
@@ -290,7 +290,7 @@ const SAVE_WORDS={critical:"Critical",success:"Saved",partial:"Partial",fail:"Fa
 const CHECK_WORDS={critical:"Critical",success:"Success",partial:"Partial",fail:"Fail"};
 function saveCard(actor,why,{check,failure,partial,targets,outcome,play=null,fate=null,best=null,draw=0,paid=false,played=null,accepted=false}) {
   const effect=outcome==="fail" ? (failure||"Full effect") : outcome==="partial" ? partial : check ? "" : "No effect";
-  const lines=played && play ? [totals(play.scores,fate.swing)+" vs "+totals(targets),
+  const lines=played && play ? [scoreLine(play,targets,fate.swing),
     "Fate "+fateWord(fate)+" · "+modeLine(draw,play), "Played "+played]
     : [accepted ? "Took the full effect without playing a card." : "No card played.", "Against "+totals(targets)];
   return postResult({ outcome:(check?CHECK_WORDS:SAVE_WORDS)[outcome] ?? outcome, tone:TONES[outcome] ?? "plain",

@@ -3986,7 +3986,9 @@ async function probes(page) {
         await play([{ cardId: plainCard.id, half: "primary" }]);
         const plainSpent = !!await LIVE.until(() => !hand.cards.has(plainCard.id));
         const plainCarded = !!await LIVE.until(() => game.messages.contents.slice(-4)
-          .some(m => /cr-result/.test(m.content) && /Nobody was targeted/.test(m.content)));
+          .some(m => /cr-result/.test(m.content)
+            /* A Miss lands nowhere, so only a blow that landed needs placing. */
+            && /Nobody was targeted|cr-result--bad/.test(m.content)));
         const plainSaid = warns.join(" ");
         /* The probe plays the primary again below, as if it were the next turn. */
         tray.spentHalves = { primary: false, secondary: false };
@@ -9581,7 +9583,7 @@ async function probes(page) {
   });
 
   await probe("Focus tray plays a matching pair from a journal check", async () => {
-    const {id,main,second,trayId,idle}=await page.evaluate(async()=>{
+    const {id,main,second,trayId,idle,sized}=await page.evaluate(async()=>{
       for(const combat of [...game.combats])await combat.delete();
       const actor=await LIVE.copyActor(LIVE.hero,"Probe Skill Options");
       await LIVE.until(()=>!!LIVE.deckOf(actor,"skillHand"));
@@ -9596,13 +9598,22 @@ async function probes(page) {
       /* Since 2026-12-24 an idle hand plays a free check, so its halves are live rather than refused. */
       const idle=[main,second].map(c=>tray.element.querySelectorAll('[data-action=skillStage][data-card-id="'+c.id+'"]').length)
         .reduce((a,b)=>a+b,0);
+      /* An approach card is laid at the action hand's card size (2026-12-24). */
+      const face=tray.element.querySelector(".cr-scene__hand .cr-card--skill").getBoundingClientRect();
+      const ruler=document.createElement("div");
+      ruler.style.cssText="position:absolute;width:var(--cr-card-w);height:var(--cr-card-h)";
+      tray.element.querySelector(".cr-scene").append(ruler);
+      const want=ruler.getBoundingClientRect();
+      ruler.remove();
+      const sized=Math.abs(face.width-want.width)<1.5 && Math.abs(face.height-want.height)<1.5
+        ? true : Math.round(face.width)+"x"+Math.round(face.height)+" for "+Math.round(want.width)+"x"+Math.round(want.height);
       const editor=foundry.applications.ux.TextEditor.implementation;
       const text=document.createElement("section");
       text.innerHTML=await editor.enrichHTML("@Check[might 4|lore 2]{Test the hinges}");
       document.body.append(text);
       text.querySelector("[data-cr-kind=check]").click();
       text.remove();
-      return {id:actor.id,main:main.id,second:second.id,trayId:tray.id,idle};
+      return {id:actor.id,main:main.id,second:second.id,trayId:tray.id,idle,sized};
     });
     try {
       await page.locator('input[name=cast][value="'+id+'"]').check({timeout:5000});
@@ -9619,16 +9630,17 @@ async function probes(page) {
       const held=await page.evaluate(id=>LIVE.deckOf(game.actors.get(id),"skillHand").cards.size,id);
       await root.locator("[data-action=skillPlay]").click({timeout:5000});
       await page.waitForFunction(()=>game.cardrpg.challenges.staged()?.last,null,{timeout:6000});
-      return await page.evaluate(({id,main,second,idle,ready,held,stacked,facing})=>{
+      return await page.evaluate(({id,main,second,idle,ready,held,stacked,facing,sized})=>{
         const actor=game.actors.get(id),run=game.cardrpg.challenges.staged();
         const discard=LIVE.deckOf(actor,"skillDiscard");
         return [["an idle hand offers all four halves, as a free check",idle,4],["active hand explains play",ready,true],
+          ["an approach card is an action card's size",sized,true],
           ["the GM sees the difficulties on the challenge card",facing.includes("might 4 / lore 2"),true],
           ["each half sits in its own stack",stacked,2],
           ["journal preserves separate difficulties",run.stages[0].label,"might 4 or lore 2"],
           ["both cards held before commitment",held,actor.system.skillHandSize.max],
           ["both halves cost Focus",actor.system.focus.value,0],["committed cards both discarded",discard.cards.has(main)&&discard.cards.has(second),true]];
-      },{id,main,second,idle,ready,held,stacked,facing});
+      },{id,main,second,idle,ready,held,stacked,facing,sized});
     } finally {
       await page.evaluate(async({id,trayId})=>{
         const actor=game.actors.get(id),api=game.cardrpg.challenges;
@@ -20227,7 +20239,12 @@ async function shots(page, dir) {
     await page.waitForFunction(() => !document.querySelector(".cr-fate"), null, { timeout: 20000 }).catch(() => {});
   }
 
-  await page.evaluate(() => game.cardrpg.openTray(LIVE.hero));
+  /* Turned back to the action side: the save shots above leave the window on the skill side. */
+  await page.evaluate(async () => {
+    const tray = game.cardrpg.openTray(LIVE.hero);
+    tray.side = "action";
+    await tray.render();
+  });
   await page.waitForSelector(".cr-hud__hand", { timeout: 20000 });
   await save("hand", ".cr-hud__hand");
   await save("play", ".cr-hud__play");

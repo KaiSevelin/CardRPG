@@ -2701,7 +2701,25 @@
 .cr-stage strong { color: #f6d5a1; }
 .cr-stage-chat { white-space: pre-wrap; overflow-wrap: anywhere; }
 .cr-scene__hand { display: flex; gap: 0.3rem; flex-wrap: wrap; align-items: flex-start; }
-.cr-card--skill { min-width: 7rem; }
+/*
+ * **An approach card is an action card's size**  [CHANGED 2026-12-24]: the same `--cr-card-w` by
+ * `--cr-card-h` as the dealt hand, in one row that scrolls, so the two hands of one character read
+ * as the same kind of object in the same place.
+ */
+.cr-hud-layer .cr-scene__hand {
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px;
+}
+.cr-hud-layer .cr-scene__hand .cr-card {
+  flex: 0 0 auto;
+  width: var(--cr-card-w);
+  height: var(--cr-card-h);
+  aspect-ratio: auto;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
 /* A half that cannot be staged now: its tooltip says why, so the pointer says there is one. */
 .cardrpg .cr-half__why { cursor: help; }
 /* The one card in the deck that is never the wrong card, so it reads as different. */

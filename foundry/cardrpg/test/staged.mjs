@@ -307,6 +307,15 @@ test("a revision pins a reply to the current run and action", () => {
 });
 
 import {tickDraughts,draughtRefunds,applyCondition} from "../module/conditions.mjs";
+import { scoreLine } from "../module/challenges/play.mjs";
+
+test("a result line compares only the approaches the target takes",()=>{
+  assert.equal(scoreLine({scores:{agility:2}},{agility:3}),"agility 2 vs 3");
+  assert.equal(scoreLine({scores:{agility:2}},{agility:3},1),"agility 2 + 1 = 3 vs 3");
+  assert.equal(scoreLine({scores:{agility:2}},{agility:3},-2),"agility 2 − 2 = 0 vs 3");
+  assert.equal(scoreLine({scores:{might:1}},{agility:3}),"Played might 1, which does not count against agility 3");
+  assert.equal(scoreLine({scores:{might:1,agility:2}},{agility:3}),"agility 2 vs 3 (might 1 does not count)");
+});
 
 test("Kingmaker keeps its own expiry across unrelated poisons and pays once per casting",()=>{
   const casts=[{id:"first",caster:"A",creatorId:"a",duration:1,round:1},

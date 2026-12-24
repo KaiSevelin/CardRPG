@@ -1,4 +1,4 @@
-import { combine, routes, verdict, totals, tokenReaches } from "./play.mjs";
+import { combine, routes, verdict, totals, tokenReaches, scoreLine } from "./play.mjs";
 import { CARDRPG } from "../config.mjs";
 import { readSelection, modeLine } from "./selection.mjs";
 import { registerSaves } from "./saves.mjs";
@@ -288,7 +288,7 @@ async function attempt(scene, run, request, actor) {
     special:roll.special,trouble:run.face.trouble,decisive:play.decisive,boost:CARDRPG.defaults.tokenBoost};
   run.offers=[];
   test.lines=[[method,ally ? "helped by "+ally.name+(offer?.method ? " ("+offer.method+")" : "") : "",run.face.name].filter(Boolean).join(" · "),
-    totals(play.scores,roll.swing)+" vs "+totals(run.targets)+(best ? "" : " · No matching approach"),
+    scoreLine(play,run.targets,roll.swing),
     "Fate "+fateWord(roll)+" · "+modeLine(mode,play)];
   test.fate=roll.used?.id ?? null;
   await runMoment(actor,"check",{targets:[actor]});
