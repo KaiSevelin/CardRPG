@@ -60,6 +60,8 @@ The girl cannot hear you over the river. You tell the GM, “I tie my belt to th
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
 3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. Foundry reveals the opposition and draws Fate once for the attempt.
 
+With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
+
 ### Read an approach card
 
 Each card has a **primary** and a **secondary**. Play either half alone. To play two cards, choose a primary from one and a secondary from the other. You can use two different copies of the same title.

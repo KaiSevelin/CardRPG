@@ -18,8 +18,9 @@
 
 import { saveTargets } from "./challenges/approaches.mjs";
 import { playStage } from "./challenges/player.mjs";
+import { staged, freeCheck } from "./challenges/runtime.mjs";
 import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, toggleTool, selectionFor,
-  handCards, skillStacks, preview, challengeCard, skillButtons } from "./challenges/skill-tray.mjs";
+  handCards, skillStacks, preview, challengeCard, gmChallenge, skillButtons } from "./challenges/skill-tray.mjs";
 import { isTool } from "./challenges/selection.mjs";
 import { CARDRPG } from "./config.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
@@ -983,8 +984,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       // do not reshuffle and are not swings, so they are in `k` and not in the 2.
       fateSwing: counts.fate ? Math.min(100, Math.round(200 / counts.fate)) : null,
       playArea: skillSide ? this.#skillArea(call) : this.#playArea(),
-      /* The challenge, the check or the save, where a creature's intent card sits. */
-      challenge: skillSide ? challengeCard(actor, call) : null,
+      /* The challenge, the check or the save, where a creature's intent card sits. A GM sees a
+       * running challenge in every tray, so its X is never out of reach (skill-tray.mjs). */
+      challenge: (skillSide ? challengeCard(actor, call) : null) ?? (call?.kind === "save" ? null : gmChallenge()),
       skillPlay: skillSide ? { ...skillButtons(actor, this.skill, call),
         preview: preview(actor, this.skill, call).line } : null,
       leftDecks,
@@ -3353,10 +3355,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Move every difficulty of the challenge or save on the card by one. GM only. */
   static async #onChallengeAdjust(event, target) {
     const call = skillCall(this.actor);
-    if (!call || !game.user.isGM) return;
+    if (!game.user.isGM || !(call || staged())) return;
     try {
       const by = Number(target.dataset.by);
-      if (call.kind === "save") await (await import("./challenges/saves.mjs")).adjustSave(this.actor, by);
+      if (call?.kind === "save") await (await import("./challenges/saves.mjs")).adjustSave(this.actor, by);
       else await playStage(this.actor, "adjust", { by });
     } catch (error) { ui.notifications.warn(error.message); }
   }
@@ -3364,10 +3366,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /** The X: end the challenge or check, or call off the save. GM only. */
   static async #onChallengeClose() {
     const call = skillCall(this.actor);
-    if (!call || !game.user.isGM || this.#skillCheckPending) return;
+    if (!game.user.isGM || !(call || staged()) || this.#skillCheckPending) return;
     this.#skillCheckPending = true;
     try {
-      if (call.kind === "save") await (await import("./challenges/saves.mjs")).waiveSave(this.actor);
+      if (call?.kind === "save") await (await import("./challenges/saves.mjs")).waiveSave(this.actor);
       else await playStage(this.actor, "close");
       this.skill = emptySkill();
     } catch (error) {
@@ -3402,6 +3404,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const play = selectionFor(this.actor, this.skill, call);
       if (call.kind === "save") {
         if (await (await import("./challenges/saves.mjs")).answerSave(this.actor, play)) this.skill = emptySkill();
+      } else if (call.kind === "free") {
+        await freeCheck(this.actor, play);
+        this.skill = emptySkill();
       } else {
         await playStage(this.actor, "lead", play);
         this.skill = emptySkill();

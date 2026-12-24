@@ -5,6 +5,13 @@
 <section class="cr-board__body">
 
 {{#if isChallenge}}
+  {{#if running}}
+    <div class="cr-board__running">
+      <span>Running · <strong>{{running.note}}</strong>{{#if running.who}} <small>{{running.who}}</small>{{/if}}</span>
+      <button type="button" data-action="showRun" data-tooltip="Open its card in the tray: the modifier, Bypass and the X that ends it.">
+        <i class="fa-solid fa-id-card"></i> Show card</button>
+    </div>
+  {{/if}}
   <div class="cr-board__searchrow">
     <input type="search" name="search" value="{{values.search}}" placeholder="Find a challenge or ritual" aria-label="Find a challenge or ritual">
     <button type="button" data-action="reload" data-tooltip="Reload the list"><i class="fa-solid fa-rotate"></i></button>
@@ -21,7 +28,7 @@
         <div class="cr-board__row {{#if focus}}is-focus{{/if}}" data-name="{{lower}}" {{#if hidden}}hidden{{/if}}>
           <span class="cr-board__name">{{name}}<small>{{meta}}</small></span>
           <button type="button" data-action="start" data-uuid="{{uuid}}" {{#if @root.busy}}disabled{{/if}}
-            data-tooltip="{{#if @root.busy}}A challenge is running. Close it with the X on its card in the tray.{{else}}Start with the ticked characters{{/if}}"
+            data-tooltip="{{#if @root.busy}}A challenge is running. Show its card and close it with the X.{{else}}Start with the ticked characters{{/if}}"
             aria-label="Start {{name}}"><i class="fa-solid fa-play"></i></button>
           <button type="button" data-action="link" data-uuid="{{uuid}}" data-name="{{name}}"
             data-tooltip="Insert a link to it into the journal" aria-label="Insert a link to {{name}}"><i class="fa-solid fa-link"></i></button>

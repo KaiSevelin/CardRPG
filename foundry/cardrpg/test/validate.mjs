@@ -21485,7 +21485,8 @@ check("a tool shows its matching approach",selectionSource.includes("i.system.bo
 const bannerBlock = trayTemplate.slice(trayTemplate.indexOf('data-group-label="Scene"'),
   trayTemplate.indexOf('class="cr-scene__counts"'));
 /* [2026-12-23] The banner is a card in the play column now, where a creature's intent card sits. */
-check("the tray shows the current staged challenge", trayTemplate.includes("{{#if challenge}}") && traySource.includes("challenge: skillSide ? challengeCard(actor, call) : null,"),true);
+check("the tray shows the current staged challenge", trayTemplate.includes("{{#if challenge}}") && traySource.includes("challenge: (skillSide ? challengeCard(actor, call) : null) ?? (call?.kind === \"save\" ? null : gmChallenge()),"),true);
+/* And a GM sees it in every tray, so its X is never out of reach [FIXED 2026-12-24]. */
 /*
  * **The three GM buttons are gone from the panel.**  [RETIRED 2026-11-15] Call for a check,
  * Challenge and Re-call all opened the board, which is now one press on the token of whoever the

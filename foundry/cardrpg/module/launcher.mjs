@@ -201,6 +201,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       fill: TableBoard.#onFill,
       recent: TableBoard.#onRecent,
       more: TableBoard.#onMore,
+      showRun: TableBoard.#onShowRun,
       reload: TableBoard.#onReload
     }
   };
@@ -369,6 +370,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
         : picked ? picked + " ticked · select tokens to follow the selection"
         : "Select tokens, or tick who takes part",
       sceneNote, busy: !!running,
+      running: running ? { note: run.note, who: run.who.map(id => game.actors.get(id)?.name).filter(Boolean).join(", ") } : null,
       pauseNote: running && !run.parentSession ? "A check called now pauses " + run.note + " until the check's card is closed." : "",
       checkFolders: presetFolders("check", COMMON_CHECKS, CHECK_FOLDERS, this.open),
       saveFolders: presetFolders("save", COMMON_SAVES, SAVE_FOLDERS, this.open),
@@ -576,6 +578,18 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onMore() {
     return this.#try(() => openStagedBoard(this.#characters()));
+  }
+
+  /*
+   * **Where the running challenge's card is.**  [FIXED 2026-12-24]
+   * Every GM tray shows it, but a GM with no tray open had nowhere to find the X: this opens the
+   * first participant's tray, where the card carries the modifier, Bypass and the X.
+   */
+  static async #onShowRun() {
+    const actor = game.actors.get(staged()?.who?.[0]);
+    if (!actor) return;
+    const { CardRPGTray } = await import("./tray.mjs");
+    CardRPGTray.openFor(actor);
   }
 
   static #onReload() {

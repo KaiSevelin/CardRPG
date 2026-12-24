@@ -10,7 +10,7 @@ import { registerControl, controlAPI } from "./module/challenges/control.mjs";
 import { registerStaged, startStaged, stageAction, staged } from "./module/challenges/runtime.mjs";
 import { openStagedBoard, buildDeck, editChallenge, registerRitualConcentration, concentrationSettled } from "./module/challenges/gm.mjs";
 import { ChallengeData, ChallengeCardData } from "./module/challenges/models.mjs";
-import { renameRetiredCards } from "./module/renames.mjs";
+import { renameRetiredCards, reprintSkillCards } from "./module/renames.mjs";
 import { CARDRPG } from "./module/config.mjs";
 import { registerSheets } from "./module/sheets.mjs";
 import {
@@ -395,6 +395,8 @@ Hooks.once("ready", async () => {
   trackEditors();
   /* Cards the game has renamed since this world was built (renames.mjs). The active GM only. */
   renameRetiredCards().catch(err => console.error("cardrpg | renaming retired cards failed", err));
+  /* And approach cards printed before they had two halves (renames.mjs). */
+  reprintSkillCards().catch(err => console.error("cardrpg | reprinting approach cards failed", err));
 
   // Exposed so the setup routine can be run from a macro or the console.
   game.cardrpg = {

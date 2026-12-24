@@ -312,8 +312,55 @@ async function interruptWorking(scene,run) {
   await publish(scene,run);
 }
 
+/*
+ * **A free check: approach cards played with nothing called.**  [BUILT 2026-12-24]
+ *
+ * skill-rules once refused a check nobody had called, so that a player never set their own
+ * difficulty. Ruled since: a player may play their cards at any time, and **no difficulty is set
+ * at all**. The halves, the claim, the Focus and the discard are a called attempt's, Fate is drawn
+ * once, and chat prints the totals for the GM to say what they achieve. Nothing passes or fails
+ * here; the result is the GM's. It runs on the GM's client like any attempt, outside any run.
+ */
+async function freeAttempt(request, user) {
+  const actor = actorFor(request.actor);
+  requireRule(actor && actor.testUserPermission(user, "OWNER"), "Choose a character you control.");
+  requireRule(!actor.getFlag("cardrpg","pendingSave"), "Finish your save first.");
+  const run = staged();
+  requireRule(!run?.who?.includes(actor.id) || run.won || run.lost, "Play into the running challenge.");
+  requireRule(!refusesAction(actor,{what:"a check"}), "Cannot make a check.");
+  requireRule(Array.isArray(request.picks) && request.picks.length, "Play a half first.");
+  requireRule(request.picks.length <= actor.system.focus.value, "One Focus per card.");
+  const parts = readSelection(actor, request);
+  const claim = readEdge(actor);
+  const play = combine(parts, { edge: claim?.mode ?? 0, edgeWhy: edgeLine(claim) });
+  const mode = play.mode;
+  requireRule(available(deckOf(actor,"fate")).length + available(deckOf(actor,"fateDiscard")).length
+    >= (mode ? 2 : 1), "Too few Fate cards.");
+  if (claim) await clearEdge(actor);
+  await actor.update({ "system.focus.value": actor.system.focus.value - request.picks.length });
+  await discardSkillCards(actor, request.picks.map(p => p.card));
+  const [, score = 0] = Object.entries(play.scores).filter(([, n]) => Number.isFinite(n)).sort((a, b) => b[1] - a[1])[0] ?? [];
+  const roll = await resolveFateCheck(actor, { score, dc: 0, mode, why: "Free check" });
+  const method = typeof request.method === "string" ? request.method.trim() : "";
+  await announce([actor.name, method, "Free check · no difficulty, the GM judges", modeLine(mode, play),
+    "Fate " + (roll.special || roll.swing), totals(play.scores, roll.swing)].filter(Boolean).join(" · "));
+  await runMoment(actor, "check", { targets: [actor] });
+  await dealSkillHand(actor);
+}
+
+/** Play a free check: the halves staged on the tray, with nothing called (see `freeAttempt`). */
+export async function freeCheck(actor, play) {
+  const gm = game.users.activeGM;
+  requireRule(gm, "Connect a GM to continue.");
+  const request = { ...play, action: "free", actor: actor.id };
+  const reply = gm.isSelf ? await handle(request, game.user)
+    : await gm.query(QUERY, request, { timeout: 120000 });
+  requireRule(reply?.ok, reply?.error ?? "No response from GM. Check the tray before trying again.");
+}
+
 async function execute(request, user) {
   requireRule(game.users.activeGM?.isSelf && user, "An active GM is required.");
+  if (request.action === "free") return freeAttempt(request, user);
   const scene = active();
   const run = foundry.utils.deepClone(staged(scene));
   requireRule(sameTurn(run, request) && scene.id === request.scene, "The challenge has moved on.");

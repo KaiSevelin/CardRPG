@@ -2704,6 +2704,116 @@ async function probes(page) {
   });
 
   /*
+   * **The GM can end a challenge from any tray, or find it from the board.**  [FIXED 2026-12-24]
+   *
+   * Reported: a GM whose tray showed a character outside the challenge had no card and no X, and
+   * the board's Manage strip was gone. Every GM tray now shows the running challenge, on either
+   * side; the board names it and opens a participant's tray.
+   */
+  /*
+   * **Approach cards play with nothing called, and old ones get their second half.**  [2026-12-24]
+   *
+   * Reported with a Third Landing character: cards showed one half each and nothing could be
+   * played without a challenge. The hand was printed before cards had two halves, and an uncalled
+   * check was refused by design. Now a free check draws Fate on the halves with no difficulty, and
+   * the GM's ready pass reprints a single-half card from the content, keeping a recorded raise.
+   */
+  await probe("a free check with nothing called, and old approach cards reprinted", async () => {
+    return page.evaluate(async () => {
+      const api = game.cardrpg.challenges;
+      const { freeCheck } = await import("/systems/cardrpg/module/challenges/runtime.mjs");
+      const { skillCall, handCards } = await import("/systems/cardrpg/module/challenges/skill-tray.mjs");
+      const { reprintSkillCards } = await import("/systems/cardrpg/module/renames.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Free hand");
+      const results = [];
+      try {
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        for (const combat of [...game.combats]) await combat.delete();
+        await LIVE.until(() => !!LIVE.deckOf(hero, "skillHand"));
+        await hero.update({ "system.focus.value": 3 });
+        const hand = LIVE.deckOf(hero, "skillHand");
+        const def = LIVE.content.WARRIOR_SKILLS.find(c => c.name === "Out of the Light");
+        const old = LIVE.skillCardData(def);
+        const [plain, raised] = await hand.createEmbeddedDocuments("Card", [
+          { ...old, system: { ...old.system, approach: "shadow", value: 1, support: null } },
+          { ...old, system: { ...old.system, approach: "shadow", value: 2, support: null },
+            flags: { cardrpg: { advancement: [{ kind: "expertise", name: "Out of the Light" }] } } }]);
+        await reprintSkillCards();
+        const a = hand.cards.get(plain.id).system, b = hand.cards.get(raised.id).system;
+        results.push(["a single-half card gets its secondary back", a.support?.approach + " " + a.support?.value, "wits 2"],
+          ["and keeps its printed primary", a.approach + " " + a.value, "shadow 1"],
+          ["a recorded Expertise raise is kept", b.approach + " " + b.value, "shadow 2"],
+          ["a second pass changes nothing", await reprintSkillCards(), 0]);
+
+        const call = skillCall(hero);
+        const live = handCards(hero, { picks: [] }, call).find(c => c.id === plain.id);
+        results.push(["with nothing called the hand answers a free check", call?.kind, "free"],
+          ["and both halves are live", live.halves.filter(h => !h.blocked).length, 2]);
+        const before = game.messages.size;
+        await freeCheck(hero, { picks: [{ card: plain.id, side: 1, approach: "wits" }], tool: "", worn: "", helper: "" });
+        const said = game.messages.contents.slice(before).map(m => m.content).join(" ");
+        results.push(["a free check spends one Focus", hero.system.focus.value, 2],
+          ["and discards the card", hand.cards.has(plain.id), false],
+          ["and chat says the GM judges the total", /Free check/.test(said) && /wits/.test(said), true]);
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  await probe("a GM ends a challenge from any tray, and the board shows where it is", async () => {
+    return page.evaluate(async () => {
+      const { until, hero } = LIVE;
+      const api = game.cardrpg.challenges;
+      const results = [];
+      const bystander = await LIVE.copyActor(hero, "Bystander");
+      const trays = () => [...foundry.applications.instances.values()].filter(a => a.constructor.name === "CardRPGTray");
+      try {
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name === "Force a Lock").toObject().system;
+        await api.startStaged(def, [hero.id]);
+        const tray = game.cardrpg.openTray(bystander);
+        tray.side = "action";
+        await tray.render();
+        await until(() => tray.element?.querySelector(".cr-challenge"));
+        const card = tray.element.querySelector(".cr-challenge");
+        results.push(["a bystander's tray shows the running challenge", card?.querySelector(".cr-card__name")?.textContent.includes("Force a Lock"), true],
+          ["and says who takes part", card.textContent.includes("Taking part: " + hero.name), true],
+          ["with the modifier and the X", !!card.querySelector('[data-action="challengeAdjust"]') && !!card.querySelector('[data-action="challengeClose"]'), true]);
+        card.querySelector('[data-action="challengeAdjust"][data-by="1"]').click();
+        await until(() => api.staged()?.adjust === 1);
+        results.push(["its plus moves the challenge", api.staged().adjust, 1]);
+        await tray.render();
+        await until(() => tray.element?.querySelector('.cr-challenge [data-action="challengeClose"]'));
+        tray.element.querySelector('.cr-challenge [data-action="challengeClose"]').click();
+        await until(() => !api.staged());
+        results.push(["and its X ends it", api.staged(), null]);
+
+        await api.startStaged(def, [hero.id]);
+        await game.cardrpg.openTableBoard();
+        const app = foundry.applications.instances.get("cardrpg-table-board");
+        await until(() => app?.rendered);
+        app.element.querySelector('[data-action="boardTab"][data-tab="challenge"]').click();
+        await until(() => app.element.querySelector(".cr-board__running"));
+        results.push(["the board names the running challenge", app.element.querySelector(".cr-board__running").textContent.includes("Force a Lock"), true]);
+        app.element.querySelector('[data-action="showRun"]').click();
+        await until(() => trays().some(t => t.actor?.id === hero.id && t.element?.querySelector('.cr-challenge [data-action="challengeClose"]')));
+        results.push(["Show card opens a participant's tray with the X", trays().some(t => t.actor?.id === hero.id), true]);
+      } finally {
+        await foundry.applications.instances.get("cardrpg-table-board")?.close();
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        for (const t of trays()) if (t.actor?.id === bystander.id) await t.close();
+        for (const stack of LIVE.allStacks(bystander)) await stack.delete();
+        await bystander.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
    * **The whole hand turns through one gate, and it sets rather than toggles.**
    *
    * This is the shape the shipped bug could not have survived: ask for `true` twice and the second
@@ -9477,8 +9587,9 @@ async function probes(page) {
       tray.side="skill";
       await tray.render();
       await LIVE.drawn(".cr-card--skill",tray);
-      const idle=[...tray.element.querySelectorAll(".cr-card--skill .cr-half__why")]
-        .filter(el=>el.dataset.tooltip.includes("Nothing to answer yet")).length;
+      /* Since 2026-12-24 an idle hand plays a free check, so its halves are live rather than refused. */
+      const idle=[main,second].map(c=>tray.element.querySelectorAll('[data-action=skillStage][data-card-id="'+c.id+'"]').length)
+        .reduce((a,b)=>a+b,0);
       const editor=foundry.applications.ux.TextEditor.implementation;
       const text=document.createElement("section");
       text.innerHTML=await editor.enrichHTML("@Check[might 4|lore 2]{Test the hinges}");
@@ -9505,7 +9616,7 @@ async function probes(page) {
       return await page.evaluate(({id,main,second,idle,ready,held,stacked,facing})=>{
         const actor=game.actors.get(id),run=game.cardrpg.challenges.staged();
         const discard=LIVE.deckOf(actor,"skillDiscard");
-        return [["idle hand explains why halves wait",idle,4],["active hand explains play",ready,true],
+        return [["an idle hand offers all four halves, as a free check",idle,4],["active hand explains play",ready,true],
           ["the GM sees the difficulties on the challenge card",facing.includes("might 4 / lore 2"),true],
           ["each half sits in its own stack",stacked,2],
           ["journal preserves separate difficulties",run.stages[0].label,"might 4 or lore 2"],

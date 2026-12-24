@@ -44,11 +44,14 @@ export function skillCall(actor) {
   if (actor?.type !== "character") return null;
   const save = actor.getFlag("cardrpg", "pendingSave");
   if (save?.id && save.phase) {
-    return { kind: "save", save, key: "save/" + save.id + "/" + save.phase, mine: answersFor(actor),
+    /* `mine` is who MAY play: the owner, so the GM always can [RULED 2026-12-24]. Whose tray opens
+     * by itself is still `answersFor` (saves.mjs): the player's when one is on. */
+    return { kind: "save", save, key: "save/" + save.id + "/" + save.phase, mine: actor.isOwner,
       targets: save.targets ?? null };
   }
   const run = staged();
-  if (!run?.who?.includes(actor.id)) return null;
+  /* Nothing called for this character: their cards still play, as a free check (runtime.mjs). */
+  if (!run?.who?.includes(actor.id)) return { kind: "free", key: "free", mine: actor.isOwner, targets: null };
   const ctx = stageContext(actor, run);
   return { kind: "stage", run, ctx, key: "stage/" + run.id + "/" + run.stage + "/" + run.attemptId,
     mine: actor.isOwner, targets: game.user.isGM ? run.targets ?? null : null };
@@ -67,6 +70,7 @@ export function tidy(actor, state, call) {
 function playable(actor, call) {
   if (!call) return "Nothing to answer yet. The GM calls for checks, saves and challenges.";
   if (!call.mine) return "Someone else answers for this character.";
+  if (call.kind === "free") return actor.system.focus.value ? "" : "No Focus left. Rest to regain it.";
   if (!actor.system.focus.value) return "No Focus left. Rest to regain it.";
   if (call.kind === "save") return call.save.phase === "play" ? "" : "Decide about the token first.";
   const ctx = call.ctx;
@@ -335,7 +339,7 @@ function gmControls(value, locked, closeTip, closeLocked = false) {
 }
 
 export function challengeCard(actor, call) {
-  if (!call) return null;
+  if (!call || call.kind === "free") return null;
   const gm = game.user.isGM;
   if (call.kind === "save") {
     const s = call.save;
@@ -346,7 +350,8 @@ export function challengeCard(actor, call) {
       goal: actor.name,
       rows: [["Difficulties", totals(s.targets ?? {})], ["On failure", s.failure], ["With a token", s.partial]]
         .filter(([, v]) => v).map(([k, v]) => ({ label: k, value: v })),
-      notes: [!call.mine ? "Waiting for " + actor.name + "'s player." : "",
+      notes: [!call.mine ? "Waiting for " + actor.name + "'s player."
+          : gm && !answersFor(actor) ? actor.name + "'s player is on and may answer. You can answer for them." : "",
         token ? "The draw fell short. A token turns it into " + (s.relief ?? s.partial) + "." : ""].filter(Boolean),
       strong: [], steps: [],
       decisions: !call.mine ? [] : token
@@ -405,6 +410,11 @@ export function skillButtons(actor, state, call) {
   const ready = preview(actor, state, call);
   const picks = livePicks(actor, state);
   if (!call || !call.mine) return { main: null, assist: [] };
+  if (call.kind === "free") {
+    return { main: { label: "Check", disabled: !!why || !ready.ok,
+      tip: why || (ready.ok ? "Nothing is called, so no difficulty is set: draw Fate and the GM says what the total achieves."
+        : "Stage a half first.") }, assist: [] };
+  }
   if (call.kind === "save") {
     return { main: call.save.phase === "play" ? { label: call.save.check ? "Check" : "Save",
       disabled: !!why || !ready.ok, tip: why || (ready.ok ? "Draw Fate for this save." : "Stage a half first.") } : null,
@@ -420,4 +430,26 @@ export function skillButtons(actor, state, call) {
     disabled: !!why || picks.length !== 1 || !ready.ok,
     tip: picks.length === 1 ? "Offer this half to " + a.name + "." : "Stage exactly one half to offer." })) : [];
   return { main, assist };
+}
+
+/*
+ * **The GM's copy of a running challenge, in any tray.**  [FIXED 2026-12-24]
+ *
+ * The card used to appear only in a participant's tray, on the skill side. A GM whose tray showed
+ * anybody else, or the combat side, had no X, and with the board's Manage strip gone there was no
+ * other way to end the challenge. This copy is read through the first participant and keeps only
+ * what is the GM's: the facts, the modifier, the X, Bypass and a Ritual Twist after a Partial.
+ */
+export function gmChallenge() {
+  if (!game.user.isGM) return null;
+  const run = staged();
+  const lens = run && game.actors.get(run.who[0]);
+  if (!lens) return null;
+  const card = challengeCard(lens, { kind: "stage", run, ctx: stageContext(lens, run) });
+  const names = run.who.map(id => game.actors.get(id)?.name).filter(Boolean).join(", ");
+  return { ...card,
+    meta: card.meta.replace(/ · Tokens \d+$/, ""),
+    steps: card.steps.filter(s => s.step === "bypass" || s.step === "mishap"),
+    notes: ["Taking part: " + names + ".",
+      ...(run.last ? [run.last.name + " · " + run.last.outcome] : [])] };
 }

@@ -14,6 +14,8 @@
  * - **Lift -> Up the Sleeve** (rules review B12): the Cutpurse's Signature, renamed so that *Lift*
  *   is only the keyword that removes a condition.
  */
+import { ALL_SKILLS } from "./content/cards.mjs";
+
 export const CARD_RENAMES = Object.freeze({
   "Lift": { name: "Up the Sleeve", art: ["/lift.webp", "/up-the-sleeve.webp"] }
 });
@@ -40,4 +42,47 @@ export async function renameRetiredCards() {
   }
   if (renamed) console.log(`cardrpg | renamed ${renamed} card(s) the game has since renamed`);
   return renamed;
+}
+
+/*
+ * **Approach cards printed before they had two halves, reprinted.**  [FIXED 2026-12-24]
+ *
+ * The approach cards became two-halved on 2026-12-22 (a primary on the face, a secondary on the
+ * support line), but a character's skill deck is built once, when the character is made, and
+ * nothing rebuilt it. A world made before then kept the old single-half cards: *Out of the Light*
+ * as Shadow 1 alone, *Sharp Eyes* as Wits 1 alone. A player saw one option on the card and no way
+ * to play a secondary.
+ *
+ * So the active GM walks every stack on ready and reprints, from the content, every approach card
+ * that prints no secondary where the content now prints one. Nothing else is touched: a card that
+ * already has two halves is the player's as it stands. An Expertise raise recorded on the card is
+ * carried over when it raised the same approach the reprinted face carries, up to the cap of 3.
+ * Old extra copies stay in the deck, each now with both halves. It is idempotent.
+ */
+const EXPERTISE_CAP = 3;
+export async function reprintSkillCards() {
+  if (!game.users?.activeGM?.isSelf) return 0;
+  const printed = new Map(ALL_SKILLS.map(def => [def.name, def]));
+  let reprinted = 0;
+  for (const stack of game.cards ?? []) {
+    const updates = stack.cards
+      .filter(card => card.type === "skill" && !card.system.support?.value
+        && printed.get(card.name)?.support?.value)
+      .map(card => {
+        const def = printed.get(card.name);
+        const raises = (card.getFlag("cardrpg", "advancement") ?? [])
+          .filter(r => r?.kind === "expertise").length;
+        const kept = raises && card.system.approach === def.approach ? raises : 0;
+        return { _id: card.id, system: {
+          approach: def.approach, wild: !!def.wild, benefit: def.benefit ?? "",
+          value: Math.min(EXPERTISE_CAP, (def.value ?? 1) + kept),
+          support: { ...def.support }
+        } };
+      });
+    if (!updates.length) continue;
+    await stack.updateEmbeddedDocuments("Card", updates);
+    reprinted += updates.length;
+  }
+  if (reprinted) console.log(`cardrpg | reprinted ${reprinted} approach card(s) with both halves`);
+  return reprinted;
 }

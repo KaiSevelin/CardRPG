@@ -161,6 +161,11 @@ Every card also carries an **edge**: a line of prose that happens when the card 
 > what you are doing out loud is the step that was always there, and the GM answers it in two
 > clicks.
 >
+> **[RULED 2026-12-24] A player may now play a check nobody called, and it still sets no
+> difficulty.** The refusal above was about who sets the number, and that stands: a free check
+> draws Fate on the halves played, chat prints the totals, and the GM says what they achieve.
+> Nothing in the engine passes or fails it, so no default difficulty creeps back in.
+>
 > **The player is asked only what is still theirs to decide.** The tool is chosen for them, because
 > the engine knows what is equipped and which approach it serves &mdash; it is still shown with its
 > situation and still clearable, since *Shadow +2 (locks and mechanisms)* is not a bonus to every
