@@ -303,7 +303,9 @@ export function preview(actor, state, call) {
   try {
     const parts = contribute(actor, picks, sel, { save, bonus: a => bonuses[a] ?? 0 });
     const offer = helpOffer(actor, state, call);
-    if (offer) parts.push(offer.half);
+    // A helper's item counts only in a group the lead has left empty (selection.mjs).
+    if (offer) parts.push({ ...offer.half, bonus: (offer.half.bonus ?? 0)
+      - (sel.tool ? offer.items?.tool ?? 0 : 0) - (sel.worn ? offer.items?.worn ?? 0 : 0) });
     const claim = readEdge(actor);
     const mode = call?.kind === "save" ? Number(call.save.mode ?? 0) : call?.run?.stages?.[call.run.stage]?.mode ?? 0;
     const play = combine(parts, { ritual: call?.kind === "stage" ? call.ctx.ritualBonus : 0, mode,
@@ -433,10 +435,10 @@ export function skillButtons(actor, state, call) {
     assist: [] };
   }
   const c = call.ctx;
-  // A hand with nothing playable still attempts: it counts as a failure, and the tray asks first.
+  // A hand with nothing playable still attempts on Fate alone, and the tray asks first.
   const empty = !hand(actor).length || !actor.system.focus.value;
   const main = c.canLead ? { label: "Attempt", disabled: empty ? !c.acting : !!why || !ready.ok,
-    tip: why || (ready.ok ? "Commit these halves and draw Fate." : empty ? "No card to play: this counts as a failure."
+    tip: why || (ready.ok ? "Commit these halves and draw Fate." : empty ? "No card to play: Fate is drawn, and only a Critical succeeds."
       : "Stage a half first.") } : null;
   const assist = c.acting && !c.offered ? c.assist.map(a => ({ id: a.id, label: "Assist " + a.name,
     disabled: !!why || picks.length !== 1 || !ready.ok,

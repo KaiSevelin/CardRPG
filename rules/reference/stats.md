@@ -16,7 +16,7 @@
 | **Armour** | What you wear | Armour, and Corrode takes it off | *When someone else acts* |
 | **Carrying limit** | 40 kg | Some features | *Make a character* |
 | **Spell slots** | None | A Way of Mind or Way of Faith node | *Magic and rituals* |
-| **Tokens** | 4 | Levelling | *Harm and recovery* |
+| **Tokens** | 1 | Levelling | *Harm and recovery* |
 | **Gold** | What your origin and occupation give | Spending it | *Make a character* |
 
 <!-- /generated: stats -->

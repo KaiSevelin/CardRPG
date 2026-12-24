@@ -68,7 +68,7 @@ export const MIND_CARDS = [
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } },
-    text: "Strain 1. The longer saying of the same formula, and it costs you the next card."
+    text: "Burn 1. The longer saying of the same formula, and it costs you the next card."
   },
   {
     /*
@@ -135,7 +135,7 @@ export const MIND_POOL = [
   { name: "Banish", strength: 4, pool: "mind", source: "Demonology", needs: [],
     description: "<p>Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty." } },
   { name: "Control Demon", strength: 5, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7." } },
+    description: "<p>A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6." } },
   { name: "Command Undead", strength: 3, pool: "mind", source: "Necromancy", needs: [],
     description: "<p>Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds." } },
   { name: "Dominate Beast", strength: 2, pool: "mind", source: "Spiritualism", needs: [],

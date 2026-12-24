@@ -205,10 +205,13 @@ CARDRPG.pileIcons = {
 };
 
 /**
- * The difficulty a saving throw is compared against (skill-rules 2). Shared with skill checks, so a
- * condition printed "resist Might 5" is asking for the same 5 a Normal skill check asks for.
+ * **The base a ready-made check or save is priced from**: its first approach two below, its second
+ * one below and a third at it (launcher.mjs).
+ *
+ * **[RULED 2026-12-24] Difficulties are numbers.** Easy 3, Normal 5, Hard 7 and Heroic 9 are gone
+ * from links, the board and the settings: a GM writes the number each approach needs.
  */
-CARDRPG.difficulties = { easy: 3, normal: 5, hard: 7, heroic: 9 };
+CARDRPG.difficulties = { normal: 5 };
 
 /** Skill-card approaches. Out of scope for the combat playtest, kept for completeness. */
 CARDRPG.approaches = {
@@ -1753,7 +1756,7 @@ CARDRPG.defaults = {
    * The NPC's 5 Health stays a literal there: it is a template's default, not a player's stat.
    */
   startingHealth: 12,
-  restTokens: 4,
+  restTokens: 1,
   focus: 12,
   /*
    * **What *Elite or boss* is worth.**  **[BUILT 2026-11-24]**

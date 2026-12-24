@@ -22,7 +22,9 @@ The primary and secondary halves work like the two halves of an action card. You
 | Two cards on your own | 2 | — |
 | One card each | 1 | 1 |
 
-With **1 Focus**, you can commit one playable card from your hand. A helper can still supply the second card on a check. With **0 Focus**, you keep your cards but cannot lead, help or play a save card. You can still spend a token for the listed save relief. You start with four tokens. A short rest costs one token and restores all Focus. A long rest restores both resources to their maxima.
+With **1 Focus**, you can commit one playable card from your hand. A helper can still supply the second card on a check. With **0 Focus**, you keep your cards but cannot commit one to lead, help or save. You can still attempt or save with no card: Fate is drawn, only a kept Critical succeeds and no token can help. You start with one token, and levelling can add more. A short rest costs one token and restores all Focus. A long rest restores both resources to their maxima.
+
+**Rests reshuffle.** Both rests shuffle your approach discard pile back into your approach deck. A long rest also shuffles both hands into their decks with the discards and deals fresh hands.
 
 For example, you start with five cards and 12 Focus. You play two cards, keep three and draw two replacements. You now have five cards and 10 Focus. On the next check you offer a card to a friend. You spend one Focus only if your friend commits your card.
 
@@ -46,7 +48,7 @@ For example, you have one empty slot and draw Mind Taint followed by Wits. You t
 
 **The GM clicks End Scene when the narrative scene ends.** Everyone puts all Doubt from their hand into their ordinary discard pile, then refills empty slots for free. If you run out of cards during this refill, shuffle the discard pile as usual. You can draw the same Doubt again immediately. Keep your other cards and your current Focus. Changing the active map has no effect on your hand.
 
-**A long rest permanently removes one Doubt card.** The GM can also remove Doubt when its cause is resolved in the story. For example, if you learn that the companion you thought you abandoned escaped safely, the GM can remove the Doubt that came from leaving them behind. Removed cards stay out of future reshuffles.
+**A short or long rest permanently removes one Doubt card.** Refresh cannot exchange Doubt, so a rest is how a player gets rid of one. The GM can also remove Doubt when its cause is resolved in the story. For example, if you learn that the companion you thought you abandoned escaped safely, the GM can remove the Doubt that came from leaving them behind. Removed cards stay out of future reshuffles.
 
 ## What the players know
 
@@ -134,7 +136,7 @@ Cards can be complementary (Wits 2 / Lore 1), balanced (Wits 2 / Lore 2) or spec
 | Benefit | Rule |
 |---|---|
 | **Advantage** | Draw two Fate cards and keep the better one. Use the same kept card for both approaches. |
-| **Steadfast** | Ignore disadvantage before it can cancel advantage. |
+| **Steadfast** | Remove every disadvantage from the draw. Any advantage stands. |
 | **Versatile** | Choose one approach for this half before committing. Keep its printed value. |
 | **Decisive** | Upgrade any Partial to a full success, whatever its source. Pay the usual cost of obtaining the Partial. On a check, there is no Partial consequence. On a save, avoid the effect completely. |
 
@@ -152,11 +154,11 @@ Foundry suggests **Normal**, **Advantage** or **Disadvantage** based on the circ
 
 **A condition that applies to either played approach affects the suggested draw for the whole attempt.** For example, Invisible gives advantage on Shadow. If you play Shadow 1 and Wits 3, Foundry suggests Advantage. The same kept Fate card applies to both scores. Playing Wits alone would give you no advantage from Invisible.
 
-**Apply Steadfast first.** If either played half grants Steadfast, remove all disadvantage from the suggested draw. Any advantage remains. Without Steadfast, advantage and disadvantage together give a Normal draw.
+**Apply Steadfast first.** If either played half grants Steadfast, remove all disadvantage from the draw. Any advantage remains. This is the default, not a suggestion. When Steadfast removes a disadvantage, Foundry tells the GM that disadvantage is unexpected on that play. Without Steadfast, advantage and disadvantage together give a Normal draw.
 
 For example, you wear a Great Helm and play Wits with the Steadfast half of Keep Your Footing. The helm gives you disadvantage on Wits. Steadfast removes it. If the GM also grants advantage for your skill tag, Foundry suggests Advantage for the whole attempt.
 
-For example, the GM gives you disadvantage on a slippery beam. You play Steadfast, so Foundry suggests Normal. If the GM rules that the beam is tilting too sharply for you to keep your footing, you can select Disadvantage before committing.
+For example, the GM gives you disadvantage on a slippery beam. You play Steadfast, so the draw is Normal, and the result tells the GM that the disadvantage was unexpected. If the beam is too steep for anyone to keep their footing, the GM can raise the difficulty instead.
 
 **Drink a Draught of Borrowed Dawn between attempts.** If you want a token in reserve for a +2, drink before committing your check. Once you commit, finish resolving the outcome before drinking again. This includes any decision to spend a token. If you can retry, you may drink before the next attempt. For a [save](#choosing-how-to-respond-to-a-save), the restriction starts as soon as the save is called.
 
@@ -203,9 +205,9 @@ In Foundry, show the GM the suggested complication alongside **Draw Twist** afte
 
 ### Wards and ritual consequences
 
-**A ward protects against the same mishap however it arises.** When the GM draws a Ritual Twist, Foundry automatically spends a matching ward. If the GM uses a suggested complication or improvises an equivalent mishap, the GM can select **Spend Ward** and choose the matching ward on the current ritual. Either way, the ward prevents that consequence and is spent once. The stage still succeeds on a Partial.
+**A ward is spent by the Twist it cancels.** After a Partial, the GM chooses whether to click **Draw a Ritual Twist**. When the drawn Twist matches a prepared ward, Foundry spends the ward and discards the Twist. Nothing else spends a ward: a suggested complication or an improvised mishap is the GM's to describe, and no ward answers it. The stage still succeeds on a Partial.
 
-For example, the GM describes a surge of magic that would injure the subject after a Partial. This is equivalent to Backlash, so the GM can spend **The Ashen Skin** to prevent the damage. The ward cannot then protect against a later mishap.
+For example, the GM draws a Twist after a Partial and it is Backlash. **The Ashen Skin** cancels it and is spent. It cannot then protect against a later Backlash or Deeper.
 
 ### Mastery and approach totals
 
@@ -217,7 +219,7 @@ Mastery features have no group and stack without a limit. Two copies of Wits Mas
 
 ### Anyone can help
 
-**The lead must play at least one card of their own.** If the lead has no playable card or no Focus, another eligible character can take over before the attempt, using their own cards and bonuses. The original lead contributes no bonuses. If nobody can take over, the attempt fails automatically without drawing Fate. A check that fails because nobody can play a card offers no token relief, including when everyone is out of Focus.
+**The lead must play at least one card of their own.** If the lead has no playable card or no Focus, another eligible character can take over before the attempt, using their own cards and bonuses. The original lead contributes no bonuses. If nobody can take over, the lead may still attempt with no card. Fate is drawn, and with nothing on the table only a kept Critical succeeds. No token can help, because its +2 has no approach to reach with.
 
 For example, if a ritual requires the designated scribe to complete a step and the scribe has no playable card, the step fails. A helper cannot supply the scribe's only card.
 
@@ -255,7 +257,7 @@ Remove the training bonus entirely. A printed one stays one before other modifie
 
 ### Equipment bonuses
 
-**You can use one tool and one piece of worn gear per check or save.** Playing two cards gives you the same allowance as playing one. On an assisted check, the lead and helper choose separately. Both may contribute a bonus from the same group.
+**A check or save can use one tool and one piece of worn gear in all.** The limit depends on the item group only: playing two cards gives the same allowance as playing one, and a helper does not add a second allowance. You can never add two items of the same group. On an assisted check, a helper's item counts only in a group the lead has left empty.
 
 Before committing, explain how each item helps. The GM decides which items apply in conversation at the table. Select the agreed items in Foundry. Each item adds its bonus once to a matching approach its owner contributes. Bonuses from different groups can stack on the same approach, as can bonuses from different participants. Mastery is separate.
 
@@ -276,13 +278,13 @@ For example, if you wear a Great Helm and play Wits alongside Agility, Foundry s
 
 ### Tools
 
-Tools follow the [equipment rules](#equipment-bonuses). You can use one tool and your helper can use another if the GM agrees.
+Tools follow the [equipment rules](#equipment-bonuses). The attempt can use one tool, whether the lead or the helper brings it.
 
-An ordinary tool adds **+1** to its listed approach. An exceptional or magical tool adds **+2 or more**, as printed on the item. **If both tools help the same approach, their bonuses stack.**
+An ordinary tool adds **+1** to its listed approach. An exceptional or magical tool adds **+2 or more**, as printed on the item.
 
 For example, the GM agrees that a repair kit will help you mend a broken winch. Lore 2 and Lore 1 together give Lore 3. The kit brings that to Lore 4. If you play Lore 2 and Wits 1 instead, the kit gives you Lore 3 and leaves Wits at 1.
 
-You examine a jewelled clasp in a dark tunnel using a jeweller’s loupe. A friend holds a lantern steady so you can see the setting. You play Wits 2 and your friend adds Wits 1. If the GM allows both ordinary tools, each adds +1 Wits for a total of **Wits 5** before Fate. An exceptional loupe worth +2 would bring the total to **Wits 6**.
+You examine a jewelled clasp in a dark tunnel using a jeweller’s loupe. A friend holds a lantern steady so you can see the setting. You play Wits 2 and your friend adds Wits 1. Both are tools, so only one counts: your loupe adds +1 Wits for a total of **Wits 4** before Fate. An exceptional loupe worth +2 would bring the total to **Wits 5**.
 
 **The Kit**, the Burglar’s signature tool, grants **+2 Shadow** when you use it to overcome a physical obstacle, such as picking a lock, opening a barred door or slipping through a latched window. It counts as your one tool for the attempt. The obstacle’s difficulties stay the same.
 
@@ -334,19 +336,19 @@ When the GM calls for the check, the lead and any helper play their approach car
 
 The GM decides whether events interrupt the work. If a ritualist abandons the chant to join the fight, the ritual is interrupted. See [Interrupting a ritual](#interrupting-a-ritual).
 
-**When a participant loses Health, they make a concentration save.** Only the injured participant makes the save. Use the same difficulties as creature control. Count the Health lost from that hit after protection. Either approach can succeed.
+**When a participant loses Health, they make a concentration save.** Only the injured participant makes the save. Use the same difficulties as creature control. Count the Health lost at once, after protection, from any source: a hit, a condition, a Twist or a drawn Taint. Every loss calls for a save. Either approach can succeed.
 
 | Health lost from one hit | Presence | Wits |
 |---|---:|---:|
 | 1–4 | 3 | 4 |
 | 5 or more | 5 | 6 |
 
-Success keeps the ritual going. On an ordinary failure, spend one token to keep concentrating or let the ritual end. A kept Fate Miss interrupts the ritual immediately. The save affects concentration only. The damage still stands.
+Success keeps the ritual going. On an ordinary failure, if a token's +2 would reach, spend one token to keep concentrating or let the ritual end. Otherwise the ritual ends. A kept Fate Miss interrupts the ritual immediately. The save affects concentration only. The damage still stands.
 
 ### Refresh, saves and rituals
 
 - **Refresh** costs one token for the whole exchange. Choose one or more playable approach cards in your hand to discard. You can Refresh at zero Focus, but still need Focus to play. Keep the others and refill your hand for free. Exchanging three cards costs one token and leaves your Focus unchanged.
-- **Saves** use one or two halves from the affected character's own hand. You can use your own [equipment](#equipment-bonuses) with the GM’s agreement. An ordinary failure offers the listed relief for one token. With zero Focus or no playable card, the save fails automatically without drawing Fate. The token option remains, but there is no played half to grant Decisive.
+- **Saves** use one or two halves from the affected character's own hand. You can use your own [equipment](#equipment-bonuses) with the GM’s agreement. On an ordinary failure, one token buys the listed relief if its +2 would reach a difficulty. With zero Focus or no playable card, Fate is still drawn: only a kept Critical saves, and no token can help.
 - **Rituals and copying** use the same play for each required check. Playing two approaches never completes two steps. Existing roles, costs and consequences still apply.
 - **Monsters** use the same combinations within their own hand and Focus allowance. Ordinary monsters have no tokens. Each half of an ordinary monster's approach card carries only an approach and a number. Exceptional monsters may also have benefits on individual halves, such as Steadfast on an ancient demon's Might primary or Versatile on a spirit's secondary.
 
@@ -369,9 +371,9 @@ For example, a bridge collapses while you’re secured by a climbing rope. The G
 | Situation | What happens |
 |---|---|
 | You keep a Critical | The save succeeds, even with no matching approach. |
-| You fail on an ordinary Fate card | You may spend one token for the listed relief, even with no matching approach. Decisive upgrades that relief to full success. |
+| You fail on an ordinary Fate card | If a token's +2 would reach a difficulty, you may spend one token for the listed relief. Decisive upgrades that relief to full success. With no matching approach the +2 has nothing to reach, so no token can help. |
 | You keep a Fate Miss | Take the full effect. No token can change it. |
-| You have zero Focus or no playable card | Fail without drawing Fate. You may still spend one token for the listed relief. |
+| You have zero Focus or no playable card | Draw Fate anyway. Only a kept Critical saves you. No token can help. |
 | You choose **Accept full effect** before committing | Keep your hand and Focus and take the full effect immediately. You draw no Fate and cannot spend a token for relief. |
 
 **Closing a save prompt leaves the decision pending.** Reopen the save from the tray to continue. The GM can resolve the pending decision if the player is unavailable.
@@ -432,7 +434,7 @@ The GM might describe a hairline crack appearing as the wax cools. You decide wh
 
 **An interrupted ritual fails immediately**, even if the group had retries left. Apply the recipe’s failure consequences once. Time, Focus, tokens and ingredients already spent are lost. Keep unused supplies and any offering due only on success.
 
-An interrupted conjuration carries the same risk as a failed one. A creature may arrive beyond the summoner’s control even if the group has yet to attempt the first step. A matching ward can prevent the mishap, but the ritual still fails.
+**An interrupted conjuration draws a Ritual Twist**, like a failed one, as soon as Begin Ritual has started it. A creature may arrive beyond the summoner’s control even if the group has yet to attempt the first step. A matching ward can cancel the Twist, but the ritual still fails.
 
 ### Ritual Magic
 
@@ -569,7 +571,7 @@ For example, an ally defeats the affected target while you have 9 of 12 Focus. Y
 
 Player characters keep their approach hands when combat ends and still recover Focus and tokens through the usual rest rules.
 
-Foundry uses the same rules for all creatures, whoever controls them. Check the creature’s Focus first. With one Focus it can play a single card. At zero Focus or with no playable cards, it fails without drawing Fate.
+Foundry uses the same rules for all creatures, whoever controls them. Check the creature’s Focus first. With one Focus it can play a single card. At zero Focus or with no playable cards, it still draws Fate, and only a kept Critical saves it.
 
 Compare eligible halves by how far each is above or below its own difficulty after bonuses and before Fate. With one Focus, play the best single half. With two or more Focus, consider both single halves and legal pairs. If a single half meets its difficulty, play just that card. Otherwise, if Focus permits, add a second card if it improves the score against an eligible difficulty or provides a useful benefit. Spend one Focus per committed card and refill for free.
 
@@ -577,7 +579,7 @@ For example, an ancient demon faces a Might 4 save. Its Might 3 primary falls sh
 
 Leave the second card in hand if its only contribution would be a benefit that changes nothing. A second source of Advantage adds no draw. Steadfast needs disadvantage to remove. Decisive helps only if the monster can obtain a Partial and the upgrade would improve the outcome.
 
-**If a creature fails a save and one token would lessen or prevent the effect, Foundry automatically spends one of the creature’s own tokens if available.** This includes failing at zero Focus or with no playable cards. A kept Fate Miss always applies the full effect and leaves the token unspent.
+**If a creature fails a save and a token's +2 would reach a difficulty, Foundry automatically spends one of the creature’s own tokens if available.** A creature that played no card has nothing for the +2 to reach. A kept Fate Miss always applies the full effect and leaves the token unspent.
 
 For example, a demon with one token fails a save against a trap. The listed relief halves the damage and prevents capture. Foundry spends the token and applies that relief. If the demon played Decisive, the same token buys a full success instead.
 
@@ -775,7 +777,7 @@ Use the [execution plan](approach-cards-v0.1-plan.md#implementation-order) for s
    - Add a GM-only hint field to the opposition card editor. Write a hint for all 78 supplied cards. Show the selected card's hint to the GM before commitment, separate from suggested trouble. Keep hints out of player-visible data, chat and results. Test with a connected player before and after the reveal.
    - Retain the suggested complication on each opposition card. On a Partial, keep the resolved card's suggestion and the optional Draw Twist control available to the GM, including after the last stage. Never apply a complication or draw a Twist automatically for a Partial. Skip this prompt for a full success, including one granted by Decisive.
    - On a kept Critical, announce success and remind the GM to grant a narrative benefit. Test that a Critical with no matching approach still advances one stage and grants no automatic resource refund.
-   - Add a GM-only Spend Ward control for equivalent suggested or improvised ritual mishaps. Offer only unspent mishap wards on the current ritual. Use the same ward list as automatic Ritual Twist resolution. Test manual use on the final stage and verify that repeat clicks or a later draw cannot spend the same ward twice.
+   - **[RULED 2026-12-24] No manual Spend Ward.** A ward is spent only by the Ritual Twist it cancels, which the GM draws by hand after a Partial. Verify that a matching draw spends the ward once and that nothing else can.
    - Validate the two or three eligible approaches in the GM card editor. Keep the existing per-step Modifier field with a default of zero. Show the usual range of −1 to +2 as guidance. Test that the modifier changes only the listed difficulties on that step, that an unlisted approach cannot win numerically and that the limit leaves deck size and personal saves unchanged.
    - Rewrite ritual steps as instructions for the participants. Preserve timing, roles, materials, costs and prerequisites. Remove explicit approach lists from player-facing recipes and stage prompts. Check that the opposition cards, clues and possible consequences fit each activity. Verify that Foundry reveals eligible approaches and difficulties only after commitment.
    - Keep the participants selected at the start for the full ritual. Restrict step leads and helpers to that group. Test a participant who helps once and still pays for every missed night, an outsider offering help midway, a change of step leader and a retry without duplicate sleep or strain costs. Treat a participant leaving as an interruption.

@@ -196,17 +196,24 @@ export async function launch(uuid, selected = []) {
   return chooseCast(doc.toObject().system, selected);
 }
 
+/*
+ * **[RULED 2026-12-24] Tokens start at one.** The bases a world may still hold are 1, 3 and 4, and
+ * the review moves whichever a character has to the current base, in either direction. A token
+ * already spent stays spent: the count moves by the same amount as the maximum, never below 0.
+ */
+const OLD_BASES = [1,3,4];
 async function previewTokens() {
   const target = CARDRPG.defaults.restTokens;
-  const actors = game.actors.filter(a => a.type === "character" && [1,3].includes(a._source.system.rest.max) && a._source.system.rest.max < target);
-  requireRule(actors.length && target !== 1, "No characters on the previous starting maximum.");
-  const form = await prompt("Review token maxima", "<p>Raise the old base maximum to " + target
+  const old = a => OLD_BASES.includes(a._source.system.rest.max) && a._source.system.rest.max !== target;
+  const actors = game.actors.filter(a => a.type === "character" && old(a));
+  requireRule(actors.length, "No characters on an earlier starting maximum.");
+  const form = await prompt("Review token maxima", "<p>Set the old base maximum to " + target
     + ". Keep spent tokens spent. Select characters to update.</p>"
     + actors.map(a => `<label><input type="checkbox" name="actor" value="${a.id}"> ${esc(a.name)} · ${a.system.rest.tokens} left</label>`).join(""),
   "Apply selected");
   if (!form) return;
   for (const actor of actors) {
-    if (form.getAll("actor").includes(actor.id) && [1,3].includes(actor._source.system.rest.max) && actor._source.system.rest.max < target) {
+    if (form.getAll("actor").includes(actor.id) && old(actor)) {
       await actor.update({ "system.rest.max": target, "system.rest.tokens": Math.max(0, actor.system.rest.tokens + target - actor._source.system.rest.max) });
     }
   }
@@ -228,8 +235,7 @@ async function singleCheck(selected,pause=null) {
 
 import { callSaves, makeSave, monsterHand } from "./saves.mjs";
 import { canTreat } from "./runtime.mjs";
-import { concentrationDC } from "./bonds.mjs";
-import { saveTargets } from "./approaches.mjs";
+import { concentrationSaves } from "./bonds.mjs";
 import { available, deckOf, dealSkillHand, removeCard } from "../decks.mjs";
 
 async function treatment(selected) {
@@ -262,9 +268,9 @@ async function concentration(actor, loss) {
   const held = actor.getFlag("cardrpg","working");
   const run = staged();
   if (!held?.ritual || run?.id !== held.run || run.won || run.lost) return;
-  const dc = concentrationDC(loss,CARDRPG.defaults.woundAt);
-  if (!dc) return;
-  const result = await makeSave(actor,saveTargets({resist:"presence",dc}),"Ritual concentration",
+  const targets = concentrationSaves(loss,CARDRPG.defaults.woundAt);
+  if (!targets) return;
+  const result = await makeSave(actor,targets,"Ritual concentration",
     {failure:"Interrupt the ritual",partial:"Maintain concentration"});
   const current = staged();
   if (result.outcome !== "fail" || current?.id !== run.id || current.won || current.lost) return;

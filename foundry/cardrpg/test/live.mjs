@@ -330,6 +330,23 @@ async function arm(page) {
         sort: (!c.drawn && !c.system.special && !c.system.value ? 1 : 100) + i })));
     };
     /*
+     * **A save one short of a plain card in hand.**  [RULED 2026-12-24]
+     * A token is offered on a save only when its +2 reaches, and a save with no card can never
+     * take one. So a probe that wants the token decision plays a card and fails by exactly one:
+     * a 0 goes on top of Fate, and the save is set one above what that card scores.
+     */
+    LIVE.oneShort = async actor => {
+      const { contribute, bestWorn } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      await decks.dealSkillHand(actor);
+      await LIVE.plainFateFirst(actor);
+      const card = decks.deckOf(actor, "skillHand").cards.contents
+        .find(c => c.type === "skill" && !c.system.wild && c.system.approach && !c.system.benefit);
+      const approach = card.system.approach;
+      const [part] = contribute(actor, [{ card: card.id, side: 0, approach, value: card.system.value, benefit: "" }],
+        { worn: bestWorn(actor, [approach]) }, { save: true });
+      return { card: card.id, saves: { [approach]: part.value + part.bonus + 1 } };
+    };
+    /*
      * **A second FIGURE, which means a second actor.**  **[BUILT 2026-12-04]**
      *
      * A second token of a linked actor is the same figure as far as the engine is concerned:
@@ -1809,7 +1826,7 @@ async function probes(page) {
       const attempts=[];
       for(let i=0;i<8;i++) attempts.push(await makeSave(npc,{might:1,wits:1,agility:1},"Falling debris"));
       out.push(["seven monster saves",attempts.filter(s=>s.played && s.used).length,7],
-        ["no eighth card",attempts[7].outcome,"fail"],["no eighth Fate",attempts[7].used,null],
+        ["no eighth card",attempts[7].played,null],["the eighth still draws Fate",!!attempts[7].used,true],
         ["spent Focus",npc.system.focus.value,0]);
     } finally {
       if(npc) {
@@ -1844,13 +1861,25 @@ async function probes(page) {
       await discardSkillCards(actor,hand.cards.map(c=>c.id));
       await dealSkillHand(actor);
       out.push(["full second hand",hand.cards.size,4],["still free",actor.system.focus.value,7]);
+      /*
+       * [RULED 2026-12-24] A token is offered on a save only when its +2 reaches. So the probe
+       * draws a 0 first and sets the save one above the half it will play: one short, and paid.
+       */
       const fate=deckOf(actor,"fate");
-      await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i)=>({_id:c.id,sort:(c.system.special?100:1)+i})));
-      window.probeSave=makeSave(actor,{lore:90,wits:92},"Test save");
+      const zero=fate.cards.find(c=>!c.system.special && Number(c.system.value)===0);
+      await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i)=>({_id:c.id,sort:c.id===zero?.id?0:(c.system.special?100:1)+i})));
+      const { contribute, bestWorn }=await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const card=hand.cards.contents.find(c=>c.type==="skill" && !c.system.wild && c.system.approach && !c.system.benefit);
+      const approach=card.system.approach;
+      const [part]=contribute(actor,[{card:card.id,side:0,approach,value:card.system.value,benefit:""}],
+        {worn:bestWorn(actor,[approach])},{save:true});
+      window.probeCard=card.id;
+      window.probeSave=makeSave(actor,{[approach]:part.value+part.bonus+1},"Test save");
       return out;
     });
     try {
-      await page.locator('.cr-hud-app [data-action=skillStage]').first().click({timeout:6000});
+      const staged=await page.evaluate(()=>window.probeCard);
+      await page.locator(`.cr-hud-app [data-action=skillStage][data-card-id="${staged}"][data-side="0"]`).first().click({timeout:6000});
       await page.locator('.cr-hud-app [data-action=skillPlay]').click({timeout:6000});
       await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:6000});
       data.push(...await page.evaluate(async()=>{
@@ -1864,10 +1893,13 @@ async function probes(page) {
         window.probeSave=makeSave(actor,{agility:3},"No card");
         return out;
       }));
-      await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:6000});
       data.push(...await page.evaluate(async()=>{
         const actor=window.focusProbe;
-        const out=[["no card still offers relief",(await window.probeSave).outcome,"partial"],["spent once",actor.system.rest.tokens,2]];
+        // [RULED 2026-12-24] No card still draws Fate; with nothing on the table no token can help.
+        const save=await window.probeSave;
+        const out=[["no card still draws Fate",!!save.used,true],
+          ["and only a Critical would save",save.outcome===(save.special==="crit"?"critical":"fail"),true],
+          ["no token offered",actor.system.rest.tokens,3]];
         const { resolveTaint,resolveCleansing }=await import("/systems/cardrpg/module/resolve.mjs");
         const hp=actor.system.health.max;
         await resolveTaint(actor,{target:actor,flavour:"mind",amount:3,fast:true});
@@ -1948,11 +1980,14 @@ async function probes(page) {
       const player = await User.create({ name: "Prison Player", role: CONST.USER_ROLES.PLAYER });
       const actor = await Actor.create({ name: "Prisoner", type: "character",
         ownership: { [player.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER } });
+      // [RULED 2026-12-24] A character starts with one token; the prisoner is levelled to four.
+      const fresh = actor.system.rest.tokens;
+      await actor.update({ "system.rest.max": 4, "system.rest.tokens": 4 });
       await player.update({ character: actor.id });
       const helper=await User.create({name:"Gate helper",role:CONST.USER_ROLES.PLAYER});
       const ally=await Actor.create({name:"Prison helper",type:"character",ownership:{[helper.id]:CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER}});
       await helper.update({character:ally.id});
-      return { userId: player.id, actorId: actor.id, allyId:ally.id,helperId:helper.id };
+      return { userId: player.id, actorId: actor.id, allyId:ally.id,helperId:helper.id, fresh };
     });
     try {
       const helper=await helperContext.newPage();
@@ -2040,26 +2075,28 @@ async function probes(page) {
         const tokens = actor.system.rest.tokens;
         const hidden = !game.items.get(run.session)?.visible;
         return [["GM pile hidden",hidden,true],["one Focus for lead",actor.system.focus.value,11],["future stages private",run.stages[1].goal,undefined],["consequence private",run.consequence,""],
-          ["choice restored",run.pending.actor,actor.id],["four starting tokens",tokens,4]];
+          ["choice restored",run.pending.actor,actor.id],["four levelled tokens",tokens,4]];
       });
       await player.locator(".cr-challenge [data-step=pay]").click();
       await page.waitForFunction(() => game.cardrpg.challenges.staged().stage === 1,null,{timeout:5000});
       results.push(["one Focus for remote helper",await helper.evaluate(()=>game.user.character.system.focus.value),11]);
+      results.push(["a new character starts with one token",fixture.fresh,1]);
       await player.locator(".cr-challenge [data-step=refresh]").click({timeout:5000});
       await player.locator(".cr-stage-form input[name=cards]").first().check({timeout:5000});
       await player.getByRole("button",{name:"Exchange",exact:true}).click();
       await player.waitForFunction(() => game.user.character.system.rest.tokens === 2,null,{timeout:5000});
       results.push(["a player draws four cards for free",dealt,4]);
       results.push(["player pays and refreshes",await player.evaluate(()=>game.user.character.system.rest.tokens),2]);
-      await page.evaluate(async id=>{
+      const shortCard=await page.evaluate(async id=>{
         const {resolveCondition}=await import("/systems/cardrpg/module/resolve.mjs");
-        const actor=game.actors.get(id), fate=LIVE.deckOf(actor,"fate");
-        await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i)=>({_id:c.id,sort:(c.system.special ? 100 : 1)+i})));
-        window.attackAnswer=resolveCondition(LIVE.hero,{target:actor,step:{condition:"dazed",duration:1,saves:{lore:90,wits:92}}});
+        const actor=game.actors.get(id);
+        const short=await LIVE.oneShort(actor);
+        window.attackAnswer=resolveCondition(LIVE.hero,{target:actor,step:{condition:"dazed",duration:1,saves:short.saves}});
+        return short.card;
       },fixture.actorId);
       // The save turns the player's tray to it; a half is staged and saved like any other.
       await player.locator('.cr-hud-app .cr-challenge[data-kind=save]').waitFor({timeout:8000});
-      await player.locator('.cr-hud-app .cr-scene__hand [data-action=skillStage]').first().click({timeout:8000});
+      await player.locator(`.cr-hud-app .cr-scene__hand [data-action=skillStage][data-card-id="${shortCard}"][data-side="0"]`).first().click({timeout:8000});
       await player.locator('.cr-hud-app [data-action=skillPlay]').click({timeout:8000});
       await player.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').waitFor({timeout:8000});
       await player.reload();
@@ -2113,7 +2150,8 @@ async function probes(page) {
     const hero = await page.evaluate(async () => {
       const { hero } = LIVE;
       const old = foundry.utils.deepClone(hero._source.system.rest);
-      await hero.update({ "system.rest.max": 1, "system.rest.tokens": 0 });
+      // The old base of four with one spent moves to the base of one, and the spent token stays spent.
+      await hero.update({ "system.rest.max": 4, "system.rest.tokens": 3 });
       const { openStagedBoard } = await import("/systems/cardrpg/module/challenges/gm.mjs");
       window.boardAnswer = openStagedBoard();
       return {id:hero.id,old};
@@ -2125,7 +2163,7 @@ async function probes(page) {
       await page.getByRole("button",{name:"Continue",exact:true}).click();
       await page.locator('input[name=actor][value="'+hero.id+'"]').check({timeout:5000});
       await page.getByRole("button",{name:"Apply selected"}).click();
-      await page.waitForFunction(() => LIVE.hero.system.rest.max === 4,null,{timeout:5000});
+      await page.waitForFunction(() => LIVE.hero._source.system.rest.max === 1,null,{timeout:5000});
       const left = await page.evaluate(() => LIVE.hero.system.rest.tokens);
       await page.evaluate(() => { window.deckBuild = game.cardrpg.challenges.buildDeck(); });
       await page.locator(".cr-stage-form input[name=title]").fill("Prison Lock",{timeout:5000});
@@ -2157,7 +2195,7 @@ async function probes(page) {
       await start.click({timeout:5000});
       await page.getByRole("button",{name:"Begin challenge"}).waitFor({timeout:5000});
       await page.keyboard.press("Escape");
-      return [["spent token stays spent",left,3],["whole deck and three copies",count,9],
+      return [["spent token stays spent",left,0],["whole deck and three copies",count,9],
         ["pack sheet opens cast chooser",true,true]];
     } finally {
       await page.evaluate(async old => {
@@ -8500,23 +8538,27 @@ async function probes(page) {
   await probe("Focus paid saves apply the printed lesser condition", async () => {
     const id=await page.evaluate(async()=>{
       const actor=await LIVE.copyActor(LIVE.hero,"Lesser condition");
-      await actor.update({"system.focus.value":0,"system.rest.max":4,"system.rest.tokens":4});
+      await actor.update({"system.focus.value":12,"system.rest.max":4,"system.rest.tokens":4});
       return actor.id;
     });
     try {
       const rows=[];
       for(const [kind,expected] of [["printed","slowed (1)"],["inherited","slowed (2)"],["Sweep the Leg","offBalance (1)"]]) {
-        await page.evaluate(async({id,kind})=>{
+        const card=await page.evaluate(async({id,kind})=>{
           const actor=game.actors.get(id);
           const npc=game.actors.find(a=>a.type==="npc");
           await actor.update({"system.conditions":[]});
+          const short=await LIVE.oneShort(actor);
           const step=kind==="Sweep the Leg"
-            ? LIVE.content.STRENGTH_POOL.find(c=>c.name===kind).primary[0]
-            : {condition:"grappled",duration:2,saves:{might:3,agility:4},lesser:"slowed",
+            ? {...LIVE.content.STRENGTH_POOL.find(c=>c.name===kind).primary[0],saves:short.saves}
+            : {condition:"grappled",duration:2,saves:short.saves,lesser:"slowed",
                 ...(kind==="printed"?{lesserDuration:1}:{})};
           window.lesser=LIVE.resolveCondition(npc,{step,target:actor,announce:false});
+          return short.card;
         },{id,kind});
-        await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:5000});
+        await page.locator(`.cr-hud-app [data-action=skillStage][data-card-id="${card}"][data-side="0"]`).first().click({timeout:8000});
+        await page.locator('.cr-hud-app [data-action=skillPlay]').click({timeout:8000});
+        await page.locator('.cr-hud-app [data-action=saveDecision][data-choice=pay]').click({timeout:8000});
         const value=await page.evaluate(async id=>{
           await window.lesser;
           return game.actors.get(id).system.conditions.map(c=>c.key+" ("+c.duration+")").join(", ");
@@ -14248,7 +14290,7 @@ async function probes(page) {
       const cardLeftTheHand = !hand.cards.get(card.id);
       /*
        * **And the turn says why, when it does not happen.** `#onPlay` has four refusals in front
-       * of the first step -- a Ready it cannot settle, a Strain declined, and the whole turn
+       * of the first step -- a Ready it cannot settle, a Burn declined, and the whole turn
        * refused for a condition -- and every one of them warns. Collected for the same reason the
        * book click's are: *it did not cast* is the state the suite left the hero in, not a finding.
        */
@@ -17705,7 +17747,7 @@ async function probes(page) {
    *
    * What is driven here is the part a grep cannot see: **where the cards end up.** A Taint is a
    * card in a pile, and which pile depends on whether a god or a formula asked for it (core-rules
-   * 8); a Strain is cards out of the hand and into the discard. Those are four documents moving
+   * 8); a Burn is cards out of the hand and into the discard. Those are four documents moving
    * between six stacks, and the arithmetic in validate.mjs cannot tell a right answer from a
    * plausible one.
    *
@@ -17827,18 +17869,18 @@ async function probes(page) {
       /* The card's own source, so a Taint in a pile can be traced to the spell that put it there. */
       const sourced = taintIn("actionDiscard").some(c => c.system.source === "The First Taste");
 
-      /* ---- the Strain: cards out of the hand ---- */
+      /* ---- the Burn: cards out of the hand ---- */
       const hand = deckOf(hero, "actionHand");
       const handBefore = sizeOf("actionHand");
       const discardBefore = sizeOf("actionDiscard");
       /* `wholeHand` is the one bill with no choosing in it, so no dialog opens and the probe can
-       * drive it. A flat Strain against a fuller hand asks which cards, and that dialog is left
+       * drive it. A flat Burn against a fuller hand asks which cards, and that dialog is left
        * undriven for the same reason the Sift one is. */
       const paidValtor = await r.payToCast(hero, valtor);
       await pause();
       const handAfter = sizeOf("actionHand");
       const discardAfter = sizeOf("actionDiscard");
-      const valtorSaid = /Strain \d+ \(your whole hand\)/.test(said());
+      const valtorSaid = /Burn \d+ \(your whole hand\)/.test(said());
 
       /* ---- and a price that cannot be paid is refused, having taken nothing ---- */
       await hero.update({ "system.health.value": full });
@@ -17897,7 +17939,7 @@ async function probes(page) {
         ["the whole hand, strained", paidValtor && handBefore > 0 && handAfter, 0],
         ["and every card of it in the discard", discardAfter - discardBefore, handBefore],
         ["and the chat line names the scale", valtorSaid, true],
-        ["a Strain the hand cannot cover is refused", refused, false],
+        ["a Burn the hand cannot cover is refused", refused, false],
         ["and the refusal costs no Health", healthKept, true],
         ["and takes no cards", handKept, true],
         ["the card in the pile prints the whole price",

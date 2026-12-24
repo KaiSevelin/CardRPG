@@ -2557,8 +2557,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         costs.push({
           icon: CARDRPG.costIcons.strain.icon,
           value: strain,
-          tip: `Strain ${strain}: discard ${strain} other card${strain === 1 ? "" : "s"} from your `
-            + "hand to play this half. They go to the discard, so a Catch Breath brings them back."
+          tip: `Burn ${strain}: discard ${strain} other card${strain === 1 ? "" : "s"} from your `
+            + "hand to play this half. They go to the discard and come back when the deck reshuffles."
         });
       }
 
@@ -3787,7 +3787,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   async #payStrain(hand, picked) {
     if (!picked.length) return true;
     if (picked.some(id => !hand.cards.has(id))) {
-      ui.notifications.warn("A card chosen for Strain left your hand.");
+      ui.notifications.warn("A card chosen for Burn left your hand.");
       return false;
     }
     const names = picked.map(id => cardName(hand.cards.get(id))).join(", ");
@@ -5063,6 +5063,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onBreathe() {
     if (this.#playing) return;
+    /*
+     * **[RULED 2026-12-24] A breath is the whole turn.** In a fight it is taken on your own turn,
+     * before either half is played, and it ends the turn. Out of a fight there is no turn to spend.
+     */
+    const fight = game.combat?.started ? game.combat : null;
+    if (fight && fight.combatant?.actor?.id !== this.actor.id)
+      return ui.notifications.warn("Catch Breath takes your whole turn. Wait for your turn.");
+    if (fight && (this.#halfSpent("primary") || this.#halfSpent("secondary")))
+      return ui.notifications.warn("You have already played this turn. Catch Breath takes the whole turn.");
     const result = await catchBreath(this.actor);
     /*
      * **[FIXED 2026-11-12] The refusal described the retired rule.** It told the player the pile
@@ -5083,10 +5092,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           + `(${stamina.value}/${stamina.max}).`
         : "A Compulsion in your hand takes the option: you cannot catch your breath.");
     }
-    /* A breath is a whole turn, so it ends the same way a played turn does. */
+    /* A breath is a whole turn, so it ends the same way a played turn does, and then ends it. */
     await this.#disarmHand();
     this.#resetPlay();
     this.render();
+    if (fight && game.combat === fight && fight.combatant?.actor?.id === this.actor.id) await fight.nextTurn();
   }
 
 }

@@ -148,7 +148,7 @@ you arrived, took the Signature, and the school had nothing else in it.
 > | | |
 > |---|---|
 > | **It sits at level 2, not deeper** | The first draft hung each menu off all three of its Way's tier-1 titles, to land at level 6 in the middle band rather than on the trunk §5b records as the richest. Two checked rules refused it: a menu *sits directly behind the title whose list it offers*, and an edge arriving at a **minor** node from three branches is a crossing arriving past a title (§1). A Way's title is at level 1, so its first day is level 2 — which is the same argument §3.4 makes for a caster's first day with a school |
-| **The top cost rung is not on a menu** | A spell menu fences itself: strength **is** the slot cost, so a caster offered a strength-5 miracle can take it and cannot cast it. **A card has no such fence** — it is playable the turn it is drawn. The dearest Shade and common cards pay Strain 1 or Spent, which way-cards §1.3 calls *a few per deck*; one card pays **Spent and Strain**, the rung §1.3 reserves at *once in a deck*. *Nothing Held Back* therefore stays under a named grant, where its branch decides when it arrives |
+| **The top cost rung is not on a menu** | A spell menu fences itself: strength **is** the slot cost, so a caster offered a strength-5 miracle can take it and cannot cast it. **A card has no such fence** — it is playable the turn it is drawn. The dearest Shade and common cards pay Burn 1 or Spent, which way-cards §1.3 calls *a few per deck*; one card pays **Spent and Burn**, the rung §1.3 reserves at *once in a deck*. *Nothing Held Back* therefore stays under a named grant, where its branch decides when it arrives |
 | **The common pool has no menu** | A menu sits behind the title whose list it offers, and the common pool is nobody's title. Its four unplaced cards are a separate and smaller gap |
 >
 > What is left unreachable is those five cards, and a check now names them and asserts that every
@@ -775,7 +775,7 @@ builds. Four things do:
 |---|---|
 | **The choice is exclusive** | The node's group closes every rival node for good (§3). The strongest device, and the only one that makes the frontier shrink — spend it on the handful of choices that should define a character, not on every branch. |
 | **Depth takes commitment** | A branch's later nodes require **several** of that branch's own nodes, not just one (§10). A dabbler reaches the first node of anything; only an investment reaches Assassin. |
-| **The node costs you something** | Expressed in rules that already exist — a prune, Strain, an **obligation** (§4), a slot you must keep free, cards that dilute a deck. Never a penalty bolted on. |
+| **The node costs you something** | Expressed in rules that already exist — a prune, Burn, an **obligation** (§4), a slot you must keep free, cards that dilute a deck. Never a penalty bolted on. |
 | **Slot and resource pressure** | A build that needs a free hand cannot carry a shield (core-rules §4). That exclusion is live, and it is the model for the rest. |
 
 ### The eight parts
@@ -803,7 +803,7 @@ The **axes** are not new mechanics; they are the levers the engine already has:
 
 | Axis | Lever |
 |---|---|
-| **Tempo** | Spent, Strain, Ready costs, what a turn sets up |
+| **Tempo** | Spent, Burn, Ready costs, what a turn sets up |
 | **Position** | Move, range, Blast against Aimed, cover |
 | **Reactions** | what you do on other people's turns, paid for in cards |
 | **Control** | conditions you put on other people |
@@ -827,7 +827,7 @@ So the rule compares a **pair**, and the second half comes from a closed list to
 | Resource | What paying it looks like |
 |---|---|
 | **Spent** | cards burned for the rest of the fight |
-| **Strain** | cards out of your hand this round |
+| **Burn** | cards out of your hand this round |
 | **Halves** | secondaries that go on Move or Ready instead of on damage |
 | **A slot kept free** | a hand you may not fill, or a worn slot you must leave empty |
 | **Weight** | carry allowance, and Overloaded |
@@ -906,7 +906,7 @@ thing the engine can actually be bent into, and **a Way may use each shape at mo
 |---|---|
 | 1 | **An odd pair of verbs on one card** — *Move, then Strike*; *Defend, then Ready* |
 | 2 | **A card playable on someone else's turn** |
-| 3 | **A cost conversion** — pay Strain where everyone pays Spent, or Health where others pay cards |
+| 3 | **A cost conversion** — pay Burn where everyone pays Spent, or Health where others pay cards |
 | 4 | **A cost waiver** — one thing stops costing you a Ready, a hand, a slot |
 | 5 | **A condition in your hands only** — one nobody else applies, or one that does more when you apply it |
 | 6 | **A change to a fate deck** — yours, or the enemy's |

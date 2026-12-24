@@ -414,7 +414,7 @@ export const INTENTS = [
      * is laid on the mind; a dragon or a djinn that draws it lays its fire the same way.
      */
     name: "Lay It On", needs: ["caster", "signature"],
-    text: "No blow: what you carry, laid on one figure within 6. Presence 5 resists.",
+    text: "No blow: what you carry, laid on one figure within 6, who saves with Presence 3 or Wits 4.",
     sequence: [{ signature: true, range: 6, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }]
   },
   {

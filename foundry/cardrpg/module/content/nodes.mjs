@@ -2022,7 +2022,7 @@ export const NODES = [
     obedience: "Your action deck may hold no more than 12 cards, and the faith names what may "
       + "not be in it.",
     gift: "Solidarity: his miracles cast on a brother or sister in faith cost one less -- no "
-      + "Strain, no Spent.",
+      + "Burn, no Spent.",
     grants: { slotLimit: 1, spell: "The Clean Hand" },
     lore:
       "The Church of the Eternal God: the Core's official faith, a cathedral grown into a town of "
@@ -2216,13 +2216,13 @@ export const NODES = [
   {
     id: "faith.valtor", name: "Valtor", after: ["faith.calling"], title: "Valtor",
     exclusive: "faith", creed: "five",
-    axis: "Tempo", resource: "Strain",
+    axis: "Tempo", resource: "Burn",
     signature: "The Drum", tactic: "The Drum Does Not Stop",
-    obedience: "Every miracle costs Strain 1 on top of its slots.",
+    obedience: "Every miracle costs Burn 1 on top of its slots.",
     grants: { slotLimit: 1, spell: "The Drum" },
     lore:
       "The drum. Valtor is the Five's war god and the only one whose worship is audible from the "
-      + "next valley.\n\nThe resource is **Strain**, spent in a rhythm rather than a burst, and the "
+      + "next valley.\n\nThe resource is **Burn**, spent in a rhythm rather than a burst, and the "
       + "drum does not stop is the whole of the doctrine. A priest of Valtor who stops is not "
       + "resting; they have lost the thread."
   },

@@ -1395,7 +1395,7 @@ Draw a ring driven outward from one point: dust, a dropped human blade and a tor
 File: `cards/npc/lay-it-on.webp`
 
 ```text
-SUBJECT. "Lay It On" — range 6 · No blow: what you carry, laid on one figure within 6. Presence 5 resists.
+SUBJECT. "Lay It On" — range 6 · No blow: what you carry, laid on one figure within 6, who saves with Presence 3 or Wits 4.
 
 Draw something laid on a person from a distance and not by any hand: a human figure seen from behind and half-turned, a thread of shadow settling across the shoulders from somewhere out of frame. The cause is never in the picture, only where it lands.
 ```
@@ -2283,7 +2283,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `cards/strength/nothing-held-back.webp`
 
 ```text
-SUBJECT. "Nothing Held Back" — Strike · Strain your hand but one, and that card must be played this turn. Strike +1 per card strained.
+SUBJECT. "Nothing Held Back" — Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card strained.
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -2451,7 +2451,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of P
 File: `cards/strength/the-whole-arc.webp`
 
 ```text
-SUBJECT. "The Whole Arc" — Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Strain 1.
+SUBJECT. "The Whole Arc" — Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Burn 1.
 
 Draw a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -2626,7 +2626,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of P
 File: `cards/mind/the-long-formula.webp`
 
 ```text
-SUBJECT. "The Long Formula" — Cast +2 · / Move 1 · Strain 1. The longer saying of the same formula, and it costs you the next card.
+SUBJECT. "The Long Formula" — Cast +2 · / Move 1 · Burn 1. The longer saying of the same formula, and it costs you the next card.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back.
 
@@ -2801,7 +2801,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sla
 File: `cards/faith/the-vow-spoken.webp`
 
 ```text
-SUBJECT. "The Vow Spoken" — Cast +2 · / Heal 2 · Strain 1 on the vow, or nothing at all on the mending. Not both.
+SUBJECT. "The Vow Spoken" — Cast +2 · / Heal 2 · Burn 1 on the vow, or nothing at all on the mending. Not both.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back; breath coming back -- a chest filling again, a hand steady that was not steady. No wound, no blood and no bandage in the frame.
 
@@ -5409,7 +5409,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Per
 File: `nodes/title/valtor.webp`
 
 ```text
-SUBJECT. "Valtor" — Valtor · Tempo / Strain — The drum. Valtor is the Five's war god and the only one whose worship is audible from the next valley.
+SUBJECT. "Valtor" — Valtor · Tempo / Burn — The drum. Valtor is the Five's war god and the only one whose worship is audible from the next valley.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6683,7 +6683,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `signatures/faith/the-scourge.webp`
 
 ```text
-SUBJECT. "The Scourge" — Strike +2 · / Move 2 · Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
+SUBJECT. "The Scourge" — Strike +2 · / Move 2 · Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
 
 Draw the blow landing, thrown with the whole body, nothing held back.
 
@@ -7223,9 +7223,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/control-demon.webp`
 
 ```text
-SUBJECT. "Control Demon" — strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.
+SUBJECT. "Control Demon" — strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6.
 
-A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7.
+A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8620,7 +8620,7 @@ File: `spells/faith/the-charge.webp`
 ```text
 SUBJECT. "The Charge" — strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Strain
 
-Strain 2, and the whole line moves at once. Movement is a sentence the table applies (core-rules 11), so this miracle is finished as written.
+Burn 2, and the whole line moves at once. Movement is a sentence the table applies (core-rules 11), so this miracle is finished as written.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8810,7 +8810,7 @@ File: `spells/faith/the-second-dose.webp`
 ```text
 SUBJECT. "The Second Dose" — strength 1 · range 1 Poisoned 1 (2)
 
-One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. Might 5 resists. The second dose is the one that was meant.
+One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant.
 
 Draw colour draining out.
 ```
@@ -8930,7 +8930,7 @@ File: `spells/faith/the-war-drum.webp`
 ```text
 SUBJECT. "The War Drum" — strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Strain
 
-Strain 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood.
+Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8990,7 +8990,7 @@ File: `spells/faith/valtors-own.webp`
 ```text
 SUBJECT. "Valtor's Own" — strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Strain
 
-Your whole hand, strained, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain.
+Your whole hand, burned, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -12044,7 +12044,7 @@ MADE OF. 30gp -- green glass, cork and sealing wax.
 File: `items/tinkers-thimble.webp`
 
 ```text
-SUBJECT. "Tinker's Thimble" — Wonder · Strain costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it.
+SUBJECT. "Tinker's Thimble" — Wonder · Burn costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it.
 
 Draw one hand's worth of object, drawn close and large.
 ```

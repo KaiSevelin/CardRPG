@@ -284,7 +284,8 @@ test("Smoke in the Lungs turns a Partial into Dazed against Burning", async t =>
 });
 
 test("Wet raises Frost's save DC and a Partial leaves Wet with no intensity", async t => {
-  const { actor } = fixture(t, [0, 0, 0], { rating: 3,tokens:1 });
+  // Agility 5 against Wet's Agility 7: two short, so the token's +2 reaches a Partial.
+  const { actor } = fixture(t, [0, 0, 0], { rating: 5,tokens:1 });
   const { effect } = FORMULAS.find(formula => formula.name === "Frost");
   const frost = () => resolveCondition(actor, { target: actor, step: effect });
 
@@ -301,7 +302,8 @@ test("Wet raises Frost's save DC and a Partial leaves Wet with no intensity", as
 });
 
 test("a trap save uses disadvantage, halves damage with a token, and skips its rider", async t => {
-  const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"],tokens:1 });
+  // A -1 kept under disadvantage leaves Agility 3 at 1: two short, so the token's +2 reaches.
+  const { actor, draws } = fixture(t, [0, -1], { conditions: ["heckled"],tokens:1 });
   const trap = { effects: ["trap"], damage: 4, catches: "grappled", once: false };
   canvas.scene = { regions: [{
     id: "trap", getFlag: (_namespace, key) => key === "ground" ? trap : undefined,

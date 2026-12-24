@@ -207,7 +207,7 @@ export const STRENGTH_POOL = [
     primary: [{ verb: "ready" }],
     secondary: [{ verb: "strike", followup: true }],
     costs: { secondary: { strain: 1 } },
-    text: "Secondary only, after a Strike: the same weapon at full value. Strain 1."
+    text: "Secondary only, after a Strike: the same weapon at full value. Burn 1."
   },
   {
     /*
@@ -305,13 +305,13 @@ export const STRENGTH_POOL = [
      * other way round.
      */
     name: "Nothing Held Back", reaction: "counter", copies: 1, pool: "strength",
-    needs: ["Strain of every card in hand but one",
+    needs: ["Burn of every card in hand but one",
       "a kept card the engine makes you play this turn",
       "a Strike that scales with the number of cards strained"],
     primary: [{ verb: "strike" }],
     secondary: [],
     costs: { primary: { spent: true, strain: 1 } },
-    text: "Strain your hand but one, and that card must be played this turn. Strike +1 per card "
+    text: "Burn your hand but one, and that card must be played this turn. Strike +1 per card "
       + "strained."
   },
   {

@@ -6,7 +6,7 @@ For current play, see [Checks and challenges](players-handbook.md#3-checks-and-c
 
 ## Historical design notes from draft 0.2
 
-The following draft records earlier playtests. Its passive scores, opposed and group procedures, automatic partial results, progress and pressure tracks and card upgrades are retired.
+The following draft records earlier playtests. Read the current rules in the Player's Handbook and the approach card rules, not here. Retired: passive scores and passive saves, opposed and group procedures, automatic partial results, progress and pressure tracks, Regroup, edges, Push, the one-card check, the Easy to Heroic difficulty table, assistance that adds a rating, and the rule that the skill discard returns only on a rest. Card upgrades are retired too. Only the ritual, Copy Recipe and Borrowed Dawn paragraphs in section 6 still describe current play.
 ## Design goals
 
 Out-of-combat play should be fun, not just "draw to pass". The rules aim for:
@@ -968,7 +968,7 @@ Resolve magical items through the way they are found or awarded.
 
 **A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
+Each stage has a goal and an opposition deck. Explain your method and play a primary or a secondary half of an approach card. You may add the other half from a second card, or accept one half offered by a participant. Matching approaches add together and mixed approaches each try their own difficulty. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
 
 Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
 
@@ -976,7 +976,7 @@ A win advances one stage. A Critical also earns a benefit. On an ordinary failur
 
 **Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. Understand both languages to translate. Letters gives the Copy Recipe tag for advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
 
-**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. Raise Toxicity by one, up to 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
+**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. There is no dose limit. Raise Toxicity by one until it reaches 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
 
 ### The ritual twist deck  **[BUILT 2026-11-08]**
 

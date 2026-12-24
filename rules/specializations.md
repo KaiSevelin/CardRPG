@@ -616,7 +616,7 @@ distinguished the other way round:
 | **The Eternal God** | Eternal God | Control | **Deck size** — obedience: the faith names what may not be in your deck, and keeps it small |
 | **The Eternal Spirit** | Eternal Spirit | Reactions | **Weight** — the spirit drifts through all the air, and carries nothing that anchors it |
 | **Sessyfyn** | The Five | Support | **The fate deck** — the sea is not fair: a Miss *and* a Critical, permanently |
-| **Valtor** | The Five | Tempo | **Strain** — his strength comes out of your hand, every time you ask |
+| **Valtor** | The Five | Tempo | **Burn** — his strength comes out of your hand, every time you ask |
 | **Fagar** | The Five | Control | **Spent** — a trick works once |
 | **Vulpet** | The Five | Preparation | **An ally** — she was driven out by everyone; nobody will stand beside you either |
 | **Brendan** | The Five | Support | **A turn spent early** — beauty out of barren ground, and nothing he gives arrives quickly |
@@ -702,7 +702,7 @@ Each lone god's gift bends a rule the others obey:
 |---|---|---|
 | **Vax** | **His miracles need no free hand.** The spiked club is the holy symbol. | core-rules §4's free-hand rule — the single thing standing between a caster and a shield. This is what makes the **cleric-fighter** possible. **[2026-11-16]** It was the only thing in the game that bent that rule until the Half-mage's and Tattoo Magic's Tactics were built; bending it for a **priest** is still Vax's alone, and a priest is the one caster who was also going to want the shield. |
 | **The First** | **His miracles return what they take.** Health drained from a living target comes back to you. | the Health economy — the only renewable pool in the game, and the price of it is written on the node: a narrow deck and few slots |
-| **The Eternal God** | **Solidarity.** His miracles cast on a brother or sister in faith cost one less — no Strain, no Spent. | the cost rules, straight out of the third tenet: *"Help your brothers and sisters, and ask no coin."* |
+| **The Eternal God** | **Solidarity.** His miracles cast on a brother or sister in faith cost one less — no Burn, no Spent. | the cost rules, straight out of the third tenet: *"Help your brothers and sisters, and ask no coin."* |
 | **The Eternal Spirit** | **The spirit drifts through all the air.** His miracles ignore range and cover. | the Position rules — the one caster for whom distance is not a question |
 
 Each is a **cost waiver** or a **rule exception**, shapes 4 and 10 of §5a.4 — the two that carry the

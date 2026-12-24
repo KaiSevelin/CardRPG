@@ -45,7 +45,7 @@
 | **Wand Work** | The stopper comes out without the words stopping. | Use | Ready | Use | 1 |
 | **The Second Breath** | Borrow against tomorrow and keep standing today. | Heal 2. Spent | Use | Use | 1 |
 | **The Crooked Word** | One syllable at their feet, and the ground stops agreeing with them. | At range 3 applies Off-Balance (1) | Ready | Heckle | 1 |
-| **The Long Word** | The long form, which costs you a card you were holding for something else. | Cast +2. Strain 1 | Move 1 | Sidestep | 1 |
+| **The Long Word** | The long form, which costs you a card you were holding for something else. | Cast +2. Burn 1 | Move 1 | Sidestep | 1 |
 
 ### The common pool, which any Way may draw from
 
@@ -79,15 +79,15 @@
 | **Shield Wall** | Your shield covers the person beside you as well as yourself. | Defend | Defend, then Block 1 in an area of 1 | Block | 1 |
 | **Two-Hand It** | Both hands on the haft, and nothing kept back for defence. | Strike +2 (needs both hands) | Ready | Counter | 1 |
 | **Follow Through** | Let the swing finish and bring the same steel back through. *Secondary only, after a Strike: the same weapon, again.* | Move 1 | Strike (Followup) -1 | Parry | 1 |
-| **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value. Strain 1.* | Ready | Strike (Followup). Strain 1 | Counter | 1 |
+| **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value. Burn 1.* | Ready | Strike (Followup). Burn 1 | Counter | 1 |
 | **Off Their Feet** | The second blow is not for the wound. It is for the ground. *Secondary only, after a Strike: the same weapon again, and they are Off-Balance.* | Strike | Strike (Followup) -2 → Off-Balance (1) | Block | 1 |
 | **Heave** | Lift what should not be liftable, and walk with it. *Carrying any weight without being Slowed.* | Move 2 | Ready | Bodyguard | 1 |
 | **Armoured Advance** | Come on through it. The plate is doing its job. *Your armor counts +1 until your next turn.* | Move 3 | Move 1 | Block | 1 |
 | **Pull Them Down** | Somebody already down or held is somebody you can finish. | Strike | Strike -1 (only against Prone or Grappled targets) | Counter | 1 |
 | **Beat the Blade** | Knock the weapon aside hard enough that they lose it. | Strike → Disarmed (1) (save with Might 3 or Agility 4) (on a Partial, Off-Balance) | Move 1 | Parry | 1 |
-| **Roar** | Everything near you hears it, and the fight goes out of them. *Every adjacent enemy.* | Applies Compelled (1) (save with Wits 4 or Presence 3). Strain 1 | Move 1 | Heckle | 1 |
+| **Roar** | Everything near you hears it, and the fight goes out of them. *Every adjacent enemy.* | Applies Compelled (1) (save with Wits 4 or Presence 3). Burn 1 | Move 1 | Heckle | 1 |
 | **Walk It Off** | Whatever is on you comes off, because you have decided it will. *On yourself.* | Heal 2, then Shake Off 2. Spent | Move 1 | Use | 1 |
-| **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Strain your hand but one, and that card must be played this turn. Strike +1 per card strained.* | Strike. Spent, Strain 1 | – | Counter | 1 |
+| **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Burn your hand but one, and that card must be played this turn. Strike +1 per card strained.* | Strike. Spent, Burn 1 | – | Counter | 1 |
 | **Call It** | Name what you are facing, and your people know what to do about it. *The secondary names one NPC type.* | Strike | Forestall 1 | Heckle | 1 |
 | **Shoulder to Shoulder** | You swing, and every ally at your elbow is covered by it. | Strike, then Block 1 in an area of 1 | Move 1 | Bodyguard | 1 |
 | **Ranging Shot** | Stand still, and the shot spreads where it is wanted. *Blast instead of Aimed, if you did not Move this turn.* | Strike in Aimed 1 (needs a Ranged item) | Ready | Overwatch | 1 |
@@ -123,7 +123,7 @@
 | **Inside the Guard** | They moved the shield to stop the first one. Put the second where it was. *Secondary only, after a Strike with the same light blade. Answers no raised shield.* | Move 2 | Strike (Followup) -2 (ignores Block) (needs a Light item) | Parry | 1 |
 | **Mock** | Say the one thing that makes them stop thinking. | Applies Dazed (1) (save with Wits 4 or Presence 3) (on a Partial, Marked) | Move 1 | Heckle | 1 |
 | **Sleight** | Your hands do two things and they only see one. | Use, then Strike | Ready | Use | 1 |
-| **Vanish** | Be somewhere the eye slides off. *On yourself.* | Applies Invisible (1). Strain 1 | Move 2 | Sidestep | 1 |
+| **Vanish** | Be somewhere the eye slides off. *On yourself.* | Applies Invisible (1). Burn 1 | Move 2 | Sidestep | 1 |
 | **Count the Odds** | Look at what is coming before you commit to anything. *The secondary is seeing only, so you may not reorder them, and you discard nothing.* | Strike | Sift 2 | Parry | 1 |
 | **Scout Ahead** | Go first, look further, and come back knowing. *Seeing only, and one card deeper than most: you looked where you were going.* | Move 3 | Sift 3 | Sidestep | 1 |
 | **Smoke and Go** | Something hits the ground, and you are not where you were. *On yourself.* | Applies Invisible (1), then Move 2. Spent | Use | Use | 1 |
@@ -143,7 +143,7 @@
 |---|---|---|---|---|---|
 | **The Prepared Word** | Everything that makes this work was decided hours ago, somewhere quiet. *What was decided this morning, said well.* | Cast +1 | Ready | Overwatch | 1 |
 | **Step and Speak** | Walk out of the sword's reach first. The formula keeps. *Two squares first, and the words from where you end up.* | Move 2, then Cast -1 | Move 1 | Sidestep | 1 |
-| **The Long Formula** | The full version, every syllable of it, and your hand is lighter after. *Strain 1. The longer saying of the same formula, and it costs you the next card.* | Cast +2. Strain 1 | Move 1 | Use | 1 |
+| **The Long Formula** | The full version, every syllable of it, and your hand is lighter after. *Burn 1. The longer saying of the same formula, and it costs you the next card.* | Cast +2. Burn 1 | Move 1 | Use | 1 |
 | **Across the Room** | No closer. From here, across the whole floor, without raising your voice. *Out to 6, whatever the formula's own reach. It is not shortened, only lengthened.* | Cast at range 6 | Move 1 | Sidestep | 1 |
 | **Past the Shield** | They have put a shield between you. It was never the thing in the way. *No shield was ever raised against a word. Answers no Block.* | Cast -1 (ignores Block) | Move 1 | Parry | 1 |
 | **The Last Word** | All of it at once, and nothing left of the card afterwards. *Spent. Everything the formula had, and the card does not come back this fight.* | Cast +3. Spent | Move 2 | Heckle | 1 |
@@ -162,7 +162,7 @@
 |---|---|---|---|---|---|
 | **The Office** | The hours are kept whether or not anybody is listening. *The hours are kept whether or not anything is asked of them.* | Cast +1 | Defend | Parry | 1 |
 | **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to an adjacent ally. You are busy.* | Cast, then Block 1 at range 1 | Move 1 | Bodyguard | 1 |
-| **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Strain 1 on the vow, or nothing at all on the mending. Not both.* | Cast +2. Strain 1 | Heal 2 | Heckle | 1 |
+| **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Burn 1 on the vow, or nothing at all on the mending. Not both.* | Cast +2. Burn 1 | Heal 2 | Heckle | 1 |
 | **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | Bodyguard | 1 |
 | **Nothing Between** | They are behind the wall. The wall is not in the conversation. *Cover is a fact about the field, not about the god. Answers none of it.* | Cast -1 (ignores cover) | Move 1 | Block | 1 |
 | **Answer the Call** | The blow was meant for somebody else. You were closer. *Somebody is owed, and the Way is what they ask.* | Cast | Ready | Bodyguard | 1 |
@@ -173,7 +173,7 @@
 | **The Writ** | Named at range, with no appeal, and the whole field may act on it. *No save, at range 6. Being named is not something you resist, and the whole field may act on it.* | At range 6 applies Judged (2) | Move 1 | Heckle | 1 |
 | **The Order's Shield** | The guard goes to somebody else, and never to you. *The Block goes to an adjacent ally and never to you. The order does not defend itself.* | Defend, then Block 2 at range 1 | Block 1 at range 1 | Block | 1 |
 | **The Long Silence** | Stand entirely still, because the stillness is the method. *Only if you did not move this round. Stillness is the whole of the order's method.* | Ready 2 | Shake Off 1 | Block | 1 |
-| **The Scourge** | Pay in your own skin first, and the blow lands harder for it. *Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.* | Strike +2. Strain 1 | Move 2 | Parry | 1 |
+| **The Scourge** | Pay in your own skin first, and the blow lands harder for it. *Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.* | Strike +2. Burn 1 | Move 2 | Parry | 1 |
 
 ### Way cards
 

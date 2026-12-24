@@ -2,12 +2,11 @@ import { CARDRPG } from "../config.mjs";
 import { pickSquare, squaresBetween } from "../board.mjs";
 import { deckOf, privateDeck, moveRandom } from "../decks/stacks.mjs";
 import { makeSave } from "./saves.mjs";
-import { saveTargets } from "./approaches.mjs";
 import { resolveTaint } from "../resolve.mjs";
 import { DYING_FLAG, dyingState } from "../dying.mjs";
 import { requireRule as check } from "./rules.mjs";
 import { prompt, esc, option, field } from "./forms.mjs";
-import { concentrationDC, controlSpells, commands, expired, lostControl, permitsControl, summons } from "./bonds.mjs";
+import { concentrationSaves, controlSpells, commands, expired, lostControl, permitsControl, summons, unbinding } from "./bonds.mjs";
 
 const ns = "cardrpg";
 const flag = (doc,key) => doc?.getFlag(ns,key);
@@ -24,8 +23,8 @@ function serialize(fn) {
   return task;
 }
 
-async function resisted(actor, approach, dc, why) {
-  const save = await makeSave(actor,saveTargets({resist:approach,dc}),why,{partial:"Avoid the effect"});
+async function resisted(actor, targets, why) {
+  const save = await makeSave(actor,targets,why,{partial:"Avoid the effect"});
   await say(actor.name+" · "+why+" · "+save.approach+" "+save.result+" vs "+save.dc+" · "+save.outcome);
   return save.outcome !== "fail";
 }
@@ -187,7 +186,7 @@ function validate(spec,user) {
     const away = squaresBetween(caster,target);
     check(away!=null && away <= (item.system.effect.range || 4),"Target out of range.");
     if (commands[spell]) check(!flag(target,"manifest")?.circle && !target.actorLink && victim.type==="npc" && victim.system.health.value>0
-      && !flag(target,"bond") && permitsControl(victim.system,commands[spell][2]),"Select a living, eligible independent NPC.");
+      && !flag(target,"bond") && permitsControl(victim.system,commands[spell][1]),"Select a living, eligible independent NPC.");
     if (spell==="Sever the Bond") check(flag(victim,"control"),"Target the controller.");
     if (spell==="Banish") check(flag(target,"manifest")?.planar,"Target a conjured visitor.");
     if (spell==="The Grave's Bargain") check(dyingState(victim)==="dead" && target.disposition===caster.disposition,
@@ -224,12 +223,12 @@ async function execute(spec,user) {
       "flags.cardrpg.grave":{combat:combat.id,caster:actor.id,last:combat.round}});
     await resolveTaint(actor,{target:actor,source:spell,flavour:"mind"});
   } else if (spell==="Banish") {
-    if (!await resisted(victim,"presence",7,spell)) await depart(target,{banish:true});
+    if (!await resisted(victim,unbinding,spell)) await depart(target,{banish:true});
   } else if (spell==="Sever the Bond") {
-    if (!await resisted(victim,"presence",7,spell)) await release(victim);
+    if (!await resisted(victim,unbinding,spell)) await release(victim);
   } else {
-    const [approach,dc] = commands[spell];
-    if (!await resisted(victim,approach,dc,spell)) await install(target,actor,user,spell,3);
+    const [targets] = commands[spell];
+    if (!await resisted(victim,targets,spell)) await install(target,actor,user,spell,3);
   }
   return true;
 }
@@ -289,9 +288,9 @@ async function reconcile(actor,damage) {
   const held = flag(actor,"control");
   if (!held) return;
   const token = game.scenes.get(held.scene)?.tokens.get(held.token);
-  const dc = concentrationDC(damage,CARDRPG.defaults.woundAt);
+  const targets = concentrationSaves(damage,CARDRPG.defaults.woundAt);
   if (!token || lostControl(actor.system.conditions,actor.system.health.value) ||
-    (dc && !await resisted(actor,"presence",dc,"Concentration"))) await release(actor);
+    (targets && !await resisted(actor,targets,"Concentration"))) await release(actor);
 }
 
 export function registerControl() {

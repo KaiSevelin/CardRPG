@@ -30,7 +30,9 @@ test("a link cannot be broken by what is typed into it", () => {
 });
 
 test("the approach parts read as a check's do, and a save names at least one", () => {
-  assert.deepEqual(parseSave("agility|might|hard").targets, { agility: 7, might: 7 });
+  assert.deepEqual(parseSave("agility 4|might 3").targets, { agility: 4, might: 3 });
+  // [RULED 2026-12-24] Difficulties are numbers: a word is ignored, so a bare approach keeps the base.
+  assert.deepEqual(parseSave("agility|might|hard").targets, { agility: 5, might: 5 });
   assert.deepEqual(parseSave("presence 4|FAILURE: Shaken").targets, { presence: 4 });
   assert.equal(parseSave("presence 4|FAILURE: Shaken").failure, "Shaken");
   assert.equal(parseSave("lore 3").failure, SAVE_DEFAULTS.failure);

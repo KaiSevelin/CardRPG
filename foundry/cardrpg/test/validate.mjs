@@ -150,7 +150,9 @@ check("modules using CARDRPG without importing it",
  * approach card's halves and the conditions laid in its stack.
  * 35 since 2026-12-24: `chat-result.mjs` reads `fateSpecials` to name the Fate card a result card
  * was settled by. */
-check("modules that use it at all", importers, 35);
+/* 36 since 2026-12-24: `challenges/saves.mjs` reads `tokenBoost`, because a token on a save is
+ * the same +2 and is offered only when it reaches. */
+check("modules that use it at all", importers, 36);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -1410,7 +1412,7 @@ const prose = i => [i.text ?? "", i.active?.text ?? "",
   ...Object.values(i.verbs ?? {}).map(v => v?.text ?? ""),
   i.bonus?.situation ?? ""].join(" ").toLowerCase();
 const reach = [
-  "strain", "spent", "rest token", "foresee", "carry", "deck", "block", "initiative",
+  "burn", "spent", "rest token", "foresee", "carry", "deck", "block", "initiative",
   "marked", "judged", "lift", "high ground", "shove", "read 3", "wound", "taint",
   // handSize, deckMax and carry come through grants, so they are matched as engine keys.
   "corrode", "burdened", "handsize", "invisible", "burning", "shadowed", "difficult ground"
@@ -12313,7 +12315,7 @@ for (const [file,body] of Object.entries(catalogues)) {
 check("handbook omits GM assets and obsolete check modes",
   /twist|group checks?|opposed checks?|passive score|pressure|afflicted|shake off N|probabilit/i.test(handbook),false);
 check("handbook covers the player decision at zero Focus",
-  handbook.includes("No playable card or Focus left?") && handbook.includes("can still spend a token"),true);
+  handbook.includes("No playable card or Focus left?") && handbook.includes("only a kept Critical saves you"),true);
 check("all conditions have a reference entry",
   catalogues["reference/conditions.md"].split("\n").filter(l=>l.startsWith("| **")).length,Object.keys(CARDRPG.conditions).length);
 /*
@@ -12502,8 +12504,8 @@ check("the reference describes Shake as reducing a duration",
 check("Second Wind spends only its primary in the catalogue",
   handbookRow("actions", "Second Wind").split("|").slice(3, 5).map(cell => /\bSpent\b/.test(cell)).join(", "),
   "true, false");
-check("the Caster starter prints its Strain on the half that pays for it",
-  /Strain 1/.test(handbookRow("actions", "The Long Word").split("|")[3] ?? ""), true);
+check("the Caster starter prints its Burn on the half that pays for it",
+  /Burn 1/.test(handbookRow("actions", "The Long Word").split("|")[3] ?? ""), true);
 check("and none of the GM's gear is in it",
   content.ITEMS.filter(isGMs)
     .filter(i => handbookChapter("items").includes(`| **${i.name}**`)).map(i => i.name).join(", ")
@@ -12714,7 +12716,7 @@ check("the numbers the handbook's table takes from config",
   + "Gold What your origin and occupation give");
 check("player resources in prose",handbook.includes("start with "+d.focus+".")
   && handbook.includes("start with "+d.stamina+".") && handbook.includes("start with "+d.startingHealth+" Health")
-  && handbook.includes("start with four.") && d.restTokens===4,true);
+  && handbook.includes("start with one.") && d.restTokens===1,true);
 const { AXIS_LEVERS, WAY_ORDER } = await import("./handbook.mjs");
 const bookTitles = [...graph.GRAPH.values()].filter(n => n.title);
 /* A Way root is a title too -- Warrior, Shade, Scholar, Sworn -- and is not a specialization. */
@@ -12964,7 +12966,7 @@ check("a completed turn disarms what is left in hand",
 check("and a breath does too, because a breath is a turn",
   (traySource.match(/await this\.#disarmHand\(\)/g) ?? []).length, 3);
 check("and the breath's own call is not gated",
-  /A breath is a whole turn, so it ends the same way a played turn does\. \*\/\s*\n\s*await this\.#disarmHand\(\);/
+  /A breath is a whole turn, so it ends the same way a played turn does, and then ends it\. \*\/\s*\n\s*await this\.#disarmHand\(\);/
     .test(traySource) ? "yes" : "no", "yes");
 /*
  * **And it goes through one gate that takes the state to end in.**  **[FIXED 2026-11-12]**
@@ -13020,7 +13022,7 @@ check("and the count comes back with the deal",
 check("core-rules states that a round stands the hand up",
   /your whole hand comes upright when your/.test(coreRules) ? "yes" : "no", "yes");
 check("and the handbook says it in the player's words",
-  /Your hand stands back up at the start of your round/.test(handbook) ? "yes" : "no", "yes");
+  /Every card in it stands upright again/.test(handbook) ? "yes" : "no", "yes");
 /*
  * **Turned is a fact about the card, not about its reaction row.**  **[FIXED 2026-11-22]**
  *
@@ -13141,8 +13143,9 @@ check("Strain selection is bracketed by legality checks and precedes payment",
  * The choice, rendered face, and final execution all use the same half budget. Execution checks
  * again after the Strain dialog because the turn can advance while that choice is open.
  */
-check("the chooser, face, available halves and execution ask one half budget predicate",
-  (traySource.match(/#halfSpent\(/g) ?? []).length, 5);
+/* 7 since 2026-12-24: Catch Breath asks it of both halves, because a breath is the whole turn. */
+check("the chooser, face, available halves, execution and the breath ask one half budget predicate",
+  (traySource.match(/#halfSpent\(/g) ?? []).length, 7);
 check("and the chooser refuses a spent half",
   /if \(this\.#halfSpent\(half\)\) \{/.test(traySource) ? "yes" : "no", "yes");
 
@@ -18969,7 +18972,9 @@ check("and both partials are preloaded",
 const stepFieldsEdited = [...stepPart.matchAll(/name="\{\{path\}\}\.([a-zA-Z.]+)"/g)]
   .map(m => m[1].split(".")[0]);
 if (stepPart.includes('name="{{../path}}.saves.{{@key}}"')) stepFieldsEdited.push("saves");
-const missingFromEditor = [...stepKeys].filter(k => !stepFieldsEdited.includes(k));
+/* `dc` since 2026-12-24: a save names each approach's difficulty, and the single number the
+ * editor used to spread over two is kept only for older steps that still carry it. */
+const missingFromEditor = [...stepKeys].filter(k => k !== "dc" && !stepFieldsEdited.includes(k));
 check("step fields the editor cannot set",
   missingFromEditor.length ? missingFromEditor.join(", ") : "none", "none");
 
@@ -22073,9 +22078,11 @@ check("both patterns exist",
   ["@Check\\[", "@Challenge\\["].every(p => enrichCode.includes(p)), true);
 /* The parts are order-free, because a GM writing prep should not have to remember a grammar. */
 check("an approach, a difficulty and an edge are all optional",
-  /if \(part in CARDRPG\.difficulties\)/.test(enrichSource)
-  && /if \(part === "advantage" \|\| part === "adv"\)/.test(enrichSource) ? "yes" : "no", "yes");
-check("a difficulty may be a word or a number",
+  /if \(part === "advantage" \|\| part === "adv"\)/.test(enrichSource) ? "yes" : "no", "yes");
+/* [RULED 2026-12-24] Difficulties are numbers: no word names one any more. */
+check("and a difficulty is a number, never a word",
+  /part in CARDRPG\.difficulties/.test(enrichSource) ? "word" : "number", "number");
+check("a difficulty may be a number",
   /if \(\/\^\\d\+\$\/\.test\(part\)\)/.test(enrichSource) ? "yes" : "no", "yes");
 /* A player clicking one gets a reminder, not a call: step 1 is still the GM's, and an enricher is
  * a shortcut for the person who was always allowed to take it. */
@@ -22803,8 +22810,9 @@ check("what advantage is worth on a total", advWorth, "0.51");
  * exactly the span of one character's stacking options at level 1, and levelling moves them along
  * it by the +1 a training is worth.
  */
+/* [RULED 2026-12-24] The four words are gone; one base is left to price ready-made checks from. */
 const ladder = Object.values(CARDRPG.difficulties);
-check("the four difficulties", ladder.join(", "), "3, 5, 7, 9");
+check("the base difficulty", ladder.join(", "), "5");
 
 /*
  * **The handbook's combo section is derived from the cards, not retyped beside them.**
@@ -25843,7 +25851,7 @@ check("and where each of them lands", taintKinds.join(" | "),
     "The Line Holds: 4 Health (per ally affected) | "
     + "The Red Hour: 2 Health (per ally affected) | "
     + "The Shield Line: 2 Health (per ally affected) | "
-    + "Valtor's Own: Strain 4 (your whole hand)");
+    + "Valtor's Own: Burn 4 (your whole hand)");
   /* And a scaled price that comes to nothing prints its RULE off the bare amount, so the spell pile
    * can say what a line with nobody in it would cost rather than saying the spell is free. */
   const empty = [...graph.SPELLS.values()].find(sp => sp.name === "The Shield Line");
@@ -25859,9 +25867,9 @@ check("and where each of them lands", taintKinds.join(" | "),
     .filter(sp => !sp.cost?.scale && (sp.cost?.taint || sp.cost?.strain))
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(sp => `${sp.name}: ${price.priceWords(price.spellPrice(caster(7), slateOf(sp))).join(" + ")}`);
-  check("what the Taint and the Strain charge", flat.join(" | "),
-    "The Borrowed Hand: 1 mind Taint | The Charge: Strain 2 | The First Taste: 1 body Taint | "
-    + "The Slow Failure: 2 body Taint | The War Drum: Strain 3");
+  check("what the Taint and the Burn charge", flat.join(" | "),
+    "The Borrowed Hand: 1 mind Taint | The Charge: Burn 2 | The First Taste: 1 body Taint | "
+    + "The Slow Failure: 2 body Taint | The War Drum: Burn 3");
   /* Both prices on one spell, which no card writes and the engine must still be able to say. */
   check("two purses at once",
     price.priceWords(price.spellPrice(caster(7),
@@ -28499,6 +28507,7 @@ const absentGreps = [
   String.raw`the tray has no old tracks :: Pressure`,
   String.raw`Secrets stay narrative on the character sheet :: doc.system.spent`,
   String.raw`a missing card fails without improvisation :: data-improvise`,
+  String.raw`and a difficulty is a number, never a word :: part in CARDRPG\.difficulties`,
   String.raw`handbook omits GM assets and obsolete check modes :: twist|group checks?|opposed checks?|passive score|pressure|afflicted|shake off N|probabilit`,
   String.raw`no passive scores on the tray :: passiveScore(`,
   String.raw`no passive scores on the tray :: cr-passives`,
@@ -28701,7 +28710,7 @@ const absentGreps = [
  * any one of the copies. */
 /* 122 to 126 on 2026-12-11: Brace is gone, in four places that could quietly bring it back. 127
  * the same day: Shake Off names its condition, so the tray's dialog asking which one is gone. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 131);
+check("negatives in the ledger", absentGreps.split(" | ").length, 132);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

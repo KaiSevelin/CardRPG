@@ -1264,7 +1264,7 @@ export const ITEMS = [
     name: "Tinker's Thimble", slot: "fingers", weight: 0, value: 80,
     kind: "Wonder", group: "wonder",
     blurb: "Brass, and far too small for whoever made it.",
-    text: "Strain costs you one card fewer, to a minimum of 1."
+    text: "Burn costs you one card fewer, to a minimum of 1."
   },
   {
     name: "Pilgrim's Shoes", slot: "feet", weight: 1, value: 90,

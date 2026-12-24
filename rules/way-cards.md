@@ -46,7 +46,7 @@ something measured rather than invented:
 | **Strike on a secondary** | never | **yes, from the pool at −1** (§3.1) — worth about half a round, 2 to 6 points |
 | **Two verbs on one half** | *Lunge* (Move 2, then Strike) | the commonest Way shape, and the cheapest to balance |
 | **Defend** | *Shield Up* | Defend **and** something else |
-| **Heal** | 2, and the card is Spent | 3, Spent, plus Strain 1 |
+| **Heal** | 2, and the card is Spent | 3, Spent, plus Burn 1 |
 | **A condition with a saving throw** | never | **yes** — conditions are where the Ways live (core-rules §7) |
 | **A combo** | never | **yes** — a half that sets an **opening**, or reads one (§1.6) |
 | **Move** | 1–3 | 3 with a verb attached |
@@ -101,17 +101,17 @@ Four rungs, cheapest first. **Pick one.**
 | Cost | Buys | How often |
 |---|---|---|
 | *nothing* | a re-arrangement of verbs you already have — *Move 2, then Strike* | freely |
-| **Strain 1** | an effect worth about one card | a few per deck |
+| **Burn 1** | an effect worth about one card | a few per deck |
 | **Spent** | an effect worth the rest of the fight | **at most 2 in a 16-card deck** |
-| **Spent + Strain** | a Signature, or one card a node hands out | **once in a deck** |
+| **Spent + Burn** | a Signature, or one card a node hands out | **once in a deck** |
 
 > **[FOUND IN CODE 2026-11-02] The top rung has never been spent.** Of the **22** card Signatures
 > in the game, **19 cost nothing at all**; *One Opening* and *Red Mist* pay Spent and *The Scourge*
-> pays Strain, and **not one pays Spent + Strain** — the rung this table reserves for a Signature
+> pays Burn, and **not one pays Spent + Burn** — the rung this table reserves for a Signature
 > and for nothing else.
 
 > **[BUILT 2026-11-07] The rung has an occupant now, and it is not a Signature.** *Nothing Held
-> Back* (§3.2) pays **Spent** and Strains the hand but one, which is this rung exactly. Writing it
+> Back* (§3.2) pays **Spent** and Burns the hand but one, which is this rung exactly. Writing it
 > meant reading the restriction again: what the top rung guards is **how often**, not **which kind
 > of card**, so the row now reads *once in a deck*. The finding above still stands — no Signature
 > pays it, and the first card that does is one a minor node hands over.
@@ -122,12 +122,12 @@ Four rungs, cheapest first. **Pick one.**
 > wrong to exist or nineteen cards are under-priced, and the difference between those two readings
 > is a simulator that models a Way.
 
-The starter Warrior has exactly **one** Spent card in sixteen and no Strain at all, which is the
+The starter Warrior has exactly **one** Spent card in sixteen and no Burn at all, which is the
 floor. Two Spent cards is the ceiling for a deck of that size: Spent cards do not come back on a
 Catch Breath, and a deck that burns three of them is a deck that runs out of good cards before the
 fight runs out of enemies.
 
-> **Why Strain is the caster's cost and Spent is the fighter's.** Strain asks for cards out of your
+> **Why Burn is the caster's cost and Spent is the fighter's.** Burn asks for cards out of your
 > hand *now*, which is a tax on the turn and hurts most when you were holding options. Spent asks for
 > the card itself, for good, which is a tax on the fight. A caster plans a fight; a fighter survives
 > one. The costs point the same way the Ways do.
@@ -858,7 +858,7 @@ they belong to the node, not to a miracle.
 | **The Eternal God** | **The Clean Hand** (2) | An ally's next check or attack **cannot fail**: a check's worst result is a **Partial**, and an attack's Miss counts as **+0**. One cheaper on a brother or sister in faith. |
 | **The Eternal Spirit** | **Breath of the Spirit** (2) | Reaction: heal an ally **3**, at any range, ignoring cover. |
 | **Sessyfyn** | **The Tide Knows** (2) | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
-| **Valtor** | **The Drum** (1) | **Strain 1**: your next Strike this turn is **+3**. |
+| **Valtor** | **The Drum** (1) | **Burn 1**: your next Strike this turn is **+3**. |
 | **Fagar** | **The Borrowed Face** (3) | **Spent**: one enemy spends this round attacking **its own ally**. |
 | **Vulpet** | **The Outcast's Due** (3) | Every enemy adjacent to you is **Compelled (2)**, resist 👑 Presence 5. The outcast is who the crowd turns on. |
 | **Brendan** | **Out of Barren Ground** (3) | Plant it. At the start of your **second** turn after, every ally within 2 heals **4**. |
@@ -868,7 +868,7 @@ they belong to the node, not to a miracle.
 | **Vax** | **The Club and the Line** (2) | Strike **every adjacent enemy** — no free hand needed, because the club is the symbol. Costs **2 Health**. |
 | **The First** | **The Long Night** (3) | Drain **3 Health** from an adjacent living target and **gain it**. |
 
-Four of these pay in something other than slots — Valtor in Strain, Fagar in Spent, Vax and The
+Four of these pay in something other than slots — Valtor in Burn, Fagar in Spent, Vax and The
 Purple in their own Health and Taint — which is the Way's design read at the card level: **the gods
 differ in what they take.**
 
@@ -893,7 +893,7 @@ nothing at all:
 | **Inquisitor** | **The Writ** | Judged (2) at range 6, no save. The Black Circle of the Eternal God, God's Spirit of the Eternal Spirit: the faith's own police. |
 | **Shieldsworn** | **The Order's Shield** | Reaction: 🛡 Block **2** to an adjacent ally, never to yourself. The Holy Shield, the Holy Sword, and whatever the Five call a war-band. |
 | **Anchorite** | **The Long Silence** | Ready **2** and Shake Off **1**, but only in a round in which you did not move. The White Brothers, the Black Sisters, the Devoted. |
-| **Flagellant** | **The Scourge** | **Strain 1**, then Strike **+2** and move 2. The Flagellants, the Berserkers, the Mummers: pay first, strike harder. |
+| **Flagellant** | **The Scourge** | **Burn 1**, then Strike **+2** and move 2. The Flagellants, the Berserkers, the Mummers: pay first, strike harder. |
 
 **The order is the tier and the religion only names it**, which is what keeps this from being twelve
 times four. An order is open to a priest of any god, so **four** titles serve twelve where
@@ -905,7 +905,7 @@ god; an order does not, so a Signature miracle would have to belong to twelve li
 none. These are cards, which belong to the holder &mdash; and *what you do in the god's service* is
 an action rather than a prayer. Three of the four need nothing the engine does not already do, which
 is new for this Way: **Judged** is an opening and openings are published rather than resisted
-([conditions.md](conditions.md) §1.2), `block` is already Block given to somebody else, and Strain
+([conditions.md](conditions.md) §1.2), `block` is already Block given to somebody else, and Burn
 is a cost a card half has always been able to pay. The fourth, *The Long Silence*, needs **a step
 that reads a turn in which you did not move** &mdash; the engine has `charging`, which reads the
 opposite.
@@ -1323,9 +1323,9 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Block | – |
 | **Pull Them Down** | ⚔ Strike | ⚔ Strike −1 vs a **Prone** or **Grappled** target | – | – |
 | **Beat the Blade** | ⚔ Strike · on a hit, **Disarmed (1)**, resist ✊ 5 | 👣 Move 1 | – | – |
-| **Roar** | every adjacent enemy is **Compelled (1)**, resist 👑 5 | 👣 Move 1 | – | ⤵ **Strain 1** |
+| **Roar** | every adjacent enemy is **Compelled (1)**, resist 👑 5 | 👣 Move 1 | – | ⤵ **Burn 1** |
 | **Walk It Off** | ✚ Heal 2 · ⛓ **Shake Off 2** on yourself | 👣 Move 1 | Use | 🔥 **Spent** |
-| **Nothing Held Back** | ⤵ **Strain your hand but one** — that card must be played this turn · ⚔ Strike, **+1 per card strained** | – | – | 🔥 **Spent** |
+| **Nothing Held Back** | ⤵ **Burn your hand but one** — that card must be played this turn · ⚔ Strike, **+1 per card burned** | – | – | 🔥 **Spent** |
 | **Call It** | ⚔ Strike | **Forestall** one NPC type (core-rules §3) | – | – |
 
 **Take the Blow** uses the normal Bodyguard trigger. If the attacker is **Judged**, reduce the
@@ -1346,9 +1346,9 @@ whole of §1.6's reader table, deliberately, so the band has three worked instan
 assertion.
 
 **Nothing Held Back is the first card to pay the top of §1.3's ladder, and the scaling is what makes
-it a card instead of a trap.** *Strain your hand but one* strains **nothing** when your hand is
+it a card instead of a trap.** *Burn your hand but one* burns **nothing** when your hand is
 already down to this card and one other — so a flat bonus would be free exactly when a desperation
-card should cost most, and dear exactly when you could afford it. **+1 per card strained** inverts
+card should cost most, and dear exactly when you could afford it. **+1 per card burned** inverts
 that: a full hand buys a bomb, a bare hand buys a plain Strike, and the card decays as the fight
 does. The clause forcing the kept card to be played is what buys the rest of the cost — your hand is
 **empty** when the round ends, so you cannot react at all, and nothing had to print that.
@@ -1365,7 +1365,7 @@ does. The clause forcing the kept card to be played is what buys the rest of the
 > *Signature*.
 >
 > **The number is a guess and is marked as one.** A damage rung is 7.4 points of win rate, giving up
-> a turn to breathe costs 22 in the hardest fight, and *Valtor's Own* pays whole-hand Strain for a
+> a turn to breathe costs 22 in the hardest fight, and *Valtor's Own* pays whole-hand Burn for a
 > **fight-long** extra secondary — so a one-shot paying that, plus Spent, plus a round with no
 > defence, is probably worth more than the +4 a full hand buys here. Raising it needs the simulator,
 > which is the rule for every number in this document.
@@ -1397,7 +1397,7 @@ weaker rather than stronger.
 | **Second Knife** | ◎3 ⚔ Strike with a *Light* item | ⚔ Strike −1 | – | – |
 | **Mock** | **Dazed (1)**, resist 👑 5 | 👣 Move 1 | – | – |
 | **Sleight** | 🧪 Use a belt item, then ⚔ Strike | ⇄ Ready | Use | – |
-| **Vanish** | **Invisible (1)** on yourself | 👣 Move 2 | – | ⤵ **Strain 1** |
+| **Vanish** | **Invisible (1)** on yourself | 👣 Move 2 | – | ⤵ **Burn 1** |
 | **Count the Odds** | ⚔ Strike | **Sift 2** — seeing only | Parry | – |
 | **Scout Ahead** | 👣 Move 3 | **Sift 3** — seeing only | Sidestep | – |
 | **Smoke and Go** | **Invisible (1)**, then 👣 Move 2 | 🧪 Use | – | 🔥 **Spent** |
@@ -1459,7 +1459,7 @@ ruling playable.
 |---|---|---|---|---|
 | **The Prepared Word** | ✦ Cast +1 | ⇄ Ready | – | – |
 | **Step and Speak** | 👣 Move 2, then ✦ Cast −1 | 👣 Move 1 | Sidestep | – |
-| **The Long Formula** | ✦ Cast +2 | 👣 Move 1 | – | ⤵ **Strain 1** |
+| **The Long Formula** | ✦ Cast +2 | 👣 Move 1 | – | ⤵ **Burn 1** |
 | **Across the Room** | ✦ Cast, out to **6** | 👣 Move 1 | – | – |
 | **Past the Shield** | ✦ Cast −1, **answers no Block** | 👣 Move 1 | – | – |
 | **The Last Word** | ✦ Cast +3 | 👣 Move 2 | – | 🔥 **Spent** |
@@ -1470,13 +1470,13 @@ engine imposes: a ✦ Cast half can make a spell **better and never different**,
 prints an area that would turn a bolt into a blast, or a condition that would stand in for the
 spell's own effect.
 
-- **The Long Formula is the first Strain card in the game's card content**, which
-  [starter-cards.md](starter-cards.md) called for by name: *no starter card carries Strain yet — it
+- **The Long Formula is the first Burn card in the game's card content**, which
+  [starter-cards.md](starter-cards.md) called for by name: *no starter card carries Burn yet — it
   is the cost for cards that lean on a whole hand, and the first ones belong in a caster deck.* A
   caster's hand is where a caster's exhaustion lives.
-- **Strain rather than Spent**, for the reason §1.3 gives: the Spent ladder is counted at *at most
+- **Burn rather than Spent**, for the reason §1.3 gives: the Spent ladder is counted at *at most
   2 in a 16-card deck*, and a pool that spent that ceiling on a modifier has spent it badly.
-- **The Last Word takes the one Spent slot** and is the rung above. Not Spent **and** Strain, which
+- **The Last Word takes the one Spent slot** and is the rung above. Not Spent **and** Burn, which
   §1.3 reserves at *once in a deck* — and a top-rung card is held back from every menu, so a pool
   card printing both could never be offered from the Scholar list it belongs to.
 - **Step and Speak answers the oldest complaint about casters on a grid**: you have to stand still
@@ -1595,7 +1595,7 @@ who prepares one has prepared one thing. That is the point of a thesis.
 > need, at five.
 >
 > **[CORRECTED 2026-12-06] One and a half, not two.** *Cursed* was the right **name** for the
-> Tide's price and there was no field to put it in: `cost` holds Health, taint, Strain and skill
+> Tide's price and there was no field to put it in: `cost` holds Health, taint, Burn and skill
 > cards, and a condition charged on the **caster** is a fifth currency nothing charges. So the
 > Cursed was written into `effect.condition`, which is the field that says *what this puts on its
 > target* — and the spell targets an ally. For a month the engine answered a dying ally by cursing
@@ -1987,7 +1987,7 @@ rather than decorative. What it spends is **weight** — the shop travels with y
 |---|---|---|---|---|
 | **The Office** | ✦ Cast +1 | 🛡 Defend | Parry | – |
 | **The Arm Across** | ✦ Cast, and **Block 1** to an adjacent ally | 👣 Move 1 | – | – |
-| **The Vow Spoken** | ✦ Cast +2 | ✚ Heal 2 | – | ⤵ **Strain 1** |
+| **The Vow Spoken** | ✦ Cast +2 | ✚ Heal 2 | – | ⤵ **Burn 1** |
 | **The Long Prayer** | ✦ Cast, and one ally within 2 is **Blessed (1)** | 👣 Move 1 | – | – |
 | **Nothing Between** | ✦ Cast −1, **answers no cover** | 👣 Move 1 | – | – |
 | **Answer the Call** | ✦ Cast | ⇄ Ready | Bodyguard | – |
@@ -2019,7 +2019,7 @@ A formula is paid for once, when you learn it, in Health or Taint or a secret (�
 **nothing** to learn — a god grants it — and is paid for **every time**, in that god's own coin. That
 is §1.4's *"Faith pays continuously in obedience"* made into a mechanic, and
 [specializations.md](specializations.md) already wrote each god's coin: deck size, weight, the fate
-deck, Strain, Spent, an ally, a turn spent early, range, Taint, halves, Health, spell slots.
+deck, Burn, Spent, an ally, a turn spent early, range, Taint, halves, Health, spell slots.
 
 **So each god below opens with its Obedience, which applies to every miracle it grants.** That is
 better than printing a cost on each card, because obedience is not a price you pay at a moment — it is
@@ -2097,18 +2097,18 @@ reshuffle cards are hers by standing order.
 
 #### Valtor — Tempo, and the body made a weapon
 
-> **Obedience: every miracle costs Strain 1** on top of its slots. His strength comes out of your
+> **Obedience: every miracle costs Burn 1** on top of its slots. His strength comes out of your
 > hand, every time you ask.
 
 | Miracle | Str | Effect |
 |---|---|---|
 | ✦ **The Drum** | 1 | Your next Strike this turn is **+3**. |
 | **No Step Back** | 2 | Every ally within 2 gains **Block 2** until your next turn. |
-| **The Charge** | 2 | ⤵ **Strain 2**: every ally within 2 may **Move their full value**, at once, now. |
-| **The War Drum** | 4 | ⤵ **Strain 3**: every ally within 2 takes their **whole turn again**, now. |
-| **Valtor's Own** | 5 | ⤵ **Strain your entire hand**: for the rest of the fight you play a primary **and two secondaries** each turn. |
+| **The Charge** | 2 | ⤵ **Burn 2**: every ally within 2 may **Move their full value**, at once, now. |
+| **The War Drum** | 4 | ⤵ **Burn 3**: every ally within 2 takes their **whole turn again**, now. |
+| **Valtor's Own** | 5 | ⤵ **Burn your entire hand**: for the rest of the fight you play a primary **and two secondaries** each turn. |
 
-**Valtor is the Tempo god and Strain is the Tempo coin** — it takes cards out of your hand *now*,
+**Valtor is the Tempo god and Burn is the Tempo coin** — it takes cards out of your hand *now*,
 which is a tax on the turn rather than the fight (§1.3). *The Charge* pays double because moving the
 whole party out of turn is the largest tempo swing in the Way.
 
@@ -2215,7 +2215,7 @@ next month.
 | **The Whole Cloth** | 4 | While you spend a **secondary** each round, one **enemy type** believes the party are its own. |
 | **The Lie That Held** | 5 | Name a lie before the fight. While you spend a **secondary** each round, it is **true**, and the GM runs the fight as though it always had been. |
 
-> **[FIXED] *Half a Truth* was charging Valtor's coin.** It read *"⤵ Strain 1"*, which is Valtor's
+> **[FIXED] *Half a Truth* was charging Valtor's coin.** It read *"⤵ Burn 1"*, which is Valtor's
 > obedience, not The Yellow's. The Yellow is paid in **halves** — the secondary spent keeping the lie
 > alive — and the standing obedience above now charges it, so the card needed no cost of its own. The
 > same mistake as Glamour charging Tattoo's secret (§3.4), and found the same way.

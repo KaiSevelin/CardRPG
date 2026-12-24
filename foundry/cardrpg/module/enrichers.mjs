@@ -4,10 +4,10 @@
  * Journal links use the same staged checks as the Table Board. The GM chooses participants.
  *
  *     @Check[might 4|lore 2]{Test the hinges}
- *     @Check[wits|hard]{Spot the tripwire}
+ *     @Check[wits 4|agility 5]{Spot the tripwire}
  *     @Check[shadow|7|advantage]{The shutter is unlatched}
  *     @Staged[Item.UUID]{Start the prison escape}
- *     @Challenge[5|3|shadow|hard]{Into the baron's manor}
+ *     @Challenge[5|3|shadow 4|wits 5]{Into the baron's manor}
  *     @Save[agility 5|might 3|failure: Take 2 damage|partial: Drop what you carry]{Falling masonry}
  *
  * The first two Challenge arguments give the number of stages and which failure ends the run.
@@ -26,8 +26,9 @@ const CLICK = "cr-enriched";
  * `@Check[approach|difficulty|edge]{label}`.
  *
  * The parts are order-free and all optional, because a GM writing prep should not have to remember
- * a grammar: a word that names an approach is the approach, a word or number that names a
- * difficulty is the difficulty, *advantage* or *disadvantage* is the edge. Anything else is
+ * a grammar: an approach and a number is that approach's difficulty, a bare number is the
+ * difficulty of the bare approaches, *advantage* or *disadvantage* is the edge. **[RULED
+ * 2026-12-24]** Difficulties are numbers: the words Easy, Normal, Hard and Heroic are not read. Anything else is
  * ignored rather than refused, since a page full of red errors is worse than a page with one odd
  * button.
  */
@@ -41,10 +42,9 @@ function parseCheck(args) {
       out.ratings[rated[1]]=Number(rated[2]);
       continue;
     }
-    /* Several are allowed and they accumulate: `@Check[might|agility|hard]` is one obstacle
+    /* Several are allowed and they accumulate: `@Check[might 4|agility 5]` is one obstacle
      * with two honest answers, which is the commonest kind. */
     if (part in CARDRPG.approaches && part !== "any") { out.approaches.push(part); continue; }
-    if (part in CARDRPG.difficulties) { out.dc = CARDRPG.difficulties[part]; continue; }
     if (/^\d+$/.test(part)) { out.dc = Number(part); continue; }
     if (part === "advantage" || part === "adv") { out.mode = 1; continue; }
     if (part === "disadvantage" || part === "dis") { out.mode = -1; continue; }
@@ -58,7 +58,7 @@ export const SAVE_DEFAULTS = Object.freeze({ failure: "Suffer the danger", parti
 /**
  * `@Save[approach difficulty|...|failure: text|partial: text]{danger}`, as `{targets, failure,
  * partial}`, or null when it names no approach. The approach parts read exactly as `@Check`'s do,
- * so `@Save[agility|might|hard]` is Agility 7 or Might 7.
+ * so `@Save[agility 4|might 3]` is Agility 4 or Might 3.
  */
 export function parseSave(body) {
   const keyed = { failure: "", partial: "" };

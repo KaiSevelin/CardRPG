@@ -6,12 +6,18 @@ export const summons = {
   "Elemental Servant": ["Elemental Servant",3,0],
   "Illusory Servant": ["Illusory Servant",2,3]
 };
+/*
+ * **[RULED 2026-12-24] Every save names its approaches and their difficulties**, as printed on
+ * the spell. These used to be one approach and one number that `saveTargets` spread over two.
+ */
 export const commands = {
-  "Dominate Beast": ["presence",5,"beast"],
-  "Possession": ["presence",7,"npc"],
-  "Command Undead": ["lore",5,"undead"],
-  "Control Demon": ["presence",7,"demon"]
+  "Dominate Beast": [{presence:3,wits:4},"beast"],
+  "Possession": [{presence:5,wits:6},"npc"],
+  "Command Undead": [{lore:3,presence:4},"undead"],
+  "Control Demon": [{presence:5,wits:6},"demon"]
 };
+/** What Banish and Sever the Bond ask of the one they target. */
+export const unbinding = {presence:5,wits:6};
 export const controlSpells = new Set([...Object.keys(summons), ...Object.keys(commands),
   "Banish","Sever the Bond","The Grave's Bargain"]);
 export const grades = ["None","Lesser","Greater","Exalted"];
@@ -28,8 +34,9 @@ export function familyOf(system) {
   if (/wolf|hound|horse|dog|bear|spider|beetle|boar|snake|beast|rat\b|lion|leopard|cat\b/.test(kind)) return "beast";
   return "npc";
 }
-export function concentrationDC(loss, threshold = 5) {
-  return loss <= 0 ? 0 : loss >= threshold ? 7 : 5;
+/** The concentration save for a Health loss: none, Presence 3 or Wits 4, or Presence 5 or Wits 6. */
+export function concentrationSaves(loss, threshold = 5) {
+  return loss <= 0 ? null : loss >= threshold ? {presence:5,wits:6} : {presence:3,wits:4};
 }
 export function permitsControl(system, required) {
   return system.kind !== "familiar" && (required === "npc" || familyOf(system) === required);

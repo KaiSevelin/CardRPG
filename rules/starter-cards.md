@@ -34,7 +34,7 @@ rest of the fight, back only on a rest (core-rules §8). A heal worth having onc
 same heal coming round again every time the discard recycles is just more Health. Its *secondary*
 costs nothing, so using it to drink a potion keeps the heal in the deck — which is the decision.
 
-No **Warrior** card carries **Strain**. It is the cost for cards that lean on a whole hand, and the
+No **Warrior** card carries **Burn**. It is the cost for cards that lean on a whole hand, and the
 Warrior has nothing that expensive; the first one belongs in a caster deck &mdash; and **[KEPT
 2026-11-27]** that is where it now is: *The Long Word*, below.
 
@@ -78,7 +78,7 @@ same sentence: *the difference between those two readings is a simulator that mo
 
 **It is built to the Warrior deck's budget, and that is the whole method.** Sixteen cards in ten
 designs, nine Strike halves, eight reaction copies across four designs, four cards carrying Ready,
-one Spent, no Strain, one heal, one condition, two Use halves, two defensive primaries and eight
+one Spent, no Burn, one heal, one condition, two Use halves, two defensive primaries and eight
 printed Move on primaries — every one of those is the Warrior's own number, computed off both decks
 and compared field by field in the validator. **Exactly one field is allowed to differ**: the
 printed Move total, 21 against 23, because §1.6 calls a secondary the cheapest space in the game
@@ -169,7 +169,7 @@ hundred; a caster could draw a hand of five with no way to cast at all.
 | 7 | Wand Work | Use | Ready | Use | 1 |
 | 8 | The Second Breath | Heal yourself 2 — **Spent** | Use | – | 1 |
 | 9 | The Crooked Word | Target enemy at ◎3 is **Off-Balance (1)** | Ready | – | 1 |
-| 10 | The Long Word | Cast +2 — ⤵ **Strain 1** | Move 1 | – | 1 |
+| 10 | The Long Word | Cast +2 — ⤵ **Burn 1** | Move 1 | – | 1 |
 
 **Built to the Warrior's budget, field by field, which is the method the Shade deck set.** Sixteen
 cards in ten designs, **nine attack halves**, eight reaction copies across four designs, four cards
@@ -184,7 +184,7 @@ and compared in the validator.
 |---|---|---|---|
 | Strike halves | 9 | **0** | the swap |
 | Cast halves | 0 | **9** | the swap, which is what a ✦ Cast half answers: the implement in hand, or a prepared spell |
-| Strain | 0 | **1** | asked for by name since the Warrior deck was written — *the first ones belong in a caster deck* |
+| Burn | 0 | **1** | asked for by name since the Warrior deck was written — *the first ones belong in a caster deck* |
 
 ### What is shape rather than budget
 

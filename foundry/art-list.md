@@ -183,7 +183,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Hold the Line** | Defend, Block 1 range 1 · Defend, and an ally adjacent to you gains Block 1. | `cards/npc/hold-the-line.webp` |
 | ✓ | **Knock It Down** | Strike Prone (1) · Strike with the whole weight of you; on a hit the target is Prone. | `cards/npc/knock-it-down.webp` |
 | ✓ | **Lash Out** | Strike blast 1 · Strike every figure adjacent to you, friend or not. | `cards/npc/lash-out.webp` |
-| ✓ | **Lay It On** | range 6 · No blow: what you carry, laid on one figure within 6. Presence 5 resists. | `cards/npc/lay-it-on.webp` |
+| ✓ | **Lay It On** | range 6 · No blow: what you carry, laid on one figure within 6, who saves with Presence 3 or Wits 4. | `cards/npc/lay-it-on.webp` |
 | ✓ | **Lie Still** | Nothing at all, and the next Strike you make cannot be answered by a reaction. | `cards/npc/lie-still.webp` |
 | ✓ | **Long Arm** | Strike · Strike at reach without closing, and stay where you are. | `cards/npc/long-arm.webp` |
 | ✓ | **Loose** | Strike · Strike at your weapon's range. | `cards/npc/loose.webp` |
@@ -264,7 +264,7 @@ The minor-node cards of a built Way.
 | ✓ | **Get Them Clear** | Defend · / Move 1 range 1 | `cards/strength/get-them-clear.webp` |
 | ✓ | **Hammerblow** | Strike · / Move 1 | `cards/strength/hammerblow.webp` |
 | ✓ | **Heave** | Move 2 · / Ready · Carrying any weight without being Slowed. | `cards/strength/heave.webp` |
-| ✓ | **Nothing Held Back** | Strike · Strain your hand but one, and that card must be played this turn. Strike +1 per card strained. | `cards/strength/nothing-held-back.webp` |
+| ✓ | **Nothing Held Back** | Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card strained. | `cards/strength/nothing-held-back.webp` |
 | ✓ | **Off Their Feet** | Strike · / Strike -2 Off Balance (1) · Secondary only, after a Strike: the same weapon again, and they are Off-Balance. | `cards/strength/off-their-feet.webp` |
 | ✓ | **On the Rest** | Ready · / Move 1 · A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the b... | `cards/strength/on-the-rest.webp` |
 | ✓ | **Overbear** | Grappled (2) · / Move 1 | `cards/strength/overbear.webp` |
@@ -278,7 +278,7 @@ The minor-node cards of a built Way.
 | ✓ | **Steady Your Partner** | Move 2 · / Shake 1 range 1 Dazed | `cards/strength/steady-your-partner.webp` |
 | ✓ | **Sweep the Leg** | Strike Prone (1) · / Move 1 | `cards/strength/sweep-the-leg.webp` |
 | ✓ | **Take the Blow** | Move 2 · / Ready | `cards/strength/take-the-blow.webp` |
-| ✓ | **The Whole Arc** | Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Strain 1. | `cards/strength/the-whole-arc.webp` |
+| ✓ | **The Whole Arc** | Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Burn 1. | `cards/strength/the-whole-arc.webp` |
 | ✓ | **Two-Hand It** | Strike +2 · / Ready | `cards/strength/two-hand-it.webp` |
 | ✓ | **Walk It Off** | Heal 2, Shake 2 · / Move 1 · On yourself. | `cards/strength/walk-it-off.webp` |
 
@@ -294,7 +294,7 @@ The minor-node cards of a built Way, and every one is a formula being **said**: 
 | ✓ | **Past the Shield** | Cast -1 ignores Block · / Move 1 · No shield was ever raised against a word. Answers no Block. | `cards/mind/past-the-shield.webp` |
 | ✓ | **Step and Speak** | Move 2, Cast -1 · / Move 1 · Two squares first, and the words from where you end up. | `cards/mind/step-and-speak.webp` |
 | ✓ | **The Last Word** | Cast +3 · / Move 2 · Spent. Everything the formula had, and the card does not come back this fight. | `cards/mind/the-last-word.webp` |
-| ✓ | **The Long Formula** | Cast +2 · / Move 1 · Strain 1. The longer saying of the same formula, and it costs you the next card. | `cards/mind/the-long-formula.webp` |
+| ✓ | **The Long Formula** | Cast +2 · / Move 1 · Burn 1. The longer saying of the same formula, and it costs you the next card. | `cards/mind/the-long-formula.webp` |
 | ✓ | **The Prepared Word** | Cast +1 · / Ready · What was decided this morning, said well. | `cards/mind/the-prepared-word.webp` |
 
 ## Way of Faith — pool
@@ -310,7 +310,7 @@ The minor-node cards of a built Way: the office kept, the vow spoken, the arm pu
 | ✓ | **The Arm Across** | Cast, Block 1 range 1 · / Move 1 · The Block goes to an adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
 | ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being... | `cards/faith/the-long-prayer.webp` |
 | ✓ | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
-| ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Strain 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
+| ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Burn 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
 
 ## Way cards
 
@@ -566,7 +566,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **The Yellow** | The Yellow · Preparation / halves — Rumour as a sacrament. The Yellow is the third of the Grey's siblings and the one the other two do not discuss. | `nodes/title/the-yellow.webp` |
 | ✓ | **Thief** | Thief · Control / a slot kept free — Not a burglar and not a cutpurse -- the one who is in the room and should not be, and whose whole art is that ... | `nodes/title/thief.webp` |
 | ✓ | **Trapmaker** | Trapmaker · Preparation / a turn spent early — Patience as a weapon. A trapmaker does not win the fight they are in; they win the one they arranged... | `nodes/title/trapmaker.webp` |
-| ✓ | **Valtor** | Valtor · Tempo / Strain — The drum. Valtor is the Five's war god and the only one whose worship is audible from the next valley. | `nodes/title/valtor.webp` |
+| ✓ | **Valtor** | Valtor · Tempo / Burn — The drum. Valtor is the Five's war god and the only one whose worship is audible from the next valley. | `nodes/title/valtor.webp` |
 | ✓ | **Vax** | Vax · Position / Health — A war god with followers in every town in the Amber, where nobody minds what you believe because there is too much else t... | `nodes/title/vax.webp` |
 | ✓ | **Vulpet** | Vulpet · Preparation / an ally — The outcast's god. Vulpet is owed by the people nobody else is obliged to, and the priesthood goes where the rest ... | `nodes/title/vulpet.webp` |
 | ✓ | **Ward Magic** | Ward Magic · Reactions / Spent — Unmaking. A warder's craft is the opposite of every other school's: not doing a thing, but ensuring a thing does n... | `nodes/title/ward-magic.webp` |
@@ -676,7 +676,7 @@ A god's first and defining miracle.
 | ✓ | **The Order's Shield** | Defend, Block 2 range 1 · / Block 1 range 1 · The Block goes to an adjacent ally and never to you. The order does not defend itself. | `signatures/faith/the-orders-shield.webp` |
 | ✓ | **The Outcast's Due** | strength 3 · Cast blast 1 Compelled (2) | `signatures/faith/the-outcasts-due.webp` |
 | ✓ | **The Rumour** | strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it | `signatures/faith/the-rumour.webp` |
-| ✓ | **The Scourge** | Strike +2 · / Move 2 · Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder. | `signatures/faith/the-scourge.webp` |
+| ✓ | **The Scourge** | Strike +2 · / Move 2 · Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder. | `signatures/faith/the-scourge.webp` |
 | ✓ | **The Silent Hour** | strength 2 · range 1 Dazed (1) | `signatures/faith/the-silent-hour.webp` |
 | ✓ | **The Tide Knows** | strength 2 · range 3 an ally draws fate twice on their next action and keeps both | `signatures/faith/the-tide-knows.webp` |
 | ✓ | **The Writ** | range 6 Judged (2) · / Move 1 · No save, at range 6. Being named is not something you resist, and the whole field may act on it. | `signatures/faith/the-writ.webp` |
@@ -725,7 +725,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Boil** | strength 3 · Cast Burning 3 (2) · costs 2 Health | `spells/mind/boil.webp` |
 | ✓ | **Cast No Shadow** | strength 2 · until your next turn nothing further than 1 square away can target you | `spells/mind/cast-no-shadow.webp` |
 | ✓ | **Command Undead** | strength 3 · range 3 Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for t... | `spells/mind/command-undead.webp` |
-| ✓ | **Control Demon** | strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Pres... | `spells/mind/control-demon.webp` |
+| ✓ | **Control Demon** | strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a sa... | `spells/mind/control-demon.webp` |
 | ✓ | **Dominate Beast** | strength 2 · range 3 Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds. | `spells/mind/dominate-beast.webp` |
 | ✓ | **Elemental Servant** | strength 4 · range 3 A whorl of earth or water within 3 becomes a controlled elemental until the fight ends. | `spells/mind/elemental-servant.webp` |
 | ✓ | **Empty Hand** | strength 1 · you may Strike with no item, at your own Might | `spells/mind/empty-hand.webp` |
@@ -1160,7 +1160,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Thunder-shot** | Ammunition · Firearm only. The shot is Blast 1 on the target's square. · A paper cartridge of scrap. Nothing else gives a non-caster an area. | `items/thunder-shot.webp` |
 | ✓ | **Thunderstone** | Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), save with Might 5 or Agility 6. | `items/thunderstone.webp` |
 | ✓ | **Tincture of the Clear Eye** | Potion · Cloudy, and it stings going down. | `items/tincture-of-the-clear-eye.webp` |
-| ✓ | **Tinker's Thimble** | Wonder · Strain costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
+| ✓ | **Tinker's Thimble** | Wonder · Burn costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
 | ✓ | **Token of the Soot Club** | Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it. | `items/token-of-the-soot-club.webp` |
 | ✓ | **Tower Shield** | Shield · A wall for a man who has decided not to go anywhere. | `items/tower-shield.webp` |
 | ✓ | **Travelling Cloak** | Station · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |

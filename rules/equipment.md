@@ -817,7 +817,7 @@ One each, so the next question is always *what is still uncovered*:
 
 | Mechanic | Item | Tier |
 |---|---|---|
-| **Strain** | Tinker's Thimble | minor |
+| **Burn** | Tinker's Thimble | minor |
 | **Spent** | Whetstone of the Last Edge | minor |
 | **Rest tokens** | Pilgrim's Shoes | minor |
 | **Foresee** | Cracked Spyglass | minor |
@@ -851,7 +851,7 @@ changes one turn in it.
 | Item | Slot | kg | Value | Line |
 |---|---|---|---|---|
 | **Whetstone of the Last Edge** | Pack | 1 | 60 g | **Drain:** one **Spent** card returns to your discard. *Recharge: long rest.* |
-| **Tinker's Thimble** | Fingers | 0 | 80 g | ⤵ **Strain** costs you one card fewer, to a minimum of 1. |
+| **Tinker's Thimble** | Fingers | 0 | 80 g | ⤵ **Burn** costs you one card fewer, to a minimum of 1. |
 | **Pilgrim's Shoes** | Feet | 1 | 90 g | One extra **rest token** on every long rest. |
 | **Cracked Spyglass** | Pack | 1 | 150 g | **Foresee** one extra type at the start of a fight. |
 
@@ -999,7 +999,7 @@ obligation can have: it is free in the fights it is built for.
 
 #### 9.9 The conditions no item could inflict
 
-The last coverage pass (§9.4) filled the **systems** — Strain, Spent, initiative, Lift. It left the
+The last coverage pass (§9.4) filled the **systems** — Burn, Spent, initiative, Lift. It left the
 **conditions**: nine of them could be suffered and no item could cause one. These are the nine, and
 every one is a **Drain** with a recharge, because an item that applies a condition every turn is a
 specialization and not a thing you buy.

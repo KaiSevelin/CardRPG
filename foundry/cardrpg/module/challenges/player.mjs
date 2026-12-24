@@ -78,7 +78,7 @@ export function stageContext(actor, run) {
 async function lead(actor, run, play, assist = false) {
   requireRule(canAct(run,actor.id),"This attempt is closed.");
   if (!skills(actor).length || !actor.system.focus.value) {
-    if (!assist && await prompt("Cannot commit", "<p>You can let someone else lead. Proceeding counts as a failure without Fate or token relief.</p>", "Accept failure"))
+    if (!assist && await prompt("Cannot commit", "<p>You can let someone else lead. Without a card, Fate is still drawn: only a Critical succeeds, and no token can help.</p>", "Draw Fate"))
       return stageAction(run,"noCard",actor);
     return;
   }

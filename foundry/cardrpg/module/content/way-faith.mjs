@@ -223,7 +223,7 @@ export const FAITH_SIGNATURES = [
     primary: [{ verb: "strike", mod: 2 }],
     secondary: [{ verb: "move", param: 2 }],
     costs: { primary: { strain: 1 } },
-    text: "Strain 1, paid before the blow lands. The drums, the dance and the whip make the same "
+    text: "Burn 1, paid before the blow lands. The drums, the dance and the whip make the same "
       + "argument: pay first, strike harder."
   }
 ];
@@ -277,7 +277,7 @@ export const FAITH_CARDS = [
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "heal", param: 2 }],
     costs: { primary: { strain: 1 } },
-    text: "Strain 1 on the vow, or nothing at all on the mending. Not both."
+    text: "Burn 1 on the vow, or nothing at all on the mending. Not both."
   },
   {
     /*
@@ -462,7 +462,7 @@ export const FAITH_POOL = [
      */
     name: "The Second Dose", strength: 1, pool: "faith", source: "The Purple", needs: [],
     description: "<p>One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already "
-      + "Poisoned. Might 5 resists. The second dose is the one that was meant.</p>",
+      + "Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant.</p>",
     effect: {
       range: 1, condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
       doubleWhen: "poisoned"
@@ -745,7 +745,7 @@ export const FAITH_POOL = [
   {
     name: "The Charge", strength: 2, pool: "faith", source: "Valtor",
     needs: [],
-    description: "<p>Strain 2, and the whole line moves at once. Movement is a sentence the table "
+    description: "<p>Burn 2, and the whole line moves at once. Movement is a sentence the table "
       + "applies (core-rules 11), so this miracle is finished as written.</p>",
     cost: { strain: 2 },
     effect: { area: 2, targets: "alliesInRange",
@@ -754,7 +754,7 @@ export const FAITH_POOL = [
   {
     name: "The War Drum", strength: 4, pool: "faith", source: "Valtor",
     needs: ["a whole turn taken again, now"],
-    description: "<p>Strain 3, and everybody near you goes again. The same mechanism Blood "
+    description: "<p>Burn 3, and everybody near you goes again. The same mechanism Blood "
       + "Magic's thesis wants, bought with pain instead of blood.</p>",
     cost: { strain: 3 },
     effect: { area: 2, targets: "alliesInRange",
@@ -763,7 +763,7 @@ export const FAITH_POOL = [
   {
     name: "Valtor's Own", strength: 5, pool: "faith", source: "Valtor",
     needs: ["two secondaries every turn until the fight ends"],
-    description: "<p>Your whole hand, strained, and for the rest of the fight you act like three "
+    description: "<p>Your whole hand, burned, and for the rest of the fight you act like three "
       + "men. There is nothing left to play it with, which is the god's idea of a bargain.</p>",
     cost: { strain: 1, scale: "wholeHand" },
     effect: {

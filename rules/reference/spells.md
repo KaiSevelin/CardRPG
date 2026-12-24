@@ -15,7 +15,7 @@
 | **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5).** The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
 | **Banish** | 4 | – | **At range 4.** Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty. |
 | **The Open Door** | 4 | – | **Cast in an area of 2 at range 2.** A hand's width of the Third Side, here, for three rounds. Lava under the flagstones and an air nothing breathes: what stands in it is burned and slowed, and nothing comes through, because nothing has been asked to. |
-| **Control Demon** | 5 | – | **At range 3.** A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails Presence 7. |
+| **Control Demon** | 5 | – | **At range 3.** A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6. |
 | **The Reckoning** | 5 | – | **Cast 6 base damage (ignores armour) (ignores Block) at range 6.** And the GM then collects the whole ledger. You call in the whole tab at once and something large enough to settle it attends to one thing. Six damage at six squares, past armour and past a shield. Then the ledger is settled, out of you, or out of whoever is standing nearest, and the GM chooses which. |
 
 ### Necromancy
@@ -232,9 +232,9 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Drum** | 1 | – | Your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms. |
 | **No Step Back** | 2 | – | **Block 2 in an area of 2.** Every ally within 2 gains Block 2 until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
-| **The Charge** | 2 | Strain 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. Strain 2, and the whole line moves at once. Movement is a sentence the table applies, so this miracle is finished as written. |
-| **The War Drum** | 4 | Strain 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Strain 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood. |
-| **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, strained, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain. |
+| **The Charge** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. Burn 2, and the whole line moves at once. Movement is a sentence the table applies, so this miracle is finished as written. |
+| **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood. |
+| **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, burned, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain. |
 
 ### Fagar
 
@@ -284,7 +284,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. Might 5 resists. The second dose is the one that was meant. |
+| **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant. |
 | **Taste of the Rot** | 1 | – | **Cast 1 base damage at range 1 → Off-Balance (1).** On a Miss, 1 Taint for the caster. One adjacent enemy: 1 damage and Off-Balance, no save. A Miss costs you a Taint, which is the god being paid whether or not it worked. |
 | **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Slow, and still there next week. A disease rather than a poison, which is the distinction the whole cult is built on. |
 | **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always. |

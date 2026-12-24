@@ -346,8 +346,8 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
     const grid = prefix => APPROACHES.map(key => ({ key, label: approachLabel(key),
       on: !!values[prefix + "On-" + key], dc: values[prefix + "Dc-" + key],
       onName: prefix + "On-" + key, dcName: prefix + "Dc-" + key }));
-    const presets = prefix => Object.entries(CARDRPG.difficulties).map(([word, dc]) =>
-      ({ prefix, dc, label: word[0].toUpperCase() + word.slice(1) + " " + dc }));
+    /* Numbers, not words (config.mjs): a click sets every ticked approach to that number. */
+    const presets = prefix => [2, 3, 4, 5, 6].map(dc => ({ prefix, dc, label: String(dc) }));
     const recent = (game.user.getFlag("cardrpg", "recentSaves") ?? []).map((save, index) => ({ index,
       label: save.danger + " · " + Object.entries(save.targets).map(([a, dc]) => approachLabel(a) + " " + dc).join(" or ") }));
 
@@ -630,10 +630,9 @@ export async function insertChallengeLink() {
 export async function insertSaveLink() {
   if (!game.user.isGM) return ui.notifications.info("Only a GM writes save links.");
   try {
-    const presets = Object.entries(CARDRPG.difficulties).map(([w, dc]) => w + " " + dc).join(", ");
     const data = await prompt("Insert save link",
       '<label>Danger<input name="danger" required placeholder="Falling masonry"></label>'
-      + "<p>Give a difficulty to each approach that can save (" + esc(presets) + ").</p>"
+      + "<p>Give a difficulty to each approach that can save, usually 2 to 6.</p>"
       + '<div class="cr-board__grid">' + APPROACHES.map(a => '<label>' + esc(approachLabel(a))
         + ' <input type="number" min="1" max="20" name="' + a + '"></label>').join("") + "</div>"
       + '<label>On failure<input name="failure" required placeholder="Take 2 damage"></label>'

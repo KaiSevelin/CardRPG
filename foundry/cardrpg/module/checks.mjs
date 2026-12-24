@@ -273,8 +273,6 @@ export function twistQueue(scene = game.scenes?.active) {
 /** How a call reads in one line, for the banner and for a chat record. */
 export function describeCall(call) {
   if (!call) return "";
-  const name = Object.entries(CARDRPG.difficulties)
-    .find(([, dc]) => dc === call.dc)?.[0] ?? "";
   /* "Might or Agility", because that is what the GM said and what the player has to choose
    * between. The separator is a word rather than a comma: a list reads as a requirement. */
   const approach = call.approaches.length
@@ -284,7 +282,7 @@ export function describeCall(call) {
     : game.i18n.localize("CARDRPG.Check.AnyApproach");
   const edge = call.mode > 0 ? game.i18n.localize("CARDRPG.Check.Advantage")
     : call.mode < 0 ? game.i18n.localize("CARDRPG.Check.Disadvantage") : "";
-  return [`${name ? `${name} ` : ""}${call.dc}`, approach, edge].filter(Boolean).join(" · ");
+  return [String(call.dc), approach, edge].filter(Boolean).join(" · ");
 }
 
 /**

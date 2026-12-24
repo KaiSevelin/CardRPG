@@ -27,7 +27,7 @@ Do you throw her a line, shout instructions or look for a safer crossing? **Tell
 |---|---|---|
 | **Stamina** | Play action cards, including reactions. You start with 14. | After combat or a rest. |
 | **Focus** | Commit approach cards. You start with 12. | After a short or long rest. |
-| **Tokens** | Take a short rest, refresh your hand, pay ritual costs or soften a failure. You start with four. | After a long rest. Some magic can restore a token. |
+| **Tokens** | Take a short rest, refresh your hand, pay ritual costs or soften a failure. You start with one. Levelling can add more. | After a long rest. Some magic can restore a token. |
 
 These tokens are counters on your sheet. When Foundry asks you to select a token on the map, it means the figure representing a character.
 
@@ -58,22 +58,24 @@ The girl cannot hear you over the river. You tell the GM, “I tie my belt to th
 
 1. Find the challenge card on your tray, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
-3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. Foundry reveals the opposition and draws Fate once for the attempt.
+3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit. Foundry then reveals them and draws Fate once for the attempt.
 
 With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
 
 ### Read an approach card
 
-Each card has a **primary** and a **secondary**. Play either half alone. To play two cards, choose a primary from one and a secondary from the other. You can use two different copies of the same title.
+There are six approaches: **Might**, **Agility**, **Shadow**, **Wits**, **Lore** and **Presence**. Each card has a **primary** and a **secondary**, and each half shows one approach and a number. Play either half alone. To play two cards, choose a primary from one and a secondary from the other. You can use two different copies of the same title.
 
 - **Match** to make one approach stronger. *Heave* gives you Might 1 on its primary. Add the Might 2 secondary from *Keep Your Footing* for Might 3.
 - **Mix** to try two ways through. *Heave* and the Wits 1 secondary from *Sharp Eyes* give you Might 1 and Wits 1. Perhaps you spot a lull in the current. Either approach can win, but each must meet its own difficulty.
 
-Each copy of **Mastery** adds one to the matching approach you play. With Might Mastery, your Might 3 becomes Might 4. You add the bonus once even when both cards show Might. Only a played approach can meet a difficulty. If neither matches, you still draw Fate and a Critical can save the attempt.
+Each copy of **Mastery** adds one to the matching approach you play. With Might Mastery, your Might 3 becomes Might 4. You add the bonus once even when both cards show Might. Only what is on the table counts: a feature or an item adds to an approach only when a card played in this attempt shows it, and only a played approach can meet a difficulty. If neither matches, you still draw Fate and a Critical can save the attempt.
 
-A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes disadvantage before it can cancel advantage. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
+A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes every disadvantage, so any advantage stands. When it does, Foundry tells the GM that disadvantage is unexpected on that play. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
 
-Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on your tray and say why; the GM decides whether it stands. A tool belongs to a kind of task, so add it yourself from the Items deck. Your best worn item is added for you. Each helps once on a matching approach you contribute.
+Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on your tray and say why; the GM decides whether it stands.
+
+Items help in two groups. A **tool** belongs to a kind of task, so add it yourself from the Items deck. Your best piece of **worn gear** is added for you. The whole attempt can use one item from each group, however many cards are played and whoever helps. A tool adds one, or more if the item says so. Worn gear adds one. Each adds once to a matching approach that was played.
 
 To help, play one half and click **Assist** with the leader’s name. It waits in their stack until they take it.
 
@@ -82,7 +84,7 @@ To help, play one half and click **Assist** with the leader’s name. It waits i
 For checks and saves, double the number on Fate. A +1 adds two to your score. A −1 takes two away. **Advantage** draws twice and keeps the better result. **Disadvantage** keeps the worse. Having both cancels them out.
 
 - **Success** achieves your goal. A **Critical** also earns a benefit.
-- **Ordinary failure** gives you a decision if a token can close the gap. A token adds two to your score after the draw. If that reaches the difficulty, choose **Spend 1 token** for a **Partial**, or **Accept failure** to take the failure. If you would still fall short, the failure stands and you keep your token.
+- **Ordinary failure** gives you a decision if a token can close the gap. A token adds two to your score after the draw, on a check or a save alike. If that reaches the difficulty, choose **Spend 1 token** for a **Partial**, or **Accept failure** to take the failure. If you would still fall short, the failure stands and you keep your token.
 - **A Partial wins the stage.** The GM may add a consequence. The rope reaches the girl, but your belt vanishes downstream. You keep the win.
 - **A kept Fate Miss always fails.** No bonus or token changes it.
 
@@ -92,17 +94,17 @@ On a longer challenge, make the decision separately each time you fail. If you a
 
 ### Work together
 
-Click **Assist** and tell the lead how you help. Offer one half. If the lead accepts, your card fills the second slot and you each pay one Focus. Each of you brings your own matching Mastery, equipment and conditions. The lead draws Fate. You keep your card and Focus if the lead declines.
+Click **Assist** and tell the lead how you help. Offer one half. If the lead accepts, your card fills the second slot and you each pay one Focus. Each of you brings your own matching Mastery and conditions. Your item counts only if the lead uses none from that group. The lead draws Fate. You keep your card and Focus if the lead declines.
 
 Outside combat you can lead again immediately. In combat a voluntary check or helping takes your whole turn. Agree on timing with the GM and click **End turn**.
 
 ### Watch your Focus
 
-You start with 12 Focus. **Spend one Focus per card you commit.** Your hand refills for free, even at zero Focus. Keep the cards you did not play. When the deck runs out, Foundry shuffles your discards back in.
+You start with 12 Focus. **Spend one Focus per card you commit.** Your approach hand refills to your approach hand size for free, even at zero Focus. Keep the cards you did not play. When the deck runs out, Foundry shuffles your discards back in.
 
-**Refresh** costs one token to exchange as many playable cards as you like. Doubt blocks a slot until the GM ends the scene. The discarded Doubt can come back when you refill. A long rest removes one Doubt for good.
+**Refresh** costs one token to exchange as many playable cards as you like. Refresh cannot exchange **Doubt**. A Doubt blocks a slot until the GM ends the scene. It then goes to your discard pile and can come back later. A short or long rest removes one Doubt for good.
 
-At zero Focus or with no playable cards, let someone else lead. If nobody can, the attempt fails without Fate or token relief. A short or long rest restores Focus.
+At zero Focus or with no playable cards, let someone else lead. If nobody can, you can still attempt. Foundry draws Fate, but with no card on the table only a Critical succeeds and no token can help. A short or long rest restores Focus.
 
 ## 4. Saves
 
@@ -110,21 +112,21 @@ The bell tower collapses. This time the danger comes to you. The GM can call for
 
 1. Read the danger and the choices. A falling beam might allow **Might 3 or Agility 4**. A magical snare might allow **Lore 3 or Wits 2**.
 2. Play one or two halves from your own hand into the stacks and click **Save**. The save’s card shows the difficulties before you choose. Saves cost Focus as usual and never cost your turn. Nobody can help. You can also **Accept full effect** to keep your cards and Focus and waive token relief.
-3. On success you escape the effect. On an ordinary failure, **you decide** on the save’s card whether to take it or spend one token for the relief shown. You might avoid being caught, take half damage or suffer a shorter condition.
+3. On success you escape the effect. On an ordinary failure, a token adds two to your score. If that reaches a difficulty, **you decide** on the save’s card whether to take the failure or spend one token for the relief shown. You might avoid being caught, take half damage or suffer a shorter condition. With **Decisive**, the token avoids the effect entirely. If even two more falls short, the failure stands.
 
 Use **Resume save** if you close your tray. Finish your save before using Refresh or drinking Borrowed Dawn.
 
-**No playable card or Focus left?** You fail without drawing Fate. You can still spend a token on the offered relief. If you actually drew and kept a Fate Miss, the failure stands.
+**No playable card or Focus left?** You still draw Fate. With no card on the table nothing can meet a difficulty, so only a kept Critical saves you and no token can help.
 
 ## 5. Your turn in combat
 
-Your hand stands back up at the start of your round. It can grow through levelling, to a maximum of seven cards. If you need a breather, use **Catch Breath** to regain **2 stamina**, never above your maximum.
+Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 stamina**, never above your maximum.
 
 ### Make your first play
 
 Your friend has the rope. A guard rushes the landing. You can reach the girl this turn, but can you protect her too?
 
-1. Check the combat tracker and select your figure. At the start of the round, draw back to your hand size, usually five.
+1. Check the combat tracker and select your figure. Your hand is already filled to your action hand size.
 2. Select your target on the map. Inspect the two halves of each card in the tray.
 3. Choose a **primary** from one card and a **secondary** from another. You can use either one alone. Stage them in the order you want them to happen.
 4. Check the target, distance, costs and order, then click **Play**. Follow any prompts for a destination or item. Chat shows the outcome.
@@ -140,11 +142,11 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 | **Use** 🧪 | Choose an accessible item, such as a potion on your belt. |
 | **Ready** ⇄ | Equip or swap an item. |
 
-**Strain** asks you to discard extra cards. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
+**Burn** asks you to discard extra cards from your hand. They go to the discard pile and come back when the deck reshuffles. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
 
 ## 6. When someone else acts
 
-When your turn ends, the rest of your hand turns sideways on its own. Stand up the card you mean to use.
+When your turn ends, the rest of your hand turns sideways on its own. A sideways card won't react. Stand up the card you mean to use.
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
@@ -166,16 +168,16 @@ Wounds and Taint put unwanted cards into your decks. **Body Taint** goes into th
 
 **Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way. It adds one to Lore. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
 
-At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. A Cleansing Draught removes one random unbound Taint card and leaves the sign in place. A full cleansing heals it. Bound cards follow their own release rules.
+At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. A Cleansing Draught removes one random unbound Taint card and leaves the sign in place. The **Cleansing** ritual heals it when you choose to remove all unbound Taint. Bound cards follow their own release rules.
 
 ### When to rest
 
-Choose a safe place outside a fight or challenge. Check the rest controls on your sheet. Both rests restore Focus and return Spent cards.
+Choose a safe place outside a fight or challenge. Check the rest controls on your sheet. Both rests restore Focus, return Spent cards, shuffle your approach discard pile back into the deck and remove one Doubt for good.
 
 | Rest | Cost | Recovery |
 |---|---|---|
 | **Short** | About an hour and one token | Heal one Health. |
-| **Long** | A night, once a day | Heal five Health, remove one Wound, restore tokens and spent preparations, and clear Toxicity. |
+| **Long** | A night, once a day | Heal five Health, remove one Wound, restore tokens and spent preparations, and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
 
 After a fight you recover Stamina. Your approach hand and remaining Focus carry on. If the road ahead looks dangerous, that last token can mean either a short rest now or a second chance later.
 
@@ -195,9 +197,9 @@ Open the recipe or grimoire page. Agree who will read, who will help, and what t
 
 - **Before you begin**, consider wards. Each protects against particular mishaps. Combining them covers more dangers.
 - **When a stage begins**, spend the listed ingredients. Pay sleep and strain together on its first attempt. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
-- **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. If you lose Health, the GM may ask you to save with Presence or Wits to keep concentrating. A token can keep the ritual going on an ordinary failure. A kept Fate Miss ends it.
+- **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. Whenever you lose Health, Foundry asks you to save to keep concentrating: **Presence 3 or Wits 4**, or **Presence 5 or Wits 6** if you lost five or more at once. If a token’s two would reach, a token keeps the ritual going. Otherwise a failure ends it.
 
-A **Draught of Borrowed Dawn** can restore one token between tests. Each dose raises Toxicity, up to three. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
+A **Draught of Borrowed Dawn** can restore one token between tests. There is no dose limit. Each dose raises Toxicity by one until it reaches three. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
 
 **Copy Recipe** uses one check for the entire text. Bring writing tools, a folio, ink and an hour per stage of the original. You must understand the language you write. If you cannot read the original, a translator who shares a language with you must supply the second card. Ask the GM if your Copy Recipe tag gives you advantage. A Partial produces a reliable copy. A failure spoils the copy and leaves the original intact.
 
@@ -313,7 +315,7 @@ Suppose you can play a second card now or hold it upright to protect the girl on
 
 ### Spend the right resource
 
-You have a useful card for the rope and one token left. If you Push, you may leave yourself without a card for the falling stones. If you save your token, you can still soften a failed save or take a short rest later. Tell the others what you are saving. A companion may have just the card to help.
+You have a useful card for the rope and one token left. If you play both halves on the rope, you may leave yourself without a card for the falling stones. If you save your token, you can still soften a failed save or take a short rest later. Tell the others what you are saving. A companion may have just the card to help.
 
 ## 11. A glimpse of Firma
 

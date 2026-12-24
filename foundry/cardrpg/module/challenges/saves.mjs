@@ -7,7 +7,8 @@ import { prompt, esc } from "./forms.mjs";
 const ns = "cardrpg";
 const queued = new Map();
 
-import { combine, optionsFor, routes, verdict, chooseMonster, totals, scoreLine } from "./play.mjs";
+import { combine, optionsFor, routes, verdict, chooseMonster, totals, scoreLine, tokenReaches, steadfastNote } from "./play.mjs";
+import { CARDRPG } from "../config.mjs";
 import { hand, contribute, readSelection, modeLine } from "./selection.mjs";
 import { applyTaint } from "../decks/play.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
@@ -258,15 +259,25 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
     await actor.update(update);
     if (claim) await clearEdge(actor);
   }
-  const fate=parts.length ? await resolveFateCheck(actor,{...best,mode:draw,why})
-    : {used:null,swing:0,result:0,special:""};
-  const result=parts.length ? verdict(play,targets,fate) : "fail";
+  /*
+   * **[RULED 2026-12-24] Fate is drawn even with no card to play.** A save with nothing committed
+   * has no approach to meet a difficulty, so only a kept Critical saves and a kept Miss fails, as it
+   * does for a half whose approach the save does not take.
+   */
+  const fate=await resolveFateCheck(actor,{...best,mode:draw,why});
+  const result=verdict(play,targets,fate);
   let outcome=result==="critical" ? "critical" : result==="victory" ? "success" : "fail";
   if (parts.length) {
     if (npc) await monsterHand(actor); else await dealSkillHand(actor);
   }
   let paid=false;
-  if (result==="fail" && actor.system.rest.tokens>0 && (!check || parts.length) && partial) {
+  /*
+   * **[RULED 2026-12-24] A token adds +2 on a save as it does on a check**, and it is offered only
+   * when that +2 reaches a difficulty. The relief, or Decisive's full success, is what reaching buys.
+   * It used to be offered on any ordinary failure, so Decisive and one token beat any shortfall.
+   */
+  const boost=CARDRPG.defaults.tokenBoost;
+  if (result==="fail" && actor.system.rest.tokens>0 && partial && tokenReaches(play,targets,fate.swing,boost)) {
     const answer=npc ? "pay" : await ask(actor,{title,phase:"token",info,...card,relief:play.decisive?"Full success":partial});
     if (answer?.waive) return {...WAIVED,draw,played:parts.map(p=>p.title).join(" + ")||null};
     const spend=answer==="pay";
@@ -292,10 +303,11 @@ function saveCard(actor,why,{check,failure,partial,targets,outcome,play=null,fat
   const effect=outcome==="fail" ? (failure||"Full effect") : outcome==="partial" ? partial : check ? "" : "No effect";
   const lines=played && play ? [scoreLine(play,targets,fate.swing),
     "Fate "+fateWord(fate)+" · "+modeLine(draw,play), "Played "+played]
-    : [accepted ? "Took the full effect without playing a card." : "No card played.", "Against "+totals(targets)];
+    : accepted ? ["Took the full effect without playing a card.", "Against "+totals(targets)]
+    : ["No card played: only a Critical saves.", "Fate "+fateWord(fate)+" · against "+totals(targets)];
   return postResult({ outcome:(check?CHECK_WORDS:SAVE_WORDS)[outcome] ?? outcome, tone:TONES[outcome] ?? "plain",
     title:why, who:actor.name, headline:effect, lines,
-    notes:[paid ? "One token spent." : ""] }, { fate:fate?.used ?? null, actor });
+    notes:[steadfastNote(play), paid ? "One token spent." : ""] }, { fate:fate?.used ?? null, actor });
 }
 
 export async function callSaves(selected=[]) {

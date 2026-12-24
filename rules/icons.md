@@ -60,17 +60,17 @@ What a half costs to play, printed on the half it prices (core-rules §8).
 | Placeholder | Name | Shown on | game-icons.net |
 |---|---|---|---|
 | 🔥 | **Spent** | A half whose card does not come back this fight | Card burn |
-| ⤵ | **Strain** (+ number) | A half that costs N other cards out of your hand | Card discard |
+| ⤵ | **Burn** (+ number) | A half that costs N other cards out of your hand | Card discard |
 
-**Burn against discard is the whole distinction.** A Strained card goes to the discard and comes
-back on a Catch Breath; a Spent one does not come back until a rest. Two card-shaped icons, and the
+**Flame against discard is the whole distinction.** A card paid as Burn goes to the discard and comes
+back when the deck reshuffles; a Spent one does not come back until a rest. Two card-shaped icons, and the
 flame is what tells them apart — which is exactly the rule they encode.
 
-Strain takes a **bare number**, so it reads as a parameter like *Move 3*, not a modifier (§1.3 of
+Burn takes a **bare number**, so it reads as a parameter like *Move 3*, not a modifier (§1.3 of
 [../foundry/card-layout.md](../foundry/card-layout.md)). Spent takes none: a card is spent or it is not.
 
 These are **not blocked icons.** The *Blocked icons* mechanic tests what a half *does*, and a cost is
-not something it does — a condition switching off every card showing Strain is a rule nobody wrote.
+not something it does — a condition switching off every card showing Burn is a rule nobody wrote.
 They live in their own `CARDRPG.costIcons` map, out of the test's reach, so a future *Winded* has to
 name them deliberately.
 
@@ -221,7 +221,7 @@ Nothing blocks on these; Font Awesome ships with Foundry and covers most of them
 | | Pressure | Hourglass |
 | **Secrets** | Secret slate | Lock spy |
 
-The Discard and Spent counters in the HUD reuse the two **cost** icons from tier 1: a Strain cost
+The Discard and Spent counters in the HUD reuse the two **cost** icons from tier 1: a Burn cost
 and the Discard counter mean the same pile, and so do a Spent cost and the Spent counter.
 
 ### Optional — item tags (9)

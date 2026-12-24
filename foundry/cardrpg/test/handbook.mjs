@@ -285,7 +285,7 @@ function spellCosts(spell) {
   const perAlly = cost.scale === "perAlly" ? ` ${say(CARDRPG.costScales.perAlly)}` : "";
   if (cost.health) amounts.push(`${cost.health} Health${perAlly}`);
   if (cost.taint) amounts.push(`${cost.taint} ${kind === "miracle" ? "body" : "mind"} Taint${perAlly}`);
-  if (cost.strain) amounts.push(cost.scale === "wholeHand" ? "Discard your action hand" : `Strain ${cost.strain}${perAlly}`);
+  if (cost.strain) amounts.push(cost.scale === "wholeHand" ? "Discard your action hand" : `Burn ${cost.strain}${perAlly}`);
   if (cost.focus) amounts.push(cost.focus+" Focus per copy prepared");
   if (wilds) amounts.push(`${plural(wilds, "Wild card")} into your Fate deck`);
   return amounts;
@@ -458,7 +458,7 @@ function half(steps, { spell = false } = {}) {
 function actionHalf(card, side) {
   const text = half(card[side]);
   const cost = card.costs?.[side];
-  const price = [cost?.spent ? "Spent" : "", cost?.strain ? `Strain ${cost.strain}` : ""].filter(Boolean);
+  const price = [cost?.spent ? "Spent" : "", cost?.strain ? `Burn ${cost.strain}` : ""].filter(Boolean);
   return text && price.length ? `${text}. ${price.join(", ")}` : text;
 }
 
@@ -1029,7 +1029,7 @@ export const AXIS_LEVERS = {
   "Preparation": "Anything decided before it mattered: a spell slot, a set trap, a loaded gun.",
   "Reactions": "What you do on somebody else's turn, paid for out of your own hand.",
   "Support": "What you spend your turn on when the payoff lands on somebody else's.",
-  "Tempo": "What a turn sets up and what you burn setting it up: Spent, Strain, getting Ready."
+  "Tempo": "What a turn sets up and what you burn setting it up: Spent, Burn, getting Ready."
 };
 
 /**

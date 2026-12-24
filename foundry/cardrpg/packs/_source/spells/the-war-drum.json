@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Valtor",
-    "description": "<p>Strain 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood.</p>",
+    "description": "<p>Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood.</p>",
     "cost": {
       "strain": 3
     },

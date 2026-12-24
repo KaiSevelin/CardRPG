@@ -18,7 +18,7 @@ A win advances one stage. A Critical also earns a benefit. On an ordinary failur
 
 ## Borrowed Dawn
 
-**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. Raise Toxicity by one, up to 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
+**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. There is no dose limit. Raise Toxicity by one until it reaches 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
 
 Wild counts as zero. It triggers Wild Magic and gives Mind Taint at Toxicity 2 or 3. Short rests leave Toxicity in place.
 
@@ -30,7 +30,7 @@ Wild counts as zero. It triggers Wild Magic and gives Mind Taint at Toxicity 2 o
 | Demonic Language | Read and speak Demonic. A translation does not replace a spoken invocation. |
 | Demonic Lore | Invoke the tag for advantage when knowledge of demons matters. |
 | The Recipe Book | Learn Mending and gain the Ritual Magic feature. Its +1 applies once, even with multiple sources. |
-| Quiet Nights → Ritual Ascetism | Learn Quiet Night, then raise the shared token maximum by one, normally from four to five. |
+| Quiet Nights → Ritual Ascetism | Learn Quiet Night, then raise the token maximum by one. |
 | Knots and Bindings | Learn Unknotting. |
 | Individual wards | Each node after The Recipe Book grants one named ward recipe. Prepare it afresh before use. |
 
@@ -50,7 +50,7 @@ A copied page preserves the original stages, language or agreed translation, mat
 
 When writing a variant, give it a distinct title. Record the shared effect, book, language, prerequisites, reader, subject, duration, recovery in long rests, reusable implements, offering, failure allowance and consequence. Each stage lists a task, opposition deck, modifier, missed sleeps, strain and ingredients. Use commas between units and a slash for alternatives. A simple recipe has one stage. Recovery begins on success and applies to the reader across variants.
 
-**Example.** The Long Calling takes three days. A worker who leads the second stage needs four tokens. A starting character can cover this with all four tokens. Changing leads moves that extra cost to another participant who also needs four. A paid Partial needs a further token. The Trial of the Empty Chair reaches the same audience overnight with witnesses, signed testimony and zero failures allowed. Both take three long rests to recover.
+**Example.** The Long Calling takes three days. A worker who leads the second stage needs four tokens, three more than a starting character's one. The worker needs levelled tokens or Draughts of Borrowed Dawn. Changing leads moves that extra cost to another participant who also needs four. A paid Partial needs a further token. The Trial of the Empty Chair reaches the same audience overnight with witnesses, signed testimony and zero failures allowed. Both take three long rests to recover.
 
 ## Wards and mishaps
 
@@ -63,7 +63,7 @@ Prepare wards as separate one-stage rituals. Name the protected attempt and site
 | The Silver Sieve | Clay Sump or Doubled Components | Residue, Spoiled |
 | The Last Knot | Knotted thread | The Long Way, It Sets |
 
-All four cover every kind once. Repeating a kind after the ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed or interrupted invocation after the first commitment draws once even without a Partial. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
+All four cover every kind once. Repeating a kind after the ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial, and so does one interrupted at any point after **Begin Ritual**, before the first card is played. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
 
 ## From calling to release
 
@@ -84,7 +84,7 @@ A higher grade covers a lower one. A blank form requirement permits any form. Us
 
 ## Combat
 
-**Battle control** lets you play the creature's own deck on its turn for free. Each character can summon once per battle, including release from a vessel. Taking a new creature ends the old bond. If you lose Health, save with Presence against 5, or 7 for a single loss of 5 or more. Failure removes Controlling and the GM takes the creature. Sever the Bond can break control. Banish can send a conjured visitor home. Familiars act by agreement under the GM.
+**Battle control** lets you play the creature's own deck on its turn for free. Each character can summon once per battle, including release from a vessel. Taking a new creature ends the old bond. Whenever you lose Health, save with Presence 3 or Wits 4, or Presence 5 or Wits 6 if you lost 5 or more at once. Failure removes Controlling and the GM takes the creature. Sever the Bond can break control. Banish can send a conjured visitor home. Familiars act by agreement under the GM.
 
 New summons act at the end of the current initiative order. A vessel release uses a primary action and places one creature within two squares. An intact vessel recalls its surviving visitor when combat ends, including its current Health and conditions. Death or banishment empties it. Losing control alone leaves the creature in play. A second summoning in the same battle is forbidden even after release. A new legal bond replaces the old one.
 
@@ -93,13 +93,13 @@ New summons act at the end of the current initiative order. A vessel release use
 | Call the Unquiet, Animate Object, Elemental Servant | One controlled creature until battle ends. |
 | The Risen Rank | One formation on one token for one round. |
 | Illusory Servant | One servant for three rounds. |
-| Dominate Beast, Command Undead | Three rounds on a failed Presence 5 or Lore 5 save respectively. |
-| Control Demon, Possession | Three rounds on a failed Presence 7 save. During Possession the caster loses their own turns and reactions. |
-| Sever the Bond | Controller saves Presence 7 or loses Controlling. |
-| Banish | Conjured visitor saves Presence 7 or returns home. |
+| Dominate Beast, Command Undead | Three rounds on a failed save: Presence 3 or Wits 4 for a beast, Lore 3 or Presence 4 for the undead. |
+| Control Demon, Possession | Three rounds on a failed save with Presence 5 or Wits 6. During Possession the caster loses their own turns and reactions. |
+| Sever the Bond | Controller saves with Presence 5 or Wits 6 or loses Controlling. |
+| Banish | Conjured visitor saves with Presence 5 or Wits 6 or returns home. |
 | The Grave's Bargain | A dead ally returns on one Health under their own player. Pay one Mind Taint on casting and each subsequent round. Death resumes at zero Health or battle end. |
 
-**Controlling** is a temporary condition on the caster. On an ordinary failed save, spend a token to keep control or let the bond break. A kept Miss always breaks it. The controller may relinquish it freely. Unconsciousness, losing the creature, expiration and combat ending also end control. A creature that remains takes orders from the GM. See the [concentration rules](ritual-recipes-v0.4.md#concentration).
+**Controlling** is a temporary condition on the caster. On an ordinary failed save, if a token's +2 would reach, spend a token to keep control or let the bond break. A kept Miss always breaks it. The controller may relinquish it freely. Unconsciousness, losing the creature, expiration and combat ending also end control. A creature that remains takes orders from the GM. See the [concentration rules](ritual-recipes-v0.4.md#concentration).
 
 ## Foundry adjudication
 

@@ -705,12 +705,18 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
    * not: that asymmetry is the whole reason there are two rests.
    */
   const wound = long ? await removeWound(actor, { how: "a long rest" }) : false;
+  /*
+   * **Either rest takes one Doubt for good.**  [RULED 2026-12-24] It was the long rest's alone. A
+   * Doubt cannot be refreshed away, so a rest is the player's way out of one; the scene's end
+   * still only discards what is held.
+   */
+  /* A Doubt a permanent injury deals (Hollow Eyes) stays until the injury is mended. */
+  const bound = c => c.system?.bound || [...(actor.items ?? [])].some(i => i.type === "injury" && i.name === c.system?.source);
+  const doubt = ["skillHand","skillDiscard","skill"].flatMap(key=>available(deckOf(actor,key)))
+    .find(c=>c.type==="doubt" && !bound(c));
+  if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
-  if (long) {
-    const doubt = ["skillHand","skillDiscard","skill"].flatMap(key=>available(deckOf(actor,key))).find(c=>c.type==="doubt");
-    if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
-    if (actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");
-  }
+  if (long && actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");
   const shed = long ? await shedNightlyFate(actor) : 0;
 
   const update = { "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina,
@@ -852,6 +858,7 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   if (relearned) did.push(`shuffles <strong>${relearned}</strong> skill card`
     + `${relearned === 1 ? "" : "s"} back into the skill deck`);
   if (wound) did.push("sheds a <strong>Wound</strong>");
+  if (doubt) did.push("puts one <strong>Doubt</strong> behind them for good");
   if (shed) did.push(`lets go of <strong>${shed}</strong> Wild card${shed === 1 ? "" : "s"}`);
   if (woken.length) did.push(`has <em>${woken.join("</em>, <em>")}</em> ready again`);
   if (recovering.length) {

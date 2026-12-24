@@ -268,13 +268,14 @@
         {{/each}}
       </select>
     </label>
-    <label>DC <input type="number" name="{{path}}.dc" value="{{step.dc}}" min="0"></label>
-    <details><summary>Save difficulties by approach</summary>
-      <p>Fill in each available approach. These numbers replace the default resist and difficulty.</p>
+    {{!-- [RULED 2026-12-24] A save names each approach and its own difficulty. The single DC
+          that two approaches used to be spread from is gone from the editor. --}}
+    <fieldset class="cr-step__saves"><legend>Save difficulties by approach</legend>
+      <p class="cr-note">With a resist, fill in the two or three approaches the target can save with.</p>
       {{#each config.approaches}}
         {{#unless (crEq @key "any")}}<label>{{localize this.label}} <input type="number" min="1" name="{{../path}}.saves.{{@key}}" value="{{lookup ../step.saves @key}}"></label>{{/unless}}
       {{/each}}
-    </details>
+    </fieldset>
     <label>Lesser
       <select name="{{path}}.lesser">
         <option value="">&mdash; half the duration</option>

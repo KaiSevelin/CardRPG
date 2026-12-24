@@ -38,6 +38,9 @@ export function combine(parts, { ritual = 0, mode = 0, edge = 0, edgeWhy = "" } 
   // The reasons travel with the suggestion so the chat line can say what moved the draw.
   const reasons = new Set(mode ? ["circumstances"] : []);
   if (edge) reasons.add(edgeWhy || (edge > 0 ? "advantage claimed" : "disadvantage claimed"));
+  // Where the disadvantage came from, so Steadfast can say what it removed.
+  const against = new Set([...(mode < 0 ? ["circumstances"] : []),
+    ...(edge < 0 ? [edgeWhy || "disadvantage claimed"] : [])]);
   for (const p of parts) {
     const key = p.owner + "/" + p.approach;
     const bonus = seen.has(key) ? 0 : (p.bonus ?? 0);
@@ -46,11 +49,26 @@ export function combine(parts, { ritual = 0, mode = 0, edge = 0, edgeWhy = "" } 
     advantage ||= !!p.advantage || benefits.has("advantage");
     disadvantage ||= !!p.disadvantage;
     if (p.advantage || p.disadvantage) for (const r of p.reasons ?? []) reasons.add(r);
+    if (p.disadvantage) for (const r of p.reasons ?? []) against.add(r);
   }
   if (benefits.has("advantage")) reasons.add("Advantage half");
-  if (benefits.has("steadfast") && disadvantage) { disadvantage = false; reasons.add("Steadfast"); }
+  /*
+   * **[RULED 2026-12-24] Steadfast removes every disadvantage, and says so.** It is the default
+   * rather than a suggestion, and `steadied` names what it removed so the result can tell the GM
+   * that disadvantage is unexpected on this play.
+   */
+  let steadied = [];
+  if (benefits.has("steadfast") && disadvantage) {
+    disadvantage = false; reasons.add("Steadfast"); steadied = [...against];
+  }
   return { scores, mode: Number(advantage) - Number(disadvantage), decisive: benefits.has("decisive"),
-    reasons: [...reasons] };
+    reasons: [...reasons], steadied };
+}
+
+/** The GM's hint when Steadfast removed a disadvantage, or "". */
+export function steadfastNote(play) {
+  if (!play?.steadied?.length) return "";
+  return "Steadfast removed disadvantage (" + play.steadied.join(", ") + "). Disadvantage is unexpected here.";
 }
 
 export function routes(play, targets, swing = 0) {

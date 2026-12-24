@@ -46,7 +46,7 @@ export const RULES_NUMBERS = [
   { key: "afflictedAt", group: "table", min: 1 },
   { key: "goldPerKilo", group: "table", min: 1 },
   { key: "spellSlotLimit", group: "table", min: 0 },
-  ...["easy", "normal", "hard", "heroic"].map(level => ({
+  ...["normal"].map(level => ({
     key: `difficulty.${level}`, group: "table", min: 0,
     get: () => CARDRPG.difficulties[level], set: v => { CARDRPG.difficulties[level] = v; }
   })),

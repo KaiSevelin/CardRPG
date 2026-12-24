@@ -454,7 +454,7 @@ export function taintFlavour(slate) {
 const PURSES = [
   ["health", n => `${n} Health`],
   ["taint", (n, price) => `${n} ${price.flavour} Taint`],
-  ["strain", n => `Strain ${n}`]
+  ["strain", n => `Burn ${n}`]
 ];
 
 /**
@@ -564,7 +564,7 @@ export async function askStrain(actor, owed,
   const hand = deckOf(actor, "actionHand");
   const spare = (hand?.cards?.contents ?? []).filter(c => !skip.has(c.id));
   if (spare.length < want) {
-    ui.notifications.warn(`Strain ${want} for ${what}: your hand holds `
+    ui.notifications.warn(`Burn ${want} for ${what}: your hand holds `
       + `${spare.length} other card${spare.length === 1 ? "" : "s"}.${advice ? ` ${advice}` : ""}`);
     return null;
   }
@@ -576,9 +576,9 @@ export async function askStrain(actor, owed,
   const picked = [];
   for (let i = 1; i <= want; i++) {
     const chosen = await foundry.applications.api.DialogV2.wait({
-      window: { title: `Strain ${want}` },
+      window: { title: `Burn ${want}` },
       content: `<div class="cardrpg"><p>Discard a card from your hand to pay for ${what} `
-        + `(${i} of ${want}). It goes to the discard, so a Catch Breath brings it back.</p></div>`,
+        + `(${i} of ${want}). It goes to the discard and comes back when the deck reshuffles.</p></div>`,
       buttons: [
         ...left.map(c => ({ action: c.id, label: cardName(c) })),
         { action: "cancel", label: "Don't play", callback: () => null }
@@ -765,7 +765,7 @@ export async function payToCast(actor, slate) {
     ? await askStrain(actor, price.strain, {
       what: slate.name,
       advice: "Draw first, or cast something cheaper.",
-      /* Clicking a card that prints `Strain 4 (your whole hand)` is the agreement. */
+      /* Clicking a card that prints `Burn 4 (your whole hand)` is the agreement. */
       agreed: true
     })
     : [];

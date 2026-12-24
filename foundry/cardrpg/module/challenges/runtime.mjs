@@ -1,6 +1,6 @@
-import { combine, routes, verdict, totals, tokenReaches, scoreLine } from "./play.mjs";
+import { combine, routes, verdict, totals, tokenReaches, scoreLine, steadfastNote } from "./play.mjs";
 import { CARDRPG } from "../config.mjs";
-import { readSelection, modeLine } from "./selection.mjs";
+import { readSelection, modeLine, helperRequest, GROUPS } from "./selection.mjs";
 import { registerSaves } from "./saves.mjs";
 import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workingData, recoverWork } from "./working.mjs";
 import { ritualBonus } from "./recipe-rules.mjs";
@@ -241,7 +241,7 @@ async function finish(scene, run, test, outcome) {
     headline: next.won ? "Challenge won" : next.lost ? "Challenge failed" + (next.work ? "" : " · " + next.consequence)
       : next.stage !== run.stage ? "Next: " + next.stages[next.stage].goal : "Try again: " + next.stages[next.stage].goal,
     lines: [...(test.lines ?? []), "Failures " + next.failures + "/" + (next.allowed ?? "\u221e")],
-    notes: [outcome === "critical" ? "The GM grants a benefit." : "",
+    notes: [test.steadied ?? "", outcome === "critical" ? "The GM grants a benefit." : "",
       upgraded ? (test.pact || "1 token spent") + ". Decisive makes it a full success." : "",
       outcome === "partial" ? (test.pact || "1 token spent") + ". The GM may add a consequence." : ""]
   }, { fate: test.fate ?? null, badge: next.won ? "Challenge won" : next.lost ? "Challenge failed" : "" });
@@ -262,7 +262,7 @@ async function attempt(scene, run, request, actor) {
   const parts=readSelection(actor,request);
   if (ally) {
     requireRule(!ally.getFlag("cardrpg","pendingSave"),"The helper must save first.");
-    parts.push(...readSelection(ally,offer));
+    parts.push(...readSelection(ally,helperRequest(offer,request)));
   }
   // The draw is worked out here from the validated halves, the stage's own advantage and the
   // claim standing on the tray, so chat can say what moved it.
@@ -285,7 +285,8 @@ async function attempt(scene, run, request, actor) {
   const result=verdict(play,run.targets,roll);
   const test={id:run.id+"-"+run.revision,actor:actor.id,name:actor.name,helper:ally?.id??"",
     method,help:offer?.method??"",face:run.face.name,total:best?roll.result:"No match",dc:best?.dc??"—",
-    special:roll.special,trouble:run.face.trouble,decisive:play.decisive,boost:CARDRPG.defaults.tokenBoost};
+    special:roll.special,trouble:run.face.trouble,decisive:play.decisive,boost:CARDRPG.defaults.tokenBoost,
+    steadied:steadfastNote(play)};
   run.offers=[];
   test.lines=[[method,ally ? "helped by "+ally.name+(offer?.method ? " ("+offer.method+")" : "") : "",run.face.name].filter(Boolean).join(" · "),
     scoreLine(play,run.targets,roll.swing),
@@ -459,9 +460,18 @@ async function execute(request, user) {
     requireRule(!actor.system.focus.value || !available(handOf(actor)).some(c=>c.type==="skill" && !isReserved(c)),"Use a card in hand.");
     requireRule(run.work?.recipe.effect!=="Copy Recipe" || run.work.reader===actor.id,"Only the scribe can lead.");
     if (!(await commitCosts(scene,run,actor))) return;
-    const next=run;
-    next.offers=[];
-    return finish(scene,next,{actor:actor.id,name:actor.name,face:"No card",special:""},"miss");
+    /*
+     * **[RULED 2026-12-24] Fate is drawn even with no card to play.** Nothing played meets a
+     * difficulty, so only a kept Critical wins the stage, and no token is offered: its +2 has no
+     * approach to reach with. It used to fail without drawing.
+     */
+    const mode=run.stages[run.stage].mode??0;
+    const roll=await resolveFateCheck(actor,{score:0,dc:0,mode,why:run.face.name});
+    run.revealed=true;
+    run.offers=[];
+    const test={actor:actor.id,name:actor.name,face:run.face.name,special:roll.special,fate:roll.used?.id ?? null,
+      lines:["No card played: only a Critical succeeds.","Fate "+fateWord(roll)+" · "+modeLine(mode,{mode,reasons:[]})]};
+    return finish(scene,run,test,roll.special==="crit" ? "critical" : "miss");
   }
   if (action === "lead") {
     requireRule(run.work?.recipe.effect!=="Copy Recipe" || run.work.reader===actor.id,
@@ -475,7 +485,9 @@ async function execute(request, user) {
     requireRule(lead!==actor.id && canAct(run,lead) && !actorFor(lead).getFlag("cardrpg","pendingSave"),"Choose someone who can still act.");
     requireRule(picks?.length===1,"Offer a single half.");
     const [half]=readSelection(actor,request);
-    run.offers.push({lead,actor:actor.id,name:actor.name,half,picks:[half],tool,worn,method});
+    /* What each item adds, so the lead's tray can drop a group the lead already fills. */
+    const items=Object.fromEntries(GROUPS.map(g=>[g,half.bonus-readSelection(actor,{...request,[g]:""})[0].bonus]));
+    run.offers.push({lead,actor:actor.id,name:actor.name,half,picks:[half],tool,worn,method,items});
   } else if (action==="refresh") {
     const ids=[...new Set(request.cards)];
     requireRule(ids.length,"Choose playable cards to exchange.");

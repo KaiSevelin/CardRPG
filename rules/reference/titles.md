@@ -14,7 +14,7 @@ Every title leans on exactly one of these. An axis is not a new rule: it is whic
 | **Preparation** | Anything decided before it mattered: a spell slot, a set trap, a loaded gun. |
 | **Reactions** | What you do on somebody else's turn, paid for out of your own hand. |
 | **Support** | What you spend your turn on when the payoff lands on somebody else's. |
-| **Tempo** | What a turn sets up and what you burn setting it up: Spent, Strain, getting Ready. |
+| **Tempo** | What a turn sets up and what you burn setting it up: Spent, Burn, getting Ready. |
 
 ### What the first step calls you
 
@@ -343,7 +343,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, none of you can be moved and none of you is blocked by cover. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
 | **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | Tempo | Strain | The Drum | **The Drum Does Not Stop.** You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
+| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
 | **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first enemy to attack you each fight draws fate with disadvantage. |
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. |
@@ -379,7 +379,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Valtor** -- ***The Drum*** (spell): strength 1 · your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms.
 
-**Forward, and nothing else.** *The Drum* is +3 on your next Strike this turn, the largest single bonus in the book, and *The Drum Does Not Stop* makes a Strike after a step toward the enemy unanswerable by any reaction. It spends **Strain**, and the Tactic forbids you to **Defend at all**: there is no version of this build that holds ground.
+**Forward, and nothing else.** *The Drum* is +3 on your next Strike this turn, the largest single bonus in the book, and *The Drum Does Not Stop* makes a Strike after a step toward the enemy unanswerable by any reaction. It spends **Burn**, and the Tactic forbids you to **Defend at all**: there is no version of this build that holds ground.
 
 **Fagar** -- ***The Borrowed Face*** (spell): strength 3 · At range 3 (one enemy) · Spent: one enemy spends this round attacking its own ally. Spent: one enemy spends this round attacking its own ally. It works once, which is the god.
 
@@ -417,7 +417,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks. It spends **skill cards**, and the Signature is worth nothing on a turn you had to walk.
 
-**Flagellant** -- ***The Scourge*** (card): Strike +2. Strain 1 · Move 2 · ⚡ Parry. Strain 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
+**Flagellant** -- ***The Scourge*** (card): Strike +2. Burn 1 · Move 2 · ⚡ Parry. Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
 
 **Pays first, strikes harder.** *The Scourge* costs a card out of your hand before the blow lands and gives +2 and a Move 2, and *Past Caring* makes you immune to Compelled and Heckled and free to disengage once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the action it lands on resolves at its plain value, no bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- nothing a Flagellant does to themselves comes back.
 

@@ -2655,6 +2655,9 @@
 
 .cr-step__row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: flex-end; }
 .cr-step__row label { font-size: 0.85em; }
+.cr-step__saves { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: flex-end; border: 0; padding: 0; margin: 0; }
+.cr-step__saves legend { font-size: 0.85em; font-weight: bold; }
+.cr-step__saves label { font-size: 0.85em; }
 .cr-step__row input[type="number"] { width: 4rem; }
 .cr-step__row--wide input[type="text"] { width: 14rem; }
 /* The scene tray: the skill hand, the six passives, and what is left of the deck. */

@@ -261,7 +261,7 @@ export const TITLE_PLAY = [
   { title: "Valtor",
     text: "**Forward, and nothing else.** *The Drum* is +3 on your next Strike this turn, the "
       + "largest single bonus in the book, and *The Drum Does Not Stop* makes a Strike after a step "
-      + "toward the enemy unanswerable by any reaction. It spends **Strain**, and the Tactic "
+      + "toward the enemy unanswerable by any reaction. It spends **Burn**, and the Tactic "
       + "forbids you to **Defend at all**: there is no version of this build that holds ground." },
   { title: "Fagar",
     text: "**One turn, stolen.** *The Borrowed Face* spends the card to make an enemy use its "

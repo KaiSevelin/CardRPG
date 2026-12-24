@@ -8,7 +8,7 @@ import { RITUAL_TWISTS } from "../module/content/harm.mjs";
 import { opposition, samples } from "../module/content/challenges.mjs";
 
 import { arrival, dues, reserveMaterials, ritualBonus, spendWard, treasure } from "../module/challenges/recipe-rules.mjs";
-import { fitsVessel, permitsControl, concentrationDC, lostControl, expired } from "../module/challenges/bonds.mjs";
+import { fitsVessel, permitsControl, concentrationSaves, lostControl, expired } from "../module/challenges/bonds.mjs";
 
 const recipes=samples(name=>name).filter(d=>d.system.ritual);
 const recipe=name=>recipes.find(d=>d.name===name).system.recipe;
@@ -58,7 +58,8 @@ test("grade and form are independent constraints, control is fragile and exclude
   assert.ok(!fitsVessel(djinn,{vessel:3,vesselForm:"Mirror"}));
   assert.ok(!fitsVessel({},{vessel:3}));
   assert.ok(permitsControl(djinn,"demon") && !permitsControl({kind:"familiar"},"npc"));
-  assert.deepEqual([-1,0,1,4,5].map(n=>concentrationDC(n)),[0,0,5,5,7]);
+  assert.deepEqual([-1,0,1,4,5].map(n=>concentrationSaves(n)),
+    [null,null,{presence:3,wits:4},{presence:3,wits:4},{presence:5,wits:6}]);
   const held=[{key:"controlling"}];
   assert.ok(!lostControl(held,1) && lostControl(held,0) && lostControl([],1));
   assert.ok(!expired({until:4},3) && expired({until:4},4));
@@ -201,7 +202,7 @@ test("creatures conserve Focus when one half is enough and concentration uses th
   const hand=[half("The Mender's Hand"),half("Read the Signs",1)];
   assert.deepEqual([0,1,2].map(n=>chooseMonster(hand,{lore:4},n).length),[0,1,2]);
   assert.equal(chooseMonster(hand,{lore:2},2).length,1);
-  for (const loss of [1,4,5,10]) assert.deepEqual(saveTargets({resist:"presence",dc:concentrationDC(loss)}),
+  for (const loss of [1,4,5,10]) assert.deepEqual(concentrationSaves(loss),
     loss<5?{presence:3,wits:4}:{presence:5,wits:6});
 });
 

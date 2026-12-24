@@ -53,6 +53,16 @@ export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0 
   return parts;
 }
 
+/*
+ * **[RULED 2026-12-24] One item of each group for the whole attempt.** A tool and a piece of worn
+ * gear may help, however many cards are played and whoever plays them: a helper's item counts
+ * only in a group the lead has left empty. `helperRequest` strips the rest from an offer.
+ */
+export const GROUPS = ["tool","worn"];
+export function helperRequest(offer, lead = {}) {
+  return {...offer, ...Object.fromEntries(GROUPS.filter(g=>lead[g]).map(g=>[g,""]))};
+}
+
 export function readSelection(actor, request, context={}) {
   const options = hand(actor);
   requireRule(Array.isArray(request.picks) && request.picks.length<=2,"Choose up to two cards.");

@@ -244,11 +244,11 @@ If one side has clearly caught the other — an ambush, a sprung trap, a charge 
 > | Card | Way | The second swing | What it costs |
 > |---|---|---|---|
 > | *Follow Through* | Strength | &minus;1 | nothing else — the baseline |
-> | *The Whole Arc* | Strength | **full value** | Strain 1: a card out of your hand |
+> | *The Whole Arc* | Strength | **full value** | Burn 1: a card out of your hand |
 > | *Off Their Feet* | Strength | &minus;2, and they are **Off-Balance** | the extra point |
 > | *Inside the Guard* | Shade | &minus;2, **answers no raised shield** | the extra point, and it must be a `light` blade |
 >
-> *The Whole Arc* is **Strain** rather than Spent on purpose. Spent was the first candidate, but
+> *The Whole Arc* is **Burn** rather than Spent on purpose. Spent was the first candidate, but
 > the Spent ladder is counted against a 16-card deck and *no branch may offer a third* — a sentence
 > about deck composition that a fourth Spent card would quietly argue with. A card out of your hand
 > is a card off the next refill, which is the exhaustion clock itself, and that is the right
@@ -403,7 +403,7 @@ sideways has, and for the same reason: it is a declaration rather than an action
 > **one way**: you may show what you hold, and nothing in these rules makes anybody show you.
 >
 > It also puts a reveal in reach as a **cost** with no new machinery. A half may ask you to show a
-> card, and what it takes is information — the cheapest thing there is, and a rung below Strain on
+> card, and what it takes is information — the cheapest thing there is, and a rung below Burn on
 > §1.3's ladder in [way-cards.md](way-cards.md).
 
 **Showing is not a declaration of intent.** A card shown is a card you hold, not a card you have
@@ -412,7 +412,7 @@ promised to play; the sideways row is where a commitment is made.
 > **And there is nobody to bluff, which is worth writing down.** This is players against the GM, and
 > an NPC's action is **drawn rather than chosen** — one intent card per type, face down, before
 > anybody acts (*Intent*, above). So there is no read to exploit: a goblin does not go for whoever
-> looks dangerous, it does what its card says, and showing a card you mean to Strain away deceives
+> looks dangerous, it does what its card says, and showing a card you mean to Burn away deceives
 > nothing. **The hidden-information game runs one way on purpose.** The GM hides intent and the
 > players spend cards to learn it (*Foresee*) or spoil it (*Forestall*); nothing runs back the other
 > way, because there is nothing at the far end making reads.
@@ -521,7 +521,7 @@ everything — but **deals no damage at all**, and does this instead:
 |---|---|---|
 | **Shove** | Push the target **1 square** (§11). You may step into the square it left. | — |
 | **Trip** | **Off-Balance (1)**, no save (§7). | — |
-| **Grapple** | **Grappled (1)**, resist ✊ Might 5. | a free hand |
+| **Grapple** | **Grappled (1)**, save with ✊ Might 3 or 🌀 Agility 4. | a free hand |
 
 **They are universal, because a fighter's verbs are everyone's verbs**
 ([design-direction.md](design-direction.md)). A mage with a staff may shove; nobody needs a node for
@@ -760,7 +760,7 @@ is the trade: a caster decides in advance and a fighter decides in the moment.
 #### Casting spends the preparation  **[RULED 2026-11-24]**
 
 **You cast a prepared spell once.** The spell stays in its slot, used up, and a **long rest** puts
-it back in your head. Any Health, Taint or Strain the spell prints is paid on top of that, every
+it back in your head. Any Health, Taint or Burn the spell prints is paid on top of that, every
 time — but for most of the list the preparation *is* the whole price.
 
 So **your slots are what you can cast between sleeps.** A caster with four slots casts four
@@ -894,7 +894,7 @@ See [Rituals and conjuration](rituals-v0.4.md) and [Recipe Challenges](#recipe-c
 > The fix is the **“Caster” starter deck** ([starter-cards.md](starter-cards.md)): sixteen
 > cards, nine of them ✦ Cast, built to the Warrior's budget field by field so that the only
 > things that differ are the chassis — Strike halves to Cast halves, and the game's first
-> **Strain** card.
+> **Burn** card.
 >
 > **One sentence in this note was wrong when it was written**: *there is one starter deck and it is
 > the Warrior's*. There were two. The **“Shade”** deck has existed since 2026-11-07,
@@ -2142,7 +2142,8 @@ deck more than once, and seeing it costs nothing. Playing is what costs.
 - **At 0 you are finished.** Discard the rest of your draw pile. You play no card and fire no
   reaction. The one thing you may still do is catch your breath.
 - **Catch Breath**: spend your whole turn, playing nothing, and regain **2 stamina** — never above
-  your maximum.
+  your maximum. **[RULED 2026-12-24]** It is taken on your own turn before either half is played,
+  and taking it ends the turn.
 
 > **What this replaced, and why.**  **[RULED 2026-11-12]**
 >
@@ -2276,10 +2277,10 @@ spend**:
   play it. It does not come back this fight. These are the once-a-fight cards: the big heal, the
   spell that ends an encounter, the trick that only works because nobody saw it coming. Spending one
   is a decision about the whole fight, not about this turn.
-- **Strain N** — printed on a half, and paid as part of playing it: **discard N other cards from
+- **Burn N** — printed on a half, and paid as part of playing it: **discard N other cards from
   your hand, your choice**. They go to the discard like anything else, so Catch Breath gets them
-  back; what Strain costs you is *this round*, not the fight. If you can't pay it in full, you can't
-  play the half. A powerful spell that strains 2 is asking for a third of your hand.
+  back; what Burn costs you is *this round*, not the fight. If you can't pay it in full, you can't
+  play the half. A powerful spell that burns 2 is asking for a third of your hand.
 - **Overloaded** — **2 stamina** while the load is on your back (section 7). The one leak you did
   not choose, and the reason weight is a real decision.
 
@@ -2300,7 +2301,7 @@ open — a dial for whoever writes cards rather than a rule anybody has to hold 
 | **Discard** | the default | the round — a breath brings it back |
 | **Spent** | in use | the fight |
 | **Draw pile, top** | open | **nothing.** You draw it again at your next refill: a reward rung, not a cost |
-| **Draw pile, bottom** | open | more than Strain and less than Spent — it returns, but only once you have cycled, which in most fights you do not |
+| **Draw pile, bottom** | open | more than Burn and less than Spent — it returns, but only once you have cycled, which in most fights you do not |
 | Your hand | **never** | nothing, which is the problem |
 
 - **The top of the draw pile is the safe recursion.** It hands back a card you already chose to
@@ -2308,7 +2309,7 @@ open — a dial for whoever writes cards rather than a rule anybody has to hold 
   needs a named owner and this does not. A half that does it wants to be weak, or the card is a
   loop with a Strike in it.
 - **The bottom of the draw pile is a cost, and it is the rung the ladder has nothing on**
-  ([way-cards.md](way-cards.md) §1.3). Harsher than Strain, because no breath reaches it; softer
+  ([way-cards.md](way-cards.md) §1.3). Harsher than Burn, because no breath reaches it; softer
   than Spent, because the deck is a cycle and a long fight comes round.
 - **A card that returns to your hand is a card played every turn for ever.** Nothing in the game
   does it, and anything that ever does needs a once-per-turn clause — or it is not a card, it is a
@@ -2329,7 +2330,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > | **Wound** | action | nothing — it sits dead in your hand until the end of your turn | yes | back to the discard, until a rest or treatment lifts it |
 > | **Taint** | either | 1 damage, past armour | **no** — your hand is a card short | back to the discard, until a cure or Cleansing lifts it |
 > | **Fear** | action | one square away from the nearest enemy | yes | **gone** — spent the moment it is drawn |
-> | **Doubt** | **skill** | nothing — it sits dead in a hand of four until the scene ends | at the next scene | back to the skill discard, until a long rest lifts it |
+> | **Doubt** | **skill** | nothing — it sits dead in your approach hand until the scene ends | at the next scene | back to the skill discard, until a short or long rest lifts it |
 > | **Rage** | action | a Strike 4 at the nearest ally within reach, or nothing | yes | back to the discard, until a long rest lifts it |
 > | **Compulsion** | action | nothing — but you may not Catch Breath while you hold it | yes | back to the discard, until a long rest lifts it |
 > | **Confusion** | *an NPC type's* | that type has no plan: each may only Move this round | — | stays in its deck for the rest of the fight |
@@ -2777,7 +2778,7 @@ count, and the chat says it the moment you cross into Afflicted.
 - **Discard it when the scene ends**, and it goes to the skill discard like a played card. The skill
   discard comes back on a **rest** and not on a shuffle (see [skill-rules.md](skill-rules.md) §1),
   so a Doubt costs you one scene now and then waits to cost you another.
-- **Removing one:** a **long rest** removes 1 Doubt. Or the fiction that caused it is settled, and
+- **Removing one:** a **short or long rest** removes 1 Doubt **[RULED 2026-12-24]**. Refresh cannot exchange it. Or the fiction that caused it is settled, and
   the GM says so — the thing you could not unsee is explained, the accusation is answered. That is
   Bound Taint's shape rather than a cure's: what lifts it is named by what caused it.
 
@@ -3402,6 +3403,7 @@ The Recipe Book grants Mending, which removes all Wounds from one patient. Quiet
 ### After combat
 
 - Shuffle your hand and action discard pile back into your action deck.
+- Your **stamina** returns to its maximum.
 - **Spent** cards stay out. Several fights in a row without rest wear you down.
 
 ### Rests
@@ -3413,16 +3415,18 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Takes** | About an hour | A night's sleep |
 | **Limit** | You need a **rest token** | Once per day |
 | **Action deck** | Spent cards return | Spent cards return |
-| **Skill deck** | Shuffle the skill discard pile and Spent skill cards back into the skill deck | Same |
-| **Rest tokens** | – | Regain all |
+| **Skill deck** | Shuffle the skill discard pile and Spent skill cards back into the skill deck | Same, and the hand too: shuffle both hands into their decks and deal fresh hands **[BUILT 2026-12-24]** |
+| **Focus** | Restore all | Restore all |
+| **Doubt** | Remove **1** for good | Remove **1** for good |
+| **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |
 | **Wounds** | – | Remove **1** |
 | **Taint** | – | – (needs a cure) |
 
-- **Rest tokens:** each character has a limited number, starting at **1**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).
-- You can't take a short rest in the middle of a combat or a challenge, and what you do instead always costs something:
+- **Rest tokens:** each character starts with **1** **[RULED 2026-12-24]**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).
+- You can't rest in the middle of a combat or a challenge:
   - **In combat:** you **Catch Breath**, which is your whole turn, so no damage and no movement (see above).
-  - **In a challenge:** you **Regroup**, and the other side gets time (see skill rules).
+  - **In a challenge:** nothing replaces a rest. Regroup is retired. The GM can end the challenge first, and then you rest.
 
 ---
 
@@ -3477,8 +3481,8 @@ action**, so there is no Strike to hide behind and the target's own passive deci
 
 | | | resists |
 |---|---|---|
-| *Foul the Air* | everything in reach breathes what the creature breathes | 🌀 **Agility 5** |
-| *Bear It Down* | no blow: it simply has you, Grappled (1) | ✊ **Might 5** |
+| *Foul the Air* | everything in reach breathes what the creature breathes | 🌀 **Agility 3** or 🌑 **Shadow 4** |
+| *Bear It Down* | no blow: it simply has you, Grappled (1) | ✊ **Might 3** or 🌀 **Agility 4** |
 
 **Both are gated so that no swarm can draw them.** An intent is drawn once per *type*, so a
 save-forcing card on five goblins is five saving throws in one round; `spray` and `grapple` are
@@ -3641,9 +3645,9 @@ against an enemy that can only deal damage, holding reactions is free.
 
 - **Discard, never Spent.** Spent, off a card an enemy can draw every other round, takes the fight
   away; what a discard costs is the round, because a breath brings it back. It is the line section 8
-  already draws between Strain and Spent, read from the other side of the table.
+  already draws between Burn and Spent, read from the other side of the table.
 - **The player chooses which.** It is still a tax — a card out of your hand *now* is the thing
-  Strain is priced on — and letting them choose is what keeps it from being a fishing expedition.
+  Burn is priced on — and letting them choose is what keeps it from being a fishing expedition.
   **GM's choice is a different card**, and it belongs to an elite with a face-up reaction rather
   than to the pool.
 - **It needs a capability and no temperament.** A shrieking thing and a calculating thing can both
@@ -3807,7 +3811,7 @@ The full set, with counts and where to source it, is in [icons.md](icons.md). Th
 | ⊕ | Advantage |
 | ⊖ | Disadvantage |
 | 🔥 | **Spent**: playing this half puts the card out until you rest |
-| ⤵ + number | **Strain X**: discard X other cards from your hand to play this half |
+| ⤵ + number | **Burn X**: discard X other cards from your hand to play this half |
 
 Example card written with icons:
 
