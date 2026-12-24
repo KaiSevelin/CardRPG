@@ -10,7 +10,7 @@ import { registerControl, controlAPI } from "./module/challenges/control.mjs";
 import { registerStaged, startStaged, stageAction, staged } from "./module/challenges/runtime.mjs";
 import { openStagedBoard, buildDeck, editChallenge, registerRitualConcentration, concentrationSettled } from "./module/challenges/gm.mjs";
 import { ChallengeData, ChallengeCardData } from "./module/challenges/models.mjs";
-import { renameRetiredCards, reprintSkillCards } from "./module/renames.mjs";
+import { renameRetiredCards, reprintSkillCards, registerCharacterLinks, linkCharacters } from "./module/renames.mjs";
 import { CARDRPG } from "./module/config.mjs";
 import { registerSheets } from "./module/sheets.mjs";
 import {
@@ -160,6 +160,8 @@ Hooks.once("init", () => {
   registerOpeningItemQuery();
   registerAdvancementQueries();
   registerAdvancementLockHooks();
+  /* A character is one actor: linked tokens, and a spell arrives prepared only into a free slot. */
+  registerCharacterLinks();
   /* The GM's own controls: a Tokens scene control and a button on the token HUD. */
   registerTableBoard();
   /* Stacks go into folders, and a character's go with it when it is deleted. */
@@ -397,6 +399,8 @@ Hooks.once("ready", async () => {
   renameRetiredCards().catch(err => console.error("cardrpg | renaming retired cards failed", err));
   /* And approach cards printed before they had two halves (renames.mjs). */
   reprintSkillCards().catch(err => console.error("cardrpg | reprinting approach cards failed", err));
+  /* And characters whose tokens were placed unlinked (renames.mjs). */
+  linkCharacters().catch(err => console.error("cardrpg | linking character tokens failed", err));
 
   // Exposed so the setup routine can be run from a macro or the console.
   game.cardrpg = {

@@ -215,7 +215,7 @@
     }
   ],
   "prototypeToken": {
-    "actorLink": false,
+    "actorLink": true,
     "name": "Starter Warrior",
     "width": 1,
     "height": 1,

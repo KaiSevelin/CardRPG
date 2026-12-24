@@ -527,8 +527,12 @@
             else does it, so the one decision a caster makes between fights had no surface. --}}
       <section class="cr-block">
         <h3>Spells
-          <span class="cr-tier" data-tooltip="Base plus nodes, then capped by any vow">{{slotBudget.used}} of {{slotBudget.max}} slots</span>
+          <span class="cr-tier{{#if slotBudget.over}} cr-warn{{/if}}" data-tooltip="Base plus nodes, then capped by any vow">{{slotBudget.used}} of {{slotBudget.max}} slots</span>
         </h3>
+        {{#if slotBudget.over}}
+          <p class="cr-warn">{{slotBudget.over}} slot{{#unless (eq slotBudget.over 1)}}s{{/unless}} over: Unprepare
+            a spell to put it back in the book.</p>
+        {{/if}}
         <p class="cr-note">What is <strong>prepared</strong> is in your head and can be cast; the
           rest is your book. You change that between fights, never during one. <strong>Two
           costs:</strong> a spell's strength is the <em>slots</em> it takes up for as long as it is

@@ -344,7 +344,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       slotBudget: {
         used: system.spellSlots?.used ?? 0,
         free: system.spellSlots?.free ?? 0,
-        max: system.spellSlots?.max ?? 0
+        max: system.spellSlots?.max ?? 0,
+        /* Over-preparation is reported here rather than refused in the data (actors.mjs). */
+        over: Math.max(0, -(system.spellSlots?.free ?? 0))
       },
       features: features.map(f => ({ doc: f, drain: describeDrain(f) })),
       secrets,
@@ -731,6 +733,19 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (index < 0) return;
     const conditions = this.document.system.toObject().conditions.filter((c, i) => i !== index);
     await this.document.update({ "system.conditions": conditions });
+  }
+
+  /**
+   * A spell dropped on from a compendium or another sheet is created as core does it, marked as a
+   * drop so it is checked against the free slots (`registerCharacterLinks`, renames.mjs).
+   */
+  async _onDropItem(event, item) {
+    if (item?.type !== "spell" || !this.actor.isOwner || this.actor.uuid === item.parent?.uuid) {
+      return super._onDropItem(event, item);
+    }
+    const keepId = !this.actor.items.has(item.id);
+    const data = item.inCompendium ? game.items.fromCompendium(item, { clearFolder: true, keepId }) : item.toObject();
+    return (await Item.implementation.create(data, { parent: this.actor, keepId, cardrpgDrop: true })) ?? null;
   }
 
   static async #onShortRest() {

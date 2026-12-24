@@ -448,9 +448,10 @@ export async function createStarterContent() {
       ...(art ? { img: art } : {}),
       system: { ...def.system, decks },
       items: embedded,
-      // Unlinked, so each token keeps its own health while sharing the type's decks.
+      // A creature is unlinked, so each token keeps its own health while sharing the type's
+      // decks; a character is linked, so its token and its sheet are one actor (renames.mjs).
       prototypeToken: {
-        actorLink: false, name: def.name, ...(art ? { texture: { src: art } } : {})
+        actorLink: def.type === "character", name: def.name, ...(art ? { texture: { src: art } } : {})
       },
       ...stamp(tag)
     });

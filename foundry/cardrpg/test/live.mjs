@@ -9590,6 +9590,54 @@ async function probes(page) {
    * running challenge is refused in a sentence that says who can end it. Reported as *insufficient
    * Focus even after a long rest*: the rest had been refused and nobody read why.
    */
+  /*
+   * **A character is one actor, and a spell needs a slot to arrive prepared.**  [FIXED 2026-12-24]
+   * Reported as Focus 12 on the sheet and 1 in the challenge: the sheet was an unlinked token's
+   * copy. And a spell dragged on already prepared filled a slot the character did not have.
+   */
+  await probe("a character is linked, and a spell arrives prepared only into a free slot", async () => {
+    return page.evaluate(async () => {
+      const scene = game.scenes.active;
+      const actor = await Actor.create({ name: "Probe Unlinked", type: "character",
+        prototypeToken: { actorLink: false } });
+      let tokenId = null;
+      try {
+        const [token] = await scene.createEmbeddedDocuments("Token",
+          [{ ...(await actor.getTokenDocument({ x: 1500, y: 1500 })).toObject(), actorLink: false }]);
+        tokenId = token.id;
+        await actor.update({ "system.spellSlots.base": 1 });
+        /* Dropped onto the sheet, the way a spell is dragged from a compendium or another sheet. */
+        const loose = await Item.createDocuments([
+          { name: "Probe Fits", type: "spell", system: { strength: 1, prepared: true } },
+          { name: "Probe Over", type: "spell", system: { strength: 1, prepared: true } }]);
+        const fits = await actor.sheet._onDropItem(new DragEvent("drop"), loose[0]);
+        const over = await actor.sheet._onDropItem(new DragEvent("drop"), loose[1]);
+        await Item.deleteDocuments(loose.map(i => i.id));
+        const arrived = over.system.prepared;
+        /* Over the budget by hand, so the sheet has something to say. */
+        await over.update({ "system.prepared": true });
+        actor.sheet.tab = "features";
+        await actor.sheet.render(true);
+        await LIVE.until(() => actor.sheet.rendered && actor.sheet.element.querySelector(".cr-slates"));
+        const warned = actor.sheet.element.querySelector(".cr-block h3 .cr-warn")?.textContent.trim() ?? "";
+        const said = [...actor.sheet.element.querySelectorAll("p.cr-warn")].map(p => p.textContent).join(" ");
+        await actor.sheet.close();
+        return [
+          ["a character is made with a linked token", actor.prototypeToken.actorLink, true],
+          ["and its token is placed linked", scene.tokens.get(tokenId)?.actorLink, true],
+          ["a spell that fits arrives prepared", fits.system.prepared, true],
+          ["one that does not goes into the book", arrived, false],
+          ["the sheet marks the slots over budget", warned, "2 of 1 slots"],
+          ["and says what to do", /1 slot over: Unprepare/.test(said.replace(/\s+/g, " ")), true]
+        ];
+      } finally {
+        if (tokenId && scene.tokens.has(tokenId)) await scene.deleteEmbeddedDocuments("Token", [tokenId]);
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
   await probe("a long rest shuffles both decks and deals fresh hands", async () => {
     return page.evaluate(async () => {
       for (const combat of [...game.combats]) await combat.delete();

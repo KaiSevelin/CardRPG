@@ -176,7 +176,8 @@ function actorDoc(def, pack) {
     system: { ...def.system },
     items,
     prototypeToken: {
-      actorLink: false, name: def.name,
+      /* A character's token is its sheet; a creature's tokens each keep their own Health. */
+      actorLink: def.type === "character", name: def.name,
       /*
        * **A token's three dimensions are written as a group, because they are validated as one.**
        *

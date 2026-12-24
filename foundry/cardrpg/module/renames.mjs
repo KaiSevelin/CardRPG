@@ -16,6 +16,70 @@
  */
 import { ALL_SKILLS } from "./content/cards.mjs";
 
+/*
+ * **A character is a linked token.**  [FIXED 2026-12-24]
+ *
+ * Reported as *insufficient Focus after a long rest*, with the sheet showing 12 of 12. The
+ * Starter Warrior's tokens were unlinked, as every pack actor was, so the sheet opened from the
+ * token was the token's own copy: the rest restored that copy's Focus, and the challenge, which
+ * finds a character by its id, read the world actor's, which was still 1. Challenges, saves, the
+ * tray's GM queries and the board all name a character by id, so a character is one actor.
+ *
+ * So a character is made linked, a character's token is placed linked, and the active GM links
+ * the ones a world already has once on ready. A token's own changes are left behind by the link,
+ * which is the point: the world actor is the character.
+ */
+export function registerCharacterLinks() {
+  Hooks.on("preCreateActor", actor => {
+    if (actor.type === "character" && !actor.prototypeToken?.actorLink) {
+      actor.updateSource({ "prototypeToken.actorLink": true });
+    }
+  });
+  Hooks.on("preCreateToken", token => {
+    if (token.actor?.type === "character" && !token.actorLink) token.updateSource({ actorLink: true });
+  });
+  /*
+   * **A spell dropped on prepared without room goes into the book.**  [FIXED 2026-12-24]
+   * Preparing from the sheet checks the free slots, but a spell dragged from another sheet or a
+   * compendium came with `prepared` already set and nothing asked; the sheet then read *1 of 0
+   * slots*. Only a drop onto the sheet is checked (`cardrpgDrop`, sheets.mjs): code that writes a
+   * prepared spell means it. A ritual costs no slot and is left alone.
+   */
+  Hooks.on("preCreateItem", (item, data, options, userId) => {
+    const actor = item.parent;
+    if (!options?.cardrpgDrop) return;
+    if (item.type !== "spell" || !actor || actor.type !== "character" || !item.system.prepared) return;
+    if (item.system.outsideBudget) return;
+    const cost = (item.system.strength ?? 0) * (item.system.copies ?? 1);
+    if (cost <= (actor.system.spellSlots?.free ?? 0)) return;
+    item.updateSource({ "system.prepared": false, "system.copies": 1, "system.copiesUsed": 0 });
+    if (userId === game.user.id) {
+      ui.notifications?.info(`${item.name} went into ${actor.name}'s book: no free slot to prepare it in.`);
+    }
+  });
+}
+
+/** Link every character's prototype and placed tokens. The active GM only; idempotent. */
+export async function linkCharacters() {
+  if (!game.users?.activeGM?.isSelf) return 0;
+  let linked = 0;
+  for (const actor of game.actors ?? []) {
+    if (actor.type !== "character" || actor.prototypeToken?.actorLink) continue;
+    await actor.update({ "prototypeToken.actorLink": true });
+    linked++;
+  }
+  for (const scene of game.scenes ?? []) {
+    const updates = scene.tokens.contents
+      .filter(t => !t.actorLink && game.actors.get(t.actorId)?.type === "character")
+      .map(t => ({ _id: t.id, actorLink: true }));
+    if (!updates.length) continue;
+    await scene.updateEmbeddedDocuments("Token", updates);
+    linked += updates.length;
+  }
+  if (linked) console.log(`cardrpg | linked ${linked} character token(s) to their sheets`);
+  return linked;
+}
+
 export const CARD_RENAMES = Object.freeze({
   "Lift": { name: "Up the Sleeve", art: ["/lift.webp", "/up-the-sleeve.webp"] }
 });
