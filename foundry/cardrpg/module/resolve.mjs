@@ -15,6 +15,7 @@
  */
 
 import { CARDRPG } from "./config.mjs";
+import { postResult } from "./chat-result.mjs";
 import {
   isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver
 } from "./equipment.mjs";
@@ -4723,11 +4724,10 @@ export async function resolveAttack(actor, {
   // A control attack draws Fate as usual. On contact, only the card's stated effect lands.
   if (step.noDamage) {
     const action = game.i18n.localize(CARDRPG.verbs[verb]?.label ?? verb);
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> `
-        + `${missed ? "misses" : `lands a ${action} without dealing damage`}.</p></div>`
-    });
+    await postResult({ outcome: missed ? "Miss" : "Hit", tone: missed ? "bad" : "good", title: action,
+      who: actor.name, headline: missed ? "Nothing lands" : "No damage: the card's effect lands",
+      lines: [targets.length ? "Against " + targets.map(t => t.name).join(", ") : "No target"] },
+      { fate: fate.used, actor });
     return { fate, rows: [], bonuses, missed, nocked: null, caught: targets };
   }
   /*
@@ -5225,10 +5225,27 @@ async function attackCard(actor, info) {
   if (fate.reshuffled) parts.push(`<p class="cr-note">Fate deck reshuffled.</p>`);
   if (fate.temporary) parts.push(`<p class="cr-note">${fate.temporary} temporary fate card removed.</p>`);
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><h4>${actor.name} &mdash; ${verb}</h4>${parts.join("")}</div>`
-  });
+  /*
+   * **Outcome first**  [CHANGED 2026-12-24]: *Hit*, *Miss* or *Critical* in large type, then the
+   * damage each target took, and the chain above underneath for anyone auditing it
+   * (chat-result.mjs). A blow with nobody targeted resolves too, and says the GM places it.
+   */
+  const missed = fate.used?.system.special === "miss";
+  const critical = fate.used?.system.special === "crit";
+  const harm = row => `${row.dealt} damage to ${row.name}` + (row.wound ? " \u00b7 a Wound" : "")
+    + (row.down ? " \u00b7 down" : "");
+  const headline = missed ? "No damage"
+    : !rows.length ? `${landed} damage \u00b7 no target`
+    : rows.length === 1 ? harm(rows[0])
+    : `${rows.reduce((sum, row) => sum + row.dealt, 0)} damage to ${rows.length} targets`;
+  await postResult({
+    outcome: missed ? "Miss" : critical ? "Critical" : "Hit",
+    tone: missed ? "bad" : critical ? "great" : "good",
+    title: `${item.name} \u00b7 ${verb}`, who: actor.name, headline,
+    workHtml: parts.join(""),
+    notes: [!rows.length && !missed ? "Nobody was targeted: the GM says what it hits." : ""]
+  }, { fate: fate.used, actor, badge: missed ? "" : !rows.length ? `${landed} damage`
+    : rows.length === 1 ? `${rows[0].dealt} damage` : headline });
 }
 
 /* -------------------------------------------- */

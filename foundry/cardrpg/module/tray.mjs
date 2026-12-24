@@ -23,6 +23,7 @@ import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, togg
   handCards, skillStacks, preview, challengeCard, gmChallenge, skillButtons } from "./challenges/skill-tray.mjs";
 import { isTool } from "./challenges/selection.mjs";
 import { CARDRPG } from "./config.mjs";
+import { postResult } from "./chat-result.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
 import { dyingAllyInReach, isAllyMove, isAllyShake, isAllySupport, isPassItem, playAllySupport } from "./ally-support.mjs";
 import { isOpeningItem, playOpeningItem } from "./opening-item.mjs";
@@ -832,8 +833,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const active = (system.activeConditions ?? []);
     const dazed = system.noSecondary;
     const availableHalves = this.#availableHalves();
-    const canPlay = availableHalves.length > 0
-      && availableHalves.every(half => this.staged.some(s => s.half === half));
+    /*
+     * **One half is a play.**  [CHANGED 2026-12-24] It used to take both halves staged, which made a
+     * turn spent on one thing -- a Move, a lone Strike -- impossible to play without a second card.
+     * The half left over stays open for the turn (`spentHalves` is per half).
+     */
+    const canPlay = this.staged.some(s => availableHalves.includes(s.half));
     const encumbered = active.find(c => c.key === "burdened" || c.key === "overloaded");
 
     const combat = game.combat;
@@ -921,7 +926,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * `canCatchBreath` would go looking for a deck it has not got and warn about the absence. */
       canBreathe: !npc && canCatchBreath(this.actor),
       breathRecovery: CARDRPG.defaults.breathRecovery,
-      playHint: availableHalves.length === 2 ? "Needs a primary and a secondary, from two different cards."
+      playHint: availableHalves.length === 2 ? "Stage a primary, a secondary, or both from two different cards."
         : availableHalves.length === 1 ? `Stage a ${availableHalves[0]}.` : "This turn's halves are spent.",
 
       dazed,
@@ -1142,8 +1147,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         art: artOf(item),
         value: item.system.valueFor?.("strike") ?? line.value,
         range: reach && reach > 1 ? reach : null,
-        tip: `Strike with ${item.name}. Target a token first; the fate draw and the damage go to `
-          + "chat like any other attack."
+        tip: `Strike with ${item.name}. Target a token to have the damage applied; with nobody `
+          + "targeted it still draws Fate and the GM says what it hits."
       };
     });
 
@@ -3646,10 +3651,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * arrived and the card went to the discard anyway. And an area Strike asked for its square at the
    * same late moment, so pressing Escape on the square cost the card too.
    *
-   * So both questions are asked here, before the strain and the cards are paid: a Strike or a bare
-   * condition with no area and nobody targeted refuses the whole play, and one with an area asks for
-   * its square now and holds it in `aimAt` for the step to use. A Strike with nothing to strike with
-   * is left to the resolver's own sentence, which names what it needs.
+   * So the question is asked here, before the strain and the cards are paid: one with an area asks
+   * for its square now and holds it in `aimAt` for the step to use, and Escape costs nothing.
+   *
+   * **A single-target one with nobody targeted plays.**  [CHANGED 2026-12-24] It used to refuse,
+   * *Target a token first*; the table asked for a card that can be played on nothing in particular,
+   * so it draws its Fate and the result card says the GM places it. A Strike with nothing to strike
+   * with is left to the resolver's own sentence, which names what it needs.
    */
   async #aimBeforePaying(plays, cards, targets) {
     if (targets.length) return true;
@@ -3664,10 +3672,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         } else if (!step.verb && step.condition) {
           spread = step.area && step.areaKind ? Number(step.area) : 0;
         } else continue;
-        if (!spread) {
-          ui.notifications.warn(`${cardName(card)}: Target a token first.`);
-          return false;
-        }
+        if (!spread) continue;
         if (!this.aimAt) {
           this.aimAt = await pickSquare();
           if (!this.aimAt) return false;
@@ -4227,12 +4232,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         /*
          * **An area with nobody targeted is aimed at a square.**  **[RULED 2026-12-12]** The
          * square the player set beforehand (`aimAt`), or else the next square they click. A
-         * single-target half still needs a token.
+         * single-target half with nobody targeted resolves at nobody [CHANGED 2026-12-24]: the
+         * Fate is drawn and the result card says the GM places it.
          */
         let aimAt = null;
-        if (!targets.length) {
-          const spread = Number(item?.system?.verbs?.[step.verb]?.area || step.area || 0);
-          if (!spread) return ui.notifications.warn("Target a token first.");
+        const spread = Number(item?.system?.verbs?.[step.verb]?.area || step.area || 0);
+        if (!targets.length && spread) {
           aimAt = this.aimAt ?? await pickSquare();
           this.aimAt = null;
           if (!aimAt) return;
@@ -4607,7 +4612,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           /* An area condition with nobody targeted is aimed at a square, as an attack's is. */
           let point = null;
           if (!targets.length) {
-            if (!(step.area && step.areaKind)) return ui.notifications.warn("Target a token first.");
+            /* With no area and nobody targeted it is said, and the GM applies it. [CHANGED 2026-12-24] */
+            if (!(step.area && step.areaKind)) {
+              const named = game.i18n.localize(CARDRPG.conditions?.[step.condition]?.label ?? step.condition);
+              await postResult({ outcome: "Played", tone: "plain", title: named, who: actor.name,
+                headline: `${named}, on nobody targeted`,
+                notes: ["The GM says who it affects."] }, { actor });
+              return;
+            }
             point = this.aimAt ?? await pickSquare();
             this.aimAt = null;
             if (!point) return;

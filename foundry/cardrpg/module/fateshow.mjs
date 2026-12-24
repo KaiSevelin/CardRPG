@@ -65,6 +65,52 @@ const PARK_GAP = 6;
  */
 const parked = new Map();
 
+/*
+ * **What each card settled, once the table knows.**  [BUILT 2026-12-24]
+ *
+ * The draw is dealt before anything is worked out, so the card cannot know its result when it is
+ * made. The result arrives as a chat card (chat-result.mjs) naming the Fate card it came from, and
+ * is written onto that card wherever it is: in the middle, or parked under the pile. A result that
+ * arrives before its card is dealt (the reveal is queued) waits here for it.
+ */
+const results = new Map();
+const RESULT_HOLD = 3500;
+
+function stamp(node, result) {
+  node.querySelector(".cr-fate__result")?.remove();
+  const tag = document.createElement("span");
+  tag.className = `cr-fate__result cr-fate__result--${result.tone || "plain"}`;
+  const word = document.createElement("strong");
+  word.textContent = result.label ?? "";
+  tag.appendChild(word);
+  if (result.detail) {
+    const more = document.createElement("span");
+    more.textContent = result.detail;
+    tag.appendChild(more);
+  }
+  node.appendChild(tag);
+  /* Long enough to be read, however late in the card's stay it arrived. */
+  node.dataset.holdUntil = String(Date.now() + RESULT_HOLD);
+}
+
+function showResult(result) {
+  if (!result?.fate) return;
+  const node = [...(document.getElementById(LAYER_ID)?.children ?? [])]
+    .find(n => n.dataset.cardId === result.fate);
+  if (node) stamp(node, result);
+  else {
+    results.set(result.fate, result);
+    window.setTimeout(() => results.delete(result.fate), 15000);
+  }
+}
+
+/** Take a card off when its time is up, or when a result written on it has been read. */
+function clearWhenRead(node, slot) {
+  const wait = Number(node.dataset.holdUntil ?? 0) - Date.now();
+  if (wait > 0) return window.setTimeout(() => clearWhenRead(node, slot), wait);
+  clear(node, slot);
+}
+
 /** The lowest slot nobody is using. */
 function freeSlot() {
   let i = 0;
@@ -137,6 +183,7 @@ function faceOf(card, caption = "", doubled = false) {
   const node = document.createElement("div");
   node.className = "cr-fate"
     + (card.system?.special ? ` cr-fate--${card.system.special}` : "");
+  if (card.id) node.dataset.cardId = card.id;
   /*
    * **Through `getRoute`, and that is not a nicety.**  [FIXED 2026-11-23]
    *
@@ -198,6 +245,8 @@ function faceOf(card, caption = "", doubled = false) {
     why.textContent = caption;
     node.appendChild(why);
   }
+  const known = card.id && results.get(card.id);
+  if (known) { results.delete(card.id); stamp(node, known); }
   return node;
 }
 
@@ -282,7 +331,7 @@ function reveal({ drawn, used, caption = "", doubled = false }) {
     /* Five seconds PARKED, not five from the deal: the point of the pause is that the card can be
      * found under the pile it went into, and a timer started at the deal would spend most of it
      * on the flight. */
-    window.setTimeout(() => clear(winner.node, slot), TIMING.fly + TIMING.parked);
+    window.setTimeout(() => clearWhenRead(winner.node, slot), TIMING.fly + TIMING.parked);
   }, hold);
 
   /*
@@ -354,4 +403,6 @@ export function showFate({ drawn = [], used = null, actor = null, why = "", doub
 export function registerFateShow() {
   /* The failure path is inside the queue, where the work is: see `showFate`. */
   Hooks.on("cardrpgFateDrawn", data => showFate(data ?? {}));
+  /* And what the draw settled, on the card it settled (chat-result.mjs). */
+  Hooks.on("createChatMessage", message => showResult(message.getFlag?.("cardrpg", "result")));
 }

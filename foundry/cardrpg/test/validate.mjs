@@ -147,8 +147,10 @@ check("modules using CARDRPG without importing it",
  * failed staged check, so a world that moves the number moves the offer. */
 /* 33 since 2026-12-21: `launcher.mjs`, the Table Board, reads `difficulties` and `approaches`.
  * 34 since 2026-12-23: `challenges/skill-tray.mjs` reads `approaches` and `conditions` to print an
- * approach card's halves and the conditions laid in its stack. */
-check("modules that use it at all", importers, 34);
+ * approach card's halves and the conditions laid in its stack.
+ * 35 since 2026-12-24: `chat-result.mjs` reads `fateSpecials` to name the Fate card a result card
+ * was settled by. */
+check("modules that use it at all", importers, 35);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -6589,7 +6591,9 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
-  "journal-insert", ...CONTENT_MODULES];
+  "journal-insert",
+  /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
+  "chat-result", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -24062,7 +24066,8 @@ check("and there is no un-identify action",
 check("chat messages the action and harm resolvers create",
   /* 2026-12-13: 50, the line a learned Necromancy formula's bound Taint says (`bindTaintFor`). */
   /* 51 the same day: the line *Cleave to the Bone* says when it confuses a kind. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "49, 3");
+  /* 2026-12-24: 47, the attack card and the no-damage line post through `postResult` (chat-result.mjs). */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "47, 3");
 
 /* -------------------------------------------- */
 

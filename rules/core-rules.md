@@ -3968,6 +3968,11 @@ Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns.
 > after its card had already gone to the discard. Item Uses with an area (a Firepot) are not
 > covered: they still take a target.
 >
+> **[CHANGED 2026-12-24] Nobody targeted is a play, not a refusal.** A single-target Strike or Cast
+> with nobody targeted now resolves: it draws its Fate, the result card says the damage and that
+> the GM places it, and a bare condition with nobody targeted is said in chat for the GM to apply.
+> The tray also plays one staged half on its own; the other half stays open for the turn.
+>
 > **[MEASURED 2026-12-14] What a Blast costs in a party.** `sim/party_sim.py` put a Fire Wand
 > caster in a party of two, three and four against brutes, calibrated near 60%
 > ([../sim/analysis-2026-12-14.md](../sim/analysis-2026-12-14.md), re-measured with the fixed

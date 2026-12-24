@@ -8,6 +8,7 @@ import { ritualMishap, readObstacle, writeObstacle, inTurn } from "../checks.mjs
 import { allStacks, removeWound, available, isReserved, deckOf, dealSkillHand, discardSkillCards } from "../decks.mjs";
 import { resolveUse, answerCheck, resolveRepair, resolveFateCheck, refusesAction, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
 import { runMoment } from "../triggers.mjs";
+import { postResult, fateWord, TONES } from "../chat-result.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { APPROACHES, bestApproach, beginRun, canAct, drawOpposition, requireRule, resistance, sameTurn, settle } from "./rules.mjs";
 
@@ -235,13 +236,19 @@ async function finish(scene, run, test, outcome) {
       await publish(scene,next);
     }
   }
-  const suffix = next.won ? " · Challenge won" : next.lost ? (next.work ? "" : " · " + next.consequence)
-    : " · " + next.stages[next.stage].goal;
-  const benefit = outcome === "critical" ? " · GM grants a benefit"
-    : upgraded ? " · "+(test.pact || "1 token spent")+" · Decisive grants full success" : "";
-  await announce(test.name + " · " + outcome + benefit + (outcome === "partial" ? " · " + (test.pact || "1 token spent") + ". The GM may add a consequence." : "")
-    + " · Failures " + next.failures + "/" + (next.allowed ?? "∞") + suffix);
+  await postResult({
+    outcome: STAGE_WORDS[outcome] ?? outcome, tone: TONES[outcome] ?? "plain", title: run.note, who: test.name ?? "",
+    headline: next.won ? "Challenge won" : next.lost ? "Challenge failed" + (next.work ? "" : " · " + next.consequence)
+      : next.stage !== run.stage ? "Next: " + next.stages[next.stage].goal : "Try again: " + next.stages[next.stage].goal,
+    lines: [...(test.lines ?? []), "Failures " + next.failures + "/" + (next.allowed ?? "\u221e")],
+    notes: [outcome === "critical" ? "The GM grants a benefit." : "",
+      upgraded ? (test.pact || "1 token spent") + ". Decisive makes it a full success." : "",
+      outcome === "partial" ? (test.pact || "1 token spent") + ". The GM may add a consequence." : ""]
+  }, { fate: test.fate ?? null, badge: next.won ? "Challenge won" : next.lost ? "Challenge failed" : "" });
 }
+
+/* **One card per attempt, outcome first**  [CHANGED 2026-12-24]: see chat-result.mjs. */
+const STAGE_WORDS = { critical: "Critical", victory: "Success", partial: "Partial", miss: "Failed", bypass: "Bypassed" };
 
 async function attempt(scene, run, request, actor) {
   // Said at the table now; a line is still printed when a caller sends one.
@@ -280,8 +287,10 @@ async function attempt(scene, run, request, actor) {
     method,help:offer?.method??"",face:run.face.name,total:best?roll.result:"No match",dc:best?.dc??"—",
     special:roll.special,trouble:run.face.trouble,decisive:play.decisive,boost:CARDRPG.defaults.tokenBoost};
   run.offers=[];
-  await announce([actor.name,method,ally?.name,offer?.method,run.face.name,totals(run.targets),modeLine(mode,play),
-    "Fate "+(roll.special || roll.swing),totals(play.scores,roll.swing),best?"":"No matching approach"].filter(Boolean).join(" · "));
+  test.lines=[[method,ally ? "helped by "+ally.name+(offer?.method ? " ("+offer.method+")" : "") : "",run.face.name].filter(Boolean).join(" · "),
+    totals(play.scores,roll.swing)+" vs "+totals(run.targets)+(best ? "" : " · No matching approach"),
+    "Fate "+fateWord(roll)+" · "+modeLine(mode,play)];
+  test.fate=roll.used?.id ?? null;
   await runMoment(actor,"check",{targets:[actor]});
   await dealSkillHand(actor);
   if (ally) await dealSkillHand(ally);
@@ -289,8 +298,13 @@ async function attempt(scene, run, request, actor) {
     const held=await answerCheck(actor);
     if (held) return finish(scene,run,{...test,pact:held.pact},"partial");
     // A token adds +boost after the draw. It is offered only when that reaches a difficulty.
-    if (actor.system.rest.tokens>0 && tokenReaches(play,run.targets,roll.swing,test.boost))
+    if (actor.system.rest.tokens>0 && tokenReaches(play,run.targets,roll.swing,test.boost)) {
+      await postResult({ outcome:"Short", tone:"mixed", title:run.note, who:actor.name,
+        headline:"A token adds +"+test.boost, lines:test.lines,
+        notes:[actor.name+" decides on the tray: spend a token, or accept the failure."] },
+        { fate:test.fate, badge:"Token for +"+test.boost+"?" });
       return publish(scene,{...run,pending:test});
+    }
   }
   await finish(scene,run,test,result==="fail"?"miss":result);
 }
@@ -342,8 +356,12 @@ async function freeAttempt(request, user) {
   const [, score = 0] = Object.entries(play.scores).filter(([, n]) => Number.isFinite(n)).sort((a, b) => b[1] - a[1])[0] ?? [];
   const roll = await resolveFateCheck(actor, { score, dc: 0, mode, why: "Free check" });
   const method = typeof request.method === "string" ? request.method.trim() : "";
-  await announce([actor.name, method, "Free check · no difficulty, the GM judges", modeLine(mode, play),
-    "Fate " + (roll.special || roll.swing), totals(play.scores, roll.swing)].filter(Boolean).join(" · "));
+  const special = roll.special === "crit" ? "critical" : roll.special === "miss" ? "miss" : "";
+  await postResult({ outcome: special === "critical" ? "Critical" : special === "miss" ? "Miss" : "Total",
+    tone: TONES[special || "total"], title: "Free check", who: actor.name,
+    headline: totals(play.scores, roll.swing),
+    lines: [method, "Fate " + fateWord(roll) + " · " + modeLine(mode, play)],
+    notes: ["No difficulty was set: the GM says what it achieves."] }, { fate: roll.used, actor });
   await runMoment(actor, "check", { targets: [actor] });
   await dealSkillHand(actor);
 }

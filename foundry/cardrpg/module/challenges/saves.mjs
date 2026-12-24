@@ -10,6 +10,7 @@ const queued = new Map();
 import { combine, optionsFor, routes, verdict, chooseMonster, totals } from "./play.mjs";
 import { hand, contribute, readSelection, modeLine } from "./selection.mjs";
 import { applyTaint } from "../decks/play.mjs";
+import { postResult, fateWord, TONES } from "../chat-result.mjs";
 
 const decisions=new Map();
 /** Difficulties the GM has moved a waiting save to, by its id. Kept here, on the GM, not on the actor. */
@@ -233,7 +234,10 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
         info=totals(targets)+info.slice(info.indexOf(" · "));
       }
       if (request.waive) return WAIVED;
-      if (request.accept && !check) return {outcome:"fail",result:0,score:0,dc:0,draw:0,special:"",swing:0,carried:{labels:[]}};
+      if (request.accept && !check) {
+        await saveCard(actor,why,{check,failure,partial,targets,outcome:"fail",accepted:true});
+        return {outcome:"fail",result:0,score:0,dc:0,draw:0,special:"",swing:0,carried:{labels:[]}};
+      }
       parts=readSelection(actor,request,context);
     }
   }
@@ -259,10 +263,9 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
   const result=parts.length ? verdict(play,targets,fate) : "fail";
   let outcome=result==="critical" ? "critical" : result==="victory" ? "success" : "fail";
   if (parts.length) {
-    await ChatMessage.create({content:"<p>"+esc(title+" · "+totals(play.scores,fate.swing)+" vs "+totals(targets)
-      +" · "+modeLine(draw,play)+" · Fate "+(fate.special||fate.swing))+"</p>"});
     if (npc) await monsterHand(actor); else await dealSkillHand(actor);
   }
+  let paid=false;
   if (result==="fail" && actor.system.rest.tokens>0 && (!check || parts.length) && partial) {
     const answer=npc ? "pay" : await ask(actor,{title,phase:"token",info,...card,relief:play.decisive?"Full success":partial});
     if (answer?.waive) return {...WAIVED,draw,played:parts.map(p=>p.title).join(" + ")||null};
@@ -270,10 +273,29 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
     if (spend && actor.system.rest.tokens>0) {
       await actor.update({"system.rest.tokens":actor.system.rest.tokens-1});
       outcome=play.decisive?"success":"partial";
+      paid=true;
     }
   }
+  const played=parts.map(p=>p.title).join(" + ")||null;
+  await saveCard(actor,why,{check,failure,partial,targets,outcome,play,fate,best,draw,paid,played});
   // The reasons go back to the caller, whose own line says what moved the draw.
-  return {...fate,...best,carried:{labels:play.reasons ?? []},draw,outcome,played:parts.map(p=>p.title).join(" + ")||null};
+  return {...fate,...best,carried:{labels:play.reasons ?? []},draw,outcome,played};
+}
+
+/*
+ * **One card per save, outcome first**  [CHANGED 2026-12-24]: it was two lines, the draw from here
+ * and the result from the caller, with the result last. See chat-result.mjs.
+ */
+const SAVE_WORDS={critical:"Critical",success:"Saved",partial:"Partial",fail:"Failed"};
+const CHECK_WORDS={critical:"Critical",success:"Success",partial:"Partial",fail:"Fail"};
+function saveCard(actor,why,{check,failure,partial,targets,outcome,play=null,fate=null,best=null,draw=0,paid=false,played=null,accepted=false}) {
+  const effect=outcome==="fail" ? (failure||"Full effect") : outcome==="partial" ? partial : check ? "" : "No effect";
+  const lines=played && play ? [totals(play.scores,fate.swing)+" vs "+totals(targets),
+    "Fate "+fateWord(fate)+" · "+modeLine(draw,play), "Played "+played]
+    : [accepted ? "Took the full effect without playing a card." : "No card played.", "Against "+totals(targets)];
+  return postResult({ outcome:(check?CHECK_WORDS:SAVE_WORDS)[outcome] ?? outcome, tone:TONES[outcome] ?? "plain",
+    title:why, who:actor.name, headline:effect, lines,
+    notes:[paid ? "One token spent." : ""] }, { fate:fate?.used ?? null, actor });
 }
 
 export async function callSaves(selected=[]) {
@@ -302,10 +324,8 @@ export async function runSaves(actors,{danger,targets,failure,partial="Avoid the
   requireRule(String(danger ?? "").trim() && String(failure ?? "").trim(),"Name the danger and what failing costs.");
   await Promise.all(actors.map(async actor=>{
     const result=await makeSave(actor,targets,danger,{failure,partial});
-    const note=result.outcome==="fail" ? failure : result.outcome==="partial" ? partial : "Clear";
-    const line=result.waived ? [actor.name,danger,"Called off by the GM"].join(" · ")
-      : [actor.name,danger,result.played ? result.approach+" "+result.result+" vs "+result.dc : "No card",
-        result.special || result.outcome,note].join(" · ");
-    await ChatMessage.create({content:"<p>"+esc(line)+"</p>"});
+    /* The save posts its own result card (save, above); only a save the GM called off says so here. */
+    if (result.waived) await postResult({ outcome:"Called off", tone:"plain", title:danger, who:actor.name,
+      headline:"Called off by the GM", lines:["The danger passes. Nothing is spent."] }, { actor });
   }));
 }

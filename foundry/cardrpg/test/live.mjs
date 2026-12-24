@@ -3977,14 +3977,19 @@ async function probes(page) {
           await tray.render();
           await tray.options.actions.play.call(tray);
         };
-        const [thrownCard] = await hand.createEmbeddedDocuments("Card", [LIVE.actionCardData(strike)]);
+        const [plainCard, thrownCard] = await hand.createEmbeddedDocuments("Card",
+          [LIVE.actionCardData(strike), LIVE.actionCardData(strike)]);
 
-        /* With no area and nobody targeted the play is refused before the card is paid. */
+        /* With no area and nobody targeted the Strike still plays, and the GM places it. */
         await bomb.update({ "system.verbs.strike.area": 0 });
         await LIVE.until(() => !Number(actor.items.get(bomb.id)?.system.verbs?.strike?.area));
-        await play([{ cardId: thrownCard.id, half: "primary" }]);
-        const plainKept = hand.cards.has(thrownCard.id);
+        await play([{ cardId: plainCard.id, half: "primary" }]);
+        const plainSpent = !!await LIVE.until(() => !hand.cards.has(plainCard.id));
+        const plainCarded = !!await LIVE.until(() => game.messages.contents.slice(-4)
+          .some(m => /cr-result/.test(m.content) && /Nobody was targeted/.test(m.content)));
         const plainSaid = warns.join(" ");
+        /* The probe plays the primary again below, as if it were the next turn. */
+        tray.spentHalves = { primary: false, secondary: false };
         await bomb.update({ "system.verbs.strike.area": 1 });
         await LIVE.until(() => Number(actor.items.get(bomb.id)?.system.verbs?.strike?.area) === 1);
 
@@ -4013,8 +4018,9 @@ async function probes(page) {
           ["and the goblin on the square is caught first", caught[0], near.id],
           ["and the one beside it second", caught[1], far.id],
           ["and the thrower four squares off is not in it", caught.includes(mine.id) || caught.includes(actor.id), false],
-          ["a Strike with no area and nobody targeted keeps its card", plainKept, true],
-          ["and asks for a token", /Target a token first/.test(plainSaid), true],
+          ["a Strike with no area and nobody targeted plays its card", plainSpent, true],
+          ["and asks for no token", /Target a token first/.test(plainSaid), false],
+          ["and its result card says the GM places it", plainCarded, true],
           ["an area Strike backed out of at the square keeps its card", escapedKept, true],
           ["and holds no square afterwards", escapedClear, true],
           ["the tray plays the bomb with nobody targeted", spent, true],
@@ -20186,6 +20192,40 @@ async function shots(page, dir) {
     await window.shotSave?.catch(() => {});
     window.manualSave = false;
   });
+
+  /*
+   * **Result cards** [2026-12-24]: a save answered by the harness, and a Strike with nobody
+   * targeted, each as its chat card and as the Fate card on the board with the outcome on it.
+   */
+  await page.evaluate(() => {
+    try { ui.sidebar?.expand?.(); ui.sidebar?.changeTab?.("chat", "primary"); } catch { /* shots only */ }
+  });
+  for (const run of ["save", "strike"]) {
+    const said = await page.evaluate(() => game.messages.size);
+    await page.evaluate(async run => {
+      if (run === "save") {
+        const { makeSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+        await makeSave(LIVE.hero, { agility: 3 }, "Falling rocks",
+          { failure: "Take 2 damage", partial: "Take 1 damage" });
+      } else {
+        const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+        const item = LIVE.hero.items.find(i => i.system.verbs?.strike?.value != null);
+        await resolveAttack(LIVE.hero, { verb: "strike", item, targets: [], step: {} });
+      }
+    }, run);
+    await page.waitForFunction(n => game.messages.size > n, said, { timeout: 20000 }).catch(() => {});
+    await page.waitForSelector(".cr-fate .cr-fate__result", { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: path.join(dir, `result${run}board.png`) });
+    console.log(`shot    : ${path.join(dir, `result${run}board.png`)}`);
+    const card = (await page.$$(".chat-message:has(.cr-result)")).at(-1);
+    if (card) {
+      await card.screenshot({ path: path.join(dir, `result${run}.png`) }).catch(() => {});
+      console.log(`shot    : ${path.join(dir, `result${run}.png`)}`);
+    }
+    /* The Fate card clears before the next one is dealt, so the two shots do not share a board. */
+    await page.waitForFunction(() => !document.querySelector(".cr-fate"), null, { timeout: 20000 }).catch(() => {});
+  }
 
   await page.evaluate(() => game.cardrpg.openTray(LIVE.hero));
   await page.waitForSelector(".cr-hud__hand", { timeout: 20000 });

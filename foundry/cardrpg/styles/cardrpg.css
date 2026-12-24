@@ -1846,6 +1846,51 @@
 .cardrpg .cr-fate--wild { border-color: var(--cardrpg-group-5); border-width: 2px; }
 
 /*
+ * **The result, written on the card that settled it** (chat-result.mjs, fateshow.mjs). A band
+ * across the top of the Fate card: the outcome in large type, the figure under it. It rides the
+ * card's `transform` like the caption does, so it shrinks into the pile with the card.
+ */
+.cardrpg .cr-fate__result {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1em;
+  padding: 0.3em 0.4em;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--cardrpg-paper);
+  border-top: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  text-align: center;
+  animation: cr-fate-result-in 0.25s ease-out;
+}
+.cardrpg .cr-fate__result strong {
+  font-size: clamp(0.8rem, 3.6vh, 2.1rem);
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.cardrpg .cr-fate__result span {
+  font-size: clamp(0.5rem, 1.6vh, 0.95rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  color: var(--cardrpg-paper);
+}
+.cardrpg .cr-fate__result--great { color: #7fe0b2; }
+.cardrpg .cr-fate__result--good { color: #9fd99a; }
+.cardrpg .cr-fate__result--mixed { color: #f0cf72; }
+.cardrpg .cr-fate__result--bad { color: #f09a8a; }
+.cardrpg .cr-fate__result--plain { color: var(--cardrpg-paper); }
+@keyframes cr-fate-result-in {
+  from { opacity: 0; transform: scaleY(0.4); }
+  to { opacity: 1; transform: none; }
+}
+
+/*
  * **Dealt**: it arrives rather than appearing, which is what makes it read as a draw. A short
  * scale-up from slightly small, once, with no transition on the box afterwards.
  */
@@ -2904,3 +2949,62 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-board__grid input[type=number] { max-width: 3.5em; }
 .cr-board__go { border-color: #d5ad68; }
 .cr-board__foot { display: flex; justify-content: flex-end; border-top: 1px solid rgba(255, 255, 255, .1); padding-top: .4rem; }
+
+/*
+ * **A result card in the chat** (chat-result.mjs): the outcome first, big and coloured, then the
+ * figure a player acts on, then whose and what for, and the working last in small, muted type.
+ */
+.cardrpg.cr-result {
+  border-left: 5px solid var(--cr-result-edge, var(--cardrpg-rule));
+  padding: 0.35em 0.5em 0.4em 0.6em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--cr-result-edge, var(--cardrpg-rule)) 9%, transparent);
+}
+.cardrpg.cr-result--great { --cr-result-edge: var(--cardrpg-group-6); }
+.cardrpg.cr-result--good { --cr-result-edge: #3f8a4a; }
+.cardrpg.cr-result--mixed { --cr-result-edge: var(--cardrpg-group-7); }
+.cardrpg.cr-result--bad { --cr-result-edge: var(--cardrpg-harm-edge); }
+.cardrpg.cr-result--plain { --cr-result-edge: var(--cardrpg-dim); }
+.cardrpg .cr-result__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
+}
+.cardrpg .cr-result__outcome {
+  font-size: 1.6em;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  color: var(--cr-result-edge, inherit);
+}
+.cardrpg .cr-result__title {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--cardrpg-dim);
+  text-align: right;
+}
+.cardrpg .cr-result__headline {
+  margin-top: 0.15em;
+  font-size: 1.1em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.cardrpg .cr-result__who {
+  font-size: 0.85em;
+  color: var(--cardrpg-dim);
+}
+.cardrpg .cr-result__work {
+  margin-top: 0.35em;
+  padding-top: 0.25em;
+  border-top: 1px solid var(--cardrpg-rule);
+  font-size: 0.8em;
+  color: var(--cardrpg-dim);
+}
+.cardrpg .cr-result__work p { margin: 0.1em 0; }
+.cardrpg .cr-result__note {
+  margin: 0.3em 0 0;
+  font-size: 0.85em;
+  font-style: italic;
+}
