@@ -201,7 +201,7 @@ Foundry announces the Critical and reminds the GM to describe the benefit. It do
 
 For example, the lock opens on a Partial against Concealed Spring. The GM might describe a loud snap that alerts a guard. The door still opens and the party can move on.
 
-In Foundry, show the GM the suggested complication alongside **Draw Twist** after the Partial. The GM decides what to share. Play continues without waiting for a choice. On a personal save, use the relief listed for that save.
+In Foundry, show the GM the suggested complication alongside **Draw a Twist** after the Partial. **[BUILT 2026-12-25]** It draws one card from the scene Twist deck, once per Partial, and a Burn card is paid by the lead. The GM decides what to share. Play continues without waiting for a choice. On a personal save, use the relief listed for that save.
 
 ### Wards and ritual consequences
 

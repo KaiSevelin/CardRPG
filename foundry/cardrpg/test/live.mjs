@@ -2428,6 +2428,56 @@ async function probes(page) {
   });
 
   /*
+   * **Any other Partial offers one Twist from the scene deck.**  [BUILT 2026-12-25]
+   * The same shape as the ritual one: offered after a paid Partial, drawn once, gone once drawn.
+   * Noise is put on top so no Burn prompt opens; the Burn's own hand is probed elsewhere.
+   */
+  await probe("a staged Partial offers one Twist, on the card", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, cardName } = LIVE;
+      const api = game.cardrpg.challenges;
+      const { challengeCard, skillCall } = await import("/systems/cardrpg/module/challenges/skill-tray.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero,"Staged partial");
+      const act = (action,data) => api.stageAction(api.staged(), action, hero, data);
+      const offered = () => (challengeCard(hero,skillCall(hero))?.steps ?? []).some(s => s.step === "twist");
+      const results = [];
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        await hero.update({"system.rest.max":3,"system.rest.tokens":3});
+        await LIVE.dealSkillHand(hero);
+        const card = deckOf(hero,"skillHand").cards.find(c => c.type === "skill");
+        const approach = card.system.wild ? "might" : card.system.approach;
+        const picks = [{card:card.id,side:0,approach}];
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => !d.system.ritual && d.system.stages?.length).toObject().system;
+        def.stages = [{...def.stages[0], deck: LIVE.nearMiss(approach,LIVE.scoreOf([[hero,picks]],approach),2), modifier: 0}];
+        const deck = game.cards.find(d => d.getFlag("cardrpg","cardrpgContent") === "twist-deck");
+        const noise = deck?.cards.find(c => !c.drawn && cardName(c) === "Noise");
+        if (noise) await noise.update({sort: Math.min(...deck.cards.map(c => c.sort)) - 1000});
+        await api.startStaged(def,[hero.id]);
+        results.push(["no Twist before an attempt",offered(),false]);
+        await LIVE.plainFateFirst(hero);
+        await act("lead",{picks});
+        await act("pay");
+        results.push(["the token makes it a Partial",api.staged().last?.outcome,"partial"],
+          ["the card offers a Twist",offered(),true]);
+        const said = game.messages.size;
+        await act("twist");
+        const whisper = game.messages.contents.slice(said).map(m => m.content).join(" ");
+        let again = "";
+        try { await act("twist"); } catch (error) { again = error.message; }
+        results.push(["it is drawn from the scene deck and whispered",/Noise/.test(whisper),true],
+          ["drawn, the offer is gone",offered(),false],["and a second draw is refused",/once/.test(again),true]);
+      } finally {
+        if (api.staged()) await act("close");
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
    * **A character's stacks are filed under it, and leave with it.**  **[BUILT 2026-12-21]**
    *
    * The createActor hook builds ten stacks; every one goes into the character's own subfolder of

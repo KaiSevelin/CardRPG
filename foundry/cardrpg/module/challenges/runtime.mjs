@@ -4,7 +4,7 @@ import { readSelection, modeLine, helperRequest, GROUPS, TREATMENT } from "./sel
 import { registerSaves } from "./saves.mjs";
 import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workingData, recoverWork } from "./working.mjs";
 import { ritualBonus } from "./recipe-rules.mjs";
-import { ritualMishap, readObstacle, writeObstacle, inTurn } from "../checks.mjs";
+import { ritualMishap, stageTwist, payTwistBurns, readObstacle, writeObstacle, inTurn } from "../checks.mjs";
 import { allStacks, removeWound, available, isReserved, deckOf, dealSkillHand, discardSkillCards } from "../decks.mjs";
 import { resolveUse, answerCheck, resolveRepair, resolveFateCheck, refusesAction, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
 import { runMoment } from "../triggers.mjs";
@@ -405,6 +405,22 @@ async function execute(request, user) {
     if (!twist.blocked && twist.name==="It Sets") await scene.setFlag("cardrpg","ritualBlock",true);
     run.last.twisted=true;
     return publish(scene,run);
+  }
+  /*
+   * **Any other Partial may cost a Twist from the scene deck.**  [BUILT 2026-12-25]
+   * Once per Partial, at the GM's choice, as the ritual one is. A Burn card is paid by the lead,
+   * started without waiting: the lead may take a while to pick, and the queue must not.
+   */
+  if (action==="twist") {
+    requireRule(user.isGM && !run.ritual && !run.pending && !run.lost,"Resolve the stage first.");
+    requireRule(run.last?.outcome==="partial" && !run.last.twisted,"A Twist follows a Partial, once.");
+    const twist=await stageTwist(run.note);
+    requireRule(twist,"Set up the Twist deck.");
+    run.last.twisted=true;
+    await publish(scene,run);
+    if (twist.burn && run.last.actor) payTwistBurns([twist],[run.last.actor])
+      .catch(error=>console.warn("CardRPG | Burn Twist",error.message));
+    return;
   }
   if (action==="interrupt") {
     requireRule(user.isGM && run.work && !run.pending && !run.won && !run.lost,"No interruptible working.");

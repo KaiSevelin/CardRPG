@@ -732,6 +732,33 @@ function twistStacks(which = "scene") {
  *
  * Reshuffled when it runs out, which is the only shuffle rule the deck has.
  */
+/*
+ * **A staged challenge's Twist, drawn by the GM after a Partial.**  [BUILT 2026-12-25]
+ *
+ * The same scene deck the owed-twist row draws from, one card, whispered to the GM. It changes no
+ * track: a staged challenge counts failures, not Pressure, so Time is the GM's to read. A Burn
+ * card is paid by the lead (`payTwistBurns`), which the caller starts once the queue is free.
+ */
+// Called from inside the staged challenge queue. Do not enqueue a second GM action.
+export async function stageTwist(label) {
+  const {deck,discard} = twistStacks("scene");
+  if (!deck || !discard) return null;
+  if (!available(deck).length) {
+    await move(discard,deck,available(discard).map(c=>c.id));
+    await deck.shuffle({chatNotification:false});
+  }
+  const [card] = await moveTop(deck,discard,1);
+  if (!card) return null;
+  const drawn = { name: cardName(card), cost: card.system?.cost ?? "", ward: "",
+    pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives, burn: card.system?.burn ?? 0 };
+  await sayTwist([drawn], label);
+  return drawn;
+}
+/** Pay a drawn Twist's Burn for these actors: each picks their own card. */
+export function payTwistBurns(cards, actorIds) {
+  return payBurns(cards, actorIds);
+}
+
 // Called from inside the staged challenge queue. Do not enqueue a second GM action.
 export async function ritualMishap(work, label) {
   const {deck,discard} = twistStacks("ritual");

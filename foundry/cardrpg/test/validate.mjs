@@ -28426,6 +28426,15 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
   /* The Healer's Kit helps both ways to treat a Wound. */
   const { TREATMENT } = await import("../module/challenges/selection.mjs");
   check("the Healer's Kit helps Lore and Agility while treating", TREATMENT.join(", "), "lore, agility");
+  /* [BUILT 2026-12-25] A staged challenge's Partial may cost a Twist from the scene deck, once,
+   * at the GM's choice, and a Burn card is paid by the lead without holding the queue. */
+  const runtimeCode = read(path.join(root, "module", "challenges", "runtime.mjs"));
+  const trayCode = read(path.join(root, "module", "challenges", "skill-tray.mjs"));
+  check("a staged Partial offers the GM one Twist",
+    trayCode.includes('steps.push({ step: "twist", label: "Draw a Twist" });')
+      && /if \(action==="twist"\) \{[\s\S]{0,300}run\.last\?\.outcome==="partial" && !run\.last\.twisted/.test(runtimeCode), true);
+  check("and its Burn is paid after the queue moves on",
+    /await publish\(scene,run\);\s*\n\s*if \(twist\.burn && run\.last\.actor\) payTwistBurns\(/.test(runtimeCode) ? "yes" : "no", "yes");
 }
 
 /*

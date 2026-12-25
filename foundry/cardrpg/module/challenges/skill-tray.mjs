@@ -402,6 +402,9 @@ export function challengeCard(actor, call) {
   // The rules let the GM draw one Ritual Twist for a Partial; a matching ward cancels it.
   if (gm && c.ritual && c.work && !c.lost && !c.pending && c.last?.outcome === "partial" && !c.last.twisted)
     steps.push({ step: "mishap", label: "Draw a Ritual Twist" });
+  // [BUILT 2026-12-25] Any other challenge: the GM may draw one Twist from the scene deck.
+  if (gm && !c.ritual && !c.lost && !c.pending && c.last?.outcome === "partial" && !c.last.twisted)
+    steps.push({ step: "twist", label: "Draw a Twist" });
   if (c.last) notes.push(c.last.name + " · " + c.last.outcome + (gm && c.last.trouble ? " · " + c.last.trouble : ""));
   const rows = [];
   if (c.difficulties) rows.push({ label: "Difficulties", value: c.difficulties });
@@ -464,7 +467,7 @@ export function gmChallenge() {
   const names = run.who.map(id => game.actors.get(id)?.name).filter(Boolean).join(", ");
   return { ...card,
     meta: card.meta.replace(/ · Tokens \d+$/, ""),
-    steps: card.steps.filter(s => s.step === "bypass" || s.step === "mishap"),
+    steps: card.steps.filter(s => s.step === "bypass" || s.step === "mishap" || s.step === "twist"),
     notes: ["Taking part: " + names + ".",
       ...(run.last ? [run.last.name + " · " + run.last.outcome] : [])] };
 }
