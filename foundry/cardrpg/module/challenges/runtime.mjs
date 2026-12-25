@@ -1,6 +1,6 @@
 import { combine, routes, verdict, totals, tokenReaches, scoreLine, steadfastNote } from "./play.mjs";
 import { CARDRPG } from "../config.mjs";
-import { readSelection, modeLine, helperRequest, GROUPS, TREATMENT, REPAIR } from "./selection.mjs";
+import { readSelection, modeLine, helperRequest, groupOf, groupsOf, TREATMENT, REPAIR } from "./selection.mjs";
 import { registerSaves } from "./saves.mjs";
 import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workingData, recoverWork } from "./working.mjs";
 import { ritualBonus } from "./recipe-rules.mjs";
@@ -265,11 +265,11 @@ async function attempt(scene, run, request, actor) {
   requireRule(!request.helper || offer && canAct(run,offer.actor),"This offer has expired.");
   const ally=offer && actorFor(offer.actor);
   requireRule(!run.work?.context?.translator || ally?.id===run.work.context.translator,"Accept the translator's card.");
-  if (run.treatment) requireRule(request.tool===run.treatment.kit,"Use the Healer\u0027s Kit.");
-  const parts=readSelection(actor,request,run.treatment ? {toolFits:TREATMENT} : run.repair ? {toolFits:REPAIR} : {});
+  if (run.treatment) requireRule((request.items ?? []).includes(run.treatment.kit),"Use the Healer\u0027s Kit.");
+  const parts=readSelection(actor,request,run.treatment ? {fits:TREATMENT} : run.repair ? {fits:REPAIR} : {});
   if (ally) {
     requireRule(!ally.getFlag("cardrpg","pendingSave"),"The helper must save first.");
-    parts.push(...readSelection(ally,helperRequest(offer,request)));
+    parts.push(...readSelection(ally,helperRequest(offer,groupsOf(actor,request.items),ally)));
   }
   // The draw is worked out here from the validated halves, the stage's own advantage and the
   // claim standing on the tray, so chat can say what moved it.
@@ -518,14 +518,16 @@ async function execute(request, user) {
   }
   run.offers = run.offers.filter(o => o.actor !== actor.id);
   if (action === "offer") {
-    const {lead,picks,tool,worn}=request;
+    const {lead,picks}=request;
+    const offered=[...new Set(request.items ?? [])];
     const method=typeof request.method==="string" ? request.method.trim() : "";
     requireRule(lead!==actor.id && canAct(run,lead) && !actorFor(lead).getFlag("cardrpg","pendingSave"),"Choose someone who can still act.");
     requireRule(picks?.length===1,"Offer a single half.");
     const [half]=readSelection(actor,request);
-    /* What each item adds, so the lead's tray can drop a group the lead already fills. */
-    const items=Object.fromEntries(GROUPS.map(g=>[g,half.bonus-readSelection(actor,{...request,[g]:""})[0].bonus]));
-    run.offers.push({lead,actor:actor.id,name:actor.name,half,picks:[half],tool,worn,method,items});
+    /* What each item adds, by its group, so the lead's tray can drop a group the lead already fills. */
+    const adds=Object.fromEntries(offered.map(id=>[groupOf(actor.items.get(id)),
+      half.bonus-readSelection(actor,{...request,items:offered.filter(other=>other!==id)})[0].bonus]));
+    run.offers.push({lead,actor:actor.id,name:actor.name,half,picks:[half],items:offered,method,adds});
   } else if (action==="refresh") {
     const ids=[...new Set(request.cards)];
     requireRule(ids.length,"Choose playable cards to exchange.");

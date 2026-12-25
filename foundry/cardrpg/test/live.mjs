@@ -282,7 +282,7 @@ async function waitForGame(page) {
             if (data.phase === "token") return saves.answerSave(actor, "fail");
             const { hand } = await import("/systems/cardrpg/module/challenges/selection.mjs");
             const first = hand(actor)[0];
-            await saves.answerSave(actor, first ? { picks:[first], tool:"", worn:"" } : { accept:true });
+            await saves.answerSave(actor, first ? { picks:[first], items:[] } : { accept:true });
           }, 50);
         });
       },interactiveSave);
@@ -336,14 +336,14 @@ async function arm(page) {
      * a 0 goes on top of Fate, and the save is set one above what that card scores.
      */
     LIVE.oneShort = async actor => {
-      const { contribute, bestWorn } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const { contribute, suggestedItems } = await import("/systems/cardrpg/module/challenges/selection.mjs");
       await decks.dealSkillHand(actor);
       await LIVE.plainFateFirst(actor);
       const card = decks.deckOf(actor, "skillHand").cards.contents
         .find(c => c.type === "skill" && !c.system.wild && c.system.approach && !c.system.benefit);
       const approach = card.system.approach;
       const [part] = contribute(actor, [{ card: card.id, side: 0, approach, value: card.system.value, benefit: "" }],
-        { worn: bestWorn(actor, [approach]) }, { save: true });
+        { items: suggestedItems(actor, [approach]) }, { save: true });
       return { card: card.id, saves: { [approach]: part.value + part.bonus + 1 } };
     };
     /*
@@ -1527,7 +1527,7 @@ async function probes(page) {
       let refused=false;
       try { await api.stageAction(api.staged(),"lead",actor,play); } catch { refused=true; }
       results.push(["kit required before payment",refused && !patient.getFlag("cardrpg","treated"),true]);
-      await api.stageAction(api.staged(),"lead",actor,{...play,tool:api.staged().treatment.kit});
+      await api.stageAction(api.staged(),"lead",actor,{...play,items:[api.staged().treatment.kit]});
       results.push(["one Wound healed",count(patient),before-1],["patient cannot retry",canTreat(patient),false],
         ["one Focus for one card",actor.system.focus.value,1]);
       await api.stageAction(api.staged(),"close");
@@ -1872,11 +1872,11 @@ async function probes(page) {
       const fate=deckOf(actor,"fate");
       const zero=fate.cards.find(c=>!c.system.special && Number(c.system.value)===0);
       await fate.updateEmbeddedDocuments("Card",fate.cards.map((c,i)=>({_id:c.id,sort:c.id===zero?.id?0:(c.system.special?100:1)+i})));
-      const { contribute, bestWorn }=await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const { contribute, suggestedItems }=await import("/systems/cardrpg/module/challenges/selection.mjs");
       const card=hand.cards.contents.find(c=>c.type==="skill" && !c.system.wild && c.system.approach && !c.system.benefit);
       const approach=card.system.approach;
       const [part]=contribute(actor,[{card:card.id,side:0,approach,value:card.system.value,benefit:""}],
-        {worn:bestWorn(actor,[approach])},{save:true});
+        {items:suggestedItems(actor,[approach])},{save:true});
       window.probeCard=card.id;
       window.probeSave=makeSave(actor,{[approach]:part.value+part.bonus+1},"Test save");
       return out;
@@ -2659,6 +2659,77 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-25] An item helps a check through its bonus group: one per group, no cap. */
+  await probe("an item helps a check through its group, one item per group", async () => {
+    return page.evaluate(async () => {
+      const { contribute, suggestedItems, helperRequest, groupsOf } =
+        await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Item group tester");
+      try {
+        const gear = await game.packs.get("cardrpg.items").getDocuments();
+        const make = name => { const doc = gear.find(i => i.name === name).toObject(); delete doc._id; return doc; };
+        const [token, rope, tools] = await hero.createEmbeddedDocuments("Item",
+          [make("Token of the Soot Club"), make("Climbing Rope"), make("Smith's Tools")]);
+        await hero.update({ "system.focus.value": 3 });
+        const bonus = items => contribute(hero, [{ approach: "might" }], { items })[0].bonus;
+        const bare = bonus([]);
+        const unworn = suggestedItems(hero, ["might"]);
+        await token.update({ "system.equipped": true });
+        const worn = suggestedItems(hero, ["might"]);
+        let refused = "";
+        try { bonus([rope.id, tools.id]); } catch (e) { refused = e.message; }
+        const helped = helperRequest({ items: [rope.id, token.id] }, new Set(["tool"]), hero).items;
+        return [
+          ["a general item off the neck is not suggested", unworn.includes(token.id), false],
+          ["worn, it is suggested", worn.includes(token.id), true],
+          ["an item naming a situation is never suggested", worn.includes(rope.id), false],
+          ["two groups add together", bonus([token.id, rope.id]) - bare, 2],
+          ["each adds what it prints", bonus([rope.id]) - bare, rope.system.bonus.value],
+          ["two items of one group are refused", /One item per group/.test(refused), true],
+          ["a helper keeps only the groups the lead left empty", helped.join(","), token.id],
+          ["and the lead's groups are read by name", [...groupsOf(hero, [rope.id, token.id])].sort().join(","), "tool,wonder"]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-25] Immunity from an item: the Helm of the Watchful keeps Dazed off. */
+  await probe("the Helm of the Watchful makes its wearer Immune to Dazed", async () => {
+    return page.evaluate(async () => {
+      const hero = await LIVE.copyActor(LIVE.hero, "Watchful wearer");
+      try {
+        const gear = await game.packs.get("cardrpg.items").getDocuments();
+        const doc = gear.find(i => i.name === "Helm of the Watchful").toObject();
+        delete doc._id;
+        const [helm] = await hero.createEmbeddedDocuments("Item", [doc]);
+        const immune = () => hero.system.activeConditions.filter(c => c.key === "immune").map(c => c.against).join(",");
+        const loose = immune();
+        await helm.update({ "system.equipped": true });
+        const worn = immune();
+        const refused = await LIVE.resolveCondition(hero, { step: { condition: "dazed", duration: 1 }, target: hero, announce: false });
+        const dazedAfter = hero.system.conditions.some(c => c.key === "dazed");
+        await hero.update({ "system.conditions": [{ key: "poisoned", duration: 2, value: 1 }] });
+        const poisonedWorn = hero.system.noSecondary;
+        await helm.update({ "system.equipped": false });
+        const poisonedOff = hero.system.noSecondary;
+        return [
+          ["carried, the helm gives nothing", loose, ""],
+          ["worn, it puts Immune to Dazed on you", worn, "dazed"],
+          ["Dazed is refused", refused, null],
+          ["and nothing lands", dazedAfter, false],
+          ["Poisoned keeps your secondary while you wear it", poisonedWorn, false],
+          ["take the helm off and the immunity goes", [immune(), poisonedOff].join(" "), " true"]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* [RULED 2026-12-25] The Potion of the Quick Hand: no reaction this round costs stamina. */
   await probe("the Potion of the Quick Hand takes the stamina off every reaction this round", async () => {
     return page.evaluate(async () => {
@@ -2733,12 +2804,12 @@ async function probes(page) {
         delete item._id;
         const [kit] = await hero.createEmbeddedDocuments("Item", [item]);
         await hero.update({ "system.focus.value": 3 });
-        const at = (approach, fits) => contribute(hero, [{ approach }], { tool: kit.id }, { toolFits: fits })[0].bonus;
+        const at = (approach, fits) => contribute(hero, [{ approach }], { items: [kit.id] }, { fits })[0].bonus;
         const bare = approach => contribute(hero, [{ approach }])[0].bonus;
         return [["the kit helps Lore anywhere", at("lore", []) - bare("lore"), kit.system.bonus.value],
           ["and Wits only on a repair", at("wits", REPAIR) - bare("wits"), kit.system.bonus.value],
           ["not Wits elsewhere", at("wits", []) - bare("wits"), 0],
-          ["a repair asks for no tool", bare("wits") === contribute(hero, [{ approach: "wits" }], {}, { toolFits: REPAIR })[0].bonus, true]];
+          ["a repair asks for no tool", bare("wits") === contribute(hero, [{ approach: "wits" }], {}, { fits: REPAIR })[0].bonus, true]];
       } finally {
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
         await hero.delete();
@@ -3114,7 +3185,7 @@ async function probes(page) {
         results.push(["with nothing called the hand answers a free check", call?.kind, "free"],
           ["and both halves are live", live.halves.filter(h => !h.blocked).length, 2]);
         const before = game.messages.size;
-        await freeCheck(hero, { picks: [{ card: plain.id, side: 1, approach: "wits" }], tool: "", worn: "", helper: "" });
+        await freeCheck(hero, { picks: [{ card: plain.id, side: 1, approach: "wits" }], items: [], helper: "" });
         const said = game.messages.contents.slice(before).map(m => m.content).join(" ");
         results.push(["a free check spends one Focus", hero.system.focus.value, 2],
           ["and discards the card", hand.cards.has(plain.id), false],

@@ -733,6 +733,8 @@ export class ItemSlateData extends SlateData {
       vessel: new fields.NumberField({ integer: true, initial: 0, min: 0, max: 3 }),
       vesselForm: new fields.StringField({ initial: "", blank: true }),
       borrowedDawn: new fields.BooleanField({ initial: false }),
+      /* [RULED 2026-12-25] Conditions this item keeps off its wearer while it is in use (Immune). */
+      immune: new fields.ArrayField(new fields.StringField({ blank: false })),
       quickHand: new fields.BooleanField({ initial: false }),
       lightRadius: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
       lit: new fields.BooleanField({ initial: false }),

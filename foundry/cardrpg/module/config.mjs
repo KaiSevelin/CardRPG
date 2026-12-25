@@ -339,7 +339,9 @@ CARDRPG.conditions = {
     icon: "vomiting",
     valued: true,
     damagePerTurn: true,
-    blocksSecondary: true
+    blocksSecondary: true,
+    /* Its lost secondary IS Dazed, so an immunity to Dazed waives that half and not the damage. */
+    carries: ["dazed"]
   },
   /*
    * Frozen is cold's answer to Burning and the mirror of it in shape as well as fiction: Burning
@@ -523,6 +525,17 @@ CARDRPG.conditions = {
    * floor at 1 is what the card prints and a floor at 2 is a card somebody will write.
    */
   unbowed: { label: "CARDRPG.Condition.Unbowed", icon: "griffin-shield", floorsHealth: 1 },
+  /*
+   * **Immune: what an item keeps off you, for as long as you have the item.**  [RULED 2026-12-25]
+   *
+   * The *Helm of the Watchful* printed *you cannot be Dazed* and nothing read it. An item's `immune`
+   * list now puts this on you while the item is in use -- worn, held or on the belt -- naming the
+   * condition it keeps off. It is **derived, never stored**: take the item off or lose it and the
+   * immunity is gone with it, with nothing to clean up. While it lasts the named condition is
+   * refused when something tries to put it on you, and a condition that carries it (Poisoned
+   * carries Dazed) loses that half and keeps the rest.
+   */
+  immune: { label: "CARDRPG.Condition.Immune", icon: "lamellar", noDuration: true, fromItem: true },
   blessed: {
     label: "CARDRPG.Condition.Blessed",
     icon: "aura",

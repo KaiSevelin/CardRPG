@@ -6,7 +6,7 @@ import { ritualBonus, dues } from "./recipe-rules.mjs";
 import { totals } from "./play.mjs";
 import { staged, stageAction } from "./runtime.mjs";
 import { esc, prompt } from "./forms.mjs";
-import { TREATMENT, REPAIR } from "./selection.mjs";
+import { TREATMENT, REPAIR, withItem } from "./selection.mjs";
 
 const nameOf = id => game.actors.get(id)?.name ?? "Absent";
 const skills = actor => available(deckOf(actor, "skillHand")).filter(card => card.type === "skill" && !isReserved(card));
@@ -56,8 +56,8 @@ export function stageContext(actor, run) {
     difficulties: gm?.difficulties || stage?.label || "",
     revealed: !!(gm?.difficulties || stage?.label),
     assist: assistTargets(run,actor.id).map(id=>({id,name:nameOf(id)})),
-    ritualBonus: ritualBonus(actor,run), requiredTool: run.treatment?.kit ?? "",
-    toolFits: run.treatment ? TREATMENT : run.repair ? REPAIR : [],
+    ritualBonus: ritualBonus(actor,run), requiredItem: run.treatment?.kit ?? "",
+    fits: run.treatment ? TREATMENT : run.repair ? REPAIR : [],
     canRefresh:actor.system.rest.tokens>0 && !!skills(actor).length,
     paymentLine:paymentLine(run,actor.id), canLead:canLead(run,actor.id), copy:isCopy(run), canBypass:!isCopy(run) && !run.treatment && !run.repair,
     toxicity: toxicity(actor.system.conditions),
@@ -74,8 +74,8 @@ export function stageContext(actor, run) {
 }
 
 /*
- * The halves come from the tray's two stacks, already chosen: `play` is `{picks, tool, worn,
- * helper}` for an attempt and `{picks, tool, worn, lead}` for an offer of help.
+ * The halves come from the tray's two stacks, already chosen: `play` is `{picks, items, helper}`
+ * for an attempt and `{picks, items, lead}` for an offer of help.
  */
 async function lead(actor, run, play, assist = false) {
   requireRule(canAct(run,actor.id),"This attempt is closed.");
@@ -86,7 +86,7 @@ async function lead(actor, run, play, assist = false) {
   }
   requireRule(play?.picks?.length,"Play a half from your hand first.");
   if (assist) requireRule(play.picks.length===1 && assistTargets(run,actor.id).includes(play.lead),"Offer one half to someone who can still lead.");
-  if (!assist && run.treatment) play={...play,tool:run.treatment.kit};
+  if (!assist && run.treatment) play={...play,items:withItem(actor,play.items,run.treatment.kit)};
   await stageAction(run,assist?"offer":"lead",actor,play);
 }
 

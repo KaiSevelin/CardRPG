@@ -22,8 +22,8 @@
       "use": {
         "value": 0,
         "range": 2,
-        "area": 2,
-        "text": "scattered up to 2 squares ahead; the area is difficult ground for the fight"
+        "area": 1,
+        "text": "a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)"
       }
     },
     "triggers": [

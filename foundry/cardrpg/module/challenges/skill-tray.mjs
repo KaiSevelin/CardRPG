@@ -9,15 +9,16 @@
  * - **A half is clicked on the card in hand.** The primary on one card, the secondary on another,
  *   because `combine` will not pair two halves of one card or two of one kind.
  * - **What is not a choice is laid in without asking**: the features that add to the approach,
- *   the best worn item for it, the conditions that sway the draw, gear that hinders it. A **tool**
- *   is the exception and is added from the Items deck, because a tool belongs to a kind of task.
+ *   the conditions that sway the draw, gear that hinders it -- and, for each bonus group, the best
+ *   item whose line names no situation, which the player may take out again. An item that names a
+ *   situation (*locks and mechanisms*) is added from the Items deck, one item per group.
  * - **The challenge is a card** in the column where a creature's intent card sits: the stage, the
  *   opposition, and for the GM its hint and difficulties.
  * - **The draw** is worked out on the GM's side from the halves, the stage's own advantage and the
  *   claim on the tray, so there is no ruling to pick here either.
  *
  * Everything here builds plain objects for the template. The tray keeps the state
- * (`{ picks, tool, help }`) and calls back in with it.
+ * (`{ picks, items, removed, help }`) and calls back in with it.
  */
 import { CARDRPG } from "../config.mjs";
 const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
@@ -25,7 +26,7 @@ import { collectSkillBonuses, readEdge, edgeLine } from "../resolve.mjs";
 import { deckOf, isReserved, artOf, conditionArt } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { halvesOf, versatileApproach, combine, totals, modeName } from "./play.mjs";
-import { hand, contribute, bestWorn, isTool } from "./selection.mjs";
+import { hand, contribute, suggestedItems, helpsCheck, withItem, groupsOf } from "./selection.mjs";
 import { stageContext } from "./player.mjs";
 import { staged, ALLOW_MAX } from "./runtime.mjs";
 import { answersFor } from "./saves.mjs";
@@ -35,7 +36,8 @@ const HALVES = ["primary", "secondary"];
 const label = approach => game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);
 const icon = approach => CARDRPG.approaches[approach]?.icon;
 
-export const emptySkill = () => ({ picks: [], tool: "", help: "", key: "" });
+/* `items` are put in by hand; `removed` are suggestions the player took out again. */
+export const emptySkill = () => ({ picks: [], items: [], removed: [], help: "", key: "" });
 
 /**
  * **What this character is being asked to answer, if anything.** A save comes first: it interrupts
@@ -96,12 +98,20 @@ function helpOffer(actor, state, call) {
   return call.run.offers?.find(o => o.actor === state.help && o.lead === actor.id) ?? null;
 }
 
-/** The tool in the stack: the one a treatment requires, else the one picked from the Items deck. */
-function toolOf(actor, state, call) {
-  const required = call?.kind === "stage" ? call.ctx.requiredTool : "";
-  const id = required || state.tool;
-  const item = id ? actor.items.get(id) : null;
-  return item && (required || isTool(item)) ? { item, required: !!required } : null;
+/**
+ * **Every item in the attempt, and how it got there**: the one a treatment requires, the ones put in
+ * by hand, and the general ones the tray lays in for each group still empty.
+ */
+function itemsIn(actor, state, call) {
+  const required = call?.kind === "stage" ? call.ctx.requiredItem : "";
+  let chosen = (state.items ?? []).filter(id => helpsCheck(actor.items.get(id)));
+  if (required && actor.items.get(required)) chosen = withItem(actor, chosen, required);
+  const approaches = livePicks(actor, state).map(p => p.approach);
+  const suggested = approaches.length ? suggestedItems(actor, approaches, { chosen, removed: state.removed ?? [] }) : [];
+  return [
+    ...chosen.map(id => ({ item: actor.items.get(id), how: id === required ? "required" : "chosen" })),
+    ...suggested.map(id => ({ item: actor.items.get(id), how: "suggested" }))
+  ];
 }
 
 /* -------------------------------------------- */
@@ -147,18 +157,29 @@ export function toggleHelp(actor, state, call, helper) {
   return "";
 }
 
-/** Lay a tool in the stack, or take it out. */
-export function toggleTool(actor, state, item) {
-  if (!isTool(item)) return "Only a tool with an approach bonus helps a check. Worn gear is added by itself.";
-  state.tool = state.tool === item.id ? "" : item.id;
+/** Lay an item in the stack, or take it out. One item per bonus group. */
+export function toggleItem(actor, state, item, call) {
+  if (!helpsCheck(item)) return "Only an item with an approach line helps a check, and only while it is worn, held or packed where it belongs.";
+  const now = itemsIn(actor, state, call).find(entry => entry.item.id === item.id);
+  if (now) return removeItem(actor, state, item.id, call);
+  state.items = withItem(actor, state.items ?? [], item.id);
+  state.removed = (state.removed ?? []).filter(id => id !== item.id);
+  return "";
+}
+
+/** Take an item out of the stack. A required one stays. */
+export function removeItem(actor, state, id, call) {
+  const now = itemsIn(actor, state, call).find(entry => entry.item.id === id);
+  if (now?.how === "required") return "This check needs it.";
+  if ((state.items ?? []).includes(id)) state.items = state.items.filter(other => other !== id);
+  else state.removed = [...new Set([...(state.removed ?? []), id])];
   return "";
 }
 
 /** What Attempt, Save or Assist sends. */
 export function selectionFor(actor, state, call) {
   const picks = livePicks(actor, state);
-  const tool = toolOf(actor, state, call);
-  return { picks, tool: tool?.item.id ?? "", worn: bestWorn(actor, picks.map(p => p.approach)),
+  return { picks, items: itemsIn(actor, state, call).map(entry => entry.item.id),
     helper: helpOffer(actor, state, call)?.actor ?? "" };
 }
 
@@ -219,9 +240,7 @@ export function skillStacks(actor, state, call) {
   const picks = livePicks(actor, state);
   const offer = helpOffer(actor, state, call);
   const offers = call?.kind === "stage" ? (call.run.offers ?? []).filter(o => o.lead === actor.id) : [];
-  const tool = toolOf(actor, state, call);
-  const wornId = bestWorn(actor, picks.map(p => p.approach));
-  const worn = wornId ? actor.items.get(wornId) : null;
+  const items = itemsIn(actor, state, call);
   const seen = new Set();
   const landed = (item, side) => {
     const a = item.system.bonus.approach;
@@ -273,14 +292,13 @@ export function skillStacks(actor, state, call) {
         cards.push(itemCard(item, "Disadvantage", { tip: "Your gear hinders " + label(approach) + "." }));
       }
     }
-    if (worn && picks.length && landed(worn, side)) {
-      cards.push(itemCard(worn, "+" + Math.min(1, worn.system.bonus.value) + " worn",
-        { tip: "Worn gear helps by itself, at most +1." }));
-    }
-    if (tool && landed(tool.item, side) && picks.length) {
-      cards.push(itemCard(tool.item, tool.required ? "Required" : "Tool", tool.required
-        ? { tip: "This check needs it." }
-        : { fixed: false, tool: tool.item.id, tip: "A tool you picked. Click to put it back." }));
+    for (const { item, how } of picks.length ? items : []) {
+      if (!landed(item, side)) continue;
+      const situation = String(item.system.bonus?.situation ?? "").trim();
+      cards.push(itemCard(item, how === "required" ? "Required" : how === "suggested" ? "Added for you" : "Added",
+        how === "required" ? { tip: "This check needs it." }
+          : { fixed: false, removable: item.id, tip: (situation ? "Helps with " + situation + ". " : "")
+            + "One item per group. Click to take it out." }));
     }
     return { half, label: half === "primary" ? "Primary" : "Secondary", cards };
   });
@@ -302,11 +320,12 @@ export function preview(actor, state, call) {
   const bonuses = call?.kind === "save" ? call.save.bonuses ?? {} : {};
   try {
     const parts = contribute(actor, picks, sel, { save, bonus: a => bonuses[a] ?? 0,
-      toolFits: call?.kind === "stage" ? call.ctx.toolFits ?? [] : [] });
+      fits: call?.kind === "stage" ? call.ctx.fits ?? [] : [] });
     const offer = helpOffer(actor, state, call);
     // A helper's item counts only in a group the lead has left empty (selection.mjs).
+    const filled = groupsOf(actor, sel.items);
     if (offer) parts.push({ ...offer.half, bonus: (offer.half.bonus ?? 0)
-      - (sel.tool ? offer.items?.tool ?? 0 : 0) - (sel.worn ? offer.items?.worn ?? 0 : 0) });
+      - [...filled].reduce((sum, g) => sum + (offer.adds?.[g] ?? 0), 0) });
     const claim = readEdge(actor);
     const mode = call?.kind === "save" ? Number(call.save.mode ?? 0) : call?.run?.stages?.[call.run.stage]?.mode ?? 0;
     const play = combine(parts, { ritual: call?.kind === "stage" ? call.ctx.ritualBonus : 0, mode,

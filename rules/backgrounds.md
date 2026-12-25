@@ -59,7 +59,7 @@ one in the world file, so none of them was given one to even the list up.
 |---|---|---|
 | **Skill cards** | 2 skill cards | Added to your skill deck. |
 | **Feature** | 1 small feature | Like combat features, but usually about skills or the world. |
-| **Training** | 1 tool type | Full tool bonus with that tool type (untrained users get max +1). |
+| **Training** | 1 tool type | A reason to claim **advantage** on a check the training fits; the GM decides. Any item adds its printed bonus whoever uses it. |
 | **Know-how** | 1 situation | **Advantage** on skill checks in that situation. |
 | **Gear** | Starting items | Always includes the trained tool. |
 

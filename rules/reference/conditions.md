@@ -17,6 +17,7 @@
 | **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
 | **Heckled** | You draw fate with **disadvantage**. |
 | **Imbued** | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does — and then the god takes its price. |
+| **Immune** | Names one condition the item keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
 | **Invisible** | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Judged** | Nothing by itself. |
 | **Marked** | Nothing by itself. |
@@ -30,6 +31,6 @@
 | **Slowed** | All Move values are halved, rounding down. |
 | **Stunned** | You can't play reactions. |
 | **Toxicity** | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. |
-| **Unbowed** | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
+| **Unbowed** | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
 | **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
 | **Wet** | Nothing by itself. |

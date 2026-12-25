@@ -901,7 +901,10 @@
    "icon": "vomiting",
    "valued": true,
    "damagePerTurn": true,
-   "blocksSecondary": true
+   "blocksSecondary": true,
+   "carries": [
+    "dazed"
+   ]
   },
   "exposed": {
    "label": "CARDRPG.Condition.Exposed",
@@ -975,6 +978,12 @@
    "label": "CARDRPG.Condition.Unbowed",
    "icon": "griffin-shield",
    "floorsHealth": 1
+  },
+  "immune": {
+   "label": "CARDRPG.Condition.Immune",
+   "icon": "lamellar",
+   "noDuration": true,
+   "fromItem": true
   },
   "blessed": {
    "label": "CARDRPG.Condition.Blessed",

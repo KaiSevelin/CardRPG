@@ -188,6 +188,9 @@ export const CONDITION_LOOKS = {
   /* The god's floor under an ally's Health, drawn as the thing that did not give: a post is a
    * body kept out of frame, and the mark around it is the whole subject. */
   unbowed: "A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every direction. No rope, no figure, nothing leaning on it.",
+  /* What an item keeps off you: the item is out of frame, so the evidence is the thing that did
+   * not get through -- a blow turned on a surface that is not even scratched. */
+  immune: "A fine plate of polished steel with a spent arrowhead lying flat at its foot, the plate unmarked where the point struck and a faint ring of light still on it. No figure, no hand, nothing worn.",
 };
 
 /**

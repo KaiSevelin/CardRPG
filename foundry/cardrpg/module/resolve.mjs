@@ -6254,6 +6254,18 @@ export async function resolveCondition(actor, {
     ui.notifications.warn("Unconscious comes from 0 Health, not from an effect.");
     return null;
   }
+  /* [RULED 2026-12-25] An item's immunity refuses the condition outright: nothing lands, no save. */
+  const keeper = target.system?.immunities?.get?.(key);
+  if (keeper) {
+    const item = target.items?.get(keeper);
+    if (announce) await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: target }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `
+        + `${game.i18n.localize(CARDRPG.conditions[key]?.label ?? key)}: `
+        + `<em>${item?.name ?? "an item"}</em> keeps it off.</p></div>`
+    });
+    return null;
+  }
 
   const label = key => game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
   // "Burning 3 (2)" for a valued condition, "Dazed (1)" for the rest.

@@ -320,12 +320,12 @@ carry *out*. See *Carrying* in the core rules.
 
 ### Tools (skill lines)
 
-Tools work like weapons: the card says what you try, the tool says how well. An **untrained** user gets at most **+1** from any of these; training comes from backgrounds and the Way trees.
+Items work like weapons: the card says what you try, the item says how well. Any item with an approach line helps through its bonus group, adding what it prints (equipment §7).
 
 | Item | Slot | kg | Value | Group | Skill line |
 |---|---|---|---|---|---|
-| Lockpicks | Belt | 0 | 25 g | Tool | 🌑 Shadow +2 (locks and mechanisms) |
-| Climbing Rope | Pack | 3 | 5 g | Tool | ✊ Might / 🌀 Agility +1 (climbing, and nobody falls alone) |
+| Lockpicks | Belt | 0 | 25 g | Tool | 🌑 Shadow +1 (locks and mechanisms) |
+| Climbing Rope | Pack | 3 | 5 g | Tool | ✊ Might +1 (climbing, and nobody falls alone) |
 | Holy Symbol | 1 hand | 0 | 10 g | Power | 📜 Lore +1 (religion, undead) |
 | Fine Clothes | Body | 2 | 30 g | Station | 👑 Presence +1 (nobles and merchants) |
 | Healer's Kit | Pack | 2 | 20 g | Tool | +1 to Lore or Agility while treating a Wound (Lore 4 or Agility 4; removes 1 Wound) |
@@ -333,8 +333,8 @@ Tools work like weapons: the card says what you try, the tool says how well. An 
 | Hunting Traps | Pack | 4 | 15 g | Tool | 👁 Wits +1 (tracking and trapping animals) |
 | Lantern | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 (anything you need to see in the dark) |
 
-Every tool here carries a **bonus group** (core-rules §5), so a character can benefit from one Tool
-bonus, one Station bonus and one Power bonus on the same check, but never two of the same kind.
+Every item here carries a **bonus group** (core-rules §5), so a character can benefit from one Tool
+bonus, one Station bonus and one Power bonus on the same check, but never two of the same group.
 
 Pack items aren't equipped, so pulling one out is free in a quiet scene but may cost time inside a challenge.
 

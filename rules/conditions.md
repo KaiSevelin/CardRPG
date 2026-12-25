@@ -23,17 +23,17 @@ turn it was applied, so **`duration: 1` means *through the creator's next turn**
 > with `brute` exactly **2** run in packs. The clock starts when the creator's turn ends and stops
 > when their next one does, which is what makes setup and payoff a thing one creature can do.
 
-**Three of the thirty-one carry a second number.** A `valued` condition has an **intensity** as well
-as a duration, printed before it: **Burning 3 (2)** is three damage a turn for two turns. Only fire,
-poison and ice have it, and that is the whole policy — §2 says why.
+**Fire, ice and poison carry a second number.** A `valued` condition has an **intensity** as well
+as a duration, printed before it: **Burning 3 (2)** is three damage a turn for two turns. That is the
+whole policy — §2 says why.
 
 ---
 
-## 1. The thirty-one
+## 1. The conditions
 
-Five kinds, and the kind is what tells you how to write for it.
+Six kinds, and the kind is what tells you how to write for it.
 
-### 1.1 Timed conditions — nineteen
+### 1.1 Timed conditions
 
 Most of these take something away, and they are the fighter's vocabulary. Four give instead:
 **Graven**, **Imbued**, **Rallied** and **Unbowed** are what a tattoo, a god, a banner and a
@@ -59,7 +59,7 @@ priest put on you, and they are timed and written the same way.
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
-| **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
+| **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
 
 **Invisible is the odd one** — it works by taking something from everybody *else*.
 
@@ -107,7 +107,7 @@ and no choice of target. That is the only compulsion §7's ban on turn removal p
 **Unconscious is never applied by an effect.** It means 0 Health and nothing else, and the engine
 refuses to set it any other way.
 
-### 1.2 Openings — four
+### 1.2 Openings
 
 These take **nothing**. They exist to be read by other cards, and all the rules for a combo live on
 the card that reads it, never here ([core-rules.md](core-rules.md) §7,
@@ -202,7 +202,7 @@ machine-checked. Wet and Off-Balance are *states* the world can hand out free; M
 *calls* with no source but a character. Why there are four and no fifth is argued in
 [way-cards.md](way-cards.md) §1.6.
 
-### 1.3 Fate conditions — two
+### 1.3 Fate conditions
 
 No duration: they last until the card they put in the deck is drawn
 ([core-rules.md](core-rules.md) §6).
@@ -216,7 +216,7 @@ No duration: they last until the card they put in the deck is drawn
 in a deck five goblins share is four-fifths wasted, and a Miss in a lone ogre's twenty is coming for
 *it*. That makes Cursed the game's only anti-boss effect, and nothing was designed to make it one.
 
-### 1.4 Derived — two
+### 1.4 Derived
 
 Nobody applies these. They are computed from carried weight and last until you drop some
 ([core-rules.md](core-rules.md) §4). No duration, and they cannot be removed by a cure.
@@ -231,11 +231,11 @@ something arranged in a fight, so a card that is brutal against an **Overloaded*
 setter at all and cannot be played around mid-combat. That makes them **counter-build** material
 rather than combo material ([way-cards.md](way-cards.md) §1.6).
 
-### 1.5 Lasting — four  **[2026-12-25]**
+### 1.5 Lasting  **[2026-12-25]**
 
 No duration. Each lasts until one named thing ends it: a full Cleansing, a long rest, the
 controller's concentration, or Health above 0. They used to sit in the timed table, which said
-something false about all four.
+something false about each of them.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
@@ -243,6 +243,16 @@ something false about all four.
 | **Controlling** | `controlling` | aura | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
 | **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
+
+### 1.6 From an item  **[RULED 2026-12-25]**
+
+An item puts these on you while it is in use — worn, held or on the belt — and they end when the
+item does: take it off or lose it and the condition is gone. They are derived from the item, never
+stored, so there is nothing to clean up.
+
+| Condition | Key | Icon | Effect |
+|---|---|---|---|
+| **Immune** | `immune` | lamellar | Names one condition the item keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
 
 ---
 
@@ -429,7 +439,7 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 | `burning` | | `valued`, `damagePerTurn`, `cancels` → `wet`, `frozen` |
 | `frozen` | | `valued`, `reducesMove`, `cancels` → `burning` |
 | `toxicity` | | `valued`, `noDuration`, `clearsOnLongRest` |
-| `poisoned` | | `valued`, `damagePerTurn`, `blocksSecondary` |
+| `poisoned` | | `valued`, `damagePerTurn`, `blocksSecondary`, `carries` → `dazed` |
 | `prone` | | |
 | `unconscious` | | `blocksTurn`, `blocksReactions` |
 | `grappled` | `boot-prints` | |
@@ -450,6 +460,7 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 | `offBalance` | | `opening`, `zeroesBlock` |
 | `marked` | | `opening` |
 | `judged` | | `opening` |
+| `immune` | | `noDuration`, `fromItem` |
 
 **`blocks` names icon keys, not verbs**, because that is how *Blocked icons* works
 ([core-rules.md](core-rules.md) §10): a condition switches off any card half showing the icon, and the
@@ -571,6 +582,7 @@ the tray: the price and the effect are two separate steps.
 | **Exposed**, **Off-Balance** | **yes, on the sheet** | the derived `armor` and `blockNow` read **0**, so the number a player reads is the number the attack meets &mdash; the same decision Slowed makes about a printed Move |
 | **Burning**, **Poisoned** | **yes** | their value in damage at the start of the victim's turn, off the `damagePerTurn` flag, and they add |
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
+| **Immune** | **yes** | derived from the items in use (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
 | **Prone** | **yes** | melee advantage; *"standing up costs Move 1"* is not modelled, because Move is not |
 | **Invisible** | **yes** | `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
 | **Compelled** | **no, by design** | targets are chosen by whoever plays the figure, so it is a reminder — as *Taunt* always was |
@@ -601,6 +613,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Controlling** | Battle control or a vessel release |
 | **Toxicity** | *Draught of Borrowed Dawn* |
 | **Graven** | *Graven Strength* (Tattoo Magic) · *The Whole Skin* (Tattoo Magic) |
+| **Immune** | an item with an `immune` list, while in use: *Helm of the Watchful* (Dazed) |
 | **Imbued** | *The Great Bargain* (Spiritualism) — and nothing else, because one god at a time is the whole point of a pact |
 | **Halted** | *The Grey Hour* (The Grey) |
 | **Heckled** | *Heckle* (Bard) — and nothing else, by design |
@@ -622,7 +635,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Silenced** | *The Shut Mouth* (Ward) |
 | **Disarmed** | *Beat the Blade* (Strength) |
 | **Rallied** | *Company Standard* &mdash; an **aura**, not a card: allies within 2, renewed at the start of each of their own turns. The first condition in the game applied by **standing near something** |
-| **Unbowed** | *Stand Where I Stand* (Vax) &mdash; `unbowed`, the first condition that **adds a floor** rather than taking something away |
+| **Unbowed** | *Stand Where I Stand* (Vax) &mdash; `unbowed`, a condition that **adds a floor** rather than taking something away |
 
 **Every condition can now be created and every condition has an answer**, which was not true until
 this was checked: *Silenced* and *Disarmed* were fully specified, had icons, were wired into blocked
@@ -679,6 +692,7 @@ removal in the content, and the gaps are the point.
 | **Controlling** | Loss of concentration, release, expiry or combat ending |
 | **Toxicity** | **Long rest** |
 | **Graven** | **nothing** |
+| **Immune** | **Taking the item off**, or losing it |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
 | **Rallied** | **walking out of reach** stops the renewal and lets the duration expire · **Shake Off**, if a man would rather not be led |
 | **Unbowed** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of · **Shake Off**, which is listed because every timed condition can be and not because anybody will |

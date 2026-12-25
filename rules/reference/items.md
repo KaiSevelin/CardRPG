@@ -66,7 +66,7 @@
 | **Flask of Oil** | belt (1h) | 0 | 10 | Use 0 (range 3, Off-Balance (1), no save) | Lamp oil, thrown low. |
 | **Firepot** | belt (1h) | 1 | 45 | Use 0 (range 3, Blast 1, Burning 1 (2)) | Pitch and naphtha in a clay shell. It keeps burning. |
 | **Cleansing Draught** | belt (1h) | 0 | 150 | Use 1 (remove 1 Taint that is not bound) | A temple brews it and does not sell it gladly. |
-| **Caltrops** | pack | 2 | 12 | Use 0 (range 2, area 2, scattered up to 2 squares ahead; the area is difficult ground for the fight) | A handful of iron, however it lands. |
+| **Caltrops** | pack | 2 | 12 | Use 0 (range 2, area 1, a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)) | A handful of iron, however it lands. |
 | **Striker Pot** | belt (1h) | 1 | 55 | Use 0 (range 2, area 1, set or thrown up to 2 squares; the first one in sets it off) | Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. |
 | **Spike Board** | pack | 3 | 30 | Use 0 (range 1, area 1, set or shoved 1 square; the first one in takes 4) | A plank, and the nails driven through it from the other side. |
 | **Bear Trap** | pack | 4 | 40 | Use 0 (set where you stand; it takes the first ankle into the square) | Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason. |

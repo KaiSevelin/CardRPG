@@ -19,9 +19,9 @@
 import { saveTargets, hasSave, describeSaves, raisesSave } from "./challenges/approaches.mjs";
 import { playStage } from "./challenges/player.mjs";
 import { staged, freeCheck } from "./challenges/runtime.mjs";
-import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, toggleTool, selectionFor,
-  handCards, skillStacks, preview, challengeCard, gmChallenge, skillButtons } from "./challenges/skill-tray.mjs";
-import { isTool } from "./challenges/selection.mjs";
+import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, toggleItem, removeItem,
+  selectionFor, handCards, skillStacks, preview, challengeCard, gmChallenge, skillButtons } from "./challenges/skill-tray.mjs";
+import { helpsCheck } from "./challenges/selection.mjs";
 import { CARDRPG } from "./config.mjs";
 import { postResult } from "./chat-result.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
@@ -917,7 +917,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       sceneUses: npc || side === "skill" ? [] : sceneUseOptions(actor),
       canSceneUse: canPlay && this.staged.some(({ cardId, half }) => sceneUseStep(hand?.cards.get(cardId), half)),
       // Clear empties the play area, so it is live whenever there is anything in it to empty.
-      canClear: (skillSide && (this.skill.picks.length > 0 || !!this.skill.tool || !!this.skill.help))
+      canClear: (skillSide && (this.skill.picks.length > 0 || !!this.skill.items?.length || !!this.skill.help))
         || this.staged.length > 0
         || this.pendingEquips.length > 0
         || ["primary", "secondary"].some(h => this.#assigned(h).length > 0),
@@ -1411,7 +1411,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (c.bonus?.value && verbs.includes(c.bonus.verb)) return true;
       if (moves && (rule.halvesMove || rule.reducesMove)) return true;
       if (rule.blocksTurn) return true;
-      if (rule.blocksSecondary && half === "secondary") return true;
+      if (rule.blocksSecondary && half === "secondary" && !this.actor.system.immuneTo?.(c.key)) return true;
       return !!(rule.drawsWithDisadvantage || rule.grantsAdvantage || rule.temporaryFate);
     });
   }
@@ -4815,11 +4815,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return this.render();
     }
 
-    /* On the skill side a tool goes into the stack the check is built in, not onto a Ready. */
-    if (slate.type === "item" && this.#sideNow() === "skill" && isTool(slate)) {
+    /* On the skill side an item goes into the stack the check is built in, not onto a Ready. */
+    if (slate.type === "item" && this.#sideNow() === "skill" && helpsCheck(slate)) {
       const call = skillCall(this.actor);
       if (call) {
-        const why = toggleTool(this.actor, this.skill, slate);
+        const why = toggleItem(this.actor, this.skill, slate, call);
         if (why) ui.notifications.warn(why);
         return this.render();
       }
@@ -4943,13 +4943,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#playing) return;
     const { half, slateId } = target.dataset;
 
-    /* The skill side's stacks: a card goes back to hand, a tool to its deck, help is declined. */
+    /* The skill side's stacks: a card goes back to hand, an item to its deck, help is declined. */
     if (this.actor.type === "character" && this.#sideNow() === "skill") {
-      const { helper, tool } = target.dataset;
+      const { helper, removable } = target.dataset;
       if (helper) {
         const why = toggleHelp(this.actor, this.skill, skillCall(this.actor), helper);
         if (why) ui.notifications.warn(why);
-      } else if (tool) this.skill.tool = "";
+      } else if (removable) {
+        const why = removeItem(this.actor, this.skill, removable, skillCall(this.actor));
+        if (why) ui.notifications.warn(why);
+      }
       else this.skill.picks = this.skill.picks.filter(p => p.side !== (half === "secondary" ? 1 : 0));
       this.tops[half] = 0;
       return this.render();

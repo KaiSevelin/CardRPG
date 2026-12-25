@@ -918,18 +918,18 @@ export const ITEMS = [
     name: "Caltrops", slot: "pack", tags: ["consumable"],
     weight: 2, value: 12, kind: "Consumable", consumed: true,
     blurb: "A handful of iron, however it lands.",
-    verbs: { use: verb(0, { range: 2, area: 2,
-      text: "scattered up to 2 squares ahead; the area is difficult ground for the fight" }) },
+    verbs: { use: verb(0, { range: 2, area: 1,
+      text: "a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)" }) },
     /*
      * **Twelve gold for a sentence nothing performed.**  **[FIXED 2026-12-03]** The use line has
      * printed *the area is difficult ground for the fight* since this was written, and scattering
      * them did nothing at all: a step's `ground` block was read by the tray and by nothing else,
      * so only a card could change a square. A trigger row can now, and this is the row.
      *
-     * No `duration`, which `layStepGround` turns into *all fight* -- the item's own words. The
-     * five-square block is `area: 2` around whoever threw them, which is what a handful of iron
-     * *however it lands* covers, and it catches the thrower too: you cannot scatter caltrops
-     * around your own feet and then walk off at full speed.
+     * No `duration`, which `layStepGround` turns into *all fight* -- the item's own words.
+     * **[FIXED 2026-12-25]** The use line said `area: 2` and this comment a five-square block while
+     * the trigger below lays a three-by-three: the use line follows the trigger now, `area: 1`, so
+     * the item, the table and the ground all name the same block.
      */
     /*
      * **The trigger is three by three and it never stops being one.**  **[RULED 2026-12-04]**
@@ -1216,11 +1216,11 @@ export const ITEMS = [
   },
   {
     name: "Helm of the Watchful", slot: "head", tags: ["armor"],
-    weight: 2, value: 1500, kind: "Wonder", group: "wonder", armor: 1,
+    weight: 2, value: 1500, kind: "Wonder", group: "wonder", armor: 1, immune: ["dazed"],
     // Passive is dearer than active (core-rules 4), and this is the proof: no Drain, no recharge,
     // nothing to remember, and it deletes a condition worth 4.0 points of win rate.
     blurb: "Nothing comes at you from a side you were not already watching.",
-    text: "You are never surprised and cannot be Dazed."
+    text: "You are never surprised, and you are Immune to Dazed while you wear it: Poisoned does not Daze you either."
   },
   {
     name: "The Quenched Blade", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],

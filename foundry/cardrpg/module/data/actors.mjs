@@ -800,6 +800,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     const setAside = { castsSilenced: this.castsSilenced };
     this.exemptFrom = new Set(Object.entries(CARDRPG.conditions)
       .filter(([, c]) => c.setAsideBy && setAside[c.setAsideBy]).map(([key]) => key));
+    /* [RULED 2026-12-25] What an item in use keeps off you, and which item: the Immune condition. */
+    this.immunities = new Map();
+    for (const item of slates) {
+      if (item.type !== "item" || !usableEquipment(item)) continue;
+      for (const key of item.system.immune ?? []) if (!this.immunities.has(key)) this.immunities.set(key, item.id);
+    }
+    for (const key of this.immunities.keys()) this.exemptFrom.add(key);
 
     // --- carried weight and encumbrance
     this.carry.bonus = grants.carry;
@@ -902,6 +909,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     if (this.encumbrance === "overloaded" || this.encumbrance === "immobile") {
       list.push({ key: "overloaded", duration: null, creatorId: "" });
     }
+    for (const [against, creatorId] of this.immunities ?? []) {
+      list.push({ key: "immune", duration: null, creatorId, against });
+    }
     for (const slate of this.parent?.items ?? []) {
       if (slate.type !== "feature") continue;
       const step = slate.system?.effect;
@@ -935,9 +945,15 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
    * nothing else.
    */
 
+  /** True when an immunity waives this condition, or the condition it carries (Poisoned's Dazed). */
+  immuneTo(key) {
+    if (!this.immunities?.size) return false;
+    return this.immunities.has(key) || (CARDRPG.conditions[key]?.carries ?? []).some(k => this.immunities.has(k));
+  }
+
   /** True while a condition costs you your secondary (Dazed). */
   get noSecondary() {
-    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksSecondary);
+    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksSecondary && !this.immuneTo(c.key));
   }
 
   /** True while a condition costs you the whole turn (Halted). */

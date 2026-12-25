@@ -292,7 +292,7 @@ if (!fs.existsSync(specPath)) {
   for (const m of configSource.matchAll(/^  ([a-zA-Z]+): \{\s*\n\s*label: "CARDRPG\.Condition\./gm)) {
     conditions.add(m[1]);
   }
-  check("conditions found in config", conditions.size, 31);
+  check("conditions found in config", conditions.size, 32);
 
   /*
    * **And the name its picture is filed under is the name on the card.**  [BUILT 2026-11-13]
@@ -351,6 +351,8 @@ if (!fs.existsSync(specPath)) {
      * would be indistinguishable from one that forgot them, which is how Graven first fell through
      * -- so a permanent condition declares itself and an absent-minded one still falls. */
     if (body.includes("clearsOnLongRest:")) return "longRest";
+    /* [RULED 2026-12-25] And one that ends with the item that gives it: Immune. */
+    if (body.includes("fromItem:")) return "item";
     if (body.includes("permanent:")) return "permanent";
     if (!body.includes("noDuration:")) return "shake";
     return null;
@@ -370,6 +372,7 @@ if (!fs.existsSync(specPath)) {
   check("removed by losing concentration", buckets.concentration ?? 0, 1);
   check("removed by Health", buckets.health ?? 0, 1);
   check("removed by long rest", buckets.longRest ?? 0, 1);
+  check("removed by losing the item", buckets.item ?? 0, 1);
   check("the removal buckets are exhaustive",
     Object.values(buckets).reduce((a, b) => a + b, 0), conditions.size);
 
@@ -470,7 +473,9 @@ if (!fs.existsSync(specPath)) {
     "zeroesArmour", "zeroesBlock",
     "noDuration", "derived", "opening", "cancels", "valued", "damagePerTurn",
     /* Heckled, Graven and Unbowed's, which the table left out until the C9 sweep (2026-12-11). */
-    "drawsWithDisadvantage", "permanent", "floorsHealth", "clearsOnLongRest"
+    "drawsWithDisadvantage", "permanent", "floorsHealth", "clearsOnLongRest",
+    /* [2026-12-25] Immune's, and the Dazed that Poisoned carries. */
+    "fromItem", "carries"
   ]);
   const stray = [...new Set([...flagTable.matchAll(/`([A-Za-z]+)`/g)].map(m => m[1]))]
     .filter(k => !conditions.has(k) && !flags.has(k)).sort();
@@ -10971,7 +10976,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 932); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 933); /* +1 on 2026-12-25: Immune. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11535,7 +11540,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 943);
+  + backs.filter(([k]) => backOfLive(k)).length, 944);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11561,7 +11566,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 943);
+check("art paths the game would hand Foundry", artable.length + backs.length, 944);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11912,7 +11917,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 932);
+check("briefs the check actually read", briefs.length, 933);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14835,7 +14840,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 932);
+check("file paths in the brief", rows.length, 933);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16256,6 +16261,46 @@ check("documents the stamp sweep read", everyPackDoc.length, 699);
 check("and children beneath them", everyPackChild.length, 620);
 
 /*
+ * **A bonus with no group stacks with everything, so every one of them is a ruling.**
+ * **[BUILT 2026-12-25]**
+ *
+ * `capBonusGroups` lets a null group through every time, and the skill side gives an ungrouped
+ * item a group of its own, so a slate that forgets its group is not a slate with a small bonus:
+ * it is a bonus nothing can ever lock out. core-rules 5 names the ones that stack on purpose and
+ * this holds the content to that list, in both directions -- a new ungrouped bonus fails until it
+ * is ruled, and a ruled one that gains a group fails until the list lets go of it.
+ *
+ * Read off the documents the build writes, children included, so a lent feature, a starter's own
+ * gear and a creature's kit are asked the same question as the catalogue. Only a positive bonus
+ * counts: an injury's penalty stacks too, and that is the point of an injury.
+ */
+const UNGROUPED_RULED = {
+  "Might Mastery": "mastery", "Agility Mastery": "mastery", "Shadow Mastery": "mastery",
+  "Wits Mastery": "mastery", "Lore Mastery": "mastery", "Presence Mastery": "mastery",
+  "Bare-Knuckle": "base value"
+};
+const grantsBonus = b => (b?.value ?? 0) > 0 || (b?.range ?? 0) > 0;
+const bonusSlates = planned.flatMap(p => p.docs.flatMap(d => [d, ...(d.items ?? []), ...(d.cards ?? [])]))
+  .filter(d => grantsBonus(d.system?.bonus));
+const ungrouped = bonusSlates.filter(d => !d.system.group);
+check("slates granting a bonus the ungrouped sweep read", bonusSlates.length > 0 ? "some" : "none",
+  "some");
+check("items granting a bonus with no group",
+  [...new Set(ungrouped.filter(d => d.type === "item").map(d => d.name))].join(", ") || "none", "none");
+check("anything but a feature granting a bonus with no group",
+  [...new Set(ungrouped.filter(d => !["item", "feature"].includes(d.type))
+    .map(d => `${d.type} ${d.name}`))].join(", ") || "none", "none");
+check("features granting a bonus with no group are the ruled ones",
+  [...new Set(ungrouped.filter(d => d.type === "feature").map(d => d.name))].sort().join(", "),
+  Object.keys(UNGROUPED_RULED).sort().join(", "));
+check("and core-rules 5 says an ungrouped bonus stacks with everything",
+  /\*\*A bonus with no group stacks with everything\.\*\*/.test(coreRules) ? "yes" : "no", "yes");
+check("and names each kind it rules",
+  ["*Mastery*", "*Bare-Knuckle*"].filter(n => !coreRules.includes(n)).join(", ") || "all", "all");
+check("and leveling says a Mastery's copies stack",
+  levDoc.includes("Each copy stacks.") ? "yes" : "no", "yes");
+
+/*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
  *
  * The sweep that would have caught the thing this commit fixes, and the reason it is written
@@ -16402,7 +16447,7 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded quiver verbs "
-  + "armor corroded blunted grants consumed vessel vesselForm borrowedDawn quickHand lightRadius lit ammoFor shot shotEffect identified "
+  + "armor corroded blunted grants consumed vessel vesselForm borrowedDawn immune quickHand lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group bonus approachDrawback noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
@@ -19603,7 +19648,8 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 28**: `affliction`, what being Afflicted looks like, from where the Taint came. */
 /* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
-check("derived values on the character", assigned.length, 29);
+/* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
+check("derived values on the character", assigned.length, 30);
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -21431,7 +21477,7 @@ check("the tray builds no call dialog of its own",
  * the GM has named one -- and a wild fits any, which is the whole reason an Inspiration is worth a
  * slot that could have held a 3.
  */
-check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request,run.treatment ? {toolFits:TREATMENT} : run.repair ? {toolFits:REPAIR} : {})"), true);
+check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request,run.treatment ? {fits:TREATMENT} : run.repair ? {fits:REPAIR} : {})"), true);
 
 check("and a wild answers any call",
   /call\.approaches\.some\(a => !!card\.system\?\.serves\?\.\(a\)\)/.test(checksCode)
@@ -21584,7 +21630,10 @@ check("and nothing it uses is missing",
 const approachGear=content.ITEMS.filter(i=>i.bonus?.approach);
 check("ordinary checks have no training requirement",approachGear.filter(i=>i.bonus.training).map(i=>i.name).join(", "),"");
 check("only the Burglar's Kit exceeds one",approachGear.filter(i=>i.bonus.value>1).map(i=>i.name).join(", "),"The Kit");
-check("one item per group",selectionSource.includes('for (const key of ["tool","worn"])'),true);
+/* [RULED 2026-12-25] One item per bonus group, no tool or worn kind, and no cap but the group. */
+check("one item per group",selectionSource.includes('requireRule(!filled.has(g),"One item per group: "')
+  && selectionSource.includes("if (match) match.bonus += b.value ?? 0;")
+  && !/Math\.min\(1,\s*b\.value\)/.test(selectionSource),true);
 check("occupations supply twelve named tags",new Set(nodes.map(n=>n.grants?.skillTag).filter(Boolean)).size,12);
 /*
  * **And nothing measured is issued FOR A LEVEL.** A service weapon or a suit of armour is the
@@ -24093,7 +24142,8 @@ check("chat messages the action and harm resolvers create",
   /* 2026-12-13: 50, the line a learned Necromancy formula's bound Taint says (`bindTaintFor`). */
   /* 51 the same day: the line *Cleave to the Bone* says when it confuses a kind. */
   /* 2026-12-24: 47, the attack card and the no-damage line post through `postResult` (chat-result.mjs). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "47, 3");
+  /* 2026-12-25: 48, the line an immunity says when it refuses a condition. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "48, 3");
 
 /* -------------------------------------------- */
 

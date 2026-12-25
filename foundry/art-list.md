@@ -1,6 +1,6 @@
 # Art list
 
-**943 pieces**, of which **943** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**944 pieces**, of which **944** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 932 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 933 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -885,7 +885,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 
 **Draw the condition and never the sufferer.** One picture serves a goblin, a dragon and the player, so a figure in the frame is the wrong figure for three quarters of the table — the same constraint the intent deck works under. Each of these is one object or one gesture, close, with the body kept out or cropped to a limb. It is also the only way twenty-five of them do not arrive as twenty-five people pulling faces.
 
-**31 pieces**, 31 wired up. Suggested path: `cardrpg/art/conditions/`
+**32 pieces**, 32 wired up. Suggested path: `cardrpg/art/conditions/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -904,6 +904,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Halted** | An hourglass lying on its side on bare ground, both bulbs half full and nothing moving between them. No sand falling, no hand, no table. | `conditions/halted.webp` |
 | ✓ | **Heckled** | A thumb turned down at the end of a bare arm thrust in from the lower edge, drawn large and crude. Whoever it belongs to is not in the picture. | `conditions/heckled.webp` |
 | ✓ | **Imbued** | A pair of open hands held low, lit from inside the skin rather than from the room, the glow strongest at the knuckles and dying at the wrists. No f... | `conditions/imbued.webp` |
+| ✓ | **Immune** | A fine plate of polished steel with a spent arrowhead lying flat at its foot, the plate unmarked where the point struck and a faint ring of light s... | `conditions/immune.webp` |
 | ✓ | **Invisible** | A doorway with wet footprints coming through it and stopping, the last pair only half printed. Nobody in the frame. | `conditions/invisible.webp` |
 | ✓ | **Judged** | A pair of hand-scales hanging still with one pan lower than the other, against bare paper. Nothing in either pan. | `conditions/judged.webp` |
 | ✓ | **Marked** | A chalk cross on a plain wooden door, drawn fast and recently, the dust still on the boards beneath it. | `conditions/marked.webp` |
@@ -1066,7 +1067,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Healer's Kit** | Tool · Needle, gut, lint and spirit. | `items/healers-kit.webp` |
 | ✓ | **Healing Potion** | Consumable · Thick, red, and tastes of iron. | `items/healing-potion.webp` |
 | ✓ | **Heavy Crossbow** | Weapon · Cranked with a windlass. It goes through a shield and the arm behind it. | `items/heavy-crossbow.webp` |
-| ✓ | **Helm of the Watchful** | Wonder · You are never surprised and cannot be Dazed. · Nothing comes at you from a side you were not already watching. | `items/helm-of-the-watchful.webp` |
+| ✓ | **Helm of the Watchful** | Wonder · You are never surprised, and you are Immune to Dazed while you wear it: Poisoned does not Daze you either. · Nothing comes at you from a s... | `items/helm-of-the-watchful.webp` |
 | ✓ | **Hollow Bolt** | Ammunition · Crossbow. Carries one potion; whatever you hit drinks it. · The shaft unscrews. A fiddly, brilliant, disreputable idea. | `items/hollow-bolt.webp` |
 | ✓ | **Hollow Boots** | Wonder · They sound like a far larger man coming. · Shove an adjacent enemy 2 squares. | `items/hollow-boots.webp` |
 | ✓ | **Holy Symbol** | Power · Whose, and how openly, is the only question that matters in Firma. | `items/holy-symbol.webp` |

@@ -1332,10 +1332,20 @@ Always in this order:
 ### Bonus groups
 
 Bonuses don't stack from the same kind of source. Every slate that grants a **numeric bonus** belongs
-to exactly one of seven groups, shown as a coloured border with a number (see
-[../foundry/card-layout.md](../foundry/card-layout.md)).
+to one of the groups below, shown as a coloured border with a number (see
+[../foundry/card-layout.md](../foundry/card-layout.md)), unless a ruling says it stacks.
+
+**A bonus with no group stacks with everything.**  **[RULED 2026-12-25]** That makes it stronger than
+any grouped bonus, so going without a group is a ruling, never an omission. The ruled ones are each
+*Mastery*, whose every copy adds its point ([leveling.md](leveling.md)), and *Bare-Knuckle*, which
+sets your bare-handed Strike and so is a base value (below). Every item with a bonus has a group.
 
 > **One action or check may take at most one bonus from each group.**
+
+**On a check, a stage or a save an item joins the same way.**  **[RULED 2026-12-25]** Any item with an
+approach line helps through its group, one item per group for the whole attempt, adding what it
+prints: there is no separate *tool* or *worn gear* kind, and no cap but the group
+([equipment.md](equipment.md) §7).
 
 **Training groups a bonus in a fight only.**  **[2026-12-25]** On a check or save, practice is a
 skill tag, and a tag earns advantage rather than a number (approach-cards, *Skill tags*).

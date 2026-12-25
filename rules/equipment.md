@@ -431,28 +431,36 @@ group is for and it is why they do not compete with a Tool.
 
 ## 7. Tools and kit
 
-Tools work like weapons: the card says what you try, the tool says how well. **Untrained gets at most
-+1 from any of these**; training comes from backgrounds and the Way trees.
+**[RULED 2026-12-25] Any item with an approach line can help a check, a stage or a save**, and it
+helps through its **bonus group**: one item per group for the whole attempt, adding what it prints.
+The card says what you try; the item says how well. An item helps while it is in use — worn, held or
+on the belt — or, if it lives in the pack, while you carry it.
+
+- **A line that names no situation** (*Might +1*) applies wherever its approach does, so the tray
+  adds the best one of each group for you. Take it out if it does not belong.
+- **A line that names a situation** (*Shadow +1, locks and mechanisms*) is yours to add from the
+  Items deck, because only the table knows whether this is a lock. The GM decides whether it fits.
+- **A helper's item** counts only in a group the lead has left empty.
 
 | Item | Slot | kg | Value | Group | Skill line |
 |---|---|---|---|---|---|
-| **Lockpicks** | Belt | 0 | 25 g | Tool | 🌑 Shadow +2 (locks and mechanisms) |
-| **Climbing Rope** | Pack | 3 | 5 g | Tool | ✊ Might / 🌀 Agility +2 (climbing, and nobody falls alone) |
+| **Lockpicks** | Belt | 0 | 25 g | Tool | 🌑 Shadow +1 (locks and mechanisms) |
+| **Climbing Rope** | Pack | 3 | 5 g | Tool | ✊ Might +1 (climbing, and nobody falls alone) |
 | **Healer's Kit** | Pack | 2 | 20 g | Tool | +1 to Lore or Agility while treating a Wound (Lore 4 or Agility 4; removes 1 Wound) |
-| **Repair Kit** | Pack | 3 | 30 g | Tool | 📜 Lore +2 on **repairs** &mdash; the tool a Repair action wants |
+| **Repair Kit** | Pack | 3 | 30 g | Tool | 📜 Lore +1 on **repairs**, and Wits while repairing |
 <!-- [2026-11-09] This line, the Smith's Hammer below it, The Mended Seam and two backgrounds all
      promised a repair for months while Corrode had no inverse at all -- the ritual's own `needs`
      line said so out loud. `resolveRepair` exists now, and `resolveRepairCheck` is the Lore check
      core-rules 8 names: Critical 2 points back, Success 1, Partial a wasted night. Blunt, the
      weapon twin of Corrode, is cleared by the same routines. -->
-| **Hunting Traps** | Pack | 4 | 15 g | Tool | 👁 Wits +2 (tracking and trapping animals) |
-| **Smith's Tools** | Pack | 8 | 30 g | Tool | ✊ Might +2 (smith-work) &mdash; issued by *The Forge* (§10.6) |
-| **Jeweller's Loupe** | Belt | 0 | 40 g | Tool | 👁 Wits +2 (jewellery and settings) &mdash; issued by *The Setting* (§10.6) |
+| **Hunting Traps** | Pack | 4 | 15 g | Tool | 👁 Wits +1 (tracking and trapping animals) |
+| **Smith's Tools** | Pack | 8 | 30 g | Tool | ✊ Might +1 (smith-work) &mdash; issued by *The Forge* (§10.6) |
+| **Jeweller's Loupe** | Belt | 0 | 40 g | Tool | 👁 Wits +1 (jewellery and settings) &mdash; issued by *The Setting* (§10.6) |
 | **Lantern** | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 in the dark. Bright light to 2 squares and dim light to 4. |
 | **The Kit** | Pack | 3 | — | Tool | 🌑 Shadow +2, and every **Hard** physical obstacle counts as Normal |
 | **Holy Symbol** | 1 hand | 0 | 10 g | Power | 📜 Lore +1 (religion, undead) |
-| **Gaming Set** | Pack | 1 | 5 g | Station | 👑 Presence +2 (soldiers, taverns, gamblers) |
-| **Smith's Hammer** | Pack | 2 | 18 g | Make | 📜 Lore +2 (**metalwork**) |
+| **Gaming Set** | Pack | 1 | 5 g | Station | 👑 Presence +1 (soldiers, taverns, gamblers) |
+| **Smith's Hammer** | Pack | 2 | 18 g | Make | 📜 Lore +1 (**metalwork**) |
 
 **A lit Lantern** clears ordinary **shadowed** ground within its light. Walls block the light,
 and magical darkness such as *The Borrowed Dark* overrides it. In Foundry, equip the Lantern and
@@ -517,7 +525,7 @@ recomputed. A `Defend +1` field would have given the Marshal the number without 
 | **Flask of Oil** | Belt, 1 hand | 0 | 10 g | One target at range 3 is **Off-Balance (1)**, no save |
 | **Cleansing Draught** | Belt, 1 hand | 0 | 150 g | Remove **1 Taint** that is not bound |
 | **Firepot** | Belt, 1 hand | 1 | 45 g | ✸ Blast 1 at range 3: **Burning 1 (2)** |
-| **Caltrops** | Pack | 2 | 12 g | A 2-square area becomes **difficult ground** for the fight |
+| **Caltrops** | Pack | 2 | 12 g | A **3×3** block up to 2 squares ahead becomes **difficult ground** for the fight, and anyone moving in it takes **1** (Agility or Shadow resists) |
 | **Striker Pot** | Belt, 1 hand | 1 | 55 g | Tread on it: **3** to everyone in the **3×3**, and those squares burn for two rounds |
 | **Choke Jar** | Belt, 1 hand | 1 | 70 g | Tread on it: **1** to everyone in the **3×3**, and those squares are **Poisoned 1** for three rounds |
 | **Spike Board** | Pack | 3 | 30 g | **1×1.** A trap for **4**, and the trap deck says what it did |
@@ -544,7 +552,7 @@ were written, which nothing in the engine had ever performed.
   ground is.
 - **Fire goes off and gas sits.** The Striker Pot springs **once** and the square is clear; the
   Choke Jar **stays** a trap for the three rounds the wax holds. That is the same field the two
-  Trapmaker's cards disagree about, and these are the first two items to use both halves of it.
+  Trapmaker's cards disagree about, and these two items use both halves of it.
 - **Most of them do not draw from the trap deck.** A sprung trap draws a face when nothing else
   says what it does; these say so on their own slates, and two things speaking for one trap is how a
   cloud of gas ends up taking somebody's sword. The **Spike Board** is the exception and the proof:
@@ -599,17 +607,17 @@ enemy is coming through.
 > third thing, and it lands exactly where a drawn face's rider lands: after the damage, on a full
 > failure.
 >
-> **The Hush Stone is the first thing in the game that silences anybody.** Nothing — no card,
-> no monster, no item — had ever applied **Silenced**, which also means Tattoo Magic's own
-> Tactic has never once mattered: *Nothing to Prepare* reads *you may Cast with both hands full,
+> **The Hush Stone silences.** When it was written nothing — no card, no monster, no item — had
+> ever applied **Silenced**, which also meant Tattoo Magic's own
+> Tactic had never once mattered: *Nothing to Prepare* reads *you may Cast with both hands full,
 > and Silenced does not stop you*, and there was nothing in the world to be stopped by.
 >
-> **And the Burst Skin is the first thing that makes anything Wet**, which is the counter to the
+> **And the Burst Skin makes the ground Wet**, which is the counter to the
 > Striker Pot sitting three rows above it in the same list: Wet cancels Burning, so a skin burst
 > over a burning square puts it out, and so does standing in the puddle while you are alight.
 
 **Brewers make potions** (`worldinfo/Firma.md`), which is why this list is the Brewer craft's output
-and why a potion is the one magic-adjacent thing a party can simply buy.
+and why a potion is magic a party can simply buy.
 
 **A consumable is the cheap answer to a condition, and that is deliberate** — but it is *coin*, so it
 cannot be the only answer. [conditions.md](conditions.md) §10 records the open question: a potion that
@@ -619,7 +627,7 @@ Antidote is narrow and the Cleansing Draught costs 150 gold.
 ### 8.2 Potions — the Brewer's craft
 
 *"Brewers make potions"* is one line of the world document and it is a whole craft. A potion is
-**drunk**, which makes it the only magic in the game that works on somebody who has no idea how it
+**drunk**, which makes it magic that works on somebody who has no idea how it
 works — you can pour one into an unconscious friend.
 
 | Potion | Value | Use |
@@ -684,13 +692,13 @@ into a ranged attack, which means a party with an archer can deliver a Tincture 
 an ally across the battlefield — or an Elixir of the Long Night, or a Potion of Stone to somebody who
 did not ask for one. One item multiplied by thirteen.
 
-**The Grapnel Bolt moves the shooter, not the target**, which is the only thing on the list that does.
+**The Grapnel Bolt moves the shooter, not the target.**
 An archer who wants to be somewhere is usually an archer who wants to be somewhere *else*, so this is
 the odd one: a bolt for closing, and the Acrobat and the Scout are the two who would want it.
 
-**Thunder-shot is firearm-only and that is the point.** Nothing else in the catalogue gives a
-non-caster an **area**, and core-rules §11 is explicit that Blast is the cheap kind — so an arquebus with a
-thunder-shot is the one way a Musketeer answers a crowd.
+**Thunder-shot is firearm-only and that is the point.** It gives a non-caster an **area**, and
+core-rules §11 is explicit that Blast is the cheap kind — so an arquebus with a thunder-shot is how a
+Musketeer answers a crowd.
 
 **The *For* column is a field now, on both sides.** It was prose, which is the same disease
 `ignores N armor` had and in a worse place — nothing in the game stopped a Silvered Head going down
@@ -706,11 +714,11 @@ the Goblin Shortbow is a bow, because an enemy archer's quiver is a thing a part
 > something no step can say: the Bodkin is a number, the Grapnel moves the *shooter*, the Moth-wing
 > cancels cover, and the Hollow Bolt delivers somebody else's Use line.
 
-**The Hollow Bolt is the one piece that needs a second thing on your belt** — a potion within
+**The Hollow Bolt needs a second thing on your belt** — a potion within
 reach to carry — and *both* are spent on the shot, which is 30 gold on top of whatever the potion
 cost for the privilege of throwing it ten squares.
 
-**The Silvered Head works, and it is the only thing in the game that does what it does.**
+**The Silvered Head works.**
 **[BUILT 2026-11-28]** It buys permission to target an enemy that **Invisible** protects, and
 as of the ruling in [conditions.md](conditions.md) §1.1 Invisible really does stop a single
 target — so the permission permits something. `resolveAttack` reads `seesInvisible` at
@@ -734,8 +742,8 @@ which two had nothing in them at all:
 | **Jewellers** — *"magical jewellery"* | **Power** | helps you channel — casting, faith, focus |
 | *true enchantment* | **Wonder** | something no mundane item can do at all |
 
-**One bonus per group per check** (§5), so a smith's sword and a smith's armour do not stack with each
-other on the same roll, and a Wonder never competes with a Tool.
+**One item per group per action or check** (§5, §7), so a smith's sword and a smith's armour do not
+stack with each other on the same roll, and a Wonder never competes with a Tool.
 
 ### 9.1 Smith-work — Make
 
@@ -760,8 +768,8 @@ from one that fires every other turn (§3).
 | **Reliquary Band** | Fingers | 0 | 350 g | **+1 slot** of formula strength you may prepare, on top of your slot limit |
 
 **The Ring of the Open Hand answers a rule rather than a number**, which is the better kind of magic
-item: core-rules §4 says a prepared spell needs a free hand, and this is the one thing in the game
-that says otherwise — the Half-mage's tactic bought with coin instead of a node.
+item: core-rules §4 says a prepared spell needs a free hand, and this says otherwise — as the
+Half-mage's and Tattoo Magic's tactics do, bought with coin instead of a node.
 
 ### 9.3 Wonders
 
@@ -774,7 +782,7 @@ passive entries here cost three times what the active ones do.
 | **Cloak of the Grey** | Cloak | 1 | 500 g | **Drain:** become **Invisible (1)**. *Recharge: combat.* | active |
 | **Amulet of the Mended Thread** | Neck | 0 | 800 g | **Drain:** when you would drop to 0 Health, drop to **1**. *Recharge: long rest.* | active |
 | **Boots of the Long Step** | Feet | 1 | 450 g | **Drain:** teleport to any square you can see within 6. *Recharge: combat.* | active |
-| **Helm of the Watchful** | Head | 2 | 1500 g | Armor 1, you are **never surprised**, and you cannot be **Dazed**. | **passive** |
+| **Helm of the Watchful** | Head | 2 | 1500 g | Armor 1, you are **never surprised**, and you are **Immune** to **Dazed** while you wear it, including the Dazed that Poisoned brings. | **passive** |
 | **The Quenched Blade** | 1 hand, Back | 2 | 2000 g | Strike 3 · on a hit, **Burning 1 (1)**. | **passive** |
 
 **The Amulet is The First's miracle for sale**, and it should cost what it costs: *What Does Not Die*
@@ -793,7 +801,7 @@ A longer list of **+1 swords** is not variation. The generative question is *wha
 this item let you touch*, and the answer makes loot interesting for the same reason the magic schools
 are interesting — it is about **access**, not numbers.
 
-> **A magic item is the one thing in the game that can hand a non-specialist somebody else's
+> **A magic item can hand a non-specialist somebody else's
 > mechanic.** A tactic belongs to a node and cannot be found; an item can be. That is what makes a
 > find worth being excited about.
 
@@ -855,8 +863,7 @@ changes one turn in it.
 | **Pilgrim's Shoes** | Feet | 1 | 90 g | One extra **rest token** on every long rest. |
 | **Cracked Spyglass** | Pack | 1 | 150 g | **Foresee** one extra type at the start of a fight. |
 
-**The Dreamwort Tin sits with the minor wonders at 90 gold** and is the only one of them that
-charges anything: 🌀 **Wits +1** on what the dream showed you, and **1 Taint** on the
+**The Dreamwort Tin sits with the minor wonders at 90 gold** and charges for what it gives: 🌀 **Wits +1** on what the dream showed you, and **1 Taint** on the
 first check after each rest. Marke's whole export is this flower (worldinfo), and the Dream
 Guild has branches in every district — which is the access argument working the other way
 round: the drug is everywhere, and what it costs is a card in your deck.
@@ -900,8 +907,7 @@ once a *fight*, at arm's length, for a worse condition — so the wand sits wher
 further away, and limited by the **day** rather than the fight. A party on its third fight before a
 night's sleep will feel exactly which limit it bought.
 
-**The Cloak of Nettles is the first item in the catalogue that answers being attacked.** Everything
-else here acts on your own turn; this one spends nothing of yours at all. Twice a fight and not
+**The Cloak of Nettles answers being attacked.** It spends nothing of yours at all. Twice a fight and not
 every blow, because every blow is a different thing: a figure the party surrounds would otherwise
 hand out six of these in a round. It is a *fight* limit rather than a day's, for the same reason the
 standard's rallying is — a defensive answer that runs out for the day is one you spend the day
@@ -926,7 +932,7 @@ declining to use.
 Standard* (§7.1) rallies the people standing with you; this slows the people standing next to
 you, and the engine had no far side to that branch until this asked for one.
 
-**It is also the only aura that is a property of the object.** Both standards lend their bearer a
+**Its aura is a property of the object.** Both standards lend their bearer a
 **feature** instead — a rallying point is a man rather than a pole (§7.1) — and
 nothing is lent here, because the coals do not care who is holding the chain. Put it down and the
 smoke stops for the plainest reason in the rules: an item has to be **equipped** to do anything.
@@ -959,7 +965,7 @@ argument is the right side of fair.
 **The Mantle is the counterpart to Plate**, and the pair is the best decision in the catalogue: Plate
 buys 4 armor at 20 kg and makes **Burdened** one bad decision away (§1.2), and the Mantle removes the
 risk for 900 gold. Together they are the Ironclad's build, bought rather than earned — except that the
-Ironclad's Signature *wants* to be Overloaded, so the Mantle is the one item that would **ruin** them.
+Ironclad's Signature *wants* to be Overloaded, so the Mantle would **ruin** them.
 Loot that is wrong for a build is as good a find as loot that is right.
 
 #### 9.8 Relics — and what they take
@@ -978,21 +984,21 @@ Seven, and each carries an **obligation** the GM writes down and holds
 | **The Pale Crown** | Head | 5000 g | **+2 spell slots**, on top of your slot limit. | You may never wear armour, and **nobody but you** may heal you |
 | **The Sword of Saag et Haar** | 1 hand | 4200 g | Strike 4. It arrives **unknown**, with **two powers asleep** in it. | The necromancer king knows where it is, and has always known |
 
-**The Rotted Edge is the only weapon in the game that puts Taint in somebody else's deck**, and the
+**The Rotted Edge puts Taint in somebody else's deck**, and the
 obligation is what keeps that from being simply good: the rot comes back for you between fights
 whether it did any work or not. Compare *The Hungry Blade* directly below it — that one punishes you
 for carrying it **badly**, so it is free in the fights it was built for; the Edge charges the same
 rent in every fight. One of them rewards a build and the other taxes a choice, and 200 gold apart is
 about right for the difference.
 
-**The Sword of Saag et Haar is a relic that arrives not knowing what it is**, which is the only one
-of these the GM reveals in pieces rather than hands over whole: it is unidentified *and* carries two
+**The Sword of Saag et Haar is a relic that arrives not knowing what it is**, so the GM reveals it
+in pieces rather than hands it over whole: it is unidentified *and* carries two
 sleeping powers, so there are three separate moments in it (§11.1, §9.12). The obligation is not a
 cost you pay but a clock the GM holds.
 
 **Sessyfyn's Tear charges the god's own obedience**, which is the right way to price a relic of hers:
 way-cards §3.5 asks a priest of Sessyfyn for exactly that Miss and Critical, and the Tear asks it of
-anybody. **The Black Lantern is the only item in the game that makes the battlefield worse for
+anybody. **The Black Lantern makes the battlefield worse for
 everyone**, which is what a Shadow mage wants and nobody else does. And **The Hungry Blade punishes
 you for carrying it badly** rather than for carrying it, which is the most interesting shape an
 obligation can have: it is free in the fights it is built for.
@@ -1014,8 +1020,8 @@ specialization and not a thing you buy.
 | **Winter Cloak** | Cloak | 750 g | **Drain:** everything adjacent to you is **Slowed (1)**. *Recharge: combat.* |
 | **Serpent's Tooth Ring** | Fingers | 850 g | **Drain:** one adjacent enemy is **Poisoned 1 (2)**. *Recharge: combat.* |
 
-**Gag of the Nine is the one to be careful with.** Silenced is the only condition that can empty a
-turn and it does so only to casters (core-rules §7), so an item that hands it out for 700 gold is a
+**Gag of the Nine is one to be careful with.** Silenced can empty a caster's turn, and only a
+caster's (core-rules §7), so an item that hands it out for 700 gold is a
 *specific* answer to enemy magic — which is good, and is why it is a Drain at range 3 rather than
 something you do every round. A party that keeps meeting mages should be able to buy a gag; a party
 that buys two should not get to silence everybody.
@@ -1046,7 +1052,7 @@ pile (core-rules §8) — it is not inflicted and it cannot be resisted, and unt
 game answered it but a Catch Breath. 950 gold for never being caught with an empty deck is the kind
 of thing a veteran should be able to buy.
 
-**The Scrivener's Knife is the only item that touches deck-building mid-campaign.** Simulation is
+**The Scrivener's Knife touches deck-building mid-campaign.** Simulation is
 blunt about pruning: a 12-card deck pruned *well* matches a full 16 and pruned *badly* collapses to
 45% ([leveling.md](leveling.md) §4). So an item that prunes on demand is worth 1200 gold and is also
 a rope to hang yourself with.
@@ -1069,7 +1075,7 @@ magic runs out you are holding a stick.
 |---|---|---|---|---|
 | **The Mourning Blade** | Hands, 1 hand | 3600 g | ⚔ **Strike 3**, 🛡 **Defend 1**. It arrives **unknown**, and it has **two powers asleep** in it. | It is owed a death it has not had, and it is patient |
 
-**It is the first item whose hidden power is a rule rather than a sentence**, which is the whole
+**Its hidden power is a rule rather than a sentence**, which is the whole
 reason the two kinds of secret were put on one list. *Who It Was For* is prose: the GM knows whose
 funeral it was made for, and that is the GM's to spend. *The Second Mourning* is not — woken, the
 blade lays **Cursed** on whoever it cuts, once a fight.
@@ -1130,15 +1136,15 @@ Cast is a seal nobody wears; a Taint on the **first** Cast of the fight is a tax
 against a +1. The Dreamwort Tin does the same once per rest, and the Club of Vax uses the same field
 the other way round — twice a fight, as a limit on a benefit. One mechanism, both directions.
 
-**The Purple's Alembic is the first thing in the game that makes an item**, and it needs no counter
+**The Purple's Alembic makes an item**, and it needs no counter
 at all: a kit that hands over a vial refuses while you are still carrying one, so one alembic and one
 night produce one dose and no more. The limit is the dedupe rule, not a number.
 
-**The Club of Vax is the only item that gets anything out of a miss.** Everything else in this
-chapter asks whether the blow landed; a swing is a swing, and Marking what you swung at is access to
+**The Club of Vax gets something out of a miss.** Most of this chapter asks whether the blow
+landed; here a swing is a swing, and Marking what you swung at is access to
 an **opening** that everybody's cards read (core-rules §7) rather than a number of its own.
 
-**Aecht's Obol is the first item that answers going down.** Blessed carries no duration — it is
+**Aecht's Obol answers going down.** Blessed carries no duration — it is
 lifted rather than waited out ([conditions.md](conditions.md)) — so it is one good draw at the moment
 you fall and not a state you live in. Once a day, because a goddess who attended every fall would be
 a healer.
@@ -1230,22 +1236,22 @@ character can put them:
 | Slot | Items competing for it | Slots available |
 |---|---|---|
 | **Pack** | 16 | as many as you can carry |
-| **Fingers** | 12 | **1** |
+| **Fingers** | 12 | **2** |
 | **Hands** | 15 | 2, and a weapon wants one |
 | **Neck** | 10 | **1** |
-| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 8 / 3 / 2 | **1** each |
+| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 8 / 3 / 2 | **1** each, the belt **2** |
 
-So a character tops out near **nine** permanent items and a party of four near **thirty** — against
-sixty findable. Which gives the honest campaign arithmetic, and it answers the thing that started
-this catalogue:
+So a character wears a handful of permanent items at once and a party a few dozen at most — against
+the whole findable list. Which gives the honest campaign arithmetic, and it answers the thing that
+started this catalogue:
 
 > **The catalogue is not a list of what a party will own. It is the list of what they might have
-> owned.** A long campaign spends about half of it, so two parties walking the same adventures should
+> owned.** A long campaign spends part of it, so two parties walking the same adventures should
 > finish carrying different things. That is where loot gets its variation — not from a longer list of
 > swords, but from a list nobody finishes.
 
-**Ten items want your one finger**, which makes the ring the most contested slot in the game and
-makes finding a *second* ring a real decision rather than an addition. Nothing needs doing about
+**Many items want your fingers**, so finding another ring is a real decision rather than an
+addition. Nothing needs doing about
 that; it is the shape working.
 
 ### 10.5 What arrives unknown
@@ -1258,7 +1264,7 @@ validator can hold this page to it:
 |---|---|---|
 | **Cursed** | 8 of the 77 findable permanent magic items | **1 in 10** |
 | **A bad potion** | 6 of the 19 potions | **32%** |
-| **Arrives unidentified** | 16 of 190 items — the 7 cursed, the 6 bad and one relic | every one of them |
+| **Arrives unidentified** | 16 of 190 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest
@@ -1266,7 +1272,7 @@ possibility is also the most likely. A gamble with no blank outcome is not a gam
 the party wins two times in three is not much of one either.
 
 **A curse is not a tier. It is a substitution.** The GM takes the tier the site deserves and swaps
-the item for the cursed one pretending to be it — which is why three of the six are named after real
+the item for the cursed one pretending to be it — which is why several are named after real
 items (§11.3), and why **no cursed item has a price**: nobody sells one, so it has nothing to be
 worth.
 
@@ -1405,7 +1411,7 @@ Which means the rules for it already exist and need no additions:
 - **It binds in text**, the loosest rung, because an item everyone at the table can read the curse
   off *is* the enforcement.
 
-**The best disguise for a cursed item is a real one**, and three of the six below are built that way:
+**The best disguise for a cursed item is a real one**, and several below are built that way:
 the *Ring of Open Hands* beside the genuine *Ring of the Open Hand*, the *Cloak of the Grey Road*
 beside the *Cloak of the Grey*, the *Amulet of the Fed Thread* beside the *Amulet of the Mended
 Thread*. A party that has heard of the good one is exactly the party that will put the bad one on.
@@ -1431,7 +1437,7 @@ fight** rather than once a turn: one Taint per turn is five in a long fight, and
 catalogue charges anything like it (*The Rotted Edge* takes one a fight; *The Hungry Blade* one in
 the round it fails to kill).
 
-**Four of the eight are strictly good until they are not**, which is the only honest way to write a
+**Several are strictly good until they are not**, which is the honest way to write a
 curse: *Boots of the Longer Step* really do give +2 Move, and a Trapmaker or an Artillerist — whose
 whole tactic is standing still (way-cards §2.5) — has just bought a disaster. **A curse should punish
 a build, not a player.**
@@ -1497,8 +1503,7 @@ does what Blade Venom does — but the formula is **repeatable** and the flask i
 the flask costs a Ready that the caster does not pay. That is the same relationship a Healing Potion
 has to a healing spell, and it is why coin never retires a caster.
 
-**Weeping Resin is the one with no equal anywhere.** Nothing else in the game stops healing, and
-against a party with a priest that is worth more than damage — which makes it the poison an enemy
+**Weeping Resin stops healing**, and against a party with a priest that is worth more than damage — which makes it the poison an enemy
 assassin should be carrying, rather than one the players will often want.
 
 It is also **the one the engine cannot keep**: there is no *cannot be healed* in the conditions

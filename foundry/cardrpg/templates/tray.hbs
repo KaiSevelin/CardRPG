@@ -276,7 +276,7 @@
                {{#unless this.fixed}}role="button" tabindex="0" data-action="unstack" data-half="{{../half}}"{{/unless}}
                {{#if this.slate}}data-slate-id="{{this.id}}"{{/if}}
                {{#if this.helper}}data-helper="{{this.helper}}"{{/if}}
-               {{#if this.tool}}data-tool="{{this.tool}}"{{/if}}>
+               {{#if this.removable}}data-removable="{{this.removable}}"{{/if}}>
             <div class="cr-card__name">
               {{#if this.icon}}{{crIcon this.icon}}{{/if}}
               <button type="button" class="cr-card__title" data-action="frontCard"
