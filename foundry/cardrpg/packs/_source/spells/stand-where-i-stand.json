@@ -19,7 +19,7 @@
     "effect": {
       "range": 1,
       "targets": "adjacentAllies",
-      "condition": "steadfast",
+      "condition": "unbowed",
       "duration": 1,
       "text": "adjacent allies cannot be reduced below 1 Health"
     },

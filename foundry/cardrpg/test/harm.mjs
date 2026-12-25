@@ -72,7 +72,7 @@ function fixture(t) {
   }
 
   function figure(id, {
-    health = 10, armor = 0, block = 0, blockPersists = false, steadfast = false, handSize = 2
+    health = 10, armor = 0, block = 0, blockPersists = false, unbowed = false, handSize = 2
   } = {}) {
     const slots = {};
     for (const [name, type] of [
@@ -84,7 +84,7 @@ function fixture(t) {
     const actor = {
       id, name: id, type: "character", items: [],
       system: { health: { value: health, max: 10 }, armor, block, blockPersists,
-        activeConditions: steadfast ? [{ key: "steadfast" }] : [], handSize: { max: handSize },
+        activeConditions: unbowed ? [{ key: "unbowed" }] : [], handSize: { max: handSize },
         stamina: { value: 3 }, decks: Object.fromEntries(Object.entries(slots).map(([name, value]) => [name, value.id])) },
       async update(changes) {
         for (const [path, value] of Object.entries(changes)) {
@@ -254,9 +254,9 @@ for (const [flavour, slot, draw, handSize] of [
   });
 }
 
-test("Steadfast stops drawn Taint damage and still draws a replacement", async t => {
+test("Unbowed stops drawn Taint damage and still draws a replacement", async t => {
   const { figure, messages, draws } = fixture(t);
-  const { actor, slots } = figure("guardian", { health: 1, steadfast: true, handSize: 1 });
+  const { actor, slots } = figure("guardian", { health: 1, unbowed: true, handSize: 1 });
   const taint = slots.action.add(harmCardData("taint", { flavour: "body" }));
   slots.action.add({ name: "Strike", type: "action" });
 
@@ -268,7 +268,7 @@ test("Steadfast stops drawn Taint damage and still draws a replacement", async t
   assert.equal(wounds(slots).length, 0);
   assert.deepEqual(draws, []);
   const taintLog = messages.find(message => /[Tt]aint/.test(message.content))?.content ?? "";
-  assert.match(taintLog, /no damage|0(?:<\/strong>)? damage|held at|steadfast/i);
+  assert.match(taintLog, /no damage|0(?:<\/strong>)? damage|held at|unbowed/i);
   assert.doesNotMatch(taintLog, /\b1(?:<\/strong>)? damage/i);
 });
 
@@ -319,7 +319,7 @@ test("even a heavy dose adds only cards and a persistent sign", async t => {
   assert.deepEqual(draws, []);
 });
 
-test("reaction eligibility uses actual Health loss through Steadfast", () => {
+test("reaction eligibility uses actual Health loss through Unbowed", () => {
   assert.equal(worthAnswering({ incoming: 7, health: 1, floor: 1, reduce: 7 }), "");
   assert.equal(worthAnswering({ incoming: 6, health: 6, floor: 1, reduce: 2 }), "stops a Wound");
   /* Not only a hit any more: six from anything is a Wound, and taking two off stops it. */

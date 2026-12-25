@@ -36,9 +36,9 @@ import { CARDRPG } from "../config.mjs";
  *                core-rules 8 records why -- a card that replaces itself is very nearly free,
  *                because dilution cannot bite until the draw pile empties.
  *  - `deck`   -- whose deck it clogs, which is the dial that sets the CLOCK. The action deck
- *                recycles every Catch Breath, so an intruder there is priced per fight; the skill
- *                discard comes back only on a rest (skill-rules 1), so one there is priced per
- *                session. Taint is `"either"` because its own flavour picks, body or mind.
+ *                recycles every time its draw pile runs out, so an intruder there is priced per
+ *                fight; an approach-deck intruder outlasts the scene, so one there is priced over
+ *                several. Taint is `"either"` because its own flavour picks, body or mind.
  *  - `after`  -- where it goes once it has resolved. The discard, where it will come round again
  *                until something lifts it, or `"gone"` -- out of the game, which is how a kind of
  *                harm that does not last is written. Fear is the first of those: it is spent the
@@ -68,8 +68,8 @@ export const INTRUDERS = {
    * Doubt is the first intruder in the SKILL deck, and nothing about it is new except that -- it is
    * a Wound on a slower clock. It does nothing when drawn, cannot be played, and sits in a hand of
    * four until the scene ends. That is why it needed no new effect and why it is expensive anyway:
-   * the action deck launders itself every Catch Breath, and the skill discard comes back only on a
-   * rest. Which deck an intruder lands in is most of what it costs.
+   * the action deck launders itself every cycle, and a Doubt holds an approach slot for a whole
+   * scene. Which deck an intruder lands in is most of what it costs.
    */
   doubt: {
     dead: true, onDraw: null, short: false, after: null, deck: "skill",

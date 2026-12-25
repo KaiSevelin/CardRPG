@@ -305,7 +305,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Steadfast (1).** Adjacent allies cannot be reduced below 1 Health. Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours. |
+| **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Unbowed (1).** Adjacent allies cannot be reduced below 1 Health. Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours. |
 | **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armor as Block. Every ally adjacent to you gains your armor value as Block until your next turn. One Health per ally, so a long line is a dear one. |
 | **The Club and the Line** | 2 | 2 Health | **Cast in Blast 1.** With the weapon in hand. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card. |
 | **The Line Holds** | 4 | 2 Health per ally affected | **(adjacent allies).** Allies adjacent to you cannot be moved, knocked Prone or Compelled. Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first. |

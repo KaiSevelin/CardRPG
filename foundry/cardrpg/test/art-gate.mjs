@@ -65,7 +65,7 @@ export const GATE = {
    * picture is the opposite of a grey one. Measured over every card, back and panel on disk:
    *
    * - the 769 accepted pieces: median 38, 99th percentile 53, highest 59.9 (`features/quick`)
-   * - fourteen of the fifteen off-style pieces: 62.7 (`conditions/steadfast`) to 84
+   * - fourteen of the fifteen off-style pieces: 62.7 (`conditions/unbowed`) to 84
    *
    * 0.61 is between the two. **It cannot go lower, and the reason is the paper.** HSL saturation
    * runs high on a pale warm tone, so a cream page counts as colour and the most saturated

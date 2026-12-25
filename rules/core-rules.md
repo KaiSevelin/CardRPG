@@ -272,8 +272,8 @@ your hand can offer fires, the card goes to your **discard**, and play continues
 
 - The reaction card is **discarded** — never Spent, whatever the card's halves cost. A reaction is
   the cheap way out of an expensive card.
-- Reacting is never free: every card you react with is one more card drawn from your deck at refill,
-  so it brings exhaustion closer.
+- Reacting is never free: every card you react with costs **1 stamina**, like any card you play
+  (section 8), so it brings exhaustion closer.
 - **A creature reacts too**, on the same triggers and by the same doctrine, but it pays out of a
   per-round budget instead of a hand: one reaction a round, two for an Elite or boss (section 9).
   **[RULED 2026-12-25]**
@@ -1138,7 +1138,7 @@ action, so they are **not** bonus-grouped (section 5).
 |---|---|---|
 | Up to your limit | **Unburdened** | — |
 | Over it, up to half again (41–60 kg) | **Burdened** | **Slowed**, and disadvantage on 🌀 Agility and 🌑 Shadow checks |
-| Over half again, up to double (61–80 kg) | **Overloaded** | Burdened, **and 2 stamina** for as long as the load is on your back |
+| Over half again, up to double (61–80 kg) | **Overloaded** | Burdened, **and −2 maximum stamina** for as long as the load is on your back |
 | Over double (81 kg +) | — | You can't pick it up. Make two trips. |
 
 Neither state has a duration: both last until you drop enough weight. You can shed a load at any
@@ -1161,7 +1161,7 @@ helpless — just easy to catch.
 > Burdened has already lost ([../sim/analysis-2026-12-12.md](../sim/analysis-2026-12-12.md) §1).
 > **The first rung is still most of the price**, and the second is a real one.
 
-**Overloaded costs you 2 stamina**, for as long as the load is on your back.  **[RULED 2026-11-12]**
+**Overloaded takes 2 off your maximum stamina**, for as long as the load is on your back.  **[RULED 2026-11-12]**
 
 - **It always said *stamina*** and used to charge it in cards, because the deck was the stamina.
   Now that they are two things, the sentence charges the one it names.
@@ -1894,7 +1894,7 @@ lesser version of it, and its text says *until your next turn*.
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the disarmed item. You cannot simply draw another: Ready is the verb it takes away. |
 | **Compelled** | You must spend your **primary** attacking whoever compelled you. Everything else about your turn is yours. |
 | **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. No duration – it lasts until you drop weight (section 4). |
-| **Overloaded** | Over half again your limit: Burdened, and **2 stamina** while the load is on you. No duration (section 4). |
+| **Overloaded** | Over half again your limit: Burdened, and **−2 maximum stamina** while the load is on you. No duration (section 4). |
 | **Blessed / Cursed** | See fate deck (no duration – they last until the card is drawn). |
 
 ### Shake Off
@@ -2290,8 +2290,8 @@ spend**:
 - **Burn N** — printed on a half, and paid as part of playing it: **discard N other cards from
   your hand, your choice**. They go to the discard like anything else, so the next time the deck
   cycles they come back; what Burn costs you is *this round*, not the fight. If you can't pay it in full, you can't
-  play the half. A powerful spell that burns 2 is asking for a third of your hand.
-- **Overloaded** — **2 stamina** while the load is on your back (*Carrying*, section 4). The one leak you did
+  play the half. A powerful spell that burns 2 is asking for half of what is left in a hand of five.
+- **Overloaded** — **−2 maximum stamina** while the load is on your back (*Carrying*, section 4). The one leak you did
   not choose, and the reason weight is a real decision.
 
 So a long fight wears you down two ways, and neither is a tax on breathing. You burn your own good
@@ -2303,24 +2303,18 @@ coming back (see *Lingering damage* below) — the deck does not get smaller, it
 
 #### Where a played card goes  **[BUILT 2026-11-07]**
 
-A card you play has four destinations and a half may name any of them. Two are in use and two are
-open — a dial for whoever writes cards rather than a rule anybody has to hold in their head:
+A card you play has two destinations, and a half may name either:
 
 | Destination | | What it costs you |
 |---|---|---|
 | **Discard** | the default | the round — the next cycle brings it back |
 | **Spent** | in use | the fight |
-| **Draw pile, top** | open | **nothing.** You draw it again at your next refill: a reward rung, not a cost |
-| **Draw pile, bottom** | open | more than Burn and less than Spent — it returns, but only once you have cycled, which in most fights you do not |
 | Your hand | **never** | nothing, which is the problem |
 
-- **The top of the draw pile is the safe recursion.** It hands back a card you already chose to
-  play, so it cannot fish for one you did not — which is exactly why reaching into a **discard**
-  needs a named owner and this does not. A half that does it wants to be weak, or the card is a
-  loop with a Strike in it.
-- **The bottom of the draw pile is a cost, and it is the rung the ladder has nothing on**
-  ([way-cards.md](way-cards.md) §1.3). Harsher than Burn, because it waits for the whole draw pile; softer
-  than Spent, because the deck is a cycle and a long fight comes round.
+- **[RETIRED 2026-12-25] The top and the bottom of the draw pile.** This table offered both as open
+  destinations, but the action deck has no top: it is drawn at random (*Sift*, above), so a card put
+  "on top" or "at the bottom" lands nowhere in particular. A rung between Burn and Spent
+  ([way-cards.md](way-cards.md) §1.3) would need a deck with an order first.
 - **A card that returns to your hand is a card played every turn for ever.** Nothing in the game
   does it, and anything that ever does needs a once-per-turn clause — or it is not a card, it is a
   feature with a picture.
@@ -2338,7 +2332,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > | | Deck | When it surfaces | Replacement | Afterwards |
 > |---|---|---|---|---|
 > | **Wound** | action | nothing — it sits dead in your hand until the end of your turn | yes | back to the discard, until a rest or treatment lifts it |
-> | **Taint** | either | 1 damage, past armour | **no** — your hand is a card short | back to the discard, until a cure or Cleansing lifts it |
+> | **Taint** | either | 1 damage, past armour | yes **[RULED 2026-12-25]** | back to the discard, until a cure or Cleansing lifts it |
 > | **Fear** | action | one square away from the nearest enemy | yes | **gone** — spent the moment it is drawn |
 > | **Doubt** | **skill** | nothing — it sits dead in your approach hand until the scene ends | at the next scene | back to the skill discard, until a short or long rest lifts it |
 > | **Rage** | action | a Strike 4 at the nearest ally within reach, or nothing | yes | back to the discard, until a long rest lifts it |
@@ -2352,16 +2346,16 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > intruder gets it for nothing.
 >
 > **Which deck it lands in sets the clock, and the clock is most of the price.** The action deck
-> launders itself every Catch Breath, so an intruder there is paid for within one fight and a card
+> launders itself every cycle, so an intruder there is paid for within one fight and a card
 > that replaces itself costs almost nothing at all — dilution cannot bite until the draw pile
 > empties, which is why a Wound measures at −0.7 against the published encounters and actually
-> *helps* a hero who is being hit hard enough. The skill discard comes back only on a **rest**
-> (skill-rules §1), so one **Doubt** can affect multiple scenes. Shuffling one Doubt into the
+> *helps* a hero who is being hit hard enough. A **Doubt** sits in the approach hand until the
+> scene ends and goes back into the deck after it, so one Doubt can affect multiple scenes. Shuffling one Doubt into the
 > base deck increases the chance a fresh hand has no card for the called approach by **2.9
 > percentage points**. In a hand that contains the Doubt, the increase is **11.6 points**.
 >
-> After the deck, the replacement. Anything meant to be felt inside one fight has to take the slot
-> with it like Taint, or refuse to leave, or cost a Spend to be rid of. And a kind whose price is
+> After the deck, the replacement. Anything meant to be felt inside one fight has to hurt as it
+> arrives like Taint, or refuse to leave, or cost a Spend to be rid of. And a kind whose price is
 > *tempo* rather than cards — Fear — is priced by a different mechanism entirely and may replace
 > itself freely, because a square is not a tax on everybody equally and a card is.
 
@@ -2428,7 +2422,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > It surfaced from a long way off — a career balance pass asking why **Executioner** measured as
 > paid in neither the combat nor the out-of-fight ledger.
 >
-> Both rules measure Health loss. For example, a hit can still cause a Wound if Steadfast holds you
+> Both rules measure Health loss. For example, a hit can still cause a Wound if Unbowed holds you
 > at 1 Health, provided the hit took at least 5 Health. Burning can also drop you to 0 and give you
 > a Wound and an injury draw.
 >
@@ -2592,8 +2586,8 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 │ When drawn: take 1    │
 │ damage (ignores       │
 │ armor), then discard  │
-│ this card. Don't draw │
-│ a replacement.        │
+│ this card and draw a  │
+│ free replacement.     │
 └───────────────────────┘
 ```
 
@@ -2611,10 +2605,12 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   short. A curse that strikes you down in the temple and a rot that takes a month are the same card
   in a different pile.
 - **Mind Taint counts.** **[FIXED 2026-12-13]** The engine counted Taint on the action side only, so
-  mind Taint in the approach deck never made anyone Afflicted. Both decks count now, as this section
-  always said.
+  mind Taint in the approach deck never counted toward the threshold. Both decks count now, toward
+  Signs of Corruption, as this section always said.
 - **When drawn**, take 1 damage immediately, ignoring armor. Put body Taint in your **action
-  discard** and mind Taint in your **approach discard**. Draw no replacement.
+  discard** and mind Taint in your **approach discard**, and draw a free replacement.
+  **[RULED 2026-12-25]** The engine has drawn one since the approach-card revision, and the
+  handbook says so; Taint's price is the damage and the dilution, never a short hand.
 - **Taint survives rests.** Only these remove it:
   - a **cure**: priest magic, a rare potion or a special item;
   - **Cleansing** takes two stages, Delicacy and Hazard, with a healer or a temple.
@@ -3145,15 +3141,17 @@ who levels by trimming it will fight better for it.
 
 ### Unconscious and death
 
-- Health **never goes below 0**. A condition such as **Steadfast** can set a higher floor.
+- Health **never goes below 0**. A condition such as **Unbowed** can set a higher floor.
 - Dropping from positive Health to **0 Health** makes you **Unconscious** and gives you one Wound.
   While Unconscious, you are Prone and cannot act or play reactions.
+- **A character at 0 Health is dying** until they are stabilized, healed or dead.
+  **[RULED 2026-12-25]**
 - A **dying character** keeps their place in initiative. At the start of their turn, draw **one
   Fate card**. **Miss** means death. **Critical** restores **1 Health** and the character can
   take the turn. All other faces leave them Unconscious and they pass. Outside combat, the GM
   gives the party one round to act before each draw while the character remains dying.
-- **Stabilize** an adjacent dying ally by discarding an action card and spending **1 Stamina**
-  and your **primary**. They remain Unconscious at 0 Health and stop making dying draws. A
+- **Stabilize** an adjacent dying ally by playing the **primary** half of any action card on them.
+  It costs **1 stamina**, as any play does, and the card goes to your discard. **[RULED 2026-12-25]** They remain Unconscious at 0 Health and stop making dying draws. A
   stabilized character wakes with **1 Health** when combat ends, or once the immediate danger
   has passed outside combat. Healing can wake them sooner.
 - Further damage kills a dying character. Damage to a stabilized character makes them dying

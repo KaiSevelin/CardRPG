@@ -836,7 +836,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Name the Guilty** | strength 1 · range 6 Judged (1) | `spells/faith/name-the-guilty.webp` |
 | ✓ | **No Step Back** | strength 2 · Block 2 area 2 | `spells/faith/no-step-back.webp` |
 | ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy | `spells/faith/nobodys-friend.webp` |
-| ✓ | **Stand Where I Stand** | strength 1 · range 1 Steadfast (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
+| ✓ | **Stand Where I Stand** | strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
 | ✓ | **Steady the Hand** | strength 1 · Shake 1 range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) on a Miss, 1 Taint for the caster | `spells/faith/taste-of-the-rot.webp` |
 | ✓ | **The Air Between** | strength 4 · until your next turn every ally may take one extra reaction per trigger | `spells/faith/the-air-between.webp` |
@@ -915,9 +915,9 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Signs of Corruption** | A human hand emerging from a dark wool sleeve. Fine branching veins of amber catch the candlelight in warm sepia ink, an unmistakable trace of othe... | `conditions/signs-of-corruption.webp` |
 | ✓ | **Silenced** | A mouth closed in the middle of a word -- nothing but lips and jaw, with a single stroke sealing the line of them. No gag, no hand, no cross. | `conditions/silenced.webp` |
 | ✓ | **Slowed** | Thick mud closing over the print of one boot, the print already losing its shape. The foot has gone; the hole it made is what is left. | `conditions/slowed.webp` |
-| ✓ | **Steadfast** | A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every di... | `conditions/steadfast.webp` |
 | ✓ | **Stunned** | An open hand falling away from a grip it has lost, fingers still curled to the shape of what they held. The thing itself is out of frame below. | `conditions/stunned.webp` |
 | ✓ | **Toxicity** | Three drops cling to the rim of an amber glass vial at dawn. | `conditions/toxicity.webp` |
+| ✓ | **Unbowed** | A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every di... | `conditions/unbowed.webp` |
 | ✓ | **Unconscious** | An open hand lying palm-up on the ground, fingers slack and apart, the arm running out of frame. Still, and not dead. | `conditions/unconscious.webp` |
 | ✓ | **Wet** | Water running off a flat surface in one sheet, the last of it beading along the lower edge. No rain, no vessel, no figure. | `conditions/wet.webp` |
 

@@ -905,7 +905,7 @@
   },
   "exposed": {
    "label": "CARDRPG.Condition.Exposed",
-   "icon": "drop-weapon",
+   "icon": "target-prize",
    "zeroesArmour": true
   },
   "frozen": {
@@ -971,8 +971,8 @@
    "label": "CARDRPG.Condition.Rallied",
    "icon": "rank-2"
   },
-  "steadfast": {
-   "label": "CARDRPG.Condition.Steadfast",
+  "unbowed": {
+   "label": "CARDRPG.Condition.Unbowed",
    "icon": "griffin-shield",
    "floorsHealth": 1
   },

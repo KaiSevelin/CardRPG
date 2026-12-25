@@ -8522,7 +8522,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/stand-where-i-stand.webp`
 
 ```text
-SUBJECT. "Stand Where I Stand" — strength 1 · range 1 Steadfast (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health
+SUBJECT. "Stand Where I Stand" — strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health
 
 Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours.
 
@@ -9369,16 +9369,6 @@ SUBJECT. "Slowed" — Thick mud closing over the print of one boot, the print al
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```
 
-### Steadfast
-
-File: `conditions/steadfast.webp`
-
-```text
-SUBJECT. "Steadfast" — A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every direction. No rope, no figure, nothing leaning on it.
-
-Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
-```
-
 ### Stunned
 
 File: `conditions/stunned.webp`
@@ -9395,6 +9385,16 @@ File: `conditions/toxicity.webp`
 
 ```text
 SUBJECT. "Toxicity" — Three drops cling to the rim of an amber glass vial at dawn.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
+
+### Unbowed
+
+File: `conditions/unbowed.webp`
+
+```text
+SUBJECT. "Unbowed" — A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every direction. No rope, no figure, nothing leaning on it.
 
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```

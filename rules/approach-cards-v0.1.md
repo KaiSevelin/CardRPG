@@ -296,6 +296,17 @@ A success, including a Partial, removes **one Wound** from the patient. On a Par
 
 **The patient’s next long rest restores their treatment attempt.** The rest also heals one Wound as usual. A short rest or a rest taken only by the healer leaves the patient’s treatment limit unchanged.
 
+### Crafting an item
+
+**[RULED 2026-12-25] Crafting is a check or a challenge the GM calls.** Agree what you are making, which approaches fit the work and which tools or workshop it needs. A fitting tool adds its bonus as usual: Smith's Tools to Might, a Repair Kit to Lore.
+
+- **A small job** is one check: a single stage with the difficulties the GM sets.
+- **A larger piece** is a staged challenge, one stage per step of the work, with a failure allowance on the challenge card. The GM names how long each stage takes, usually a day or a week.
+- **Materials** cost about **half the item's listed price**. Adjust it for local shortages, salvage or work the party must commission. Pay when the work begins.
+- **A Partial makes the item**, and the GM may add a flaw or a cost. A failure that exceeds the allowance wastes the time and the materials.
+
+Magical items are found, awarded or made by a recipe ritual, never by an ordinary craft check.
+
 ### NPC motivations
 
 Keep the NPC's desires, fears and boundaries in plain language. The GM judges how the offer affects the NPC before commitment. Use these guidelines when making the ruling.
@@ -338,7 +349,7 @@ When the GM calls for the check, the lead and any helper play their approach car
 
 **When a participant loses Health, they make a concentration save.** Only the injured participant makes the save. Use the same difficulties as creature control. Count the Health lost at once, after protection, from any source: a hit, a condition, a Twist, a drawn Taint or Health you pay as a cost. Every loss calls for a save. Either approach can succeed.
 
-| Health lost from one hit | Presence | Wits |
+| Health lost at once | Presence | Wits |
 |---|---:|---:|
 | 1–4 | 3 | 4 |
 | 5 or more | 5 | 6 |
@@ -350,13 +361,13 @@ Success keeps the ritual going. On an ordinary failure, if a token's +2 would re
 - **Refresh** costs one token for the whole exchange. Choose one or more playable approach cards in your hand to discard. You can Refresh at zero Focus, but still need Focus to play. Keep the others and refill your hand for free. Exchanging three cards costs one token and leaves your Focus unchanged.
 - **Saves** use one or two halves from the affected character's own hand. You can use your own [equipment](#equipment-bonuses) with the GM’s agreement. On an ordinary failure, one token buys the listed relief if its +2 would reach a difficulty. With zero Focus or no playable card, Fate is still drawn: only a kept Critical saves, and no token can help.
 - **Rituals and copying** use the same play for each required check. Playing two approaches never completes two steps. Existing roles, costs and consequences still apply.
-- **Monsters** use the same combinations within their own hand and Focus allowance. Ordinary monsters have no tokens. Each half of an ordinary monster's approach card carries only an approach and a number. Exceptional monsters may also have benefits on individual halves, such as Steadfast on an ancient demon's Might primary or Versatile on a spirit's secondary.
+- **Monsters** use the same combinations within their own hand and Focus allowance. Ordinary monsters have no tokens; an exceptional one may have a few, as the Queen and the Troll King do. Each half of an ordinary monster's approach card carries only an approach and a number. Exceptional monsters may also have benefits on individual halves, such as Steadfast on an ancient demon's Might primary or Versatile on a spirit's secondary.
 
 ### Choosing how to respond to a save
 
 **When one danger affects several player characters, Foundry prompts their players at the same time.** Each character makes a separate save with their own hand, Focus, Fate deck and tokens. You can resolve your save even if another player has yet to respond.
 
-**Foundry resolves every creature’s save [automatically](#automatic-monster-saves), even when you control it.** You still choose its combat actions. If a blast catches you and your summoned demon, you choose your own save. The demon uses its own hand, Focus, Fate deck and tokens.
+**Foundry resolves every creature’s save [automatically](#automatic-monster-saves), even when you control it.** You still choose its combat actions. If a blast catches you and your summoned demon, you choose your own save. The demon uses its own hand, Focus and Fate deck, and its tokens if it has any.
 
 **Finish a committed check before starting a save.** If a save is called after you commit, Foundry queues your save until your check is resolved, including your decision about spending a token. The save then opens with your remaining resources. Other characters can still save immediately.
 

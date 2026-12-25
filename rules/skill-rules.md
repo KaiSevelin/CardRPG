@@ -935,6 +935,8 @@ NPCs can hold secrets about the characters too, e.g. from a background, a past f
 
 ## 6. Downtime
 
+> **[2026-12-25]** Current crafting is in [Crafting an item](approach-cards-v0.1.md#crafting-an-item). The Progress and Pressure tracks below are retired.
+
 Activities between adventures (crafting, research, training, earning money, building contacts) are run as **challenges** where time and money are the pressure:
 
 - **Progress:** what you want to achieve, e.g. *craft a fine sword: 6*.

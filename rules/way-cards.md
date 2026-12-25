@@ -313,8 +313,8 @@ Dazed**, so it costs one rung more than Burning for the same number:
 **Disease is priced in Tainting, and it is a different thing from poison** — the line is whether it
 outlives the fight (core-rules §8). Taint is the only thing a card can do that does, which is what
 keeps the numbers tiny: **Tainting 1 is a real effect** and **Tainting 2 is a big spell.** Three Taint
-makes a character **Afflicted** — max Health −3 until they are below three again — so a caster who
-deals four has taken something off the sheet rather than out of a Health pool. The **fast/slow** dial
+gives a character **Signs of Corruption**, which only a full Cleansing heals — so a caster who
+deals four has marked the sheet rather than taken from a Health pool. The **fast/slow** dial
 decides which pile the card lands in: the hand, resolving at once, or the discard, waiting.
 
 **Acid is priced in Corrode, and it is the only effect that spends gear** (core-rules §8). It needs
@@ -1642,7 +1642,7 @@ Magic buys time with blood, and nothing else can buy time at all.
 
 **Every formula here costs a bound Taint (mind) card, permanently** — a hole in the deck you play from
 that no cure lifts (core-rules §8). So a necromancer's list is short because they *cannot afford* a
-long one: four formulas is four Taint, and **three is Afflicted**. The school prices itself.
+long one: four formulas is four Taint, and **three is Signs of Corruption**. The school prices itself.
 
 > **[BUILT 2026-12-13]** The five formulas that carried the gap *a spell that taints its caster*
 > (*Grave Chill*, *The Long Preparation*, *Ask the Dead*, *The Risen Rank*, *The Grave's Bargain*)
@@ -2188,8 +2188,8 @@ everything on the board.
 #### The Purple — Control, and the dose
 
 > **Obedience: the first miracle you cast each fight gives you 1 Taint.** You are the first to taste
-> it, always. Three Taint is **Afflicted** (core-rules §8), so a long day of casting shows on the
-> body.
+> it, always. Three Taint is **Signs of Corruption** (core-rules §8), so a long day of casting
+> shows on the body.
 
 | Miracle | Str | Effect |
 |---|---|---|
@@ -2198,7 +2198,7 @@ everything on the board.
 | **Taste of the Rot** | 1 | One adjacent enemy: 1 damage and **Off-Balance (1)**, no save. You gain **1 Taint** on a Miss. |
 | **The Brewer's Tithe** | 2 | ☣ **Tainting 2, slow** on one adjacent enemy — a disease, not a poison, and it is still there next week. |
 | **The Poisoned Well** | 4 | ✸ Blast 3 · ☣ **Tainting 1, fast** on everything in it. |
-| **The Slow Failure** | 5 | One target gains ☣ **Tainting 3**. You gain **2 Taint** — which with the first taste is **Afflicted**. |
+| **The Slow Failure** | 5 | One target gains ☣ **Tainting 3**. You gain **2 Taint** — which with the first taste is **Signs of Corruption**. |
 
 **The Purple is the god of disease rather than poison**, which the condition split makes meaningful:
 poison runs out, Taint does not (core-rules §8). Her priests do not win fights, they decide who is ill

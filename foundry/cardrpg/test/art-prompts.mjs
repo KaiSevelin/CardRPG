@@ -823,7 +823,7 @@ export const CONDITION_MOTIF = {
   judged: "seen, and found wanting",
   imbued: "something much larger briefly working through a person",
   rallied: "led, and standing because of it",
-  steadfast: "a thing braced and refusing to give, whatever is leaning on it",
+  unbowed: "a thing braced and refusing to give, whatever is leaning on it",
   /*
    * **The second gap, and it is written about armour on purpose.**
    *

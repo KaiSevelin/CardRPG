@@ -469,7 +469,7 @@ if (!fs.existsSync(specPath)) {
     /* The two that ZERO a defence rather than reducing it, added with Exposed. */
     "zeroesArmour", "zeroesBlock",
     "noDuration", "derived", "opening", "cancels", "valued", "damagePerTurn",
-    /* Heckled, Graven and Steadfast's, which the table left out until the C9 sweep (2026-12-11). */
+    /* Heckled, Graven and Unbowed's, which the table left out until the C9 sweep (2026-12-11). */
     "drawsWithDisadvantage", "permanent", "floorsHealth", "clearsOnLongRest"
   ]);
   const stray = [...new Set([...flagTable.matchAll(/`([A-Za-z]+)`/g)].map(m => m[1]))]
@@ -1773,9 +1773,10 @@ check("and the engine takes it off the ceiling",
 check("places in core-rules still charging it in cards",
   (overloadedDoc.match(/2 random cards are Spent/g) ?? []).length, 0);
 /* And said in stamina wherever Overloaded's price is given: the ruling, the carry table and the
- * condition summary, which is three. */
+ * condition summary, which is three. Since 2026-12-25 every one names the MAXIMUM, which is what
+ * the engine takes it from. */
 check("and places that charge it in stamina",
-  (overloadedDoc.match(/Overloaded[^|\n]*2 stamina|2 stamina[^|\n]*load is on your back/g) ?? [])
+  (overloadedDoc.match(/Overloaded[^|\n]*2 (?:off your )?maximum stamina|−2 maximum stamina[^|\n]*load is on your back/g) ?? [])
     .length >= 2 ? "at least two" : "fewer", "at least two");
 
 /*
@@ -10493,7 +10494,7 @@ check("a Miss deals nothing, whatever the opening adds",
 
 check("a lethal blow outranks a Wound",
   resolve.worthAnswering({ incoming: 12, health: 12, reduce: 1 }), "stops the drop");
-check("no reaction is spent to avoid a drop that Steadfast already prevents",
+check("no reaction is spent to avoid a drop that Unbowed already prevents",
   resolve.worthAnswering({ incoming: 8, health: 1, reduce: 8, floor: 1 }), "");
 check("a hit can still Wound through a Health floor",
   resolve.worthAnswering({ incoming: 8, health: 7, reduce: 4, floor: 1 }), "stops a Wound");
@@ -12910,9 +12911,9 @@ check("and running out is an interval rather than an ending",
 
 /* Overloaded always said it cost stamina and charged it in cards. Now it charges what it names. */
 check("Overloaded's price, in core-rules",
-  /\*\*Overloaded costs you (\d+) stamina\*\*/.exec(coreRules)?.[1], String(d.overloadedStamina));
+  /\*\*Overloaded takes (\d+) off your maximum stamina\*\*/.exec(coreRules)?.[1], String(d.overloadedStamina));
 check("and stated the same way where a fight's costs are listed",
-  /\*\*Overloaded\*\* — \*\*2 stamina\*\* while the load is on your back/.test(coreRules)
+  /\*\*Overloaded\*\* — \*\*−2 maximum stamina\*\* while the load is on your back/.test(coreRules)
     ? "yes" : "no", "yes");
 check("and in the decisions log",
   /\| \*\*Overloaded costs 2 stamina\*\* \|/.test(directionDoc) ? "yes" : "no", "yes");
@@ -20124,7 +20125,7 @@ check("counter and overwatch share the post-defense hit consequences",
  * boolean so that a floor at 2 is a row in the table. */
 check("conditions that put a floor under Health",
   Object.entries(CARDRPG.conditions).filter(([, c]) => c.floorsHealth)
-    .map(([k, c]) => `${k} ${c.floorsHealth}`).join(", "), "steadfast 1");
+    .map(([k, c]) => `${k} ${c.floorsHealth}`).join(", "), "unbowed 1");
 /* And the predicate is declared where both layers can reach it, which is the whole fix. */
 check("the predicate is declared beside the fields it reads",
   /export function itemMeets\(item, requires\)/.test(fieldsSource) ? "yes" : "no", "yes");

@@ -706,7 +706,7 @@ deck you did (core-rules §8), and Blessed and Cursed already shuffle cards into
 **Bound Taint.** A Taint card an obligation put there is *bound*: a cure and Cleansing do not lift
 it. An obligation may name the one thing that does, and the price should be the thing that was bought
 with it — the necromancer gives the formula back and the hole closes
-([specializations.md](specializations.md)). Bound Taint still counts toward **Afflicted** at 3, which
+([specializations.md](specializations.md)). Bound Taint still counts toward **Signs of Corruption** at 3, which
 is what keeps a school paying this way from being cheap: the third purchase is where it shows on the
 body.
 
@@ -947,7 +947,7 @@ holds a node's price to.
 |---|---|
 | **Stance** | You spend your own substance, and what you spend it on does not tire. |
 | **Leans on** | Preparation |
-| **Pays in** | **Taint**, into your own skill deck — one bound card per formula *learned*, not per slot prepared. The deck you think with fills up with holes, and at 3 you are Afflicted and down 3 Health (core-rules §8). Bound means no cure lifts it; surrendering the formula does. |
+| **Pays in** | **Taint**, into your own skill deck — one bound card per formula *learned*, not per slot prepared. The deck you think with fills up with holes, and at 3 you show Signs of Corruption (core-rules §8). Bound means no cure lifts it; surrendering the formula does. |
 | **Signature** | A prepared spell that is worth the Taint it costs. |
 | **Gives up** | **Breadth.** Every other school hoards a book and chooses on the morning; a necromancer's library stays as short as their Health allows. |
 | **Opens** | *(the school's deeper nodes)* |
@@ -977,7 +977,7 @@ reshuffle is what stops a diviner banking two good draws. *Read N* is named ther
 through.
 
 Necromancer is the example worth studying, because its cost is **not invented for it**. Taint already
-exists, already distinguishes body from mind, already has a face in the icon set and an Afflicted
+exists, already distinguishes body from mind, already has a face in the icon set and a Signs of Corruption
 threshold in the rules. A major node is written well when its price is a rule the game already had and
 nobody had spent yet.
 

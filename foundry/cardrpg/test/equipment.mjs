@@ -157,7 +157,7 @@ test("declining Strain preserves Ready, and the paid retry arms the item before 
   scene.setHands(1);
   const sword = scene.item("Sword", { inSlot: "hands", verbs: { strike: { value: 3 } } });
   const shield = scene.item("Shield", { verbs: { defend: { value: 3 } } });
-  shield.system.triggers = [{ at: "equip", step: { condition: "steadfast", duration: 1 } }];
+  shield.system.triggers = [{ at: "equip", step: { condition: "unbowed", duration: 1 } }];
   scene.stageTurn();
   scene.tray.staged.reverse();
   scene.card("spare");
@@ -192,7 +192,7 @@ test("declining Strain preserves Ready, and the paid retry arms the item before 
   assert.ok(scene.batches[0].discarded.includes("ready"));
   assert.ok(scene.batches[0].discarded.includes("spare"));
   assert.ok(scene.batches[0].stamina < 4);
-  assert.deepEqual(scene.actor.system.conditions.map(condition => condition.key), ["steadfast"]);
+  assert.deepEqual(scene.actor.system.conditions.map(condition => condition.key), ["unbowed"]);
   const triggerWrite = scene.updates.findIndex(keys => keys.includes("system.conditions"));
   const defendWrite = scene.updates.findIndex(keys => keys.includes("system.block"));
   assert.ok(triggerWrite >= 0 && defendWrite > triggerWrite);

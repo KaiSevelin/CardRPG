@@ -164,7 +164,7 @@ A **condition** is a marker on you that describes something currently true about
 
 You normally start with 12 Health. At zero you fall unconscious. A companion can stabilise you. Healing can wake you. If you take damage while stabilised, you are dying again. Damage while dying can kill you.
 
-Wounds and Taint put unwanted cards into your decks. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. Each goes into the discard pile. When you draw one, take one damage ignoring armour, discard it and draw a free replacement.
+Wounds and Taint put unwanted cards into your decks. Each goes into the discard pile. A **Wound** goes into the action deck. When you draw it, it fills a slot in your hand and can't be played; discard it at the end of your turn. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. When you draw a Taint, take one damage ignoring armour, discard it and draw a free replacement.
 
 **Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way, and it adds one to whichever you play. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
 

@@ -23,20 +23,20 @@ turn it was applied, so **`duration: 1` means *through the creator's next turn**
 > with `brute` exactly **2** run in packs. The clock starts when the creator's turn ends and stops
 > when their next one does, which is what makes setup and payoff a thing one creature can do.
 
-**Three of the twenty-eight carry a second number.** A `valued` condition has an **intensity** as well
+**Three of the thirty-one carry a second number.** A `valued` condition has an **intensity** as well
 as a duration, printed before it: **Burning 3 (2)** is three damage a turn for two turns. Only fire,
 poison and ice have it, and that is the whole policy — §2 says why.
 
 ---
 
-## 1. The twenty-eight
+## 1. The thirty-one
 
-Four kinds, and the kind is what tells you how to write for it.
+Five kinds, and the kind is what tells you how to write for it.
 
-### 1.1 Timed conditions — twenty
+### 1.1 Timed conditions — nineteen
 
 Most of these take something away, and they are the fighter's vocabulary. Four give instead:
-**Graven**, **Imbued**, **Rallied** and **Steadfast** are what a tattoo, a god, a banner and a
+**Graven**, **Imbued**, **Rallied** and **Unbowed** are what a tattoo, a god, a banner and a
 priest put on you, and they are timed and written the same way.
 
 | Condition | Key | Icon | Effect |
@@ -53,17 +53,13 @@ priest put on you, and they are timed and written the same way.
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
 | **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the disarmed item. |
 | **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen** (§6). |
-| **Exposed** | `exposed` | drop-weapon | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. No value: there is no depth to write, only a duration. |
+| **Exposed** | `exposed` | target-prize | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. No value: there is no depth to write, only a duration. |
 | **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
-| **Signs of Corruption** | `signsOfCorruption` | aura | A persistent sign of accumulated Taint. No Health penalty. |
-| **Controlling** | `controlling` | aura | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
-| **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
-| **Steadfast** | `steadfast` | griffin-shield | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
-| **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
+| **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
 
 **Invisible is the odd one** — it subtracts from everybody *else*, which is why it is the only
 condition on this list anyone wants.
@@ -235,6 +231,19 @@ Nobody applies these. They are computed from carried weight and last until you d
 something arranged in a fight, so a card that is brutal against an **Overloaded** target needs no
 setter at all and cannot be played around mid-combat. That makes them **counter-build** material
 rather than combo material ([way-cards.md](way-cards.md) §1.6).
+
+### 1.5 Lasting — four  **[2026-12-25]**
+
+No duration. Each lasts until one named thing ends it: a full Cleansing, a long rest, the
+controller's concentration, or Health above 0. They used to sit in the timed table, which said
+something false about all four.
+
+| Condition | Key | Icon | Effect |
+|---|---|---|---|
+| **Signs of Corruption** | `signsOfCorruption` | aura | A persistent sign of accumulated Taint. No Health penalty. |
+| **Controlling** | `controlling` | aura | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
+| **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
+| **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
 
 ---
 
@@ -432,7 +441,7 @@ What `CARDRPG.conditions` carries. Anything not listed is absent on that entry.
 | `graven` | | `noDuration`, `permanent` |
 | `imbued` | | |
 | `rallied` | | |
-| `steadfast` | | `floorsHealth` → 1 |
+| `unbowed` | | `floorsHealth` → 1 |
 | `blessed` | | `noDuration` |
 | `cursed` | | `noDuration` |
 | `burdened` | | `noDuration`, `derived`, `halvesMove` |
@@ -614,7 +623,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Silenced** | *The Shut Mouth* (Ward) |
 | **Disarmed** | *Beat the Blade* (Strength) |
 | **Rallied** | *Company Standard* &mdash; an **aura**, not a card: allies within 2, renewed at the start of each of their own turns. The first condition in the game applied by **standing near something** |
-| **Steadfast** | *Stand Where I Stand* (Vax) &mdash; `steadfast`, the first condition that **adds a floor** rather than taking something away |
+| **Unbowed** | *Stand Where I Stand* (Vax) &mdash; `unbowed`, the first condition that **adds a floor** rather than taking something away |
 
 **Every condition can now be created and every condition has an answer**, which was not true until
 this was checked: *Silenced* and *Disarmed* were fully specified, had icons, were wired into blocked
@@ -673,7 +682,7 @@ removal in the content, and the gaps are the point.
 | **Graven** | **nothing** |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
 | **Rallied** | **walking out of reach** stops the renewal and lets the duration expire · **Shake Off**, if a man would rather not be led |
-| **Steadfast** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of · **Shake Off**, which is listed because every timed condition can be and not because anybody will |
+| **Unbowed** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of · **Shake Off**, which is listed because every timed condition can be and not because anybody will |
 
 That table is the state **before** a dispel existed, and eight conditions had no answer at all
 beyond waiting a turn. Six cards in the content print a duration of **(2)**, so waiting could mean

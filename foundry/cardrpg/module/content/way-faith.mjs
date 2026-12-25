@@ -503,7 +503,7 @@ export const FAITH_POOL = [
      * of them would have been true against a sword and false against a fire. `hurt` is that place
      * now and `floorsHealth` is the flag it reads.
      *
-     * **Steadfast rather than an aura**, because the game already has one way to hold a timed
+     * **Unbowed rather than an aura**, because the game already has one way to hold a timed
      * effect that ticks, shows on the sheet and can be dispelled. The card says *allies adjacent
      * to you*, so adjacency is read where the card reads it -- at the cast, through
      * `adjacentAllies` -- and the clock takes it from there. Walk away afterwards and you keep it
@@ -513,7 +513,7 @@ export const FAITH_POOL = [
     cost: { health: 2 },
     description: "<p>Allies adjacent to you cannot be reduced below 1 Health until the end of "
       + "your next turn. His miracles are paid in yours.</p>",
-    effect: { range: 1, targets: "adjacentAllies", condition: "steadfast", duration: 1,
+    effect: { range: 1, targets: "adjacentAllies", condition: "unbowed", duration: 1,
     text: "adjacent allies cannot be reduced below 1 Health" }
   },
   {

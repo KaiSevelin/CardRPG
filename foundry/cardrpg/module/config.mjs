@@ -386,7 +386,7 @@ CARDRPG.conditions = {
  * Exposed stays outside the four openings recognized by the Thief's Signature.
  */
   exposed: {
-    label: "CARDRPG.Condition.Exposed", icon: "drop-weapon", zeroesArmour: true
+    label: "CARDRPG.Condition.Exposed", icon: "target-prize", zeroesArmour: true
   },
   frozen: {
     label: "CARDRPG.Condition.Frozen",
@@ -505,7 +505,10 @@ CARDRPG.conditions = {
    */
   rallied: { label: "CARDRPG.Condition.Rallied", icon: "rank-2" },
   /*
-   * **Steadfast: you cannot be put down while it lasts.**  **[BUILT 2026-12-06]**
+   * **Unbowed: you cannot be put down while it lasts.**  **[BUILT 2026-12-06, RENAMED 2026-12-25]**
+   *
+   * It was *Steadfast* until the approach-card benefit of that name arrived; one word meant two
+   * rules, so the condition took the new name and the benefit kept the printed one.
    *
    * The mechanism two cards have asked for under the name *a floor under a figure's Health* --
    * Vax's *Stand Where I Stand*, whose whole text is *allies adjacent to you cannot be reduced
@@ -519,7 +522,7 @@ CARDRPG.conditions = {
    * `floorsHealth` is the number, not a flag, for the same reason `valued` conditions carry one: a
    * floor at 1 is what the card prints and a floor at 2 is a card somebody will write.
    */
-  steadfast: { label: "CARDRPG.Condition.Steadfast", icon: "griffin-shield", floorsHealth: 1 },
+  unbowed: { label: "CARDRPG.Condition.Unbowed", icon: "griffin-shield", floorsHealth: 1 },
   blessed: {
     label: "CARDRPG.Condition.Blessed",
     icon: "aura",
