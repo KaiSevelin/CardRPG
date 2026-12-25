@@ -21,6 +21,7 @@ import {
 } from "./equipment.mjs";
 import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
+import { burnRelief, takeBurnRelief, inUseItem } from "./once.mjs";
 import { doseRisk, takeDose, toxicity } from "./challenges/toxicity.mjs";
 import { applyHarm, resolveWound, roomForInjury } from "./harm.mjs";
 import { dyingState } from "./dying.mjs";
@@ -780,8 +781,10 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
    * excluded: a prepared spell is not in your hand, so unlike a card half it cannot be asked to
    * pay for itself.
    */
-  const strained = price.strain
-    ? await askStrain(actor, price.strain, {
+  /* [RULED 2026-12-27] Tinker's Thimble takes one card off the first Burn of a fight or scene. */
+  const relief = burnRelief(actor, price.strain ?? 0);
+  const strained = (price.strain ?? 0) - relief > 0
+    ? await askStrain(actor, price.strain - relief, {
       what: slate.name,
       advice: "Draw first, or cast something cheaper.",
       /* Clicking a card that prints `Burn 4 (your whole hand)` is the agreement. */
@@ -815,6 +818,7 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
     });
   }
   if (strained.length) await discardCards(actor, strained);
+  if (relief) await takeBurnRelief(actor);
 
   /*
    * One message for all four, because four messages would read as four castings. A spell that
@@ -1057,7 +1061,8 @@ export function advantageFor(actor, target, {
    * one that draws fate draws it with disadvantage here, and one that only lays a condition gives
    * its target advantage on the save instead (`resolveCondition`'s `cast`).
    */
-  if ((ranged || area || cast) && actorHasAdjacentEnemy(actor)) {
+  /* [RULED 2026-12-27] The Firing Step: the Musketeer's ranged attacks never take this penalty. */
+  if ((ranged || area || cast) && !(ranged && actor?.system?.pointBlank) && actorHasAdjacentEnemy(actor)) {
     disadvantage = true;
     reasons.push(cast && !ranged && !area ? "casting with an enemy adjacent"
       : "ranged or area with an enemy adjacent");
@@ -2994,7 +2999,11 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
       // number off the item, and with no shield equipped there is nothing to read and the card is kept.
       const item = equipped.find(i => (i.system.verbs?.defend?.value ?? 0) > 0
         && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
-      if (item) printed = { key, card, item, reduce: item.system.verbs.defend.value + rangedGuard(item, !melee) };
+      /* [RULED 2026-12-27] A Block card that prints its own number blocks that much, shield or
+       * not: the Gorget of the Turned Blade's card is the first. With a shield too, the better. */
+      const own = key === "block" ? (card.system.reactionParam ?? 0) : 0;
+      const shield = item ? item.system.verbs.defend.value + rangedGuard(item, !melee) : 0;
+      if (item || own) printed = { key, card, item: own > shield ? null : item, reduce: Math.max(own, shield) };
     } else if (live && key === "use") {
       /* [FIXED 2026-12-25] Only what heals answers a hit, best first. It took the first usable thing
        * on the belt, so an Antidote ahead of the potion answered nothing and a Firepot burned you. */
@@ -4790,7 +4799,10 @@ export async function resolveAttack(actor, {
   const areaSize = Number(line.area || step.area || shot?.area || 0);
   const area = !!areaSize;
   /* Blast is the default and the cheap one (core-rules 11); Aimed spares your side. */
-  const aimed = (step.areaKind ?? line.areaKind ?? shot?.areaKind ?? "blast") === "aimed";
+  /* [RULED 2026-12-27] The Discriminating Wand: your Blasts count as Aimed. Read at the attack, so
+   * a blast that heals or helps still reaches your own side. */
+  const aimed = (step.areaKind ?? line.areaKind ?? shot?.areaKind ?? "blast") === "aimed"
+    || (area && inUseItem(actor, "Discriminating Wand"));
   /*
    * **The aim point, kept before the footprint replaces the target list.** `advantageFor` settles
    * from the first target and there is only one draw, so the square the player picked has to
@@ -5055,7 +5067,9 @@ export async function resolveAttack(actor, {
      * and the fight remembers it for a blade whose obligation is to be fed. */
     if (!missed && item && dropped && taker.type === "npc") {
       await runTriggers(actor, item, "kill", { targets: [actor] });
-      if (game.combat?.id) await actor.setFlag("cardrpg", "killedIn", game.combat.id);
+      /* [FIXED 2026-12-27] Fed by its own kills only: the flag names the blade that killed, so a
+       * bow's kill no longer spares the Hungry Blade's bearer. */
+      if (game.combat?.id) await actor.setFlag("cardrpg", `kills.${item.id}`, game.combat.id);
     }
 
     /*
@@ -6344,7 +6358,7 @@ export async function resolveCondition(actor, {
   const keeper = target.system?.immunities?.get?.(key);
   if (keeper) {
     const item = target.items?.get(keeper);
-    const by = item?.name ?? (String(keeper).startsWith("draught:") ? String(keeper).slice(8) : "an item");
+    const by = item?.name ?? (/^(draught|tactic):/.test(String(keeper)) ? String(keeper).replace(/^\w+:/, "") : "an item");
     if (announce) await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: target }),
       content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `

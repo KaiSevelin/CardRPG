@@ -672,6 +672,10 @@ export function grantsOf(owned) {
     /* **A reaction a Tactic hands you** (ruled 2026-12-13): the Archer's Overwatch. Keys of
      * `CARDRPG.reactions`, paid like any reaction (see `reactionsFor`). */
     reactions: [],
+    /* **The conditions a Tactic keeps off you** (ruled 2026-12-27): The Empty Cell's load states. */
+    immune: [],
+    /* **The Firing Step** (ruled 2026-12-27): ranged attacks with no ranged-in-melee penalty. */
+    pointBlank: false,
     /*
      * **And whether forced movement moves them at all.**  [2026-11-16] The other half of the
      * Ironclad's *Immovable*, and the half that waited on a primitive: *forced movement never
@@ -752,6 +756,10 @@ function setAside(out, g) {
   if (g.freehandCast) out.freehandCast = true;
   if (g.castsSilenced) out.castsSilenced = true;
   if (g.immovable) out.immovable = true;
+  if (g.pointBlank) out.pointBlank = true;
+  for (const key of [g.immune ?? []].flat()) {
+    if (!out.immune.includes(key)) out.immune.push(key);
+  }
   for (const key of [g.reaction ?? []].flat()) {
     if (!out.reactions.includes(key)) out.reactions.push(key);
   }

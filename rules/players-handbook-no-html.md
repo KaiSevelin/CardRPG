@@ -142,7 +142,7 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 | **Use** 🧪 | Choose an accessible item, such as a potion on your belt. |
 | **Ready** ⇄ | Equip or swap an item. |
 
-**Burn** asks you to discard extra cards from your hand. They go to the discard pile and come back when the deck reshuffles. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
+**Burn** asks you to discard extra cards from your hand, the same act as burning an approach card in a challenge. In combat the cards go to the discard pile and come back when the deck reshuffles. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
 
 ## 6. When someone else acts
 
@@ -150,7 +150,7 @@ When your turn ends, the rest of your hand turns sideways on its own. A sideways
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
-A defensive reaction fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up. A smaller hit leaves your cards where they are.
+A defensive reaction fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up. A smaller hit leaves your cards where they are. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
 
 **Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
 

@@ -138,7 +138,7 @@ export const CARD_BLURBS = {
   "Turn Aside": "Their shield is suddenly worth twice what it was.",
   "Shake It Off": "Whatever is on them comes off now, not on their turn.",
   "The Mirror": "The blow goes back the way it came, in full.",
-  "Unmake": "You have read this spell before, and that is the only reason it stops.",
+  "Unmake": "You have read this spell before, and that is why it stops.",
 
   /* --- Way of Faith -------------------------------------------------------- */
   "Bear It for Them": "You take what is on them onto yourself, entire.",
@@ -175,5 +175,8 @@ export const CARD_BLURBS = {
 
   /* --- the Way cards --------------------------------------------------------- */
   "Set Spear": "Brace the butt in the dirt and let them run onto it.",
-  "Roll With It": "Go with the blow, and come up somewhere more useful."
+  "Roll With It": "Go with the blow, and come up somewhere more useful.",
+
+  /* --- the cards an item lends ----------------------------------------------- */
+  "The Turned Blade": "The gorget has turned three blades already. It knows the angle."
 };

@@ -1,5 +1,18 @@
 import { CARDRPG } from "./config.mjs";
 import { DYING_FLAG, dyingState } from "./dying.mjs";
+import { usableEquipment } from "./equipment.mjs";
+import { squaresBetween } from "./board.mjs";
+
+/**
+ * **The two Threads: drop to 1 instead of 0.**  **[RULED 2026-12-27]** An item's active is a
+ * button, and a button cannot be pressed in the middle of somebody else's blow, so these two are
+ * read here, at the one place Health goes down. Once between long rests: firing drains the item,
+ * and a long rest's recharge of `longRest` actives returns it.
+ */
+export const THREADS = ["Amulet of the Mended Thread", "Amulet of the Fed Thread"];
+const threadFor = target => target?.type !== "character" ? null
+  : [...(target.items ?? [])].find(i => i.type === "item" && THREADS.includes(i.name)
+    && !i.system.drained && usableEquipment(i)) ?? null;
 
 /**
  * **The one place a figure's Health goes down.**  **[BUILT 2026-12-06]**
@@ -27,14 +40,46 @@ import { DYING_FLAG, dyingState } from "./dying.mjs";
  * the half that landed first.
  */
 export async function hurt(target, amount, { update = {} } = {}) {
-  const loss = previewHarm(target?.system?.health?.value ?? 0, amount, healthFloor(target));
+  let loss = previewHarm(target?.system?.health?.value ?? 0, amount, healthFloor(target));
+  const thread = loss.dropped ? threadFor(target) : null;
+  if (thread) {
+    loss = { ...loss, after: 1, dealt: Math.max(0, loss.before - 1), dropped: false, held: true, thread: thread.name };
+    await thread.update({ "system.drained": true });
+  }
   const state = amount > 0 ? dyingState(target) : null;
   const changes = { "system.health.value": loss.after, ...update };
   if (state === "stable" || state === "dying") {
     changes[`flags.cardrpg.${DYING_FLAG}`] = state === "stable" ? "dying" : "dead";
   }
   await target.update(changes);
+  if (thread) await threadHolds(target, thread);
   return loss;
+}
+
+/** Say so, and the Fed Thread's curse: the nearest ally pays out the length (3 damage). */
+async function threadHolds(target, thread) {
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: target }),
+    content: `<div class="cardrpg"><p><strong>${target.name}</strong> should have fallen. `
+      + `${thread.system.identified === false ? (thread.system.unidentifiedName || "Something they wear") : thread.name} `
+      + "holds, and they stay up on 1 Health.</p></div>"
+  });
+  if (thread.name !== "Amulet of the Fed Thread") return;
+  const me = target.getActiveTokens?.()[0];
+  const allies = (globalThis.canvas?.tokens?.placeables ?? [])
+    .filter(t => t.actor && t.actor.id !== target.id && t.actor.type === "character"
+      && (t.actor.system.health?.value ?? 0) > 0)
+    .map(t => ({ actor: t.actor, d: me ? squaresBetween(me, t) : null }))
+    .sort((a, b) => (a.d ?? Infinity) - (b.d ?? Infinity));
+  const ally = allies[0]?.actor;
+  if (!ally) return;
+  const { applyHarm } = await import("./harm.mjs");
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor: target }),
+    content: `<div class="cardrpg"><p>The thread pays out its length: <strong>${ally.name}</strong> `
+      + "takes 3.</p></div>"
+  });
+  await applyHarm(ally, 3);
 }
 
 /** Project actual Health loss through a floor without changing the target. */

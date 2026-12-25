@@ -373,8 +373,11 @@ function moveAsPlayed(system, printed) {
     return { printed, played: 0, why: [`${stone.name}: your Move is 0`] };
   }
   const quick = printed > 0 ? drunk.reduce((n, d) => n + (d.move ?? 0), 0) : 0;
-  const start = printed + quick;
+  /* [RULED 2026-12-27] Boots of the Longer Step: your Move values are +2. */
+  const stride = printed > 0 && inUse(system, "Boots of the Longer Step") ? 2 : 0;
+  const start = printed + quick + stride;
   if (quick) why.push(`${drunk.find(d => d.move)?.name ?? "A potion"} adds ${quick}`);
+  if (stride) why.push(`Boots of the Longer Step add ${stride}`);
 
   /* Read off the conditions and the injuries rather than off the character's getters, so a
    * monster -- which can be Frozen and can lose a leg -- gets the same answer from the same
@@ -657,7 +660,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.stamina.value = Math.min(this.stamina.value, this.stamina.max);
 
     // --- rest tokens. The stored max is the base, as health's is; a node may add to it (section 4).
-    this.rest.max = this.rest.max + fromNodes.restTokens;
+    /* [RULED 2026-12-27] Pilgrim's Shoes: one more token while you wear them, which a long rest
+     * restores with the others. */
+    this.rest.max = this.rest.max + fromNodes.restTokens + (inUse(this, "Pilgrim's Shoes") ? 1 : 0);
     this.rest.tokens = Math.min(this.rest.tokens, this.rest.max);
 
     /*
@@ -805,6 +810,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * getter consults is a set of condition keys.
      */
     this.castsSilenced = fromNodes.castsSilenced;
+    /* [RULED 2026-12-27] The Firing Step: ranged attacks with no ranged-in-melee penalty. */
+    this.pointBlank = !!fromNodes.pointBlank;
     /*
      * **The ground this character does not feel.**  [2026-11-16] Ground phase 4. Read by
      * `groundFor` in ground.mjs, which is the one place that answers what a square is doing to
@@ -832,6 +839,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     for (const d of draughtsOn(this.parent)) {
       for (const key of d.immune ?? []) if (!this.immunities.has(key)) this.immunities.set(key, "draught:" + d.name);
     }
+    /* And what a Tactic keeps off you (The Empty Cell): the keeper is the Tactic's name. */
+    for (const key of fromNodes.immune ?? []) {
+      if (!this.immunities.has(key)) this.immunities.set(key, "tactic:" + (this.tactic?.name ?? "a Tactic"));
+    }
     for (const key of this.immunities.keys()) this.exemptFrom.add(key);
 
     // --- carried weight and encumbrance
@@ -843,6 +854,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       .reduce((n, i) => n + (i.system.weight ?? 0), 0);
     this.carry.value = gear + Math.floor(this.cash.gold / d.goldPerKilo);
     this.encumbrance = CharacterData.encumbranceTier(this.carry.value, this.carry.max);
+    /* [RULED 2026-12-27] An immunity to a load state is an immunity to what it costs: the Mantle of
+     * the Unburdened and The Empty Cell. Never Overloaded, whatever you carry, is never past
+     * Burdened -- and never Burdened as well is unburdened. */
+    if (["overloaded", "immobile"].includes(this.encumbrance) && this.exemptFrom.has("overloaded")) {
+      this.encumbrance = "burdened";
+    }
+    if (this.encumbrance === "burdened" && this.exemptFrom.has("burdened")) this.encumbrance = "unburdened";
     /*
      * **Overloaded costs 2 stamina** (core-rules 4, 8), and it is applied here rather than beside
      * the pool because `encumbrance` is not known until carry is derived, forty lines further

@@ -445,6 +445,7 @@ export const SHELVES = [
   { key: "cards/mind", list: content.MIND_CARDS },
   { key: "cards/faith", list: content.FAITH_CARDS },
   { key: "cards/way", list: content.WAY_CARDS },
+  { key: "cards/item", list: content.ITEM_CARDS },
   { key: "cards/skill", list: content.WARRIOR_SKILLS },
   { key: "cards/wild", list: content.WILD_MAGIC },
   /*

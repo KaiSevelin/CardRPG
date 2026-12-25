@@ -14,10 +14,16 @@
     "weight": 1,
     "value": 450,
     "blurb": "Three old cuts in it, none of them deep.",
+    "triggers": [
+      {
+        "at": "equip",
+        "give": {
+          "name": "The Turned Blade",
+          "kind": "card"
+        }
+      }
+    ],
     "group": "wonder",
-    "active": {
-      "text": "Block 3 as a reaction.",
-      "boundary": "combat"
-    }
+    "text": "While worn, The Turned Blade, a Block 3 reaction card, is in your deck."
   }
 }

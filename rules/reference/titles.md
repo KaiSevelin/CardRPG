@@ -116,7 +116,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Bodyguard** -- ***Interpose*** (card): Defend · Move 1 · ⚡ Bodyguard. Take a hit meant for an adjacent ally.
 
-**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally and *Never Leave Them* moves you with them for free and through figures, so the pair never comes apart. It spends **ground**: your position is decided by whoever you are guarding, and that is the whole cost of the build.
+**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally and *Never Leave Them* lets you follow them as a reaction, through figures, so the pair never comes apart. It spends **ground**: your position is decided by whoever you are guarding, and that is the whole cost of the build.
 
 ### Way of Shade: 12 titles
 
@@ -294,9 +294,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can see, and *At Home in the Dark* makes you untargetable from more than two squares while you stand in shadow. It spends **a Wild until you sleep**, one per cast, and a Wild is not a Miss: the action resolves at its plain value and the table draws Wild Magic instead.
 
-**Ward Magic** -- ***Unmake*** (card): ⚡ Unmake -- You have felt this spell before, and that is the only reason you can stop it.
+**Ward Magic** -- ***Unmake*** (card): ⚡ Unmake -- You have felt this spell before, and that is why you can stop it.
 
-**The answer to other casters.** *Unmake* is the one ward that stops a single Cast on its own, and *The Standing Guard* makes the first ward against a Cast each round free of card and stamina -- so you answer a caster without giving up your hand. It spends **Spent**, and against an enemy that does not cast it is worth nothing at all.
+**The answer to other casters.** *Unmake* stops a single Cast on its own, and *The Standing Guard* makes the first ward against a Cast each round free of card and stamina -- so you answer a caster without giving up your hand. It spends **Spent**, and against an enemy that does not cast it is worth nothing at all.
 
 **Household Magic** -- ***Hearth and Home*** (spell): ritual, 1 night · a camp nobody unfriendly can find, through the night after the working. Out of combat. A ritual, so anyone literate could do it, but somebody has to know the words.
 
@@ -352,7 +352,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Enemies treat you as standing where you were at the start of the round. |
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. |
-| **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no card may be taken or lifted from any deck of yours. |
+| **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. |
 | **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
 
 #### What each Signature does, and what the build is for
@@ -361,7 +361,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A promise to an ally.** *The Clean Hand* can soften a failed check or protect an attack. A Fate Miss still fails a check. *No Shelter for the Guilty* denies every enemy cover from figures against you. It spends **deck size**, and the gift is never yours: this is a title that decides which of your party's rolls is the important one.
 
-**The Eternal Spirit** -- ***Breath of the Spirit*** (card): ⚡ Mend -- The prepared spell's help reaches an ally as they are hit rather than on your turn, which is most of what makes it worth a prepared slot.
+**The Eternal Spirit** -- ***Breath of the Spirit*** (card): ⚡ Mend -- The prepared spell's help reaches an ally as a blow is about to drop them rather than on your turn, which is most of what makes it worth a prepared slot.
 
 **Healing with no range on it.** The Mend reaction answers a blow as it lands, and *Where the Air Goes* lets you reach any ally you can see through cover and past range for anything that heals or helps. It spends **weight** and it spends reactions, so your own turn does very little: the build happens on other people's.
 
@@ -415,10 +415,10 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Anchorite** -- ***The Long Silence*** (card): Ready 2 · Shake Off 1 · ⚡ Block. Only if you did not move this round. Stillness is the whole of the order's method.
 
-**Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks. It spends **approach cards**, and the Signature is worth nothing on a turn you had to walk.
+**Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks against your will. It spends **approach cards**, and the Signature is worth nothing on a turn you had to walk.
 
 **Flagellant** -- ***The Scourge*** (card): Strike +2. Burn 1 · Move 2 · ⚡ Parry. Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
 
-**Pays first, strikes harder.** *The Scourge* costs a card out of your hand before the blow lands and gives +2 and a Move 2, and *Past Caring* makes you immune to Compelled and Heckled and free to disengage once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the action it lands on resolves at its plain value, no bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- nothing a Flagellant does to themselves comes back.
+**Pays first, strikes harder.** *The Scourge* costs a card out of your hand before the blow lands and gives +2 and a Move 2, and *Past Caring* makes you immune to Compelled and Heckled and able to leave an enemy's side without setting off a reaction once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the action it lands on resolves at its plain value, no bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- nothing a Flagellant does to themselves comes back.
 
 <!-- /generated: titles -->

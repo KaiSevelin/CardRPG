@@ -15,6 +15,6 @@
     "value": 150,
     "blurb": "The crack does not matter. What you see through it has not happened yet.",
     "group": "wonder",
-    "text": "Foresee one extra type at the start of a fight."
+    "text": "At the start of a fight, you Foresee the enemy type nearest you: its intent card for the first round."
   }
 }

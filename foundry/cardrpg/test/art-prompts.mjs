@@ -2335,6 +2335,10 @@ export const DIRECTION = {
     "somebody walking a wound off instead of tending it -- a hand pressed flat to one side, head "
     + "up, the stride deliberately ordinary. The refusal to stop is the subject",
 
+  "cards/item/the-turned-blade":
+    "a blade glancing off a scarred steel gorget at the throat, the edge skidding away along the "
+    + "curve of the metal, three old cuts already in it",
+
   "cards/way/roll-with-it":
     "the end of a shoulder roll: a body coming up out of the ground onto one knee with the "
     + "momentum still in it, facing a different way than it set off",
@@ -2697,6 +2701,7 @@ export const FRAME = {
   "cards/shade": "A Way of Shade card: low light, cover, and the moment before being noticed.",
   "cards/strength": "A Way of Strength card: mass, leverage, and weight already moving.",
   "cards/way": "Written for the reach weapons and shared between Ways, so no Way's colour.",
+  "cards/item": "Lent by a worn item, so the item is in the frame and no Way's colour is.",
   "cards/skill": "Played out of combat, in a scene rather than a fight. Hands, tools and "
     + "attention -- no weapons drawn.",
   "cards/wild": "Drawn on a Wild, so it is a surprise and should look like one: the composition "

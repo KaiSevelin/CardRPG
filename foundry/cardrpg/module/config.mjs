@@ -1085,7 +1085,9 @@ CARDRPG.reactions = {
   parry: { label: "CARDRPG.Reaction.Parry", kind: "reduce", trigger: "hit", melee: true },
   /* The shield's Defend, nothing added.  **[RULED 2026-12-11]** It was Defend + 1 "for being a
    * shield", which made one shield block 2 as a stance and 3 as a reaction. */
-  block: { label: "CARDRPG.Reaction.Block", kind: "reduce", trigger: "hit", needsTag: "shield" },
+  /* `valued` since 2026-12-27: a Block card may print its own number and block that much without a
+   * shield -- the Gorget of the Turned Blade's card (resolve.mjs, `reactionsFor`). */
+  block: { label: "CARDRPG.Reaction.Block", kind: "reduce", trigger: "hit", needsTag: "shield", valued: true },
   sidestep: { label: "CARDRPG.Reaction.Sidestep", kind: "other", trigger: "arrival", valued: true },
   /*
    * The only reaction that answers by dealing damage, and the only one with a weapon requirement:

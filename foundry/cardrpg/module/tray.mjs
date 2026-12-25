@@ -85,6 +85,7 @@ import { pickSquare, showReach, clearReach, squaresBetween } from "./board.mjs";
 import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unloadedInHand,
   usableEquipment } from "./equipment.mjs";
 import { commitEquipment } from "./triggers.mjs";
+import { burnRelief, takeBurnRelief } from "./once.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
   chooseTwist, forgiveTwist,
@@ -3575,6 +3576,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     if (!await this.#payStrain(hand, strain)) return;
+    if (strain.thimble) await takeBurnRelief(this.actor);
 
     const { paid, spent } = ready.plays.length
       ? await payActionCards(this.actor, ready.plays) : { paid: [], spent: [] };
@@ -3779,14 +3781,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async #chooseStrain(plays, cards) {
-    const owed = plays.reduce((n, { cardId, half }) =>
+    const printed = plays.reduce((n, { cardId, half }) =>
       n + (cards.get(cardId)?.system.costFor?.(half)?.strain ?? 0), 0);
-    if (!owed) return [];
-    return askStrain(this.actor, owed, {
+    /* [RULED 2026-12-27] Tinker's Thimble: one card fewer, taken once the Burn is paid. */
+    const relief = burnRelief(this.actor, printed);
+    const owed = printed - relief;
+    const picked = owed ? await askStrain(this.actor, owed, {
       exclude: plays.map(s => s.cardId),
       what: "this turn",
       advice: "Stage something cheaper, or draw first."
-    });
+    }) : [];
+    if (picked && relief) picked.thimble = true;
+    return picked;
   }
 
   async #payStrain(hand, picked) {

@@ -1271,19 +1271,20 @@ export const ITEMS = [
     name: "Tinker's Thimble", slot: "fingers", weight: 0, value: 80,
     kind: "Wonder", group: "wonder",
     blurb: "Brass, and far too small for whoever made it.",
-    text: "Burn costs you one card fewer, to a minimum of 1."
+    /* [RULED 2026-12-27] Read by once.mjs at every Burn: a card half, a spell's price, a twist. */
+    text: "Once a fight or scene, a Burn costs you one card fewer, so a Burn 1 costs nothing."
   },
   {
     name: "Pilgrim's Shoes", slot: "feet", weight: 1, value: 90,
     kind: "Wonder", group: "wonder",
     blurb: "Worn by somebody who got where they were going.",
-    text: "One extra rest token on every long rest."
+    text: "While you wear them, you hold one more rest token, and a long rest restores it with the others."
   },
   {
     name: "Cracked Spyglass", slot: "pack", weight: 1, value: 150,
     kind: "Wonder", group: "wonder",
     blurb: "The crack does not matter. What you see through it has not happened yet.",
-    text: "Foresee one extra type at the start of a fight."
+    text: "At the start of a fight, you Foresee the enemy type nearest you: its intent card for the first round."
   },
 
   /* ---- lesser wonders: 300 to 700 gold ---- */
@@ -1322,16 +1323,23 @@ export const ITEMS = [
     grants: { carry: 8 }
   },
   {
-    name: "Cairn Stone", slot: "pack", weight: 4, value: 450,
+    name: "Cairn Stone", slot: "belt", fits: ["hands"], hands: 1, weight: 4, value: 450,
     kind: "Wonder", group: "wonder",
     blurb: "Set it down and the ground agrees to be taller.",
-    text: "Set it down: its square is high ground for the rest of the fight."
+    /* [RULED 2026-12-27] Set down is a Use, once a fight: the square stays high when you move on. */
+    verbs: { use: verb(0, { text: "set it down: your square is high ground for the rest of the fight" }) },
+    triggers: [{ at: "use", charges: { max: 1, per: "combat" }, step: {
+      ground: { shape: "underfoot", effects: ["high"], once: false, burst: 0 },
+      text: "Your square is high ground for the rest of the fight."
+    } }]
   },
   {
     name: "Gorget of the Turned Blade", slot: "neck", weight: 1, value: 450,
     kind: "Wonder", group: "wonder",
     blurb: "Three old cuts in it, none of them deep.",
-    active: { text: "Block 3 as a reaction.", boundary: "combat" }
+    /* [RULED 2026-12-27] A reaction is an action card, here as everywhere: the Gorget lends one. */
+    text: "While worn, The Turned Blade, a Block 3 reaction card, is in your deck.",
+    triggers: [{ at: "equip", give: { name: "The Turned Blade", kind: "card" } }]
   },
   {
     name: "Accuser's Ring", slot: "fingers", weight: 0, value: 500,
@@ -1380,7 +1388,8 @@ export const ITEMS = [
     // The counterpart to Plate -- and the one item that would ruin an Ironclad, whose Signature
     // wants to be Overloaded. Loot that is wrong for a build is as good a find as loot that is right.
     blurb: "Everything you carry belongs to the cloak while you wear it.",
-    text: "You are never Burdened or Overloaded, whatever you carry."
+    text: "You are never Burdened or Overloaded, whatever you carry.",
+    immune: ["burdened", "overloaded"]
   },
   {
     name: "Reaver's Edge", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
@@ -1762,7 +1771,7 @@ export const ITEMS = [
     name: "Surveyor's Chain", slot: "pack", weight: 2, value: 600,
     kind: "Wonder", group: "wonder",
     blurb: "Sixty-six feet of brass links that measure what matters rather than what is there.",
-    text: "In a challenge, your first Progress each scene is free."
+    text: "In a challenge, the first time each scene you make Progress, you make one more."
   },
   {
     name: "Far-sight Monocle", slot: "head", weight: 0, value: 700,

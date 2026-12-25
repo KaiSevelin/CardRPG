@@ -1246,11 +1246,11 @@ character can put them:
 
 | Slot | Items competing for it | Slots available |
 |---|---|---|
-| **Pack** | 16 | as many as you can carry |
+| **Pack** | 15 | as many as you can carry |
 | **Fingers** | 12 | **2** |
 | **Hands** | 15 | 2, and a weapon wants one |
 | **Neck** | 10 | **1** |
-| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 8 / 3 / 2 | **1** each, the belt **2** |
+| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 9 / 3 / 2 | **1** each, the belt **2** |
 
 So a character wears a handful of permanent items at once and a party a few dozen at most — against
 the whole findable list. Which gives the honest campaign arithmetic, and it answers the thing that

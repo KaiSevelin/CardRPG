@@ -1,6 +1,6 @@
 # Art list
 
-**945 pieces**, of which **945** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**946 pieces**, of which **945** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 934 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 935 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -322,6 +322,16 @@ Written for the reach weapons and shared between Ways.
 |---|---|---|---|
 | ✓ | **Roll With It** | Move 3 · / Move 2 · Sidestep 2, and you may end next to a different enemy | `cards/way/roll-with-it.webp` |
 | ✓ | **Set Spear** | Defend · / Move 1 · an enemy ending its move adjacent takes your Strike | `cards/way/set-spear.webp` |
+
+## Item cards
+
+The card a worn item puts in your deck while you wear it: the item's own answer, played from the hand.
+
+**1 piece**. Suggested path: `cardrpg/art/cards/item/`
+
+| | Name | What it is | File |
+|---|---|---|---|
+|   | **The Turned Blade** | Move 1 · / Ready · Block 3 as a reaction, shield or not. | `cards/item/the-turned-blade.webp` |
 
 ## Skill cards
 
@@ -1012,7 +1022,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Brigandine** | Armor · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging. | `items/brigandine.webp` |
 | ✓ | **Buckler** | Shield · A fist-sized iron plate. Better than the hand behind it. | `items/buckler.webp` |
 | ✓ | **Burst Skin** | Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. | `items/burst-skin.webp` |
-| ✓ | **Cairn Stone** | Wonder · Set it down: its square is high ground for the rest of the fight. · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
+| ✓ | **Cairn Stone** | Wonder · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
 | ✓ | **Caltrops** | Consumable · A handful of iron, however it lands. | `items/caltrops.webp` |
 | ✓ | **Chalked Shaft** | Ammunition · Bow or crossbow. The target is Marked (1). No save. · It leaves a smear that everyone can see and nobody can wipe off. | `items/chalked-shaft.webp` |
 | ✓ | **Chitin Gorget** | Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells fa... | `items/chitin-gorget.webp` |
@@ -1024,7 +1034,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Cloak of the Grey** | Wonder · It is the colour of whatever is behind it. · Become Invisible (1). | `items/cloak-of-the-grey.webp` |
 | ✓ | **Company Standard** | Standard · A pole, a crossbar, and somebody's colours. It has never hurt anybody. | `items/company-standard.webp` |
 | ✓ | **Courier's Boots** | Wonder · While worn, Light Feet is in your deck. · Thin soles, and no dust on them however far you have come. | `items/couriers-boots.webp` |
-| ✓ | **Cracked Spyglass** | Wonder · Foresee one extra type at the start of a fight. · The crack does not matter. What you see through it has not happened yet. | `items/cracked-spyglass.webp` |
+| ✓ | **Cracked Spyglass** | Wonder · At the start of a fight, you Foresee the enemy type nearest you: its intent card for the first round. · The crack does not matter. What yo... | `items/cracked-spyglass.webp` |
 | ✓ | **Crossbow** | Weapon · Anyone can be taught one in a week, which is why lords dislike them. | `items/crossbow.webp` |
 | ✓ | **Crown of the Quiet Mind** | Wonder · Thin gold. Nothing in your head hurries while it is on. | `items/crown-of-the-quiet-mind.webp` |
 | ✓ | **Dagger** | Weapon · Short, quick, and easy to hide. | `items/dagger.webp` |
@@ -1053,7 +1063,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Gambler's Coin** | Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own fate deck. | `items/gamblers-coin.webp` |
 | ✓ | **Gaming Set** | Station · Dice, a board and a cup. Soldiers will tell a stranger anything over it. | `items/gaming-set.webp` |
 | ✓ | **Gauntlet of the Open Palm** | Wonder · Beautifully made, and it will not close. | `items/gauntlet-of-the-open-palm.webp` |
-| ✓ | **Gorget of the Turned Blade** | Wonder · Three old cuts in it, none of them deep. · Block 3 as a reaction. | `items/gorget-of-the-turned-blade.webp` |
+| ✓ | **Gorget of the Turned Blade** | Wonder · While worn, The Turned Blade, a Block 3 reaction card, is in your deck. · Three old cuts in it, none of them deep. | `items/gorget-of-the-turned-blade.webp` |
 | ✓ | **Grapnel Bolt** | Ammunition · Crossbow. YOU are pulled to a square adjacent to the target. · Barbed, with fifty feet of silk line. A bolt for closing. | `items/grapnel-bolt.webp` |
 | ✓ | **Grave-cap Extract** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 2 (2), save with Might 5 or Agility 6. · The cap grows on what is under the cairn, not... | `items/grave-cap-extract.webp` |
 | ✓ | **Great Axe** | Weapon · Cheaper than a greatsword and it does not care. | `items/great-axe.webp` |
@@ -1108,7 +1118,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Philtre of Borrowed Courage** | Potion · Somebody else's nerve, and they are not getting it back. | `items/philtre-of-borrowed-courage.webp` |
 | ✓ | **Philtre of the Loose Tongue** | Potion · You will mean to stop talking. | `items/philtre-of-the-loose-tongue.webp` |
 | ✓ | **Pike** | Weapon · Eighteen feet. Magnificent in a line and worthless on your own. | `items/pike.webp` |
-| ✓ | **Pilgrim's Shoes** | Wonder · One extra rest token on every long rest. · Worn by somebody who got where they were going. | `items/pilgrims-shoes.webp` |
+| ✓ | **Pilgrim's Shoes** | Wonder · While you wear them, you hold one more rest token, and a long rest restores it with the others. · Worn by somebody who got where they were... | `items/pilgrims-shoes.webp` |
 | ✓ | **Pilgrim's Token** | Power · Tin, stamped at a shrine. Worth nothing and proof of everything. | `items/pilgrims-token.webp` |
 | ✓ | **Plate** | Armor · Blocks Sidestep reactions. · Half your carry allowance, and nothing short of a ball goes through it. | `items/plate.webp` |
 | ✓ | **Potion of Iron Skin** | Potion · It goes down like filings and sits there like a breastplate. | `items/potion-of-iron-skin.webp` |
@@ -1142,7 +1152,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Staff of the Spoken Word** | Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, an... | `items/staff-of-the-spoken-word.webp` |
 | ✓ | **Striker Pot** | Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. | `items/striker-pot.webp` |
 | ✓ | **Surgeon's Pin** | Wonder · Silver, and it has closed worse than this. · Remove one Wound from an ally. | `items/surgeons-pin.webp` |
-| ✓ | **Surveyor's Chain** | Wonder · In a challenge, your first Progress each scene is free. · Sixty-six feet of brass links that measure what matters rather than what is there. | `items/surveyors-chain.webp` |
+| ✓ | **Surveyor's Chain** | Wonder · In a challenge, the first time each scene you make Progress, you make one more. · Sixty-six feet of brass links that measure what matters ... | `items/surveyors-chain.webp` |
 | ✓ | **Sword of the Closed Hand** | Wonder · The wrapping is somebody else's hand, and it has been there a long time. | `items/sword-of-the-closed-hand.webp` |
 | ✓ | **Sword of the Crowned** | Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A... | `items/sword-of-the-crowned.webp` |
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |
@@ -1162,7 +1172,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Thunder-shot** | Ammunition · Firearm only. The shot is Blast 1 on the target's square. · A paper cartridge of scrap. Nothing else gives a non-caster an area. | `items/thunder-shot.webp` |
 | ✓ | **Thunderstone** | Wonder · Throw it down hard. Do not be holding it. · One enemy within 3 is Stunned (1), save with Might 5 or Agility 6. | `items/thunderstone.webp` |
 | ✓ | **Tincture of the Clear Eye** | Potion · Cloudy, and it stings going down. | `items/tincture-of-the-clear-eye.webp` |
-| ✓ | **Tinker's Thimble** | Wonder · Burn costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
+| ✓ | **Tinker's Thimble** | Wonder · Once a fight or scene, a Burn costs you one card fewer, so a Burn 1 costs nothing. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
 | ✓ | **Token of the Soot Club** | Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it. | `items/token-of-the-soot-club.webp` |
 | ✓ | **Tower Shield** | Shield · A wall for a man who has decided not to go anywhere. | `items/tower-shield.webp` |
 | ✓ | **Travelling Cloak** | Tool · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |

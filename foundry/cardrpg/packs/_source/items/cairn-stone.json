@@ -10,11 +10,40 @@
   "type": "item",
   "img": "systems/cardrpg/art/items/cairn-stone.webp",
   "system": {
-    "slot": "pack",
+    "slot": "belt",
+    "fits": [
+      "hands"
+    ],
+    "hands": 1,
     "weight": 4,
     "value": 450,
     "blurb": "Set it down and the ground agrees to be taller.",
-    "group": "wonder",
-    "text": "Set it down: its square is high ground for the rest of the fight."
+    "verbs": {
+      "use": {
+        "value": 0,
+        "text": "set it down: your square is high ground for the rest of the fight"
+      }
+    },
+    "triggers": [
+      {
+        "at": "use",
+        "charges": {
+          "max": 1,
+          "per": "combat"
+        },
+        "step": {
+          "ground": {
+            "shape": "underfoot",
+            "effects": [
+              "high"
+            ],
+            "once": false,
+            "burst": 0
+          },
+          "text": "Your square is high ground for the rest of the fight."
+        }
+      }
+    ],
+    "group": "wonder"
   }
 }

@@ -12,6 +12,7 @@ import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import { shedNightlyFate } from "./fate.mjs";
 import { endDraughts } from "../draughts.mjs";
+import { clearOnce } from "../once.mjs";
 import {
   allStacks, available, deckOf, move, moveRandom, moveTop, normalizeDeck, reserveHand
 } from "./stacks.mjs";
@@ -382,6 +383,8 @@ async function fillApproachHand(actor, { newScene = false, count = null } = {}) 
   if (stale.length) await discardSkillCards(actor, stale.map(c => c.id));
   /* So does a Burn Twist's empty slot (checks.mjs `burnApproach`), and a new scene clears it. */
   if (newScene && actor.getFlag?.("cardrpg", "burnedSlots")) await actor.unsetFlag("cardrpg", "burnedSlots");
+  /* And what an item gives once a scene (once.mjs) is ready again. */
+  if (newScene) await clearOnce(actor);
   const burned = Number(actor.getFlag?.("cardrpg", "burnedSlots")) || 0;
 
   /* The character's own skill hand (a base and its grants, to the cap); a figure without one
@@ -770,6 +773,7 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
     .find(c=>c.type==="doubt" && !bound(c));
   /* A rest is a new scene for the hand: a Burn Twist's empty slot fills again. */
   if (actor.getFlag?.("cardrpg", "burnedSlots")) await actor.unsetFlag("cardrpg", "burnedSlots");
+  await clearOnce(actor);
   if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
   if (long && actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");

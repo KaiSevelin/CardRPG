@@ -3172,6 +3172,143 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-27] The fifteenth sweep's items: each printed rule now has a reader. */
+  await probe("the Thimble, the Shoes, the Mantle, the Boots and The Empty Cell", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { burnApproach } = await import("/systems/cardrpg/module/checks.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Pilgrim hero");
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      try {
+        api.wait = async () => null;
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const give = async (name, slot) => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          const [made] = await hero.createEmbeddedDocuments("Item", [d]);
+          if (slot) await made.update({ "system.equipped": true, "system.equippedTo": slot });
+          return hero.items.get(made.id);
+        };
+        /* The Thimble: the first Burn of the scene costs one card fewer, the second does not. */
+        await give("Tinker's Thimble", "fingers");
+        const { dealSkillHand } = await import("/systems/cardrpg/module/decks.mjs");
+        await dealSkillHand(hero);
+        const handBefore = LIVE.deckOf(hero, "skillHand")?.cards.size ?? 0;
+        const firstBurn = await burnApproach(hero.id, 1);
+        const secondBurn = await burnApproach(hero.id, 1);
+        /* Pilgrim's Shoes: one more token while worn. */
+        const tokens = hero.system.rest.max;
+        await give("Pilgrim's Shoes", "feet");
+        const shod = hero.system.rest.max;
+        /* Boots of the Longer Step would take the feet, so they are read on a second figure. */
+        const walker = await LIVE.copyActor(LIVE.hero, "Long-step hero");
+        const d = pack.find(i => i.name === "Boots of the Longer Step").toObject();
+        delete d._id;
+        const [boots] = await walker.createEmbeddedDocuments("Item", [d]);
+        const plain = walker.system.movePlayed(3);
+        await walker.items.get(boots.id).update({ "system.equipped": true, "system.equippedTo": "feet" });
+        const longer = walker.system.movePlayed(3);
+        for (const stack of LIVE.allStacks(walker)) await stack.delete();
+        await walker.delete();
+        /* The Mantle: carrying a fortune in coin is no burden. */
+        await hero.update({ "system.cash.gold": 100000 });
+        const loaded = hero.system.encumbrance;
+        await give("Mantle of the Unburdened", "cloak");
+        const mantled = hero.system.encumbrance;
+        /* The Empty Cell holds the same immunity as a Tactic, read off the deepest title. */
+        const cell = await LIVE.copyActor(LIVE.hero, "Cell hero");
+        const reach = [...(graph.REACH.get("faith.anchorite") ?? [])].filter(id => id !== "faith.anchorite");
+        await cell.update({ "system.nodes": [graph.ROOT, ...reach, "faith.anchorite"], "system.cash.gold": 100000 });
+        const cellLoad = [cell.system.tactic?.name, cell.system.encumbrance].join(" ");
+        for (const stack of LIVE.allStacks(cell)) await stack.delete();
+        await cell.delete();
+        return [
+          ["the hero holds approach cards to burn", handBefore > 1, true],
+          ["the Thimble takes the first Burn, not the second", [firstBurn, secondBurn].join(" "), "0 1"],
+          ["Pilgrim's Shoes hold one more token", shod, tokens + 1],
+          ["Boots of the Longer Step add 2 to a Move", longer, plain + 2],
+          ["a fortune in coin is a burden", loaded !== "unburdened", true],
+          ["and the Mantle carries it", mantled, "unburdened"],
+          ["The Empty Cell carries it as well", cellLoad, "The Empty Cell unburdened"]
+        ];
+      } finally {
+        api.wait = wait;
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  await probe("the Threads hold, the Gorget lends a Block card, the Firing Step, the Hungry Blade's own kills", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { applyHarm } = await import("/systems/cardrpg/module/harm.mjs");
+      const { reactionsFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Thread hero");
+      let combat;
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const give = async (name, slot) => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          const [made] = await hero.createEmbeddedDocuments("Item", [d]);
+          if (slot) await made.update({ "system.equipped": true, "system.equippedTo": slot });
+          return hero.items.get(made.id);
+        };
+        const thread = await give("Amulet of the Mended Thread", "neck");
+        await hero.update({ "system.health.value": 3 });
+        await applyHarm(hero, 4);
+        const held = [hero.system.health.value, hero.items.get(thread.id).system.drained].join(" ");
+        await applyHarm(hero, 4);
+        const fell = hero.system.health.value;
+        const { DYING_FLAG } = await import("/systems/cardrpg/module/dying.mjs");
+        await hero.unsetFlag("cardrpg", DYING_FLAG);
+        await hero.update({ "system.health.value": hero.system.health.max });
+        await thread.delete();
+        /* The Gorget: its card goes into the deck, and a Block card that prints 3 blocks 3 bare-handed. */
+        const gorget = await give("Gorget of the Turned Blade", "neck");
+        await LIVE.until(() => LIVE.allStacks(hero).some(st => st.cards.contents.some(c => c.name === "The Turned Blade")));
+        const lent = LIVE.allStacks(hero).flatMap(st => st.cards.contents).filter(c => c.name === "The Turned Blade" && c.system.lentBy === gorget.id).length;
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Turned", type: "action", system: { reaction: "block", reactionParam: 3 } }]);
+        const bare = reactionsFor(hero, "hit", { melee: true }).find(o => o.key === "block")?.reduce;
+        await gorget.update({ "system.equipped": false, "system.equippedTo": "" });
+        await LIVE.until(() => !LIVE.allStacks(hero).some(st => st.cards.contents.some(c => c.name === "The Turned Blade")));
+        const gone = LIVE.allStacks(hero).flatMap(st => st.cards.contents).filter(c => c.name === "The Turned Blade").length;
+        /* The Firing Step is a rule set aside, read off the deepest title. */
+        const reach = [...(graph.REACH.get("strength.musketeer") ?? [])].filter(id => id !== "strength.musketeer");
+        await hero.update({ "system.nodes": [graph.ROOT, ...reach, "strength.musketeer"] });
+        const steady = hero.system.pointBlank;
+        /* The Hungry Blade: a kill with the blade itself feeds it, so the fight costs nothing. */
+        const blade = await give("The Hungry Blade", "hands");
+        const taints = () => LIVE.allStacks(hero).flatMap(st => st.cards.contents)
+          .filter(c => c.type === "taint" && c.system.source === "The Hungry Blade").length;
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ actorId: hero.id }]);
+        await combat.startCombat();
+        await hero.setFlag("cardrpg", `kills.${blade.id}`, combat.id);
+        await combat.delete();
+        combat = null;
+        await new Promise(r => setTimeout(r, 800));
+        return [
+          ["the Mended Thread holds you on 1 and is spent", held, "1 true"],
+          ["and a second fall is a fall", fell, 0],
+          ["the Gorget lends The Turned Blade", lent, 1],
+          ["a Block card that prints 3 blocks 3 with no shield", bare, 3],
+          ["and taking the Gorget off takes its card back", gone, 0],
+          ["The Firing Step is set aside for a Musketeer", steady, true],
+          ["a fight the Hungry Blade killed in costs nothing", taints(), 0]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {

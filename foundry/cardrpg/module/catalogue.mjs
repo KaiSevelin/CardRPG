@@ -1,6 +1,6 @@
 import {
   ALL_SKILLS, COMMON_POOL, FAITH_CARDS, FAITH_POOL, FAITH_SIGNATURES, FEATURES, FORMULAS,
-  INJURIES, ITEMS, MIND_CARDS, MIND_POOL, MIND_SIGNATURES, NATURAL_WEAPONS, NPC_GEAR, RITUALS,
+  INJURIES, ITEM_CARDS, ITEMS, MIND_CARDS, MIND_POOL, MIND_SIGNATURES, NATURAL_WEAPONS, NPC_GEAR, RITUALS,
   SHADE_POOL, SHADE_SIGNATURES, SHADOW_FORMULAS, STRENGTH_POOL, STRENGTH_SIGNATURES, WAY_CARDS
 } from "./content.mjs";
 import { artIn } from "./decks/art.mjs";
@@ -22,7 +22,7 @@ const groups = [
   ["plainFeature", "feature", FEATURES],
   ["teaching", teachingKind, lessons],
   ["injury", "injury", INJURIES],
-  ["action", "card", [...COMMON_POOL, ...WAY_CARDS, ...SHADE_POOL, ...STRENGTH_POOL,
+  ["action", "card", [...COMMON_POOL, ...WAY_CARDS, ...ITEM_CARDS, ...SHADE_POOL, ...STRENGTH_POOL,
     ...MIND_CARDS, ...FAITH_CARDS]],
   ["skill", "skill", ALL_SKILLS],
   ["signature", def => def.kind, SIGNATURES]

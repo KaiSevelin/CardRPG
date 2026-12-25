@@ -30,6 +30,8 @@ import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying
 import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { rechargeTriggers } from "./charges.mjs";
+import { squaresBetween } from "./board.mjs";
+import { inUseItem } from "./once.mjs";
 import { loadEverything, returnToQuiver, usableEquipment } from "./equipment.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
@@ -175,11 +177,38 @@ export async function onRoundStart(combat, updateData = null) {
   const lines = [];
   const intents = await drawIntents(combat);
   for (const [kind] of intents) lines.push(`${kind} intent drawn, face down`);
+  if (combat.round === 1) await spyglassForesee(combat);
 
   if (lines.length) {
     await ChatMessage.create({
       content: `<p><strong>Round ${combat.round}</strong></p><p>${lines.join("<br>")}</p>`,
       whisper: ChatMessage.getWhisperRecipients("GM")
+    });
+  }
+}
+
+/**
+ * **The Cracked Spyglass.**  **[RULED 2026-12-27]** At the start of a fight its bearer sees the
+ * first round's intent card of the enemy type nearest them -- nearest, so nobody has to be asked
+ * in the middle of the GM's round. Whispered to the GM and the bearer's owners, as Foresee is.
+ */
+async function spyglassForesee(combat) {
+  const npcs = combat.combatants.contents.map(c => c.actor).filter(a => a?.type === "npc");
+  if (!npcs.length) return;
+  for (const combatant of combat.combatants) {
+    const actor = combatant.actor;
+    if (actor?.type !== "character" || !inUseItem(actor, "Cracked Spyglass")) continue;
+    const near = npcs.map(n => ({ n, d: squaresBetween(actor.getActiveTokens?.()[0] ?? actor, n.getActiveTokens?.()[0] ?? n) }))
+      .sort((a, b) => (a.d ?? Infinity) - (b.d ?? Infinity))[0].n;
+    const card = deckOf(near, "intent")?.cards.contents[0];
+    if (!card) continue;
+    const owners = game.users.filter(u => !u.isGM && actor.testUserPermission(u, "OWNER")).map(u => u.id);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      whisper: ChatMessage.getWhisperRecipients("GM").map(u => u.id).concat(owners),
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sees through the Cracked `
+        + `Spyglass what <strong>${near.system.kind || near.name}</strong> mean to do: `
+        + `${card.faces?.[0]?.name ?? card.name}</p></div>`
     });
   }
 }
@@ -818,8 +847,9 @@ export async function onCombatEnd(combat) {
     await runMoment(actor, "fightEnd");
     /* [RULED 2026-12-26] The Hungry Blade's obligation: a fight in which it killed nothing costs
      * its bearer 1 bound Body Taint. Only a fight it was carried into, and only while it is in use. */
-    if (actor.type === "character" && actor.getFlag?.("cardrpg", "killedIn") !== combat.id
-      && actor.items.some(i => i.type === "item" && i.name === "The Hungry Blade" && usableEquipment(i))) {
+    const hungry = actor.type === "character"
+      ? actor.items.find(i => i.type === "item" && i.name === "The Hungry Blade" && usableEquipment(i)) : null;
+    if (hungry && actor.getFlag?.("cardrpg", "kills")?.[hungry.id] !== combat.id) {
       await resolveTaint(actor, { amount: 1, target: actor, flavour: "body", source: "The Hungry Blade", bound: true });
     }
 

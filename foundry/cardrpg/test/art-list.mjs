@@ -526,6 +526,8 @@ const PROSE = {
       + "a friend. The god is never in the frame, and the light comes from outside it." },
   "cards/way": { title: "Way cards",
     why: "Written for the reach weapons and shared between Ways." },
+  "cards/item": { title: "Item cards",
+    why: "The card a worn item puts in your deck while you wear it: the item's own answer, played from the hand." },
   "cards/skill": { title: "Skill cards",
     why: "The scene tray's hand: four of these are face up whenever nobody is fighting." },
   "cards/wild": { title: "Wild Magic",

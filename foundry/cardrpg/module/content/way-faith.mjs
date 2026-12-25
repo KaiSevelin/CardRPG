@@ -1130,8 +1130,8 @@ export const FAITH_TACTICS = {
     "An ally adjacent to you may not be moved against their will, and cover between the two of "
     + "you does not exist.",
   "The Empty Cell":
-    "You cannot be Burdened or Overloaded, and no card may be taken or lifted from any deck of "
-    + "yours.",
+    "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "
+    + "against your will.",
   "Past Caring":
     "While your Health is half or less you cannot be Compelled or Heckled, and leaving a square "
     + "adjacent to an enemy never sets off a reaction."

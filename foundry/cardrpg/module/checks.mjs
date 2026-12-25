@@ -21,6 +21,7 @@
 
 import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
+import { burnRelief, takeBurnRelief, inUseItem, onceReady, takeOnce } from "./once.mjs";
 import { cardName, deckOf, move, moveTop, available, dealSkillHand, discardSkillCards } from "./decks.mjs";
 
 const OBSTACLE = "obstacle";
@@ -831,6 +832,9 @@ const burnable = actor => (deckOf(actor, "skillHand")?.cards.contents ?? []).fil
 export async function burnApproach(actorId, count = 1) {
   const actor = game.actors?.get(actorId);
   if (!actor || !deckOf(actor, "skillHand")) return 0;
+  /* [RULED 2026-12-27] Tinker's Thimble takes one card off the first Burn of a fight or scene. */
+  const relief = burnRelief(actor, count);
+  if (relief) { count -= relief; await takeBurnRelief(actor); }
   let paid = 0;
   for (let i = 0; i < count; i++) {
     const cards = burnable(actor);
@@ -973,8 +977,17 @@ export function registerCheckHooks() {
       if (!actor || !sameScope(scope, scene) || !canAnswerCheck({ id: actor }, scene)) return;
       if (!scene) return;
       const obstacle = readObstacle(scene);
-      let next = moveTracks(obstacle, trackMove);
-      if (trackMove.twist) {
+      /* [RULED 2026-12-27] The Surveyor's Chain: the first time each scene you make Progress, you
+       * make one more. */
+      const leader = game.actors?.get(actor);
+      let stride = trackMove;
+      if (stride.progress > 0 && leader && inUseItem(leader, "Surveyor's Chain") && onceReady(leader, "surveyor")
+        && challengeView(obstacle) && challengeView(obstacle).mode !== "staged") {
+        stride = { ...stride, progress: stride.progress + 1 };
+        await takeOnce(leader, "surveyor");
+      }
+      let next = moveTracks(obstacle, stride);
+      if (stride.twist) {
         next = addDebt(next, { actor, name: flag("whoName"), kind: outcome });
         const helper = flag("helper");
         if (outcome === "fail" && helper) {

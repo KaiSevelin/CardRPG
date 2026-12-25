@@ -616,7 +616,8 @@ export const REACTION_TEXT = {
   parry: "Turn the blow with what you are already holding. Reduces the damage by your weapon's "
     + "own Defend value, so a sword parries better than a knife.",
   block: "The shield comes up. Reduces the damage by the shield's Defend value. With no shield "
-    + "equipped there is nothing to raise, and the card is kept.",
+    + "equipped there is nothing to raise, and the card is kept, unless the card prints its own "
+    + "Block number: that much is blocked, shield or not.",
   use: "Something off your belt, drunk or broken open as the blow lands. The best healing item "
     + "within reach answers, healing you by its Use value, and it is spent doing it.",
   sidestep: "Step out of reach as they arrive, by the number the card prints. The attack that was "
@@ -624,11 +625,11 @@ export const REACTION_TEXT = {
   counter: "Strike the enemy that just arrived using your weapon's Strike value.",
   heckle: "A word, at the moment they close. The enemy that just arrived draws fate with "
     + "disadvantage, so the attack it came to make is already spoiled.",
-  bodyguard: "The blow meant for your friend arrives at you instead. It is settled before any "
-    + "other answer, because stepping in front of somebody has to happen first.",
-  unmake: "You have felt this spell before, and that is the only reason you can stop it.",
-  mend: "The prepared spell's help reaches an ally as they are hit rather than on your turn, "
-    + "which is most of what makes it worth a prepared slot.",
+  bodyguard: "The blow meant for your friend arrives at you instead, when it would drop them. It "
+    + "is settled before any other answer, because stepping in front of somebody has to happen first.",
+  unmake: "You have felt this spell before, and that is why you can stop it.",
+  mend: "The prepared spell's help reaches an ally as a blow is about to drop them rather than on "
+    + "your turn, which is most of what makes it worth a prepared slot.",
   bargain: "A prepared pact turns an ordinary failed check into a Partial. A kept Fate Miss still fails.",
   deflect: "You move the attacker's arm, and one of their own takes the blow instead. Only a "
     + "blow that would Wound you or drop you to 0 Health, and only onto somebody standing next to "

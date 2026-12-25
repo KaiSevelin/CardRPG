@@ -1,6 +1,6 @@
 # Art prompts
 
-**945 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**946 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 934 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 935 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -2920,6 +2920,108 @@ SUBJECT. "Set Spear" — Defend · / Move 1 · an enemy ending its move adjacent
 Draw a spear butt driven into the ground and braced underfoot, the point levelled outward and steady. Nobody is holding it up; the earth is.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Caribbean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+## Item cards
+
+**1 prompt.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/cards/item/`.
+
+Lent by a worn item, so the item is in the frame and no Way's colour is.
+
+<details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
+
+```text
+A single illustration for a playing card in a tabletop fantasy RPG.
+
+THIS GROUP. Lent by a worn item, so the item is in the frame and no Way's colour is.
+
+FORMAT.
+- Portrait, aspect ratio exactly 2:3, 1024 x 1536.
+- Full bleed, edge to edge. No border, no frame, no card template, no rounded corners, no drop
+  shadow, no mat, no margin.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a shield, not on a banner, not in the background.
+
+COMPOSITION. The card prints its own name and rules text over this image in opaque panels, so the
+layout is fixed and has been measured:
+- Crop in **close**: one subject, filling the frame from side to side.
+  Never a whole figure standing in a landscape, never an object laid out on a table.
+- **A strip of bare paper across the very top, between an eighth and a sixth of the height, and
+  no more than that.** No head, no helmet, no horns, no weapon, no hand, no banner enters it, and
+  it is a narrow strip rather than an empty upper third.
+- **All of the dark lives in the band from an eighth of the height down to just under halfway**,
+  and it begins immediately under the bare strip with nothing empty between the two. The
+  near-black contour, the deepest wash and the point of the action -- a face, a blade's edge, the point of the gesture -- are all in that band, which is where
+  the picture actually happens.
+- **Below the halfway line the picture goes pale** and stays pale: the wash thins out, the ground
+  falls away to bare paper, and there is no dark mass down there at all. The card prints its rules
+  across that half, so that half has to be the quiet one.
+- Together those two make the test: **the picture must still read with its bottom half covered.**
+  Cover it in your head and check before you call it done.
+- **If the subject is taller than that band, CROP it rather than shrink it.** A bow, a raised
+  arm, a spear, a standing figure: the frame cuts through it and the part that matters stays in
+  the band. Never fit a tall thing in by making it small, and never let its top reach into the
+  bare strip to get all of it in.
+- ONE subject. A silhouette that still reads at **128 pixels wide**, which is the smallest size a
+  card is drawn at in this game.
+
+PALETTE.
+- Line and darks: **#1b1714**
+- Paper and lights: **#f4efe6**
+- Mid tone: **#c9bda8**
+- One chromatic accent only: **#a3655d**, a warm brick red. Use it on the
+  one thing the picture is about, and nowhere else.
+  **The accent is one small object's worth of colour and no more** -- a single
+  ribbon, a single flame, one stone set in a ring. Never the light, never the wash, never
+  the ground, never the sky, never a glow and never a whole figure: those are all the warm
+  neutral of the paper and the ink.
+- Desaturated and earthy. Warm throughout. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
+  Every hue in the picture is between red and amber -- **and that includes the ground.** Earth
+  here is bare and brown; there is no grass, no moss and no foliage anywhere in this set.
+
+PEOPLE.
+- **Where a person is drawn, decide who they are rather than defaulting.** This is a port city on
+  a trade road: the people in the set are Black, brown, Levantine, Persian, South and East Asian,
+  Mediterranean and northern-pale in roughly the proportions a crowd there would be, and women
+  are as common in it as men. A sepia palette is not a statement about skin -- warm ink renders
+  every complexion, and a deck in which every figure is the same pale man is a failure of the
+  drawing and not of the paper.
+- Nothing here asks for a particular face unless the subject says so in words, and where it does
+  say so -- a named sex, an ancestry, an age -- that is binding.
+
+STYLE.
+Brush and ink wash on rough rag paper. A confident, almost-black contour laid in
+with a loaded brush; then large soft washes for the mass; then generous untouched paper where the
+light falls. Loose and economical -- a few strokes doing the work of many. Visible bleed and
+granulation where a wash pools, dry-brush where it runs out.
+
+Three things this style does wrong at card size, and must not do here:
+- **Never neutral grey.** Every wash is warm: sepia, bistre, burnt earth. If a passage reads as
+  grey it is wrong.
+- **Never soft all over.** The contour is near-black #1b1714 and holds a hard edge. Only the
+  washes are soft. A picture with no true black in it has failed.
+- **Never evenly toned.** The darkest mass must sit directly against untouched paper, so the
+  subject separates from the ground in one glance at thumbnail size.
+
+Use the full range, both ends of it:
+- The lightest passage is **bare #f4efe6 paper, near white**, and there is a lot of it.
+- The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
+- A picture whose every value sits between those ends is the failure above, however warm and
+  however well drawn. Mid tone is the background, not the picture.
+```
+
+</details>
+
+### The Turned Blade
+
+File: `cards/item/the-turned-blade.webp`
+
+```text
+SUBJECT. "The Turned Blade" — Move 1 · / Ready · Block 3 as a reaction, shield or not.
+
+Draw a blade glancing off a scarred steel gorget at the throat, the edge skidding away along the curve of the metal, three old cuts already in it.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ## Skill cards
@@ -6392,7 +6494,7 @@ File: `signatures/mind/unmake.webp`
 ```text
 SUBJECT. "Unmake" — strength 2 · a Cast you have survived before does not resolve
 
-You have felt this one before. That is the only reason you can stop it: a warder's book is a record of what the party has survived — which is a condition on LEARNING it, held by the GM, not something the engine tests.
+You have felt this one before. That is why you can stop it: a warder's book is a record of what the party has survived — which is a condition on LEARNING it, held by the GM, not something the engine tests.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -10388,9 +10490,9 @@ Draw used up in the open: cloth, wax or powder, half gone.
 File: `items/cairn-stone.webp`
 
 ```text
-SUBJECT. "Cairn Stone" — Wonder · Set it down: its square is high ground for the rest of the fight. · Set it down and the ground agrees to be taller.
+SUBJECT. "Cairn Stone" — Wonder · Set it down and the ground agrees to be taller.
 
-Draw set down on nothing, carried a long way among other things.
+Draw hung at the hip, the strap cut off at the frame.
 ```
 
 ### Caltrops
@@ -10520,7 +10622,7 @@ Draw worn unevenly, and the wear is the subject.
 File: `items/cracked-spyglass.webp`
 
 ```text
-SUBJECT. "Cracked Spyglass" — Wonder · Foresee one extra type at the start of a fight. · The crack does not matter. What you see through it has not happened yet.
+SUBJECT. "Cracked Spyglass" — Wonder · At the start of a fight, you Foresee the enemy type nearest you: its intent card for the first round. · The crack does not matter. What you see through it has not happened yet.
 
 Draw set down on nothing, carried a long way among other things.
 ```
@@ -10844,7 +10946,7 @@ Draw held, or just set down, the grip polished by gripping.
 File: `items/gorget-of-the-turned-blade.webp`
 
 ```text
-SUBJECT. "Gorget of the Turned Blade" — Wonder · Three old cuts in it, none of them deep. · Block 3 as a reaction.
+SUBJECT. "Gorget of the Turned Blade" — Wonder · While worn, The Turned Blade, a Block 3 reaction card, is in your deck. · Three old cuts in it, none of them deep.
 
 Draw hung on a cord and drawn hanging, turned off square.
 ```
@@ -11478,7 +11580,7 @@ MADE OF. 20gp -- wrought iron and seasoned wood.
 File: `items/pilgrims-shoes.webp`
 
 ```text
-SUBJECT. "Pilgrim's Shoes" — Wonder · One extra rest token on every long rest. · Worn by somebody who got where they were going.
+SUBJECT. "Pilgrim's Shoes" — Wonder · While you wear them, you hold one more rest token, and a long rest restores it with the others. · Worn by somebody who got where they were going.
 
 Draw worn unevenly, and the wear is the subject.
 ```
@@ -11856,7 +11958,7 @@ Draw hung on a cord and drawn hanging, turned off square.
 File: `items/surveyors-chain.webp`
 
 ```text
-SUBJECT. "Surveyor's Chain" — Wonder · In a challenge, your first Progress each scene is free. · Sixty-six feet of brass links that measure what matters rather than what is there.
+SUBJECT. "Surveyor's Chain" — Wonder · In a challenge, the first time each scene you make Progress, you make one more. · Sixty-six feet of brass links that measure what matters rather than what is there.
 
 Draw set down on nothing, carried a long way among other things.
 ```
@@ -12064,7 +12166,7 @@ MADE OF. 30gp -- green glass, cork and sealing wax.
 File: `items/tinkers-thimble.webp`
 
 ```text
-SUBJECT. "Tinker's Thimble" — Wonder · Burn costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it.
+SUBJECT. "Tinker's Thimble" — Wonder · Once a fight or scene, a Burn costs you one card fewer, so a Burn 1 costs nothing. · Brass, and far too small for whoever made it.
 
 Draw one hand's worth of object, drawn close and large.
 ```
@@ -14123,7 +14225,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
-| **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
+| **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |
 | **5** | 1 | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
@@ -14146,10 +14248,10 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **8** | — | one hand's worth of object, drawn close and large | `items/accusers-ring` `items/blood-tax-seal` `items/gamblers-coin` `items/mnemonic-stone` `items/pact-iron` …+3 |
 | **8** | — | hung on a cord and drawn hanging, turned off square | `items/amulet-of-the-mended-thread` `items/chitin-gorget` `items/gag-of-the-nine` `items/gorget-of-the-turned-blade` `items/hourglass-charm` …+3 |
 | **8** | — | worn through at the one spot a thumb has found | `items/sessyfyns-tear` `items/the-black-lantern` `items/the-bog-iron-edge` `items/the-mourning-blade` `items/the-pale-crown` …+3 |
+| **5** | — | hung at the hip, the strap cut off at the frame | `items/cairn-stone` `items/dreamwort-tin` `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **5** | — | weight: the object sits, and the surface under it knows; an edge, worn and sharpened back more than once | `items/halberd` `items/lance` `items/mace` `items/pike` `items/warhammer` |
 | **4** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |
 | **4** | — | cloth with weight in it, hung from one point | `items/cloak-of-nettles` `items/cloak-of-the-grey` `items/mantle-of-the-unburdened` `items/winter-cloak` |
-| **4** | — | hung at the hip, the strap cut off at the frame | `items/dreamwort-tin` `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **3** | — | armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows | `items/brigandine` `items/great-helm` `items/plate` |
 | **3** | — | a shield, face on and slightly turned, its edge nicked from use | `items/buckler` `items/kite-shield` `items/wooden-shield` |
 | **3** | — | shaped to a skull, the hollow drawn most carefully | `items/crown-of-the-quiet-mind` `items/far-sight-monocle` `items/helm-of-the-watchful` |

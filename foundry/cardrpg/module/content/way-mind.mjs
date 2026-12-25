@@ -1607,7 +1607,7 @@ export const MIND_SIGNATURES = [
      */
     reaction: "unmake",
     reactionPriority: 92,  /* a Cast you have survived before -- the narrowest gate on the list */
-    description: "<p>You have felt this one before. That is the only reason you can stop it: a "
+    description: "<p>You have felt this one before. That is why you can stop it: a "
       + "warder's book is a record of what the party has survived &mdash; which is a condition on "
       + "LEARNING it, held by the GM, not something the engine tests.</p>",
     effect: { text: "a Cast you have survived before does not resolve" }

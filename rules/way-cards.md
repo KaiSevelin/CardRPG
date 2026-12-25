@@ -1029,7 +1029,8 @@ arithmetic the engine knows.
 > **[2026-12-12] Four now, and each goes with its tactic.** *Immovable* and *Through the Window*
 > joined the two below once forced movement and difficult ground existed. All four are
 > `tacticGrants` on the title's node, read off the **deepest** title only, so a deeper title that
-> replaces the tactic takes its rule away too.
+> replaces the tactic takes its rule away too. **[2026-12-27]** *The Firing Step* and *The Empty Cell* joined them
+> (below).
 
 Two of the fifty-two are engine rules, and they are the two with a different shape: **they set a rule
 aside rather than describing a position.** *Nothing to Prepare* and *One Hand Free* grant
@@ -1039,10 +1040,15 @@ test for whether a Tactic can be enforced at all: **a rule stops applying, and t
 has that rule.** A Tactic that needs a rule the engine does not have is prose however it is worded,
 which is what the next paragraph is about.
 
-> **What the rest are waiting on, in one sentence each.** **Forced movement, difficult ground and
-> high ground do not exist** — `forcedMove`, `difficultGround` and `highGround` appear nowhere in
-> the module — and they are between them most of Way of Strength's list. **Condition immunity does
-> not exist**, which is *Forward Only* and three others. **A reaction budget does not exist**:
+> **[RULED 2026-12-27] What exists now, and what the rest are waiting on.** Forced movement,
+> difficult ground, high ground and **condition immunity** all exist: the first three in the
+> ground layer and `forceMove`, immunity as the **Immune** condition an item, a potion or a Tactic
+> can hold. So the test above now passes for two more: *The Firing Step* (`pointBlank`, no
+> ranged-in-melee penalty) and the load half of *The Empty Cell* (`immune`, never Burdened or
+> Overloaded). What stays prose is what is **conditional** -- *Forward Only*, *Past Caring*,
+> *Alone and Unafraid*, *The Line*, *The Still Point*, *The Crowd Wants Blood* -- because a rule
+> that holds only while two enemies are adjacent needs a condition that comes and goes with the
+> board, and nothing derives one yet. **A reaction budget does not exist**:
 > `noReactions` is a blanket per-actor flag, so *an extra reaction* and *cannot be answered by a
 > reaction* have nothing to add to or take from. These are the primitives, not the Tactics, and each
 > would serve cards that are already written.

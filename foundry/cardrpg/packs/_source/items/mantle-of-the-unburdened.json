@@ -14,6 +14,10 @@
     "weight": 1,
     "value": 900,
     "blurb": "Everything you carry belongs to the cloak while you wear it.",
+    "immune": [
+      "burdened",
+      "overloaded"
+    ],
     "group": "wonder",
     "text": "You are never Burdened or Overloaded, whatever you carry."
   }

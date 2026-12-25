@@ -91,7 +91,7 @@ export const TITLE_PLAY = [
       + "Longsword would have been three." },
   { title: "Bodyguard",
     text: "**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally and "
-      + "*Never Leave Them* moves you with them for free and through figures, so the pair never "
+      + "*Never Leave Them* lets you follow them as a reaction, through figures, so the pair never "
       + "comes apart. It spends **ground**: your position is decided by whoever you are guarding, "
       + "and that is the whole cost of the build." },
 
@@ -206,7 +206,7 @@ export const TITLE_PLAY = [
       + "cast, and a Wild is not a Miss: the action resolves at its plain value and the "
       + "table draws Wild Magic instead." },
   { title: "Ward Magic",
-    text: "**The answer to other casters.** *Unmake* is the one ward that stops a single Cast "
+    text: "**The answer to other casters.** *Unmake* stops a single Cast "
       + "on its own, and *The Standing Guard* makes the first ward against a Cast each round free "
       + "of card and stamina -- so you answer a caster without giving up your hand. It spends "
       + "**Spent**, and against an enemy that does not cast it is worth nothing at all." },
@@ -305,12 +305,12 @@ export const TITLE_PLAY = [
   { title: "Anchorite",
     text: "**Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a "
       + "condition on the same card, but only if you did not move, and *The Empty Cell* makes you "
-      + "immune to Burdened, Overloaded and anything that takes a card from your decks. It spends "
+      + "immune to Burdened, Overloaded and anything that takes a card from your decks against your will. It spends "
       + "**approach cards**, and the Signature is worth nothing on a turn you had to walk." },
   { title: "Flagellant",
     text: "**Pays first, strikes harder.** *The Scourge* costs a card out of your hand before the "
       + "blow lands and gives +2 and a Move 2, and *Past Caring* makes you immune to Compelled and "
-      + "Heckled and free to disengage once you are at half Health or less. It spends **a permanent "
+      + "Heckled and able to leave an enemy's side without setting off a reaction once you are at half Health or less. It spends **a permanent "
       + "Wild**, which is not a Miss: the action it lands on resolves at its plain value, no "
       + "bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price "
       + "paid for the opposite reason -- nothing a Flagellant does to themselves comes back." }

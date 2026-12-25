@@ -154,7 +154,7 @@
 | **Shake It Off** | Whatever is on them comes off now, not on their turn. *The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.* | – | – | Mend | 1 |
 | **The Mirror** | The blow goes back the way it came, in full. *Not stopped. Returned, in full, to the man who sent it, which is worse for him than for you and is the whole reason to prepare this instead of Unmake.* | – | – | Unmake | 1 |
 | **Shim and Wedge** | Two fingers of iron and a mallet, and between them they will hold a door, a wheel or a man's harness together for exactly as long as you need. *Use an item on an adjacent ally instead of on yourself. The item is yours and is spent as normal.* | Use at range 1 (one ally) | Ready | Block | 1 |
-| **Unmake** | You have read this spell before, and that is the only reason it stops. *You have felt this one before. That is the only reason you can stop it: a warder's book is a record of what the party has survived, which is a condition on LEARNING it, held by the GM, not something the engine tests.* | – | – | Unmake | 1 |
+| **Unmake** | You have read this spell before, and that is why it stops. *You have felt this one before. That is why you can stop it: a warder's book is a record of what the party has survived, which is a condition on LEARNING it, held by the GM, not something the engine tests.* | – | – | Unmake | 1 |
 
 ### Way of Faith
 

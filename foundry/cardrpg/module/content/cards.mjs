@@ -623,6 +623,23 @@ export const WAY_CARDS = [
   }
 ];
 
+/**
+ * **Cards an item puts in your deck, and nothing else does.**  **[RULED 2026-12-27]**
+ *
+ * A reaction is an action card everywhere in this game -- it is upright, it is paid like any
+ * reaction, and it can be kept back or spent -- so an item that answers a blow lends a card rather
+ * than carrying a button nobody could press in time. The card is reclaimed when the item comes off.
+ */
+export const ITEM_CARDS = [
+  {
+    // The Gorget of the Turned Blade's. Block 3 printed on the card, so it needs no shield.
+    name: "The Turned Blade", copies: 1, reaction: "block", reactionParam: 3,
+    primary: [{ verb: "move", param: 1 }],
+    secondary: [{ verb: "ready" }],
+    text: "Block 3 as a reaction, shield or not."
+  }
+];
+
 /* -------------------------------------------- */
 /*  The common pool                             */
 /* -------------------------------------------- */

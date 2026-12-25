@@ -1329,6 +1329,8 @@ export const NODES = [
     title: "Musketeer", axis: "Preparation", resource: "range",
     signature: "Loaded Before the Bell", tactic: "The Firing Step",
     grants: { feature: "Loaded Before the Bell" },
+    /* [RULED 2026-12-27] The half of the Tactic the engine has a rule for. */
+    tacticGrants: { pointBlank: true },
     lore:
       "Powder and a long reload. The best firearms on the continent come off Wolf Peak, and a "
       + "musketeer's whole discipline is the thirty seconds before anybody needs them.\n\nYou spend "
@@ -2552,6 +2554,8 @@ export const NODES = [
     obedience: "Three approach cards are set aside each morning and are not yours until the next. "
       + "The cloister keeps them.",
     grants: { slotLimit: 1, card: "The Long Silence" },
+    /* [RULED 2026-12-27] The Empty Cell's load half, through the Immune condition. */
+    tacticGrants: { immune: ["burdened", "overloaded"] },
     lore:
       "Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no "
       + "door, and the practice is old enough that nobody questions it.\n\nYou spend **approach cards** "

@@ -2479,14 +2479,11 @@ const charged = content.ITEMS.filter(i => triggersOf(i).some(t => t.charges?.max
  * fight* is a tax a caster weighs. One mechanism, both directions.
  */
 check("items that count their firings", charged.map(i => i.name).join(", "),
-  "The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Dreamwort Tin, "
-  + "Aecht's Obol, The Club of Vax, Chitin Gorget, Wand of the Open Guard, Cloak of Nettles");
+  "The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Dreamwort Tin, Aecht's Obol, The Club of Vax, Chitin Gorget, Cairn Stone, Wand of the Open Guard, Cloak of Nettles");
 check("and what each one counts",
   charged.flatMap(i => triggersOf(i).filter(t => t.charges?.max)
     .map(t => `${i.name}:${t.charges.max}/${t.charges.per || "never"}`)).join(" "),
-  "The Mourning Blade:1/combat Token of the Soot Club:1/combat Blood-Tax Seal:1/combat "
-  + "Dreamwort Tin:1/shortRest Aecht's Obol:1/longRest The Club of Vax:2/combat "
-  + "Chitin Gorget:2/combat Wand of the Open Guard:3/longRest Cloak of Nettles:2/combat");
+  "The Mourning Blade:1/combat Token of the Soot Club:1/combat Blood-Tax Seal:1/combat Dreamwort Tin:1/shortRest Aecht's Obol:1/longRest The Club of Vax:2/combat Chitin Gorget:2/combat Cairn Stone:1/combat Wand of the Open Guard:3/longRest Cloak of Nettles:2/combat");
 /* Every boundary a charged row names is one something gives back. */
 const recharges = [...configSource
   .slice(configSource.indexOf("CARDRPG.recharges = {"), configSource.indexOf("};",
@@ -2515,8 +2512,7 @@ check("the items that answer being attacked",
  */
 check("items whose use lands what it prints",
   content.ITEMS.filter(i => triggersOf(i).some(t => t.at === "use")).map(i => i.name).join(", "),
-  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare "
-  + "Line, Hush Stone, Burst Skin, Choke Jar, Wand of the Open Guard");
+  "Smoke Bomb, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare Line, Hush Stone, Burst Skin, Choke Jar, Cairn Stone, Wand of the Open Guard");
 /*
  * **And three of those rows land on the SQUARE rather than on anybody.**  **[BUILT 2026-12-03]**
  *
@@ -2533,8 +2529,7 @@ const placers = content.ITEMS.filter(i => triggersOf(i).some(t => t.step?.ground
 check("items that put something on the map",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground?.shape).step.ground.effects
     .join("+")}`).join(" "),
-  "Caltrops:difficult+trap Striker Pot:trap Spike Board:trap Bear Trap:trap Snare Line:trap "
-  + "Hush Stone:trap Burst Skin:difficult Choke Jar:trap");
+  "Caltrops:difficult+trap Striker Pot:trap Spike Board:trap Bear Trap:trap Snare Line:trap Hush Stone:trap Burst Skin:difficult Choke Jar:trap Cairn Stone:high");
 /*
  * **And the two footprints each one has, which is the whole of 2026-12-04.**
  *
@@ -2552,13 +2547,11 @@ check("and the trigger each one has",
       : g.shape === "line" ? `${step.area ?? 1}x1`
         : `${2 * (step.area ?? 1) + 1}sq`}`;
   }).join(" "),
-  "Caltrops:3sq Striker Pot:1x1 Spike Board:1x1 Bear Trap:1x1 Snare Line:3x1 Hush Stone:1x1 "
-  + "Burst Skin:3sq Choke Jar:1x1");
+  "Caltrops:3sq Striker Pot:1x1 Spike Board:1x1 Bear Trap:1x1 Snare Line:3x1 Hush Stone:1x1 Burst Skin:3sq Choke Jar:1x1 Cairn Stone:1x1");
 check("and how far its going-off reaches",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.burst ?? 0}`)
     .join(" "),
-  "Caltrops:0 Striker Pot:1 Spike Board:0 Bear Trap:0 Snare Line:0 Hush Stone:1 Burst Skin:0 "
-  + "Choke Jar:1");
+  "Caltrops:0 Striker Pot:1 Spike Board:0 Bear Trap:0 Snare Line:0 Hush Stone:1 Burst Skin:0 Choke Jar:1 Cairn Stone:0");
 /* And the one that is aimed rather than placed: a line runs along the facing, so turning the token
  * turns the trap. Nothing else in the catalogue reads a facing at all. */
 check("the placements that are aimed by a facing",
@@ -2583,9 +2576,7 @@ check("and how each of them reaches a figure",
     return `${i.name}:${step.ground.catches ? "catches"
       : step.condition ? "the square is" : "the deck says"}`;
   }).join(" "),
-  "Caltrops:the deck says Striker Pot:the square is Spike Board:the deck says Bear "
-  + "Trap:catches Snare Line:catches Hush Stone:catches Burst Skin:the square is Choke Jar:the "
-  + "square is");
+  "Caltrops:the deck says Striker Pot:the square is Spike Board:the deck says Bear Trap:catches Snare Line:catches Hush Stone:catches Burst Skin:the square is Choke Jar:the square is Cairn Stone:the deck says");
 /*
  * **`silenced` and `wet` had no content at all until these two.**  **[FOUND 2026-12-03]**
  *
@@ -2630,8 +2621,7 @@ check("and whether each trap stays one",
 check("the placing rows and the conditions they are for",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.condition || "none"}`)
     .join(" "),
-  "Caltrops:none Striker Pot:burning Spike Board:none Bear Trap:none Snare Line:none "
-  + "Hush Stone:none Burst Skin:wet Choke Jar:poisoned");
+  "Caltrops:none Striker Pot:burning Spike Board:none Bear Trap:none Snare Line:none Hush Stone:none Burst Skin:wet Choke Jar:poisoned Cairn Stone:none");
 /*
  * **And a trap's teeth are on the ground block, not on the step.** `catches` sits inside `ground`
  * for exactly the reason the step's own `condition` sits outside it: one is a property of the
@@ -2641,8 +2631,7 @@ check("the placing rows and the conditions they are for",
 check("and the teeth each trap was given",
   placers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.catches
     || "none"}`).join(" "),
-  "Caltrops:none Striker Pot:none Spike Board:none Bear Trap:grappled Snare Line:grappled "
-  + "Hush Stone:silenced Burst Skin:none Choke Jar:none");
+  "Caltrops:none Striker Pot:none Spike Board:none Bear Trap:grappled Snare Line:grappled Hush Stone:silenced Burst Skin:none Choke Jar:none Cairn Stone:none");
 /*
  * **The two that could not, and what each one needed.**  **[FIXED 2026-12-03]** This check used to
  * name them as the gap: a Firepot is a Blast and the use path had no area, and a Smoke Bomb says
@@ -3905,7 +3894,8 @@ check("and the rewrite is recorded",
 check("the schema carries a reaction param",
   /reactionParam: new fields\.NumberField/.test(cardsSource) ? "yes" : "no", "yes");
 const valued = reactionLines.filter(r => /valued: true/.test(r.body)).map(r => r.key);
-check("reactions that take a number", valued.join(", "), "sidestep");
+/* Block since 2026-12-27: a card may print its own Block number (the Gorget's The Turned Blade). */
+check("reactions that take a number", valued.join(", "), "block, sidestep");
 const strayParam = carried
   .filter(c => c.reactionParam !== undefined && !valued.includes(c.reaction))
   .map(c => `${c.name}: ${c.reaction}`);
@@ -6601,6 +6591,8 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
 const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
+  /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
+  "once",
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
   "journal-insert",
   /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
@@ -9251,6 +9243,9 @@ const rewardKeys = {
   castsSilenced: "A rule set aside (speech)",
   ignoresGround: "A rule set aside (the ground)",
   immovable: "A rule set aside (being moved)",
+  /* 2026-12-27: The Firing Step and The Empty Cell. */
+  pointBlank: "A rule set aside (shooting in melee)",
+  immune: "A rule set aside (a condition)",
   /* 2026-12-13: a reaction a Tactic hands over (the Archer's Overwatch), paid like any reaction. */
   reaction: "A reaction granted",
   /* Section 4's longest-open row, closed 2026-11-13. It deals into the SKILL deck, which is why
@@ -9333,8 +9328,7 @@ check("the rewards only one or two nodes grant",
   /* 2026-12-13: and the Archer's Overwatch, the one reaction a Tactic grants. */
   /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
    * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
-  "A reaction granted 1, A rule set aside (being moved) 1, A rule set aside (speech) 1, "
-  + "A rule set aside (the ground) 2, Hand size 1, Skill hand size 2, Stamina 1");
+  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the ground) 2, Hand size 1, Skill hand size 2, Stamina 1");
 /*
  * The character grants that no reward row offers and no node grants, each for a stated reason.
  * **handSize** is measured: specializations.md puts a card of hand size at 6 to 10 points of win
@@ -10988,7 +10982,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 934); /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 935); /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11552,7 +11546,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 945);
+  + backs.filter(([k]) => backOfLive(k)).length, 946);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11578,7 +11572,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 945);
+check("art paths the game would hand Foundry", artable.length + backs.length, 946);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11683,7 +11677,7 @@ check("and those naming a file that is not there",
  */
 const ART_SLOTS = {
   "cards/starter": "face", "cards/common": "face", "cards/npc": "face", "cards/shade": "face",
-  "cards/strength": "face", "cards/way": "face", "cards/skill": "face", "cards/wild": "face",
+  "cards/strength": "face", "cards/way": "face", "cards/item": "face", "cards/skill": "face", "cards/wild": "face",
   /* The two magical Ways' cards, which are faces like every other card and nothing new. */
   "cards/mind": "face", "cards/faith": "face",
   "signatures/shade": "face", "signatures/strength": "face", "signatures/mind": "face",
@@ -11724,7 +11718,8 @@ const ART_SLOTS = {
 };
 const briefDirs = [...new Set([...artList.matchAll(/Suggested path: `cardrpg\/art\/(.+?)\/`/g)]
   .map(m => m[1]))];
-check("directories the brief commissions into", briefDirs.length, 36);
+/* 37 since 2026-12-27: cards/item, the card a worn item lends (the Gorget's). */
+check("directories the brief commissions into", briefDirs.length, 37);
 /*
  * **Three shelves have no brief at all, and the brief says `## undefined` over each of them.**
  * **[FOUND 2026-12-03]**
@@ -11929,7 +11924,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 934);
+check("briefs the check actually read", briefs.length, 935);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -12124,7 +12119,7 @@ for (const list of ["WARRIOR_DECK", "SHADE_DECK", "CASTER_DECK", "COMMON_POOL", 
    * beside `MIND_CARDS` is the pair, and only one of them holds anything with a half on it. */
   "MIND_CARDS", "FAITH_CARDS",
   "MIND_POOL", "FAITH_POOL", "STRENGTH_SIGNATURES", "SHADE_SIGNATURES", "MIND_SIGNATURES",
-  "FAITH_SIGNATURES", "WAY_CARDS"]) {
+  "FAITH_SIGNATURES", "WAY_CARDS", "ITEM_CARDS"]) {
   for (const e of content[list] ?? []) {
     if (e.primary?.length || e.secondary?.length || e.reaction) everyActionCard.add(e.name);
   }
@@ -13456,7 +13451,7 @@ check("reactions with no line saying what they do",
   describedReactions.filter(k => !REACTION_TEXT[k]).join(", ") || "none", "none");
 check("and lines written for a reaction that is gone",
   Object.keys(REACTION_TEXT).filter(k => !describedReactions.includes(k)).join(", ") || "none", "none");
-check("reactions the handbook now describes", (handbookChapter("reactions").match(/^\| \*\*\w[^|]*\| (?:you are hit|an enemy ends|an enemy walks|an ally within|a spell is cast|a check fails|a saving throw)/gm) ?? []).length,
+check("reactions the handbook now describes", (handbookChapter("reactions").match(/^\| \*\*\w[^|]*\| (?:a serious hit lands|an enemy ends|an enemy walks|a blow would drop|a spell is cast|a check fails|a saving throw)/gm) ?? []).length,
   describedReactions.length);
 /* The action table printed the raw key -- `parry`, `mend` -- where the label was right there. */
 check("raw reaction keys left in the action table",
@@ -13594,7 +13589,7 @@ check("and tactics that promise Silenced does not stop you",
 check("the tactics whose rule the engine sets aside",
   nodes.filter(n => n.tacticGrants).map(n => n.title).sort().join(", "),
   /* 2026-12-13: and the Archer, whose Tactic grants the Overwatch reaction. */
-  "Archer, Burglar, Half-mage, Ironclad, Tattoo Magic");
+  "Anchorite, Archer, Burglar, Half-mage, Ironclad, Musketeer, Tattoo Magic");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
 check("and an Ironclad who went on to Berserker can",
@@ -14497,7 +14492,8 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
 /* 233: Blood Magic dropped its cast line with its refusal -- the rewrite put a stone basin in
  * the frame and nobody at all, and a line opening *if any bare skin shows* under a direction
  * saying there is no skin is the contradiction the refusal was made of. */
-check("cards, signatures and features given an assigned person", castLines.length, 296);
+/* 297 since 2026-12-27: The Turned Blade. */
+check("cards, signatures and features given an assigned person", castLines.length, 297);
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -14560,7 +14556,7 @@ check("western ancestries among them, which had nearly vanished",
    *
    * 100 [2026-12-25]: the Strain twist became *Burn*, a new key, and its cast moved from Slavic to
    * North African. The picture is a hand letting go of a card, so no face changes. */
-  castLines.filter(m => EURO.has(m[2])).length, 100);
+  castLines.filter(m => EURO.has(m[2])).length, 101);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -14853,7 +14849,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 934);
+check("file paths in the brief", rows.length, 935);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -15141,7 +15137,7 @@ for (const entry of everyEntry) {
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
 /* 526 to 528 on 2026-12-26: The Quenched Blade and The Hungry Blade print their riders as rows. */
-check("steps the timing audit read", everyStep.length, 528);
+check("steps the timing audit read", everyStep.length, 529);
 check("condition counts supply base damage on single-target attacks",
   everyStep.filter(({ st }) => st.damageFromConditions
     && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
@@ -15340,7 +15336,8 @@ check("combo-clause keys content uses that the schema would drop",
 for (const [what, count, read] of [
   /* 9 to 17 on 2026-12-04: eight item trigger rows joined the sweep, and seven of them are
    * the traps. The ninth was always a card. */
-  ["leave ground behind", 18, s => s.st.ground?.shape],
+  /* 19 since 2026-12-27: the Cairn Stone's high ground. */
+  ["leave ground behind", 19, s => s.st.ground?.shape],
   /* 34 to 35: the Smoke Bomb's row says `targets: "self"`, which is the one value a trigger
    * row can mean on its own and the reason that field is read there at all. */
   ["say who they are for", 39, s => s.st.targets],
@@ -15665,7 +15662,8 @@ const groundUsed = new Set(groundSteps.flatMap(s => s.st.ground.effects ?? []));
  * into something that would pass for a sixth property nobody built.
  */
 check("ground properties declared and never used",
-  Object.keys(CARDRPG.groundEffects).filter(k => !groundUsed.has(k)).join(", ") || "none", "high");
+  /* none since 2026-12-27: the Cairn Stone lays high ground. */
+  Object.keys(CARDRPG.groundEffects).filter(k => !groundUsed.has(k)).join(", ") || "none", "none");
 check("and the zone that names three at once",
   groundSteps.filter(s => (s.st.ground.effects ?? []).length >= 2).map(s => s.card).sort()
     .join(", "), "Caltrops, The Sphere Entire, Wall of the Sphere");
@@ -16125,7 +16123,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 125 to 126 the same day and for the same reason, and the one it gained is benign: *Hand and
  * Word*'s Ready carries *the wand out, or away so both hands are free* BESIDE its verb, which
  * is the category this block calls fine -- a step the engine resolves and the table reads. */
-check("steps still carrying prose", proseLeft.length, 145);
+/* 146 since 2026-12-27: the Cairn Stone's step, a ground block and the sentence a table reads. */
+check("steps still carrying prose", proseLeft.length, 146);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16184,7 +16183,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 33);
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 34);
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -16463,8 +16462,7 @@ check("items whose printed rule nothing reads",
   content.ITEMS.filter(i => i.text && !ITEM_RULE_FIELDS.some(k => i[k] !== undefined)
     && !engineText.includes(i.name)).map(i => i.name).join(", "),
   /* Locked Casket is a secret kept, which is narrative. The rest wait to be built. */
-  "Tinker's Thimble, Pilgrim's Shoes, Cracked Spyglass, Cairn Stone, Mantle of the Unburdened, "
-  + "The Black Lantern, Locked Casket, Surveyor's Chain, Discriminating Wand, Boots of the Longer Step");
+  "The Black Lantern, Locked Casket");
 /* The obediences that are prices, paid by the engine. */
 check("Sessyfyn's and the Flagellant's vows write into the fate deck",
   JSON.stringify([byId.get("faith.sessyfyn")?.grants?.fate, byId.get("faith.flagellant")?.grants?.fate]),
@@ -16489,6 +16487,72 @@ check("tactics that make movement cost nothing",
 check("the creed intros count no gods",
   /the other \$\{rows\.length - 1\}|closes the other eleven/.test(
     fs.readFileSync(path.join(root, "test/handbook.mjs"), "utf8")) ? "they do" : "none", "none");
+
+/*
+ * **The fifteenth sweep.**  **[RULED 2026-12-27]**
+ *
+ * A reaction is an action card everywhere, an item that prints a rule has a reader, and a once-a-
+ * fight-or-scene benefit is one question asked in one module.
+ */
+const onceSource = fs.readFileSync(path.join(root, "module/once.mjs"), "utf8");
+const checksSrc15 = fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8");
+const healthSrc15 = fs.readFileSync(path.join(root, "module/health.mjs"), "utf8");
+check("the Hungry Blade is fed by its own kills only",
+  [/setFlag\("cardrpg", `kills\.\$\{item\.id\}`, game\.combat\.id\)/.test(resolveSource),
+    /getFlag\?\.\("cardrpg", "kills"\)\?\.\[hungry\.id\] !== combat\.id/.test(combatSource)].join(","), "true,true");
+/* Every Burn the game takes asks the Thimble: a card half, a spell's price and a twist's burn. */
+check("Tinker's Thimble is asked at every Burn",
+  [/burnRelief\(this\.actor, printed\)/.test(traySource), /burnRelief\(actor, price\.strain/.test(resolveSource),
+    /burnRelief\(actor, count\)/.test(checksSrc15)].join(","), "true,true,true");
+check("and once a fight or scene, cleared with the scene and at a rest",
+  [/fight:\$\{game\.combat\.id\}/.test(onceSource), /if \(newScene\) await clearOnce\(actor\);/.test(playSource),
+    (playSource.match(/await clearOnce\(actor\);/g) ?? []).length].join(","), "true,true,2");
+check("the Surveyor's Chain adds one Progress, once a scene",
+  /stride = \{ \.\.\.stride, progress: stride\.progress \+ 1 \};/.test(checksSrc15) ? "yes" : "no", "yes");
+check("the Cracked Spyglass foresees at the start of a fight",
+  [/if \(combat\.round === 1\) await spyglassForesee\(combat\);/.test(combatSource),
+    /Foresee the enemy type nearest you/.test(content.ITEMS.find(i => i.name === "Cracked Spyglass")?.text ?? "")].join(","),
+  "true,true");
+check("Pilgrim's Shoes hold one more rest token",
+  /inUse\(this, "Pilgrim's Shoes"\) \? 1 : 0/.test(actorsSource) ? "yes" : "no", "yes");
+/* The Mantle and The Empty Cell are the same rule, held two ways: an item and a Tactic. */
+check("the load immunities are held as Immune",
+  [JSON.stringify(content.ITEMS.find(i => i.name === "Mantle of the Unburdened")?.immune),
+    JSON.stringify(nodes.find(n => n.id === "faith.anchorite")?.tacticGrants?.immune)].join(" "),
+  '["burdened","overloaded"] ["burdened","overloaded"]');
+check("and an immunity to a load state waives what it costs",
+  /this\.exemptFrom\.has\("overloaded"\)/.test(actorsSource) && /this\.exemptFrom\.has\("burdened"\)/.test(actorsSource)
+    ? "yes" : "no", "yes");
+check("The Empty Cell no longer forbids its own vow",
+  /against your will/.test(graph.ALL_TACTICS["The Empty Cell"] ?? "") && !/no card may be taken or lifted/.test(graph.ALL_TACTICS["The Empty Cell"] ?? "")
+    ? "yes" : "no", "yes");
+check("the Threads hold at the one place Health goes down",
+  [/export const THREADS = \["Amulet of the Mended Thread", "Amulet of the Fed Thread"\];/.test(healthSrc15),
+    /const thread = loss\.dropped \? threadFor\(target\) : null;/.test(healthSrc15),
+    /await applyHarm\(ally, 3\);/.test(healthSrc15)].join(","), "true,true,true");
+/* A reaction is an action card: no item answers a blow with a button. */
+check("item actives that would have to be a reaction",
+  content.ITEMS.filter(i => /as a reaction/i.test(i.active?.text ?? "")).map(i => i.name).join(", ") || "none", "none");
+check("the Gorget lends The Turned Blade, Block 3 printed on the card",
+  [JSON.stringify(content.ITEMS.find(i => i.name === "Gorget of the Turned Blade")?.triggers?.[0]?.give),
+    content.ITEM_CARDS.find(c => c.name === "The Turned Blade")?.reactionParam].join(" "),
+  '{"name":"The Turned Blade","kind":"card"} 3');
+check("and a Block card's own number blocks without a shield",
+  /const own = key === "block" \? \(card\.system\.reactionParam \?\? 0\) : 0;/.test(resolveSource) ? "yes" : "no", "yes");
+check("Bodyguard and Mend say they answer a drop",
+  [lang["CARDRPG.Trigger.AllyHit"], lang["CARDRPG.Trigger.Hit"]].join(" | "),
+  "a blow would drop an ally within reach | a serious hit lands on you");
+check("The Firing Step sets the ranged-in-melee penalty aside",
+  [nodes.find(n => n.id === "strength.musketeer")?.tacticGrants?.pointBlank,
+    /!\(ranged && actor\?\.system\?\.pointBlank\)/.test(resolveSource)].join(","), "true,true");
+check("the Wand aims Blasts, the Boots lengthen a Move, the Cairn raises its square",
+  [/\|\| \(area && inUseItem\(actor, "Discriminating Wand"\)\)/.test(resolveSource),
+    /inUse\(system, "Boots of the Longer Step"\) \? 2 : 0/.test(actorsSource),
+    JSON.stringify(content.ITEMS.find(i => i.name === "Cairn Stone")?.triggers?.[0]?.step?.ground?.effects)].join(","),
+  'true,true,["high"]');
+check("no tactic note calls a paid reaction free",
+  content.TITLE_PLAY.filter(t => /for free and through figures|the one ward that stops|free to disengage/.test(t.text))
+    .map(t => t.title).join(", ") || "none", "none");
 
 
 /*
@@ -19841,7 +19905,7 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
-check("derived values on the character", assigned.length, 30);
+check("derived values on the character", assigned.length, 31); /* +1 on 2026-12-27: pointBlank. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -22137,7 +22201,7 @@ check("the debt and choice rows both name the cost",
   (trayTemplate.match(/class="cr-owed__who">\{\{this\.label\}\}/g) ?? []).length, 2);
 check("the result hook records debts with the tracks",
   inOrder(bodyOf(checksSource, "export function registerCheckHooks"), [
-    "let next = moveTracks(obstacle, trackMove);", "if (trackMove.twist)", "next = addDebt(next,",
+    "let next = moveTracks(obstacle, stride);", "if (stride.twist)", "next = addDebt(next,",
     "await commitObstacle(scene, obstacle, next);"
   ]), "in order");
 
@@ -22857,7 +22921,7 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
 /* **23 on 2026-12-12**: `slotLimit`, the ceiling every casting title raises by one. */
 /* **24 on 2026-12-13**: `reactions`, the Archer's Overwatch off the Tactic. */
 /* **25 the same day**: `skillHandSize`, the skill hand that levelling can raise. */
-check("keys the grants accumulator carries", grantKeys.length, 28);
+check("keys the grants accumulator carries", grantKeys.length, 30); /* +2 on 2026-12-27: immune, pointBlank. */
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",
@@ -24476,8 +24540,7 @@ const throwers = content.ITEMS.filter(i => (i.triggers ?? []).some(t => t.step?.
 check("how far each placement can be thrown",
   throwers.map(i => `${i.name}:${triggersOf(i).find(t => t.step?.ground).step.ground.range ?? 0}`)
     .join(" "),
-  "Caltrops:2 Striker Pot:2 Spike Board:1 Bear Trap:0 Snare Line:0 Hush Stone:2 Burst Skin:2 "
-  + "Choke Jar:3");
+  "Caltrops:2 Striker Pot:2 Spike Board:1 Bear Trap:0 Snare Line:0 Hush Stone:2 Burst Skin:2 Choke Jar:3 Cairn Stone:0");
 /*
  * **And the use line says the same number the ground block does.** Two printers of one distance is
  * how a catalogue starts lying to a player: the row in the handbook is built from `verbs.use`, and
@@ -24493,7 +24556,7 @@ check("placements whose printed throw and real throw disagree",
 check("and the content that depends on it",
   [...content.INTENTS, ...content.ITEMS].filter(e =>
     JSON.stringify(e).includes('"once":false')).map(e => e.name).join(", "),
-  "Spoil the Ground, Caltrops");
+  "Spoil the Ground, Caltrops, Cairn Stone");
 
 check("a slate carries a list of triggers",
   /triggers: new fields\.ArrayField\(new fields\.SchemaField\(\{\s*\n\s*at: oneOf\(CARDRPG\.moments, \{ initial: "equip" \}\),/
@@ -25025,16 +25088,7 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  * sentence on two slates.
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
-  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The "
-  + "Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, "
-  + "Dreamwort Tin, Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, "
-  + "Chitin Gorget, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The "
-  + "Questioning Sword, Marshal's Field Colours, Flask of Oil, Firepot, Caltrops, Striker "
-  + "Pot, Spike Board, Bear Trap, Snare Line, Hush Stone, Burst Skin, Choke Jar, The Quenched "
-  + "Blade, Reaver's Edge, The Hungry Blade, Blunt Head, Screaming Shaft, Chalked Shaft, "
-  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
-  + "Cloak of Nettles, Mnemonic Stone, Sword of the Closed Hand, Blade Venom, Drowsing Oil, "
-  + "Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare Line, Hush Stone, Burst Skin, Choke Jar, The Quenched Blade, Cairn Stone, Gorget of the Turned Blade, Reaver's Edge, The Hungry Blade, Blunt Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, Mnemonic Stone, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 /*
  * **A placing row is named by what it puts on the map**, and it is asked before the verb and the
@@ -25050,17 +25104,7 @@ check("and what each one is", every.map(t =>
   `${t.at}:${t.give?.name || (t.give?.kind ? `a chosen ${t.give.kind}` : null)
     || (t.step?.ground?.shape ? `ground(${(t.step.ground.effects ?? []).join("+")})` : null)
     || t.step?.verb || t.step?.condition || t.name || "?"}`).join(" "),
-  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
-  + "equip:What the Notches Count equip:Who It Was For hit:cursed turnStart:tainting "
-  + "cast:tainting unequip:cursed check:tainting down:blessed longRest:Blade Venom "
-  + "attack:marked hit:corrode defend:blunt hit:tainting equip:Scorch equip:The Long Formula "
-  + "equip:Light Feet equip:The Long Study equip:The Marshal's Line use:offBalance "
-  + "use:burning use:ground(difficult+trap) use:ground(trap) use:ground(trap) "
-  + "use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) "
-  + "use:ground(trap) hit:burning crit:corrode kill:heal hit:offBalance hit:dazed hit:marked "
-  + "hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance "
-  + "equip:a chosen skill equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned "
-  + "hit:poisoned hit:poisoned");
+  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name equip:What the Notches Count equip:Who It Was For hit:cursed turnStart:tainting cast:tainting unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult+trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) use:ground(trap) hit:burning use:ground(high) equip:The Turned Blade crit:corrode kill:heal hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance equip:a chosen skill equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */
@@ -25175,7 +25219,7 @@ check("competing advantages cancel",(await import("../module/challenges/play.mjs
 check("an adjacent enemy grants save advantage",resolveSource.includes("target !== actor && actorHasAdjacentEnemy(actor)") && resolveSource.includes("advantage:crowded"), true);
 
 check("and a fate-drawing Cast in melee draws with disadvantage",
-  [/if \(\(ranged \|\| area \|\| cast\) && actorHasAdjacentEnemy\(actor\)\)/.test(resolveSource),
+  [/if \(\(ranged \|\| area \|\| cast\) && !\(ranged && actor\?\.system\?\.pointBlank\) && actorHasAdjacentEnemy\(actor\)\)/.test(resolveSource),
     /advantageFor\(actor, first, \{\s*ranged, area, cast: verb === "cast",/.test(resolveSource),
     /const cast = source\?\.type === "spell";/.test(traySource)], "true,true,true");
 /* And the table is told what moved the draw. A save that quietly drew two cards and kept the
@@ -25970,7 +26014,7 @@ check("and backing out of the dialog cancels the cast",
  */
 const chooseStrainBody = bodyOf(traySource, "async #chooseStrain(plays, cards)");
 check("the tray asks the shared question",
-  /return askStrain\(this\.actor, owed, \{/.test(chooseStrainBody) ? "yes" : "no", "yes");
+  /await askStrain\(this\.actor, owed, \{/.test(chooseStrainBody) ? "yes" : "no", "yes");
 check("and excludes the halves being played, which cannot pay for themselves",
   /exclude: plays\.map\(s => s\.cardId\)/.test(chooseStrainBody) ? "yes" : "no", "yes");
 /*
@@ -28618,7 +28662,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 109 to 110 on 2026-12-13: `pactsSource`, the minor gods' prices. */
 /* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
 /* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
-check("files this suite greps by name", readFiles.size, 114); /* +1 on 2026-12-25: working.mjs, for the remedy limit. */
+check("files this suite greps by name", readFiles.size, 117); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

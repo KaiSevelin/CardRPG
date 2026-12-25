@@ -286,7 +286,7 @@ here.  **[RULED 2026-12-25]**
 
 | Trigger | What fires on it |
 |---|---|
-| **you are hit** | Parry, Block, Use — and *Bodyguard* or *Mend* when an ally answers the hit, which includes an ally about to be **dropped** |
+| **you are hit**, by a serious hit (one that would Wound you or drop you) | Parry, Block, Use, Deflect — and *Bodyguard* or *Mend* when an ally answers, which they do only for a blow that would **drop** the ally |
 | **an enemy arrives next to you** — it ends a step adjacent and was not adjacent before | Sidestep, Counter, Heckle |
 | **an enemy enters the ground you watch** | *Overwatch* and *Watch the Mark* (*Facing, and the held shot*, below) |
 | **a roll you did not choose fails** | a prepared **Endure** ward, on a failed **saving throw** — and a pact, on a failed **check** |
