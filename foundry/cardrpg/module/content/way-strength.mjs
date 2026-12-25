@@ -107,9 +107,9 @@ export const STRENGTH_POOL = [
      */
     name: "Sweep the Leg", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{
-      verb: "strike", condition: "prone", duration: 1, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
+      verb: "strike", condition: "prone", duration: 1, saves: { agility: 3, shadow: 4 },
       lesser: "offBalance",
-      when: { needs: "offBalance", dc: 9 }
+      when: { needs: "offBalance", saves: { agility: 7, shadow: 8 } }
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -121,8 +121,8 @@ export const STRENGTH_POOL = [
      */
     name: "Overbear", reaction: "block", copies: 1, pool: "strength", needs: [],
     primary: [{
-      condition: "grappled", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
-      when: { needs: "offBalance", dc: 7 }
+      condition: "grappled", duration: 2, saves: { might: 3, agility: 4 },
+      when: { needs: "offBalance", saves: { might: 5, agility: 6 } }
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -191,10 +191,10 @@ export const STRENGTH_POOL = [
      * FULL value cost*. Not a modifier: `mod` is absent, so this prints the weapon's own number
      * twice in one turn, which is a bigger thing than *Off-Hand Blow* has ever offered.
      *
-     * **Strain, not Spent.** Spent was the first candidate and the content already carries three
+     * **Burn, not Spent.** Spent was the first candidate and the content already carries three
      * of them, but cards.mjs is explicit that the Spent ladder is counted against a 16-card deck
      * and *no branch may offer a third* -- a sentence about deck composition that a fourth Spent
-     * card would quietly argue with. Strain charges the same weight in the currency the fight
+     * card would quietly argue with. Burn charges the same weight in the currency the fight
      * actually runs on: a card out of your hand is a card off the next refill, which is the
      * exhaustion clock, and core-rules 8 is clear that is what a turn's economy is made of. One
      * card for a full second swing of your best weapon is a trade a player can read.
@@ -271,7 +271,7 @@ export const STRENGTH_POOL = [
      * somebody can spend it. */
     name: "Beat the Blade", reaction: "parry", copies: 1, pool: "strength", needs: [],
     primary: [{
-      verb: "strike", condition: "disarmed", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
+      verb: "strike", condition: "disarmed", duration: 1, saves: { might: 3, agility: 4 },
       lesser: "offBalance"
     }],
     secondary: [{ verb: "move", param: 1 }]
@@ -279,7 +279,7 @@ export const STRENGTH_POOL = [
   {
     name: "Roar", reaction: "heckle", copies: 1, pool: "strength",
     needs: ["a condition applied to an area"],
-    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }],
+    primary: [{ condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } },
     text: "Every adjacent enemy."
@@ -294,8 +294,8 @@ export const STRENGTH_POOL = [
   },
   {
     /*
-     * The first card in the game to pay the top of way-cards 1.3 -- Spent AND Strain -- and the
-     * scaling is what keeps it from being a trap. "Strain your hand but one" strains NOTHING once
+     * The first card in the game to pay the top of way-cards 1.3 -- Spent AND Burn -- and the
+     * scaling is what keeps it from being a trap. "Burn your hand but one" burns NOTHING once
      * your hand is down to this card and one other, so a flat bonus would be free exactly when a
      * desperation card should cost most. +1 per card strained inverts that.
      *
@@ -439,7 +439,7 @@ export const STRENGTH_SIGNATURES = [
   {
     name: "Play to the Crowd", reaction: "heckle", kind: "card", node: "strength.gladiator",
     needs: ["a reaction that grants Block and applies a condition"],
-    primary: [{ condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }],
+    primary: [{ condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because "
       + "you have already been hit once."
@@ -447,7 +447,7 @@ export const STRENGTH_SIGNATURES = [
   {
     name: "Get a Grip", reaction: "sidestep", kind: "card", node: "strength.street-fighter",
     needs: ["waiving a save when both hands are empty"],
-    primary: [{ condition: "grappled", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 } }],
+    primary: [{ condition: "grappled", duration: 2, saves: { might: 3, agility: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     text: "No save at all if both your hands are empty."
   },

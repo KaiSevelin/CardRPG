@@ -18,7 +18,7 @@ those values as first guesses.
 | 6 | Draw Steel | Strike | Ready | – | 2 |
 | 7 | Quick Hands | Use | Ready | Use | 1 |
 | 8 | Second Wind | Heal yourself 2 — **Spent** | Use | – | 1 |
-| 9 | Taunt | Target enemy is **Compelled (1)**, resist 👑 Presence 5 | Move 1 | – | 1 |
+| 9 | Taunt | Target enemy is **Compelled (1)**, save Presence 3 or Wits 4 | Move 1 | – | 1 |
 | 10 | Weapon Swap | Ready | Strike | – | 1 |
 
 That makes **16** cards: 4 have Ready (2× Draw Steel, Quick Hands, Weapon Swap). Weapon Swap shows Ready on its *primary* half, so you can swap and still Strike in the same turn.
@@ -73,7 +73,7 @@ same sentence: *the difference between those two readings is a simulator that mo
 | 6 | Draw the Knife | Strike | Ready | – | 2 |
 | 7 | Light Fingers | Use | Ready | Use | 1 |
 | 8 | Bind the Wound | Heal yourself 2 — **Spent** | Use | – | 1 |
-| 9 | Jeer | Target enemy is **Dazed (1)**, resist 👑 Presence 5 | Move 1 | – | 1 |
+| 9 | Jeer | Target enemy is **Dazed (1)**, save Presence 3 or Wits 4 | Move 1 | – | 1 |
 | 10 | Off Hand | Ready | Strike | – | 1 |
 
 **It is built to the Warrior deck's budget, and that is the whole method.** Sixteen cards in ten
@@ -274,37 +274,13 @@ and compared in the validator.
 
 ---
 
-## Skill deck – generic starter (15 cards)
+## Approach deck – the shared thirteen  **[RULED 2026-12-25]**
 
-A stand-in until the Ways have card lists. Every approach appears twice, so any character can try anything, and the deck lasts about a day of play.
-
-| # | Card | Approach | Value | Edge | Copies |
-|---|---|---|---|---|---|
-| 1 | Shoulder It | ✊ Might | 2 | – | 1 |
-| 2 | Brace and Hold | ✊ Might | 1 | Edge: you don't fall or get pushed this scene. | 1 |
-| 3 | Quick Feet | 🌀 Agility | 2 | – | 1 |
-| 4 | Soft Landing | 🌀 Agility | 1 | Edge: ignore the first 2 damage from a fall this scene. | 1 |
-| 5 | Out of Sight | 🌑 Shadow | 2 | – | 1 |
-| 6 | Light Fingers | 🌑 Shadow | 1 | Edge: you know where the valuables are kept. | 1 |
-| 7 | Sharp Eyes | 👁 Wits | 2 | Edge: ask the GM one yes/no question about the scene. | 1 |
-| 8 | Read the Room | 👁 Wits | 1 | Edge: the GM names who in the scene is lying. | 1 |
-| 9 | I've Read of This | 📜 Lore | 2 | – | 1 |
-| 10 | Field Dressing | 📜 Lore | 1 | Edge: an ally heals 1 Health. | 1 |
-| 11 | Honeyed Words | 👑 Presence | 2 | – | 1 |
-| 12 | Hold Their Eye | 👑 Presence | 1 | Edge: one NPC's attention is on you until the end of the scene. | 1 |
-| 13 | Inspiration | any | 1 | Edge: draw 1 skill card. | 2 |
-
-That's **14**. Add **one card at value 3** in your Way's main approach to finish the deck:
-
-| Way | Add |
-|---|---|
-| **Way of Strength** | ✊ Might 3 or 🌀 Agility 3 |
-| **Way of Shade** | 🌑 Shadow 3 or 🌀 Agility 3 |
-| **Way of Mind** | 📜 Lore 3 or 👑 Presence 3 |
-
-Your **background** then adds its 2 skill cards on top, giving a 17-card deck at first level.
-
-> **Passive senses:** this deck's best Wits card is Sharp Eyes at 2, so a starter character's passive score is **4** — they reliably notice Easy things and miss Normal ones. Taking a Wits 3 card from a Way or background raises it to 5. See *Passive senses* in the skill rules.
+Every character starts with the same **13** approach cards. The occupation adds two and the first
+Way one, as levelling: both are nodes on the advancement graph, taken at creation. Both halves of
+every card are in [reference/skills.md](reference/skills.md), and the rules for playing them are in
+[approach-cards-v0.1.md](approach-cards-v0.1.md). The generic fifteen-card skill deck this section
+used to list, its value-3 Way card and its passive senses are retired.
 
 ---
 

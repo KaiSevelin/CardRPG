@@ -25,7 +25,8 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -43,7 +44,8 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -61,7 +63,8 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -79,7 +82,8 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -97,7 +101,8 @@
       "system": {
         "cost": "The clock. Pressure +1 on top of the normal cost.",
         "pressure": 1,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -115,7 +120,8 @@
       "system": {
         "cost": "The clock. Pressure +1 on top of the normal cost.",
         "pressure": 1,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -133,7 +139,8 @@
       "system": {
         "cost": "The clock. Pressure +1 on top of the normal cost.",
         "pressure": 1,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -151,7 +158,8 @@
       "system": {
         "cost": "The clock. Pressure +1 on top of the normal cost.",
         "pressure": 1,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -169,7 +177,8 @@
       "system": {
         "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -187,7 +196,8 @@
       "system": {
         "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -205,7 +215,8 @@
       "system": {
         "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -223,97 +234,103 @@
       "system": {
         "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
-      "_id": "fyGwtY6C75o828PM",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.fyGwtY6C75o828PM",
+      "_id": "H043umdxQGVsNSBu",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.H043umdxQGVsNSBu",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1300,
-      "name": "Strain",
+      "name": "Burn",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Discard 1 skill card of the GM's choice from your hand.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 1
       }
     },
     {
-      "_id": "3dHx1WV08NmWTOXO",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.3dHx1WV08NmWTOXO",
+      "_id": "FVmI1CM4N7jxo0C9",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.FVmI1CM4N7jxo0C9",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1400,
-      "name": "Strain",
+      "name": "Burn",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Discard 1 skill card of the GM's choice from your hand.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 1
       }
     },
     {
-      "_id": "Gt6m53fBQM4BGbKM",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.Gt6m53fBQM4BGbKM",
+      "_id": "MDtkIhLA6n2r6BGJ",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.MDtkIhLA6n2r6BGJ",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1500,
-      "name": "Strain",
+      "name": "Burn",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Discard 1 skill card of the GM's choice from your hand.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 1
       }
     },
     {
-      "_id": "h65rDwrKmnAWH8Ri",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.h65rDwrKmnAWH8Ri",
+      "_id": "XLP3GwDgaP0gevlB",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.XLP3GwDgaP0gevlB",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1600,
-      "name": "Strain",
+      "name": "Burn",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Discard 1 skill card of the GM's choice from your hand.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 1
       }
     },
     {
-      "_id": "ktEnhZkbKAZHvc08",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.ktEnhZkbKAZHvc08",
+      "_id": "CnQ5EcDm4xJAex4P",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.CnQ5EcDm4xJAex4P",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1700,
-      "name": "Strain",
+      "name": "Burn",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Discard 1 skill card of the GM's choice from your hand.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 1
       }
     },
     {
@@ -331,7 +348,8 @@
       "system": {
         "cost": "Health. Lose 2 Health, or gain a condition that fits.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -349,7 +367,8 @@
       "system": {
         "cost": "Health. Lose 2 Health, or gain a condition that fits.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -367,7 +386,8 @@
       "system": {
         "cost": "Health. Lose 2 Health, or gain a condition that fits.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -385,7 +405,8 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -403,7 +424,8 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -421,7 +443,8 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -439,7 +462,8 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -457,7 +481,8 @@
       "system": {
         "cost": "Information, in either direction. You learn something unwelcome, or they learn something about you.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -475,7 +500,8 @@
       "system": {
         "cost": "Information, in either direction. You learn something unwelcome, or they learn something about you.",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -493,7 +519,8 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true
+        "gives": true,
+        "burn": 0
       }
     },
     {
@@ -511,7 +538,8 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true
+        "gives": true,
+        "burn": 0
       }
     },
     {
@@ -529,7 +557,8 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true
+        "gives": true,
+        "burn": 0
       }
     },
     {
@@ -547,7 +576,8 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true
+        "gives": true,
+        "burn": 0
       }
     }
   ]

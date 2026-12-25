@@ -105,7 +105,7 @@ export async function editChallenge(doc = null, initialDeck = null, quick = fals
         + '<div class="cr-stage-row">' + field("deck","Deck",choices(decks))
         + '<label>Modifier (usually −1 to +2)<input name="modifier" type="number" value="' + (stage.modifier ?? 0) + '"></label>'
         + '<details><summary>Ritual costs</summary>'+text("ingredients","Ingredients at step start",cost.ingredients)
-        + text("sleep","Missed sleeps",cost.sleep ?? 0) + field("strain","Strain",["none","lead","group"].map(v=>option(v,v,cost.strain===v)).join(""))+'</details>'
+        + text("sleep","Missed sleeps",cost.sleep ?? 0) + field("strain","Strenuous",["none","lead","group"].map(v=>option(v,v,cost.strain===v)).join(""))+'</details>'
         + btn("up","↑") + btn("down","↓") + btn("remove","Remove") + '</div>';
       const pick = row.querySelector("select");
       if (stage.deck) {
@@ -264,10 +264,23 @@ async function treatment(selected) {
  * the working. Hits are answered in turn, one save after another, on the GM's client.
  */
 let concentrating = Promise.resolve();
+/*
+ * **[RULED 2026-12-25] Every drop of Health calls for the save, and falling ends the working.**
+ *
+ * Any loss counts: a hit, a condition, a Twist, a drawn Taint, and Health a participant pays as a
+ * cost. A participant who falls unconscious (0 Health) interrupts the ritual without a save, the
+ * same as one who leaves the site; leaving is the GM's to see, and the GM closes the working with
+ * the X.
+ */
 async function concentration(actor, loss) {
   const held = actor.getFlag("cardrpg","working");
   const run = staged();
   if (!held?.ritual || run?.id !== held.run || run.won || run.lost) return;
+  if ((actor.system.health?.value ?? 1) <= 0) {
+    await ChatMessage.create({content:"<div class=\"cardrpg cr-stage-chat\">"+esc(actor.name+" falls, and the working is interrupted.")+"</div>"});
+    if (run.pending) return warn("Concentration broke. Close the working with the X once the attempt resolves.");
+    return stageAction(run,"interrupt");
+  }
   const targets = concentrationSaves(loss,CARDRPG.defaults.woundAt);
   if (!targets) return;
   const result = await makeSave(actor,targets,"Ritual concentration",

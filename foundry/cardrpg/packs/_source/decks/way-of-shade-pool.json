@@ -534,8 +534,6 @@
             },
             "condition": "slowed",
             "duration": 1,
-            "resist": "agility",
-            "dc": 5,
             "saves": {
               "agility": 3,
               "shadow": 4
@@ -543,7 +541,10 @@
             "lesser": "marked",
             "when": {
               "needs": "marked",
-              "dc": 7
+              "saves": {
+                "agility": 5,
+                "shadow": 6
+              }
             }
           }
         ],
@@ -829,8 +830,6 @@
           {
             "condition": "dazed",
             "duration": 1,
-            "resist": "presence",
-            "dc": 5,
             "saves": {
               "presence": 3,
               "wits": 4

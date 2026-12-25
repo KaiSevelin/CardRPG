@@ -101,7 +101,7 @@
         "img": "systems/cardrpg/icons/challenge.svg"
       },
       "system": {
-        "hint": "The door strains against its bolts.",
+        "hint": "The door burns against its bolts.",
         "allowed": [
           "might",
           "lore"

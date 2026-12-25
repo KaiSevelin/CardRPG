@@ -17,8 +17,6 @@
       "verb": "cast",
       "condition": "dazed",
       "duration": 2,
-      "resist": "wits",
-      "dc": 7,
       "saves": {
         "wits": 5,
         "lore": 6

@@ -17,8 +17,6 @@
       "area": 3,
       "condition": "compelled",
       "duration": 1,
-      "resist": "presence",
-      "dc": 7,
       "saves": {
         "presence": 5,
         "wits": 6

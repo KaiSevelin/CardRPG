@@ -752,9 +752,10 @@ export async function ritualMishap(work, label) {
   return {name,blocked};
 }
 
-export function drawTwist({ two = false, pay = null, label = "", debt = null } = {}) {
+export async function drawTwist({ two = false, pay = null, label = "", debt = null } = {}) {
   const scene = game.scenes?.active;
-  return inTurn(async () => {
+  let owed = null;
+  const result = await inTurn(async () => {
     if (!game.user.isGM || !scene) return null;
     const obstacle = readObstacle(scene);
     const rows = debtRows(obstacle);
@@ -779,7 +780,7 @@ export function drawTwist({ two = false, pay = null, label = "", debt = null } =
     if (!taken.length) return null;
     const drawn = taken.map(card => ({
       name: card.name, cost: card.system?.cost ?? "", ward: card.system?.ward ?? "",
-      pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives
+      pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives, burn: card.system?.burn ?? 0
     }));
     const heading = label || (row ? `${row.label}${row.shared ? " (shared)" : ""}` : "");
     const debtIds = row?.debtIds ?? [];
@@ -801,8 +802,61 @@ export function drawTwist({ two = false, pay = null, label = "", debt = null } =
     const next = applyTwistPressure(removeDebts(grouped, debtIds), origin, drawn[0]);
     await commitObstacle(scene, obstacle, next);
     await sayTwist(drawn, heading);
+    owed = { cards: drawn, ids: row?.ids ?? [] };
     return drawn;
   });
+  // Paid outside the queue: the owner may take a while to pick, and nothing else should wait.
+  if (owed) await payBurns(owed.cards, owed.ids);
+  return result;
+}
+
+/*
+ * **[RULED 2026-12-25] A Burn Twist is paid, not narrated.**
+ *
+ * Whoever the Twist was drawn for discards one approach card of their own choice, and that slot
+ * stays empty until the GM ends the scene or they rest (the hand refills to one fewer). The owner
+ * picks on their own client; for a player who is not connected, or who closes the prompt, the GM
+ * picks. A Doubt is never offered: shedding one would be a gift.
+ */
+async function pickBurn(actor, cards) {
+  return foundry.applications.api.DialogV2.wait({
+    window: { title: "Burn 1 · " + actor.name },
+    content: `<div class="cardrpg"><p>A Burn Twist: discard one approach card. Its slot stays `
+      + `empty until the scene ends.</p></div>`,
+    buttons: cards.map(c => ({ action: c.id, label: cardName(c) })),
+    modal: true, rejectClose: false
+  });
+}
+const burnable = actor => (deckOf(actor, "skillHand")?.cards.contents ?? []).filter(c => c.type !== "doubt");
+export async function burnApproach(actorId, count = 1) {
+  const actor = game.actors?.get(actorId);
+  if (!actor || !deckOf(actor, "skillHand")) return 0;
+  let paid = 0;
+  for (let i = 0; i < count; i++) {
+    const cards = burnable(actor);
+    if (!cards.length) break;
+    const owner = game.users?.find(u => u.active && !u.isGM && actor.testUserPermission(u, "OWNER"));
+    let id = null;
+    if (owner) {
+      try { id = await owner.query("cardrpg.burnApproach", { actor: actor.id }, { timeout: 120000 }); }
+      catch { id = null; }
+    }
+    if (!cards.some(c => c.id === id)) id = await pickBurn(actor, cards);
+    if (!cards.some(c => c.id === id)) id = cards[Math.floor(Math.random() * cards.length)].id;
+    const name = cardName(cards.find(c => c.id === id));
+    await discardSkillCards(actor, [id]);
+    await actor.setFlag("cardrpg", "burnedSlots", (Number(actor.getFlag("cardrpg", "burnedSlots")) || 0) + 1);
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${foundry.utils.escapeHTML(actor.name)}</strong> burns `
+        + `<em>${foundry.utils.escapeHTML(name)}</em>. The slot stays empty until the scene ends.</p></div>` });
+    paid++;
+  }
+  return paid;
+}
+async function payBurns(cards, actorIds) {
+  const owed = cards.reduce((n, c) => n + (Number(c?.burn) || 0), 0);
+  if (!owed) return;
+  for (const id of new Set(actorIds)) await burnApproach(id, owed);
 }
 
 function cardsForChoice(choice) {
@@ -810,23 +864,28 @@ function cardsForChoice(choice) {
 }
 
 /** Select one drawn card, or pass null to settle the cost by narration. */
-export function chooseTwist(choiceId, index) {
+export async function chooseTwist(choiceId, index) {
   const scene = game.scenes?.active;
-  return inTurn(async () => {
+  let owed = null;
+  const result = await inTurn(async () => {
     if (!game.user.isGM || !scene) return null;
     const obstacle = readObstacle(scene);
     const choice = obstacle.choices.find(entry => entry.id === choiceId);
     if (!choice) return null;
     const selected = Number.isInteger(index) ? cardsForChoice(choice)[index] : null;
     if (index !== null && !selected) return null;
+    const owing = obstacle.debts.filter(debt => choice.debtIds.includes(debt.id)).map(debt => debt.actor);
     const cleared = removeDebts(obstacle, choice.debtIds);
     const next = applyTwistPressure({
       ...cleared, choices: cleared.choices.filter(entry => entry.id !== choiceId)
     }, choice, selected);
     await commitObstacle(scene, obstacle, next);
     if (selected) await sayTwist([selected], choice.label);
+    if (selected) owed = { cards: [selected], ids: owing };
     return selected ?? { waived: true };
   });
+  if (owed) await payBurns(owed.cards, owed.ids);
+  return result;
 }
 
 function applyTwistPressure(obstacle, origin, selected) {
@@ -879,6 +938,13 @@ function isActiveGM() {
 }
 
 export function registerCheckHooks() {
+  /* The owner's half of a Burn Twist: pick the card on the client that holds the hand. */
+  if (globalThis.CONFIG?.queries) CONFIG.queries["cardrpg.burnApproach"] = async ({ actor: id }) => {
+    const actor = game.actors?.get(id);
+    if (!actor?.isOwner) return null;
+    const cards = burnable(actor);
+    return cards.length ? pickBurn(actor, cards) : null;
+  };
   Hooks.on("createChatMessage", (message, _options, userId) => {
     const flag = key => message.getFlag?.("cardrpg", key);
     if (flag("helpRequest") || flag("helpReply")) return handleHelpMessage(message, userId);

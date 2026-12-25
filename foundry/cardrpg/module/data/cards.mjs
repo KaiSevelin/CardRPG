@@ -111,7 +111,7 @@ export function stepField() {
      * **When this step may be played at all**, which is a different question from what it does.
      *
      * Thirty-two steps carried this in prose and the engine could not read any of it: nine said
-     * `permanent:`, nine `reaction:`, seven `ritual:`, four `out of combat:`, two `Strain N`, one
+     * `permanent:`, nine `reaction:`, seven `ritual:`, four `out of combat:`, two `Burn N`, one
      * `before a fight`. A ritual played in the middle of a fight is not a rules argument the
      * software should leave to the table when the card already says so.
      *
@@ -408,6 +408,9 @@ export function stepField() {
       mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
       advantage: new fields.BooleanField({ initial: false }),
       dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
+      /* [RULED 2026-12-25] The harder save against this condition, a number per approach like the
+       * step's own `saves`. `dc` above is read only from a world made before then. */
+      saves: ratingsField(),
       allyMove: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
       remove: new fields.BooleanField({ initial: false }),
       /*
@@ -510,7 +513,7 @@ export function stepField() {
  * a rest. It is the once-a-fight card.
  *
  * `strain` discards that many OTHER cards from the hand, the player's choice. Those go to the
- * discard like anything else, so Strain costs the round rather than the fight.
+ * discard like anything else, so Burn costs the round rather than the fight.
  *
  * Both sit on the half, not on the card, because every other thing a card does sits on the half.
  * A card can be a spell on one side and a step sideways on the other, and burning the card to take
@@ -907,7 +910,9 @@ export class TwistCardData extends foundry.abstract.TypeDataModel {
       /** Pressure beyond the normal cost. Only Time has any (skill-rules 4). */
       pressure: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
       /** The fail-forward valve: this one gives rather than takes. */
-      gives: new fields.BooleanField({ initial: false })
+      gives: new fields.BooleanField({ initial: false }),
+      /** Approach cards out of the hand, each slot empty until the scene ends. Only Burn has any. */
+      burn: new fields.NumberField({ integer: true, min: 0, initial: 0 })
     };
   }
 }

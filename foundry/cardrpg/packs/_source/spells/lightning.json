@@ -19,8 +19,6 @@
       "range": 4,
       "condition": "stunned",
       "duration": 1,
-      "resist": "lore",
-      "dc": 7,
       "saves": {
         "lore": 5,
         "presence": 6
@@ -29,7 +27,10 @@
       "when": {
         "needs": "wet",
         "mod": 4,
-        "dc": 9
+        "saves": {
+          "lore": 7,
+          "presence": 8
+        }
       }
     },
     "kind": "formula",

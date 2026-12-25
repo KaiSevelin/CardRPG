@@ -194,7 +194,7 @@ export const INJURIES = [
 /**
  * The twist deck (skill-rules 4): what a Partial costs and what a Fail does instead.
  *
- * **Thirty cards of eight kinds, and the counts are the tone rather than arithmetic.** Strain,
+ * **Thirty cards of eight kinds, and the counts are the tone rather than arithmetic.** Burn,
  * Noise, Time, Gear, Arrival and Opening are common, so most twists push the story sideways; Hurt
  * and Secret are rare, so they land hard when they come. Changing a count changes what the game
  * feels like, which is why the numbers live in one place and are checked against the document.
@@ -213,8 +213,11 @@ export const TWISTS = [
     cost: "The clock. Pressure +1 on top of the normal cost." },
   { name: "Gear", copies: 4,
     cost: "A tool. It breaks or is lost: no tool bonus until repaired or replaced." },
-  { name: "Strain", copies: 5,
-    cost: "Cards. Discard 1 skill card of the GM's choice from your hand." },
+  /* [RULED 2026-12-25] Strain was renamed Burn, the combat word for the same act, and the engine
+   * now pays it: a hand that refills for free after every attempt would shrug off a plain discard,
+   * so the slot stays empty until the scene ends, the way a Doubt holds one. */
+  { name: "Burn", copies: 5, burn: 1,
+    cost: "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends." },
   { name: "Hurt", copies: 3, cost: "Health. Lose 2 Health, or gain a condition that fits." },
   { name: "Arrival", copies: 4, cost: "Someone new. A third party walks into the scene." },
   { name: "Secret", copies: 2,

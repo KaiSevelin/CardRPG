@@ -90,7 +90,7 @@ export const opposition = [
   deck("Containment","challenge","Containment",[
     ["Running water","A trickle cuts across the boundary.",{"agility":2,"wits":3},"The room floods slowly."],
     ["Gap in the line","A hairline gap opens where two signs meet.",{"wits":2,"lore":3},"Use the last of the chalk."],
-    ["Buckling seal","The door strains against its bolts.",{"might":3,"lore":4},"The lock is ruined."],
+    ["Buckling seal","The door burns against its bolts.",{"might":3,"lore":4},"The lock is ruined."],
     ["Moving shadow","The shadow slips across the circle.",{"shadow":3,"agility":4},"It leaves a footprint outside."],
     ["Loose stopper","The stopper jumps with each breath.",{"might":2,"agility":3},"The vessel rattles from now on."],
     ["Reversed rune","A line reflects the wrong way.",{"lore":3,"wits":4},"The mark burns into the floor."]

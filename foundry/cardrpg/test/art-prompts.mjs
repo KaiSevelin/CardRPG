@@ -1288,7 +1288,7 @@ export const DIRECTION = {
   "cards/twist/gear":
     "a steel file snapped clean in two, both halves lying where they fell on a workbench, the "
     + "bright break at each end still unworn. No lock, no keyhole and no hand in the frame",
-  "cards/twist/strain":
+  "cards/twist/burn":
     "a hand that has let go: one card falling away face down, the others still fanned and held. "
     + "The subject is the gap it left rather than the card",
   /*

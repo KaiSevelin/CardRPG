@@ -881,7 +881,7 @@ check("attack halves in each starter deck",
 check("and the Caster's are Casts rather than Strikes",
   `${casterBudget.castHalves} cast, ${casterBudget.strikeHalves} strike`, "9 cast, 0 strike");
 /* The Strain, which is one card and is the only above-budget thing in the deck. */
-check("Strain in the starter decks",
+check("Burn in the starter decks",
   [warriorBudget, shadeBudget, casterBudget].map(b => b.strain).join(", "), "0, 0, 1");
 check("and the card that carries it",
   content.CASTER_DECK.filter(c => c.costs?.primary?.strain || c.costs?.secondary?.strain)
@@ -1271,12 +1271,15 @@ check("openings declared in config", openings.size, 4);
  * dressed up as a combo. What changed is the list of ways to give.
  */
 const gates = clauses.filter(s =>
-  !s.when.mod && !s.when.advantage && !s.when.dc && !s.when.allyMove
+  !s.when.mod && !s.when.advantage && !s.when.dc && !s.when.saves && !s.when.allyMove
   && !s.when.ignoresArmour && !s.when.ignoresBlock && !s.when.ignoresCover
 ).map(s => s.when.needs);
 check("clauses that only gate", gates.length ? gates.join(", ") : "none", "none");
 
-const danglingDc = clauses.filter(s => s.when.dc && !s.condition).map(s => s.when.needs);
+/* [RULED 2026-12-25] Every save names a number per approach; nothing in the content writes the
+ * old single approach and number, on a step or on a clause. */
+const printsSave = st => Object.values(st?.saves ?? {}).some(Number.isSafeInteger);
+const danglingDc = clauses.filter(s => printsSave(s.when) && !s.condition).map(s => s.when.needs);
 check("clauses with a dc and no condition", danglingDc.length ? danglingDc.join(", ") : "none", "none");
 
 // Every formula's strength is its slot cost, so it has to be in the 1-5 band the rules print.
@@ -1891,7 +1894,7 @@ check("a Blast catches the caster",
 check("and it goes through the caster's armour there too",
   /blast_armour: bool = False/.test(simSource)
   && /mine = max\(0, landed - own\)/.test(simSource) ? "yes" : "no", "yes");
-check("Strain is paid in full or not at all",
+check("Burn is paid in full or not at all",
   /def can_pay_strain/.test(simSource) && /spare >= owed/.test(simSource) ? "yes" : "no", "yes");
 check("a dry Cast half is counted",
   /self\.game\.s\['casts_dry'\] \+= 1/.test(simSource) ? "yes" : "no", "yes");
@@ -2434,10 +2437,10 @@ for (const p of poisons) {
   if (!step) continue;
   const said = /save with Might (\d+) or Agility (\d+)/.exec(p.text ?? "");
   if (said && (step.saves?.might !== Number(said[1]) || step.saves?.agility !== Number(said[2]))) {
-    saveDrift.push(`${p.name}: prints ${said[0]}, field says ${step.resist}/${step.dc}`);
+    saveDrift.push(`${p.name}: prints ${said[0]}, field says ${JSON.stringify(step.saves)}`);
   }
-  if (!said && step.resist) saveDrift.push(`${p.name}: has a save it does not print`);
-  if (/No save\./.test(p.text ?? "") && step.resist) {
+  if (!said && printsSave(step)) saveDrift.push(`${p.name}: has a save it does not print`);
+  if (/No save\./.test(p.text ?? "") && printsSave(step)) {
     saveDrift.push(`${p.name}: prints no save and has one`);
   }
 }
@@ -7915,7 +7918,7 @@ const prosyMends = [...graph.SPELLS.values()]
 check("mend spells whose effect is prose", prosyMends.map(sp => sp.name).sort().join(", "),
   "Bear It for Them, The Turning Tide, Turn Aside");
 check("and a prose-only Mend cannot automatically spend a reaction",
-  inOrder(redirectBody, ["const canMend = slate => {", "return !!step?.condition && !step.resist && !Object.values(step.saves ?? {}).some(Number.isInteger);",
+  inOrder(redirectBody, ["const canMend = slate => {", "return !!step?.condition && !hasSave(step);",
     "eligibleSpell: slate => canMend(slate)", "const choice = await spendReaction(who, option);"]),
   "in order");
 
@@ -9004,7 +9007,7 @@ const ladderRung = c => {
   const halves = [c.costs?.primary, c.costs?.secondary].filter(Boolean);
   const strain = halves.some(h => h.strain);
   const spent = halves.some(h => h.spent);
-  return spent && strain ? "Spent+Strain" : spent ? "Spent" : strain ? "Strain" : "nothing";
+  return spent && strain ? "Spent+Burn" : spent ? "Spent" : strain ? "Burn" : "nothing";
 };
 const sigCards = graph.SIGNATURES.filter(s => s.kind === "card" || s.kind === "item");
 
@@ -9019,12 +9022,12 @@ const sigCards = graph.SIGNATURES.filter(s => s.kind === "card" || s.kind === "i
  * pinned here.
  */
 check("card Signatures, by the rung of the ladder they pay",
-  ["nothing", "Strain", "Spent", "Spent+Strain"]
-    .map(r => `${r} ${sigCards.filter(s => ladderRung(s) === r).length}`).join(", "), "nothing 20, Strain 1, Spent 2, Spent+Strain 0");
+  ["nothing", "Burn", "Spent", "Spent+Burn"]
+    .map(r => `${r} ${sigCards.filter(s => ladderRung(s) === r).length}`).join(", "), "nothing 20, Burn 1, Spent 2, Spent+Burn 0");
 check("and which ones pay anything at all",
   sigCards.filter(s => ladderRung(s) !== "nothing")
     .map(s => `${s.name} (${ladderRung(s)})`).sort().join(", "),
-  "One Opening (Spent), Red Mist (Spent), The Scourge (Strain)");
+  "One Opening (Spent), Red Mist (Spent), The Scourge (Burn)");
 check("way-cards records that the rung is unspent",
   /\[FOUND IN CODE 2026-11-02\] The top rung has never been spent/.test(wayDoc)
     ? "yes" : "no", "yes");
@@ -13135,7 +13138,7 @@ check("Ready is paid before any gear is committed or a staged effect resolves",
   inOrder(playBody, ["await payActionCards(this.actor, ready.plays)",
     "this.#recordPlayed(plays.filter(play => paidIds.has(play.cardId)))",
     "await this.#commitReady(ready.tokens)", "this.#resolvingCards = new Map(", "await this.#resolveStep("]), "in order");
-check("Strain selection is bracketed by legality checks and precedes payment",
+check("Burn selection is bracketed by legality checks and precedes payment",
   inOrder(playBody, ["this.#canResolvePlays(plays, hand, combat, turn)", "await this.#chooseStrain(plays, cards)",
     "this.#canResolvePlays(plays, hand, combat, turn)", "this.#readyPayment(plays, cards)",
     "await this.#payStrain(hand, strain)"]), "in order");
@@ -14530,8 +14533,11 @@ check("western ancestries among them, which had nearly vanished",
    * denominator of 279 and the ratio holding for the fourth shelf in a row.
    *
    * **97 of 292 since the critical deck's faces were renamed [2026-12-11]: 33.2%, against 32.5%.**
-   * A cast is drawn by the piece's key, so seven new keys drew seven new people; the ratio held. */
-  castLines.filter(m => EURO.has(m[2])).length, 101);
+   * A cast is drawn by the piece's key, so seven new keys drew seven new people; the ratio held.
+   *
+   * 100 [2026-12-25]: the Strain twist became *Burn*, a new key, and its cast moved from Slavic to
+   * North African. The picture is a hand letting go of a card, so no face changes. */
+  castLines.filter(m => EURO.has(m[2])).length, 100);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -15144,8 +15150,8 @@ check("condition multipliers specify an existing condition and a printed magnitu
  * reaching for that collection from above its `const` is the TDZ trap this file documents.
  */
 const resistedOpenings = everyStep
-  .filter(({ st }) => st.condition && CARDRPG.openings.includes(st.condition) && st.resist)
-  .map(({ card, st }) => `${card}: ${st.condition} vs ${st.resist}`);
+  .filter(({ st }) => st.condition && CARDRPG.openings.includes(st.condition) && printsSave(st))
+  .map(({ card, st }) => `${card}: ${st.condition} vs ${Object.keys(st.saves).join("/")}`);
 check("no step makes a saving throw against an opening",
   resistedOpenings.length ? resistedOpenings.join("; ") : "none", "none");
 
@@ -15172,7 +15178,7 @@ check("no step makes a saving throw against an opening",
  * widest list in the suite is the one to count against.
  */
 const inertPartials = everyStep
-  .filter(({ st }) => st.condition && st.resist && !st.lesser
+  .filter(({ st }) => st.condition && printsSave(st) && !st.lesser
     && Math.floor(Math.max(1, st.duration ?? 1) / 2) === 0)
   .map(({ card, st }) => `${card}: ${st.condition}`);
 /* 15 to 5 on 2026-12-01: ten cards were given a Partial that pays. The five left are not an
@@ -15280,7 +15286,7 @@ const whenFields = new Set([...cardsSource
   .slice(whenStart, cardsSource.indexOf("\n    }),", whenStart))
   .matchAll(/^ {6}([a-zA-Z]+): /gm)].map(m => m[1]));
 check("combo-clause fields the schema declares", [...whenFields].sort().join(", "),
-  "advantage, allyMove, dc, ignoresArmour, ignoresBlock, mod, needs, remove, text");
+  "advantage, allyMove, dc, ignoresArmour, ignoresBlock, mod, needs, remove, saves, text");
 const strayWhenKeys = new Set();
 for (const { st } of everyStep) {
   for (const key of Object.keys(st.when ?? {})) if (!whenFields.has(key)) strayWhenKeys.add(key);
@@ -21416,7 +21422,7 @@ check("the tray builds no call dialog of its own",
  * the GM has named one -- and a wild fits any, which is the whole reason an Inspiration is worth a
  * slot that could have held a 3.
  */
-check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request)"), true);
+check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request,run.treatment ? {toolFits:TREATMENT} : {})"), true);
 
 check("and a wild answers any call",
   /call\.approaches\.some\(a => !!card\.system\?\.serves\?\.\(a\)\)/.test(checksCode)
@@ -21653,7 +21659,7 @@ check("kinds of twist", twistDefs.length, 8);
 check("cards in the twist deck", twistDefs.reduce((n, t) => n + t.copies, 0), 30);
 check("and the counts the document gives",
   twistDefs.map(t => `${t.name} ${t.copies}`).join(", "),
-  "Noise 4, Time 4, Gear 4, Strain 5, Hurt 3, Arrival 4, Secret 2, Opening 4");
+  "Noise 4, Time 4, Gear 4, Burn 5, Hurt 3, Arrival 4, Secret 2, Opening 4");
 /* Two of the eight are not only prose, and both are named in the rules as exceptions. */
 check("the twist that costs an extra Pressure",
   twistDefs.filter(t => t.pressure).map(t => t.name).join(", "), "Time");
@@ -21736,7 +21742,7 @@ check("the ritual twist deck is built into a world",
  */
 check("only the GM may draw one",
   /if \(!game\.user\.isGM \|\| !scene\) return null;/
-    .test(bodyOf(checksSource, "export function drawTwist")) ? "yes" : "no", "yes");
+    .test(bodyOf(checksSource, "export async function drawTwist")) ? "yes" : "no", "yes");
 check("nothing draws a twist automatically",
   /drawTwist\(/.test(resolveSource) ? "something does" : "nothing does", "nothing does");
 check("the consequence of a paid win is discretionary",
@@ -22871,13 +22877,16 @@ check("combo cards the handbook does not name",
 /* And the difficulty each clause sets, in the handbook's own words rather than as a number the
  * reader would have to look up. A clause that moved its DC would leave the word behind. */
 const comboDcGap = comboSteps
-  .filter(([, w]) => w.dc !== undefined)
+  .filter(([, w]) => printsSave(w))
   .filter(([name,w])=>!comboSection.split("**"+name+"**").slice(1)
-    .some(segment=>segment.slice(0,175).includes(" "+(w.dc-2)+" or ")))
-  .map(([name, w]) => `${name} -> ${w.dc}`);
+    .some(segment=>segment.slice(0,175).includes(" "+Object.values(w.saves)[0]+" or ")))
+  .map(([name, w]) => `${name} -> ${JSON.stringify(w.saves)}`);
 check("combo clauses whose difficulty the handbook does not state",
   comboDcGap.length ? comboDcGap.join(", ") : "none", "none");
-check("every resistible step has printed save alternatives",steps.filter(s=>s?.resist && Object.keys(s.saves ?? {}).length<2).length,0);
+check("every resistible step has printed save alternatives",steps.filter(s=>printsSave(s) && Object.keys(s.saves ?? {}).length<2).length,0);
+check("and no step or clause in the content still writes one approach and one number",
+  everyStep.filter(({st})=>st && ("resist" in st || "dc" in st || (st.when && "dc" in st.when)))
+    .map(({card})=>card).join(", ") || "none","none");
 /* The one piece of content that needs the missing mechanism, and the one the challenge build just
  * made buildable. Both are prose today; naming them is what keeps them from being forgotten. */
 check("content that would grow a skill deck",
@@ -23135,7 +23144,7 @@ const groundSource = fs.readFileSync(path.join(root, "module/ground.mjs"), "utf8
  */
 const {monsterCards, saveTargets:attackTargets}=await import("../module/challenges/approaches.mjs");
 check("default trap save offers two approaches",Object.keys(attackTargets({resist:"agility"})).join(","),"agility,shadow");
-check("traps supply numeric alternatives",resolveSource.includes('saves:ground.saves,resist:"agility"'), true);
+check("traps supply numeric alternatives",resolveSource.includes('saveTargets({saves:ground.saves},null,TRAP_SAVES)'), true);
 
 
 /*
@@ -23263,12 +23272,12 @@ check("and trap faces that apply one with no payload either",
   "none");
 /*
  * **No face carries a save of its own**, which would be a saving throw against a saving throw. A
- * step may hold `resist` and `dc` and a dozen pieces of content use them; the trap's own save has
+ * step may hold `saves` and a dozen pieces of content use them; the trap's own save has
  * already happened by the time a rider lands, so these are flat on purpose -- the same way the
  * critical deck's riders are.
  */
 check("trap faces that ask for a second save",
-  trapFaces.filter(d => d.effect?.resist || d.effect?.dc).map(d => d.name).join(", ") || "none",
+  trapFaces.filter(d => d.effect?.resist || d.effect?.dc || printsSave(d.effect)).map(d => d.name).join(", ") || "none",
   "none");
 
 /*
@@ -24860,7 +24869,7 @@ check("and what a ward carries besides its prose",
 
 /* The draw is untouched, which is the whole of "not automated" said as a fact about the code. */
 check("the twist draw takes no ward",
-  /export function drawTwist\(\{ two = false, pay = null, label = "", debt = null \} = \{\}\)/
+  /export async function drawTwist\(\{ two = false, pay = null, label = "", debt = null \} = \{\}\)/
     .test(checksSource) ? "yes" : "no", "yes");
 check("the GM sees the matching ritual ward on the drawn card",
   checksSource.includes("esc(twist.ward)") && content.RITUAL_TWISTS.every(t => !!t.ward), true);
@@ -25350,9 +25359,10 @@ check("and shuffles it",
  * and the tokens, not the deck. */
 check("and on either rest, not only a long one",
   /if \(relearned\) await skill\.shuffle/.test(restBody) ? "yes" : "no", "yes");
-check("skill-rules still says a rest is what returns it",
-  /It comes back on a \*\*short rest\*\* \(needs a rest token\) or a \*\*long rest\*\*/.test(skillDoc)
-    ? "yes" : "no", "yes");
+/* [RULED 2026-12-25] skill-rules no longer says the discard returns only on a rest: the deck
+ * reshuffles its discard when it runs out, and the doc lists the old rule among the retired. */
+check("skill-rules lists the rest-only discard among the retired rules",
+  /the rule that the skill discard returns only on a rest/.test(skillDoc) ? "yes" : "no", "yes");
 /*
  * **A Wound, on a long rest only.** The Rests table says *Wounds: remove 1*, and the one-line
  * comment that used to sit on `rest` said so too -- it healed 5 and removed nothing, and nothing
@@ -25674,7 +25684,7 @@ check("and quietly, so the cast says what it cost once",
 check("and the Taint function can be quiet at all",
   /quiet = false,\s*bound = false \}\)/.test(resolveSource) && /if \(!quiet\) \{/.test(resolveSource) ? "yes" : "no",
   "yes");
-check("the Strain is taken out of the hand",
+check("the Burn is taken out of the hand",
   /if \(strained\.length\) await discardCards\(actor, strained\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 /*
@@ -25718,7 +25728,7 @@ check("and the tray does not claim it",
 check("and a prepared spell excludes nothing, being in no hand",
   /Nothing is\s*\n\s* \* excluded: a prepared spell is not in your hand/.test(resolveSource)
     ? "yes" : "no", "yes");
-check("the tray's Strain chooser only delegates and leaves payment to Play",
+check("the tray's Burn chooser only delegates and leaves payment to Play",
   chooseStrainBody.includes("askStrain(") && !chooseStrainBody.includes("DialogV2")
     && !chooseStrainBody.includes("discardCards("), true);
 check("and it no longer counts the payable cards itself",
@@ -26455,8 +26465,8 @@ check("and a long name breaks rather than overflowing",
 for (const [what, pattern] of [
   ["an attack names its verb and its weapon", /why: item \? `\$\{verb\} with \$\{item\.name\}` : verb/],
   ["a check names its approach", /why: `\$\{game\.i18n\.localize\(CARDRPG\.approaches\[approach\]/],
-  ["a saving throw names the condition", /normal\),label\(key\),/],
-  ["a trap save says so", /dc:5\}\),"Trap"/],
+  ["a saving throw names the condition", /saveTargets\(step,when\),label\(key\),/],
+  ["a trap save says so", /TRAP_SAVES\),"Trap"/],
 
   ["a heal says so", /why: source \? `heal with \$\{source\}` : "heal"/]
 ]) check(what, pattern.test(resolveSource) ? "yes" : "no", "yes");
@@ -26939,7 +26949,7 @@ check("and names the gap instead",
   ([...graph.SPELLS.values()].find(s => s.name === "Taste of the Rot")?.needs ?? []).join(", "),
   "a price charged only when the action misses");
 const strainCost = [...graph.SPELLS.values()].filter(s => s.cost?.strain);
-check("spells that cost Strain",
+check("spells that cost Burn",
   strainCost.map(s => s.name).sort().join(", "),
   "The Charge, The War Drum, Valtor's Own");
 check("and none of the three currencies is still printed in words",
@@ -27395,7 +27405,7 @@ check("a shove throws a rider first",
   /if \(isMounted\(target\)\) \{[\s\S]{0,300}await throwRider\(target/.test(resolveSource), true);
 check("a horse at 0, a Prone rider and a Stunned horse each throw",
   [/health\?\.value \?\? 0\) <= 0\) \{\s*await throwRider/, /c\.key === "prone"\)\) \{\s*await dismount/,
-    /resist: "agility", dc: 5/].every(re => re.test(mountsSource)), true);
+    /saves: \{ agility: 3, shadow: 4 \}/].every(re => re.test(mountsSource)), true);
 /* 2026-12-13: Necromancy's price is charged where a learned spell is created, and only there. */
 check("a learned formula that binds Taint charges it as it is granted",
   /if \(given && entry\.kind === "spell" && entry\.definition\?\.bindsTaint\) \{\s*await bindTaintFor\(actor, entry\.definition\);/
@@ -28375,6 +28385,47 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
   greps.push({
     check: nameOfCheck(m.index), pattern: needle, hits: body.split(needle).length - 1
   });
+}
+
+/*
+ * **The second rules sweep, 2026-12-25.**  [RULED 2026-12-25]
+ *
+ * Strain is gone as a word: the combat cost is Burn, the twist that takes cards is Burn, and the
+ * ritual's extra token is a strenuous stage. Only the line recording the rename may say it.
+ */
+{
+  const read = f => fs.readFileSync(f, "utf8");
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? (e.name === "node_modules" || e.name.startsWith(".") ? [] : walk(path.join(dir, e.name)))
+      : [path.join(dir, e.name)]);
+  const repo = path.join(root, "..", "..");
+  const files = [
+    ...walk(path.join(repo, "rules")).filter(f => f.endsWith(".md") && !/-v0\.[0-3][^\\/]*\.md$/.test(f)),
+    ...fs.readdirSync(path.join(repo, "foundry")).filter(f => f.endsWith(".md")).map(f => path.join(repo, "foundry", f)),
+    ...walk(path.join(root, "module")), ...walk(path.join(root, "templates")), path.join(root, "lang", "en.json")
+  ];
+  const strained = files.filter(f => read(f).split("\n").some(l => /\bStrain\b/.test(l) && !/renamed Burn/.test(l)))
+    .map(f => path.relative(repo, f).replace(/\\/g, "/"));
+  check("files that still say Burn", strained.join(", ") || "none", "none");
+  const harmCode = read(path.join(root, "module", "content", "harm.mjs"));
+  const { TWISTS } = await import("../module/content/harm.mjs");
+  check("the twist that takes cards is Burn, and it is paid",
+    TWISTS.filter(t => t.burn).map(t => `${t.name} ${t.burn}`).join(", "), "Burn 1");
+  const playCode = read(path.join(root, "module", "decks", "play.mjs"));
+  check("a burned slot stays empty until the scene ends",
+    playCode.includes("- burned);") && playCode.includes('if (newScene && actor.getFlag?.("cardrpg", "burnedSlots"))'), true);
+  check("and the GM's draw pays it outside the twist queue",
+    read(path.join(root, "module", "checks.mjs")).includes("if (owed) await payBurns(owed.cards, owed.ids);"), true);
+  /* Poison: the Focus paid for an unused copy stays reserved through a rest. */
+  check("a rest restores Focus less what Poison holds",
+    playCode.includes("const focusTo = Math.max(0, (actor.system.focus?.max ?? CARDRPG.defaults.focus) - reserved);"), true);
+  /* A participant who falls interrupts the ritual without a save. */
+  const gmCode = read(path.join(root, "module", "challenges", "gm.mjs"));
+  check("a ritual participant at 0 Health interrupts the working",
+    /if \(\(actor\.system\.health\?\.value \?\? 1\) <= 0\) \{[\s\S]{0,400}stageAction\(run,"interrupt"\)/.test(gmCode) ? "yes" : "no", "yes");
+  /* The Healer's Kit helps both ways to treat a Wound. */
+  const { TREATMENT } = await import("../module/challenges/selection.mjs");
+  check("the Healer's Kit helps Lore and Agility while treating", TREATMENT.join(", "), "lore, agility");
 }
 
 /*

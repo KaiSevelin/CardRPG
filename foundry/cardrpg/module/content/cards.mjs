@@ -149,7 +149,7 @@ export const WARRIOR_DECK = [
      * through a payoff card and not by itself.
      */
     primary: [{
-      condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }, lesser: "marked"
+      condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -177,7 +177,7 @@ export const WARRIOR_DECK = [
  *
  * **It is built to the Warrior deck's own budget, and that is the whole method.** Sixteen cards in
  * ten designs, nine Strike halves, eight reaction copies across four designs, four cards carrying
- * Ready, one Spent, no Strain, one heal, one condition, two Use halves and eight printed Move on
+ * Ready, one Spent, no Burn, one heal, one condition, two Use halves and eight printed Move on
  * primaries -- each of those is the Warrior's number, pinned in the validator against both decks so
  * neither can drift from the other. What differs is **shape**: the blade is Light, the defence is a
  * printed Block rather than a shield, the reactions step instead of blocking, and two more points
@@ -313,7 +313,7 @@ export const SHADE_DECK = [
     name: "Jeer", reaction: "heckle", copies: 1,
     /* Marked, for the reason Taunt takes it: the jeer landed and the rattle did not. */
     primary: [{
-      condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }, lesser: "marked"
+      condition: "dazed", duration: 1, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -357,7 +357,7 @@ export const SHADE_DECK = [
  *   half says ✦ Cast, and what answers it is either the implement in hand or a prepared spell
  *   (core-rules 4, *Two kinds of casting*).
  * - **`strain` 0 → 1.** starter-cards.md asked for this by name and has since the Warrior deck
- *   was written: *no starter card carries Strain yet -- it is the cost for cards that lean on a
+ *   was written: *no starter card carries Burn yet -- it is the cost for cards that lean on a
  *   whole hand, and the first ones belong in a caster deck.* One design, one copy, and it buys
  *   something no other starter card can have.
  *
@@ -480,7 +480,7 @@ export const CASTER_DECK = [
      *
      * **And an opening is never resisted, so this printed no saving throw.**  **[FIXED 2026-11-29]**
      *
-     * It carried `resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 }`, which core-rules 7 forbids in as many words: *there is
+     * It carried `saves: { agility: 3, shadow: 4 }`, which core-rules 7 forbids in as many words: *there is
      * nothing to save against -- it does nothing. The saving throw happens on the payoff, where the
      * real effect is.* The comment directly above knew Off-Balance was an opening and the data
      * disagreed with it, which is the shape this project keeps finding -- a rule stated beside a
@@ -497,7 +497,7 @@ export const CASTER_DECK = [
   },
   {
     /*
-     * **The first Strain in a starter deck**, which starter-cards.md has asked for since the
+     * **The first Burn in a starter deck**, which starter-cards.md has asked for since the
      * Warrior's sixteen were written: *it is the cost for cards that lean on a whole hand, and the
      * first ones belong in a caster deck.*
      *

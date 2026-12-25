@@ -18,15 +18,16 @@
       "range": 3,
       "condition": "dazed",
       "duration": 1,
-      "resist": "might",
-      "dc": 5,
       "saves": {
         "might": 3,
         "agility": 4
       },
       "when": {
         "needs": "burning",
-        "dc": 7
+        "saves": {
+          "might": 5,
+          "agility": 6
+        }
       }
     },
     "kind": "formula",

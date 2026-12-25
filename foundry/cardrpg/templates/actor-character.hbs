@@ -183,13 +183,14 @@
         </label>
         <label class="cr-stat">Focus
           <span class="cr-stat__pair"><input type="number" name="system.focus.value" value="{{system.focus.value}}" min="0" max="{{system.focus.max}}"> / {{system.focus.max}}</span>
+          {{#if system.focus.reserved}}<span class="cr-stat__derived" data-tooltip="Focus paid for unused Poison copies. A rest does not restore it until the copy is cast or removed.">{{system.focus.reserved}} held by Poison</span>{{/if}}
         </label>
         <label class="cr-stat">Base Focus
           <input type="number" name="system.focus.base" value="{{system.focus.base}}" min="1">
         </label>
         <label class="cr-stat">Approach hand
           <input type="number" name="system.skillHandSize.base" value="{{system.skillHandSize.base}}" min="1">
-          <span class="cr-stat__derived" data-tooltip="Base plus features and nodes, to the cap of {{system.skillHandSize.cap}}. Drawn up to at the start of a scene.">&rarr; {{system.skillHandSize.max}}</span>
+          <span class="cr-stat__derived" data-tooltip="Base plus features and nodes, to the cap of {{system.skillHandSize.cap}}. Refilled for free after every attempt.">&rarr; {{system.skillHandSize.max}}</span>
           {{#if system.skillHandSize.wasted}}
           <span class="cr-warn" data-tooltip="You hold grants for {{system.skillHandSize.wasted}} more card(s) than the cap of {{system.skillHandSize.cap}} allows, so that many are doing nothing.">at the cap, {{system.skillHandSize.wasted}} wasted</span>
           {{/if}}

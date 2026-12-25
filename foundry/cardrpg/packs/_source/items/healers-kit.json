@@ -18,7 +18,7 @@
     "bonus": {
       "approach": "lore",
       "value": 1,
-      "situation": "treat one Wound with Lore 4 or Agility 4, once per patient between long rests"
+      "situation": "treat one Wound with Lore 4 or Agility 4, once per patient between long rests; adds one to either while treating"
     }
   }
 }

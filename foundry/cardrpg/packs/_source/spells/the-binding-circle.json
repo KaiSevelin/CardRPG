@@ -17,8 +17,6 @@
       "range": 3,
       "condition": "grappled",
       "duration": 2,
-      "resist": "lore",
-      "dc": 7,
       "saves": {
         "lore": 5,
         "presence": 6

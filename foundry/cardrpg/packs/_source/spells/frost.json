@@ -19,8 +19,6 @@
       "condition": "frozen",
       "intensity": 1,
       "duration": 1,
-      "resist": "agility",
-      "dc": 5,
       "saves": {
         "agility": 3,
         "shadow": 4
@@ -28,7 +26,10 @@
       "lesser": "wet",
       "when": {
         "needs": "wet",
-        "dc": 9
+        "saves": {
+          "agility": 7,
+          "shadow": 8
+        }
       },
       "doubleWhen": "frozen"
     },

@@ -290,7 +290,7 @@ export async function applyFear(actor, card) {
     + `drawn &mdash; what this costs is the square.`);
 }
 
-/** Move cards out of the hand and into the discard: played halves, and Strain paid from hand. */
+/** Move cards out of the hand and into the discard: played halves, and Burn paid from hand. */
 export async function discardCards(actor, cardIds) {
   const hand = deckOf(actor, "actionHand");
   const discard = deckOf(actor, "actionDiscard");
@@ -306,7 +306,7 @@ export async function discardCards(actor, cardIds) {
  *
  * **It is deliberately not called from `discardCards`.** A card reaches the discard for reasons
  * that are not playing it: a Wound retired at the end of a turn, an intruder resolved on the way
- * into a hand, a card knocked out of your grip by a heavy hit, Strain. Charging stamina there
+ * into a hand, a card knocked out of your grip by a heavy hit, Burn. Charging stamina there
  * would charge for all of them, and core-rules 8 says plainly that it charges for none.
  *
  * **At 0 the rest of the draw pile is discarded.** That is the whole of the wall and it needs no
@@ -379,10 +379,13 @@ async function fillApproachHand(actor, { newScene = false, count = null } = {}) 
   // Doubt blocks a slot until the GM starts a new scene. A normal refill leaves it in place.
   const stale = newScene ? [...hand.cards].filter(c => c.type === "doubt") : [];
   if (stale.length) await discardSkillCards(actor, stale.map(c => c.id));
+  /* So does a Burn Twist's empty slot (checks.mjs `burnApproach`), and a new scene clears it. */
+  if (newScene && actor.getFlag?.("cardrpg", "burnedSlots")) await actor.unsetFlag("cardrpg", "burnedSlots");
+  const burned = Number(actor.getFlag?.("cardrpg", "burnedSlots")) || 0;
 
   /* The character's own skill hand (a base and its grants, to the cap); a figure without one
-   * draws to the world's number. */
-  const size = actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize;
+   * draws to the world's number, less any slot a Burn Twist has emptied. */
+  const size = Math.max(0, (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize) - burned);
   const wanted = Math.min(size,hand.cards.size+(count ?? size));
   const discard = deckOf(actor,"skillDiscard");
   const resolved = new Set();
@@ -414,7 +417,7 @@ export async function discardSkillCards(actor, cardIds) {
 /**
  * Put played cards away, each according to what the half it was played for costs.
  *
- * Almost every card goes to the discard and comes back on a Catch Breath. A half printed *Spent*
+ * Almost every card goes to the discard and comes back when the deck reshuffles. A half printed *Spent*
  * retires its card to the Spent pile instead: out for the rest of the fight, back on a rest. That
  * is the only way a card leaves the loop by the player's own choice (core-rules 8).
  *
@@ -626,8 +629,11 @@ async function clearFear(actor) {
  * @returns {Promise<boolean>} whether one was found and taken.
  */
 export async function removeWound(actor, { how = "rest" } = {}) {
+  /* [FIXED 2026-12-25] Live cards only, as the Doubt removal reads them. A Wound dealt into the
+   * hand leaves its home record in the deck marked drawn; picking that record removed nothing a
+   * player could see, and the long rest's reshuffle then brought the Wound back. */
   for (const stack of allStacks(actor)) {
-    const wound = [...(stack?.cards ?? [])].find(c => c.type === "wound");
+    const wound = available(stack).find(c => c.type === "wound");
     if (!wound) continue;
     await removeCard(actor, wound);
     return true;
@@ -645,7 +651,7 @@ export async function removeWound(actor, { how = "rest" } = {}) {
  *   *the skill discard pile is not reshuffled automatically; it comes back on a short rest (needs
  *   a rest token) or a long rest* -- and `dealSkillHand` relies on it in as many words: *a deck
  *   that has run out stays run out until somebody rests*. Nobody resting ever brought it back, so
- *   a skill deck drained across a session for good: every check played, every Strain paid at
+ *   a skill deck drained across a session for good: every check played, every Burn paid at
  *   preparing, every Doubt cleared at a scene's end. The same defect the action deck was reported
  *   for on 2026-11-23, in the other deck, found by sweeping for fields nothing reads.
  * - **A long rest removed no Wound.**  **[FIXED 2026-11-24]** The Rests table says *Wounds:
@@ -664,6 +670,24 @@ export async function removeWound(actor, { how = "rest" } = {}) {
  *
  * @returns {Promise<object|null>} what the rest did, or null if it was refused.
  */
+/*
+ * **[RULED 2026-12-25] Focus paid for a Poison copy stays reserved for that copy.**
+ *
+ * It used to come back on the next rest like any other Focus, so a copy prepared just before
+ * sleeping cost nothing at all. Now each unused copy holds its Focus out of the pool: a rest
+ * restores Focus to the maximum less what is reserved, and the reservation ends when the copy is
+ * cast or removed (still with no refund: that Focus returns at the next rest, not at once).
+ */
+export function reservedFocus(actor) {
+  let reserved = 0;
+  for (const slate of actor?.items ?? []) {
+    const cost = slate.type === "spell" ? slate.system?.cost?.focus ?? 0 : 0;
+    if (!cost || !slate.system.prepared || slate.system.drained) continue;
+    reserved += cost * Math.max(0, (slate.system.copies ?? 1) - (slate.system.copiesUsed ?? 0));
+  }
+  return reserved;
+}
+
 export async function rest(actor, { long = false, handlers = {} } = {}) {
   const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
   /* A challenge that is won or lost and only waiting for its X no longer holds anybody. */
@@ -714,13 +738,17 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   const bound = c => c.system?.bound || [...(actor.items ?? [])].some(i => i.type === "injury" && i.name === c.system?.source);
   const doubt = ["skillHand","skillDiscard","skill"].flatMap(key=>available(deckOf(actor,key)))
     .find(c=>c.type==="doubt" && !bound(c));
+  /* A rest is a new scene for the hand: a Burn Twist's empty slot fills again. */
+  if (actor.getFlag?.("cardrpg", "burnedSlots")) await actor.unsetFlag("cardrpg", "burnedSlots");
   if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
   if (long && actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");
   const shed = long ? await shedNightlyFate(actor) : 0;
 
+  const reserved = reservedFocus(actor);
+  const focusTo = Math.max(0, (actor.system.focus?.max ?? CARDRPG.defaults.focus) - reserved);
   const update = { "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina,
-    "system.focus.value": actor.system.focus?.max ?? CARDRPG.defaults.focus };
+    "system.focus.value": focusTo };
   const heal = long ? 5 : 1;
   /* What was actually gained rather than what was offered: *heals 5* beside a character who was
    * one short of full is a line that is wrong about the only number it carries. */
@@ -876,7 +904,8 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> takes `
       + `${long ? "a long rest" : "a short rest"}`
       + (did.length ? ` and ${did.join(", ")}.` : " and there was nothing to put right.")
-      + `</p><p class="cr-note">${tokens} Focus restored to ${actor.system.focus?.max ?? CARDRPG.defaults.focus}.</p></div>`
+      + `</p><p class="cr-note">${tokens} Focus restored to ${focusTo}`
+      + (reserved ? `, with <strong>${reserved}</strong> held by prepared Poison` : "") + `.</p></div>`
   });
 
   /*

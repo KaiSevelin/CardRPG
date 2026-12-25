@@ -299,7 +299,7 @@ export const ITEMS = [
     name: "Healer's Kit", slot: "pack", weight: 2, value: 20, kind: "Tool", group: "tool",
     blurb: "Needle, gut, lint and spirit.",
     bonus: { approach: "lore", value: 1,
-      situation: "treat one Wound with Lore 4 or Agility 4, once per patient between long rests" }
+      situation: "treat one Wound with Lore 4 or Agility 4, once per patient between long rests; adds one to either while treating" }
   },
   {
     name: "Repair Kit", slot: "pack", weight: 3, value: 30, kind: "Tool", group: "tool",
@@ -1571,7 +1571,7 @@ export const ITEMS = [
     weight: 0, value: 35, kind: "Ammunition", consumed: true,
     ammoFor: ["bow"],
     triggers: [{ at: "hit",
-      step: { condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } } }],
+      step: { condition: "dazed", duration: 1, saves: { presence: 3, wits: 4 } } }],
     blurb: "Bored through so the air goes through it wrong.",
     text: "Bow. Dazed (1), save with Presence 3 or Wits 4."
   },
@@ -1604,7 +1604,7 @@ export const ITEMS = [
     weight: 0, value: 50, kind: "Ammunition", consumed: true,
     ammoFor: ["crossbow"],
     triggers: [{ at: "hit",
-      step: { condition: "grappled", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 } } }],
+      step: { condition: "grappled", duration: 1, saves: { might: 3, agility: 4 } } }],
     blurb: "A folded net on a blunt head. It opens in the air.",
     text: "Crossbow. Grappled (1), save with Might 3 or Agility 4."
   },
@@ -1940,14 +1940,14 @@ export const ITEMS = [
     blurb: "Brewed from something that was already unpleasant.",
     text: "Apply with a Ready. Next Strike that hits: Poisoned 1 (2), save with Might 3 or Agility 4.",
     triggers: [{ at: "hit",
-      step: { condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 } } }]
+      step: { condition: "poisoned", intensity: 1, duration: 2, saves: { might: 3, agility: 4 } } }]
   },
   {
     name: "Drowsing Oil", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 50, kind: "Poison", consumed: true,
     blurb: "It does not kill. It makes a man slow about objecting.",
     text: "Apply with a Ready. Next Strike that hits: Dazed (2), save with Might 3 or Agility 4.",
-    triggers: [{ at: "hit", step: { condition: "dazed", duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 } } }]
+    triggers: [{ at: "hit", step: { condition: "dazed", duration: 2, saves: { might: 3, agility: 4 } } }]
   },
   {
     name: "Weeping Resin", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
@@ -1968,7 +1968,7 @@ export const ITEMS = [
     blurb: "The cap grows on what is under the cairn, not on the cairn.",
     text: "Apply with a Ready. Next Strike that hits: Poisoned 2 (2), save with Might 5 or Agility 6.",
     triggers: [{ at: "hit",
-      step: { condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7, saves: { might: 5, agility: 6 } } }]
+      step: { condition: "poisoned", intensity: 2, duration: 2, saves: { might: 5, agility: 6 } } }]
   },
   {
     name: "Assassin's Tincture", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
@@ -1983,7 +1983,7 @@ export const ITEMS = [
     blurb: "Illegal in every district, which is how you know the price is right.",
     text: "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8.",
     triggers: [{ at: "hit",
-      step: { condition: "poisoned", intensity: 3, duration: 2, resist: "might", dc: 9, saves: { might: 7, agility: 8 } } }]
+      step: { condition: "poisoned", intensity: 3, duration: 2, saves: { might: 7, agility: 8 } } }]
   }
 ];
 

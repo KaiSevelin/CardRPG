@@ -58,8 +58,8 @@ down cleanly, no second convention to learn.
 ### 1.4 A cost is printed on the half, at the far end of it
 
 Two things can be printed as the price of a half (core-rules §8): **Spent**, which puts the card out
-for the fight, and **Strain X**, which discards X other cards from the hand. Both are icons, like
-everything else on a face, and Strain takes a bare number — it is a parameter under §1.3, no new
+for the fight, and **Burn X**, which discards X other cards from the hand. Both are icons, like
+everything else on a face, and Burn takes a bare number — it is a parameter under §1.3, no new
 grammar.
 
 They sit at the **far end of the half**, boxed, after the verbs. The verbs are what the half *does*;

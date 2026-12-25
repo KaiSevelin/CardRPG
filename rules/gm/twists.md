@@ -11,7 +11,7 @@ Thirty cards. The GM may draw one to decide the consequence of a paid Partial.
 | **Noise** | 4 | Attention. The opposition now knows something is wrong. |
 | **Time** | 4 | Lose time. In a legacy scene with a Pressure track, add 1 Pressure. |
 | **Gear** | 4 | A tool. It breaks or is lost: no tool bonus until repaired or replaced. |
-| **Strain** | 5 | Cards. Discard 1 skill card of the GM's choice from your hand. |
+| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends. |
 | **Hurt** | 3 | Health. Lose 2 Health, or gain a condition that fits. |
 | **Arrival** | 4 | Someone new. A third party walks into the scene. |
 | **Secret** | 2 | Information, in either direction. You learn something unwelcome, or they learn something about you. |

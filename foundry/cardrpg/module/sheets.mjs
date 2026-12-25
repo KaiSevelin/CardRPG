@@ -283,7 +283,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
          * **Two lines, and they are two different costs.**  **[BUILT 2026-11-24]**
          *
          * What a spell costs to **keep** is slots, paid once when it goes into your head and held
-         * for as long as it is there. What it costs to **cast** is Health, Taint, Strain or skill
+         * for as long as it is there. What it costs to **cast** is Health, Taint, Burn or skill
          * cards, paid every single time. Printing them as one list reads as a single bill and the
          * difference is the whole of how a caster plans a day, so they are two sentences.
          *

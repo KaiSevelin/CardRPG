@@ -400,8 +400,6 @@
             "verb": "strike",
             "condition": "prone",
             "duration": 1,
-            "resist": "agility",
-            "dc": 5,
             "saves": {
               "agility": 3,
               "shadow": 4
@@ -409,7 +407,10 @@
             "lesser": "offBalance",
             "when": {
               "needs": "offBalance",
-              "dc": 9
+              "saves": {
+                "agility": 7,
+                "shadow": 8
+              }
             }
           }
         ],
@@ -449,15 +450,16 @@
           {
             "condition": "grappled",
             "duration": 2,
-            "resist": "might",
-            "dc": 5,
             "saves": {
               "might": 3,
               "agility": 4
             },
             "when": {
               "needs": "offBalance",
-              "dc": 7
+              "saves": {
+                "might": 5,
+                "agility": 6
+              }
             }
           }
         ],
@@ -820,8 +822,6 @@
             "verb": "strike",
             "condition": "disarmed",
             "duration": 1,
-            "resist": "might",
-            "dc": 5,
             "saves": {
               "might": 3,
               "agility": 4
@@ -865,8 +865,6 @@
           {
             "condition": "compelled",
             "duration": 1,
-            "resist": "presence",
-            "dc": 5,
             "saves": {
               "presence": 3,
               "wits": 4

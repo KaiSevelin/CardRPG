@@ -520,7 +520,7 @@ export async function onTurnStart(combat, updateData = null) {
  * table finds reactions too cheap.
  *
  * **The button stays, and it is not redundant.** Out of combat there is no turn to start, so a
- * scene still deals from the corner; a hand thinned mid-turn by Strain can still be topped up.
+ * scene still deals from the corner; a hand thinned mid-turn by Burn can still be topped up.
  * What it is no longer is the only way to get cards.
  *
  * **Idempotent on the key**, which is what lets the round and the turn both call it: the first

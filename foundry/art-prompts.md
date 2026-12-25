@@ -3480,6 +3480,18 @@ Draw a second shadow entering the frame along the floor, cast by somebody still 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Northwest European appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Burn
+
+File: `cards/twist/burn.webp`
+
+```text
+SUBJECT. "Burn"
+
+Draw a hand that has let go: one card falling away face down, the others still fanned and held. The subject is the gap it left rather than the card.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Gear
 
 File: `cards/twist/gear.webp`
@@ -3538,18 +3550,6 @@ SUBJECT. "Secret"
 Draw a letter unfolded by somebody whose hands are not steady, the writing turned away from the viewer. What it says is withheld; the subject is the unfolding.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Strain
-
-File: `cards/twist/strain.webp`
-
-```text
-SUBJECT. "Strain"
-
-Draw a hand that has let go: one card falling away face down, the others still fanned and held. The subject is the gap it left rather than the card.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Time
@@ -8618,7 +8618,7 @@ Draw something going wrong under the skin.
 File: `spells/faith/the-charge.webp`
 
 ```text
-SUBJECT. "The Charge" — strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Strain
+SUBJECT. "The Charge" — strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn
 
 Burn 2, and the whole line moves at once. Movement is a sentence the table applies (core-rules 11), so this miracle is finished as written.
 
@@ -8928,7 +8928,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-war-drum.webp`
 
 ```text
-SUBJECT. "The War Drum" — strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Strain
+SUBJECT. "The War Drum" — strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn
 
 Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood.
 
@@ -8988,7 +8988,7 @@ Draw the shape forming between the hands, landing 3 squares from the one who thr
 File: `spells/faith/valtors-own.webp`
 
 ```text
-SUBJECT. "Valtor's Own" — strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Strain
+SUBJECT. "Valtor's Own" — strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Burn
 
 Your whole hand, burned, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain.
 

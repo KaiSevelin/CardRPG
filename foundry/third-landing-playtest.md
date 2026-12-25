@@ -183,7 +183,7 @@ These are exact draw odds for the [built-in trial decks](cardrpg/module/third-la
 The first column checks both five-card opening hands. The second checks the first seven cards
 seen by each player, as when both refill after playing two halves and spending no reactions.
 It assumes players can keep a needed card. A spell setup counts a Cast that needs neither an
-arcane item nor Strain, and Snare Line counts either Use half. The odds measure card access before
+arcane item nor Burn, and Snare Line counts either Use half. The odds measure card access before
 initiative, positioning, enemy saves, and reaction triggers.
 
 | Trial requirement | Opening hands | First seven cards each |

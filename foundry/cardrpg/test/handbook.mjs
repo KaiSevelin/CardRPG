@@ -22,7 +22,7 @@ import { contentDocument, contentEntryFor } from "../module/catalogue.mjs";
 import { SPELLS, TEACHINGS, GRAPH, ALL_TACTICS } from "../module/graph.mjs";
 import { CARDRPG } from "../module/config.mjs";
 
-import { saveTargets } from "../module/challenges/approaches.mjs";
+import { saveTargets, hasSave, raisesSave } from "../module/challenges/approaches.mjs";
 const OUT = path.join(import.meta.dirname, "..", "..", "..", "rules", "players-handbook.md");
 
 /*
@@ -402,7 +402,7 @@ function half(steps, { spell = false } = {}) {
       else if (s.verb === "lift") bits.push(`(remove ${name})`);
       else bits.push(`${s.verb ? "→ " : "applies "}${name}${intensity}${s.duration ? ` (${s.duration})` : ""}`);
     }
-    if (s.resist || Object.values(s.saves ?? {}).some(Number.isInteger)) {
+    if (hasSave(s)) {
       const targets = Object.entries(saveTargets(s)).map(([a,d])=>cap(a)+" "+d).join(" or ");
       bits.push("(save with "+targets+")");
     }
@@ -442,8 +442,8 @@ function half(steps, { spell = false } = {}) {
       if (when.ignoresBlock) payoff.push("ignore Block");
       /* The raised save is written the way the save itself is (rules review C2): one phrasing,
        * `(Might save 9 against Off-Balance targets)`, rather than a *resistance DC* nothing defined. */
-      if (when.dc) {
-        const alternatives=Object.entries(saveTargets(s,when.dc)).map(([a,d])=>cap(a)+" "+d).join(" or ");
+      if (raisesSave(when)) {
+        const alternatives=Object.entries(saveTargets(s,when)).map(([a,d])=>cap(a)+" "+d).join(" or ");
         bits.push("(save with "+alternatives+" against "+opening+" targets)");
       }
       if (when.allyMove) payoff.push(`on a hit, one ally adjacent to the target may immediately Move ${when.allyMove}`);

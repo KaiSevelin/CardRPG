@@ -287,7 +287,7 @@ and a clause that fits one of them is in band without further argument:
 > armoured foes, where a +4 is worth more than a +2.
 
 Combo clauses can also read existing conditions such as Burning and Frozen. **Smoke in the Lungs**
-raises its save DC against Burning. **Shatter** adds damage with a heavy weapon and spends Frozen
+raises its save against Burning, to Might 5 or Agility 6. **Shatter** adds damage with a heavy weapon and spends Frozen
 on a hit. **Scorch**, **Frost**, and **Gust** double the magnitude printed on the card when their
 named setup is present.
 
@@ -471,11 +471,11 @@ an *armour pried open* opening — the obvious suggestion — is already what *B
 |---|---|---|
 | **Rain** | 2 | ✸ Blast 3 at ◎4. Everything in it is **Wet (1)**. No damage, no save. |
 | **Steam Veil** | 1 | ◎3. **Wet (1)**. If it cancels Burning, the target's square provides cover until your next turn. |
-| **Lightning** | 2 | ✦ Cast at ◎4. **Stunned (1)**, resist 📜 Lore 7 — against a **Wet** target, Heroic **9** and **+4** damage. |
+| **Lightning** | 2 | ✦ Cast at ◎4. **Stunned (1)**, save Lore 5 or Presence 6 — against a **Wet** target, Lore 7 or Presence 8 and **+4** damage. |
 | **Frost** | 1 | ◎3. **Frozen 1 (1)**, or **Frozen 2 (1)** against a Frozen target. Resist 🌀 Agility 5, or **9** against a Wet target. Partial leaves **Wet (1)**. |
 | **Gust** | 1 | ✦ Cast at ◎3. On a hit, push **1** square, or **2** against a Frozen target. |
 | **Scorch** | 1 | ✦ Cast at ◎4. **Burning 1 (1)**, or **Burning 2 (1)** against Burning. |
-| **Smoke in the Lungs** | 1 | ◎3. **Dazed (1)**, resist Might **5**, or **7** against Burning. |
+| **Smoke in the Lungs** | 1 | ◎3. **Dazed (1)**, save Might 3 or Agility 4, or Might 5 or Agility 6 against Burning. |
 
 **Rain plus Lightning takes four spell slots.** A first Way of Mind node grants **2** (§1.4).
 Scorch and Smoke in the Lungs fit in those two slots, and a partner can supply the Burning with
@@ -590,7 +590,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 | **Berserker** | **Red Mist** | Primary: Strike — **Spent**. Then draw back up to your hand size at once. |
 | **Musketeer** | **Loaded Before the Bell** | Feature: you begin every combat already loaded, and the first shot of a fight is **+2**. |
 | **Gladiator** | **Play to the Crowd** | Reaction, when you are hit: gain Block 2, and the attacker is **Compelled (1)** — no save, because you have already been hit once. |
-| **Street Fighter** | **Get a Grip** | Primary: **Grappled (2)**, resist ✊ Might 5 — and **no save at all** if both your hands are empty. |
+| **Street Fighter** | **Get a Grip** | Primary: **Grappled (2)**, save Might 3 or Agility 4 — and **no save at all** if both your hands are empty. |
 | **Bodyguard** | **Interpose** | Reaction: take a hit meant for an adjacent ally. Core-rules §3 already names this card in its redirection step. |
 
 > **[BUILT 2026-11-01] All twelve exist as content now, and two of them work.** Same shape as Way
@@ -812,7 +812,7 @@ Formulas, with their strength in brackets. Strength is the slot cost.
 | **Blood Magic** | **Blood Price** (2) | Strike 4 at range 3, ignoring armor. Costs **2 of your own Health**. |
 | **Necromancy** | **Call the Unquiet** (3) | A corpse within 2 rises and fights for you until the fight ends. |
 | **Elemental Magic** | **Wall of the Sphere** (2) | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition. |
-| **Poison** | **Wither** (2) | **Poisoned 1 (2)** on one target, resist ✊ Might 5 — Dazed, and 1 a turn past armor. |
+| **Poison** | **Wither** (2) | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armor. |
 | **Glamour** | **Not Here** (2) | You are **Invisible** until you attack or are attacked. |
 | **Tattoo Magic** | **Graven Strength** (1) | A permanent tattoo: **+2 Strike with Heavy items** — and the GM writes down a secret. |
 | **Asceticism** | **Nothing Left to Take** (1) | While your **hand is empty**, you cannot be reduced below 1 Health. |
@@ -860,7 +860,7 @@ they belong to the node, not to a miracle.
 | **Sessyfyn** | **The Tide Knows** (2) | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
 | **Valtor** | **The Drum** (1) | **Burn 1**: your next Strike this turn is **+3**. |
 | **Fagar** | **The Borrowed Face** (3) | **Spent**: one enemy spends this round attacking **its own ally**. |
-| **Vulpet** | **The Outcast's Due** (3) | Every enemy adjacent to you is **Compelled (2)**, resist 👑 Presence 5. The outcast is who the crowd turns on. |
+| **Vulpet** | **The Outcast's Due** (3) | Every enemy adjacent to you is **Compelled (2)**, save Presence 3 or Wits 4. The outcast is who the crowd turns on. |
 | **Brendan** | **Out of Barren Ground** (3) | Plant it. At the start of your **second** turn after, every ally within 2 heals **4**. |
 | **The Grey** | **The Silent Hour** (2) | Reaction, adjacent only: an enemy's action **does not happen**. |
 | **The Purple** | **The First Taste** (2) | **Tainting 2** on one adjacent enemy. You gain **1 Taint** yourself. |
@@ -1314,16 +1314,16 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Hammerblow** | ⚔ Strike — **+4** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Put Them Down** | ⚔ Strike — **+4** vs **Prone** | 👣 Move 1 | – | – |
 | **Shatter** | ⚔ Heavy Strike, **+4** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
-| **Sweep the Leg** | ⚔ Strike · **Prone (1)**, resist 🌀 5 — **9** vs **Off-Balance** | 👣 Move 1 | – | – |
-| **Overbear** | **Grappled (2)**, resist ✊ 5 — **7** vs **Off-Balance** | 👣 Move 1 | – | – |
+| **Sweep the Leg** | ⚔ Strike · **Prone (1)**, save Agility 3 or Shadow 4 — Agility 7 or Shadow 8 vs **Off-Balance** | 👣 Move 1 | – | – |
+| **Overbear** | **Grappled (2)**, save Might 3 or Agility 4 — Might 5 or Agility 6 vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Shield Wall** | 🛡 Defend | 🛡 Defend, and one adjacent ally gains Block 1 | Block | – |
 | **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy ending its move adjacent takes your Strike | – |
 | **Two-Hand It** | ⚔ Strike +2 — both hands | ⇄ Ready | – | – |
 | **Heave** | 👣 Move 2, carrying any weight without being Slowed | ⇄ Ready | – | – |
 | **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Block | – |
 | **Pull Them Down** | ⚔ Strike | ⚔ Strike −1 vs a **Prone** or **Grappled** target | – | – |
-| **Beat the Blade** | ⚔ Strike · on a hit, **Disarmed (1)**, resist ✊ 5 | 👣 Move 1 | – | – |
-| **Roar** | every adjacent enemy is **Compelled (1)**, resist 👑 5 | 👣 Move 1 | – | ⤵ **Burn 1** |
+| **Beat the Blade** | ⚔ Strike · on a hit, **Disarmed (1)**, save Might 3 or Agility 4 | 👣 Move 1 | – | – |
+| **Roar** | every adjacent enemy is **Compelled (1)**, save Presence 3 or Wits 4 | 👣 Move 1 | – | ⤵ **Burn 1** |
 | **Walk It Off** | ✚ Heal 2 · ⛓ **Shake Off 2** on yourself | 👣 Move 1 | Use | 🔥 **Spent** |
 | **Nothing Held Back** | ⤵ **Burn your hand but one** — that card must be played this turn · ⚔ Strike, **+1 per card burned** | – | – | 🔥 **Spent** |
 | **Call It** | ⚔ Strike | **Forestall** one NPC type (core-rules §3) | – | – |
@@ -1388,14 +1388,14 @@ weaker rather than stronger.
 | **Held for the Knife** | ⚔ Strike — ⊕ vs **Grappled** | 👣 Move 1 | – | – |
 | **Covering Shot** | ◎ ⚔ Strike. On a hit against **Marked**, one ally adjacent to the enemy may immediately Move 1 | 👣 Move 1 | – | – |
 | **Pass the Kit** | 👣 Move 2 | Give one belt consumable to an adjacent ally. It goes to an empty belt slot or their pack | – | – |
-| **Pin the Shadow** | ◎ ⚔ Strike · **Slowed (1)**, resist 🌀 5 — **7** vs **Marked** | 👣 Move 1 | – | – |
+| **Pin the Shadow** | ◎ ⚔ Strike · **Slowed (1)**, save Agility 3 or Shadow 4 — Agility 5 or Shadow 6 vs **Marked** | 👣 Move 1 | – | – |
 | **Cut and Run** | ⚔ Strike, then 👣 Move 2 | 👣 Move 1 | – | – |
 | **Light Feet** | 👣 Move 3, ignoring difficult ground | 👣 Move 2 | Sidestep | – |
 | **Slip the Knot** | 👣 Move 2 | ⛓ **Shake Off 1** on yourself | Sidestep | – |
 | **Slip Past** | 👣 Move 2, may cross one **Grappled** enemy's square. End in a free square | Ready | – | – |
 | **Roll With It** | 👣 Move 3 | 👣 Move 2 | Sidestep 2, and you may end next to a different enemy | – |
 | **Second Knife** | ◎3 ⚔ Strike with a *Light* item | ⚔ Strike −1 | – | – |
-| **Mock** | **Dazed (1)**, resist 👑 5 | 👣 Move 1 | – | – |
+| **Mock** | **Dazed (1)**, save Presence 3 or Wits 4 | 👣 Move 1 | – | – |
 | **Sleight** | 🧪 Use a belt item, then ⚔ Strike | ⇄ Ready | Use | – |
 | **Vanish** | **Invisible (1)** on yourself | 👣 Move 2 | – | ⤵ **Burn 1** |
 | **Count the Odds** | ⚔ Strike | **Sift 2** — seeing only | Parry | – |
@@ -1619,7 +1619,7 @@ who prepares one has prepared one thing. That is the point of a thesis.
 |---|---|---|
 | ✦ **Blood Price** | 2 | ⚔ 4 at ◎3, ignoring armor. Costs **2 of your own Health**. |
 | **Open the Vein** | 1 | ◎2 · ⚔ 3, ignoring **Block**. Costs **1 Health**. |
-| **Boil** | 3 | **Burning 3 (2)**, resist ✊ 7. Costs **2 Health**. |
+| **Boil** | 3 | **Burning 3 (2)**, save Might 5 or Agility 6. Costs **2 Health**. |
 | **The Second Heartbeat** | 3 | 🔥 **Spent**: play a **second primary** this turn. Costs **4 Health**. |
 | **The Red Hour** | 4 | Until your next turn, every ally within 2 may play a **second secondary** each turn. Costs **1 Health per ally**. |
 | **The Last Drop** | 5 | Take your **whole turn again**, now — a fresh primary and secondary. Costs **2 Health**. |
@@ -1633,7 +1633,7 @@ Magic buys time with blood, and nothing else can buy time at all.
 | Formula | Str | Effect |
 |---|---|---|
 | ✦ **Call the Unquiet** | 3 | A corpse within 2 rises and fights for you until the fight ends. |
-| **Grave Chill** | 2 | ✵ Aimed 2 · **Dazed (1)**, resist ✊ 5. |
+| **Grave Chill** | 2 | ✵ Aimed 2 · **Dazed (1)**, save Might 3 or Agility 4. |
 | **The Long Preparation** | 1 | Before a fight, name one enemy type. Your ✦ Casts against it are **+2** for the whole fight. |
 | **Ask the Dead** | 1 | Out of combat: a corpse answers **three questions** truthfully, as far as it knew. |
 | **The Risen Rank** | 4 | **Every** corpse within 3 rises and fights for you for one round, then falls. |
@@ -1659,11 +1659,11 @@ long one: four formulas is four Taint, and **three is Afflicted**. The school pr
 | ✦ **Wall of the Sphere** | 2 | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition (Fire Burning 1, Water Wet, Air Stunned, Earth Slowed, Ether Dazed). |
 | **Rain** | 2 | ✸ Blast 3, ◎4. Everything in it is **Wet (1)**. No damage, no save. |
 | **Steam Veil** | 1 | ◎3 · **Wet (1)** on one figure. If it cancels Burning, the figure's square gives cover until your next turn. |
-| **Lightning** | 2 | ✦ ◎4 · **Stunned (1)**, resist 📜 7 — **9** and **+4** vs **Wet** |
+| **Lightning** | 2 | ✦ ◎4 · **Stunned (1)**, save Lore 5 or Presence 6 — Lore 7 or Presence 8 and **+4** vs **Wet** |
 | **Frost** | 1 | ◎3 · **Frozen 1 (1)** or **Frozen 2 (1)** against Frozen. Resist 🌀 Agility **5**, or **9** against Wet. Partial leaves **Wet (1)**. |
 | **Gust** | 1 | ✦ ◎3 · On a hit, push **1** square, or **2** against Frozen. The Cast deals no damage. |
 | **Scorch** | 1 | ✦ ◎4 · **Burning 1 (1)**, or **Burning 2 (1)** against Burning. **Wet** and **Frozen** cancel it. |
-| **Smoke in the Lungs** | 1 | ◎3 · **Dazed (1)**, resist Might **5**, or **7** against Burning. |
+| **Smoke in the Lungs** | 1 | ◎3 · **Dazed (1)**, save Might 3 or Agility 4, or Might 5 or Agility 6 against Burning. |
 | **Flesh of the Earth** | 2 | ✦ ◎3 · **Burning 1 (2)** and ⚗ **Corrode 1**. Acid: it eats the armour as well as the man. |
 | **Slippery** | 1 | ⛓ End **Grappled** on an ally at ◎2. Until your next turn they cannot be Grappled again. |
 | **The Sphere Entire** | 4 | A 5-square area of your element: difficult ground, cover, and **2 damage** to anything in it at the start of your turn, and the element's condition to whoever enters it or starts a turn in it. |
@@ -1687,12 +1687,12 @@ on a hit.
 
 | Formula | Str | Effect |
 |---|---|---|
-| ✦ **Wither** | 2 | **Poisoned 1 (2)** on one target, resist ✊ Might 5 — Dazed, and 1 a turn past armor. |
+| ✦ **Wither** | 2 | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armor. |
 | **Slick** | 1 | ◎3 · **Off-Balance (1)**. No save. |
-| **The Quick Dose** | 3 | **Poisoned 2 (2)** on one adjacent target, resist ✊ 7. |
-| **The Long Dose** | 1 | **Poisoned 0 (3)** on one target at ◎2, resist ✊ 5. No damage — three rounds of a man who cannot use his off hand. |
-| **The Grey Sickness** | 2 | ☣ **Tainting 1, slow** on one adjacent target, resist ✊ 7. Not a poison: a **disease**, still there next week. |
-| **The Shared Cup** | 4 | ✵ Aimed 3 · **Poisoned 1 (3)** on everything in it, resist ✊ 7. |
+| **The Quick Dose** | 3 | **Poisoned 2 (2)** on one adjacent target, save Might 5 or Agility 6. |
+| **The Long Dose** | 1 | **Poisoned 0 (3)** on one target at ◎2, save Might 3 or Agility 4. No damage — three rounds of a man who cannot use his off hand. |
+| **The Grey Sickness** | 2 | ☣ **Tainting 1, slow** on one adjacent target, save Might 5 or Agility 6. Not a poison: a **disease**, still there next week. |
+| **The Shared Cup** | 4 | ✵ Aimed 3 · **Poisoned 1 (3)** on everything in it, save Might 5 or Agility 6. |
 | **The Kingmaker's Draught** | 5 | One target is **Poisoned 3 (3)**, no save. **If it dies while poisoned you set aside no skill cards at all** for this formula. |
 
 > **Every one of these costs skill cards set aside equal to its strength, until the next rest.** That
@@ -1707,7 +1707,7 @@ on a hit.
 | Formula | Str | Effect |
 |---|---|---|
 | ✦ **Not Here** | 2 | You are **Invisible** until you attack or are attacked. |
-| **Wrong Face** | 2 | **Dazed (2)**, resist 👁 7. |
+| **Wrong Face** | 2 | **Dazed (2)**, save Wits 5 or Lore 6. |
 | **The Evil Eye** | 2 | **Cursed** on one target you can see — a temporary Miss in its fate deck, until drawn. |
 | **Ink Spray** | 1 | ✸ Blast 2: end **Invisible** on everything in the area, and nothing in it may become Invisible until your next turn. |
 | **A Clear Head** | 1 | ⛓ End **Dazed** on an ally at ◎3, and they may play a secondary this turn even if they already have. |
@@ -1889,7 +1889,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 |---|---|---|
 | ✦ **Unmake** | 2 | ⚡ Reaction — 🔥 **Spent**: a ✦ Cast **you have survived before** does not resolve. |
 | **Turn Aside** | 2 | ⚡ Reaction: one ally's Block counts **double** against this attack. |
-| **The Shut Mouth** | 2 | **Silenced (1)** on one enemy at ◎3, resist 📜 7. |
+| **The Shut Mouth** | 2 | **Silenced (1)** on one enemy at ◎3, save Lore 5 or Presence 6. |
 | **Shake It Off** | 2 | ⚡ Reaction: ⛓ **Shake Off 3** on one ally at ◎3 — which ends anything the game can print. |
 | **The Unbound Tongue** | 1 | ⛓ End **Silenced** on an ally at ◎3. |
 | **The Standing Ward** | 4 | 🔥 **Spent**: until your next turn **no ✦ Cast resolves at all**, anywhere on the field — including yours. |
@@ -2120,7 +2120,7 @@ whole party out of turn is the largest tempo swing in the Way.
 | Miracle | Str | Effect |
 |---|---|---|
 | ✦ **The Borrowed Face** | 3 | 🔥 **Spent**: one enemy spends this round attacking **its own ally**. |
-| **The Second Thought** | 1 | One enemy spends its secondary this round doing nothing, resist 👑 7. |
+| **The Second Thought** | 1 | One enemy spends its secondary this round doing nothing, save Presence 5 or Wits 6. |
 | **The Second Face** | 1 | 🔥 **Spent**: read one enemy **type's intent card** for this round before anyone acts. |
 | **The Mask of the Captain** | 4 | One enemy obeys you for a round — **you play its turn**. |
 | **Everyone Wears His Face** | 5 | Until your next turn no enemy can tell friend from foe: **every enemy attack targets another enemy**. |
@@ -2135,7 +2135,7 @@ that works once grants miracles that work once, so the price and the fiction are
 
 | Miracle | Str | Effect |
 |---|---|---|
-| ✦ **The Outcast's Due** | 3 | Every enemy adjacent to you is **Compelled (2)**, resist 👑 Presence 5. The outcast is who the crowd turns on. |
+| ✦ **The Outcast's Due** | 3 | Every enemy adjacent to you is **Compelled (2)**, save Presence 3 or Wits 4. The outcast is who the crowd turns on. |
 | **Nobody's Friend** | 2 | Until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy. |
 | **Alone on the Road** | 1 | While **no ally is within 2 squares**, heal **2** at the start of your turn. |
 | **The Driven Out** | 4 | Every enemy within 3 is **Compelled (1)** to attack you — and you gain **Block 3** for each one that is. |

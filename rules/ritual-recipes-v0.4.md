@@ -1,6 +1,6 @@
 # Ritual recipes · GM reference · v0.4
 
-This catalogue includes hidden opposition and failure consequences. Share the grimoire page with players. Use the [ritual rules](rituals-v0.4.md). The allowance is the number of failures you may survive. The next one ends the attempt. A slash separates alternatives. Every missed sleep costs each participant one token. Strain adds one token for the indicated people. Repeated attempts at a paid stage keep its payments.
+This catalogue includes hidden opposition and failure consequences. Share the grimoire page with players. Use the [ritual rules](rituals-v0.4.md). The allowance is the number of failures you may survive. The next one ends the attempt. A slash separates alternatives. Every missed sleep costs each participant one token. A strenuous stage adds one token for the indicated people. Repeated attempts at a paid stage keep its payments.
 
 ## Copy Recipe
 
@@ -10,7 +10,7 @@ One complete recipe per copy, including learned texts and translations. Understa
 
 Keep **Writing tools**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Reproduce one complete recipe and verify every line | Manuscript | 0 | none | Folio, Ink |
 
@@ -24,7 +24,7 @@ Spiritualism · 1 missed sleep(s). Keep the spell's printed prerequisites. one o
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Leave a place for one of the Nine and wait for an answer to your invitation. | Communion | 1 | none | none |
 
@@ -38,7 +38,7 @@ Necromancy · 1 missed sleep(s). Keep the spell's printed prerequisites. one bur
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Walk the burial ground’s boundary and close the last gap in the ward. | Containment | 1 | none | none |
 
@@ -52,7 +52,7 @@ Glamour · 2 missed sleep(s). Keep the spell's printed prerequisites. one borrow
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Shape the borrowed face, down to its smallest scar. | Craftsmanship | 1 | none | none |
 | Night 2 · Speak and move as its owner until the face follows your expression. | Performance | 1 | none | none |
@@ -67,7 +67,7 @@ Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a 
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Scour the pot and work the signs of plenty around its rim. | Craftsmanship | 1 | none | none |
 
@@ -81,7 +81,7 @@ Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. re
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Find the break and work the damaged edges back together. | Craftsmanship | 1 | none | none |
 
@@ -95,7 +95,7 @@ Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a 
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Follow the marks left on the latch by someone who lived here. | Delicacy | 1 | none | none |
 
@@ -109,7 +109,7 @@ Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. ov
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Fit the surviving stones back into the pattern of the ruined house. | Craftsmanship | 1 | none | none |
 
@@ -123,7 +123,7 @@ Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. In
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Serve the invited guests through the night. Keep every place set until dawn. | Endurance | 1 | none | none |
 
@@ -137,7 +137,7 @@ Household Magic · 3 missed sleep(s). Keep the spell's printed prerequisites. Op
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Trace the two doorframes together, matching hinge to hinge. | Craftsmanship | 1 | none | none |
 | Night 2 · Call through the first door and listen for the echo from the second. | Communion | 1 | none | none |
@@ -153,7 +153,7 @@ Ward Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one thr
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Seal the lintel and sill so each footfall reaches the warder in sleep. | Containment | 1 | none | none |
 
@@ -167,7 +167,7 @@ Divination · 2 missed sleep(s). Keep the spell's printed prerequisites. one que
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Chart the paths of the stars around your written question. | Manuscript | 1 | none | none |
 | Night 2 · Watch through the night and mark the last change before dawn. | Endurance | 1 | none | none |
@@ -182,7 +182,7 @@ Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a 
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Trace the edge of the camp and close it behind the last traveller. | Containment | 1 | none | none |
 
@@ -196,7 +196,7 @@ The Eternal God · 1 missed sleep(s). Keep the spell's printed prerequisites. on
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Wash the body and speak the words that put the dead to rest. | Invocation | 1 | none | none |
 
@@ -210,7 +210,7 @@ Vulpet · 2 missed sleep(s). Keep the spell's printed prerequisites. the party c
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Speak the names of the travellers into the wind. | Invocation | 1 | none | none |
 | Night 2 · Keep walking until the road forgets your tracks. | Endurance | 1 | none | none |
@@ -225,7 +225,7 @@ Brendan · 1 missed sleep(s). Keep the spell's printed prerequisites. one barren
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Call the crop by name as you open the first furrow. | Invocation | 1 | none | none |
 
@@ -239,7 +239,7 @@ The Grey · 1 missed sleep(s). Keep the spell's printed prerequisites. one buria
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Night 1 · Seal the grave and erase the last sign of the burial. | Containment | 1 | none | none |
 
@@ -253,7 +253,7 @@ The Book of the Shut Gate · Demonic · Require a true name, bell and circle of 
 
 Keep **Bell**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Trace the sign and speak the true name | Invocation | 0 | none | Chalk, Salt |
 | Everyone pays 1. Invite the visitor across | Communion | 1 | none | none |
@@ -268,7 +268,7 @@ The Book of the Shut Gate · Demonic · One hour. Require a present visitor and 
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Match the vessel seal to the visitor | Containment | 0 | none | Silver thread |
 | Lead pays 1. Seal the terms | Invocation +1 | 0 | lead | none |
@@ -283,7 +283,7 @@ The Book of the Shut Gate · Demonic · One hour. Name the bond and bring the oc
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Read the release clause | Manuscript | 0 | none | Salt |
 | Lead pays 1. Undo the seal | Containment +1 | 0 | lead | none |
@@ -298,7 +298,7 @@ The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. R
 
 Keep **Basin**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Draw the wounds into the cloth | Healing | 0 | none | Bandage |
 
@@ -312,7 +312,7 @@ The Household Physic · Imperial · 1 hour. Bring a chime and spend a candle. Re
 
 Keep **Chime**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Recreate a night of peaceful sleep | Healing | 0 | none | Candle |
 
@@ -326,7 +326,7 @@ The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Li
 
 Keep **Shuttle**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Untie the binding strand | Craftsmanship +1 | 0 | none | Thread |
 
@@ -340,7 +340,7 @@ The Infirmary of Last Resort · Imperial · Two days. Bring the lost part or a l
 
 Keep **Likeness/Lost part**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Day 1 · everyone pays 1. Spend wax and model the part | Craftsmanship | 1 | none | Wax |
 | Day 2 · everyone pays 1, lead pays 1 extra. Spend linen and sustain regrowth | Healing +1 | 1 | lead | Linen |
@@ -355,7 +355,7 @@ The Infirmary of Last Resort · Imperial · Overnight. Bring a keepsake and some
 
 Keep **Keepsake**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Recover a shared memory | Communion | 0 | none | Incense |
 | Everyone pays 1. Keep the memory intact until dawn | Endurance | 1 | none | none |
@@ -370,7 +370,7 @@ The Infirmary of Last Resort · Imperial · Overnight. Name the curser. Bring a 
 
 Keep **Mirror**. Offer on success **Silver coin**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Match the name to its reflection | Communion | 0 | none | Black thread |
 | Lead pays 1. Trace the curse back through its knots | Craftsmanship +1 | 0 | lead | none |
@@ -386,7 +386,7 @@ The Infirmary of Last Resort · Imperial · Four hours. Require a healer or temp
 
 Keep **Bowl**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Separate what can be removed | Healing | 0 | none | Water, Salt |
 | Draw it into the water or steady the patient | Healing | 0 | none | none |
@@ -401,7 +401,7 @@ The Warder's Primer · Imperial · 15 minutes. Spend an Iron Stake. Name the att
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Pattern the workers' hands | Containment | 0 | none | Iron Stake |
 
@@ -415,7 +415,7 @@ The Warder's Primer · Imperial · 15 minutes. Spend a Ring of Salt. Name the at
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | End the refrain in silence | Performance | 0 | none | Ring of Salt |
 
@@ -429,7 +429,7 @@ The Warder's Primer · Imperial · 15 minutes. Spend a Clay Sump or Doubled Comp
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Form a filter around the supplies | Craftsmanship | 0 | none | Clay Sump/Doubled Components |
 
@@ -443,7 +443,7 @@ The Warder's Primer · Imperial · 15 minutes. Spend knotted thread. Name the at
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Tie the closure and recite backwards | Containment | 0 | none | Knotted thread |
 
@@ -457,7 +457,7 @@ The Book of the Shut Gate · Demonic · One hour. Bring cord and spend chalk and
 
 Keep **Measuring cord**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Close the line without gaps | Containment +1 | 0 | none | Chalk, Salt |
 
@@ -471,7 +471,7 @@ The Book of the Shut Gate · Demonic · Three days and nights. Bring a brass fac
 
 Keep **Brass face, Engraving tool, Chair, Bell**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Day 1 · everyone pays 1. Give the brass face its expression | Craftsmanship | 1 | none | Chalk, Salt |
 | Day 2 · everyone pays 1, lead pays 1 extra. Keep the shadow dancing | Performance | 1 | lead | none |
@@ -487,7 +487,7 @@ Depositions of the Unseen Court · Imperial · Overnight. Bring three witnesses 
 
 Keep **Chair, Register**. Offer on success **Signed testimonies**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Reconcile three testimonies | Manuscript | 0 | none | Wax |
 | Everyone pays 1. Perform the verdict | Performance +1 | 1 | none | none |
@@ -502,7 +502,7 @@ Depositions of the Unseen Court · Imperial · 15 minutes. Require both parties'
 
 Keep **Signets**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Match the declarations before the visitor leaves | Manuscript +1 | 0 | none | Wax |
 
@@ -516,7 +516,7 @@ The Book of the Shut Gate · Demonic · Treasure · 15 minutes. At the start of 
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Trace the true name inside the boundary | Containment | 0 | none | Silver thread |
 | Lead pays 1. Hold the visitor to its name | Invocation +1 | 0 | lead | none |
@@ -531,7 +531,7 @@ The Book of the Shut Gate · Demonic · Treasure · 5 minutes. Require Binding o
 
 Keep **none**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Lead pays 1. Enforce one agreed act or truthful answer | Invocation +2 | 0 | lead | none |
 
@@ -545,7 +545,7 @@ The Warder's Primer · sealed appendix · Imperial · 30 minutes. At the entry s
 
 Keep **Bell**. Offer on success **none**.
 
-| Stage | Opposition | Missed sleeps | Strain | Spend |
+| Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
 | Reconstruct the path of entry | Communion | 0 | none | Salt |
 | Lead pays 1. Hold the threshold until the last echo dies | Containment +1 | 0 | lead | none |
@@ -554,7 +554,7 @@ Keep **Bell**. Offer on success **none**.
 
 ## Concentration
 
-After protection, use the Health lost at once, from any source: a hit, a condition, a Twist or a drawn Taint. A fully blocked hit loses nothing and needs no save. A loss of 1–4 Health offers Presence 3 or Wits 4. A loss of 5 or more offers Presence 5 or Wits 6. Creature control and ritual workings call for this save automatically. Only the injured participant saves, and a failure interrupts the working.
+After protection, use the Health lost at once, from any source: a hit, a condition, a Twist, a drawn Taint or Health paid as a cost. A fully blocked hit loses nothing and needs no save. A loss of 1–4 Health offers Presence 3 or Wits 4. A loss of 5 or more offers Presence 5 or Wits 6. Creature control and ritual workings call for this save automatically. Only the injured participant saves, and a failure interrupts the working. A participant who falls unconscious interrupts it without a save.
 
 On an ordinary failure, if a token's +2 would reach, spend one token to keep concentrating. A kept Miss ends concentration. The damage stands either way.
 

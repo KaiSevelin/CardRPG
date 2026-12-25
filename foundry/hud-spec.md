@@ -120,7 +120,7 @@ reporting *it did not deal me anything*.
 - **The second fill is new, and it is a rules change** — see the ruling in core-rules §3. It is
   what makes reacting before your turn cost the same as reacting after it.
 - **The corner stays, and it is not redundant.** Out of combat there is no turn to start, so a
-  scene still deals from it, and a hand thinned mid-turn by Strain can still be topped up. It is
+  scene still deals from it, and a hand thinned mid-turn by Burn can still be topped up. It is
   simply no longer the only way to get cards.
 - **The marker moved onto the actor.** *Already dealt this turn* used to be a field on the window,
   which is one client's memory of what that client had clicked; the deal happens on the GM's
@@ -408,10 +408,10 @@ hand, and at the base of a stack:
 | Printed | Paid | Icon |
 |---|---|---|
 | **Spent** | On resolution: the card goes to the Spent pile instead of the discard | Card burn |
-| **Strain N** | Before resolution: discard N other cards from hand, player's choice | Card discard + a bare number |
+| **Burn N** | Before resolution: discard N other cards from hand, player's choice | Card discard + a bare number |
 
 Both render as icons in a boxed pill at the **far end of the half**, after the verbs -- the verbs are
-what the half does, the pill is what it takes (card-layout §1.4). Strain's number is bare, so it
+what the half does, the pill is what it takes (card-layout §1.4). Burn's number is bare, so it
 reads as a parameter like *Move 3*. The two icons are both card-shaped and the flame is what tells
 them apart, which is the rule itself: a Strained card comes back on a Catch Breath, a Spent one does
 not come back until a rest.
@@ -419,7 +419,7 @@ not come back until a rest.
 They sit in `CARDRPG.costIcons`, deliberately outside `verbs` and `effects` where the Blocked-icons
 test looks, so nothing switches off an expensive half by accident.
 
-**Strain prompts once per card, not once per bill.** Asking for two cards as a form means policing
+**Burn prompts once per card, not once per bill.** Asking for two cards as a form means policing
 a count -- too many ticked, too few, none at all. Asking for them one at a time cannot be answered
 wrongly, and backing out of any prompt cancels the turn, because a half-paid cost is not a cost.
 
@@ -481,7 +481,7 @@ The spell link reads **prepared / slots** rather than a single count (`2/3`), be
 needs at a glance is not how many spells they own but how many they can still bring. It is absent
 for a character with no spell slots, the way Spent is absent until something is Spent.
 
-Discard and Spent reuse the two cost icons on purpose: a Strain cost and the Discard link mean the
+Discard and Spent reuse the two cost icons on purpose: a Burn cost and the Discard link mean the
 same pile, and a Spent cost and the Spent link mean the same pile.
 
 **Spent is absent entirely when nothing is Spent**, so it appears exactly when it starts to mean
@@ -1223,7 +1223,7 @@ second application would draw all four twice.
 ```
 
 - **Nothing is staged.** core-rules §9: a monster holds no hand, has no stamina, and pays no Ready
-  and no Strain. core-rules §3: its turn is one intent card per type per round, carrying an ordered
+  and no Burn. core-rules §3: its turn is one intent card per type per round, carrying an ordered
   sequence. There is nothing to choose between, so a row **resolves on the click** and the two play
   stacks are not drawn at all.
 - **Its weapons are rows under the card.** An intent that does not fit the moment is a thing the GM

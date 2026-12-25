@@ -177,7 +177,7 @@ CARDRPG.effects = {
  * What a half costs to play, as icons (core-rules 8).
  *
  * Deliberately NOT in `verbs` or `effects`, which is where the Blocked-icons test looks. A cost is
- * not something the half does, and a condition that switched off every card showing Strain would be
+ * not something the half does, and a condition that switched off every card showing Burn would be
  * a rule nobody wrote. Keeping the two maps apart means such a condition has to be opted into --
  * the icons exist, and a future "Winded" can name them, but nothing blocks them by accident.
  *
@@ -186,7 +186,7 @@ CARDRPG.effects = {
  */
 CARDRPG.costIcons = {
   spent: { label: "CARDRPG.Cost.Spent", icon: "card-burn" },
-  strain: { label: "CARDRPG.Cost.Strain", icon: "card-discard" }
+  strain: { label: "CARDRPG.Cost.Burn", icon: "card-discard" }
 };
 
 /**
@@ -196,7 +196,7 @@ CARDRPG.costIcons = {
  * the rules, not by you, and the two discards are records. Keyed by pile id, which is what the
  * link's `data-pile` carries.
  *
- * Discard shares the Strain icon on purpose -- both mean the discard pile, and that is the point.
+ * Discard shares the Burn icon on purpose -- both mean the discard pile, and that is the point.
  */
 CARDRPG.pileIcons = {
   fateDiscard: "card-random",
@@ -1207,7 +1207,7 @@ CARDRPG.tactics = {
  * **How a spell's price is worked out**, for the three that are not a flat number.
  *
  * This is what the prose was actually carrying. *Costs 1 Health per ally*, *half your current
- * Health, rounded up*, *Strain your entire hand* -- the amounts were always expressible on
+ * Health, rounded up*, *Burn your entire hand* -- the amounts were always expressible on
  * `SpellSlateData.cost`; it is **per ally** that had nowhere to go.
  *
  * `perAlly` multiplies by whoever benefits, which is how a Blood Mage pays for helping a crowd;

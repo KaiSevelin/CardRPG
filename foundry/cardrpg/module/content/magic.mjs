@@ -174,12 +174,12 @@ export const FORMULAS = [
       + "opening sharpens the card, it does not switch it on.</p>",
     effect: {
       verb: "cast", range: 4,
-      condition: "stunned", duration: 1, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 },
+      condition: "stunned", duration: 1, saves: { lore: 5, presence: 6 },
       /* The jolt that rocked them without locking them. Off Balance rather than Wet -- the card
        * READS Wet, and a bolt of lightning does not leave water behind. See Taunt for why a
        * Partial pays an opening at all. */
       lesser: "offBalance",
-      when: { needs: "wet", mod: 4, dc: 9 }
+      when: { needs: "wet", mod: 4, saves: { lore: 7, presence: 8 } }
     }
   },
   {
@@ -188,9 +188,9 @@ export const FORMULAS = [
       + "already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet.</p>",
     effect: {
       range: 3,
-      condition: "frozen", intensity: 1, duration: 1, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
+      condition: "frozen", intensity: 1, duration: 1, saves: { agility: 3, shadow: 4 },
       lesser: "wet",
-      when: { needs: "wet", dc: 9 },
+      when: { needs: "wet", saves: { agility: 7, shadow: 8 } },
       doubleWhen: "frozen"
     }
   },
@@ -205,15 +205,15 @@ export const FORMULAS = [
     description: "<p>Apply Burning 1 for one round, or Burning 2 if the target is "
       + "already Burning. Wet and Frozen cancel the new Burning.</p>",
     effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1, doubleWhen: "burning",
-      resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 } }
+      saves: { agility: 3, shadow: 4 } }
   },
   {
     name: "Smoke in the Lungs", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
     description: "<p>One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. "
       + "On a failure, it is Dazed for one round and loses its secondary.</p>",
     effect: {
-      range: 3, condition: "dazed", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
-      when: { needs: "burning", dc: 7 }
+      range: 3, condition: "dazed", duration: 1, saves: { might: 3, agility: 4 },
+      when: { needs: "burning", saves: { might: 5, agility: 6 } }
     }
   }
 ];
@@ -247,6 +247,6 @@ export const SHADOW_FORMULAS = [
       + "with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while "
       + "Marked. Both figures must fit and either figure's Immovable prevents the swap. Each "
       + "arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.</p>",
-    effect: { verb: "swapPlaces", range: 4, resist: "might", dc: 5, saves: { might: 3, agility: 4 }, when: { needs: "marked", dc: 7 } }
+    effect: { verb: "swapPlaces", range: 4, saves: { might: 3, agility: 4 }, when: { needs: "marked", saves: { might: 5, agility: 6 } } }
   }
 ];

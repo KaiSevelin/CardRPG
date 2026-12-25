@@ -106,9 +106,9 @@ export const CARD_SOURCES = {
  *
  * **A card has no such fence.** A card in the deck is playable the turn it is drawn, so a menu
  * offering a whole pool hands over its dearest card as readily as its cheapest. On the Shade and
- * common lists that is survivable: the dearest pay **Strain 1** or **Spent**, which way-cards 1.3
+ * common lists that is survivable: the dearest pay **Burn 1** or **Spent**, which way-cards 1.3
  * calls *a few per deck* and *at most 2 in a 16-card deck*. One card is not survivable, and it is
- * the one the ladder itself singles out: *Nothing Held Back* pays **Spent AND Strain**, the top
+ * the one the ladder itself singles out: *Nothing Held Back* pays **Spent AND Burn**, the top
  * rung, which 1.3 reserves at **once in a deck**.
  *
  * So a menu offers every rung but the top one, and the top rung stays under a **named** grant where

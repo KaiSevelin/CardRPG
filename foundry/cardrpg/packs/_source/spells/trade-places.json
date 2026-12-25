@@ -17,15 +17,16 @@
     "effect": {
       "verb": "swapPlaces",
       "range": 4,
-      "resist": "might",
-      "dc": 5,
       "saves": {
         "might": 3,
         "agility": 4
       },
       "when": {
         "needs": "marked",
-        "dc": 7
+        "saves": {
+          "might": 5,
+          "agility": 6
+        }
       }
     },
     "kind": "formula",

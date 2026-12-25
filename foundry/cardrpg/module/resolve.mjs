@@ -527,12 +527,12 @@ export function priceWords(price) {
 }
 
 /**
- * **Strain: a price paid in cards, asked for in one place.**  [BUILT 2026-11-21]
+ * **Burn: a price paid in cards, asked for in one place.**  [BUILT 2026-11-21]
  *
- * Strain is *discard that many OTHER cards from your hand* (core-rules 1208), and the hand is the
+ * Burn is *discard that many OTHER cards from your hand* (core-rules 1208), and the hand is the
  * action hand whether a card half printed the cost or a miracle did. The tray has asked for those
  * cards since card halves were built; `cost.strain` on a spell was read by nothing, so Valtor's
- * three miracles -- *Strain 2, and the whole line moves at once* -- cost a priest nothing at all.
+ * three miracles -- *Burn 2, and the whole line moves at once* -- cost a priest nothing at all.
  *
  * Moved out of the tray rather than copied, which is the only reason this is a shared function: a
  * second dialog asking the same question would be a second set of rules about what may be spent,
@@ -548,7 +548,7 @@ export function priceWords(price) {
  * **`agreed` is for a bill the payer has already said yes to**, and it exists because the two
  * callers are not in the same position. A spell is clicked off a card that prints its price, so
  * *Valtor's Own* asking a player to choose four cards out of four, one at a time, would be calling
- * a formality a decision. A turn's Strain is printed on cards already staged and this dialog is the
+ * a formality a decision. A turn's Burn is printed on cards already staged and this dialog is the
  * only place it can still be refused -- so the tray does NOT pass it, and a hand with exactly
  * enough in it is asked exactly as it always was. Writing the shortcut in unconditionally is the
  * kind of quiet change to a working path that this suite exists to catch.
@@ -623,7 +623,7 @@ export function spellRecoveryText(slate) {
  *
  * **Everything affordable is checked before anything is taken.** The order was already this way for
  * Health against Wilds, with the reason written beside it; it matters more now that there are four
- * purses and one of them opens a dialog. A caster who cannot cover the Strain must not have spent
+ * purses and one of them opens a dialog. A caster who cannot cover the Burn must not have spent
  * the Health, and one who backs out of the dialog must not have spent anything.
  *
  * @returns {boolean} whether it was cast, so the caller knows not to resolve the effect
@@ -703,7 +703,7 @@ export async function payToCast(actor, slate) {
    * long rest would mean nothing.
    *
    * **Here, and after every refusal.** A cast refused for an unaffordable price, a full pair of
-   * hands or a declined Strain charges nothing and so consumes nothing -- every one of those
+   * hands or a declined Burn charges nothing and so consumes nothing -- every one of those
    * returns above. A cast that is WARDED does consume it, for the reason the ward's own note
    * gives: *Unmake* stops a spell from resolving, not from being cast, so the price is gone
    * either way.
@@ -1317,10 +1317,8 @@ export async function resolveTradePlaces(actor, step, plan) {
     content: `<div class="cardrpg"><p>${content}</p></div>`
   });
   if (target.actor.type !== actor.type) {
-    const opening = step.when?.needs && carries(target.actor, step.when.needs) ? step.when : null;
-    const dc = opening?.dc ?? step.dc ?? CARDRPG.difficulties.normal;
-    const resist = step.resist || "might";
-    const {outcome}=await makeSave(target.actor,saveTargets({...step,resist},dc),"Trade Places",
+    const opening = harderSave(step, need => carries(target.actor, need));
+    const {outcome}=await makeSave(target.actor,saveTargets(step,opening,{might:3,agility:4}),"Trade Places",
       {partial:"Hold your position",failure:"Swap places"});
     await say(escape(target.name)+(outcome==="fail" ? " swaps places." : " holds position."));
     if (outcome !== "fail") return false;
@@ -3254,7 +3252,7 @@ export async function redirectHit(attacker, target, incoming) {
     const step = slate.system.effect;
     if (step?.verb === "heal") return step.param > 0 && target.system.health.value < target.system.health.max;
     if (step?.verb === "shake") return !!lastShakeable(target, step.condition);
-    return !!step?.condition && !step.resist && !Object.values(step.saves ?? {}).some(Number.isInteger);
+    return !!step?.condition && !hasSave(step);
   };
   const allies = canvas?.ready
     ? canvas.tokens.placeables.map(t => t.actor).filter(who => who
@@ -3647,7 +3645,7 @@ function fateStacksInFight() {
  *
  * - **Read 1 is just looking.** "Looking at one card and putting it back is just looking, so the
  *   cheap version needs no keyword of its own" -- so no dialog opens, because an order of one is
- *   not a decision. That is the same bargain the whole-hand Strain takes.
+ *   not a decision. That is the same bargain the whole-hand Burn takes.
  * - **A short deck reads what is there.** Fewer than N cards left is not a failure.
  * - **Who knows: you do.** The cards are whispered to the player and the GM, and saying what you
  *   saw is a decision at the table. The chat line the others see says a Read happened and not what
@@ -5567,8 +5565,10 @@ function checkDrawMode(advantage, disadvantage) {
   return Number(Boolean(advantage)) - Number(Boolean(disadvantage));
 }
 
+import { saveTargets, hasSave, harderSave } from "./challenges/approaches.mjs";
+/* A trap that prints no save of its own is dodged or slipped: Agility 3 or Shadow 4. */
+const TRAP_SAVES = Object.freeze({ agility: 3, shadow: 4 });
 /** Draw and score one check or save. The caller supplies the score and the consequences. */
-import { saveTargets } from "./challenges/approaches.mjs";
 async function makeSave(...args) {
   return (await import("./challenges/saves.mjs")).makeSave(...args);
 }
@@ -5984,7 +5984,7 @@ export async function springTraps(actor, point) {
      * trod on it -- and the four results are four results for each of them. */
     const rows = await Promise.all([...inBurst].map(async figure=>{
       const {approach,score,dc,used,swing,result,outcome}=await makeSave(figure,
-        saveTargets({saves:ground.saves,resist:"agility",dc:5}),"Trap",
+        saveTargets({saves:ground.saves},null,TRAP_SAVES),"Trap",
         {partial:"Half damage and avoid capture",failure:"Take "+toll+" damage"});
       const clear = outcome === "critical" || outcome === "success";
       let partial = outcome === "partial";
@@ -6182,11 +6182,11 @@ export async function resolveCondition(actor, {
   };
   let line;
 
-  if (step.resist || Object.values(step.saves ?? {}).some(Number.isInteger)) {
-    const when = step.when?.needs && step.when.dc && carries(target,step.when.needs) ? step.when:null;
+  if (hasSave(step)) {
+    const when = harderSave(step, need => carries(target, need));
     const crowded = cast && target !== actor && actorHasAdjacentEnemy(actor);
     const {score,dc,approach:chosen,carried,draw,used,swing,result,outcome}=await makeSave(target,
-      saveTargets(step,when?.dc ?? step.dc ?? CARDRPG.difficulties.normal),label(key),{
+      saveTargets(step,when),label(key),{
         advantage:crowded, failure:label(key),
         partial:step.lesser ? label(step.lesser) : full>1 ? "Halve the duration" : "Avoid the effect"
       });

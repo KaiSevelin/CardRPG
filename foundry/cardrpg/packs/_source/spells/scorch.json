@@ -21,8 +21,6 @@
       "intensity": 1,
       "duration": 1,
       "doubleWhen": "burning",
-      "resist": "agility",
-      "dc": 5,
       "saves": {
         "agility": 3,
         "shadow": 4

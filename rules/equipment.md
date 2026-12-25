@@ -295,7 +295,7 @@ discipline the magic schools' prices got.
 | **Pike** | 2 hands | Heavy, Melee | 2 | 4 | 20 g | 3, **reach 3** from **2** — useless adjacent | formation specialists |
 | **Lance** | 1 hand | Heavy, Melee | 1 | 3 | 30 g | **5** — **needs a mount** | cavalry |
 | **Trident** | 1 hand, Back | Melee | 1 | 2 | 18 g | 3, **reach 2** | gladiators |
-| **Net** | Belt, 1 hand | Light, Thrown | 1 | 1 | 5 g | — · range 3: **Grappled (1)**, resist ✊ 5 | gladiators |
+| **Net** | Belt, 1 hand | Light, Thrown | 1 | 1 | 5 g | — · range 3: **Grappled (1)**, save Might 3 or Agility 4 | gladiators |
 | **Bare hands** | — | Light, Melee | 0 | 0 | — | 0 (1 with *Bare-Knuckle*) | unarmed specialists |
 
 **Reach is what a polearm sells, and it has a field of its own now — it did not before.** This
@@ -668,11 +668,11 @@ free, and it is gone whether the shot lands or misses.**
 | **Blunt Head** | 20 g | bow, crossbow | The target is **Off-Balance (1)**. No save |
 | **Bodkin Points** | 25 g | bow, crossbow | **Ignores 2 armor** |
 | **Hollow Bolt** | 30 g | crossbow | Carries one **potion**. Whatever you hit drinks it |
-| **Screaming Shaft** | 35 g | bow | **Dazed (1)**, resist 👑 Presence 5 |
+| **Screaming Shaft** | 35 g | bow | **Dazed (1)**, save Presence 3 or Wits 4 |
 | **Chalked Shaft** | 40 g | bow, crossbow | The target is **Marked (1)**. No save |
 | **Moth-wing Fletching** | 40 g | bow | This shot **ignores cover** entirely |
 | **Oil-wrapped Shaft** | 45 g | bow, crossbow | **Burning 1 (2)** |
-| **Net Bolt** | 50 g | crossbow | **Grappled (1)**, resist ✊ Might 5 |
+| **Net Bolt** | 50 g | crossbow | **Grappled (1)**, save Might 3 or Agility 4 |
 | **Whistling Shaft** | 55 g | bow | The target is **Compelled (1)** — at you |
 | **Frost-dipped Bolt** | 60 g | crossbow | **Frozen 1 (1)** on a hit, or **Frozen 2 (1)** if the target is already Frozen |
 | **Grapnel Bolt** | 70 g | crossbow | **You** are pulled to a square adjacent to the target |
@@ -1008,9 +1008,9 @@ specialization and not a thing you buy.
 |---|---|---|---|
 | **Loose Cobble** | Pack | 300 g | Set it down. The first enemy to enter its square is **Off-Balance (1)** |
 | **Drowned Bell** | Belt | 400 g | **Drain:** everything within 2 is **Wet (1)**. *Recharge: combat.* |
-| **Hooked Gauntlet** | 1 hand | 600 g | **Drain:** an adjacent enemy is **Disarmed (1)**, resist ✊ 5. *Recharge: combat.* |
-| **Thunderstone** | Pack | 650 g | **Drain:** one enemy within 3 is **Stunned (1)**, resist ✊ 7. *Recharge: combat.* |
-| **Gag of the Nine** | Neck | 700 g | **Drain:** one enemy within 3 is **Silenced (1)**, resist 📜 5. *Recharge: combat.* |
+| **Hooked Gauntlet** | 1 hand | 600 g | **Drain:** an adjacent enemy is **Disarmed (1)**, save Might 3 or Agility 4. *Recharge: combat.* |
+| **Thunderstone** | Pack | 650 g | **Drain:** one enemy within 3 is **Stunned (1)**, save Might 5 or Agility 6. *Recharge: combat.* |
+| **Gag of the Nine** | Neck | 700 g | **Drain:** one enemy within 3 is **Silenced (1)**, save Lore 3 or Presence 4. *Recharge: combat.* |
 | **Winter Cloak** | Cloak | 750 g | **Drain:** everything adjacent to you is **Slowed (1)**. *Recharge: combat.* |
 | **Serpent's Tooth Ring** | Fingers | 850 g | **Drain:** one adjacent enemy is **Poisoned 1 (2)**. *Recharge: combat.* |
 
@@ -1484,13 +1484,13 @@ for.
 
 | Poison | Value | Delivers |
 |---|---|---|
-| **Blade Venom** | 40 g | **Poisoned 1 (2)**, resist ✊ Might 5 |
-| **Drowsing Oil** | 50 g | **Dazed (2)**, resist ✊ Might 5 |
+| **Blade Venom** | 40 g | **Poisoned 1 (2)**, save Might 3 or Agility 4 |
+| **Drowsing Oil** | 50 g | **Dazed (2)**, save Might 3 or Agility 4 |
 | **Weeping Resin** | 60 g | The target **cannot be healed** for 2 rounds. No save |
 | **Serpent's Milk** | 70 g | **Poisoned 0 (3)** — no damage, three rounds without a secondary |
-| **Grave-cap Extract** | 90 g | **Poisoned 2 (2)**, resist ✊ Might 7 |
+| **Grave-cap Extract** | 90 g | **Poisoned 2 (2)**, save Might 5 or Agility 6 |
 | **Assassin's Tincture** | 120 g | **Poisoned 1 (2)**, and it does not bite until the **start of their next turn**. No save |
-| **Black Lotus** | 250 g | **Poisoned 3 (2)**, resist ✊ Might 9. Illegal in every district of Firma |
+| **Black Lotus** | 250 g | **Poisoned 3 (2)**, save Might 7 or Agility 8. Illegal in every district of Firma |
 
 **Why a 40-gold flask is not better than the Poison school.** *Wither* is a strength-2 formula that
 does what Blade Venom does — but the formula is **repeatable** and the flask is **one Strike**, and

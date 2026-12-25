@@ -16,7 +16,7 @@
  * rules' "either order" is expressed without a separate sequencing step.
  */
 
-import { saveTargets } from "./challenges/approaches.mjs";
+import { saveTargets, hasSave, describeSaves, raisesSave } from "./challenges/approaches.mjs";
 import { playStage } from "./challenges/player.mjs";
 import { staged, freeCheck } from "./challenges/runtime.mjs";
 import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, toggleTool, selectionFor,
@@ -812,7 +812,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **Which kind of actor this window is drawing**, asked once and answered everywhere below.
      * core-rules 9 is the whole of the difference: a monster holds no hand, has no stamina, pays
-     * no Ready and no Strain, and takes its turn off one intent card instead of two halves of
+     * no Ready and no Burn, and takes its turn off one intent card instead of two halves of
      * two. Everything it DOES have -- health, block, armour, conditions, gear, a fate deck -- is
      * the same four panels reading the same fields.
      */
@@ -1052,7 +1052,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * a second application would draw all four twice.
    *
    * **A monster's turn is not a hand of halves.** core-rules 9: it holds no hand, it has no
-   * stamina, it pays no Ready and no Strain. What it has is **one intent card per type per round**
+   * stamina, it pays no Ready and no Burn. What it has is **one intent card per type per round**
    * (core-rules 3) carrying an ordered sequence, so there is nothing to stage and nothing to pick
    * between -- which is why the rows here resolve on the click rather than going into a stack.
    *
@@ -1675,18 +1675,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const fierce = cfg.valued ? ` ${Math.max(1, e.intensity ?? 1)}` : "";
       lines.push(`${game.i18n.localize(cfg.label ?? e.condition)}${fierce}`
         + ` (${Math.max(1, e.duration ?? 1)})`
-        + (e.resist
-          ? ` \u00b7 ${game.i18n.localize(CARDRPG.approaches[e.resist]?.label ?? e.resist)} save`
-            + ` ${e.dc ?? CARDRPG.difficulties.normal}`
-          : ""));
+        + (hasSave(e) ? ` \u00b7 save with ${describeSaves(saveTargets(e))}` : ""));
     }
     if (e.range) lines.push(`Range ${e.range}`);
-    if (e.verb === "swapPlaces" && e.resist) {
-      const approach = game.i18n.localize(CARDRPG.approaches[e.resist].label);
-      const opening = e.when?.needs && e.when.dc
-        ? `, ${e.when.dc} if ${game.i18n.localize(CARDRPG.conditions[e.when.needs].label)}` : "";
-      lines.push(`Willing ally or enemy failing ${approach} ${e.dc ?? CARDRPG.difficulties.normal}${opening}`);
-    }
+    /* A harder save against a condition the target carries is written beside the plain one. */
+    const harder = hasSave(e) && raisesSave(e.when)
+      ? `, ${describeSaves(saveTargets(e, e.when))} if ${game.i18n.localize(CARDRPG.conditions[e.when.needs]?.label ?? e.when.needs)}` : "";
+    if (e.verb === "swapPlaces" && hasSave(e)) {
+      lines.push(`Willing ally, or an enemy failing a save with ${describeSaves(saveTargets(e))}${harder}`);
+    } else if (harder && e.condition) lines.push(`Harder save${harder.slice(1)}`);
     if (e.damageFromConditions) lines.push("1 base damage per active condition on the target");
     if (e.text) lines.push(e.text);
 
@@ -2413,7 +2410,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * condition step can carry and it changes nothing about which card you would rather play:
        * every condition in the game is resisted the same way, and only the number moves.
        */
-      if (step.resist || Object.values(step.saves ?? {}).some(Number.isInteger)) {
+      if (hasSave(step)) {
         /*
          * **And what a Partial is worth, which is sometimes nothing.**  **[BUILT 2026-12-01]**
          *
@@ -2439,7 +2436,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             ? `A Partial halves it to ${half}.`
             : "A Partial lands nothing: half of one round is none, and no lesser condition is "
               + "printed.";
-        const targets=Object.entries(saveTargets(step)).map(([a,d])=>a+" "+d).join(" or ");
+        const targets=describeSaves(saveTargets(step));
         notes.push(label+" · Save with "+targets+". Spend one token on a failed save for a partial. "+partial);
       }
       const mark = CARDRPG.conditions[step.condition]?.icon;
@@ -2541,7 +2538,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       }
 
       // What the half costs is part of the half, printed with it wherever the half is shown.
-      // Icons, like everything else on a face: card space is limited (core-rules 10). Strain takes
+      // Icons, like everything else on a face: card space is limited (core-rules 10). Burn takes
       // a bare number, so it reads as a parameter the way Move 3 does; Spent takes none.
       const { spent, strain } = card.system.costFor?.(name) ?? {};
       const costs = [];
@@ -3794,7 +3791,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if ((await discardCards(this.actor, picked)).length !== picked.length) return false;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> strains ${picked.length}, `
+      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> burns ${picked.length}, `
         + `discarding <em>${names}</em>.</p></div>`
     });
     return true;

@@ -290,7 +290,7 @@ You examine a jewelled clasp in a dark tunnel using a jeweller’s loupe. A frie
 
 ### Treating a Wound
 
-**Each patient gets one treatment attempt between long rests.** Treatment requires a **Healer’s Kit**. Resolve it as a one-step challenge with no retries. Use **Lore 4** to choose the right treatment or **Agility 4** to stitch the wound with steady hands. The kit grants **+1 Lore**. You still need it when using Agility.
+**Each patient gets one treatment attempt between long rests.** Treatment requires a **Healer’s Kit**. Resolve it as a one-step challenge with no retries. Use **Lore 4** to choose the right treatment or **Agility 4** to stitch the wound with steady hands. **[RULED 2026-12-25]** The kit grants **+1** to whichever of the two you play. Treatment is a set procedure, so its numbers are published.
 
 A success, including a Partial, removes **one Wound** from the patient. On a Partial the GM may add a complication, but the Wound stays healed. A failure, including a kept Fate Miss, leaves the Wound in place and uses up the patient’s attempt. Changing healers does not grant another attempt.
 
@@ -334,9 +334,9 @@ During combat, a voluntary skill check costs the character their entire turn. He
 
 When the GM calls for the check, the lead and any helper play their approach cards as part of maintaining the ritual. Resolve the step as usual, including Focus costs and any permitted retries. The GM decides when a retry is possible. Ending a combat turn never advances the ritual by itself.
 
-The GM decides whether events interrupt the work. If a ritualist abandons the chant to join the fight, the ritual is interrupted. See [Interrupting a ritual](#interrupting-a-ritual).
+**[RULED 2026-12-25] A ritual is interrupted when a participant leaves the site, falls unconscious, abandons the chant to join the fight, cannot pay a cost or fails a concentration save.** Foundry interrupts it by itself for a fall to 0 Health, an unpaid cost and a failed save. The GM closes it with the X for anything else they see happen. See [Interrupting a ritual](#interrupting-a-ritual).
 
-**When a participant loses Health, they make a concentration save.** Only the injured participant makes the save. Use the same difficulties as creature control. Count the Health lost at once, after protection, from any source: a hit, a condition, a Twist or a drawn Taint. Every loss calls for a save. Either approach can succeed.
+**When a participant loses Health, they make a concentration save.** Only the injured participant makes the save. Use the same difficulties as creature control. Count the Health lost at once, after protection, from any source: a hit, a condition, a Twist, a drawn Taint or Health you pay as a cost. Every loss calls for a save. Either approach can succeed.
 
 | Health lost from one hit | Presence | Wits |
 |---|---:|---:|
@@ -541,6 +541,8 @@ Read each row in step order. A number after a deck name is the recipe's existing
 
 **Spend Focus when you prepare a Poison spell.** Pay the full cost once when you prepare it. Your approach cards stay where they are. Casting the spell costs no additional Focus.
 
+**[RULED 2026-12-25] That Focus stays reserved while the copy waits.** A rest restores Focus only to your maximum minus the Focus held by unused Poison copies. Casting or removing the copy ends the reservation, and the Focus comes back at your next rest. Your sheet shows how much is held.
+
 | Spell | Focus to prepare |
 |---|---:|
 | Slick | 1 |
@@ -557,7 +559,7 @@ For example, you draw five cards and still have 12 Focus. Preparing The Quick Do
 
 **After a long rest, keep unused Poison preparations and free the slots held by spent copies.** You decide which copies to prepare again. Pay the listed Focus cost for each copy you prepare. Foundry never spends Focus automatically during a rest. A short rest restores Focus but leaves spent copies in their slots.
 
-For example, you prepare two copies of The Quick Dose and cast one. After a long rest, one copy is still ready. You can leave the other three slots free or spend 3 Focus to prepare a second copy.
+For example, you prepare two copies of The Quick Dose and cast one. After a long rest, one copy is still ready and its 3 Focus is still reserved, so with 12 maximum Focus you rest to 9. You can leave the other three slots free or spend 3 Focus to prepare a second copy.
 
 **The Kingmaker's Draught** restores 5 Focus to the caster if the target dies while still affected by that casting, whoever or whatever caused the death. Each casting can refund Focus only once, up to the caster's maximum. If the target resists the effect completely, recovers or outlasts it, there is no refund.
 
@@ -602,7 +604,7 @@ Of the twelve halves worth 1 in the table, **one grants Advantage, one grants St
 
 **Each title appears once in the shared deck.** Keep Inspiration and the other nine existing titles with their artwork. Add three new titles with original artwork.
 
-**Your occupation brings the deck to 15 cards.** Each occupation grants a fixed pair of extra copies from the shared deck that reflect the work you do. For example, a miner's extra cards can favour Might without giving every starting character a deck weighted towards Might.
+**You start with the 13 shared cards.** **[RULED 2026-12-25]** The occupation and the first Way are levelling: they are nodes on the advancement graph, taken at creation. Your occupation adds two cards, bringing the deck to 15. Each occupation grants a fixed pair of extra copies from the shared deck that reflect the work you do. For example, a miner's extra cards can favour Might without giving every starting character a deck weighted towards Might.
 
 ### Your first Way
 
@@ -757,7 +759,7 @@ Use the [execution plan](approach-cards-v0.1-plan.md#implementation-order) for s
    - For Doubt placed directly in a player’s or creature’s hand, use empty slots before displacing playable cards at random. Never displace existing Doubt. Test two incoming Doubt cards with one empty slot. Only one approach card should go to discard. Clear any selection or offer that depended on it and recalculate the preview. Do not spend Focus or trigger a replacement draw. Doubt sent straight to discard leaves the hand untouched.
    - Once every slot contains Doubt, send all remaining incoming Doubt to the approach discard pile. Test both a full hand of Doubt and a batch that fills the last slot and leaves one extra. Verify that players and monsters retain every copy without exceeding the hand limit, spending Focus or forcing an immediate reshuffle.
    - Give the GM an End Scene action for all participants. Separate it from ordinary draws and map changes. Discard held Doubt before refilling for free, even at zero Focus. Test an empty deck with only the discarded Doubt available. It should return to hand and stay there without another discard or redraw.
-   - On a long rest, remove one Doubt if present across the approach hand, draw pile and discard pile. Keep the existing Wound recovery separate. Offer the GM removal by source when the story resolves that cause, using the card’s source when recorded. Refill any vacated hand slot for free. Test multiple sources, no Doubt, a short rest, and a reshuffle after removal. End Scene and the creature’s post-combat shuffle never permanently remove Doubt.
+   - On a short or long rest, remove one unbound Doubt if present across the approach hand, draw pile and discard pile. Keep the existing Wound recovery separate. Offer the GM removal by source when the story resolves that cause, using the card’s source when recorded. Refill any vacated hand slot for free. Test multiple sources, no Doubt, a short rest, and a reshuffle after removal. End Scene and the creature’s post-combat shuffle never permanently remove Doubt.
    - Show each contributor's cost before Commit. Validate available Focus for everyone before spending any cards. Charge the owners once, even on failure. Test one and two cards, accepted and declined offers, a lead with one Focus and a helper, and a lead with zero Focus. Include ritual steps and copying. Restore Focus on short and long rests.
 4. Use the same resolution for checks, saves, ritual steps and copying. Check each contributor's conditions and equipment drawbacks against their own selected halves before revealing hidden opposition. Combine the relevant effects, card benefits and circumstances into one suggested draw mode. Recalculate the suggestion when the lead changes or declines an offer. Allow a player override before **Commit**, including when an attack prompts a player to save. Skip the prompt for a fully automatic monster save. Resolve the final mode exactly once without a GM confirmation dialog. Show the final mode, scores and kept Fate result in chat. Make sure a simultaneous offer or reconnect cannot spend a card twice.
    - Use the current lead’s Fate deck and Fate-modifying features for the shared draw. Test both assignments of primary and secondary with No Worse Than That on the lead, then on the helper alone. Preserve the helper’s card benefits, Mastery, equipment and relevant conditions. Leave the helper’s Fate deck and discard pile untouched. If another participant leads a retry, use the new lead’s deck.
@@ -769,7 +771,7 @@ Use the [execution plan](approach-cards-v0.1-plan.md#implementation-order) for s
    - Queue an incoming save behind a committed check for the same character. Finish the check and any token decision exactly once before opening the save. Read the updated hand, Focus and tokens at that point. Test spending the last token on a Partial, keeping it by accepting failure, and reconnecting while the check decision is pending. Keep Refresh and the draught unavailable from the moment the save is called.
    - Keep pending player character saves available in the tray for the player and GM. Closing, timing out or disconnecting must never select a card or accept a failure. Resume at the current decision, including token relief with an empty hand. Test a reconnect and simultaneous GM and player responses. Resolve the save once without repeating draws, costs or effects.
    - Hide Refresh in the save prompt and reject Refresh requests for that character while a save is pending, including when the prompt is closed. Verify that normal replacements still work and that Refresh remains available in challenges after the save.
-   - Offer Accept full effect before commitment. Only an explicit choice triggers voluntary failure. Apply the full effect once without playing cards, drawing Fate, refilling the hand or offering token relief. Test separately from closing the prompt, automatic failure with no cards and accepting an ordinary failure after Fate.
+   - Offer Accept full effect before commitment. Only an explicit choice triggers voluntary failure. Apply the full effect once without playing cards, drawing Fate, refilling the hand or offering token relief. Test separately from closing the prompt, a save with no cards (Fate is drawn and only a Critical saves) and accepting an ordinary failure after Fate.
    - Keep unmatched halves selectable on saves. If neither half matches, spend the committed cards and resolve Fate normally. Test a Critical, an ordinary result with and without a token, Decisive and a kept Miss. An unrelated approach can never meet an unlisted difficulty, even with Mastery or a high numerical Fate card.
 5. Move the hidden opposition draw ahead of player commitment. Let the GM select a face or draw randomly, then keep or replace it for a retry. Remove challenge rounds and passes. Keep the Refresh picker, charge one token per exchange and remove its Focus cost and Focus-based selection limit. Reuse End turn for voluntary checks during combat.
    - Keep One-step check in the GM menu. Require two or three distinct approaches with explicit difficulties. Store the options in the private GM session and remove them from player-visible stage labels and scene data until commitment. Test the reveal with a connected player and confirm personal saves still show their difficulties up front.

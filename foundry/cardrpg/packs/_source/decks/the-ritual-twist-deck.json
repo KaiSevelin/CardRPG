@@ -26,7 +26,8 @@
         "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -45,7 +46,8 @@
         "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -64,7 +66,8 @@
         "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -83,7 +86,8 @@
         "cost": "The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -102,7 +106,8 @@
         "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -121,7 +126,8 @@
         "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -140,7 +146,8 @@
         "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -159,7 +166,8 @@
         "cost": "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -178,7 +186,8 @@
         "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
         "ward": "The Silver Sieve",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -197,7 +206,8 @@
         "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
         "ward": "The Silver Sieve",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -216,7 +226,8 @@
         "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
         "ward": "The Silver Sieve",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -235,7 +246,8 @@
         "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -254,7 +266,8 @@
         "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -273,7 +286,8 @@
         "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
         "ward": "The Ashen Skin",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -292,7 +306,8 @@
         "cost": "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead.",
         "ward": "The Silver Sieve",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -311,7 +326,8 @@
         "cost": "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead.",
         "ward": "The Silver Sieve",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -330,7 +346,8 @@
         "cost": "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead.",
         "ward": "The Silver Sieve",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -349,7 +366,8 @@
         "cost": "Another participant takes a Doubt. If the lead works alone, they take it.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -368,7 +386,8 @@
         "cost": "Another participant takes a Doubt. If the lead works alone, they take it.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -387,7 +406,8 @@
         "cost": "Another participant takes a Doubt. If the lead works alone, they take it.",
         "ward": "The Hushed Bell",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -406,7 +426,8 @@
         "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
         "ward": "The Last Knot",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -425,7 +446,8 @@
         "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
         "ward": "The Last Knot",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -444,7 +466,8 @@
         "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
         "ward": "The Last Knot",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     },
     {
@@ -463,7 +486,8 @@
         "cost": "The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand.",
         "ward": "The Last Knot",
         "pressure": 0,
-        "gives": false
+        "gives": false,
+        "burn": 0
       }
     }
   ]

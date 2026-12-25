@@ -126,7 +126,7 @@ export function brief(entry) {
    */
   if (typeof entry.cost === "string") bits.push(entry.cost);
   else if (entry.cost) {
-    const WORDS = { health: "Health", taint: "Taint", strain: "Strain",
+    const WORDS = { health: "Health", taint: "Taint", strain: "Burn",
       skillCards: "skill cards set aside" };
     const paid = Object.entries(WORDS)
       .filter(([k]) => entry.cost[k])

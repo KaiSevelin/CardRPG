@@ -444,7 +444,7 @@ one thing instead of another.
 | **Recipe** | Learn one standard ritual permanently | The Ashen Skin, The Hushed Bell, The Silver Sieve and The Last Knot each have their own node after The Recipe Book. Each still requires preparation. |
 | **Know-how** | A situation you have **advantage** in | A background gives one; a Way gives more |
 | **Expertise** | Raise one skill card of a named approach by 1, to the cap of 3 | The chosen card improves checks made with it. If the upgrade raises the character's best matching value, it also raises their passive and saving throws in that approach. [Skill-card upgrades](skill-rules.md#8-growing-and-pruning-the-skill-deck) |
-| **Mastery** | Your passive score in a named approach is 1 higher | Each Mastery adds directly to passive comparisons and saving throws in that approach. Every Way can grant Mastery in each approach it teaches through Expertise. |
+| **Mastery** | Each copy adds 1 to a played card of the named approach | Each Mastery adds to checks and saves when a card of that approach is played. Every Way can grant Mastery in each approach it teaches through Expertise. |
 | **A language** | One of Firma's nine, read and spoken | **[BUILT 2026-11-02]** Binary like a training: you read Reversed or you do not. Taught where its speakers are studied |
 | **Feature** | A feature slate, passive or active | Bounded by bonus groups (§5). **[BUILT 2026-11-01]** — and a granted feature carries text only, never a figure: see below |
 | **Obligation** | A feature you **cannot remove**, binding in text, in the action deck or in the fate deck | What you owe for what you were taught — see below |

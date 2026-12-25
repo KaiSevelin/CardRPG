@@ -19,8 +19,6 @@
     "effect": {
       "verb": "tainting",
       "param": 1,
-      "resist": "might",
-      "dc": 7,
       "saves": {
         "might": 5,
         "agility": 6

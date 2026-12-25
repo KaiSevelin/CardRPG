@@ -19,8 +19,6 @@
       "areaKind": "blast",
       "condition": "compelled",
       "duration": 2,
-      "resist": "presence",
-      "dc": 5,
       "saves": {
         "presence": 3,
         "wits": 4

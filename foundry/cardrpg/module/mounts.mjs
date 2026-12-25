@@ -173,7 +173,7 @@ export function registerMountHooks() {
       stunnedBefore.set(horseToken.uuid, stunned);
       if (stunned && !was) {
         await resolveCondition(rider, {
-          step: { condition: "prone", duration: 1, resist: "agility", dc: 5,
+          step: { condition: "prone", duration: 1, saves: { agility: 3, shadow: 4 },
             lesser: "offBalance", lesserDuration: 1 },
           target: rider
         });

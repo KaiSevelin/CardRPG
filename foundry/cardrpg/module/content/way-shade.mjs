@@ -177,9 +177,9 @@ export const SHADE_POOL = [
     name: "Pin the Shadow", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{
       verb: "strike", requires: { tag: "ranged" },
-      condition: "slowed", duration: 1, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
+      condition: "slowed", duration: 1, saves: { agility: 3, shadow: 4 },
       lesser: "marked",
-      when: { needs: "marked", dc: 7 }
+      when: { needs: "marked", saves: { agility: 5, shadow: 6 } }
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -244,7 +244,7 @@ export const SHADE_POOL = [
     name: "Mock", reaction: "heckle", copies: 1, pool: "shade", needs: [],
     /* Marked, as Jeer and Taunt take it: the words landed and the rattle did not. */
     primary: [{
-      condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }, lesser: "marked"
+      condition: "dazed", duration: 1, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -425,7 +425,7 @@ export const SHADE_SIGNATURES = [
   },
   {
     name: "Heckle", kind: "card", node: "shade.bard", needs: [],
-    primary: [{ condition: "heckled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }],
+    primary: [{ condition: "heckled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     reaction: "heckle",
     text: "An enemy arriving next to you draws fate with disadvantage until the end of your next turn."

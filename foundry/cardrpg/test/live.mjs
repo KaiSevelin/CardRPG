@@ -1434,10 +1434,14 @@ async function probes(page) {
       await spell.update(spendPreparation(spell));
       rows.push(["casting costs no further Focus",focus(),10]);
       await rest(caster);
-      rows.push(["short rest keeps both preparations",spell.system.copies,2],["short rest restores Focus",focus(),caster.system.focus.max]);
+      /* [RULED 2026-12-25] The unused copy's 1 Focus stays reserved through a rest. */
+      rows.push(["short rest keeps both preparations",spell.system.copies,2],
+        ["short rest restores Focus less the unused copy's",focus(),caster.system.focus.max-1],
+        ["and the sheet shows what Poison holds",caster.system.focus.reserved,1]);
       await rest(caster,{long:true});
       rows.push(["unused copy remains",spell.system.prepared && spell.system.copies===1,true],
-        ["spent copy releases its slot",caster.system.spellSlots.used,1]);
+        ["spent copy releases its slot",caster.system.spellSlots.used,1],
+        ["a long rest holds the same Focus back",focus(),caster.system.focus.max-1]);
       await click("togglePrepared");
       await caster.update({"system.focus.value":0});
       await click("togglePrepared");
@@ -5707,8 +5711,8 @@ async function probes(page) {
             const smoke = setup.items.getName("Smoke in the Lungs").system;
             const scorch = setup.items.getName("Scorch").system;
             checks.push(["the fire trial prepares both Burning payoffs",
-              `${scorch.effect.doubleWhen}/${smoke.prepared}/${smoke.effect.when.needs}/${smoke.effect.when.dc}`,
-              "burning/true/burning/7"]);
+              `${scorch.effect.doubleWhen}/${smoke.prepared}/${smoke.effect.when.needs}/${smoke.effect.when.saves?.might}`,
+              "burning/true/burning/5"]);
             const legacy = setup.items.getName("Scorch").toObject();
             delete legacy._id;
             delete legacy.system.effect.doubleWhen;
@@ -8441,11 +8445,11 @@ async function probes(page) {
       await hero.update({ "system.conditions": [] });
 
       /* 1. The substitution: a step that says *my own* becomes an ordinary condition step, with the
-       *    creature supplying all three numbers and the card keeping the resist. */
+       *    creature supplying all three numbers and the card keeping the save. */
       /* Every approach has its own number, so whichever half the answered dialog commits, the
        * line must pair that approach with its own difficulty. */
       const saves = { might:3, agility:4, shadow:5, wits:6, lore:7, presence:8 };
-      const bare = { signature: true, resist: "might", dc: 5, saves };
+      const bare = { signature: true, saves };
       const filled = LIVE.signatureStep(bare, npc);
       /* And it leaves a step alone that does not ask, which is what lets every caller run it. */
       const untouched = LIVE.signatureStep({ verb: "strike" }, npc);
@@ -8466,7 +8470,7 @@ async function probes(page) {
         ["a step that says 'my own' gets the creature's condition", filled.condition, "poisoned"],
         ["and the creature's intensity", filled.intensity, 2],
         ["and the creature's duration", filled.duration, 3],
-        ["while the card keeps the resist it printed", filled.resist, "might"],
+        ["while the card keeps the save it printed", filled.saves?.might, 3],
         ["a step that does not ask is returned untouched", untouched.condition ?? "none", "none"],
         ["the creature forced a saving throw", /resists with/.test(card) ? "yes" : card || "nothing",
           "yes"],
@@ -8504,7 +8508,7 @@ async function probes(page) {
       if (!npc) return { ready: false };
       const was = foundry.utils.duplicate(hero.system.conditions ?? []);
       const said = [...game.messages].map(m => m.id);
-      const step = { condition: "poisoned", duration: 1, resist: "might", dc: 5 };
+      const step = { condition: "poisoned", duration: 1, saves: { might: 3, agility: 4 } };
       const latest = () => [...game.messages].reverse()
         .find(m => !said.includes(m.id))?.content ?? "";
 
@@ -8533,6 +8537,34 @@ async function probes(page) {
       ["and the line names the condition that did it",
         out.heckled.includes(out.name) ? "yes" : "no", "yes"]
     ];
+  });
+
+  /*
+   * **A Burn Twist's slot stays empty until the scene ends.**  [RULED 2026-12-25]
+   * The draw and the owner's pick are prompts; what is probed here is the hand that follows: one
+   * card fewer on every refill while the slot is burned, and a full hand again at a new scene.
+   */
+  await probe("a burned approach slot stays empty until the scene ends", async () => {
+    return page.evaluate(async () => {
+      const actor = await LIVE.copyActor(LIVE.hero, "Burned slot");
+      try {
+        const size = actor.system.skillHandSize.max;
+        const hand = () => LIVE.deckOf(actor, "skillHand").cards.size;
+        await LIVE.dealSkillHand(actor);
+        const full = hand();
+        await LIVE.discardSkillCards(actor, [LIVE.deckOf(actor, "skillHand").cards.contents[0].id]);
+        await actor.setFlag("cardrpg", "burnedSlots", 1);
+        await LIVE.dealSkillHand(actor);
+        const burned = hand();
+        await LIVE.dealSkillHand(actor, { newScene: true });
+        return [["a full hand first", full, size], ["a refill leaves the burned slot empty", burned, size - 1],
+          ["a new scene fills it again", hand(), size],
+          ["and clears the mark", actor.getFlag("cardrpg", "burnedSlots") ?? null, null]];
+      } finally {
+        for (const deck of LIVE.allStacks(actor)) await deck.delete();
+        await actor.delete();
+      }
+    });
   });
 
   await probe("Focus paid saves apply the printed lesser condition", async () => {
@@ -13424,7 +13456,7 @@ async function probes(page) {
       const inDeck = LIVE.available(LIVE.deckOf(hero, "skill")).length;
       await LIVE.resolveWound(hero, { reason: "a probe" });
       const woundsBefore = [...LIVE.allStacks(hero)]
-        .flatMap(st => [...st.cards]).filter(c => c.type === "wound").length;
+        .flatMap(st => LIVE.available(st)).filter(c => c.type === "wound").length;
 
       await hero.update({ "system.health.value": 1, "system.rest.tokens": 1 });
       const before = game.messages.size;
@@ -13434,7 +13466,7 @@ async function probes(page) {
       const afterShort = {
         discard: size("skillDiscard"),
         deck: LIVE.available(LIVE.deckOf(hero, "skill")).length,
-        wounds: [...LIVE.allStacks(hero)].flatMap(st => [...st.cards])
+        wounds: [...LIVE.allStacks(hero)].flatMap(st => LIVE.available(st))
           .filter(c => c.type === "wound").length,
         tokens: hero.system.rest.tokens,
         health: hero.system.health.value
@@ -13446,7 +13478,7 @@ async function probes(page) {
       /* ---- then the long rest ---- */
       await LIVE.rest(hero, { long: true });
       const afterLong = {
-        wounds: [...LIVE.allStacks(hero)].flatMap(st => [...st.cards])
+        wounds: [...LIVE.allStacks(hero)].flatMap(st => LIVE.available(st))
           .filter(c => c.type === "wound").length,
         tokens: hero.system.rest.tokens
       };
@@ -19483,7 +19515,7 @@ async function probes(page) {
       await game.cardrpg.openTray(LIVE.hero);
       await LIVE.drawn(".cardrpg.cr-hud");
       LIVE.resolveCondition(LIVE.hero, {
-        step: { condition: "dazed", duration: 2, resist: "might", dc: 9 }, target: beast
+        step: { condition: "dazed", duration: 2, saves: { might: 7, agility: 8 } }, target: beast
       });
       /* Sampled rather than read once: the card is in the middle for under a second before it
        * flies, and the caption goes with it. */

@@ -95,7 +95,7 @@ export const FAITH_SIGNATURES = [
       + "turns on. That is not a side effect; it is the prayer.</p>",
     effect: {
       verb: "cast", area: 1, areaKind: "blast",
-      condition: "compelled", duration: 2, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 }
+      condition: "compelled", duration: 2, saves: { presence: 3, wits: 4 }
     }
   },
   {
@@ -119,7 +119,7 @@ export const FAITH_SIGNATURES = [
      * given Halted when the condition was built, which flattened a deliberate pair into two
      * identical cards -- and the break test found it by matching one anchor twice.
      */
-    effect: { range: 1, timing: "reaction", condition: "dazed", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }
+    effect: { range: 1, timing: "reaction", condition: "dazed", duration: 1, saves: { presence: 3, wits: 4 } }
   },
   {
     name: "The First Taste", kind: "spell", node: "faith.purple", strength: 2,
@@ -180,7 +180,7 @@ export const FAITH_SIGNATURES = [
    *
    * Three of the four need nothing the engine does not already do, which is a change from the way
    * this Way's content has gone until now: Judged is an opening and openings are published rather
-   * than resisted, `block` is already Block given to somebody else, and Strain is a cost a card
+   * than resisted, `block` is already Block given to somebody else, and Burn is a cost a card
    * half has always been able to pay.
    */
   {
@@ -218,7 +218,7 @@ export const FAITH_SIGNATURES = [
     text: "Only if you did not move this round. Stillness is the whole of the order's method."
   },
   {
-    /* Strain before the blow, which is Valtor's bargain bought with a card instead of a god. */
+    /* Burn before the blow, which is Valtor's bargain bought with a card instead of a god. */
     name: "The Scourge", reaction: "parry", kind: "card", node: "faith.flagellant", needs: [],
     primary: [{ verb: "strike", mod: 2 }],
     secondary: [{ verb: "move", param: 2 }],
@@ -268,7 +268,7 @@ export const FAITH_CARDS = [
   },
   {
     /*
-     * The other half of the same idea, paid for rather than given: Faith's Strain card, and the
+     * The other half of the same idea, paid for rather than given: Faith's Burn card, and the
      * mirror of Mind's *The Long Formula*. The heal is on the **secondary**, so the card is a
      * choice between a hard miracle and a quiet one rather than both at once -- core-rules 3 does
      * not let you play both halves of one card, and that is what makes this a decision.
@@ -390,7 +390,7 @@ export const FAITH_POOL = [
      * description says *this round*, and a duration this card does not print is a rule the player
      * cannot read off it. */
     effect: {
-      range: 3, condition: "dazed", duration: 1, resist: "presence", dc: 7, saves: { presence: 5, wits: 6 }, lesser: "marked"
+      range: 3, condition: "dazed", duration: 1, saves: { presence: 5, wits: 6 }, lesser: "marked"
     }
   },
   {
@@ -464,7 +464,7 @@ export const FAITH_POOL = [
     description: "<p>One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already "
       + "Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant.</p>",
     effect: {
-      range: 1, condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 },
+      range: 1, condition: "poisoned", intensity: 1, duration: 2, saves: { might: 3, agility: 4 },
       doubleWhen: "poisoned"
     }
   },
@@ -737,7 +737,7 @@ export const FAITH_POOL = [
   /*
    * --- Valtor, three miracles, and a price that is NOT a gap ---
    *
-   * Every miracle of Valtor's costs Strain, and Strain is a cost a card half pays
+   * Every miracle of Valtor's costs Burn, and Burn is a cost a card half pays
    * (data/items.mjs). On a miracle it is an **obedience** -- the GM's, like a vow -- which is why
    * none of these carries a gap for it. The war god counts his priest's blood first and the engine
    * is not asked to do the counting.
@@ -835,7 +835,7 @@ export const FAITH_POOL = [
       + "three Block better off for each one of them. It is a good trade and a terrible "
       + "position.</p>",
     effect: {
-      area: 3, condition: "compelled", duration: 1, resist: "presence", dc: 7, saves: { presence: 5, wits: 6 },
+      area: 3, condition: "compelled", duration: 1, saves: { presence: 5, wits: 6 },
       text: "and you gain Block 3 for each enemy Compelled"
     }
   },
@@ -965,7 +965,7 @@ export const FAITH_POOL = [
     description: "<p>Its whole turn does not happen. Not interrupted &mdash; it simply never "
       + "took place, and the round moves on without it.</p>",
     /* A Lore save 7 since the rules review (C1): a whole lost turn costs the target on its own. */
-    effect: { range: 1, timing: "reaction", condition: "halted", duration: 1, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 } }
+    effect: { range: 1, timing: "reaction", condition: "halted", duration: 1, saves: { lore: 5, presence: 6 } }
   },
   {
     /*

@@ -113,7 +113,7 @@
 | **Smith's Tools** | pack | 8 | 30 | might +1 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
 | **Jeweller's Loupe** | belt | 0 | 40 | wits +1 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
 | **Climbing Rope** | pack | 3 | 5 | might +1 (climbing) | Fifty feet of hemp. Nobody falls alone. |
-| **Healer's Kit** | pack | 2 | 20 | lore +1 (treat one Wound with Lore 4 or Agility 4, once per patient between long rests) | Needle, gut, lint and spirit. |
+| **Healer's Kit** | pack | 2 | 20 | lore +1 (treat one Wound with Lore 4 or Agility 4, once per patient between long rests; adds one to either while treating) | Needle, gut, lint and spirit. |
 | **Repair Kit** | pack | 3 | 30 | lore +1 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
 | **Hunting Traps** | pack | 4 | 15 | wits +1 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
 | **Lantern** | hands (1h) | 2 | 5 | Light: bright to 2, dim to 4 squares, wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |

@@ -55,12 +55,12 @@ export const MIND_CARDS = [
   },
   {
     /*
-     * **The first Strain card in the game's card content**, which starter-cards.md called for by
-     * name: *no starter card carries Strain yet -- it is the cost for cards that lean on a whole
+     * **The first Burn card in the game's card content**, which starter-cards.md called for by
+     * name: *no starter card carries Burn yet -- it is the cost for cards that lean on a whole
      * hand, and the first ones belong in a caster deck.* A caster's hand is where a caster's
      * exhaustion lives, so a formula pushed further is paid for out of the next refill.
      *
-     * **Strain and not Spent.** way-cards 1.3 counts the Spent ladder against a 16-card deck and
+     * **Burn and not Spent.** way-cards 1.3 counts the Spent ladder against a 16-card deck and
      * says *at most 2*; a pool that spends that ceiling on a modifier has spent it badly, and a
      * card out of your hand is the clock a fight actually runs on.
      */
@@ -97,7 +97,7 @@ export const MIND_CARDS = [
   {
     /*
      * The pool's one **Spent** card, and the only rung above *The Long Formula*: the whole formula
-     * at once, out for the fight. Not Spent AND Strain, which way-cards 1.3 reserves at *once in a
+     * at once, out for the fight. Not Spent AND Burn, which way-cards 1.3 reserves at *once in a
      * deck* and `topRung` keeps off every menu -- a pool card that could never be offered from the
      * menu its own title carries would be a card in a list nobody can order from.
      */
@@ -171,7 +171,7 @@ export const MIND_POOL = [
     cost: { health: 2 },
     description: "<p>Not your blood this time. Theirs, and it does not stop.</p>",
     effect: {
-      verb: "cast", condition: "burning", intensity: 3, duration: 2, resist: "might", dc: 7, saves: { might: 5, agility: 6 }
+      verb: "cast", condition: "burning", intensity: 3, duration: 2, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -305,7 +305,7 @@ export const MIND_POOL = [
       + "them is slow to understand what happened.</p>",
     effect: {
       verb: "cast", area: 2, areaKind: "aimed",
-      condition: "dazed", duration: 1, resist: "might", dc: 5, saves: { might: 3, agility: 4 }
+      condition: "dazed", duration: 1, saves: { might: 3, agility: 4 }
     }
   },
   {
@@ -395,7 +395,7 @@ export const MIND_POOL = [
    * shrug off is the whole of what a demonologist does to a fight.
    *
    * **The debt is the GM's ledger and not a field, and that is deliberate.** `cost` holds Health,
-   * Taint, Strain and skill cards, and none of them is what is owed here -- a thing on the Third
+   * Taint, Burn and skill cards, and none of them is what is owed here -- a thing on the Third
    * Side does not want a resource with a cap, it wants an obligation with an opinion, and it
    * compounds. That is the same gap Spiritualism's *a pact* and Glamour's *an elven debt* have
    * carried since both schools were written, and it is the school rather than a hole in it.
@@ -406,7 +406,7 @@ export const MIND_POOL = [
     description: "<p>One of its smaller names, said out loud. For a round the thing that hears "
       + "it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a "
       + "small name is worth.</p>",
-    effect: { range: 3, condition: "compelled", duration: 1, resist: "presence", dc: 5, saves: { presence: 3, wits: 4 } }
+    effect: { range: 3, condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }
   },
   {
     /*
@@ -444,7 +444,7 @@ export const MIND_POOL = [
       + "A hold is a contract, and a contract wants attending.</p>",
     /* Grappled with a Lore save 7 since the rules review (C3): it was Halted (2) with no save, two
      * whole lost turns, which is a crit's effect and not a strength-2 formula's. */
-    effect: { range: 3, condition: "grappled", duration: 2, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 } }
+    effect: { range: 3, condition: "grappled", duration: 2, saves: { lore: 5, presence: 6 } }
   },
   {
     /*
@@ -514,7 +514,7 @@ export const MIND_POOL = [
     description: "<p>Acid, out of the earth. It eats the armour as well as the man, and "
       + "the man notices second.</p>",
     effect: {
-      verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, resist: "agility", dc: 5, saves: { agility: 3, shadow: 4 },
+      verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, saves: { agility: 3, shadow: 4 },
       text: "and Corrode 1: it eats the armour as well as the man"
     }
   },
@@ -595,7 +595,7 @@ export const MIND_POOL = [
     description: "<p>Adjacent, because it has to go in them. Two rounds, two damage a round, and "
       + "armour is no part of the conversation.</p>",
     effect: {
-      verb: "cast", condition: "poisoned", intensity: 2, duration: 2, resist: "might", dc: 7, saves: { might: 5, agility: 6 }
+      verb: "cast", condition: "poisoned", intensity: 2, duration: 2, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -611,7 +611,7 @@ export const MIND_POOL = [
       + "in a fight is worse than three damage and lasts longer.</p>",
     effect: {
       verb: "cast", range: 2, condition: "poisoned", intensity: 0, duration: 3,
-      resist: "might", dc: 5, saves: { might: 3, agility: 4 }
+      saves: { might: 3, agility: 4 }
     }
   },
   {
@@ -621,7 +621,7 @@ export const MIND_POOL = [
     description: "<p>Not a poison. A disease, which is the difference between a bad afternoon and "
       + "something still with them next week.</p>",
     effect: {
-      verb: "tainting", param: 1, resist: "might", dc: 7, saves: { might: 5, agility: 6 }, text: "slow: a disease, not a poison"
+      verb: "tainting", param: 1, saves: { might: 5, agility: 6 }, text: "slow: a disease, not a poison"
     }
   },
   {
@@ -632,7 +632,7 @@ export const MIND_POOL = [
       + "the only mercy in the formula.</p>",
     effect: {
       verb: "cast", area: 3, areaKind: "aimed",
-      condition: "poisoned", intensity: 1, duration: 3, resist: "might", dc: 7, saves: { might: 5, agility: 6 }
+      condition: "poisoned", intensity: 1, duration: 3, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -641,7 +641,7 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>You can recover that Focus even if an ally deals the killing blow.</p>",
     effect: {
-      condition: "poisoned", intensity: 3, duration: 3, resist: "might", dc: 9, saves: { might: 7, agility: 8 },
+      condition: "poisoned", intensity: 3, duration: 3, saves: { might: 7, agility: 8 },
       text: "recover up to 5 Focus once if the victim dies while this casting lasts"
     }
   },
@@ -662,7 +662,7 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>Your face is briefly somebody they were not expecting. Two rounds of trying "
       + "to work out what they are looking at.</p>",
-    effect: { verb: "cast", condition: "dazed", duration: 2, resist: "wits", dc: 7, saves: { wits: 5, lore: 6 } }
+    effect: { verb: "cast", condition: "dazed", duration: 2, saves: { wits: 5, lore: 6 } }
   },
   {
     name: "The Evil Eye", strength: 2, pool: "mind", source: "Glamour",
@@ -670,7 +670,7 @@ export const MIND_POOL = [
     description: "<p>A temporary Miss in their fate deck, until it is drawn. The condition "
       + "shuffles the card in by itself (core-rules 6), which is why the pair of these needed no "
       + "mechanism of their own.</p>",
-    effect: { range: 3, condition: "cursed", resist: "wits", dc: 5, saves: { wits: 3, lore: 4 } }
+    effect: { range: 3, condition: "cursed", saves: { wits: 3, lore: 4 } }
   },
   {
     name: "Ink Spray", strength: 1, pool: "mind", source: "Glamour",
@@ -1270,7 +1270,7 @@ export const MIND_POOL = [
      * be rewritten to take the same treatment.
      */
     effect: {
-      verb: "cast", range: 3, condition: "silenced", duration: 2, resist: "lore", dc: 7, saves: { lore: 5, presence: 6 }
+      verb: "cast", range: 3, condition: "silenced", duration: 2, saves: { lore: 5, presence: 6 }
     }
   },
   {
@@ -1492,7 +1492,7 @@ export const MIND_SIGNATURES = [
     description: "<p>The name it carried before it was ever on the Third Side. For three rounds "
       + "the creature you name is Compelled: it can spend its primary on nobody but you, and then "
       + "it remembers that you know. The debt doubles.</p>",
-    effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true, resist: "presence", dc: 7, saves: { presence: 5, wits: 6 } }
+    effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true, saves: { presence: 5, wits: 6 } }
   },
   {
     /*
@@ -1552,7 +1552,7 @@ export const MIND_SIGNATURES = [
     cost: { focus: 2 },
     description: "<p>Dazed while it lasts, and one damage a turn that armour does not stop.</p>",
     effect: {
-      verb: "cast", condition: "poisoned", intensity: 1, duration: 2, resist: "might", dc: 5, saves: { might: 3, agility: 4 }
+      verb: "cast", condition: "poisoned", intensity: 1, duration: 2, saves: { might: 3, agility: 4 }
     }
   },
   {

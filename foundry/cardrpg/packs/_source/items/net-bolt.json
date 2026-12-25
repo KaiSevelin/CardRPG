@@ -26,8 +26,6 @@
         "step": {
           "condition": "grappled",
           "duration": 1,
-          "resist": "might",
-          "dc": 5,
           "saves": {
             "might": 3,
             "agility": 4

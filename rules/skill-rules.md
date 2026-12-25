@@ -1,12 +1,12 @@
 # Card RPG – Skill rules in Foundry
 
-> **Approach card revision, December 2026.** See the [current Foundry rules](players-handbook.md#3-checks-and-challenges) and [both halves of every card](reference/skills.md). The design history below describes earlier versions. A Borrowed Name, Read the Signs and The Mender's Hand complete the shared thirteen. Add the two occupation cards and one Way card for a starting deck of sixteen. Each committed card costs one Focus. Draws and replacements are free.
+> **Approach card revision, December 2026.** See the [current Foundry rules](players-handbook.md#3-checks-and-challenges) and [both halves of every card](reference/skills.md). The design history below describes earlier versions. A Borrowed Name, Read the Signs and The Mender's Hand complete the shared thirteen, which is the starting deck. The two occupation cards and the first Way card come with levelling. Each committed card costs one Focus. Draws and replacements are free.
 
 For current play, see [Checks and challenges](players-handbook.md#3-checks-and-challenges) and [Saves](players-handbook.md#4-saves). The [Table Board guide](gm/table-board.md) covers setup, costs and updating a world.
 
 ## Historical design notes from draft 0.2
 
-The following draft records earlier playtests. Read the current rules in the Player's Handbook and the approach card rules, not here. Retired: passive scores and passive saves, opposed and group procedures, automatic partial results, progress and pressure tracks, Regroup, edges, Push, the one-card check, the Easy to Heroic difficulty table, assistance that adds a rating, and the rule that the skill discard returns only on a rest. Card upgrades are retired too. Only the ritual, Copy Recipe and Borrowed Dawn paragraphs in section 6 still describe current play.
+The following draft records earlier playtests. Read the current rules in the Player's Handbook and the approach card rules, not here. Retired: passive scores and passive saves, opposed and group procedures, automatic partial results, progress and pressure tracks, Regroup, edges, Push, the one-card check, the Easy to Heroic difficulty table, assistance that adds a rating, and the rule that the skill discard returns only on a rest. Card upgrades, the start-of-scene draw and the Fatigue rule (improvising at value 0) are retired too. Only the ritual, Copy Recipe and Borrowed Dawn paragraphs in section 6 still describe current play.
 ## Design goals
 
 Out-of-combat play should be fun, not just "draw to pass". The rules aim for:
@@ -96,18 +96,12 @@ Every card also carries an **edge**: a line of prose that happens when the card 
 
 - **Hand size: 4.** It is a base on your sheet like the action hand's, and levelling can raise it,
   to a cap of **6**. **[BUILT 2026-12-13]** It used to be one number every character shared.
-- At the start of each **scene**, draw up to hand size. The GM says when a new scene starts, e.g. a new location, a new conversation, or time passing.
 - Played cards go to the skill discard pile.
-- The skill discard pile is **not** reshuffled automatically. It comes back on a **short rest** (needs a rest token) or a **long rest**. See *Rests* in the core rules.
-- **Fatigue:** if your skill deck and hand are both empty, you can still **improvise**: value 0, with disadvantage.
 - **Your skill deck can be clogged too.** Mind **Taint** and **Doubt** both live here
-  ([core-rules.md](core-rules.md) §8), and this is the expensive deck to put them in: a played card
-  comes back on a rest rather than on a shuffle, so an intruder here is paid for across a session
-  rather than within a fight. In a fresh four-card hand from the fifteen-card base deck, the
+  ([core-rules.md](core-rules.md) §8). In a fresh four-card hand from the fifteen-card base deck, the
   chance of holding nothing for the called approach averages **33.5%**. Shuffling in one Doubt
   raises it to **36.4%**. If the hand contains that Doubt, the rate is **45.1%**. These figures
   come from enumerating the possible hands in `sim/skill_hand.py`.
-- Inside a challenge you can't rest, but you can **Regroup** (section 3).
 
 ---
 
@@ -859,13 +853,13 @@ Each twist is a question, not a script: the card names the kind of trouble, the 
 | **Noise** | 4 | Attention. The opposition now knows something is wrong. | A guard shouts "Who's there?" | Someone overhears. |
 | **Time** | 4 | The clock. Pressure +1 on top of the normal cost. | It takes far longer than you had. | They ask for a break to think. |
 | **Gear** | 4 | A tool. It breaks or is lost: no tool bonus until repaired or replaced. | A lockpick snaps in the lock. | You had to give something away. |
-| **Strain** | 5 | Cards. Discard 1 skill card of the GM's choice from your hand. | The climb takes everything you had. | The argument wears you down. |
+| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends. | The climb takes everything you had. | The argument wears you down. |
 | **Hurt** | 3 | Health. Lose 2 Health, or gain a condition that fits. | You fall the last stretch. | Your reputation takes the damage. |
 | **Arrival** | 4 | Someone new. A third party walks into the scene. | A patrol turns the corner. | A rival arrives. |
 | **Secret** | 2 | Information, in either direction. You learn something unwelcome, or they learn something about you. | The room holds something you weren't meant to find. | They know about your past. |
 | **Opening** | 4 | Nothing — this one gives. The complication also creates an opportunity. | The dog bolts, but it opens a door. | An unexpected ally speaks up. |
 
-That's **30** cards. The counts are the deck's tone: *Strain*, *Noise*, *Time*, *Gear*, *Arrival* and *Opening* are common, so most twists push the story sideways rather than hurting anyone. *Hurt* and *Secret* are rare, so they land hard when they come.
+That's **30** cards. The counts are the deck's tone: *Burn*, *Noise*, *Time*, *Gear*, *Arrival* and *Opening* are common, so most twists push the story sideways rather than hurting anyone. *Hurt* and *Secret* are rare, so they land hard when they come.
 
 ### Using the deck
 

@@ -1,6 +1,6 @@
 import { combine, routes, verdict, totals, tokenReaches, scoreLine, steadfastNote } from "./play.mjs";
 import { CARDRPG } from "../config.mjs";
-import { readSelection, modeLine, helperRequest, GROUPS } from "./selection.mjs";
+import { readSelection, modeLine, helperRequest, GROUPS, TREATMENT } from "./selection.mjs";
 import { registerSaves } from "./saves.mjs";
 import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workingData, recoverWork } from "./working.mjs";
 import { ritualBonus } from "./recipe-rules.mjs";
@@ -259,7 +259,7 @@ async function attempt(scene, run, request, actor) {
   const ally=offer && actorFor(offer.actor);
   requireRule(!run.work?.context?.translator || ally?.id===run.work.context.translator,"Accept the translator's card.");
   if (run.treatment) requireRule(request.tool===run.treatment.kit,"Use the Healer\u0027s Kit.");
-  const parts=readSelection(actor,request);
+  const parts=readSelection(actor,request,run.treatment ? {toolFits:TREATMENT} : {});
   if (ally) {
     requireRule(!ally.getFlag("cardrpg","pendingSave"),"The helper must save first.");
     parts.push(...readSelection(ally,helperRequest(offer,request)));

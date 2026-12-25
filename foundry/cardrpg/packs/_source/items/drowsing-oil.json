@@ -27,8 +27,6 @@
         "step": {
           "condition": "dazed",
           "duration": 2,
-          "resist": "might",
-          "dc": 5,
           "saves": {
             "might": 3,
             "agility": 4

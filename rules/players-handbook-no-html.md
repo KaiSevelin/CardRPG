@@ -46,7 +46,7 @@ A **Furnace Stock Guild Apprentice** starts with a lantern, lockpicks and a reas
 
 ### Three decks to recognise
 
-Your **action deck** gives you options in battle. Your **approach deck** starts with 13 shared cards, two from your occupation and one from your first Way. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
+Your **action deck** gives you options in battle. Your **approach deck** starts with the 13 shared cards. Your occupation adds two and your first Way one as you take them on the advancement graph. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
 
 Your hand is the set of cards you can use now. Played cards usually go into a discard pile. A card marked **Spent** stays out until a rest.
 
@@ -58,7 +58,7 @@ The girl cannot hear you over the river. You tell the GM, “I tie my belt to th
 
 1. Find the challenge card on your tray, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
-3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit. Foundry then reveals them and draws Fate once for the attempt.
+3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
 
 With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
 
@@ -94,7 +94,7 @@ On a longer challenge, make the decision separately each time you fail. If you a
 
 ### Work together
 
-Click **Assist** and tell the lead how you help. Offer one half. If the lead accepts, your card fills the second slot and you each pay one Focus. Each of you brings your own matching Mastery and conditions. Your item counts only if the lead uses none from that group. The lead draws Fate. You keep your card and Focus if the lead declines.
+Click **Assist** and tell the lead how you help. Offer one half. If the lead accepts, your card fills the second slot and you each pay one Focus. Each of you brings your own matching Mastery and conditions. If you both play Might and both have Might Mastery, both bonuses add. Your item counts only if the lead uses none from that group. The lead draws Fate. You keep your card and Focus if the lead declines.
 
 Outside combat you can lead again immediately. In combat a voluntary check or helping takes your whole turn. Agree on timing with the GM and click **End turn**.
 
@@ -102,7 +102,7 @@ Outside combat you can lead again immediately. In combat a voluntary check or he
 
 You start with 12 Focus. **Spend one Focus per card you commit.** Your approach hand refills to your approach hand size for free, even at zero Focus. Keep the cards you did not play. When the deck runs out, Foundry shuffles your discards back in.
 
-**Refresh** costs one token to exchange as many playable cards as you like. Refresh cannot exchange **Doubt**. A Doubt blocks a slot until the GM ends the scene. It then goes to your discard pile and can come back later. A short or long rest removes one Doubt for good.
+**Refresh** costs one token to exchange as many playable cards as you like. Refresh cannot exchange **Doubt**. A Doubt blocks a slot until the GM ends the scene. It then goes to your discard pile and can come back later. A short or long rest removes one Doubt for good. A complication can make you **Burn** an approach card: discard one of your choice, and that slot stays empty until the scene ends or you rest.
 
 At zero Focus or with no playable cards, let someone else lead. If nobody can, you can still attempt. Foundry draws Fate, but with no card on the table only a Critical succeeds and no token can help. A short or long rest restores Focus.
 
@@ -166,7 +166,7 @@ You normally start with 12 Health. At zero you fall unconscious. A companion can
 
 Wounds and Taint put unwanted cards into your decks. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. Each goes into the discard pile. When you draw one, take one damage ignoring armour, discard it and draw a free replacement.
 
-**Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way. It adds one to Lore. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
+**Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way, and it adds one to whichever you play. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
 
 At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. A Cleansing Draught removes one random unbound Taint card and leaves the sign in place. The **Cleansing** ritual heals it when you choose to remove all unbound Taint. Bound cards follow their own release rules.
 
@@ -185,7 +185,7 @@ After a fight you recover Stamina. Your approach hand and remaining Focus carry 
 
 ### Prepare a spell
 
-Open your spells on the character sheet. Check the strength of the spell, your free preparation slots and the cost printed on the card. A preparation is one use of the spell. A long rest restores spent preparations with one exception. For Poison spells, pay Focus for each copy you prepare. Removing one gives no refund. A long rest frees spent copies’ slots and keeps unused copies ready.
+Open your spells on the character sheet. Check the strength of the spell, your free preparation slots and the cost printed on the card. A preparation is one use of the spell. A long rest restores spent preparations. **Poison spells** work differently: you pay Focus for each copy you prepare, and that Focus stays reserved while the copy waits, so a rest restores your Focus only up to your maximum minus what is reserved. Casting or removing the copy ends the reservation, and the Focus comes back at your next rest. Removing a copy gives no refund. A long rest frees the slots of spent copies and keeps unused copies ready.
 
 To cast in combat, stage a **Cast** half and select the preparation or the Cast line on an implement. A prepared spell normally needs speech and a free hand. An implement can supply its own magic while you hold it. A reaction spell also needs a suitable upright action card.
 
@@ -196,8 +196,8 @@ A recipe might tell you to carve a mask, sing a name and dance until sunrise. Th
 Open the recipe or grimoire page. Agree who will read, who will help, and what the ritual will affect. Check your supplies and how long the work will take. A simple ritual has one stage. Each stage uses the [challenge rules](#3-checks-and-challenges). Ritual Magic adds one to every ritual check you lead, including a dance or a piece of craft.
 
 - **Before you begin**, consider wards. Each protects against particular mishaps. Combining them covers more dangers.
-- **When a stage begins**, spend the listed ingredients. Pay sleep and strain together on its first attempt. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
-- **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. Whenever you lose Health, Foundry asks you to save to keep concentrating: **Presence 3 or Wits 4**, or **Presence 5 or Wits 6** if you lost five or more at once. If a token’s two would reach, a token keeps the ritual going. Otherwise a failure ends it.
+- **When a stage begins**, spend the listed ingredients. Pay missed sleep and strenuous costs together on its first attempt. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
+- **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. A participant interrupts it by leaving the site, falling unconscious, abandoning the work to fight, failing to pay a cost or failing a concentration save. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. Whenever you lose Health, from any source including a cost you pay, Foundry asks you to save to keep concentrating: **Presence 3 or Wits 4**, or **Presence 5 or Wits 6** if you lost five or more at once. If a token’s two would reach, a token keeps the ritual going. Otherwise a failure ends it.
 
 A **Draught of Borrowed Dawn** can restore one token between tests. There is no dose limit. Each dose raises Toxicity by one until it reaches three. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
 

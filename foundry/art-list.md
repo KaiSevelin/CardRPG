@@ -373,12 +373,12 @@ Drawn on a Wild, so each one is a surprise and wants to look like one.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Arrival** | Someone new. A third party walks into the scene. | `cards/twist/arrival.webp` |
+| ✓ | **Burn** | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends. | `cards/twist/burn.webp` |
 | ✓ | **Gear** | A tool. It breaks or is lost: no tool bonus until repaired or replaced. | `cards/twist/gear.webp` |
 | ✓ | **Hurt** | Health. Lose 2 Health, or gain a condition that fits. | `cards/twist/hurt.webp` |
 | ✓ | **Noise** | Attention. The opposition now knows something is wrong. | `cards/twist/noise.webp` |
 | ✓ | **Opening** | Nothing — this one gives. The complication also creates an opportunity. | `cards/twist/opening.webp` |
 | ✓ | **Secret** | Information, in either direction. You learn something unwelcome, or they learn something about you. | `cards/twist/secret.webp` |
-| ✓ | **Strain** | Cards. Discard 1 skill card of the GM's choice from your hand. | `cards/twist/strain.webp` |
 | ✓ | **Time** | The clock. Pressure +1 on top of the normal cost. | `cards/twist/time.webp` |
 
 ## The ritual twist deck
@@ -844,7 +844,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Blessed Furrow** | one barren field carries one crop | `spells/faith/the-blessed-furrow.webp` |
 | ✓ | **The Body Made Clean** | strength 5 · every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day | `spells/faith/the-body-made-clean.webp` |
 | ✓ | **The Brewer's Tithe** | strength 2 · Tainting 2 slow: a disease, not a poison | `spells/faith/the-brewers-tithe.webp` |
-| ✓ | **The Charge** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Strain | `spells/faith/the-charge.webp` |
+| ✓ | **The Charge** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn | `spells/faith/the-charge.webp` |
 | ✓ | **The Clean Field** | strength 4 · until your next turn no enemy may play a secondary | `spells/faith/the-clean-field.webp` |
 | ✓ | **The Close Work** | strength 2 · adjacent: an enemy's Strike hits the nearest other enemy instead | `spells/faith/the-close-work.webp` |
 | ✓ | **The Driven Out** | strength 4 · area 3 Compelled (1) and you gain Block 3 for each enemy Compelled | `spells/faith/the-driven-out.webp` |
@@ -870,12 +870,12 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice and keeps both | `spells/faith/the-spring-tide.webp` |
 | ✓ | **The Turning Tide** | strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
 | ✓ | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
-| ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Strain | `spells/faith/the-war-drum.webp` |
+| ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn | `spells/faith/the-war-drum.webp` |
 | ✓ | **The Washing of the Dead** | one body laid properly: nothing of them walks or answers | `spells/faith/the-washing-of-the-dead.webp` |
 | ✓ | **The Weight of It** | strength 2 · range 6 a Judged enemy's armor counts 0 against everyone until your next turn | `spells/faith/the-weight-of-it.webp` |
 | ✓ | **The Whole Cloth** | strength 4 · one enemy type believes the party are its own, for as long as you spend a secondary each round | `spells/faith/the-whole-cloth.webp` |
 | ✓ | **Undertow** | strength 2 · Cast range 3 blast 2 Wet (1) every target is moved 1 square you choose | `spells/faith/undertow.webp` |
-| ✓ | **Valtor's Own** | strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Strain | `spells/faith/valtors-own.webp` |
+| ✓ | **Valtor's Own** | strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Burn | `spells/faith/valtors-own.webp` |
 | ✓ | **What Does Not Die** | strength 3 · drop to 1 instead of 0, and lose a spell slot for good | `spells/faith/what-does-not-die.webp` |
 | ✓ | **What Grows Out of Us** | strength 5 · every ally including the dead stands at full Health | `spells/faith/what-grows-out-of-us.webp` |
 

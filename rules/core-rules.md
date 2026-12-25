@@ -430,14 +430,18 @@ promised to play; the sideways row is where a commitment is made.
   and the target can still Parry.
 
 **Order of resolution.** When more than one reaction applies to a hit, resolve them in this order.
+**[RULED 2026-12-25]** A hit draws **one answer from an ally**, and then **every reduction** of
+whoever takes it.
 
 1. **Redirection** — reactions that change the target or the path of an action, such as *Bodyguard*
    (take a hit meant for an adjacent ally). Resolve a deflection first, then check Bodyguards in
    initiative order. A Bodyguard steps in when the blow would drop the ally.
-2. **Mend** — if the blow still threatens to drop its original target, the first eligible ally in
-   initiative order can Mend within the spell's range. Resolve the spell before the target reacts.
-3. **Reduction** — check Parry and Block for whoever takes the hit. **Use** can be chosen in
-   place of a reduction and resolves after damage.
+2. **Mend** — if no Bodyguard stepped in and the blow still threatens to drop its original target,
+   the first eligible ally in initiative order can Mend within the spell's range. Resolve the spell
+   before the target reacts. Steps 1 and 2 together are the one ally answer: the first Bodyguard
+   or, failing one, the first Mend. A second ally keeps their card.
+3. **Reduction** — every Parry and Block of whoever takes the hit fires, and their reductions add.
+   **Use** can be chosen in place of a reduction and resolves after damage.
 
 So an ally throws themselves in front of a blow before anything of yours is spent on it — and if they
 do, you have spent nothing.
@@ -460,9 +464,10 @@ attack. A Heckle fires only if nobody stepped: a spoiled draw on an attack that 
 you is a card for nothing, and two disadvantages are still one.
 
 Why: the card economy is already the cost of reacting, so reactions don't need a second budget to
-track. Capping it per trigger is what keeps a big hit frightening — a lethal blow spends **one** of
-your defences, not all of them. Which one is settled by the hand you turned sideways, not by a
-question asked while everyone waits.
+track. Every defence you left upright answers, and each costs a card and a point of stamina, so a
+big hit is frightening for what it **takes from you**, not for how few cards may meet it. Which
+cards answer is settled by the hand you turned sideways, not by a question asked while everyone
+waits. Allies are the exception: one ally answers for you, so a party is not emptied by one blow.
 
 ---
 
@@ -1770,7 +1775,7 @@ A condition **printed on an action** says three things: which condition, for how
 resists it.
 
 ```
-✦ Cast · 👥 Grappled (2) · resist ✊ 5
+✦ Cast · 👥 Grappled (2) · save ✊ Might 3 or 🌀 Agility 4
 ```
 
 - **If the condition rides on an attack that connected, it lands with it.** No separate check: the
@@ -1778,15 +1783,17 @@ resists it.
   draw would slow the turn down to say the same thing twice. **[RULED 2026-12-11]** *Connected* is
   any draw but a **Miss**, even one armour takes to nothing; on a Miss the condition does not land.
   A step that prints a resist as well asks for both: the hit, then the failed save.
-- **If the condition *is* the action, the target makes a saving throw** — their passive score in the
-  named approach, plus a fate card, against the printed difficulty
-  ([skill-rules.md](skill-rules.md) §2). That is the whole resolution; a spell whose only purpose is
-  the condition is exactly the moment a save is for.
+- **If the condition *is* the action, the target makes a saving throw.** **[RULED 2026-12-25]**
+  The card prints **a number for each approach the save takes**, such as *Might 3 or Agility 4*.
+  The target plays approach cards and draws Fate, and meeting either number saves
+  ([approach-cards-v0.1.md](approach-cards-v0.1.md)). A harder save against a condition the target
+  already carries prints its own numbers too: *Might 5 or Agility 6 against Burning*. That is the
+  whole resolution; a spell whose only purpose is the condition is exactly the moment a save is for.
 
 | Result | What lands |
 |---|---|
 | **Success** | nothing |
-| **Partial** | **half the duration, rounded down.** At 0 it does not land. |
+| **Partial** (a token's +2 reached) | **half the duration, rounded down**, or the lesser condition. At 0 it does not land. |
 | **Fail** | the full condition |
 | **Critical** / **Miss** | as the results table: a Miss is a fail, a Critical a clean success |
 
@@ -2772,19 +2779,19 @@ count, and the chat says it the moment you cross into Afflicted.
   puts Doubt in your head.* It is the split `tainting` already draws between body and mind, read on
   a different pair of decks — which is why neither needed a keyword of its own.
 - **Skill deck**, and that is the whole of what makes it different. It has no effect when drawn, it
-  cannot be played, and it takes one of your **four** skill-hand slots until the scene ends. The
+  cannot be played, and it takes one of your approach-hand slots until the scene ends. The
   source says how much, and whether it goes into the skill **discard** or straight into the **hand**
   you are holding now — the second costs you *this* scene instead of a later one.
-- **Discard it when the scene ends**, and it goes to the skill discard like a played card. The skill
-  discard comes back on a **rest** and not on a shuffle (see [skill-rules.md](skill-rules.md) §1),
-  so a Doubt costs you one scene now and then waits to cost you another.
+- **Discard it when the scene ends**, and it goes to the skill discard like a played card. The
+  discard is shuffled back in when the approach deck runs out and on every rest, so a Doubt costs
+  you one scene now and can come back to cost you another.
 - **Removing one:** a **short or long rest** removes 1 Doubt **[RULED 2026-12-24]**. Refresh cannot exchange it. Or the fiction that caused it is settled, and
   the GM says so — the thing you could not unsee is explained, the accusation is answered. That is
   Bound Taint's shape rather than a cure's: what lifts it is named by what caused it.
 
 > **[MEASURED 2026-11-08] Doubt makes it harder to answer a called approach.**
 >
-> A check is one card out of a hand of four (skill-rules §2), so this is arithmetic rather than a
+> **[MEASURED 2026-11-08, under the four-card hand of the time.]** A check was one card out of a hand of four, so this is arithmetic rather than a
 > simulation: every hand the fifteen-card starter deck can produce, enumerated, against each of the
 > six approaches. `sim/skill_hand.py`.
 >
@@ -2794,9 +2801,9 @@ count, and the chat says it the moment you cross into Afflicted.
 > | Doubt already in the hand | 0.895 | 0.730 | 0.530 | **33.5%** | **45.1%** | **59.7%** |
 >
 > Reach averages the best card value across all hands, counting an unavailable approach as zero.
-> A **shutout** means the hand has no card for the called approach. The fatigue rule allows
-> improvising once the skill hand and draw deck are both empty. The change in check success
-> depends on the difficulty and the fate draw.
+> A **shutout** means the hand has no card for the called approach. With no card on the table,
+> Fate is still drawn and only a Critical succeeds. The change in check success depends on the
+> difficulty and the fate draw.
 >
 > **And the baseline is a finding of its own.** A Warrior already holds nothing for the called
 > approach **33.5%** of the time, and 52.4% of the time when the call is Presence. That is not a
@@ -3477,7 +3484,7 @@ this side of the board rode on an attack that connected — *Dirty Trick*'s Daze
 creature and no card could force one back.
 
 Two cards in the pool do now, and they are the shape section 7 describes: **the condition IS the
-action**, so there is no Strike to hide behind and the target's own passive decides it.
+action**, so there is no Strike to hide behind and the target's own save decides it.
 
 | | | resists |
 |---|---|---|
@@ -3532,7 +3539,7 @@ already is:
 |---|---|
 | **Health** | **×1.5**, rounded up, after anything its features grant |
 | **Armour** | **+1** |
-| **Every passive score** | **+1** |
+| **Every save** | **+1** |
 | **What it deals** | **unchanged** |
 
 **A share of its Health rather than a number**, because the roster runs from a Scrip to a god and
@@ -4496,7 +4503,7 @@ Settled since draft 0.1:
 | Skill deck for out-of-combat play | Written: [skill-rules.md](skill-rules.md) draft 0.2. |
 | Condition timing | Ticks at the end of the **creator's** turn, never on the turn it was applied, so a duration-1 condition always costs the victim exactly one turn (section 7). |
 | How Block works and how long it lasts | Section 4, *Block*. |
-| Stat checks and saving throws | There are no stats. The six **approaches** are the stat line, and a **passive score** turns a deck into a number when one is needed. See *Saving throws* in [skill-rules.md](skill-rules.md) §2. |
+| Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [approach-cards-v0.1.md](approach-cards-v0.1.md). |
 | How to tune NPC damage against armor | Section 9, *NPC gear and the armor rule*. |
 | Final icon set and card layout | [icons.md](icons.md) lists all 50 icons with their sources; [../foundry/card-layout.md](../foundry/card-layout.md) specifies every face. |
 | Action deck size | At least 12 cards, no maximum (section 8). |

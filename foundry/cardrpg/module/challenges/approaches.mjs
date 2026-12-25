@@ -47,13 +47,45 @@ export function fillMonster(cards, last, focus, limit, random=Math.random) {
   return {state,focus};
 }
 
-// Read numeric difficulties directly. For pre-revision attacks convert the old
-// single resistance into two options, removing the former passive +2.
-export function saveTargets(step, dc=step.dc ?? 5) {
-  const values=Object.fromEntries(APPROACHES.filter(a=>Number.isSafeInteger(step.saves?.[a]))
-    .map(a=>[a,step.saves[a]+(step.dc!=null ? dc-step.dc : 0)]));
-  if (Object.keys(values).length) return values;
-  const primary=step.resist || "might";
+/*
+ * **[RULED 2026-12-25] Every save names a number for each approach it takes.**
+ *
+ * A step carries `saves: { agility: 3, shadow: 4 }`, and a harder save against a condition the
+ * target already carries carries its own: `when: { needs: "wet", saves: { agility: 7, shadow: 8 } }`.
+ * The content no longer writes one approach and one number beside them (`resist`, `dc`).
+ *
+ * Pass the opening when it applies and its numbers replace the step's. `fallback` is the save a
+ * caller asks for when the step names none (a trap with no printed save).
+ *
+ * **Only a world made before 2026-12-24** can still hold a step with `resist` and `dc`: an item
+ * copied out of an old compendium, or a challenge saved then. Those are read the way they always
+ * were (two approaches, the second one harder) so an old world does not lose its saves.
+ */
+export function hasSave(step) {
+  return Object.values(step?.saves ?? {}).some(Number.isSafeInteger) || !!step?.resist;
+}
+const numbers = saves => Object.fromEntries(APPROACHES.filter(a=>Number.isSafeInteger(saves?.[a])).map(a=>[a,saves[a]]));
+export function saveTargets(step, opening=null, fallback=null) {
+  const harder=numbers(opening?.saves);
+  if (Object.keys(harder).length) return harder;
+  const own=numbers(step?.saves);
+  const shift=opening?.dc!=null && step?.dc!=null ? opening.dc-step.dc : 0;
+  if (Object.keys(own).length) return Object.fromEntries(Object.entries(own).map(([a,v])=>[a,v+shift]));
+  if (!step?.resist && fallback) return {...fallback};
+  const dc=opening?.dc ?? step?.dc ?? 5;
+  const primary=step?.resist || "might";
   const second=({might:"agility",agility:"shadow",shadow:"wits",wits:"lore",lore:"presence",presence:"wits"})[primary];
   return {[primary]:Math.max(1,dc-2),[second]:Math.max(1,dc-1)};
+}
+/** `Might 3 or Agility 4`, the way every card and chat line writes a save. */
+export function describeSaves(targets) {
+  return Object.entries(targets).map(([a,d])=>a[0].toUpperCase()+a.slice(1)+" "+d).join(" or ");
+}
+/** Whether a combo clause raises the save (a stored clause carries `saves` full of nulls). */
+export function raisesSave(when) {
+  return !!when?.needs && (Object.values(when.saves ?? {}).some(Number.isSafeInteger) || when.dc!=null);
+}
+/** The opening a step's harder save reads, when the target carries it. */
+export function harderSave(step, carries) {
+  return raisesSave(step?.when) && carries(step.when.needs) ? step.when : null;
 }

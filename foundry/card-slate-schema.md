@@ -351,7 +351,7 @@ body taint rides in the action deck, mind taint in the skill deck — and a spel
 exactly on that line: a god's price is paid in the body and a formula's in the head. No new field
 and no list of schools in the engine.
 
-**Strain is asked for in one place.** The tray has asked for the cards a card half costs since
+**Burn is asked for in one place.** The tray has asked for the cards a card half costs since
 halves were built; the asking moved to `askStrain` and a spell asks it too, because a second dialog
 would have been a second set of rules about what may be spent. The hand is counted before anything
 is asked, nothing is charged until the picking is done, and a bill that IS the whole hand opens no
@@ -532,7 +532,7 @@ never a border (card-layout §4.3).
 | `twist` | `noise` / `time` / `gear` / `strain` / `hurt` / `arrival` / `secret` / `opening` |
 | `prompt` | A few words — *"Who hears it?"* |
 
-The 30-card deck is weighted (5 Strain, 4 each of Noise/Time/Gear/Arrival/Opening, 3 Hurt, 2 Secret),
+The 30-card deck is weighted (5 Burn, 4 each of Noise/Time/Gear/Arrival/Opening, 3 Hurt, 2 Secret),
 and ships as a prebuilt `Cards` document.
 
 ### `npc`

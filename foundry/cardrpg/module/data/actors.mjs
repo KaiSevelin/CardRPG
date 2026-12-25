@@ -625,6 +625,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      */
     this.focus.max = Math.max(1, this.focus.base + fromNodes.focus);
     this.focus.value = Math.min(this.focus.value, this.focus.max);
+    /* Focus held by unused Poison copies (decks/play.mjs `reservedFocus`): shown, never stored. */
+    this.focus.reserved = [...(this.parent?.items ?? [])].reduce((n, s) => n
+      + (s.type === "spell" && s.system?.cost?.focus && s.system.prepared && !s.system.drained
+        ? s.system.cost.focus * Math.max(0, (s.system.copies ?? 1) - (s.system.copiesUsed ?? 0)) : 0), 0);
     this.stamina.max = Math.max(1, this.stamina.base + grants.stamina);
     this.stamina.value = Math.min(this.stamina.value, this.stamina.max);
 

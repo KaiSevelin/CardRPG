@@ -287,17 +287,17 @@ known card on top, then **re-roll that goblin's initiative** from the combat tra
 put on top should be the one that decides it. If attacks respect an arranged order and initiative
 does not, that is exactly the bug this split was expected to produce.
 
-## 1.3 Strain: which cards you give up
+## 1.3 Burn: which cards you give up
 
 **Why manual:** the probe only drives the two cases with nothing to choose.
 
-**Setup.** Prepare *The Charge* (Strain 2). Have **four or more** cards in hand.
+**Setup.** Prepare *The Charge* (Burn 2). Have **four or more** cards in hand.
 
 **Do.** Cast it.
 
 **Expect.**
 
-- Two dialogs in a row, headed **Strain 2**, the first saying *(1 of 2)* and the second *(2 of 2)*.
+- Two dialogs in a row, headed **Burn 2**, the first saying *(1 of 2)* and the second *(2 of 2)*.
 - A button per card in your hand, plus **Don't play**.
 - The card you pick in the first dialog is **not offered again** in the second.
 - Both cards end in your discard.
@@ -307,11 +307,11 @@ may be spent** — no cards gone, no Health gone, the spell not cast. This is th
 attention: a half-paid price is the worst possible outcome and the order the engine pays in exists
 to prevent it.
 
-**And the no-choice case.** Cast *Valtor's Own* (Strain, your whole hand) with cards in hand. The
+**And the no-choice case.** Cast *Valtor's Own* (Burn, your whole hand) with cards in hand. The
 bill is everything that could pay it, so **no dialog opens** — a prompt with one button is not a
 question — and the whole hand goes to the discard.
 
-**And the unaffordable case.** Cast *The War Drum* (Strain 3) with two cards in hand. It is refused
+**And the unaffordable case.** Cast *The War Drum* (Burn 3) with two cards in hand. It is refused
 with a warning naming what your hand holds, and **takes nothing**.
 
 ## 1.4 Foresee: whose intent you look at
@@ -348,7 +348,7 @@ side, spells pile.
 | Card              | Should read something like                           |
 | ----------------- | ---------------------------------------------------- |
 | *The Shield Line* | `Vax · 2 slots · costs 1 Health (per ally affected)` |
-| *The Charge*      | `Valtor · 2 slots · costs Strain 2`                  |
+| *The Charge*      | `Valtor · 2 slots · costs Burn 2`                  |
 | *The First Taste* | `The Purple · 2 slots · costs 1 body Taint`          |
 
 **The judgement part:** read those three and decide whether you could tell, from the card alone,
@@ -1068,7 +1068,7 @@ strike for 0: bare hands are light, so the obvious implementation answers a grea
 a fist and calls it a follow-up.
 
 **The other two, for the shape of the family.** **The Whole Arc** is the same weapon at **full
-value** and asks you to Strain 1 — you pick a card out of your hand to throw away, and the dialog
+value** and asks you to Burn 1 — you pick a card out of your hand to throw away, and the dialog
 should appear as you play the half. **Off Their Feet** is &minus;2 and leaves the target
 **Off-Balance** for a round; check the condition actually lands on the target's sheet, and that it
 lands on a hit rather than asking for a save.
@@ -1165,7 +1165,7 @@ play **The Long Word**.
 **Caster**. The caster's hand is ✦ Cast where a Warrior's is ⚔ Strike — nine halves of it in
 sixteen cards, the same nine the Warrior has. *Open the Book* casts off the wand with nothing
 prepared. *The Long Word* asks for **a card out of your hand** and then casts at +2; decline the
-Strain and the cast does not happen and the card is not spent.
+Burn and the cast does not happen and the card is not spent.
 
 Then take the wand out of their hand and play **The Sharp Word**: its half is **blocked**, because
 it needs an *Arcane* item. *Open the Book* is not, because a prepared spell is cast with both hands
@@ -1174,7 +1174,7 @@ empty.
 **Why.** On 2026-11-26 a cast began costing a card half, and a caster's deck was still the
 Warrior's sixteen plus one guaranteed Cast off their Way's trunk — a hand of five with nothing
 to do with it. This deck is the answer, built to the Warrior's budget field by field so the only
-differences are the chassis: Strike halves to Cast halves, and the game's first **Strain** card.
+differences are the chassis: Strike halves to Cast halves, and the game's first **Burn** card.
 
 **What to notice, and it is now a number rather than an open question.**  **[MEASURED
 2026-11-28]** The simulator can cast, and the deck is **+2.0** points of win rate against the
@@ -1265,7 +1265,7 @@ Open any spell or action card in the items directory and look at a step.
 - **Only while** — a dropdown with **six** states. If you see *while you spend a secondary* or
   *while you keep it up*, something has gone backwards: those were removed because they name a
   price nobody collects, not a state.
-- **Cost** — Health, Taint, Strain, skill cards, and a scale.
+- **Cost** — Health, Taint, Burn, skill cards, and a scale.
 - **Delay** — a number of your own turns.
 
 ## 5.2 The character sheet

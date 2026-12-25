@@ -18,8 +18,6 @@
       "condition": "compelled",
       "duration": 3,
       "ignoresCover": true,
-      "resist": "presence",
-      "dc": 7,
       "saves": {
         "presence": 5,
         "wits": 6

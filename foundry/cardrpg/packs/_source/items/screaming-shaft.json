@@ -26,8 +26,6 @@
         "step": {
           "condition": "dazed",
           "duration": 1,
-          "resist": "presence",
-          "dc": 5,
           "saves": {
             "presence": 3,
             "wits": 4

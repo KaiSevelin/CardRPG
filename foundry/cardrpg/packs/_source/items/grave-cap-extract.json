@@ -28,8 +28,6 @@
           "condition": "poisoned",
           "intensity": 2,
           "duration": 2,
-          "resist": "might",
-          "dc": 7,
           "saves": {
             "might": 5,
             "agility": 6

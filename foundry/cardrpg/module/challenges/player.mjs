@@ -25,7 +25,7 @@ function paymentLine(run,lead) {
   if (work.paid.includes(run.stage)) lines.push("Stage paid");
   else {
     if (cost.sleep) lines.push("Sleep −"+cost.sleep+" each");
-    if (cost.strain!=="none") lines.push("Strain −1 "+(cost.strain==="lead"?"lead":"each"));
+    if (cost.strain!=="none") lines.push("Strenuous: −1 token "+(cost.strain==="lead"?"for the lead":"each"));
     if (cost.ingredients) lines.push((run.ritual?"Used ":"Spend ")+cost.ingredients);
     for (const bill of dues(work,run.stage,run.who,lead)) {
       const missing=bill.amount-(game.actors.get(bill.id)?.system.rest.tokens??0);

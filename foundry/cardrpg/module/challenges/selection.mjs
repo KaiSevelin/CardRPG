@@ -27,7 +27,14 @@ export function bestWorn(actor, approaches) {
   return actor.items.filter(fits).sort((a,b)=>b.system.bonus.value-a.system.bonus.value)[0]?.id ?? "";
 }
 
-export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0 }={}) {
+/*
+ * `toolFits` names approaches the tool helps beyond its own, for one kind of attempt only:
+ * [RULED 2026-12-25] the Healer's Kit adds to Lore or Agility while it treats a Wound, since
+ * treatment needs it for both. The runtime sets it; a request never brings its own.
+ */
+/** The two ways to treat a Wound, and the two the Healer's Kit helps with. */
+export const TREATMENT = Object.freeze(["lore","agility"]);
+export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0, toolFits=[] }={}) {
   requireRule(halves.length,"Play a half first.");
   /* [CHANGED 2026-12-24] It said *Insufficient Focus.*, which did not say how short or what to do. */
   const focus=actor.system.focus.value;
@@ -47,7 +54,8 @@ export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0 
     const item = actor.items.get(items[key]);
     requireRule(usable(item) && group(item)===key,"Equipment unavailable.");
     const b = item.system.bonus;
-    const match = parts.find(p=>p.approach===b.approach || b.approach==="any");
+    const match = parts.find(p=>p.approach===b.approach || b.approach==="any"
+      || (key==="tool" && toolFits.includes(p.approach)));
     if (match) match.bonus += key==="worn" ? Math.min(1,b.value) : b.value;
   }
   return parts;

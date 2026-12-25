@@ -83,7 +83,8 @@ export function twistCardData(def, back = "twist") {
       cost: def.cost ?? "",
       ...(def.ward ? { ward: def.ward } : {}),
       pressure: def.pressure ?? 0,
-      gives: !!def.gives
+      gives: !!def.gives,
+      burn: def.burn ?? 0
     }
   });
 }

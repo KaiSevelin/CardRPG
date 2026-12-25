@@ -476,9 +476,9 @@ Only cancellation is defined on the condition. Cards define the other interactio
 | Relation | Example | Where it lives |
 |---|---|---|
 | **cancels** | fire against water | **data** — symmetric, and one relation covers both pairs |
-| **raises a save DC** | Wet makes Frost harder to resist | **the card** — *Frost* |
+| **raises the save** | Wet makes Frost harder to resist: Agility 7 or Shadow 8 instead of 3 or 4 | **the card** — *Frost* |
 | **doubles the printed effect** | Frozen doubles Frost's intensity or Gust's push. Burning doubles Scorch's intensity | **the card** — *Frost*, *Frost-dipped Bolt*, *Gust*, *Scorch* |
-| **harder to resist** | Burning raises the Might save from 5 to 7 | **the card** — *Smoke in the Lungs* |
+| **harder to resist** | Burning raises the save from Might 3 or Agility 4 to Might 5 or Agility 6 | **the card** — *Smoke in the Lungs* |
 | **trade control for damage** | A hit against a Frozen target adds 4 damage and ends Frozen | **the card** — *Shatter* |
 | **removes** | shedding Slowed or Prone | **the card** — *Walk It Off*, a cure, standing up |
 | **suppresses** | A on you means B cannot land | **nowhere**; nothing has ever wanted it |
@@ -508,20 +508,23 @@ From [core-rules.md](core-rules.md) §7, and it is a two-way split with one exce
 | How | When | Resolution |
 |---|---|---|
 | **Rides an attack** | the condition is printed beside a Strike or Cast that connected | no separate check — the attack already drew fate |
-| **Is the action** | the condition is the whole of the half | the target makes a **saving throw** using its passive score plus twice the fate card's value against the printed difficulty |
+| **Is the action** | the condition is the whole of the half | the target makes a **saving throw**: it plays approach cards and draws Fate against the number the card prints for each approach |
 | **Derived** | Burdened, Overloaded | computed from weight; no check exists |
 
-A **Partial** gives **half the duration, rounded down** — so a short condition is shrugged off and a
-long one still bites — or the `lesser` condition if the half prints one. A **Miss** is a fail and a
+A **Partial** comes only from a token whose +2 reaches. It gives **half the duration, rounded
+down** — so a short condition is shrugged off and a long one still bites — or the `lesser`
+condition if the half prints one. A **Miss** is a fail and a
 **Critical** a clean success.
 
 **This is why a spell's conditions may be stronger than a card's.** A fighter's condition usually
 rides a Strike and is never saved against; a spell's condition usually *is* the spell, so it is. The
 save is what casters pay ([way-cards.md](way-cards.md) §1.7).
 
-### Which approach resists
+### Which approaches a save offers
 
-The author's choice, and it should follow what the thing actually does:
+The author's choice, and it should follow what the thing actually does. **[RULED 2026-12-25]** A
+save always offers two, each with its own number, the second usually one harder: Grappled is
+*Might 3 or Agility 4*. The first approach is the one in this table:
 
 | | Resists |
 |---|---|
