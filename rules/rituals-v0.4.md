@@ -18,7 +18,7 @@ A win advances one stage. A Critical also earns a benefit. On an ordinary failur
 
 ## Borrowed Dawn
 
-**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. There is no dose limit. Raise Toxicity by one until it reaches 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
+**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. There is no dose limit. Raise Toxicity by one (to a maximum of 3), then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
 
 Wild counts as zero. It triggers Wild Magic and gives Mind Taint at Toxicity 2 or 3. Short rests leave Toxicity in place.
 
@@ -63,7 +63,7 @@ Prepare wards as separate one-stage rituals. Name the protected attempt and site
 | The Silver Sieve | Clay Sump or Doubled Components | Residue, Spoiled |
 | The Last Knot | Knotted thread | The Long Way, It Sets |
 
-All four cover every kind once. Repeating a kind after the ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial, and so does one interrupted at any point after **Begin Ritual**, before the first card is played. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
+All four cover every kind once. Repeating a kind after the ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial. An invocation interrupted at any point after **Begin Ritual**, even before the first card, also draws once. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
 
 ## From calling to release
 
@@ -84,9 +84,9 @@ A higher grade covers a lower one. A blank form requirement permits any form. Us
 
 ## Combat
 
-**Battle control** lets you play the creature's own deck on its turn for free. Each character can summon once per battle, including release from a vessel. Taking a new creature ends the old bond. Whenever you lose Health, save with Presence 3 or Wits 4, or Presence 5 or Wits 6 if you lost 5 or more at once. Failure removes Controlling and the GM takes the creature. Sever the Bond can break control. Banish can send a conjured visitor home. Familiars act by agreement under the GM.
+**Battle control** lets you play the creature's own deck on its turn for free. Each character can summon once per battle, including release from a vessel. Taking control of another creature, for instance with *Dominate Beast*, ends the previous bond. Whenever you lose Health, save with Presence 3 or Wits 4, or Presence 5 or Wits 6 if you lost 5 or more at once. Failure removes Controlling and the GM takes the creature. Sever the Bond can break control. Banish can send a conjured visitor home. Familiars act by agreement under the GM.
 
-New summons act at the end of the current initiative order. A vessel release uses a primary action and places one creature within two squares. An intact vessel recalls its surviving visitor when combat ends, including its current Health and conditions. Death or banishment empties it. Losing control alone leaves the creature in play. A second summoning in the same battle is forbidden even after release. A new legal bond replaces the old one.
+New summons act at the end of the current initiative order. A vessel release uses a primary action and places one creature within two squares. An intact vessel recalls its surviving visitor when combat ends, including its current Health and conditions. Death or banishment empties it. Losing control leaves the creature in play under the GM until combat ends, and an intact vessel still recalls it then. A second summoning in the same battle is forbidden even after the first creature is gone.
 
 | Spell | Effect |
 |---|---|

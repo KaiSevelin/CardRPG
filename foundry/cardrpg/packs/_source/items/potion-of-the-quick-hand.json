@@ -26,7 +26,7 @@
     "verbs": {
       "use": {
         "value": 0,
-        "text": "your next reaction this round keeps its card and costs no stamina"
+        "text": "every reaction you take for the rest of this round costs no stamina"
       }
     }
   }

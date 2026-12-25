@@ -264,7 +264,10 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
    * has no approach to meet a difficulty, so only a kept Critical saves and a kept Miss fails, as it
    * does for a half whose approach the save does not take.
    */
-  const fate=await resolveFateCheck(actor,{...best,mode:draw,why});
+  /* **[FIXED 2026-12-25]** A save names itself on the reveal, *saving throw: Dazed*, as a check
+   * names its approach. The approach-card rework of 2026-12-19 dropped the prefix, and the reveal
+   * then showed a save's card captioned with the condition alone. */
+  const fate=await resolveFateCheck(actor,{...best,mode:draw,why:check ? why : "saving throw: "+why});
   const result=verdict(play,targets,fate);
   let outcome=result==="critical" ? "critical" : result==="victory" ? "success" : "fail";
   if (parts.length) {

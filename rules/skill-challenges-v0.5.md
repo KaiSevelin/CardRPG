@@ -2,6 +2,8 @@
 
 **CardRPG · Playtest rules v0.5 · 14 December 2026**
 
+> **Superseded.** This playtest draft is kept for its history. Current play is in the [Player's Handbook](players-handbook.md#3-checks-and-challenges): a character starts with **one** token, and Push, edges and one action per round are retired. **[2026-12-25]**
+
 A guard wants proof. A flood is rising. A door stands between you and the only dry way out. Each **stage** is one problem the party must solve. Choose how you tackle it, commit a card, then discover what stands in your way.
 
 ## Start a challenge

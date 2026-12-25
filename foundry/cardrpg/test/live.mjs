@@ -2659,8 +2659,8 @@ async function probes(page) {
     });
   });
 
-  /* [RULED 2026-12-25] The Potion of the Quick Hand: the next reaction this round is free. */
-  await probe("the Potion of the Quick Hand frees the next reaction this round", async () => {
+  /* [RULED 2026-12-25] The Potion of the Quick Hand: no reaction this round costs stamina. */
+  await probe("the Potion of the Quick Hand takes the stamina off every reaction this round", async () => {
     return page.evaluate(async () => {
       const { reactionsFor, spendReaction, resolveUse } = await import("/systems/cardrpg/module/resolve.mjs");
       const hero = await LIVE.copyActor(LIVE.hero, "Quick drinker");
@@ -2682,15 +2682,19 @@ async function probes(page) {
         const step = () => reactionsFor(hero, "arrival").find(o => o.key === "sidestep");
         await resolveUse(hero, { item: bottle, flat: true });
         const before = { hand: hand(), stamina: stamina() };
-        const free = await spendReaction(hero, step());
+        const first = await spendReaction(hero, step());
+        const second = await spendReaction(hero, step());
         const results = [["the bottle is drunk", hero.items.some(i => i.name === "Potion of the Quick Hand"), false],
-          ["the Sidestep fires", !!free, true],
-          ["it is the free one", !!free?.quick, true],
-          ["its card stays in the hand", hand(), before.hand],
-          ["no stamina is spent", stamina(), before.stamina]];
-        const paid = await spendReaction(hero, step());
-        results.push(["the next one pays", [!!paid, !!paid?.quick, hand(), stamina()].join(" "),
-          [true, false, before.hand - 1, before.stamina - 1].join(" ")]);
+          ["both Sidesteps fire", !!first && !!second, true],
+          ["each still spends its card", hand(), before.hand - 2],
+          ["neither spends stamina", stamina(), before.stamina]];
+        /* A new round, and the price is back. */
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Step three", type: "action", system: { reaction: "sidestep" } }]);
+        await combat.update({ round: 2 });
+        const later = await spendReaction(hero, step());
+        results.push(["next round a reaction pays again", [!!later, stamina()].join(" "),
+          [true, before.stamina - 1].join(" ")]);
         return results;
       } finally {
         if (combat) await combat.delete();
@@ -14857,6 +14861,13 @@ async function probes(page) {
       const parked = hero.items.filter(i => i.type === "spell" && i.system.prepared);
       for (const sp of parked) await sp.update({ "system.prepared": false });
       /*
+       * **And Imperial, because a ritual is read.**  **[FIXED 2026-12-25]** Both recipes here are
+       * written in Imperial, and `planWorking` refuses a reader who cannot read the language --
+       * *The reader must know Imperial* -- which this probe reported only as *Missing recipe*.
+       */
+      const tongues = [...hero.system.languages];
+      if (!tongues.includes("Imperial")) await hero.update({ "system.languages": [...tongues, "Imperial"] });
+      /*
        * **And a hand free, because every spell in the game needs one.**  [FOUND 2026-11-27]
        *
        * `payToCast` refuses a cast with both hands full -- *a prepared spell is gestured* -- and
@@ -15001,7 +15012,8 @@ async function probes(page) {
         find("Begin challenge").click();
         if (!await LIVE.until(()=>!!find("Begin Ritual"))) throw new Error("Missing supply dialog");
         find("Begin Ritual").click();
-        if (!await LIVE.until(()=>api.staged()?.work?.name===slate.name)) throw new Error("Missing recipe");
+        if (!await LIVE.until(()=>api.staged()?.work?.name===slate.name)) throw new Error("Missing recipe: "
+          +JSON.stringify({staged:api.staged()?.work?.name ?? null,heard:heard()}));
         if (slate.system.drained || api.staged().stages.length!==nights) throw new Error("Wrong payment timing or duration");
         try {
           if (api.staged().who.join()!==hero.id) throw new Error("Unintended participant list "+api.staged().who.join());
@@ -15223,6 +15235,7 @@ async function probes(page) {
       await hero.deleteEmbeddedDocuments("Item", mine);
       for (const sp of parked) await sp.update({ "system.prepared": true });
       for (const it of held) await it.update({ "system.equipped": true });
+      await hero.update({ "system.languages": tongues });
       await tray.render();
 
       return {

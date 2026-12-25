@@ -2799,9 +2799,10 @@ async function spendStandingGuard(actor, choice) {
  * **The Potion of the Quick Hand, for the same reason.**  **[RULED 2026-12-25]**
  *
  * It read *one extra reaction this round*, and a character's reactions are not counted, so it was
- * a 110-gold bottle of nothing. What it gives now is the price of one: the next reaction you take
- * this round **keeps its card** (it stays upright in your hand) and **costs no stamina**. A ward
- * still spends its preparation, and The Standing Guard's free ward does not use the dose up.
+ * a 110-gold bottle of nothing. What it gives now is a price: **every reaction you take this round
+ * costs no stamina**. The card is still spent, because the card is the act, and a ward still spends
+ * its preparation. **[RULED 2026-12-25, revised]** It first kept one reaction's card as well; the
+ * whole round's stamina is the version that was kept.
  */
 export function quickHandReady(actor) {
   const mark = actor?.getFlag?.("cardrpg", "quickHand");
@@ -3232,7 +3233,6 @@ export function chooseReactions(options, { incoming = 0, health = 0, floor = 0 }
  */
 function paidWith(choice) {
   if (choice?.guard) return " (free, by The Standing Guard)";
-  if (choice?.quick) return " (free, by the Potion of the Quick Hand)";
   const card = choice?.slate && choice?.card ? cardName(choice.card) : "";
   return card ? ` (${card} spent)` : "";
 }
@@ -3247,18 +3247,12 @@ export async function spendReaction(actor, choice) {
   const slate = choice.slate && (actor.items ?? []).find(item => item.id === choice.slate.id);
   if (choice.slate && (!readyReactionSpell(slate) || slate.system.reaction !== choice.key)) return null;
 
-  /* The Potion of the Quick Hand: the card stays in the hand and no stamina is spent (above). */
-  if (quickHandReady(actor)) {
-    await actor.unsetFlag("cardrpg", "quickHand");
-    if (slate) await slate.update(spendPreparation(slate));
-    choice.quick = true;
-    return choice;
-  }
-
   // The card may already have moved. Neither the preparation nor stamina is spent without it.
   if (!(await discardCards(actor, [choice.card.id])).length) return null;
   if (slate) await slate.update(spendPreparation(slate));
-  await spendStamina(actor, 1);
+  /* The Potion of the Quick Hand: no reaction this round costs stamina (above). */
+  if (quickHandReady(actor)) choice.quick = true;
+  else await spendStamina(actor, 1);
   return choice;
 }
 

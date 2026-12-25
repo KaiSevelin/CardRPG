@@ -199,7 +199,7 @@ Open the recipe or grimoire page. Agree who will read, who will help, and what t
 - **When a stage begins**, spend the listed ingredients. Pay missed sleep and strenuous costs together on its first attempt. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
 - **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. A participant interrupts it by leaving the site, falling unconscious, abandoning the work to fight, failing to pay a cost or failing a concentration save. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. Whenever you lose Health, from any source including a cost you pay, Foundry asks you to save to keep concentrating: **Presence 3 or Wits 4**, or **Presence 5 or Wits 6** if you lost five or more at once. If a token’s two would reach, a token keeps the ritual going. Otherwise a failure ends it.
 
-A **Draught of Borrowed Dawn** can restore one token between tests. There is no dose limit. Each dose raises Toxicity by one until it reaches three. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
+A **Draught of Borrowed Dawn** can restore one token between tests. There is no dose limit. Each dose raises Toxicity by one, to a maximum of three, and draws Fate. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
 
 **Copy Recipe** uses one check for the entire text. Bring writing tools, a folio, ink and an hour per stage of the original. You must understand the language you write. If you cannot read the original, a translator who shares a language with you must supply the second card. Ask the GM if your Copy Recipe tag gives you advantage. A Partial produces a reliable copy. A failure spoils the copy and leaves the original intact.
 
@@ -207,7 +207,7 @@ A **Draught of Borrowed Dawn** can restore one token between tests. There is no 
 
 A conjuration calls one creature. It may arrive free even if the invocation fails. A visitor can bargain with you. To bind one, you need a compatible vessel and a willing or contained creature.
 
-In battle, select a creature you control and play its normal deck on its turn. Commanding it costs nothing. You can summon once per battle, including a release from a vessel. Taking control of another creature ends the previous bond.
+In battle, select a creature you control and play its normal deck on its turn. Commanding it costs nothing. You can summon once per battle, including a release from a vessel. Taking control of another creature, for instance with *Dominate Beast*, ends the previous bond.
 
 Watch **Controlling** on your own sheet. Damage can call for a concentration save. Losing the condition returns the creature to the GM. *Sever the Bond* breaks control. *Banish* can send a conjured being home. A familiar stays with you by agreement and acts under the GM.
 

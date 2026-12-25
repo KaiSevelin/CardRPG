@@ -637,7 +637,7 @@ works — you can pour one into an unconscious friend.
 | **Exalted Vessel** | 1,000 g | Holds one visitor up to Exalted. |
 | **Draught of Borrowed Dawn** | 120 g | Regain one token and test cumulative [Toxicity](rituals-v0.4.md#borrowed-dawn). |
 | **Draught of Second Breath** | 90 g | **Catch Breath** without spending your turn |
-| **Potion of the Quick Hand** | 110 g | Your **next reaction** this round **keeps its card** and costs **no stamina** |
+| **Potion of the Quick Hand** | 110 g | **Every reaction** you take for the rest of this round costs **no stamina** (the card is still spent) |
 | **Potion of Iron Skin** | 120 g | For the fight, **armor +2** |
 | **Greater Healing Potion** | 150 g | **Heal 8** |
 | **Elixir of the Long Night** | 200 g | **+6 temporary Health.** It fades at your next rest |

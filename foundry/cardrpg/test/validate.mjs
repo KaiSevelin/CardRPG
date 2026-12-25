@@ -28536,16 +28536,23 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
     coreRules.includes("An enemy that **arrives** next to you hands you") ? "yes" : "no", "yes");
   check("a Ready can put an item away",
     coreRules.includes("| **Put an equipped item away** in your pack | 1 Ready |") ? "yes" : "no", "yes");
-  /* And the Potion of the Quick Hand, which granted the same uncounted reaction: its next
-   * reaction this round keeps its card and costs no stamina. */
+  check("the eighth sweep's wording",
+    [/Raise Toxicity by one \(to a maximum of 3\), then draw personal Fate\./.test(
+      fs.readFileSync(path.join(root, "../../rules/rituals-v0.4.md"), "utf8")),
+     /a character levelled to three tokens \(a new character has one\)/.test(
+      fs.readFileSync(path.join(root, "../../rules/ritual-recipes-v0.4.md"), "utf8")),
+     /> \*\*Superseded\.\*\*/.test(
+      fs.readFileSync(path.join(root, "../../rules/skill-challenges-v0.5.md"), "utf8"))].join(" "),
+    "true true true");
+  /* And the Potion of the Quick Hand, which granted the same uncounted reaction: every reaction
+   * this round costs no stamina, and the card is still spent. */
   const quick = (await import("../module/content/gear.mjs")).ITEMS
     ?.find?.(g => g.name === "Potion of the Quick Hand");
-  check("the Potion of the Quick Hand frees the next reaction",
+  check("the Potion of the Quick Hand takes the stamina off every reaction this round",
     [quick?.quickHand, quick?.verbs?.use?.text,
-      resolveSource.includes("if (quickHandReady(actor)) {"),
-      /\*\*Potion of the Quick Hand\*\* \| 110 g \| Your \*\*next reaction\*\* this round \*\*keeps its card\*\*/
-        .test(equipDoc)].join(" | "),
-    "true | your next reaction this round keeps its card and costs no stamina | true | true");
+      /if \(quickHandReady\(actor\)\) choice\.quick = true;\s*else await spendStamina\(actor, 1\);/.test(resolveSource),
+      equipDoc.includes("| **Potion of the Quick Hand** | 110 g | **Every reaction** you take for the rest of this round costs **no stamina** (the card is still spent) |")].join(" | "),
+    "true | every reaction you take for the rest of this round costs no stamina | true | true");
 }
 
 /*

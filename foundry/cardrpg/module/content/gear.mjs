@@ -1524,7 +1524,7 @@ export const ITEMS = [
     name: "Potion of the Quick Hand", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 0, value: 110, kind: "Potion", consumed: true, quickHand: true,
     blurb: "You will have put the bottle down before you remember drinking it.",
-    verbs: { use: verb(0, { text: "your next reaction this round keeps its card and costs no stamina" }) }
+    verbs: { use: verb(0, { text: "every reaction you take for the rest of this round costs no stamina" }) }
   },
   {
     name: "Potion of Iron Skin", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],

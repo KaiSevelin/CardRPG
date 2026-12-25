@@ -562,7 +562,7 @@ On an ordinary failure, if a token's +2 would reach, spend one token to keep con
 
 ### How much the token budget matters
 
-Each column adds one benefit to the previous one. Start with a rating of 2 and three tokens. Then add Ritual Magic (+1), an assistant contributing 2 on every attempt, and finally Ritual Ascetism for a fourth starting token. The same reader leads throughout. Required tokens include sleep and strain for that reader.
+Each column adds one benefit to the previous one. Start with a rating of 2 and a character levelled to three tokens (a new character has one). Then add Ritual Magic (+1), an assistant contributing 2 on every attempt, and finally Ritual Ascetism for a fourth token. The same reader leads throughout. Required tokens include sleep and strain for that reader.
 
 | Working | Approach by stage | Required tokens | Rating 2 | With feature | With helper too | With fourth token too |
 |---|---|---:|---:|---:|---:|---:|

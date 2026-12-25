@@ -972,7 +972,7 @@ A win advances one stage. A Critical also earns a benefit. On an ordinary failur
 
 **Copy Recipe** takes an ordinary Manuscript challenge with zero failures allowed, writing tools, a folio, ink and one hour per stage of the original. Understand both languages to translate. Letters gives the Copy Recipe tag for advantage. A Partial produces a reliable copy. Failure spoils the copy and leaves the original intact.
 
-**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. There is no dose limit. Raise Toxicity by one until it reaches 3, then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
+**Draught of Borrowed Dawn** restores one token if there is room. Drink between tests. There is no dose limit. Raise Toxicity by one (to a maximum of 3), then draw personal Fate. Take one Mind Taint on a negative number at 1, also on zero at 2, and on every face except Critical at 3. A Miss always adds one Mind Taint and one Wound. Keep the token. A completed long rest clears Toxicity.
 
 ### The ritual twist deck  **[BUILT 2026-11-08]**
 
