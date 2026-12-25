@@ -567,7 +567,7 @@ a caster to carry something else as well.
 |---|---|
 | **Blinded** | *Invisible* is already *"enemies can't target you"*; everyone being invisible **to you** is the same rule read from the other end, and a feature can say so with no new condition |
 | **Frightened** | the mirror of Compelled, and §7's *"cowed"* half anticipates it — but exactly **one** card wanted it, against Compelled's four. Recorded, not written |
-| **Held, Slept, Petrified, Banished** | all turn removal, all forbidden by §7, and the shape rule above is what replaces them |
+| **Held, Slept, Petrified, Banished** | all turn removal for longer than a turn, which §7 limits to Halted, and the shape rule above is what replaces them |
 | **Polymorph, Enlarge** | not conditions. They change the sheet, which is a GM-facing change and belongs in prose on the spell |
 
 ---

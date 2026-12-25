@@ -269,8 +269,9 @@ If one side has clearly caught the other — an ambush, a sprung trap, a charge 
 
 ### Reactions
 
-**Reactions resolve by themselves.** You do not get asked. When a trigger happens, the best reaction
-your hand can offer fires, the card goes to your **discard**, and play continues.
+**Reactions resolve by themselves.** You do not get asked. When a trigger happens, every upright
+card that answers it fires (*Every reaction that answers fires, and they stack*, below), each card
+goes to your **discard**, and play continues.
 
 - The reaction card is **discarded** — never Spent, whatever the card's halves cost. A reaction is
   the cheap way out of an expensive card.
@@ -449,7 +450,8 @@ whoever takes it.
    before the target reacts. Steps 1 and 2 together are the one ally answer: the first Bodyguard
    or, failing one, the first Mend. A second ally keeps their card.
 3. **Reduction** — every Parry and Block of whoever takes the hit fires, and their reductions add.
-   **Use** can be chosen in place of a reduction and resolves after damage.
+4. **Use** — then one **Use** fires, if what still gets through would still Wound or drop whoever
+   takes it. It is not a reduction: the item is drunk or broken open after the damage lands.
 
 So an ally throws themselves in front of a blow before anything of yours is spent on it — and if they
 do, you have spent nothing.
@@ -1222,7 +1224,8 @@ helpless — just easy to catch.
   bundle them and the bundle gets a weight: a quiver, a roll of picks, a purse.
 - **Coins:** 100 gold weighs 1 kg. Pocket money is free; a chest of treasure is a problem.
 - **A person** weighs 70–90 kg. Carrying a fallen ally therefore means dropping your own kit first,
-  and still leaves you Burdened. That is intended: getting someone out should cost something.
+  and still leaves you Overloaded; a heavier one takes two to carry. That is intended: getting
+  someone out should cost something.
 
 Weight and the **Heavy** / **Light** tags measure different things and shouldn't be confused:
 
@@ -1885,8 +1888,9 @@ lesser version of it, and its text says *until your next turn*.
 > **There is one "hold person", and only one.** **Halted** takes a whole turn away: the turn does
 > not happen. Everything else in the list leaves you a turn &mdash; Dazed costs you a secondary,
 > Stunned your reactions, Grappled your feet, and all three at once still leaves you a primary.
-> Halted comes from two places only, the critical deck's *Stopped Cold* and the Grey's *The Grey
-> Hour*, with a save, and it always lasts one turn, because a turn where you do nothing is the dullest thing a fight can hand you.
+> Halted comes today from the critical deck's *Stopped Cold* and the Grey's *The Grey Hour*. A save
+> applies only where the source prints one (*The Grey Hour* does; a critical hit is not saved
+> against), and it always lasts one turn, because a turn where you do nothing is the dullest thing a fight can hand you.
 
 > **Frozen at a value above your Move is not an exception to this.** You cannot cross the room, and
 > you still draw a hand, play a primary and a secondary and keep every reaction — a *Move 2, then
@@ -4082,8 +4086,8 @@ this is the rule it was pointing at.
 
 It is the same disadvantage either way, and the two are distinguished for exactly one reason:
 **high ground** takes away cover from figures and leaves cover from obstacles standing (*Ground*,
-below). *Moth-wing Fletching* ([equipment.md](equipment.md) §8.3) is the one thing in the game that
-ignores both.
+below). Some things ignore both, for example *Moth-wing Fletching*
+([equipment.md](equipment.md) §8.3) and the Eternal Spirit's miracles.
 
 Two limits on it:
 
@@ -4123,8 +4127,8 @@ Three kinds of square, and all three were being used by spells before any of the
 | **High ground** | a square the GM has marked above its neighbours | shooting from it down, **the target gets no cover from figures** — only from obstacles |
 
 **Difficult ground is the only one that costs anything**, and it costs Move rather than forbidding it,
-so a Move 3 crosses one square of rubble and stands on the second. Four formulas create it and
-*Light Feet* (way-cards §3.3) is the card that ignores it.
+so a Move 3 crosses one square of rubble and stands on the second. Spells can create it, and some
+cards and Tactics ignore it, for example *Light Feet* (way-cards §3.3) and the Ironclad's *Immovable*.
 
 **Shadowed carries no rules at all**, which is deliberate and is the same decision as an **opening**
 (§7): a whole school reads it, and if the square itself did anything the school would be reading a

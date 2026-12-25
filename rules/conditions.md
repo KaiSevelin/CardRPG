@@ -42,7 +42,7 @@ priest put on you, and they are timed and written the same way.
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
 | **Dazed** | `dazed` | surprised | You can't play a secondary. |
-| **Slowed** | `slowed` | tortoise | All Move values are halved, rounding down. |
+| **Slowed** | `slowed` | tortoise | All Move values are halved, rounding down. Two halvings are one. |
 | **Stunned** | `stunned` | brain-freeze | You can't play reactions. |
 | **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
 | **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does &mdash; and then the god takes its price. |
@@ -54,7 +54,7 @@ priest put on you, and they are timed and written the same way.
 | **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. |
 | **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen** (§6). |
 | **Exposed** | `exposed` | target-prize | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. |
-| **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
+| **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N** after any halving, floor 0; the highest Frozen counts. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
@@ -102,7 +102,8 @@ separates it from **Grappled**, which blocks the Move half outright: a Frozen ch
 **Compelled is the caster's shape**, and the distinction is the one worth holding onto: a fighter's
 condition takes away what you may **do**, a caster's takes away what you may **choose**
 ([way-cards.md](way-cards.md) §1.7). It subtracts nothing — a full turn, both halves, all reactions,
-and no choice of target. That is the only compulsion §7's ban on turn removal permits.
+and no choice of target. That is the compulsion §7 permits: turn removal is limited to **Halted**, one
+turn at most.
 
 **Unconscious is never applied by an effect.** It means 0 Health and nothing else, and the engine
 refuses to set it any other way.

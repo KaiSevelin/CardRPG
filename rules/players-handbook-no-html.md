@@ -150,7 +150,7 @@ When your turn ends, the rest of your hand turns sideways on its own. A sideways
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
-A defensive reaction fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up. A smaller hit leaves your cards where they are. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
+A defensive reaction (Parry, Block or Use) fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up; a Use fires after them if the blow would still Wound or drop you. A smaller hit leaves your cards where they are. **Sidestep**, **Counter** and **Heckle** fire whenever an enemy ends its move next to you, serious hit or not, and **Overwatch** when an enemy walks into the ground you watch. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
 
 **Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
 

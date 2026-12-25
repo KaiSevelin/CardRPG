@@ -11,7 +11,7 @@
 | **Dazed** | You can't play a secondary. |
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. |
 | **Exposed** | Your **armor counts 0**. Block is untouched — that is Off-Balance's half. |
-| **Frozen** | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning**. |
+| **Frozen** | **Frozen N**: your Move values are **reduced by N** after any halving, floor 0; the highest Frozen counts. You still play both halves and keep your reactions. **Cancels with Burning**. |
 | **Grappled** | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Graven** | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
 | **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
@@ -28,7 +28,7 @@
 | **Rallied** | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Signs of Corruption** | A persistent sign of accumulated Taint. No Health penalty. |
 | **Silenced** | Blocks ✦ Cast — casting needs speech. |
-| **Slowed** | All Move values are halved, rounding down. |
+| **Slowed** | All Move values are halved, rounding down. Two halvings are one. |
 | **Stunned** | You can't play reactions. |
 | **Toxicity** | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. |
 | **Unbowed** | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |

@@ -1530,7 +1530,7 @@ export const ITEMS = [
     weight: 0, value: 120, kind: "Potion", consumed: true, borrowedDawn: true,
     blurb: "For a moment you remember how it felt to wake up rested.",
     verbs: { use: verb(0, { text: "Restore 1 token. Raise Toxicity by 1 (max 3) until a long rest. "
-      + "Draw Fate. Mind Taint on a negative at 1, also zero at 2, any face except Critical at 3. "
+      + "Draw Fate. Mind Taint on a negative at 1, also zero or Wild at 2, any face except Critical at 3. "
       + "Miss always adds Mind Taint and a Wound." }) }
   },
   {

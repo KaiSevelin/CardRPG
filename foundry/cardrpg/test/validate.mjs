@@ -16423,7 +16423,7 @@ check("ritual twists that summon say what a failed invocation brings",
  * A defensive reaction fires on a serious hit, and the handbook now says what that is.
  */
 check("the handbook says when a defensive reaction fires",
-  handbook.includes("A defensive reaction fires on its own, and only on a **serious hit**") ? "yes" : "no", "yes");
+  handbook.includes("A defensive reaction (Parry, Block or Use) fires on its own, and only on a **serious hit**") ? "yes" : "no", "yes");
 check("and says how dying works",
   ["a **Miss** means death", "a **Critical** wakes you with 1 Health", "Damage while dying kills you"]
     .filter(t => !handbook.includes(t)).join(" | ") || "all", "all");
@@ -16582,6 +16582,27 @@ check("the handbook says the hand stands up at each round",
   /At the start of each round your whole hand stands up again/.test(handbook) ? "yes" : "no", "yes");
 check("the Cairn Stone comes back as the fight ends",
   /pick it up again as the fight ends/.test(content.ITEMS.find(i => i.name === "Cairn Stone")?.verbs?.use?.text ?? "") ? "yes" : "no", "yes");
+
+/* The seventeenth sweep: the reaction rules agree with themselves, and the rules stop counting. */
+section("seventeenth sweep: rules that agree with the engine");
+check("core rules no longer fire only the best reaction, nor choose a Use in place of a reduction",
+  [coreDoc.includes("the best reaction\nyour hand can offer fires"), coreDoc.includes("can be chosen in place of a reduction"),
+    coreDoc.includes("then one **Use** fires, if what still gets through would still Wound or drop")].join(","),
+  "false,false,true");
+check("the handbook names the arrival and watch triggers",
+  handbook.includes("**Sidestep**, **Counter** and **Heckle** fire whenever an enemy ends its move next to you") ? "yes" : "no", "yes");
+check("cover and difficult ground name examples, not the one thing",
+  [coreDoc.includes("is the one thing in the game that\nignores both"), coreDoc.includes("is the card that ignores it"),
+    coreDoc.includes("Four formulas create it")].join(","), "false,false,false");
+check("a carried ally leaves you Overloaded",
+  coreDoc.includes("still leaves you Overloaded; a heavier one takes two to carry") ? "yes" : "no", "yes");
+check("Frozen subtracts after the halving, and the highest counts",
+  /reduced by N\*\* after any halving, floor 0; the highest Frozen counts/.test(conditionsDoc) ? "yes" : "no", "yes");
+check("Borrowed Dawn prints the Wild at its second rung",
+  /also zero or Wild at 2/.test(content.ITEMS.find(i => i.name === "Draught of Borrowed Dawn")?.verbs?.use?.text ?? "") ? "yes" : "no", "yes");
+check("Halted is the limit on turn removal, and its save is the source's",
+  [conditionsDoc.includes("turn removal is limited to **Halted**"), coreDoc.includes("Halted comes from two places only")].join(","),
+  "true,false");
 
 
 /*
@@ -29172,6 +29193,12 @@ const absentGreps = [
   String.raw`the chip marks out of reach rather than disabling it :: this\.out[^}]*disabled`,
   String.raw`the claim that there are two triggers :: There are two triggers`,
   String.raw`the condition list speaks to players, not to the code :: no depth to write`,
+  String.raw`Halted is the limit on turn removal, and its save is the source's :: Halted comes from two places only`,
+  String.raw`cover and difficult ground name examples, not the one thing :: Four formulas create it`,
+  String.raw`cover and difficult ground name examples, not the one thing :: is the card that ignores it`,
+  String.raw`cover and difficult ground name examples, not the one thing :: is the one thing in the game that\nignores both`,
+  String.raw`core rules no longer fire only the best reaction, nor choose a Use in place of a reduction :: the best reaction\nyour hand can offer fires`,
+  String.raw`core rules no longer fire only the best reaction, nor choose a Use in place of a reduction :: can be chosen in place of a reduction`,
   String.raw`the deck module reaches back into the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`the deck module reaches back into the resolver :: resolve\.mjs"\)`,
   String.raw`the deck module reaches the runner it must not :: from "\.\.\/triggers\.mjs"`,
@@ -29226,7 +29253,9 @@ const absentGreps = [
  * in Focus rather than in cards set aside. */
 /* 136 to 137 on 2026-12-25: the eleventh sweep. No tool is picked for a check any more. */
 /* 138 the same day: the sixteenth sweep. The condition list no longer talks about its own code. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 138);
+/* 144 the same day: the seventeenth sweep. One reaction rule, no Use chosen in place of a
+ * reduction, examples rather than "the one thing", and Halted's sources no longer counted. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 144);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);
