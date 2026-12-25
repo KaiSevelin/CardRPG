@@ -328,7 +328,7 @@ Tools work like weapons: the card says what you try, the tool says how well. An 
 | Climbing Rope | Pack | 3 | 5 g | Tool | ✊ Might / 🌀 Agility +1 (climbing, and nobody falls alone) |
 | Holy Symbol | 1 hand | 0 | 10 g | Power | 📜 Lore +1 (religion, undead) |
 | Fine Clothes | Body | 2 | 30 g | Station | 👑 Presence +1 (nobles and merchants) |
-| Healer's Kit | Pack | 2 | 20 g | Tool | 📜 Lore +2 (treating wounds; removes 1 Wound on a Normal 5) |
+| Healer's Kit | Pack | 2 | 20 g | Tool | +1 to Lore or Agility while treating a Wound (Lore 4 or Agility 4; removes 1 Wound) |
 | Gaming Set | Pack | 1 | 5 g | Station | 👑 Presence +1 (soldiers, taverns, gamblers) |
 | Hunting Traps | Pack | 4 | 15 g | Tool | 👁 Wits +1 (tracking and trapping animals) |
 | Lantern | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 (anything you need to see in the dark) |

@@ -933,6 +933,9 @@
    "icon": "luchador",
    "blocks": [
     "boot-prints"
+   ],
+   "takesReactions": [
+    "sidestep"
    ]
   },
   "silenced": {

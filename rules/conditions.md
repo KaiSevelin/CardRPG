@@ -49,7 +49,7 @@ priest put on you, and they are timed and written the same way.
 | **Halted** | `halted` | hourglass | **Your turn does not happen.** Not interrupted &mdash; it never took place, and the round moves on without you. |
 | **Heckled** | `heckled` | thumb-down | You draw fate with **disadvantage**. |
 | **Prone** | `prone` | falling | Melee Strikes against you have advantage. Standing up costs Move 1. |
-| **Grappled** | `grappled` | luchador | Blocks 👣 Move. |
+| **Grappled** | `grappled` | luchador | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
 | **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the disarmed item. |
 | **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen** (§6). |

@@ -3764,7 +3764,7 @@ check("core-rules states the threshold",
   /prevents a \*\*Wound\*\*/.test(reactionsSection) && /keeps you above \*\*0 Health\*\*/.test(reactionsSection)
     ? "yes" : "no", "yes");
 check("core-rules lists both triggers and only those",
-  (reactionsSection.match(/\*\*you are hit\*\*|\*\*an enemy ends its move next to you\*\*/g) ?? []).length,
+  (reactionsSection.match(/\*\*you are hit\*\*|\*\*an enemy arrives next to you\*\*/g) ?? []).length,
   2);
 check("starter-cards gives Use a trigger",
   /\| \*\*Use\*\* \| You take damage \|/.test(fs.readFileSync(
@@ -15793,9 +15793,12 @@ check("mind Taint counts toward Signs of Corruption",
     .test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")), true);
 /* `overloadedDoc` is core-rules.md, read once at the top of the suite under the rule that needed it first. */
 const coreForAfflictions = overloadedDoc;
-check("core-rules names every family",
-  afflictions.AFFLICTIONS.filter(a => !coreForAfflictions.includes(`**${a.name}**`)).map(a => a.name)
-    .join(", ") || "none", "none");
+/* **[RULED 2026-12-25]** The six families are retired for Signs of Corruption, which the engine
+ * already dealt; core-rules says so in one blockquote rather than naming them. */
+check("core-rules retires the afflictions for Signs of Corruption",
+  /\*\*\[RETIRED 2026-12-25\] Afflicted, and its six families\.\*\*/.test(coreForAfflictions)
+    && /at \*\*3 or more Taint\*\* across your decks you gain the condition\s+\*\*Signs of Corruption\*\*/.test(coreForAfflictions),
+  true);
 check("and the list is no longer waiting for the world",
   /\*\*\[OPEN\]\*\* A list of afflictions per Taint source/.test(coreForAfflictions), false);
 
@@ -19368,8 +19371,9 @@ check("and that drawing it is the creature's whole turn",
  * likely outcome of a save, so what it pays is not a detail -- and an opening with no payoff card
  * is worth nothing, which is why the choice of opening is a rule and not a preference.
  */
-check("core-rules says how often a Partial happens",
-  /\*\*The Partial is the most likely single outcome of a saving throw in this game\.\*\*/
+/* **[RETIRED 2026-12-25]** The band it measured is gone: a save's Partial is a token's +2 now. */
+check("core-rules retires the measured Partial table",
+  /\*\*\[RETIRED 2026-12-25\] The measured Partial table\.\*\*/
     .test(coreRules) ? "yes" : "no", "yes");
 check("and refuses an opening nothing reads",
   /\*\*Never an opening nothing reads\.\*\*/.test(coreRules) ? "yes" : "no", "yes");
@@ -21425,7 +21429,7 @@ check("the tray builds no call dialog of its own",
  * the GM has named one -- and a wild fits any, which is the whole reason an Inspiration is worth a
  * slot that could have held a 3.
  */
-check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request,run.treatment ? {toolFits:TREATMENT} : {})"), true);
+check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request,run.treatment ? {toolFits:TREATMENT} : run.repair ? {toolFits:REPAIR} : {})"), true);
 
 check("and a wild answers any call",
   /call\.approaches\.some\(a => !!card\.system\?\.serves\?\.\(a\)\)/.test(checksCode)
@@ -27279,10 +27283,10 @@ check("the largest",
  * the derivation does anything. Without her, `needs: ["move"]` and `needs: []` are the same card. */
 const legless = everyCreature.filter(c => !monsters.capsOf(c.system.capabilities).has("move"));
 check("creatures that cannot move at all", legless.map(c => c.name).join(", "), "The Queen");
-/* core-rules 9 asks for 5-8 cards a type; the pool overshoots on purpose, because a deck that
- * repeats inside one fight is a deck the players have read by round three. */
+/* core-rules 9 states the pool's real range, 7 to 17, since 2026-12-25: a deck that repeats
+ * inside one fight is a deck the players have read by round three. */
 check("core-rules still says what a deck is for",
-  /a small deck of 5–8 cards, and each card is a full turn/.test(coreRules) ? "yes" : "no",
+  /a deck of 7 to 17 cards \(\*A common intent pool\*, below\), and each card is a full turn/.test(coreRules) ? "yes" : "no",
   "yes");
 
 /* No card is unreachable, counting the whole roster: the tagged creatures are the ones that earn
@@ -28470,6 +28474,34 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
 }
 
 /*
+ * **The fourth rules sweep, 2026-12-25.**  [RULED 2026-12-25]
+ *
+ * Taint at 3 is Signs of Corruption and nothing else; Grappled takes the Sidestep; a creature
+ * reacts out of a per-round budget with its gear; and a repair takes no tool but is helped by one.
+ */
+{
+  check("Grappled takes the Sidestep reaction", (CARDRPG.conditions.grappled.takesReactions ?? []).join(", "), "sidestep");
+  check("and the actor model reads what a condition takes",
+    /for \(const key of CARDRPG\.conditions\[c\.key\]\?\.takesReactions \?\? \[\]\) blocked\.add\(key\);/.test(actorsSource) ? "yes" : "no", "yes");
+  check("a creature reacts once a round, an Elite once more",
+    `${CARDRPG.defaults.npcReactions} ${CARDRPG.defaults.eliteReactions}`, "1 1");
+  check("and the resolver hands a creature its own reactions",
+    resolveSource.includes('if (actor.type === "npc") return creatureReactions(actor, trigger, { melee, off, equipped });')
+      && resolveSource.includes("if (choice?.creature) return spendCreatureReaction(actor, choice);") ? "yes" : "no", "yes");
+  const { INTENTS } = await import("../module/content/intents.mjs");
+  check("Set and Wait holds one reaction back",
+    INTENTS.filter(i => i.holdsReaction).map(i => `${i.name} ${i.holdsReaction}`).join(", "), "Set and Wait 1");
+  const { REPAIR } = await import("../module/challenges/selection.mjs");
+  check("a repair tool helps Lore and Wits", REPAIR.join(", "), "lore, wits");
+  check("core-rules says no tool is required to repair",
+    /No tool is required, and the right one/.test(coreRules) ? "yes" : "no", "yes");
+  check("core-rules gives a creature its reaction budget",
+    /\*\*A creature reacts, out of a budget\.\*\*/.test(coreRules) && coreRules.includes("| **Reactions** | **+1** a round") ? "yes" : "no", "yes");
+  check("and no longer has a breath bring a discard back",
+    /a breath brings it back|so Catch Breath gets them back|no breath reaches it/.test(coreRules) ? "it does" : "none", "none");
+}
+
+/*
  * **There was a count of the greps here, and it is gone.**
  *
  * `check("greps over a whole file, resolved", greps.length, 664)` was a golden number for *how
@@ -28637,6 +28669,8 @@ const absentGreps = [
   /* Brace is gone (2026-12-11). */
   String.raw`and no card is offered as one :: key: "brace"`,
   String.raw`and no deck writes an action card by hand any more :: faces: \[\{ name: def\.name \}\]`,
+  /* Catch Breath refills stamina, not cards (2026-12-25). */
+  String.raw`and no longer has a breath bring a discard back :: a breath brings it back|so Catch Breath gets them back|no breath reaches it`,
   String.raw`and no longer reads a spell as a source of bonus :: slate\.type === "spell" && slate\.system\.effect`,
   String.raw`and no longer reads an art field the content has not got :: def\?\.art \?\? ""`,
   String.raw`and no longer says only some cards have one :: Some cards also have a small \*\*edge\*\*`,
@@ -28806,7 +28840,7 @@ const absentGreps = [
  * the same day: Shake Off names its condition, so the tray's dialog asking which one is gone. */
 /* 132 to 134 on 2026-12-25: the third rules sweep. Shake Off has one rule, and Poison is paid
  * in Focus rather than in cards set aside. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 134);
+check("negatives in the ledger", absentGreps.split(" | ").length, 135);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

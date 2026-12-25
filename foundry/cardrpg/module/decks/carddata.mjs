@@ -204,7 +204,7 @@ export function npcCardData(card, { kind, creature, back }) {
     back: { name: creature, ...(back ? { img: back } : {}) },
     system: {
       kind, sequence: card.sequence, needs: card.needs ?? [],
-      only: card.only ?? [], text: card.text ?? ""
+      only: card.only ?? [], text: card.text ?? "", holdsReaction: card.holdsReaction ?? 0
     }
   });
 }

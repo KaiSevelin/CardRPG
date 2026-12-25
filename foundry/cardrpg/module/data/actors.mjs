@@ -393,6 +393,10 @@ function moveAsPlayed(system, printed) {
 function blockedReactionsOf(system) {
   const blocked = new Set();
   if (system.noReactions) return new Set(Object.keys(CARDRPG.reactions));
+  /* A condition may take a reaction by name, as Grappled takes the Sidestep. */
+  for (const c of system.activeConditions ?? []) {
+    for (const key of CARDRPG.conditions[c.key]?.takesReactions ?? []) blocked.add(key);
+  }
   const round = game.combat?.round ?? 0;
   for (const slate of bitingInjuries(system)) {
     if (slate.system.firstRoundOnly && round > 1) continue;

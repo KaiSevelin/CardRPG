@@ -408,7 +408,10 @@ CARDRPG.conditions = {
     blocksReactions: true,
     noDuration: true
   },
-  grappled: { label: "CARDRPG.Condition.Grappled", icon: "luchador", blocks: ["boot-prints"] },
+  /* [RULED 2026-12-25] Held, you cannot step out of reach either: a Sidestep is a move, and the
+   * one reaction a blocked icon takes by name (`takesReactions`, read in data/actors.mjs). */
+  grappled: { label: "CARDRPG.Condition.Grappled", icon: "luchador", blocks: ["boot-prints"],
+    takesReactions: ["sidestep"] },
   /*
    * The one condition a character can be exempt from. `setAsideBy` names the derived flag that
    * excuses them, which is how Tattoo Magic's Tactic reaches the engine instead of being a rule
@@ -1784,6 +1787,9 @@ CARDRPG.defaults = {
   eliteHealth: 1.5,
   eliteArmor: 1,
   eliteSave: 1,
+  /* [RULED 2026-12-25] A creature's reactions: one a round, one more for an Elite or boss. */
+  npcReactions: 1,
+  eliteReactions: 1,
   handSize: 5,
   /*
    * **[2026-11-12] The ceiling on hand size, and the first one the stat has ever had.**

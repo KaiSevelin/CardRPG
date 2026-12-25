@@ -25,7 +25,7 @@ import { collectSkillBonuses, readEdge, edgeLine } from "../resolve.mjs";
 import { deckOf, isReserved, artOf, conditionArt } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { halvesOf, versatileApproach, combine, totals, modeName } from "./play.mjs";
-import { hand, contribute, bestWorn, isTool, TREATMENT } from "./selection.mjs";
+import { hand, contribute, bestWorn, isTool } from "./selection.mjs";
 import { stageContext } from "./player.mjs";
 import { staged, ALLOW_MAX } from "./runtime.mjs";
 import { answersFor } from "./saves.mjs";
@@ -302,7 +302,7 @@ export function preview(actor, state, call) {
   const bonuses = call?.kind === "save" ? call.save.bonuses ?? {} : {};
   try {
     const parts = contribute(actor, picks, sel, { save, bonus: a => bonuses[a] ?? 0,
-      toolFits: call?.kind === "stage" && call.ctx.requiredTool ? TREATMENT : [] });
+      toolFits: call?.kind === "stage" ? call.ctx.toolFits ?? [] : [] });
     const offer = helpOffer(actor, state, call);
     // A helper's item counts only in a group the lead has left empty (selection.mjs).
     if (offer) parts.push({ ...offer.half, bonus: (offer.half.bonus ?? 0)

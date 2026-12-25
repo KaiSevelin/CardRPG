@@ -12,7 +12,7 @@
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the disarmed item. |
 | **Exposed** | Your **armor counts 0**. Block is untouched — that is Off-Balance's half. No value: there is no depth to write, only a duration. |
 | **Frozen** | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning**. |
-| **Grappled** | Blocks 👣 Move. |
+| **Grappled** | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Graven** | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
 | **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
 | **Heckled** | You draw fate with **disadvantage**. |

@@ -2535,6 +2535,102 @@ async function probes(page) {
   });
 
   /*
+   * **The fourth rules sweep.**  **[RULED 2026-12-25]** A creature reacts out of a per-round budget
+   * with its own gear: one a round, two for an Elite, refreshed when the round turns.
+   */
+  await probe("a creature blocks a serious hit once a round, and an Elite twice", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, spendReaction, creatureReactionBudget } = await import("/systems/cardrpg/module/resolve.mjs");
+      const gear = await game.packs.get("cardrpg.items").getDocuments();
+      const shield = () => {
+        const item = gear.find(i => i.name === "Kite Shield").toObject();
+        delete item._id;
+        Object.assign(item.system, { equipped: true, equippedTo: "hands" });
+        return item;
+      };
+      const results = [];
+      const made = [];
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.update({ round: 1 });
+        const guard = await Actor.create({ name: "Shield guard", type: "npc", system: { health: { value: 9, base: 9 } } });
+        const boss = await Actor.create({ name: "Shield captain", type: "npc", system: { health: { value: 9, base: 9 }, elite: true } });
+        made.push(guard, boss);
+        for (const a of made) await a.createEmbeddedDocuments("Item", [shield()]);
+        const spendAll = async who => {
+          let n = 0;
+          for (let i = 0; i < 4; i++) {
+            const [best] = reactionsFor(who, "hit", { melee: true });
+            if (!best || !await spendReaction(who, best)) break;
+            n++;
+          }
+          return n;
+        };
+        const offered = reactionsFor(guard, "hit", { melee: true });
+        results.push(["a shield offers a Block", offered.map(o => o.key).includes("block"), true],
+          ["the best answer first", offered[0]?.reduce, 2],
+          ["a creature's budget is one", creatureReactionBudget(guard), 1],
+          ["an Elite's is two", creatureReactionBudget(boss), 2],
+          ["the creature spends one", await spendAll(guard), 1],
+          ["the Elite spends two", await spendAll(boss), 2],
+          ["nothing is offered once it is spent", reactionsFor(guard, "hit", { melee: true }).length, 0]);
+        await combat.update({ round: 2 });
+        results.push(["a new round refreshes it", reactionsFor(guard, "hit", { melee: true }).length > 0, true]);
+        await guard.update({ "system.conditions": [{ key: "stunned", duration: 1 }] });
+        results.push(["a Stunned creature does not react", reactionsFor(guard, "hit", { melee: true }).length, 0]);
+      } finally {
+        if (combat) await combat.delete();
+        for (const a of made) await a.delete();
+      }
+      return results;
+    });
+  });
+
+  /* Grappled takes the Sidestep: held, you cannot step out of reach. */
+  await probe("a Grappled character cannot Sidestep", async () => {
+    return page.evaluate(async () => {
+      const hero = await LIVE.copyActor(LIVE.hero, "Held hero");
+      try {
+        const before = hero.system.blockedReactions?.has("sidestep") ?? false;
+        await hero.update({ "system.conditions": [{ key: "grappled", duration: 1 }] });
+        return [["free, the Sidestep is open", before, false],
+          ["Grappled takes it", hero.system.blockedReactions?.has("sidestep") ?? false, true],
+          ["and offers none on an arrival", LIVE.reactionsFor(hero, "arrival").some(o => o.key === "sidestep"), false],
+          ["and still leaves the Parry", hero.system.blockedReactions?.has("parry") ?? false, false]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* A repair needs no tool, and a Repair Kit helps either way to make it. */
+  await probe("a Repair Kit helps a Wits repair as well as a Lore one", async () => {
+    return page.evaluate(async () => {
+      const { contribute, REPAIR } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Field smith");
+      try {
+        const gear = await game.packs.get("cardrpg.items").getDocuments();
+        const item = gear.find(i => i.name === "Repair Kit").toObject();
+        delete item._id;
+        const [kit] = await hero.createEmbeddedDocuments("Item", [item]);
+        await hero.update({ "system.focus.value": 3 });
+        const at = (approach, fits) => contribute(hero, [{ approach }], { tool: kit.id }, { toolFits: fits })[0].bonus;
+        const bare = approach => contribute(hero, [{ approach }])[0].bonus;
+        return [["the kit helps Lore anywhere", at("lore", []) - bare("lore"), kit.system.bonus.value],
+          ["and Wits only on a repair", at("wits", REPAIR) - bare("wits"), kit.system.bonus.value],
+          ["not Wits elsewhere", at("wits", []) - bare("wits"), 0],
+          ["a repair asks for no tool", bare("wits") === contribute(hero, [{ approach: "wits" }], {}, { toolFits: REPAIR })[0].bonus, true]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /*
    * **A character's stacks are filed under it, and leave with it.**  **[BUILT 2026-12-21]**
    *
    * The createActor hook builds ten stacks; every one goes into the character's own subfolder of

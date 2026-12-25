@@ -1276,8 +1276,8 @@ function prunable(actor) {
   /*
    * **[RULED 2026-12-13] And the skill deck.** 27 nodes add skill cards and nothing took one out,
    * so a skill deck could only grow (approach-deck 7). A prune reaches either deck now, at the
-   * player's choice, and costs the same one card. The skill deck has no floor: an empty one is
-   * the improvising case skill-rules already covers.
+   * player's choice, and costs the same one card. It keeps the action deck's floor of 12
+   * (core-rules, *Your action deck holds at least 12 cards, and so does your approach deck*).
    */
   const skillCards = inDecks.filter(card => card.type === "skill");
   if (skillCards.length <= (actor.system.actionDeck?.min ?? 12)) skillCards.length=0;

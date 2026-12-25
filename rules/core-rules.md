@@ -274,6 +274,9 @@ your hand can offer fires, the card goes to your **discard**, and play continues
   the cheap way out of an expensive card.
 - Reacting is never free: every card you react with is one more card drawn from your deck at refill,
   so it brings exhaustion closer.
+- **A creature reacts too**, on the same triggers and by the same doctrine, but it pays out of a
+  per-round budget instead of a hand: one reaction a round, two for an Elite or boss (section 9).
+  **[RULED 2026-12-25]**
 
 **There are five triggers in the game, and this is the whole list.** A short list is what makes an
 automatic reaction possible at all. Every other place in these rules that names a trigger points
@@ -282,7 +285,7 @@ here.  **[RULED 2026-12-25]**
 | Trigger | What fires on it |
 |---|---|
 | **you are hit** | Parry, Block, Use — and *Bodyguard* or *Mend* when an ally answers the hit, which includes an ally about to be **dropped** |
-| **an enemy ends its move next to you** | Sidestep, Counter, Heckle |
+| **an enemy arrives next to you** — it ends a step adjacent and was not adjacent before | Sidestep, Counter, Heckle |
 | **an enemy enters the ground you watch** | *Overwatch* and *Watch the Mark* (*Facing, and the held shot*, below) |
 | **a roll you did not choose fails** | a prepared **Endure** ward, on a failed **saving throw** — and a pact, on a failed **check** |
 | **a ✦ Cast is made against you or within your reach** | **prepared spells only**: Ward Magic's *Unmake* and *The Mirror* |
@@ -1811,22 +1814,13 @@ or Slowed (1) on a partial.*
   be written: a Partial would have given Slowed (2), costing the target exactly what failing the
   save would have. A card that prints only a name, with no number beside it, still gives the lesser
   condition for as long as the greater one would have lasted.
-- **A one-round condition has no Partial unless it names one.** Half of one round is none, so the
-  middle band of the table — a band four wide — resolves like a clean success. The tray says so
-  on the step, so a GM reading a card can see which of the four results it really has.
+- **A one-round condition has no Partial unless it names one.** Half of one round is none, so a
+  token spent on that save buys a clean escape. The tray says so on the step, so a GM reading a card
+  can see which of the results it really has.
 
-**What a Partial is worth, and how often.**  **[MEASURED 2026-12-01]** Against the real fate spread,
-at a swing of 2:
-
-| | saved | **partial** | fail |
-|---|---|---|---|
-| passive 2 against Normal 5 — a player's card on an ordinary creature | 10% | **60%** | 30% |
-| passive 5 against Hard 7 — a creature's card on a hero | 30% | **60%** | 10% |
-| passive 5 against Normal 5 | 70% | **25%** | 5% |
-
-**The Partial is the most likely single outcome of a saving throw in this game.** So a card whose
-Partial pays nothing is a card that does nothing about six times in ten when it would otherwise have
-done something, which is most of why these were worth fixing rather than noting.
+> **[RETIRED 2026-12-25] The measured Partial table.** It priced a Partial against passives and an
+> automatic middle band. A Partial on a save now comes only from a token's +2 reaching a number,
+> so a card's Partial pays only when somebody chose to spend one.
 
 **And which opening a Partial pays.**  **[RULED 2026-12-01]** An opening is the rung below a
 condition: never resisted, nothing on its own, and the payoff card reads it — which is the whole
@@ -1968,8 +1962,7 @@ that nothing would ever account for.
 > priest has, and until Lift existed the rules had no way to do it.
 
 Lift reaches **only** the two: an opening has nothing being done to you, the encumbrance pair answer
-to arithmetic, and Unconscious answers to Health. When **Cleansing** is built, Taint is the third
-thing Lift should reach.
+to arithmetic, and Unconscious answers to Health.
 
 #### Every way out, and there are no others
 
@@ -2156,7 +2149,7 @@ deck more than once, and seeing it costs nothing. Playing is what costs.
 
 - **Exhausted**: at **1** stamina you may play **one** card a turn (primary *or* secondary), and you
   can't react.
-- **At 0 you are finished.** Discard the rest of your draw pile. You play no card and fire no
+- **At 0 you are finished.** You play no card and fire no
   reaction. The one thing you may still do is catch your breath.
 - **Catch Breath**: spend your whole turn, playing nothing, and regain **2 stamina** — never above
   your maximum. **[RULED 2026-12-24]** It is taken on your own turn before either half is played,
@@ -2281,9 +2274,9 @@ never a prophecy, and the two schools split it along the line this table already
 | **Tattoo Magic** | the **seeing** — permanently, and more of it | its teachings are always-on carvings, and knowing is not doing, so it needs no limit |
 | **Asceticism** | the **binning** — *Sift 1*, once a fight | a card binned out of the draw pile is the draw pile getting emptier, which is the condition that school exists to exploit |
 
-You may Catch Breath at any time on your turn, even before you are Exhausted — but there is rarely a
-reason to. Two cards is two cards whenever you take them, and a turn spent breathing while you still
-have a hand is a turn the enemy gets for free.
+You may Catch Breath on any turn of yours, before you play either half, even before you are
+Exhausted — but there is rarely a reason to. Two stamina is two stamina whenever you take it, and a
+turn spent breathing while you still have stamina is a turn the enemy gets for free.
 
 ### What a fight actually costs you
 
@@ -2295,10 +2288,10 @@ spend**:
   spell that ends an encounter, the trick that only works because nobody saw it coming. Spending one
   is a decision about the whole fight, not about this turn.
 - **Burn N** — printed on a half, and paid as part of playing it: **discard N other cards from
-  your hand, your choice**. They go to the discard like anything else, so Catch Breath gets them
-  back; what Burn costs you is *this round*, not the fight. If you can't pay it in full, you can't
+  your hand, your choice**. They go to the discard like anything else, so the next time the deck
+  cycles they come back; what Burn costs you is *this round*, not the fight. If you can't pay it in full, you can't
   play the half. A powerful spell that burns 2 is asking for a third of your hand.
-- **Overloaded** — **2 stamina** while the load is on your back (section 7). The one leak you did
+- **Overloaded** — **2 stamina** while the load is on your back (*Carrying*, section 4). The one leak you did
   not choose, and the reason weight is a real decision.
 
 So a long fight wears you down two ways, and neither is a tax on breathing. You burn your own good
@@ -2315,7 +2308,7 @@ open — a dial for whoever writes cards rather than a rule anybody has to hold 
 
 | Destination | | What it costs you |
 |---|---|---|
-| **Discard** | the default | the round — a breath brings it back |
+| **Discard** | the default | the round — the next cycle brings it back |
 | **Spent** | in use | the fight |
 | **Draw pile, top** | open | **nothing.** You draw it again at your next refill: a reward rung, not a cost |
 | **Draw pile, bottom** | open | more than Burn and less than Spent — it returns, but only once you have cycled, which in most fights you do not |
@@ -2326,7 +2319,7 @@ open — a dial for whoever writes cards rather than a rule anybody has to hold 
   needs a named owner and this does not. A half that does it wants to be weak, or the card is a
   loop with a Strike in it.
 - **The bottom of the draw pile is a cost, and it is the rung the ladder has nothing on**
-  ([way-cards.md](way-cards.md) §1.3). Harsher than Burn, because no breath reaches it; softer
+  ([way-cards.md](way-cards.md) §1.3). Harsher than Burn, because it waits for the whole draw pile; softer
   than Spent, because the deck is a cycle and a long fight comes round.
 - **A card that returns to your hand is a card played every turn for ever.** Nothing in the game
   does it, and anything that ever does needs a once-per-turn clause — or it is not a card, it is a
@@ -2397,7 +2390,8 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 - **When drawn:** it takes up a slot in your hand. It can't be played and never reacts. At the end of your turn, discard it.
 - **Wounds stay** between fights. Removing one:
   - **long rest:** remove 1 Wound;
-  - **treatment:** a Lore check (Normal 5) with a Healer's Kit removes 1 Wound. Once per patient per day;
+  - **treatment:** with a Healer's Kit, Lore 4 or Agility 4, and the kit adds 1 to either. A success
+    or a Partial removes 1 Wound. One attempt per patient between long rests;
   - healing magic or items that say so.
 
 **A creature takes a Wound too, and it goes in a deck of its own.**  **[CHANGED 2026-12-01]**
@@ -2627,30 +2621,17 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 - **Bound Taint** is the exception: Taint an **obligation** put in your deck is not a sickness and
   neither a cure nor Cleansing lifts it. The obligation names the one thing that does, and the price
   is whatever the Taint bought — a necromancer's formula is forgotten along with the hole it left
-  ([leveling.md](leveling.md) §4). Bound Taint counts toward Afflicted like any other.
-- **Afflicted:** while you have **3 or more Taint** in your decks, you are Afflicted. Your max Health is −3, and the source adds its own effect (e.g. a sickness or mutation). It ends when you're below 3 Taint again.
+  ([leveling.md](leveling.md) §4). Bound Taint counts toward Signs of Corruption like any other.
+- **Signs of Corruption:** at **3 or more Taint** across your decks you gain the condition
+  **Signs of Corruption**, once. **[RULED 2026-12-25]** It carries **no Health penalty** and no
+  number at all: it is a sign the world can read, and the GM plays what the corruption looks like
+  and who notices it. It stays when a single card is removed, and only a **full Cleansing** heals it
+  ([conditions.md](conditions.md)).
 
-**Afflictions, one per source family.**  **[RULED 2026-12-13]** The world has six sources of
-corruption, and being Afflicted by one looks like it. Each affliction is a **tell** you cannot hide
-and a **standing**: who shuns you for it, and who takes you for one of their own. **None adds a
-number.** The −3 is already the number, and it is a quarter of a 12-Health character.
-
-Which one you have is a count. Every Taint card remembers what dealt it, and the family holding
-the most of your Taint names the affliction; a tie goes to the family listed first. Taint from a
-source this table does not name counts for nobody, and if none of yours is named the GM names it.
-
-| Affliction | Comes from | The tell | Standing |
-|---|---|---|---|
-| **The Wasting** | disease, poison brews and rot: the Poison school, The Purple, *The Rotted Edge* | grey skin and a cough that does not clear | an enclave that keeps a quarantine bars you at the gate, and a healer sees you first |
-| **The Grave Cold** | necromancy, and **Aecht** | cold to the touch, and your breath does not fog | animals will not let you near them, and **Aecht**'s priests call you kin |
-| **Dark-Eyed** | the Underworld: demonology, the **Queen of the Dark**, the **Troll King**, the mole men | your pupils stay wide and daylight hurts | what lives in the tunnels lets you pass, and a surface church watches you leave |
-| **Blood-Marked** | blood magic, **Parfebe** and the blood tax | a cut on you will not close cleanly | **Parfebe**'s faithful know you on sight, and so does anyone in Hyrlock who collects |
-| **Sooted** | **Baal Fagor** and the Soot Club | ash in your sweat, and a smell of hot slag | the Soot Club takes you for one of theirs, whether or not you are |
-| **Glamour-Struck** | goblin and elf glamour, The Yellow, the **Land Jelly** and the dream drugs | the edges of things shimmer, and you answer people who did not speak | an elf sees it at once, and a Dancer of the **Land Jelly** treats you as already halfway in |
-
-The tell is what the table sees and the standing is what the GM plays: the gate that closes, the
-door that opens, the stranger who nods. In Foundry the sheet names the affliction under the Taint
-count, and the chat says it the moment you cross into Afflicted.
+> **[RETIRED 2026-12-25] Afflicted, and its six families.** At 3 Taint you used to be *Afflicted*,
+> −3 max Health until you fell below 3 again, and the family holding most of your Taint named the
+> affliction. The engine had already replaced it with Signs of Corruption, and this section now
+> says so. A Taint card still records what dealt it, which is a story the GM may tell with the sign.
 
 #### Fear  **[BUILT 2026-11-08]**
 
@@ -2903,7 +2884,7 @@ count, and the chat says it the moment you cross into Afflicted.
   stop doing. It has no keyword yet; Rage has `enrage` since 2026-12-13.
 - **While it is in your hand you may not Catch Breath.** That is the whole card. It takes an
   **option** rather than a resource, which makes it the cheapest kind of intruder to write and
-  the most unpleasant to hold: your draw pile *is* the loss condition, and Catch Breath is the
+  the most unpleasant to hold: your stamina *is* the loss condition, and Catch Breath is the
   only thing that refills it.
 - **Discard it at the end of your turn**, exactly like a Wound — so it costs you the one breath
   you most wanted to take, and not every breath after.
@@ -3064,10 +3045,11 @@ burn (§7). What acid does that nothing else in the game does is eat your **equi
 - It eats the **armour itself**, not your armor score, so the loss follows the armour when it comes
   off and a borrowed breastplate is only as good as its last fight. **Blunt** is the same rule one
   printed number over: it eats the weapon, so it follows the weapon when it changes hands.
-- **Repair is an action, taken in play**: a Lore check with the right tools. Printed armor says
-  what the item *is*; corrosion is tracked against it, so a repair is a reset rather than a memory
-  test. A **Critical** on that check puts back 2; a Success 1; a **Partial** spends the action and
-  puts back nothing, because a breastplate either holds or it does not. A smith and coin still does
+- **Repair is an action, taken in play**: a check at **Lore 4 or Wits 5**. **[RULED 2026-12-25]**
+  No tool is required, and the right one — a Repair Kit, a smith's tools — adds its bonus to either
+  approach. Printed armor says what the item *is*; corrosion is tracked against it, so a repair is a
+  reset rather than a memory test. A **Critical** puts back 2; a Success or a paid **Partial** puts
+  back 1. A smith and coin still does
   it for anyone who would rather pay than try.
 
   > **[CHANGED 2026-11-09] This was *a downtime matter* and is not.** Downtime was the wrong home
@@ -3107,7 +3089,7 @@ burn (§7). What acid does that nothing else in the game does is eat your **equi
 
 #### Deck size and pruning
 
-> **Your action deck holds at least 12 cards, and there is no maximum.**  **[RULED 2026-12-11]**
+> **Your action deck holds at least 12 cards, and so does your approach deck. There is no maximum.**  **[RULED 2026-12-11]**
 
 Wound and Taint cards **don't count** toward the floor, so being hurt never makes a deck illegal.
 
@@ -3439,6 +3421,7 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |
 | **Wounds** | – | Remove **1** |
+| **Rage**, **Compulsion** | – | Remove **1** of each |
 | **Taint** | – | – (needs a cure) |
 
 - **Rest tokens:** each character starts with **1** **[RULED 2026-12-24]**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).
@@ -3450,7 +3433,7 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 
 ## 9. NPC decks
 
-NPCs don't have hands. Each NPC **type** has a small deck of 5–8 cards, and each card is a full turn:
+NPCs don't have hands. Each NPC **type** has a deck of 7 to 17 cards (*A common intent pool*, below), and each card is a full turn:
 
 ```
 ┌──────────────────────────┐
@@ -3462,7 +3445,12 @@ NPCs don't have hands. Each NPC **type** has a small deck of 5–8 cards, and ea
 - One card is drawn per NPC **deck** per round, at the start of the round, face down (*Intent*, section 3). Every NPC sharing that deck acts on it, each on its own initiative.
   - **Which is once per type**, because creatures of a type share a deck. The rule is written on the deck rather than on the type so that a creature which has been given a deck of its own — a curse, a wound, anything that belongs to an individual rather than a species — draws its own card without needing a second rule.  **[CHANGED 2026-12-01]**
 - Shuffle when the deck runs out. NPCs don't get exhausted.
-- **Elite / boss** NPCs may keep 1–2 cards face-up as reactions, shown to the players.
+- **A creature reacts, out of a budget.**  **[RULED 2026-12-25]** It has no hand and no stamina,
+  so it cannot pay a card: it has **one reaction a round**, an **Elite or boss** one more, and
+  *Set and Wait* holds one more back once it is revealed. It reacts with its gear, by the same rules
+  a player's card follows — a **Parry** off anything that defends, a **Block** off a shield, a
+  **Counter** off a reach weapon — and under the same doctrine: a serious hit, or an arrival. The
+  budget refreshes at the start of every round.
 - NPCs still use items for their Strike and Cast values, so the same goblin deck works for a spear goblin and a bow goblin.
 
 #### A deck of its own  **[BUILT 2026-12-01]**
@@ -3551,15 +3539,16 @@ already is:
 | **Health** | **×1.5**, rounded up, after anything its features grant |
 | **Armour** | **+1** |
 | **Every save** | **+1** |
+| **Reactions** | **+1** a round (section 9, *A creature reacts*) |
 | **What it deals** | **unchanged** |
 
 **A share of its Health rather than a number**, because the roster runs from a Scrip to a god and
 Health is the stated measure of a weight class — every number in it is a multiple of the one
 creature that was measured. A flat +10 would make a goblin unkillable and the Troll King no
-different. Armour and the passives are flat **+1** because both are short integer ladders: armour
-runs 0–4 across the whole catalogue and a passive 2–7, so one step is a real step at either end.
-The passive is most of what a boss needs that Health does not give it — harder to hold, to trick,
-to outrun and to shout down.
+different. Armour and every save are flat **+1** because both are short integer ladders: armour
+runs 0–4 across the whole catalogue and a save's numbers not much wider, so one step is a real step
+at either end. The save is most of what a boss needs that Health does not give it — harder to hold,
+to trick, to outrun and to shout down.
 
 **It deliberately does not touch what the creature deals.** An elite that hits harder is a
 different card: intent values are content, and a tick box that quietly rewrote what a creature's
@@ -3627,7 +3616,7 @@ whole stated point could not be said in capabilities:
 
 | | |
 |---|---|
-| *The Hive Obeys* | The Queen *spends every turn on the army instead* &mdash; and drew the smallest deck in the game, the same seven cards as a lieutenant. |
+| *The Hive Obeys* | The Queen *spends every turn on the army instead* &mdash; and draws the smallest deck in the game. |
 | *Open the Hold* | A Skaah is *full of something worse*, and nothing in the pool let it out. |
 | *Carry It Off* | A Processor *is what a scene looks like before the fight*, and had no card of its own at all. |
 
@@ -3662,7 +3651,7 @@ against an enemy that can only deal damage, holding reactions is free.
 | *Rattle* | `terrify` | ⚔ Strike. The target **discards 1 card**, their choice. |
 
 - **Discard, never Spent.** Spent, off a card an enemy can draw every other round, takes the fight
-  away; what a discard costs is the round, because a breath brings it back. It is the line section 8
+  away; what a discard costs is the round, because the next cycle brings it back. It is the line section 8
   already draws between Burn and Spent, read from the other side of the table.
 - **The player chooses which.** It is still a tax — a card out of your hand *now* is the thing
   Burn is priced on — and letting them choose is what keeps it from being a fishing expedition.
@@ -3876,8 +3865,9 @@ the floor for every starter deck.
 Because each card half is built from icons, **features and conditions can block icons**:
 - If an icon is blocked, you can't play any card half that shows it.
 - The other half of the same card may still be playable.
-- A blocked icon never takes the card's printed reaction. Only a drawback, an injury, or being Stunned
-  or Unconscious takes a reaction.
+- A blocked icon never takes the card's printed reaction. Only a drawback, an injury, being Stunned
+  or Unconscious, running low on stamina (§8) and **Grappled** take a reaction. **[RULED 2026-12-25]**
+  Grappled takes the **Sidestep** by name: held, you cannot step out of reach either.
 
 Examples:
 
@@ -3904,8 +3894,8 @@ Examples:
 > a mixed group and **nothing at all** against pure melee
 > ([../sim/analysis-2026-10-30.md](../sim/analysis-2026-10-30.md) §6).
 
-**[MEASURED] The *answer* half of that grammar is now measured too, and it is the same card.**
-⚡ Sidestep had no implementation at all until 30 October — it was a word printed on *Advance*, so
+**[MEASURED] The *answer* half of that grammar is now measured too, and it is the same card**
+(*Sidestep*, below). ⚡ Sidestep had no implementation at all until 30 October — it was a word printed on *Advance*, so
 every figure this project had published was measured with one of the starter deck's four reactions
 inert ([../sim/analysis-2026-10-30.md](../sim/analysis-2026-10-30.md) §10). Firing it is worth
 **+3.6 points** against five spears, **+1.5** against four, and **nothing measurable** against a
@@ -4038,8 +4028,9 @@ still any free square out of that enemy's reach, just further out.
 
 **Or you answer instead of leaving.** ⚡ **Counter** is the other thing an arrival can be met with —
 *an enemy ending its move adjacent takes your Strike* — and it is flat, draws no fate, and nothing
-answers it (section 3). One reaction per trigger means it is this *or* the step, and the step comes
-first.
+answers it (section 3). Both may fire on one arrival: **every Counter strikes first**, and then,
+if the enemy is still standing, every Sidestep steps (section 4, *A failed saving throw can be
+answered*, gives the order).
 
 It asks two things of the weapon, and both ends matter: **reach 2 or more**, because a counter is
 what a shaft is for and not what a knife is for — and the ability to hit the square **next to you**,

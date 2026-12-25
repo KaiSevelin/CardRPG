@@ -46,7 +46,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed, then Strike."
+        "text": "Move your speed, then Strike.",
+        "holdsReaction": 0
       }
     },
     {
@@ -85,7 +86,8 @@
           "move"
         ],
         "only": [],
-        "text": "Strike, then move your speed away."
+        "text": "Strike, then move your speed away.",
+        "holdsReaction": 0
       }
     },
     {
@@ -123,7 +125,8 @@
         ],
         "needs": [],
         "only": [],
-        "text": "Strike, and Strike again at −1. Nothing clever, twice."
+        "text": "Strike, and Strike again at −1. Nothing clever, twice.",
+        "holdsReaction": 0
       }
     },
     {
@@ -159,7 +162,8 @@
         ],
         "needs": [],
         "only": [],
-        "text": "Strike every figure adjacent to you, friend or not."
+        "text": "Strike every figure adjacent to you, friend or not.",
+        "holdsReaction": 0
       }
     },
     {
@@ -195,7 +199,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed away from the nearest enemy. A hurt thing that can leave, does."
+        "text": "Move your speed away from the nearest enemy. A hurt thing that can leave, does.",
+        "holdsReaction": 0
       }
     },
     {
@@ -231,7 +236,8 @@
           "drilled"
         ],
         "only": [],
-        "text": "Defend, and keep a reaction for whoever comes."
+        "text": "Defend, and keep a reaction for whoever comes.",
+        "holdsReaction": 1
       }
     },
     {
@@ -272,7 +278,8 @@
           "drilled"
         ],
         "only": [],
-        "text": "Defend, and an ally adjacent to you gains Block 1."
+        "text": "Defend, and an ally adjacent to you gains Block 1.",
+        "holdsReaction": 0
       }
     },
     {
@@ -312,7 +319,8 @@
           "feral"
         ],
         "only": [],
-        "text": "Strike, and eat what comes away: shake one condition off yourself."
+        "text": "Strike, and eat what comes away: shake one condition off yourself.",
+        "holdsReaction": 0
       }
     },
     {
@@ -354,7 +362,8 @@
           "move"
         ],
         "only": [],
-        "text": "Strike every figure adjacent to you, then move your speed away from all of them."
+        "text": "Strike every figure adjacent to you, then move your speed away from all of them.",
+        "holdsReaction": 0
       }
     },
     {
@@ -392,7 +401,8 @@
           "feral"
         ],
         "only": [],
-        "text": "Strike with the whole weight of you; on a hit the target is Prone."
+        "text": "Strike with the whole weight of you; on a hit the target is Prone.",
+        "holdsReaction": 0
       }
     },
     {
@@ -429,7 +439,8 @@
           "wits"
         ],
         "only": [],
-        "text": "Nothing this round, and shake one condition off."
+        "text": "Nothing this round, and shake one condition off.",
+        "holdsReaction": 0
       }
     },
     {
@@ -470,7 +481,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed and Strike whoever is least ready for it, round the shield rather than through it: Block does not answer this."
+        "text": "Move your speed and Strike whoever is least ready for it, round the shield rather than through it: Block does not answer this.",
+        "holdsReaction": 0
       }
     },
     {
@@ -513,7 +525,8 @@
           "wits"
         ],
         "only": [],
-        "text": "Nothing at anybody: one square within reach is a trap now, and stays one."
+        "text": "Nothing at anybody: one square within reach is a trap now, and stays one.",
+        "holdsReaction": 0
       }
     },
     {
@@ -549,7 +562,8 @@
           "ranged"
         ],
         "only": [],
-        "text": "Strike at your weapon's range."
+        "text": "Strike at your weapon's range.",
+        "holdsReaction": 0
       }
     },
     {
@@ -586,7 +600,8 @@
           "spray"
         ],
         "only": [],
-        "text": "Strike everything in the area, at range. Whatever you breathe, you breathe it on your own kind too."
+        "text": "Strike everything in the area, at range. Whatever you breathe, you breathe it on your own kind too.",
+        "holdsReaction": 0
       }
     },
     {
@@ -622,7 +637,8 @@
           "reach"
         ],
         "only": [],
-        "text": "Strike at reach without closing, and stay where you are."
+        "text": "Strike at reach without closing, and stay where you are.",
+        "holdsReaction": 0
       }
     },
     {
@@ -663,7 +679,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move double your speed in a straight line, then Strike. The distance is the damage."
+        "text": "Move double your speed in a straight line, then Strike. The distance is the damage.",
+        "holdsReaction": 0
       }
     },
     {
@@ -703,7 +720,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed through a figure in the way, pushing it aside, then Strike."
+        "text": "Move your speed through a figure in the way, pushing it aside, then Strike.",
+        "holdsReaction": 0
       }
     },
     {
@@ -740,7 +758,8 @@
           "wits"
         ],
         "only": [],
-        "text": "Strike where the harness is buckled rather than where it is thickest: ignores 2 armour."
+        "text": "Strike where the harness is buckled rather than where it is thickest: ignores 2 armour.",
+        "holdsReaction": 0
       }
     },
     {
@@ -777,7 +796,8 @@
           "grapple"
         ],
         "only": [],
-        "text": "A hand already on the strap. Armour does not apply: it is not holding anything on."
+        "text": "A hand already on the strap. Armour does not apply: it is not holding anything on.",
+        "holdsReaction": 0
       }
     },
     {
@@ -817,7 +837,8 @@
           "feral"
         ],
         "only": [],
-        "text": "Tear at a target already off balance, and armour does not come into it."
+        "text": "Tear at a target already off balance, and armour does not come into it.",
+        "holdsReaction": 0
       }
     },
     {
@@ -855,7 +876,8 @@
           "brute"
         ],
         "only": [],
-        "text": "Get into the harness and lever. Exposed: their armour counts 0 for a turn."
+        "text": "Get into the harness and lever. Exposed: their armour counts 0 for a turn.",
+        "holdsReaction": 0
       }
     },
     {
@@ -897,7 +919,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move and Strike low; on a hit the target is Off Balance."
+        "text": "Move and Strike low; on a hit the target is Off Balance.",
+        "holdsReaction": 0
       }
     },
     {
@@ -938,7 +961,8 @@
           "commander"
         ],
         "only": [],
-        "text": "Strike, and point the target out to the rest: it is Marked, hit or miss."
+        "text": "Strike, and point the target out to the rest: it is Marked, hit or miss.",
+        "holdsReaction": 0
       }
     },
     {
@@ -982,7 +1006,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed and Strike; against a Marked target, with advantage."
+        "text": "Move your speed and Strike; against a Marked target, with advantage.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1024,7 +1049,8 @@
           "drilled"
         ],
         "only": [],
-        "text": "Strike, and name the target before the Church: it is Judged, hit or miss."
+        "text": "Strike, and name the target before the Church: it is Judged, hit or miss.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1065,7 +1091,8 @@
           "pack"
         ],
         "only": [],
-        "text": "Strike; against a Judged target, with advantage."
+        "text": "Strike; against a Judged target, with advantage.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1107,7 +1134,8 @@
           "swim"
         ],
         "only": [],
-        "text": "Strike; on a hit the target is Wet. A Grappled target is pulled under: +2."
+        "text": "Strike; on a hit the target is Wet. A Grappled target is pulled under: +2.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1148,7 +1176,8 @@
           "caster"
         ],
         "only": [],
-        "text": "Cast; against a Wet target, 2 more."
+        "text": "Cast; against a Wet target, 2 more.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1188,7 +1217,8 @@
           "pack"
         ],
         "only": [],
-        "text": "Strike; against a Grappled target, +1."
+        "text": "Strike; against a Grappled target, +1.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1228,7 +1258,8 @@
           "venom"
         ],
         "only": [],
-        "text": "Strike; against a Poisoned target, with advantage."
+        "text": "Strike; against a Poisoned target, with advantage.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1272,7 +1303,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed and Strike; against a Prone target, +2."
+        "text": "Move your speed and Strike; against a Prone target, +2.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1314,7 +1346,8 @@
           "signature"
         ],
         "only": [],
-        "text": "No blow: what you carry, laid on one figure within 6, who saves with Presence 3 or Wits 4."
+        "text": "No blow: what you carry, laid on one figure within 6, who saves with Presence 3 or Wits 4.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1351,7 +1384,8 @@
           "fast"
         ],
         "only": [],
-        "text": "Strike before the shield comes across. Block does not answer this."
+        "text": "Strike before the shield comes across. Block does not answer this.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1388,7 +1422,8 @@
           "siege"
         ],
         "only": [],
-        "text": "Strike a door, a wall or a held position, ignoring its armour entirely."
+        "text": "Strike a door, a wall or a held position, ignoring its armour entirely.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1429,7 +1464,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move, then Strike at +1 for each ally already adjacent to your target."
+        "text": "Move, then Strike at +1 for each ally already adjacent to your target.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1467,7 +1503,8 @@
           "grapple"
         ],
         "only": [],
-        "text": "Strike; on a hit the target is Grappled and goes nowhere."
+        "text": "Strike; on a hit the target is Grappled and goes nowhere.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1505,7 +1542,8 @@
           "signature"
         ],
         "only": [],
-        "text": "Strike; on a hit it carries whatever you carry."
+        "text": "Strike; on a hit it carries whatever you carry.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1546,7 +1584,8 @@
           "signature"
         ],
         "only": [],
-        "text": "No blow. Everything you can reach breathes what you breathe, and resists it or carries it."
+        "text": "No blow. Everything you can reach breathes what you breathe, and resists it or carries it.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1589,7 +1628,8 @@
           "grapple"
         ],
         "only": [],
-        "text": "No blow: it simply has you. Resist or be Grappled."
+        "text": "No blow: it simply has you. Resist or be Grappled.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1625,7 +1665,8 @@
           "terrify"
         ],
         "only": [],
-        "text": "Strike, and the target discards one card out of their hand — their choice."
+        "text": "Strike, and the target discards one card out of their hand — their choice.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1662,7 +1703,8 @@
           "enrage"
         ],
         "only": [],
-        "text": "Strike, and the target gains Rage 1 in their discard."
+        "text": "Strike, and the target gains Rage 1 in their discard.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1701,7 +1743,8 @@
           "drain"
         ],
         "only": [],
-        "text": "Strike an adjacent figure and heal what you took out of it."
+        "text": "Strike an adjacent figure and heal what you took out of it.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1737,7 +1780,8 @@
           "burrow"
         ],
         "only": [],
-        "text": "Leave the map. Next round you arrive anywhere you could have walked to."
+        "text": "Leave the map. Next round you arrive anywhere you could have walked to.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1773,7 +1817,8 @@
           "swim"
         ],
         "only": [],
-        "text": "Go under the water. Next round you surface anywhere along it."
+        "text": "Go under the water. Next round you surface anywhere along it.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1812,7 +1857,8 @@
           "flight"
         ],
         "only": [],
-        "text": "Arrive from above: move twice your speed, then Strike."
+        "text": "Arrive from above: move twice your speed, then Strike.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1854,7 +1900,8 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed and become Hidden. You were never standing there."
+        "text": "Move your speed and become Hidden. You were never standing there.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1886,7 +1933,8 @@
           "dormant"
         ],
         "only": [],
-        "text": "Nothing at all, and the next Strike you make cannot be answered by a reaction."
+        "text": "Nothing at all, and the next Strike you make cannot be answered by a reaction.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1918,7 +1966,8 @@
           "commander"
         ],
         "only": [],
-        "text": "An ally within sight acts again, or moves its speed. You do nothing yourself."
+        "text": "An ally within sight acts again, or moves its speed. You do nothing yourself.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1950,7 +1999,8 @@
           "summon"
         ],
         "only": [],
-        "text": "Something arrives at the edge of the scene. The GM says what and how much."
+        "text": "Something arrives at the edge of the scene. The GM says what and how much.",
+        "holdsReaction": 0
       }
     },
     {
@@ -1986,7 +2036,8 @@
           "caster"
         ],
         "only": [],
-        "text": "Cast one from your own short list."
+        "text": "Cast one from your own short list.",
+        "holdsReaction": 0
       }
     },
     {
@@ -2023,7 +2074,8 @@
           "move"
         ],
         "only": [],
-        "text": "A willing ally rides: it moves with you, and may still act when you stop."
+        "text": "A willing ally rides: it moves with you, and may still act when you stop.",
+        "holdsReaction": 0
       }
     },
     {
@@ -2059,7 +2111,8 @@
           "shelter"
         ],
         "only": [],
-        "text": "Allies within 1 cannot be targeted at range while you stand."
+        "text": "Allies within 1 cannot be targeted at range while you stand.",
+        "holdsReaction": 0
       }
     },
     {
@@ -2093,7 +2146,8 @@
         "only": [
           "queen"
         ],
-        "text": "Three allies within sight each move their speed, or one of them acts twice. She does nothing herself but decide."
+        "text": "Three allies within sight each move their speed, or one of them acts twice. She does nothing herself but decide.",
+        "holdsReaction": 0
       }
     },
     {
@@ -2128,7 +2182,8 @@
           "skaah",
           "skaah-bloated"
         ],
-        "text": "The belly splits along the seam: whatever it was carrying is on the ground beside it, and may act this round."
+        "text": "The belly splits along the seam: whatever it was carrying is on the ground beside it, and may act this round.",
+        "holdsReaction": 0
       }
     },
     {
@@ -2167,7 +2222,8 @@
           "processor",
           "processor-driller"
         ],
-        "text": "Move your speed, take hold of a figure already down, and leave with it. The Horde eats what it wins."
+        "text": "Move your speed, take hold of a figure already down, and leave with it. The Horde eats what it wins.",
+        "holdsReaction": 0
       }
     }
   ]

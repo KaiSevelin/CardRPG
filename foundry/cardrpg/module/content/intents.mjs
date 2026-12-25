@@ -98,7 +98,7 @@ export const INTENTS = [
    * hunt alone no longer do.
    */
   {
-    name: "Set and Wait", needs: ["drilled"],
+    name: "Set and Wait", needs: ["drilled"], holdsReaction: 1,
     text: "Defend, and keep a reaction for whoever comes.",
     sequence: [{ verb: "defend" }]
   },

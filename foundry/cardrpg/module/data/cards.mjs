@@ -784,6 +784,8 @@ export class NpcCardData extends foundry.abstract.TypeDataModel {
        * No `choices`: the values are creature kinds, and `kind` above has none either.
        */
       only: new fields.ArrayField(new fields.StringField()),
+      /** [RULED 2026-12-25] Extra reactions this card gives its creature for the round, once revealed. */
+      holdsReaction: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
       /** The shape in words, for the face: the engine resolves the sequence, the GM reads this. */
       text: new fields.StringField({ required: false, blank: true, initial: "" })
     };

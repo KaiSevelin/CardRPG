@@ -438,7 +438,7 @@ Tools work like weapons: the card says what you try, the tool says how well. **U
 |---|---|---|---|---|---|
 | **Lockpicks** | Belt | 0 | 25 g | Tool | 🌑 Shadow +2 (locks and mechanisms) |
 | **Climbing Rope** | Pack | 3 | 5 g | Tool | ✊ Might / 🌀 Agility +2 (climbing, and nobody falls alone) |
-| **Healer's Kit** | Pack | 2 | 20 g | Tool | 📜 Lore +2 (treating wounds; removes 1 Wound on a Normal 5) |
+| **Healer's Kit** | Pack | 2 | 20 g | Tool | +1 to Lore or Agility while treating a Wound (Lore 4 or Agility 4; removes 1 Wound) |
 | **Repair Kit** | Pack | 3 | 30 g | Tool | 📜 Lore +2 on **repairs** &mdash; the tool a Repair action wants |
 <!-- [2026-11-09] This line, the Smith's Hammer below it, The Mended Seam and two backgrounds all
      promised a repair for months while Corrode had no inverse at all -- the ritual's own `needs`
@@ -1378,8 +1378,8 @@ The world document names three makers, and they are the three answers
 | A **jeweller** | rings, amulets, anything of the **Power** group |
 | **Nobody reliably** | a **Wonder**, and a **relic** never |
 
-Failing that, or for a Wonder: a **📜 Lore check in downtime**, Normal **5** for a Make or Power
-item and **Hard 7** for a Wonder ([skill-rules.md](skill-rules.md) §2). A **relic** is not identified
+Failing that, or for a Wonder: a check in downtime the GM calls, at **Lore 4 or Wits 5** for a Make or Power
+item and **Lore 6 or Wits 7** for a Wonder. A **relic** is not identified
 by a check at all — somebody has to know its story, which is a scene rather than a roll.
 
 **Divination identifies by asking.** *The Long Look* (way-cards §3.4) buys one true answer about the

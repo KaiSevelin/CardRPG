@@ -2709,6 +2709,67 @@ async function pullShooterTo(actor, target) {
 /*  Reactions                                   */
 /* -------------------------------------------- */
 
+/*
+ * **A creature reacts too, out of a budget rather than a hand.**  **[RULED 2026-12-25]**
+ *
+ * It holds no hand and no stamina, so it cannot pay a card. It pays a **reaction** instead: one a
+ * round, one more for an Elite or boss, and one more while its revealed intent holds one back
+ * (*Set and Wait*). What it reacts with is its gear, read by the same rules a player's card is:
+ * a Parry off anything that defends, a Block off a shield, a Counter off a reach weapon. The
+ * doctrine that decides is the player's -- a serious hit, or an arrival -- so nothing new is chosen.
+ */
+export function creatureReactionBudget(actor) {
+  const d = CARDRPG.defaults;
+  const id = actor?.system?.decks?.intent;
+  const intent = id ? game.cards?.get(id) : null;
+  const held = intent?.getFlag?.("cardrpg", "revealed")
+    ? intent.cards.contents[0]?.system?.holdsReaction ?? 0 : 0;
+  return (d.npcReactions ?? 1) + (actor?.system?.elite ? d.eliteReactions ?? 1 : 0) + held;
+}
+export function creatureReactionsUsed(actor) {
+  const mark = actor?.getFlag?.("cardrpg", "reacted");
+  const combat = game.combat;
+  return mark && mark.combat === (combat?.id ?? null) && mark.round === (combat?.round ?? 0)
+    ? mark.used ?? 0 : 0;
+}
+function creatureReactions(actor, trigger, { melee = false, off, equipped }) {
+  if (creatureReactionsUsed(actor) >= creatureReactionBudget(actor)) return [];
+  const options = [];
+  for (const [key, rule] of Object.entries(CARDRPG.reactions)) {
+    if (rule.spell || rule.trigger !== trigger || off.has(key) || (rule.melee && !melee)) continue;
+    if (key === "parry" || key === "block") {
+      const item = equipped.find(i => (i.system.verbs?.defend?.value ?? 0) > 0
+        && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
+      if (item) options.push({ key, creature: true, item, reduce: item.system.verbs.defend.value });
+    } else if (key === "counter") {
+      const item = equipped.find(i => countersWith(i, rule));
+      if (item) options.push({ key, creature: true, item, reduce: 0, hits: item.system.verbs.strike.value });
+    }
+  }
+  /* The best answer first, because the budget may pay for only one of them. */
+  return options.sort((a, b) => (b.reduce ?? 0) - (a.reduce ?? 0));
+}
+async function spendCreatureReaction(actor, choice) {
+  if (!canReact(actor) || actor.system.blockedReactions?.has(choice.key)) return null;
+  const used = creatureReactionsUsed(actor);
+  if (used >= creatureReactionBudget(actor)) return null;
+  await actor.setFlag("cardrpg", "reacted",
+    { combat: game.combat?.id ?? null, round: game.combat?.round ?? 0, used: used + 1 });
+  return choice;
+}
+
+/*
+ * A reach weapon, answering with its own Strike line -- the only reaction that deals damage.
+ * Both ends of the band matter: long enough to be a reach weapon at all, and still able to
+ * hit the square next to you, which is where the enemy has just arrived. A Pike is reach 3
+ * from 2, so it cannot; its own card has said "useless adjacent" all along.
+ */
+function countersWith(item, rule) {
+  const strike = item.system.verbs?.strike;
+  if ((strike?.value ?? null) === null) return false;
+  return (strike.reach ?? 1) >= (rule.needsReach ?? 1) && (strike.reachMin ?? 1) <= 1;
+}
+
 function canReact(actor) {
   return !!actor?.system && !actor.system.noReactions && !actor.system.exhausted;
 }
@@ -2738,10 +2799,10 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
   // is why this is tested here and not through `blockedReactions`, which names what gear takes.
   if (!canReact(actor)) return [];
   if (globalThis.game?.combat?.started && actor.getFlag?.("cardrpg","working")?.ritual) return [];
-
   const off = actor.system.blockedReactions ?? new Set();
   const equipped = (actor.items ?? []).filter(i =>
     usableEquipment(i));
+  if (actor.type === "npc") return creatureReactions(actor, trigger, { melee, off, equipped });
 
   const options = [];
   const upright = uprightCards(actor);
@@ -2855,17 +2916,7 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
         printed = { key, card, item, reduce: 0, hits: item.system.verbs.strike.value };
       }
     } else if (live && key === "counter") {
-      /*
-       * A reach weapon, answering with its own Strike line -- the only reaction that deals damage.
-       * Both ends of the band matter: long enough to be a reach weapon at all, and still able to
-       * hit the square next to you, which is where the enemy has just arrived. A Pike is reach 3
-       * from 2, so it cannot; its own card has said "useless adjacent" all along.
-       */
-      const item = equipped.find(i => {
-        const strike = i.system.verbs?.strike;
-        if ((strike?.value ?? null) === null) return false;
-        return (strike.reach ?? 1) >= (rule.needsReach ?? 1) && (strike.reachMin ?? 1) <= 1;
-      });
+      const item = equipped.find(i => countersWith(i, rule));
       if (item) printed = { key, card, item, reduce: 0, hits: item.system.verbs.strike.value };
     } else if (live) {
       // `valued` reactions carry a number the card printed; the rest are worth one of themselves.
@@ -3142,7 +3193,8 @@ function paidWith(choice) {
   return card ? ` (${card} spent)` : "";
 }
 
-async function spendReaction(actor, choice) {
+export async function spendReaction(actor, choice) {
+  if (choice?.creature) return spendCreatureReaction(actor, choice);
   if (!choice?.card || !canReact(actor)
     || actor.system.blockedReactions?.has(choice.key)
     || !uprightCards(actor).some(card => card.id === choice.card.id)) return null;
@@ -3382,7 +3434,7 @@ async function reactionStrike(actor, enemy, option) {
   const damage = Math.max(0, (option.hits ?? 0) - armor - block);
   const { dealt, dropped } = await applyHarm(enemy, damage,
     { hit: true, update: block && !enemy.system.blockPersists ? { "system.block": 0 } : {} });
-  return { armor, block, dealt, dropped, card: cardName(choice.card) };
+  return { armor, block, dealt, dropped, card: choice.creature ? "a reaction" : cardName(choice.card) };
 }
 
 export async function counter(actor, enemy, option) {
@@ -4922,7 +4974,8 @@ export async function resolveAttack(actor, {
       wound: !!woundReason,
       guard: guard?.actor ? { name: guard.actor.name, forName: target.name, card: guard.card,
         reduce: guard.reduce } : null,
-      reactions: spent.map(reaction => ({ key: reaction.key, card: cardName(reaction.card),
+      reactions: spent.map(reaction => ({ key: reaction.key,
+        card: reaction.creature ? "a reaction" : cardName(reaction.card),
         reduce: reaction.key === "use" ? 0 : (reaction.reduce ?? 0),
         item: reaction.item?.name ?? null, because: reaction.because }))
     });

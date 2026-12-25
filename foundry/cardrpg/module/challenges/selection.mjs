@@ -34,6 +34,8 @@ export function bestWorn(actor, approaches) {
  */
 /** The two ways to treat a Wound, and the two the Healer's Kit helps with. */
 export const TREATMENT = Object.freeze(["lore","agility"]);
+/** [RULED 2026-12-25] The two ways to repair an item. No tool is required; one may assist either. */
+export const REPAIR = Object.freeze(["lore","wits"]);
 export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0, toolFits=[] }={}) {
   requireRule(halves.length,"Play a half first.");
   /* [CHANGED 2026-12-24] It said *Insufficient Focus.*, which did not say how short or what to do. */

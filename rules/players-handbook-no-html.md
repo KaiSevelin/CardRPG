@@ -152,9 +152,9 @@ A **reaction** is a play triggered by another event. You might turn aside a blow
 
 **Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
 
-A **condition** is a card that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it.
+A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it.
 
-- **Burning** hurts while it lasts. If your card says **Shake Off 2**, remove two rounds from a condition it can shorten.
+- **Burning** hurts while it lasts. If your card says **Shake Off 2**, remove two rounds from the last condition put on you that it can shorten.
 - **Rallied** gives you a benefit while you stay within the rally’s reach. Step away and it can run out.
 - **Signs of Corruption** stays with you until healed. Waiting for the next round will do nothing.
 

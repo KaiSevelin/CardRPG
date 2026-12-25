@@ -52,7 +52,9 @@ export const RULES_NUMBERS = [
   })),
   { key: "eliteHealth", group: "table", min: 1, step: 0.1 },
   { key: "eliteArmor", group: "table", min: 0 },
-  { key: "eliteSave", group: "table", min: 0 }
+  { key: "eliteSave", group: "table", min: 0 },
+  { key: "npcReactions", group: "table", min: 0 },
+  { key: "eliteReactions", group: "table", min: 0 }
 ].map(n => ({ get: () => d[n.key], set: v => { d[n.key] = v; }, step: 1, ...n }));
 
 /* What the system shipped with, taken before any world's overrides touch the objects. */

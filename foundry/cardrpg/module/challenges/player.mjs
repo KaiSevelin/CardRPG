@@ -6,6 +6,7 @@ import { ritualBonus, dues } from "./recipe-rules.mjs";
 import { totals } from "./play.mjs";
 import { staged, stageAction } from "./runtime.mjs";
 import { esc, prompt } from "./forms.mjs";
+import { TREATMENT, REPAIR } from "./selection.mjs";
 
 const nameOf = id => game.actors.get(id)?.name ?? "Absent";
 const skills = actor => available(deckOf(actor, "skillHand")).filter(card => card.type === "skill" && !isReserved(card));
@@ -56,6 +57,7 @@ export function stageContext(actor, run) {
     revealed: !!(gm?.difficulties || stage?.label),
     assist: assistTargets(run,actor.id).map(id=>({id,name:nameOf(id)})),
     ritualBonus: ritualBonus(actor,run), requiredTool: run.treatment?.kit ?? "",
+    toolFits: run.treatment ? TREATMENT : run.repair ? REPAIR : [],
     canRefresh:actor.system.rest.tokens>0 && !!skills(actor).length,
     paymentLine:paymentLine(run,actor.id), canLead:canLead(run,actor.id), copy:isCopy(run), canBypass:!isCopy(run) && !run.treatment && !run.repair,
     toxicity: toxicity(actor.system.conditions),
