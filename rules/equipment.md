@@ -917,7 +917,7 @@ declining to use.
 | **Ring of the Ox** | Fingers | 0 | 900 g | While worn, you are **Strong**. |
 | **Reaver's Edge** | 1 hand, Back | 2 | 1300 g | Strike 4 · on a **Critical**, ⚗ **Corrode 1**. |
 | **Crown of the Quiet Mind** | Head | 1 | 1400 g | **Hand size +1.** |
-| **The Questioning Sword** | 1 hand | 3 | 1500 g | Strike 3 · while held, **The Long Study** is in your skill deck. |
+| **The Questioning Sword** | 1 hand | 3 | 1500 g | Strike 3 · while held, **The Long Study** is in your approach deck. |
 | **Pact Iron** | Fingers | 0 | 1600 g | **Drain:** one **Taint** card is set aside for the rest of the fight. *Recharge: long rest.* |
 | **Staff of the Spoken Word** | 2 hands | 4 | 1800 g | While held: **Scorch** is in your book, unprepared, and **The Long Formula** is in your action deck. |
 | **Sword of the Crowned** | 1 hand | 3 | 2000 g | Strike 4 · equip it and the **Crown of the Quiet Mind** is on your head, displacing whatever was there. |
@@ -1031,7 +1031,7 @@ Trapmaker, which is the access rule (§9.4) working exactly as written — a mec
 | **Locked Casket** | Pack | 500 g | Holds one **secret**. Nobody but you may learn it, by any means |
 | **Surveyor's Chain** | Pack | 600 g | In a challenge, your first **Progress** each scene is free |
 | **Far-sight Monocle** | Head | 700 g | Your **Ranged** items' range is **doubled** |
-| **Mnemonic Stone** | Fingers | 800 g | One extra **skill card** in your skill deck, of any approach you already have |
+| **Mnemonic Stone** | Fingers | 800 g | One extra **approach card** in your approach deck, of any approach you already have |
 | **Vagrant's Charm** | Neck | 950 g | You are never **Exhausted** |
 | **Discriminating Wand** | 1 hand | 1100 g | Your ✸ **Blasts** count as ✵ **Aimed** |
 | **The Scrivener's Knife** | Pack | 1200 g | **Drain:** **prune** one card from your action deck for the rest of the day. *Recharge: long rest.* |
@@ -1645,8 +1645,8 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
 - **Settled: reactions resolve by themselves, and the only decision left is a card turned sideways.**
   Nothing in the engine had ever played a reaction — the vocabulary existed, the ⚡ row rendered, and
   `reactionTimer` was a registered setting with no reader — so all five reactions were words on a
-  card. They fire now, on the two triggers the rules turn out to have
-  ([core-rules](core-rules.md) §3), and the judgment a prompt would have asked for is taken in
+  card. They fire now, on the triggers the rules turn out to have
+  ([core-rules](core-rules.md) §3 lists them), and the judgment a prompt would have asked for is taken in
   advance instead: **a card turned sideways will not react**. That is what lets the policy be blunt
   enough to write down — it fires when the hit would **Wound** you or **drop** you, and nothing less
   is worth a card.

@@ -16,7 +16,7 @@ draft Signature for each of the 48 major nodes.
 
 ### Approach features
 
-Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery each add one to their named approach on every card, including a zero. Each copy stacks. Advancement awards the same feature for each mastery or expertise grant. Only features sharing a named group compete for the same bonus.
+Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery each add one to their named approach on every card, including a zero. Each copy stacks. Advancement awards the same feature for each mastery grant, and a node's older `expertise` grant is one more Mastery. Only features sharing a named group compete for the same bonus.
 
 ## 1. One graph, one root
 
@@ -341,8 +341,8 @@ XP today and nothing here starts.
 
 ## 3. Choosing a node and receiving its rewards
 
-Each node fixes which rewards it offers. You receive its named rewards when you take it. A menu,
-Expertise raise, or prune lets you choose which card, teaching, or injury it affects.
+Each node fixes which rewards it offers. You receive its named rewards when you take it. A menu
+or prune lets you choose which card, teaching, or injury it affects.
 
 > **Your choices at a level-up are every node that a node you already own points at.**
 
@@ -443,15 +443,14 @@ one thing instead of another.
 | **Ritual skills** | Invoke one relevant tag for advantage | Letters gives Copy Recipe. Demonic Language and Demonic Lore are separate choices after Letters. Find [treasure rituals](rituals-v0.4.md) in play. |
 | **Recipe** | Learn one standard ritual permanently | The Ashen Skin, The Hushed Bell, The Silver Sieve and The Last Knot each have their own node after The Recipe Book. Each still requires preparation. |
 | **Know-how** | A situation you have **advantage** in | A background gives one; a Way gives more |
-| **Expertise** | Raise one skill card of a named approach by 1, to the cap of 3 | The chosen card improves checks made with it. If the upgrade raises the character's best matching value, it also raises their passive and saving throws in that approach. [Skill-card upgrades](skill-rules.md#8-growing-and-pruning-the-skill-deck) |
-| **Mastery** | Each copy adds 1 to a played card of the named approach | Each Mastery adds to checks and saves when a card of that approach is played. Every Way can grant Mastery in each approach it teaches through Expertise. |
+| **Mastery** | Each copy adds 1 to a played card of the named approach. **[RULED 2026-12-25]** Expertise is folded into it: a node that once raised one card now grants one more Mastery | Each Mastery adds to checks and saves when a card of that approach is played. Every Way can grant Mastery in each approach it teaches through Expertise. |
 | **A language** | One of Firma's nine, read and spoken | **[BUILT 2026-11-02]** Binary like a training: you read Reversed or you do not. Taught where its speakers are studied |
 | **Feature** | A feature slate, passive or active | Bounded by bonus groups (§5). **[BUILT 2026-11-01]** — and a granted feature carries text only, never a figure: see below |
 | **Obligation** | A feature you **cannot remove**, binding in text, in the action deck or in the fate deck | What you owe for what you were taught — see below |
 | **Item** | A slate you keep | For signature gear a Way grants, not ordinary loot |
 | **Prune** | Remove one card from your action deck **or your skill deck**, permanently | The only way to drop a dead card (§8). **[BUILT 2026-11-01, WIDENED 2026-11-12, SPLIT 2026-12-11]** — the one reward that asks the player a question, since only they know which card died. It reaches the cards nobody chose and the injuries you are done carrying: see below **[WIDENED 2026-12-13]** It reaches the skill deck too, at the player's choice: 27 nodes add skill cards and until now nothing could take one out (approach-deck 7) |
 | **Injury prune** | Lift one permanent injury, for good | **[BUILT 2026-12-11]** The other half of what a prune used to be. Only Way of Oblivion's second line grants it (§6a), and it goes out through the ritual's door, so the cards the injury dealt leave with it. It does not reach an Obligation or a lasting injury |
-| **Focus** | Raise your maximum number of approach draws between rests | Each draw costs one Focus, including replacement cards. |
+| **Focus** | Raise your maximum Focus | Each approach card you commit to a check or save costs one Focus. The refill is free. |
 | **Stamina** | Raise how many cards you may play in a fight (core-rules §8) | **[RULED 2026-11-12]** Replaced the deck cap when stamina stopped meaning deck. A flat trait, so **not** bonus-grouped — and **one point is the whole of what a node may grant**, for the reason in §5b |
 | **Skill hand size** | Hold one more skill card, to the cap of **6** | **[BUILT 2026-12-13]** A better choice among the skill cards you own, not an extra check, so **rung 2**, a step below the action hand. The **Way of Mind** and **Way of Faith** nodes each grant one: the two Ways whose trade is knowing things. A character in both reaches the cap |
 | **Hand size** | Raise how many cards you hold, to the cap of **7 cards** | **[BUILT 2026-11-12]** The one reward on this list that **takes something back**: **one card more in hand, one card fewer you may play**. Unpriced it is the dearest reward in the game and had no row here at all. See below |
@@ -1005,7 +1004,7 @@ list rather than on a new one:
 | Weight | Rewards | Why that rung |
 |---|---|---|
 | **3** | action card, formula or miracle, a §4a choice, feature, item, recipe, **Signature**, **hand size** | §4: *cards are the backbone, features are the spice* |
-| **2** | Health, spell slot, prune, expertise, **stamina** | a permanent number that is always on |
+| **2** | Health, spell slot, prune, **stamina** | a permanent number that is always on |
 | **1** | training, know-how, mastery, a language, carry, rest token | narrow, binary, or conditional on fiction |
 
 > **Stamina sits on rung 2 because it is a permanent number that is always on, which is what this
@@ -1338,7 +1337,7 @@ a node's stat grant applies to every character who owns it.
 > is summed by the line that sums a ring granting Health. The level, the title and the Ways a
 > character has walked are derived too.
 >
-**Cards, slates, and Expertise raises record which node delivered them.** A node's menu, Expertise,
+**Cards and slates record which node delivered them.** A node's menu
 or prune offer lets the player choose the result. A cancelled choice leaves the node owned and the
 reward pending. Character repair can complete pending grants and confirmed prunes. It lists unused
 prunes for review.

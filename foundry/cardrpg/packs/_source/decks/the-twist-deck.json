@@ -99,7 +99,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The clock. Pressure +1 on top of the normal cost.",
+        "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
         "gives": false,
         "burn": 0
@@ -118,7 +118,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The clock. Pressure +1 on top of the normal cost.",
+        "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
         "gives": false,
         "burn": 0
@@ -137,7 +137,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The clock. Pressure +1 on top of the normal cost.",
+        "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
         "gives": false,
         "burn": 0
@@ -156,7 +156,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The clock. Pressure +1 on top of the normal cost.",
+        "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
         "gives": false,
         "burn": 0
@@ -251,7 +251,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
         "pressure": 0,
         "gives": false,
         "burn": 1
@@ -270,7 +270,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
         "pressure": 0,
         "gives": false,
         "burn": 1
@@ -289,7 +289,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
         "pressure": 0,
         "gives": false,
         "burn": 1
@@ -308,7 +308,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
         "pressure": 0,
         "gives": false,
         "burn": 1
@@ -327,7 +327,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends.",
+        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
         "pressure": 0,
         "gives": false,
         "burn": 1

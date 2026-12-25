@@ -61,7 +61,7 @@ Each Skill card has a name, one or more approaches rated **1–3**, and an **edg
 
 ## Build your deck
 
-Start with the 13 shared cards. Your occupation adds two and your first Way one, as levelling. Ways add cards as usual. Expertise raises one printed rating by 1, to a maximum of 3. Choose the rating when you upgrade. Wild cards stay at 1. Mastery adds one to a played card of its approach.
+Start with the 13 shared cards. Your occupation adds two and your first Way one, as levelling. Ways add cards as usual. Mastery adds one to a played card of its approach. Expertise is folded into Mastery.
 
 ---
 

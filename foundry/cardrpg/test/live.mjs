@@ -2478,6 +2478,63 @@ async function probes(page) {
   });
 
   /*
+   * **Time costs the allowance, and the GM can move it by hand.**  [BUILT 2026-12-25]
+   * Two stages, two failures allowed. A Partial on the first, then Time from the top of the deck:
+   * one fewer. The card's minus and plus move it, and the minus stops at the failures counted.
+   */
+  await probe("a Time Twist and the GM's hand both move the failure allowance", async () => {
+    return page.evaluate(async () => {
+      const { deckOf, cardName } = LIVE;
+      const api = game.cardrpg.challenges;
+      const { challengeCard, skillCall } = await import("/systems/cardrpg/module/challenges/skill-tray.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero,"Staged time");
+      const act = (action,data) => api.stageAction(api.staged(), action, hero, data);
+      const shown = () => challengeCard(hero,skillCall(hero))?.allow ?? null;
+      const results = [];
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        await hero.update({"system.rest.max":3,"system.rest.tokens":3});
+        await LIVE.dealSkillHand(hero);
+        const card = deckOf(hero,"skillHand").cards.find(c => c.type === "skill");
+        const approach = card.system.wild ? "might" : card.system.approach;
+        const picks = [{card:card.id,side:0,approach}];
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => !d.system.ritual && d.system.stages?.length).toObject().system;
+        const stage = {...def.stages[0], deck: LIVE.nearMiss(approach,LIVE.scoreOf([[hero,picks]],approach),2), modifier: 0};
+        def.stages = [stage, {...stage}];
+        def.allowed = 2; def.unlimited = false;
+        const deck = game.cards.find(d => d.getFlag("cardrpg","cardrpgContent") === "twist-deck");
+        const time = deck?.cards.find(c => !c.drawn && cardName(c) === "Time");
+        if (time) await time.update({sort: Math.min(...deck.cards.map(c => c.sort)) - 1000});
+        await api.startStaged(def,[hero.id]);
+        results.push(["the card shows the allowance",shown()?.value,2]);
+        await LIVE.plainFateFirst(hero);
+        await act("lead",{picks});
+        await act("pay");
+        results.push(["a Partial on the first stage",api.staged().last?.outcome,"partial"]);
+        const said = game.messages.size;
+        await act("twist");
+        const whisper = game.messages.contents.slice(said).map(m => m.content).join(" ");
+        results.push(["Time is whispered with its cost",/Time/.test(whisper) && /failure allowed/.test(whisper),true],
+          ["and the allowance drops by one",api.staged().allowed,1],["the card follows",shown()?.value,1]);
+        await act("allow",{by:1});
+        results.push(["the plus raises it",api.staged().allowed,2]);
+        await act("allow",{by:-1});
+        await act("allow",{by:-1});
+        results.push(["the minus lowers it to the failures counted",api.staged().allowed,0],
+          ["and the card locks the minus there",shown()?.lowerLocked,true]);
+        await act("allow",{by:-1});
+        results.push(["never below",api.staged().allowed,0],["the challenge goes on",!!api.staged().lost,false]);
+      } finally {
+        if (api.staged()) await act("close");
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+      return results;
+    });
+  });
+
+  /*
    * **A character's stacks are filed under it, and leave with it.**  **[BUILT 2026-12-21]**
    *
    * The createActor hook builds ten stacks; every one goes into the character's own subfolder of

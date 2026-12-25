@@ -217,6 +217,14 @@
             <button type="button" data-action="challengeAdjust" data-by="1" aria-label="Raise every difficulty" {{#if adjust.locked}}disabled{{/if}}><i class="fa-solid fa-plus"></i></button>
           </div>
         {{/if}}
+        {{#if allow}}
+          <div class="cr-challenge__adjust cr-challenge__allow" data-tooltip="{{allow.tip}}">
+            <span class="cr-challenge__label cr-challenge__gm">Failures allowed</span>
+            <button type="button" data-action="challengeAllow" data-by="-1" aria-label="Allow one failure fewer" {{#if allow.lowerLocked}}disabled{{/if}}><i class="fa-solid fa-minus"></i></button>
+            <span class="cr-challenge__mod">{{allow.value}}</span>
+            <button type="button" data-action="challengeAllow" data-by="1" aria-label="Allow one failure more" {{#if allow.locked}}disabled{{/if}}><i class="fa-solid fa-plus"></i></button>
+          </div>
+        {{/if}}
         {{#each strong}}<strong class="cr-challenge__alert">{{this}}</strong>{{/each}}
         {{#each notes}}<p class="cr-note">{{this}}</p>{{/each}}
         {{#if steps.length}}

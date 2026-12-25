@@ -1184,7 +1184,7 @@ export const MIND_POOL = [
   },
 
   /*
-   * --- Ward Magic, seven formulas, and the only school whose axis is reactions ---
+   * --- Ward Magic, eleven formulas, and the only school whose axis is reactions ---
    *
    * Two reaction keys live on a spell rather than a card (config.mjs): `unmake`, which answers a
    * **cast**, and `mend`, which answers an **ally being hit**. Both were built for this school and

@@ -851,9 +851,9 @@ Each twist is a question, not a script: the card names the kind of trouble, the 
 | Twist | Copies | What it costs | In a sneak scene | In a negotiation |
 |---|---|---|---|---|
 | **Noise** | 4 | Attention. The opposition now knows something is wrong. | A guard shouts "Who's there?" | Someone overhears. |
-| **Time** | 4 | The clock. Pressure +1 on top of the normal cost. | It takes far longer than you had. | They ask for a break to think. |
+| **Time** | 4 | The clock. One fewer failure is allowed in this challenge. | It takes far longer than you had. | They ask for a break to think. |
 | **Gear** | 4 | A tool. It breaks or is lost: no tool bonus until repaired or replaced. | A lockpick snaps in the lock. | You had to give something away. |
-| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends. | The climb takes everything you had. | The argument wears you down. |
+| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest. | The climb takes everything you had. | The argument wears you down. |
 | **Hurt** | 3 | Health. Lose 2 Health, or gain a condition that fits. | You fall the last stretch. | Your reputation takes the damage. |
 | **Arrival** | 4 | Someone new. A third party walks into the scene. | A patrol turns the corner. | A rival arrives. |
 | **Secret** | 2 | Information, in either direction. You learn something unwelcome, or they learn something about you. | The room holds something you weren't meant to find. | They know about your past. |

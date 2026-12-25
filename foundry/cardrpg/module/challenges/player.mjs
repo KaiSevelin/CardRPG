@@ -106,7 +106,7 @@ export async function playStage(actor, action, play = {}) {
     if (data) return stageAction(run,action,actor,{cards:data.getAll("cards")});
     return;
   }
-  if (action === "adjust") return stageAction(run, action, actor, { by: play.by });
+  if (action === "adjust" || action === "allow") return stageAction(run, action, actor, { by: play.by });
   // The X asks only when it would throw away progress: a stage won or a failure counted.
   if (action === "close" && !run.won && !run.lost && (run.stage || run.failures)) {
     if (!await prompt("End this attempt?", "<p>Keep unplayed cards. Spent resources stay spent.</p>", "End challenge")) return;

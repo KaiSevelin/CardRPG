@@ -176,8 +176,8 @@ Choose a safe place outside a fight or challenge. Check the rest controls on you
 
 | Rest | Cost | Recovery |
 |---|---|---|
-| **Short** | About an hour and one token | Heal one Health. |
-| **Long** | A night, once a day | Heal five Health, remove one Wound, restore tokens and spent preparations, and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
+| **Short** | About an hour and one token | Heal one Health, restore Focus, remove one Doubt and get burned slots back. |
+| **Long** | A night, once a day | Heal five Health, restore Focus, remove one Doubt and one Wound, restore tokens and spent preparations, get burned slots back and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
 
 After a fight you recover Stamina. Your approach hand and remaining Focus carry on. If the road ahead looks dangerous, that last token can mean either a short rest now or a second chance later.
 

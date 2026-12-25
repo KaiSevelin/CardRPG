@@ -9,9 +9,9 @@ Thirty cards. The GM may draw one to decide the consequence of a paid Partial.
 | Twist | Copies | What it costs |
 |---|---|---|
 | **Noise** | 4 | Attention. The opposition now knows something is wrong. |
-| **Time** | 4 | Lose time. In a legacy scene with a Pressure track, add 1 Pressure. |
+| **Time** | 4 | The clock. One fewer failure is allowed in this challenge. |
 | **Gear** | 4 | A tool. It breaks or is lost: no tool bonus until repaired or replaced. |
-| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends. |
+| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest. |
 | **Hurt** | 3 | Health. Lose 2 Health, or gain a condition that fits. |
 | **Arrival** | 4 | Someone new. A third party walks into the scene. |
 | **Secret** | 2 | Information, in either direction. You learn something unwelcome, or they learn something about you. |
@@ -27,8 +27,8 @@ Twenty-four cards for ritual mishaps. A matching ward can block a Twist.
 |---|---|---|
 | **Backlash** | 4 | The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it. |
 | **It Answers** | 4 | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call. |
-| **Residue** | 3 | The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it. |
-| **Deeper** | 3 | The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test. |
+| **Residue** | 3 | The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it. |
+| **Deeper** | 3 | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test. |
 | **Spoiled** | 3 | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead. |
 | **Not Alone** | 3 | Another participant takes a Doubt. If the lead works alone, they take it. |
 | **The Long Way** | 3 | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty. |

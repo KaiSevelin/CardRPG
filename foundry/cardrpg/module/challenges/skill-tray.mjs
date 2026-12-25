@@ -27,7 +27,7 @@ import { usableEquipment } from "../equipment.mjs";
 import { halvesOf, versatileApproach, combine, totals, modeName } from "./play.mjs";
 import { hand, contribute, bestWorn, isTool, TREATMENT } from "./selection.mjs";
 import { stageContext } from "./player.mjs";
-import { staged } from "./runtime.mjs";
+import { staged, ALLOW_MAX } from "./runtime.mjs";
 import { answersFor } from "./saves.mjs";
 import { APPROACHES } from "./rules.mjs";
 
@@ -346,9 +346,11 @@ export function preview(actor, state, call) {
  * decision, because by then it has already been compared.
  */
 const signed = n => (n > 0 ? "+" + n : n < 0 ? "\u2212" + -n : "\u00b10");
-function gmControls(value, locked, closeTip, closeLocked = false) {
+function gmControls(value, locked, closeTip, closeLocked = false, allow = null) {
   return {
     adjust: { value: signed(value), locked, tip: locked ? "The draw has been made. Settle it first." : "" },
+    /* [BUILT 2026-12-25] The failure allowance, beside the modifier: a counted challenge only. */
+    allow,
     close: { tip: closeLocked ? "Settle the pending decision first." : closeTip, disabled: closeLocked }
   };
 }
@@ -415,7 +417,12 @@ export function challengeCard(actor, call) {
   return {
     ...(gm ? gmControls(c.adjust ?? 0, !!c.pending || over,
       over ? "Close the card." : c.work ? "Close this challenge. The working is interrupted." : "Close this challenge.",
-      !!c.pending) : {}),
+      !!c.pending, typeof c.limit !== "number" ? null : {
+        value: c.limit, locked: !!c.pending || over || c.limit >= ALLOW_MAX,
+        lowerLocked: !!c.pending || over || c.limit <= (c.failures ?? 0),
+        tip: c.pending ? "The draw has been made. Settle it first."
+          : "Change how many failures this challenge allows. Never below the failures already counted."
+      }) : {}),
     kind: "stage", title: c.note,
     meta: "Stage " + c.position + "/" + c.stages.length + " · Failures " + c.failures + "/" + c.limit + " · Tokens " + c.tokens,
     goal: c.won || c.lost ? "" : c.current?.goal ?? "", face: c.face, rows, notes, strong, steps, decisions: []

@@ -918,7 +918,7 @@ title's, and your god's Obedience still stands beside the order's rule.
 |---|---|---|
 | **Inquisitor** | a secret | You hold one thing about every ally that the others do not know, and the order may ask you for it. |
 | **Shieldsworn** | ground | You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. |
-| **Anchorite** | skill cards | Three skill cards are set aside each morning and are not yours until the next. |
+| **Anchorite** | approach cards | Three approach cards are set aside each morning and are not yours until the next. |
 | **Flagellant** | a permanent Wild | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. |
 
 > **The Shieldsworn's vow was a kept-free spell slot until it was written down beside §1.4.** The
@@ -1506,7 +1506,7 @@ each one has — far more than its element, which is why two schools can both th
 | **A secret the GM holds** per formula — Tattoo | ✔ *Graven Strength*, *Graven Eye* |
 | **Spent** — Ward | ✔ *Unmake* |
 | **Money and materials** — Elemental | ✗ → now *The Reagent Cost* rule below |
-| **Skill cards set aside, equal to the strength** — Poison | ✗ → now charged on every Poison formula |
+| **Focus held back, equal to the strength** — Poison | ✗ → now charged on every Poison formula |
 | **An elven debt** — Glamour | ✗ → now charged, and two spells were charging **Tattoo's** price by mistake |
 | **Parts of your body** — Asceticism | ✗ → now *The Price Paid* |
 | **A pact with a minor god** per formula — Spiritualism | ✗ → now the pact *is* the spell |
@@ -1683,7 +1683,7 @@ on a hit.
 > broke elementalist prepares nothing. That is the one price in the twelve that bites between fights
 > rather than during them, and it is why this school is the one a rich patron is worth having.
 
-#### Poison — Control, paid in skill cards set aside
+#### Poison — Control, paid in Focus held back
 
 | Formula | Str | Effect |
 |---|---|---|
@@ -1693,14 +1693,16 @@ on a hit.
 | **The Long Dose** | 1 | **Poisoned 0 (3)** on one target at ◎2, save Might 3 or Agility 4. No damage — three rounds of a man who cannot use his off hand. |
 | **The Grey Sickness** | 2 | ☣ **Tainting 1, slow** on one adjacent target, save Might 5 or Agility 6. Not a poison: a **disease**, still there next week. |
 | **The Shared Cup** | 4 | ✵ Aimed 3 · **Poisoned 1 (3)** on everything in it, save Might 5 or Agility 6. |
-| **The Kingmaker's Draught** | 5 | One target is **Poisoned 3 (3)**, no save. **If it dies while poisoned you set aside no skill cards at all** for this formula. |
+| **The Kingmaker's Draught** | 5 | One target is **Poisoned 3 (3)**, no save. **If it dies while poisoned by this casting, you get its 5 Focus back.** |
 
-> **Every one of these costs skill cards set aside equal to its strength, until the next rest.** That
-> is the school's price and it is the sharpest in the twelve: a poisoner buys control of a fight by
-> giving up competence *outside* it. Prepare *The Quick Dose* and three skill cards are gone — the
-> lockpicking, the lying, the reading of a room. **Poison is the school that makes you worse at
-> everything else**, which is exactly right for it and costs the rules nothing to say, because the
-> skill deck is already a deck that can be short ([skill-rules.md](skill-rules.md)).
+> **Every one of these costs Focus equal to its strength, paid when you prepare it.**
+> **[RULED 2026-12-25]** The Focus stays held while the prepared copy waits: a rest restores Focus
+> only up to your maximum less what unused Poison copies hold, and casting or removing the copy
+> lets it come back at your next rest ([approach-cards-v0.1.md](approach-cards-v0.1.md), *Preparing
+> Poison spells*). That is the school's price and it is the sharpest in the twelve: a poisoner buys
+> control of a fight by giving up competence *outside* it. Prepare *The Quick Dose* and three Focus
+> are gone — the lockpicking, the lying, the reading of a room. **Poison is the school that makes
+> you worse at everything else**, which is exactly right for it.
 
 #### Glamour — Control, paid in an elven debt
 

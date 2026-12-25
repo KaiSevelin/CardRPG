@@ -780,7 +780,7 @@ function twistChapter() {
       "| Twist | Copies | What it costs |", "|---|---|---|");
     for (const t of deck) {
       const cost = t.pressure
-        ? `Lose time. In a legacy scene with a Pressure track, add ${t.pressure} Pressure.`
+        ? `The clock. ${t.pressure === 1 ? "One fewer failure is" : t.pressure + " fewer failures are"} allowed in this challenge.`
         : t.cost;
       out.push(`| **${t.name}** | ${t.copies ?? 1} | ${cell(cost)} |`);
     }

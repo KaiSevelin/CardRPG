@@ -97,7 +97,7 @@ a card turned sideways does.
 
 Drawn **once** at the start of combat. The order then stays the same for the whole fight.
 
-1. **Everyone draws one fate card** — players from their own fate decks, every NPC from the NPC fate deck. Each goblin draws for itself.
+1. **Everyone draws one fate card** — players from their own fate decks, every NPC from its type's fate deck (*NPC fate decks*, section 6). Each goblin draws for itself.
 2. **Highest card acts first**, then down the order. Miss is lowest, Critical highest.
 3. **Ties are redrawn.** Everyone still tied draws again, and only they draw. Repeat until the order is settled.
 4. A character draws with **advantage** if a feature or tactic grants it (*Alert*, *Ambusher*), and with **disadvantage** for the reverse. As usual, the two cancel out.
@@ -275,18 +275,21 @@ your hand can offer fires, the card goes to your **discard**, and play continues
 - Reacting is never free: every card you react with is one more card drawn from your deck at refill,
   so it brings exhaustion closer.
 
-**There are two triggers in the game**, which is what makes an automatic reaction possible at all:
+**There are five triggers in the game, and this is the whole list.** A short list is what makes an
+automatic reaction possible at all. Every other place in these rules that names a trigger points
+here.  **[RULED 2026-12-25]**
 
 | Trigger | What fires on it |
 |---|---|
-| **you are hit** | Parry, Block, Use — and *Bodyguard* or *Mend* when an ally answers the hit |
-| **an enemy ends its move next to you** | Sidestep, Counter |
+| **you are hit** | Parry, Block, Use — and *Bodyguard* or *Mend* when an ally answers the hit, which includes an ally about to be **dropped** |
+| **an enemy ends its move next to you** | Sidestep, Counter, Heckle |
+| **an enemy enters the ground you watch** | *Overwatch* and *Watch the Mark* (*Facing, and the held shot*, below) |
 | **a roll you did not choose fails** | a prepared **Endure** ward, on a failed **saving throw** — and a pact, on a failed **check** |
+| **a ✦ Cast is made against you or within your reach** | **prepared spells only**: Ward Magic's *Unmake* and *The Mirror* |
 
-**A third exists, only a prepared spell may use it, and Way of Mind's Ward Magic is already built on
-it** — *a ✦ Cast is made against you or within your reach*. Nothing drawn from a deck gets it. What
-lets this one fire by itself is that each warding formula prints its own gate, readable **before**
-anything is drawn. See *Reaction spells, and the one that counters* in section 4.
+**Only a prepared spell may use the last one**, and nothing drawn from a deck gets it. What lets it
+fire by itself is that each warding formula prints its own gate, readable **before** anything is
+drawn. See *Reaction spells, and the one that counters* in section 4.
 
 **A reduction answers a serious hit** if it prevents a **Wound** or keeps you above **0 Health**.
 Measure the Health the blow would actually take, including any Health floor (section 8). A scratch
@@ -708,8 +711,8 @@ where a thing sits changes what it can do:
 
 | Item | Fits | Why it matters |
 |---|---|---|
-| Dagger | Hands, **Belt** | On your belt it is out of the way and still a Ready from your hand |
-| Healing Potion | Belt, **Hands** | Held ready, it is a Use with no Ready to pay first |
+| Dagger | Hands, **Belt** | On your belt it is out of the way; moving it into your hand to strike with uses the Hands rule |
+| Healing Potion | **Belt**, Hands | **Use it straight off the belt**, with no Ready and no free hand. In a hand it works the same and costs you the hand |
 | Longsword, Shield, Bow | Hands, **Back** | Slung, it stays in reach without occupying a hand |
 | Plate mail | Body | One slot, so it is never asked about — and never goes in a hand |
 
@@ -883,7 +886,7 @@ never different.**
 
 **A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-Each stage has a goal and an opposition deck. Explain your method and play a Skill card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
+Each stage has a goal and an opposition deck. Explain your method and play an approach card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
 
 Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
 
@@ -981,8 +984,8 @@ already works this way, and it is a counter in everything but its name: *The Sil
 strength 2), *"Reaction, adjacent only: an enemy's action does not happen."*
 
 Which answers the question a Way of Mind player will ask first. **Can a spell be countered?** It
-already can: **Ward Magic** is a school of eight formulas built on exactly this trigger, four of
-them Cast-answering reactions ([way-cards.md](way-cards.md) §3.4). *Unmake* stops a ✦ Cast you have
+already can: **Ward Magic** is a school of eleven formulas built around reactions, two of them
+answering a Cast — *Unmake* and *The Mirror* ([way-cards.md](way-cards.md) §3.4). *Unmake* stops a ✦ Cast you have
 survived before, *The Mirror* turns one back on its own caster, *The Standing Ward* stops every Cast
 on the field including yours, and the title feature *The Standing Guard* grants an extra reaction
 each round usable only against a Cast.
@@ -995,8 +998,8 @@ each round usable only against a Cast.
   book and is there every fight; what it spends is **any** card rather than one named card, so the
   0.22 arithmetic never applies to it. *That* was the finding — one card in sixteen — and paying a
   price out of a full hand is a different question from holding the one card that is the answer.
-- **The trigger is the third in the game and the only one it gets.** Section 3 holds to two because
-  an automatic reaction has to be decidable without asking you, and this one is: every gate Ward
+- **The trigger is the last on section 3's list and the only one it gets.** That list stays short
+  because an automatic reaction has to be decidable without asking you, and this one is: every gate Ward
   Magic prints is knowable **before anything is drawn** — whether you have survived this Cast
   before, whether it is aimed at you, or no gate at all.
 - **Two that could both answer: the higher **priority** goes first.**  **[BUILT 2026-12-05]** Every
@@ -1063,8 +1066,8 @@ turn holding five cards and spend none of them.
 > makes**, not the condition — which is what stops a card being spent to turn Dazed (2) into
 > Dazed (1).
 - **And the price is measured: it is real, and it is small.**  **[MEASURED 2026-12-06]** One of
-  the nine reaction spells can be simulated — *The Close Work*, the `deflect`, because the other
-  eight need a party or an enemy caster that the simulator has neither of
+  the reaction spells can be simulated — *The Close Work*, the `deflect`, because the others
+  need a party or an enemy caster that the simulator has neither of
   ([../sim/analysis-2026-12-06.md](../sim/analysis-2026-12-06.md)). Against five goblin spears the
   formula is worth **+21 points of win rate** and the whole price is **2.3** of them — a tenth of
   what the strongest of the nine buys. A second card costs another 1.2, so the dial measures
@@ -1112,7 +1115,7 @@ turn holding five cards and spend none of them.
   that threshold, and Ward Magic's answer is to print a condition on each formula instead. Any new
   Cast-answering spell owes the same: a gate that can be read off the table with nothing drawn.
 
-**And the Cast trigger has no order, which the other two do.** A hit resolves redirection before
+**And the Cast trigger has no order, which the hit and the arrival do.** A hit resolves redirection before
 reduction, and an arrival resolves every Counter, then every Sidestep, then one Heckle (section 3).
 One ward still answers one Cast — but *several characters may each answer the same trigger*, and two warders
 in one party can both reach for it. **Prevention outranks redirection**: a Cast that does not
@@ -1224,19 +1227,18 @@ A Heavy weapon usually weighs more, but the tag is about swinging it, not carryi
 > ore the caravan takes, whether you can drag an unconscious ally. Set the weights of treasure and
 > cargo with that in mind — they are what the rule is for.
 
-**Ready** is a special action. You can only Ready by playing a card half that shows the **Ready icon**. The icon can be on either the primary or the secondary half.
+### Readying in and out of a fight
 
-Ready lets you:
-- equip one item from your pack into an empty slot, **or**
-- swap one equipped item with one from your pack.
+**Ready** is a special action. You can only Ready by playing a card half that shows the **Ready icon**. The icon can be on either the primary or the secondary half. What one Ready buys is in *What a Ready does* (section 4).
 
 **Outside combat, equipping is free.** Rearrange your slots as often as you like between fights, and
 start a combat with whatever you were carrying. Ready exists because doing it **under pressure** costs
 you a card half — not because buckling on a shield is hard.
 
-Inside a **challenge** it is not free: swapping gear takes your action for the round like anything
-else, and digging something out of the bottom of your pack may cost more than that
-([skill-rules.md](skill-rules.md) §2).
+**In a check or a challenge it is free as well.**  **[RULED 2026-12-25]** Getting out the rope or
+the lockpicks is part of the method you describe, and it costs no card and no Focus of its own. The
+GM may still say that something buried in your pack is out of reach for this attempt.
+
 When you build a deck, include enough Ready cards for the character's style. A weapon-swapper needs more of them than a sword-and-board fighter.
 
 ---
@@ -1351,8 +1353,9 @@ This is the same principle the fate deck already uses for advantage — two sour
 give one — applied to numbers. Bonuses have to come from **different kinds** of help: muscle and a
 tool, not two kinds of muscle.
 
-Fate is drawn for **damaging and healing actions**. Reactions use flat values (section 3).
-Movement, Ready and Defend never draw fate.
+In a fight, fate is drawn for **damaging and healing actions**. Reactions use flat values (section 3).
+Movement, Ready and Defend never draw fate. Checks, saves, initiative, the injury draw and the dying
+draw also draw fate, each by its own rule.
 
 **One draw per action, not per target.** An action that hits several creatures — any Area — draws fate **once** and applies the same result to everyone it hits. A Critical doubles the damage to all of them; a Miss means the whole attack does nothing.
 
@@ -1437,7 +1440,8 @@ every target gets the same answer. The conditions land on the first target.
 it is never face down in front of anybody &mdash; the same reason a hand, a discard and a Spent pile
 have none. A back for it would be a picture nobody would ever see.
 
-**Attacks only.** A Critical on a check or a heal simply doubles, as before. This deck is about what
+**Attacks only.** A Critical on a heal simply doubles, as before. On a check or a save a Critical
+succeeds and earns a benefit ([players-handbook.md](players-handbook.md) §3). This deck is about what
 a critical *hit* did to a body; a Lore check that drew *Thrown Off* would be a deck reaching
 somewhere it has no business.
 
@@ -1625,7 +1629,8 @@ chained off it.
 - Both cards are discarded. If **either** card was a Miss or Critical, shuffle the fate deck after the action. Bless/Curse cards drawn this way are removed even if not used.
 - **No stacking:** two sources of advantage still give one advantage.
 - **Cancelling:** if you have both advantage and disadvantage, they cancel. Draw one card as normal.
-- Only actions that draw fate (damage and healing) are affected.
+- It applies to any fate draw a rule or a card grants it on: attacks and heals, checks and saves, and
+  the initiative draw.
 
 Common sources:
 
@@ -1925,20 +1930,19 @@ turn, which is roughly even, and it stays even however strong the condition is.
 
 | | Shake Off |
 |---|---|
-| the eleven timed **subtractions** — Dazed, Slowed, Stunned, Prone, Grappled, Silenced, Disarmed, Burning, Frozen, Compelled, Invisible | **yes** |
+| the eighteen timed **subtractions** — every condition with a duration that is not an opening, such as Dazed, Slowed, Grappled, Burning, Poisoned or Exposed. [conditions.md](conditions.md) §9.1 lists them all | **yes** |
 | the four **openings** — Wet, Off-Balance, Marked, Judged | **no.** Nothing is being done to you; you are simply wet. An opening is outside this machinery the same way it is outside saving throws |
 | **Blessed**, **Cursed** | **no.** The card is in a deck, not on you |
 | **Burdened**, **Overloaded** | **no.** Drop weight; a spell cannot argue with arithmetic |
 | **Unconscious** | **no.** That is Health (§8) |
+| **Toxicity**, **Signs of Corruption**, **Controlling**, **Graven** | **no.** A long rest, a full cleansing, the controller's concentration and nothing at all, in that order |
 
-Those four exclusions are one rule, not four: everything on the *no* side has **no duration to
-spend**, which is a flag the condition already carried before this keyword existed.
+Those exclusions are one rule, not several: everything on the *no* side is either not being done to
+you or has **no duration to spend**, and both are flags the condition already carried before this
+keyword existed.
 
 **Shake Off never resists and never rolls.** The duration simply goes down. A dispel that could fail
 is a card you played for nothing, and the game has enough of those.
-
-**Shedding is a decision, so the player chooses which condition** — a character carrying Dazed (1)
-and Grappled (2) picks, and picking is the interesting part.
 
 > **A dispel belongs on a reaction, a prepared spell or a feature — not on an ordinary card's
 > secondary.** Simulation puts a Shake Off 1 bought with a card slot at **−2.1 points of win rate**,
@@ -1949,9 +1953,9 @@ and Grappled (2) picks, and picking is the interesting part.
 
 #### Lift
 
-**Shake Off spends a duration. Lift removes one named condition outright, whatever its duration**
-(the rules review, B13, widened it from *what has no duration to spend*). Openings and Unconscious
-can be neither shaken off nor lifted.
+**Shake Off spends a duration. Lift removes a condition that has no duration to spend.**
+**[RULED 2026-12-25]** It reaches Blessed and Cursed and nothing else, below. Openings and
+Unconscious can be neither shaken off nor lifted.
 
 **Blessed** and **Cursed** have no clock — they last until the card they put in your fate deck is
 drawn — so nothing could take them off. **Lift** does: the marker comes off the character *and* the
@@ -1967,7 +1971,7 @@ Lift reaches **only** the two: an opening has nothing being done to you, the enc
 to arithmetic, and Unconscious answers to Health. When **Cleansing** is built, Taint is the third
 thing Lift should reach.
 
-#### The five ways out, and there are no others
+#### Every way out, and there are no others
 
 Every condition in the game leaves by exactly one of these. The list is **exhaustive**, and the
 validator checks that it stays so — a condition in no bucket is a condition whose removal nobody
@@ -1975,14 +1979,18 @@ decided:
 
 | How it ends | How many | Which |
 |---|---|---|
-| **Shake Off** — spend its duration | **12** | the timed subtractions |
+| **Shake Off** — spend its duration | **18** | the timed subtractions |
 | **Lift** — it has no duration to spend | **2** | Blessed, Cursed |
 | **Drop weight** — free, any time, never an action (§4) | **2** | Burdened, Overloaded |
 | **The clock, by design** | **4** | the four openings |
 | **Health above 0** | **1** | Unconscious |
+| **A long rest** | **1** | Toxicity |
+| **A full cleansing** | **1** | Signs of Corruption |
+| **Concentration ends** | **1** | Controlling |
+| **Nothing** | **1** | Graven, which is permanent by design |
 
-> **So no: not everything can be dispelled, and that is the design rather than a gap.** Fourteen of
-> the twenty-one come off to a card. The other seven each answer to something that is not a card, and
+> **So no: not everything can be dispelled, and that is the design rather than a gap.** Twenty of
+> the thirty-one come off to a card. The other eleven each answer to something that is not a card, and
 > the openings are the only ones where *nothing* will hurry them — deliberately, because an opening
 > is cheap to set and worth little on its own, and letting an enemy spend one secondary to undo the
 > party's whole combo would make combos unplayable.
@@ -1993,7 +2001,7 @@ somebody's opinion of you — you can only wait for them to stop saying it.
 
 #### A dispel must not sit on the half the condition takes
 
-Four conditions defeat the dispel that would answer them, and not by accident — it falls out of what
+Five conditions defeat the dispel that would answer them, and not by accident — it falls out of what
 each one does:
 
 | Condition | Defeats | Because |
@@ -2021,7 +2029,7 @@ Every condition above takes something away. These four take nothing:
 | Opening | Effect |
 |---|---|
 | **Wet** | Nothing by itself. |
-| **Off-Balance** | Nothing by itself. |
+| **Off-Balance** | Your **Block counts 0**. Nothing else. |
 | **Marked** | Nothing by itself. |
 | **Judged** | Nothing by itself. |
 
@@ -2029,8 +2037,9 @@ An **opening** is a condition that exists to be **read by another card**. A mage
 goblin Wet; Wet does nothing at all; and then somebody's *Lightning* hits a Wet goblin harder than a
 dry one. That is the whole mechanic, and these four rules are what make it work.
 
-**1. An opening carries no rules of its own. Every combo is printed on the card that reads it.**
-The table above is the entire text of all four openings. *Lightning* says what *Lightning* does to a
+**1. An opening carries no combo of its own. Every combo is printed on the card that reads it.**
+The table above is the entire text of all four openings. **Off-Balance** is the one with an effect
+of its own, and it is a single line: Block counts 0  **[RULED 2026-12-25]**. *Lightning* says what *Lightning* does to a
 Wet target, and nothing else in the book mentions the pair. So a new card adds **one** combo and
 changes nothing else, and a new opening adds none at all. This is the rule that stops the system
 growing into an interaction table, which is how combo systems usually die.
@@ -2052,8 +2061,9 @@ against a Prone or Grappled target* is a fine secondary behind an ordinary Strik
 it applies, and costing nothing but the Move 1 it replaced when it does not. That asymmetry is the
 same one setters rely on — the secondary is the cheap space on a card, in both directions.
 
-**3b. A reaction answers an event, and there are four.**  **[BUILT 2026-11-01]**
-A **hit**, an **arrival**, an **ally about to be dropped**, and a **Cast**. That list is short
+**3b. A reaction answers an event, and section 3 lists all five.**  **[BUILT 2026-11-01]**
+A **hit** (an ally about to be dropped is a hit), an **arrival**, an enemy entering **watched
+ground**, a **roll you did not choose failing**, and a **Cast**. That list is short
 because a trigger is not a mechanism — it is a **place in the code that raises it**. Five documents
 across this project asked for "a new trigger" and none of them got one, because each was really
 asking for an event site: *when an enemy acts* and *any time on another's turn* are not moments, and
@@ -2593,7 +2603,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 └───────────────────────┘
 ```
 
-- **You gain Taint** from sources with the **Tainting** keyword: corrupted monsters, disease, cursed places, dark magic. The source says how much, and which deck: the **action deck** for the body (disease, rot, bodily corruption) or the **skill deck** for the mind (dark magic, horrors). The two have different card faces (see [icons.md](icons.md)), so you can see at a glance what is wrong with you.
+- **You gain Taint** from sources with the **Tainting** keyword: corrupted monsters, disease, cursed places, dark magic. The source says how much, and which deck: the **action deck** for the body (disease, rot, bodily corruption) or the **approach deck** for the mind (dark magic, horrors). The two have different card faces (see [icons.md](icons.md)), so you can see at a glance what is wrong with you.
 - **Poison is not Taint.** It is the **Poisoned** condition (§7), which runs out when its duration
   does. The line between them is the only one that matters here:
 
@@ -2607,10 +2617,10 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   short. A curse that strikes you down in the temple and a rot that takes a month are the same card
   in a different pile.
 - **Mind Taint counts.** **[FIXED 2026-12-13]** The engine counted Taint on the action side only, so
-  mind Taint in the skill deck never made anyone Afflicted. Both decks count now, as this section
+  mind Taint in the approach deck never made anyone Afflicted. Both decks count now, as this section
   always said.
 - **When drawn**, take 1 damage immediately, ignoring armor. Put body Taint in your **action
-  discard** and mind Taint in your **skill discard**. Draw no replacement.
+  discard** and mind Taint in your **approach discard**. Draw no replacement.
 - **Taint survives rests.** Only these remove it:
   - a **cure**: priest magic, a rare potion or a special item;
   - **Cleansing** takes two stages, Delicacy and Hazard, with a healer or a temple.
@@ -2658,8 +2668,8 @@ count, and the chat says it the moment you cross into Afflicted.
 - **You gain Fear** from sources with the **`terrify`** keyword: a shriek, a glamour, a thing whose
   shape is wrong. The source says how much, and which pile — the **discard** for a dread that comes
   round later, or straight into the **hand** for a shriek that moves you *now*.
-- **Action deck only.** A Fear card moves you, and your skill deck is not drawn in a fight. Mind
-  Taint can live in the skill deck because damage does not care where you are standing; this does.
+- **Action deck only.** A Fear card moves you, and your approach deck is not drawn in a fight. Mind
+  Taint can live in the approach deck because damage does not care where you are standing; this does.
 - **When drawn:** move **1 square directly away** from the nearest enemy, then discard it. A
   replacement **is** drawn, so your hand does not come up short. What Fear costs you is the square
   you chose to be standing in, and nothing else.
@@ -2778,11 +2788,11 @@ count, and the chat says it the moment you cross into Afflicted.
   depends on what the source attacks. *A shriek puts Fear in your legs; a thing you cannot unsee
   puts Doubt in your head.* It is the split `tainting` already draws between body and mind, read on
   a different pair of decks — which is why neither needed a keyword of its own.
-- **Skill deck**, and that is the whole of what makes it different. It has no effect when drawn, it
+- **Approach deck**, and that is the whole of what makes it different. It has no effect when drawn, it
   cannot be played, and it takes one of your approach-hand slots until the scene ends. The
-  source says how much, and whether it goes into the skill **discard** or straight into the **hand**
+  source says how much, and whether it goes into the approach **discard** or straight into the **hand**
   you are holding now — the second costs you *this* scene instead of a later one.
-- **Discard it when the scene ends**, and it goes to the skill discard like a played card. The
+- **Discard it when the scene ends**, and it goes to the approach discard like a played card. The
   discard is shuffled back in when the approach deck runs out and on every rest, so a Doubt costs
   you one scene now and can come back to cost you another.
 - **Removing one:** a **short or long rest** removes 1 Doubt **[RULED 2026-12-24]**. Refresh cannot exchange it. Or the fiction that caused it is settled, and
@@ -3223,7 +3233,7 @@ permanent injuries*.
 
 | | Wound | Taint | **Injury** |
 |---|---|---|---|
-| Where | action deck | action or skill deck | **the character sheet** |
+| Where | action deck | action or approach deck | **the character sheet** |
 | Lasts | until a rest or healing | until a cure or a Cleansing | **until a ritual, or never** |
 
 > **It is deliberately not a condition.** A condition carries a duration and can be **Shaken Off**
@@ -3422,8 +3432,9 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Takes** | About an hour | A night's sleep |
 | **Limit** | You need a **rest token** | Once per day |
 | **Action deck** | Spent cards return | Spent cards return |
-| **Skill deck** | Shuffle the skill discard pile and Spent skill cards back into the skill deck | Same, and the hand too: shuffle both hands into their decks and deal fresh hands **[BUILT 2026-12-24]** |
-| **Focus** | Restore all | Restore all |
+| **Approach deck** | Shuffle the approach discard pile and Spent approach cards back into the approach deck | Same, and the hand too: shuffle both hands into their decks and deal fresh hands **[BUILT 2026-12-24]** |
+| **Focus** | Restore to your maximum, less any Focus held by prepared Poison | Same |
+| **Burned slots** | Come back | Come back |
 | **Doubt** | Remove **1** for good | Remove **1** for good |
 | **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |

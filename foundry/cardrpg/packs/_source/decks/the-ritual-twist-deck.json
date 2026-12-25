@@ -183,7 +183,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
+        "cost": "The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it.",
         "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false,
@@ -203,7 +203,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
+        "cost": "The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it.",
         "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false,
@@ -223,7 +223,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it.",
+        "cost": "The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it.",
         "ward": "The Silver Sieve",
         "pressure": 0,
         "gives": false,
@@ -243,7 +243,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
+        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test.",
         "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false,
@@ -263,7 +263,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
+        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test.",
         "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false,
@@ -283,7 +283,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test.",
+        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test.",
         "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false,

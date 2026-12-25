@@ -2117,6 +2117,8 @@
 .cr-hud-layer .cr-challenge__adjust .cr-challenge__label { flex: 1 1 auto; }
 .cr-hud-layer .cr-challenge__adjust button { flex: 0 0 auto; width: 1.7em; height: 1.5em; padding: 0; line-height: 1; font-size: 0.7rem; }
 .cr-hud-layer .cr-challenge__mod { min-width: 2em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* The failure allowance sits under the modifier, the same row with a hair of air between. */
+.cr-hud-layer .cr-challenge__allow { margin-top: 0.1em; }
 /* What the stacks add up to, on paper so it reads over a lit map. */
 .cr-hud-layer .cr-play__preview {
   margin: 0;

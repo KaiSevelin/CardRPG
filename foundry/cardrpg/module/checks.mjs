@@ -928,7 +928,7 @@ function sayTwist(cards, label, choiceId = null) {
   const heading = label ? `<p class="cr-note">${esc(label)}</p>` : "";
   const body = cards.map(twist => `<p><strong>${esc(twist.name)}</strong>`
     + (twist.ward ? ` · Ward: ${esc(twist.ward)}` : "")
-    + `${twist.pressure ? ` (Pressure +${twist.pressure})` : ""}`
+    + `${twist.pressure ? ` (−${twist.pressure} failure allowed)` : ""}`
     + `${twist.gives ? " &mdash; this one gives" : ""}<br>${esc(twist.cost)}</p>`).join("");
   return ChatMessage.create({
     whisper: ChatMessage.getWhisperRecipients("GM"),

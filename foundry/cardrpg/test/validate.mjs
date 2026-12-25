@@ -7553,8 +7553,11 @@ check("and reactionsFor looks in the spell book",
  * And the two statements, checked where they are written. Four turns running the break test caught
  * me writing a decision into a document with nothing behind it, so these go in with the code.
  */
-check("core-rules names the four events a reaction answers",
-  /^\*\*3b\. A reaction answers an event, and there are four\.\*\*/m.test(coreRules)
+/* [RULED 2026-12-25] One list, in section 3, and every other place points to it: it had been
+ * two, three and four in three places of the same file. */
+check("core-rules lists the five triggers in one place",
+  /^\*\*There are five triggers in the game, and this is the whole list\.\*\*/m.test(coreRules)
+    && /^\*\*3b\. A reaction answers an event, and section 3 lists all five\.\*\*/m.test(coreRules)
     ? "yes" : "no", "yes");
 check("and says a trigger is a place, not a mechanism",
   /it is a \*\*place in the code that raises it\*\*/.test(coreRules) ? "yes" : "no", "yes");
@@ -25034,8 +25037,10 @@ check("and that a passive is the answer to a trivial obstacle",
 check("skill-rules records expertise and mastery",
   /^### Expertise and mastery {2}\*\*\[BUILT 2026-11-02\]\*\*$/m.test(skillDoc) ? "yes" : "no",
   "yes");
-check("leveling lists them as rewards",
-  /\| \*\*Expertise\*\* \|/.test(levDoc) && /\| \*\*Mastery\*\* \|/.test(levDoc) ? "yes" : "no",
+/* [RULED 2026-12-25] Expertise is folded into Mastery: the engine already delivered every
+ * `expertise` grant as one more Mastery feature, so the reward table says so. */
+check("leveling lists Mastery as the reward, with Expertise folded in",
+  /\| \*\*Mastery\*\* \|[^\n]*Expertise is folded into it/.test(levDoc) ? "yes" : "no",
   "yes");
 
 /* -------------------------------------------- */
@@ -28438,6 +28443,33 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
 }
 
 /*
+ * **The third rules sweep, 2026-12-25.**  [RULED 2026-12-25]
+ *
+ * Time printed a Pressure no staged challenge has, so it costs the failure allowance now; the GM
+ * may move that allowance by hand, never below what is counted; and the rules text was settled.
+ */
+{
+  const { TWISTS } = await import("../module/content/harm.mjs");
+  const time = TWISTS.find(t => t.name === "Time");
+  check("Time costs the failure allowance", time.cost, "The clock. One fewer failure is allowed in this challenge.");
+  const runtimeCode = fs.readFileSync(path.join(root, "module", "challenges", "runtime.mjs"), "utf8");
+  check("and a staged Time lowers it",
+    runtimeCode.includes("if (twist.pressure && run.allowed !== null) run.allowed=lowerAllowance(run,twist.pressure);") ? "yes" : "no", "yes");
+  check("never below the failures already counted",
+    /export function lowerAllowance\(run, n\) \{\s*\n\s*return Math\.max\(run\.failures \?\? 0, \(run\.allowed \?\? 0\) - n\);/.test(runtimeCode) ? "yes" : "no", "yes");
+  check("the GM's card moves the allowance",
+    trayTemplate.includes('data-action="challengeAllow" data-by="-1"') && traySource.includes("challengeAllow: CardRPGTray.#onChallengeAllow,")
+      && /if \(action === "allow"\) \{/.test(runtimeCode) ? "yes" : "no", "yes");
+  check("Shake Off takes the last condition, and only that rule is written",
+    /\*\*Shake Off N\*\* takes \*\*N off the duration of the last condition put on you/.test(coreRules)
+      && !/Shedding is a decision/.test(coreRules) ? "yes" : "no", "yes");
+  check("Off-Balance's one effect is written on the openings table",
+    coreRules.includes("| **Off-Balance** | Your **Block counts 0**. Nothing else. |") ? "yes" : "no", "yes");
+  check("the Poison school is paid in Focus",
+    wayDoc.includes("#### Poison — Control, paid in Focus held back") && !/skill cards set aside/i.test(wayDoc) ? "yes" : "no", "yes");
+}
+
+/*
  * **There was a count of the greps here, and it is gone.**
  *
  * `check("greps over a whole file, resolved", greps.length, 664)` was a golden number for *how
@@ -28564,6 +28596,8 @@ check("greps a second printer could answer",
  * the sentence does not carry one.
  */
 const absentGreps = [
+  String.raw`Shake Off takes the last condition, and only that rule is written :: Shedding is a decision`,
+  String.raw`the Poison school is paid in Focus :: skill cards set aside`,
   String.raw`the tray has no old tracks :: Pressure`,
   String.raw`Secrets stay narrative on the character sheet :: doc.system.spent`,
   String.raw`a missing card fails without improvisation :: data-improvise`,
@@ -28770,7 +28804,9 @@ const absentGreps = [
  * any one of the copies. */
 /* 122 to 126 on 2026-12-11: Brace is gone, in four places that could quietly bring it back. 127
  * the same day: Shake Off names its condition, so the tray's dialog asking which one is gone. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 132);
+/* 132 to 134 on 2026-12-25: the third rules sweep. Shake Off has one rule, and Poison is paid
+ * in Focus rather than in cards set aside. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 134);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

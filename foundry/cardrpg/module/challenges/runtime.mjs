@@ -68,6 +68,13 @@ async function drawFace(run, index = null) {
   await session.setFlag("cardrpg","piles",piles);
 }
 
+/** The most failures a GM may allow by hand. */
+export const ALLOW_MAX = 9;
+/** Lower a counted allowance by n, never below the failures already taken. */
+export function lowerAllowance(run, n) {
+  return Math.max(run.failures ?? 0, (run.allowed ?? 0) - n);
+}
+
 // Send only information needed by the player tray. Store the complete revision on the GM item.
 export function playerView(run) {
   const {mode,id,revision,session,who,note,allowed,failures,stage,won,lost,ritual,offers}=run;
@@ -417,6 +424,9 @@ async function execute(request, user) {
     const twist=await stageTwist(run.note);
     requireRule(twist,"Set up the Twist deck.");
     run.last.twisted=true;
+    /* [RULED 2026-12-25] Time costs the allowance, never below the failures already counted:
+     * a Partial is a win, and a Twist on a win must not end the challenge by itself. */
+    if (twist.pressure && run.allowed !== null) run.allowed=lowerAllowance(run,twist.pressure);
     await publish(scene,run);
     if (twist.burn && run.last.actor) payTwistBurns([twist],[run.last.actor])
       .catch(error=>console.warn("CardRPG | Burn Twist",error.message));
@@ -441,6 +451,18 @@ async function execute(request, user) {
   }
   requireRule(session?.getFlag("cardrpg", "runId") === run.id, "The GM's working copy is missing. End this run.");
   requireRule(!run.won && !run.lost, "Challenge complete.");
+  /*
+   * **The GM moves the failure allowance on the fly.**  [BUILT 2026-12-25]
+   * One step at a time, never below the failures already counted, and only on a counted
+   * challenge: an uncounted one has no number to move.
+   */
+  if (action === "allow") {
+    requireRule(user.isGM && !run.pending, "Finish the pending attempt first.");
+    requireRule(run.allowed !== null, "This challenge does not count failures.");
+    const by = Math.sign(Number(request.by) || 0);
+    run.allowed = by < 0 ? lowerAllowance(run, 1) : Math.min(ALLOW_MAX, run.allowed + by);
+    return publish(scene, run);
+  }
   if (action === "adjust") {
     requireRule(user.isGM && !run.pending, "Finish the pending attempt first.");
     const [low, high] = ADJUST_RANGE;

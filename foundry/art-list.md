@@ -373,13 +373,13 @@ Drawn on a Wild, so each one is a surprise and wants to look like one.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Arrival** | Someone new. A third party walks into the scene. | `cards/twist/arrival.webp` |
-| ✓ | **Burn** | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends. | `cards/twist/burn.webp` |
+| ✓ | **Burn** | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest. | `cards/twist/burn.webp` |
 | ✓ | **Gear** | A tool. It breaks or is lost: no tool bonus until repaired or replaced. | `cards/twist/gear.webp` |
 | ✓ | **Hurt** | Health. Lose 2 Health, or gain a condition that fits. | `cards/twist/hurt.webp` |
 | ✓ | **Noise** | Attention. The opposition now knows something is wrong. | `cards/twist/noise.webp` |
 | ✓ | **Opening** | Nothing — this one gives. The complication also creates an opportunity. | `cards/twist/opening.webp` |
 | ✓ | **Secret** | Information, in either direction. You learn something unwelcome, or they learn something about you. | `cards/twist/secret.webp` |
-| ✓ | **Time** | The clock. Pressure +1 on top of the normal cost. | `cards/twist/time.webp` |
+| ✓ | **Time** | The clock. One fewer failure is allowed in this challenge. | `cards/twist/time.webp` |
 
 ## The ritual twist deck
 
@@ -390,11 +390,11 @@ Turned face up in front of four people who have been working toward this for a s
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Backlash** | The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it. | `cards/ritual/backlash.webp` |
-| ✓ | **Deeper** | The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test. | `cards/ritual/deeper.webp` |
+| ✓ | **Deeper** | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test. | `cards/ritual/deeper.webp` |
 | ✓ | **It Answers** | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call. | `cards/ritual/it-answers.webp` |
 | ✓ | **It Sets** | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. | `cards/ritual/it-sets.webp` |
 | ✓ | **Not Alone** | Another participant takes a Doubt. If the lead works alone, they take it. | `cards/ritual/not-alone.webp` |
-| ✓ | **Residue** | The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it. | `cards/ritual/residue.webp` |
+| ✓ | **Residue** | The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it. | `cards/ritual/residue.webp` |
 | ✓ | **Spoiled** | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or witho... | `cards/ritual/spoiled.webp` |
 | ✓ | **The Long Way** | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any... | `cards/ritual/the-long-way.webp` |
 

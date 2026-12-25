@@ -209,15 +209,18 @@ export const INJURIES = [
  */
 export const TWISTS = [
   { name: "Noise", copies: 4, cost: "Attention. The opposition now knows something is wrong." },
+  /* [RULED 2026-12-25] Pressure is retired, so a staged challenge pays Time out of its failure
+   * allowance: one fewer, never below the failures already counted. A legacy Pressure scene still
+   * reads the same field as a point of Pressure. */
   { name: "Time", copies: 4, pressure: 1,
-    cost: "The clock. Pressure +1 on top of the normal cost." },
+    cost: "The clock. One fewer failure is allowed in this challenge." },
   { name: "Gear", copies: 4,
     cost: "A tool. It breaks or is lost: no tool bonus until repaired or replaced." },
   /* [RULED 2026-12-25] Strain was renamed Burn, the combat word for the same act, and the engine
    * now pays it: a hand that refills for free after every attempt would shrug off a plain discard,
    * so the slot stays empty until the scene ends, the way a Doubt holds one. */
   { name: "Burn", copies: 5, burn: 1,
-    cost: "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends." },
+    cost: "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest." },
   { name: "Hurt", copies: 3, cost: "Health. Lose 2 Health, or gain a condition that fits." },
   { name: "Arrival", copies: 4, cost: "Someone new. A third party walks into the scene." },
   { name: "Secret", copies: 2,
@@ -258,9 +261,9 @@ export const RITUAL_TWISTS = [
   { name: "It Answers", copies: 4, ward: "The Hushed Bell",
     cost: "An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call." },
   { name: "Residue", copies: 3, ward: "The Silver Sieve",
-    cost: "The subject gains 1 Mind Taint. If the subject has no Skill deck, the lead gains it." },
+    cost: "The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it." },
   { name: "Deeper", copies: 3, ward: "The Ashen Skin",
-    cost: "The lead suffers disadvantage on their next Skill test, even if it takes place after the ritual. Remove this effect after that test." },
+    cost: "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test." },
   { name: "Spoiled", copies: 3, ward: "The Silver Sieve",
     cost: "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead." },
   { name: "Not Alone", copies: 3, ward: "The Hushed Bell",

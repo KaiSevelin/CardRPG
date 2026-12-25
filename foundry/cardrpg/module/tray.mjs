@@ -288,6 +288,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       stageAction: CardRPGTray.#onStageAction,
       // The GM's two controls on the challenge card: every difficulty up or down, and the X.
       challengeAdjust: CardRPGTray.#onChallengeAdjust,
+      challengeAllow: CardRPGTray.#onChallengeAllow,
       challengeClose: CardRPGTray.#onChallengeClose,
       // The GM's own deck, drawn by hand because the rules say it is never forced.
       twist: CardRPGTray.#onTwist,
@@ -3363,6 +3364,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (call?.kind === "save") await (await import("./challenges/saves.mjs")).adjustSave(this.actor, by);
       else await playStage(this.actor, "adjust", { by });
     } catch (error) { ui.notifications.warn(error.message); }
+  }
+
+  /** Move the running challenge's failure allowance by one. GM only. [BUILT 2026-12-25] */
+  static async #onChallengeAllow(event, target) {
+    if (!game.user.isGM || !staged()) return;
+    try { await playStage(this.actor, "allow", { by: Number(target.dataset.by) }); }
+    catch (error) { ui.notifications.warn(error.message); }
   }
 
   /** The X: end the challenge or check, or call off the save. GM only. */
