@@ -215,7 +215,7 @@ export const TWISTS = [
   { name: "Time", copies: 4, pressure: 1,
     cost: "The clock. One fewer failure is allowed in this challenge." },
   { name: "Gear", copies: 4,
-    cost: "A tool. It breaks or is lost: no tool bonus until repaired or replaced." },
+    cost: "An item. It breaks or is lost: no bonus from it until repaired or replaced." },
   /* [RULED 2026-12-25] Strain was renamed Burn, the combat word for the same act, and the engine
    * now pays it: a hand that refills for free after every attempt would shrug off a plain discard,
    * so the slot stays empty until the scene ends, the way a Doubt holds one. */

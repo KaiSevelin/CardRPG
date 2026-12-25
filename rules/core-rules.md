@@ -172,6 +172,8 @@ worse.
 
 If one side has clearly caught the other — an ambush, a sprung trap, a charge into an unaware camp — the surprising side takes a full round of turns before the loser of the surprise acts at all. Then the normal order begins. This is the GM's call, and it replaces the initiative draw for round 1.
 
+**A figure that cannot be surprised** (the *Helm of the Watchful*, *Already Seen*) takes its turn in the surprise round even when its side was caught, after the surprising side has acted.
+
 ### Your turn
 
 - Play **one card for its primary** and **a different card for its secondary**.
@@ -1275,11 +1277,11 @@ A recharge is either a **count of turns** or a **boundary**:
 | **Long rest** | On a long rest |
 
 **Counting turns** works exactly like a condition's duration: the number ticks down by 1 at the start
-of each of **your own** turns, and at 0 the slate turns upright again. It runs in combat rounds and in
-challenge rounds alike (see [skill-rules.md](skill-rules.md) §3), since both are ordered sequences of
-turns.
+of each of **your own** turns, and at 0 the slate turns upright again. It runs in combat rounds, the
+one place the game counts turns: a check or a challenge outside a fight has none.
 
-**Outside a fight or a challenge, a turn-counted ability is simply ready.** Nobody is counting turns
+**Outside a fight, a turn-counted ability is simply ready**, and every one still sideways turns upright
+when the fight ends. Nobody is counting turns
 while the party walks down a corridor, and a two-turn cooldown was never meant to budget a day. That
 is the division: **turns pace a fight, rests budget a day.** If an ability needs limiting outside
 combat, give it a rest recharge instead.
@@ -1337,8 +1339,9 @@ to one of the groups below, shown as a coloured border with a number (see
 
 **A bonus with no group stacks with everything.**  **[RULED 2026-12-25]** That makes it stronger than
 any grouped bonus, so going without a group is a ruling, never an omission. The ruled ones are each
-*Mastery*, whose every copy adds its point ([leveling.md](leveling.md)), and *Bare-Knuckle*, which
-sets your bare-handed Strike and so is a base value (below). Every item with a bonus has a group.
+*Mastery*, whose every copy adds its point ([leveling.md](leveling.md)); *Ritual Magic*, whose +1
+reaches every approach of a ritual stage you lead ([specializations.md](specializations.md)); and
+*Bare-Knuckle*, which sets your bare-handed Strike and so is a base value (below). Every item with a bonus has a group.
 
 > **One action or check may take at most one bonus from each group.**
 
@@ -4528,7 +4531,7 @@ Settled since draft 0.1:
 
 | Was open | Decision |
 |---|---|
-| Skill deck for out-of-combat play | Written: [skill-rules.md](skill-rules.md) draft 0.2. |
+| Skill deck for out-of-combat play | Written: the approach deck, in [players-handbook.md](players-handbook.md) §3 and [approach-cards-v0.1.md](approach-cards-v0.1.md). [skill-rules.md](skill-rules.md) keeps the earlier drafts. |
 | Condition timing | Ticks at the end of the **creator's** turn, never on the turn it was applied, so a duration-1 condition always costs the victim exactly one turn (section 7). |
 | How Block works and how long it lasts | Section 4, *Block*. |
 | Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [approach-cards-v0.1.md](approach-cards-v0.1.md). |

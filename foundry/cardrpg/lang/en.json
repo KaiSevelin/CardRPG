@@ -459,8 +459,6 @@
   "CARDRPG.Edge.Normal": "Normal",
   "CARDRPG.Edge.Disadvantage": "Disadvantage",
   "CARDRPG.Check.Or": "or",
-  "CARDRPG.Check.Tool": "Tool",
-  "CARDRPG.Check.NoTool": "no tool",
   "CARDRPG.Check.Push": "Push",
   "CARDRPG.Check.NoPush": "no push",
   "CARDRPG.Check.Help": "Help",

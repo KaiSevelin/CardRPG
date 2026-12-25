@@ -795,8 +795,12 @@ export async function onCombatEnd(combat) {
       await (await import("./challenges/saves.mjs")).monsterHand(actor,true);
     }
 
+    /* **And every turn count still running**  [FIXED 2026-12-25]: core-rules 4 says a turn-counted
+     * ability is simply ready outside a fight, and only the `combat` boundary was cleared here, so
+     * a two-turn trick used on the last turn stayed sideways until the next fight or a rest. */
     for (const slate of actor.items) {
-      if (slate.system.drained && slate.system.active?.boundary === "combat") {
+      if (slate.system.drained && (slate.system.active?.boundary === "combat"
+        || slate.system.drainedFor !== null && slate.system.drainedFor !== undefined)) {
         await slate.update({ "system.drained": false, "system.drainedFor": null });
       }
     }

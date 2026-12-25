@@ -58,7 +58,7 @@ The girl cannot hear you over the river. You tell the GM, “I tie my belt to th
 
 1. Find the challenge card on your tray, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
-3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, worn gear and conditions join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
+3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, your conditions and any item whose line names no situation join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
 
 With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
 

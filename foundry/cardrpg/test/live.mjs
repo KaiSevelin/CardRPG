@@ -1506,12 +1506,15 @@ async function probes(page) {
     try {
       for (const combat of [...game.combats]) await combat.delete();
       const gear=await game.packs.get("cardrpg.items").getDocuments();
-      const [kit,bottle]=await actor.createEmbeddedDocuments("Item",["Healer's Kit","Cleansing Draught"].map(name=>{
+      /* By name, not by position: created documents need not come back in the order they were
+       * sent, and a draught that came back first made `bottle` the Healer's Kit (2026-12-25). */
+      const made=await actor.createEmbeddedDocuments("Item",["Healer's Kit","Cleansing Draught"].map(name=>{
         const item=gear.find(i=>i.name===name).toObject();
         delete item._id;
         if(name==="Cleansing Draught") Object.assign(item.system,{equipped:true,equippedTo:"belt"});
         return item;
       }));
+      const bottle=made.find(i=>i.name==="Cleansing Draught");
       await actor.update({"system.focus.value":2,"system.rest.tokens":2});
       await LIVE.resolveWound(patient,{reason:"falling stone"});
       await LIVE.resolveWound(patient,{reason:"falling timber"});
@@ -1549,8 +1552,21 @@ async function probes(page) {
       });
       results.push(["source resolved",LIVE.allStacks(actor).flatMap(d=>available(d)).some(c=>c.type==="doubt"),false]);
       await resolveTaint(actor,{target:actor,flavour:"mind",amount:2});
-      await resolveUse(actor,{item:bottle});
-      results.push(["draught cleanses one Taint",actor.system.taint.total,1],["draught consumed",actor.items.has(bottle.id),false]);
+      /* Named when it fails: it failed once in a full run and passed alone (2026-12-25), and what
+       * refused the draught is what a diagnosis needs. */
+      const useWarns=[];const realWarn=ui.notifications.warn;
+      ui.notifications.warn=(m,...r)=>{useWarns.push(String(m));return realWarn.call(ui.notifications,m,...r);};
+      const taintBefore=actor.system.taint.total;
+      let used;
+      try { used=await resolveUse(actor,{item:bottle}); } finally { ui.notifications.warn=realWarn; }
+      const useState=()=>JSON.stringify({taintBefore,taint:actor.system.taint.total,used:used===null?"null":typeof used,
+        warned:useWarns,noTurn:!!actor.system.noTurn,health:actor.system.health.value,
+        conditions:(actor.system.activeConditions??[]).map(c=>c.key),hasBottle:actor.items.has(bottle.id),
+        useLine:!!actor.items.get(bottle.id)?.system.verbs?.use,
+        piles:LIVE.allStacks(actor).map(d=>d.name+":"+d.cards.filter(c=>c.type==="taint").length).join(" "),
+        said:game.messages.contents.slice(-2).map(m=>(m.content??"").replace(/<[^>]+>/g," ").trim().slice(0,90))});
+      results.push(["draught cleanses one Taint",actor.system.taint.total===1?1:useState(),1],
+        ["draught consumed",actor.items.has(bottle.id),false]);
       const ritual=(await game.packs.get("cardrpg.challenges").getDocuments()).find(d=>d.name==="Regrowth").toObject().system;
       await api.startStaged(ritual,[actor.id],{supplied:true});
       results.push(["first step begins immediately",api.staged().work.consumed.join(","),"0"],
@@ -2668,10 +2684,23 @@ async function probes(page) {
       try {
         const gear = await game.packs.get("cardrpg.items").getDocuments();
         const make = name => { const doc = gear.find(i => i.name === name).toObject(); delete doc._id; return doc; };
-        const [token, rope, tools] = await hero.createEmbeddedDocuments("Item",
+        /* By name: created documents need not come back in the order they were sent, and a rope
+         * that came back as the unworn token threw *Equipment unavailable* (2026-12-25). */
+        const made = await hero.createEmbeddedDocuments("Item",
           [make("Token of the Soot Club"), make("Climbing Rope"), make("Smith's Tools")]);
+        const named = name => made.find(i => i.name === name);
+        const token = named("Token of the Soot Club"), rope = named("Climbing Rope"), tools = named("Smith's Tools");
         await hero.update({ "system.focus.value": 3 });
-        const bonus = items => contribute(hero, [{ approach: "might" }], { items })[0].bonus;
+        const bonus = items => {
+          try { return contribute(hero, [{ approach: "might" }], { items })[0].bonus; }
+          catch (e) {
+            if (/One item per group/.test(e.message)) throw e;
+            throw new Error(e.message + " " + JSON.stringify(items.map(id => {
+              const i = hero.items.get(id);
+              return { name: i?.name, slot: i?.system.slot, equipped: i?.system.equipped, to: i?.system.equippedTo };
+            })) + " worn: " + hero.items.filter(i => i.system.equipped).map(i => i.name + "@" + i.system.slot).join(","));
+          }
+        };
         const bare = bonus([]);
         const unworn = suggestedItems(hero, ["might"]);
         await token.update({ "system.equipped": true });
@@ -3175,20 +3204,22 @@ async function probes(page) {
         const ours = [plain.id, raised.id].map(id => hand.cards.get(id));
         const flagged = c => !!c?.getFlag("cardrpg", "advancement")?.length;
         const a = ours.find(c => !flagged(c)).system, b = ours.find(flagged).system;
+        /* And the plain card is the one the free check below plays, found the same way. */
+        const plainId = ours.find(c => !flagged(c)).id;
         results.push(["a single-half card gets its secondary back", a.support?.approach + " " + a.support?.value, "wits 2"],
           ["and keeps its printed primary", a.approach + " " + a.value, "shadow 1"],
           ["a recorded Expertise raise is kept", b.approach + " " + b.value, "shadow 2"],
           ["a second pass changes nothing", await reprintSkillCards(), 0]);
 
         const call = skillCall(hero);
-        const live = handCards(hero, { picks: [] }, call).find(c => c.id === plain.id);
+        const live = handCards(hero, { picks: [] }, call).find(c => c.id === plainId);
         results.push(["with nothing called the hand answers a free check", call?.kind, "free"],
           ["and both halves are live", live.halves.filter(h => !h.blocked).length, 2]);
         const before = game.messages.size;
-        await freeCheck(hero, { picks: [{ card: plain.id, side: 1, approach: "wits" }], items: [], helper: "" });
+        await freeCheck(hero, { picks: [{ card: plainId, side: 1, approach: "wits" }], items: [], helper: "" });
         const said = game.messages.contents.slice(before).map(m => m.content).join(" ");
         results.push(["a free check spends one Focus", hero.system.focus.value, 2],
-          ["and discards the card", hand.cards.has(plain.id), false],
+          ["and discards the card", hand.cards.has(plainId), false],
           ["and chat says the GM judges the total", /Free check/.test(said) && /wits/.test(said), true]);
       } finally {
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
@@ -4521,9 +4552,18 @@ async function probes(page) {
          * it was out of the order, `inFight` was false, and its empty crossbow fired. It turned up
          * once the probe before this one changed how the fate draws fell.
          */
+        /*
+         * **And with a live intent.**  [FIXED 2026-12-25] A shot of 5 or more Wounds the goblin as
+         * well as dropping it, and the Wound can come round as its intent once it stands: a creature
+         * holding a dead card loses the turn, so its next Strike was refused and nothing loaded.
+         * Only a high Fate draw did it, which is why it failed in some full runs and never alone.
+         */
         const heal = async () => {
           await goblin.update({ "system.health.value": goblin.system.health.max, "system.conditions": [] });
           if (combat) await LIVE.until(() => combat.combatants.some(c => c.tokenId === theirs.id), { tries: 100 });
+          const intent = LIVE.deckOf(theirs.actor, "intent");
+          const dead = [...(intent?.cards ?? [])].filter(card => LIVE.isDeadCard(card));
+          if (dead.length) await intent.deleteEmbeddedDocuments("Card", dead.map(card => card.id));
         };
         await heal();
         const [theirBow] = await goblin.createEmbeddedDocuments("Item", [contentDocument(
@@ -5764,9 +5804,14 @@ async function probes(page) {
         if (!await LIVE.until(() => quarry.actor.system.health.value === 6)) throw new Error("The shots dealt no damage");
         const result = { stamina: actor.system.stamina.value, ordinary: hand.cards.has(setup.ordinaryId),
           health: quarry.actor.system.health.value };
+        /* A turn-counted ability used late in the fight, two of its turns still to run. */
+        const [counting] = await actor.createEmbeddedDocuments("Item", [{ name: "Probe Two-Turn Trick",
+          type: "feature", system: { active: { turns: 2 }, drained: true, drainedFor: 2 } }]);
         await game.combats.get(f.combatId).delete();
         const recharged = await LIVE.until(() => !actor.items.get(f.itemId).system.drained);
-        return { ...result, recharged };
+        const countReady = await LIVE.until(() => !actor.items.get(counting.id)?.system.drained);
+        await actor.items.get(counting.id)?.delete();
+        return { ...result, recharged, countReady };
       }, { f: fixture, setup });
       return [
         ["an existing Arrowhead gains its opening in Foundry", opening, "marked"],
@@ -5777,7 +5822,8 @@ async function probes(page) {
         ["each shot spends one Stamina automatically", shot.stamina, fixture.stamina - 2],
         ["each arrow hits with the bow's damage", shot.health, 6],
         ["the ordinary Overwatch fires as well, and stacks", shot.ordinary, false],
-        ["the Arrowhead recharges when combat ends", shot.recharged, true]
+        ["the Arrowhead recharges when combat ends", shot.recharged, true],
+        ["and a turn count still running is ready once the fight ends", shot.countReady, true]
       ];
     } finally {
       await context.close();

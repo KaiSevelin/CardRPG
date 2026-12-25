@@ -10644,11 +10644,9 @@ MADE OF. 25gp -- green glass, cork and sealing wax.
 File: `items/dreamwort-tin.webp`
 
 ```text
-SUBJECT. "Dreamwort Tin" — Make · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of wet peat and something sweeter.
+SUBJECT. "Dreamwort Tin" — Wonder · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of wet peat and something sweeter.
 
-Draw made well, by somebody who signed nothing.
-
-MADE OF. 90gp -- wrought iron, brass or horn.
+Draw hung at the hip, the strap cut off at the frame.
 ```
 
 ### Drowned Bell
@@ -11738,9 +11736,9 @@ MADE OF. 90gp -- true ash, goose fletching and a forged head.
 File: `items/smiths-hammer.webp`
 
 ```text
-SUBJECT. "Smith's Hammer" — Make · A cross-pein and a sense of what metal wants.
+SUBJECT. "Smith's Hammer" — Tool · A cross-pein and a sense of what metal wants.
 
-Draw made well, by somebody who signed nothing.
+Draw a tool worn exactly where a hand goes and nowhere else.
 
 MADE OF. 18gp -- wrought iron, brass or horn.
 ```
@@ -12086,9 +12084,9 @@ MADE OF. 45gp -- riveted iron and leather strap.
 File: `items/travelling-cloak.webp`
 
 ```text
-SUBJECT. "Travelling Cloak" — Station · Oiled wool. The difference between a wet night and an unbearable one.
+SUBJECT. "Travelling Cloak" — Tool · Oiled wool. The difference between a wet night and an unbearable one.
 
-Draw a thing that says who somebody is before they speak.
+Draw a tool worn exactly where a hand goes and nowhere else.
 
 MADE OF. 8gp -- sacking and undyed wool.
 ```
@@ -14105,9 +14103,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
+| **9** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+4 |
 | **8** | 2 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
-| **7** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+2 |
 | **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
@@ -14115,11 +14113,11 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
 | **9** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cairn-stone` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` …+4 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
-| **6** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` …+1 |
-| **6** | 1 | made well, by somebody who signed nothing | `items/dreamwort-tin` `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` …+1 |
+| **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |
 | **5** | 1 | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
+| **4** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` |
 | **3** | 1 | the shape forming between the hands, thrown with the whole body, nothing held back | `cards/caster-starter/the-long-word` `cards/mind/the-last-word` `cards/mind/the-long-formula` |
 | **3** | 1 | held, and not letting go | `cards/npc/bear-it-down` `cards/trap/caught-by-the-ankle` `signatures/strength/get-a-grip` |
 | **2** | 1 | pulled toward something against the will | `cards/starter/taunt` `signatures/strength/play-to-the-crowd` |
@@ -14139,10 +14137,10 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **5** | — | weight: the object sits, and the surface under it knows; an edge, worn and sharpened back more than once | `items/halberd` `items/lance` `items/mace` `items/pike` `items/warhammer` |
 | **4** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |
 | **4** | — | cloth with weight in it, hung from one point | `items/cloak-of-nettles` `items/cloak-of-the-grey` `items/mantle-of-the-unburdened` `items/winter-cloak` |
+| **4** | — | hung at the hip, the strap cut off at the frame | `items/dreamwort-tin` `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **3** | — | armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows | `items/brigandine` `items/great-helm` `items/plate` |
 | **3** | — | a shield, face on and slightly turned, its edge nicked from use | `items/buckler` `items/kite-shield` `items/wooden-shield` |
 | **3** | — | shaped to a skull, the hollow drawn most carefully | `items/crown-of-the-quiet-mind` `items/far-sight-monocle` `items/helm-of-the-watchful` |
-| **3** | — | hung at the hip, the strap cut off at the frame | `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **3** | — | armour as worn metal and strap, not as a costume | `items/leather-armor` `items/light-helm` `items/mail-shirt` |
 | **2** | — | a shape held in the air between the hands, half-finished and still forming; a weapon coming to hand, caught between carried and held | `cards/caster-starter/hand-and-word` `cards/faith/answer-the-call` |
 | **2** | — | scribed and calibrated, unreadable to anybody not taught it | `items/fire-wand` `items/staff-of-healing` |

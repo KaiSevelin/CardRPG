@@ -75,11 +75,27 @@
 | **Burst Skin** | belt (1h) | 1 | 15 | Use 0 (range 2, area 1, thrown up to 2 squares: that ground is Wet and difficult) | A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. |
 | **Choke Jar** | belt (1h) | 1 | 70 | Use 0 (range 3, area 1, set or thrown up to 3 squares; the gas stays where it falls) | Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. |
 
-### Stations
+### Tools
 
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
 | **Travelling Cloak** | cloak | 2 | 8 | shadow +1 (outdoors, and you stay dry) | Oiled wool. The difference between a wet night and an unbearable one. |
+| **Lockpicks** | belt | 0 | 25 | shadow +1 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
+| **Smith's Tools** | pack | 8 | 30 | might +1 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
+| **Jeweller's Loupe** | belt | 0 | 40 | wits +1 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
+| **Climbing Rope** | pack | 3 | 5 | might +1 (climbing) | Fifty feet of hemp. Nobody falls alone. |
+| **Healer's Kit** | pack | 2 | 20 | lore +1 (treat one Wound with Lore 4 or Agility 4, once per patient between long rests; adds one to either while treating) | Needle, gut, lint and spirit. |
+| **Repair Kit** | pack | 3 | 30 | lore +1 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
+| **Hunting Traps** | pack | 4 | 15 | wits +1 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
+| **Lantern** | hands (1h) | 2 | 5 | Light: bright to 2, dim to 4 squares, wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
+| **The Kit** | pack | 3 | 0 | shadow +2 (overcoming physical obstacles) | A burglar's whole trade in a roll of canvas, and they never put it down. |
+| **Smith's Hammer** | pack | 2 | 18 | lore +1 (metalwork) | A cross-pein and a sense of what metal wants. |
+| **The Purple's Alembic** | belt | 2 | 400 | Every long rest it brews one dose of Blade Venom, if you are not already carrying one | Glass, lead and a very small fire. The residue at the bottom is not for sale. |
+
+### Stations
+
+| Item | Slot | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|
 | **Fine Clothes** | body | 2 | 30 | presence +1 (nobles and merchants) | Cut well enough that nobody asks who you are. |
 | **Signet Ring** | fingers | 0 | 60 | presence +1 (where your house is known) | A house, a seal, and somebody who will answer for you. |
 | **Gaming Set** | pack | 1 | 5 | presence +1 (soldiers, taverns, gamblers) | Dice, a board and a cup. Soldiers will tell a stranger anything over it. |
@@ -98,27 +114,10 @@
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|---|
 | **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you 1 instead of 2 | Nailed soles. Rubble and mud stop being a decision. |
-| **Smith's Hammer** | pack | – | 2 | 18 | lore +1 (metalwork) | A cross-pein and a sense of what metal wants. |
-| **Dreamwort Tin** | belt | – | 0 | 90 | wits +1 (what the dream showed you). Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck | A flat tin of brown seeds that smell of wet peat and something sweeter. |
 | **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 3 (reach 1), Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |
 | **Proofed Mail** | body | – | 9 | 320 | Armor 3 | Tested against a bodkin at ten paces and dented, not pierced. |
-
-### Tools
-
-| Item | Slot | Weight | Gold | What it does | What it is |
-|---|---|---|---|---|---|
-| **Lockpicks** | belt | 0 | 25 | shadow +1 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
-| **Smith's Tools** | pack | 8 | 30 | might +1 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
-| **Jeweller's Loupe** | belt | 0 | 40 | wits +1 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
-| **Climbing Rope** | pack | 3 | 5 | might +1 (climbing) | Fifty feet of hemp. Nobody falls alone. |
-| **Healer's Kit** | pack | 2 | 20 | lore +1 (treat one Wound with Lore 4 or Agility 4, once per patient between long rests; adds one to either while treating) | Needle, gut, lint and spirit. |
-| **Repair Kit** | pack | 3 | 30 | lore +1 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
-| **Hunting Traps** | pack | 4 | 15 | wits +1 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
-| **Lantern** | hands (1h) | 2 | 5 | Light: bright to 2, dim to 4 squares, wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
-| **The Kit** | pack | 3 | 0 | shadow +2 (overcoming physical obstacles) | A burglar's whole trade in a roll of canvas, and they never put it down. |
-| **The Purple's Alembic** | belt | 2 | 400 | Every long rest it brews one dose of Blade Venom, if you are not already carrying one | Glass, lead and a very small fire. The residue at the bottom is not for sale. |
 
 ### Wards
 

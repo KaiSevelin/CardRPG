@@ -14,7 +14,7 @@
     "weight": 2,
     "value": 8,
     "blurb": "Oiled wool. The difference between a wet night and an unbearable one.",
-    "group": "station",
+    "group": "tool",
     "bonus": {
       "approach": "shadow",
       "value": 1,

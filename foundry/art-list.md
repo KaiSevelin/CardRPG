@@ -374,7 +374,7 @@ Drawn on a Wild, so each one is a surprise and wants to look like one.
 |---|---|---|---|
 | ✓ | **Arrival** | Someone new. A third party walks into the scene. | `cards/twist/arrival.webp` |
 | ✓ | **Burn** | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest. | `cards/twist/burn.webp` |
-| ✓ | **Gear** | A tool. It breaks or is lost: no tool bonus until repaired or replaced. | `cards/twist/gear.webp` |
+| ✓ | **Gear** | An item. It breaks or is lost: no bonus from it until repaired or replaced. | `cards/twist/gear.webp` |
 | ✓ | **Hurt** | Health. Lose 2 Health, or gain a condition that fits. | `cards/twist/hurt.webp` |
 | ✓ | **Noise** | Attention. The opposition now knows something is wrong. | `cards/twist/noise.webp` |
 | ✓ | **Opening** | Nothing — this one gives. The complication also creates an opportunity. | `cards/twist/opening.webp` |
@@ -1035,7 +1035,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Draught of Lead** | Potion · Heavier than it looks, and so are you now. | `items/draught-of-lead.webp` |
 | ✓ | **Draught of Second Breath** | Potion · One swallow and your lungs believe the fight has just started. | `items/draught-of-second-breath.webp` |
 | ✓ | **Draught of the Hollow** | Potion · It empties something you were not keeping track of. | `items/draught-of-the-hollow.webp` |
-| ✓ | **Dreamwort Tin** | Make · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of w... | `items/dreamwort-tin.webp` |
+| ✓ | **Dreamwort Tin** | Wonder · Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in your deck. · A flat tin of brown seeds that smell of... | `items/dreamwort-tin.webp` |
 | ✓ | **Drowned Bell** | Wonder · It rings wet. There is no water in it. · Everything within 2 is Wet (1). | `items/drowned-bell.webp` |
 | ✓ | **Drowsing Oil** | Poison · Apply with a Ready. Next Strike that hits: Dazed (2), save with Might 3 or Agility 4. · It does not kill. It makes a man slow about object... | `items/drowsing-oil.webp` |
 | ✓ | **Elixir of the Long Night** | Potion · It lends. It is very clear about lending. | `items/elixir-of-the-long-night.webp` |
@@ -1131,7 +1131,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Shortbow** | Weapon · Horn and sinew, strung short for close country. | `items/shortbow.webp` |
 | ✓ | **Signet Ring** | Station · A house, a seal, and somebody who will answer for you. | `items/signet-ring.webp` |
 | ✓ | **Silvered Head** | Ammunition · Bow or crossbow. You may target an Invisible enemy you have seen this fight. · Silver remembers what it was aimed at. | `items/silvered-head.webp` |
-| ✓ | **Smith's Hammer** | Make · A cross-pein and a sense of what metal wants. | `items/smiths-hammer.webp` |
+| ✓ | **Smith's Hammer** | Tool · A cross-pein and a sense of what metal wants. | `items/smiths-hammer.webp` |
 | ✓ | **Smith's Tools** | Tool · Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. | `items/smiths-tools.webp` |
 | ✓ | **Smoke Bomb** | Consumable · A waxed clay ball, heavier than it looks. | `items/smoke-bomb.webp` |
 | ✓ | **Snare Line** | Consumable · Waxed cord, a bent sapling and a toggle. Hunters set a dozen before breakfast. | `items/snare-line.webp` |
@@ -1164,7 +1164,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Tinker's Thimble** | Wonder · Burn costs you one card fewer, to a minimum of 1. · Brass, and far too small for whoever made it. | `items/tinkers-thimble.webp` |
 | ✓ | **Token of the Soot Club** | Wonder · Might +1. · Cooled in a hurry. Whatever was in the mould left the shape of a hand in it. | `items/token-of-the-soot-club.webp` |
 | ✓ | **Tower Shield** | Shield · A wall for a man who has decided not to go anywhere. | `items/tower-shield.webp` |
-| ✓ | **Travelling Cloak** | Station · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |
+| ✓ | **Travelling Cloak** | Tool · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |
 | ✓ | **Trident** | Weapon · Arena work. The crowd likes the shape of it. | `items/trident.webp` |
 | ✓ | **Vagrant's Charm** | Wonder · You are never Exhausted. · A knot of road-dust and hair. Its owner never sat down. | `items/vagrants-charm.webp` |
 | ✓ | **Wand of the Open Guard** | Wonder · Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest. · Hazel, and worn where a thumb has rubbed it ... | `items/wand-of-the-open-guard.webp` |

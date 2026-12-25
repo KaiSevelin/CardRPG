@@ -242,7 +242,7 @@ export const ITEMS = [
 
   /* ---- the five worn slots that had no item in them at all ---- */
   {
-    name: "Travelling Cloak", slot: "cloak", weight: 2, value: 8, kind: "Station", group: "station",
+    name: "Travelling Cloak", slot: "cloak", weight: 2, value: 8, kind: "Tool", group: "tool",
     blurb: "Oiled wool. The difference between a wet night and an unbearable one.",
     bonus: { approach: "shadow", value: 1, situation: "outdoors, and you stay dry" }
   },
@@ -342,7 +342,7 @@ export const ITEMS = [
       situation: "soldiers, taverns, gamblers" }
   },
   {
-    name: "Smith's Hammer", slot: "pack", weight: 2, value: 18, kind: "Make", group: "make",
+    name: "Smith's Hammer", slot: "pack", weight: 2, value: 18, kind: "Tool", group: "tool",
     blurb: "A cross-pein and a sense of what metal wants.",
     bonus: { approach: "lore", value: 1,
       situation: "metalwork" }
@@ -567,7 +567,7 @@ export const ITEMS = [
      * the third.
      */
     name: "Dreamwort Tin", slot: "belt", weight: 0, value: 90,
-    kind: "Make", group: "make",
+    kind: "Wonder", group: "wonder",
     blurb: "A flat tin of brown seeds that smell of wet peat and something sweeter.",
     text: "Wits +1 on what the dream showed you. The first check after each rest puts 1 Taint in "
       + "your deck.",

@@ -656,7 +656,7 @@ it.
 | **Duellist** | **Named** | Secondary: name one enemy. Against it, your **Parry also Strikes for 1**. Carries **no shield, ever**, and one card of its deck carries ⚔ Strike on the **secondary** ([specializations.md](specializations.md), *the exchange-rate table*). |
 | **Assassin** | **One Opening** | Primary — **Spent**: Strike. Against a target that is unaware or carrying an **opening**, the damage is **doubled**. |
 | **Cutpurse** | **Up the Sleeve** | Primary: Strike. On a hit, take **one card from the target's own deck**. It is yours now, and it is in your deck for good. |
-| **Burglar** | **The Kit** | Item slate, weight 3, which you may never put down: every Hard physical obstacle becomes **Normal**. |
+| **Burglar** | **The Kit** | Item slate, weight 3, which you may never put down: **+2 Shadow** on physical obstacles, whose difficulties stay the same. |
 | **Archer** | **Loose and Step** | Primary: ranged **Strike, then Move 1**. |
 | **Trapmaker** | **Set** | Secondary: place a trap on an adjacent square. The first enemy to enter is **Slowed (2)** and takes your Strike value. |
 | **Acrobat** | **Over and Past** | Primary: Move your full value, **through enemy squares**. The one §11 rule worth breaking. |

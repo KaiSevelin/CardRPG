@@ -416,7 +416,7 @@ ones.
 
 | Item | Slot | kg | Value | Line | Group |
 |---|---|---|---|---|---|
-| **Travelling Cloak** | Cloak | 2 | 8 g | 🌑 Shadow +1 outdoors, and you are dry | Station |
+| **Travelling Cloak** | Cloak | 2 | 8 g | 🌑 Shadow +1 outdoors, and you are dry | Tool |
 | **Fine Clothes** | Body | 2 | 30 g | 👑 Presence +1 with nobles and merchants | Station |
 | **Signet Ring** | Fingers | 0 | 60 g | 👑 Presence +1 where your house is known | Station |
 | **Guest Token of Echterhof** | Neck | 0 | 25 g | 👑 Presence +1 inside Echterhof — and **Cursed** if you take it off | Station |
@@ -457,10 +457,10 @@ on the belt — or, if it lives in the pack, while you carry it.
 | **Smith's Tools** | Pack | 8 | 30 g | Tool | ✊ Might +1 (smith-work) &mdash; issued by *The Forge* (§10.6) |
 | **Jeweller's Loupe** | Belt | 0 | 40 g | Tool | 👁 Wits +1 (jewellery and settings) &mdash; issued by *The Setting* (§10.6) |
 | **Lantern** | 1 hand | 2 | 5 g | Tool | 👁 Wits +1 in the dark. Bright light to 2 squares and dim light to 4. |
-| **The Kit** | Pack | 3 | — | Tool | 🌑 Shadow +2, and every **Hard** physical obstacle counts as Normal |
+| **The Kit** | Pack | 3 | — | Tool | 🌑 Shadow +2 (overcoming physical obstacles); the difficulties stay the same |
 | **Holy Symbol** | 1 hand | 0 | 10 g | Power | 📜 Lore +1 (religion, undead) |
 | **Gaming Set** | Pack | 1 | 5 g | Station | 👑 Presence +1 (soldiers, taverns, gamblers) |
-| **Smith's Hammer** | Pack | 2 | 18 g | Make | 📜 Lore +1 (**metalwork**) |
+| **Smith's Hammer** | Pack | 2 | 18 g | Tool | 📜 Lore +1 (**metalwork**) |
 
 **A lit Lantern** clears ordinary **shadowed** ground within its light. Walls block the light,
 and magical darkness such as *The Borrowed Dark* overrides it. In Foundry, equip the Lantern and
@@ -1191,11 +1191,9 @@ does not carry a Crown of the Quiet Mind. A permanent item belongs to the **site
 the catalogue is written — the *Loose Cobble* "was part of a street once", the *Drowned Bell* "rings
 wet", and neither is loot off a body.
 
-**The rate is not a dial in this document.** [skill-rules.md](skill-rules.md) §7 already builds an
-**encounter deck per region** that "mixes combat encounters, challenges, **discoveries**, social
-meetings and quiet days", and a discovery is where a permanent item comes from. So *how often* is
-**how many discovery cards the GM put in the region's deck** — a decision they were making anyway,
-and one this page should not take off them.
+**The rate is not a dial in this document.** A permanent item comes from a **discovery**, a place
+the party finds on the road, so *how often* is **how often the GM puts a discovery in their way** —
+a decision they were making anyway, and one this page should not take off them.
 
 ### 10.3 The tier a place deserves
 
@@ -1298,10 +1296,10 @@ being decided here: everything a village needs brewing is brewed in the village,
 village has the custom to keep a jeweller fed. It also means **the Power group is the one a party has
 to travel for**, where Make is the one they can commission at home.
 
-**Commissioning is a downtime challenge, not a purchase.** [skill-rules.md](skill-rules.md) §6
-already prices it — *"craft a fine sword: 6"*, each check a unit of time, with cost or a deadline as
-the pressure — so a party wanting a smith-work item they cannot find **has** a rule for getting one,
-and it costs them days rather than only coin.
+**Commissioning is a crafting challenge, not a purchase.** [Crafting an item](approach-cards-v0.1.md#crafting-an-item)
+already prices it — a check or a staged challenge the GM calls, each stage a day or a week, and
+materials at half the price — so a party wanting a smith-work item they cannot find **has** a rule
+for getting one, and it costs them days rather than only coin.
 
 **And a character can be the craftsman.**  **[RULED 2026-12-13]** Two short branches off *The Guild
 Floor* in Way of Mind hand over the training: *The Forge* (**smith-work**, the Make group) and *The
@@ -1537,8 +1535,8 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
 - **Settled: how any of it reaches a party.** §10 answers both of the questions this section used
   to carry open — *what a party finds* and *who sells what* — and it needed **no new subsystem**,
   because three mechanisms already existed and none had been pointed at loot. The rate is
-  [skill-rules.md](skill-rules.md) §7's **discovery** card in the region deck; commissioning and
-  selling are its §6 **downtime challenges**; and the **Fence** ([specializations.md](specializations.md))
+  the GM's **discovery** on the road; commissioning is a
+  [crafting challenge](approach-cards-v0.1.md#crafting-an-item); and the **Fence** ([specializations.md](specializations.md))
   was already the contact who buys what no shop can price. The one real design decision was that
   **consumables ride the fight and permanents ride the place**, which is what makes a rate possible
   at all: 46 of the 163 items are spent, and that is the third of the catalogue a GM may hand out

@@ -175,7 +175,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
+        "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
         "gives": false,
         "burn": 0
@@ -194,7 +194,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
+        "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
         "gives": false,
         "burn": 0
@@ -213,7 +213,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
+        "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
         "gives": false,
         "burn": 0
@@ -232,7 +232,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "A tool. It breaks or is lost: no tool bonus until repaired or replaced.",
+        "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
         "gives": false,
         "burn": 0

@@ -16296,7 +16296,14 @@ check("features granting a bonus with no group are the ruled ones",
 check("and core-rules 5 says an ungrouped bonus stacks with everything",
   /\*\*A bonus with no group stacks with everything\.\*\*/.test(coreRules) ? "yes" : "no", "yes");
 check("and names each kind it rules",
-  ["*Mastery*", "*Bare-Knuckle*"].filter(n => !coreRules.includes(n)).join(", ") || "all", "all");
+  ["*Mastery*", "*Ritual Magic*", "*Bare-Knuckle*"].filter(n => !coreRules.includes(n)).join(", ")
+    || "all", "all");
+/* **Ritual Magic stacks without a bonus field at all**: the engine finds the feature by name and
+ * adds its point to every approach of a ritual stage the holder leads. A sweep of `system.bonus`
+ * cannot see it, so the reader is pinned here, beside the list it belongs on. */
+check("and the ungrouped bonus with no field is still read by name",
+  /i\.name==="Ritual Magic"/.test(fs.readFileSync(path.join(root, "module/challenges/recipe-rules.mjs"),
+    "utf8")) ? "yes" : "no", "yes");
 check("and leveling says a Mastery's copies stack",
   levDoc.includes("Each copy stacks.") ? "yes" : "no", "yes");
 
@@ -20977,9 +20984,12 @@ const boardMod = await import("../module/board.mjs");
 globalThis.canvas = savedCanvas;
 globalThis.Hooks = savedHooks;
 
-/* An untrained user caps a tool at +1, which is the one place a training is arithmetic. */
-check("an untrained user caps the tool",
+/* An item adds what it prints: the untrained cap went with training (2026-12-25). */
+check("an item's bonus reaches the check",
   /skillToolBonus\(actor, item, approach\)/.test(resolveSource), true);
+check("and no untrained cap is left to print",
+  /untrained, capped|trained: true/.test(resolveSource
+    + fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8")) ? "still there" : "gone", "gone");
 /* Improvising: value 0 with disadvantage, so an empty deck is not an empty character. */
 check("an empty deck can still improvise",
   /const draw = improvise \? -1 : checkDrawMode\(up, down\);/.test(resolveSource)
@@ -21531,14 +21541,10 @@ check("the prompt reads the current hand",skillTraySource.includes("const option
 
 check("a missing card fails without improvisation",stageRun.includes('action === "noCard"') && !trayTemplate.includes("data-improvise"), true);
 
-check("the tool is picked rather than asked",
-  /export function bestTool\(actor, approach\)/.test(checksSource) ? "yes" : "no", "yes");
-/* Picked by what it is worth TO THIS CHARACTER, because an untrained +2 is a +1. */
-check("and ranked by what it is worth to this character",
-  /skillToolBonus\(actor, b, approach\)\.value\s*- skillToolBonus\(actor, a, approach\)\.value/
-    .test(checksSource), true);
-/* It is still offered and still clearable: a tool bonus is situational and only the table knows
- * whether this is a lock. */
+/* [2026-12-25] `bestTool` is gone: the tray suggests an item whose line names no situation and
+ * leaves the rest to the player (selection.mjs, `suggestedItems`). */
+check("no tool is picked for the check any more",
+  /export function bestTool\(/.test(checksSource) ? "still picked" : "gone", "gone");
 /* From the check dialog's own body: the two hits are one ternary across a wrapped line, but a
  * grep that cannot tell that from two sites is not worth trusting the next time. */
 const onCheckBody = traySource.slice(traySource.indexOf("static async #onCheck"),
@@ -28922,6 +28928,8 @@ const absentGreps = [
   String.raw`the vitals row no longer carries them :: cr-options__pile`,
 
   String.raw`while nothing applies one at grant time :: createItem[\s\S]{0,200}resolveCondition`,
+  /* 2026-12-25: the tray suggests an item rather than picking a tool. */
+  String.raw`no tool is picked for the check any more :: export function bestTool\(`,
 ].sort().join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
@@ -28946,7 +28954,8 @@ const absentGreps = [
  * the same day: Shake Off names its condition, so the tray's dialog asking which one is gone. */
 /* 132 to 134 on 2026-12-25: the third rules sweep. Shake Off has one rule, and Poison is paid
  * in Focus rather than in cards set aside. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 136);
+/* 136 to 137 on 2026-12-25: the eleventh sweep. No tool is picked for a check any more. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 137);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

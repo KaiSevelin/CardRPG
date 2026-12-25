@@ -257,36 +257,31 @@ On a check, either contributor may invoke a relevant tag they possess. On a pers
 
 ### Equipment bonuses
 
-**A check or save can use one tool and one piece of worn gear in all.** The limit depends on the item group only: playing two cards gives the same allowance as playing one, and a helper does not add a second allowance. You can never add two items of the same group. On an assisted check, a helper's item counts only in a group the lead has left empty.
+**[RULED 2026-12-25] Any item with an approach line can help a check or save, through its item group.** The whole attempt takes **one item from each group** ([core-rules](core-rules.md) §5, *Bonus groups*): playing two cards gives the same allowance as playing one, and a helper does not add a second allowance. Bonuses from different groups add together, with no cap but the groups. On an assisted check, a helper's item counts only in a group the lead has left empty.
 
-Before committing, explain how each item helps. The GM decides which items apply in conversation at the table. **Foundry adds your best fitting piece of worn gear for you**; select a tool yourself. Each item adds its bonus once to a matching approach its owner contributes. Bonuses from different groups can stack on the same approach, as can bonuses from different participants. Mastery is separate.
+Before committing, explain how each item helps. The GM decides which items apply in conversation at the table. **Foundry adds an item whose line names no situation for you**, such as *Might +1*; take it out if it does not belong. An item whose line names a situation, such as *Shadow +1 (locks and mechanisms)*, you add yourself from the Items deck. Each item adds what it prints once, to one matching approach its owner contributes. Mastery is separate.
 
-Each item belongs to one of two groups for checks and saves. Its function determines the group. A magical tool still counts as a tool, and an enchanted ring still counts as worn gear.
+**What an item does decides its group, not what it is made of.** A magical lockpick is still a Tool and an enchanted signet still Station. An ordinary item adds **+1**; an exceptional or magical one adds what it prints.
 
 | Group | How it helps | Examples |
 |---|---|---|
-| Tools | You use the item to perform the task. | Lockpicks, Climbing Rope, Gaming Set, Smith’s Hammer, Lantern, Holy Symbol |
-| Worn gear | You benefit from wearing the item. | Travelling Cloak, Fine Clothes, Signet Ring, Pilgrim’s Token, Token of the Soot Club |
+| Tool | The implement doing its job | Lockpicks, Climbing Rope, Smith's Tools, Smith's Hammer, Lantern, Travelling Cloak |
+| Make | How well a thing was made or enchanted | A finer make of an item you already use |
+| Power | A force you channel | Holy Symbol, Pilgrim's Token |
+| Station | How the world sees you | Fine Clothes, Signet Ring, Gaming Set |
+| Wonder | Nothing else | Token of the Soot Club, Dreamwort Tin |
 
-**Worn gear that helps a check or save adds +1 to its listed approach.** The same limit applies to magical gear. Exceptional pieces can have unique effects that follow their own rules.
-
-For example, the GM agrees that your Gaming Set and Fine Clothes both help you win over a noble at the gambling table. Each adds +1 to your Presence, bringing Presence 2 to **Presence 4** before Fate. If your Signet Ring also helps, only one of the ring and the clothes counts, because both are worn gear; Foundry takes the one that helps most.
+For example, the GM agrees that your Gaming Set and Fine Clothes both help you win over a noble at the gambling table. Both are Station, so only one counts: Presence 2 becomes **Presence 3** before Fate. A Signet Ring would not change that, because it is Station too. All three name a situation, so you choose the one you add.
 
 **Equipment drawbacks apply while you wear the item**, even if you select another item for its bonus. Foundry checks the approaches you contribute on a check or save. A drawback that applies to either half affects the shared Fate draw. The GM has the final say.
 
 For example, if you wear a Great Helm and play Wits alongside Agility, Foundry suggests Disadvantage. The same applies if you help a friend with Wits. If you play Agility and your friend supplies Wits, your helm has no effect on the draw.
 
-### Tools
+For example, the GM agrees that a Repair Kit will help you mend a broken winch. Lore 2 and Lore 1 together give Lore 3, and the kit brings that to Lore 4. If you play Lore 2 and Wits 1 instead, the kit adds to one of them, not both.
 
-Tools follow the [equipment rules](#equipment-bonuses). The attempt can use one tool, whether the lead or the helper brings it.
+You examine a jewelled clasp in a dark tunnel using a jeweller's loupe. A friend holds a lantern steady so you can see the setting. You play Wits 2 and your friend adds Wits 1. Both items are Tools, so only one counts: your loupe adds +1 Wits for a total of **Wits 4** before Fate. An exceptional loupe worth +2 would bring the total to **Wits 5**.
 
-An ordinary tool adds **+1** to its listed approach. An exceptional or magical tool adds **+2 or more**, as printed on the item.
-
-For example, the GM agrees that a repair kit will help you mend a broken winch. Lore 2 and Lore 1 together give Lore 3. The kit brings that to Lore 4. If you play Lore 2 and Wits 1 instead, the kit gives you Lore 3 and leaves Wits at 1.
-
-You examine a jewelled clasp in a dark tunnel using a jeweller’s loupe. A friend holds a lantern steady so you can see the setting. You play Wits 2 and your friend adds Wits 1. Both are tools, so only one counts: your loupe adds +1 Wits for a total of **Wits 4** before Fate. An exceptional loupe worth +2 would bring the total to **Wits 5**.
-
-**The Kit**, the Burglar’s signature tool, grants **+2 Shadow** when you use it to overcome a physical obstacle, such as picking a lock, opening a barred door or slipping through a latched window. It counts as your one tool for the attempt. The obstacle’s difficulties stay the same.
+**The Kit**, the Burglar's Signature, grants **+2 Shadow** when you use it to overcome a physical obstacle, such as picking a lock, opening a barred door or slipping through a latched window. It fills your Tool group for the attempt. The obstacle's difficulties stay the same.
 
 ### Treating a Wound
 
@@ -298,7 +293,7 @@ A success, including a Partial, removes **one Wound** from the patient. On a Par
 
 ### Crafting an item
 
-**[RULED 2026-12-25] Crafting is a check or a challenge the GM calls.** Agree what you are making, which approaches fit the work and which tools or workshop it needs. A fitting tool adds its bonus as usual: Smith's Tools to Might, a Repair Kit to Lore.
+**[RULED 2026-12-25] Crafting is a check or a challenge the GM calls.** Agree what you are making, which approaches fit the work and which items or workshop it needs. A fitting item adds its bonus through its group as usual: Smith's Tools to Might, a Repair Kit to Lore.
 
 - **A small job** is one check: a single stage with the difficulties the GM sets.
 - **A larger piece** is a staged challenge, one stage per step of the work, with a failure allowance on the challenge card. The GM names how long each stage takes, usually a day or a week.
@@ -327,7 +322,7 @@ For example, you discover that the guard captain smuggles supplies through the t
 
 ### Preparation
 
-Describe what you do to prepare and agree with the GM on how it changes the situation. The GM may give a clue, allow a tool, grant advantage or decide the obstacle is already solved. If preparing involves a risk of its own, the GM can call for a separate skill check using the ordinary rules.
+Describe what you do to prepare and agree with the GM on how it changes the situation. The GM may give a clue, allow an item, grant advantage or decide the obstacle is already solved. If preparing involves a risk of its own, the GM can call for a separate skill check using the ordinary rules.
 
 For example, before crossing an underground river, you secure a rope to a stone pillar. The GM might grant advantage on the crossing. If the pillar is crumbling, the GM might first ask how you test the anchor.
 
@@ -815,16 +810,16 @@ Use the [execution plan](approach-cards-v0.1-plan.md#implementation-order) for s
 6. Test single halves, matching pairs, mixed pairs, assistance, stacked Mastery, no eligible approach, empty hands, paid outcomes and Fate Misses. Test each benefit alone, combined and duplicated. Verify that two Versatile halves can match or differ on a solo check, an assisted check and a personal save. Apply Decisive after resolving the source of a Partial and before reporting the outcome. Test that a successful pact skips the token prompt and a kept Fate Miss bypasses both options. Compare Focus use over a full expedition.
 7. Change the Hedge Healer's occupation grant from Shadow Mastery to Lore Mastery. Verify that two Lore halves from the same healer receive the bonus once. Remove the training prompt, its rating increase and automatic tag grants derived from training. Verify that each of the twelve occupation nodes grants exactly its listed tag. Keep origin knowledge as background without an automatic advantage. Grant predefined tags from nodes and let the GM add free-text tags on character sheets.
 8. Remove training requirements from equipment bonuses. For checks and saves, offer one optional item per equipment group per participant. Keep the GM’s ruling conversational. Attach the helper’s selections to their offer. Apply only the accepted helper’s items alongside the lead’s. Recalculate when an offer changes or is declined.
-   - Use Tools and Worn gear for approach bonuses. Assign each item to exactly one group, including enchanted items. Preserve existing combat and feature groups. Test that a single contributor cannot stack two items from the same group, even across two cards. Verify that different groups can combine and that a helper may use the same group as the lead.
+   - **[SUPERSEDED 2026-12-25]** Use the bonus groups for approach bonuses, one item per group for the whole attempt ([equipment bonuses](#equipment-bonuses)). Assign each item to exactly one group, including enchanted items. Preserve existing combat and feature groups. Test that a single contributor cannot stack two items from the same group, even across two cards. Verify that different groups can combine and that a helper may use the same group as the lead.
    - Set ordinary tools to +1, including Lockpicks, Smith’s Tools, Jeweller’s Loupe, Climbing Rope, Healer’s Kit, Repair Kit and Hunting Traps. Retain the Lantern’s +1. Use the printed bonus of +2 or higher for exceptional or magical tools. Verify the values on the item sheet and in the result.
    - Replace The Kit’s old difficulty adjustment with +2 Shadow for physical obstacles in the equipment entry, Burglar signature description and title guide. Test that the bonus applies once to a matching Shadow play and leaves all difficulties unchanged.
    - Replace the Healer’s Kit’s “Normal 5” text with the [treatment rule](#treating-a-wound). Use the one-step challenge flow with Lore 4 or Agility 4. Require the kit on both routes and apply its +1 to either approach. Set the failure allowance to zero. Track the attempt on the patient, regardless of outcome. Test both routes, a Partial, an accepted failure and a kept Fate Miss. Verify that a second healer cannot retry after a failed attempt and that the first healer can still treat a different patient. Use the existing Wound removal function once per successful treatment.
    - Reset the treatment limit for the resting patient on a completed long rest. Preserve the existing removal of one Wound during that rest. Test that a short rest, another character’s long rest and a scene change leave the limit unchanged.
-   - Assign Gaming Set, Smith’s Hammer, Holy Symbol and Dreamwort Tin to Tools alongside the existing tools. Treat Gaming Set and Smith’s Hammer as ordinary tools and remove their training requirements. Assign Travelling Cloak, Fine Clothes, Signet Ring, Pilgrim’s Token, Token of the Soot Club and Guest Token of Echterhof to Worn gear.
-   - Limit each participant’s worn gear bonus to +1 on checks and saves, including magical gear. Preserve each item’s other effects and triggers. Verify that Fine Clothes and a Signet Ring offer a single +1 Presence bonus between them, and that the Token of the Soot Club keeps both its +1 Might and its existing curse.
+   - **[SUPERSEDED 2026-12-25]** Each item keeps its bonus group: Tool for Smith's Hammer, Smith's Tools and the Travelling Cloak; Station for Gaming Set, Fine Clothes, Signet Ring and Guest Token of Echterhof; Power for Holy Symbol and Pilgrim's Token; Wonder for Dreamwort Tin and Token of the Soot Club. Remove the training requirements from Gaming Set and Smith's Hammer.
+   - **[SUPERSEDED 2026-12-25]** No cap but the groups. Preserve each item’s other effects and triggers. Verify that Fine Clothes and a Signet Ring, both Station, offer a single +1 Presence bonus between them, and that the Token of the Soot Club keeps both its +1 Might and its existing curse.
    - Record the Great Helm’s Wits disadvantage in the item data and update its text to cover checks and saves. Test mixed approaches, a Versatile half assigned to Wits, an accepted or withdrawn helper, another worn item selected for its bonus and a GM override. With the helm as the only modifier, Steadfast changes the suggested draw to Normal.
    - Keep advantage and disadvantage separate until Steadfast has been applied. Test both together with and without Steadfast. Expect Advantage with Steadfast and Normal without it. Check a helper supplying Steadfast, a personal save and a GM override.
-   - Test two approved tools stacking on one approach and two tools helping different approaches. Verify that a solo two-card check or save applies each selected bonus once. Equipment alone cannot prevent automatic failure when no card can be played.
+   - Test two items of different groups stacking on one approach and two items helping different approaches. Verify that a solo two-card check or save applies each selected bonus once. Equipment alone cannot prevent automatic failure when no card can be played.
 9. Remove the separate **Prepare** action and its prompts. Let the GM resolve risky preparation as a separate check without losing the current stage or revealing its hidden opposition.
 10. Remove numerical motivation ratings and the **Net motivation** field. Use the existing advantage and disadvantage controls for social checks.
 11. Keep existing Secrets and their sharing permissions. Remove spent status, consumption, automatic advantage and the Secret picker from checks. Preserve previously spent Secrets as readable records.

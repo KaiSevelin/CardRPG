@@ -408,9 +408,9 @@ one thing instead of another.
 |---|---|---|
 | **Action card** | Add a card to your action deck | The deck is the main currency of progression |
 | **Skill card** | Add one, or upgrade one ([skill-rules.md](skill-rules.md) §8) | **[CLOSED 2026-11-13]** `grants.skill` names cards from the skill pool and deals them into the skill deck — a different deck from `card`'s, under different rules ([skill-rules.md](skill-rules.md) §1). **Rung 1**, which is what §8's measurement already said: a skill check barely scales with levelling. Its users are the twelve **backgrounds**, two cards each, and they cost nothing against the reward curve because a background is not a level |
-| **Training** | A tool type, at the full bonus instead of +1 | Skill rules §2 already says training comes from the Way trees |
-| **Item** | A slate, handed over outright | A node that teaches a tool training also **issues the tool** — see below |
-| **A rule set aside** | One rule stops applying to you, for good | **[2026-11-16]** Three nodes grant one and all three are casting rules. **Vax**: *his miracles need no free hand, because the spiked club is the holy symbol* — the gift half of a bargain whose other half is that every miracle costs Health ([way-cards.md](way-cards.md) §3.5). **Tattoo Magic** and the **Half-mage**, where it is the Tactic rather than a gift: both set the free hand aside, and Tattoo Magic also sets aside **Silenced**, which is the only exemption from a condition in the game ([way-cards.md](way-cards.md) §2.5) |
+| **Skill tag** | A tag that earns advantage on a check where it fits | **[CHANGED 2026-12-25]** It replaced *training*, which raised a tool's bonus: a tag never adds a number ([approach-cards-v0.1.md](approach-cards-v0.1.md), *Skill tags*) |
+| **Item** | A slate, handed over outright | A craft's node **issues the item it works with** — see below |
+| **A rule set aside** | One rule stops applying to you, for good | **[2026-11-16]** Three nodes grant one and all three are casting rules. **Vax**: *his miracles need no free hand, because the spiked club is the holy symbol* — the gift half of a bargain whose other half is that every miracle costs Health ([way-cards.md](way-cards.md) §3.5). **Tattoo Magic** and the **Half-mage**, where it is the Tactic rather than a gift: both set the free hand aside, and Tattoo Magic also sets aside **Silenced**, an exemption from a condition like the *Immune* an item can give ([way-cards.md](way-cards.md) §2.5) |
 
 > **Trained and issued.**  **[BUILT 2026-11-08]**
 >

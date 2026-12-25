@@ -278,9 +278,9 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
  * document can ever hold it. Step 3 returned 0 for every check ever made, and the chat line that
  * prints `features +N` could never print one.
  *
- * A tool's skill line lives in `bonus.approach` (data/items.mjs), which is the field this reads.
- * **Features only**: the tool the check is using comes in through its own term, where the untrained
- * cap lives, and counting equipped items here would pay a lockpick twice.
+ * An item's skill line lives in `bonus.approach` (data/items.mjs), which is the field this reads.
+ * **Features only**: the items an attempt uses come in through their own term, one per group
+ * (selection.mjs, `contribute`), and counting equipped items here would pay a lockpick twice.
  *
  * Bonus groups still cap it, the same way they cap an attack's: one bonus per group, best first.
  */
@@ -5695,7 +5695,7 @@ export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" })
  * that document specifies, in the order it specifies:
  *
  *   1. the card's value for this approach
- *   2. the tool bonus, capped at 1 for an untrained user (skill-rules 2, Tools)
+ *   2. the item's bonus, as printed (core-rules 5, *Bonus groups*)
  *   3. feature bonuses, through the same `collectBonuses` an attack uses
  *   4. push: a second card of the SAME approach adds its value
  *   5. help: +1 from an ally, +2 when their card shares the approach
@@ -5743,12 +5743,9 @@ export async function resolveCheck(actor, {
   const floored = !improvise && !!training && printed < SKILL_FLOOR;
   const base = floored ? SKILL_FLOOR : printed;
 
-  /*
-   * A tool helps with the approach it names, and **an untrained user gets at most +1** however good
-   * the tool is -- which is the one place in the game where a training matters arithmetically, and
-   * the reason a node granting one is a reward rather than flavour.
-   */
-  const { trained, value: toolBonus } = skillToolBonus(actor, item, approach);
+  /* An item helps with the approach it names and adds what it prints. The untrained cap went with
+   * training (2026-12-25): practice is a skill tag now, and a tag earns advantage, never a number. */
+  const { value: toolBonus } = skillToolBonus(actor, item, approach);
 
   /* Push: a second card of the same approach. A wild serves, which is what a wild is for. */
   const pushed = push?.system?.worth?.(approach) ?? 0;
@@ -5869,7 +5866,7 @@ export async function resolveCheck(actor, {
   const chain = [
     `${game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach)} ${base}`
     + (floored ? ` (printed ${printed}, trained)` : ""),
-    ...(toolBonus ? [`${item.name} +${toolBonus}${trained ? "" : " (untrained, capped)"}`] : []),
+    ...(toolBonus ? [`${item.name} +${toolBonus}`] : []),
     ...(pushed ? [`push +${pushed}`] : []),
     /* Named, because *+1 from an ally* with no ally in it is the bonus without the sentence,
      * and the sentence is the thing the table agreed to. */

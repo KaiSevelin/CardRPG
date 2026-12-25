@@ -299,38 +299,11 @@ export function cardAnswers(card, call) {
   return call.approaches.some(a => !!card.system?.serves?.(a));
 }
 
-/**
- * The best equipped tool for this approach, or null.
- *
- * **Offered first rather than chosen**, which is a correction.  [2026-11-15]
- *
- * This used to pre-select it, and the comment that justified it conceded the whole case against
- * it in its own last sentence: *a tool's bonus is situational -- `Shadow +2 (locks and
- * mechanisms)` is not a bonus to every Shadow check, and only the table can say whether this is
- * a lock.* A modifier that defaults to ON is a modifier that gets applied, because clearing it
- * requires noticing it, and the player holding the tool is the last person who will.
- *
- * It read worst on the plainest case: a **Climbing Rope** is `Might +2 (climbing)`, and
- * every Might check in the game -- shoving a stuck door, holding a portcullis, breaking a
- * cart axle -- came pre-loaded with two points of rope.
- *
- * So this now decides what to offer FIRST, and the dialog defaults to no tool. It is the same
- * arrangement the training claim is under, for the same reason: the engine knows what you are
- * carrying and only the table knows whether it helps here.
- */
-export function bestTool(actor, approach) {
-  const tools = (actor?.items ?? []).filter(i => usableEquipment(i)
-    && i.system.bonus?.approach
-    && (i.system.bonus.approach === approach || i.system.bonus.approach === "any"));
-  if (!tools.length) return null;
-  return tools.sort((a, b) => skillToolBonus(actor, b, approach).value
-    - skillToolBonus(actor, a, approach).value || a.name.localeCompare(b.name))[0];
-}
-
+/** What an item adds to this approach: its printed bonus, uncapped (core-rules 5, *Bonus groups*). */
 export function skillToolBonus(actor, item, approach) {
   const bonus = item?.system?.bonus;
   const serves = bonus && (bonus.approach === approach || bonus.approach === "any");
-  return { trained: true, value: serves ? (bonus.value ?? 0) : 0 };
+  return { value: serves ? (bonus.value ?? 0) : 0 };
 }
 
 /**
