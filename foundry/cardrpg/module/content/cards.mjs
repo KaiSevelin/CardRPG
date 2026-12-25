@@ -745,7 +745,8 @@ export const WARRIOR_SKILLS = [
   approachCard("Set Your Feet", "might 2", "presence 1"),
   approachCard("Heave", "might 1", "agility 2"),
   approachCard("Break It", "wits 2", "might 1 decisive"),
-  approachCard("Quick Hands", "agility 2", "shadow 1"),
+  /* [RENAMED 2026-12-25] It was *Quick Hands*, the name of a Warrior action card as well. */
+  approachCard("Nimble Fingers", "agility 2", "shadow 1"),
   approachCard("Keep Your Footing", "agility 1 steadfast", "might 2"),
   approachCard("Out of the Light", "shadow 1", "wits 2"),
   approachCard("Sharp Eyes", "shadow 2", "wits 1"),

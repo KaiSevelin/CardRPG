@@ -5359,7 +5359,7 @@ check("and none of them is in any god's list",
  * written to, applied to the tier behind them. */
 check("what the four orders take",
   ORDERS.map(id => byId.get(id).resource).join(", "),
-  "a secret, ground, skill cards, a permanent Wild");
+  "a secret, ground, approach cards, a permanent Wild");
 /*
  * **And not one of them takes a spell slot**, which is the rule the Shieldsworn nearly broke. The
  * trunk's ladder (way-cards 1.4) exists so a priest's five arrives with their god's list; a vow
@@ -6834,7 +6834,7 @@ check("it reads the deck floor before asking",
       "async function pruneReward", "DialogV2.prompt"]),
   "in order");
 check("and only the deck's own cards are withheld by it",
-  /floored \|\| mode !== "card" \? \[\] : byName\(cards\)/.test(graphSource) ? "yes" : "no", "yes");
+  /floored \|\| !\["card", "action"\]\.includes\(mode\) \? \[\] : byName\(cards\)/.test(graphSource) ? "yes" : "no", "yes");
 
 /*
  * **A prune takes one card, or one injury.**  **[RULED 2026-11-12]**
@@ -6900,8 +6900,12 @@ check("and the dependency points one way",
   /from "\.\/graph\.mjs"/.test(resolveSource) ? "it does not" : "one way", "one way");
 check("the shared plan lists every prune a node grants",
   /for \(let \w+ = 0; \w+ < \(grants\.prune \?\? 0\); \w+\+\+\) add\("prune",/.test(rewardPlanSource)
-    && rewardDeliverySource.includes('case "prune": return pruneReward(actor, receipt, context, '
-      + 'name === "injury" ? "injury" : "card")'), true);
+    && rewardDeliverySource.includes(': pruneReward(actor, receipt, context, '
+      + 'name === "injury" ? "injury" : "card")')
+    /* And the Eternal God's vow (2026-12-25), which prunes down to a size rather than by one. */
+    && /if \(grants\.pruneTo\) add\("prune", "to:" \+ grants\.pruneTo\)/.test(rewardPlanSource)
+    && rewardDeliverySource.includes("keepDeckTo(actor, Number(String(name).slice(3)), receipt, context)"),
+  true);
 /*
  * **Two kinds of prune since 2026-12-11, and Way of Oblivion is where nearly all of them are.**
  * The four below are the Ways' own, each riding with something; Oblivion's twenty ride alone,
@@ -7166,8 +7170,8 @@ check("Signatures the engine does everything for", built.join(", "),
    * unaffordable to the caster it was written for, so all seven of Tattoo Magic name the gap and
    * wait for that arithmetic rather than having it decided here.
    */
-  "The Opening, The Kit, Loose and Step, Set, Heckle, One Trick, Shoulder to Shoulder, "
-  + "Nothing Gets Through, Cleave to the Bone, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
+  "The Opening, The Kit, Loose and Step, Set, Heckle, One Trick, Shoulder to Shoulder, The Wall, "
+  + "Nothing Gets Through, Cleave to the Bone, Loaded Before the Bell, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
   + "The Bargain, Hearth and Home, Unmake, The Reading, "
   + "Breath of the Spirit, The Outcast's Due, Out of Barren Ground, The Silent Hour, "
   /* *The Rumour* came OFF this list on 2026-11-22, which is the only direction it has ever gone
@@ -7176,8 +7180,9 @@ check("Signatures the engine does everything for", built.join(", "),
    * unbuilt has been reporting itself finished for as long as the column has existed. */
   + "The First Taste, The Writ, The Order's Shield, The Scourge");
 const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.needs.join("; ")}`);
-/* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind. */
-check("Signatures with a named gap", gaps.length, 27);
+/* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind.
+ * 25 on 2026-12-25: The Wall and Loaded Before the Bell, both read by the resolver. */
+check("Signatures with a named gap", gaps.length, 25);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -8525,7 +8530,7 @@ check("prose Health prices that name no gap",
  * grant is a decision the branch was written around; a choice is the list being a list.
  */
 const spellGrants = nodes.filter(n => n.grants?.spell).map(n => n.grants.spell);
-check("nodes that hand over a named spell", spellGrants.length, 65);
+check("nodes that hand over a named spell", spellGrants.length, 68);
 /*
  * And the one that hands over a feature rather than a spell: *Graven Strength*, because a tattoo is never
  * prepared. It needed no new code -- `grantSlate` has created features since Signatures were
@@ -8536,7 +8541,7 @@ check("and the school node that hands over a feature by name",
   "Graven Strength");
 check("and no two of them hand over the same one", new Set(spellGrants).size, spellGrants.length);
 const onNoNode = [...everySpell.keys()].filter(name => !spellGrants.includes(name));
-check("spells no node in the graph hands over", onNoNode.length, 121);
+check("spells no node in the graph hands over", onNoNode.length, 118);
 /* The First is the one source a character can be handed entire, because its ladder stops at 3. */
 const complete = [...ladders.keys()].filter(src =>
   [...everySpell.values()].filter(s => s.source === src)
@@ -9120,7 +9125,7 @@ check("a level-8 Way of Strength title is reached with",
   profileOf("strength"), "hp 1.1 carry 6.1 slots 0.0 cards 4.2 spells 0.0");
 /* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
 /* [2026-12-13] cards 3.5 to 3.8: the Duellist line's two new cards. */
-check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.8 spells 0.0");
+check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.8 spells 0.4");
 check("Way of Mind", profileOf("mind"), "hp 0.1 carry 0.0 slots 5.1 cards 1.0 spells 3.2");
 check("Way of Faith", profileOf("faith"), "hp 0.0 carry 0.0 slots 5.0 cards 2.0 spells 1.0");
 
@@ -9188,6 +9193,9 @@ const RUNG = {
   skillTag: 1, gold: 1,
   /* The other half of the prune (2026-12-11), on the same rung: it removes one thing for good. */
   pruneInjury: 2,
+  /* A vow's price rather than a reward (2026-12-25): the Eternal God's deck size, on the rung of
+   * the `caps` a vow also carries. */
+  pruneTo: 2,
 };
 check("every grant key the graph uses has a rung",
   [...new Set(nodes.flatMap(n => Object.keys(n.grants ?? {})))]
@@ -9294,7 +9302,7 @@ check("and grants the graph hands out that section 4 never offered",
   /* `slotLimit` is a property of a casting title, like a vow's `caps`, and not a reward one
    * chooses: no row offers it, and no node away from a casting title carries it. */
   [...grantedSomewhere].filter(k => !(k in rewardKeys) && k !== "caps" && k !== "signature"
-    && k !== "skillTag" && k !== "gold" && k !== "slotLimit")
+    && k !== "skillTag" && k !== "gold" && k !== "slotLimit" && k !== "pruneTo")
     .sort().join(", ") || "none", "none");
 /* And how thin the thinnest of them is, because "granted once" is a different thing from placed. */
 check("the rewards only one or two nodes grant",
@@ -9463,7 +9471,7 @@ const strengthAt = band => {
     .map(n => graph.levelFor(n.id));
   return ls.length ? avg(ls) : null;
 };
-check("mean level a 1, 2 or 3 is granted at", strengthAt([1, 2, 3]).toFixed(2), "6.08");
+check("mean level a 1, 2 or 3 is granted at", strengthAt([1, 2, 3]).toFixed(2), "6.13");
 check("and a 4 or a 5", strengthAt([4, 5]).toFixed(2), "8.20");
 check("so the top of a litany lands deeper than its bottom",
   strengthAt([4, 5]) > strengthAt([1, 2, 3]), true);
@@ -9768,7 +9776,7 @@ check("and all of them are one of the two declared cases",
   }), true);
 /* Which is a different number from before, and it is the one the last pass pinned at ninety-five. */
 check("spells reachable only through a choice",
-  [...graph.SPELLS.keys()].filter(n => !namedByNodes.includes(n)).length, 111);
+  [...graph.SPELLS.keys()].filter(n => !namedByNodes.includes(n)).length, 108);
 
 /*
  * **Every piece of gear a node promises exists, and arrives.**  [BUILT 2026-11-14]
@@ -9950,8 +9958,8 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
 /* 138 to 140 on 2026-12-13: Longer Shadow and The Borrowed Dark, whose one gap was the nightly Wild. */
-check("content the engine does everything for", workingCards, 153);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 111);
+check("content the engine does everything for", workingCards, 155);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 109);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9972,7 +9980,7 @@ for (const card of audited) {
 /* 106 to 105: *a Health cost that is a fraction of what you have left* went with the price it
  * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
-check("distinct gaps across all content", gapCounts.size, 99);
+check("distinct gaps across all content", gapCounts.size, 97);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10377,7 +10385,7 @@ check("the gap that would finish the most content",
  * that gap finishes two pieces and leaves the one-piece bucket without anything being built.
  */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 59);
+  [...finishes.values()].filter(n => n === 1).length, 57);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -14296,7 +14304,8 @@ check("and orders are a separate vow, so none of them is closed by it",
   swornTo("order").filter(n => afterSessyfyn.has(n.id)).length, 0);
 /* Which is what the handbook now says, in the words a player reads. */
 check("and the handbook states the creed rule rather than the god rule",
-  /\*\*Swearing\s*\n?closes every rival creed permanently\*\*/.test(handbook) ? "yes" : "no",
+  /Swearing to a god closes every god of every other religion for good\. Your own pantheon's gods stay open\./
+    .test(handbook) ? "yes" : "no",
   "yes");
 check("and the sentence that was false is gone",
   handbook.includes("closes every other god permanently") ? "still there" : "none", "none");
@@ -16367,6 +16376,46 @@ check("and leveling says a Mastery's copies stack",
   levDoc.includes("Each copy stacks.") ? "yes" : "no", "yes");
 
 /*
+ * **The thirteenth sweep.**  **[RULED 2026-12-25]**
+ *
+ * The Use reaction answers with the best healing item within reach, not the first usable one: it
+ * used to drink whatever sat first on the belt, an Antidote as happily as a potion.
+ */
+check("the Use reaction picks a healing item, best first",
+  /isUsable\(i\) && \(i\.system\.verbs\.use\.value \?\? 0\) > 0[\s\S]{0,200}\.sort\(\(a, b\) => b\.system\.verbs\.use\.value - a\.system\.verbs\.use\.value\)\[0\]/
+    .test(resolveSource) ? "yes" : "no", "yes");
+/* The Eternal God's vow is kept by the engine: swearing forgets action cards down to the size,
+ * and a new action card afterwards replaces one. */
+check("the Eternal God's vow carries its size",
+  byId.get("faith.eternalgod")?.grants?.pruneTo, 12);
+check("and the vow keeps the deck to it after every new action card",
+  /const VOW_NODE = "faith\.eternalgod";/.test(graphSource)
+    && /keepDeckTo\(actor, VOW_SIZE,/.test(graphSource) ? "yes" : "no", "yes");
+/* Two Signatures whose sentences nothing read. */
+check("The Wall is read by the Defend",
+  /const wall = actor\.items\?\.some\?\.\(i => i\.type === "feature" && i\.name === "The Wall"[\s\S]{0,120}const block = wall \? current \+ value : Math\.max\(current, value\);/
+    .test(resolveSource) ? "yes" : "no", "yes");
+check("Loaded Before the Bell is read by the Strike, once a fight",
+  /name: "Loaded Before the Bell", value: 2, group: "training"/.test(resolveSource)
+    && /getFlag\?\.\("cardrpg", "firstShot"\) !== game\.combat\?\.id/.test(resolveSource)
+    && /setFlag\("cardrpg", "firstShot", globalThis\.game\.combat\.id\)/.test(equipmentSource)
+    ? "yes" : "no", "yes");
+check("and neither still names a gap",
+  sigs.filter(sg => ["The Wall", "Loaded Before the Bell"].includes(sg.name) && sg.needs?.length)
+    .map(sg => sg.name).join(", ") || "none", "none");
+/* The Half-mage learns formulas from more than one school, one picked up on each node of the
+ * road to the title, so none of them is mistaken for a Signature. */
+check("schools the Half-mage's road hands formulas from",
+  ["shade.duellist.letters", "shade.duellist.formula", "shade.half-mage"]
+    .map(id => graph.SPELLS.get(byId.get(id)?.grants?.spell)?.source).join(", "),
+  "Ward Magic, Shadow Magic, Elemental Magic");
+/* A failed invocation in a ritual twist still says what it does. */
+check("ritual twists that summon say what a failed invocation brings",
+  content.RITUAL_TWISTS.filter(t => ["It Answers", "Not Alone"].includes(t.name))
+    .filter(t => !/on a failed invocation/i.test(t.cost)).map(t => t.name).join(", ") || "none",
+  "none");
+
+/*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
  *
  * The sweep that would have caught the thing this commit fixes, and the reason it is written
@@ -16948,7 +16997,7 @@ check("names shared across two card or spell tables",
   [...nameUse].filter(([, t]) => t.length > 1).map(([n, t]) => `${n}: ${t.join("+")}`).sort()
     .join(" | "),
   "Heave: POOL+WARRIOR_SKILLS | Hold the Line: POOL+INTENTS | Press: POOL+INTENTS | "
-  + "Quick Hands: WARRIOR_DECK+WARRIOR_SKILLS | The Long Step: SPELLS+WILD_MAGIC");
+  + "The Long Step: SPELLS+WILD_MAGIC");
 
 /*
  * **The setup routine still builds the starter world from the tables**, and that is deliberate for
@@ -21829,9 +21878,10 @@ check("and every one of them says what it costs",
  */
 check("ritual twists that inflict an injury",
   content.RITUAL_TWISTS.filter(t => /injury becomes|gain an injury|new injury/i.test(t.cost)
-    && !/bound/i.test(t.cost)).map(t => t.name).join(", ") || "none", "none");
+    && !/\bbound\b/i.test(t.cost)).map(t => t.name).join(", ") || "none", "none");
 check("and the one that binds instead",
-  content.RITUAL_TWISTS.filter(t => /bound/i.test(t.cost)).map(t => t.name).join(", "), "It Sets");
+  /* Word-bounded since 2026-12-25: two twists now send a visitor "free and unbound". */
+  content.RITUAL_TWISTS.filter(t => /\bbound\b/i.test(t.cost)).map(t => t.name).join(", "), "It Sets");
 
 /* A twist is a Card, like everything else that is drawn. */
 check("the twist card is a subtype",

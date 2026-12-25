@@ -841,6 +841,7 @@ export function describeGrants(node) {
   number("restTokens", game.i18n.localize("CARDRPG.RestTokens"));
   if (g.prune) lines.push(game.i18n.localize("CARDRPG.Level.Prune"));
   if (g.pruneInjury) lines.push(game.i18n.localize("CARDRPG.Level.PruneInjury"));
+  if (g.pruneTo) lines.push(game.i18n.format("CARDRPG.Level.Vow", { size: g.pruneTo }));
   return lines;
 }
 
@@ -929,6 +930,8 @@ function nodeRewards({ grants = {} }) {
    * 2026-12-11), so it shares the receipts, the pending log and the repair path a card prune has
    * and differs only in what the dialog offers. */
   for (let n = 0; n < (grants.pruneInjury ?? 0); n++) add("prune", "injury");
+  /* [RULED 2026-12-25] A vow that keeps the action deck small: forget action cards down to it. */
+  if (grants.pruneTo) add("prune", "to:" + grants.pruneTo);
   return rewards;
 }
 
@@ -980,10 +983,16 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
     case "cardChoice": given = await grantCardChoice(actor, name, excluded, receipt, context); break;
     case "spellChoice": given = await grantSpellChoice(actor, name, receipt, context); break;
     case "expertise": given = await raiseSkillCard(actor, name, receipt, context); break;
-    case "prune": return pruneReward(actor, receipt, context, name === "injury" ? "injury" : "card");
+    case "prune": return String(name).startsWith("to:")
+      ? keepDeckTo(actor, Number(String(name).slice(3)), receipt, context)
+      : pruneReward(actor, receipt, context, name === "injury" ? "injury" : "card");
     case "gold": return grantGold(actor, nodeId, key, Number(name), context);
   }
   if (given) await recordReward(actor, nodeId, key, given, context);
+  /* [RULED 2026-12-25] Under the Eternal God's vow a new action card replaces one rather than adding. */
+  if (given && ["card", "cardChoice"].includes(kind) && (actor.system?.nodes ?? []).includes(VOW_NODE)) {
+    await keepDeckTo(actor, VOW_SIZE, { ...receipt, kind: "prune", key: JSON.stringify(["vow", nodeId, key]) }, context);
+  }
   return given;
 }
 
@@ -1325,7 +1334,25 @@ function boundToItsSource(actor, card) {
     .some(item => item.type === "injury" && item.name === source);
 }
 
-async function pruneReward(actor, receipt, context, mode = "card") {
+/**
+ * **The Eternal God's vow.**  **[RULED 2026-12-25]** His Obedience keeps the action deck to twelve,
+ * which is also its floor, and every starter deck holds more. So swearing forgets action cards
+ * until twelve remain, and a card reward afterwards is followed by forgetting one. Each is a prune
+ * of the action deck alone, recorded as any prune is; a declined choice leaves the breach for the
+ * table, as every Obedience is warned of rather than blocked.
+ */
+const VOW_NODE = "faith.eternalgod";
+const VOW_SIZE = 12;
+async function keepDeckTo(actor, size, receipt, context) {
+  let forgot = false;
+  while ((actor.system?.actionDeck?.size ?? 0) > size) {
+    if (!await pruneReward(actor, receipt, context, "action", size)) break;
+    forgot = true;
+  }
+  return forgot || (actor.system?.actionDeck?.size ?? 0) <= size;
+}
+
+async function pruneReward(actor, receipt, context, mode = "card", vowSize = null) {
   const pending = pendingPrune(actor, receipt);
   if (pending) return finishPrune(actor, pending.entry, pending.target, context, true);
 
@@ -1334,7 +1361,7 @@ async function pruneReward(actor, receipt, context, mode = "card") {
   const intruders = mode === "card" ? reach.intruders : [];
   const skillCards = mode === "card" ? reach.skillCards : [];
   const injuries = mode === "injury" ? reach.injuries : [];
-  if (mode === "card" && floored && !intruders.length && !skillCards.length) {
+  if ((mode === "card" && floored && !intruders.length && !skillCards.length) || (mode === "action" && floored)) {
     context.notice("warn", game.i18n.format("CARDRPG.Level.PruneFloor", { min: reach.floor }));
     return false;
   }
@@ -1375,7 +1402,7 @@ async function pruneReward(actor, receipt, context, mode = "card") {
   };
 
   const options = group(game.i18n.localize("CARDRPG.Level.PruneCards"),
-    floored || mode !== "card" ? [] : byName(cards))
+    floored || !["card", "action"].includes(mode) ? [] : byName(cards))
     + group(game.i18n.localize("CARDRPG.Level.PruneSkillCards"), byName(skillCards))
     + group(game.i18n.localize("CARDRPG.Level.PruneIntruders"), byName(intruders))
     + group(game.i18n.localize("CARDRPG.Level.PruneInjuries"),
@@ -1392,8 +1419,8 @@ async function pruneReward(actor, receipt, context, mode = "card") {
   const chosen = await context.choose({
     window: { title: game.i18n.localize(mode === "injury" ? "CARDRPG.Level.PruneInjuryTitle"
       : "CARDRPG.Level.PruneTitle") },
-    content: `<p>${game.i18n.localize(mode === "injury" ? "CARDRPG.Level.PruneInjuryBody"
-      : "CARDRPG.Level.PruneBody")}</p>
+    content: `<p>${mode === "action" ? game.i18n.format("CARDRPG.Level.VowBody", { size: vowSize })
+      : game.i18n.localize(mode === "injury" ? "CARDRPG.Level.PruneInjuryBody" : "CARDRPG.Level.PruneBody")}</p>
       <select name="card" style="width: 100%">${options}</select>`,
     ok: { label: game.i18n.localize("CARDRPG.Level.PruneConfirm") }
   }, "card");

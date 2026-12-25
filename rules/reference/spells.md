@@ -154,7 +154,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Clean Pot** | 1 night (ritual) | – | Food never spoils and water is always safe. A day's rations for the party, every day, for ever, which quietly deletes a whole column of the equipment list. |
-| **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. One item, overnight, including corroded armour, which until now was the only damage in the game nothing undid. |
+| **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. One item, overnight, including corroded armour, with no repair check to fail once the working succeeds. |
 | **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Any door or lock that was ever opened by somebody who lived there opens for you. Most doors were, which is the joke and also the spell. |
 | **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there. Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere. |
 | **The Long Table** | 1 night (ritual) | – | Invited guests shed every Wound and recover all tokens. Participants cannot benefit. Prepare a meal through the night. The cooks keep the vigil while the invited guests recover. |
@@ -252,7 +252,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Outcast's Road** | 2 nights (ritual) | – | The party cannot be tracked or asked after while they keep walking. Two nights off the road, sleeping cold and leaving nothing. You and those with you cannot be tracked, named or asked after until you stop walking. |
 | **Alone on the Road** | 1 | – | **Heal 2.** While no ally is within 2 squares, heal 2 at the start of your turn. The only healing a priest of hers can ever receive. |
-| **Nobody's Friend** | 2 | – | **At range 3 (one enemy).** Until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy. One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside. |
+| **Nobody's Friend** | 2 | – | **At range 3 (one enemy).** Until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy. One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside. |
 | **The Outcast's Due** | 3 | – | **Cast in Blast 1 → Compelled (2) (save with Wits 4 or Presence 3).** Every enemy next to you turns on you, because the outcast is who the crowd turns on. That is not a side effect; it is the prayer. |
 | **The Driven Out** | 4 | – | **In an area of 3 applies Compelled (1) (save with Wits 6 or Presence 5).** And you gain Block 3 for each enemy Compelled. Everything within three squares wants you and nothing else, and you are three Block better off for each one of them. It is a good trade and a terrible position. |
 | **The Land Beneath** | 5 | – | **In an area of 2 (every enemy in range).** Every enemy within 2 is gone until then. You are Prone. The ground opens and takes them. They are back at the start of your third turn, and you are Prone, and alone, and it is entirely your own doing. |
@@ -317,6 +317,6 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **Measure of the Debt** | 2 | – | A Judged enemy that dies this round: you gain 3 Health. A Judged enemy that dies this round pays you 3 Health. The debt is collected whether or not you were the one who called it in. |
 | **What Does Not Die** | 3 | – | Drop to 1 instead of 0, and lose a spell slot for good. When you would drop to 0 Health, drop to 1 instead, and lose a spell slot permanently. |
-| **The Long Night** | 3 | – | **Cast 3 base damage at range 1.** You gain the Health you take. Drain 3 Health from an adjacent living target and gain it. The only renewable pool in the game, and the node says what it costs to have one. |
+| **The Long Night** | 3 | – | **Cast 3 base damage at range 1.** You gain the Health you take. Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it. |
 
 <!-- /generated: spells -->

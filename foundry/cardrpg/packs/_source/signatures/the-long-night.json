@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "The First",
-    "description": "<p>Drain 3 Health from an adjacent living target and gain it. The only renewable pool in the game, and the node says what it costs to have one.</p>",
+    "description": "<p>Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it.</p>",
     "effect": {
       "verb": "cast",
       "range": 1,

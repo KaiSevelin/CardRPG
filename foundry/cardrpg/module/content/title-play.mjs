@@ -46,8 +46,8 @@ export const TITLE_PLAY = [
       + "your reactions answer every blow rather than only the dangerous ones. It spends "
       + "**Health**, which is exactly what standing in front of people costs." },
   { title: "Guardian",
-    text: "**A door, in one square.** *The Wall* makes you the only character whose Blocks add "
-      + "instead of overriding each other, so two defensive halves are worth their sum, and *The "
+    text: "**A door, in one square.** *The Wall* makes your Defends add instead of the highest "
+      + "one winning, so two defensive halves are worth their sum, and *The "
       + "Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints "
       + "no damage of its own: the title holds a corridor and leaves the killing to the "
       + "deck you brought into it." },
@@ -169,7 +169,7 @@ export const TITLE_PLAY = [
     text: "**Damage that armour does not stop.** *Blood Price* is four points at three squares "
       + "**ignoring armour**, which is the answer to the one problem every other caster has, and "
       + "*Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It "
-      + "spends **your own Health**, the only resource in the game you cannot buy more of." },
+      + "spends **your own Health**, which no slot or token pays back." },
   { title: "Elemental Magic",
     text: "**Terrain, made on the spot.** *Wall of the Sphere* lays three squares of cover and "
       + "difficult ground where there was none, and *The Sphere Holds* makes you the one caster "
@@ -250,7 +250,7 @@ export const TITLE_PLAY = [
       + "spends **Health**, and it wants friends beside it: alone, half the title is off." },
   { title: "The First",
     text: "**Lives off other people.** *The Long Night* drains three Health from an adjacent "
-      + "living target and gives it to you, which is the only renewable Health in the game, and "
+      + "living target and gives it to you, Health you take rather than buy, and "
       + "*What Is Left* lets you keep acting at 0 until the round ends. It spends **spell slots**, "
       + "and it only works with something alive within reach." },
   { title: "Sessyfyn",
@@ -307,7 +307,7 @@ export const TITLE_PLAY = [
     text: "**Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a "
       + "condition on the same card, but only if you did not move, and *The Empty Cell* makes you "
       + "immune to Burdened, Overloaded and anything that takes a card from your decks. It spends "
-      + "**skill cards**, and the Signature is worth nothing on a turn you had to walk." },
+      + "**approach cards**, and the Signature is worth nothing on a turn you had to walk." },
   { title: "Flagellant",
     text: "**Pays first, strikes harder.** *The Scourge* costs a card out of your hand before the "
       + "blow lands and gives +2 and a Move 2, and *Past Caring* makes you immune to Compelled and "

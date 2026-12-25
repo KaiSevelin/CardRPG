@@ -11,7 +11,7 @@ Thirteen cards, plus two from your occupation and one from your first Way. Play 
 | **Set Your Feet** | Might 2 | Presence 1 |
 | **Heave** | Might 1 | Agility 2 |
 | **Break It** | Wits 2 | Might 1 · Decisive |
-| **Quick Hands** | Agility 2 | Shadow 1 |
+| **Nimble Fingers** | Agility 2 | Shadow 1 |
 | **Keep Your Footing** | Agility 1 · Steadfast | Might 2 |
 | **Out of the Light** | Shadow 1 | Wits 2 |
 | **Sharp Eyes** | Shadow 2 | Wits 1 |

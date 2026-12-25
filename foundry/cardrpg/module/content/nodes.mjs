@@ -371,7 +371,7 @@ export const NODES = [
       "origin.echterhof", "origin.kelpbay", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
       gold: 0,
-      skill: ["Out of the Light", "Quick Hands"], skillTag: "Streetwise",
+      skill: ["Out of the Light", "Nimble Fingers"], skillTag: "Streetwise",
       feature: "Agility Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "streets, alleys and the poor of big cities"
     },
@@ -506,7 +506,7 @@ export const NODES = [
       "origin.kelpbay", "origin.xtchaargh"], free: true, exclusive: "background",
     grants: {
       gold: 12,
-      skill: ["Quick Hands", "A Borrowed Name"], skillTag: "Gambling",
+      skill: ["Nimble Fingers", "A Borrowed Name"], skillTag: "Gambling",
       feature: "Tough", training: "games of chance", item: ["Gaming Set", "Dagger"],
       knowHow: "gambling houses, marks and a crooked table"
     },
@@ -961,10 +961,12 @@ export const NODES = [
       + "spent. Double or nothing is an honest name: the losses are real and they are supposed to be."
   },
 
-  { id: "shade.duellist.letters", name: "Letters", after: ["shade.duellist"], grants: { training: "reading" } },
+  { id: "shade.duellist.letters", name: "Letters", after: ["shade.duellist"],
+    grants: { training: "reading", spell: "The Shut Mouth" } },
   {
     id: "shade.duellist.formula", name: "The First Formula", after: ["shade.duellist.letters"],
-    bespoke: true, grants: { card: "Blade and Word", spellSlots: 1 }
+    /* [RULED 2026-12-25] A Half-mage's formulas are a mix of schools, one picked up per node. */
+    bespoke: true, grants: { card: "Blade and Word", spellSlots: 1, spell: "The Long Step" }
   },
   {
     id: "shade.half-mage", name: "Half-mage", after: ["shade.duellist.formula"], title: "Half-mage",
@@ -976,7 +978,7 @@ export const NODES = [
      * blade in one hand and a formula in the other, and the rule that shape exists to beat was
      * still applying to them.
      */
-    grants: { slotLimit: 1, spellSlots: 2, feature: "One Trick" },
+    grants: { slotLimit: 1, spellSlots: 2, feature: "One Trick", spell: "Slippery" },
     /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
     tacticGrants: { freehandCast: true },
     lore:
@@ -2019,11 +2021,13 @@ export const NODES = [
     title: "The Eternal God", exclusive: "faith", creed: "eternal-god",
     axis: "Control", resource: "deck size",
     signature: "The Clean Hand", tactic: "No Shelter for the Guilty",
-    obedience: "Your action deck may hold no more than 12 cards, and the faith names what may "
-      + "not be in it.",
+    /* [RULED 2026-12-25] The vow forgets action cards down to twelve as it is sworn (`pruneTo`),
+     * since every starter deck holds more and twelve is also the floor. */
+    obedience: "Your action deck holds no more than 12 cards. Swearing forgets action cards until "
+      + "12 remain, and each new action card afterwards replaces one.",
     gift: "Solidarity: his miracles cast on a brother or sister in faith cost one less -- no "
       + "Burn, no Spent.",
-    grants: { slotLimit: 1, spell: "The Clean Hand" },
+    grants: { slotLimit: 1, spell: "The Clean Hand", pruneTo: 12 },
     lore:
       "The Church of the Eternal God: the Core's official faith, a cathedral grown into a town of "
       + "its own, and the hypocrisy that walks beside the mages' academy on the same plain.\n\nYou "
@@ -2137,7 +2141,7 @@ export const NODES = [
     signature: "The Long Night", tactic: "What Is Left",
     obedience: "Your spell slots are capped at 3, for ever.",
     gift: "His miracles return what they take: Health drained from a living target comes back "
-      + "to you, which is the only renewable pool in the game.",
+      + "to you, Health you take rather than buy.",
     grants: { slotLimit: 1, spell: "The Long Night", caps: { spellSlots: 3 } },
     lore:
       "The first vampire, worshipped in Echterhof where the Strigoi princes rule and the mayor "
@@ -2254,7 +2258,7 @@ export const NODES = [
     exclusive: "faith", creed: "five",
     axis: "Preparation", resource: "an ally",
     signature: "The Outcast's Due", tactic: "Alone and Unafraid",
-    obedience: "You may not accept help: no ally may Heal you, Interpose for you, or Shake a "
+    obedience: "You may not accept help: no ally may Heal you, take a hit for you, or Shake a "
       + "condition off you.",
     grants: { slotLimit: 1, spell: "The Outcast's Due" },
     lore:
@@ -2540,9 +2544,9 @@ export const NODES = [
   {
     id: "faith.anchorite", name: "Anchorite", after: ["faith.order.cloister"],
     title: "Anchorite", exclusive: "order", creed: "cloister",
-    axis: "Deck shape", resource: "skill cards",
+    axis: "Deck shape", resource: "approach cards",
     signature: "The Long Silence", tactic: "The Empty Cell",
-    obedience: "Three skill cards are set aside each morning and are not yours until the next. "
+    obedience: "Three approach cards are set aside each morning and are not yours until the next. "
       + "The cloister keeps them.",
     grants: { slotLimit: 1, card: "The Long Silence" },
     lore:

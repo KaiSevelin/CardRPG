@@ -445,7 +445,10 @@ export const SHADE_SIGNATURES = [
      * and the node carries the figure -- which the validator enforces for all of them.
      */
     name: "One Trick", kind: "feature", node: "shade.half-mage", needs: [],
-    text: "You may prepare from any one school you have ever seen cast."
+    /* [RULED 2026-12-25] It named a school nobody chose and taught nothing; the node and the one
+     * before it now teach a formula each, from three different schools. */
+    text: "Your formulas come from more than one school: a blade-fighter's handful, each learned "
+      + "where it worked."
   }
 ];
 

@@ -10,6 +10,6 @@
   "type": "feature",
   "img": "systems/cardrpg/art/signatures/strength/the-wall.webp",
   "system": {
-    "text": "Your Blocks stack. You are the one exception to highest-wins."
+    "text": "Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two."
   }
 }

@@ -2889,6 +2889,109 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-25] The Wall: a Guardian's Defends add rather than the highest winning. */
+  await probe("The Wall makes two Defends add", async () => {
+    return page.evaluate(async () => {
+      const { resolveDefend } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Wall hero");
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const wood = pack.find(i => i.name === "Wooden Shield").toObject();
+        delete wood._id;
+        await hero.createEmbeddedDocuments("Item", [wood]);
+        const shield = hero.items.find(i => i.name === "Wooden Shield");
+        const value = shield.system.verbs.defend.value;
+        await hero.update({ "system.block": 0, "system.blockPersists": false });
+        await resolveDefend(hero, { item: shield, half: "secondary" });
+        await resolveDefend(hero, { item: shield, half: "secondary" });
+        const without = hero.system.block;
+        const sigs = await game.packs.get("cardrpg.signatures").getDocuments();
+        const doc = sigs.find(i => i.name === "The Wall").toObject();
+        delete doc._id;
+        await hero.createEmbeddedDocuments("Item", [doc]);
+        await hero.update({ "system.block": 0, "system.blockPersists": false });
+        await resolveDefend(hero, { item: shield, half: "primary" });
+        await resolveDefend(hero, { item: shield, half: "secondary" });
+        return [["without it the highest wins", without, value],
+          ["with it they add, and the stance's duration holds",
+            [hero.system.block, hero.system.blockPersists].join(" "), [value * 2, true].join(" ")]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [FIXED 2026-12-25] The Use reaction answers with the best healing item, not the first usable one. */
+  await probe("the Use reaction reaches for the best healer on the belt", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Belt hero");
+      try {
+        const belt = hero.items.filter(i => i.system.equippedSlot === "belt").map(i => i.id);
+        if (belt.length) await hero.deleteEmbeddedDocuments("Item", belt);
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const docs = ["Antidote", "Greater Healing Potion"].map(n => {
+          const d = pack.find(i => i.name === n).toObject();
+          delete d._id;
+          d.system.equipped = true;
+          d.system.equippedSlot = "belt";
+          return d;
+        });
+        await hero.createEmbeddedDocuments("Item", docs);
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Quick reach", type: "action", system: { reaction: "use" } }]);
+        const use = reactionsFor(hero, "hit").find(o => o.key === "use");
+        return [["the Greater Healing Potion answers, not the Antidote", use?.item?.name ?? "none",
+          "Greater Healing Potion"],
+        ["and it heals by its Use value", use?.heal, use?.item?.system.verbs.use.value]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-25] Loaded Before the Bell: the first Strike of a fight with a reload weapon is +2. */
+  await probe("Loaded Before the Bell gives the fight's first shot +2, and only the first", async () => {
+    return page.evaluate(async () => {
+      const { collectBonuses } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { spendShot } = await import("/systems/cardrpg/module/equipment.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Bell hero");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ actorId: hero.id }]);
+        await combat.startCombat();
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const gun = pack.find(i => i.name === "Matchlock Pistol").toObject();
+        delete gun._id;
+        const sigs = await game.packs.get("cardrpg.signatures").getDocuments();
+        const bell = sigs.find(i => i.name === "Loaded Before the Bell").toObject();
+        delete bell._id;
+        await hero.createEmbeddedDocuments("Item", [gun]);
+        const pistol = hero.items.find(i => i.name === "Matchlock Pistol");
+        /* Counted by name, applied or capped: it shares the training group with what the hero has. */
+        const has = () => { const r = collectBonuses(hero, "strike", pistol);
+          return r.applied.concat(r.blocked ?? []).some(b => b.name === "Loaded Before the Bell"); };
+        const without = has();
+        await hero.createEmbeddedDocuments("Item", [bell]);
+        const first = has();
+        await spendShot(hero, pistol);
+        const second = has();
+        return [["without the feature, nothing", without, false],
+          ["the first shot of the fight takes it", first, true],
+          ["the second does not", second, false]];
+      } finally {
+        if (combat) await combat.delete();
+        await hero.unsetFlag("cardrpg", "firstShot").catch(() => {});
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {
@@ -5217,7 +5320,7 @@ async function probes(page) {
         DialogV2.prompt = async config => {
           asks++;
           const html = config.content ?? "";
-          const skillGroup = /<optgroup label="Skill cards">([\s\S]*?)<\/optgroup>/.exec(html)?.[1] ?? "";
+          const skillGroup = /<optgroup label="Approach cards">([\s\S]*?)<\/optgroup>/.exec(html)?.[1] ?? "";
           if (takeSkill) {
             const first = /<option value="(\d+)">([^<]*)<\/option>/.exec(skillGroup);
             skillTaken = first?.[2]?.replace(/ \(\d+\)$/, "") ?? null;
@@ -5245,9 +5348,9 @@ async function probes(page) {
         const skillAfter = skillCount();
         return [
           ["the extra home record does not let the floor go below its minimum", floored, false],
-          ["at the floor the prune offers skill cards and no action card", atFloor.join("/"), "true/false"],
-          ["a prune can take a skill card", `${skillPruned}/${!!skillTaken}`, "true/true"],
-          ["and the skill deck is one smaller", skillBefore - skillAfter, 1],
+          ["at the floor the prune offers approach cards and no action card", atFloor.join("/"), "true/false"],
+          ["a prune can take an approach card", `${skillPruned}/${!!skillTaken}`, "true/true"],
+          ["and the approach deck is one smaller", skillBefore - skillAfter, 1],
           ["the newly legal prune removes the dealt choice", pruned, true],
           ["and the dialog offered it once, by name", offered, choice.name],
           ["the spent choice is recorded", prunedNames(actor).includes(choice.name), true],

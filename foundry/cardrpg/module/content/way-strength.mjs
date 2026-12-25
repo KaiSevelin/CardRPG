@@ -362,8 +362,10 @@ export const STRENGTH_SIGNATURES = [
   },
   {
     name: "The Wall", kind: "feature", node: "strength.guardian",
-    needs: ["an exception to highest-wins, which no bonus group has"],
-    text: "Your Blocks stack. You are the one exception to highest-wins."
+    /* [RULED 2026-12-25] Read by `resolveDefend`: it printed a rule nothing applied. */
+    needs: [],
+    text: "Your Defends stack: a Defend adds its Block to the Block you already have, and the "
+      + "total lasts as long as the longer of the two."
   },
   {
     /*
@@ -433,8 +435,10 @@ export const STRENGTH_SIGNATURES = [
   },
   {
     name: "Loaded Before the Bell", kind: "feature", node: "strength.musketeer",
-    needs: ["a loaded state to begin a fight in, since reload is still prose"],
-    text: "You begin every combat already loaded, and the first shot of a fight is +2."
+    /* [RULED 2026-12-25] Every reload weapon already starts a fight loaded; the +2 is the title's,
+     * read by `collectBonuses`. */
+    needs: [],
+    text: "Your first Strike of each fight with a reload weapon is +2."
   },
   {
     name: "Play to the Crowd", reaction: "heckle", kind: "card", node: "strength.gladiator",

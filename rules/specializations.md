@@ -613,7 +613,7 @@ distinguished the other way round:
 
 | God | Religion | Leans on | Pays in |
 |---|---|---|---|
-| **The Eternal God** | Eternal God | Control | **Deck size** — obedience: the faith names what may not be in your deck, and keeps it small |
+| **The Eternal God** | Eternal God | Control | **Deck size** — obedience: your action deck holds no more than 12 cards, and each new action card replaces one |
 | **The Eternal Spirit** | Eternal Spirit | Reactions | **Weight** — the spirit drifts through all the air, and carries nothing that anchors it |
 | **Sessyfyn** | The Five | Support | **The fate deck** — the sea is not fair: a Miss *and* a Critical, permanently |
 | **Valtor** | The Five | Tempo | **Burn** — his strength comes out of your hand, every time you ask |

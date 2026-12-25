@@ -128,6 +128,10 @@ export function unloadedInHand(actor) {
 export async function spendShot(actor, item) {
   if (!reloads(item) || !inFight(actor) || item.system.loaded === false) return;
   await item.update({ "system.loaded": false });
+  /* Which fight a shot was last spent in: Loaded Before the Bell's +2 is the first one's. */
+  if (actor.getFlag?.("cardrpg", "firstShot") !== globalThis.game?.combat?.id) {
+    await actor.setFlag("cardrpg", "firstShot", globalThis.game.combat.id);
+  }
 }
 
 /** Load these weapons, and say so when `say` is given: the table should hear a reload happen. */

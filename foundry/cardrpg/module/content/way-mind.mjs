@@ -1138,8 +1138,8 @@ export const MIND_POOL = [
      * the ledger -- a piece of content waiting on a thing it is the implementation of. The audit
      * could not catch it because no closer in the map asked this question; one does now. */
     needs: [],
-    description: "<p>One item, overnight, including corroded armour &mdash; which until now was "
-      + "the only damage in the game nothing undid.</p>",
+    description: "<p>One item, overnight, including corroded armour &mdash; with no repair "
+      + "check to fail once the working succeeds.</p>",
     /* **And it plays the verb now rather than describing it.** `effect` is a `stepField`, so the
      * ritual that was written for *repairing an item, which Corrode has no inverse for* can say
      * so in the one vocabulary the engine reads. `param: 1` because the ritual is a promise and

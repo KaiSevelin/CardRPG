@@ -11,7 +11,7 @@ Swear to one of these and the other 4 stay open to you. Take two and you pay two
 | **Sessyfyn** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. |
 | **Valtor** | Every miracle costs Burn 1 on top of its slots. |
 | **Fagar** | Each miracle may be cast once per fight. A trick works once. |
-| **Vulpet** | You may not accept help: no ally may Heal you, Interpose for you, or Shake a condition off you. |
+| **Vulpet** | You may not accept help: no ally may Heal you, take a hit for you, or Shake a condition off you. |
 | **Brendan** | Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. |
 
 #### The three of the Grey
@@ -30,20 +30,20 @@ One each, and swearing to any of them closes the other eleven gods for good. Eac
 
 | God | Obedience | What the god gives back |
 |---|---|---|
-| **The Eternal God** | Your action deck may hold no more than 12 cards, and the faith names what may not be in it. | Solidarity: his miracles cast on a brother or sister in faith cost one less -- no Burn, no Spent. |
+| **The Eternal God** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. | Solidarity: his miracles cast on a brother or sister in faith cost one less -- no Burn, no Spent. |
 | **The Eternal Spirit** | You must stay Unburdened, and wear no armour heavier than Leather. | The spirit drifts through all the air: his miracles ignore range and cover. |
 | **Vax** | Every miracle costs at least 1 Health, and the card may ask more. | His miracles need no free hand: the spiked club is the holy symbol. |
-| **The First** | Your spell slots are capped at 3, for ever. | His miracles return what they take: Health drained from a living target comes back to you, which is the only renewable pool in the game. |
+| **The First** | Your spell slots are capped at 3, for ever. | His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. |
 
 #### The four orders
 
-An order is sworn separately and carries a rule of its own, so a priest in an order pays that **and** their god's Obedience. You may belong to one order.
+An order is sworn separately and carries a rule of its own, so a priest in an order pays that **and** their god's Obedience. You may belong to one order, and an order closes no religion.
 
 | Order | Rule |
 |---|---|
 | **Inquisitor** | You hold one thing about every ally that the others do not know, and the order may ask you for it. |
 | **Shieldsworn** | You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. |
-| **Anchorite** | Three skill cards are set aside each morning and are not yours until the next. The cloister keeps them. |
+| **Anchorite** | Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. |
 | **Flagellant** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. |
 
 <!-- /generated: creeds -->

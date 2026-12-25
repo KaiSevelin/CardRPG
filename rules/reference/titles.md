@@ -82,9 +82,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A lightning rod that bites.** The Signature wants you hit: being struck buys you Block 2 and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 
-**Guardian** -- ***The Wall*** (feature): Your Blocks stack. You are the one exception to highest-wins.
+**Guardian** -- ***The Wall*** (feature): Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two.
 
-**A door, in one square.** *The Wall* makes you the only character whose Blocks add instead of overriding each other, so two defensive halves are worth their sum, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
+**A door, in one square.** *The Wall* makes your Defends add instead of the highest one winning, so two defensive halves are worth their sum, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
 
 **Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armor counts double.
 
@@ -106,7 +106,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A deck that burns itself for cards.** *Red Mist* Spends the card and refills your hand to full at once, so you trade deck size for tempo in the middle of a fight, and *Forward Only* makes you immune to Dazed and Compelled while two enemies are on you. It spends **Spent**, and you may never move away from the nearest enemy.
 
-**Musketeer** -- ***Loaded Before the Bell*** (feature): You begin every combat already loaded, and the first shot of a fight is +2.
+**Musketeer** -- ***Loaded Before the Bell*** (feature): Your first Strike of each fight with a reload weapon is +2.
 
 **The first shot of the fight.** You begin loaded and that shot is +2, and *The Firing Step* removes the disadvantage every other shooter takes with an enemy in their face. It spends **range**, with the harshest clause of the twelve: you may not Strike an adjacent enemy **at all**, so anything that closes has to be walked away from.
 
@@ -205,7 +205,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Variance, chosen deliberately.** *Double or Nothing* draws two fate cards and adds **both**, which is a wider spread rather than a better one, and *The Long Odds* gives you advantage precisely while two or more enemies are on you. It spends **the fate deck**: the card that can double a blow can halve it, and it will.
 
-**Half-mage** -- ***One Trick*** (feature): You may prepare from any one school you have ever seen cast.
+**Half-mage** -- ***One Trick*** (feature): Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked.
 
 **A sword that casts.** *One Trick* lets you prepare from any one school you have watched somebody use, and *One Hand Free* removes the empty-hand requirement, so you keep a weapon and a spell list at the same time. It spends **spell slots**, bought out of a Shade's budget rather than a Scholar's, so there are very few of them.
 
@@ -264,7 +264,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Blood Magic** -- ***Blood Price*** (spell): strength 2 · Cast 4 base damage (ignores armour) at range 3 · 2 Health. Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school.
 
-**Damage that armour does not stop.** *Blood Price* is four points at three squares **ignoring armour**, which is the answer to the one problem every other caster has, and *Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It spends **your own Health**, the only resource in the game you cannot buy more of.
+**Damage that armour does not stop.** *Blood Price* is four points at three squares **ignoring armour**, which is the answer to the one problem every other caster has, and *Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It spends **your own Health**, which no slot or token pays back.
 
 **Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In an area of 3 at range 3 · of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
@@ -352,7 +352,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Enemies treat you as standing where you were at the start of the round. |
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. |
-| **Anchorite** | Deck shape | skill cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no card may be taken or lifted from any deck of yours. |
+| **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no card may be taken or lifted from any deck of yours. |
 | **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
 
 #### What each Signature does, and what the build is for
@@ -369,9 +369,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* makes a group of three immovable and immune to cover. It spends **Health**, and it wants friends beside it: alone, half the title is off.
 
-**The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1 · you gain the Health you take. Drain 3 Health from an adjacent living target and gain it. The only renewable pool in the game, and the node says what it costs to have one.
+**The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1 · you gain the Health you take. Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it.
 
-**Lives off other people.** *The Long Night* drains three Health from an adjacent living target and gives it to you, which is the only renewable Health in the game, and *What Is Left* lets you keep acting at 0 until the round ends. It spends **spell slots**, and it only works with something alive within reach.
+**Lives off other people.** *The Long Night* drains three Health from an adjacent living target and gives it to you, Health you take rather than buy, and *What Is Left* lets you keep acting at 0 until the round ends. It spends **spell slots**, and it only works with something alive within reach.
 
 **Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · an ally draws fate twice on their next action and keeps both. An ally draws fate twice on their next action and keeps both. The sea is not fair.
 
@@ -415,7 +415,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Anchorite** -- ***The Long Silence*** (card): Ready 2 · Shake Off 1 · ⚡ Block. Only if you did not move this round. Stillness is the whole of the order's method.
 
-**Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks. It spends **skill cards**, and the Signature is worth nothing on a turn you had to walk.
+**Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks. It spends **approach cards**, and the Signature is worth nothing on a turn you had to walk.
 
 **Flagellant** -- ***The Scourge*** (card): Strike +2. Burn 1 · Move 2 · ⚡ Parry. Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
 

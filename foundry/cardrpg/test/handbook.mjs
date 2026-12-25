@@ -617,8 +617,8 @@ export const REACTION_TEXT = {
     + "own Defend value, so a sword parries better than a knife.",
   block: "The shield comes up. Reduces the damage by the shield's Defend value. With no shield "
     + "equipped there is nothing to raise, and the card is kept.",
-  use: "Something off your belt, drunk or broken open as the blow lands. Heals you by the item's "
-    + "Use value, and the item is spent doing it.",
+  use: "Something off your belt, drunk or broken open as the blow lands. The best healing item "
+    + "within reach answers, healing you by its Use value, and it is spent doing it.",
   sidestep: "Step out of reach as they arrive, by the number the card prints. The attack that was "
     + "walking toward you never arrives.",
   counter: "Strike the enemy that just arrived using your weapon's Strike value.",
@@ -739,7 +739,7 @@ function creedChapter() {
   const orders = swornNodes("order");
   out.push("#### The four orders", "",
     "An order is sworn separately and carries a rule of its own, so a priest in an order pays that "
-    + "**and** their god's Obedience. You may belong to one order.", "");
+    + "**and** their god's Obedience. You may belong to one order, and an order closes no religion.", "");
   out.push("| Order | Rule |", "|---|---|");
   for (const n of orders) out.push(`| **${n.title ?? n.name}** | ${cell(n.obedience)} |`);
   out.push("");

@@ -3072,6 +3072,18 @@ Draw a body gone past the angle at which it should fall, and not falling: one fo
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Persian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Nimble Fingers
+
+File: `cards/skill/nimble-fingers.webp`
+
+```text
+SUBJECT. "Nimble Fingers" — agility 2
+
+Draw fingers working a catch or a knot faster than an eye follows, the other hand already started on what comes after.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Out of the Light
 
 File: `cards/skill/out-of-the-light.webp`
@@ -3082,18 +3094,6 @@ SUBJECT. "Out of the Light" — shadow 1
 Draw somebody stepping backwards out of a lit place into one that is not, more than half of them already gone.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of East Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Quick Hands
-
-File: `cards/skill/quick-hands.webp`
-
-```text
-SUBJECT. "Quick Hands" — agility 2
-
-Draw fingers working a catch or a knot faster than an eye follows, the other hand already started on what comes after.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Read the Signs
@@ -4823,7 +4823,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `nodes/title/anchorite.webp`
 
 ```text
-SUBJECT. "Anchorite" — Anchorite · Deck shape / skill cards — Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no door, and the practice is old enough that nobody questions it.
+SUBJECT. "Anchorite" — Anchorite · Deck shape / approach cards — Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no door, and the practice is old enough that nobody questions it.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5842,7 +5842,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Cen
 File: `signatures/shade/one-trick.webp`
 
 ```text
-SUBJECT. "One Trick" — You may prepare from any one school you have ever seen cast.
+SUBJECT. "One Trick" — Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6053,7 +6053,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sla
 File: `signatures/strength/loaded-before-the-bell.webp`
 
 ```text
-SUBJECT. "Loaded Before the Bell" — You begin every combat already loaded, and the first shot of a fight is +2.
+SUBJECT. "Loaded Before the Bell" — Your first Strike of each fight with a reload weapon is +2.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6149,7 +6149,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `signatures/strength/the-wall.webp`
 
 ```text
-SUBJECT. "The Wall" — Your Blocks stack. You are the one exception to highest-wins.
+SUBJECT. "The Wall" — Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6621,7 +6621,7 @@ File: `signatures/faith/the-long-night.webp`
 ```text
 SUBJECT. "The Long Night" — strength 3 · Cast +3 range 1 you gain the Health you take
 
-Drain 3 Health from an adjacent living target and gain it. The only renewable pool in the game, and the node says what it costs to have one.
+Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back, landing 1 square from the one who threw it.
 
@@ -7909,7 +7909,7 @@ File: `spells/mind/the-mended-seam.webp`
 ```text
 SUBJECT. "The Mended Seam" — Repair 1 repair one item overnight, including corroded armour
 
-One item, overnight, including corroded armour — which until now was the only damage in the game nothing undid.
+One item, overnight, including corroded armour — with no repair check to fail once the working succeeds.
 
 Draw metal continuous again across a place that had given way, and the mend still visible.
 ```
@@ -8510,7 +8510,7 @@ Draw a blow stopped flat, its force going sideways.
 File: `spells/faith/nobodys-friend.webp`
 
 ```text
-SUBJECT. "Nobody's Friend" — strength 2 · range 3 until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy
+SUBJECT. "Nobody's Friend" — strength 2 · range 3 until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy
 
 One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside.
 

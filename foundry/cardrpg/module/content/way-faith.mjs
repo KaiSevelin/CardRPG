@@ -165,8 +165,8 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Long Night", kind: "spell", node: "faith.first", strength: 3, source: "The First",
     needs: ["damage that heals the caster"],
-    description: "<p>Drain 3 Health from an adjacent living target and gain it. The only renewable "
-      + "pool in the game, and the node says what it costs to have one.</p>",
+    description: "<p>Drain 3 Health from an adjacent living target and gain it. Health taken "
+      + "rather than bought, and the node says what it costs to have it.</p>",
     effect: { verb: "cast", range: 1, mod: 3, text: "you gain the Health you take" }
   },
 
@@ -813,7 +813,7 @@ export const FAITH_POOL = [
     effect: {
       range: 3,
       targets: "oneEnemy",
-      text: "until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy"
+      text: "until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy"
     }
   },
   {

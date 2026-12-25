@@ -276,7 +276,7 @@ Start as a **Scholar**. A workshop, a pact or a line of ink on the skin can be t
 
 ### Way of Faith
 
-Start as **Sworn**. Read the obligations of a creed or order before you promise anything. **Swearing closes every rival creed permanently**. Who will expect you to keep your word when it hurts?
+Start as **Sworn**. Read the obligations of a creed or order before you promise anything. Swearing to a god closes every god of every other religion for good. Your own pantheon's gods stay open. Who will expect you to keep your word when it hurts?
 
 - **The Eternal God** sees the guilty through a press of bodies.
 - **The Eternal Spirit** brings help to distant companions in sight.
@@ -331,7 +331,7 @@ Pick a place on the map. Who would welcome you there? Who would pay to know you 
 
 | If you need to… | Start here |
 |---|---|
-| Play a skill card or help a friend | [Checks and challenges](#3-checks-and-challenges) |
+| Play an approach card or help a friend | [Checks and challenges](#3-checks-and-challenges) |
 | Answer a danger | [Saves](#4-saves) |
 | Pick two halves and play | [Your turn in combat](#5-your-turn-in-combat) |
 | Understand a condition | [When someone else acts](#6-when-someone-else-acts) |

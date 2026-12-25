@@ -649,7 +649,7 @@ Use one copy of each card below, then add the two cards from your occupation and
 | Set Your Feet | Might 2 | Presence 1 |
 | Heave | Might 1 | Agility 2 |
 | Break It | Wits 2 | Might 1 · Decisive |
-| Quick Hands | Agility 2 | Shadow 1 |
+| Nimble Fingers | Agility 2 | Shadow 1 |
 | Keep Your Footing | Agility 1 · Steadfast | Might 2 |
 | Out of the Light | Shadow 1 | Wits 2 |
 | Sharp Eyes | Shadow 2 | Wits 1 |
@@ -668,7 +668,7 @@ The two columns below list whole cards. You can play either half of either card.
 |---|---|---|---|
 | Acolyte | The Loud Voice | Read the Signs | Interpret an omen and address a frightened congregation. |
 | Caravan Guard | Sharp Eyes | Keep Your Footing | Spot a loose plank while crossing a narrow bridge. |
-| Card Sharp | Quick Hands | A Borrowed Name | Palm a card and bluff your way past a suspicious host. |
+| Card Sharp | Nimble Fingers | A Borrowed Name | Palm a card and bluff your way past a suspicious host. |
 | Forester | Out of the Light | Sharp Eyes | Follow a trail without being seen. |
 | Guild Apprentice | Break It | The Mender's Hand | Find the fault in a jammed winch and repair it. |
 | Hedge Healer | The Mender's Hand | Read the Signs | Recognise a fever and prepare a remedy. |
@@ -676,7 +676,7 @@ The two columns below list whole cards. You can play either half of either card.
 | Porter | Heave | Set Your Feet | Shoulder a heavy crate on a steep stair. |
 | Sailor | Keep Your Footing | Heave | Haul in a line on a pitching deck. |
 | Soldier | Soldier's Learning | Set Your Feet | Recall a drill and steady the ranks. |
-| Street Urchin | Out of the Light | Quick Hands | Slip through a crowd and lift a key. |
+| Street Urchin | Out of the Light | Nimble Fingers | Slip through a crowd and lift a key. |
 | Vintner | The Loud Voice | Inspiration | Improvise a sales pitch for a doubtful buyer. |
 
 **The Hedge Healer starts with Lore Mastery.** Combine the primary on The Mender's Hand with the secondary on Read the Signs for Lore 4. Lore Mastery adds one to the combined score, giving **Lore 5 before Fate**. The Advantage benefit on Read the Signs belongs to its unused Wits half.

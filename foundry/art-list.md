@@ -336,8 +336,8 @@ The scene tray's hand: four of these are face up whenever nobody is fighting.
 | ✓ | **Heave** | might 1 | `cards/skill/heave.webp` |
 | ✓ | **Inspiration** | — | `cards/skill/inspiration.webp` |
 | ✓ | **Keep Your Footing** | agility 1 | `cards/skill/keep-your-footing.webp` |
+| ✓ | **Nimble Fingers** | agility 2 | `cards/skill/nimble-fingers.webp` |
 | ✓ | **Out of the Light** | shadow 1 | `cards/skill/out-of-the-light.webp` |
-| ✓ | **Quick Hands** | agility 2 | `cards/skill/quick-hands.webp` |
 | ✓ | **Read the Signs** | wits 1 | `cards/skill/read-the-signs.webp` |
 | ✓ | **Set Your Feet** | might 2 | `cards/skill/set-your-feet.webp` |
 | ✓ | **Sharp Eyes** | shadow 2 | `cards/skill/sharp-eyes.webp` |
@@ -391,9 +391,9 @@ Turned face up in front of four people who have been working toward this for a s
 |---|---|---|---|
 | ✓ | **Backlash** | The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it. | `cards/ritual/backlash.webp` |
 | ✓ | **Deeper** | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test. | `cards/ritual/deeper.webp` |
-| ✓ | **It Answers** | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call. | `cards/ritual/it-answers.webp` |
+| ✓ | **It Answers** | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call, and on a failed ... | `cards/ritual/it-answers.webp` |
 | ✓ | **It Sets** | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. | `cards/ritual/it-sets.webp` |
-| ✓ | **Not Alone** | Another participant takes a Doubt. If the lead works alone, they take it. | `cards/ritual/not-alone.webp` |
+| ✓ | **Not Alone** | Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound. | `cards/ritual/not-alone.webp` |
 | ✓ | **Residue** | The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it. | `cards/ritual/residue.webp` |
 | ✓ | **Spoiled** | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or witho... | `cards/ritual/spoiled.webp` |
 | ✓ | **The Long Way** | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any... | `cards/ritual/the-long-way.webp` |
@@ -517,7 +517,7 @@ Turned face up in front of four people who have been working toward this for a s
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Acrobat** | Acrobat · Position / weight — Vertical. Over a table, off a wall, through the gap two people left between them -- an acrobat treats a room as a sur... | `nodes/title/acrobat.webp` |
-| ✓ | **Anchorite** | Anchorite · Deck shape / skill cards — Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no door, and the practi... | `nodes/title/anchorite.webp` |
+| ✓ | **Anchorite** | Anchorite · Deck shape / approach cards — Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no door, and the pra... | `nodes/title/anchorite.webp` |
 | ✓ | **Archer** | Archer · Position / range — The only Shade title that wants open ground. An archer's problem is never the shot -- it is being the thing on the hill... | `nodes/title/archer.webp` |
 | ✓ | **Artillerist** | Artillerist · Position / ground — Engines. Bombards, swivel guns and the Furnace's leftovers -- an artillerist thinks in arcs and in the ground the... | `nodes/title/artillerist.webp` |
 | ✓ | **Asceticism** | Asceticism · Deck shape / an empty hand — The school that gives things up. An ascetic's power is in what they are not carrying, not holding and not... | `nodes/title/asceticism.webp` |
@@ -605,7 +605,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Loose and Step** | Strike, Move 1 · / Move 1 | `signatures/shade/loose-and-step.webp` |
 | ✓ | **Named** | Strike · / Marked (1) · Name one enemy. Against it, your Parry also Strikes for 1. | `signatures/shade/named.webp` |
 | ✓ | **One Opening** | Strike · / Move 1 · Against a target that is unaware or carrying an opening, the damage is doubled. | `signatures/shade/one-opening.webp` |
-| ✓ | **One Trick** | You may prepare from any one school you have ever seen cast. | `signatures/shade/one-trick.webp` |
+| ✓ | **One Trick** | Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked. | `signatures/shade/one-trick.webp` |
 | ✓ | **Over and Past** | Move 3 · / Move 1 · You may move through enemy squares. | `signatures/shade/over-and-past.webp` |
 | ✓ | **Point Man** | Foresee · / Move 1 · While you are the furthest forward of your party, Foresee one extra type. | `signatures/shade/point-man.webp` |
 | ✓ | **Set** | Ready Slowed (2) an adjacent square; the first enemy to enter takes your Strike value · / Ready · Place a trap on an adjacent square. | `signatures/shade/set.webp` |
@@ -624,7 +624,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Cleave to the Bone** | When a blow of yours Wounds a creature, one Confusion goes into its kind's deck. It leaves the deck once drawn. | `signatures/strength/cleave-to-the-bone.webp` |
 | ✓ | **Get a Grip** | Grappled (2) · / Move 1 · No save at all if both your hands are empty. | `signatures/strength/get-a-grip.webp` |
 | ✓ | **Interpose** | Defend · / Move 1 · Take a hit meant for an adjacent ally. | `signatures/strength/interpose.webp` |
-| ✓ | **Loaded Before the Bell** | You begin every combat already loaded, and the first shot of a fight is +2. | `signatures/strength/loaded-before-the-bell.webp` |
+| ✓ | **Loaded Before the Bell** | Your first Strike of each fight with a reload weapon is +2. | `signatures/strength/loaded-before-the-bell.webp` |
 | ✓ | **Nothing Gets Through** | While you are Overloaded, your armor counts double. | `signatures/strength/nothing-gets-through.webp` |
 | ✓ | **On My Call** | Ready · / Move 1 · On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary. | `signatures/strength/on-my-call.webp` |
 | ✓ | **Play to the Crowd** | Compelled (1) · / Move 1 · When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once. | `signatures/strength/play-to-the-crowd.webp` |
@@ -632,7 +632,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Red Mist** | Strike · / Move 1 · Then draw back up to your hand size at once. | `signatures/strength/red-mist.webp` |
 | ✓ | **Shoulder to Shoulder** | Strike, Block 1 area 1 · / Move 1 | `signatures/strength/shoulder-to-shoulder.webp` |
 | ✓ | **The Lance** | Move 3, Strike · / Move 1 · Advantage if you moved at least 2. Needs the mount. | `signatures/strength/the-lance.webp` |
-| ✓ | **The Wall** | Your Blocks stack. You are the one exception to highest-wins. | `signatures/strength/the-wall.webp` |
+| ✓ | **The Wall** | Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two. | `signatures/strength/the-wall.webp` |
 
 ## Signatures — Way of Mind
 
@@ -835,7 +835,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Measure of the Debt** | strength 2 · a Judged enemy that dies this round: you gain 3 Health | `spells/faith/measure-of-the-debt.webp` |
 | ✓ | **Name the Guilty** | strength 1 · range 6 Judged (1) | `spells/faith/name-the-guilty.webp` |
 | ✓ | **No Step Back** | strength 2 · Block 2 area 2 | `spells/faith/no-step-back.webp` |
-| ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy | `spells/faith/nobodys-friend.webp` |
+| ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy | `spells/faith/nobodys-friend.webp` |
 | ✓ | **Stand Where I Stand** | strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
 | ✓ | **Steady the Hand** | strength 1 · Shake 1 range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) on a Miss, 1 Taint for the caster | `spells/faith/taste-of-the-rot.webp` |

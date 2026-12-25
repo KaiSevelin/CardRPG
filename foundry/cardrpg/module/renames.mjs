@@ -81,16 +81,20 @@ export async function linkCharacters() {
 }
 
 export const CARD_RENAMES = Object.freeze({
-  "Lift": { name: "Up the Sleeve", art: ["/lift.webp", "/up-the-sleeve.webp"] }
+  "Lift": { name: "Up the Sleeve", art: ["/lift.webp", "/up-the-sleeve.webp"] },
+  /* [RENAMED 2026-12-25] The approach card, which shared its name with a Warrior action card. The
+   * `type` keeps the action card of the old name where it is. */
+  "Quick Hands": { name: "Nimble Fingers", type: "skill",
+    art: ["/skill/quick-hands.webp", "/skill/nimble-fingers.webp"] }
 });
 
-/** Rename every action card the table lists, in every card stack of the world. */
+/** Rename every card the table lists, of the type it names, in every card stack of the world. */
 export async function renameRetiredCards() {
   if (!game.users?.activeGM?.isSelf) return 0;
   let renamed = 0;
   for (const stack of game.cards ?? []) {
     const updates = stack.cards
-      .filter(card => card.type === "action" && CARD_RENAMES[card.name])
+      .filter(card => CARD_RENAMES[card.name] && card.type === (CARD_RENAMES[card.name].type ?? "action"))
       .map(card => {
         const { name, art } = CARD_RENAMES[card.name];
         const faces = (card.toObject().faces ?? []).map(face => ({

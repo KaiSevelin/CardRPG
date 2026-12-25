@@ -571,10 +571,10 @@ assuming.
 **2. The best card is not always the card.** *Get the forged writ onto his desk. Any approach,
 Normal 5.* Two cards in Mira's hand answer a call that names no approach:
 
-- **Quick Hands** (Agility 2) with Light Step: total **3**, which is 30 / 60 / 10
+- **Nimble Fingers** (Agility 2) with Light Step: total **3**, which is 30 / 60 / 10
 - **Out of the Light** (Shadow 1): total **1**, which is 10 / 60 / 30 — *edge: nobody can say afterwards that it was you*
 
-She plays the 1. A Partial on Quick Hands is *the writ is on the desk and the clerk saw who put it
+She plays the 1. A Partial on Nimble Fingers is *the writ is on the desk and the clerk saw who put it
 there*; a Partial on Out of the Light is *the room noticed something and nobody can name her*. The
 number is worse and the failure is survivable, which is the whole of what an edge is for.
 

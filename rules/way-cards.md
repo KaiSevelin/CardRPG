@@ -585,14 +585,14 @@ verbs, so the identity has to be a rule nobody else may touch.
 | Node | Signature | What it is |
 |---|---|---|
 | **Infantry** | **Shoulder to Shoulder** | Primary: Strike. Every **ally adjacent to you** gains Block 1 until your next turn. |
-| **Guardian** | **The Wall** | Feature: **your Blocks stack.** You are the one exception to highest-wins (core-rules §4). |
+| **Guardian** | **The Wall** | Feature: **your Defends stack.** A Defend adds its Block to the Block you already have, instead of the highest one winning (core-rules §4). |
 | **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **double**. The one build that wants to be over the limit. |
 | **Artillerist** | **Ranging Shot** | Primary: a ranged Strike with an **Aimed** area — or **Blast** instead, if you did not Move this turn. |
 | **Tactician** | **On My Call** | Reaction, on an ally's turn: they may play the card in their hand **halves swapped** — its secondary as a primary. |
 | **Executioner** | **Cleave to the Bone** | Feature: when a blow of yours **Wounds a creature**, one **Confusion** goes into its kind's deck, and leaves once drawn (core-rules §8). |
 | **Knight** | **The Lance** | Primary: **Move 3, then Strike**, with advantage if you moved at least 2. Needs the mount. |
 | **Berserker** | **Red Mist** | Primary: Strike — **Spent**. Then draw back up to your hand size at once. |
-| **Musketeer** | **Loaded Before the Bell** | Feature: you begin every combat already loaded, and the first shot of a fight is **+2**. |
+| **Musketeer** | **Loaded Before the Bell** | Feature: your first Strike of each fight with a reload weapon is **+2**. |
 | **Gladiator** | **Play to the Crowd** | Reaction, when you are hit: gain Block 2, and the attacker is **Compelled (1)** — no save, because you have already been hit once. |
 | **Street Fighter** | **Get a Grip** | Primary: **Grappled (2)**, save Might 3 or Agility 4 — and **no save at all** if both your hands are empty. |
 | **Bodyguard** | **Interpose** | Reaction: take a hit meant for an adjacent ally. Core-rules §3 already names this card in its redirection step. |
@@ -606,13 +606,13 @@ verbs, so the identity has to be a rule nobody else may touch.
 > | ✓ | **Nothing Gets Through** | nothing — one field, like the Thief's (below) |
 > | ✓ | **Interpose** | nothing at all: the reaction was already there |
 > | | Shoulder to Shoulder | granting Block to an ally |
-> | | The Wall | an exception to highest-wins, which no bonus group has |
+> | ✓ | The Wall | nothing — the Defend resolver reads it (2026-12-25) |
 > | | Ranging Shot | the Blast alternative, which has to know you did not Move |
 > | | On My Call | a trigger for an ally's turn, and swapping a card's halves |
 > | ✓ | Cleave to the Bone | nothing now: it confuses a wounded creature's kind (2026-12-13) |
 > | | The Lance | advantage conditional on how far you moved |
 > | | Red Mist | drawing back up to hand size mid-turn |
-> | | Loaded Before the Bell | a loaded state to begin a fight in — reload is still prose |
+> | ✓ | Loaded Before the Bell | nothing — the Strike reads it, once per fight (2026-12-25) |
 > | | Play to the Crowd | a reaction that grants Block **and** applies a condition |
 > | | Get a Grip | waiving a save when both hands are empty |
 >
@@ -662,7 +662,7 @@ it.
 | **Acrobat** | **Over and Past** | Primary: Move your full value, **through enemy squares**. The one §11 rule worth breaking. |
 | **Bard** | **Heckle** | Reaction, when an enemy acts: it draws fate with **disadvantage**. |
 | **Gambler** | **Double or Nothing** | Primary: Strike, and draw **two** fate cards — **both apply**, added together. Variance, not advantage. |
-| **Half-mage** | **One Trick** | Feature: **2 spell slots**, and you may prepare from any one school you have ever seen cast. |
+| **Half-mage** | **One Trick** | Feature: **2 spell slots**, and formulas from more than one school: *The Long Step* (Shadow), *Slippery* (Elemental) and *The Shut Mouth* (Ward), learned along the way. |
 
 > **[BUILT 2026-11-01] `needs` is a LIST, and the Health cost is why.** It was the largest gap in
 > the game at six pieces of content; building it finished exactly **one**, *Boil*, because every
@@ -719,7 +719,7 @@ it.
 > | ✓ | **The Opening** | nothing — it needed one new field, not a new mechanism (below) |
 > | ✓ | **The Kit** | nothing — an item slate with a sentence is how every item works |
 > | ✓ | **Heckle** | nothing, since **[FIXED]** below |
-> | ✓ | **One Trick** | nothing — the slots sit on the node, the sentence on the slate |
+> | ✓ | **One Trick** | nothing — the slots and the formulas sit on the nodes, the sentence on the slate |
 > | | Point Man | the **extra** type, which needs to know who is furthest forward |
 > | | Named | a reaction that also Strikes |
 > | | One Opening | doubling, and a clause that reads *any* opening |
@@ -2045,8 +2045,8 @@ Vax does not spend slots on *The Amber District* so much as agree to take the wh
 
 #### The Eternal God — Control, and the clean body
 
-> **Obedience: your action deck may hold no more than 12 cards**, and the faith names what may not be
-> in it. The one god whose coin is **deck size**, which simulation says is survivable precisely
+> **Obedience: your action deck holds no more than 12 cards.** Swearing forgets action cards until
+> 12 remain, and each new action card afterwards replaces one. The one god whose coin is **deck size**, which simulation says is survivable precisely
 > because a 12-card deck pruned *well* matches a full 16 ([leveling.md](leveling.md) §4) — so this
 > obedience is a demand to prune well, and punishes a priest who cannot.
 

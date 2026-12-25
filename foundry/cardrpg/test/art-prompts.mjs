@@ -166,6 +166,15 @@ const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|nodes\/ti
  * A key belongs here only while its direction genuinely forbids a person -- the suite counts the
  * cast lines, so dropping one shows up as a number rather than as nothing.
  */
+/*
+ * **A renamed piece keeps the person it was drawn with.** [2026-12-25] The cast is hashed from the
+ * key, and the key is the file name, so a rename would brief a different person than the picture
+ * already on disk shows. The old key stays the seed.
+ */
+const CAST_SEED = Object.freeze({
+  "cards/skill/nimble-fingers": "cards/skill/quick-hands"
+});
+
 const NO_PERSON = new Set(["cards/crit/the-weak-spot",
   /* Refused with a cast line that opens *if any bare skin shows*, under a direction that
    * now says there is nobody in the frame at all. Vulpet is NOT here: it keeps its figure,
@@ -2183,7 +2192,7 @@ export const DIRECTION = {
   "cards/skill/set-your-feet":
     "the instant before a pull rather than during it: weight dropped, heels dug, the line gone "
     + "tight and nothing moving yet",
-  "cards/skill/quick-hands":
+  "cards/skill/nimble-fingers":
     "fingers working a catch or a knot faster than an eye follows, the other hand already started "
     + "on what comes after",
   "cards/skill/keep-your-footing":
@@ -3063,7 +3072,7 @@ for (const group of GROUPS) {
       direction,
       ...(CAST_GROUP.test(group.dir) && !exclusive.length && !NO_PERSON.has(key)
         ? ["", `WHO IS IN IT. If a face or any bare skin shows here, that person is `
-          + `${castLine(key)} -- fixed, not a suggestion, and not a default to fall back from. `
+          + `${castLine(CAST_SEED[key] ?? key)} -- fixed, not a suggestion, and not a default to fall back from. `
           + "If this crop shows no person at all, the line does not apply."]
         : []),
       /* Natural weapons are grown, not bought: a mandible has a `value` the way a sword does and

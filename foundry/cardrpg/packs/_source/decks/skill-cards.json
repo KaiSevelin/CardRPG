@@ -113,21 +113,21 @@
       }
     },
     {
-      "_id": "SkaMBDjBcsdG5CXn",
-      "_key": "!cards.cards!AYD8Fo48MjyCS9av.SkaMBDjBcsdG5CXn",
+      "_id": "2PR7iakLsipdJN4v",
+      "_key": "!cards.cards!AYD8Fo48MjyCS9av.2PR7iakLsipdJN4v",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 400,
-      "name": "Quick Hands",
+      "name": "Nimble Fingers",
       "type": "skill",
       "face": 0,
       "faces": [
         {
-          "name": "Quick Hands",
-          "img": "systems/cardrpg/art/cards/skill/quick-hands.webp"
+          "name": "Nimble Fingers",
+          "img": "systems/cardrpg/art/cards/skill/nimble-fingers.webp"
         }
       ],
       "back": {

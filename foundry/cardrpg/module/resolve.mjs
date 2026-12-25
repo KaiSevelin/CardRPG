@@ -17,7 +17,7 @@
 import { CARDRPG } from "./config.mjs";
 import { postResult } from "./chat-result.mjs";
 import {
-  isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver
+  isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver, reloads, inFight
 } from "./equipment.mjs";
 import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
@@ -265,6 +265,15 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
       value: bonus.value,
       group: slate.system.group || null
     });
+  }
+  /*
+   * **[RULED 2026-12-25] Loaded Before the Bell**: the Musketeer's first Strike of a fight with a
+   * reload weapon is +2, in the training group. `spendShot` records the fight a shot was spent in.
+   */
+  if (verb === "strike" && reloads(item) && inFight(actor)
+    && actor.items.some(s => s.type === "feature" && s.name === "Loaded Before the Bell" && !s.system.drained)
+    && actor.getFlag?.("cardrpg", "firstShot") !== game.combat?.id) {
+    candidates.push({ name: "Loaded Before the Bell", value: 2, group: "training" });
   }
 
   return capBonusGroups(candidates);
@@ -2947,7 +2956,11 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
         && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
       if (item) printed = { key, card, item, reduce: item.system.verbs.defend.value };
     } else if (live && key === "use") {
-      const belt = withinReach(actor).find(i => isUsable(i));
+      /* [FIXED 2026-12-25] Only what heals answers a hit, best first. It took the first usable thing
+       * on the belt, so an Antidote ahead of the potion answered nothing and a Firepot burned you. */
+      const belt = withinReach(actor).filter(i => isUsable(i) && (i.system.verbs.use.value ?? 0) > 0
+        && !i.system.verbs.use.area && !i.system.borrowedDawn && i.name !== "Cleansing Draught")
+        .sort((a, b) => b.system.verbs.use.value - a.system.verbs.use.value)[0];
       if (belt) printed = { key, card, item: belt, reduce: 0, heal: belt.system.verbs.use.value ?? 0 };
     } else if (live && key === "overwatch") {
       const needs = card.system.reactionWhen?.needs;
@@ -5374,8 +5387,12 @@ export async function resolveDefend(actor, { item, half = "primary" }) {
   const current = actor.system.block ?? 0;
   const held = !!actor.system.blockPersists;
   const incoming = half === "primary";
-  const block = Math.max(current, value);
-  const persists = value > current ? incoming
+  /* [RULED 2026-12-25] The Wall (Guardian): your Defends add, and the total lasts as long as the
+   * longer of the two. It printed that and nothing read it. */
+  const wall = actor.items?.some?.(i => i.type === "feature" && i.name === "The Wall" && !i.system.drained);
+  const block = wall ? current + value : Math.max(current, value);
+  const persists = wall ? incoming || held
+    : value > current ? incoming
     : value < current ? held
     : incoming || held;            // a tie: either source would serve, so take the longer one
   await actor.update({ "system.block": block, "system.blockPersists": persists });
