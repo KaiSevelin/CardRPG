@@ -299,7 +299,7 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 
 A scar has started to dictate how you fight. A card you dread keeps finding its way back to your hand. Here you can spend a level to begin letting go.
 
-After entering Oblivion, **Forgetting** removes an eligible action or approach card. Each deck must keep at least twelve. **Mending** lifts a permanent injury and its associated cards. Two kinds of card can't be forgotten. Bound Taint and cards tied to a lasting injury follow their own release rules. Obligations remain. Oblivion grants no title.
+After entering Oblivion, **Forgetting** removes an eligible action or approach card. Each deck must keep at least twelve. The **injury road** (*Set It Down* onwards) lifts a permanent injury and its associated cards. Two kinds of card can't be forgotten. Bound Taint and cards tied to a lasting injury follow their own release rules. Obligations remain. Oblivion grants no title.
 
 ## 10. Advanced tactics
 

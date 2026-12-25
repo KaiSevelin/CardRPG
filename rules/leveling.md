@@ -16,7 +16,7 @@ draft Signature for each of the 48 major nodes.
 
 ### Approach features
 
-Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery each add one to their named approach on every card, including a zero. Each copy stacks. Advancement awards the same feature for each mastery grant, and a node's older `expertise` grant is one more Mastery. Only features sharing a named group compete for the same bonus.
+Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery each add one to their named approach when you play it, including a zero: once per attempt, however many cards show it. Each copy stacks. Advancement awards the same feature for each mastery grant, and a node's older `expertise` grant is one more Mastery. Only features sharing a named group compete for the same bonus.
 
 ## 1. One graph, one root
 

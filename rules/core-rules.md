@@ -1898,7 +1898,7 @@ lesser version of it, and its text says *until your next turn*.
 | **Burning** | **Burning N:** take N damage at the start of your turn. It meets neither armor nor Block. **Fire cancels water in either state:** neither Burning nor **Wet**, and neither Burning nor **Frozen**, lands on a target already carrying the other — whichever arrives second ends the first without itself landing. A wet target steams; a frozen one thaws. |
 | **Frozen** | **Frozen N:** all Move values are **reduced by N**, to a minimum of 0. You still play both halves and keep your reactions. Cancels with Burning. Frost and Frost-dipped Bolt double their printed intensity against a Frozen target. Gust doubles its printed push. Shatter adds +4 damage and ends Frozen on a hit. |
 | **Poisoned** | **Poisoned N:** you are **Dazed** — no secondary — **and** take N damage at the start of your turn, past armor and Block. **N may be 0**, which is the sickness with nothing behind it. Water does nothing for it. |
-| **Prone** | Melee Strikes against you have advantage. Standing up costs Move 1. |
+| **Prone** | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
 | **Unconscious** | At 0 Health. You cannot act or react and are Prone. Characters keep their initiative place for dying draws (section 8). |
 | **Grappled** | Blocks 👣 Move (see section 10). |
 | **Silenced** | Blocks ✦ Cast — you cannot speak, and casting needs speech (section 4). |

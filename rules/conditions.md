@@ -48,7 +48,7 @@ priest put on you, and they are timed and written the same way.
 | **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does &mdash; and then the god takes its price. |
 | **Halted** | `halted` | hourglass | **Your turn does not happen.** Not interrupted &mdash; it never took place, and the round moves on without you. |
 | **Heckled** | `heckled` | thumb-down | You draw fate with **disadvantage**. |
-| **Prone** | `prone` | falling | Melee Strikes against you have advantage. Standing up costs Move 1. |
+| **Prone** | `prone` | falling | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
 | **Grappled** | `grappled` | luchador | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
 | **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the disarmed item. |
@@ -61,8 +61,7 @@ priest put on you, and they are timed and written the same way.
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |
 
-**Invisible is the odd one** — it subtracts from everybody *else*, which is why it is the only
-condition on this list anyone wants.
+**Invisible is the odd one** — it works by taking something from everybody *else*.
 
 > **[RULED 2026-11-28] It stops targeting, and it stopped handing out advantage.** For as long
 > as there have been conditions this row read *Enemies can't target you*, and the engine did
@@ -255,10 +254,10 @@ something false about all four.
 **Dazed 3 means nothing.** Nor does Prone 2, Grappled 4 or Marked 2 — you are either holding a
 secondary or you are not, either on the floor or not, either the one they are aiming at or not. And a
 second number is a cost **every** condition pays: two figures to read on a token the size of a
-thumbnail and a player asking which is which. Paying that for twenty-five entries that cannot use it
+thumbnail and a player asking which is which. Paying that for every entry that cannot use it
 is the whole of the argument against a general scale.
 
-Fire, ice and poison have the thing the other twenty-five do not: a continuum nobody can round off. A candle, a
+Fire, ice and poison have the thing the others do not: a continuum nobody can round off. A candle, a
 torch, a burning building and dragonfire are not *longer* fires, they are **fiercer** ones — and the
 duration-only version could not tell them apart, because it priced fire entirely by how long it
 lasted:

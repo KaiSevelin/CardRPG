@@ -819,7 +819,7 @@ export const STAT_ROWS = () => {
      * the HUD, the rules and the pins, and the one generated table a new player reads first still
      * listed ten stats and not this one.
      */
-    ["Stamina", `${d.stamina} cards`, "Levelling, and what you carry", "Running out"],
+    ["Stamina", `${d.stamina}`, "Levelling, and what you carry", "A round"],
     ["Focus", String(d.focus), "Spend one per approach card committed. Rest restores Focus. Levelling can increase it.", "Checks and challenges"],
     ["Hand size", `${d.handSize} cards`,
       `Levelling and some features, to a cap of ${d.handSizeMax}`, "A round"],

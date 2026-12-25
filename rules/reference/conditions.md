@@ -23,7 +23,7 @@
 | **Off-Balance** | Your **Block counts 0**. |
 | **Overloaded** | Over half again your limit: Burdened, and 2 off your maximum Stamina while it lasts. |
 | **Poisoned** | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
-| **Prone** | Melee Strikes against you have advantage. Standing up costs Move 1. |
+| **Prone** | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
 | **Rallied** | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Signs of Corruption** | A persistent sign of accumulated Taint. No Health penalty. |
 | **Silenced** | Blocks ✦ Cast — casting needs speech. |

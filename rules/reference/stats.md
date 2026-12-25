@@ -5,7 +5,7 @@
 | | Starts at | What moves it | Where the rule is |
 |---|---|---|---|
 | **Health** | 12 | Levelling, and some features | *Harm and recovery* |
-| **Stamina** | 14 cards | Levelling, and what you carry | *Harm and recovery* |
+| **Stamina** | 14 | Levelling, and what you carry | *Your turn in combat* |
 | **Focus** | 12 | Spend one per approach card committed. Rest restores Focus. Levelling can increase it. | *Checks and challenges* |
 | **Hand size** | 5 cards | Levelling and some features, to a cap of 7 | *Your turn in combat* |
 | **Action deck** | At least 12 cards | Cards from levelling, and Way of Oblivion's prunes | *Make a character* |

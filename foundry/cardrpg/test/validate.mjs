@@ -12716,7 +12716,7 @@ const { STAT_ROWS } = await import("./handbook.mjs");
 const d = CARDRPG.defaults;
 check("the numbers the handbook's table takes from config",
   STAT_ROWS().map(([name, start]) => `${name} ${start}`).join(", "),
-  `Health ${d.startingHealth}, Stamina ${d.stamina} cards, `
+  `Health ${d.startingHealth}, Stamina ${d.stamina}, `
   + `Focus ${d.focus}, Hand size ${d.handSize} cards, `
   + `Action deck At least ${d.actionDeckMin} cards, Approach deck 16 cards, Approach hand ${d.skillHandSize} cards, `
   + "Fate deck 20 cards, Block None, Armour What you wear, "
