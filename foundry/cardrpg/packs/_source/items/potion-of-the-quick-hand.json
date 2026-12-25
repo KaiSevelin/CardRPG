@@ -21,11 +21,12 @@
     "weight": 0,
     "value": 110,
     "consumed": true,
+    "quickHand": true,
     "blurb": "You will have put the bottle down before you remember drinking it.",
     "verbs": {
       "use": {
         "value": 0,
-        "text": "one extra reaction this round"
+        "text": "your next reaction this round keeps its card and costs no stamina"
       }
     }
   }

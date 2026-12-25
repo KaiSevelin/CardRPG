@@ -2613,6 +2613,93 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-25] The Standing Guard: once a round, a ward against a Cast is free. */
+  await probe("The Standing Guard makes the first ward against a Cast each round free", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, spendReaction } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Standing warder");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.update({ round: 1 });
+        await hero.update({ "system.nodes": ["mind.ward"] });
+        const spells = await game.packs.get("cardrpg.spells").getDocuments();
+        const make = () => {
+          const doc = spells.find(i => i.name === "The Mirror").toObject();
+          delete doc._id;
+          doc.system.prepared = true;
+          return doc;
+        };
+        await hero.createEmbeddedDocuments("Item", [make(), make()]);
+        const hand = () => LIVE.deckOf(hero, "actionHand").cards.size;
+        /* A copy has no deck of its own to draw, so two plain cards stand in for a hand. */
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Spare one", type: "action" }, { name: "Spare two", type: "action" }]);
+        const stamina = () => hero.system.stamina.value;
+        const [first] = reactionsFor(hero, "cast");
+        const before = { hand: hand(), stamina: stamina() };
+        const paid = await spendReaction(hero, first);
+        const [second] = reactionsFor(hero, "cast");
+        const results = [["the Tactic is held", hero.system.tactic?.name, "The Standing Guard"],
+          ["the first ward needs no card", !!first?.guard && !first.card, true],
+          ["it fires", !!paid, true],
+          ["no card leaves the hand", hand(), before.hand],
+          ["no stamina is spent", stamina(), before.stamina],
+          ["the preparation is spent", hero.items.filter(i => i.name === "The Mirror" && i.system.drained).length, 1],
+          ["the second ward this round needs a card", !!second?.card && !second.guard, true]];
+        await combat.update({ round: 2 });
+        results.push(["a new round frees one again", !!reactionsFor(hero, "cast")[0]?.guard, true]);
+        return results;
+      } finally {
+        if (combat) await combat.delete();
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-25] The Potion of the Quick Hand: the next reaction this round is free. */
+  await probe("the Potion of the Quick Hand frees the next reaction this round", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, spendReaction, resolveUse } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Quick drinker");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.update({ round: 1 });
+        const items = await game.packs.get("cardrpg.items").getDocuments();
+        const doc = items.find(i => i.name === "Potion of the Quick Hand").toObject();
+        delete doc._id;
+        const [bottle] = await hero.createEmbeddedDocuments("Item", [doc]);
+        /* A copy has no deck of its own to draw, so two Sidestep cards stand in for a hand. */
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Step one", type: "action", system: { reaction: "sidestep" } },
+            { name: "Step two", type: "action", system: { reaction: "sidestep" } }]);
+        const hand = () => LIVE.deckOf(hero, "actionHand").cards.size;
+        const stamina = () => hero.system.stamina.value;
+        const step = () => reactionsFor(hero, "arrival").find(o => o.key === "sidestep");
+        await resolveUse(hero, { item: bottle, flat: true });
+        const before = { hand: hand(), stamina: stamina() };
+        const free = await spendReaction(hero, step());
+        const results = [["the bottle is drunk", hero.items.some(i => i.name === "Potion of the Quick Hand"), false],
+          ["the Sidestep fires", !!free, true],
+          ["it is the free one", !!free?.quick, true],
+          ["its card stays in the hand", hand(), before.hand],
+          ["no stamina is spent", stamina(), before.stamina]];
+        const paid = await spendReaction(hero, step());
+        results.push(["the next one pays", [!!paid, !!paid?.quick, hand(), stamina()].join(" "),
+          [true, false, before.hand - 1, before.stamina - 1].join(" ")]);
+        return results;
+      } finally {
+        if (combat) await combat.delete();
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {

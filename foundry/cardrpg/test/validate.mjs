@@ -7365,8 +7365,9 @@ check("and a missing card spends neither the preparation nor stamina",
  * also what gives the automatic policy its one control back -- *turn the card sideways and it is
  * never offered* -- which a free reaction spell never had.
  */
+/* [RULED 2026-12-25] Except the one ward The Standing Guard makes free each round, before any card. */
 check("a reaction cast needs a card to pay for it",
-  /const paid = upright\[i\];\s*if \(!paid\) return;/.test(resolveSource) ? "yes" : "no", "yes");
+  /const paid = free \? null : upright\[i - guarded\];\s*if \(!free && !paid\) return;/.test(resolveSource) ? "yes" : "no", "yes");
 /*
  * **Unique priority numbers, highest first, and a card apiece.**  **[BUILT 2026-12-05]**
  *
@@ -7979,7 +7980,7 @@ check("a named ward reads its own field",
  */
 check("and eligibility is decided before the card is spent",
   inOrder(resolveSource, ["const eligible = wards.filter(slate => (!against",
-    "eligible.forEach((slate, i) => {", "const paid = upright[i];"]), "in order");
+    "eligible.forEach((slate, i) => {", "const paid = free ? null : upright[i - guarded];"]), "in order");
 check("and the schema declares it",
   /wardsCondition: pick\(CARDRPG\.conditions\)/.test(itemSource) ? "yes" : "no", "yes");
 /* The three callers, and the two hand-written copies that are gone. */
@@ -16401,7 +16402,7 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded quiver verbs "
-  + "armor corroded blunted grants consumed vessel vesselForm borrowedDawn lightRadius lit ammoFor shot shotEffect identified "
+  + "armor corroded blunted grants consumed vessel vesselForm borrowedDawn quickHand lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group bonus approachDrawback noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
@@ -28517,6 +28518,34 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
     coreRules.includes("**On a check or save, you succeed**, with no card needed.") ? "yes" : "no", "yes");
   check("and Invisible's advantage is on Shadow, not on attacks",
     /\| Attacking while Invisible \|/.test(coreRules) ? "it is" : "Shadow", "Shadow");
+}
+
+/*
+ * **The seventh rules sweep, 2026-12-25.**  [RULED 2026-12-25] The Standing Guard makes the
+ * first ward against a Cast each round free of card and stamina; it used to grant a reaction
+ * nobody counts.
+ */
+{
+  check("The Standing Guard frees one ward a round",
+    resolveSource.includes('const guarded = trigger === "cast" && standingGuardReady(actor) ? 1 : 0;')
+      && resolveSource.includes("if (choice?.guard) return spendStandingGuard(actor, choice);") ? "yes" : "no", "yes");
+  check("and its text says so",
+    (await import("../module/content/way-mind.mjs")).MIND_TACTICS["The Standing Guard"],
+    "Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation.");
+  check("the Sidestep section says arrives",
+    coreRules.includes("An enemy that **arrives** next to you hands you") ? "yes" : "no", "yes");
+  check("a Ready can put an item away",
+    coreRules.includes("| **Put an equipped item away** in your pack | 1 Ready |") ? "yes" : "no", "yes");
+  /* And the Potion of the Quick Hand, which granted the same uncounted reaction: its next
+   * reaction this round keeps its card and costs no stamina. */
+  const quick = (await import("../module/content/gear.mjs")).ITEMS
+    ?.find?.(g => g.name === "Potion of the Quick Hand");
+  check("the Potion of the Quick Hand frees the next reaction",
+    [quick?.quickHand, quick?.verbs?.use?.text,
+      resolveSource.includes("if (quickHandReady(actor)) {"),
+      /\*\*Potion of the Quick Hand\*\* \| 110 g \| Your \*\*next reaction\*\* this round \*\*keeps its card\*\*/
+        .test(equipDoc)].join(" | "),
+    "true | your next reaction this round keeps its card and costs no stamina | true | true");
 }
 
 /*

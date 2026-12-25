@@ -1115,7 +1115,7 @@ sight, and their own Blast. Every tactic here is about that.
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a **shadowed** square, enemies more than 2 squares away cannot target you at all. |
 | **Spiritualism** | **Something Is Always Listening** | You know whether any square within 6 is shadowed, high ground or difficult ground before anyone steps on it. |
 | **Household Magic** | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. |
-| **Ward Magic** | **The Standing Guard** | One extra reaction each round, usable **only** to answer a ✦ Cast. |
+| **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a ✦ Cast costs **no card and no stamina**. It still spends its preparation. **[RULED 2026-12-25]** |
 | **Divination** | **Already Seen** | You are never surprised, and at the start of any round you may **swap your place in the initiative order** with a willing ally's. |
 | **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by **that enemy's own action**. |
 | **Engineer** | **Nothing Is Scrap** | **Corrode** on your armour and **Blunt** on your weapons, and on those of an adjacent ally, are repaired at the end of a fight with **no check and no kit**. |

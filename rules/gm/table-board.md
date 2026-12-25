@@ -30,7 +30,7 @@ The stage allowance is how many failures the party can absorb. With one allowed 
 
 Write `@Check[might 4|lore 2]{Test the hinges}` in a Foundry journal. Click the link as GM to choose the participants. The selected tokens are already ticked. The tray offers Might 4 or Lore 2 on the same check. Only what is on the table counts: Mastery, features and items add only to an approach that a card played in this attempt shows.
 
-Use `@Staged[Item.UUID]{Escape the prison}` with the actual UUID of a prepared challenge for distinct stages. For repeated checks, `@Challenge[3|2|wits 3|shadow 4]{Cross the courtyard}` requires three successful steps. The second failure ends the attempt. Adding `|advantage` or `|disadvantage` inside the brackets applies that circumstance to the check.
+Use `@Staged[Item.UUID]{Escape the prison}` with the actual UUID of a prepared challenge for distinct stages. For repeated checks, `@Challenge[3|2|wits 3|shadow 4]{Cross the courtyard}` requires three successful steps. The second number is the failure that ends the attempt, so here the second failure ends it: an allowance of one, one less than the number written. Adding `|advantage` or `|disadvantage` inside the brackets applies that circumstance to the check.
 
 Write `@Save[agility 5|might 3|failure: Take 2 damage]{Falling masonry}` for a save. Add `|partial: …` to change what one token avoids. The approach parts work as they do in `@Check`. Give each approach its own number, as in `@Save[agility 4|might 3]`. Words such as easy or hard are not read.
 

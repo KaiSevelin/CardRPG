@@ -733,6 +733,10 @@ is no third place to keep things and nothing is out of bounds — what retrievin
 |---|---|
 | Put an item into an **unused** slot | 1 Ready |
 | **Change one** equipped item — swap it for another | 1 Ready |
+| **Put an equipped item away** in your pack | 1 Ready |
+
+**Dropping it is free** and never an action (*Carrying*, below). The Ready buys keeping it.
+**[2026-12-25]**
 
 And nothing else. A Ready that would turn over **two** equipped items is not one Ready: drawing a
 two-hander while holding a sword *and* a shield means putting one of them away first, and that is
@@ -889,7 +893,7 @@ never different.**
 
 **A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
-Each stage has a goal and an opposition deck. Explain your method and play an approach card. An assistant commits a card and contributes its rating. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
+Each stage has a goal and an opposition deck. Explain your method and play a primary or a secondary half of an approach card. You may add the other half from a second card, or accept one half offered by a participant. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
 
 Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
 
@@ -990,8 +994,10 @@ Which answers the question a Way of Mind player will ask first. **Can a spell be
 already can: **Ward Magic** is a school of eleven formulas built around reactions, two of them
 answering a Cast — *Unmake* and *The Mirror* ([way-cards.md](way-cards.md) §3.4). *Unmake* stops a ✦ Cast you have
 survived before, *The Mirror* turns one back on its own caster, *The Standing Ward* stops every Cast
-on the field including yours, and the title feature *The Standing Guard* grants an extra reaction
-each round usable only against a Cast.
+on the field including yours, and the title feature *The Standing Guard* makes the first ward
+against a Cast each round free: **no card and no stamina**, though it still spends its
+preparation. **[RULED 2026-12-25]** It used to grant *an extra reaction each round*, which gave
+nothing, because a character has no reactions to count.
 
 - **Never a drawn card** — which is about **where a counter lives**, not about what it costs.
   Simulation settled this for dispels and the reasoning transfers whole: a one-of-sixteen card is in
@@ -3838,7 +3844,10 @@ Example card written with icons:
 └──────────────┘
 ```
 
-### [RULED 2026-12-12] Silenced is the one condition that can empty a turn
+### [RULED 2026-12-12] Silenced is the one condition that can leave a hand with nothing to play
+
+**Besides Halted, which takes the turn away by design (section 7), Silenced is the one condition
+that can empty a turn.** **[2026-12-25]**
 
 **Silenced blocks ✦ Cast**, and a caster plays spells off card halves that show it — so a Silenced
 caster whose hand is all ✦ has the turn the blockquote above forbids. Nothing does this to a
@@ -4020,7 +4029,7 @@ Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns.
 
 ### Sidestep
 
-**Leaving is free; arriving is answered.** An enemy that **ends its movement** next to you hands you
+**Leaving is free; arriving is answered.** An enemy that **arrives** next to you hands you
 a ⚡ Sidestep, and *arriving* is the load-bearing word: the square has to be new **and** the enemy has
 to have been out of reach before it. A goblin already in your face that shuffles one square has not
 arrived, and answering that would cost a card for nothing.
@@ -4036,8 +4045,8 @@ still any free square out of that enemy's reach, just further out.
 **Or you answer instead of leaving.** ⚡ **Counter** is the other thing an arrival can be met with —
 *an enemy ending its move adjacent takes your Strike* — and it is flat, draws no fate, and nothing
 answers it (section 3). Both may fire on one arrival: **every Counter strikes first**, and then,
-if the enemy is still standing, every Sidestep steps (section 4, *A failed saving throw can be
-answered*, gives the order).
+if the enemy is still standing, every Sidestep steps (section 3, *Every Counter, then every
+Sidestep, then one Heckle*, gives the order).
 
 It asks two things of the weapon, and both ends matter: **reach 2 or more**, because a counter is
 what a shaft is for and not what a knife is for — and the ability to hit the square **next to you**,

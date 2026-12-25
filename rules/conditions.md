@@ -802,7 +802,7 @@ condition is.
   (Strength), and a **Venomous X** / **Tainting X** pair exists on the monster side
   ([core-rules.md](core-rules.md) §9). Monsters should still get their own versions when the monster
   list is written; what is closed is that nothing at all could cause them.
-- **[RULED 2026-12-12]** **Silenced can empty a turn**, which §7 forbids for everything else, so
+- **[RULED 2026-12-12]** **Silenced can empty a turn**, which §7 forbids for everything but Halted (whose whole effect is a lost turn), so
   the caster deck carries a floor ([core-rules.md](core-rules.md) §7): **seven** of its sixteen
   cards have a primary that Silenced does not block, and a Silenced turn is playable 97.1% of the
   time. The deck already met it. The validator pins it, so a starter deck that drops below seven

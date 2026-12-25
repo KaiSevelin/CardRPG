@@ -250,7 +250,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | Control | Focus | Wither | **The Patient Hand.** An enemy you have put a condition on this fight has disadvantage against you. |
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
-| **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** One extra reaction each round, usable only to answer a Cast. |
+| **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
 | **Household Magic** | Support | a place you know | Hearth and Home | **The House Helps.** Indoors you ignore difficult ground, and you know where every door is before you see it. |
 | **Glamour** | Control | an elven debt | Not Here | **Never Quite There.** Ranged attacks against you from more than 3 squares always have disadvantage. |
 | **Tattoo Magic** | Deck shape | a secret | Graven Strength | **Nothing to Prepare.** You may Cast with both hands full, and Silenced does not stop you -- your spells are on your skin, not in your mouth. |
@@ -296,7 +296,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Ward Magic** -- ***Unmake*** (card): ⚡ Unmake -- You have felt this spell before, and that is the only reason you can stop it.
 
-**The answer to other casters.** *Unmake* is the only card in the game that stops a Cast from resolving, and *The Standing Guard* gives you an extra reaction each round that may only answer one -- so you hold two answers where everybody else holds none. It spends **Spent**, and against an enemy that does not cast it is worth nothing at all.
+**The answer to other casters.** *Unmake* is the one ward that stops a single Cast on its own, and *The Standing Guard* makes the first ward against a Cast each round free of card and stamina -- so you answer a caster without giving up your hand. It spends **Spent**, and against an enemy that does not cast it is worth nothing at all.
 
 **Household Magic** -- ***Hearth and Home*** (spell): ritual, 1 night · a camp nobody unfriendly can find, for one night. Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words.
 
