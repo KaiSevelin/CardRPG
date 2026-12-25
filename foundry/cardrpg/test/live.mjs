@@ -2588,6 +2588,31 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-25] An item's spell slots count on top of the slot limit. */
+  await probe("a Pale Crown adds its slots past the slot limit", async () => {
+    return page.evaluate(async () => {
+      const hero = await LIVE.copyActor(LIVE.hero, "Crowned caster");
+      try {
+        await hero.update({ "system.spellSlots.base": 20 });
+        const limit = hero.system.spellSlots.limit;
+        const capped = hero.system.spellSlots.max;
+        const gear = await game.packs.get("cardrpg.items").getDocuments();
+        const item = gear.find(i => i.name === "The Pale Crown").toObject();
+        delete item._id;
+        Object.assign(item.system, { equipped: true, equippedTo: "head" });
+        const [crown] = await hero.createEmbeddedDocuments("Item", [item]);
+        const crowned = hero.system.spellSlots.max;
+        await crown.update({ "system.equipped": false });
+        return [["levelling stops at the limit", capped, limit],
+          ["the crown counts past it", crowned, limit + 2],
+          ["and only while worn", hero.system.spellSlots.max, limit]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {

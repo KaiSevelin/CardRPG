@@ -431,7 +431,7 @@ promised to play; the sideways row is where a commitment is made.
 
 **How many fire** is below: every reaction that answers a trigger fires, and they stack.
 
-- There is **no limit per round**. React to every attack in the round if you can afford the cards — your hand size and the exhaustion it buys are the only limit.
+- A character has **no limit per round**. React to every attack in the round if you can afford it — your upright cards and your stamina, 1 a reaction, are the only limit. **A creature** reacts out of a per-round budget instead (section 9).
 - **Several characters may each react to the same trigger.** An ally can Mend the target of a hit,
   and the target can still Parry.
 
@@ -758,7 +758,7 @@ A spell in your book is not the same as a spell in a wand: see *Two kinds of cas
 
 | | |
 |---|---|
-| **Spell slots** | How many you may prepare, counted in **formula strength**, not in spells. More come from leveling ([leveling.md](leveling.md) §4); a first Way of Mind or Way of Faith node grants **2**. |
+| **Spell slots** | How many you may prepare, counted in **formula strength**, not in spells. More come from leveling ([leveling.md](leveling.md) §4); a first Way of Mind or Way of Faith node grants **2**. **Your slots from leveling stop at a limit of 3, plus 1 for each casting title you own** ([way-cards.md](way-cards.md) §1.4). **[RULED 2026-12-25]** Slots from an **item**, such as the Pale Crown or a Reliquary Band, count on top of that limit, and a slot taken away (*Shaken Faith*) is taken after it. |
 | **Strength** | Every spell has one, **1 to 5**, and it **is** the slot cost — a strength-3 formula fills three slots. It is also the power band ([way-cards.md](way-cards.md) §1.4). |
 | **When** | **Between fights.** Preparation is not something you change while being shot at. |
 | **Unprepared** | Stays in your **spell book**, which is where spells live when they are not in your head. |
@@ -1331,6 +1331,9 @@ to exactly one of seven groups, shown as a coloured border with a number (see
 
 > **One action or check may take at most one bonus from each group.**
 
+**Training groups a bonus in a fight only.**  **[2026-12-25]** On a check or save, practice is a
+skill tag, and a tag earns advantage rather than a number (approach-cards, *Skill tags*).
+
 | # | Group | Where the bonus comes from |
 |---|---|---|
 | 1 | **Body** | Your flesh |
@@ -1376,7 +1379,7 @@ Each character has their own 20-card fate deck:
 | +0 | 8 | |
 | +1 | 4 | |
 | +2 | 1 | |
-| Critical | 1 | **On an attack, draw from the critical deck** (below). On anything else, double the value. Shuffle the fate deck after the action. |
+| Critical | 1 | **On an attack, draw from the critical deck** (below). **On a check or save, you succeed**, with no card needed. On a heal or any other value, double it. Shuffle the fate deck after the action. |
 
 - **Blessed**: shuffle a temporary *Critical* into your fate deck. It is removed when drawn.
 
@@ -1640,7 +1643,7 @@ Common sources:
 | Advantage | Disadvantage |
 |---|---|
 | Melee Strike against a Prone target | Target has cover (section 11) |
-| Attacking while Invisible | Ranged or Area attack while adjacent to an enemy (section 11) |
+| A 🌑 Shadow check or save while Invisible | Ranged or Area attack while adjacent to an enemy (section 11) |
 | Card or feature says so | Card, feature or condition says so |
 
 ### NPC fate decks
@@ -1655,7 +1658,9 @@ ogre standing beside it.
 
 **Precision scales with importance**, which is the happy consequence. Curse one goblin in a warband
 and the hex spreads to its kin, because they share a deck — a reasonable fiction, and cheap. Curse a
-boss and it lands on the boss alone, because an elite is its own type with its own deck. The enemies
+boss and it lands on the boss alone **only if it is the only one of its kind**, as the Queen and the
+Troll King are. **[2026-12-25]** Elite is a tick on any creature, and an Elite goblin still draws
+from the goblins' deck, so a curse on it reaches every goblin. The enemies
 worth cursing are the ones where the curse is exact.
 
 A typical fight has two to four types, so the GM handles two to four decks — the same number of piles
@@ -2878,6 +2883,10 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 
 - **You gain Compulsion** from a geas, an obsession, a vow held too tightly, a thing you cannot
   stop doing. It has no keyword yet; Rage has `enrage` since 2026-12-13.
+- **[RESERVED 2026-12-25] Nothing deals it yet.** No card, creature, item or twist puts a
+  Compulsion in a deck; the card is written so that one can. It is not the **Compelled**
+  condition (section 7), which makes you attack whoever compelled you and runs out with its
+  duration.
 - **While it is in your hand you may not Catch Breath.** That is the whole card. It takes an
   **option** rather than a resource, which makes it the cheapest kind of intruder to write and
   the most unpleasant to hold: your stamina *is* the loss condition, and Catch Breath is the
@@ -3419,7 +3428,7 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |
 | **Wounds** | – | Remove **1** |
-| **Rage**, **Compulsion** | – | Remove **1** of each |
+| **Rage**, **Compulsion** (reserved) | – | Remove **1** of each |
 | **Taint** | – | – (needs a cure) |
 
 - **Rest tokens:** each character starts with **1** **[RULED 2026-12-24]**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).

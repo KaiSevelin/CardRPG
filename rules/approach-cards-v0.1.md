@@ -253,13 +253,13 @@ On a check, either contributor may invoke a relevant tag they possess. On a pers
 
 **The GM can grant advantage on any check or save, even without a skill tag.** For example, a character already sheltered under a stone arch might have advantage against falling masonry. Multiple sources of advantage still give just one extra Fate card.
 
-Remove the training bonus entirely. A printed one stays one before other modifiers. Do not convert existing training into skill tags.
+**A skill tag never adds a number.** It can earn advantage, and nothing else. There is no training bonus on a check: an approach card's printed value is what it is, before items, Mastery and Fate.
 
 ### Equipment bonuses
 
 **A check or save can use one tool and one piece of worn gear in all.** The limit depends on the item group only: playing two cards gives the same allowance as playing one, and a helper does not add a second allowance. You can never add two items of the same group. On an assisted check, a helper's item counts only in a group the lead has left empty.
 
-Before committing, explain how each item helps. The GM decides which items apply in conversation at the table. Select the agreed items in Foundry. Each item adds its bonus once to a matching approach its owner contributes. Bonuses from different groups can stack on the same approach, as can bonuses from different participants. Mastery is separate.
+Before committing, explain how each item helps. The GM decides which items apply in conversation at the table. **Foundry adds your best fitting piece of worn gear for you**; select a tool yourself. Each item adds its bonus once to a matching approach its owner contributes. Bonuses from different groups can stack on the same approach, as can bonuses from different participants. Mastery is separate.
 
 Each item belongs to one of two groups for checks and saves. Its function determines the group. A magical tool still counts as a tool, and an enchanted ring still counts as worn gear.
 
@@ -270,7 +270,7 @@ Each item belongs to one of two groups for checks and saves. Its function determ
 
 **Worn gear that helps a check or save adds +1 to its listed approach.** The same limit applies to magical gear. Exceptional pieces can have unique effects that follow their own rules.
 
-For example, the GM agrees that your Gaming Set and Fine Clothes both help you win over a noble at the gambling table. Each adds +1 to your Presence, bringing Presence 2 to **Presence 4** before Fate. If your Signet Ring also helps, choose between the ring and the clothes. Both are worn gear.
+For example, the GM agrees that your Gaming Set and Fine Clothes both help you win over a noble at the gambling table. Each adds +1 to your Presence, bringing Presence 2 to **Presence 4** before Fate. If your Signet Ring also helps, only one of the ring and the clothes counts, because both are worn gear; Foundry takes the one that helps most.
 
 **Equipment drawbacks apply while you wear the item**, even if you select another item for its bonus. Foundry checks the approaches you contribute on a check or save. A drawback that applies to either half affects the shared Fate draw. The GM has the final say.
 

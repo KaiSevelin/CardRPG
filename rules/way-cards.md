@@ -221,6 +221,10 @@ granted anywhere else reaches one school or one priest, which is how the hole be
 > **3, and +1 for every casting title you hold** (Scholar, Sworn, each school, each god, each order,
 > and the Half-mage). Your slots count up to the limit and no further.
 >
+> **[RULED 2026-12-25] An item's slots are on top of it.** The limit is about Ways adding up, and
+> a Pale Crown or a Reliquary Band is not a Way: its slots count past the limit. A slot taken away
+> (*Shaken Faith*) is taken after the limit, so a caster at the cap still feels it.
+>
 > | | slots on the ladders | limit | budget |
 > |---|---|---|---|
 > | a mage at their school, a priest at their god | 5 | 5 | 5 |

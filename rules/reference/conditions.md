@@ -17,7 +17,7 @@
 | **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
 | **Heckled** | You draw fate with **disadvantage**. |
 | **Imbued** | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does — and then the god takes its price. |
-| **Invisible** | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
+| **Invisible** | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Judged** | Nothing by itself. |
 | **Marked** | Nothing by itself. |
 | **Off-Balance** | Your **Block counts 0**. |

@@ -647,15 +647,19 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * and over-preparation shows as a negative `free` rather than being silently refused here --
      * the sheet is where that is reported, as it is for deck size.
      */
-    this.spellSlots.max = this.spellSlots.base + grants.spellSlots;
     /*
-     * And the one grant that is not addition: The First's Obedience caps the budget for good, so
-     * the cap is applied after everything that raises it. Nothing else in the game does this, which
-     * is why it is a line here rather than a mechanism.
+     * **[RULED 2026-12-25] Slots from an item, and a slot taken away, sit outside the limit.** The
+     * limit below exists so that slots from several Ways do not add up; a Pale Crown or a Reliquary
+     * Band is not a Way, and a 5000 g crown that did nothing at the cap was a rule nobody meant. A
+     * penalty (Shaken Faith) is outside it for the same reason from the other side: the limit caps
+     * what you build, not what you lose.
      */
-    if (fromNodes.slotCap !== null) {
-      this.spellSlots.max = Math.min(this.spellSlots.max, fromNodes.slotCap);
-    }
+    const outsideLimit = [...slates].reduce((n, slate) => {
+      if (!slateCounts(slate)) return n;
+      const v = slate.system?.grants?.spellSlots ?? 0;
+      return n + (slate.type === "item" || v < 0 ? v : 0);
+    }, 0);
+    this.spellSlots.max = this.spellSlots.base + grants.spellSlots - outsideLimit;
     /*
      * **And the limit, which levelling raises.**  **[RULED 2026-12-12]** way-cards 1.4: slots add
      * up across Ways, so the budget stops at a limit of its own -- three, and one more for each
@@ -663,7 +667,15 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * the titles that are about casting.
      */
     this.spellSlots.limit = d.spellSlotLimit + (fromNodes.slotLimit ?? 0);
-    this.spellSlots.max = Math.min(this.spellSlots.max, this.spellSlots.limit);
+    this.spellSlots.max = Math.max(0, Math.min(this.spellSlots.max, this.spellSlots.limit) + outsideLimit);
+    /*
+     * And the one grant that is not addition: The First's Obedience caps the budget for good, so
+     * the cap is applied after everything that raises it, an item included. Nothing else in the
+     * game does this, which is why it is a line here rather than a mechanism.
+     */
+    if (fromNodes.slotCap !== null) {
+      this.spellSlots.max = Math.min(this.spellSlots.max, fromNodes.slotCap);
+    }
     this.spellSlots.used = slates
       .filter(i => i.type === "spell")
       .reduce((n, i) => n + (i.system.slotCost ?? 0), 0);

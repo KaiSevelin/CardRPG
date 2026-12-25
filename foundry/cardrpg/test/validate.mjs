@@ -28503,6 +28503,23 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
 }
 
 /*
+ * **The sixth rules sweep, 2026-12-25.**  [RULED 2026-12-25] An item's spell slots count on top
+ * of the slot limit, and a slot taken away is taken after it.
+ */
+{
+  check("an item's slots sit outside the slot limit",
+    /return n \+ \(slate\.type === "item" \|\| v < 0 \? v : 0\);/.test(actorsSource)
+      && actorsSource.includes("this.spellSlots.max = Math.max(0, Math.min(this.spellSlots.max, this.spellSlots.limit) + outsideLimit);") ? "yes" : "no", "yes");
+  check("core-rules states the slot limit and the item rule",
+    /\*\*Your slots from leveling stop at a limit of 3, plus 1 for each casting title you own\*\*/.test(coreRules)
+      && /count on top of that limit/.test(coreRules) ? "yes" : "no", "yes");
+  check("a Critical on a check or save succeeds, in the fate table",
+    coreRules.includes("**On a check or save, you succeed**, with no card needed.") ? "yes" : "no", "yes");
+  check("and Invisible's advantage is on Shadow, not on attacks",
+    /\| Attacking while Invisible \|/.test(coreRules) ? "it is" : "Shadow", "Shadow");
+}
+
+/*
  * **There was a count of the greps here, and it is gone.**
  *
  * `check("greps over a whole file, resolved", greps.length, 664)` was a golden number for *how
@@ -28631,6 +28648,8 @@ check("greps a second printer could answer",
 const absentGreps = [
   String.raw`Shake Off takes the last condition, and only that rule is written :: Shedding is a decision`,
   String.raw`the Poison school is paid in Focus :: skill cards set aside`,
+  /* Invisible's advantage is on Shadow since 2026-11-28; the table caught up on 2026-12-25. */
+  String.raw`and Invisible's advantage is on Shadow, not on attacks :: \| Attacking while Invisible \|`,
   String.raw`the tray has no old tracks :: Pressure`,
   String.raw`Secrets stay narrative on the character sheet :: doc.system.spent`,
   String.raw`a missing card fails without improvisation :: data-improvise`,
@@ -28841,7 +28860,7 @@ const absentGreps = [
  * the same day: Shake Off names its condition, so the tray's dialog asking which one is gone. */
 /* 132 to 134 on 2026-12-25: the third rules sweep. Shake Off has one rule, and Poison is paid
  * in Focus rather than in cards set aside. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 135);
+check("negatives in the ledger", absentGreps.split(" | ").length, 136);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

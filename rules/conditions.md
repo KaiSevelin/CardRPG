@@ -56,7 +56,7 @@ priest put on you, and they are timed and written the same way.
 | **Exposed** | `exposed` | target-prize | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. No value: there is no depth to write, only a duration. |
 | **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
-| **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. Ends early if you Strike or Cast at an enemy. |
+| **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. The one condition that adds a floor rather than taking something away. |

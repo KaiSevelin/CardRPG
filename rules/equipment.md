@@ -757,7 +757,7 @@ from one that fires every other turn (§3).
 |---|---|---|---|---|
 | **Focus Pendant** | Neck | 0 | 400 g | **+1 to all ✦ Cast** values (Power) |
 | **Ring of the Open Hand** | Fingers | 0 | 600 g | You may ✦ Cast without a free hand |
-| **Reliquary Band** | Fingers | 0 | 350 g | **+1 slot** of formula strength you may prepare |
+| **Reliquary Band** | Fingers | 0 | 350 g | **+1 slot** of formula strength you may prepare, on top of your slot limit |
 
 **The Ring of the Open Hand answers a rule rather than a number**, which is the better kind of magic
 item: core-rules §4 says a prepared spell needs a free hand, and this is the one thing in the game
@@ -975,7 +975,7 @@ Seven, and each carries an **obligation** the GM writes down and holds
 | **The Black Lantern** | 1 hand | 3500 g | Every square within 3 is **shadowed**, your enemies' squares included. | You may never carry any other light, ever |
 | **The Rotted Edge** | 1 hand | 3800 g | Strike 3 · every Strike that lands puts **1 Taint** into what it hit. | The rot does not tell friend from foe — **1 Taint into your own deck** at the end of every fight you drew it in |
 | **The Hungry Blade** | 1 hand, Back | 4000 g | Strike **5** · when it kills, heal **2**. | A **bound Taint** the first round each fight it does not kill |
-| **The Pale Crown** | Head | 5000 g | **+2 spell slots.** | You may never wear armour, and **nobody but you** may heal you |
+| **The Pale Crown** | Head | 5000 g | **+2 spell slots**, on top of your slot limit. | You may never wear armour, and **nobody but you** may heal you |
 | **The Sword of Saag et Haar** | 1 hand | 4200 g | Strike 4. It arrives **unknown**, with **two powers asleep** in it. | The necromancer king knows where it is, and has always known |
 
 **The Rotted Edge is the only weapon in the game that puts Taint in somebody else's deck**, and the
