@@ -394,7 +394,7 @@ recharge (see *Active abilities and recharge* in the core rules).
 | **Quick** | Hand size +1, max Stamina -1. |
 | **Tough** | +4 max Health. |
 | **Arcane Focus** | +1 to all *Cast* values. |
-| **Steady** | **Drain:** you don't become Dazed. *Recharge: combat.* |
+| **Steady** | Once per fight, when you would become Dazed, you don't. It drains by itself when it refuses one. *Recharge: combat.* |
 | **Alert** | You draw with advantage on initiative. |
 
 ---

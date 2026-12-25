@@ -48,7 +48,7 @@
 
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
-| **Leather Armor** | body (1h) | 5 | 20 | Armor 1 | Boiled and riveted, and it still smells of the tannery. |
+| **Leather Armor** | body | 5 | 20 | Armor 1 | Boiled and riveted, and it still smells of the tannery. |
 | **Mail Shirt** | body | 9 | 70 | Armor 2 | Riveted rings to the hip. The soldier's compromise for eight hundred years. |
 | **Brigandine** | body | 12 | 140 | Armor 3. Blocks Sidestep reactions | Plates riveted between canvas. Heavy enough that you stop dodging. |
 | **Plate** | body | 20 | 400 | Armor 4. Blocks Sidestep reactions | Half your carry allowance, and nothing short of a ball goes through it. |
@@ -61,7 +61,7 @@
 |---|---|---|---|---|---|
 | **Healing Potion** | belt (1h) | 0 | 50 | Use 4 (Heal 4, then discard the item) | Thick, red, and tastes of iron. |
 | **Smoke Bomb** | belt (1h) | 0 | 40 | Use (You become Invisible (1)) | A waxed clay ball, heavier than it looks. |
-| **Antidote** | belt (1h) | 0 | 35 | Use 2 (Shake Off 2, Poisoned only) | Charcoal, milk thistle and something the brewer will not name. |
+| **Antidote** | belt (1h) | 0 | 35 | Use 0 (Shake Off 2, Poisoned only) | Charcoal, milk thistle and something the brewer will not name. |
 | **Flask of Ink** | belt (1h) | 0 | 20 | Use 0 (range 3, Blast 1, ends Invisible in the area) | Cuttlefish black. It finds what is not there to be seen. |
 | **Flask of Oil** | belt (1h) | 0 | 10 | Use 0 (range 3, Off-Balance (1), no save) | Lamp oil, thrown low. |
 | **Firepot** | belt (1h) | 1 | 45 | Use 0 (range 3, Blast 1, Burning 1 (2)) | Pitch and naphtha in a clay shell. It keeps burning. |
@@ -85,7 +85,7 @@
 | **Jeweller's Loupe** | belt | 0 | 40 | wits +1 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
 | **Climbing Rope** | pack | 3 | 5 | might +1 (climbing) | Fifty feet of hemp. Nobody falls alone. |
 | **Healer's Kit** | pack | 2 | 20 | lore +1 (treat one Wound with Lore 4 or Agility 4, once per patient between long rests; adds one to either while treating) | Needle, gut, lint and spirit. |
-| **Repair Kit** | pack | 3 | 30 | lore +1 (repairs) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
+| **Repair Kit** | pack | 3 | 30 | lore +1 (repairs; adds one to Lore or Wits while repairing) | Files, rivets, pitch and wire. What acid leaves behind is work, not loss. |
 | **Hunting Traps** | pack | 4 | 15 | wits +1 (tracking and trapping animals) | Jaws and a stake. Patience, mostly. |
 | **Lantern** | hands (1h) | 2 | 5 | Light: bright to 2, dim to 4 squares, wits +1 (anything you need to see in the dark) | Horn panes and a tallow dip. The squares it lights are not shadowed. |
 | **The Kit** | pack | 3 | 0 | shadow +2 (overcoming physical obstacles) | A burglar's whole trade in a roll of canvas, and they never put it down. |
@@ -99,7 +99,7 @@
 | **Fine Clothes** | body | 2 | 30 | presence +1 (nobles and merchants) | Cut well enough that nobody asks who you are. |
 | **Signet Ring** | fingers | 0 | 60 | presence +1 (where your house is known) | A house, a seal, and somebody who will answer for you. |
 | **Gaming Set** | pack | 1 | 5 | presence +1 (soldiers, taverns, gamblers) | Dice, a board and a cup. Soldiers will tell a stranger anything over it. |
-| **Guest Token of Echterhof** | neck | 0 | 25 | presence +1 (inside Echterhof). Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you | A sun cross in cheap tin, stamped with a number and a date. |
+| **Guest Token of Echterhof** | neck | 0 | 25 | presence +1 (inside Echterhof). Take it off and you are Cursed: the Law stops knowing you | A sun cross in cheap tin, stamped with a number and a date. |
 
 ### Powers
 
@@ -127,6 +127,7 @@
 | **Ring of Salt** | pack | 1 | 20 | Spend during The Hushed Bell to guard one attempt against It Answers or Not Alone | A sack of grey sea salt. Poured, not scattered: the line has to close. |
 | **Clay Sump** | pack | 2 | 45 | Spend during The Silver Sieve to guard one attempt against Residue or Spoiled | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
 | **Doubled Components** | pack | 1 | 120 | Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue | Everything the recipe asks for, twice, in two bundles that never travel together. |
+| **Knotted Thread** | pack | 0 | 25 | Spend during The Last Knot to guard one attempt against The Long Way or It Sets | Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards. |
 
 ### Standards
 

@@ -17,7 +17,7 @@
   "system": {
     "objective": "Mending",
     "unlimited": false,
-    "notes": "The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. Remove all Wounds from one patient.",
+    "notes": "The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. Remove all Wounds from one patient. Each patient once between long rests.",
     "ritual": true,
     "allowed": 1,
     "consequence": "The ailment remains. Spent ingredients are lost.",

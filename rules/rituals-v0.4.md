@@ -10,7 +10,7 @@ Explain how you tackle the current step. Play either half of an approach card. Y
 
 **Begin Ritual** fixes the participants. Spend ingredients as each step starts. Keep implements and give offerings only on success. On the first attempt at a step, everyone pays one token per missed sleep. A strenuous step costs another token for the lead or the whole group as printed. A retry costs Focus again and keeps earlier payments. If anyone cannot pay, change the lead or drink a draught before committing. An unpaid cost interrupts the ritual.
 
-Nobody rests during a ritual. If battle begins, use **End turn** to keep working. You can save but cannot react. Every loss of Health, a cost you pay included, calls for a [concentration save](ritual-recipes-v0.4.md#concentration). **[RULED 2026-12-25]** A participant interrupts the ritual by leaving the site, falling unconscious, abandoning it to fight, failing to pay a cost or failing that save. Interruption applies the recipe’s failure once, even before the first check. Keep unused supplies and lose any time, ingredients and resources already spent.
+Nobody rests during a ritual. **[RULED 2026-12-25]** A working whose effect lasts a night covers the night after it succeeds, since its participants stay awake through the night it takes. If battle begins, use **End turn** to keep working. You can save but cannot react. Every loss of Health, a cost you pay included, calls for a [concentration save](ritual-recipes-v0.4.md#concentration). **[RULED 2026-12-25]** A participant interrupts the ritual by leaving the site, falling unconscious, abandoning it to fight, failing to pay a cost or failing that save. Interruption applies the recipe’s failure once, even before the first check. Keep unused supplies and lose any time, ingredients and resources already spent.
 
 A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token to add 2 after the draw. If that reaches a difficulty, the result is a **Partial**: the stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
 
@@ -32,9 +32,10 @@ Wild counts as zero. It triggers Wild Magic and gives Mind Taint at Toxicity 2 o
 | The Recipe Book | Learn Mending and gain the Ritual Magic feature. Its +1 applies once, even with multiple sources. |
 | Quiet Nights → Ritual Ascetism | Learn Quiet Night, then raise the token maximum by one. |
 | Knots and Bindings | Learn Unknotting. |
+| Each remedy | Mending, Quiet Night and Unknotting each reach a patient once between long rests. |
 | Individual wards | Each node after The Recipe Book grants one named ward recipe. Prepare it afresh before use. |
 
-Craftsmanship covers making and repairing. Artistry covers design and fine decoration. Performance covers dance, music and acting. Scholarship covers research. Explain how your tag changes this particular task. The GM decides relevance. Advantage never stacks. Trade skills can still qualify tools.
+Craftsmanship covers making and repairing. Artistry covers design and fine decoration. Performance covers dance, music and acting. Scholarship covers research. Explain how your tag changes this particular task. The GM decides relevance. Advantage never stacks.
 
 Demonology and Ward Magic remain combat schools. A combat title grants no ritual ward, Demonic Language or Demonic Lore. Find greater remedies, conjuration books and unusual variants as treasure. The Long Calling, The Long Table and The Door Home are excluded from levelling choices. A previously learned spell stays learned.
 
@@ -61,13 +62,13 @@ Prepare wards as separate one-stage rituals. Name the protected attempt and site
 | The Ashen Skin | Iron Stake | Backlash, Deeper |
 | The Hushed Bell | Ring of Salt | It Answers, Not Alone |
 | The Silver Sieve | Clay Sump or Doubled Components | Residue, Spoiled |
-| The Last Knot | Knotted thread | The Long Way, It Sets |
+| The Last Knot | Knotted Thread | The Long Way, It Sets |
 
-All four cover every kind once. Repeating a kind after the ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial. An invocation interrupted at any point after **Begin Ritual**, even before the first card, also draws once. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
+Together the four wards cover every kind of Twist, and each cancels one card. Repeating a kind after its ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial. An invocation interrupted at any point after **Begin Ritual**, even before the first card, also draws once. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
 
 ## From calling to release
 
-1. **Call one visitor.** Choose the creature and placement before committing. Success brings that individual, independent and played by the GM. A failed invocation brings the intended visitor on It Answers, or a different visitor on Not Alone. Otherwise nobody arrives. With a fresh deck the unwarded risk is 7 in 24. The Hushed Bell can prevent this arrival.
+1. **Call one visitor.** Choose the creature and placement before committing. Success brings that individual, independent and played by the GM. A failed invocation brings the intended visitor on It Answers, or a different visitor on Not Alone. Otherwise nobody arrives. Only those two Twists bring a visitor, and The Hushed Bell can prevent either arrival.
 2. **Contain or negotiate.** Prepare Circle of Containment before calling. Only speech crosses the line. The GM ends the boundary when the line breaks, the visitor leaves or an hour passes. Negotiate terms as for a hireling. Familiars stay under GM control and act by agreement.
 3. **Choose an obligation.** The Seal of Mutual Terms enforces a written, agreed penalty once. Binding of the Name requires a true name, a Demonic speaker and an intact Circle. It permits one attempt at One Command during that audience. Agree a feasible immediate act or answer in advance. No further orders, compelled self-destruction or overriding a pact. The GM enforces the terms and plays the visitor.
 4. **Bind to a vessel.** With consent or containment, use Binding to a Vessel and spend silver thread. The creature must be independent and the vessel intact, empty, of sufficient grade and of the required form. Success stores that one creature. Failure leaves it free.

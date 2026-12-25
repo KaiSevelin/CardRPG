@@ -159,7 +159,8 @@ export function ritualRecipes(stage) {
     return { name, ritual: true, allowed, notes, consequence, stages, recipe:recipeData(name,stages,workings.find(s=>s.name===name)) };
   }
   const remedy = (name, effect, materials, goal, deck, modifier) =>
-    recipe(name, 1, "The Household Physic · Imperial · 1 hour. " + materials + " " + effect,
+    recipe(name, 1, "The Household Physic · Imperial · 1 hour. " + materials + " " + effect
+      + " Each patient once between long rests.",
       "The ailment remains. Spent ingredients are lost.", stage(goal, deck, modifier));
   const ward = (name, supply, goal, deck, covers) =>
     recipe(name, 0, "The Warder's Primer · Imperial · 15 minutes. Spend " + supply
@@ -190,7 +191,7 @@ export function ritualRecipes(stage) {
       "Draw the wounds into the cloth (Lore or Agility)", "Delicacy"),
     remedy("Quiet Night", "Resolve the remaining days of one lasting injury without resting.",
       "Bring a chime and spend a candle.", "Recreate a night of peaceful sleep (Presence or Wits)", "Workshop"),
-    remedy("Unknotting", "Lift one removable condition without duration. Exclude Toxicity and Graven.",
+    remedy("Unknotting", "Lift one condition that can be Lifted, such as Cursed.",
       "Bring a shuttle and spend thread.", "Untie the binding strand (Lore or Agility)", "Delicacy", 1),
     recipe("Regrowth", 1, infirmary + "Two days. Bring the lost part or a likeness. Lift one Maiming.",
       "The Maiming remains.",
@@ -212,7 +213,7 @@ export function ritualRecipes(stage) {
     ward("The Ashen Skin", "an Iron Stake", "Pattern the workers' hands (Agility or Lore)", "Delicacy", "Backlash or Deeper"),
     ward("The Hushed Bell", "a Ring of Salt", "End the refrain in silence (Presence or Wits)", "Vigilance", "It Answers or Not Alone"),
     ward("The Silver Sieve", "a Clay Sump or Doubled Components", "Form a filter around the supplies (Agility or Lore)", "Workshop", "Residue or Spoiled"),
-    ward("The Last Knot", "knotted thread", "Tie the closure and recite backwards (Wits or Lore)", "Delicacy", "The Long Way or It Sets"),
+    ward("The Last Knot", "a Knotted Thread", "Tie the closure and recite backwards (Wits or Lore)", "Delicacy", "The Long Way or It Sets"),
     recipe("Circle of Containment", 0, gate + "One hour. Bring cord and spend chalk and salt. Name one visitor and call. "
       + "Start before your next long rest. Only speech crosses the line. Ends on failed call, broken line, departure or one hour after arrival.",
       "The boundary offers no protection.", stage("Close the line without gaps (Agility or Lore)", "Delicacy", 1)),

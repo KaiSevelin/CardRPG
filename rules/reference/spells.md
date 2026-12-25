@@ -156,16 +156,16 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Clean Pot** | 1 night (ritual) | – | Food never spoils and water is always safe. A day's rations for the party, every day, for ever, which quietly deletes a whole column of the equipment list. |
 | **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. One item, overnight, including corroded armour, which until now was the only damage in the game nothing undid. |
 | **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Any door or lock that was ever opened by somebody who lived there opens for you. Most doors were, which is the joke and also the spell. |
-| **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a house, and the party rests as in a town. Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere. |
+| **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there. Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere. |
 | **The Long Table** | 1 night (ritual) | – | Invited guests shed every Wound and recover all tokens. Participants cannot benefit. Prepare a meal through the night. The cooks keep the vigil while the invited guests recover. |
 | **The Door Home** | 3 nights (ritual) | – | Open a passage between two doors you have opened before. Recover after three long rests. A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been. |
-| **Hearth and Home** | 1 night (ritual) | – | Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words. |
+| **Hearth and Home** | 1 night (ritual) | – | A camp nobody unfriendly can find, through the night after the working. Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words. |
 
 ### Ward Magic
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **The Threshold** | 1 night (ritual) | – | One threshold: nothing hostile crosses it unfelt, and the warder wakes. A night marking a door, a gate or the edge of a camp. Nothing hostile crosses the line unfelt, and whoever laid it wakes when something does, which is the whole of what it does. It does not stop anybody. |
+| **The Threshold** | 1 night (ritual) | – | One threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes. A night marking a door, a gate or the edge of a camp. Nothing hostile crosses the line unfelt, and whoever laid it wakes when something does, which is the whole of what it does. It does not stop anybody. |
 | **The Cold Word** | 1 | Reaction (a saving throw you have failed) | A Burning that would land on you does not. Reaction: fire does not take. One word said flatly while it is still deciding, and whatever was about to catch does not. |
 | **The Unbound Tongue** | 1 | – | **Shake Off 1 at range 3 (reduce Silenced duration).** The cheapest formula in the school and the one that beats the school: a warder with this prepared cannot be silenced out of the fight. |
 | **Turn Aside** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** One ally's Block counts double against this attack. You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes. |

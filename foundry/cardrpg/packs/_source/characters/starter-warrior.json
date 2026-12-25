@@ -110,7 +110,6 @@
       "img": "systems/cardrpg/art/items/leather-armor.webp",
       "system": {
         "slot": "body",
-        "hands": 1,
         "tags": [
           "armor"
         ],

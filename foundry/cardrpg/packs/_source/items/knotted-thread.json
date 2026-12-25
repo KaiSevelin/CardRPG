@@ -1,0 +1,19 @@
+{
+  "_id": "icTCz48wmHx7gc1f",
+  "_key": "!items!icTCz48wmHx7gc1f",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Knotted Thread",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/knotted-thread.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 0,
+    "value": 25,
+    "blurb": "Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards.",
+    "text": "Spend during The Last Knot to guard one attempt against The Long Way or It Sets."
+  }
+}

@@ -2711,9 +2711,11 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > it is not built: a save would change a number four published scenarios measure, so it wants
 > measuring before it wants writing. A feature is opt-in content; a save is a rule for everybody.
 >
-> **And *Steady* still refuses a condition in prose.** *You don't become Dazed* has no reader
-> anywhere in the engine — a different family from this one, since a condition is not dealt as a
-> card, and the same shape of job. Still open.
+> **[RULED 2026-12-25] *Steady* refuses one Dazed a fight.** It printed *you don't become Dazed*
+> with no reader anywhere in the engine. It is an active slate, so the engine now refuses the first
+> Dazed that would land in a fight and drains Steady as it does; the fight's end stands it up again.
+> The note as it stood: *a different family from this one, since a condition is not dealt as a
+> card, and the same shape of job. Still open.*
 
 > **Why it is the one intruder that costs no cards.** It is the first kind of harm in the game
 > whose price depends on the shape of the fight rather than on its size. Dilution is a tax on
@@ -3318,7 +3320,7 @@ still lifts **one**, so three maimings is three rituals.
 
 Use [the prepared stages](ritual-recipes-v0.4.md). Select the injury before committing. Success lifts the chosen injury and its associated cards. The recipe identifies any required name, person or place. An Obligation survives these remedies.
 
-The Recipe Book grants Mending, which removes all Wounds from one patient. Quiet Nights grants Quiet Night for a lasting injury. Knots and Bindings grants Unknotting for a liftable condition. Each uses one stage. Find greater remedies as treasure. See [Rituals and conjuration](rituals-v0.4.md) for copying, wards, supply costs and continuous work.
+The Recipe Book grants Mending, which removes all Wounds from one patient. Quiet Nights grants Quiet Night for a lasting injury. Knots and Bindings grants Unknotting for a condition that can be Lifted. Each uses one stage. **[RULED 2026-12-25]** Each reaches a patient once between long rests, as a treatment does; without that, an hour and a bandage would clear every Wound after every fight. Find greater remedies as treasure. See [Rituals and conjuration](rituals-v0.4.md) for copying, wards, supply costs and continuous work.
 
 ##### Living with one
 

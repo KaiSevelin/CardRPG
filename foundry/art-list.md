@@ -1,6 +1,6 @@
 # Art list
 
-**944 pieces**, of which **944** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**945 pieces**, of which **944** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 933 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 934 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -645,7 +645,7 @@ Eleven, not twelve: *Step Through* is in the Shadow formulas below.
 | ✓ | **Blood Price** | strength 2 · Cast +4 range 3 ignores armour · costs 2 Health | `signatures/mind/blood-price.webp` |
 | ✓ | **Call the Unquiet** | strength 3 · Conjure range 2 a corpse rises and fights for you | `signatures/mind/call-the-unquiet.webp` |
 | ✓ | **Graven Strength** | strength 1 · Graven | `signatures/mind/graven-strength.webp` |
-| ✓ | **Hearth and Home** | a camp nobody unfriendly can find, for one night | `signatures/mind/hearth-and-home.webp` |
+| ✓ | **Hearth and Home** | a camp nobody unfriendly can find, through the night after the working | `signatures/mind/hearth-and-home.webp` |
 | ✓ | **Not Here** | strength 2 · Invisible (1) until you Strike or Cast at someone | `signatures/mind/not-here.webp` |
 | ✓ | **Nothing Left to Take** | strength 1 · you cannot be reduced below 1 Health | `signatures/mind/nothing-left-to-take.webp` |
 | ✓ | **Shim and Wedge** | Use range 1 · / Ready · Use an item on an adjacent ally instead of on yourself. The item is yours and is spent as normal. | `signatures/mind/shim-and-wedge.webp` |
@@ -770,7 +770,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Great Bargain** | strength 5 · Imbued (3) the god you name lends its bonus, and takes its price when it leaves | `spells/mind/the-great-bargain.webp` |
 | ✓ | **The Grey Sickness** | strength 2 · Tainting 1 slow: a disease, not a poison | `spells/mind/the-grey-sickness.webp` |
 | ✓ | **The Hand Given** | strength 3 · and it costs a hand: your bare Strike is a Heavy weapon at Strike 4 | `spells/mind/the-hand-given.webp` |
-| ✓ | **The House That Was** | overnight a ruin becomes a house, and the party rests as in a town | `spells/mind/the-house-that-was.webp` |
+| ✓ | **The House That Was** | overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there | `spells/mind/the-house-that-was.webp` |
 | ✓ | **The Kingmaker's Draught** | strength 5 · Poisoned 3 (3) recover up to 5 Focus once if the victim dies while this casting lasts | `spells/mind/the-kingmakers-draught.webp` |
 | ✓ | **The Last Card** | strength 2 · you may play that card for both halves | `spells/mind/the-last-card.webp` |
 | ✓ | **The Last Drop** | strength 5 · take your whole turn again, now · costs 2 Health | `spells/mind/the-last-drop.webp` |
@@ -803,7 +803,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Standing Flood** | strength 3 · range 3 area 3 Wet (2) deep water: and its Move is halved | `spells/mind/the-standing-flood.webp` |
 | ✓ | **The Standing Offer** | one of the Nine attends the party while they stay | `spells/mind/the-standing-offer.webp` |
 | ✓ | **The Standing Ward** | strength 4 · Spent: until your next turn no Cast resolves at all, anywhere -- yours too | `spells/mind/the-standing-ward.webp` |
-| ✓ | **The Threshold** | one threshold: nothing hostile crosses it unfelt, and the warder wakes | `spells/mind/the-threshold.webp` |
+| ✓ | **The Threshold** | one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes | `spells/mind/the-threshold.webp` |
 | ✓ | **The Unbound Tongue** | strength 1 · Shake 1 range 3 Silenced | `spells/mind/the-unbound-tongue.webp` |
 | ✓ | **The Unlatched Door** | a door ever opened by one who lived there opens for you | `spells/mind/the-unlatched-door.webp` |
 | ✓ | **The Whole Skin** | strength 5 · Graven Burning never lands. You may never prepare another spell | `spells/mind/the-whole-skin.webp` |
@@ -976,7 +976,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Shadow Mastery** | +1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it. | `features/quiet-worker.webp` |
 | ✓ | **Sharp Ears** | +1 on Wits checks and saves. You heard it through a door, and you were not listening. | `features/sharp-ears.webp` |
 | ✓ | **Small Hands** | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. | `features/small-hands.webp` |
-| ✓ | **Steady** | You don't become Dazed. · Drain: you don't become Dazed. | `features/steady.webp` |
+| ✓ | **Steady** | Once per fight, when you would become Dazed, you don't. · Drains by itself when it refuses a Dazed. | `features/steady.webp` |
 | ✓ | **Strong** | +1 damage on Strike with Heavy items. | `features/strong.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
@@ -986,7 +986,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**186 pieces**, 186 wired up. Suggested path: `cardrpg/art/items/`
+**187 pieces**, 186 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1062,7 +1062,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Greater Vessel** | Vessel · A silvered mirror bound by a double braid. | `items/greater-vessel.webp` |
 | ✓ | **Greatsword** | Weapon · Four feet of edge. Both hands, and nothing held back. | `items/greatsword.webp` |
 | ✓ | **Grey Water** | Potion · Somebody corked it carefully, which is the cruellest part. | `items/grey-water.webp` |
-| ✓ | **Guest Token of Echterhof** | Station · Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a numbe... | `items/guest-token-of-echterhof.webp` |
+| ✓ | **Guest Token of Echterhof** | Station · Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a number and a date. | `items/guest-token-of-echterhof.webp` |
 | ✓ | **Halberd** | Weapon · Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. | `items/halberd.webp` |
 | ✓ | **Healer's Kit** | Tool · Needle, gut, lint and spirit. | `items/healers-kit.webp` |
 | ✓ | **Healing Potion** | Consumable · Thick, red, and tastes of iron. | `items/healing-potion.webp` |
@@ -1078,6 +1078,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Iron Stake** | Ward · Spend during The Ashen Skin to guard one attempt against Backlash or Deeper. · Cold-forged, a foot long, and driven through whatever floor y... | `items/iron-stake.webp` |
 | ✓ | **Jeweller's Loupe** | Tool · A glass, a set of fine pliers and a burnisher, in a case the size of a hand. | `items/jewellers-loupe.webp` |
 | ✓ | **Kite Shield** | Shield · Long enough to cover the leg a horseman cannot move. | `items/kite-shield.webp` |
+|   | **Knotted Thread** | Ward · Spend during The Last Knot to guard one attempt against The Long Way or It Sets. · Red thread, knotted every finger's width, wound on a peg.... | `items/knotted-thread.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
 | ✓ | **Lantern** | Tool · Horn panes and a tallow dip. The squares it lights are not shadowed. | `items/lantern.webp` |
 | ✓ | **Leather Armor** | Armor · Boiled and riveted, and it still smells of the tannery. | `items/leather-armor.webp` |

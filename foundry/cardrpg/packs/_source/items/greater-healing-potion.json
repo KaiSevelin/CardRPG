@@ -24,8 +24,8 @@
     "blurb": "Twice the price of the ordinary sort and rather more than twice the work.",
     "verbs": {
       "use": {
-        "value": 0,
-        "text": "Heal 8"
+        "value": 8,
+        "text": "Heal 8, then discard the item"
       }
     }
   }

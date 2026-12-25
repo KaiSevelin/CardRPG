@@ -17,7 +17,7 @@
   "system": {
     "objective": "The Threshold",
     "unlimited": false,
-    "notes": "Ward Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one threshold: nothing hostile crosses it unfelt, and the warder wakes",
+    "notes": "Ward Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes",
     "ritual": true,
     "allowed": 1,
     "consequence": "The working fails. No effect or rest.",

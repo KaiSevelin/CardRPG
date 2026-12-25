@@ -1352,7 +1352,7 @@ check("item keys not in the schema",
   strayItemKeys.size ? [...strayItemKeys].join(", ") : "none", "none");
 
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("player items written", content.ITEMS.length, 190);
+check("player items written", content.ITEMS.length, 191); /* +1 on 2026-12-25: Knotted Thread. */
 
 /*
  * Cursed items and the identified switch (rules/equipment.md 11).
@@ -6343,7 +6343,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 220);
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 221);
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -6604,7 +6604,9 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
   "journal-insert",
   /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
-  "chat-result", ...CONTENT_MODULES];
+  "chat-result",
+  /* [RULED 2026-12-25] What a drunk potion does: a table and four helpers over a flag. */
+  "draughts", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -10976,7 +10978,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 933); /* +1 on 2026-12-25: Immune. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 934); /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11540,7 +11542,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 944);
+  + backs.filter(([k]) => backOfLive(k)).length, 945);
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11566,7 +11568,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 944);
+check("art paths the game would hand Foundry", artable.length + backs.length, 945);
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11917,7 +11919,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 933);
+check("briefs the check actually read", briefs.length, 934);
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14840,7 +14842,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 933);
+check("file paths in the brief", rows.length, 934);
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16198,7 +16200,7 @@ const library = await import("../module/content/challenges.mjs");
 check("compendium packs", planned.length, 11);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
-  "creatures:119 characters:1 items:227 features:33 spells:153 injuries:14 signatures:31 "
+  "creatures:119 characters:1 items:228 features:33 spells:153 injuries:14 signatures:31 "
   /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
   /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
    * challenges and the eleven folders they are shelved in. opposition 17 to 23 and challenges 75 to
@@ -16249,7 +16251,7 @@ const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
 /* +7 on 2026-12-23: six decks, one for each kind of check, and the lock split three ways. */
-check("documents the stamp sweep read", everyPackDoc.length, 699);
+check("documents the stamp sweep read", everyPackDoc.length, 700);
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16287,6 +16289,63 @@ check("slates granting a bonus the ungrouped sweep read", bonusSlates.length > 0
   "some");
 check("items granting a bonus with no group",
   [...new Set(ungrouped.filter(d => d.type === "item").map(d => d.name))].join(", ") || "none", "none");
+/*
+ * **[RULED 2026-12-25] And a potion's bonus has a group too.** A drunk potion's lasting effect is
+ * a table in draughts.mjs rather than a slate, so the sweep above cannot see it; this one can.
+ */
+const draughtsMod = await import("../module/draughts.mjs");
+check("potions whose approach bonus names no group",
+  Object.entries(draughtsMod.DRAUGHTS).filter(([, d]) => d.value && !d.group).map(([n]) => n).join(", ")
+    || "none", "none");
+/*
+ * **Every potion does something the engine applies, or says the GM does.** They printed their
+ * effect into chat and nothing applied it, and the Greater Healing Potion healed nobody: its Use
+ * value was 0, and a 0 is a chat line. Each potion is answered by exactly one route.
+ */
+const potionRoutes = i => [i.verbs?.use?.value > 0 && i.name !== "Cleansing Draught" && "heal",
+  draughtsMod.DRAUGHTS[i.name] && "lasting", draughtsMod.INERT.includes(i.name) && "inert",
+  draughtsMod.SHAKES[i.name] && "shake", draughtsMod.BY_HAND.includes(i.name) && "by hand",
+  i.borrowedDawn && "dawn", i.quickHand && "quick hand", i.name === "Draught of Second Breath" && "breath",
+  i.name === "Cleansing Draught" && "cleansing"].filter(Boolean);
+const drinkables = content.ITEMS.filter(i => i.kind === "Potion" || ["Antidote", "Healing Potion",
+  "Cleansing Draught"].includes(i.name));
+check("potions the engine answers by no route, or by two",
+  drinkables.filter(i => potionRoutes(i).length !== 1).map(i => `${i.name} (${potionRoutes(i).join("+") || "none"})`)
+    .join(", ") || "none", "none");
+check("and the two that did the wrong thing",
+  ["Greater Healing Potion", "Antidote"].map(n => content.ITEMS.find(i => i.name === n)?.verbs?.use?.value).join(", "),
+  "8, 0");
+check("and the potion table holds potions",
+  /\| \*\*Lesser Vessel\*\* \| 100 g \| Holds one Lesser visitor\. Match any required form\. \|\n\| \*\*Greater Vessel/
+    .test(fs.readFileSync(path.join(root, "../../rules/equipment.md"), "utf8").split("### 8.2 Potions")[1]?.split("**Vessels are not potions**")[0] ?? "")
+    ? "vessels" : "potions", "potions");
+check("and a fight's end, a scene's end and a rest each end them",
+  [fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8").includes('await endDraughts(actor, ["fight"]);'),
+    fs.readFileSync(path.join(root, "module/challenges/gm.mjs"), "utf8").includes('endDraughts(actor,["fight","scene"])'),
+    playSource.includes('await endDraughts(actor, ["fight", "scene"]);')].join(", "), "true, true, true");
+
+/*
+ * **[RULED 2026-12-25] Each Household Physic remedy reaches a patient once between long rests**, the
+ * same limit a treatment has: Mending cleared every Wound in an hour, as often as there were bandages.
+ */
+const workingSource = fs.readFileSync(path.join(root, "module/challenges/working.mjs"), "utf8");
+check("the remedies limited to once a patient between long rests",
+  /export const REMEDIES = Object\.freeze\(\["Mending","Quiet Night","Unknotting"\]\);/.test(workingSource)
+    && workingSource.includes('since their last long rest.') && workingSource.includes('setFlag(ns,"remedied"')
+    ? "yes" : "no", "yes");
+check("and a long rest gives them back",
+  playSource.includes('if (long && actor.getFlag?.("cardrpg","remedied")) await actor.unsetFlag("cardrpg","remedied");')
+    ? "yes" : "no", "yes");
+check("and the recipe says so",
+  (await import("../module/content/ritual-recipes.mjs")).ritualRecipes((goal, deck, modifier = 0) => ({ goal, deck, modifier }))
+    .filter(r => ["Mending", "Quiet Night", "Unknotting"].includes(r.name)
+      && !r.notes.includes("Each patient once between long rests.")).map(r => r.name).join(", ") || "none", "none");
+/* **Steady refuses one Dazed a fight**, and it is read where a condition lands. */
+check("Steady is read where Dazed lands",
+  /const steady = key === "dazed"[\s\S]{0,300}await steady\.update\(\{ "system\.drained": true \}\);/.test(resolveSource)
+    ? "yes" : "no", "yes");
+check("and its text says once per fight",
+  content.FEATURES.find(f => f.name === "Steady")?.text, "Once per fight, when you would become Dazed, you don't.");
 check("anything but a feature granting a bonus with no group",
   [...new Set(ungrouped.filter(d => !["item", "feature"].includes(d.type))
     .map(d => `${d.type} ${d.name}`))].join(", ") || "none", "none");
@@ -16486,14 +16545,14 @@ for (const p of planned) {
   }
 }
 /* +43 on 2026-12-23: the six decks of a kind of check, their 36 cards and one challenge more. */
-check("documents the text sweep read", storedDocs.length, 1308);
+check("documents the text sweep read", storedDocs.length, 1309);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:63 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:31 Item/injury:14 Item/item:90");
+})(), "Card/action:63 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:31 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -16586,7 +16645,7 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 699);
+  planned.reduce((n, p) => n + p.docs.length, 0), 700);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -16621,7 +16680,7 @@ check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +43 on 2026-12-23, the same documents and cards. */
-check("ids the rule actually read", everyId.size, 1319);
+check("ids the rule actually read", everyId.size, 1320);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -18854,7 +18913,8 @@ check("and hud-spec says the sheet is where they live",
 check("an injury's move reduction is its own, with its own floor",
   /get injuryMoveReduction\(\)/.test(actorsSource) ? "yes" : "no", "yes");
 check("and it can never take you below one square",
-  /Math\.max\(1, printed - injury\)/.test(actorsSource) ? "yes" : "no", "yes");
+  /* [2026-12-25] `start` is the printed Move plus a potion's, so the Hare is floored the same way. */
+  /Math\.max\(1, start - injury\)/.test(actorsSource) ? "yes" : "no", "yes");
 check("while a condition still can take you to none",
   /const played = Math\.max\(0, halved - cut\);/.test(actorsSource) ? "yes" : "no", "yes");
 /*
@@ -20249,7 +20309,8 @@ check("flat armour is a grant a character reads",
  * worst kind of rule, and it is the same decision `movePlayed` makes about a printed Move.
  */
 check("and the derived armour adds it",
-  /this\.armor = this\.armorZeroed \? 0 : Math\.max\(0, grants\.armor \+ slates/
+  /* [2026-12-25] With a potion's armour (Iron Skin) in the same sum. */
+  /this\.armor = this\.armorZeroed \? 0 : Math\.max\(0, grants\.armor \+ draughtSum\(this\.parent, "armor"\) \+ slates/
     .test(actorsSource) ? "yes" : "no", "yes");
 /*
  * **Exposed zeroes armour rather than reducing it**, so this is a ternary in front of the sum and
@@ -24149,7 +24210,8 @@ check("chat messages the action and harm resolvers create",
   /* 51 the same day: the line *Cleave to the Bone* says when it confuses a kind. */
   /* 2026-12-24: 47, the attack card and the no-damage line post through `postResult` (chat-result.mjs). */
   /* 2026-12-25: 48, the line an immunity says when it refuses a condition. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "48, 3");
+  /* And 49 the same day: the line Steady says when it refuses a Dazed. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "49, 3");
 
 /* -------------------------------------------- */
 
@@ -24918,7 +24980,7 @@ section("wards: a protection that is prose on purpose");
  */
 const wards = content.ITEMS.filter(i => i.kind === "Ward");
 check("wards in the catalogue", wards.map(i => i.name).join(", "),
-  "Iron Stake, Ring of Salt, Clay Sump, Doubled Components");
+  "Iron Stake, Ring of Salt, Clay Sump, Doubled Components, Knotted Thread");
 const wardPairs = new Map();
 for (const twist of content.RITUAL_TWISTS) {
   const pair=wardPairs.get(twist.ward) ?? [];
@@ -24930,7 +24992,9 @@ check("ward coverage across all eight mishaps", [...wardPairs].map(([ward,pair])
 check("and what a ward carries besides its prose",
   wards.map(w => `${w.slot} ${w.value}g group:${!!w.group} consumed:${!!w.consumed}`).join(" | "),
   "pack 30g group:false consumed:false | pack 20g group:false consumed:false "
-  + "| pack 45g group:false consumed:false | pack 120g group:false consumed:false");
+  + "| pack 45g group:false consumed:false | pack 120g group:false consumed:false "
+  /* [2026-12-25] The Last Knot's Knotted Thread, which had nothing to buy. */
+  + "| pack 25g group:false consumed:false");
 
 /* The draw is untouched, which is the whole of "not automated" said as a fact about the code. */
 check("the twist draw takes no ward",
@@ -28423,7 +28487,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 109 to 110 on 2026-12-13: `pactsSource`, the minor gods' prices. */
 /* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
 /* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
-check("files this suite greps by name", readFiles.size, 113);
+check("files this suite greps by name", readFiles.size, 114); /* +1 on 2026-12-25: working.mjs, for the remedy limit. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

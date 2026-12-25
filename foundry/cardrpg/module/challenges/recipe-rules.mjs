@@ -6,7 +6,7 @@ export const materials = {
   "Mending":["Basin","Bandage"],"Quiet Night":["Chime","Candle"],"Unknotting":["Shuttle","Thread"],
   "Regrowth":["Likeness/Lost part","Wax"],"Quieting":["Keepsake","Incense"],"Unbinding":["Mirror","Black thread","Silver coin"],
   "Cleansing":["Bowl","Water,Salt"],"The Ashen Skin":["","Iron Stake"],"The Hushed Bell":["","Ring of Salt"],
-  "The Silver Sieve":["","Clay Sump/Doubled Components"],"The Last Knot":["","Knotted thread"],
+  "The Silver Sieve":["","Clay Sump/Doubled Components"],"The Last Knot":["","Knotted Thread"],
   "Circle of Containment":["Measuring cord","Chalk,Salt"],"The Long Calling":["Brass face,Engraving tool,Chair,Bell","Chalk,Salt"],
   "The Trial of the Empty Chair":["Chair,Register","Wax","Signed testimonies"],
   "The Seal of Mutual Terms":["Signets","Wax"],"Binding of the Name":["","Silver thread"],

@@ -286,8 +286,8 @@ export const FEATURES = [
   },
   {
     name: "Steady",
-    text: "You don't become Dazed.",
-    active: { text: "Drain: you don't become Dazed.", boundary: "combat" }
+    text: "Once per fight, when you would become Dazed, you don't.",
+    active: { text: "Drains by itself when it refuses a Dazed.", boundary: "combat" }
   },
   {
     name: "Alert",

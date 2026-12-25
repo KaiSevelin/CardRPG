@@ -71,8 +71,10 @@ import {
   available,
   applyFear, removeCard, intruderStack, allStacks, harmCardData, critStacks, trapStacks,
   deadIntent,
-  addFateCards as addFate
+  addFateCards as addFate,
+  catchBreath, canCatchBreath
 } from "./decks.mjs";
+import { BY_HAND, SHAKES, drinkDraught, draughtsOn } from "./draughts.mjs";
 
 /* -------------------------------------------- */
 /*  What the kit has to be                      */
@@ -294,6 +296,10 @@ export function collectSkillBonuses(actor, approach) {
     if (bonus.approach !== approach && bonus.approach !== "any") continue;
     if (slate.system.drained) continue;
     candidates.push({ name: slate.name, value: bonus.value, group: slate.system.group || null });
+  }
+  /* [RULED 2026-12-25] A potion drunk for the scene, through its own group like any bonus. */
+  for (const d of draughtsOn(actor)) {
+    if (d.value && d.approach === approach) candidates.push({ name: d.name, value: d.value, group: d.group ?? null });
   }
 
   return capBonusGroups(candidates);
@@ -5477,19 +5483,35 @@ export async function resolveUse(actor, { item, target = actor, flat = false, st
     await target.setFlag("cardrpg", "quickHand",
       { combat: game.combat?.id ?? null, round: game.combat?.round ?? 0 });
   }
+  /* [RULED 2026-12-25] What a drunk potion does, and a bottle that would do nothing is kept. */
+  const shake = SHAKES[item.name];
+  const found = shake ? lastShakeable(target, shake.only) : null;
+  if (shake && !found) {
+    ui.notifications.warn(`${target.name} has nothing ${item.name} can shake off.`);
+    return null;
+  }
+  const breath = item.name === "Draught of Second Breath";
+  if (breath && !canCatchBreath(target)) {
+    ui.notifications.warn(`${target.name} has no breath to catch.`);
+    return null;
+  }
   if (item.name==="Cleansing Draught") {
     result = await resolveCleansing(target,{amount:1,how:item.name});
-  } else if (line.value) {
-    result = await resolveHeal(actor, { amount: line.value, target, source: item.name, flat });
-    if (!result) return null;
-  }
-  else {
+  } else if (shake) {
+    result = await resolveShake(actor, { amount: shake.amount, target, key: found.key });
+  } else if (breath) {
+    result = await catchBreath(target);
+  } else if (await drinkDraught(target, item.name) || !line.value) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="cardrpg"><p><strong>${actor.name}</strong> uses `
         + `${item.system.tableName}`
-        + (line.text ? `: ${line.text}` : "") + `</p></div>`
+        + (line.text ? `: ${line.text}` : "")
+        + (BY_HAND.includes(item.name) ? ". The GM applies it." : "") + `</p></div>`
     });
+  } else if (line.value) {
+    result = await resolveHeal(actor, { amount: line.value, target, source: item.name, flat });
+    if (!result) return null;
   }
 
   /*
@@ -6255,11 +6277,28 @@ export async function resolveCondition(actor, {
   const keeper = target.system?.immunities?.get?.(key);
   if (keeper) {
     const item = target.items?.get(keeper);
+    const by = item?.name ?? (String(keeper).startsWith("draught:") ? String(keeper).slice(8) : "an item");
     if (announce) await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: target }),
       content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `
         + `${game.i18n.localize(CARDRPG.conditions[key]?.label ?? key)}: `
-        + `<em>${item?.name ?? "an item"}</em> keeps it off.</p></div>`
+        + `<em>${by}</em> keeps it off.</p></div>`
+    });
+    return null;
+  }
+  /*
+   * **[RULED 2026-12-25] Steady refuses one Dazed a fight.** It printed *you don't become Dazed*
+   * and nothing read it. It is an active slate, so the refusal drains it, and the fight's end
+   * turns it upright again with every other combat-boundary slate.
+   */
+  const steady = key === "dazed"
+    ? target.items?.find?.(i => i.type === "feature" && i.name === "Steady" && !i.system.drained) : null;
+  if (steady) {
+    await steady.update({ "system.drained": true });
+    if (announce) await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: target }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> is not Dazed: `
+        + `<em>Steady</em> holds, once this fight.</p></div>`
     });
     return null;
   }

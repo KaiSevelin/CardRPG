@@ -298,7 +298,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The answer to other casters.** *Unmake* is the one ward that stops a single Cast on its own, and *The Standing Guard* makes the first ward against a Cast each round free of card and stamina -- so you answer a caster without giving up your hand. It spends **Spent**, and against an enemy that does not cast it is worth nothing at all.
 
-**Household Magic** -- ***Hearth and Home*** (spell): ritual, 1 night · a camp nobody unfriendly can find, for one night. Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words.
+**Household Magic** -- ***Hearth and Home*** (spell): ritual, 1 night · a camp nobody unfriendly can find, through the night after the working. Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words.
 
 **The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can find, and *The House Helps* means indoors you ignore difficult ground and know where every door is before you see it. It spends **a place you know**, and it is the only title in the book whose Signature and Tactic are both useless in a fight.
 

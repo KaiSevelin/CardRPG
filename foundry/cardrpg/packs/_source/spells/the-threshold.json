@@ -16,7 +16,7 @@
     "description": "<p>A night marking a door, a gate or the edge of a camp. Nothing hostile crosses the line unfelt, and whoever laid it wakes when something does &mdash; which is the whole of what it does. It does not stop anybody.</p>",
     "effect": {
       "timing": "ritual",
-      "text": "one threshold: nothing hostile crosses it unfelt, and the warder wakes"
+      "text": "one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes"
     },
     "kind": "formula",
     "prepared": false

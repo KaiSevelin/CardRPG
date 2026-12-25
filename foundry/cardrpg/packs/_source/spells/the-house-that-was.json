@@ -16,7 +16,7 @@
     "description": "<p>Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere.</p>",
     "effect": {
       "timing": "ritual",
-      "text": "overnight a ruin becomes a house, and the party rests as in a town"
+      "text": "overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there"
     },
     "kind": "formula",
     "prepared": false

@@ -53,7 +53,7 @@ export const ITEMS = [
     verbs: { strike: verb(1), defend: verb(2) }
   },
   {
-    name: "Leather Armor", slot: "body", hands: 1, tags: ["armor"],
+    name: "Leather Armor", slot: "body", tags: ["armor"],
     weight: 5, value: 20, armor: 1, kind: "Armor",
     blurb: "Boiled and riveted, and it still smells of the tannery."
   },
@@ -306,9 +306,9 @@ export const ITEMS = [
     blurb: "Files, rivets, pitch and wire. What acid leaves behind is work, not loss.",
     /* The flat *overnight it clears 1 Corrode* went with downtime (core-rules 8, 2026-11-09).
      * A repair is an action and a check now, so what this kit is for is the check: `situation` is
-     * what the tool dropdown prints beside it, and `training` is what lifts the cap from +1. */
+     * what the item list prints beside it. [RULED 2026-12-25] A repair widens it to Wits (REPAIR). */
     bonus: { approach: "lore", value: 1,
-      situation: "repairs" }
+      situation: "repairs; adds one to Lore or Wits while repairing" }
   },
   {
     name: "Hunting Traps", slot: "pack", weight: 4, value: 15, kind: "Tool", group: "tool",
@@ -551,8 +551,7 @@ export const ITEMS = [
     name: "Guest Token of Echterhof", slot: "neck", weight: 0, value: 25,
     kind: "Station", group: "station",
     blurb: "A sun cross in cheap tin, stamped with a number and a date.",
-    text: "Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing "
-      + "you.",
+    text: "Take it off and you are Cursed: the Law stops knowing you.",
     bonus: { approach: "presence", value: 1, situation: "inside Echterhof" },
     triggers: [{ at: "unequip", give: { name: "cursed", kind: "condition" } }]
   },
@@ -806,6 +805,12 @@ export const ITEMS = [
     blurb: "Everything the recipe asks for, twice, in two bundles that never travel together.",
     text: "Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue."
   },
+  {
+    /* [RULED 2026-12-25] The Last Knot's supply, which was the one ward supply with nothing to buy. */
+    name: "Knotted Thread", slot: "pack", weight: 0, value: 25, kind: "Ward",
+    blurb: "Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards.",
+    text: "Spend during The Last Knot to guard one attempt against The Long Way or It Sets."
+  },
 
   /* ---- one thing you carry for other people --------------------------------
    * **The first item in the catalogue whose whole effect lands on somebody else.** Eighteen items
@@ -874,7 +879,7 @@ export const ITEMS = [
     name: "Antidote", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 0, value: 35, kind: "Consumable", consumed: true,
     blurb: "Charcoal, milk thistle and something the brewer will not name.",
-    verbs: { use: verb(2, { text: "Shake Off 2, Poisoned only" }) }
+    verbs: { use: verb(0, { text: "Shake Off 2, Poisoned only" }) }
   },
   {
     name: "Flask of Ink", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable", "thrown"],
@@ -1480,7 +1485,7 @@ export const ITEMS = [
     name: "Greater Healing Potion", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 0, value: 150, kind: "Potion", consumed: true,
     blurb: "Twice the price of the ordinary sort and rather more than twice the work.",
-    verbs: { use: verb(0, { text: "Heal 8" }) }
+    verbs: { use: verb(8, { text: "Heal 8, then discard the item" }) }
   },
   {
     name: "Potion of the Hare", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],

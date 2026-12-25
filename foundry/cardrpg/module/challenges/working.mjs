@@ -17,6 +17,8 @@ const stock=who=>who.flatMap(id=>actor(id)?.items.filter(i=>i.type==="item") ?? 
 const list=docs=>docs.map(d=>option(d.uuid,d.name)).join("");
 const targetOf = id=>game.scenes.active?.tokens.get(id);
 const protect = name=>wards.includes(name) || name==="Circle of Containment";
+/** [RULED 2026-12-25] The Household Physic: once per patient between long rests, as a treatment is. */
+export const REMEDIES = Object.freeze(["Mending","Quiet Night","Unknotting"]);
 const physical = (a,name)=>a.items.find(i=>i.system.ritualChallenge?.name===name || i.type==="spell" && i.name===name);
 const visitors = () => game.actors.filter(a=>a.type==="npc" && !flag(a,"controlledToken") && a.system.kind!=="familiar");
 export function workingData(def,who,context={}) {
@@ -63,6 +65,9 @@ export async function planWorking(def,who,book=null) {
   const context=Object.fromEntries(input);
   context.guests=input.getAll("guest");
   const reader=actor(context.reader), patient=actor(context.subject);
+  /* [RULED 2026-12-25] Each Household Physic remedy reaches a patient once between long rests. */
+  if (REMEDIES.includes(name)) check(!(flag(patient,"remedied") ?? []).includes(name),
+    (patient?.name ?? "The patient")+" has had "+name+" since their last long rest.");
   const selection=copy ? context.original : context.protect;
   const carriedText=carried.find((entry,i)=>selection==="page-"+i);
   const original=copy && (carriedText ? privatePage(carriedText.page) : snapshot(docs.find(d=>d.uuid===selection)));
@@ -236,6 +241,7 @@ export async function settleWorking(scene,run) {
     const spell=reader.items.find(i=>i.type==="spell" && i.name===w.recipe.effect);
     if (spell) await spell.update({"system.drained":true,"system.drainedFor":null,"system.nightsLeft":w.recipe.recharge});
   }
+  if (patient && REMEDIES.includes(name)) await patient.setFlag(ns,"remedied",[...(flag(patient,"remedied") ?? []),name]);
   if (protect(name)) {
     const live=flag(scene,"protections") ?? [];
     await scene.setFlag(ns,"protections",[...live.filter(p=>p.name!==name || p.for!==c.for),

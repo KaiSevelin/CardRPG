@@ -17,7 +17,7 @@
   "system": {
     "objective": "The Last Knot",
     "unlimited": false,
-    "notes": "The Warder's Primer · Imperial · 15 minutes. Spend knotted thread. Name the attempt at this site. No protection during preparation. Cancel the first The Long Way or It Sets. Expires at the maker's next long rest before starting or when the attempt ends.",
+    "notes": "The Warder's Primer · Imperial · 15 minutes. Spend a Knotted Thread. Name the attempt at this site. No protection during preparation. Cancel the first The Long Way or It Sets. Expires at the maker's next long rest before starting or when the attempt ends.",
     "ritual": true,
     "allowed": 0,
     "consequence": "The supply is spent and no ward forms.",
@@ -39,7 +39,7 @@
         {
           "sleep": 0,
           "strain": "none",
-          "ingredients": "Knotted thread"
+          "ingredients": "Knotted Thread"
         }
       ]
     }

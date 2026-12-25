@@ -28,6 +28,7 @@ import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
 import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
+import { endDraughts } from "./draughts.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { loadEverything, returnToQuiver } from "./equipment.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
@@ -815,6 +816,9 @@ export async function onCombatEnd(combat) {
     /* What this figure carries that answers the end of a fight, before the conditions are swept:
      * a trigger that wanted to read what the fight did to you has to run while it is still true. */
     await runMoment(actor, "fightEnd");
+
+    /* [RULED 2026-12-25] Nor does a potion drunk for the fight. */
+    await endDraughts(actor, ["fight"]);
 
     // Conditions with a duration don't survive the fight.
     const swept = actor.system.toObject().conditions ?? [];

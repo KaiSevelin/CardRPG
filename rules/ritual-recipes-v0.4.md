@@ -105,7 +105,7 @@ Keep **none**. Offer on success **none**.
 
 Household Magic | Imperial | Failures allowed · 1 | Recovery · 1 long rest
 
-Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. overnight a ruin becomes a house, and the party rests as in a town
+Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there
 
 Keep **none**. Offer on success **none**.
 
@@ -149,7 +149,7 @@ Keep **none**. Offer on success **none**.
 
 Ward Magic | Imperial | Failures allowed · 1 | Recovery · 1 long rest
 
-Ward Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one threshold: nothing hostile crosses it unfelt, and the warder wakes
+Ward Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes
 
 Keep **none**. Offer on success **none**.
 
@@ -178,7 +178,7 @@ Keep **none**. Offer on success **none**.
 
 Household Magic | Imperial | Failures allowed · 1 | Recovery · 1 long rest
 
-Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a camp nobody unfriendly can find, for one night
+Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a camp nobody unfriendly can find, through the night after the working
 
 Keep **none**. Offer on success **none**.
 
@@ -294,7 +294,7 @@ Keep **none**. Offer on success **none**.
 
 The Household Physic | Imperial | Failures allowed · 1
 
-The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. Remove all Wounds from one patient.
+The Household Physic · Imperial · 1 hour. Bring a basin and spend a bandage. Remove all Wounds from one patient. Each patient once between long rests.
 
 Keep **Basin**. Offer on success **none**.
 
@@ -308,7 +308,7 @@ Keep **Basin**. Offer on success **none**.
 
 The Household Physic | Imperial | Failures allowed · 1
 
-The Household Physic · Imperial · 1 hour. Bring a chime and spend a candle. Resolve the remaining days of one lasting injury without resting.
+The Household Physic · Imperial · 1 hour. Bring a chime and spend a candle. Resolve the remaining days of one lasting injury without resting. Each patient once between long rests.
 
 Keep **Chime**. Offer on success **none**.
 
@@ -322,7 +322,7 @@ Keep **Chime**. Offer on success **none**.
 
 The Household Physic | Imperial | Failures allowed · 1
 
-The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Lift one removable condition without duration. Exclude Toxicity and Graven.
+The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Lift one condition that can be Lifted, such as Cursed. Each patient once between long rests.
 
 Keep **Shuttle**. Offer on success **none**.
 
@@ -439,13 +439,13 @@ Keep **none**. Offer on success **none**.
 
 The Warder's Primer | Imperial | Failures allowed · 0
 
-The Warder's Primer · Imperial · 15 minutes. Spend knotted thread. Name the attempt at this site. No protection during preparation. Cancel the first The Long Way or It Sets. Expires at the maker's next long rest before starting or when the attempt ends.
+The Warder's Primer · Imperial · 15 minutes. Spend a Knotted Thread. Name the attempt at this site. No protection during preparation. Cancel the first The Long Way or It Sets. Expires at the maker's next long rest before starting or when the attempt ends.
 
 Keep **none**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
-| Tie the closure and recite backwards | Containment | 0 | none | Knotted thread |
+| Tie the closure and recite backwards | Containment | 0 | none | Knotted Thread |
 
 **On failure** The supply is spent and no ward forms.
 

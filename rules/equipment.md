@@ -640,15 +640,28 @@ works — you can pour one into an unconscious friend.
 | **Potion of the Bear** | 60 g | For the scene, **carry +20 kg** and ✊ Might **+2** |
 | **Philtre of Borrowed Courage** | 65 g | For the fight you cannot be **Compelled** |
 | **Potion of the Owl** | 70 g | For the fight **no square is shadowed** for you |
-| **Lesser Vessel** | 100 g | Holds one Lesser visitor. Match any required form. |
-| **Greater Vessel** | 350 g | Holds one visitor up to Greater. |
-| **Exalted Vessel** | 1,000 g | Holds one visitor up to Exalted. |
 | **Draught of Borrowed Dawn** | 120 g | Regain one token and test cumulative [Toxicity](rituals-v0.4.md#borrowed-dawn). |
 | **Draught of Second Breath** | 90 g | **Catch Breath** without spending your turn |
 | **Potion of the Quick Hand** | 110 g | **Every reaction** you take for the rest of this round costs **no stamina** (the card is still spent) |
 | **Potion of Iron Skin** | 120 g | For the fight, **armor +2** |
 | **Greater Healing Potion** | 150 g | **Heal 8** |
 | **Elixir of the Long Night** | 200 g | **+6 temporary Health.** It fades at your next rest |
+
+**What the engine applies.** **[RULED 2026-12-25]** A potion's effect lands when it is drunk: the
+heals and the Shake Offs at once, Second Breath as a free Catch Breath, and Stone, the Hare, Iron
+Skin and Borrowed Courage for the fight, the Bear for the scene. A Shake Off with nothing to shake,
+or a breath with nothing to catch, keeps the bottle. Brewer's Reserve, the Owl and the Elixir of the
+Long Night are the GM's to apply, and chat says so. The bad bottles (§11) work the same way: Lead,
+Mislaid Courage and the Hollow for the fight, the Loose Tongue and Borrowed Pain by the GM.
+
+**Vessels are not potions**, though a Brewer's shop may stock them. Each holds one bound visitor
+([rituals](rituals-v0.4.md#from-calling-to-release)). **[MOVED 2026-12-25]**
+
+| Vessel | Value | Holds |
+|---|---|---|
+| **Lesser Vessel** | 100 g | Holds one Lesser visitor. Match any required form. |
+| **Greater Vessel** | 350 g | Holds one visitor up to Greater. |
+| **Exalted Vessel** | 1,000 g | Holds one visitor up to Exalted. |
 
 **Potion of Stone is the cheap one that is also a decision**, and it is here to prove a potion need
 not be a strict gain: immovable and immobile at once, which is magnificent on a bridge and suicidal
@@ -1174,7 +1187,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Fifty-four of the 190 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-four of the 191 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1262,7 +1275,7 @@ validator can hold this page to it:
 |---|---|---|
 | **Cursed** | 8 of the 77 findable permanent magic items | **1 in 10** |
 | **A bad potion** | 6 of the 19 potions | **32%** |
-| **Arrives unidentified** | 16 of 190 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
+| **Arrives unidentified** | 16 of 191 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

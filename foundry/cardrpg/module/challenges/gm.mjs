@@ -6,6 +6,7 @@ import { esc, field, option, prompt, warn, dropZone, deckOK, library } from "./f
 import { requireRule, validateChallenge } from "./rules.mjs";
 import { staged, startStaged, stageAction } from "./runtime.mjs";
 import { stackFolder } from "../decks/folders.mjs";
+import { endDraughts } from "../draughts.mjs";
 
 const choices = docs => docs.map(doc => option(doc.uuid, doc.name + (doc.pack ? " · Pack" : ""))).join("");
 const btn = (key, title) => `<button type="button" data-do="${key}">${title}</button>`;
@@ -324,6 +325,8 @@ async function sceneHands(selected,remove=false) {
   for (const actor of new Set(chosen.map(c=>c.actor))) {
     requireRule(!actor.getFlag("cardrpg","pendingSave"),"Finish pending saves first.");
     const cards=chosen.filter(c=>c.actor===actor).map(c=>c.card);
+    /* [RULED 2026-12-25] Ending the scene ends a potion drunk for the scene. */
+    if (!remove) await endDraughts(actor,["fight","scene"]);
     if (actor.type==="npc") {
       if (remove) await actor.setFlag("cardrpg","intruders",actor.getFlag("cardrpg","intruders").filter(c=>!cards.some(d=>d.id===c.id)));
       await monsterHand(actor,false,!remove);

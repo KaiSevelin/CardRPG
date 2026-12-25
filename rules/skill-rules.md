@@ -999,7 +999,7 @@ Prepare one ward per named recipe and site before starting. The ward protects th
 | The Ashen Skin | **Iron Stake** | Backlash or Deeper |
 | The Hushed Bell | **Ring of Salt** | It Answers or Not Alone |
 | The Silver Sieve | **Clay Sump** or **Doubled Components** | Residue or Spoiled |
-| The Last Knot | Knotted thread | The Long Way or It Sets |
+| The Last Knot | **Knotted Thread** | The Long Way or It Sets |
 
 Foundry spends a matching ward when drawing a Ritual Twist. The GM settles the remaining consequences. See [Rituals and conjuration](rituals-v0.4.md).
 

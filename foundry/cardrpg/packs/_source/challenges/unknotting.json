@@ -17,7 +17,7 @@
   "system": {
     "objective": "Unknotting",
     "unlimited": false,
-    "notes": "The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Lift one removable condition without duration. Exclude Toxicity and Graven.",
+    "notes": "The Household Physic · Imperial · 1 hour. Bring a shuttle and spend thread. Lift one condition that can be Lifted, such as Cursed. Each patient once between long rests.",
     "ritual": true,
     "allowed": 1,
     "consequence": "The ailment remains. Spent ingredients are lost.",

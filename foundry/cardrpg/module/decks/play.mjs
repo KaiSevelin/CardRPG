@@ -11,6 +11,7 @@ import { dyingState } from "../dying.mjs";
 import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import { shedNightlyFate } from "./fate.mjs";
+import { endDraughts } from "../draughts.mjs";
 import {
   allStacks, available, deckOf, move, moveRandom, moveTop, normalizeDeck, reserveHand
 } from "./stacks.mjs";
@@ -743,6 +744,10 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
   if (long && actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");
+  /* [RULED 2026-12-25] And each Household Physic remedy is once per patient between long rests. */
+  if (long && actor.getFlag?.("cardrpg","remedied")) await actor.unsetFlag("cardrpg","remedied");
+  /* A rest ends any potion still working. */
+  await endDraughts(actor, ["fight", "scene"]);
   const shed = long ? await shedNightlyFate(actor) : 0;
 
   const reserved = reservedFocus(actor);

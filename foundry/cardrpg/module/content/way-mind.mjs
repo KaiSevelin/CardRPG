@@ -1160,7 +1160,7 @@ export const MIND_POOL = [
     needs: ["a rest that counts as a night in a town"],
     description: "<p>Overnight a ruin is a house again: warm, defensible, and worth sleeping in. "
       + "The party rests as though they had reached somewhere.</p>",
-    effect: { timing: "ritual", text: "overnight a ruin becomes a house, and the party rests as in a town" }
+    effect: { timing: "ritual", text: "overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there" }
   },
   {
     name: "The Long Table", strength: 0, nights: 1, pool: "mind", source: "Household Magic",
@@ -1308,7 +1308,7 @@ export const MIND_POOL = [
     description: "<p>A night marking a door, a gate or the edge of a camp. Nothing hostile "
       + "crosses the line unfelt, and whoever laid it wakes when something does &mdash; which is "
       + "the whole of what it does. It does not stop anybody.</p>",
-    effect: { timing: "ritual", text: "one threshold: nothing hostile crosses it unfelt, and the warder wakes" }
+    effect: { timing: "ritual", text: "one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes" }
   },
   {
     name: "The Standing Ward", strength: 4, pool: "mind", source: "Ward Magic",
@@ -1621,7 +1621,7 @@ export const MIND_SIGNATURES = [
     needs: [],
     description: "<p>Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so "
       + "anyone literate could do it &mdash; but somebody has to know the words.</p>",
-    effect: { timing: "ritual", text: "a camp nobody unfriendly can find, for one night" }
+    effect: { timing: "ritual", text: "a camp nobody unfriendly can find, through the night after the working" }
   },
   {
     /*

@@ -2804,6 +2804,91 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-25] A drunk potion does what it prints, and a fight's end takes the fight's ones away. */
+  await probe("a drunk potion does what it prints, for as long as it says", async () => {
+    return page.evaluate(async () => {
+      const { resolveUse, collectSkillBonuses } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Potion drinker");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        /* A combatant, so the fight's end reaches the drinker. */
+        await combat.createEmbeddedDocuments("Combatant", [{ actorId: hero.id }]);
+        await combat.update({ round: 1 });
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const names = ["Greater Healing Potion", "Antidote", "Potion of Iron Skin", "Potion of the Hare",
+          "Potion of the Bear", "Philtre of Borrowed Courage", "Draught of the Hollow"];
+        const docs = names.map(n => { const d = pack.find(i => i.name === n).toObject(); delete d._id; return d; });
+        await hero.createEmbeddedDocuments("Item", docs);
+        /* Picked by name: created documents come back in any order. */
+        const bottle = n => hero.items.find(i => i.name === n);
+        const drink = n => resolveUse(hero, { item: bottle(n), flat: true });
+        /* The Bear's Might is counted by name: it shares the body group with whatever the hero already has. */
+        const bear = () => collectSkillBonuses(hero, "might").applied.concat(collectSkillBonuses(hero, "might").blocked ?? [])
+          .some(b => b.name === "Potion of the Bear");
+        const before = { armor: hero.system.armor, move: hero.system.movePlayed(1), carry: hero.system.carry.max,
+          hand: hero.system.handSize.max };
+        await hero.update({ "system.health.value": 1 });
+        await drink("Greater Healing Potion");
+        const healed = hero.system.health.value;
+        const dry = await drink("Antidote");
+        const keptDry = !!bottle("Antidote");
+        await hero.update({ "system.conditions": [{ key: "poisoned", duration: 2, value: 1 }] });
+        await drink("Antidote");
+        const poisoned = hero.system.conditions.some(c => c.key === "poisoned");
+        for (const n of names.slice(2)) await drink(n);
+        const compelled = await LIVE.resolveCondition(hero, { step: { condition: "compelled", duration: 1 }, target: hero, announce: false });
+        const during = { armor: hero.system.armor - before.armor, move: hero.system.movePlayed(1) - before.move,
+          carry: hero.system.carry.max - before.carry, hand: hero.system.handSize.max - before.hand, might: bear() };
+        await combat.delete();
+        combat = null;
+        await LIVE.until(() => hero.system.armor === before.armor);
+        const after = { armor: hero.system.armor - before.armor, move: hero.system.movePlayed(1) - before.move,
+          carry: hero.system.carry.max - before.carry, might: bear() };
+        return [
+          ["the Greater Healing Potion heals 8", healed, Math.min(hero.system.health.max, 9)],
+          ["an Antidote with nothing to shake is refused and kept", [String(dry), keptDry].join(" "), "null true"],
+          ["and with Poisoned it shakes it off", poisoned, false],
+          ["Courage keeps Compelled off for the fight", compelled, null],
+          ["for the fight: armor, Move, carry, hand size and Might", JSON.stringify(during),
+            JSON.stringify({ armor: 2, move: 2, carry: 20, hand: -1, might: true })],
+          ["the fight's end takes the fight's potions and leaves the Bear's scene", JSON.stringify(after),
+            JSON.stringify({ armor: 0, move: 0, carry: 20, might: true })]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-25] Steady refuses one Dazed a fight, and drains as it does. */
+  await probe("Steady refuses the first Dazed and drains", async () => {
+    return page.evaluate(async () => {
+      const hero = await LIVE.copyActor(LIVE.hero, "Steady hero");
+      try {
+        const features = await game.packs.get("cardrpg.features").getDocuments();
+        const doc = features.find(i => i.name === "Steady").toObject();
+        delete doc._id;
+        const [steady] = await hero.createEmbeddedDocuments("Item", [doc]);
+        const daze = () => LIVE.resolveCondition(hero, { step: { condition: "dazed", duration: 1 }, target: hero, announce: false });
+        const first = await daze();
+        const after = [hero.system.conditions.some(c => c.key === "dazed"), hero.items.get(steady.id).system.drained];
+        await daze();
+        return [
+          ["the first Dazed is refused", first, null],
+          ["nothing lands and Steady drains", after.join(" "), "false true"],
+          ["the second lands", hero.system.conditions.some(c => c.key === "dazed"), true]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {
@@ -13521,7 +13606,8 @@ async function probes(page) {
          * its own any more, it lends a feature that does, and the sentence saying so is the
          * `text` the catalogue cannot derive. The Company Standard still has none, because
          * its aura IS on the item and the handbook derives that sentence. */
-        ["items off the shelf that kept their printed rule", withText.length, 77],
+        /* 78 with the Knotted Thread [2026-12-25], a ward supply whose sentence is its whole rule. */
+        ["items off the shelf that kept their printed rule", withText.length, 78],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8."],

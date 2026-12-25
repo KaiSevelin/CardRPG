@@ -1,6 +1,6 @@
 # Art prompts
 
-**944 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**945 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 933 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 934 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -6294,7 +6294,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `signatures/mind/hearth-and-home.webp`
 
 ```text
-SUBJECT. "Hearth and Home" — a camp nobody unfriendly can find, for one night
+SUBJECT. "Hearth and Home" — a camp nobody unfriendly can find, through the night after the working
 
 Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it — but somebody has to know the words.
 
@@ -7751,7 +7751,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-house-that-was.webp`
 
 ```text
-SUBJECT. "The House That Was" — overnight a ruin becomes a house, and the party rests as in a town
+SUBJECT. "The House That Was" — overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there
 
 Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere.
 
@@ -8145,7 +8145,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-threshold.webp`
 
 ```text
-SUBJECT. "The Threshold" — one threshold: nothing hostile crosses it unfelt, and the warder wakes
+SUBJECT. "The Threshold" — one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes
 
 A night marking a door, a gate or the edge of a camp. Nothing hostile crosses the line unfelt, and whoever laid it wakes when something does — which is the whole of what it does. It does not stop anybody.
 
@@ -9982,7 +9982,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/steady.webp`
 
 ```text
-SUBJECT. "Steady" — You don't become Dazed. · Drain: you don't become Dazed.
+SUBJECT. "Steady" — Once per fight, when you would become Dazed, you don't. · Drains by itself when it refuses a Dazed.
 
 Draw a face taking a hard blow without the eyes losing their focus. The head moves; the look does not.
 
@@ -10039,7 +10039,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of W
 
 ## Items
 
-**186 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**187 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -10950,7 +10950,7 @@ MADE OF. 5gp -- a clay bottle, a rag stopper and pitch.
 File: `items/guest-token-of-echterhof.webp`
 
 ```text
-SUBJECT. "Guest Token of Echterhof" — Station · Presence +1 inside Echterhof. Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a number and a date.
+SUBJECT. "Guest Token of Echterhof" — Station · Take it off and you are Cursed: the Law stops knowing you. · A sun cross in cheap tin, stamped with a number and a date.
 
 Draw a thing that says who somebody is before they speak.
 
@@ -11123,6 +11123,18 @@ SUBJECT. "Kite Shield" — Shield · Long enough to cover the leg a horseman can
 Draw a shield, face on and slightly turned, its edge nicked from use.
 
 MADE OF. 24gp -- riveted iron and leather strap.
+```
+
+### Knotted Thread
+
+File: `items/knotted-thread.webp`
+
+```text
+SUBJECT. "Knotted Thread" — Ward · Spend during The Last Knot to guard one attempt against The Long Way or It Sets. · Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 25gp -- wrought iron, brass or horn.
 ```
 
 ### Lance
@@ -14089,7 +14101,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**378 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**379 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -14098,7 +14110,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
 | **11** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+6 |
-| **9** | 3 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/exalted-vessel` `items/greater-vessel` …+4 |
+| **10** | 3 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/exalted-vessel` `items/greater-vessel` …+5 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |

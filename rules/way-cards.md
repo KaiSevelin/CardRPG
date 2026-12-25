@@ -1875,18 +1875,18 @@ nothing to prepare once you have given the hand. The other six are formulas.
 
 | Formula | Str | Effect |
 |---|---|---|
-| ✦ **Hearth and Home** | ritual | **One night.** A camp nobody unfriendly can find, for one night. |
+| ✦ **Hearth and Home** | ritual | **One night.** A camp nobody unfriendly can find, through the night after the working. |
 | **The Clean Pot** | ritual | **One night.** Food never spoils and water is always safe. A day's rations for the party, every day. |
 | **The Mended Seam** | ritual | **One night.** Repair one item overnight — including **corroded armour** (core-rules §8). |
 | **The Unlatched Door** | ritual | **One night.** Any door or lock that was ever opened by someone who lived there opens for you. |
-| **The House That Was** | ritual | **One night.** A ruin becomes a house: warm, defensible, and the party rests as though in a town. |
-| **The Long Table** | ritual | **One night.** One meal, taken together: the party sheds **every Wound** and all rest tokens return. Once a day, and the elf-kin keep the tally. |
-| **The Door Home** | ritual | **Three nights.** A door you have opened before becomes a door to **any other** door you have opened before. Once a day, and the elves count it. |
+| **The House That Was** | ritual | **One night.** A ruin becomes a house: warm and defensible. It stands until the party leaves it, and they can take their long rests there. |
+| **The Long Table** | ritual | **One night.** One meal, served through the night: the invited guests shed **every Wound** and all their rest tokens return. The hosts who serve it do not. Recover after one long rest, and the elf-kin keep the tally. |
+| **The Door Home** | ritual | **Three nights.** A door you have opened before becomes a door to **any other** door you have opened before. Recover after three long rests, and the elves count it. |
 
 > **The one school with no combat value at all**, and it is worth having anyway: it answers starvation,
-> pursuit, and the one kind of damage nothing else repairs. **The Mended Seam is the repair side of
-> acid** — core-rules §8 says corrosion needs *"a smith and coin, or a Lore check with the right
-> tools"*, and this is the third way. A party that travels with a household mage is a party that does
+> pursuit, and damage to what you carry. **The Mended Seam is the repair side of
+> acid** — core-rules §8 repairs corrosion with a check at Lore 4 or Wits 5, or with a smith and
+> coin, and this is the third way, with no check to fail once the working succeeds. **[CHANGED 2026-12-25]** A party that travels with a household mage is a party that does
 > not lose its armour to the first acid monster.
 
 #### Ward Magic — Reactions, paid in Spent
@@ -1901,7 +1901,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | **The Standing Ward** | 4 | 🔥 **Spent**: until your next turn **no ✦ Cast resolves at all**, anywhere on the field — including yours. |
 | **The Mirror** | 3 | ⚡ Reaction — 🔥 **Spent**: a ✦ Cast aimed at you resolves against **its own caster** instead. |
 | **The Broken Word** | 5 | 🔥 **Spent**: one spell or miracle is **unlearned by its caster** for the rest of the day. They still have the slot; they no longer have the words. |
-| **The Threshold** | ritual | **One night.** One door, gate or camp edge: nothing hostile crosses it unfelt, and the warder wakes. It stops nobody. |
+| **The Threshold** | ritual | **One night.** One door, gate or camp edge, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes. It stops nobody. |
 
 > **Ward decides whether magic happens**, in both directions: it silences and it unsilences, it
 > prevents a Cast and it removes what landed. And it is the school simulation vindicated — a dispel on

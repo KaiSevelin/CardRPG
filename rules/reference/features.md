@@ -23,7 +23,7 @@
 | **Quick** | Hand size +1, max Stamina -1. |
 | **Tough** | +4 max Health. |
 | **Arcane Focus** | +1 to all Cast values. |
-| **Steady** | You don't become Dazed. |
+| **Steady** | Once per fight, when you would become Dazed, you don't. |
 | **Alert** | You draw with advantage on initiative. |
 | **Packhorse** | +20 kg carry allowance. |
 | **Seen Worse** | You take one less Fear card. Whatever this is, you have stood in front of worse. |

@@ -24,7 +24,7 @@
     "blurb": "Charcoal, milk thistle and something the brewer will not name.",
     "verbs": {
       "use": {
-        "value": 2,
+        "value": 0,
         "text": "Shake Off 2, Poisoned only"
       }
     }

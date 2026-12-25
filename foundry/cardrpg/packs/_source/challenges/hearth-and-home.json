@@ -17,7 +17,7 @@
   "system": {
     "objective": "Hearth and Home",
     "unlimited": false,
-    "notes": "Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a camp nobody unfriendly can find, for one night",
+    "notes": "Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a camp nobody unfriendly can find, through the night after the working",
     "ritual": true,
     "allowed": 1,
     "consequence": "The working fails. No effect or rest.",

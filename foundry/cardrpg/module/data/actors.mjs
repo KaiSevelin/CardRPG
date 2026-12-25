@@ -10,6 +10,7 @@ import { CARDRPG } from "../config.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { available } from "../decks.mjs";
 import { isMounted, mountOf } from "../mount-link.mjs";
+import { draughtsOn, draughtSum } from "../draughts.mjs";
 import {
   ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier, elementOf,
   refusedTagsOf
@@ -358,12 +359,22 @@ function moveAsPlayed(system, printed) {
   const why = [];
   const named = key => game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
 
+  /* [RULED 2026-12-25] A potion drunk for the fight: Stone stops every Move, the Hare adds to one. */
+  const drunk = draughtsOn(system.parent);
+  if (printed > 0 && drunk.some(d => d.moveZero)) {
+    const stone = drunk.find(d => d.moveZero);
+    return { printed, played: 0, why: [`${stone.name}: your Move is 0`] };
+  }
+  const quick = printed > 0 ? drunk.reduce((n, d) => n + (d.move ?? 0), 0) : 0;
+  const start = printed + quick;
+  if (quick) why.push(`${drunk.find(d => d.move)?.name ?? "A potion"} adds ${quick}`);
+
   /* Read off the conditions and the injuries rather than off the character's getters, so a
    * monster -- which can be Frozen and can lose a leg -- gets the same answer from the same
    * function instead of a second copy of it three hundred lines down. */
   const injury = injuryMoveReductionOf(system);
-  const injured = printed > 0 && injury ? Math.max(1, printed - injury) : printed;
-  if (injured !== printed) {
+  const injured = start > 0 && injury ? Math.max(1, start - injury) : start;
+  if (injured !== start) {
     const slate = [...(system.parent?.items ?? [])]
       .find(s => s.type === "injury" && (s.system.takes?.move ?? 0) === injury);
     why.push(`${slate?.name ?? "An injury"} takes ${injury} off a Move, never below 1`);
@@ -691,7 +702,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * would make one of the three a reward that reads correctly and changes no number -- the exact
      * failure `sumGrants` exists to have fixed once.
      */
-    const wanted = this.handSize.base + grants.handSize;
+    const wanted = this.handSize.base + grants.handSize + draughtSum(this.parent, "handSize");
     this.handSize.max = Math.min(d.handSizeMax, wanted);
     this.handSize.cap = d.handSizeMax;
     this.handSize.wasted = Math.max(0, wanted - this.handSize.max);
@@ -726,7 +737,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * the attack will meet. A defence that is quietly worse than it looks is the worst kind of
      * rule, and this is the same decision `movePlayed` makes about a card's printed Move.
      */
-    this.armor = this.armorZeroed ? 0 : Math.max(0, grants.armor + slates
+    this.armor = this.armorZeroed ? 0 : Math.max(0, grants.armor + draughtSum(this.parent, "armor") + slates
       .filter(i => i.type === "item" && CARDRPG.slots[i.system.equippedSlot]?.worn)
       .reduce((n, i) => n + (i.system.armorNow ?? i.system.armor ?? 0), 0));
 
@@ -794,7 +805,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.ignoresGround = [...(fromNodes.ignoresGround ?? [])];
     /* And whether a push moves them: read by `forceMove` in resolve.mjs, which is the only
      * thing in the game that moves a figure somebody else decided to move. */
-    this.immovable = !!fromNodes.immovable;
+    this.immovable = !!fromNodes.immovable || draughtsOn(this.parent).some(d => d.immovable);
     /* The reactions a Tactic grants rather than a card prints: read by `reactionsFor`. */
     this.grantedReactions = [...(fromNodes.reactions ?? [])];
     const setAside = { castsSilenced: this.castsSilenced };
@@ -806,11 +817,15 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       if (item.type !== "item" || !usableEquipment(item)) continue;
       for (const key of item.system.immune ?? []) if (!this.immunities.has(key)) this.immunities.set(key, item.id);
     }
+    /* And what a potion keeps off you for the fight: the keeper is the potion's name, the bottle being gone. */
+    for (const d of draughtsOn(this.parent)) {
+      for (const key of d.immune ?? []) if (!this.immunities.has(key)) this.immunities.set(key, "draught:" + d.name);
+    }
     for (const key of this.immunities.keys()) this.exemptFrom.add(key);
 
     // --- carried weight and encumbrance
-    this.carry.bonus = grants.carry;
-    this.carry.max = this.carry.base + grants.carry;
+    this.carry.bonus = grants.carry + draughtSum(this.parent, "carry");
+    this.carry.max = this.carry.base + this.carry.bonus;
     // Everything you own is on you: equipped, or in the pack. There is nowhere else to put it.
     const gear = slates
       .filter(i => i.type === "item")
@@ -964,7 +979,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
   /** True while a condition costs you your reactions (Stunned, Unconscious). */
   get noReactions() {
     return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksReactions)
-      || this.parent?.flags?.cardrpg?.control?.spell === "Possession";
+      || this.parent?.flags?.cardrpg?.control?.spell === "Possession"
+      || draughtsOn(this.parent).some(d => d.noReactions);
   }
 
   /**
@@ -1243,7 +1259,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
   prepareDerivedData() {
     const gear = this.parent.items.filter(i => i.type === "item" && i.system.equipped);
     /* Exposed zeroes a monster's armour the same way: the condition is not the player's alone. */
-    this.armor = this.armorZeroed ? 0 : Math.max(0, this.armorBase + gear
+    this.armor = this.armorZeroed ? 0 : Math.max(0, this.armorBase + draughtSum(this.parent, "armor") + gear
       .filter(i => CARDRPG.slots[i.system.equippedSlot]?.worn)
       .reduce((n, i) => n + (i.system.armorNow ?? i.system.armor ?? 0), 0));
 
@@ -1314,7 +1330,8 @@ export class NpcData extends foundry.abstract.TypeDataModel {
 
   /** As the character's. An NPC has no encumbrance, so `conditions` is the whole list. */
   get noReactions() {
-    return this.conditions.some(c => CARDRPG.conditions[c.key]?.blocksReactions);
+    return this.conditions.some(c => CARDRPG.conditions[c.key]?.blocksReactions)
+      || draughtsOn(this.parent).some(d => d.noReactions);
   }
 
   get blockedReactions() {

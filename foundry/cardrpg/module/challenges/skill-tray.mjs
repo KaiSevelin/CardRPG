@@ -279,7 +279,8 @@ export function skillStacks(actor, state, call) {
         cards.push({ id: feature?.id ?? bonus.name, name: bonus.name, art: feature ? artOf(feature) : "",
           slate: true, fixed: true, lines: [feature?.system.text].filter(Boolean),
           note: "+" + bonus.value + " to " + label(approach),
-          tip: "A feature: it adds to every " + label(approach) + " check, so it is here by itself." });
+          tip: (feature ? "A feature" : "A potion you drank") + ": it adds to every " + label(approach)
+            + " check, so it is here by itself." });
       }
       for (const c of conditionsFor(actor, approach)) {
         const rule = CARDRPG.conditions[c.key] ?? {};

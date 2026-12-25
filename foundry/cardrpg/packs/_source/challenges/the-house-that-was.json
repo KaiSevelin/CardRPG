@@ -17,7 +17,7 @@
   "system": {
     "objective": "The House That Was",
     "unlimited": false,
-    "notes": "Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. overnight a ruin becomes a house, and the party rests as in a town",
+    "notes": "Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there",
     "ritual": true,
     "allowed": 1,
     "consequence": "The working fails. No effect or rest.",

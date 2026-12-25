@@ -18,7 +18,7 @@
     "bonus": {
       "approach": "lore",
       "value": 1,
-      "situation": "repairs"
+      "situation": "repairs; adds one to Lore or Wits while repairing"
     }
   }
 }
