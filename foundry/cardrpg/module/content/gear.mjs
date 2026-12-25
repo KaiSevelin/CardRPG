@@ -1327,10 +1327,10 @@ export const ITEMS = [
     kind: "Wonder", group: "wonder",
     blurb: "Set it down and the ground agrees to be taller.",
     /* [RULED 2026-12-27] Set down is a Use, once a fight: the square stays high when you move on. */
-    verbs: { use: verb(0, { text: "set it down: your square is high ground for the rest of the fight" }) },
+    verbs: { use: verb(0, { text: "set it down: your square is high ground for the rest of the fight, and you pick it up again as the fight ends" }) },
     triggers: [{ at: "use", charges: { max: 1, per: "combat" }, step: {
       ground: { shape: "underfoot", effects: ["high"], once: false, burst: 0 },
-      text: "Your square is high ground for the rest of the fight."
+      text: "Your square is high ground for the rest of the fight, and you pick the stone up again as the fight ends."
     } }]
   },
   {

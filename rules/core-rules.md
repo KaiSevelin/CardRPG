@@ -1915,8 +1915,8 @@ lesser version of it, and its text says *until your next turn*.
 | **Unconscious** | At 0 Health. You cannot act or react and are Prone. Characters keep their initiative place for dying draws (section 8). |
 | **Grappled** | Blocks 👣 Move (see section 10). |
 | **Silenced** | Blocks ✦ Cast — you cannot speak, and casting needs speech (section 4). |
-| **Disarmed** | Blocks ⇄ Ready, and ⚔ with the disarmed item. You cannot simply draw another: Ready is the verb it takes away. |
-| **Compelled** | You must spend your **primary** attacking whoever compelled you. Everything else about your turn is yours. |
+| **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You cannot simply draw another: Ready is the verb it takes away. You can still fight with what is left in your other hand, or with your fists. |
+| **Compelled** | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. Everything else about your turn is yours. |
 | **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. No duration – it lasts until you drop weight (section 4). |
 | **Overloaded** | Over half again your limit: Burdened, and **−2 maximum stamina** while the load is on you. No duration (section 4). |
 | **Blessed / Cursed** | See fate deck (no duration – they last until the card is drawn). |
@@ -3866,8 +3866,8 @@ that can empty a turn.** **[2026-12-25]**
 
 **Silenced blocks ✦ Cast**, and a caster plays spells off card halves that show it — so a Silenced
 caster whose hand is all ✦ has the turn the blockquote above forbids. Nothing does this to a
-fighter: Disarmed costs you one item's ⚔ and ⇄ Ready, and you can still pick something else up or
-hit them with your hands.
+fighter: Disarmed costs you that item's ⚔ and your ⇄ Ready, and you can still fight with what is left
+in your other hand, or with your fists.
 
 It is not quite nothing, because a blocked icon takes card halves and never the card's printed
 reaction, so the hand still answers on other people's turns. But a reaction is not a turn.

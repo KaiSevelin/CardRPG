@@ -7775,11 +7775,11 @@ check("and it refuses before the fate draw",
  * is a silent nerf to the Bard.
  */
 check("and disadvantage reaches every draw",
-  /if \(cfg\.drawsWithDisadvantage\) out\.disadvantage = true;/.test(resolveSource) ? "yes" : "no",
+  /const hurts = !!cfg\.drawsWithDisadvantage\n/.test(resolveSource) && /if \(hurts\) out\.disadvantage = true;/.test(resolveSource) ? "yes" : "no",
   "yes");
 /* A condition that is not reaching this check is not printed as a reason for it. */
 check("and a condition that does not reach is not listed as a reason",
-  /if \(helps \|\| cfg\.drawsWithDisadvantage\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+  /if \(helps \|\| hurts\) \{/.test(resolveSource) ? "yes" : "no", "yes");
 /*
  * **And BOTH kinds of draw read it.**  [BUILT 2026-11-15]
  *
@@ -7794,7 +7794,7 @@ check("and a condition that does not reach is not listed as a reason",
  * stale the next time a condition was added.
  */
 check("one reader for what a condition does to a draw",
-  /export function conditionSway\(actor, \{ approach = "" \} = \{\}\)/.test(resolveSource)
+  /export function conditionSway\(actor, \{ approach = "", save = false \} = \{\}\)/.test(resolveSource)
     ? "yes" : "no", "yes");
 check("and an attack and a check both ask it",
   (resolveSource.match(/conditionSway\(actor[,)]/g) ?? []).length, 3);
@@ -16554,6 +16554,35 @@ check("no tactic note calls a paid reaction free",
   content.TITLE_PLAY.filter(t => /for free and through figures|the one ward that stops|free to disengage/.test(t.text))
     .map(t => t.title).join(", ") || "none", "none");
 
+/* The sixteenth sweep: conditions say what they do, and the engine does it. */
+section("sixteenth sweep: conditions read as they play");
+check("Burdened and Overloaded hurt Agility and Shadow checks, and not saves",
+  ["burdened", "overloaded"].map(k => JSON.stringify([CARDRPG.conditions[k]?.disadvantageOn, CARDRPG.conditions[k]?.checksOnly])).join(" "),
+  '[["agility","shadow"],true] [["agility","shadow"],true]');
+check("a save tells the condition reader it is a save",
+  /!\(cfg\.checksOnly && save\)/.test(resolveSource) ? "yes" : "no", "yes");
+check("the skill tray lists a condition that hurts an approach",
+  /disadvantageOn/.test(fs.readFileSync(path.join(root, "module/challenges/skill-tray.mjs"), "utf8")) ? "yes" : "no", "yes");
+check("a Strike or Cast at an enemy ends Invisible",
+  [/async function revealOnAttack\(actor, verb, targets\)/.test(resolveSource),
+    /await revealOnAttack\(actor, verb, targets\);/.test(resolveSource)].join(","), "true,true");
+check("Disarmed records the item it took, and a Strike with it is refused",
+  [/export function disarmedOf\(actor\)/.test(resolveSource),
+    /verb === "strike" && item && disarmedOf\(actor\) === item\.id/.test(resolveSource),
+    /item: new fields\.StringField/.test(actorsSource)].join(","), "true,true,true");
+check("the tray holds a Compelled or Disarmed character to the condition",
+  [/if \(!this\.#conditionsAllow\(plays, cards, targets\)\) return;/.test(traySource),
+    /compelledBy: compellerOf\(this\.actor\)/.test(traySource),
+    /\{\{#if npc\.compelledBy\}\}/.test(trayHbs)].join(","), "true,true,true");
+check("the condition list speaks to players, not to the code",
+  [/no depth to write/.test(conditionsDoc), /an item, a potion or a Tactic/.test(conditionsDoc)].join(","), "false,true");
+check("core rules let a Disarmed fighter use the other hand",
+  /Disarmed costs you that item's ⚔ and your ⇄ Ready, and you can still fight with what is left\s+in your other hand, or with your fists\./.test(coreDoc) ? "yes" : "no", "yes");
+check("the handbook says the hand stands up at each round",
+  /At the start of each round your whole hand stands up again/.test(handbook) ? "yes" : "no", "yes");
+check("the Cairn Stone comes back as the fight ends",
+  /pick it up again as the fight ends/.test(content.ITEMS.find(i => i.name === "Cairn Stone")?.verbs?.use?.text ?? "") ? "yes" : "no", "yes");
+
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -24403,7 +24432,8 @@ check("chat messages the action and harm resolvers create",
   /* 2026-12-24: 47, the attack card and the no-damage line post through `postResult` (chat-result.mjs). */
   /* 2026-12-25: 48, the line an immunity says when it refuses a condition. */
   /* And 49 the same day: the line Steady says when it refuses a Dazed. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "49, 3");
+  /* And 50 the same day: the line an attack says when it ends the attacker's Invisible. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "50, 3");
 
 /* -------------------------------------------- */
 
@@ -25204,7 +25234,7 @@ check("and names every ward there is",
  * approach would make every condition that names where it helps help everywhere -- the exact
  * defect **[CHANGED 2026-11-28]** took out of the check side.
  */
-check("a save reads the target’s conditions",selectionSource.includes("conditionSway(actor,{approach:h.approach})"),true);
+check("a save reads the target’s conditions",selectionSource.includes("conditionSway(actor,{approach:h.approach,save:!!save})"),true);
 
 
 check("and the flat zero it used to draw with is gone",
@@ -29141,6 +29171,7 @@ const absentGreps = [
    * this HUD, and a measurement is not a refusal. */
   String.raw`the chip marks out of reach rather than disabling it :: this\.out[^}]*disabled`,
   String.raw`the claim that there are two triggers :: There are two triggers`,
+  String.raw`the condition list speaks to players, not to the code :: no depth to write`,
   String.raw`the deck module reaches back into the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`the deck module reaches back into the resolver :: resolve\.mjs"\)`,
   String.raw`the deck module reaches the runner it must not :: from "\.\.\/triggers\.mjs"`,
@@ -29194,7 +29225,8 @@ const absentGreps = [
 /* 132 to 134 on 2026-12-25: the third rules sweep. Shake Off has one rule, and Poison is paid
  * in Focus rather than in cards set aside. */
 /* 136 to 137 on 2026-12-25: the eleventh sweep. No tool is picked for a check any more. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 137);
+/* 138 the same day: the sixteenth sweep. The condition list no longer talks about its own code. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 138);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

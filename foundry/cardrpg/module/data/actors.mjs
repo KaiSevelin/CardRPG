@@ -69,6 +69,8 @@ function conditionField() {
      * ends, that god takes its price (`collectPact`). Blank on every other condition.
      */
     pact: new fields.StringField({ required: false, blank: true, initial: "" }),
+    /* **The item a Disarmed knocked away** (ruled 2026-12-27): its Strike is what is lost. */
+    item: new fields.StringField({ required: false, blank: true, initial: "" }),
     /*
      * **A bonus this instance of the condition carries.**
      *

@@ -146,7 +146,7 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 
 ## 6. When someone else acts
 
-When your turn ends, the rest of your hand turns sideways on its own. A sideways card won't react. Stand up the card you mean to use.
+When your turn ends, the rest of your hand turns sideways on its own. A sideways card won't react. Stand up the card you mean to use. At the start of each round your whole hand stands up again; turn sideways what you want to keep before the first enemy acts.
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 

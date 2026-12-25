@@ -379,6 +379,9 @@
     --}}
     {{#if npc}}
       <div class="cr-npc">
+        {{#if npc.compelledBy}}
+          <p class="cr-note">Compelled: its attack this turn goes at {{npc.compelledBy}}.</p>
+        {{/if}}
         {{#if npc.halted}}
           <p class="cr-note">{{npc.haltedWhy}}</p>
         {{/if}}

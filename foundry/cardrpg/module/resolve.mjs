@@ -960,11 +960,11 @@ export function edgeLine(claim) {
  * @param {string} [options.approach]  the approach of the check, or omitted for an attack
  * @returns {{advantage: boolean, disadvantage: boolean, labels: string[]}}
  */
-export function conditionSway(actor, { approach = "" } = {}) {
+export function conditionSway(actor, { approach = "", save = false } = {}) {
   const out = { advantage: false, disadvantage: false, labels: [] };
   for (const key of (actor?.system.activeConditions ?? []).map(c => c.key)) {
     const cfg = CARDRPG.conditions[key];
-    if (!cfg?.grantsAdvantage && !cfg?.drawsWithDisadvantage) continue;
+    if (!cfg?.grantsAdvantage && !cfg?.drawsWithDisadvantage && !cfg?.disadvantageOn?.length) continue;
     /*
      * **A condition that names where it helps does not help anywhere else, and an attack is
      * anywhere else.**  **[CHANGED 2026-11-28]**
@@ -983,11 +983,14 @@ export function conditionSway(actor, { approach = "" } = {}) {
     const reaches = !cfg.advantageOn?.length
       || (!!approach && cfg.advantageOn.includes(approach));
     const helps = !!cfg.grantsAdvantage && reaches;
+    /* [RULED 2026-12-27] A condition that names where it hurts (Burdened: Agility and Shadow). */
+    const hurts = !!cfg.drawsWithDisadvantage
+      || (!!approach && !(cfg.checksOnly && save) && (cfg.disadvantageOn ?? []).includes(approach));
     if (helps) out.advantage = true;
-    if (cfg.drawsWithDisadvantage) out.disadvantage = true;
+    if (hurts) out.disadvantage = true;
     /* A condition that is not reaching this check is not a reason for anything, so it is not
      * printed as one: the chain beside a result lists what moved the number. */
-    if (helps || cfg.drawsWithDisadvantage) {
+    if (helps || hurts) {
       out.labels.push(game.i18n.localize(cfg.label ?? key));
     }
   }
@@ -4733,6 +4736,35 @@ export function isRangedAttack(actor, { item = null, line = null, step = {}, tar
   return !isAdjacent(mine, theirs);
 }
 
+/**
+ * **Invisible ends when you attack an enemy.**  **[RULED 2026-12-27]** core-rules 7: *ends early if
+ * you Strike or Cast at an enemy.* Taken off once the draw is made, so the attack it was hiding
+ * still lands as aimed -- and nothing after it can.
+ */
+async function revealOnAttack(actor, verb, targets) {
+  if (verb !== "strike" && verb !== "cast") return;
+  const stored = actor?.system?.toObject?.().conditions ?? [];
+  if (!stored.some(c => c.key === "invisible")) return;
+  if (!targets.some(t => t && t.id !== actor.id && t.type !== actor.type)) return;
+  await actor.update({ "system.conditions": stored.filter(c => c.key !== "invisible") });
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> attacks, and is no longer `
+      + "Invisible.</p></div>"
+  });
+}
+
+/** The item a Disarmed took from this figure, or "" (core-rules 7). */
+export function disarmedOf(actor) {
+  return (actor?.system?.conditions ?? []).find(c => c.key === "disarmed")?.item ?? "";
+}
+
+/** Who compelled this figure, as an actor, or null. */
+export function compellerOf(actor) {
+  const id = (actor?.system?.conditions ?? []).find(c => c.key === "compelled")?.creatorId;
+  return id ? (game.actors?.get(id) ?? null) : null;
+}
+
 export async function resolveAttack(actor, {
   verb = "strike", item, mod = 0, targets = [], step = {}, ammo = null, payload = null,
   using = null, aimAt = null, plain = false
@@ -4772,6 +4804,11 @@ export async function resolveAttack(actor, {
   /* **[RULED 2026-12-13] A Lance is a horse's weight**, and without the horse it is not a Strike. */
   if (verb === "strike" && item?.system?.tags?.has?.("mounted") && !isMounted(actor)) {
     ui.notifications.warn(`${item.name} needs a mount.`);
+    return null;
+  }
+  /* [RULED 2026-12-27] Disarmed takes the Strike of the item it knocked away, and no other. */
+  if (verb === "strike" && item && disarmedOf(actor) === item.id) {
+    ui.notifications.warn(`${actor.name} is Disarmed of ${item.name}: it cannot Strike with it.`);
     return null;
   }
   if (verb === "strike" && unloaded(actor, item)) {
@@ -4887,6 +4924,7 @@ export async function resolveAttack(actor, {
   /* Spent by the action it was claimed for. The reason is already in `reasons`, so the record
    * survives the claim. */
   await clearEdge(actor);
+  await revealOnAttack(actor, verb, targets);
   // A Miss is a shot that went wide: nothing arrives, so nothing the piece promised arrives either.
   const missed = fate.used?.system.special === "miss";
   // A control attack draws Fate as usual. On contact, only the card's stated effect lands.
@@ -6507,6 +6545,12 @@ export async function resolveCondition(actor, {
       creatorId: creatorId ?? actor.id,
       round: game.combat?.round ?? null
     });
+    /* [RULED 2026-12-27] Disarmed records what it knocked away: the weapon in hand that Strikes. */
+    const disarm = landed.key === "disarmed" ? conditions.find(c => c.key === "disarmed") : null;
+    if (disarm && !disarm.item) {
+      disarm.item = (target.items?.contents ?? []).find(i => i.type === "item" && i.system.equipped
+        && i.system.equippedSlot === "hands" && (i.system.verbs?.strike?.value ?? null) !== null)?.id ?? "";
+    }
     if (cancelled.length) {
       line += ` &mdash; and ${cancelled.map(label).join(" and ")} cancel it. Neither lands.`;
       landed = null;

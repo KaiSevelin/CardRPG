@@ -230,9 +230,10 @@ function itemCard(item, note, extra = {}) {
 function conditionsFor(actor, approach) {
   return (actor.system.activeConditions ?? []).filter(c => {
     const cfg = CARDRPG.conditions[c.key];
-    if (!cfg?.grantsAdvantage && !cfg?.drawsWithDisadvantage) return false;
+    if (!cfg?.grantsAdvantage && !cfg?.drawsWithDisadvantage && !cfg?.disadvantageOn?.length) return false;
     const reaches = !cfg.advantageOn?.length || cfg.advantageOn.includes(approach);
-    return cfg.drawsWithDisadvantage || (cfg.grantsAdvantage && reaches);
+    return cfg.drawsWithDisadvantage || (cfg.disadvantageOn ?? []).includes(approach)
+      || (cfg.grantsAdvantage && reaches);
   });
 }
 

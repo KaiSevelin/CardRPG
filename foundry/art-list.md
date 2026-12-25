@@ -1,6 +1,6 @@
 # Art list
 
-**946 pieces**, of which **945** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**946 pieces**, of which **946** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -327,11 +327,11 @@ Written for the reach weapons and shared between Ways.
 
 The card a worn item puts in your deck while you wear it: the item's own answer, played from the hand.
 
-**1 piece**. Suggested path: `cardrpg/art/cards/item/`
+**1 piece**, 1 wired up. Suggested path: `cardrpg/art/cards/item/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **The Turned Blade** | Move 1 · / Ready · Block 3 as a reaction, shield or not. | `cards/item/the-turned-blade.webp` |
+| ✓ | **The Turned Blade** | Move 1 · / Ready · Block 3 as a reaction, shield or not. | `cards/item/the-turned-blade.webp` |
 
 ## Skill cards
 

@@ -21,7 +21,7 @@
     "verbs": {
       "use": {
         "value": 0,
-        "text": "set it down: your square is high ground for the rest of the fight"
+        "text": "set it down: your square is high ground for the rest of the fight, and you pick it up again as the fight ends"
       }
     },
     "triggers": [
@@ -40,7 +40,7 @@
             "once": false,
             "burst": 0
           },
-          "text": "Your square is high ground for the rest of the fight."
+          "text": "Your square is high ground for the rest of the fight, and you pick the stone up again as the fight ends."
         }
       }
     ],

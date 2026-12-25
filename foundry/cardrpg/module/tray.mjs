@@ -54,7 +54,7 @@ import {
   resolveConjure, resolveShape,
   BARE_HANDS,
   itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock,
-  refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead,
+  refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead, compellerOf, disarmedOf,
   planTradePlaces, resolveTradePlaces,
   effectMagnitude, meetsTargetRequirement, targetRequirementText,
   /* The menu a \u2726 Cast half offers is a face, so it asks the same predicate the refusal does. */
@@ -1173,6 +1173,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * looking on the token for a condition that is not there.
        */
       halted: !!this.actor.system.noTurn || !!dead,
+      /* [RULED 2026-12-27] Compelled: the GM is told whom this creature's attack must go at. */
+      compelledBy: compellerOf(this.actor)?.name ?? "",
       haltedWhy: dead
         ? `${cardName(dead)} came round as its intent. A creature holds no hand, so a dead card `
           + "costs it the whole turn. It is discarded when the next round's intent is drawn."
@@ -3565,6 +3567,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (regionId && !scenePlay) return ui.notifications.warn("Stage a Use half first.");
 
     if (!this.#canResolvePlays(plays, hand, combat, turn)) return;
+    if (!this.#conditionsAllow(plays, cards, targets)) return;
     if (!this.#readyPayment(plays, cards)) return;
     const strain = await this.#chooseStrain(plays, cards);
     if (!strain || !this.#canResolvePlays(plays, hand, combat, turn)) return;
@@ -3701,6 +3704,43 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return false;
     }
     return !plays.some(({ half }) => refusesAction(this.actor, { half, what: "this card" }));
+  }
+
+  /**
+   * **Compelled and Disarmed, asked before anything is paid.**  **[RULED 2026-12-27]**
+   *
+   * Compelled: your primary must Strike or Cast at whoever compelled you, or move you toward them
+   * when they are out of reach (a Move is let through: which way it goes is the table's to see).
+   * With no primary that can do either, you may still play a secondary. Disarmed: no Strike with
+   * the item it knocked away.
+   */
+  #conditionsAllow(plays, cards, targets) {
+    const primary = plays.find(p => p.half === "primary");
+    const steps = primary ? (cards.get(primary.cardId)?.system.primary ?? []) : [];
+    const by = compellerOf(this.actor);
+    if (primary && by) {
+      const attacks = steps.some(s => s.verb === "strike" || s.verb === "cast");
+      const moves = steps.some(s => s.verb === "move");
+      const atThem = targets.some(t => t.id === by.id);
+      if ((attacks && !atThem) || (!attacks && !moves)) {
+        ui.notifications.warn(`${this.actor.name} is Compelled by ${by.name}: the primary must Strike `
+          + "or Cast at them, or move you toward them. A secondary on its own is still yours.");
+        return false;
+      }
+    }
+    const lost = disarmedOf(this.actor);
+    if (lost) {
+      for (const { half } of plays) {
+        const step = (cards.get(plays.find(p => p.half === half).cardId)?.system[half] ?? [])
+          .find(s => s.verb === "strike");
+        if (step && this.#itemFor("strike", half)?.id === lost) {
+          ui.notifications.warn(`Disarmed: ${this.actor.items.get(lost)?.name ?? "that weapon"} cannot `
+            + "Strike. Choose another weapon, or your fists.");
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   #recordPlayed(plays) {

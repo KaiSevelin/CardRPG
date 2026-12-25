@@ -51,13 +51,13 @@ priest put on you, and they are timed and written the same way.
 | **Prone** | `prone` | falling | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
 | **Grappled** | `grappled` | luchador | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
-| **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the disarmed item. |
+| **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. |
 | **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen** (§6). |
-| **Exposed** | `exposed` | target-prize | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. No value: there is no depth to write, only a duration. |
+| **Exposed** | `exposed` | target-prize | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. |
 | **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N**, floor 0. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
 | **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
-| **Compelled** | `compelled` | puppet | You must spend your **primary** attacking whoever compelled you. |
+| **Compelled** | `compelled` | puppet | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
 
@@ -252,7 +252,7 @@ stored, so there is nothing to clean up.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
-| **Immune** | `immune` | lamellar | Names one condition the item keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
+| **Immune** | `immune` | lamellar | Names one condition that an item, a potion or a Tactic keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
 
 ---
 
@@ -578,16 +578,16 @@ the tray: the price and the effect are two separate steps.
 | **Halted** | **yes** | `refusesAction` refuses every Strike, Cast, Defend, heal, Use and check, in the resolver rather than the tray. **It does not skip the turn in initiative** — whose turn it is stays the GM's to run; it makes the turn do nothing, which is what the condition says |
 | **Heckled** | **yes** | the fate draw reads it, the same way Invisible is read &mdash; **both** fate draws since 2026-11-15. This row was true of attacks and false of skill checks for as long as it had been written: the flag was read inside `advantageFor`, which only `resolveAttack` calls, so the one check a heckle exists to spoil never noticed it. `conditionSway` is the reader now and `resolveCheck` asks it too |
 | **Slowed** | **yes, on the face** | the printed Move is halved — Move itself is never resolved, figures are moved by hand |
-| **Grappled** / **Silenced** / **Disarmed** | **yes** | via `blocks` → blocked icons; Disarmed's *"⚔ with the disarmed item"* half is not modelled |
+| **Grappled** / **Silenced** / **Disarmed** | **yes** | via `blocks` → blocked icons; since 2026-12-27 Disarmed records the item it knocked away (`item` on the condition) and the tray and `resolveAttack` refuse a Strike with it |
 | **Exposed**, **Off-Balance** | **yes, on the sheet** | the derived `armor` and `blockNow` read **0**, so the number a player reads is the number the attack meets &mdash; the same decision Slowed makes about a printed Move |
 | **Burning**, **Poisoned** | **yes** | their value in damage at the start of the victim's turn, off the `damagePerTurn` flag, and they add |
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
-| **Immune** | **yes** | derived from the items in use (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
+| **Immune** | **yes** | derived from the items in use, the potions drunk and the Tactic (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
 | **Prone** | **yes** | melee advantage; *"standing up costs Move 1"* is not modelled, because Move is not |
 | **Invisible** | **yes** | `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
-| **Compelled** | **no, by design** | targets are chosen by whoever plays the figure, so it is a reminder — as *Taunt* always was |
+| **Compelled** | **yes, for a character** **[2026-12-27]** | the tray refuses a primary that neither Strikes or Casts at the compeller nor moves; a creature's tray tells the GM whom its attack goes at |
 | **Blessed** / **Cursed** | **yes** | applying one shuffles a temporary Critical or Miss into the target's fate deck, off the `temporaryFate` flag; `drawFate` has always removed it when drawn |
-| **Burdened** / **Overloaded** | **yes** | derived from weight every time the sheet recomputes |
+| **Burdened** / **Overloaded** | **yes** | derived from weight every time the sheet recomputes; since 2026-12-27 `disadvantageOn` gives Agility and Shadow checks disadvantage (`conditionSway`) |
 | the four **openings** | **yes** | a combo clause reads them in the damage line, the fate draw and the saving throw |
 
 > Three config flags — `blocksSecondary`, `blocksReactions` and `halvesMove` — were declared and read

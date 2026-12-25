@@ -73,7 +73,7 @@ export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0,
     ? halves.length+" cards cost "+halves.length+" Focus and "+actor.name+" has "+focus+". Play one half, or rest."
     : actor.name+" has no Focus left. A long rest restores it.");
   const parts = halves.map(h=>{
-    const sway = conditionSway(actor,{approach:h.approach});
+    const sway = conditionSway(actor,{approach:h.approach,save:!!save});
     const drawbacks = actor.items.filter(i=>i.system.approachDrawback===h.approach && usableEquipment(i));
     return {...h, owner:actor.uuid ?? actor.id, bonus:collectSkillBonuses(actor,h.approach).total
       + bonus(h.approach) + (save ? actor.system.saveBonus ?? 0 : 0),

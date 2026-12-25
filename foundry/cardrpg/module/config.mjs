@@ -563,19 +563,25 @@ CARDRPG.conditions = {
     noDuration: true,
     clearsOnLongRest: true
   },
+  /* [RULED 2026-12-27] `disadvantageOn`: the approaches a condition hurts, on checks only
+   * (`checksOnly`) -- laden, you are slow, noisy and clumsy (core-rules 4). Read by `conditionSway`. */
   burdened: {
     label: "CARDRPG.Condition.Burdened",
     icon: "weight-crush",
     noDuration: true,
     derived: true,
-    halvesMove: true
+    halvesMove: true,
+    disadvantageOn: ["agility", "shadow"],
+    checksOnly: true
   },
   overloaded: {
     label: "CARDRPG.Condition.Overloaded",
     icon: "weight",
     noDuration: true,
     derived: true,
-    halvesMove: true
+    halvesMove: true,
+    disadvantageOn: ["agility", "shadow"],
+    checksOnly: true
   },
 
   // --- Openings. One per Way, and each does nothing until a card reads it.

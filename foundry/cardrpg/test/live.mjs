@@ -3309,6 +3309,49 @@ async function probes(page) {
     });
   });
 
+  /* The sixteenth sweep: Burdened hurts two approaches on checks, Disarmed takes the weapon in
+   * hand and keeps it, and an attack at an enemy ends Invisible. */
+  await probe("Burdened hurts Agility and Shadow checks, Disarmed keeps the weapon, an attack ends Invisible", async () => {
+    return page.evaluate(async () => {
+      const { conditionSway, resolveCondition, resolveAttack, disarmedOf } = await import("/systems/cardrpg/module/resolve.mjs");
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      api.wait = async () => null;
+      const hero = await LIVE.copyActor(LIVE.hero, "Loaded hero");
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      const foe = await Actor.create({ ...beast.toObject(), _id: undefined, name: "Struck goblin" });
+      try {
+        await hero.update({ "system.conditions": [{ key: "burdened", duration: null }] });
+        const sway = (approach, save = false) => conditionSway(hero, { approach, save }).disadvantage;
+        const loaded = [sway("agility"), sway("shadow"), sway("might"), sway("agility", true)].join(" ");
+        await hero.update({ "system.conditions": [] });
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const d = pack.find(i => i.name === "Longsword").toObject();
+        delete d._id;
+        const [made] = await hero.createEmbeddedDocuments("Item", [d]);
+        await made.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        await resolveCondition(foe, { step: { condition: "disarmed" }, target: hero, announce: false });
+        const taken = disarmedOf(hero) === made.id;
+        const refused = await resolveAttack(hero, { verb: "strike", item: hero.items.get(made.id), targets: [foe] });
+        /* Invisible in place of the Disarmed, so the sword is back in hand. */
+        await hero.update({ "system.conditions": [{ key: "invisible", duration: 1 }] });
+        await resolveAttack(hero, { verb: "strike", item: hero.items.get(made.id), targets: [foe] });
+        const seen = hero.system.conditions.some(c => c.key === "invisible");
+        return [
+          ["Burdened: Agility, Shadow, not Might, not an Agility save", loaded, "true true false false"],
+          ["Disarmed records the Longsword", taken, true],
+          ["and a Strike with it is refused", refused, null],
+          ["a Strike at a goblin ends Invisible", seen, false]
+        ];
+      } finally {
+        api.wait = wait;
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+        await foe.delete();
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {

@@ -1021,14 +1021,24 @@
    "icon": "weight-crush",
    "noDuration": true,
    "derived": true,
-   "halvesMove": true
+   "halvesMove": true,
+   "disadvantageOn": [
+    "agility",
+    "shadow"
+   ],
+   "checksOnly": true
   },
   "overloaded": {
    "label": "CARDRPG.Condition.Overloaded",
    "icon": "weight",
    "noDuration": true,
    "derived": true,
-   "halvesMove": true
+   "halvesMove": true,
+   "disadvantageOn": [
+    "agility",
+    "shadow"
+   ],
+   "checksOnly": true
   },
   "wet": {
    "label": "CARDRPG.Condition.Wet",
