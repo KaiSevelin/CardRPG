@@ -302,7 +302,14 @@ function rangeOnLine(system, line, item, verb) {
     if (bonus.requiresTag && !itemMeets(item, { tag: bonus.requiresTag })) continue;
     n += bonus.range;
   }
-  return Math.max(1, base + n);
+  /* [RULED 2026-12-26] The Far-sight Monocle doubles a Ranged item's range, after every bonus. */
+  const far = verb === "strike" && itemMeets(item, { tag: "ranged" }) && inUse(system, "Far-sight Monocle");
+  return Math.max(1, base + n) * (far ? 2 : 1);
+}
+
+/** True while an item of this name is in use: equipped where it works, not stowed. */
+function inUse(system, name) {
+  return [...(system?.parent?.items ?? [])].some(i => i.type === "item" && i.name === name && usableEquipment(i));
 }
 
 /** How much a condition takes off a Move after halving. The highest applies; they do not add. */
@@ -380,13 +387,15 @@ function moveAsPlayed(system, printed) {
     why.push(`${slate?.name ?? "An injury"} takes ${injury} off a Move, never below 1`);
   }
 
-  const halves = (system.activeConditions ?? [])
+  /* [RULED 2026-12-26] A Tower Shield in hand halves your Move, as Slowed does; two halvings are one. */
+  const tower = inUse(system, "Tower Shield");
+  const halves = tower || (system.activeConditions ?? [])
     .some(c => CARDRPG.conditions[c.key]?.halvesMove);
   const halved = halves ? Math.floor(injured / 2) : injured;
   if (halved !== injured) {
     const key = (system.activeConditions ?? [])
       .map(c => c.key).find(k => CARDRPG.conditions[k]?.halvesMove);
-    why.push(`${named(key)} halves your Move`);
+    why.push(key ? `${named(key)} halves your Move` : "The Tower Shield halves your Move");
   }
 
   const cut = moveReductionOf(system);
@@ -803,6 +812,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * them knowing it exists.
      */
     this.ignoresGround = [...(fromNodes.ignoresGround ?? [])];
+    /* [RULED 2026-12-26] Marching Boots: difficult ground costs you what open ground does. */
+    if (inUse(this, "Marching Boots") && !this.ignoresGround.includes("difficult")) this.ignoresGround.push("difficult");
     /* And whether a push moves them: read by `forceMove` in resolve.mjs, which is the only
      * thing in the game that moves a figure somebody else decided to move. */
     this.immovable = !!fromNodes.immovable || draughtsOn(this.parent).some(d => d.immovable);
@@ -868,7 +879,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * is nothing but a breath, which is a stronger state and a separate flag, because the old
      * Exhausted let you play one card and this does not.
      */
-    this.exhausted = this.stamina.value <= 1;
+    /* [RULED 2026-12-26] Vagrant's Charm: never Exhausted. Out of stamina is a different state. */
+    this.exhausted = this.stamina.value <= 1 && !inUse(this, "Vagrant's Charm");
     this.outOfStamina = this.stamina.value <= 0;
 
     this.deckCounts = {

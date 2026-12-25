@@ -104,7 +104,7 @@ export const TITLE_BLURBS = [
   { titles: ["Elemental Magic"],
     text: "**Elemental magicians** focus on the five elements: Air, Fire, Earth, Water and "
       + "Ether. An elementalist swears to one of them (*Sworn to Fire*, *Sworn to Water* and so "
-      + "on), and that closes the other four for good. Your Sphere ground is made of "
+      + "on), and that closes every other element for good. Your Sphere ground is made of "
       + "it: whoever enters it or starts a turn in it is Burning 1 (Fire), Wet (Water), Stunned "
       + "(Air), Slowed (Earth) or Dazed (Ether)." },
   { titles: ["Spiritualism"],

@@ -969,7 +969,9 @@ CARDRPG.moments = {
   fightEnd: "CARDRPG.Moment.FightEnd",
   shortRest: "CARDRPG.Moment.ShortRest",
   longRest: "CARDRPG.Moment.LongRest",
-  down: "CARDRPG.Moment.Down"
+  down: "CARDRPG.Moment.Down",
+  /* [RULED 2026-12-26] A blow of this weapon killed a creature (resolve.mjs, after the damage). */
+  kill: "CARDRPG.Moment.Kill"
 };
 
 CARDRPG.recharges = {

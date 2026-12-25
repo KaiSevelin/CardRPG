@@ -15,7 +15,7 @@
     "cost": {
       "focus": 2
     },
-    "description": "<p>Not a poison. A disease, which is the difference between a bad afternoon and something still with them next week.</p>",
+    "description": "<p>The difference between a bad afternoon and something still with them next week.</p>",
     "effect": {
       "verb": "tainting",
       "param": 1,

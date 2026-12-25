@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Glamour",
-    "description": "<p>It will not attack you. It will take a hit meant for you. It will do both until the moment you attack it, and then it will remember everything.</p>",
+    "description": "<p>And when you do attack it, it will remember everything.</p>",
     "effect": {
       "range": 3,
       "targets": "oneEnemy",

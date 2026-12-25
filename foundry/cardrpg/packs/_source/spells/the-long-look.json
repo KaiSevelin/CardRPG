@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Divination",
-    "description": "<p>One question about the next scene, answered truthfully &mdash; and the GM writes a prophecy you do not get to read. The price is the better half of the formula.</p>",
+    "description": "<p>A prophecy you do not get to read. The price is the better half of the formula.</p>",
     "effect": {
       "timing": "outOfCombat",
       "text": "one true answer about the next scene, and the GM writes a prophecy"

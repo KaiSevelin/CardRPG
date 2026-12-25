@@ -4835,7 +4835,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `nodes/title/archer.webp`
 
 ```text
-SUBJECT. "Archer" — Archer · Position / range — The only Shade title that wants open ground. An archer's problem is never the shot -- it is being the thing on the hill that everybody can see.
+SUBJECT. "Archer" — Archer · Position / range — A Shade title that wants open ground. An archer's problem is never the shot -- it is being the thing on the hill that everybody can see.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5469,7 +5469,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `nodes/title/way-of-mind.webp`
 
 ```text
-SUBJECT. "Way of Mind" — Scholar · Preparation / spell slots — What was decided before it mattered. Mind spends preparation -- the spell slots and the formulae set before the fight -- and it is the only Way whose first step hands you a resource
+SUBJECT. "Way of Mind" — Scholar · Preparation / spell slots — What was decided before it mattered. Mind spends preparation -- the spell slots and the formulae set before the fight -- and its first step hands you a resource the sheet had none of
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6296,7 +6296,7 @@ File: `signatures/mind/hearth-and-home.webp`
 ```text
 SUBJECT. "Hearth and Home" — a camp nobody unfriendly can find, through the night after the working
 
-Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it — but somebody has to know the words.
+Out of combat. A ritual, so anyone literate could do it — but somebody has to know the words.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -6350,7 +6350,7 @@ File: `signatures/mind/the-bargain.webp`
 ```text
 SUBJECT. "The Bargain" — strength 3 · a minor god acts once, and the GM decides how
 
-A minor god acts, once, from wherever it is. The GM decides how , and that is not a hole in the spell — it is the spell.
+From wherever it is. That the GM decides is not a hole in the spell — it is the spell.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -6525,7 +6525,7 @@ File: `signatures/faith/breath-of-the-spirit.webp`
 ```text
 SUBJECT. "Breath of the Spirit" — strength 2 · Heal 3 range 99
 
-Reaction: heal an ally 3, at any range, ignoring cover. The spirit drifts through all the air, so distance is not a question for it.
+The spirit drifts through all the air, so distance is not a question for it.
 
 Draw breath coming back, landing 99 squares from the one who threw it.
 
@@ -6621,7 +6621,7 @@ File: `signatures/faith/the-long-night.webp`
 ```text
 SUBJECT. "The Long Night" — strength 3 · Cast +3 range 1 you gain the Health you take
 
-Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it.
+Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back, landing 1 square from the one who threw it.
 
@@ -6827,7 +6827,7 @@ File: `spells/elemental/frost.webp`
 ```text
 SUBJECT. "Frost" — strength 1 · range 3 Frozen 1 (1)
 
-Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet.
+Cold that finds the water first: a target already Wet is far harder to keep out of it.
 
 Draw ice closing over.
 ```
@@ -6839,7 +6839,7 @@ File: `spells/elemental/gust.webp`
 ```text
 SUBJECT. "Gust" — strength 1 · Cast range 3
 
-On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage.
+Air with a shoulder behind it. Ice gives it twice the purchase.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it.
 ```
@@ -7129,7 +7129,7 @@ File: `spells/mind/a-face-kept.webp`
 ```text
 SUBJECT. "A Face Kept" — one borrowed face, held until you take it off
 
-Two nights' work and something of theirs. The face is yours until you take it off — no slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it.
+Two nights' work and something of theirs. No slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7153,7 +7153,7 @@ File: `spells/mind/ask-the-dead.webp`
 ```text
 SUBJECT. "Ask the Dead" — strength 1 · a corpse answers three questions, as truthfully as it knew
 
-It answers three questions truthfully, as far as it knew — which is usually less than you hoped and occasionally much more.
+What it knew is usually less than you hoped and occasionally much more.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7177,7 +7177,7 @@ File: `spells/mind/become-the-shadow.webp`
 ```text
 SUBJECT. "Become the Shadow" — strength 5 · until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you
 
-Not in a shadow: in every shadow, at once, until the fight ends. Nothing can reach you and you can reach anything standing in the dark.
+Not in a shadow: in all of them. You can reach anything standing in the dark.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7273,7 +7273,7 @@ File: `spells/mind/flesh-of-the-earth.webp`
 ```text
 SUBJECT. "Flesh of the Earth" — strength 2 · Cast range 3 Burning 1 (2) and Corrode 1: it eats the armour as well as the man
 
-Acid, out of the earth. It eats the armour as well as the man, and the man notices second.
+Acid, out of the earth, and the man notices second.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it; fire taking hold.
 ```
@@ -7423,7 +7423,7 @@ File: `spells/mind/nothing-at-all.webp`
 ```text
 SUBJECT. "Nothing At All" — strength 5 · your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand
 
-Four cards, all of them in your hand, every turn. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.
+You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7481,7 +7481,7 @@ File: `spells/mind/rupture.webp`
 ```text
 SUBJECT. "Rupture" — strength 2 · Cast range 3
 
-Choose one figure within 3 squares. The Cast deals 1 base damage for each active condition on that figure. Every condition stays in place. Resolve Fate, armour and Block as for any other Cast.
+Every condition stays in place: it is the fuel, not the cost.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it.
 ```
@@ -7681,7 +7681,7 @@ File: `spells/mind/the-face-of-a-friend.webp`
 ```text
 SUBJECT. "The Face of a Friend" — strength 3 · range 3 one enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it
 
-It will not attack you. It will take a hit meant for you. It will do both until the moment you attack it, and then it will remember everything.
+And when you do attack it, it will remember everything.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7717,7 +7717,7 @@ File: `spells/mind/the-great-bargain.webp`
 ```text
 SUBJECT. "The Great Bargain" — strength 5 · Imbued (3) the god you name lends its bonus, and takes its price when it leaves
 
-It does not come. It fills you — three rounds of a minor god's own power in your hands. Name the god : each lends its own strength and takes its own price when it leaves, and the price is not negotiable.
+It does not come. It fills you — three rounds of a minor god's own power in your hands, and the price is not negotiable.
 
 Draw something much larger briefly working through a person.
 ```
@@ -7729,7 +7729,7 @@ File: `spells/mind/the-grey-sickness.webp`
 ```text
 SUBJECT. "The Grey Sickness" — strength 2 · Tainting 1 slow: a disease, not a poison
 
-Not a poison. A disease, which is the difference between a bad afternoon and something still with them next week.
+The difference between a bad afternoon and something still with them next week.
 
 Draw something going wrong under the skin.
 ```
@@ -7741,7 +7741,7 @@ File: `spells/mind/the-hand-given.webp`
 ```text
 SUBJECT. "The Hand Given" — strength 3 · and it costs a hand: your bare Strike is a Heavy weapon at Strike 4
 
-It costs a hand. What is left strikes like a Heavy weapon, for ever, and you will never hold a shield again.
+For ever, and you will never hold a shield again.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7753,7 +7753,7 @@ File: `spells/mind/the-house-that-was.webp`
 ```text
 SUBJECT. "The House That Was" — overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there
 
-Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere.
+The party rests as though they had reached somewhere.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7813,7 +7813,7 @@ File: `spells/mind/the-long-calling.webp`
 ```text
 SUBJECT. "The Long Calling" — one greater name attends and will bargain
 
-Three nights of chalk, salt and the right name said correctly. One of the greater names attends, does not touch you, and will bargain. What it asks for is the GM's and it is never small.
+Three nights of chalk, salt and the right name said correctly. It does not touch you. What it asks for is the GM's and it is never small.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7837,7 +7837,7 @@ File: `spells/mind/the-long-look.webp`
 ```text
 SUBJECT. "The Long Look" — strength 3 · one true answer about the next scene, and the GM writes a prophecy
 
-One question about the next scene, answered truthfully — and the GM writes a prophecy you do not get to read. The price is the better half of the formula.
+A prophecy you do not get to read. The price is the better half of the formula.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7849,7 +7849,7 @@ File: `spells/mind/the-long-masquerade.webp`
 ```text
 SUBJECT. "The Long Masquerade" — strength 5 · you and your whole party appear to be other people for a day
 
-Out of combat: you and your whole party are other people for a day. Only magic sees through it, and most places have none.
+Out of combat. Only magic sees through it, and most places have none.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7909,7 +7909,7 @@ File: `spells/mind/the-mended-seam.webp`
 ```text
 SUBJECT. "The Mended Seam" — Repair 1 repair one item overnight, including corroded armour
 
-One item, overnight, including corroded armour — with no repair check to fail once the working succeeds.
+No repair check to fail once the working succeeds.
 
 Draw metal continuous again across a place that had given way, and the mend still visible.
 ```
@@ -7933,7 +7933,7 @@ File: `spells/mind/the-night-chart.webp`
 ```text
 SUBJECT. "The Night Chart" — one question about the days ahead, answered as far as it is settled
 
-Two nights with the sky and a chart. Name one question about the days ahead and the GM answers it truthfully — as far as it is settled, which is never as far as you wanted.
+Two nights with the sky and a chart, and the GM answers truthfully — which is never as far as you wanted.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7945,7 +7945,7 @@ File: `spells/mind/the-nine-names.webp`
 ```text
 SUBJECT. "The Nine Names" — strength 1 · a minor god names who here it is angry with
 
-Out of combat. A minor god names who in this place it is angry with, and will not say why.
+Out of combat. It will not say why.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7957,7 +7957,7 @@ File: `spells/mind/the-open-book.webp`
 ```text
 SUBJECT. "The Open Book" — strength 4 · every ally draws fate with advantage
 
-For one round the whole party is lucky and you can see why. Two cards down each of their decks, and a better draw on top of it.
+For one round the whole party is lucky and you can see why: two cards down each of their decks.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7993,7 +7993,7 @@ File: `spells/mind/the-quiet-ground.webp`
 ```text
 SUBJECT. "The Quiet Ground" — one burial ground: nothing in it rises or answers
 
-A night's work over the ground, and what is buried in it stays buried: nothing rises, nothing walks, and nothing that was laid here answers anybody. It holds until the ground is opened.
+A night's work over the ground. Nothing walks there either, and it holds until the ground is opened.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8015,7 +8015,7 @@ Draw the shape forming between the hands, thrown with the whole body, nothing he
 File: `spells/mind/the-red-hour.webp`
 
 ```text
-SUBJECT. "The Red Hour" — strength 4 · range 2 every ally within 2 may play a second secondary · costs 1 Health
+SUBJECT. "The Red Hour" — strength 4 · range 2 every ally within 2 may play a second secondary on their next turn · costs 1 Health
 
 Draw the hour that was bought, never the price that bought it -- a thick tallow candle with hour lines scored across it, burned down past the first line, the flame low and one heavy fall of wax run down the side. No figure, no hand, no wrist, no bandage, no blade, no wound and no blood anywhere in the frame.
 ```
@@ -8051,7 +8051,7 @@ File: `spells/mind/the-shadow-road.webp`
 ```text
 SUBJECT. "The Shadow Road" — strength 4 · area 1 you and every ally within 1 teleport to any shadowed square on the map
 
-You take them with you. The whole front rank arrives behind the enemy line at once, which is the only thing in this school that wins a fight outright.
+You take them with you. The whole front rank arrives behind the enemy line at once, and that can win a fight outright.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8123,7 +8123,7 @@ File: `spells/mind/the-standing-offer.webp`
 ```text
 SUBJECT. "The Standing Offer" — one of the Nine attends the party while they stay
 
-A night's offering at a place that has somebody in it. One of the Nine attends the party until they leave the place behind: the GM says what it notices, and what it will want for noticing.
+A night's offering at a place that has somebody in it. The GM says what it notices, and what it will want for noticing.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8171,7 +8171,7 @@ File: `spells/mind/the-unlatched-door.webp`
 ```text
 SUBJECT. "The Unlatched Door" — a door ever opened by one who lived there opens for you
 
-Any door or lock that was ever opened by somebody who lived there opens for you. Most doors were, which is the joke and also the spell.
+Locks too. Most doors were, which is the joke and also the spell.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8195,7 +8195,7 @@ File: `spells/mind/the-whole-thread.webp`
 ```text
 SUBJECT. "The Whole Thread" — strength 5 · the GM shows the enemy's intent cards for the whole fight, in order
 
-The whole fight, in order, before it starts. The GM writes three prophecies for it, and a diviner who uses this twice in a week is in a story they no longer steer.
+Before it starts. The GM writes three prophecies for it, and a diviner who uses this twice in a week is in a story they no longer steer.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8394,7 +8394,7 @@ File: `spells/faith/bear-it-for-them.webp`
 ```text
 SUBJECT. "Bear It for Them" — strength 2 · range 3 move one condition off an ally and onto yourself
 
-Whatever is on them is on you instead, at its full duration. The Spirit's priests are the only ones who can do this and the only ones who would.
+Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8406,7 +8406,7 @@ File: `spells/faith/breath-for-the-dying.webp`
 ```text
 SUBJECT. "Breath for the Dying" — strength 5 · every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day
 
-Everybody who had fallen is standing, at half. You will carry nothing at all until tomorrow, which in a dungeon is a real price and not a flourish.
+Until tomorrow, which in a dungeon is a real price and not a flourish.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8418,7 +8418,7 @@ File: `spells/faith/everyone-wears-his-face.webp`
 ```text
 SUBJECT. "Everyone Wears His Face" — strength 5 · until your next turn every enemy attack targets another enemy
 
-For one round no enemy can tell friend from foe, and every attack they make lands on one of their own. It is the same mechanism Glamour's 4 wants, done once and for certain rather than at random.
+No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8442,7 +8442,7 @@ File: `spells/faith/grey-judgement.webp`
 ```text
 SUBJECT. "Grey Judgement" — strength 2 · range 1 a Judged adjacent enemy acts last this round
 
-A Judged adjacent enemy acts last in the round, whatever its initiative.
+Whatever its initiative.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8454,7 +8454,7 @@ File: `spells/faith/half-a-truth.webp`
 ```text
 SUBJECT. "Half a Truth" — strength 2 · until your next turn enemies act as though one ally you name were not there
 
-Name one of your own. For a round the enemy fights as though they were not on the field at all, which is as good as cover and better than armour.
+Name one of your own. That is as good as cover and better than armour.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8524,7 +8524,7 @@ File: `spells/faith/stand-where-i-stand.webp`
 ```text
 SUBJECT. "Stand Where I Stand" — strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health
 
-Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours.
+Until the end of your next turn. His miracles are paid in yours.
 
 Draw a thing braced and refusing to give, whatever is leaning on it.
 ```
@@ -8548,7 +8548,7 @@ File: `spells/faith/taste-of-the-rot.webp`
 ```text
 SUBJECT. "Taste of the Rot" — strength 1 · Cast +1 range 1 Off Balance (1) on a Miss, 1 Taint for the caster
 
-One adjacent enemy: 1 damage and Off-Balance, no save. A Miss costs you a Taint, which is the god being paid whether or not it worked.
+One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked.
 
 Draw the shape forming between the hands, the one that found its moment, landing 1 square from the one who threw it; weight in the wrong place.
 ```
@@ -8560,7 +8560,7 @@ File: `spells/faith/the-air-between.webp`
 ```text
 SUBJECT. "The Air Between" — strength 4 · until your next turn every ally may take one extra reaction per trigger
 
-For one round everybody answers twice. The reaction policy allows one per trigger and this is the only thing in the game that argues with it.
+For one round everybody answers twice. The reaction policy allows one per trigger, and this argues with it.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8608,7 +8608,7 @@ File: `spells/faith/the-brewers-tithe.webp`
 ```text
 SUBJECT. "The Brewer's Tithe" — strength 2 · Tainting 2 slow: a disease, not a poison
 
-Slow, and still there next week. A disease rather than a poison, which is the distinction the whole cult is built on.
+Still there next week, which is the distinction the whole cult is built on.
 
 Draw something going wrong under the skin.
 ```
@@ -8714,7 +8714,7 @@ File: `spells/faith/the-mask-of-the-captain.webp`
 ```text
 SUBJECT. "The Mask of the Captain" — strength 4 · one enemy obeys you for a round -- you play its turn
 
-For one round it is yours: you play its turn, with its cards, against its own side. The trick works once and everybody remembers your face afterwards.
+With its cards, against its own side. The trick works once and everybody remembers your face afterwards.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8762,7 +8762,7 @@ File: `spells/faith/the-planted-word.webp`
 ```text
 SUBJECT. "The Planted Word" — strength 1 · one enemy type cannot play reactions, for as long as you spend a secondary each round
 
-Name one enemy type before the fight. While you spend a secondary each round, that type cannot play reactions.
+Name the type before the fight.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8786,7 +8786,7 @@ File: `spells/faith/the-sea-decides.webp`
 ```text
 SUBJECT. "The Sea Decides" — strength 5 · shuffle every fate deck on the field into one; everyone draws from it
 
-Every fate deck on the field, shuffled into one. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.
+For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8810,7 +8810,7 @@ File: `spells/faith/the-second-dose.webp`
 ```text
 SUBJECT. "The Second Dose" — strength 1 · range 1 Poisoned 1 (2)
 
-One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant.
+The second dose is the one that was meant.
 
 Draw colour draining out.
 ```
@@ -8846,7 +8846,7 @@ File: `spells/faith/the-shield-line.webp`
 ```text
 SUBJECT. "The Shield Line" — strength 2 · range 1 adjacent allies gain your armor as Block · costs 1 Health
 
-Every ally adjacent to you gains your armor value as Block until your next turn. One Health per ally, so a long line is a dear one.
+Until your next turn. One Health per ally, so a long line is a dear one.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8858,7 +8858,7 @@ File: `spells/faith/the-silent-knife.webp`
 ```text
 SUBJECT. "The Silent Knife" — strength 5 · adjacent: one enemy is dead. No save, no fate draw, no roll of any kind
 
-Adjacent only. One enemy is dead. There is no roll of any kind, which is what a god of the silent approach has instead of a spell.
+That is what a god of the silent approach has instead of a spell.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8978,7 +8978,7 @@ File: `spells/faith/undertow.webp`
 ```text
 SUBJECT. "Undertow" — strength 2 · Cast range 3 blast 2 Wet (1) every target is moved 1 square you choose
 
-Wet, and everything in it moved a square you choose. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.
+Wet as well. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it, reaching everything around at once; soaked through.
 ```
@@ -9002,7 +9002,7 @@ File: `spells/faith/what-does-not-die.webp`
 ```text
 SUBJECT. "What Does Not Die" — strength 3 · drop to 1 instead of 0, and lose a spell slot for good
 
-When you would drop to 0 Health, drop to 1 instead — and lose a spell slot permanently.
+The slot is gone for good.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -11292,7 +11292,7 @@ Draw cloth with weight in it, hung from one point.
 File: `items/marching-boots.webp`
 
 ```text
-SUBJECT. "Marching Boots" — Make · Difficult ground costs you 1 instead of 2. · Nailed soles. Rubble and mud stop being a decision.
+SUBJECT. "Marching Boots" — Make · Difficult ground costs you no more than open ground. · Nailed soles. Rubble and mud stop being a decision.
 
 Draw made well, by somebody who signed nothing.
 
@@ -11362,7 +11362,7 @@ MADE OF. 70gp -- wrought iron and seasoned wood.
 File: `items/mnemonic-stone.webp`
 
 ```text
-SUBJECT. "Mnemonic Stone" — Wonder · One extra skill card in your skill deck, of any approach you already have. · Worn smooth by a thumb that was trying to remember something.
+SUBJECT. "Mnemonic Stone" — Wonder · While you wear it, your approach deck holds a copy of one approach card you choose as you put it on. · Worn smooth by a thumb that was trying to remember something.
 
 Draw one hand's worth of object, drawn close and large.
 ```
@@ -11916,7 +11916,7 @@ Draw held, or just set down, the grip polished by gripping.
 File: `items/the-hungry-blade.webp`
 
 ```text
-SUBJECT. "The Hungry Blade" — Relic · Obligation: a bound Taint the first round of each fight it does not kill.
+SUBJECT. "The Hungry Blade" — Relic · Obligation: a bound Body Taint at the end of every fight in which it killed nothing.
 
 Draw a heavy sword lying flat and alone, its edge rounded blunt down the whole length with no bevel ground into it anywhere, the steel dark and close-grained like a bar stock that was never meant to cut. Nothing on the blade: no mark, no stain, no blood, no wound and no person in the frame.
 ```

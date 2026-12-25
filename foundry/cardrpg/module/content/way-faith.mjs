@@ -55,8 +55,7 @@ export const FAITH_SIGNATURES = [
      * keep the body up.
      */
     reactionPriority: 64,  /* heal 3 at any range through cover: the only answer to a drop */
-    description: "<p>Reaction: heal an ally 3, at any range, ignoring cover. The spirit drifts "
-      + "through all the air, so distance is not a question for it.</p>",
+    description: "<p>The spirit drifts through all the air, so distance is not a question for it.</p>",
     effect: {
       verb: "heal", param: 3, timing: "reaction", range: 99, ignoresCover: true
     }
@@ -142,8 +141,7 @@ export const FAITH_SIGNATURES = [
      */
     name: "The Rumour", kind: "spell", node: "faith.yellow", strength: 2, source: "The Yellow",
     needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
-    description: "<p>Name a lie before the fight. One enemy type acts as if it were true, for as "
-      + "long as you keep spending a secondary on it.</p>",
+    description: "<p>Name the lie before the fight.</p>",
     effect: {
       text: "one enemy type acts as though a named lie were true, for as long as you spend a "
         + "secondary each round on it"
@@ -165,8 +163,7 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Long Night", kind: "spell", node: "faith.first", strength: 3, source: "The First",
     needs: ["damage that heals the caster"],
-    description: "<p>Drain 3 Health from an adjacent living target and gain it. Health taken "
-      + "rather than bought, and the node says what it costs to have it.</p>",
+    description: "<p>Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.</p>",
     effect: { verb: "cast", range: 1, mod: 3, text: "you gain the Health you take" }
   },
 
@@ -365,8 +362,7 @@ export const FAITH_POOL = [
   },
   {
     name: "Undertow", strength: 2, pool: "faith", source: "Sessyfyn", needs: [],
-    description: "<p>Wet, and everything in it moved a square you choose. Moving figures is a "
-      + "sentence the table applies (core-rules 11), so this card is complete.</p>",
+    description: "<p>Wet as well. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.</p>",
     effect: {
       verb: "cast", range: 3, area: 2, areaKind: "blast", condition: "wet", duration: 1,
       text: "every target is moved 1 square you choose"
@@ -415,7 +411,7 @@ export const FAITH_POOL = [
   {
     name: "Grey Judgement", strength: 2, pool: "faith", source: "The Grey",
     needs: ["moving a figure's place in the round"],
-    description: "<p>A Judged adjacent enemy acts last in the round, whatever its initiative.</p>",
+    description: "<p>Whatever its initiative.</p>",
     effect: { range: 1, text: "a Judged adjacent enemy acts last this round" }
   },
   {
@@ -461,8 +457,7 @@ export const FAITH_POOL = [
      * doubles on a target already carrying one. Adjacent, like *Taste of the Rot* beside it.
      */
     name: "The Second Dose", strength: 1, pool: "faith", source: "The Purple", needs: [],
-    description: "<p>One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already "
-      + "Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant.</p>",
+    description: "<p>The second dose is the one that was meant.</p>",
     effect: {
       range: 1, condition: "poisoned", intensity: 1, duration: 2, saves: { might: 3, agility: 4 },
       doubleWhen: "poisoned"
@@ -471,8 +466,7 @@ export const FAITH_POOL = [
   {
     name: "Taste of the Rot", strength: 1, pool: "faith", source: "The Purple",
     needs: ["a price charged only when the action misses"],
-    description: "<p>One adjacent enemy: 1 damage and Off-Balance, no save. A Miss costs you a "
-      + "Taint, which is the god being paid whether or not it worked.</p>",
+    description: "<p>One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked.</p>",
     effect: {
       verb: "cast", range: 1, mod: 1, condition: "offBalance", duration: 1,
       text: "on a Miss, 1 Taint for the caster"
@@ -484,8 +478,7 @@ export const FAITH_POOL = [
      * filter -- and it is the upkeep that nothing holds, which is why the gap names the price and
      * not the effect. [FIXED 2026-11-22] */
     needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
-    description: "<p>Name one enemy type before the fight. While you spend a secondary each round, "
-      + "that type cannot play reactions.</p>",
+    description: "<p>Name the type before the fight.</p>",
     effect: {
       text: "one enemy type cannot play reactions, for as long as you spend a secondary each round"
     }
@@ -511,8 +504,7 @@ export const FAITH_POOL = [
      */
     needs: [],
     cost: { health: 2 },
-    description: "<p>Allies adjacent to you cannot be reduced below 1 Health until the end of "
-      + "your next turn. His miracles are paid in yours.</p>",
+    description: "<p>Until the end of your next turn. His miracles are paid in yours.</p>",
     effect: { range: 1, targets: "adjacentAllies", condition: "unbowed", duration: 1,
     text: "adjacent allies cannot be reduced below 1 Health" }
   },
@@ -530,8 +522,7 @@ export const FAITH_POOL = [
      */
     name: "The Shield Line", strength: 2, pool: "faith", source: "Vax",
     needs: ["Block equal to the caster's own armour"],
-    description: "<p>Every ally adjacent to you gains your armor value as Block until your next "
-      + "turn. One Health per ally, so a long line is a dear one.</p>",
+    description: "<p>Until your next turn. One Health per ally, so a long line is a dear one.</p>",
     cost: { health: 1, scale: "perAlly" },
     effect: { range: 1, targets: "adjacentAllies",
     text: "adjacent allies gain your armor as Block" }
@@ -539,8 +530,7 @@ export const FAITH_POOL = [
   {
     name: "Measure of the Debt", strength: 2, pool: "faith", source: "The First",
     needs: ["an event when a figure's Health reaches zero"],
-    description: "<p>A Judged enemy that dies this round pays you 3 Health. The debt is collected "
-      + "whether or not you were the one who called it in.</p>",
+    description: "<p>The debt is collected whether or not you were the one who called it in.</p>",
     effect: { text: "a Judged enemy that dies this round: you gain 3 Health" }
   },
   {
@@ -551,8 +541,7 @@ export const FAITH_POOL = [
      */
     name: "What Does Not Die", strength: 3, pool: "faith", source: "The First",
     needs: ["an event when a figure's Health reaches zero"],
-    description: "<p>When you would drop to 0 Health, drop to 1 instead &mdash; and lose a spell "
-      + "slot permanently.</p>",
+    description: "<p>The slot is gone for good.</p>",
     effect: { text: "drop to 1 instead of 0, and lose a spell slot for good" }
   },
 
@@ -639,7 +628,7 @@ export const FAITH_POOL = [
     reactionPriority: 61,  /* also conditions, and it moves them onto you -- a price of its own */
     needs: ["a condition moved from one figure to another"],
     description: "<p>Whatever is on them is on you instead, at its full duration. The Spirit's "
-      + "priests are the only ones who can do this and the only ones who would.</p>",
+      + "priests can do this, and they would.</p>",
     effect: { range: 3, timing: "reaction", targets: "oneAlly",
     text: "move one condition off an ally and onto yourself" }
   },
@@ -660,7 +649,7 @@ export const FAITH_POOL = [
     name: "The Air Between", strength: 4, pool: "faith", source: "The Eternal Spirit",
     needs: ["an extra reaction on one trigger"],
     description: "<p>For one round everybody answers twice. The reaction policy allows one per "
-      + "trigger and this is the only thing in the game that argues with it.</p>",
+      + "trigger, and this argues with it.</p>",
     effect: { targets: "everyAlly",
     text: "until your next turn every ally may take one extra reaction per trigger" }
   },
@@ -668,8 +657,7 @@ export const FAITH_POOL = [
     name: "Breath for the Dying", strength: 5, pool: "faith", source: "The Eternal Spirit",
     needs: ["an event when a figure's Health reaches zero",
       "a ban on carrying anything for the rest of the day"],
-    description: "<p>Everybody who had fallen is standing, at half. You will carry nothing at all "
-      + "until tomorrow, which in a dungeon is a real price and not a flourish.</p>",
+    description: "<p>Until tomorrow, which in a dungeon is a real price and not a flourish.</p>",
     effect: {
       targets: "everyAlly",
       text: "every ally at 0 Health stands at half Health. You may carry nothing for the rest "
@@ -729,8 +717,7 @@ export const FAITH_POOL = [
      */
     name: "The Sea Decides", strength: 5, pool: "faith", source: "Sessyfyn",
     needs: ["one fate deck shared by the whole field"],
-    description: "<p>Every fate deck on the field, shuffled into one. For the rest of the fight "
-      + "nobody has their own luck, which is the fairest thing the sea has ever done.</p>",
+    description: "<p>For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.</p>",
     effect: { text: "shuffle every fate deck on the field into one; everyone draws from it" }
   },
 
@@ -788,16 +775,13 @@ export const FAITH_POOL = [
   {
     name: "The Mask of the Captain", strength: 4, pool: "faith", source: "Fagar",
     needs: ["playing an enemy's turn for them"],
-    description: "<p>For one round it is yours: you play its turn, with its cards, against its "
-      + "own side. The trick works once and everybody remembers your face afterwards.</p>",
+    description: "<p>With its cards, against its own side. The trick works once and everybody remembers your face afterwards.</p>",
     effect: { text: "one enemy obeys you for a round -- you play its turn" }
   },
   {
     name: "Everyone Wears His Face", strength: 5, pool: "faith", source: "Fagar",
     needs: ["an enemy that attacks its own side"],
-    description: "<p>For one round no enemy can tell friend from foe, and every attack they make "
-      + "lands on one of their own. It is the same mechanism Glamour's 4 wants, done once and "
-      + "for certain rather than at random.</p>",
+    description: "<p>No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random.</p>",
     effect: { targets: "enemiesInRange",
     text: "until your next turn every enemy attack targets another enemy" }
   },
@@ -975,8 +959,7 @@ export const FAITH_POOL = [
      */
     name: "The Silent Knife", strength: 5, pool: "faith", source: "The Grey",
     needs: ["a kill with no draw and no save of any kind"],
-    description: "<p>Adjacent only. One enemy is dead. There is no roll of any kind, which is "
-      + "what a god of the silent approach has instead of a spell.</p>",
+    description: "<p>That is what a god of the silent approach has instead of a spell.</p>",
     effect: { text: "adjacent: one enemy is dead. No save, no fate draw, no roll of any kind" }
   },
 
@@ -989,8 +972,7 @@ export const FAITH_POOL = [
   {
     name: "The Brewer's Tithe", strength: 2, pool: "faith", source: "The Purple",
     needs: [],
-    description: "<p>Slow, and still there next week. A disease rather than a poison, which is "
-      + "the distinction the whole cult is built on.</p>",
+    description: "<p>Still there next week, which is the distinction the whole cult is built on.</p>",
     effect: { verb: "tainting", param: 2, text: "slow: a disease, not a poison" }
   },
   {
@@ -1018,8 +1000,7 @@ export const FAITH_POOL = [
   {
     name: "Half a Truth", strength: 2, pool: "faith", source: "The Yellow",
     needs: ["an ally the enemy acts as though absent"],
-    description: "<p>Name one of your own. For a round the enemy fights as though they were not "
-      + "on the field at all, which is as good as cover and better than armour.</p>",
+    description: "<p>Name one of your own. That is as good as cover and better than armour.</p>",
     effect: {
       targets: "enemiesInRange",
       text: "until your next turn enemies act as though one ally you name were not there"
@@ -1049,8 +1030,7 @@ export const FAITH_POOL = [
      * state field nothing read, which is how a 5 that edits the fiction came to declare itself
      * finished. */
     needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
-    description: "<p>Name the lie before the fight. While you spend a secondary each round it is "
-      + "true, and the GM runs the fight as though it always had been.</p>",
+    description: "<p>Name the lie before the fight, and the GM runs it as though it always had been.</p>",
     effect: {
       text: "a lie named before the fight is true, for as long as you spend a secondary each round"
     }
@@ -1126,10 +1106,10 @@ export const FAITH_TACTICS = {
     "A square you have stood in for a whole round is high ground for you and difficult ground for "
     + "your enemies.",
   "Close Enough to Touch":
-    "Moving into a square adjacent to an enemy costs you nothing, even out of difficult ground, "
-    + "and never sets off a reaction.",
+    "Moving into a square adjacent to an enemy ignores difficult ground and never sets off a "
+    + "reaction.",
   "The Cup Passes":
-    "An enemy will not willingly end its movement adjacent to you; doing so costs it a half.",
+    "An enemy that ends its own movement adjacent to you loses a half.",
   "Nobody Knows Where You Are":
     "Enemies treat you as standing where you were at the start of the round.",
   "The Line of Vax":

@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Divination",
-    "description": "<p>Choose one figure within 3 squares. The Cast deals 1 base damage for each active condition on that figure. Every condition stays in place. Resolve Fate, armour and Block as for any other Cast.</p>",
+    "description": "<p>Every condition stays in place: it is the fuel, not the cost.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,

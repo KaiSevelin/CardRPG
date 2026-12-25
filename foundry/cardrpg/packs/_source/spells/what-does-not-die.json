@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "The First",
-    "description": "<p>When you would drop to 0 Health, drop to 1 instead &mdash; and lose a spell slot permanently.</p>",
+    "description": "<p>The slot is gone for good.</p>",
     "effect": {
       "text": "drop to 1 instead of 0, and lose a spell slot for good"
     },

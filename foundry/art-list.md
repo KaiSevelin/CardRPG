@@ -1,6 +1,6 @@
 # Art list
 
-**945 pieces**, of which **944** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**945 pieces**, of which **945** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -518,7 +518,7 @@ Turned face up in front of four people who have been working toward this for a s
 |---|---|---|---|
 | ✓ | **Acrobat** | Acrobat · Position / weight — Vertical. Over a table, off a wall, through the gap two people left between them -- an acrobat treats a room as a sur... | `nodes/title/acrobat.webp` |
 | ✓ | **Anchorite** | Anchorite · Deck shape / approach cards — Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no door, and the pra... | `nodes/title/anchorite.webp` |
-| ✓ | **Archer** | Archer · Position / range — The only Shade title that wants open ground. An archer's problem is never the shot -- it is being the thing on the hill... | `nodes/title/archer.webp` |
+| ✓ | **Archer** | Archer · Position / range — A Shade title that wants open ground. An archer's problem is never the shot -- it is being the thing on the hill that e... | `nodes/title/archer.webp` |
 | ✓ | **Artillerist** | Artillerist · Position / ground — Engines. Bombards, swivel guns and the Furnace's leftovers -- an artillerist thinks in arcs and in the ground the... | `nodes/title/artillerist.webp` |
 | ✓ | **Asceticism** | Asceticism · Deck shape / an empty hand — The school that gives things up. An ascetic's power is in what they are not carrying, not holding and not... | `nodes/title/asceticism.webp` |
 | ✓ | **Assassin** | Assassin · Tempo / Spent — The last thing learned on this road, and the trade with the shortest working day. An assassin's fight is already decided... | `nodes/title/assassin.webp` |
@@ -792,7 +792,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Quick Dose** | strength 3 · Cast Poisoned 2 (2) | `spells/mind/the-quick-dose.webp` |
 | ✓ | **The Quiet Ground** | one burial ground: nothing in it rises or answers | `spells/mind/the-quiet-ground.webp` |
 | ✓ | **The Reckoning** | strength 5 · Cast +6 range 6 ignores armour ignores Block and the GM then collects the whole ledger | `spells/mind/the-reckoning.webp` |
-| ✓ | **The Red Hour** | strength 4 · range 2 every ally within 2 may play a second secondary · costs 1 Health | `spells/mind/the-red-hour.webp` |
+| ✓ | **The Red Hour** | strength 4 · range 2 every ally within 2 may play a second secondary on their next turn · costs 1 Health | `spells/mind/the-red-hour.webp` |
 | ✓ | **The Risen Rank** | strength 4 · Conjure range 3 one formation of corpses rises, and falls again when the round ends | `spells/mind/the-risen-rank.webp` |
 | ✓ | **The Second Heartbeat** | strength 3 · Spent: play a second primary this turn · costs 4 Health | `spells/mind/the-second-heartbeat.webp` |
 | ✓ | **The Shadow Road** | strength 4 · area 1 you and every ally within 1 teleport to any shadowed square on the map | `spells/mind/the-shadow-road.webp` |
@@ -986,7 +986,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**187 pieces**, 186 wired up. Suggested path: `cardrpg/art/items/`
+**187 pieces**, 187 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1078,7 +1078,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Iron Stake** | Ward · Spend during The Ashen Skin to guard one attempt against Backlash or Deeper. · Cold-forged, a foot long, and driven through whatever floor y... | `items/iron-stake.webp` |
 | ✓ | **Jeweller's Loupe** | Tool · A glass, a set of fine pliers and a burnisher, in a case the size of a hand. | `items/jewellers-loupe.webp` |
 | ✓ | **Kite Shield** | Shield · Long enough to cover the leg a horseman cannot move. | `items/kite-shield.webp` |
-|   | **Knotted Thread** | Ward · Spend during The Last Knot to guard one attempt against The Long Way or It Sets. · Red thread, knotted every finger's width, wound on a peg.... | `items/knotted-thread.webp` |
+| ✓ | **Knotted Thread** | Ward · Spend during The Last Knot to guard one attempt against The Long Way or It Sets. · Red thread, knotted every finger's width, wound on a peg.... | `items/knotted-thread.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
 | ✓ | **Lantern** | Tool · Horn panes and a tallow dip. The squares it lights are not shadowed. | `items/lantern.webp` |
 | ✓ | **Leather Armor** | Armor · Boiled and riveted, and it still smells of the tannery. | `items/leather-armor.webp` |
@@ -1092,13 +1092,13 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Mace** | Weapon · Flanged. It does not cut, which is the point against a man in mail. | `items/mace.webp` |
 | ✓ | **Mail Shirt** | Armor · Riveted rings to the hip. The soldier's compromise for eight hundred years. | `items/mail-shirt.webp` |
 | ✓ | **Mantle of the Unburdened** | Wonder · You are never Burdened or Overloaded, whatever you carry. · Everything you carry belongs to the cloak while you wear it. | `items/mantle-of-the-unburdened.webp` |
-| ✓ | **Marching Boots** | Make · Difficult ground costs you 1 instead of 2. · Nailed soles. Rubble and mud stop being a decision. | `items/marching-boots.webp` |
+| ✓ | **Marching Boots** | Make · Difficult ground costs you no more than open ground. · Nailed soles. Rubble and mud stop being a decision. | `items/marching-boots.webp` |
 | ✓ | **Marked Arrowhead** | Wonder · It has not been fired. It does not need to be. · One enemy you can see is Marked (1). | `items/marked-arrowhead.webp` |
 | ✓ | **Marshal's Field Colours** | Standard · While held, you have The Marshal's Line: you and every ally within 1 are Rallied. · Regensburg's three walls in silver on black, on a sh... | `items/marshals-field-colours.webp` |
 | ✓ | **Masterwork Crossbow** | Make · A steel prod and a goat's-foot lever. It reloads in the hand. | `items/masterwork-crossbow.webp` |
 | ✓ | **Matchlock Musket** | Weapon · A rest to fire it from and a minute to load it. Worth both. | `items/matchlock-musket.webp` |
 | ✓ | **Matchlock Pistol** | Weapon · One hand, so it goes beside a sword. A brace of them is two shots before a reload. | `items/matchlock-pistol.webp` |
-| ✓ | **Mnemonic Stone** | Wonder · One extra skill card in your skill deck, of any approach you already have. · Worn smooth by a thumb that was trying to remember something. | `items/mnemonic-stone.webp` |
+| ✓ | **Mnemonic Stone** | Wonder · While you wear it, your approach deck holds a copy of one approach card you choose as you put it on. · Worn smooth by a thumb that was try... | `items/mnemonic-stone.webp` |
 | ✓ | **Moth-wing Fletching** | Ammunition · Bow. This shot ignores cover entirely. · It does not fly straight. It arrives anyway. | `items/moth-wing-fletching.webp` |
 | ✓ | **Net** | Weapon · Weighted at the edges. The other half of a trident. | `items/net.webp` |
 | ✓ | **Net Bolt** | Ammunition · Crossbow. Grappled (1), save with Might 3 or Agility 4. · A folded net on a blunt head. It opens in the air. | `items/net-bolt.webp` |
@@ -1148,7 +1148,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |
 | ✓ | **The Bog-Iron Edge** | Relic · Strike 3. Every Strike that lands eats 1 armour off what it hit. Obligation: it is rusting too, and it will not be mended — the GM lowers i... | `items/the-bog-iron-edge.webp` |
 | ✓ | **The Club of Vax** | Wonder · Strike 3. Each swing Marks what you swung at, hit or miss. Twice a fight. · Oak and iron, and the spikes are set in the pattern of his sign. | `items/the-club-of-vax.webp` |
-| ✓ | **The Hungry Blade** | Relic · Obligation: a bound Taint the first round of each fight it does not kill. · It is not sharp. It does not need to be sharp. | `items/the-hungry-blade.webp` |
+| ✓ | **The Hungry Blade** | Relic · Obligation: a bound Body Taint at the end of every fight in which it killed nothing. · It is not sharp. It does not need to be sharp. | `items/the-hungry-blade.webp` |
 | ✓ | **The Kit** | Tool · A burglar's whole trade in a roll of canvas, and they never put it down. | `items/the-kit.webp` |
 | ✓ | **The Mourning Blade** | Relic · Strike 3, Defend 1. Obligation: it is owed a death it has not had, and it is patient. · Somebody carried this at a funeral and did not put ... | `items/the-mourning-blade.webp` |
 | ✓ | **The Pale Crown** | Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be. | `items/the-pale-crown.webp` |

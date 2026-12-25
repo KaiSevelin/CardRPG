@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Vax",
-    "description": "<p>Every ally adjacent to you gains your armor value as Block until your next turn. One Health per ally, so a long line is a dear one.</p>",
+    "description": "<p>Until your next turn. One Health per ally, so a long line is a dear one.</p>",
     "cost": {
       "health": 1,
       "scale": "perAlly"

@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Sessyfyn",
-    "description": "<p>Wet, and everything in it moved a square you choose. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.</p>",
+    "description": "<p>Wet as well. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,

@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Sessyfyn",
-    "description": "<p>Every fate deck on the field, shuffled into one. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.</p>",
+    "description": "<p>For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.</p>",
     "effect": {
       "text": "shuffle every fate deck on the field into one; everyone draws from it"
     },

@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "The Yellow",
-    "description": "<p>Name one enemy type before the fight. While you spend a secondary each round, that type cannot play reactions.</p>",
+    "description": "<p>Name the type before the fight.</p>",
     "effect": {
       "text": "one enemy type cannot play reactions, for as long as you spend a secondary each round"
     },

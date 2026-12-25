@@ -13,7 +13,7 @@
     "strength": 2,
     "source": "Elemental Magic",
     "element": "earth",
-    "description": "<p>Acid, out of the earth. It eats the armour as well as the man, and the man notices second.</p>",
+    "description": "<p>Acid, out of the earth, and the man notices second.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,

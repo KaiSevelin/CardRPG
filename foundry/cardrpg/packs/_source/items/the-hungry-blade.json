@@ -28,7 +28,17 @@
         "text": "when it kills, heal 2"
       }
     },
+    "triggers": [
+      {
+        "at": "kill",
+        "step": {
+          "verb": "heal",
+          "param": 2,
+          "targets": "self"
+        }
+      }
+    ],
     "group": "wonder",
-    "text": "Obligation: a bound Taint the first round of each fight it does not kill."
+    "text": "Obligation: a bound Body Taint at the end of every fight in which it killed nothing."
   }
 }

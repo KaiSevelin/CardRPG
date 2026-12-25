@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "air",
-    "description": "<p>On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage.</p>",
+    "description": "<p>Air with a shoulder behind it. Ice gives it twice the purchase.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,

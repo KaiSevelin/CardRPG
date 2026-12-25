@@ -31,6 +31,16 @@
         "value": 1
       }
     },
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "burning",
+          "intensity": 1,
+          "duration": 1
+        }
+      }
+    ],
     "group": "wonder"
   }
 }

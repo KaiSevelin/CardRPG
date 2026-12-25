@@ -14,7 +14,7 @@
     "source": "The Eternal Spirit",
     "reaction": "mend",
     "reactionPriority": 64,
-    "description": "<p>Reaction: heal an ally 3, at any range, ignoring cover. The spirit drifts through all the air, so distance is not a question for it.</p>",
+    "description": "<p>The spirit drifts through all the air, so distance is not a question for it.</p>",
     "effect": {
       "verb": "heal",
       "param": 3,

@@ -14,7 +14,16 @@
     "weight": 0,
     "value": 800,
     "blurb": "Worn smooth by a thumb that was trying to remember something.",
+    "triggers": [
+      {
+        "at": "equip",
+        "give": {
+          "name": "",
+          "kind": "skill"
+        }
+      }
+    ],
     "group": "wonder",
-    "text": "One extra skill card in your skill deck, of any approach you already have."
+    "text": "While you wear it, your approach deck holds a copy of one approach card you choose as you put it on."
   }
 }

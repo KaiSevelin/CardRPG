@@ -24,7 +24,7 @@
     "blurb": "A temple brews it and does not sell it gladly.",
     "verbs": {
       "use": {
-        "value": 1,
+        "value": 0,
         "text": "remove 1 Taint that is not bound"
       }
     }

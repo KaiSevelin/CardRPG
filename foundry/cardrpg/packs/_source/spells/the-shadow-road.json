@@ -13,7 +13,7 @@
     "strength": 4,
     "source": "Shadow Magic",
     "wilds": 1,
-    "description": "<p>You take them with you. The whole front rank arrives behind the enemy line at once, which is the only thing in this school that wins a fight outright.</p>",
+    "description": "<p>You take them with you. The whole front rank arrives behind the enemy line at once, and that can win a fight outright.</p>",
     "effect": {
       "area": 1,
       "targets": "selfAndAllies",

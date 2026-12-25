@@ -184,8 +184,7 @@ export const FORMULAS = [
   },
   {
     name: "Frost", strength: 1, kind: "formula", source: "Elemental Magic", element: "water",
-    description: "<p>Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is "
-      + "already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet.</p>",
+    description: "<p>Cold that finds the water first: a target already Wet is far harder to keep out of it.</p>",
     effect: {
       range: 3,
       condition: "frozen", intensity: 1, duration: 1, saves: { agility: 3, shadow: 4 },
@@ -196,8 +195,7 @@ export const FORMULAS = [
   },
   {
     name: "Gust", strength: 1, kind: "formula", source: "Elemental Magic", element: "air",
-    description: "<p>On a hit, push the target one square. A Frozen target slides two squares. "
-      + "The cast deals no damage.</p>",
+    description: "<p>Air with a shoulder behind it. Ice gives it twice the purchase.</p>",
     effect: { verb: "cast", range: 3, noDamage: true, shove: 1, doubleWhen: "frozen" }
   },
   {

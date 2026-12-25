@@ -13,7 +13,7 @@
     "strength": 0,
     "nights": 1,
     "source": "Household Magic",
-    "description": "<p>One item, overnight, including corroded armour &mdash; with no repair check to fail once the working succeeds.</p>",
+    "description": "<p>No repair check to fail once the working succeeds.</p>",
     "effect": {
       "timing": "ritual",
       "verb": "repair",

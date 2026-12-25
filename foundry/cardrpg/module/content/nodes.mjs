@@ -587,7 +587,7 @@ export const NODES = [
     grants: { slotLimit: 1, skill: ["The Long Study"], spellSlots: 2, skillHandSize: 1 },
     lore:
       "What was decided before it mattered. Mind spends **preparation** -- the spell slots "
-      + "and the formulae set before the fight -- and it is the only Way whose first step "
+      + "and the formulae set before the fight -- and its first step "
       + "hands you a resource the sheet had none of at all.\n\nTwelve schools, and a school "
       + "is a vocabulary rather than a rank: the depth here is in combining them, not in "
       + "climbing one. Each is also a price written in something other than slots."
@@ -815,7 +815,7 @@ export const NODES = [
      * no other one is. A Tactic's rule goes with the Tactic (graph.mjs). */
     tacticGrants: { reaction: "overwatch" },
     lore:
-      "The only Shade title that wants open ground. An archer's problem is never the shot -- it is "
+      "A Shade title that wants open ground. An archer's problem is never the shot -- it is "
       + "being the thing on the hill that everybody can see.\n\n**Range** is what you spend and what "
       + "you buy: step, loose, step again, and never let the distance close. An archer in a corridor "
       + "is a person holding an awkward stick."
@@ -957,7 +957,7 @@ export const NODES = [
     lore:
       "The player who has read the fate deck and knows what is left in it. A gambler is not "
       + "reckless -- reckless is what it looks like from outside.\n\n**The fate deck** is the "
-      + "resource, and it is the only title that treats the game's own randomiser as something to be "
+      + "resource, and this title treats the game's own randomiser as something to be "
       + "spent. Double or nothing is an honest name: the losses are real and they are supposed to be."
   },
 
@@ -1698,7 +1698,7 @@ export const NODES = [
     lore:
       "The school that gives things up. An ascetic's power is in what they are not "
       + "carrying, not holding and not preparing.\n\nThe resource is **an empty hand**, and "
-      + "this is the only discipline in the game that gets stronger as the deck gets thinner. "
+      + "this discipline gets stronger as the deck gets thinner. "
       + "Nothing left to take is a boast when it is true and a eulogy when it is not quite."
   },
 
@@ -1779,7 +1779,7 @@ export const NODES = [
     grants: { knowHow: "the fire sphere: where it gathers and what it is doing" },
     lore:
       "Fire is the sphere that spreads, and it is the one a city fears. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
-      + "**Burning**. Swearing to one element closes the other four for good."
+      + "**Burning**. Swearing to one element closes every other element for good."
   },
   {
     id: "mind.elem.sworn-water", name: "Sworn to Water", after: ["mind.elemental"],
@@ -1787,7 +1787,7 @@ export const NODES = [
     grants: { knowHow: "the water sphere: where it gathers and what it is doing" },
     lore:
       "Water is the patient sphere: rain, flood and frost are all of it. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
-      + "**Wet**. Swearing to one element closes the other four for good."
+      + "**Wet**. Swearing to one element closes every other element for good."
   },
   {
     id: "mind.elem.sworn-air", name: "Sworn to Air", after: ["mind.elemental"],
@@ -1795,7 +1795,7 @@ export const NODES = [
     grants: { knowHow: "the air sphere: where it gathers and what it is doing" },
     lore:
       "Air is the storm's sphere, wind and lightning both. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
-      + "**Stunned**. Swearing to one element closes the other four for good."
+      + "**Stunned**. Swearing to one element closes every other element for good."
   },
   {
     id: "mind.elem.sworn-earth", name: "Sworn to Earth", after: ["mind.elemental"],
@@ -1803,7 +1803,7 @@ export const NODES = [
     grants: { knowHow: "the earth sphere: where it gathers and what it is doing" },
     lore:
       "Earth is stone, mud and the acid under them, and it holds on. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
-      + "**Slowed**. Swearing to one element closes the other four for good."
+      + "**Slowed**. Swearing to one element closes every other element for good."
   },
   {
     id: "mind.elem.sworn-ether", name: "Sworn to Ether", after: ["mind.elemental"],
@@ -1811,7 +1811,7 @@ export const NODES = [
     grants: { knowHow: "the ether sphere: where it gathers and what it is doing" },
     lore:
       "Ether is what fills space and flows through the three Sides, and the sphere nobody quite understands. Your Sphere ground is made of it, and whoever enters it or starts a turn in it is "
-      + "**Dazed**. Swearing to one element closes the other four for good."
+      + "**Dazed**. Swearing to one element closes every other element for good."
   },
   { id: "mind.elem.rain", name: "The Rain Sign", after: ["mind.elemental"], grants: { spell: "Rain" } },
   {
@@ -1872,7 +1872,7 @@ export const NODES = [
     lore:
       "Small magic, done where you live. Bread, locks, hinges, the fire catching first time -- the "
       + "least respected school and the only one most of Firma has ever actually seen.\n\nThe "
-      + "resource is **a place you know**, which no other school spends and which cannot be bought or "
+      + "resource is **a place you know**, which cannot be bought or "
       + "carried. The house helps, and away from it you are a person who is good at bread."
   },
 
@@ -2192,10 +2192,11 @@ export const NODES = [
     axis: "Support", resource: "the fate deck",
     signature: "The Tide Knows", tactic: "The Tide Comes In",
     obedience: "A permanent Miss AND a permanent Critical in your fate deck. Not one or the other.",
-    grants: { slotLimit: 1, spell: "The Tide Knows" },
+    /* [RULED 2026-12-26] Put in the deck as the vow is sworn (graph.mjs, `fate`). */
+    grants: { slotLimit: 1, spell: "The Tide Knows", fate: ["miss", "crit"] },
     lore:
       "One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is "
-      + "tide, catch and the sea's own arithmetic.\n\nYou spend **the fate deck** -- the only god who "
+      + "tide, catch and the sea's own arithmetic.\n\nYou spend **the fate deck** -- a god who "
       + "touches the randomiser, which is a fisher's theology exactly: the tide knows, you do not, "
       + "and the tide comes in whatever anybody has decided."
   },
@@ -2322,7 +2323,8 @@ export const NODES = [
     exclusive: "faith", creed: "grey",
     axis: "Control", resource: "Taint",
     signature: "The First Taste", tactic: "The Cup Passes",
-    obedience: "The first miracle you cast each fight gives you 1 Taint. You are the first to "
+    /* [RULED 2026-12-26] Paid by the engine on the first miracle of each fight (`purpleTaste`). */
+    obedience: "The first miracle you cast each fight gives you 1 Body Taint. You are the first to "
       + "taste it, always.",
     grants: { slotLimit: 1, spell: "The First Taste" },
     lore:
@@ -2546,12 +2548,13 @@ export const NODES = [
     title: "Anchorite", exclusive: "order", creed: "cloister",
     axis: "Deck shape", resource: "approach cards",
     signature: "The Long Silence", tactic: "The Empty Cell",
+    /* [RULED 2026-12-26] Kept by the engine at every long rest (`cloister`, decks/play.mjs). */
     obedience: "Three approach cards are set aside each morning and are not yours until the next. "
       + "The cloister keeps them.",
     grants: { slotLimit: 1, card: "The Long Silence" },
     lore:
       "Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no "
-      + "door, and the practice is old enough that nobody questions it.\n\nYou spend **skill cards** "
+      + "door, and the practice is old enough that nobody questions it.\n\nYou spend **approach cards** "
       + "-- the whole out-of-combat deck, given up in exchange for what silence buys. The empty cell "
       + "is not deprivation to an anchorite; it is the equipment."
   },
@@ -2562,7 +2565,8 @@ export const NODES = [
     signature: "The Scourge", tactic: "Past Caring",
     obedience: "One Wild stays in your fate deck for good. An ecstasy is not a thing you put "
       + "down.",
-    grants: { slotLimit: 1, card: "The Scourge" },
+    /* [RULED 2026-12-26] Put in the deck as the vow is sworn (graph.mjs, `fate`). */
+    grants: { slotLimit: 1, card: "The Scourge", fate: "wild" },
     lore:
       "Past caring. The Flagellant is the order the others are embarrassed by and the one that "
       + "arrives when a town is already lost.\n\nThe resource is **a permanent Wild** -- Shadow "

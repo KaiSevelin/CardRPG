@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Necromancy",
     "bindsTaint": 1,
-    "description": "<p>It answers three questions truthfully, as far as it knew &mdash; which is usually less than you hoped and occasionally much more.</p>",
+    "description": "<p>What it knew is usually less than you hoped and occasionally much more.</p>",
     "effect": {
       "timing": "outOfCombat",
       "text": "a corpse answers three questions, as truthfully as it knew"

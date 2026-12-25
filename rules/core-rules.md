@@ -3195,8 +3195,8 @@ who levels by trimming it will fight better for it.
 
 #### The injury draw  **[BUILT 2026-11-08]**
 
-**When you drop from positive Health to 0, draw a fate card for injury.** This is the only moment
-in the game that can change a character permanently.
+**When you drop from positive Health to 0, draw a fate card for injury.** This moment can change a
+character permanently.
 
 | The card | What it leaves |
 |---|---|

@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "The First",
-    "description": "<p>Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it.</p>",
+    "description": "<p>Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.</p>",
     "effect": {
       "verb": "cast",
       "range": 1,

@@ -65,7 +65,7 @@
 | **Flask of Ink** | belt (1h) | 0 | 20 | Use 0 (range 3, Blast 1, ends Invisible in the area) | Cuttlefish black. It finds what is not there to be seen. |
 | **Flask of Oil** | belt (1h) | 0 | 10 | Use 0 (range 3, Off-Balance (1), no save) | Lamp oil, thrown low. |
 | **Firepot** | belt (1h) | 1 | 45 | Use 0 (range 3, Blast 1, Burning 1 (2)) | Pitch and naphtha in a clay shell. It keeps burning. |
-| **Cleansing Draught** | belt (1h) | 0 | 150 | Use 1 (remove 1 Taint that is not bound) | A temple brews it and does not sell it gladly. |
+| **Cleansing Draught** | belt (1h) | 0 | 150 | Use 0 (remove 1 Taint that is not bound) | A temple brews it and does not sell it gladly. |
 | **Caltrops** | pack | 2 | 12 | Use 0 (range 2, area 1, a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)) | A handful of iron, however it lands. |
 | **Striker Pot** | belt (1h) | 1 | 55 | Use 0 (range 2, area 1, set or thrown up to 2 squares; the first one in sets it off) | Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. |
 | **Spike Board** | pack | 3 | 30 | Use 0 (range 1, area 1, set or shoved 1 square; the first one in takes 4) | A plank, and the nails driven through it from the other side. |
@@ -113,7 +113,7 @@
 
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|---|
-| **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you 1 instead of 2 | Nailed soles. Rubble and mud stop being a decision. |
+| **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you no more than open ground | Nailed soles. Rubble and mud stop being a decision. |
 | **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 3 (reach 1), Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |

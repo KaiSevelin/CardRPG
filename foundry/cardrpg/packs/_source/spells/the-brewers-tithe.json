@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "The Purple",
-    "description": "<p>Slow, and still there next week. A disease rather than a poison, which is the distinction the whole cult is built on.</p>",
+    "description": "<p>Still there next week, which is the distinction the whole cult is built on.</p>",
     "effect": {
       "verb": "tainting",
       "param": 2,

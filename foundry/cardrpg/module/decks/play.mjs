@@ -689,6 +689,33 @@ export function reservedFocus(actor) {
   return reserved;
 }
 
+/** How many approach cards the Anchorite's cloister keeps each morning. */
+export const CLOISTER = 3;
+const cloistered = card => !!card.getFlag?.("cardrpg", "cloister");
+
+/**
+ * **The Anchorite's obedience.**  **[RULED 2026-12-26]** Each morning the cloister sets approach
+ * cards aside, at random, and they are not yours until the next: they wait in the Spent pile,
+ * marked, so a short rest passes them over and the next long rest returns them before taking more.
+ */
+export async function cloister(actor) {
+  const spent = deckOf(actor, "actionSpent");
+  const skill = deckOf(actor, "skill");
+  if (!spent || !skill) return 0;
+  /* Last morning's cards came home with the rest of the Spent pile; they are ordinary again. */
+  for (const stack of allStacks(actor)) {
+    for (const card of stack.cards.filter(cloistered)) await card.unsetFlag("cardrpg", "cloister");
+  }
+  if (!(actor.system?.nodes ?? []).includes("faith.anchorite")) return 0;
+  const pool = available(skill).filter(card => card.type === "skill");
+  const kept = [];
+  while (kept.length < CLOISTER && pool.length) kept.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  if (!kept.length) return 0;
+  await move(skill, spent, kept.map(card => card.id));
+  for (const card of kept) await spent.cards.get(card.id)?.setFlag("cardrpg", "cloister", true);
+  return kept.length;
+}
+
 export async function rest(actor, { long = false, handlers = {} } = {}) {
   const run = globalThis.game?.scenes?.active?.getFlag?.("cardrpg", "obstacle")?.challenge;
   /* A challenge that is won or lost and only waiting for its X no longer holds anybody. */
@@ -709,7 +736,9 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   }
 
   const spentCards = [...(spent?.cards ?? [])];
-  const skillSpent = spentCards.filter(card => card.type === "skill");
+  /* [RULED 2026-12-26] The Anchorite's cloister keeps its cards until the next morning: a short
+   * rest does not bring them back, a long one does. */
+  const skillSpent = spentCards.filter(card => card.type === "skill" && (long || !cloistered(card)));
   const actionSpent = spentCards.filter(card => card.type !== "skill");
   await move(spent, deck, actionSpent.map(card => card.id));
   const returned = actionSpent.filter(card => !spent.cards.has(card.id)).length;
@@ -794,6 +823,7 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
       await skill.shuffle({ chatNotification: false });
       reshuffled = true;
     }
+    await cloister(actor);
     await dealSkillHand(actor);
   }
   if (long && globalThis.game?.users?.activeGM && actor.getFlag) {

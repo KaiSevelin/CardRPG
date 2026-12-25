@@ -483,7 +483,7 @@ export const STRENGTH_TACTICS = {
   "The Door":
     "An enemy adjacent to you that would move to another square adjacent to you must stop instead. "
     + "You do not pin them; you stop them getting past.",
-  "Immovable": "Forced movement never moves you, and difficult ground costs you nothing.",
+  "Immovable": "Forced movement never moves you, and you ignore difficult ground.",
   "Ranging": "If you did not Move this turn, your ranged attacks ignore cover.",
   "The Call":
     "At the start of a round, name a square. The first ally to end movement there draws fate with "
@@ -506,6 +506,6 @@ export const STRENGTH_TACTICS = {
     "While both your hands are empty, an enemy adjacent to you may not Move away except by forced "
     + "movement.",
   "Never Leave Them":
-    "When an ally moves, you may Move 1 as a reaction to follow -- and figures never block that "
-    + "move."
+    "When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one "
+    + "upright card from your hand. Figures never block that move."
 };

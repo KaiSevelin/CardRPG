@@ -627,11 +627,12 @@ export const REACTION_TEXT = {
   bodyguard: "The blow meant for your friend arrives at you instead. It is settled before any "
     + "other answer, because stepping in front of somebody has to happen first.",
   unmake: "You have felt this spell before, and that is the only reason you can stop it.",
-  mend: "Help reaches an ally on the turn they were hit rather than on yours, which is most of "
-    + "what makes it worth a prepared slot.",
+  mend: "The prepared spell's help reaches an ally as they are hit rather than on your turn, "
+    + "which is most of what makes it worth a prepared slot.",
   bargain: "A prepared pact turns an ordinary failed check into a Partial. A kept Fate Miss still fails.",
-  deflect: "You move the attacker's arm, and one of their own takes the blow instead. It has to "
-    + "be a serious one, and it has to be somebody standing next to them.",
+  deflect: "You move the attacker's arm, and one of their own takes the blow instead. Only a "
+    + "blow that would Wound you or drop you to 0 Health, and only onto somebody standing next to "
+    + "them.",
   overwatch: "A held shot, loosed at the first enemy to walk into the ground you are watching: "
     + "your weapon's own range, through a sixty degree arc on the way you are facing, and no "
     + "further than you can see. The weapon decides what arrives, so a thrown knife and a musket "
@@ -727,17 +728,17 @@ function creedChapter() {
   for (const [creed, rows] of groups) {
     const name = CREED_NAMES[creed] ?? creed;
     out.push(`#### ${name}`, "",
-      `Swear to one of these and the other ${rows.length - 1} stay open to you. Take two and you `
+      "Swear to one of these and the rest of this pantheon stays open to you. Take two and you "
       + "pay two obediences, take all of them and you pay all of them.", "");
     table(rows, false);
   }
   out.push("#### The gods who stand alone", "",
-    "One each, and swearing to any of them closes the other eleven gods for good. Each of the four "
-    + "gives something back that no other god does, which is the other half of the bargain.", "");
+    "One each, and swearing to any of them closes every other god for good. Each also gives "
+    + "something back, which is the other half of the bargain.", "");
   table(alone, true);
 
   const orders = swornNodes("order");
-  out.push("#### The four orders", "",
+  out.push("#### The orders", "",
     "An order is sworn separately and carries a rule of its own, so a priest in an order pays that "
     + "**and** their god's Obedience. You may belong to one order, and an order closes no religion.", "");
   out.push("| Order | Rule |", "|---|---|");

@@ -13,7 +13,7 @@
     "strength": 0,
     "nights": 2,
     "source": "Divination",
-    "description": "<p>Two nights with the sky and a chart. Name one question about the days ahead and the GM answers it truthfully &mdash; as far as it is settled, which is never as far as you wanted.</p>",
+    "description": "<p>Two nights with the sky and a chart, and the GM answers truthfully &mdash; which is never as far as you wanted.</p>",
     "effect": {
       "timing": "ritual",
       "text": "one question about the days ahead, answered as far as it is settled"

@@ -2992,6 +2992,186 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-26] Five items whose printed rule nothing read, read now. */
+  await probe("the shields, the monocle, the charm and the boots do what they print", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Kit hero");
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const give = async (name, slot) => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          const [made] = await hero.createEmbeddedDocuments("Item", [d]);
+          if (slot) await made.update({ "system.equipped": true, "system.equippedTo": slot });
+          return hero.items.get(made.id);
+        };
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Shield up", type: "action", system: { reaction: "block" } }]);
+        const kite = await give("Kite Shield", "hands");
+        const block = melee => reactionsFor(hero, "hit", { melee }).find(o => o.key === "block")?.reduce;
+        const kiteBlocks = [block(true), block(false)].join(" ");
+        await kite.delete();
+        const walk = hero.system.movePlayed(4);
+        const tower = await give("Tower Shield", "hands");
+        const towerWalk = hero.system.movePlayed(4);
+        await tower.delete();
+        const bow = await give("Shortbow", "hands");
+        const line = bow.system.verbs.strike;
+        const plain = hero.system.rangeOnLine(line, bow, "strike");
+        await give("Far-sight Monocle", "head");
+        const far = hero.system.rangeOnLine(line, bow, "strike");
+        await hero.update({ "system.stamina.value": 1 });
+        const tired = hero.system.exhausted;
+        await give("Vagrant's Charm", "neck");
+        const charmed = hero.system.exhausted;
+        const ground = hero.system.ignoresGround.includes("difficult");
+        await give("Marching Boots", "feet");
+        const booted = hero.system.ignoresGround.includes("difficult");
+        return [
+          ["the Kite Shield blocks 2 in melee and 3 against a ranged hit", kiteBlocks, "2 3"],
+          ["the Tower Shield halves a Move", towerWalk, Math.floor(walk / 2)],
+          ["the Far-sight Monocle doubles a bow's range", far, plain * 2],
+          ["at 1 stamina you are Exhausted, and the Charm says not", [tired, charmed].join(" "), "true false"],
+          ["Marching Boots ignore difficult ground", [ground, booted].join(" "), "false true"]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-26] Two blades whose riders were prose, and a stone that copies a card. */
+  await probe("the Quenched Blade burns, the Hungry Blade feeds, the Mnemonic Stone copies", async () => {
+    return page.evaluate(async () => {
+      const { runTriggers, choosers, heldApproachNames } = await import("/systems/cardrpg/module/triggers.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Blade hero");
+      const foe = await LIVE.copyActor(LIVE.hero, "Blade foe");
+      const asked = choosers.approach;
+      let combat;
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const give = async name => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          const [made] = await hero.createEmbeddedDocuments("Item", [d]);
+          return hero.items.get(made.id);
+        };
+        const quenched = await give("The Quenched Blade");
+        await runTriggers(hero, quenched, "hit", { targets: [foe] });
+        const burning = foe.system.conditions.some(c => c.key === "burning");
+        const hungry = await give("The Hungry Blade");
+        await hungry.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        await hero.update({ "system.health.value": 5 });
+        await runTriggers(hero, hungry, "kill", { targets: [hero] });
+        const fed = hero.system.health.value;
+        const taints = () => LIVE.allStacks(hero).flatMap(s => s.cards.contents)
+          .filter(c => c.type === "taint" && c.system.bound && c.system.source === "The Hungry Blade").length;
+        const before = taints();
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ actorId: hero.id }]);
+        await combat.startCombat();
+        await combat.delete();
+        combat = null;
+        await LIVE.until(() => taints() > before);
+        const hungryFight = taints() - before;
+        /* The stone: the chooser is answered here rather than by a dialog. */
+        const names = heldApproachNames(hero);
+        choosers.approach = async (actor, slate, list) => list[0] ?? null;
+        const copies = () => LIVE.allStacks(hero).flatMap(s => s.cards.contents)
+          .filter(c => c.type === "skill" && c.system.lentBy).length;
+        const stone = await give("Mnemonic Stone");
+        await stone.update({ "system.equipped": true, "system.equippedTo": "fingers" });
+        await LIVE.until(() => copies() > 0);
+        const lent = copies();
+        await stone.update({ "system.equipped": false, "system.equippedTo": "" });
+        await LIVE.until(() => copies() === 0);
+        return [
+          ["the Quenched Blade's hit leaves the target Burning", burning, true],
+          ["the Hungry Blade heals 2 on a kill", fed, Math.min(hero.system.health.max, 7)],
+          ["a fight it killed nothing in costs a bound Taint", hungryFight, 1],
+          ["the hero holds approach cards to copy", names.length > 0, true],
+          ["the Mnemonic Stone lends one copy, and takes it back", [lent, copies()].join(" "), "1 0"]
+        ];
+      } finally {
+        choosers.approach = asked;
+        if (combat) await combat.delete();
+        for (const who of [hero, foe]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /* [RULED 2026-12-26] Obediences that are prices, paid by the engine. */
+  await probe("the vows that are prices are paid", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { purpleTaste, solidarity } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { cloister, rest } = await import("/systems/cardrpg/module/decks/play.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Vow hero");
+      const friend = await LIVE.copyActor(LIVE.hero, "Vow friend");
+      let combat;
+      try {
+        const fate = special => LIVE.allStacks(hero).flatMap(s => s.cards.contents)
+          .filter(c => c.type === "fate" && c.system.special === special && String(c.system.source).startsWith("vow:")).length;
+        const reach = [...(graph.REACH.get("faith.sessyfyn") ?? [])].filter(id => id !== "faith.sessyfyn");
+        await hero.update({ "system.nodes": [graph.ROOT, ...reach] });
+        const took = await graph.takeNode(hero, "faith.sessyfyn");
+        await LIVE.until(() => fate("miss") && fate("crit"));
+        const sessyfyn = [fate("miss"), fate("crit")].join(" ");
+        /* The Purple: Body Taint on the first miracle of a fight, and not the second. */
+        await hero.update({ "system.nodes": [...hero.system.nodes, "faith.purple"] });
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ actorId: hero.id }]);
+        await combat.startCombat();
+        const miracle = { system: { kind: "miracle" } };
+        const first = await purpleTaste(hero, miracle);
+        const second = await purpleTaste(hero, miracle);
+        const body = LIVE.allStacks(hero).flatMap(s => s.cards.contents)
+          .filter(c => c.type === "taint" && c.system.source === "The Purple").length;
+        await combat.delete();
+        combat = null;
+        /* The Eternal God's gift: a fellow believer keeps the caster's preparation. */
+        await hero.update({ "system.nodes": [...hero.system.nodes, "faith.eternalgod"] });
+        const his = { system: { source: "The Eternal God" } };
+        const before = solidarity(hero, his, [friend]);
+        await friend.update({ "system.nodes": ["faith.eternalgod"] });
+        const after = solidarity(hero, his, [friend]);
+        /* The Anchorite's cloister. */
+        await hero.update({ "system.nodes": [...hero.system.nodes, "faith.anchorite"] });
+        const kept = () => (LIVE.deckOf(hero, "actionSpent")?.cards.contents ?? [])
+          .filter(c => c.getFlag("cardrpg", "cloister")).length;
+        await cloister(hero);
+        const morning = kept();
+        await hero.update({ "system.rest.tokens": 1 });
+        await rest(hero, { long: false });
+        const afterShort = kept();
+        await rest(hero, { long: true });
+        const nextMorning = kept();
+        return [
+          ["Sessyfyn is sworn", !!took, true],
+          ["and a permanent Miss and Critical go into the fate deck", sessyfyn, "1 1"],
+          ["The Purple charges the first miracle of the fight, not the second", [first, second, body].join(" "), "true false 1"],
+          ["the Eternal God's gift needs a fellow believer", [before, after].join(" "), "false true"],
+          ["the cloister sets three approach cards aside", morning, 3],
+          ["a short rest leaves them there", afterShort, 3],
+          ["a long rest takes three again", nextMorning, 3]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        for (const who of [hero, friend]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {

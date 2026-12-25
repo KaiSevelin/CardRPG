@@ -179,6 +179,34 @@ async function wear(actor, doc, onFull) {
  *
  * @returns {Promise<object|null>} what it made, or null if it made nothing.
  */
+/** The approach cards a character holds, by name, once each: what a copy can be made of. */
+export function heldApproachNames(actor) {
+  const names = allStacks(actor).flatMap(stack => stack.cards.contents)
+    .filter(card => card.type === "skill" && !card.system?.lentBy)
+    .map(card => card.name);
+  return [...new Set(names)].sort();
+}
+
+/**
+ * The questions a trigger may have to ask, kept on one object so a probe can answer them without a
+ * dialog. `approach` picks one name from the list, or `null` when the player backs out.
+ */
+export const choosers = {
+  async approach(actor, slate, names) {
+    if (!names.length) return null;
+    const esc = foundry.utils.escapeHTML;
+    const options = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    const item = slate.name;
+    return foundry.applications.api.DialogV2.prompt({
+      window: { title: game.i18n.format("CARDRPG.Lend.ChooseApproachTitle", { item }) },
+      content: `<p>${esc(game.i18n.format("CARDRPG.Lend.ChooseApproach", { item }))}</p>`
+        + `<select name="card">${options}</select>`,
+      ok: { callback: (event, button) => button.form.elements.card.value },
+      rejectClose: false
+    });
+  }
+};
+
 export async function lendOne(actor, slate, entry) {
   if (!actor?.createEmbeddedDocuments || !entry?.name) return null;
   const resolved = loanEntry(entry);
@@ -332,6 +360,16 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
      */
     if (!hasCharge(trigger)) continue;
 
+    /* [RULED 2026-12-26] A lend that names no card asks which approach card to copy (the
+     * Mnemonic Stone): one you hold, chosen as it goes on, and taken back as it comes off. */
+    if (trigger.give?.kind === "skill" && !trigger.give.name) {
+      const name = await choosers.approach(actor, slate, heldApproachNames(actor));
+      if (name && await lendOne(actor, slate, { ...trigger.give, name })) {
+        await spendCharge(slate, index);
+        fired++;
+      }
+      continue;
+    }
     if (trigger.give?.name) {
       /* **Only a lend that happened costs a charge.** `lendOne` answers `null` when it refused --
        * a second Strong on somebody already Strong -- and charging for a refusal would empty a

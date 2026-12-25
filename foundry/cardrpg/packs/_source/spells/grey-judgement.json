@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "The Grey",
-    "description": "<p>A Judged adjacent enemy acts last in the round, whatever its initiative.</p>",
+    "description": "<p>Whatever its initiative.</p>",
     "effect": {
       "range": 1,
       "text": "a Judged adjacent enemy acts last this round"

@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Spiritualism",
-    "description": "<p>It does not come. It fills you &mdash; three rounds of a minor god's own power in your hands. <strong>Name the god</strong>: each lends its own strength and takes its own price when it leaves, and the price is not negotiable.</p>",
+    "description": "<p>It does not come. It fills you &mdash; three rounds of a minor god's own power in your hands, and the price is not negotiable.</p>",
     "effect": {
       "condition": "imbued",
       "duration": 3,

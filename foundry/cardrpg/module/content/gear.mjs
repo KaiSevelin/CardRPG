@@ -264,7 +264,7 @@ export const ITEMS = [
   {
     name: "Marching Boots", slot: "feet", weight: 1, value: 12, kind: "Make", group: "make",
     blurb: "Nailed soles. Rubble and mud stop being a decision.",
-    text: "Difficult ground costs you 1 instead of 2."
+    text: "Difficult ground costs you no more than open ground."
   },
 
   /* ---- tools: the eight documented since the first draft, plus two ----------
@@ -917,7 +917,8 @@ export const ITEMS = [
     weight: 0, value: 150, kind: "Consumable", consumed: true,
     // 150 gold on purpose: a cheap cure would make gold the counter to half the content.
     blurb: "A temple brews it and does not sell it gladly.",
-    verbs: { use: verb(1, { text: "remove 1 Taint that is not bound" }) }
+    /* [RULED 2026-12-26] Use 0: it heals nothing, and a Use value is what a heal reads. */
+    verbs: { use: verb(0, { text: "remove 1 Taint that is not bound" }) }
   },
   {
     name: "Caltrops", slot: "pack", tags: ["consumable"],
@@ -1231,7 +1232,8 @@ export const ITEMS = [
     name: "The Quenched Blade", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
     weight: 2, value: 2000, kind: "Wonder", group: "wonder",
     blurb: "Quenched in something that is still angry about it.",
-    verbs: { strike: verb(3, { text: "on a hit, Burning 1 (1)" }), defend: verb(1) }
+    verbs: { strike: verb(3, { text: "on a hit, Burning 1 (1)" }), defend: verb(1) },
+    triggers: [{ at: "hit", step: { condition: "burning", intensity: 1, duration: 1 } }]
   },
   /* ---- smith and jeweller, two more each ---- */
   {
@@ -1453,7 +1455,10 @@ export const ITEMS = [
     // Punishes you for carrying it BADLY rather than for carrying it: free in the fights it is for.
     blurb: "It is not sharp. It does not need to be sharp.",
     verbs: { strike: verb(5, { text: "when it kills, heal 2" }) },
-    text: "Obligation: a bound Taint the first round of each fight it does not kill."
+    /* [RULED 2026-12-26] The kill moment heals the bearer; a fight it went hungry costs a bound Taint
+     * (combat.mjs, at the fight's end). */
+    triggers: [{ at: "kill", step: { verb: "heal", param: 2, targets: "self" } }],
+    text: "Obligation: a bound Body Taint at the end of every fight in which it killed nothing."
   },
   {
     name: "The Pale Crown", slot: "head", weight: 1, value: 5000,
@@ -1769,7 +1774,9 @@ export const ITEMS = [
     name: "Mnemonic Stone", slot: "fingers", weight: 0, value: 800,
     kind: "Wonder", group: "wonder",
     blurb: "Worn smooth by a thumb that was trying to remember something.",
-    text: "One extra skill card in your skill deck, of any approach you already have."
+    text: "While you wear it, your approach deck holds a copy of one approach card you choose as you put it on.",
+    /* [RULED 2026-12-26] A lend that names no card: the chooser asks which (triggers.mjs). */
+    triggers: [{ at: "equip", give: { name: "", kind: "skill" } }]
   },
   {
     name: "Vagrant's Charm", slot: "neck", weight: 0, value: 950,
@@ -1837,7 +1844,7 @@ export const ITEMS = [
     noUnequip: true, noDiscard: true,
     triggers: [{ at: "equip", give: { name: "cursed", kind: "condition" } }],
     curse: "Cursed while it is held, and it is always held: it will not come off and it will not "
-      + "leave you. Lifted by an Unbinding, which is the only thing that opens the hand."
+      + "leave you. Lifted by an Unbinding, which opens the hand."
   },
   {
     name: "Blade of the Eager Hand", slot: "hands", fits: ["back"], hands: 1,

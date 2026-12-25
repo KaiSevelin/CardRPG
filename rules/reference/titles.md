@@ -59,14 +59,14 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Executioner** | Tempo | halves | Cleave to the Bone | **No Second Thought.** When an enemy drops to 0 Health from your Strike, Move 1 at once. |
 | **Gladiator** | Reactions | Health | Play to the Crowd | **The Crowd Wants Blood.** While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. |
 | **Guardian** | Reactions | a slot kept free | The Wall | **The Door.** An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. |
-| **Ironclad** | Deck shape | weight | Nothing Gets Through | **Immovable.** Forced movement never moves you, and difficult ground costs you nothing. |
+| **Ironclad** | Deck shape | weight | Nothing Gets Through | **Immovable.** Forced movement never moves you, and you ignore difficult ground. |
 | **Artillerist** | Position | ground | Ranging Shot | **Ranging.** If you did not Move this turn, your ranged attacks ignore cover. |
 | **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
 | **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. |
 | **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. |
 | **Musketeer** | Preparation | range | Loaded Before the Bell | **The Firing Step.** You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not Move away except by forced movement. |
-| **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally moves, you may Move 1 as a reaction to follow -- and figures never block that move. |
+| **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
 
 #### What each Signature does, and what the build is for
 
@@ -92,7 +92,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Artillerist** -- ***Ranging Shot*** (card): Strike in Aimed 1 (needs a Ranged item) · Ready · ⚡ Overwatch. Blast instead of Aimed, if you did not Move this turn.
 
-**A gun emplacement.** Both halves of the build pay you for not moving -- the Signature becomes a Blast and *Ranging* ignores cover -- which makes it the only ranged attack in the game that reaches a target behind a wall. It spends **ground**: the turn you have to reposition, you are a worse archer than an archer.
+**A gun emplacement.** Both halves of the build pay you for not moving -- the Signature becomes a Blast and *Ranging* ignores cover -- so it reaches a target behind a wall. It spends **ground**: the turn you have to reposition, you are a worse archer than an archer.
 
 **Tactician** -- ***On My Call*** (card): Ready · Move 1 · ⚡ Bodyguard. On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.
 
@@ -154,10 +154,10 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
 | **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied this fight is difficult ground for your enemies. |
-| **Acrobat** | Position | weight | Over and Past | **Never Cornered.** When you are attacked, you may Move 1 as a reaction before damage is worked out. |
+| **Acrobat** | Position | weight | Over and Past | **Never Cornered.** When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack lands on the square you left. |
 | **Bard** | Reactions | someone else's turn | Heckle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
-| **Half-mage** | Preparation | spell slots | One Trick | **One Hand Free.** You may Cast with a weapon in your other hand. Casting never needs a hand free. |
+| **Half-mage** | Preparation | spell slots | One Trick | **One Hand Free.** Casting never needs a hand free. |
 
 #### What each Signature does, and what the build is for
 
@@ -187,7 +187,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Archer** -- ***Loose and Step*** (card): Strike (needs a Ranged item), then Move 1 · Move 1 · ⚡ Sidestep
 
-**Shoot, then step.** The Signature fires and moves on the same half, and *Overwatch* gives you a free Strike each round against anybody walking into the ground you watch, which is the only attack in the game that costs no card. It spends **range**: a bow is two hands, and anything adjacent spoils every shot you take.
+**Shoot, then step.** The Signature fires and moves on the same half, and *Overwatch* gives you a Strike each round against anybody walking into the ground you watch, paid like any reaction. It spends **range**: a bow is two hands, and anything adjacent spoils every shot you take.
 
 **Trapmaker** -- ***Set*** (card): Ready → Slowed (2) · Ready · ⚡ Overwatch. Place a trap on an adjacent square.
 
@@ -207,7 +207,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Half-mage** -- ***One Trick*** (feature): Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked.
 
-**A sword that casts.** *One Trick* lets you prepare from any one school you have watched somebody use, and *One Hand Free* removes the empty-hand requirement, so you keep a weapon and a spell list at the same time. It spends **spell slots**, bought out of a Shade's budget rather than a Scholar's, so there are very few of them.
+**A sword that casts.** *One Trick* brings formulas from more than one school, picked up where each one worked, and *One Hand Free* removes the empty-hand requirement, so you keep a weapon and a spell list at the same time. It spends **spell slots**, bought out of a Shade's budget rather than a Scholar's, so there are very few of them.
 
 ### Way of Mind: 14 titles
 
@@ -215,7 +215,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Blood Magicians** all have ancestry traceable to Hyrock. The art of turning your own or another's blood to power was invented there.
 
-**Elemental magicians** focus on the five elements: Air, Fire, Earth, Water and Ether. An elementalist swears to one of them (*Sworn to Fire*, *Sworn to Water* and so on), and that closes the other four for good. Your Sphere ground is made of it: whoever enters it or starts a turn in it is Burning 1 (Fire), Wet (Water), Stunned (Air), Slowed (Earth) or Dazed (Ether).
+**Elemental magicians** focus on the five elements: Air, Fire, Earth, Water and Ether. An elementalist swears to one of them (*Sworn to Fire*, *Sworn to Water* and so on), and that closes every other element for good. Your Sphere ground is made of it: whoever enters it or starts a turn in it is Burning 1 (Fire), Wet (Water), Stunned (Air), Slowed (Earth) or Dazed (Ether).
 
 **Spiritualists** use spirits from the Fourth Side to give them power.
 
@@ -270,7 +270,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Terrain, made on the spot.** *Wall of the Sphere* lays three squares of cover and difficult ground where there was none, and *The Sphere Holds* makes you the one caster whose own Blast spares them -- which, since 2026-11-27, is a real exemption from a real cost. It spends **reagents**, and the wall lasts one round.
 
-**Spiritualism** -- ***The Bargain*** (spell): strength 3 · (yourself) · a minor god acts once, and the GM decides how. A minor god acts, once, from wherever it is. The GM decides how, and that is not a hole in the spell, it is the spell.
+**Spiritualism** -- ***The Bargain*** (spell): strength 3 · (yourself) · a minor god acts once, and the GM decides how. From wherever it is. That the GM decides is not a hole in the spell, it is the spell.
 
 **Asks for help with the thing no card covers.** *The Bargain* has a minor god act once and the GM decides how, which is the point rather than a hole, and *Something Is Always Listening* tells you what every square within six is before anyone steps on it. It spends **a pact**, and what arrives is the GM's answer and not your plan.
 
@@ -298,9 +298,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The answer to other casters.** *Unmake* is the one ward that stops a single Cast on its own, and *The Standing Guard* makes the first ward against a Cast each round free of card and stamina -- so you answer a caster without giving up your hand. It spends **Spent**, and against an enemy that does not cast it is worth nothing at all.
 
-**Household Magic** -- ***Hearth and Home*** (spell): ritual, 1 night · a camp nobody unfriendly can find, through the night after the working. Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words.
+**Household Magic** -- ***Hearth and Home*** (spell): ritual, 1 night · a camp nobody unfriendly can find, through the night after the working. Out of combat. A ritual, so anyone literate could do it, but somebody has to know the words.
 
-**The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can find, and *The House Helps* means indoors you ignore difficult ground and know where every door is before you see it. It spends **a place you know**, and it is the only title in the book whose Signature and Tactic are both useless in a fight.
+**The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can find, and *The House Helps* means indoors you ignore difficult ground and know where every door is before you see it. It spends **a place you know**, and its Signature and Tactic are both useless in a fight.
 
 **Glamour** -- ***Not Here*** (spell): strength 2 · Applies Invisible (1) · until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so.
 
@@ -347,8 +347,8 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first enemy to attack you each fight draws fate with disadvantage. |
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. |
-| **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy costs you nothing, even out of difficult ground, and never sets off a reaction. |
-| **The Purple** | Control | Taint | The First Taste | **The Cup Passes.** An enemy will not willingly end its movement adjacent to you; doing so costs it a half. |
+| **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
+| **The Purple** | Control | Taint | The First Taste | **The Cup Passes.** An enemy that ends its own movement adjacent to you loses a half. |
 | **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Enemies treat you as standing where you were at the start of the round. |
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. |
@@ -361,7 +361,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A promise to an ally.** *The Clean Hand* can soften a failed check or protect an attack. A Fate Miss still fails a check. *No Shelter for the Guilty* denies every enemy cover from figures against you. It spends **deck size**, and the gift is never yours: this is a title that decides which of your party's rolls is the important one.
 
-**The Eternal Spirit** -- ***Breath of the Spirit*** (card): ⚡ Mend -- Help reaches an ally on the turn they were hit rather than on yours, which is most of what makes it worth a prepared slot.
+**The Eternal Spirit** -- ***Breath of the Spirit*** (card): ⚡ Mend -- The prepared spell's help reaches an ally as they are hit rather than on your turn, which is most of what makes it worth a prepared slot.
 
 **Healing with no range on it.** The Mend reaction answers a blow as it lands, and *Where the Air Goes* lets you reach any ally you can see through cover and past range for anything that heals or helps. It spends **weight** and it spends reactions, so your own turn does very little: the build happens on other people's.
 
@@ -369,7 +369,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* makes a group of three immovable and immune to cover. It spends **Health**, and it wants friends beside it: alone, half the title is off.
 
-**The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1 · you gain the Health you take. Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it.
+**The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1 · you gain the Health you take. Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
 
 **Lives off other people.** *The Long Night* drains three Health from an adjacent living target and gives it to you, Health you take rather than buy, and *What Is Left* lets you keep acting at 0 until the round ends. It spends **spell slots**, and it only works with something alive within reach.
 
@@ -395,13 +395,13 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The Grey** -- ***The Silent Hour*** (spell): strength 2 · At range 1 applies Dazed (1) (save with Wits 4 or Presence 3). Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is.
 
-**A knife at arm's length.** *The Silent Hour* is a reaction that stops an adjacent enemy's action from happening at all, and *Close Enough to Touch* makes stepping next to an enemy free, out of difficult ground, and safe from reactions. It spends **range**: every part of the title happens at one square, which is where the danger is.
+**A knife at arm's length.** *The Silent Hour* is a reaction that stops an adjacent enemy's action from happening at all, and *Close Enough to Touch* makes stepping next to an enemy ignore difficult ground and set off no reaction. It spends **range**: every part of the title happens at one square, which is where the danger is.
 
 **The Purple** -- ***The First Taste*** (spell): strength 2 · Tainting 2 at range 1 · 1 body Taint. Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always.
 
-**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent enemy's own deck, and *The Cup Passes* means an enemy will not willingly end its movement beside you and pays a half if it does. It spends **Taint**: one into you every time, and at three the Signs of Corruption appear.
+**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent enemy's own deck, and *The Cup Passes* means an enemy that ends its own movement beside you loses a half. It spends **Taint**: Body Taint into you on the first miracle of every fight, and enough of it shows as Signs of Corruption.
 
-**The Yellow** -- ***The Rumour*** (spell): strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it. Name a lie before the fight. One enemy type acts as if it were true, for as long as you keep spending a secondary on it.
+**The Yellow** -- ***The Rumour*** (spell): strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it. Name the lie before the fight.
 
 **A lie, maintained.** *The Rumour* names something untrue before the fight and one enemy type acts as though it were, and *Nobody Knows Where You Are* has enemies treat you as standing where you were at the start of the round. It spends **halves**: the lie lasts exactly as long as you keep paying a secondary into it, every round.
 

@@ -101,11 +101,12 @@ export const INJURIES = [
   {
     name: "Shattered Nerves", category: "breaking",
     text: "You may play no reactions in the first round of a combat.",
+    /* Every reaction there is: the validator holds this list to CARDRPG.reactions. */
     blocksReactions: ["parry", "block", "sidestep", "counter", "use", "heckle", "bodyguard",
-      "unmake", "mend", "bargain"],
+      "unmake", "mend", "bargain", "deflect", "endure", "overwatch"],
     firstRoundOnly: true,
-    description: "<p>The fight starts and you are somewhere else for a moment. Brace is still "
-      + "yours &mdash; it is the one nobody can take (core-rules 3).</p>"
+    description: "<p>The fight starts and you are somewhere else for a moment. By the second "
+      + "round you are back, and so is every answer you had.</p>"
   },
   {
     name: "Shaken Faith", category: "breaking",

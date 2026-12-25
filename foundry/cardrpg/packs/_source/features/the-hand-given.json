@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Asceticism",
-    "description": "<p>It costs a hand. What is left strikes like a Heavy weapon, for ever, and you will never hold a shield again.</p>",
+    "description": "<p>For ever, and you will never hold a shield again.</p>",
     "effect": {
       "text": "and it costs a hand: your bare Strike is a Heavy weapon at Strike 4"
     }

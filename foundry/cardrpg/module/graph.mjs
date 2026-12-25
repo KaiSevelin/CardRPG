@@ -33,6 +33,7 @@ export const ALL_TACTICS = { ...TACTICS, ...STRENGTH_TACTICS, ...MIND_TACTICS, .
 import {
   deckOf, allStacks, available, isIntruder, removeCard
 } from "./decks.mjs";
+import { addFateCards } from "./decks/fate.mjs";
 /*
  * **One import from the resolver, and it is not a cycle.** `resolve.mjs` does not import this
  * module, so the dependency points one way -- unlike the deferred `import()` the deck module used
@@ -842,6 +843,10 @@ export function describeGrants(node) {
   if (g.prune) lines.push(game.i18n.localize("CARDRPG.Level.Prune"));
   if (g.pruneInjury) lines.push(game.i18n.localize("CARDRPG.Level.PruneInjury"));
   if (g.pruneTo) lines.push(game.i18n.format("CARDRPG.Level.Vow", { size: g.pruneTo }));
+  for (const special of [g.fate ?? []].flat()) {
+    lines.push(game.i18n.format("CARDRPG.Level.Fate",
+      { card: game.i18n.localize(CARDRPG.fateSpecials[special]?.label ?? special) }));
+  }
   return lines;
 }
 
@@ -932,6 +937,9 @@ function nodeRewards({ grants = {} }) {
   for (let n = 0; n < (grants.pruneInjury ?? 0); n++) add("prune", "injury");
   /* [RULED 2026-12-25] A vow that keeps the action deck small: forget action cards down to it. */
   if (grants.pruneTo) add("prune", "to:" + grants.pruneTo);
+  /* [RULED 2026-12-26] A vow that writes into the fate deck: Sessyfyn's Miss and Critical, the
+   * Flagellant's Wild. Permanent cards, like a Shadow formula's Wild that outlasts sleep. */
+  add("fate", grants.fate);
   return rewards;
 }
 
@@ -987,6 +995,7 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
       ? keepDeckTo(actor, Number(String(name).slice(3)), receipt, context)
       : pruneReward(actor, receipt, context, name === "injury" ? "injury" : "card");
     case "gold": return grantGold(actor, nodeId, key, Number(name), context);
+    case "fate": given = await grantFate(actor, nodeId, key, name, context); break;
   }
   if (given) await recordReward(actor, nodeId, key, given, context);
   /* [RULED 2026-12-25] Under the Eternal God's vow a new action card replaces one rather than adding. */
@@ -1001,6 +1010,19 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
  * finds the record and pays nothing twice, and there is no moment where one is written without the
  * other.
  */
+/**
+ * **A permanent fate card a vow puts in the deck.**  **[RULED 2026-12-26]** Its `source` is the
+ * receipt, so a repeated delivery finds the card already there and adds none.
+ */
+async function grantFate(actor, nodeId, key, special, context) {
+  context.check();
+  const source = `vow:${key}`;
+  const there = allStacks(actor).some(stack => stack.cards.some(card => card.type === "fate"
+    && card.system?.source === source));
+  if (!there && !await addFateCards(actor, { special, source })) return null;
+  return special;
+}
+
 async function grantGold(actor, nodeId, key, amount, context) {
   context.check();
   const entries = advancementRecords(actor);

@@ -643,7 +643,7 @@ export function spellRecoveryText(slate) {
  *
  * @returns {boolean} whether it was cast, so the caller knows not to resolve the effect
  */
-export async function payToCast(actor, slate) {
+export async function payToCast(actor, slate, { targets = [] } = {}) {
   /*
    * **A ritual is read out of the book, so the book is not a refusal for one.**
    * **[FIXED 2026-11-27]**
@@ -737,7 +737,10 @@ export async function payToCast(actor, slate) {
    */
   const nights = slate.system.nightsOf;
   const consume = async () => {
-    await slate.update(spendPreparation(slate, nights > 1 ? { "system.nightsLeft": nights } : {}));
+    /* [RULED 2026-12-26] The Eternal God's gift: his miracle cast on a fellow believer is not spent. */
+    if (!solidarity(actor, slate, targets)) {
+      await slate.update(spendPreparation(slate, nights > 1 ? { "system.nightsLeft": nights } : {}));
+    }
     /*
      * **`cast` fires here, for the reason the note above gives about this being the door every
      * cast comes through.** Hung off one of the two return paths instead, it would have fired on
@@ -746,6 +749,7 @@ export async function payToCast(actor, slate) {
      * spell resolving, not being cast.
      */
     await runMoment(actor, "cast", { targets: [actor] });
+    await purpleTaste(actor, slate);
   };
 
   const price = spellPrice(actor, slate);
@@ -1599,6 +1603,40 @@ export async function drawCritEffect(actor) {
   return { doubles, faces, lines, riders };
 }
 
+/**
+ * **A Kite Shield's Block against a ranged hit.**  **[RULED 2026-12-26]** It prints *Defend 3 against
+ * Ranged* on a Defend 2, so against a ranged hit its Block and its Block reaction count one more.
+ */
+export function rangedGuard(item, ranged) {
+  return ranged && item?.name === "Kite Shield" ? 1 : 0;
+}
+
+/** Sworn to this node. */
+const sworn = (actor, id) => (actor?.system?.nodes ?? []).includes(id);
+
+/**
+ * **The Eternal God's gift.**  **[RULED 2026-12-26]** His miracles cast on a brother or sister in
+ * faith -- another character sworn to him -- cost no Burn and are not spent. His miracles print no
+ * Burn, so what the gift does in play is keep the preparation.
+ */
+export function solidarity(actor, slate, targets = []) {
+  if (!sworn(actor, "faith.eternalgod") || slate?.system?.source !== "The Eternal God") return false;
+  return targets.some(t => (t?.actor ?? t) !== actor && sworn(t?.actor ?? t, "faith.eternalgod"));
+}
+
+/**
+ * **The Purple's obedience.**  **[RULED 2026-12-26]** The first miracle you cast each fight gives
+ * you 1 Body Taint: a god's price is paid in the body (`taintFlavour`).
+ */
+export async function purpleTaste(actor, slate) {
+  const fight = globalThis.game?.combat;
+  if (!fight?.started || !sworn(actor, "faith.purple") || slate?.system?.kind !== "miracle") return false;
+  if (actor.getFlag?.("cardrpg", "purpleTaste") === fight.id) return false;
+  await actor.setFlag("cardrpg", "purpleTaste", fight.id);
+  await resolveTaint(actor, { amount: 1, target: actor, flavour: "body", source: "The Purple" });
+  return true;
+}
+
 export async function resolveTaint(actor,
   /* `quiet` is for a price rather than an effect: `payToCast` says what a cast cost in one line of
    * its own, and a second message announcing Tainting on the caster would read as the spell having
@@ -2296,6 +2334,8 @@ export async function resolveGearEffect(actor, { step, target, source = "", scho
   const amount = step.param ?? 1;
   if (step.verb === "corrode") return resolveCorrode(actor, { amount, target });
   if (step.verb === "blunt") return resolveBlunt(actor, { amount, target });
+  /* [RULED 2026-12-26] A gear row that heals: The Hungry Blade on a kill. Flat, as a potion is. */
+  if (step.verb === "heal") return resolveHeal(actor, { amount, target, source, flat: true });
   if (step.verb === "tainting") {
     return resolveTaint(actor, {
       amount, target, fast: /fast/i.test(step.text ?? ""), source, school
@@ -2954,12 +2994,12 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
       // number off the item, and with no shield equipped there is nothing to read and the card is kept.
       const item = equipped.find(i => (i.system.verbs?.defend?.value ?? 0) > 0
         && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
-      if (item) printed = { key, card, item, reduce: item.system.verbs.defend.value };
+      if (item) printed = { key, card, item, reduce: item.system.verbs.defend.value + rangedGuard(item, !melee) };
     } else if (live && key === "use") {
       /* [FIXED 2026-12-25] Only what heals answers a hit, best first. It took the first usable thing
        * on the belt, so an Antidote ahead of the potion answered nothing and a Firepot burned you. */
       const belt = withinReach(actor).filter(i => isUsable(i) && (i.system.verbs.use.value ?? 0) > 0
-        && !i.system.verbs.use.area && !i.system.borrowedDawn && i.name !== "Cleansing Draught")
+        && !i.system.verbs.use.area && !i.system.borrowedDawn)
         .sort((a, b) => b.system.verbs.use.value - a.system.verbs.use.value)[0];
       if (belt) printed = { key, card, item: belt, reduce: 0, heal: belt.system.verbs.use.value ?? 0 };
     } else if (live && key === "overwatch") {
@@ -4922,7 +4962,11 @@ export async function resolveAttack(actor, {
        */
       const ownBlast = !!areaSize && !aimed && (who === myself || who === actor);
       const hadArmor = ownBlast ? 0 : (who.system.armor ?? 0);
-      const hadBlock = who.system.blockNow ?? who.system.block ?? 0;
+      const held = who.system.blockNow ?? who.system.block ?? 0;
+      /* [RULED 2026-12-26] A Kite Shield in hand: a Block counts one more against a ranged hit. */
+      const hadBlock = held > 0 && ranged
+        ? held + Math.max(0, ...(who.items ?? []).filter(i => usableEquipment(i)).map(i => rangedGuard(i, true)))
+        : held;
       const { armor, block, pierced, rounded } =
         defencesAgainst({ armor: hadArmor, block: hadBlock, pierce, step, when, opening });
       const combo = opening ? (when.mod ?? 0) : 0;
@@ -5006,6 +5050,12 @@ export async function resolveAttack(actor, {
     }
     if (!missed && when?.remove && CARDRPG.shakeable(when.needs) && carries(taker, when.needs)) {
       await resolveShake(actor, { target: taker, key: when.needs, all: true });
+    }
+    /* [RULED 2026-12-26] A weapon that answers a kill: a creature this blow dropped is dead (core-rules 8),
+     * and the fight remembers it for a blade whose obligation is to be fed. */
+    if (!missed && item && dropped && taker.type === "npc") {
+      await runTriggers(actor, item, "kill", { targets: [actor] });
+      if (game.combat?.id) await actor.setFlag("cardrpg", "killedIn", game.combat.id);
     }
 
     /*

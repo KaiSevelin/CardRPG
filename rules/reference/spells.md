@@ -6,7 +6,7 @@
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **The Long Calling** | 3 nights (ritual) | – | One greater name attends and will bargain. Three nights of chalk, salt and the right name said correctly. One of the greater names attends, does not touch you, and will bargain. What it asks for is the GM's and it is never small. |
+| **The Long Calling** | 3 nights (ritual) | – | One greater name attends and will bargain. Three nights of chalk, salt and the right name said correctly. It does not touch you. What it asks for is the GM's and it is never small. |
 | **The Lesser Name** | 1 | – | **At range 3 applies Compelled (1) (save with Wits 4 or Presence 3).** One of its smaller names, said out loud. For a round the thing that hears it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a small name is worth. |
 | **Terms** | 1 | Out of combat | One honest answer about what it wants from you. Out of combat: one question to whatever you are indebted to, about what it wants. It answers honestly, because honesty costs it nothing. |
 | **The Borrowed Hand** | 2 | 1 mind Taint | **Cast 4 base damage (ignores Block) at range 4.** Something reaches through for exactly as long as a blow takes. Four damage at four squares, round a shield rather than through it, and the hand is not yours, which is the entire legal defence and has never once worked. |
@@ -22,9 +22,9 @@
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **The Quiet Ground** | 1 night (ritual) | – | One burial ground: nothing in it rises or answers. A night's work over the ground, and what is buried in it stays buried: nothing rises, nothing walks, and nothing that was laid here answers anybody. It holds until the ground is opened. |
+| **The Quiet Ground** | 1 night (ritual) | – | One burial ground: nothing in it rises or answers. A night's work over the ground. Nothing walks there either, and it holds until the ground is opened. |
 | **The Long Preparation** | 1 | Before the fight | Name one enemy type: your Casts against it are +2 all fight. You read about them the night before. It is not insight; it is homework, and it only works on the thing you did it for. |
-| **Ask the Dead** | 1 | Out of combat | A corpse answers three questions, as truthfully as it knew. It answers three questions truthfully, as far as it knew, which is usually less than you hoped and occasionally much more. |
+| **Ask the Dead** | 1 | Out of combat | A corpse answers three questions, as truthfully as it knew. What it knew is usually less than you hoped and occasionally much more. |
 | **Grave Chill** | 2 | – | **Cast in Aimed 2 → Dazed (1) (save with Might 3 or Agility 4).** The cold that comes off a body, aimed. Two squares of it, and everything in them is slow to understand what happened. |
 | **Command Undead** | 3 | – | **At range 3.** Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds. |
 | **Call the Unquiet** | 3 | – | **Conjure at range 2.** A corpse rises and fights for you. It does not know it died. It will stop when the fight does. |
@@ -35,16 +35,16 @@
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **The Standing Offer** | 1 night (ritual) | – | One of the Nine attends the party while they stay. A night's offering at a place that has somebody in it. One of the Nine attends the party until they leave the place behind: the GM says what it notices, and what it will want for noticing. |
+| **The Standing Offer** | 1 night (ritual) | – | One of the Nine attends the party while they stay. A night's offering at a place that has somebody in it. The GM says what it notices, and what it will want for noticing. |
 | **The Small Pact** | 1 | – | The god grants the favour written on your pact. Name the god you are pacted with, and it does the thing written on the pact. The same thing, every time, which is what makes this a spell and not a wish. |
-| **The Nine Names** | 1 | Out of combat | A minor god names who here it is angry with. Out of combat. A minor god names who in this place it is angry with, and will not say why. |
+| **The Nine Names** | 1 | Out of combat | A minor god names who here it is angry with. Out of combat. It will not say why. |
 | **Dominate Beast** | 2 | – | **At range 3.** Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds. |
 | **Hold to the Bargain** | 2 | Reaction (a check fails) | **(one ally).** An ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails. It was going to fail. Something intervened, once, because it owes you. |
 | **The Borrowed Body** | 3 | – | **Shape.** A spirit lends you its shape. Your deck, your Health and whatever is wrong with you come along, a body is what you fight with, not who you are. |
-| **The Bargain** | 3 | – | **(yourself).** A minor god acts once, and the GM decides how. A minor god acts, once, from wherever it is. The GM decides how, and that is not a hole in the spell, it is the spell. |
+| **The Bargain** | 3 | – | **(yourself).** A minor god acts once, and the GM decides how. From wherever it is. That the GM decides is not a hole in the spell, it is the spell. |
 | **The Gathered Pact** | 4 | – | Every god you are pacted with grants its written favour, this turn. Every pact at once, called in on the same turn. Each god does exactly what it promised and no more, which is why this is worth four slots and not five. |
 | **Possession** | 5 | – | **At range 3.** On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it. |
-| **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** The god you name lends its bonus, and takes its price when it leaves. It does not come. It fills you, three rounds of a minor god's own power in your hands. Name the god: each lends its own strength and takes its own price when it leaves, and the price is not negotiable. |
+| **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** The god you name lends its bonus, and takes its price when it leaves. It does not come. It fills you, three rounds of a minor god's own power in your hands, and the price is not negotiable. |
 
 ### Elemental Magic
 
@@ -52,11 +52,11 @@
 |---|---|---|---|
 | **Slippery** | 1 | – | **Shake Off 1 at range 2 (reduce Grappled duration).** Until your next turn they cannot be Grappled again. Not enough water to drown in. Exactly enough to be impossible to hold. |
 | **Steam Veil** | 1 | – | **At range 3 applies Wet (1).** Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn. |
-| **Frost** | 1 | – | **At range 3 applies Frozen 1 (1) (save with Agility 3 or Shadow 4) (on a Partial, Wet) (double the condition intensity against Frozen targets) (save with Agility 7 or Shadow 8 against Wet targets).** Freeze one target for a round. Apply Frozen 1, or Frozen 2 if the target is already Frozen. Save with Agility 3 or Shadow 4. If Wet, use Agility 7 or Shadow 8. A Partial leaves them Wet. |
-| **Gust** | 1 | – | **Cast (no damage) (on contact, push 1) at range 3 (double the shove distance against Frozen targets).** On a hit, push the target one square. A Frozen target slides two squares. The cast deals no damage. |
+| **Frost** | 1 | – | **At range 3 applies Frozen 1 (1) (save with Agility 3 or Shadow 4) (on a Partial, Wet) (double the condition intensity against Frozen targets) (save with Agility 7 or Shadow 8 against Wet targets).** Cold that finds the water first: a target already Wet is far harder to keep out of it. |
+| **Gust** | 1 | – | **Cast (no damage) (on contact, push 1) at range 3 (double the shove distance against Frozen targets).** Air with a shoulder behind it. Ice gives it twice the purchase. |
 | **Scorch** | 1 | – | **Cast at range 4 → Burning 1 (1) (save with Agility 3 or Shadow 4) (double the condition intensity against Burning targets).** Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning. |
 | **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Burning targets).** One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. On a failure, it is Dazed for one round and loses its secondary. |
-| **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (save with Agility 3 or Shadow 4).** And Corrode 1: it eats the armour as well as the man. Acid, out of the earth. It eats the armour as well as the man, and the man notices second. |
+| **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (save with Agility 3 or Shadow 4).** And Corrode 1: it eats the armour as well as the man. Acid, out of the earth, and the man notices second. |
 | **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it. |
 | **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (save with Lore 5 or Presence 6) (on a Partial, Off-Balance) (save with Lore 7 or Presence 8 against Wet targets) (against Wet targets, +4 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
 | **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
@@ -70,16 +70,16 @@
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **A Face Kept** | 2 nights (ritual) | – | One borrowed face, held until you take it off. Two nights' work and something of theirs. The face is yours until you take it off, no slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it. |
+| **A Face Kept** | 2 nights (ritual) | – | One borrowed face, held until you take it off. Two nights' work and something of theirs. No slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it. |
 | **Ink Spray** | 1 | – | **Blast in an area of 2.** End Invisible in the area, and nothing in it may become Invisible until your next turn. Two squares of ink in the air. Nobody in it is invisible, and nobody in it is going to be. |
 | **A Clear Head** | 1 | – | **Shake Off 1 at range 3 (reduce Dazed duration).** And they may play a secondary this turn even if they already have. You say the thing they needed to hear, and they come back to themselves in time to do something about it. |
 | **Illusory Servant** | 2 | – | **At range 2.** A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. |
 | **Wrong Face** | 2 | – | **Cast → Dazed (2) (save with Wits 5 or Lore 6).** Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at. |
 | **The Evil Eye** | 2 | – | **At range 3 applies Cursed (save with Wits 3 or Lore 4).** A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself, which is why the pair of these needed no mechanism of their own. |
 | **Not Here** | 2 | – | **Applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
-| **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. It will not attack you. It will take a hit meant for you. It will do both until the moment you attack it, and then it will remember everything. |
+| **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. And when you do attack it, it will remember everything. |
 | **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. |
-| **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat: you and your whole party are other people for a day. Only magic sees through it, and most places have none. |
+| **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat. Only magic sees through it, and most places have none. |
 
 ### Blood Magic
 
@@ -89,7 +89,7 @@
 | **Blood Price** | 2 | 2 Health | **Cast 4 base damage (ignores armour) at range 3.** Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school. |
 | **Boil** | 3 | 2 Health | **Cast → Burning 3 (2) (save with Might 5 or Agility 6).** Not your blood this time. Theirs, and it does not stop. |
 | **The Second Heartbeat** | 3 | 4 Health | Spent: play a second primary this turn. Two hearts for one turn. The second one is paid for. |
-| **The Red Hour** | 4 | 1 Health per ally affected | **At range 2 (every ally in range).** Every ally within 2 may play a second secondary. You open a vein for each of them, and for an hour nobody is tired. |
+| **The Red Hour** | 4 | 1 Health per ally affected | **At range 2 (every ally in range).** Every ally within 2 may play a second secondary on their next turn. You open a vein for each of them, and for a round nobody is tired. |
 | **The Last Drop** | 5 | 2 Health | Take your whole turn again, now. A little blood, and the world waits while you move twice. |
 
 ### Poison
@@ -98,7 +98,7 @@
 |---|---|---|---|
 | **Slick** | 1 | 1 Focus per copy prepared | **At range 3 applies Off-Balance (1).** Oil of something. No save: a man whose feet have gone is not resisting anything. |
 | **The Long Dose** | 1 | 1 Focus per copy prepared | **Cast at range 2 → Poisoned 0 (3) (save with Might 3 or Agility 4).** No damage at all. Three rounds of a man who cannot use his off hand, which in a fight is worse than three damage and lasts longer. |
-| **The Grey Sickness** | 2 | 2 Focus per copy prepared | **Tainting 1 (save with Might 5 or Agility 6).** Slow: a disease, not a poison. Not a poison. A disease, which is the difference between a bad afternoon and something still with them next week. |
+| **The Grey Sickness** | 2 | 2 Focus per copy prepared | **Tainting 1 (save with Might 5 or Agility 6).** Slow: a disease, not a poison. The difference between a bad afternoon and something still with them next week. |
 | **Wither** | 2 | 2 Focus per copy prepared | **Cast → Poisoned 1 (2) (save with Might 3 or Agility 4).** Dazed while it lasts, and one damage a turn that armour does not stop. |
 | **The Quick Dose** | 3 | 3 Focus per copy prepared | **Cast → Poisoned 2 (2) (save with Might 5 or Agility 6).** Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation. |
 | **The Shared Cup** | 4 | 4 Focus per copy prepared | **Cast in Aimed 3 → Poisoned 1 (3) (save with Might 5 or Agility 6).** Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula. |
@@ -132,9 +132,9 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **One Less Thing** | 1 | – | **Sift 1.** Once a fight. You look at what is coming and decide you do not want it. The card is not lost -- it is in the discard with everything else, and a breath brings it back -- but the draw pile is one shorter, which is the direction this school always walks. |
 | **Nothing Left to Take** | 1 | – | You cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first. |
 | **The Last Card** | 2 | – | You may play that card for both halves. One card left, and it does both jobs. A hand of one is the worst hand in the game and this is the formula that makes it the best. |
-| **The Hand Given** | 3 | – | And it costs a hand: your bare Strike is a Heavy weapon at Strike 4. It costs a hand. What is left strikes like a Heavy weapon, for ever, and you will never hold a shield again. |
+| **The Hand Given** | 3 | – | And it costs a hand: your bare Strike is a Heavy weapon at Strike 4. For ever, and you will never hold a shield again. |
 | **The Empty Deck** | 4 | – | You cannot be harmed at all. Nothing in your hand, nothing left to draw, and nothing anybody can do to you. It is the shortest window in the game and it is absolute. |
-| **Nothing At All** | 5 | – | Your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand. Four cards, all of them in your hand, every turn. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
+| **Nothing At All** | 5 | – | Your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
 
 ### Shadow Magic
 
@@ -146,20 +146,20 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Step Through** | 2 | 1 Wild card into your Fate deck | Teleport to any shadowed square you can see. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept. |
 | **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep. |
 | **The Borrowed Dark** | 3 | 1 Wild card into your Fate deck | Every square on the map, dark at once, for your allies as much as for you, and for anyone else who knows what to do with it. |
-| **The Shadow Road** | 4 | 1 Wild card into your Fate deck | **In an area of 1 (you and allies in range).** You and every ally within 1 teleport to any shadowed square on the map. You take them with you. The whole front rank arrives behind the enemy line at once, which is the only thing in this school that wins a fight outright. |
-| **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in every shadow, at once, until the fight ends. Nothing can reach you and you can reach anything standing in the dark. |
+| **The Shadow Road** | 4 | 1 Wild card into your Fate deck | **In an area of 1 (you and allies in range).** You and every ally within 1 teleport to any shadowed square on the map. You take them with you. The whole front rank arrives behind the enemy line at once, and that can win a fight outright. |
+| **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in all of them. You can reach anything standing in the dark. |
 
 ### Household Magic
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Clean Pot** | 1 night (ritual) | – | Food never spoils and water is always safe. A day's rations for the party, every day, for ever, which quietly deletes a whole column of the equipment list. |
-| **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. One item, overnight, including corroded armour, with no repair check to fail once the working succeeds. |
-| **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Any door or lock that was ever opened by somebody who lived there opens for you. Most doors were, which is the joke and also the spell. |
-| **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there. Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere. |
+| **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. No repair check to fail once the working succeeds. |
+| **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Locks too. Most doors were, which is the joke and also the spell. |
+| **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there. The party rests as though they had reached somewhere. |
 | **The Long Table** | 1 night (ritual) | – | Invited guests shed every Wound and recover all tokens. Participants cannot benefit. Prepare a meal through the night. The cooks keep the vigil while the invited guests recover. |
 | **The Door Home** | 3 nights (ritual) | – | Open a passage between two doors you have opened before. Recover after three long rests. A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been. |
-| **Hearth and Home** | 1 night (ritual) | – | A camp nobody unfriendly can find, through the night after the working. Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so anyone literate could do it, but somebody has to know the words. |
+| **Hearth and Home** | 1 night (ritual) | – | A camp nobody unfriendly can find, through the night after the working. Out of combat. A ritual, so anyone literate could do it, but somebody has to know the words. |
 
 ### Ward Magic
 
@@ -181,14 +181,14 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **The Night Chart** | 2 nights (ritual) | – | One question about the days ahead, answered as far as it is settled. Two nights with the sky and a chart. Name one question about the days ahead and the GM answers it truthfully, as far as it is settled, which is never as far as you wanted. |
+| **The Night Chart** | 2 nights (ritual) | – | One question about the days ahead, answered as far as it is settled. Two nights with the sky and a chart, and the GM answers truthfully, which is never as far as you wanted. |
 | **Where It Will Land** | 1 | – | **Read 1.** Somebody else's deck, one card down. The cheapest certainty in the game, and never your own: the seer is blind to themselves. |
 | **The Mark of Things to Come** | 2 | – | **At range 99 applies Marked (1) Read 1.** Marked at any range, and you know what its luck is about to do. The condition lands by itself; the reading is the half that does not. |
-| **Rupture** | 2 | – | **Cast (1 base damage per active condition) at range 3.** Choose one figure within 3 squares. The Cast deals 1 base damage for each active condition on that figure. Every condition stays in place. Resolve Fate, armour and Block as for any other Cast. |
+| **Rupture** | 2 | – | **Cast (1 base damage per active condition) at range 3.** Every condition stays in place: it is the fuel, not the cost. |
 | **The Reading** | 2 | – | **Read 3.** Three cards down somebody else's luck. Never your own, a diviner who could stack their own deck would be a damage school wearing a robe. |
-| **The Long Look** | 3 | Out of combat | One true answer about the next scene, and the GM writes a prophecy. One question about the next scene, answered truthfully, and the GM writes a prophecy you do not get to read. The price is the better half of the formula. |
-| **The Open Book** | 4 | – | **(every ally) Read 2.** Every ally draws fate with advantage. For one round the whole party is lucky and you can see why. Two cards down each of their decks, and a better draw on top of it. |
-| **The Whole Thread** | 5 | Before the fight | The GM shows the enemy's intent cards for the whole fight, in order. The whole fight, in order, before it starts. The GM writes three prophecies for it, and a diviner who uses this twice in a week is in a story they no longer steer. |
+| **The Long Look** | 3 | Out of combat | One true answer about the next scene, and the GM writes a prophecy. A prophecy you do not get to read. The price is the better half of the formula. |
+| **The Open Book** | 4 | – | **(every ally) Read 2.** Every ally draws fate with advantage. For one round the whole party is lucky and you can see why: two cards down each of their decks. |
+| **The Whole Thread** | 5 | Before the fight | The GM shows the enemy's intent cards for the whole fight, in order. Before it starts. The GM writes three prophecies for it, and a diviner who uses this twice in a week is in a story they no longer steer. |
 
 ### The Eternal God
 
@@ -210,21 +210,21 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Lay On** | 1 | – | **Heal 2 at range 3.** Hands, and three squares of air between you. |
 | **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their fate deck, until it is drawn. The condition shuffles the card in by itself. |
 | **A Word Withdrawn** | 1 | – | **Lift at range 3 (remove Blessed).** Or Cursed. The marker and the card both: a blessing withdrawn is a Critical taken back out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the enemy you blessed by mistake. |
-| **Bear It for Them** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests are the only ones who can do this and the only ones who would. |
-| **Breath of the Spirit** | 2 | Reaction (an ally within reach is hit) | **Heal 3 (ignores cover) at range 99.** Reaction: heal an ally 3, at any range, ignoring cover. The spirit drifts through all the air, so distance is not a question for it. |
-| **The Air Between** | 4 | – | **(every ally).** Until your next turn every ally may take one extra reaction per trigger. For one round everybody answers twice. The reaction policy allows one per trigger and this is the only thing in the game that argues with it. |
-| **Breath for the Dying** | 5 | – | **(every ally).** Every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day. Everybody who had fallen is standing, at half. You will carry nothing at all until tomorrow, which in a dungeon is a real price and not a flourish. |
+| **Bear It for Them** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. |
+| **Breath of the Spirit** | 2 | Reaction (an ally within reach is hit) | **Heal 3 (ignores cover) at range 99.** The spirit drifts through all the air, so distance is not a question for it. |
+| **The Air Between** | 4 | – | **(every ally).** Until your next turn every ally may take one extra reaction per trigger. For one round everybody answers twice. The reaction policy allows one per trigger, and this argues with it. |
+| **Breath for the Dying** | 5 | – | **(every ally).** Every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day. Until tomorrow, which in a dungeon is a real price and not a flourish. |
 
 ### Sessyfyn
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +4 damage).** Cast 1 at range 3, and 5 against a Wet target: the water already on them remembers where it came from. |
-| **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet, and everything in it moved a square you choose. Moving figures is a sentence the table applies, so this card is complete. |
+| **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet as well. Moving figures is a sentence the table applies, so this card is complete. |
 | **The Turning Tide** | 2 | Reaction (an ally within reach is hit) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. |
 | **The Tide Knows** | 2 | – | **At range 3 (one ally).** An ally draws fate twice on their next action and keeps both. The sea is not fair. |
 | **The Spring Tide** | 4 | – | **(every ally).** Until your next turn every ally draws fate twice and keeps both. For one round the whole party has the tide with them: two cards each, and both of them count. |
-| **The Sea Decides** | 5 | – | Shuffle every fate deck on the field into one; everyone draws from it. Every fate deck on the field, shuffled into one. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done. |
+| **The Sea Decides** | 5 | – | Shuffle every fate deck on the field into one; everyone draws from it. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done. |
 
 ### Valtor
 
@@ -243,8 +243,8 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Second Thought** | 1 | – | **At range 3 applies Dazed (1) (save with Wits 6 or Presence 5) (on a Partial, Marked).** One enemy spends its secondary this round doing nothing. |
 | **The Second Face** | 1 | – | Spent: read one enemy's intent card for this round before anyone acts. Spent: you know what one of them is going to do before anybody moves. Fagar's whole theology is that this is enough. |
 | **The Borrowed Face** | 3 | – | **At range 3 (one enemy).** Spent: one enemy spends this round attacking its own ally. It works once, which is the god. |
-| **The Mask of the Captain** | 4 | – | One enemy obeys you for a round -- you play its turn. For one round it is yours: you play its turn, with its cards, against its own side. The trick works once and everybody remembers your face afterwards. |
-| **Everyone Wears His Face** | 5 | – | **(every enemy in range).** Until your next turn every enemy attack targets another enemy. For one round no enemy can tell friend from foe, and every attack they make lands on one of their own. It is the same mechanism Glamour's 4 wants, done once and for certain rather than at random. |
+| **The Mask of the Captain** | 4 | – | One enemy obeys you for a round -- you play its turn. With its cards, against its own side. The trick works once and everybody remembers your face afterwards. |
+| **Everyone Wears His Face** | 5 | – | **(every enemy in range).** Until your next turn every enemy attack targets another enemy. No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random. |
 
 ### Vulpet
 
@@ -274,19 +274,19 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Unnamed Grave** | 1 night (ritual) | – | One burial nobody can find, name or ask after. A night, a shovel, and no words said over it. There is no grave to find: no trace, no name, and nothing that can be asked about it. |
 | **A Hand on the Shoulder** | 1 | – | **At range 1 applies Marked (2).** Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for two rounds. No save: nobody feels it until the knives arrive. |
-| **Grey Judgement** | 2 | – | **At range 1.** A Judged adjacent enemy acts last this round. A Judged adjacent enemy acts last in the round, whatever its initiative. |
+| **Grey Judgement** | 2 | – | **At range 1.** A Judged adjacent enemy acts last this round. Whatever its initiative. |
 | **The Close Work** | 2 | Reaction (you are hit) | Adjacent: an enemy's Strike hits the nearest other enemy instead. You move his arm. The man behind him takes it, and neither of them understands what happened. |
 | **The Silent Hour** | 2 | Reaction | **At range 1 applies Dazed (1) (save with Wits 4 or Presence 3).** Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is. |
 | **The Grey Hour** | 4 | Reaction | **At range 1 applies Halted (1) (save with Lore 5 or Presence 6).** Its whole turn does not happen. Not interrupted, it simply never took place, and the round moves on without it. |
-| **The Silent Knife** | 5 | – | Adjacent: one enemy is dead. No save, no fate draw, no roll of any kind. Adjacent only. One enemy is dead. There is no roll of any kind, which is what a god of the silent approach has instead of a spell. |
+| **The Silent Knife** | 5 | – | Adjacent: one enemy is dead. No save, no fate draw, no roll of any kind. That is what a god of the silent approach has instead of a spell. |
 
 ### The Purple
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** One adjacent enemy is Poisoned 1 for two rounds, or Poisoned 2 if it is already Poisoned. It saves with Might 3 or Agility 4. The second dose is the one that was meant. |
-| **Taste of the Rot** | 1 | – | **Cast 1 base damage at range 1 → Off-Balance (1).** On a Miss, 1 Taint for the caster. One adjacent enemy: 1 damage and Off-Balance, no save. A Miss costs you a Taint, which is the god being paid whether or not it worked. |
-| **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Slow, and still there next week. A disease rather than a poison, which is the distinction the whole cult is built on. |
+| **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** The second dose is the one that was meant. |
+| **Taste of the Rot** | 1 | – | **Cast 1 base damage at range 1 → Off-Balance (1).** On a Miss, 1 Taint for the caster. One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked. |
+| **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Still there next week, which is the distinction the whole cult is built on. |
 | **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always. |
 | **The Poisoned Well** | 4 | – | **Tainting 1 in Blast 3.** Three squares of it, fast. Everything standing in the water carries it away. |
 | **The Slow Failure** | 5 | 2 body Taint | **Tainting 3.** Tainting 3 on them and two Taint on you, which with the first taste brings Signs of Corruption. |
@@ -295,18 +295,18 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **The Planted Word** | 1 | – | One enemy type cannot play reactions, for as long as you spend a secondary each round. Name one enemy type before the fight. While you spend a secondary each round, that type cannot play reactions. |
-| **Half a Truth** | 2 | – | **(every enemy in range).** Until your next turn enemies act as though one ally you name were not there. Name one of your own. For a round the enemy fights as though they were not on the field at all, which is as good as cover and better than armour. |
-| **The Rumour** | 2 | – | One enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it. Name a lie before the fight. One enemy type acts as if it were true, for as long as you keep spending a secondary on it. |
+| **The Planted Word** | 1 | – | One enemy type cannot play reactions, for as long as you spend a secondary each round. Name the type before the fight. |
+| **Half a Truth** | 2 | – | **(every enemy in range).** Until your next turn enemies act as though one ally you name were not there. Name one of your own. That is as good as cover and better than armour. |
+| **The Rumour** | 2 | – | One enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it. Name the lie before the fight. |
 | **The Whole Cloth** | 4 | – | One enemy type believes the party are its own, for as long as you spend a secondary each round. While you keep paying a half every round, one whole kind of enemy believes the party are its own. Stop paying and the room remembers. |
-| **The Lie That Held** | 5 | – | A lie named before the fight is true, for as long as you spend a secondary each round. Name the lie before the fight. While you spend a secondary each round it is true, and the GM runs the fight as though it always had been. |
+| **The Lie That Held** | 5 | – | A lie named before the fight is true, for as long as you spend a secondary each round. Name the lie before the fight, and the GM runs it as though it always had been. |
 
 ### Vax
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Unbowed (1).** Adjacent allies cannot be reduced below 1 Health. Allies adjacent to you cannot be reduced below 1 Health until the end of your next turn. His miracles are paid in yours. |
-| **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armor as Block. Every ally adjacent to you gains your armor value as Block until your next turn. One Health per ally, so a long line is a dear one. |
+| **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Unbowed (1).** Adjacent allies cannot be reduced below 1 Health. Until the end of your next turn. His miracles are paid in yours. |
+| **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armor as Block. Until your next turn. One Health per ally, so a long line is a dear one. |
 | **The Club and the Line** | 2 | 2 Health | **Cast in Blast 1.** With the weapon in hand. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card. |
 | **The Line Holds** | 4 | 2 Health per ally affected | **(adjacent allies).** Allies adjacent to you cannot be moved, knocked Prone or Compelled. Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first. |
 | **The Amber District** | 5 | – | **(adjacent allies).** Until the fight ends every adjacent ally shares your armor and Block, and damage dealt to them is dealt to you instead. Your armour is theirs, your Block is theirs, and everything aimed at them arrives in you. It will cost enough, which is how Vax prices war plainly. |
@@ -315,8 +315,8 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **Measure of the Debt** | 2 | – | A Judged enemy that dies this round: you gain 3 Health. A Judged enemy that dies this round pays you 3 Health. The debt is collected whether or not you were the one who called it in. |
-| **What Does Not Die** | 3 | – | Drop to 1 instead of 0, and lose a spell slot for good. When you would drop to 0 Health, drop to 1 instead, and lose a spell slot permanently. |
-| **The Long Night** | 3 | – | **Cast 3 base damage at range 1.** You gain the Health you take. Drain 3 Health from an adjacent living target and gain it. Health taken rather than bought, and the node says what it costs to have it. |
+| **Measure of the Debt** | 2 | – | A Judged enemy that dies this round: you gain 3 Health. The debt is collected whether or not you were the one who called it in. |
+| **What Does Not Die** | 3 | – | Drop to 1 instead of 0, and lose a spell slot for good. The slot is gone for good. |
+| **The Long Night** | 3 | – | **Cast 3 base damage at range 1.** You gain the Health you take. Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it. |
 
 <!-- /generated: spells -->

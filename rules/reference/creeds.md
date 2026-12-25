@@ -4,7 +4,7 @@
 
 #### The Five
 
-Swear to one of these and the other 4 stay open to you. Take two and you pay two obediences, take all of them and you pay all of them.
+Swear to one of these and the rest of this pantheon stays open to you. Take two and you pay two obediences, take all of them and you pay all of them.
 
 | God | Obedience |
 |---|---|
@@ -16,17 +16,17 @@ Swear to one of these and the other 4 stay open to you. Take two and you pay two
 
 #### The three of the Grey
 
-Swear to one of these and the other 2 stay open to you. Take two and you pay two obediences, take all of them and you pay all of them.
+Swear to one of these and the rest of this pantheon stays open to you. Take two and you pay two obediences, take all of them and you pay all of them.
 
 | God | Obedience |
 |---|---|
 | **The Grey** | Adjacent only. Every miracle of The Grey reaches one square and no further. |
-| **The Purple** | The first miracle you cast each fight gives you 1 Taint. You are the first to taste it, always. |
+| **The Purple** | The first miracle you cast each fight gives you 1 Body Taint. You are the first to taste it, always. |
 | **The Yellow** | A lie must be kept up: every miracle ends the moment you fail to spend a secondary on it. |
 
 #### The gods who stand alone
 
-One each, and swearing to any of them closes the other eleven gods for good. Each of the four gives something back that no other god does, which is the other half of the bargain.
+One each, and swearing to any of them closes every other god for good. Each also gives something back, which is the other half of the bargain.
 
 | God | Obedience | What the god gives back |
 |---|---|---|
@@ -35,7 +35,7 @@ One each, and swearing to any of them closes the other eleven gods for good. Eac
 | **Vax** | Every miracle costs at least 1 Health, and the card may ask more. | His miracles need no free hand: the spiked club is the holy symbol. |
 | **The First** | Your spell slots are capped at 3, for ever. | His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. |
 
-#### The four orders
+#### The orders
 
 An order is sworn separately and carries a rule of its own, so a priest in an order pays that **and** their god's Obedience. You may belong to one order, and an order closes no religion.
 

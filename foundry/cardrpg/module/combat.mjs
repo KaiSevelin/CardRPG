@@ -22,7 +22,7 @@ import {
 /* `applyRage` because a Rage card is a Strike and the deck layer does not resolve Strikes: the
  * turn-start deal needs the same handler the deck button has always passed. */
 import {
-  resolveDue, clearDue, applyRage, imposeAuras, conditionSway
+  resolveDue, clearDue, applyRage, imposeAuras, conditionSway, resolveTaint
 } from "./resolve.mjs";
 import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
@@ -30,7 +30,7 @@ import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying
 import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { rechargeTriggers } from "./charges.mjs";
-import { loadEverything, returnToQuiver } from "./equipment.mjs";
+import { loadEverything, returnToQuiver, usableEquipment } from "./equipment.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
 
@@ -816,6 +816,12 @@ export async function onCombatEnd(combat) {
     /* What this figure carries that answers the end of a fight, before the conditions are swept:
      * a trigger that wanted to read what the fight did to you has to run while it is still true. */
     await runMoment(actor, "fightEnd");
+    /* [RULED 2026-12-26] The Hungry Blade's obligation: a fight in which it killed nothing costs
+     * its bearer 1 bound Body Taint. Only a fight it was carried into, and only while it is in use. */
+    if (actor.type === "character" && actor.getFlag?.("cardrpg", "killedIn") !== combat.id
+      && actor.items.some(i => i.type === "item" && i.name === "The Hungry Blade" && usableEquipment(i))) {
+      await resolveTaint(actor, { amount: 1, target: actor, flavour: "body", source: "The Hungry Blade", bound: true });
+    }
 
     /* [RULED 2026-12-25] Nor does a potion drunk for the fight. */
     await endDraughts(actor, ["fight"]);

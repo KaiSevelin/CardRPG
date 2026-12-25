@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Glamour",
-    "description": "<p>Out of combat: you and your whole party are other people for a day. Only magic sees through it, and most places have none.</p>",
+    "description": "<p>Out of combat. Only magic sees through it, and most places have none.</p>",
     "effect": {
       "timing": "outOfCombat",
       "text": "you and your whole party appear to be other people for a day"

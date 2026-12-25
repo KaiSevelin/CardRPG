@@ -1138,7 +1138,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 | **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with **disadvantage**. |
 | **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be **Compelled** and enemies have **disadvantage** against you. |
 | **Brendan** | **Roots** | A square you have stood in for a whole round is **high ground** for you and **difficult ground** for your enemies. |
-| **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy costs you nothing, even out of difficult ground, and never sets off a reaction. |
+| **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
 | **The Purple** | **The Cup Passes** | An enemy will not willingly **end its movement** adjacent to you; doing so costs it a half. |
 | **The Yellow** | **Nobody Knows Where You Are** | Enemies treat you as standing where you were at the **start of the round**. |
 | **Vax** | **The Line** | While two or more allies are adjacent to you, none of you can be moved and none of you is blocked by cover. |
@@ -2191,7 +2191,7 @@ everything on the board.
 
 #### The Purple — Control, and the dose
 
-> **Obedience: the first miracle you cast each fight gives you 1 Taint.** You are the first to taste
+> **Obedience: the first miracle you cast each fight gives you 1 Body Taint.** You are the first to taste
 > it, always. Three Taint is **Signs of Corruption** (core-rules §8), so a long day of casting
 > shows on the body.
 

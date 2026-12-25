@@ -4040,7 +4040,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       catch (e) { ui.notifications.warn(e.message); return false; }
       if (!control) return false;
     }
-    if (!await payToCast(this.actor, slate)) return false;
+    if (!await payToCast(this.actor, slate, { targets })) return false;
     /*
      * The price is paid before the ward fires, and that is deliberate: *Unmake* stops the spell
      * from RESOLVING, not from being attempted, so the Health and the slot are gone either way.

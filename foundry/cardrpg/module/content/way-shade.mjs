@@ -491,11 +491,13 @@ export const TACTICS = {
   "The Ground You Chose":
     "Every square you have occupied this fight is difficult ground for your enemies.",
   "Never Cornered":
-    "When you are attacked, you may Move 1 as a reaction before damage is worked out.",
+    "When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like "
+    + "any reaction: one upright card from your hand. If that takes you out of the attacker's "
+    + "reach, the attack lands on the square you left.",
   "The Running Commentary":
     "An enemy within 3 of you that would draw fate with advantage draws normally instead.",
   "The Long Odds":
     "While two or more enemies are adjacent to you, you draw fate with advantage.",
   "One Hand Free":
-    "You may Cast with a weapon in your other hand. Casting never needs a hand free."
+    "Casting never needs a hand free."
 };

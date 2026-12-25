@@ -7668,7 +7668,7 @@ check("and it is the engine that refuses, not only the tray",
  */
 check("and the cast is refused before it is paid for",
   traySource.indexOf("refusesAction(this.actor, { what: `casting") <
-  traySource.indexOf("await payToCast(this.actor, slate)") ? "yes" : "no", "yes");
+  traySource.indexOf("await payToCast(this.actor, slate, { targets })") ? "yes" : "no", "yes");
 /* And no flag is declared by a condition with no reader at all, which is how a fourth would arrive
  * and do nothing. */
 const flagsDeclared = new Set(Object.values(CARDRPG.conditions)
@@ -9196,6 +9196,8 @@ const RUNG = {
   /* A vow's price rather than a reward (2026-12-25): the Eternal God's deck size, on the rung of
    * the `caps` a vow also carries. */
   pruneTo: 2,
+  /* And a vow's fate cards (2026-12-26): Sessyfyn's pair and the Flagellant's Wild, also a price. */
+  fate: 2,
 };
 check("every grant key the graph uses has a rung",
   [...new Set(nodes.flatMap(n => Object.keys(n.grants ?? {})))]
@@ -9302,7 +9304,7 @@ check("and grants the graph hands out that section 4 never offered",
   /* `slotLimit` is a property of a casting title, like a vow's `caps`, and not a reward one
    * chooses: no row offers it, and no node away from a casting title carries it. */
   [...grantedSomewhere].filter(k => !(k in rewardKeys) && k !== "caps" && k !== "signature"
-    && k !== "skillTag" && k !== "gold" && k !== "slotLimit" && k !== "pruneTo")
+    && k !== "skillTag" && k !== "gold" && k !== "slotLimit" && k !== "pruneTo" && k !== "fate")
     .sort().join(", ") || "none", "none");
 /* And how thin the thinnest of them is, because "granted once" is a different thing from placed. */
 check("the rewards only one or two nodes grant",
@@ -15062,7 +15064,7 @@ check("and a ritual in a fight is refused by the timing, not by the book",
  */
 check("and it is asked before the cast is paid for",
   inOrder(bodyOf(traySource, "async #castSlate(slate,"),
-    ["refusesTiming(this.actor, slate", "await payToCast(this.actor, slate)"]), "in order");
+    ["refusesTiming(this.actor, slate", "await payToCast(this.actor, slate, { targets })"]), "in order");
 /*
  * **And the state guard joined that queue, so the order is pinned as an order.**  [2026-11-22]
  *
@@ -15138,7 +15140,8 @@ for (const entry of everyEntry) {
 }
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
-check("steps the timing audit read", everyStep.length, 526);
+/* 526 to 528 on 2026-12-26: The Quenched Blade and The Hungry Blade print their riders as rows. */
+check("steps the timing audit read", everyStep.length, 528);
 check("condition counts supply base damage on single-target attacks",
   everyStep.filter(({ st }) => st.damageFromConditions
     && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
@@ -15340,7 +15343,7 @@ for (const [what, count, read] of [
   ["leave ground behind", 18, s => s.st.ground?.shape],
   /* 34 to 35: the Smoke Bomb's row says `targets: "self"`, which is the one value a trigger
    * row can mean on its own and the reason that field is read there at all. */
-  ["say who they are for", 38, s => s.st.targets],
+  ["say who they are for", 39, s => s.st.targets],
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -15857,7 +15860,7 @@ check("a step that is no pact is left alone",
 const pactsSource = fs.readFileSync(path.join(root, "module/pacts.mjs"), "utf8");
 check("the tray names the god before the cast is paid",
   inOrder(traySource, ["if (effect?.pact) {", "effect = pactStep(effect, god);",
-    "if (!await payToCast(this.actor, slate)) return false;"]), "in order");
+    "if (!await payToCast(this.actor, slate, { targets })) return false;"]), "in order");
 check("a loan that runs out is paid for",
   /else if \(condition\.pact\) ended\.push\(condition\.pact\);[\s\S]{0,300}await collectPact\(victim, god\)/
     .test(combatSource), true);
@@ -16414,6 +16417,79 @@ check("ritual twists that summon say what a failed invocation brings",
   content.RITUAL_TWISTS.filter(t => ["It Answers", "Not Alone"].includes(t.name))
     .filter(t => !/on a failed invocation/i.test(t.cost)).map(t => t.name).join(", ") || "none",
   "none");
+
+/*
+ * **The fourteenth sweep.**  **[RULED 2026-12-26]**
+ *
+ * A defensive reaction fires on a serious hit, and the handbook now says what that is.
+ */
+check("the handbook says when a defensive reaction fires",
+  handbook.includes("A defensive reaction fires on its own, and only on a **serious hit**") ? "yes" : "no", "yes");
+check("and says how dying works",
+  ["a **Miss** means death", "a **Critical** wakes you with 1 Health", "Damage while dying kills you"]
+    .filter(t => !handbook.includes(t)).join(" | ") || "all", "all");
+/* Shattered Nerves takes every reaction there is, so a new reaction joins it or this fails. */
+check("Shattered Nerves blocks every reaction",
+  JSON.stringify([...(content.INJURIES.find(i => i.name === "Shattered Nerves")?.blocksReactions ?? [])].sort()),
+  JSON.stringify(Object.keys(CARDRPG.reactions).sort()));
+check("Cleansing Draught heals nothing, so it prints Use 0",
+  content.ITEMS.find(i => i.name === "Cleansing Draught")?.verbs?.use?.value, 0);
+/* Eight items that printed a rule and did nothing, each with its reader. */
+check("the items this sweep built are read",
+  [["Kite Shield", /return ranged && item\?\.name === "Kite Shield" \? 1 : 0;/.test(resolveSource)],
+    ["Tower Shield", /const tower = inUse\(system, "Tower Shield"\);/.test(actorsSource)],
+    ["Far-sight Monocle", /inUse\(system, "Far-sight Monocle"\)/.test(actorsSource)],
+    ["Vagrant's Charm", /!inUse\(this, "Vagrant's Charm"\)/.test(actorsSource)],
+    ["Marching Boots", /inUse\(this, "Marching Boots"\)/.test(actorsSource)],
+    ["The Quenched Blade", (content.ITEMS.find(i => i.name === "The Quenched Blade")?.triggers ?? [])
+      .some(t => t.at === "hit" && t.step?.condition === "burning")],
+    ["The Hungry Blade", (content.ITEMS.find(i => i.name === "The Hungry Blade")?.triggers ?? [])
+      .some(t => t.at === "kill" && t.step?.verb === "heal")
+      && /i\.name === "The Hungry Blade" && usableEquipment\(i\)/.test(combatSource)],
+    ["Mnemonic Stone", /trigger\.give\?\.kind === "skill" && !trigger\.give\.name/.test(
+      fs.readFileSync(path.join(root, "module/triggers.mjs"), "utf8"))]]
+    .filter(([, ok]) => !ok).map(([n]) => n).join(", ") || "all", "all");
+/*
+ * **And the audit that would have found them**: an item whose text is its whole rule, with no field
+ * the engine reads and no engine source naming it. These are the table's to apply until built;
+ * the list is pinned so a new one shows up here rather than in play.
+ */
+const ITEM_RULE_FIELDS = ["bonus", "grants", "triggers", "immune", "aura", "armor", "vessel",
+  "borrowedDawn", "quickHand", "lightRadius", "noUnequip", "ammoFor", "freehandCast", "quiver", "active"];
+const engineText = ["module", "module/data", "module/decks", "module/challenges"]
+  .flatMap(dir => fs.readdirSync(path.join(root, dir)).filter(f => f.endsWith(".mjs"))
+    .map(f => fs.readFileSync(path.join(root, dir, f), "utf8"))).join("\n");
+check("items whose printed rule nothing reads",
+  content.ITEMS.filter(i => i.text && !ITEM_RULE_FIELDS.some(k => i[k] !== undefined)
+    && !engineText.includes(i.name)).map(i => i.name).join(", "),
+  /* Locked Casket is a secret kept, which is narrative. The rest wait to be built. */
+  "Tinker's Thimble, Pilgrim's Shoes, Cracked Spyglass, Cairn Stone, Mantle of the Unburdened, "
+  + "The Black Lantern, Locked Casket, Surveyor's Chain, Discriminating Wand, Boots of the Longer Step");
+/* The obediences that are prices, paid by the engine. */
+check("Sessyfyn's and the Flagellant's vows write into the fate deck",
+  JSON.stringify([byId.get("faith.sessyfyn")?.grants?.fate, byId.get("faith.flagellant")?.grants?.fate]),
+  JSON.stringify([["miss", "crit"], "wild"]));
+check("and the graph delivers them as permanent fate cards",
+  /case "fate": given = await grantFate\(actor, nodeId, key, name, context\); break;/.test(graphSource)
+    && /if \(!there && !await addFateCards\(actor, \{ special, source \}\)\) return null;/.test(graphSource)
+    ? "yes" : "no", "yes");
+check("The Purple's first miracle of each fight deals Body Taint",
+  /await purpleTaste\(actor, slate\);/.test(resolveSource)
+    && /resolveTaint\(actor, \{ amount: 1, target: actor, flavour: "body", source: "The Purple" \}\)/.test(resolveSource)
+    ? "yes" : "no", "yes");
+check("the Anchorite's cloister is kept at every long rest",
+  /await cloister\(actor\);\s*\n\s*await dealSkillHand\(actor\);/.test(playSource)
+    && /card\.type === "skill" && \(long \|\| !cloistered\(card\)\)/.test(playSource) ? "yes" : "no", "yes");
+check("the Eternal God's gift keeps a miracle cast on a fellow believer",
+  /if \(!solidarity\(actor, slate, targets\)\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+/* Tactics that said "costs nothing" meant "ignores difficult ground"; the words now say so. */
+check("tactics that make movement cost nothing",
+  Object.entries(graph.ALL_TACTICS).filter(([, t]) => /costs you nothing/.test(t)).map(([n]) => n).join(", ")
+    || "none", "none");
+check("the creed intros count no gods",
+  /the other \$\{rows\.length - 1\}|closes the other eleven/.test(
+    fs.readFileSync(path.join(root, "test/handbook.mjs"), "utf8")) ? "they do" : "none", "none");
+
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -18974,7 +19050,7 @@ check("while a condition still can take you to none",
 check("and one function answers it for either kind of actor",
   /function moveAsPlayed\(system, printed\)/.test(actorsSource) ? "yes" : "no", "yes");
 check("and it says which condition took the squares",
-  /why\.push\(`\$\{named\(key\)\} halves your Move`\)/.test(actorsSource) ? "yes" : "no", "yes");
+  /why\.push\(key \? `\$\{named\(key\)\} halves your Move` : "The Tower Shield halves your Move"\)/.test(actorsSource) ? "yes" : "no", "yes");
 /* And the simulator agrees, or a measurement is of a different game. Its source is already read at the top of this suite. */
 check("and the simulator floors it the same way",
   /n = max\(1, n - self\.cfg\.bad_leg\)/.test(simSource) ? "yes" : "no", "yes");
@@ -23065,7 +23141,9 @@ check("and no step or clause in the content still writes one approach and one nu
 /* The one piece of content that needs the missing mechanism, and the one the challenge build just
  * made buildable. Both are prose today; naming them is what keeps them from being forgotten. */
 check("content that would grow a skill deck",
-  content.ITEMS.filter(i => /skill card/i.test(i.text ?? "")).map(i => i.name).join(", "),
+  /* Built on 2026-12-26: a lend that names no card asks which approach card to copy. */
+  content.ITEMS.filter(i => /approach deck holds/i.test(i.text ?? "")
+    && (i.triggers ?? []).some(t => t.give?.kind === "skill")).map(i => i.name).join(", "),
   "Mnemonic Stone");
 check("and content the challenge tracks made implementable",
   content.ITEMS.filter(i => /in a challenge/i.test(i.text ?? "")).map(i => i.name).join(", "),
@@ -24443,7 +24521,7 @@ check("the fields it replaced",
  */
 check("the moments a slate can act on", Object.keys(CARDRPG.moments).join(" "),
   "equip unequip attack hit crit defend use cast check turnStart fightEnd shortRest longRest "
-  + "down");
+  + "down kill");
 check("and none of them collides with a reaction's trigger",
   Object.values(CARDRPG.moments).filter(k => /^CARDRPG\.Trigger\./.test(k)).join(", ") || "none",
   "none");
@@ -24947,15 +25025,16 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  * sentence on two slates.
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
-  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Mourning "
-  + "Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, "
-  + "Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The "
-  + "Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's "
-  + "Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare "
-  + "Line, Hush Stone, Burst Skin, Choke Jar, Reaver's Edge, Blunt Head, Screaming Shaft, Chalked "
-  + "Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open "
-  + "Guard, Cloak of Nettles, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's "
-  + "Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The "
+  + "Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, "
+  + "Dreamwort Tin, Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, "
+  + "Chitin Gorget, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The "
+  + "Questioning Sword, Marshal's Field Colours, Flask of Oil, Firepot, Caltrops, Striker "
+  + "Pot, Spike Board, Bear Trap, Snare Line, Hush Stone, Burst Skin, Choke Jar, The Quenched "
+  + "Blade, Reaver's Edge, The Hungry Blade, Blunt Head, Screaming Shaft, Chalked Shaft, "
+  + "Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, "
+  + "Cloak of Nettles, Mnemonic Stone, Sword of the Closed Hand, Blade Venom, Drowsing Oil, "
+  + "Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 /*
  * **A placing row is named by what it puts on the map**, and it is asked before the verb and the
@@ -24968,18 +25047,20 @@ const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name
  * name the two of them after something that never lands on a figure.
  */
 check("and what each one is", every.map(t =>
-  `${t.at}:${t.give?.name
-    ?? (t.step?.ground?.shape ? `ground(${(t.step.ground.effects ?? []).join("+")})` : null)
-    ?? t.step?.verb ?? t.step?.condition ?? t.name ?? "?"}`).join(" "),
-  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name equip:What "
-  + "the Notches Count equip:Who It Was For hit:cursed turnStart:tainting cast:tainting "
-  + "unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode "
-  + "defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The "
-  + "Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult+trap) "
-  + "use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) "
-  + "use:ground(difficult) use:ground(trap) crit:corrode hit:offBalance hit:dazed hit:marked "
+  `${t.at}:${t.give?.name || (t.give?.kind ? `a chosen ${t.give.kind}` : null)
+    || (t.step?.ground?.shape ? `ground(${(t.step.ground.effects ?? []).join("+")})` : null)
+    || t.step?.verb || t.step?.condition || t.name || "?"}`).join(" "),
+  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name "
+  + "equip:What the Notches Count equip:Who It Was For hit:cursed turnStart:tainting "
+  + "cast:tainting unequip:cursed check:tainting down:blessed longRest:Blade Venom "
+  + "attack:marked hit:corrode defend:blunt hit:tainting equip:Scorch equip:The Long Formula "
+  + "equip:Light Feet equip:The Long Study equip:The Marshal's Line use:offBalance "
+  + "use:burning use:ground(difficult+trap) use:ground(trap) use:ground(trap) "
+  + "use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) "
+  + "use:ground(trap) hit:burning crit:corrode kill:heal hit:offBalance hit:dazed hit:marked "
   + "hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance "
-  + "equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
+  + "equip:a chosen skill equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned "
+  + "hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */
@@ -24992,7 +25073,7 @@ check("gives naming something the catalogue has not got",
     .map(t => `${t.from} -> ${t.give.name}`).join(", ") || "none", "none");
 check("and steps naming an effect nothing resolves",
   every.filter(t => t.step?.verb && !t.step?.condition
-    && !["corrode", "blunt", "tainting"].includes(t.step.verb))
+    && !["corrode", "blunt", "tainting", "heal"].includes(t.step.verb))
     .map(t => `${t.from} -> ${t.step.verb}`).join(", ") || "none", "none");
 /* A lent condition has to be liftable or it is a one-way door. */
 check("lent conditions that nothing can lift",
@@ -25426,7 +25507,7 @@ check("and the Wild goes into the fate deck",
  * back. `drained` is the field because it is the engine's own *Spent* for a thing that was never
  * in your hand, which is what a spell reaction has always spent.
  */
-const payCastBody = bodyOf(resolveSource, "export async function payToCast(actor, slate) {");
+const payCastBody = bodyOf(resolveSource, "export async function payToCast(actor, slate, { targets = [] } = {}) {");
 check("a cast consumes the preparation",
   /await slate\.update\(spendPreparation\(slate, /.test(payCastBody) ? "yes" : "no", "yes");
 /*
@@ -25833,7 +25914,7 @@ check("the wording of the price was found", payLine >= 0, true);
 check("the message makes no promise about how long they stay",
   /for good/.test(resolveSource.slice(payLine)) ? "no" : "yes", "yes");
 check("and paying is what gates the effect",
-  /if \(!await payToCast\(this\.actor, slate\)\) return false;/.test(traySource) ? "yes" : "no",
+  /if \(!await payToCast\(this\.actor, slate, \{ targets \}\)\) return false;/.test(traySource) ? "yes" : "no",
   "yes");
 /*
  * ---- and the three prices that were collected by NOTHING ----  [FIXED 2026-11-21]

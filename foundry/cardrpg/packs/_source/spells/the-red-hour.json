@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Blood Magic",
-    "description": "<p>You open a vein for each of them, and for an hour nobody is tired.</p>",
+    "description": "<p>You open a vein for each of them, and for a round nobody is tired.</p>",
     "cost": {
       "health": 1,
       "scale": "perAlly"
@@ -21,7 +21,7 @@
       "range": 2,
       "duration": 1,
       "targets": "alliesInRange",
-      "text": "every ally within 2 may play a second secondary"
+      "text": "every ally within 2 may play a second secondary on their next turn"
     },
     "kind": "formula",
     "prepared": false

@@ -59,8 +59,7 @@ export const TITLE_PLAY = [
       + "load every round it is on your back." },
   { title: "Artillerist",
     text: "**A gun emplacement.** Both halves of the build pay you for not moving -- the Signature "
-      + "becomes a Blast and *Ranging* ignores cover -- which makes it the only ranged attack in "
-      + "the game that reaches a target behind a wall. It spends **ground**: the turn you have to "
+      + "becomes a Blast and *Ranging* ignores cover -- so it reaches a target behind a wall. It spends **ground**: the turn you have to "
       + "reposition, you are a worse archer than an archer." },
   { title: "Tactician",
     text: "**Plays other people's turns.** *On My Call* lets an ally play a card with its halves "
@@ -130,8 +129,8 @@ export const TITLE_PLAY = [
       + "**weight** -- the kit may never be put down -- and none of it is damage." },
   { title: "Archer",
     text: "**Shoot, then step.** The Signature fires and moves on the same half, and *Overwatch* "
-      + "gives you a free Strike each round against anybody walking into the ground you watch, "
-      + "which is the only attack in the game that costs no card. It spends **range**: a bow is "
+      + "gives you a Strike each round against anybody walking into the ground you watch, "
+      + "paid like any reaction. It spends **range**: a bow is "
       + "two hands, and anything adjacent spoils every shot you take." },
   { title: "Trapmaker",
     text: "**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square that "
@@ -154,8 +153,8 @@ export const TITLE_PLAY = [
       + "advantage precisely while two or more enemies are on you. It spends **the fate deck**: "
       + "the card that can double a blow can halve it, and it will." },
   { title: "Half-mage",
-    text: "**A sword that casts.** *One Trick* lets you prepare from any one school you have "
-      + "watched somebody use, and *One Hand Free* removes the empty-hand requirement, so you keep "
+    text: "**A sword that casts.** *One Trick* brings formulas from more than one school, picked "
+      + "up where each one worked, and *One Hand Free* removes the empty-hand requirement, so you keep "
       + "a weapon and a spell list at the same time. It spends **spell slots**, bought out of a "
       + "Shade's budget rather than a Scholar's, so there are very few of them." },
 
@@ -214,8 +213,8 @@ export const TITLE_PLAY = [
   { title: "Household Magic",
     text: "**The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can find, "
       + "and *The House Helps* means indoors you ignore difficult ground and know where every door "
-      + "is before you see it. It spends **a place you know**, and it is the only title in the book "
-      + "whose Signature and Tactic are both useless in a fight." },
+      + "is before you see it. It spends **a place you know**, and its Signature and Tactic are "
+      + "both useless in a fight." },
   { title: "Glamour",
     text: "**Not being there.** *Not Here* is Invisible on demand, and *Never Quite There* gives "
       + "every ranged attack beyond three squares disadvantage against you whether you are hidden "
@@ -281,13 +280,13 @@ export const TITLE_PLAY = [
   { title: "The Grey",
     text: "**A knife at arm's length.** *The Silent Hour* is a reaction that stops an adjacent "
       + "enemy's action from happening at all, and *Close Enough to Touch* makes stepping next to "
-      + "an enemy free, out of difficult ground, and safe from reactions. It spends **range**: "
+      + "an enemy ignore difficult ground and set off no reaction. It spends **range**: "
       + "every part of the title happens at one square, which is where the danger is." },
   { title: "The Purple",
     text: "**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent "
-      + "enemy's own deck, and *The Cup Passes* means an enemy will not willingly end its movement "
-      + "beside you and pays a half if it does. It spends **Taint**: one into you every time, and "
-      + "at three the Signs of Corruption appear." },
+      + "enemy's own deck, and *The Cup Passes* means an enemy that ends its own movement "
+      + "beside you loses a half. It spends **Taint**: Body Taint into you on the first miracle of "
+      + "every fight, and enough of it shows as Signs of Corruption." },
   { title: "The Yellow",
     text: "**A lie, maintained.** *The Rumour* names something untrue before the fight and one "
       + "enemy type acts as though it were, and *Nobody Knows Where You Are* has enemies treat you "

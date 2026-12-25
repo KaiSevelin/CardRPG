@@ -150,6 +150,8 @@ When your turn ends, the rest of your hand turns sideways on its own. A sideways
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
+A defensive reaction fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up. A smaller hit leaves your cards where they are.
+
 **Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
 
 A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it.
@@ -162,7 +164,7 @@ A **condition** is a marker on you that describes something currently true about
 
 ### Health, wounds and Taint
 
-You normally start with 12 Health. At zero you fall unconscious. A companion can stabilise you. Healing can wake you. If you take damage while stabilised, you are dying again. Damage while dying can kill you.
+You normally start with 12 Health. Dropping to zero takes a Wound and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing and wake with 1 Health when the danger has passed. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
 
 Wounds and Taint put unwanted cards into your decks. Each goes into the discard pile. A **Wound** goes into the action deck. When you draw it, it fills a slot in your hand and can't be played; discard it at the end of your turn. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. When you draw a Taint, take one damage ignoring armour, discard it and draw a free replacement.
 

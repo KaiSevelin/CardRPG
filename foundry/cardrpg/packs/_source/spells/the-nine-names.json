@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "Spiritualism",
-    "description": "<p>Out of combat. A minor god names who in this place it is angry with, and will not say why.</p>",
+    "description": "<p>Out of combat. It will not say why.</p>",
     "effect": {
       "timing": "outOfCombat",
       "text": "a minor god names who here it is angry with"

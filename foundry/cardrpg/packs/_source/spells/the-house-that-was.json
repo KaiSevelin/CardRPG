@@ -13,7 +13,7 @@
     "strength": 0,
     "nights": 1,
     "source": "Household Magic",
-    "description": "<p>Overnight a ruin is a house again: warm, defensible, and worth sleeping in. The party rests as though they had reached somewhere.</p>",
+    "description": "<p>The party rests as though they had reached somewhere.</p>",
     "effect": {
       "timing": "ritual",
       "text": "overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there"

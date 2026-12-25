@@ -189,10 +189,10 @@ export const MIND_POOL = [
     name: "The Red Hour", strength: 4, pool: "mind", source: "Blood Magic",
     /* A Health cost per ALLY, so the same variable price The Shield Line pays and the same gap. */
     needs: [],
-    description: "<p>You open a vein for each of them, and for an hour nobody is tired.</p>",
+    description: "<p>You open a vein for each of them, and for a round nobody is tired.</p>",
     cost: { health: 1, scale: "perAlly" },
     effect: { range: 2, duration: 1, targets: "alliesInRange",
-    text: "every ally within 2 may play a second secondary" }
+    text: "every ally within 2 may play a second secondary on their next turn" }
   },
 
   {
@@ -225,8 +225,7 @@ export const MIND_POOL = [
   {
     name: "The Nine Names", strength: 1, pool: "mind", source: "Spiritualism",
     needs: [],
-    description: "<p>Out of combat. A minor god names who in this place it is angry with, and will "
-      + "not say why.</p>",
+    description: "<p>Out of combat. It will not say why.</p>",
     effect: { timing: "outOfCombat", text: "a minor god names who here it is angry with" }
   },
   /**
@@ -258,9 +257,7 @@ export const MIND_POOL = [
      */
     name: "The Standing Offer", strength: 0, nights: 1, pool: "mind", source: "Spiritualism",
     needs: [],
-    description: "<p>A night's offering at a place that has somebody in it. One of the Nine "
-      + "attends the party until they leave the place behind: the GM says what it notices, and "
-      + "what it will want for noticing.</p>",
+    description: "<p>A night's offering at a place that has somebody in it. The GM says what it notices, and what it will want for noticing.</p>",
     effect: { timing: "ritual", text: "one of the Nine attends the party while they stay" }
   },
   {
@@ -323,8 +320,7 @@ export const MIND_POOL = [
      */
     name: "Ask the Dead", strength: 1, pool: "mind", source: "Necromancy", bindsTaint: 1,
     needs: [],
-    description: "<p>It answers three questions truthfully, as far as it knew &mdash; which is "
-      + "usually less than you hoped and occasionally much more.</p>",
+    description: "<p>What it knew is usually less than you hoped and occasionally much more.</p>",
     effect: { timing: "outOfCombat", text: "a corpse answers three questions, as truthfully as it knew" }
   },
   {
@@ -337,9 +333,7 @@ export const MIND_POOL = [
      */
     name: "The Quiet Ground", strength: 0, nights: 1, pool: "mind", source: "Necromancy",
     needs: [],
-    description: "<p>A night's work over the ground, and what is buried in it stays buried: "
-      + "nothing rises, nothing walks, and nothing that was laid here answers anybody. It holds "
-      + "until the ground is opened.</p>",
+    description: "<p>A night's work over the ground. Nothing walks there either, and it holds until the ground is opened.</p>",
     effect: { timing: "ritual", text: "one burial ground: nothing in it rises or answers" }
   },
   {
@@ -494,9 +488,7 @@ export const MIND_POOL = [
      */
     name: "The Long Calling", strength: 0, nights: 3, pool: "mind", source: "Demonology",
     needs: ["a price the GM collects afterwards, which nothing in the engine can hold"],
-    description: "<p>Three nights of chalk, salt and the right name said correctly. One of the "
-      + "greater names attends, does not touch you, and will bargain. What it asks for is the "
-      + "GM's and it is never small.</p>",
+    description: "<p>Three nights of chalk, salt and the right name said correctly. It does not touch you. What it asks for is the GM's and it is never small.</p>",
     effect: { timing: "ritual", text: "one greater name attends and will bargain" }
   },
 
@@ -511,8 +503,7 @@ export const MIND_POOL = [
     name: "Flesh of the Earth", strength: 2, pool: "mind", source: "Elemental Magic",
     element: "earth",
     needs: [],
-    description: "<p>Acid, out of the earth. It eats the armour as well as the man, and "
-      + "the man notices second.</p>",
+    description: "<p>Acid, out of the earth, and the man notices second.</p>",
     effect: {
       verb: "cast", range: 3, condition: "burning", intensity: 1, duration: 2, saves: { agility: 3, shadow: 4 },
       text: "and Corrode 1: it eats the armour as well as the man"
@@ -618,8 +609,7 @@ export const MIND_POOL = [
     name: "The Grey Sickness", strength: 2, pool: "mind", source: "Poison",
     cost: { focus: 2 },
     needs: [],
-    description: "<p>Not a poison. A disease, which is the difference between a bad afternoon and "
-      + "something still with them next week.</p>",
+    description: "<p>The difference between a bad afternoon and something still with them next week.</p>",
     effect: {
       verb: "tainting", param: 1, saves: { might: 5, agility: 6 }, text: "slow: a disease, not a poison"
     }
@@ -707,9 +697,7 @@ export const MIND_POOL = [
      */
     name: "A Face Kept", strength: 0, nights: 2, pool: "mind", source: "Glamour",
     needs: [],
-    description: "<p>Two nights' work and something of theirs. The face is yours until you take "
-      + "it off &mdash; no slot, no concentration, nothing to keep up. The elf-kin keep the "
-      + "tally, and a face held this long is an expensive line in it.</p>",
+    description: "<p>Two nights' work and something of theirs. No slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it.</p>",
     effect: { timing: "ritual", text: "one borrowed face, held until you take it off" }
   },
   {
@@ -725,8 +713,7 @@ export const MIND_POOL = [
   {
     name: "The Face of a Friend", strength: 3, pool: "mind", source: "Glamour",
     needs: ["an enemy that counts you as an ally"],
-    description: "<p>It will not attack you. It will take a hit meant for you. It will do both "
-      + "until the moment you attack it, and then it will remember everything.</p>",
+    description: "<p>And when you do attack it, it will remember everything.</p>",
     effect: {
       range: 3,
       targets: "oneEnemy",
@@ -741,8 +728,7 @@ export const MIND_POOL = [
      */
     name: "The Long Masquerade", strength: 5, pool: "mind", source: "Glamour",
     needs: [],
-    description: "<p>Out of combat: you and your whole party are other people for a day. Only "
-      + "magic sees through it, and most places have none.</p>",
+    description: "<p>Out of combat. Only magic sees through it, and most places have none.</p>",
     effect: {
       timing: "outOfCombat", text: "you and your whole party appear to be other people for a day"
     }
@@ -946,8 +932,7 @@ export const MIND_POOL = [
     name: "The Hand Given", kind: "feature", strength: 3, pool: "mind", source: "Asceticism",
     needs: ["a hand given up, which the engine counts for holding things",
       "a bare Strike that counts as a weapon"],
-    description: "<p>It costs a hand. What is left strikes like a Heavy weapon, for ever, and you "
-      + "will never hold a shield again.</p>",
+    description: "<p>For ever, and you will never hold a shield again.</p>",
     /* No timing: a feature is permanent by having no gate to pass, and `permanent` is not a
      * timing the step schema offers any more. */
     effect: { text: "and it costs a hand: your bare Strike is a Heavy weapon at Strike 4" }
@@ -962,8 +947,7 @@ export const MIND_POOL = [
     name: "Nothing At All", kind: "feature", strength: 5, pool: "mind", source: "Asceticism",
     needs: ["a hand given up, which the engine counts for holding things",
       "a deck size below the floor the rules set"],
-    description: "<p>Four cards, all of them in your hand, every turn. You have given away a hand "
-      + "and most of a deck, and what is left is a man who always has exactly the right card.</p>",
+    description: "<p>You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.</p>",
     /* *Any two halves* came off 2026-12-13: with it the four measured +21 to +76 against a
      * wand-only caster, where the other 5s sit at +1 to +24. Holding all four stays, and is the
      * card; one primary and one secondary is what everyone plays (sim/analysis-2026-12-13.md). */
@@ -1019,7 +1003,7 @@ export const MIND_POOL = [
     wilds: 1,
     needs: ["shadow as a state a square is in"],
     description: "<p>You take them with you. The whole front rank arrives behind the enemy line "
-      + "at once, which is the only thing in this school that wins a fight outright.</p>",
+      + "at once, and that can win a fight outright.</p>",
     effect: {
       area: 1,
       targets: "selfAndAllies",
@@ -1043,8 +1027,7 @@ export const MIND_POOL = [
     name: "Become the Shadow", strength: 5, pool: "mind", source: "Shadow Magic",
     wilds: 5, wildsStay: true,
     needs: ["shadow as a state a square is in", "a limit on who may target you at all"],
-    description: "<p>Not in a shadow: in every shadow, at once, until the fight ends. Nothing "
-      + "can reach you and you can reach anything standing in the dark.</p>",
+    description: "<p>Not in a shadow: in all of them. You can reach anything standing in the dark.</p>",
     effect: {
       text: "until the fight ends you are in every shadow at once: Strike from any shadowed "
         + "square, and nothing can target you"
@@ -1084,9 +1067,7 @@ export const MIND_POOL = [
      * own bonus and takes its own price (`MINOR_GODS`, magic.mjs); the bonus here is only what a
      * cast that names nobody would carry, and the tray always asks.
      */
-    description: "<p>It does not come. It fills you &mdash; three rounds of a minor god's own "
-      + "power in your hands. <strong>Name the god</strong>: each lends its own strength and "
-      + "takes its own price when it leaves, and the price is not negotiable.</p>",
+    description: "<p>It does not come. It fills you &mdash; three rounds of a minor god's own power in your hands, and the price is not negotiable.</p>",
     effect: {
       condition: "imbued",
       duration: 3,
@@ -1138,8 +1119,7 @@ export const MIND_POOL = [
      * the ledger -- a piece of content waiting on a thing it is the implementation of. The audit
      * could not catch it because no closer in the map asked this question; one does now. */
     needs: [],
-    description: "<p>One item, overnight, including corroded armour &mdash; with no repair "
-      + "check to fail once the working succeeds.</p>",
+    description: "<p>No repair check to fail once the working succeeds.</p>",
     /* **And it plays the verb now rather than describing it.** `effect` is a `stepField`, so the
      * ritual that was written for *repairing an item, which Corrode has no inverse for* can say
      * so in the one vocabulary the engine reads. `param: 1` because the ritual is a promise and
@@ -1151,15 +1131,13 @@ export const MIND_POOL = [
   {
     name: "The Unlatched Door", strength: 0, nights: 1, pool: "mind", source: "Household Magic",
     needs: [],
-    description: "<p>Any door or lock that was ever opened by somebody who lived there opens for "
-      + "you. Most doors were, which is the joke and also the spell.</p>",
+    description: "<p>Locks too. Most doors were, which is the joke and also the spell.</p>",
     effect: { timing: "ritual", text: "a door ever opened by one who lived there opens for you" }
   },
   {
     name: "The House That Was", strength: 0, nights: 1, pool: "mind", source: "Household Magic",
     needs: ["a rest that counts as a night in a town"],
-    description: "<p>Overnight a ruin is a house again: warm, defensible, and worth sleeping in. "
-      + "The party rests as though they had reached somewhere.</p>",
+    description: "<p>The party rests as though they had reached somewhere.</p>",
     effect: { timing: "ritual", text: "overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there" }
   },
   {
@@ -1377,17 +1355,13 @@ export const MIND_POOL = [
   {
     name: "Rupture", strength: 2, pool: "mind", source: "Divination",
     needs: [],
-    description: "<p>Choose one figure within 3 squares. The Cast deals 1 base damage for each "
-      + "active condition on that figure. Every condition stays in place. Resolve Fate, armour "
-      + "and Block as for any other Cast.</p>",
+    description: "<p>Every condition stays in place: it is the fuel, not the cost.</p>",
     effect: { verb: "cast", range: 3, damageFromConditions: true }
   },
   {
     name: "The Long Look", strength: 3, pool: "mind", source: "Divination",
     needs: [],
-    description: "<p>One question about the next scene, answered truthfully &mdash; and the GM "
-      + "writes a prophecy you do not get to read. The price is the better half of the "
-      + "formula.</p>",
+    description: "<p>A prophecy you do not get to read. The price is the better half of the formula.</p>",
     effect: {
       timing: "outOfCombat", text: "one true answer about the next scene, and the GM writes a prophecy"
     }
@@ -1401,16 +1375,13 @@ export const MIND_POOL = [
      */
     name: "The Night Chart", strength: 0, nights: 2, pool: "mind", source: "Divination",
     needs: [],
-    description: "<p>Two nights with the sky and a chart. Name one question about the days ahead "
-      + "and the GM answers it truthfully &mdash; as far as it is settled, which is never as far "
-      + "as you wanted.</p>",
+    description: "<p>Two nights with the sky and a chart, and the GM answers truthfully &mdash; which is never as far as you wanted.</p>",
     effect: { timing: "ritual", text: "one question about the days ahead, answered as far as it is settled" }
   },
   {
     name: "The Open Book", strength: 4, pool: "mind", source: "Divination",
     needs: ["advantage granted to every ally for a round"],
-    description: "<p>For one round the whole party is lucky and you can see why. Two cards down "
-      + "each of their decks, and a better draw on top of it.</p>",
+    description: "<p>For one round the whole party is lucky and you can see why: two cards down each of their decks.</p>",
     effect: {
       duration: 1, read: 2, readDeck: "all",
       targets: "everyAlly",
@@ -1426,9 +1397,7 @@ export const MIND_POOL = [
      */
     name: "The Whole Thread", strength: 5, pool: "mind", source: "Divination",
     needs: ["an enemy's intent cards, shown in order"],
-    description: "<p>The whole fight, in order, before it starts. The GM writes three prophecies "
-      + "for it, and a diviner who uses this twice in a week is in a story they no longer "
-      + "steer.</p>",
+    description: "<p>Before it starts. The GM writes three prophecies for it, and a diviner who uses this twice in a week is in a story they no longer steer.</p>",
     effect: {
       timing: "beforeFight", text: "the GM shows the enemy's intent cards for the whole fight, in order"
     }
@@ -1598,8 +1567,7 @@ export const MIND_SIGNATURES = [
     name: "The Bargain", kind: "spell", node: "mind.spiritualism", strength: 3,
     source: "Spiritualism",
     needs: [],
-    description: "<p>A minor god acts, once, from wherever it is. <strong>The GM decides "
-      + "how</strong>, and that is not a hole in the spell &mdash; it is the spell.</p>",
+    description: "<p>From wherever it is. That the GM decides is not a hole in the spell &mdash; it is the spell.</p>",
     effect: {
       targets: "self",
       /* **No `conjure`.** It never put a body on the board -- a god acting is a god acting, at
@@ -1619,8 +1587,7 @@ export const MIND_SIGNATURES = [
     name: "Hearth and Home", kind: "spell", node: "mind.household", strength: 0, nights: 1,
     source: "Household Magic",
     needs: [],
-    description: "<p>Out of combat: a camp nobody unfriendly can find, for one night. A ritual, so "
-      + "anyone literate could do it &mdash; but somebody has to know the words.</p>",
+    description: "<p>Out of combat. A ritual, so anyone literate could do it &mdash; but somebody has to know the words.</p>",
     effect: { timing: "ritual", text: "a camp nobody unfriendly can find, through the night after the working" }
   },
   {
