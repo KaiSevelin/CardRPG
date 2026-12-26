@@ -20,7 +20,7 @@
     "effect": {
       "range": 1,
       "targets": "adjacentAllies",
-      "text": "adjacent allies gain your armor as Block"
+      "text": "adjacent allies gain your armour as Block"
     },
     "kind": "miracle",
     "prepared": false

@@ -765,12 +765,11 @@ export const MIND_POOL = [
      * knowing is not doing, and there is no reorder here to turn it into a choice.
      */
     name: "Graven Sight", kind: "feature", strength: 1, pool: "mind", source: "Tattoo Magic",
-    needs: ["seeing further than the top card of your own draw pile",
-      "a spell slot spent for good"],
+    needs: ["a spell slot spent for good"],
     description: "<p>Two small eyes carved behind the ear, looking the way you came. You always "
       + "know the next two cards you will draw. You may not change their order, and the knowing "
       + "is worth exactly as much as what you do about it.</p>",
-    effect: { verb: "sift", param: 2, text: "seeing only -- you may not reorder them" }
+    effect: { verb: "sift", param: 2, lookOnly: true }
   },
   {
     name: "Graven Shield", kind: "feature", strength: 2, pool: "mind", source: "Tattoo Magic",
@@ -1532,7 +1531,7 @@ export const MIND_SIGNATURES = [
     needs: ["a condition that ends when you act"],
     description: "<p>You are standing exactly where you are standing. Nobody can be told so.</p>",
     effect: {
-      condition: "invisible", duration: 1, text: "until you Strike or Cast at someone"
+      condition: "invisible", duration: 1, targets: "self", text: "until you Strike or Cast at someone"
     }
   },
   {

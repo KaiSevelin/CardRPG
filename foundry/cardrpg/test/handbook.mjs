@@ -397,10 +397,17 @@ function half(steps, { spell = false } = {}) {
     else if (s.ignores) bits.push(`(ignores ${s.ignores} armour)`);
     if (s.ignoresBlock) bits.push("(ignores Block)");
     if (s.ignoresCover) bits.push("(ignores cover)");
-    if (s.area) bits.push(`in ${s.areaKind ? cap(s.areaKind) : "an area of"} ${s.area}`);
-    if (s.range) bits.push(`at range ${s.range}`);
-    if (s.targets) bits.push(`(${say(CARDRPG.targets[s.targets]).toLowerCase()})`);
-    if (s.verb === "shake" && s.condition && s.targets === "oneAlly" && s.range === 1) {
+    /* [2026-12-27] Said once: an ally's Shake printed its range three ways, and a Block given to
+     * the line read *in an area of 1*. */
+    const allyShake = s.verb === "shake" && s.condition && s.targets === "oneAlly" && s.range === 1;
+    const everyEnemy = s.targets === "enemiesInRange" && s.range && !s.area;
+    if (s.area && s.verb === "block" && !s.areaKind) {
+      bits.push(s.area === 1 ? "to each adjacent ally" : `to each ally within ${s.area}`);
+    } else if (s.area) bits.push(`in ${s.areaKind ? cap(s.areaKind) : "an area of"} ${s.area}`);
+    if (everyEnemy) bits.push(`on every enemy within ${s.range}`);
+    else if (s.range && !allyShake) bits.push(s.range >= 99 ? "at any range" : `at range ${s.range}`);
+    if (s.targets && !allyShake && !everyEnemy) bits.push(`(${say(CARDRPG.targets[s.targets]).toLowerCase()})`);
+    if (allyShake) {
       bits.push(`(${say(CARDRPG.conditions[s.condition].label)} on an adjacent ally)`);
     } else if (s.condition) {
       const condition = CARDRPG.conditions[s.condition];
@@ -428,6 +435,14 @@ function half(steps, { spell = false } = {}) {
     if (s.requires?.tag) bits.push(`(needs ${article(s.requires.tag)})`);
     if (s.requires?.offHand) bits.push("(off-hand: not with a Heavy weapon in hand)");
     if (s.requires?.bothHands) bits.push("(needs both hands)");
+    if (s.requires?.mounted) bits.push("(needs the mount)");
+    if (s.aimedIfStill) bits.push("(Aimed instead if you have not Moved this turn)");
+    if (s.advantageAfterMove) bits.push(`(advantage once you have Moved ${s.advantageAfterMove} this turn)`);
+    if (s.onlyIfStill) bits.push("(not once you have Moved this turn)");
+    if (s.doubleOnOpening) bits.push("(double damage against a target with an opening or that has not acted yet)");
+    if (s.steals) bits.push("(on a hit, take one item the target carries and is not wearing)");
+    if (s.drawUp) bits.push("(then draw back up to your action hand size)");
+    if (s.lookOnly) bits.push("(seeing only)");
     if (s.requiresTarget?.length) {
       const targets = s.requiresTarget.map(key => say(CARDRPG.conditions[key].label));
       bits.push(`(only against ${targets.join(" or ")} targets)`);

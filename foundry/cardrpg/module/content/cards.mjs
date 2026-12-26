@@ -148,8 +148,9 @@ export const WARRIOR_DECK = [
      * zeroes Block and **no creature in the roster has any** (0 of 75), so a lesser opening pays
      * through a payoff card and not by itself.
      */
+    /* [RULED 2026-12-27] Range 3: a taunt carries across a room, as Jeer, Mock and Needle do. */
     primary: [{
-      condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 }, lesser: "marked"
+      condition: "compelled", duration: 1, range: 3, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -313,7 +314,7 @@ export const SHADE_DECK = [
     name: "Jeer", reaction: "heckle", copies: 1,
     /* Marked, for the reason Taunt takes it: the jeer landed and the rattle did not. */
     primary: [{
-      condition: "dazed", duration: 1, saves: { presence: 3, wits: 4 }, lesser: "marked"
+      condition: "dazed", duration: 1, range: 3, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -868,7 +869,7 @@ export const DECK_BACKS = {
       + "the gap where it fails to close is the whole of it."
   },
   skill: {
-    label: "The skill deck",
+    label: "The approach deck",
     art: "",
     note: "What you do when you are NOT fighting: climbing, listening, lifting, picking a lock, "
       + "talking someone round. **No weapon of any kind on this one** -- no blade, no point, no "

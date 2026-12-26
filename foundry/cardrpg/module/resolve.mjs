@@ -17,7 +17,8 @@
 import { CARDRPG } from "./config.mjs";
 import { postResult } from "./chat-result.mjs";
 import {
-  isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver, reloads, inFight
+  isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver, reloads, inFight,
+  equipmentSlots
 } from "./equipment.mjs";
 import { applyCondition, renewConditions } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
@@ -60,6 +61,9 @@ import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } fr
 import { noteHelp, noteRecast } from "./obediences.mjs";
 import { ruleSlate } from "./rule-slates.mjs";
 import { isMounted } from "./mount-link.mjs";
+import { movedThisTurn, noteMoved } from "./moved.mjs";
+/* Re-exported so a probe that holds the resolver holds these too. */
+export { movedThisTurn, noteMoved };
 import { slateData } from "./setup.mjs";
 import { carriedBonus, itemMeets } from "./data/fields.mjs";
 import { askForHelp, checkScope, skillToolBonus } from "./checks.mjs";
@@ -405,6 +409,58 @@ export function notYetActed(target) {
   const tokenId = target.token?.id ?? target.getActiveTokens?.()[0]?.id ?? null;
   const index = combat.turns.findIndex(c => c.actor?.uuid === target.uuid || (tokenId && c.tokenId === tokenId));
   return index > (combat.turn ?? 0);
+}
+
+/** Does this figure carry any opening right now? What *One Opening* reads. [BUILT 2026-12-27] */
+export function anyOpening(actor) {
+  return (actor?.system?.activeConditions ?? []).some(c => CARDRPG.openings.includes(c.key));
+}
+
+/**
+ * **What a thief can take off a figure**  **[RULED 2026-12-27]**: *Up the Sleeve*. An item the
+ * target carries -- in its hands, on its back or belt, or in its pack -- and not one it wears or
+ * one that is its own body (a `natural` weapon). The thief chooses among them.
+ */
+export function stealable(target) {
+  const slots = equipmentSlots(target);
+  return (target?.items ?? []).filter(item => item.type === "item"
+    && !itemMeets(item, { tag: "natural" })
+    && !CARDRPG.slots[slots.get(item.id)]?.worn);
+}
+
+/**
+ * **Take one of them.** It goes into the thief's pack, unequipped, and leaves the target: a held
+ * weapon taken is a weapon the target no longer has. `choose` picks without a dialog, for a probe.
+ * @returns {Promise<Item|null>} the item as the thief now holds it, or null.
+ */
+export async function stealItem(actor, target, { choose = null } = {}) {
+  const pool = stealable(target);
+  const say = content => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p>${content}</p></div>` });
+  const esc = foundry.utils.escapeHTML;
+  if (!pool.length) {
+    await say(`<strong>${esc(actor.name)}</strong> finds nothing on ${esc(target.name)} worth taking.`);
+    return null;
+  }
+  let item = choose ? pool.find(choose) ?? null : pool.length === 1 ? pool[0] : null;
+  if (!item && !choose) {
+    const id = await foundry.applications.api.DialogV2.wait({
+      window: { title: "Up the Sleeve" },
+      content: `<p>Take one thing ${esc(target.name)} carries.</p>`,
+      buttons: pool.map(i => ({ action: i.id, label: i.name })),
+      rejectClose: false
+    });
+    item = pool.find(i => i.id === id) ?? null;
+  }
+  if (!item) return null;
+  const data = item.toObject();
+  delete data._id;
+  foundry.utils.mergeObject(data, { "system.equipped": false, "system.equippedTo": "" });
+  const [taken] = await actor.createEmbeddedDocuments("Item", [data]);
+  await item.delete();
+  await say(`<strong>${esc(actor.name)}</strong> takes <em>${esc(item.name)}</em> off `
+    + `${esc(target.name)}. It is in their pack now.`);
+  return taken ?? null;
 }
 
 /** Does this actor carry that condition right now? The one test every combo clause runs. */
@@ -1068,7 +1124,7 @@ export function conditionSway(actor, { approach = "", save = false } = {}) {
  * @returns {{mode: number, reasons: string[]}}
  */
 export function advantageFor(actor, target, {
-  ranged = false, area = false, cast = false, when = null, ignoresCover = false
+  ranged = false, area = false, cast = false, when = null, ignoresCover = false, afterMove = 0
 } = {}) {
   const reasons = [];
   let advantage = false;
@@ -1110,6 +1166,11 @@ export function advantageFor(actor, target, {
       advantage = true;
       reasons.push(`${slate.name}: the target carries an opening`);
     }
+  }
+  /* [BUILT 2026-12-27] *The Lance*: advantage once you have Moved far enough this turn. */
+  if (afterMove && movedThisTurn(actor) >= afterMove) {
+    advantage = true;
+    reasons.push(`Moved ${afterMove} or more first`);
   }
   if (when?.advantage && when.needs && carries(target, when.needs)) {
     advantage = true;
@@ -1765,7 +1826,7 @@ export async function resolveTaint(actor,
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="cardrpg"><p><strong>${target.name}</strong>: Tainting <strong>${n}</strong> `
         + `&mdash; ${n} ${flavour} Taint into the ${fast ? "hand" : "discard"}`
-        + (dealt ? `, resolving at once for <strong>${dealt}</strong> past armor` : "")
+        + (dealt ? `, resolving at once for <strong>${dealt}</strong> past armour` : "")
         + `.</p></div>`
     });
   }
@@ -2322,7 +2383,7 @@ export async function resolveCorrode(actor, { amount = 1, target }) {
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${armour.name} armor `
+    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${armour.name} armour `
       + `${before} &rarr; <strong>${before - eaten}</strong>, until it is repaired.</p></div>`
   });
   return { item: armour.name, before, now: before - eaten };
@@ -3654,7 +3715,7 @@ export async function counter(actor, enemy, option) {
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sets against `
       + `${enemy.name} with ${option.item.name}, spending <em>${card}</em>: `
       + `${option.hits}`
-      + (armor ? ` &minus; ${armor} armor` : "")
+      + (armor ? ` &minus; ${armor} armour` : "")
       + (block ? ` &minus; ${block} Block` : "")
       + ` = <strong>${dealt}</strong> damage`
       + (dropped ? ` &mdash; <strong>down</strong>` : "")
@@ -3713,7 +3774,7 @@ export async function overwatchShot(actor, enemy, option) {
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> was watching that ground: `
       + `${enemy.name} walks into it and takes ${option.item.name}, spending `
       + `<em>${card}</em>: ${option.hits}`
-      + (armor ? ` &minus; ${armor} armor` : "")
+      + (armor ? ` &minus; ${armor} armour` : "")
       + (block ? ` &minus; ${block} Block` : "")
       + ` = <strong>${dealt}</strong> damage`
       + (dropped ? ", <strong>down</strong>" : "")
@@ -5005,7 +5066,8 @@ export async function resolveAttack(actor, {
   // One draw for the whole action, aimed where the player aimed it.
   const first = aim ?? targets[0] ?? null;
   const { mode, reasons } = advantageFor(actor, first, {
-    ranged, area, cast: verb === "cast", when, ignoresCover: effect === "ignoresCover"
+    ranged, area, cast: verb === "cast", when, ignoresCover: effect === "ignoresCover",
+    afterMove: step.advantageAfterMove ?? 0
   });
   const fate = await drawFate(actor, step.noDamage ? 0 : before, mode,
     { why: item ? `${verb} with ${item.name}` : verb });
@@ -5123,8 +5185,12 @@ export async function resolveAttack(actor, {
        * every attack without an opening, which is most of them. A modifier is a modifier to
        * damage, and on a Miss there is no damage to modify.
        */
-      const got = missed ? 0 : Math.max(0, landed + combo - armor - block);
-      return { armor, block, combo, pierced, rounded, hadArmor, hadBlock,
+      /* [BUILT 2026-12-27] *One Opening*: doubled against an open or unaware target, before
+       * armour and Block. A Full Force critical already doubled it, and is the same doubling. */
+      const doubled = !!step.doubleOnOpening && (anyOpening(who) || notYetActed(who))
+        && !(critical && crit.doubles);
+      const got = missed ? 0 : Math.max(0, (landed + combo) * (doubled ? 2 : 1) - armor - block);
+      return { armor, block, combo, pierced, rounded, hadArmor, hadBlock, doubled,
         /* The floor is on the total, after armour and Block, so a Critical is never shrugged off
          * entirely however the target is defended. */
         incoming: critical ? Math.max(1, got) : got };
@@ -5154,7 +5220,7 @@ export async function resolveAttack(actor, {
 
     // 2. REDUCTION, to whoever is the target now. A blow a Bodyguard took is the Bodyguard's: the
     //    original target is not asked, and the Bodyguard has spent the card that stepped in.
-    const { armor, block, combo, pierced, rounded, hadArmor, hadBlock, incoming } = against(taker);
+    const { armor, block, combo, pierced, rounded, hadArmor, hadBlock, incoming, doubled } = against(taker);
     /*
      * **A step that goes round Block is not offered a shield to go round.**
      *
@@ -5228,7 +5294,13 @@ export async function resolveAttack(actor, {
        * exactly like a defence the target never had. */
       pierced: pierced ? hadArmor : 0,
       rounded: rounded ? hadBlock : 0,
-      opening: combo ? game.i18n.localize(CARDRPG.conditions[when.needs]?.label ?? when.needs) : null,
+      /* [FIXED 2026-12-27] What the bonus came from. It read `when.needs` whatever it was, and a
+       * Swarm's bonus has no `when`: the row threw, and the strike with it. */
+      opening: combo ? [when && carries(taker, when.needs)
+          ? game.i18n.localize(CARDRPG.conditions[when.needs]?.label ?? when.needs) : "",
+        step.perAdjacentAlly && alliesBeside(actor, taker) ? "allies beside" : ""]
+        .filter(Boolean).join(", ") || null : null,
+      doubled,
       down: dropped,
       wound: !!woundReason,
       guard: guard?.actor ? { name: guard.actor.name, forName: target.name, card: guard.card,
@@ -5503,10 +5575,11 @@ async function attackCard(actor, info) {
 
     parts.push(`<p><strong>${row.name}</strong>: ${fate.result}`
       + (row.combo ? ` ${row.combo > 0 ? "+" : "&minus;"} ${Math.abs(row.combo)} (${row.opening})` : "")
-      + (row.armor ? ` &minus; ${row.armor} armor` : "")
+      + (row.doubled ? " &times; 2 (an opening)" : "")
+      + (row.armor ? ` &minus; ${row.armor} armour` : "")
       /* Said out loud, because 0 armour and armour ignored subtract the same and mean different
        * things -- and the second one is the card doing what it promised. */
-      + (row.pierced ? ` (${row.pierced} armor ignored)` : "")
+      + (row.pierced ? ` (${row.pierced} armour ignored)` : "")
       + (row.block ? ` &minus; ${row.block} Block` : "")
       + (row.rounded ? ` (${row.rounded} Block ignored)` : "")
       + (row.reactions ?? []).filter(r => r.reduce)

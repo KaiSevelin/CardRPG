@@ -597,7 +597,7 @@
         {{/if}}
         {{#unless scene.staged}}<button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
                 data-tooltip="Fill your hand for free.">Draw approaches</button>{{/unless}}
-        <span class="cr-note">Skill deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}
+        <span class="cr-note">Approach deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}
           &middot; <span data-tooltip="Information you can share or discuss with the GM.">secrets {{scene.secrets}}</span>{{/if}} &mdash;
           when the deck runs out, shuffle the discard and keep drawing for free.</span>
       </div>

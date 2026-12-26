@@ -28,7 +28,7 @@
         "value": 4,
         "ignores": 1,
         "range": 8,
-        "text": "ignores 1 armor; reloads on a free hand, not a Ready"
+        "text": "ignores 1 armour; reloads on a free hand, not a Ready"
       }
     },
     "group": "make"

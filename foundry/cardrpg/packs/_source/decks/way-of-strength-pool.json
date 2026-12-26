@@ -82,8 +82,7 @@
           }
         ],
         "reaction": "block",
-        "costs": {},
-        "text": "Adjacent."
+        "costs": {}
       }
     },
     {
@@ -474,21 +473,21 @@
       }
     },
     {
-      "_id": "nLEPnUWtD4c9Itbe",
-      "_key": "!cards.cards!nfIAB5yBnWRwobEb.nLEPnUWtD4c9Itbe",
+      "_id": "1Q0NCrhNf9dnyu2e",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.1Q0NCrhNf9dnyu2e",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1200,
-      "name": "Shield Wall",
+      "name": "Lock Shields",
       "type": "action",
       "face": 0,
       "faces": [
         {
-          "name": "Shield Wall",
-          "img": "systems/cardrpg/art/cards/strength/shield-wall.webp"
+          "name": "Lock Shields",
+          "img": "systems/cardrpg/art/cards/strength/lock-shields.webp"
         }
       ],
       "back": {
@@ -752,7 +751,8 @@
         ],
         "reaction": "block",
         "costs": {},
-        "text": "Your armor counts +1 until your next turn."
+        "gmRules": true,
+        "text": "Your armour counts +1 until your next turn."
       }
     },
     {
@@ -866,6 +866,8 @@
           {
             "condition": "compelled",
             "duration": 1,
+            "targets": "enemiesInRange",
+            "range": 1,
             "saves": {
               "presence": 3,
               "wits": 4
@@ -1007,6 +1009,7 @@
         ],
         "reaction": "heckle",
         "costs": {},
+        "gmRules": true,
         "text": "The secondary names one NPC type."
       }
     }

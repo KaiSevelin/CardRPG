@@ -217,7 +217,7 @@ varied half stays prose.**
 > condition. Seven of the nine carry prose, because what Demonology spends is a debt that
 > compounds and no `cost` field holds an obligation with an opinion.
 
-**146 steps still carry prose, 35 of them prose alone** `-` two more on 2026-12-06, and both are
+**145 steps still carry prose, 35 of them prose alone** `-` one fewer on 2026-12-27, when *Graven Sight*'s *seeing only* became the `lookOnly` field; two more on 2026-12-06, and both are
 the same thing: the two Ward Magic formulas on the new `save` trigger are **reactions whose whole
 effect is that something does not happen**, which is a sentence and cannot be anything else -- the
 step says when it is played and the engine reads the trigger, not the step. Before them, ten more

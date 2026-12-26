@@ -68,7 +68,9 @@ import {
   askStrain, spellPrice, priceWords, spellRecoveryText,
   readEdge, setEdge, edgeLine,
   /* core-rules 11's push, pull and throw, which nothing could express until today. */
-  forceMove, facingOf
+  forceMove, facingOf,
+  /* *Up the Sleeve*: an item off the target, on a hit. */
+  stealItem
 } from "./resolve.mjs";
 /* The Great Bargain names its god before it is paid for. */
 import { pickGod, pactStep } from "./pacts.mjs";
@@ -86,6 +88,7 @@ import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unl
   usableEquipment } from "./equipment.mjs";
 import { commitEquipment } from "./triggers.mjs";
 import { burnRelief, takeBurnRelief } from "./once.mjs";
+import { movedThisTurn, noteMoved } from "./moved.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
   chooseTwist, forgiveTwist,
@@ -751,7 +754,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const card = hand?.cards?.get(cardId);
       for (const step of card?.system?.[half] ?? []) {
         const reaching = REACHES.has(step.verb);
-        if (!reaching && (step.range === null || step.range === undefined)) continue;
+        /* [2026-12-27] A condition laid on somebody reaches 1 when it prints no range. */
+        const laid = !step.verb && !!step.condition && !step.area
+          && !["self", "enemiesInRange"].includes(step.targets);
+        if (!reaching && !laid && (step.range === null || step.range === undefined)) continue;
         let reach = step.range ?? null;
         if (reach === null && reaching) {
           const item = this.#itemFor(step.verb, half, step.requires, step.followup);
@@ -873,7 +879,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         .map(([v, l]) => `${v} ${l.value}`
           + ((r => r ? `/r${r}` : "")(actor.system.rangeOnLine(l, i, v)))
           + (l.reach ? `/reach ${l.reach}` : ""))
-        .join(" · ") || (i.system.armor ? `armor ${i.system.armor}` : "")
+        .join(" · ") || (i.system.armor ? `armour ${i.system.armor}` : "")
     });
 
     return Object.assign(context, {
@@ -1024,11 +1030,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       onSkill: side === "skill",
       /* The toggle itself. Not offered to a monster, which has one deck and nothing to turn to. */
       flip: npc ? null : {
-        label: side === "skill" ? "Action deck" : "Skill deck",
+        label: side === "skill" ? "Action deck" : "Approach deck",
         tip: side === "skill"
           ? "Turn the window to your action deck: the hand you fight from. Anything staged is "
             + "put back first."
-          : "Turn the window to your skill deck: the hand you answer a check from. Anything "
+          : "Turn the window to your approach deck: the hand you answer a check from. Anything "
             + "staged is put back first.",
         pinned: this.side !== null
       },
@@ -1875,7 +1881,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           + ((r => r ? ` \u00b7 range ${r}` : "")(this.actor.system.rangeOnLine(l, i, v)))
           + `${l.reach ? ` \u00b7 reach ${l.reach}${l.reachMin > 1 ? ` from ${l.reachMin}` : ""}` : ""}`
           + `${l.area ? ` \u00b7 ${l.areaKind || "blast"} ${l.area}` : ""}`)
-        .concat(i.system.armor ? [`armor ${i.system.armor}`] : [])
+        .concat(i.system.armor ? [`armour ${i.system.armor}`] : [])
         .concat(opening ? [i.system.active.text] : []),
       // Which verbs this item is actually serving, so two weapons are never ambiguous. A verb is
       // the whole phrase -- "serving use" reads badly, "the Use half" reads as the thing it is.
@@ -2013,7 +2019,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const exhausted = !this.actor.system.focus.value;
     const count = available(deck).length;
     return {
-      label: "Skill deck",
+      label: "Approach deck",
       count,
       spent: full,
       art: backOf("skill"),
@@ -2495,6 +2501,21 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       text += ` · past one ${condition} enemy`;
       notes.push(`You may cross one ${condition} enemy’s square during this Move. End in a free square.`);
     }
+    /* [BUILT 2026-12-27] What the seven new step fields do, said where the card is read. */
+    if (step.aimedIfStill) {
+      const still = !movedThisTurn(this.actor);
+      if (still) text += " · Aimed";
+      notes.push(`Aimed instead of Blast if you have not Moved this turn${still ? " (you have not)" : ""}.`);
+    }
+    if (step.advantageAfterMove) notes.push(`Advantage once you have Moved ${step.advantageAfterMove} or more this turn.`);
+    if (step.onlyIfStill) notes.push("Not once you have Moved this turn.");
+    if (step.doubleOnOpening) {
+      text += " · ×2 vs an opening";
+      notes.push("Double the damage against a target that carries an opening or has not acted yet this fight.");
+    }
+    if (step.steals) notes.push("On a hit, take one item the target carries and is not wearing.");
+    if (step.drawUp) notes.push("Then draw back up to your action hand size.");
+    if (step.lookOnly) notes.push("Seeing only: you look at the cards and bin none.");
 
     /*
      * **And the author's own sentence, which never belonged on the face.** It was printed inline
@@ -3657,6 +3678,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         await this.#resolveStep(allIn && step.verb === "strike"
           ? { ...step, mod: (step.mod ?? 0) + burnedAll } : step, half, targets);
       }
+      /* [BUILT 2026-12-27] A card whose prose is the GM's to apply says so where the GM reads. */
+      if (card.system.gmRules && card.system.text) {
+        await ChatMessage.create({
+          speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+          content: `<div class="cardrpg"><p class="cr-note"><em>${foundry.utils.escapeHTML(cardName(card))}</em>`
+            + `, for the GM: ${foundry.utils.escapeHTML(card.system.text)}</p></div>`
+        });
+      }
     }
 
     const burned = [...spent, ...await retireCards(this.actor, resolved)];
@@ -3749,6 +3778,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           + "or Cast at them, or move you toward them. A secondary on its own is still yours.");
         return false;
       }
+    }
+    /* [BUILT 2026-12-27] *The Long Silence*: not once you have Moved this turn, or with a Move. */
+    const stepsOf = p => cards.get(p.cardId)?.system[p.half] ?? [];
+    if (plays.some(p => stepsOf(p).some(s => s.onlyIfStill))
+        && (movedThisTurn(this.actor) || plays.some(p => stepsOf(p).some(s => s.verb === "move" && !isAllyMove(s))))) {
+      ui.notifications.warn(`${this.actor.name} has Moved this turn: that card is played only by a `
+        + "figure that has not.");
+      return false;
     }
     const lost = disarmedOf(this.actor);
     if (lost) {
@@ -4351,6 +4388,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           this.aimAt = null;
           if (!aimAt) return;
         }
+        /* [BUILT 2026-12-27] *Ranging Shot*: a Blast, and Aimed if you have not Moved this turn. */
+        if (step.aimedIfStill && !movedThisTurn(actor)) step = { ...step, areaKind: "aimed" };
         const { ammo, payload } = step.verb === "strike" && !step.noDamage
           ? await this.#nock(item)
           : { ammo: null, payload: null };
@@ -4388,6 +4427,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             await resolveRage(actor, { amount: step.rage, target, source: actor.name });
           }
         }
+        /* [BUILT 2026-12-27] *Up the Sleeve*: on a hit, one thing the target carries is yours. */
+        if (step.steals && contact && targets[0]) await stealItem(actor, targets[0]);
+        /* *Red Mist*: then draw back up to your action hand size, hit or miss. The card itself went
+         * to the Spent pile when it was paid, so the draw cannot shuffle it back in. */
+        if (step.drawUp && attack) await refill(actor, { handlers: { rage: applyRage } });
         return;
       }
 
@@ -4429,7 +4473,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * how a targeted counter is written (way-cards 3.6). It needs no field of its own, and it
          * means a narrow spell cannot be played as a wide one by mistake.
          */
-        const who = targets[0] ?? actor;
+        /* [FIXED 2026-12-27] Yours unless the step reaches somebody: *Walk It Off* and *Slip the
+         * Knot* print no range, and with an enemy targeted they shook the enemy's condition. */
+        const who = step.range || step.targets ? targets[0] ?? actor : actor;
         const last = lastShakeable(who, step.condition);
         if (!last) {
           ui.notifications.info(`${who.name} has nothing to shake off.`);
@@ -4574,7 +4620,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!seen.length) {
           return ui.notifications.info("Nothing left in the draw pile to sift.");
         }
-        const lookOnly = /seeing only/i.test(step.text ?? "");
+        /* [FIXED 2026-12-27] A field, not a phrase in the step's text: two of the three cards
+         * printed the phrase on the card, where this never looked. */
+        const lookOnly = !!step.lookOnly;
         const esc = foundry.utils.escapeHTML;
 
         /*
@@ -4730,6 +4778,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         if (step.condition) {
           /* [FIXED 2026-12-26] *Fade*: a step that says `self` lands on whoever plays it. */
           if (step.targets === "self") targets = [actor];
+          /* [BUILT 2026-12-27] *Roar*: every enemy within the step's range, whoever is targeted. */
+          else if (step.targets === "enemiesInRange" && !step.area) {
+            targets = areaTargets(actor, step.range ?? 1, { aimed: true, actor }) ?? targets;
+            if (!targets.length) return ui.notifications.info(`No enemy is within ${step.range ?? 1}.`);
+          }
           /* An area condition with nobody targeted is aimed at a square, as an attack's is. */
           let point = null;
           if (!targets.length) {
@@ -4750,6 +4803,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor, point })
               ?? targets
             : targets;
+          /* [BUILT 2026-12-27] Out of reach is said, as a Strike's is, and still resolves. */
+          if (!step.area && !["self", "enemiesInRange"].includes(step.targets)) {
+            await this.#sayOutOfReach(affected, step.range ?? 1);
+          }
           /* A spell's condition is a Cast, which an adjacent enemy makes easier to resist (C6). */
           const cast = source?.type === "spell";
           await Promise.all(affected.map(target=>resolveCondition(actor,{step,target,cast,
@@ -4777,6 +4834,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           ? game.i18n.localize(CARDRPG.conditions[step.passThrough].label) : "";
         const amount = through || step.unladen
           ? actor.system.moveAsPlayed(step.param, { unladen: step.unladen }).played : step.param;
+        /* [BUILT 2026-12-27] A Move goes on this turn's record, at what it plays for (moved.mjs). */
+        if (step.verb === "move" && !isAllyMove(step)) {
+          await noteMoved(actor, actor.system.moveAsPlayed?.(step.param ?? 0, { unladen: step.unladen })?.played
+            ?? step.param ?? 0);
+        }
         await ChatMessage.create({
           speaker: ChatMessage.getSpeaker({ actor }),
           content: `<div class="cardrpg"><p><strong>${actor.name}</strong>: `
@@ -4795,6 +4857,24 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * and not three, and what stopped it. A figure that cannot be moved at all says so by name --
    * the Ironclad is **immovable** and somebody who shoved them should hear why nothing happened.
    */
+  /**
+   * **A condition laid beyond its reach, said in chat.**  **[BUILT 2026-12-27]** Range is not
+   * enforced for a condition any more than for a Strike (`resolveAttack`): the table knows about
+   * the rope. What the GM reading the log needs is the distance.
+   */
+  async #sayOutOfReach(targets, reach) {
+    const far = targets.map(target => ({ target, away: squaresBetween(this.actor, target) }))
+      .filter(({ away }) => away !== null && away > reach);
+    if (!far.length) return;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      content: `<div class="cardrpg"><p class="cr-note">Out of reach: `
+        + far.map(({ target, away }) => `<strong>${foundry.utils.escapeHTML(target.name)}</strong> is ${away} `
+          + `square${away === 1 ? "" : "s"} away`).join(", ")
+        + ` and this reaches ${reach}. It resolved anyway; the GM rules on it.</p></div>`
+    });
+  }
+
   async #shove(step, targets) {
     const printed = Math.trunc(step.shove ?? 0);
     if (!printed || !targets.length) return;

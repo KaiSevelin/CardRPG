@@ -10192,8 +10192,13 @@ async function probes(page) {
         halves[1]?.querySelector("button.cr-half__play")?.click();
         for (let i = 0; i < 40 && !LIVE.carries(npc, "invisible"); i++) await new Promise(r => setTimeout(r, 100));
         invisible = LIVE.carries(npc, "invisible");
+        /* **Not the reveal line.** It names the card the probe borrowed, which is whichever
+         * two-step intent the deck hands back first -- and in a full run that was once a card
+         * whose name holds "Hit", so the reveal read as a strike (2026-12-26). */
         struck = game.messages.filter(m => !since.has(m.id))
-          .some(m => /Strike|Miss\b|Hit\b/.test(String(m.content).replace(/<[^>]*>/g, " ")));
+          .map(m => String(m.content))
+          .filter(c => !/intent revealed/.test(c))
+          .some(c => /Strike|Miss\b|Hit\b/.test(c.replace(/<[^>]*>/g, " ")));
       } finally {
         for (const tray of [...CardRPGTray.openTrays]) await tray.close();
         if (intent.cards.size) await LIVE.move(intent, deck, intent.cards.map(c => c.id));
@@ -10292,6 +10297,211 @@ async function probes(page) {
         ];
       } finally {
         await canvas.scene.deleteEmbeddedDocuments("Token", named.filter(id => canvas.scene.tokens.get(id)));
+      }
+    });
+  });
+
+  /*
+   * [RULED 2026-12-27] The twenty-third sweep, played from a tray: a step on yourself lands on you
+   * whoever is targeted, a Shake with no reach is your own, Roar reaches every enemy beside you, a
+   * condition laid out of reach resolves and says so, and a card the GM applies posts its text.
+   */
+  await probe("cards played from the tray land where they print", async () => {
+    return page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const g = canvas.grid.size;
+      /* Inside the scene, one token per call (2026-12-26). */
+      const { sceneX, sceneY } = canvas.scene.dimensions;
+      const named = [];
+      const place = async (actor, i, j, linked = false) => {
+        const data = (await actor.getTokenDocument({ x: sceneX + i * g, y: sceneY + j * g, actorLink: linked })).toObject();
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token", [data]);
+        named.push(doc.id);
+        for (let k = 0; k < 40 && !canvas.tokens.get(doc.id); k++) await new Promise(r => setTimeout(r, 100));
+        return canvas.tokens.get(doc.id);
+      };
+      const untarget = () => {
+        for (const t of [...game.user.targets]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+      };
+      const aim = token => {
+        untarget();
+        token?.setTarget(true, { user: game.user, releaseOthers: false, groupSelection: true });
+      };
+      const since = new Set(game.messages.map(m => m.id));
+      const said = () => game.messages.filter(m => !since.has(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")).join(" ");
+      for (const tray of [...CardRPGTray.openTrays]) await tray.close();
+      const me = await LIVE.copyActor(LIVE.hero, "Probe Player");
+      try {
+        await place(me, 4, 4, true);
+        const near = await place(npc, 5, 4);
+        const far = await place(npc, 12, 4);
+        /* A copy has no deck of its own to draw from, so it is dealt the one card the probe rewrites. */
+        const strike = LIVE.content.WARRIOR_DECK.find(c => c.name === "Strike");
+        await LIVE.deckOf(me, "actionHand").createEmbeddedDocuments("Card", [LIVE.actionCardData(strike)]);
+        await LIVE.until(() => LIVE.deckOf(me, "actionHand")?.cards.size > 0, { tries: 100 });
+        const card = LIVE.deckOf(me, "actionHand").cards.find(c => c.type === "action");
+        if (!card) return [["the player has an action card in hand", false, true]];
+        const play = async (primary, { text = "", gmRules = false } = {}) => {
+          await card.update({ "system.primary": primary, "system.secondary": [], "system.text": text,
+            "system.gmRules": gmRules });
+          const tray = game.cardrpg.openTray(me);
+          tray.side = "action";
+          tray.staged = [{ cardId: card.id, half: "primary" }];
+          await tray.render();
+          await tray.options.actions.play.call(tray);
+        };
+        const lasts = (actor, key) => actor.system.activeConditions.find(c => c.key === key)?.duration ?? 0;
+
+        aim(near);
+        await play([{ condition: "invisible", duration: 1, targets: "self" }]);
+        await LIVE.until(() => LIVE.carries(me, "invisible"));
+        const vanished = [LIVE.carries(me, "invisible"), LIVE.carries(near.actor, "invisible")];
+
+        await LIVE.resolveCondition(me, { step: { condition: "dazed", duration: 3 }, target: me, announce: false });
+        await LIVE.resolveCondition(me, { step: { condition: "dazed", duration: 3 }, target: near.actor, announce: false });
+        await play([{ verb: "shake", param: 2 }]);
+        await LIVE.until(() => lasts(me, "dazed") < 3);
+        const shaken = [lasts(me, "dazed"), lasts(near.actor, "dazed")];
+
+        aim(far);
+        await play([{ condition: "compelled", duration: 1, targets: "enemiesInRange", range: 1 }]);
+        await LIVE.until(() => LIVE.carries(near.actor, "compelled"));
+        const roared = [LIVE.carries(near.actor, "compelled"), LIVE.carries(far.actor, "compelled")];
+
+        aim(far);
+        await play([{ condition: "grappled", duration: 1 }]);
+        await LIVE.until(() => LIVE.carries(far.actor, "grappled") && /Out of reach/.test(said()));
+        const reach = /Out of reach: Goblin is 8 squares away and this reaches 1\. It resolved anyway/.test(said());
+
+        untarget();
+        await play([{ verb: "move", param: 1 }], { text: "Probe words for the table.", gmRules: true });
+        await LIVE.until(() => /for the GM: Probe words for the table\./.test(said()));
+        const posted = /for the GM: Probe words for the table\./.test(said());
+        return [
+          ["a step on yourself lands on you with an enemy targeted", vanished.join(","), "true,false"],
+          ["a Shake with no reach shortens your own condition, not the target's", shaken.join(","), "1,3"],
+          ["Roar reaches the enemy beside you and not the one targeted far off", roared.join(","), "true,false"],
+          ["a grapple out of reach still lands", LIVE.carries(far.actor, "grappled"), true],
+          ["and chat says how far it was", reach, true],
+          ["a card the GM applies posts its text", posted, true]
+        ];
+      } finally {
+        for (const tray of [...CardRPGTray.openTrays]) await tray.close();
+        untarget();
+        await canvas.scene.deleteEmbeddedDocuments("Token", named.filter(id => canvas.scene.tokens.get(id)));
+        await LIVE.settled([me]);
+        await Cards.deleteDocuments(LIVE.allStacks(me).map(st => st.id));
+        await me.delete();
+        const mine = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (mine.length) await ChatMessage.deleteDocuments(mine);
+      }
+    });
+  });
+
+  /*
+   * [RULED 2026-12-27] And what the resolver reads now: a turn's Moves (The Lance's advantage), One
+   * Opening's doubling, a Swarm's strike with an ally beside its target, and a thief's pick.
+   */
+  await probe("a turn's Moves, One Opening, a Swarm's strike and a thief", async () => {
+    return page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const g = canvas.grid.size;
+      const { sceneX, sceneY } = canvas.scene.dimensions;
+      const named = [];
+      const place = async (actor, i, j, linked = false) => {
+        const data = (await actor.getTokenDocument({ x: sceneX + i * g, y: sceneY + j * g, actorLink: linked })).toObject();
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token", [data]);
+        named.push(doc.id);
+        for (let k = 0; k < 40 && !canvas.tokens.get(doc.id); k++) await new Promise(r => setTimeout(r, 100));
+        return canvas.tokens.get(doc.id);
+      };
+      const has = (out, word) => out.reasons.some(r => r.includes(word));
+      const since = new Set(game.messages.map(m => m.id));
+      const me = await LIVE.copyActor(LIVE.hero, "Probe Thief");
+      let combat = null;
+      try {
+        const mine = await place(me, 4, 8, true);
+        const near = await place(npc, 5, 8);
+        await place(npc, 4, 9);
+        await near.actor.update({ "system.health.base": 99, "system.health.value": 99 });
+
+        combat = await Combat.create({ scene: canvas.scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { sceneId: canvas.scene.id, tokenId: mine.id, actorId: me.id, initiative: 20 },
+          { sceneId: canvas.scene.id, tokenId: near.id, actorId: npc.id, initiative: 10 }]);
+        await combat.startCombat();
+        await LIVE.until(() => game.combat?.started);
+        const still = LIVE.movedThisTurn(me);
+        await LIVE.noteMoved(me, 2);
+        const moved = LIVE.movedThisTurn(me);
+        const lance = LIVE.advantageFor(me, near.actor, { afterMove: 2 });
+        const short = LIVE.advantageFor(me, near.actor, { afterMove: 3 });
+        await combat.nextTurn();
+        await LIVE.until(() => LIVE.movedThisTurn(me) === 0);
+        const lapsed = LIVE.movedThisTurn(me);
+        await combat.delete();
+        combat = null;
+        await LIVE.settled([me]);
+
+        const [blade] = await me.createEmbeddedDocuments("Item",
+          [slateData({ ...LIVE.content.ITEMS.find(d => d.name === "Dagger") }, "item")]);
+        await blade.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        /* A Full Force critical is the same doubling, so a critical draw is drawn again. */
+        const strike = async () => {
+          for (let i = 0; i < 8; i++) {
+            const out = await LIVE.resolveAttack(me, { verb: "strike", item: blade, targets: [near.actor],
+              step: { verb: "strike", doubleOnOpening: true } });
+            if (out && out.fate?.used?.system?.special !== "crit") return out;
+          }
+          return null;
+        };
+        await LIVE.resolveCondition(me, { step: { condition: "marked", duration: 3 }, target: near.actor, announce: false });
+        const open = await strike();
+        await near.actor.update({ "system.conditions": [] });
+        const shut = await strike();
+
+        const spear = near.actor.items.find(i => i.system?.verbs?.strike?.value != null);
+        let swarm = null, threw = "none";
+        if (spear) {
+          try {
+            swarm = await LIVE.resolveAttack(near.actor, { verb: "strike", item: spear, targets: [me],
+              step: { verb: "strike", perAdjacentAlly: 1 } });
+          } catch (err) { threw = err.message; }
+        }
+
+        const natural = LIVE.content.NATURAL_WEAPONS[0];
+        await near.actor.createEmbeddedDocuments("Item", [
+          slateData({ ...LIVE.content.ITEMS.find(d => d.name === "Lockpicks") }, "item"),
+          slateData({ ...natural }, "item")]);
+        const offered = LIVE.stealable(near.actor).map(i => i.name);
+        await LIVE.stealItem(me, near.actor, { choose: i => i.name === "Lockpicks" });
+        return [
+          ["nothing Moved before the turn's first Move", still, 0],
+          ["a Move goes on the turn's record", moved, 2],
+          ["The Lance's advantage after Moving 2", has(lance, "Moved 2 or more first") && lance.mode === 1, true],
+          ["and none when it asks for more", has(short, "Moved"), false],
+          ["the record lapses with the turn", lapsed, 0],
+          ["One Opening doubles against a Marked target", open?.rows?.[0]?.doubled, true],
+          ["and not against a target with no opening, outside a fight", shut?.rows?.[0]?.doubled, false],
+          ["a Swarm's strike with an ally beside its target resolves", threw, "none"],
+          ["and adds the ally", [swarm?.rows?.[0]?.combo, swarm?.rows?.[0]?.opening].join(","), "1,allies beside"],
+          ["a thief is offered what the target carries", offered.includes("Lockpicks"), true],
+          ["but not its body", offered.includes(natural.name), false],
+          ["and takes it", [!!me.items.getName("Lockpicks"), !!near.actor.items.getName("Lockpicks")].join(","), "true,false"]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        await canvas.scene.deleteEmbeddedDocuments("Token", named.filter(id => canvas.scene.tokens.get(id)));
+        await LIVE.settled([me]);
+        await Cards.deleteDocuments(LIVE.allStacks(me).map(st => st.id));
+        await me.delete();
+        const mine = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (mine.length) await ChatMessage.deleteDocuments(mine);
       }
     });
   });
@@ -14376,7 +14586,8 @@ async function probes(page) {
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8."],
         /* 63 since *Pull Them Down* traded its sentence for `requiresTarget` [2026-12-10]:
          * the Prone-or-Grappled limit is now a field the resolver enforces, not text. */
-        ["action cards that kept theirs", actions.length, 63],
+        /* 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. */
+        ["action cards that kept theirs", actions.length, 57],
         ["and the shield still says it does no damage",
           bash?.system?.text ?? "nothing",
           "No damage. On contact, push 2. Use a separate Move to take the vacated square."]
@@ -14608,7 +14819,8 @@ async function probes(page) {
       await placed.delete();
       return [
         ["selecting a token out of a fight opens a HUD", open, hero.name],
-        ["and the corner it offers is the skill deck", corner, "Skill deck"]
+        /* [RENAMED 2026-12-27] The approach deck, as the Handbook calls it. */
+        ["and the corner it offers is the approach deck", corner, "Approach deck"]
       ];
     });
   });
@@ -14808,8 +15020,8 @@ async function probes(page) {
       ["and hands every token back", out.longTokens >= 1, true],
       /* A control that cannot be told from a broken one is a broken control. */
       ["and a rest says what it did", /takes a short rest and/.test(out.said), true],
-      ["naming the skill cards it shuffled back",
-        /skill cards? back into the skill deck/.test(out.said), true],
+      ["naming the approach cards it shuffled back",
+        /approach cards? back into the approach deck/.test(out.said), true],
       ["and the Wound it shed", /sheds a Wound/.test(out.said), true]
     ];
   });
@@ -16683,8 +16895,8 @@ async function probes(page) {
         ["the sheet offers a deck tab", offered, "yes"],
         ["and it lists the cards rather than counting them", rows > 0, true],
         ["and both decks are on it",
-          ["Action deck", "Skill deck"].filter(h => heads.includes(h)).join(", "),
-          "Action deck, Skill deck"]
+          ["Action deck", "Approach deck"].filter(h => heads.includes(h)).join(", "),
+          "Action deck, Approach deck"]
       ];
     });
   });
@@ -16996,13 +17208,13 @@ async function probes(page) {
     const combatSide = await read();
     await page.click(".cr-pile__flip").catch(() => {});
     return [
-      ["out of a fight the corner is the skill deck", scene.corner, "Skill deck"],
+      ["out of a fight the corner is the approach deck", scene.corner, "Approach deck"],
       ["and the skill hand is the one on the screen", `${scene.scenes}/${scene.hands}`, "1/0"],
       ["the button offers the other deck", scene.flip, "Action deck"],
       ["pressing it turns the window over", combatSide.corner, "Action deck"],
       ["and only one hand is ever drawn",
         combatSide.scenes + combatSide.hands <= 1, true],
-      ["the button now offers the way back", combatSide.flip, "Skill deck"]
+      ["the button now offers the way back", combatSide.flip, "Approach deck"]
     ];
   });
 
@@ -20699,7 +20911,7 @@ async function probes(page) {
       await tray.render();
     });
     return [
-      ["the corner is the skill deck", before.label, "Skill deck"],
+      ["the corner is the approach deck", before.label, "Approach deck"],
       ["and it is wired to deal", before.action, "dealSkills"],
       ["the hand starts empty", before.held, 0],
       ["and there was something to draw", before.deck > 0, true],

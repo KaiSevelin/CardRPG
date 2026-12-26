@@ -45,7 +45,8 @@
         ],
         "reaction": "sidestep",
         "costs": {},
-        "text": "While you are the furthest forward of your party, Foresee one extra type."
+        "gmRules": true,
+        "text": "While no ally is nearer the nearest enemy than you, Foresee one extra type."
       }
     },
     {
@@ -83,7 +84,8 @@
         ],
         "reaction": "parry",
         "costs": {},
-        "text": "Name one enemy. Against it, your Parry also Strikes for 1."
+        "gmRules": true,
+        "text": "Against a Marked enemy, your Parry also Strikes for 1."
       }
     },
     {
@@ -110,7 +112,8 @@
       "system": {
         "primary": [
           {
-            "verb": "strike"
+            "verb": "strike",
+            "doubleOnOpening": true
           }
         ],
         "secondary": [
@@ -125,7 +128,7 @@
             "spent": true
           }
         },
-        "text": "Against a target that is unaware or carrying an opening, the damage is doubled."
+        "text": "Against a target that carries an opening or has not acted yet this fight, the damage is doubled."
       }
     },
     {
@@ -152,7 +155,8 @@
       "system": {
         "primary": [
           {
-            "verb": "strike"
+            "verb": "strike",
+            "steals": true
           }
         ],
         "secondary": [
@@ -163,7 +167,7 @@
         ],
         "reaction": "use",
         "costs": {},
-        "text": "On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good."
+        "text": "On a hit, take one item the target carries and is not wearing. It is yours now."
       }
     },
     {
@@ -292,6 +296,7 @@
         ],
         "reaction": "sidestep",
         "costs": {},
+        "gmRules": true,
         "text": "You may move through enemy squares."
       }
     },
@@ -321,6 +326,7 @@
           {
             "condition": "heckled",
             "duration": 1,
+            "range": 3,
             "saves": {
               "presence": 3,
               "wits": 4
@@ -373,6 +379,7 @@
         ],
         "reaction": "heckle",
         "costs": {},
+        "gmRules": true,
         "text": "Draw two fate cards -- both apply, added together. Variance, not advantage."
       }
     },
@@ -444,7 +451,8 @@
           {
             "verb": "strike",
             "area": 1,
-            "areaKind": "aimed",
+            "areaKind": "blast",
+            "aimedIfStill": true,
             "requires": {
               "tag": "ranged"
             }
@@ -456,8 +464,7 @@
           }
         ],
         "reaction": "overwatch",
-        "costs": {},
-        "text": "Blast instead of Aimed, if you did not Move this turn."
+        "costs": {}
       }
     },
     {
@@ -495,7 +502,8 @@
         ],
         "reaction": "bodyguard",
         "costs": {},
-        "text": "On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary."
+        "gmRules": true,
+        "text": "On an ally's turn you may spend this card from your hand: they may play one card with its halves swapped, its secondary as a primary."
       }
     },
     {
@@ -527,6 +535,7 @@
           },
           {
             "verb": "strike",
+            "advantageAfterMove": 2,
             "requires": {
               "mounted": true
             }
@@ -539,8 +548,7 @@
           }
         ],
         "reaction": "counter",
-        "costs": {},
-        "text": "Advantage if you moved at least 2. Needs the mount."
+        "costs": {}
       }
     },
     {
@@ -567,7 +575,8 @@
       "system": {
         "primary": [
           {
-            "verb": "strike"
+            "verb": "strike",
+            "drawUp": true
           }
         ],
         "secondary": [
@@ -581,8 +590,7 @@
           "primary": {
             "spent": true
           }
-        },
-        "text": "Then draw back up to your hand size at once."
+        }
       }
     },
     {
@@ -630,7 +638,7 @@
           "duration": 1
         },
         "costs": {},
-        "text": "Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once."
+        "text": "When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed."
       }
     },
     {
@@ -673,6 +681,7 @@
         ],
         "reaction": "sidestep",
         "costs": {},
+        "gmRules": true,
         "text": "No save at all if both your hands are empty."
       }
     },
@@ -750,6 +759,7 @@
         ],
         "reaction": "block",
         "costs": {},
+        "gmRules": true,
         "text": "Use an item on an adjacent ally instead of on yourself. The item is yours and is spent as normal."
       }
     },
@@ -862,18 +872,19 @@
         "primary": [
           {
             "verb": "ready",
-            "param": 2
+            "param": 2,
+            "onlyIfStill": true
           }
         ],
         "secondary": [
           {
             "verb": "shake",
-            "param": 1
+            "param": 1,
+            "onlyIfStill": true
           }
         ],
         "reaction": "block",
-        "costs": {},
-        "text": "Only if you did not move this round. Stillness is the whole of the order's method."
+        "costs": {}
       }
     },
     {

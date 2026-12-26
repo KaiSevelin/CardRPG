@@ -917,7 +917,7 @@ and were simply wrong.
 #### Block that reaches somebody else  **[BUILT 2026-11-01]**
 
 > **Block is the one defensive number a card can hand to another character**, and four pieces of
-> content were waiting on that: *Shield Wall*, *Shoulder to Shoulder*, *No Step Back* and
+> content were waiting on that: *Lock Shields* (then *Shield Wall*), *Shoulder to Shoulder*, *No Step Back* and
 > *The Shield Line*. Three of them are a whole Way's thesis — Infantry, Valtor and Vax are the same
 > idea stated three ways, which is that **standing next to somebody should be worth something.**
 >

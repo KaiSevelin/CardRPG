@@ -16,7 +16,7 @@
     "effect": {
       "verb": "sift",
       "param": 2,
-      "text": "seeing only -- you may not reorder them"
+      "lookOnly": true
     }
   }
 }

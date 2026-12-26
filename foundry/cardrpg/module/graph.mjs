@@ -346,7 +346,7 @@ export function graphFaults(nodes) {
     const grants = node?.grants ?? {};
     for (const kind of ["card", "skill", "spell", "feature", "item"]) {
       for (const name of [grants[kind]].flat()) {
-        const label = kind === "skill" ? "skill card" : kind;
+        const label = kind === "skill" ? "approach card" : kind;
         if (name != null && !rewardEntry(kind, name)) faults.push(`${node.id} grants an unknown ${label}: ${name}`);
       }
     }
@@ -1909,7 +1909,7 @@ export async function repairCharacters() {
       r.stacks ? `${r.stacks} card stacks built` : "",
       r.items.length ? `gear and features &mdash; ${r.items.join(", ")}` : "",
       r.cards.length ? `cards &mdash; ${r.cards.join(", ")}` : "",
-      r.skills.length ? `skill deck &mdash; ${r.skills.join(", ")}` : "",
+      r.skills.length ? `approach deck &mdash; ${r.skills.join(", ")}` : "",
       r.owed.length ? `<em>needs review: ${r.owed.join(", ")}</em>` : ""
     ].filter(Boolean).join("; ")
     + "</li>";

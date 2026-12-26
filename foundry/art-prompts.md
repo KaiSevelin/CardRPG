@@ -107,12 +107,12 @@ SUBJECT. A deck back for **The ritual twist deck**. Drawn when a ritual goes wro
 A design rather than a scene: one central device, near-symmetrical, legible upside down, and unmistakable beside the other 10 in this set.
 ```
 
-#### The skill deck
+#### The approach deck
 
 File: `backs/skill.webp`
 
 ```text
-SUBJECT. A deck back for **The skill deck**. What you do when you are NOT fighting: climbing, listening, lifting, picking a lock, talking someone round. **No weapon of any kind on this one** -- no blade, no point, no hilt, no arrowhead. A hand, a key, an eye, a knot, a lens: the tools of a scene. It has to read as clearly NOT the action deck at a glance, since both are face down in front of the same player.
+SUBJECT. A deck back for **The approach deck**. What you do when you are NOT fighting: climbing, listening, lifting, picking a lock, talking someone round. **No weapon of any kind on this one** -- no blade, no point, no hilt, no arrowhead. A hand, a key, an eye, a knot, a lens: the tools of a scene. It has to read as clearly NOT the action deck at a glance, since both are face down in front of the same player.
 
 A design rather than a scene: one central device, near-symmetrical, legible upside down, and unmistakable beside the other 10 in this set.
 ```
@@ -378,7 +378,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sla
 File: `cards/starter/taunt.webp`
 
 ```text
-SUBJECT. "Taunt" — Compelled (1) · / Move 1
+SUBJECT. "Taunt" — range 3 Compelled (1) · / Move 1
 
 Draw pulled toward something against the will.
 
@@ -516,7 +516,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of P
 File: `cards/shade-starter/jeer.webp`
 
 ```text
-SUBJECT. "Jeer" — Dazed (1) · / Move 1
+SUBJECT. "Jeer" — range 3 Dazed (1) · / Move 1
 
 Draw sight swimming.
 
@@ -1832,7 +1832,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/shade/call-the-shot.webp`
 
 ```text
-SUBJECT. "Call the Shot" — Strike · / Marked (1) · Marked on any enemy you can see, at any range.
+SUBJECT. "Call the Shot" — Strike · / range 99 Marked (1) · Marked on any enemy you can see, at any range.
 
 Draw one enemy picked out of a field at distance -- a hand up with two fingers laid along the line of sight, the eye behind it narrowed, the target far off and small. Nothing has been thrown and nothing has been loosed.
 
@@ -1844,7 +1844,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of G
 File: `cards/shade/count-the-odds.webp`
 
 ```text
-SUBJECT. "Count the Odds" — Strike · / Sift 2 · The secondary is seeing only, so you may not reorder them, and you discard nothing.
+SUBJECT. "Count the Odds" — Strike · / Sift 2
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing; a hand turning one thing over and letting it drop.
 
@@ -1940,7 +1940,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `cards/shade/mock.webp`
 
 ```text
-SUBJECT. "Mock" — Dazed (1) · / Move 1
+SUBJECT. "Mock" — range 3 Dazed (1) · / Move 1
 
 Draw a face mid-jeer, close and turned a little away, the mouth open on a word that has already landed somewhere off-frame. The subject is the insult being enjoyed, not whoever took it.
 
@@ -1988,7 +1988,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `cards/shade/scout-ahead.webp`
 
 ```text
-SUBJECT. "Scout Ahead" — Move 3 · / Sift 3 · Seeing only, and one card deeper than most: you looked where you were going.
+SUBJECT. "Scout Ahead" — Move 3 · / Sift 3 · One card deeper than most: you looked where you were going.
 
 Draw ground covered -- weight forward, the last footfall still behind; a hand turning one thing over and letting it drop.
 
@@ -2199,7 +2199,7 @@ Use the full range, both ends of it:
 File: `cards/strength/armoured-advance.webp`
 
 ```text
-SUBJECT. "Armoured Advance" — Move 3 · / Move 1 · Your armor counts +1 until your next turn.
+SUBJECT. "Armoured Advance" — Move 3 · / Move 1 · Your armour counts +1 until your next turn.
 
 Draw a plated figure walking into something head-down, pauldrons forward and the helm tipped so the brow takes it first. The advance is in the shoulders; the ground is not the subject and barely shows.
 
@@ -2264,6 +2264,18 @@ SUBJECT. "Hammerblow" — Strike · / Move 1
 Draw a two-handed weapon at the very top of its arc, both arms locked out and the whole body stacked underneath it, a half-beat before any of it comes down.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Lock Shields
+
+File: `cards/strength/lock-shields.webp`
+
+```text
+SUBJECT. "Lock Shields" — Defend · / Defend, Block 1 area 1
+
+Draw shields locked edge to edge, more than one pair of hands in frame, the seam between two of them dead centre.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of East Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Nothing Held Back
@@ -2343,7 +2355,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `cards/strength/roar.webp`
 
 ```text
-SUBJECT. "Roar" — Compelled (1) · / Move 1 · Every adjacent enemy.
+SUBJECT. "Roar" — range 1 Compelled (1) · / Move 1 · Every adjacent enemy.
 
 Draw the roar at its source and far too close -- a jaw open to its limit and the throat working, the frame filled by the one head and nothing else in it. The cause is all there is; the effect is off-frame.
 
@@ -2374,24 +2386,12 @@ Draw the flat of a shield driven forward like a door being shut, the boss dead c
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Shield Wall
-
-File: `cards/strength/shield-wall.webp`
-
-```text
-SUBJECT. "Shield Wall" — Defend · / Defend, Block 1 area 1
-
-Draw shields locked edge to edge, more than one pair of hands in frame, the seam between two of them dead centre.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of South Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
 ### Shoulder Check
 
 File: `cards/strength/shoulder-check.webp`
 
 ```text
-SUBJECT. "Shoulder Check" — Strike · / Off Balance (1) · Adjacent.
+SUBJECT. "Shoulder Check" — Strike · / Off Balance (1)
 
 Draw a shoulder arriving in somebody's chest at a run, the two bodies touching along one line and the further one's heels leaving the ground.
 
@@ -5908,7 +5908,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `signatures/shade/named.webp`
 
 ```text
-SUBJECT. "Named" — Strike · / Marked (1) · Name one enemy. Against it, your Parry also Strikes for 1.
+SUBJECT. "Named" — Strike · / Marked (1) · Against a Marked enemy, your Parry also Strikes for 1.
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd.
 
@@ -5920,7 +5920,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of G
 File: `signatures/shade/needle.webp`
 
 ```text
-SUBJECT. "Needle" — Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage.
+SUBJECT. "Needle" — range 3 Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage.
 
 Draw attention pulled the wrong way.
 
@@ -5932,7 +5932,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Per
 File: `signatures/shade/one-opening.webp`
 
 ```text
-SUBJECT. "One Opening" — Strike · / Move 1 · Against a target that is unaware or carrying an opening, the damage is doubled.
+SUBJECT. "One Opening" — Strike · / Move 1 · Against a target that carries an opening or has not acted yet this fight, the damage is doubled.
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -5968,7 +5968,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `signatures/shade/point-man.webp`
 
 ```text
-SUBJECT. "Point Man" — Foresee · / Move 1 · While you are the furthest forward of your party, Foresee one extra type.
+SUBJECT. "Point Man" — Foresee · / Move 1 · While no ally is nearer the nearest enemy than you, Foresee one extra type.
 
 Draw the moment before a thing happens, shown twice.
 
@@ -6016,7 +6016,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `signatures/shade/up-the-sleeve.webp`
 
 ```text
-SUBJECT. "Up the Sleeve" — Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.
+SUBJECT. "Up the Sleeve" — Strike · / Move 1 · On a hit, take one item the target carries and is not wearing. It is yours now.
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -6167,7 +6167,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `signatures/strength/nothing-gets-through.webp`
 
 ```text
-SUBJECT. "Nothing Gets Through" — While you are Overloaded, your armor counts double.
+SUBJECT. "Nothing Gets Through" — While you are Overloaded, your armour counts double.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6179,7 +6179,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `signatures/strength/on-my-call.webp`
 
 ```text
-SUBJECT. "On My Call" — Ready · / Move 1 · On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.
+SUBJECT. "On My Call" — Ready · / Move 1 · On an ally's turn you may spend this card from your hand: they may play one card with its halves swapped, its secondary as a primary.
 
 Draw a weapon coming to hand, caught between carried and held.
 
@@ -6191,7 +6191,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `signatures/strength/play-to-the-crowd.webp`
 
 ```text
-SUBJECT. "Play to the Crowd" — Compelled (1) · / Move 1 · Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once.
+SUBJECT. "Play to the Crowd" — Compelled (1) · / Move 1 · When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed.
 
 Draw pulled toward something against the will.
 
@@ -6203,9 +6203,9 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `signatures/strength/ranging-shot.webp`
 
 ```text
-SUBJECT. "Ranging Shot" — Strike aimed 1 · / Ready · Blast instead of Aimed, if you did not Move this turn.
+SUBJECT. "Ranging Shot" — Strike blast 1 · / Ready
 
-Draw the blow landing, loosed from a bow or a barrel, the target well off, one line only, from eye to target; a weapon coming to hand, caught between carried and held.
+Draw the blow landing, loosed from a bow or a barrel, the target well off, reaching everything around at once; a weapon coming to hand, caught between carried and held.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -6215,7 +6215,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of H
 File: `signatures/strength/red-mist.webp`
 
 ```text
-SUBJECT. "Red Mist" — Strike · / Move 1 · Then draw back up to your hand size at once.
+SUBJECT. "Red Mist" — Strike · / Move 1
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -6239,7 +6239,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `signatures/strength/the-lance.webp`
 
 ```text
-SUBJECT. "The Lance" — Move 3, Strike · / Move 1 · Advantage if you moved at least 2. Needs the mount.
+SUBJECT. "The Lance" — Move 3, Strike · / Move 1
 
 Draw ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -6735,7 +6735,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Med
 File: `signatures/faith/the-long-silence.webp`
 
 ```text
-SUBJECT. "The Long Silence" — Ready 2 · / Shake 1 · Only if you did not move this round. Stillness is the whole of the order's method.
+SUBJECT. "The Long Silence" — Ready 2 · / Shake 1
 
 Draw a weapon coming to hand, caught between carried and held; footing lost.
 
@@ -7455,7 +7455,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/graven-sight.webp`
 
 ```text
-SUBJECT. "Graven Sight" — strength 1 · Sift 2 seeing only -- you may not reorder them
+SUBJECT. "Graven Sight" — strength 1 · Sift 2
 
 Two small eyes carved behind the ear, looking the way you came. You always know the next two cards you will draw. You may not change their order, and the knowing is worth exactly as much as what you do about it.
 
@@ -8672,7 +8672,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-amber-district.webp`
 
 ```text
-SUBJECT. "The Amber District" — strength 5 · until the fight ends every adjacent ally shares your armor and Block, and damage dealt to them is dealt to you instead
+SUBJECT. "The Amber District" — strength 5 · until the fight ends every adjacent ally shares your armour and Block, and damage dealt to them is dealt to you instead
 
 Your armour is theirs, your Block is theirs, and everything aimed at them arrives in you. It will cost enough, which is how Vax prices war plainly.
 
@@ -8946,7 +8946,7 @@ Draw sight swimming.
 File: `spells/faith/the-shield-line.webp`
 
 ```text
-SUBJECT. "The Shield Line" — strength 2 · range 1 adjacent allies gain your armor as Block · costs 1 Health
+SUBJECT. "The Shield Line" — strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health
 
 Until your next turn. One Health per ally, so a long line is a dear one.
 
@@ -9054,7 +9054,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-weight-of-it.webp`
 
 ```text
-SUBJECT. "The Weight of It" — strength 2 · range 6 a Judged enemy's armor counts 0 against everyone until your next turn
+SUBJECT. "The Weight of It" — strength 2 · range 6 a Judged enemy's armour counts 0 against everyone until your next turn
 
 Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you.
 
@@ -11438,7 +11438,7 @@ MADE OF. 20gp -- true ash, goose fletching and a forged head.
 File: `items/bodkin-points.webp`
 
 ```text
-SUBJECT. "Bodkin Points" — Ammunition · Bow or crossbow. Ignores 2 armor. · A square spike, hardened. It is looking for a gap and will make one.
+SUBJECT. "Bodkin Points" — Ammunition · Bow or crossbow. Ignores 2 armour. · A square spike, hardened. It is looking for a gap and will make one.
 
 Draw one round out of the bundle, its point drawn sharply.
 
@@ -15241,14 +15241,14 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 |---|---|---|---|
 | **11** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+6 |
 | **10** | 3 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/exalted-vessel` `items/greater-vessel` …+5 |
+| **8** | 3 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
+| **3** | 3 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
 | **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **9** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+4 |
-| **8** | 2 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
-| **3** | 2 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |

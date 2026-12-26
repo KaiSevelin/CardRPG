@@ -1247,7 +1247,9 @@ const stepKeys = new Set(
 /* 38 to 39 on 2026-12-13: `pact`, a step whose caster names a minor god (pacts.mjs). */
 /* 41 to 42 on 2026-12-27: `unladen`, the Move *Shoulder the Load* plays under its load. */
 /* 42 to 43 on 2026-12-26: `perAdjacentAlly`, Swarm's count of allies beside the target. */
-check("stepField keys read from source", stepKeys.size, 43); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+/* 50 on 2026-12-27: the seven fields of the twenty-third sweep (lookOnly, aimedIfStill,
+ * advantageAfterMove, onlyIfStill, doubleOnOpening, steals, drawUp). */
+check("stepField keys read from source", stepKeys.size, 50); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -2105,13 +2107,14 @@ check("the three files all cite core-rules",
  * one thing and resolves another is worse than the gap was.
  */
 const piercers = content.ITEMS.filter(i =>
-  Object.values(i.verbs ?? {}).some(v => /ignores \d+ armor/.test(v?.text ?? "")));
-check("items promising to ignore armor", piercers.length, 8);
+  Object.values(i.verbs ?? {}).some(v => /ignores \d+ armour/.test(v?.text ?? "")));
+/* [2026-12-27] Spelled *armour* in every player-facing string, as the Handbook spells it. */
+check("items promising to ignore armour", piercers.length, 8);
 
 const mismatched = [];
 for (const item of piercers) {
   for (const [name, v] of Object.entries(item.verbs ?? {})) {
-    const said = Number(/ignores (\d+) armor/.exec(v?.text ?? "")?.[1] ?? NaN);
+    const said = Number(/ignores (\d+) armour/.exec(v?.text ?? "")?.[1] ?? NaN);
     if (Number.isNaN(said)) continue;
     if (v.ignores !== said) mismatched.push(`${item.name}.${name}: says ${said}, field ${v.ignores}`);
   }
@@ -2213,7 +2216,7 @@ check("items whose Cast line is a Blast",
 
 /* Both are said out loud, because 0 armour and armour ignored subtract the same number. */
 check("the chat card says what was gone through",
-  /row\.pierced \? ` \(\$\{row\.pierced\} armor ignored\)`/.test(resolveSource)
+  /row\.pierced \? ` \(\$\{row\.pierced\} armour ignored\)`/.test(resolveSource)
   && /row\.rounded \? ` \(\$\{row\.rounded\} Block ignored\)`/.test(resolveSource) ? "yes" : "no",
   "yes");
 
@@ -2367,10 +2370,10 @@ check("pieces landing a condition that does not exist",
 check("and each one lands exactly one thing", landedConditions.length, 7);
 
 // The one piece that is a number rather than a condition, held to its own prose as above.
-const shotPiercers = ammo.filter(a => /ignores \d+ armor/i.test(a.text ?? ""));
-check("pieces promising to ignore armor", shotPiercers.length, 1);
+const shotPiercers = ammo.filter(a => /ignores \d+ armour/i.test(a.text ?? ""));
+check("pieces promising to ignore armour", shotPiercers.length, 1);
 const shotDrift = shotPiercers
-  .filter(a => a.shot?.ignores !== Number(/ignores (\d+) armor/i.exec(a.text)[1]))
+  .filter(a => a.shot?.ignores !== Number(/ignores (\d+) armour/i.exec(a.text)[1]))
   .map(a => a.name);
 check("pieces whose armor promise and field disagree",
   shotDrift.length ? shotDrift.join(", ") : "none", "none");
@@ -6598,6 +6601,8 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
   "once",
+  /* [BUILT 2026-12-27] This turn's Moves: a flag read and written only when called. */
+  "moved",
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
   "journal-insert",
   /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
@@ -7171,20 +7176,23 @@ check("Signatures the engine does everything for", built.join(", "),
    * wait for that arithmetic rather than having it decided here.
    */
   /* 2026-12-27: *Heckle* is *Needle* now, and *Play to the Crowd* is built (`reactionInflicts`). */
-  "The Opening, The Kit, Loose and Step, Set, Needle, One Trick, Shoulder to Shoulder, The Wall, "
-  + "Nothing Gets Through, Cleave to the Bone, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
+  /* 2026-12-27: One Opening, Up the Sleeve, Ranging Shot, The Lance, Red Mist and The Long
+   * Silence, each read off a step field of the twenty-third sweep. */
+  "The Opening, One Opening, Up the Sleeve, The Kit, Loose and Step, Set, Needle, One Trick, Shoulder to Shoulder, The Wall, "
+  + "Nothing Gets Through, Ranging Shot, Cleave to the Bone, The Lance, Red Mist, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
   + "The Bargain, Hearth and Home, Unmake, The Reading, "
   + "Breath of the Spirit, The Outcast's Due, Out of Barren Ground, The Silent Hour, "
   /* *The Rumour* came OFF this list on 2026-11-22, which is the only direction it has ever gone
    * in reverse. It declared `needs: []` on the strength of `whileState: "upkeep"` -- a field
    * nothing read, naming a price nothing collected -- so a Signature whose whole mechanism was
    * unbuilt has been reporting itself finished for as long as the column has existed. */
-  + "The First Taste, The Writ, The Order's Shield, The Scourge");
+  + "The First Taste, The Writ, The Order's Shield, The Long Silence, The Scourge");
 const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.needs.join("; ")}`);
 /* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind.
  * 25 on 2026-12-25: The Wall and Loaded Before the Bell, both read by the resolver. */
 /* 24 on 2026-12-27: Play to the Crowd, a Block that Compels the attacker when it fires. */
-check("Signatures with a named gap", gaps.length, 24);
+/* 18 on 2026-12-27: the six above. */
+check("Signatures with a named gap", gaps.length, 18);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -9970,8 +9978,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
 /* 138 to 140 on 2026-12-13: Longer Shadow and The Borrowed Dark, whose one gap was the nightly Wild. */
 /* 155 to 158 on 2026-12-27: Play to the Crowd, Nothing Held Back and Shoulder the Load. */
-check("content the engine does everything for", workingCards, 158);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 106);
+/* 2026-12-27: 167 and 97, the six Signatures, Roar, Count the Odds and Scout Ahead. */
+check("content the engine does everything for", workingCards, 167);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 97);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9993,7 +10002,8 @@ for (const card of audited) {
  * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
 /* 97 to 92 on 2026-12-27: Nothing Held Back's three, Play to the Crowd's and Heave's, all built. */
-check("distinct gaps across all content", gapCounts.size, 92);
+/* 85 on 2026-12-27: seven gaps no card names any more. */
+check("distinct gaps across all content", gapCounts.size, 85);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10354,7 +10364,7 @@ const topOfQueue = [...queue].filter(([, n]) => n >= 4)
  * asking -- which took that string from four pieces of content to three and off the top of the
  * queue. The three left all want a ROUND of it, which is the half nobody has built. */
 /* 2026-12-13: *a spell that taints its caster* left the queue: Necromancy's five pay `bindsTaint`. */
-check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 5 a condition applied to an area | 4 an upkeep: a secondary spent each round to keep an effect standing");
+check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 4 a condition applied to an area | 4 an upkeep: a secondary spent each round to keep an effect standing");
 
 check("the gap mentioned by the most content", `${worst.join("; ")} (${most})`,
   "a spell slot spent for good (8)");
@@ -10399,7 +10409,8 @@ check("the gap that would finish the most content",
  */
 /* 57 to 55 on 2026-12-27: Play to the Crowd's gap and Shoulder the Load's were one job each. */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 55);
+  /* 49 on 2026-12-27. */
+  [...finishes.values()].filter(n => n === 1).length, 49);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -10519,7 +10530,8 @@ check("and one that does",
  * prints no opening: a check that can only fail for a combo has to be written against the combo.
  */
 check("a Miss deals nothing, whatever the opening adds",
-  /const got = missed \? 0 : Math\.max\(0, landed \+ combo - armor - block\);/
+  /* [2026-12-27] One Opening's doubling sits inside the same guard. */
+  /const got = missed \? 0 : Math\.max\(0, \(landed \+ combo\) \* \(doubled \? 2 : 1\) - armor - block\);/
     .test(resolveSource) ? "yes" : "no", "yes");
 
 check("a lethal blow outranks a Wound",
@@ -10760,7 +10772,8 @@ check("the staged step's own range is preferred to the weapon's",
     "rangeOnLine(line, item, step.verb)"]), "in order");
 check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 16);
+    /* 17 on 2026-12-27: Roar's every enemy within 1. */
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 17);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -10778,13 +10791,15 @@ check("and the three that cannot, which is the rest of the six",
 /* And a step with no verb at all still reaches, when it carries a range: a condition laid on
  * somebody at a distance is most of what range 1 and range 3 are used for. */
 check("a step with a range but no verb is measured too",
-  /if \(!reaching && \(step\.range === null \|\| step\.range === undefined\)\) continue;/
+  /* [2026-12-27] And a condition with no range is measured at 1, what saying nothing means. */
+  /if \(!reaching && !laid && \(step\.range === null \|\| step\.range === undefined\)\) continue;/
     .test(traySource) ? "yes" : "no", "yes");
 /* One on the pools and the Signatures, and ten more across the two starter decks and the Way
  * cards, which this list does not cover. The one is enough to make the rule non-vacuous. */
 check("and how many such steps the pools carry",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? [])])
-    .filter(st => !st.verb && st.range !== null && st.range !== undefined).length, 1);
+    /* 5 on 2026-12-27: Mock and Needle at 3, Call the Shot at any range, Roar at 1. */
+    .filter(st => !st.verb && st.range !== null && st.range !== undefined).length, 5);
 /*
  * **3. Nothing is gated by it**, which is the whole ruling (core-rules 12): the engine measures
  * squares and does not know about the ledge, the dangling rope or the GM who has just said yes. So
@@ -12305,8 +12320,10 @@ const sameSteps = ["One Opening", "Up the Sleeve", "Double or Nothing"].map(n =>
   const e = sigDefs.get(n);
   return JSON.stringify([e?.primary, e?.secondary]);
 });
+/* [2026-12-27] Not any more: One Opening doubles and Up the Sleeve steals, each a step field, so
+ * the three are three by their steps as well as by their text. */
 check("Signatures that are indistinguishable by their steps",
-  new Set(sameSteps).size, 1);
+  new Set(sameSteps).size, 3);
 check("and are told apart by their text",
   new Set(["One Opening", "Up the Sleeve", "Double or Nothing"]
     .map(n => sigDefs.get(n)?.text ?? "")).size, 3);
@@ -15377,7 +15394,8 @@ for (const [what, count, read] of [
   /* 34 to 35: the Smoke Bomb's row says `targets: "self"`, which is the one value a trigger
    * row can mean on its own and the reason that field is read there at all. */
   /* 39 to 40 on 2026-12-26: Fade's Invisible is the creature's own. */
-  ["say who they are for", 40, s => s.st.targets],
+  /* 44 on 2026-12-27: Vanish, Smoke and Go and Not Here on yourself, Roar on every enemy within 1. */
+  ["say who they are for", 44, s => s.st.targets],
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -16161,7 +16179,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
  * Word*'s Ready carries *the wand out, or away so both hands are free* BESIDE its verb, which
  * is the category this block calls fine -- a step the engine resolves and the table reads. */
 /* 146 since 2026-12-27: the Cairn Stone's step, a ground block and the sentence a table reads. */
-check("steps still carrying prose", proseLeft.length, 146);
+/* 145 on 2026-12-27: Graven Sight's *seeing only* is the `lookOnly` field. */
+check("steps still carrying prose", proseLeft.length, 145);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16716,7 +16735,7 @@ section("nineteenth sweep: guides and vows that say what the content does");
     tattoos[2]?.description, "<p>A second heart, drawn over the first.</p>");
   const spellsRef = fs.readFileSync(path.join(root, "../../rules/reference/spells.md"), "utf8");
   check("the reference reads a tattoo's numbers off its grant",
-    [/\| \*\*Graven Shield\*\* \| 2 \| \*\*Armor \+1\.\*\*/.test(spellsRef),
+    [/\| \*\*Graven Shield\*\* \| 2 \| \*\*Armour \+1\.\*\*/.test(spellsRef),
       /\| \*\*Graven Heart\*\* \| 3 \| \*\*Health \+6\.\*\*/.test(spellsRef),
       /\| \*\*Graven Strength\*\* \| 1 \| \*\*Strike \+2 with a heavy weapon\.\*\*/.test(spellsRef)].join(","),
     "true,true,true");
@@ -16919,7 +16938,8 @@ check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:63 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:34 Item/injury:14 Item/item:91");
+  /* Card/action 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. */
+})(), "Card/action:57 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:34 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -17576,6 +17596,87 @@ section("twenty-second sweep: tactics the engine applies, and words for the tabl
   Object.values(content).forEach(walk);
   check("no description a player reads cites the design documents", cites.join(", ") || "none", "none");
 }
+
+/*
+ * **[RULED 2026-12-27] The twenty-third sweep: what a Strength or Shade card prints is what it
+ * does.** Self-only steps land on whoever plays them; a condition laid out of reach says so; a
+ * Sift that only looks bins nothing; Ranging Shot reads the right way round; six Signatures that
+ * were prose are step fields; the card that shared a Tactic's name is Lock Shields; and the table
+ * reads "approach deck" and "armour" wherever it reads anything.
+ */
+section("twenty-third sweep: cards that do what they print");
+{
+  const every = [...content.COMMON_POOL, ...content.SHADE_POOL, ...content.STRENGTH_POOL,
+    ...content.SHADE_SIGNATURES, ...content.STRENGTH_SIGNATURES, ...content.MIND_POOL,
+    ...content.MIND_SIGNATURES, ...content.FAITH_POOL, ...content.FAITH_SIGNATURES,
+    ...content.WARRIOR_DECK, ...content.SHADE_DECK, ...content.CASTER_DECK];
+  const card = name => every.find(c => c.name === name);
+  const steps = c => [...(c?.primary ?? []), ...(c?.secondary ?? []), ...(c?.effect ? [c.effect] : [])];
+  check("Vanish, Smoke and Go and Not Here are on yourself",
+    ["Vanish", "Smoke and Go", "Not Here"].map(n => steps(card(n)).find(s => s.condition === "invisible")?.targets).join(","),
+    "self,self,self");
+  check("a Shake with no reach is your own",
+    /const who = step\.range \|\| step\.targets \? targets\[0\] \?\? actor : actor;/.test(traySource) ? "yes" : "no", "yes");
+  check("the speech cards reach 3",
+    ["Taunt", "Jeer", "Mock", "Needle"].map(n => steps(card(n)).find(s => s.condition)?.range).join(","), "3,3,3,3");
+  check("and Call the Shot reaches any range",
+    steps(card("Call the Shot")).find(s => s.condition === "marked")?.range, 99);
+  check("a condition laid out of reach is said and still resolves",
+    /await this\.#sayOutOfReach\(affected, step\.range \?\? 1\);/.test(traySource)
+      && /It resolved anyway; the GM rules on it\./.test(traySource) ? "yes" : "no", "yes");
+  check("the Sifts that only look are flagged",
+    ["Count the Odds", "Scout Ahead"].map(n => steps(card(n)).find(s => s.verb === "sift")?.lookOnly)
+      .concat(steps(content.MIND_POOL.concat(content.MIND_SIGNATURES).find(c => c.name === "Graven Sight")).find(s => s.verb === "sift")?.lookOnly).join(","),
+    "true,true,true");
+  check("and the tray reads the field, not a phrase",
+    [/const lookOnly = !!step\.lookOnly;/.test(traySource), /seeing only\/i\.test/.test(traySource)].join(","), "true,false");
+  check("Ranging Shot is a Blast, Aimed for standing still",
+    [steps(card("Ranging Shot"))[0]?.areaKind, steps(card("Ranging Shot"))[0]?.aimedIfStill].join(","), "blast,true");
+  check("and the tray swaps the shape before the attack",
+    /if \(step\.aimedIfStill && !movedThisTurn\(actor\)\) step = \{ \.\.\.step, areaKind: "aimed" \};/.test(traySource) ? "yes" : "no", "yes");
+  check("a Move goes on the turn's record",
+    /if \(step\.verb === "move" && !isAllyMove\(step\)\) \{\s*\n\s*await noteMoved\(/.test(traySource) ? "yes" : "no", "yes");
+  check("The Lance has advantage after Moving 2",
+    [steps(card("The Lance")).find(s => s.verb === "strike")?.advantageAfterMove,
+      /if \(afterMove && movedThisTurn\(actor\) >= afterMove\)/.test(resolveSource)].join(","), "2,true");
+  check("The Long Silence is refused once you have Moved",
+    [steps(card("The Long Silence")).every(s => s.onlyIfStill),
+      /plays\.some\(p => stepsOf\(p\)\.some\(s => s\.onlyIfStill\)\)/.test(traySource)].join(","), "true,true");
+  check("Roar reaches every enemy within 1",
+    [steps(card("Roar"))[0]?.targets, steps(card("Roar"))[0]?.range].join(","), "enemiesInRange,1");
+  check("One Opening, Up the Sleeve and Red Mist are step fields",
+    [steps(card("One Opening"))[0]?.doubleOnOpening, steps(card("Up the Sleeve"))[0]?.steals,
+      steps(card("Red Mist"))[0]?.drawUp].join(","), "true,true,true");
+  check("and each is read where its step resolves",
+    [/const doubled = !!step\.doubleOnOpening && \(anyOpening\(who\) \|\| notYetActed\(who\)\)/.test(resolveSource),
+      /if \(step\.steals && contact && targets\[0\]\) await stealItem\(actor, targets\[0\]\);/.test(traySource),
+      /if \(step\.drawUp && attack\) await refill\(/.test(traySource)].join(","), "true,true,true");
+  check("a thief takes nothing worn and nothing that is a body",
+    /!itemMeets\(item, \{ tag: "natural" \}\)\s*\n\s*&& !CARDRPG\.slots\[slots\.get\(item\.id\)\]\?\.worn/.test(resolveSource) ? "yes" : "no", "yes");
+  check("a Swarm's bonus no longer reads a combo clause it has not got",
+    /opening: combo \? \[when && carries\(taker, when\.needs\)/.test(resolveSource) ? "yes" : "no", "yes");
+  check("no Strength card shares the Shield Wall Tactic's name",
+    [!!card("Shield Wall"), !!card("Lock Shields")].join(","), "false,true");
+  check("and a world's old card is renamed",
+    /"Shield Wall": \{ name: "Lock Shields"/.test(fs.readFileSync(path.join(root, "module/renames.mjs"), "utf8")) ? "yes" : "no", "yes");
+  check("a card the GM applies posts its text",
+    [/\.\.\.\(def\.needs\?\.length \? \{ gmRules: true \} : \{\}\)/.test(fs.readFileSync(path.join(root, "module/decks/carddata.mjs"), "utf8")),
+      /if \(card\.system\.gmRules && card\.system\.text\)/.test(traySource)].join(","), "true,true");
+  check("cards that say what they mean",
+    [card("Red Mist")?.text ?? "", card("Play to the Crowd")?.text, card("Named")?.text, card("Point Man")?.text].join(" | "),
+    " | When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed."
+    + " | Against a Marked enemy, your Parry also Strikes for 1."
+    + " | While no ally is nearer the nearest enemy than you, Foresee one extra type.");
+  const handbook = fs.readFileSync(path.join(root, "..", "..", "rules", "players-handbook.md"), "utf8");
+  check("the Handbook no longer calls a combat Burn the same act",
+    [/the same act as burning/.test(handbook), /leaves its slot empty until the scene ends or you rest/.test(handbook)].join(","),
+    "false,true");
+  const faces = ["templates/actor-character.hbs", "templates/tray.hbs"].map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
+  check("the sheet and the tray say approach deck",
+    [/Skill deck/.test(faces), /"Skill deck"/.test(traySource), /Approach deck/.test(faces)].join(","), "false,false,true");
+  check("and the armour label is spelled as the Handbook spells it", lang["CARDRPG.Armor"], "Armour");
+}
+
 
 /* ---- how a card and the graph look ---- */
 
@@ -19820,7 +19921,8 @@ check("and the item sheet can set one too",
 /* 8 since 2026-12-02: `text`, the printed clause the schema had been dropping. 9 the same day:
  * `lentBy`, which a staff writes and nobody edits. */
 /* 11 on 2026-12-27: `reactionInflicts`, what *Play to the Crowd* does to the attacker. */
-check("action-card fields checked", actionFields.length, 11);
+/* 12 on 2026-12-27: `gmRules`, the card whose text the GM applies. */
+check("action-card fields checked", actionFields.length, 12);
 /*
  * `costs` is one schema field holding a sub-schema per half, so the loop above cannot see inside
  * it: renaming the Strain box left `costs` looking settable because the Spent box still matched.
@@ -24747,7 +24849,8 @@ check("chat messages the action and harm resolvers create",
   /* And 49 the same day: the line Steady says when it refuses a Dazed. */
   /* And 50 the same day: the line an attack says when it ends the attacker's Invisible. */
   /* 2026-12-27: 51, the line Solidarity says when it keeps a miracle prepared. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "51, 3");
+  /* And 52 the same day: what *Up the Sleeve* takes, or that there was nothing to take. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "52, 3");
 
 /* -------------------------------------------- */
 
@@ -25756,7 +25859,8 @@ const blockSteps = [...graph.POOL.values(), ...graph.SPELLS.values()]
     .filter(st => st.verb === "block").map(st => ({ name: c.name, ...st })));
 check("content that gives Block away",
   [...new Set(blockSteps.map(b => b.name))].sort().join(", "),
-  "No Step Back, Shield Wall, Shoulder to Shoulder, The Arm Across, The Order's Shield");
+  /* [RENAMED 2026-12-27] Shield Wall is Lock Shields: the name is a creature Tactic's. */
+  "Lock Shields, No Step Back, Shoulder to Shoulder, The Arm Across, The Order's Shield");
 check("and every one of them says how much",
   blockSteps.every(b => (b.param ?? 0) > 0), true);
 /*
@@ -29325,6 +29429,12 @@ check("greps a second printer could answer",
  * the sentence does not carry one.
  */
 const absentGreps = [
+  /* 145 to 146 on 2026-12-27: the twenty-third sweep. A combat Burn is not the same act as an approach
+   * Burn, and a Sift's seeing only is a field rather than a phrase. */
+  String.raw`the Handbook no longer calls a combat Burn the same act :: the same act as burning`,
+  String.raw`and the tray reads the field, not a phrase :: seeing only\/i\.test`,
+  /* 147 the same day: and the tray no longer calls the approach deck a skill deck. */
+  String.raw`the sheet and the tray say approach deck :: "Skill deck"`,
   String.raw`Shake Off takes the last condition, and only that rule is written :: Shedding is a decision`,
   String.raw`the Poison school is paid in Focus :: skill cards set aside`,
   /* Invisible's advantage is on Shadow since 2026-11-28; the table caught up on 2026-12-25. */
@@ -29552,7 +29662,7 @@ const absentGreps = [
 /* 138 the same day: the sixteenth sweep. The condition list no longer talks about its own code. */
 /* 144 the same day: the seventeenth sweep. One reaction rule, no Use chosen in place of a
  * reduction, examples rather than "the one thing", and Halted's sources no longer counted. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 144);
+check("negatives in the ledger", absentGreps.split(" | ").length, 147);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

@@ -529,7 +529,7 @@ Hooks.once("ready", async () => {
     const made = await buildCharacterDecks(actor);
     if (made) {
       ui.notifications?.info(`Card RPG: built ${made} card stacks for ${actor.name}, `
-        + "including their skill deck.");
+        + "including their approach deck.");
     }
     const beastly = await buildCreatureDecks(actor);
     if (beastly) {

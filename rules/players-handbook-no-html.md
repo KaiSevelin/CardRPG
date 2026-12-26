@@ -38,7 +38,7 @@ These tokens are counters on your sheet. When Foundry asks you to select a token
 Start with a question. Who taught you to earn a living, and what made you leave?
 
 1. Open the advancement graph from the **Level up** button on your sheet. Pick an **origin**. It tells you where you grew up and gives you a little money, equipment and knowledge.
-2. Choose an **occupation** connected to your origin. It adds skills and the tools of your trade. Both choices are free.
+2. Choose an **occupation** connected to your origin. It adds two approach cards, a skill tag and the tools of your trade. Both choices are free.
 3. Spend your first level on one of the [four Ways](#9-the-four-ways-and-the-way-of-oblivion). Any occupation can lead into any Way. Strength gives the Warrior starter deck, Shade the Shade deck, and Mind and Faith the Caster deck.
 4. Check your sheet for your decks and equipment. Put the items you want to use in their equipment slots. What stays in your pack counts towards your load. If you know magic, [prepare a spell](#8-magic-and-rituals).
 
@@ -142,7 +142,7 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 | **Use** 🧪 | Choose an accessible item, such as a potion on your belt. |
 | **Ready** ⇄ | Equip or swap an item. |
 
-**Burn** asks you to discard extra cards from your hand, the same act as burning an approach card in a challenge. In combat the cards go to the discard pile and come back when the deck reshuffles. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
+**Burn** asks you to discard extra cards from your hand. In combat the cards go to the discard pile, your hand refills as usual and they come back when the deck reshuffles. That differs from burning an approach card in a challenge, which leaves its slot empty until the scene ends or you rest. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
 
 ## 6. When someone else acts
 

@@ -16,6 +16,7 @@
     "effect": {
       "condition": "invisible",
       "duration": 1,
+      "targets": "self",
       "text": "until you Strike or Cast at someone"
     },
     "kind": "formula",

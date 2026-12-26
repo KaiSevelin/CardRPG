@@ -1231,7 +1231,7 @@ export const NODES = [
       + "first shot is for measuring and everybody knows it."
   },
 
-  { id: "strength.infantry.orders", name: "Orders", after: ["strength.infantry"], grants: { card: "Shield Wall" } },
+  { id: "strength.infantry.orders", name: "Orders", after: ["strength.infantry"], grants: { card: "Lock Shields" } },
   {
     id: "strength.infantry.maps", name: "Maps", after: ["strength.infantry.orders"],
     bespoke: true, grants: { knowHow: "ground you have not walked, from a map of it" }

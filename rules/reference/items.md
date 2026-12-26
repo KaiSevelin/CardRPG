@@ -20,8 +20,8 @@
 | **Arming Sword** | hands (1h) | Medium | 1 | 12 | Strike 3 (reach 1), Defend 1 | A plain single-handed blade. Every town has a smith who makes them. |
 | **Greatsword** | hands (2h) | Heavy | 3 | 40 | Strike 5 (reach 1) | Four feet of edge. Both hands, and nothing held back. |
 | **Great Axe** | hands (2h) | Heavy | 4 | 30 | Strike 5 (reach 1) | Cheaper than a greatsword and it does not care. |
-| **Mace** | hands (1h) | Heavy | 2 | 10 | Strike 3 (reach 1, ignores 1 armor) | Flanged. It does not cut, which is the point against a man in mail. |
-| **Warhammer** | hands (1h) | Heavy | 3 | 25 | Strike 4 (reach 1, ignores 1 armor) | A beak on one side for the plate and a hammer on the other for the man in it. |
+| **Mace** | hands (1h) | Heavy | 2 | 10 | Strike 3 (reach 1, ignores 1 armour) | Flanged. It does not cut, which is the point against a man in mail. |
+| **Warhammer** | hands (1h) | Heavy | 3 | 25 | Strike 4 (reach 1, ignores 1 armour) | A beak on one side for the plate and a hammer on the other for the man in it. |
 | **Spear** | hands (1h) | Medium | 2 | 8 | Strike 3 (range 3 thrown) | The cheapest thing that keeps a man at arm's length. |
 | **Halberd** | hands (2h) | Heavy | 3 | 35 | Strike 4 (reach 2) | Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. |
 | **Pike** | hands (2h) | Heavy | 4 | 20 | Strike 3 (reach 3; useless adjacent) | Eighteen feet. Magnificent in a line and worthless on your own. |
@@ -29,11 +29,11 @@
 | **Trident** | hands (1h) | Heavy | 2 | 18 | Strike 3 (reach 2) | Arena work. The crowd likes the shape of it. |
 | **Net** | hands (1h) | Light | 1 | 5 | Strike 0 (range 3, Grappled (1) (save with Might 3 or Agility 4)) | Weighted at the edges. The other half of a trident. |
 | **Longbow** | hands (2h) | Heavy | 2 | 50 | Strike 3 (range 10) | A yew stave taller than the archer. No reload -- that is what you are buying. |
-| **Crossbow** | hands (2h) | Medium | 3 | 60 | Strike 4 (range 8, ignores 1 armor; Ready to reload) | Anyone can be taught one in a week, which is why lords dislike them. |
-| **Heavy Crossbow** | hands (2h) | Heavy | 5 | 120 | Strike 5 (range 10, ignores 1 armor; Ready to reload) | Cranked with a windlass. It goes through a shield and the arm behind it. |
-| **Matchlock Pistol** | hands (1h) | Medium | 1 | 70 | Strike 3 (range 4, ignores 2 armor; Ready to reload) | One hand, so it goes beside a sword. A brace of them is two shots before a reload. |
-| **Arquebus** | hands (2h) | Heavy | 4 | 90 | Strike 5 (range 8, ignores 2 armor; Ready to reload) | Loud, slow, and it does not care what you are wearing. |
-| **Matchlock Musket** | hands (2h) | Heavy | 5 | 150 | Strike 6 (range 12, ignores 2 armor; Ready to reload) | A rest to fire it from and a minute to load it. Worth both. |
+| **Crossbow** | hands (2h) | Medium | 3 | 60 | Strike 4 (range 8, ignores 1 armour; Ready to reload) | Anyone can be taught one in a week, which is why lords dislike them. |
+| **Heavy Crossbow** | hands (2h) | Heavy | 5 | 120 | Strike 5 (range 10, ignores 1 armour; Ready to reload) | Cranked with a windlass. It goes through a shield and the arm behind it. |
+| **Matchlock Pistol** | hands (1h) | Medium | 1 | 70 | Strike 3 (range 4, ignores 2 armour; Ready to reload) | One hand, so it goes beside a sword. A brace of them is two shots before a reload. |
+| **Arquebus** | hands (2h) | Heavy | 4 | 90 | Strike 5 (range 8, ignores 2 armour; Ready to reload) | Loud, slow, and it does not care what you are wearing. |
+| **Matchlock Musket** | hands (2h) | Heavy | 5 | 150 | Strike 6 (range 12, ignores 2 armour; Ready to reload) | A rest to fire it from and a minute to load it. Worth both. |
 
 ### Shields
 
@@ -115,7 +115,7 @@
 |---|---|---|---|---|---|---|
 | **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you no more than open ground | Nailed soles. Rubble and mud stop being a decision. |
 | **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 4 (reach 1), Defend 1 | A smith's mark near the hilt, and worth asking after. |
-| **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
+| **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armour; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |
 | **Proofed Mail** | body | – | 9 | 320 | Armor 3 | Tested against a bodkin at ten paces and dented, not pierced. |
 

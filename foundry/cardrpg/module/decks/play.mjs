@@ -210,7 +210,7 @@ export async function applyTaint(actor, card) {
   const { dealt } = await applyHarm(actor, 1);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<p><strong>${actor.name}</strong> draws <em>${card.name}</em> and takes ${dealt} damage, ignoring armor. `
+    content: `<p><strong>${actor.name}</strong> draws <em>${card.name}</em> and takes ${dealt} damage, ignoring armour. `
       + `Draw a replacement for free.</p>`
   });
 }
@@ -924,8 +924,8 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   if (healed) did.push(`heals <strong>${healed}</strong>`);
   if (returned) did.push(`takes back <strong>${returned}</strong> Spent card`
     + `${returned === 1 ? "" : "s"}`);
-  if (relearned) did.push(`shuffles <strong>${relearned}</strong> skill card`
-    + `${relearned === 1 ? "" : "s"} back into the skill deck`);
+  if (relearned) did.push(`shuffles <strong>${relearned}</strong> approach card`
+    + `${relearned === 1 ? "" : "s"} back into the approach deck`);
   if (wound) did.push("sheds a <strong>Wound</strong>");
   if (doubt) did.push("puts one <strong>Doubt</strong> behind them for good");
   if (shed) did.push(`lets go of <strong>${shed}</strong> Wild card${shed === 1 ? "" : "s"}`);

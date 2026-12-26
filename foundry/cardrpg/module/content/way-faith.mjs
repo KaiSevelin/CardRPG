@@ -209,10 +209,10 @@ export const FAITH_SIGNATURES = [
      * engine has half of this already and the half it has is the wrong half.
      */
     name: "The Long Silence", reaction: "block", kind: "card", node: "faith.anchorite",
-    needs: ["a step that reads a turn in which you did not move"],
-    primary: [{ verb: "ready", param: 2 }],
-    secondary: [{ verb: "shake", param: 1 }],
-    text: "Only if you did not move this round. Stillness is the whole of the order's method."
+    /* [BUILT 2026-12-27] Refused, before it is paid, by a figure that has Moved this turn. */
+    needs: [],
+    primary: [{ verb: "ready", param: 2, onlyIfStill: true }],
+    secondary: [{ verb: "shake", param: 1, onlyIfStill: true }]
   },
   {
     /* Burn before the blow, which is Valtor's bargain bought with a card instead of a god. */
@@ -525,7 +525,7 @@ export const FAITH_POOL = [
     description: "<p>Until your next turn. One Health per ally, so a long line is a dear one.</p>",
     cost: { health: 1, scale: "perAlly" },
     effect: { range: 1, targets: "adjacentAllies",
-    text: "adjacent allies gain your armor as Block" }
+    text: "adjacent allies gain your armour as Block" }
   },
   {
     name: "Measure of the Debt", strength: 2, pool: "faith", source: "The First",
@@ -560,7 +560,7 @@ export const FAITH_POOL = [
       + "anybody on the field, which is a gift to the whole line rather than to you.</p>",
     effect: {
       range: 6,
-      text: "a Judged enemy's armor counts 0 against everyone until your next turn"
+      text: "a Judged enemy's armour counts 0 against everyone until your next turn"
     }
   },
   {
@@ -1062,12 +1062,12 @@ export const FAITH_POOL = [
      */
     name: "The Amber District", strength: 5, pool: "faith", source: "Vax",
     needs: ["damage dealt to an ally dealt to you instead",
-      "allies that share the caster's armor"],
+      "allies that share the caster's armour"],
     description: "<p>Your armour is theirs, your Block is theirs, and everything aimed at them "
       + "arrives in you. It will cost enough, which is how Vax prices war plainly.</p>",
     effect: {
       targets: "adjacentAllies",
-      text: "until the fight ends every adjacent ally shares your armor and Block, and damage "
+      text: "until the fight ends every adjacent ally shares your armour and Block, and damage "
         + "dealt to them is dealt to you instead"
     }
   },

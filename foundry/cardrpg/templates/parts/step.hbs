@@ -357,6 +357,34 @@
       <input type="checkbox" name="{{path}}.unladen" {{#if step.unladen}}checked{{/if}}
              data-tooltip="Burdened and Overloaded do not halve it. Slowed still does.">
     </label>
+    <label>Sift sees only
+      <input type="checkbox" name="{{path}}.lookOnly" {{#if step.lookOnly}}checked{{/if}}
+             data-tooltip="The cards are shown and none can be binned.">
+    </label>
+    <label>Aimed if you stood still
+      <input type="checkbox" name="{{path}}.aimedIfStill" {{#if step.aimedIfStill}}checked{{/if}}
+             data-tooltip="The area is Aimed instead of Blast if you have not Moved this turn.">
+    </label>
+    <label>Advantage after Moving
+      <input type="number" name="{{path}}.advantageAfterMove" value="{{step.advantageAfterMove}}" min="1"
+             data-tooltip="Advantage on this Strike once you have Moved this many squares this turn.">
+    </label>
+    <label>Only if you stood still
+      <input type="checkbox" name="{{path}}.onlyIfStill" {{#if step.onlyIfStill}}checked{{/if}}
+             data-tooltip="Refused once you have Moved this turn.">
+    </label>
+    <label>Double against an opening
+      <input type="checkbox" name="{{path}}.doubleOnOpening" {{#if step.doubleOnOpening}}checked{{/if}}
+             data-tooltip="Double the damage against a target with an opening, or one that has not acted yet this fight.">
+    </label>
+    <label>Steals an item
+      <input type="checkbox" name="{{path}}.steals" {{#if step.steals}}checked{{/if}}
+             data-tooltip="On a hit, take one item the target carries and is not wearing.">
+    </label>
+    <label>Then draw up
+      <input type="checkbox" name="{{path}}.drawUp" {{#if step.drawUp}}checked{{/if}}
+             data-tooltip="Then draw back up to your action hand size.">
+    </label>
     <label>Secondary Strike requires any of these target conditions
       <select name="{{path}}.requiresTarget" multiple size="3">
         {{selectOptions config.conditions selected=step.requiresTarget labelAttr="label" localize=true}}
@@ -366,7 +394,7 @@
 
   <div class="cr-step__row cr-step__row--wide">
     <label>Combo text <input type="text" name="{{path}}.when.text" value="{{step.when.text}}"
-                             placeholder="ignores armor"></label>
+                             placeholder="ignores armour"></label>
     <label>Text <input type="text" name="{{path}}.text" value="{{step.text}}"
                        placeholder="A few words only; prose goes on the sheet."></label>
   </div>

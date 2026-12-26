@@ -180,6 +180,7 @@ export function actionCardData(def) {
       ...(def.reactionWhen ? { reactionWhen: def.reactionWhen } : {}),
       ...(def.reactionInflicts ? { reactionInflicts: def.reactionInflicts } : {}),
       costs: def.costs ?? {},
+      ...(def.needs?.length ? { gmRules: true } : {}),
       ...(def.text !== undefined ? { text: def.text } : {})
     }
   });

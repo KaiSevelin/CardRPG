@@ -82,6 +82,9 @@ export async function linkCharacters() {
 
 export const CARD_RENAMES = Object.freeze({
   "Lift": { name: "Up the Sleeve", art: ["/lift.webp", "/up-the-sleeve.webp"] },
+  /* [RENAMED 2026-12-27] The Strength card, which shared its name with a creature Tactic that
+   * does something else (cover, not Block). The Tactic is a slate and keeps its name. */
+  "Shield Wall": { name: "Lock Shields", art: ["/shield-wall.webp", "/lock-shields.webp"] },
   /* [RENAMED 2026-12-25] The approach card, which shared its name with a Warrior action card. The
    * `type` keeps the action card of the old name where it is. */
   "Quick Hands": { name: "Nimble Fingers", type: "skill",

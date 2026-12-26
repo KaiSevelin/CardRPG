@@ -15,7 +15,7 @@
     "description": "<p>Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you.</p>",
     "effect": {
       "range": 6,
-      "text": "a Judged enemy's armor counts 0 against everyone until your next turn"
+      "text": "a Judged enemy's armour counts 0 against everyone until your next turn"
     },
     "kind": "miracle",
     "prepared": false

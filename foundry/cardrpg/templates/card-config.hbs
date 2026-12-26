@@ -177,6 +177,10 @@
       <label class="cr-stat">Tree
         <input type="text" name="system.tree" value="{{system.tree}}" placeholder="thief">
       </label>
+      <label class="cr-stat">The GM applies its text
+        <input type="checkbox" name="system.gmRules" {{#if system.gmRules}}checked{{/if}}
+               data-tooltip="Playing it posts the card's text to chat, for the GM to apply.">
+      </label>
     </section>
   {{/if}}
 
@@ -213,7 +217,7 @@
       <label class="cr-stat">Flavour
         <select name="system.flavour">
           <option value="body" {{#if (crEq system.flavour "body")}}selected{{/if}}>Body &mdash; action deck</option>
-          <option value="mind" {{#if (crEq system.flavour "mind")}}selected{{/if}}>Mind &mdash; skill deck</option>
+          <option value="mind" {{#if (crEq system.flavour "mind")}}selected{{/if}}>Mind &mdash; approach deck</option>
         </select>
       </label>
     </section>

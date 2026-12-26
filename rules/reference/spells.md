@@ -76,7 +76,7 @@
 | **Illusory Servant** | 2 | – | **At range 2.** A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. |
 | **Wrong Face** | 2 | – | **Cast → Dazed (2) (save with Wits 5 or Lore 6).** Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at. |
 | **The Evil Eye** | 2 | – | **At range 3 applies Cursed (save with Wits 3 or Lore 4).** A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree. |
-| **Not Here** | 2 | – | **Applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
+| **Not Here** | 2 | – | **(yourself) applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
 | **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. And when you do attack it, it will remember everything. |
 | **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. |
 | **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat. Only magic sees through it, and most places have none. |
@@ -113,13 +113,13 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Teaching | Strength | What it does |
 |---|---|---|
 | **Graven Eye** | 1 | An eye on the back of your neck that is not decorative. You are never surprised again, and you never sleep quite as well. |
-| **Graven Sight** | 1 | Seeing only -- you may not reorder them. Two small eyes carved behind the ear, looking the way you came. You always know the next two cards you will draw. You may not change their order, and the knowing is worth exactly as much as what you do about it. |
+| **Graven Sight** | 1 | Two small eyes carved behind the ear, looking the way you came. You always know the next two cards you will draw. You may not change their order, and the knowing is worth exactly as much as what you do about it. |
 | **Graven Road** | 1 | Your Move is never halved. A road down the inside of both legs. Slowed, Burdened and Overloaded all still land on you; none of them slows you down. |
 | **Graven Strength** | 1 | **Strike +2 with a heavy weapon.** Your Strikes with a heavy weapon hit harder. It is on your arm. It does not need remembering, and it never comes off. |
-| **Graven Shield** | 2 | **Armor +1.** Your armour counts more, and nothing takes this off. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
+| **Graven Shield** | 2 | **Armour +1.** Your armour counts more, and nothing takes this off. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
 | **Graven Heart** | 3 | **Health +6.** Your maximum Health is higher. A second heart, drawn over the first. |
-| **Graven Armour** | 4 | **Armor +3.** You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
-| **The Whole Skin** | 5 | **Armor +2, Health +4, Strike +2.** Burning never lands. You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
+| **Graven Armour** | 4 | **Armour +3.** You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
+| **The Whole Skin** | 5 | **Armour +2, Health +4, Strike +2.** Burning never lands. You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
 
 ### Asceticism
 
@@ -183,7 +183,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Night Chart** | 2 nights (ritual) | – | One question about the days ahead, answered as far as it is settled. Two nights with the sky and a chart, and the GM answers truthfully, which is never as far as you wanted. |
 | **Where It Will Land** | 1 | – | **Read 1.** Somebody else's deck, one card down. The cheapest certainty in the game, and never your own: the seer is blind to themselves. |
-| **The Mark of Things to Come** | 2 | – | **At range 99 applies Marked (1) Read 1.** Marked at any range, and you know what its luck is about to do. The condition lands by itself; the reading is the half that does not. |
+| **The Mark of Things to Come** | 2 | – | **At any range applies Marked (1) Read 1.** Marked at any range, and you know what its luck is about to do. The condition lands by itself; the reading is the half that does not. |
 | **Rupture** | 2 | – | **Cast (1 base damage per active condition) at range 3.** Every condition stays in place: it is the fuel, not the cost. |
 | **The Reading** | 2 | – | **Read 3.** Three cards down somebody else's luck. Never your own, a diviner who could stack their own deck would be a damage school wearing a robe. |
 | **The Long Look** | 3 | Out of combat | One true answer about the next scene, and the GM writes a prophecy. A prophecy you do not get to read. The price is the better half of the formula. |
@@ -198,7 +198,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Name the Guilty** | 1 | – | **At range 6 applies Judged (1).** No save. Being named is not something you resist. |
 | **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot. |
 | **The Narrow Path** | 1 | – | Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
-| **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armor counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
+| **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armour counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
 | **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0. Promises bind the faithful. This blessing costs one less for an ally who shares your faith. |
 | **The Clean Field** | 4 | – | Until your next turn no enemy may play a secondary. For one round nobody on the other side does anything but their main business. It is the same mechanism as Fagar's small trick, over the whole field. |
 | **The Body Made Clean** | 5 | – | **(every ally).** Every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day. Everybody whole, and nothing on anybody. You will play the rest of the day out of six cards, which is the god's point: the body is clean and the hand is empty. |
@@ -211,7 +211,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right. |
 | **A Word Withdrawn** | 1 | – | **Lift at range 3 (remove Blessed).** Or Cursed. The marker and the card both: a blessing withdrawn is a Critical taken back out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the enemy you blessed by mistake. |
 | **Bear It for Them** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. |
-| **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally within reach) | **Heal 3 (ignores cover) at range 99.** The spirit drifts through all the air, so distance is not a question for it. |
+| **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally within reach) | **Heal 3 (ignores cover) at any range.** The spirit drifts through all the air, so distance is not a question for it. |
 | **The Air Between** | 4 | – | **(every ally).** Until your next turn every ally may take one extra reaction per trigger. For one round everybody answers twice. The reaction policy allows one per trigger, and this argues with it. |
 | **Breath for the Dying** | 5 | – | **(every ally).** Every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day. Until tomorrow, which in a dungeon is a real price and not a flourish. |
 
@@ -231,7 +231,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **The Drum** | 1 | – | Your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms. |
-| **No Step Back** | 2 | – | **Block 2 in an area of 2.** Every ally within 2 gains Block 2 until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
+| **No Step Back** | 2 | – | **Block 2 to each ally within 2.** Every ally within 2 gains Block 2 until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
 | **The Charge** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. Burn 2, and the whole line moves at once, the way one body would. |
 | **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood. |
 | **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, burned, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain. |
@@ -306,10 +306,10 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Unbowed (1).** Adjacent allies cannot be reduced below 1 Health. Until the end of your next turn. His miracles are paid in yours. |
-| **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armor as Block. Until your next turn. One Health per ally, so a long line is a dear one. |
+| **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armour as Block. Until your next turn. One Health per ally, so a long line is a dear one. |
 | **The Club and the Line** | 2 | 2 Health | **Cast in Blast 1.** With the weapon in hand. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card. |
 | **The Line Holds** | 4 | 2 Health per ally affected | **(adjacent allies).** Allies adjacent to you cannot be moved, knocked Prone or Compelled. Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first. |
-| **The Amber District** | 5 | – | **(adjacent allies).** Until the fight ends every adjacent ally shares your armor and Block, and damage dealt to them is dealt to you instead. Your armour is theirs, your Block is theirs, and everything aimed at them arrives in you. It will cost enough, which is how Vax prices war plainly. |
+| **The Amber District** | 5 | – | **(adjacent allies).** Until the fight ends every adjacent ally shares your armour and Block, and damage dealt to them is dealt to you instead. Your armour is theirs, your Block is theirs, and everything aimed at them arrives in you. It will cost enough, which is how Vax prices war plainly. |
 
 ### The First
 

@@ -70,7 +70,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 #### What each Signature does, and what the build is for
 
-**Infantry** -- ***Shoulder to Shoulder*** (card): Strike, then Block 1 in an area of 1 · Move 1 · ⚡ Bodyguard
+**Infantry** -- ***Shoulder to Shoulder*** (card): Strike, then Block 1 to each adjacent ally · Move 1 · ⚡ Bodyguard
 
 **A wall with a friend in it.** One half swings and covers every ally at your elbow at the same time, and *The Line* means neither of you can be shoved apart -- so the strength is a second body that cannot be separated from you. It spends **an ally**, which is the whole of its weakness: alone, the Signature is a Strike with a wasted rider.
 
@@ -78,7 +78,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A finisher, and a mover.** Wounds land a point of damage sooner for you than for anybody else, and *No Second Thought* turns every kill into a free step toward the next body, so a line of hurt enemies collapses in one turn. It spends **halves**, and it does nothing at all to a fresh target in armour.
 
-**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Block. Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once.
+**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Block. When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed.
 
 **A lightning rod that bites.** The Signature wants you hit: being struck buys you Block 2 and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 
@@ -86,23 +86,23 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A door, in one square.** *The Wall* makes your Defends add instead of the highest one winning, so two defensive halves are worth their sum, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
 
-**Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armor counts double.
+**Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armour counts double.
 
 **The one build that wants to be over the limit.** *Nothing Gets Through* counts your armour twice while you are Overloaded and *Immovable* ignores forced movement and difficult ground, so the state every other character avoids is your best one. It spends **weight**: Overloaded is Burdened, which is Slowed, and it charges you for the load every round it is on your back.
 
-**Artillerist** -- ***Ranging Shot*** (card): Strike in Aimed 1 (needs a Ranged item) · Ready · ⚡ Overwatch. Blast instead of Aimed, if you did not Move this turn.
+**Artillerist** -- ***Ranging Shot*** (card): Strike in Blast 1 (needs a Ranged item) (Aimed instead if you have not Moved this turn) · Ready · ⚡ Overwatch
 
 **A gun emplacement.** Both halves of the build pay you for not moving -- the Signature becomes a Blast and *Ranging* ignores cover -- so it reaches a target behind a wall. It spends **ground**: the turn you have to reposition, you are a worse archer than an archer.
 
-**Tactician** -- ***On My Call*** (card): Ready · Move 1 · ⚡ Bodyguard. On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.
+**Tactician** -- ***On My Call*** (card): Ready · Move 1 · ⚡ Bodyguard. On an ally's turn you may spend this card from your hand: they may play one card with its halves swapped, its secondary as a primary.
 
 **Plays other people's turns.** *On My Call* lets an ally play a card with its halves swapped, which turns a secondary into a primary and is the cheapest tempo anybody can buy, and *The Call* hands advantage to whoever reaches the square you named. It spends **halves**, and every point of it lands on somebody else: solo it is nothing.
 
-**Knight** -- ***The Lance*** (card): Move 3, then Strike · Move 1 · ⚡ Counter. Advantage if you moved at least 2. Needs the mount.
+**Knight** -- ***The Lance*** (card): Move 3, then Strike (needs the mount) (advantage once you have Moved 2 this turn) · Move 1 · ⚡ Counter
 
 **One charge, unanswerable.** Three squares and a Strike on the same half, advantage for the run-up, and *The Charge* means no reaction may answer the blow at the end of it. It spends **gear you can lose**: the lance and the horse are both items, the Signature needs the mount, and a straight line is not always available.
 
-**Berserker** -- ***Red Mist*** (card): Strike. Spent · Move 1 · ⚡ Counter. Then draw back up to your hand size at once.
+**Berserker** -- ***Red Mist*** (card): Strike (then draw back up to your action hand size). Spent · Move 1 · ⚡ Counter
 
 **A deck that burns itself for cards.** *Red Mist* Spends the card and refills your hand to full at once, so you trade deck size for tempo in the middle of a fight, and *Forward Only* makes you immune to Dazed and Compelled while two enemies are on you. It spends **Spent**, and you may never move away from the nearest enemy.
 
@@ -165,19 +165,19 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Cashes other people's setups.** *The Opening* gives you advantage against anything carrying an opening **whoever set it**, which makes every condition your party lands into your own bonus, and *Never Where You Looked* stops an enemy that missed you trying again that round. It spends **a slot kept free**, and it needs somebody to make the opening.
 
-**Scout** -- ***Point Man*** (card): Foresee · Move 1 · ⚡ Sidestep. While you are the furthest forward of your party, Foresee one extra type.
+**Scout** -- ***Point Man*** (card): Foresee · Move 1 · ⚡ Sidestep. While no ally is nearer the nearest enemy than you, Foresee one extra type.
 
 **Information bought with exposure.** Foresee reads what the enemy intends, one extra type while you are furthest forward, and *Furthest Forward* puts you in cover from figures while you are the one out in front. It spends **being alone**: the moment an ally gets ahead of you, both halves of the build switch off.
 
-**Duellist** -- ***Named*** (card): Strike · Applies Marked (1) · ⚡ Parry. Name one enemy. Against it, your Parry also Strikes for 1.
+**Duellist** -- ***Named*** (card): Strike · Applies Marked (1) · ⚡ Parry. Against a Marked enemy, your Parry also Strikes for 1.
 
 **One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against the enemy you named, and *One at a Time* gives you advantage and them disadvantage while exactly one of them is adjacent. It spends **halves**, and a second enemy stepping in turns the Tactic off: this is a build that loses to numbers rather than to strength. And **no shield, ever**: the free hand is what *Off-Hand Blow* swings with.
 
-**Assassin** -- ***One Opening*** (card): Strike. Spent · Move 1 · ⚡ Overwatch. Against a target that is unaware or carrying an opening, the damage is doubled.
+**Assassin** -- ***One Opening*** (card): Strike (double damage against a target with an opening or that has not acted yet). Spent · Move 1 · ⚡ Overwatch. Against a target that carries an opening or has not acted yet this fight, the damage is doubled.
 
 **One blow, and then it is gone.** Doubled damage against a target that is unaware or carrying an opening is the largest burst in the game, and *From Behind* gives you advantage against anything your allies are already holding. It spends **Spent**: the card leaves your hand for the rest of the fight, so the whole build is one turn.
 
-**Cutpurse** -- ***Up the Sleeve*** (card): Strike · Move 1 · ⚡ Use. On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good.
+**Cutpurse** -- ***Up the Sleeve*** (card): Strike (on a hit, take one item the target carries and is not wearing) · Move 1 · ⚡ Use. On a hit, take one item the target carries and is not wearing. It is yours now.
 
 **Takes things, and keeps them.** *Up the Sleeve* moves a card out of the target's deck into yours for good, and *Light Fingers* takes an item off an enemy's belt once a fight, so a Cutpurse ends a fight richer than they started. It spends **deck size**: a growing deck cycles slower, and a slower cycle is fewer good cards per fight.
 
@@ -197,7 +197,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Never where the blow lands.** *Over and Past* moves three squares and through enemy ones, and *Never Cornered* steps you one square as a reaction after an attack is declared but before damage, so the hit arrives where you were. It spends **weight**: this is all Move, which means no armour worth the name.
 
-**Bard** -- ***Needle*** (card): Applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. Heckled: the target draws fate with disadvantage.
+**Bard** -- ***Needle*** (card): At range 3 applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. Heckled: the target draws fate with disadvantage.
 
 **Takes the enemy's luck away.** The Signature makes an arriving enemy draw with disadvantage and *The Running Commentary* strips advantage from everything within three squares, so nobody near you ever draws well. It spends **someone else's turn**, and the build deals no damage at all: it changes what other people's dice do.
 
@@ -302,7 +302,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can find, and *The House Helps* means indoors you ignore difficult ground and know where every door is before you see it. It spends **a place you know**, and its Signature and Tactic are both useless in a fight.
 
-**Glamour** -- ***Not Here*** (spell): strength 2 · Applies Invisible (1) · until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so.
+**Glamour** -- ***Not Here*** (spell): strength 2 · (yourself) applies Invisible (1) · until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so.
 
 **Not being there.** *Not Here* is Invisible on demand, and *Never Quite There* gives every ranged attack beyond three squares disadvantage against you whether you are hidden or not. It spends **an elven debt**, and the Signature ends the instant you attack or are attacked: it buys a turn of safety, not a turn of work.
 
@@ -413,7 +413,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Somebody else's armour.** *The Order's Shield* Defends and hands Block 2 to an adjacent ally and **never to you**, and *Nobody Falls Beside You* makes that ally immovable and removes cover between the pair. It spends **ground**, and the order does not defend itself: every point of this title lands on the person next to you.
 
-**Anchorite** -- ***The Long Silence*** (card): Ready 2 · Shake Off 1 · ⚡ Block. Only if you did not move this round. Stillness is the whole of the order's method.
+**Anchorite** -- ***The Long Silence*** (card): Ready 2 (not once you have Moved this turn) · Shake Off 1 (not once you have Moved this turn) · ⚡ Block
 
 **Stillness as a resource.** *The Long Silence* gets two items Ready and sheds a condition on the same card, but only if you did not move, and *The Empty Cell* makes you immune to Burdened, Overloaded and anything that takes a card from your decks against your will. It spends **approach cards**, and the Signature is worth nothing on a turn you had to walk.
 

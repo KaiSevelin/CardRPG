@@ -60,7 +60,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 | ✓ | **The action deck** | Face down in front of every player, all game. Cards from the common pool and all four Ways mix in one deck, so this is NOT a Way's back -- the deck is yours, not Shade's. | `backs/action.webp` |
 | ✓ | **The fate deck** | The back players see most: it is shuffled and face down by design, and that is what makes a thin deck a risk rather than a lookup. Twenty cards, drawn from constantly. | `backs/fate.webp` |
 | ✓ | **The ritual twist deck** | Drawn when a ritual goes wrong, and a ritual is days of work on something that does not want to be undone. Where the twist back is a fork branching outward, this is a line that has been drawn back on itself: a single stroke that leaves the bottom edge, rises, and returns to the same edge a little to one side -- a loop that does not close, with open paper inside it and around it. The subject is that it comes BACK. No knot, no spiral, no star, no candle, no circle of runes and nothing that could be read as a summoning diagram; the price of a ritual is never a monster arriving. One stroke, and the gap where it fails to close is the whole of it. | `backs/ritual.webp` |
-| ✓ | **The skill deck** | What you do when you are NOT fighting: climbing, listening, lifting, picking a lock, talking someone round. **No weapon of any kind on this one** -- no blade, no point, no hilt, no arrowhead. A hand, a key, an eye, a knot, a lens: the tools of a scene. It has to read as clearly NOT the action deck at a glance, since both are face down in front of the same player. | `backs/skill.webp` |
+| ✓ | **The approach deck** | What you do when you are NOT fighting: climbing, listening, lifting, picking a lock, talking someone round. **No weapon of any kind on this one** -- no blade, no point, no hilt, no arrowhead. A hand, a key, an eye, a knot, a lens: the tools of a scene. It has to read as clearly NOT the action deck at a glance, since both are face down in front of the same player. | `backs/skill.webp` |
 | ✓ | **The item deck** | Your gear, face down. **A strap through a plain square buckle, seen flat and from the front**, the tongue centred and the strap running off both top and bottom edges. A buckle is the one thing every carried object in this game has in common and it is bilaterally symmetrical by construction. **No weapon, no blade, no pack, no pile of loot** -- one fastening, drawn large, with bare paper either side of it. | `backs/item.webp` |
 | ✓ | **The feature deck** | What is permanently true about you. **A keystone at the top of a shallow arch**: the wedge-shaped stone dead centre, two or three voussoirs falling away to left and right, and nothing above it. A feature is always on and load-bearing, and a keystone is the stone that holds the rest up while doing nothing at all. **Not a laurel, not a crest, not a shield shape** -- masonry, with the joints drawn. | `backs/feature.webp` |
 | ✓ | **The condition deck** | What has been put on you, and what will wear off. **A plain open iron band -- a collar or a manacle -- hinged at the bottom centre and standing open**, the two halves rising symmetrically and not quite meeting at the top. Open, because a condition ends. **No chain, no lock, no key, no wrist and no neck in it** -- the band alone, and the gap at the top is the subject. | `backs/condition.webp` |
@@ -91,7 +91,7 @@ What a first session plays with. Draw these first: ten cards is a playable game.
 | ✓ | **Second Wind** | Heal 2 · / Use | `cards/starter/second-wind.webp` |
 | ✓ | **Shield Up** | Defend Block applies to every attack until your next turn · / Move 1 | `cards/starter/shield-up.webp` |
 | ✓ | **Strike** | Strike · / Move 1 | `cards/starter/strike.webp` |
-| ✓ | **Taunt** | Compelled (1) · / Move 1 | `cards/starter/taunt.webp` |
+| ✓ | **Taunt** | range 3 Compelled (1) · / Move 1 | `cards/starter/taunt.webp` |
 | ✓ | **Weapon Swap** | Ready · / Strike | `cards/starter/weapon-swap.webp` |
 
 ## The starter Shade's deck
@@ -104,7 +104,7 @@ The other half of a first session, and the half that was on no shelf at all unti
 |---|---|---|---|
 | ✓ | **Bind the Wound** | Heal 2 · / Use | `cards/shade-starter/bind-the-wound.webp` |
 | ✓ | **Draw the Knife** | Strike · / Ready | `cards/shade-starter/draw-the-knife.webp` |
-| ✓ | **Jeer** | Dazed (1) · / Move 1 | `cards/shade-starter/jeer.webp` |
+| ✓ | **Jeer** | range 3 Dazed (1) · / Move 1 | `cards/shade-starter/jeer.webp` |
 | ✓ | **Knife Work** | Strike · / Move 1 | `cards/shade-starter/knife-work.webp` |
 | ✓ | **Light Fingers** | Use · / Ready | `cards/shade-starter/light-fingers.webp` |
 | ✓ | **Off Hand** | Ready · / Strike | `cards/shade-starter/off-hand.webp` |
@@ -225,8 +225,8 @@ The minor-node cards of a built Way.
 |---|---|---|---|
 | ✓ | **At Full Draw** | Ready · / Move 1 · A bow or a crossbow. The first enemy to walk into the ground you are watching takes the shot, at the bow's own value, out to its... | `cards/shade/at-full-draw.webp` |
 | ✓ | **Between the Plates** | Strike ignores armour vs Marked · / Move 1 | `cards/shade/between-the-plates.webp` |
-| ✓ | **Call the Shot** | Strike · / Marked (1) · Marked on any enemy you can see, at any range. | `cards/shade/call-the-shot.webp` |
-| ✓ | **Count the Odds** | Strike · / Sift 2 · The secondary is seeing only, so you may not reorder them, and you discard nothing. | `cards/shade/count-the-odds.webp` |
+| ✓ | **Call the Shot** | Strike · / range 99 Marked (1) · Marked on any enemy you can see, at any range. | `cards/shade/call-the-shot.webp` |
+| ✓ | **Count the Odds** | Strike · / Sift 2 | `cards/shade/count-the-odds.webp` |
 | ✓ | **Covering Shot** | Strike · / Move 1 | `cards/shade/covering-shot.webp` |
 | ✓ | **Cut and Run** | Strike, Move 2 · / Move 1 | `cards/shade/cut-and-run.webp` |
 | ✓ | **Find the Seam** | Strike -1 ignores armour · / Move 1 · Armour does not apply. A point weaker than a plain Strike. | `cards/shade/find-the-seam.webp` |
@@ -234,11 +234,11 @@ The minor-node cards of a built Way.
 | ✓ | **Held for the Knife** | Strike · / Move 1 | `cards/shade/held-for-the-knife.webp` |
 | ✓ | **Inside the Guard** | Move 2 · / Strike -2 ignores Block · Secondary only, after a Strike with the same light blade. Answers no raised shield. | `cards/shade/inside-the-guard.webp` |
 | ✓ | **Light Feet** | Move 3 · / Move 2 · Ignoring difficult ground. | `cards/shade/light-feet.webp` |
-| ✓ | **Mock** | Dazed (1) · / Move 1 | `cards/shade/mock.webp` |
+| ✓ | **Mock** | range 3 Dazed (1) · / Move 1 | `cards/shade/mock.webp` |
 | ✓ | **Pass the Kit** | Move 2 · / PassItem range 1 | `cards/shade/pass-the-kit.webp` |
 | ✓ | **Pin the Shadow** | Strike Slowed (1) · / Move 1 | `cards/shade/pin-the-shadow.webp` |
 | ✓ | **Round the Shield** | Strike -1 range 3 ignores Block · / Move 1 · A thrown knife that answers neither a raised shield nor cover. Range 3. | `cards/shade/round-the-shield.webp` |
-| ✓ | **Scout Ahead** | Move 3 · / Sift 3 · Seeing only, and one card deeper than most: you looked where you were going. | `cards/shade/scout-ahead.webp` |
+| ✓ | **Scout Ahead** | Move 3 · / Sift 3 · One card deeper than most: you looked where you were going. | `cards/shade/scout-ahead.webp` |
 | ✓ | **Second Knife** | Strike range 3 · / Strike -1 | `cards/shade/second-knife.webp` |
 | ✓ | **Sleight** | Use, Strike · / Ready | `cards/shade/sleight.webp` |
 | ✓ | **Slip Past** | Move 2 · / Ready | `cards/shade/slip-past.webp` |
@@ -257,23 +257,23 @@ The minor-node cards of a built Way.
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Armoured Advance** | Move 3 · / Move 1 · Your armor counts +1 until your next turn. | `cards/strength/armoured-advance.webp` |
+| ✓ | **Armoured Advance** | Move 3 · / Move 1 · Your armour counts +1 until your next turn. | `cards/strength/armoured-advance.webp` |
 | ✓ | **Beat the Blade** | Strike Disarmed (1) · / Move 1 | `cards/strength/beat-the-blade.webp` |
 | ✓ | **Call It** | Strike · / Forestall 1 · The secondary names one NPC type. | `cards/strength/call-it.webp` |
 | ✓ | **Follow Through** | Move 1 · / Strike -1 · Secondary only, after a Strike: the same weapon, again. | `cards/strength/follow-through.webp` |
 | ✓ | **Get Them Clear** | Defend · / Move 1 range 1 | `cards/strength/get-them-clear.webp` |
 | ✓ | **Hammerblow** | Strike · / Move 1 | `cards/strength/hammerblow.webp` |
+| ✓ | **Lock Shields** | Defend · / Defend, Block 1 area 1 | `cards/strength/lock-shields.webp` |
 | ✓ | **Nothing Held Back** | Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card burned. | `cards/strength/nothing-held-back.webp` |
 | ✓ | **Off Their Feet** | Strike · / Strike -2 Off Balance (1) · Secondary only, after a Strike: the same weapon again, and they are Off-Balance. | `cards/strength/off-their-feet.webp` |
 | ✓ | **On the Rest** | Ready · / Move 1 · A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the b... | `cards/strength/on-the-rest.webp` |
 | ✓ | **Overbear** | Grappled (2) · / Move 1 | `cards/strength/overbear.webp` |
 | ✓ | **Pull Them Down** | Strike · / Strike -1 | `cards/strength/pull-them-down.webp` |
 | ✓ | **Put Them Down** | Strike · / Move 1 | `cards/strength/put-them-down.webp` |
-| ✓ | **Roar** | Compelled (1) · / Move 1 · Every adjacent enemy. | `cards/strength/roar.webp` |
+| ✓ | **Roar** | range 1 Compelled (1) · / Move 1 · Every adjacent enemy. | `cards/strength/roar.webp` |
 | ✓ | **Shatter** | Strike · / Ready | `cards/strength/shatter.webp` |
 | ✓ | **Shield Bash** | Strike · / Move 1 · No damage. On contact, push 2. Use a separate Move to take the vacated square. | `cards/strength/shield-bash.webp` |
-| ✓ | **Shield Wall** | Defend · / Defend, Block 1 area 1 | `cards/strength/shield-wall.webp` |
-| ✓ | **Shoulder Check** | Strike · / Off Balance (1) · Adjacent. | `cards/strength/shoulder-check.webp` |
+| ✓ | **Shoulder Check** | Strike · / Off Balance (1) | `cards/strength/shoulder-check.webp` |
 | ✓ | **Shoulder the Load** | Move 2 · / Ready · Your load does not halve this Move. | `cards/strength/shoulder-the-load.webp` |
 | ✓ | **Steady Your Partner** | Move 2 · / Shake 1 range 1 Dazed | `cards/strength/steady-your-partner.webp` |
 | ✓ | **Sweep the Leg** | Strike Prone (1) · / Move 1 | `cards/strength/sweep-the-leg.webp` |
@@ -612,16 +612,16 @@ A title's own piece of content, and what its node wears in the levelling graph.
 |---|---|---|---|
 | ✓ | **Double or Nothing** | Strike · / Move 1 · Draw two fate cards -- both apply, added together. Variance, not advantage. | `signatures/shade/double-or-nothing.webp` |
 | ✓ | **Loose and Step** | Strike, Move 1 · / Move 1 | `signatures/shade/loose-and-step.webp` |
-| ✓ | **Named** | Strike · / Marked (1) · Name one enemy. Against it, your Parry also Strikes for 1. | `signatures/shade/named.webp` |
-| ✓ | **Needle** | Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage. | `signatures/shade/needle.webp` |
-| ✓ | **One Opening** | Strike · / Move 1 · Against a target that is unaware or carrying an opening, the damage is doubled. | `signatures/shade/one-opening.webp` |
+| ✓ | **Named** | Strike · / Marked (1) · Against a Marked enemy, your Parry also Strikes for 1. | `signatures/shade/named.webp` |
+| ✓ | **Needle** | range 3 Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage. | `signatures/shade/needle.webp` |
+| ✓ | **One Opening** | Strike · / Move 1 · Against a target that carries an opening or has not acted yet this fight, the damage is doubled. | `signatures/shade/one-opening.webp` |
 | ✓ | **One Trick** | Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked. | `signatures/shade/one-trick.webp` |
 | ✓ | **Over and Past** | Move 3 · / Move 1 · You may move through enemy squares. | `signatures/shade/over-and-past.webp` |
-| ✓ | **Point Man** | Foresee · / Move 1 · While you are the furthest forward of your party, Foresee one extra type. | `signatures/shade/point-man.webp` |
+| ✓ | **Point Man** | Foresee · / Move 1 · While no ally is nearer the nearest enemy than you, Foresee one extra type. | `signatures/shade/point-man.webp` |
 | ✓ | **Set** | Ready Slowed (2) an adjacent square; the first enemy to enter takes your Strike value · / Ready · Place a trap on an adjacent square. | `signatures/shade/set.webp` |
 | ✓ | **The Kit** | item · You may never put it down. Gain +2 Shadow on physical obstacles. | `signatures/shade/the-kit.webp` |
 | ✓ | **The Opening** | Advantage against anyone carrying an opening -- whoever set it. | `signatures/shade/the-opening.webp` |
-| ✓ | **Up the Sleeve** | Strike · / Move 1 · On a hit, take one card from the target's own deck. It is yours now, and it is in your deck for good. | `signatures/shade/up-the-sleeve.webp` |
+| ✓ | **Up the Sleeve** | Strike · / Move 1 · On a hit, take one item the target carries and is not wearing. It is yours now. | `signatures/shade/up-the-sleeve.webp` |
 
 ## Signatures — Way of Strength
 
@@ -635,13 +635,13 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Get a Grip** | Grappled (2) · / Move 1 · No save at all if both your hands are empty. | `signatures/strength/get-a-grip.webp` |
 | ✓ | **Interpose** | Defend · / Move 1 · Take a hit meant for an adjacent ally. | `signatures/strength/interpose.webp` |
 | ✓ | **Loaded Before the Bell** | Your first Strike of each fight with a reload weapon is +2. | `signatures/strength/loaded-before-the-bell.webp` |
-| ✓ | **Nothing Gets Through** | While you are Overloaded, your armor counts double. | `signatures/strength/nothing-gets-through.webp` |
-| ✓ | **On My Call** | Ready · / Move 1 · On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary. | `signatures/strength/on-my-call.webp` |
-| ✓ | **Play to the Crowd** | Compelled (1) · / Move 1 · Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit o... | `signatures/strength/play-to-the-crowd.webp` |
-| ✓ | **Ranging Shot** | Strike aimed 1 · / Ready · Blast instead of Aimed, if you did not Move this turn. | `signatures/strength/ranging-shot.webp` |
-| ✓ | **Red Mist** | Strike · / Move 1 · Then draw back up to your hand size at once. | `signatures/strength/red-mist.webp` |
+| ✓ | **Nothing Gets Through** | While you are Overloaded, your armour counts double. | `signatures/strength/nothing-gets-through.webp` |
+| ✓ | **On My Call** | Ready · / Move 1 · On an ally's turn you may spend this card from your hand: they may play one card with its halves swapped, its secondary as a pri... | `signatures/strength/on-my-call.webp` |
+| ✓ | **Play to the Crowd** | Compelled (1) · / Move 1 · When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed. | `signatures/strength/play-to-the-crowd.webp` |
+| ✓ | **Ranging Shot** | Strike blast 1 · / Ready | `signatures/strength/ranging-shot.webp` |
+| ✓ | **Red Mist** | Strike · / Move 1 | `signatures/strength/red-mist.webp` |
 | ✓ | **Shoulder to Shoulder** | Strike, Block 1 area 1 · / Move 1 | `signatures/strength/shoulder-to-shoulder.webp` |
-| ✓ | **The Lance** | Move 3, Strike · / Move 1 · Advantage if you moved at least 2. Needs the mount. | `signatures/strength/the-lance.webp` |
+| ✓ | **The Lance** | Move 3, Strike · / Move 1 | `signatures/strength/the-lance.webp` |
 | ✓ | **The Wall** | Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two. | `signatures/strength/the-wall.webp` |
 
 ## Signatures — Way of Mind
@@ -682,7 +682,7 @@ A god's first and defining miracle.
 | ✓ | **The Drum** | strength 1 · your next Strike this turn is +3 | `signatures/faith/the-drum.webp` |
 | ✓ | **The First Taste** | strength 2 · Tainting 2 range 1 · costs 1 Taint | `signatures/faith/the-first-taste.webp` |
 | ✓ | **The Long Night** | strength 3 · Cast +3 range 1 you gain the Health you take | `signatures/faith/the-long-night.webp` |
-| ✓ | **The Long Silence** | Ready 2 · / Shake 1 · Only if you did not move this round. Stillness is the whole of the order's method. | `signatures/faith/the-long-silence.webp` |
+| ✓ | **The Long Silence** | Ready 2 · / Shake 1 | `signatures/faith/the-long-silence.webp` |
 | ✓ | **The Order's Shield** | Defend, Block 2 range 1 · / Block 1 range 1 · The Block goes to an adjacent ally and never to you. The order does not defend itself. | `signatures/faith/the-orders-shield.webp` |
 | ✓ | **The Outcast's Due** | strength 3 · Cast blast 1 Compelled (2) | `signatures/faith/the-outcasts-due.webp` |
 | ✓ | **The Rumour** | strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it | `signatures/faith/the-rumour.webp` |
@@ -746,7 +746,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Graven Heart** | strength 3 · Your maximum Health is higher. | `spells/mind/graven-heart.webp` |
 | ✓ | **Graven Road** | strength 1 · your Move is never halved | `spells/mind/graven-road.webp` |
 | ✓ | **Graven Shield** | strength 2 · Your armour counts more, and nothing takes this off. | `spells/mind/graven-shield.webp` |
-| ✓ | **Graven Sight** | strength 1 · Sift 2 seeing only -- you may not reorder them | `spells/mind/graven-sight.webp` |
+| ✓ | **Graven Sight** | strength 1 · Sift 2 | `spells/mind/graven-sight.webp` |
 | ✓ | **Hold to the Bargain** | strength 2 · an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails | `spells/mind/hold-to-the-bargain.webp` |
 | ✓ | **Illusory Servant** | strength 2 · range 2 A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. | `spells/mind/illusory-servant.webp` |
 | ✓ | **Ink Spray** | strength 1 · Blast area 2 end Invisible in the area, and nothing in it may become Invisible until your next turn | `spells/mind/ink-spray.webp` |
@@ -850,7 +850,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Steady the Hand** | strength 1 · Shake 1 range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) on a Miss, 1 Taint for the caster | `spells/faith/taste-of-the-rot.webp` |
 | ✓ | **The Air Between** | strength 4 · until your next turn every ally may take one extra reaction per trigger | `spells/faith/the-air-between.webp` |
-| ✓ | **The Amber District** | strength 5 · until the fight ends every adjacent ally shares your armor and Block, and damage dealt to them is dealt to you instead | `spells/faith/the-amber-district.webp` |
+| ✓ | **The Amber District** | strength 5 · until the fight ends every adjacent ally shares your armour and Block, and damage dealt to them is dealt to you instead | `spells/faith/the-amber-district.webp` |
 | ✓ | **The Blessed Furrow** | one barren field carries one crop | `spells/faith/the-blessed-furrow.webp` |
 | ✓ | **The Body Made Clean** | strength 5 · every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day | `spells/faith/the-body-made-clean.webp` |
 | ✓ | **The Brewer's Tithe** | strength 2 · Tainting 2 slow: a disease, not a poison | `spells/faith/the-brewers-tithe.webp` |
@@ -873,7 +873,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Second Dose** | strength 1 · range 1 Poisoned 1 (2) | `spells/faith/the-second-dose.webp` |
 | ✓ | **The Second Face** | strength 1 · Spent: read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
 | ✓ | **The Second Thought** | strength 1 · range 3 Dazed (1) | `spells/faith/the-second-thought.webp` |
-| ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armor as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |
+| ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |
 | ✓ | **The Silent Knife** | strength 5 · adjacent: one enemy is dead. No save, no fate draw, no roll of any kind | `spells/faith/the-silent-knife.webp` |
 | ✓ | **The Slow Failure** | strength 5 · Tainting 3 · costs 2 Taint | `spells/faith/the-slow-failure.webp` |
 | ✓ | **The Slow Mercy** | strength 2 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
@@ -882,7 +882,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
 | ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn | `spells/faith/the-war-drum.webp` |
 | ✓ | **The Washing of the Dead** | one body laid properly: nothing of them walks or answers | `spells/faith/the-washing-of-the-dead.webp` |
-| ✓ | **The Weight of It** | strength 2 · range 6 a Judged enemy's armor counts 0 against everyone until your next turn | `spells/faith/the-weight-of-it.webp` |
+| ✓ | **The Weight of It** | strength 2 · range 6 a Judged enemy's armour counts 0 against everyone until your next turn | `spells/faith/the-weight-of-it.webp` |
 | ✓ | **The Whole Cloth** | strength 4 · one enemy type believes the party are its own, for as long as you spend a secondary each round | `spells/faith/the-whole-cloth.webp` |
 | ✓ | **Undertow** | strength 2 · Cast range 3 blast 2 Wet (1) every target is moved 1 square you choose | `spells/faith/undertow.webp` |
 | ✓ | **Valtor's Own** | strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Burn | `spells/faith/valtors-own.webp` |
@@ -1107,7 +1107,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Blade Venom** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 1 (2), save with Might 3 or Agility 4. · Brewed from something that was already unplea... | `items/blade-venom.webp` |
 | ✓ | **Blood-Tax Seal** | Wonder · Cast +1. The first Cast of each fight puts 1 Taint in your deck. · Red wax over a thumbprint that is not yours, set in a ring of plain iron. | `items/blood-tax-seal.webp` |
 | ✓ | **Blunt Head** | Ammunition · Bow or crossbow. The target is Off-Balance (1). No save. · No point at all, which is the point. | `items/blunt-head.webp` |
-| ✓ | **Bodkin Points** | Ammunition · Bow or crossbow. Ignores 2 armor. · A square spike, hardened. It is looking for a gap and will make one. | `items/bodkin-points.webp` |
+| ✓ | **Bodkin Points** | Ammunition · Bow or crossbow. Ignores 2 armour. · A square spike, hardened. It is looking for a gap and will make one. | `items/bodkin-points.webp` |
 | ✓ | **Boots of the Long Step** | Wonder · The soles are never quite worn in the same places twice. · Teleport to any square you can see within 6. | `items/boots-of-the-long-step.webp` |
 | ✓ | **Bottle of Borrowed Pain** | Potion · It does not heal you. It postpones you. | `items/bottle-of-borrowed-pain.webp` |
 | ✓ | **Brewer's Reserve** | Potion · The brewer keeps a cask of it back and will not say what is in it. | `items/brewers-reserve.webp` |

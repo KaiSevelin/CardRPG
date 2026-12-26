@@ -433,6 +433,29 @@ export function stepField() {
     /* [BUILT 2026-12-27] This Move is not halved by your load (Burdened, Overloaded): *Shoulder
      * the Load*. Slowed and the Tower Shield still halve it. */
     unladen: new fields.BooleanField({ required: false, initial: false }),
+    /*
+     * **[BUILT 2026-12-27] Seven things cards said in prose and nothing read.**
+     *
+     * - `lookOnly`: a Sift that shows the cards and bins none (*Count the Odds*, *Scout Ahead*,
+     *   *Graven Sight*). It was a phrase the tray looked for in the step's text, and two of the
+     *   three cards printed it on the card instead.
+     * - `aimedIfStill`: this area is Aimed if you have not Moved this turn (*Ranging Shot*).
+     * - `advantageAfterMove`: advantage on this Strike once you have Moved this many squares this
+     *   turn (*The Lance*).
+     * - `onlyIfStill`: refused, before anything is paid, once you have Moved this turn (*The Long
+     *   Silence*). All three read `moved.mjs`.
+     * - `doubleOnOpening`: the damage is doubled against a target that carries any opening or has
+     *   not acted yet this fight (*One Opening*). A Full Force critical is the same doubling.
+     * - `steals`: on a hit, take one item the target carries that it is not wearing (*Up the Sleeve*).
+     * - `drawUp`: then draw back up to your action hand size (*Red Mist*).
+     */
+    lookOnly: new fields.BooleanField({ required: false, initial: false }),
+    aimedIfStill: new fields.BooleanField({ required: false, initial: false }),
+    advantageAfterMove: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
+    onlyIfStill: new fields.BooleanField({ required: false, initial: false }),
+    doubleOnOpening: new fields.BooleanField({ required: false, initial: false }),
+    steals: new fields.BooleanField({ required: false, initial: false }),
+    drawUp: new fields.BooleanField({ required: false, initial: false }),
 
     /*
      * What this step needs IN HAND before it can be played at all.
@@ -617,6 +640,12 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
        * meaning on a third family is how `shownName` cost a live run.
        */
       lentBy: new fields.StringField({ required: false, blank: true, initial: "" }),
+      /*
+       * **[BUILT 2026-12-27] The card's prose is a rule the GM applies.** Set from the content's
+       * `needs`: what the engine cannot do yet. Playing it posts the prose to chat, so the
+       * person who has to apply it reads it where the play is.
+       */
+      gmRules: new fields.BooleanField({ required: false, initial: false }),
       /*
        * **What the card says that no reading of its steps could tell you.**  **[FIXED 2026-12-02]**
        *

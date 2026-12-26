@@ -58,7 +58,7 @@ export const INTRUDERS = {
   },
   taint: {
     dead: true, onDraw: "taint", short: false, after: "discard", deck: "either",
-    line: "When drawn: 1 damage, ignoring armor. Discard and draw a free replacement."
+    line: "When drawn: 1 damage, ignoring armour. Discard and draw a free replacement."
   },
   fear: {
     dead: true, onDraw: "fear", short: false, after: "gone", deck: "action",

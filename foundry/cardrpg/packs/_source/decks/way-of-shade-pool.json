@@ -195,7 +195,8 @@
         "secondary": [
           {
             "condition": "marked",
-            "duration": 1
+            "duration": 1,
+            "range": 99
           }
         ],
         "reaction": "overwatch",
@@ -830,6 +831,7 @@
           {
             "condition": "dazed",
             "duration": 1,
+            "range": 3,
             "saves": {
               "presence": 3,
               "wits": 4
@@ -911,7 +913,8 @@
         "primary": [
           {
             "condition": "invisible",
-            "duration": 1
+            "duration": 1,
+            "targets": "self"
           }
         ],
         "secondary": [
@@ -960,12 +963,12 @@
         "secondary": [
           {
             "verb": "sift",
-            "param": 2
+            "param": 2,
+            "lookOnly": true
           }
         ],
         "reaction": "parry",
-        "costs": {},
-        "text": "The secondary is seeing only, so you may not reorder them, and you discard nothing."
+        "costs": {}
       }
     },
     {
@@ -999,12 +1002,13 @@
         "secondary": [
           {
             "verb": "sift",
-            "param": 3
+            "param": 3,
+            "lookOnly": true
           }
         ],
         "reaction": "sidestep",
         "costs": {},
-        "text": "Seeing only, and one card deeper than most: you looked where you were going."
+        "text": "One card deeper than most: you looked where you were going."
       }
     },
     {
@@ -1032,7 +1036,8 @@
         "primary": [
           {
             "condition": "invisible",
-            "duration": 1
+            "duration": 1,
+            "targets": "self"
           },
           {
             "verb": "move",

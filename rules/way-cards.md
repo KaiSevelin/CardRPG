@@ -1346,7 +1346,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Shatter** | ⚔ Heavy Strike, **+4** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
 | **Sweep the Leg** | ⚔ Strike · **Prone (1)**, save Agility 3 or Shadow 4 — Agility 7 or Shadow 8 vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Overbear** | **Grappled (2)**, save Might 3 or Agility 4 — Might 5 or Agility 6 vs **Off-Balance** | 👣 Move 1 | – | – |
-| **Shield Wall** | 🛡 Defend | 🛡 Defend, and one adjacent ally gains Block 1 | Block | – |
+| **Lock Shields** | 🛡 Defend | 🛡 Defend, and each adjacent ally gains Block 1 | Block | – |
 | **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy ending its move adjacent takes your Strike | – |
 | **Two-Hand It** | ⚔ Strike +2 — both hands | ⇄ Ready | – | – |
 | **Shoulder the Load** | 👣 Move 2 — your load does not halve this Move | ⇄ Ready | – | – |

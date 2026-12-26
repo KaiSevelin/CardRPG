@@ -567,6 +567,7 @@
           {
             "condition": "compelled",
             "duration": 1,
+            "range": 3,
             "saves": {
               "presence": 3,
               "wits": 4

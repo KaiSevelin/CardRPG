@@ -669,7 +669,7 @@ async function catchBreathOnce(actor, spentCardId, scope, scene) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>Regroup</strong> &mdash; `
-      + `${returned} back into the skill deck, ${drawn} drawn, and the other side got the time.`
+      + `${returned} back into the approach deck, ${drawn} drawn, and the other side got the time.`
       + "</p></div>"
   });
   return { returned, drawn };

@@ -37,8 +37,7 @@ export const STRENGTH_POOL = [
   {
     name: "Shoulder Check", reaction: "block", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike" }],
-    secondary: [{ condition: "offBalance", duration: 1 }],
-    text: "Adjacent."
+    secondary: [{ condition: "offBalance", duration: 1 }]
   },
   {
     name: "Shield Bash", copies: 1, pool: "strength",
@@ -127,7 +126,8 @@ export const STRENGTH_POOL = [
     secondary: [{ verb: "move", param: 1 }]
   },
   {
-    name: "Shield Wall", copies: 1, pool: "strength",
+    /* [RENAMED 2026-12-27] From Shield Wall, which is also a creature Tactic that does another thing. */
+    name: "Lock Shields", copies: 1, pool: "strength",
     needs: [], reaction: "block",
     primary: [{ verb: "defend" }],
     /* The second half is the card: a Defend that also reaches the man beside you. */
@@ -260,7 +260,7 @@ export const STRENGTH_POOL = [
     needs: ["a transient bonus to armour"],
     primary: [{ verb: "move", param: 3 }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "Your armor counts +1 until your next turn."
+    text: "Your armour counts +1 until your next turn."
   },
   {
     name: "Pull Them Down", reaction: "counter", copies: 1, pool: "strength", needs: [],
@@ -280,8 +280,10 @@ export const STRENGTH_POOL = [
   },
   {
     name: "Roar", reaction: "heckle", copies: 1, pool: "strength",
-    needs: ["a condition applied to an area"],
-    primary: [{ condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }],
+    /* [BUILT 2026-12-27] Every enemy within 1: the target kind the auras already use. */
+    needs: [],
+    primary: [{ condition: "compelled", duration: 1, targets: "enemiesInRange", range: 1,
+      saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } },
     text: "Every adjacent enemy."
@@ -378,7 +380,7 @@ export const STRENGTH_SIGNATURES = [
      * prepareDerivedData rather than a mechanism.
      */
     name: "Nothing Gets Through", kind: "feature", node: "strength.ironclad", needs: [],
-    text: "While you are Overloaded, your armor counts double.",
+    text: "While you are Overloaded, your armour counts double.",
     armor: { doubleWhenOverloaded: true }
   },
   {
@@ -388,10 +390,11 @@ export const STRENGTH_SIGNATURES = [
      * sentence, so this one is half closed and still carries a `needs`.
      */
     name: "Ranging Shot", reaction: "overwatch", kind: "card", node: "strength.artillerist",
-    needs: ["the Blast alternative, which has to know you did not Move"],
-    primary: [{ verb: "strike", area: 1, areaKind: "aimed", requires: { tag: "ranged" } }],
-    secondary: [{ verb: "ready" }],
-    text: "Blast instead of Aimed, if you did not Move this turn."
+    /* [FIXED 2026-12-27] Blast, and Aimed for standing still: it read the other way round, which
+     * offered the worse shape as the reward. The tray reads this turn's Moves (moved.mjs). */
+    needs: [],
+    primary: [{ verb: "strike", area: 1, areaKind: "blast", aimedIfStill: true, requires: { tag: "ranged" } }],
+    secondary: [{ verb: "ready" }]
   },
   {
     /*
@@ -404,8 +407,8 @@ export const STRENGTH_SIGNATURES = [
     needs: ["a reaction trigger on an ally's turn", "swapping a card's halves"],
     primary: [{ verb: "ready" }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "On an ally's turn: they may play a card in their hand halves swapped, its secondary as a "
-      + "primary."
+    text: "On an ally's turn you may spend this card from your hand: they may play one card with "
+      + "its halves swapped, its secondary as a primary."
   },
   {
     /*
@@ -422,19 +425,17 @@ export const STRENGTH_SIGNATURES = [
   },
   {
     name: "The Lance", reaction: "counter", kind: "card", node: "strength.knight",
-    needs: ["advantage conditional on how far you moved"],
+    needs: [],
     /* **[RULED 2026-12-13]** The Strike needs the mount, and the tray refuses it without one. */
-    primary: [{ verb: "move", param: 3 }, { verb: "strike", requires: { mounted: true } }],
-    secondary: [{ verb: "move", param: 1 }],
-    text: "Advantage if you moved at least 2. Needs the mount."
+    primary: [{ verb: "move", param: 3 }, { verb: "strike", advantageAfterMove: 2, requires: { mounted: true } }],
+    secondary: [{ verb: "move", param: 1 }]
   },
   {
     name: "Red Mist", reaction: "counter", kind: "card", node: "strength.berserker",
-    needs: ["drawing back up to hand size mid-turn"],
-    primary: [{ verb: "strike" }],
+    needs: [],
+    primary: [{ verb: "strike", drawUp: true }],
     secondary: [{ verb: "move", param: 1 }],
-    costs: { primary: { spent: true } },
-    text: "Then draw back up to your hand size at once."
+    costs: { primary: { spent: true } }
   },
   {
     name: "Loaded Before the Bell", kind: "feature", node: "strength.musketeer",
@@ -452,8 +453,8 @@ export const STRENGTH_SIGNATURES = [
     reactionInflicts: { condition: "compelled", duration: 1 },
     primary: [{ condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, "
-      + "because you have already been hit once."
+    text: "When this Block fires, the attacker is Compelled (1) with no save: the blow has "
+      + "already landed."
   },
   {
     name: "Get a Grip", reaction: "sidestep", kind: "card", node: "strength.street-fighter",

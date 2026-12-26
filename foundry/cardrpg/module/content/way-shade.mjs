@@ -73,7 +73,8 @@ export const SHADE_POOL = [
      */
     name: "Call the Shot", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike" }],
-    secondary: [{ condition: "marked", duration: 1 }],
+    /* Range 99 is any range, as The Mark of Things to Come prints it: a condition step reaches 1. */
+    secondary: [{ condition: "marked", duration: 1, range: 99 }],
     text: "Marked on any enemy you can see, at any range."
   },
   /*
@@ -244,7 +245,7 @@ export const SHADE_POOL = [
     name: "Mock", reaction: "heckle", copies: 1, pool: "shade", needs: [],
     /* Marked, as Jeer and Taunt take it: the words landed and the rattle did not. */
     primary: [{
-      condition: "dazed", duration: 1, saves: { presence: 3, wits: 4 }, lesser: "marked"
+      condition: "dazed", duration: 1, range: 3, saves: { presence: 3, wits: 4 }, lesser: "marked"
     }],
     secondary: [{ verb: "move", param: 1 }]
   },
@@ -255,7 +256,8 @@ export const SHADE_POOL = [
   },
   {
     name: "Vanish", reaction: "sidestep", reactionParam: 2, copies: 1, pool: "shade", needs: [],
-    primary: [{ condition: "invisible", duration: 1 }],
+    /* [FIXED 2026-12-27] On yourself, whoever is targeted: it made a targeted enemy Invisible. */
+    primary: [{ condition: "invisible", duration: 1, targets: "self" }],
     secondary: [{ verb: "move", param: 2 }],
     costs: { primary: { strain: 1 } },
     text: "On yourself."
@@ -275,23 +277,24 @@ export const SHADE_POOL = [
      * on every Catch Breath and the deck stops having a bottom. Asceticism keeps the bin.
      */
     name: "Count the Odds", copies: 1, pool: "shade",
-    needs: ["seeing further than the top card of your own draw pile"],
+    /* [FIXED 2026-12-27] Seeing only is a field the Sift reads: the sentence on the card was
+     * read by nothing, and the dialog offered to bin what the card says you keep. */
+    needs: [],
     primary: [{ verb: "strike" }],
-    secondary: [{ verb: "sift", param: 2 }],
-    reaction: "parry",
-    text: "The secondary is seeing only, so you may not reorder them, and you discard nothing."
+    secondary: [{ verb: "sift", param: 2, lookOnly: true }],
+    reaction: "parry"
   },
   {
     name: "Scout Ahead", copies: 1, pool: "shade",
-    needs: ["seeing further than the top card of your own draw pile"],
+    needs: [],
     primary: [{ verb: "move", param: 3 }],
-    secondary: [{ verb: "sift", param: 3 }],
+    secondary: [{ verb: "sift", param: 3, lookOnly: true }],
     reaction: "sidestep",
-    text: "Seeing only, and one card deeper than most: you looked where you were going."
+    text: "One card deeper than most: you looked where you were going."
   },
   {
     name: "Smoke and Go", reaction: "use", copies: 1, pool: "shade", needs: [],
-    primary: [{ condition: "invisible", duration: 1 }, { verb: "move", param: 2 }],
+    primary: [{ condition: "invisible", duration: 1, targets: "self" }, { verb: "move", param: 2 }],
     secondary: [{ verb: "use" }],
     costs: { primary: { spent: true } },
     text: "On yourself."
@@ -350,7 +353,7 @@ export const SHADE_SIGNATURES = [
     needs: ["the extra type, which needs to know who is furthest forward"],
     primary: [{ verb: "foresee" }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "While you are the furthest forward of your party, Foresee one extra type."
+    text: "While no ally is nearer the nearest enemy than you, Foresee one extra type."
   },
   {
     name: "Named", kind: "card", node: "shade.duellist",
@@ -358,24 +361,28 @@ export const SHADE_SIGNATURES = [
     primary: [{ verb: "strike" }],
     secondary: [{ condition: "marked", duration: 1 }],
     reaction: "parry",
-    text: "Name one enemy. Against it, your Parry also Strikes for 1."
+    text: "Against a Marked enemy, your Parry also Strikes for 1."
   },
   {
     name: "One Opening", reaction: "overwatch", kind: "card", node: "shade.assassin",
-    needs: ["doubling, and a clause that reads any opening"],
-    primary: [{ verb: "strike" }],
+    /* [BUILT 2026-12-27] *Unaware* is a target that has not acted yet this fight, the Ambusher's
+     * reading; an opening is any of them. */
+    needs: [],
+    primary: [{ verb: "strike", doubleOnOpening: true }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { spent: true } },
-    text: "Against a target that is unaware or carrying an opening, the damage is doubled."
+    text: "Against a target that carries an opening or has not acted yet this fight, the damage is "
+      + "doubled."
   },
   {
     name: "Up the Sleeve", reaction: "use", kind: "card", node: "shade.cutpurse",
-    needs: ["taking a card from another deck"],
+    needs: [],
     /* Was *Lift*, which is the keyword for removing a condition; `renames.mjs` carries old worlds. */
-    primary: [{ verb: "strike" }],
+    /* [RULED 2026-12-27] An item, not a card: a creature's deck is intents, which no action deck
+     * can hold. Anything the target carries that it is not wearing and that is not its body. */
+    primary: [{ verb: "strike", steals: true }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "On a hit, take one card from the target's own deck. It is yours now, and it is in your "
-      + "deck for good."
+    text: "On a hit, take one item the target carries and is not wearing. It is yours now."
   },
   {
     /*
@@ -427,7 +434,7 @@ export const SHADE_SIGNATURES = [
     /* [RULED 2026-12-27] Renamed from *Heckle*, the name of the reaction it carries, and its text
      * says what the primary does rather than restating that reaction. */
     name: "Needle", kind: "card", node: "shade.bard", needs: [],
-    primary: [{ condition: "heckled", duration: 1, saves: { presence: 3, wits: 4 } }],
+    primary: [{ condition: "heckled", duration: 1, range: 3, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     reaction: "heckle",
     text: "Heckled: the target draws fate with disadvantage."

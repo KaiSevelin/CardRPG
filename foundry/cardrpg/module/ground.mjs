@@ -636,7 +636,7 @@ export function groundChips(actor) {
   if (here.damage > 0) {
     chips.push({
       key: "damage", label: `${here.damage} damage`, enforced: true,
-      tip: `Standing here costs ${here.damage} at the start of your turn, before armor and Block.`
+      tip: `Standing here costs ${here.damage} at the start of your turn, before armour and Block.`
     });
   }
   /*

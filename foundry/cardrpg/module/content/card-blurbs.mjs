@@ -94,7 +94,7 @@ export const CARD_BLURBS = {
   "Shatter": "One heavy blow breaks the ice binding the foe and drives the fragments inward.",
   "Sweep the Leg": "Take the feet from under somebody who has already lost their footing.",
   "Overbear": "Get hold of them while they are going down, and do not let go.",
-  "Shield Wall": "Your shield covers the person beside you as well as yourself.",
+  "Lock Shields": "Your shield covers the person beside you as well as yourself.",
   "Two-Hand It": "Both hands on the haft, and nothing kept back for defence.",
   "Shoulder the Load": "Lift what should not be liftable, and walk with it.",
   "Armoured Advance": "Come on through it. The plate is doing its job.",

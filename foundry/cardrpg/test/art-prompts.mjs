@@ -1346,7 +1346,7 @@ export const DIRECTION = {
   "cards/common/hold-the-line":
     "boots planted on ground that is not being given up, guard high and the weapon still working. "
     + "The subject is the line under the feet, not the shield above them",
-  "cards/strength/shield-wall":
+  "cards/strength/lock-shields":
     "shields locked edge to edge, more than one pair of hands in frame, the seam between two of "
     + "them dead centre",
   "cards/way/set-spear":
