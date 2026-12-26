@@ -1,7 +1,7 @@
 import { carriedPages, makeBook, privatePage, sealPage, snapshot, transcribe } from "./manuscripts.mjs";
 import { option, field, prompt, esc, library } from "./forms.mjs";
 import { requireRule as check } from "./rules.mjs";
-import { arrival, calls, dues, reserveMaterials, splitList, wards } from "./recipe-rules.mjs";
+import { arrival, calls, dues, reserveMaterials, splitList, wards, WHOLE_WARD_SUPPLY } from "./recipe-rules.mjs";
 import { fitsVessel } from "./bonds.mjs";
 import { manifest, depart, release as endControl } from "./control.mjs";
 import { ritualMishap } from "../checks.mjs";
@@ -177,6 +177,7 @@ export async function beginStep(run) {
   const spend=reserved.slice(required.length);
   for (const r of spend) if (r.uuid) await (await fromUuid(r.uuid)).delete();
   w.spent.push(...spend.map(r=>r.line));
+  (w.spentItems??=[]).push(...spend.filter(r=>r.name).map(r=>r.name));
   (w.consumed??=[]).push(run.stage);
   w.started=true;
 }
@@ -244,9 +245,10 @@ export async function settleWorking(scene,run) {
   if (patient && REMEDIES.includes(name)) await patient.setFlag(ns,"remedied",[...(flag(patient,"remedied") ?? []),name]);
   if (protect(name)) {
     const live=flag(scene,"protections") ?? [];
+    const whole=(w.spentItems ?? []).includes(WHOLE_WARD_SUPPLY);
     await scene.setFlag(ns,"protections",[...live.filter(p=>p.name!==name || p.for!==c.for),
-      {maker:w.reader,name,for:c.for}]);
-    await say(name+" prepared for "+c.for+".");
+      {maker:w.reader,name,for:c.for,...(whole ? {whole:true} : {})}]);
+    await say(name+" prepared for "+c.for+(whole ? ", for the whole attempt." : "."));
   } else if (name==="Copy Recipe") await grantPage(patient,c);
   else if (name==="Mending" || name==="The Long Table") {
     const people=name==="Mending" ? [patient] : game.actors.filter(a=>a.type==="character" &&

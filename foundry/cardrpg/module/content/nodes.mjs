@@ -911,8 +911,8 @@ export const NODES = [
   {
     id: "shade.bard", name: "Bard", after: ["shade.duellist.politician"], title: "Bard",
     axis: "Reactions", resource: "someone else's turn",
-    signature: "Heckle", tactic: "The Running Commentary",
-    grants: { card: "Heckle" },
+    signature: "Needle", tactic: "The Running Commentary",
+    grants: { card: "Needle" },
     lore:
       "A fighter who talks. The Bard is the one title here that works on the other side's "
       + "attention, and the heckling is the mechanism rather than the flavour.\n\nYou spend "
@@ -1214,7 +1214,7 @@ export const NODES = [
       + "confession."
   },
 
-  { id: "strength.infantry.crews", name: "Crews", after: ["strength.infantry"], grants: { card: "Heave" } },
+  { id: "strength.infantry.crews", name: "Crews", after: ["strength.infantry"], grants: { card: "Shoulder the Load" } },
   {
     id: "strength.infantry.siege", name: "Siegework", after: ["strength.infantry.crews"],
     bespoke: true, grants: { card: "Set Spear", training: "siege engines" }

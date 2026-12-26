@@ -2305,7 +2305,7 @@ export const DIRECTION = {
   "cards/strength/hammerblow":
     "a two-handed weapon at the very top of its arc, both arms locked out and the whole body "
     + "stacked underneath it, a half-beat before any of it comes down",
-  "cards/strength/heave":
+  "cards/strength/shoulder-the-load":
     "somebody walking under a load that should not be walkable: a beam or a cask across one "
     + "shoulder, the spine straight beneath it, the pace unbroken. Not the lift -- the carrying",
   "cards/strength/overbear":

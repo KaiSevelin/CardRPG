@@ -242,11 +242,13 @@ export const STRENGTH_POOL = [
     text: "Secondary only, after a Strike: the same weapon again, and they are Off-Balance."
   },
   {
-    name: "Heave", reaction: "bodyguard", copies: 1, pool: "strength",
-    needs: ["a Move that ignores your own encumbrance"],
-    primary: [{ verb: "move", param: 2 }],
+    /* [RULED 2026-12-27] Renamed from *Heave*, which is also the approach card the handbook uses
+     * as its example. It said *carrying any weight without being Slowed* and never said for how
+     * long; it is this Move, and the step says so (`unladen`). */
+    name: "Shoulder the Load", reaction: "bodyguard", copies: 1, pool: "strength", needs: [],
+    primary: [{ verb: "move", param: 2, unladen: true }],
     secondary: [{ verb: "ready" }],
-    text: "Carrying any weight without being Slowed."
+    text: "Your load does not halve this Move."
   },
   {
     /*
@@ -297,22 +299,23 @@ export const STRENGTH_POOL = [
      * The first card in the game to pay the top of way-cards 1.3 -- Spent AND Burn -- and the
      * scaling is what keeps it from being a trap. "Burn your hand but one" burns NOTHING once
      * your hand is down to this card and one other, so a flat bonus would be free exactly when a
-     * desperation card should cost most. +1 per card strained inverts that.
+     * desperation card should cost most. +1 per card burned inverts that.
+     *
+     * [BUILT 2026-12-27] All three halves of it now: the tray asks which card you keep and burns
+     * the rest (`keepOne`), the Strike is +1 per card burned, and the turn's end discards the kept
+     * card if it was not played (`dropKeptCard`).
      *
      * It prints no secondary and no reaction on purpose. Forcing the kept card to be played empties
      * your hand by the end of the round, so you cannot react at all -- and nothing had to print
      * that, which is the cost core-rules 3 charges for turning a whole hand sideways, read the
      * other way round.
      */
-    name: "Nothing Held Back", reaction: "counter", copies: 1, pool: "strength",
-    needs: ["Burn of every card in hand but one",
-      "a kept card the engine makes you play this turn",
-      "a Strike that scales with the number of cards strained"],
+    name: "Nothing Held Back", reaction: "counter", copies: 1, pool: "strength", needs: [],
     primary: [{ verb: "strike" }],
     secondary: [],
-    costs: { primary: { spent: true, strain: 1 } },
+    costs: { primary: { spent: true, keepOne: true } },
     text: "Burn your hand but one, and that card must be played this turn. Strike +1 per card "
-      + "strained."
+      + "burned."
   },
   {
     /*
@@ -441,12 +444,16 @@ export const STRENGTH_SIGNATURES = [
     text: "Your first Strike of each fight with a reload weapon is +2."
   },
   {
-    name: "Play to the Crowd", reaction: "heckle", kind: "card", node: "strength.gladiator",
-    needs: ["a reaction that grants Block and applies a condition"],
+    /* [BUILT 2026-12-27] The reaction it always printed: a Block of its own 2 that Compels the
+     * attacker with no save when it fires (`reactionInflicts`). It carried a Heckle before, which
+     * answers an arrival and not a hit. */
+    name: "Play to the Crowd", reaction: "block", reactionParam: 2, kind: "card",
+    node: "strength.gladiator", needs: [],
+    reactionInflicts: { condition: "compelled", duration: 1 },
     primary: [{ condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because "
-      + "you have already been hit once."
+    text: "Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, "
+      + "because you have already been hit once."
   },
   {
     name: "Get a Grip", reaction: "sidestep", kind: "card", node: "strength.street-fighter",

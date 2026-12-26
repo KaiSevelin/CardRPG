@@ -23,7 +23,7 @@
         "value": 0,
         "range": 2,
         "area": 1,
-        "text": "a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)"
+        "text": "a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (save Agility 3 or Shadow 4)"
       }
     },
     "triggers": [
@@ -42,7 +42,7 @@
             "range": 2
           },
           "area": 1,
-          "text": "A three-by-three block, scattered up to two squares ahead of you: difficult ground for the fight, and anyone moving in it takes 1, resisted with Agility or Shadow."
+          "text": "A three-by-three block, scattered up to two squares ahead of you: difficult ground for the fight, and anyone moving in it takes 1, save Agility 3 or Shadow 4."
         }
       }
     ]

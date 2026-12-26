@@ -525,7 +525,7 @@ recomputed. A `Defend +1` field would have given the Marshal the number without 
 | **Flask of Oil** | Belt, 1 hand | 0 | 10 g | One target at range 3 is **Off-Balance (1)**, no save |
 | **Cleansing Draught** | Belt, 1 hand | 0 | 150 g | Remove **1 Taint** that is not bound |
 | **Firepot** | Belt, 1 hand | 1 | 45 g | ✸ Blast 1 at range 3: **Burning 1 (2)** |
-| **Caltrops** | Pack | 2 | 12 g | A **3×3** block up to 2 squares ahead becomes **difficult ground** for the fight, and anyone moving in it takes **1** (Agility or Shadow resists) |
+| **Caltrops** | Pack | 2 | 12 g | A **3×3** block up to 2 squares ahead becomes **difficult ground** for the fight, and anyone moving in it takes **1**, save Agility 3 or Shadow 4 |
 | **Striker Pot** | Belt, 1 hand | 1 | 55 g | Tread on it: **3** to everyone in the **3×3**, and those squares burn for two rounds |
 | **Choke Jar** | Belt, 1 hand | 1 | 70 g | Tread on it: **1** to everyone in the **3×3**, and those squares are **Poisoned 1** for three rounds |
 | **Spike Board** | Pack | 3 | 30 g | **1×1.** A trap for **4**, and the trap deck says what it did |
@@ -548,7 +548,7 @@ were written, which nothing in the engine had ever performed.
   you move. Spend the move.
 - **The square's condition is the square's, and no save avoids it.** You can throw yourself clear of
   a pot going off; you cannot dodge the floor you are standing on. The **damage** is what the saving
-  throw answers (Agility or Shadow, §core-rules 11), and *Burning* or *Poisoned* is what the
+  throw answers (Agility 3 or Shadow 4, §core-rules 11), and *Burning* or *Poisoned* is what the
   ground is.
 - **Fire goes off and gas sits.** The Striker Pot springs **once** and the square is clear; the
   Choke Jar **stays** a trap for the three rounds the wax holds. That is the same field the two
@@ -762,7 +762,7 @@ stack with each other on the same roll, and a Wonder never competes with a Tool.
 
 | Item | Slot | kg | Value | Line |
 |---|---|---|---|---|
-| **Fine Longsword** | 1 hand, Back | 2 | 90 g | Strike 3 · **+1 Strike** (Make) |
+| **Fine Longsword** | 1 hand, Back | 2 | 90 g | **Strike 4**, Defend 1 — the smith's edge is on the blade, not on whoever holds it |
 | **Smith-forged Plate** | Body | 18 | 1200 g | Armor 4 — and **2 kg lighter** than plate, which is the whole craft |
 | **Masterwork Crossbow** | 2 hands, Back | 3 | 300 g | Strike 4, range 8, ignores 1 armor · **reloads on a free hand**, not a Ready |
 | **Balanced Dagger** | 1 hand, Belt | 0 | 70 g | Strike 3, **range 5 thrown** — a smith's dagger throws further than anyone's arm |

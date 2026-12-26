@@ -3352,6 +3352,56 @@ async function probes(page) {
     });
   });
 
+  /* The eighteenth sweep: Play to the Crowd Blocks and Compels whoever hit you, Shoulder the Load
+   * moves under its load, and the Fine Longsword's edge is on the blade. */
+  await probe("Play to the Crowd Compels the attacker, Shoulder the Load ignores the load", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      api.wait = async () => null;
+      const hero = await LIVE.copyActor(LIVE.hero, "Crowd hero");
+      const rival = await LIVE.copyActor(LIVE.hero, "Booed rival");
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const d = pack.find(i => i.name === "Longsword").toObject();
+        delete d._id;
+        const [sword] = await rival.createEmbeddedDocuments("Item", [d]);
+        await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card", [{ name: "Play to the Crowd",
+          type: "action", system: { reaction: "block", reactionParam: 2,
+            reactionInflicts: { condition: "compelled", duration: 1 } } }]);
+        const offer = reactionsFor(hero, "hit", { melee: true }).find(o => o.key === "block");
+        await hero.update({ "system.health.value": 2, "system.stamina.value": 5 });
+        await LIVE.plainFateFirst(rival);
+        await resolveAttack(rival, { verb: "strike", item: rival.items.get(sword.id), targets: [hero] });
+        const booed = rival.system.conditions.find(c => c.key === "compelled");
+        const fired = !LIVE.deckOf(hero, "actionHand").cards.some(c => c.name === "Play to the Crowd");
+        await hero.update({ "system.conditions": [{ key: "burdened", duration: null }] });
+        const laden = [hero.system.moveAsPlayed(2).played, hero.system.moveAsPlayed(2, { unladen: true }).played];
+        await hero.update({ "system.conditions": [{ key: "burdened", duration: null }, { key: "slowed", duration: 1 }] });
+        const slowed = hero.system.moveAsPlayed(2, { unladen: true }).played;
+        const fine = pack.find(i => i.name === "Fine Longsword");
+        return [
+          ["the card offers Block 2 and names what it does to the attacker",
+            `${offer?.reduce} ${offer?.inflicts?.condition}`, "2 compelled"],
+          ["a serious hit spends it", fired, true],
+          ["and the attacker is Compelled, by the one it hit", `${booed?.duration} ${booed?.creatorId === hero.id}`, "1 true"],
+          ["Burdened halves a Move of 2, and an unladen one is whole", laden.join(" "), "1 2"],
+          ["Slowed still halves an unladen Move", slowed, 1],
+          ["the Fine Longsword prints Strike 4 and lends no bonus",
+            `${fine?.system.verbs.strike.value} ${fine?.system.bonus?.value ?? 0}`, "4 0"]
+        ];
+      } finally {
+        api.wait = wait;
+        for (const who of [hero, rival]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
   /* Grappled takes the Sidestep: held, you cannot step out of reach. */
   await probe("a Grappled character cannot Sidestep", async () => {
     return page.evaluate(async () => {

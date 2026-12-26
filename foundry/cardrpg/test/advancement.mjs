@@ -909,7 +909,9 @@ test("the tool and Signature called The Kit keep distinct identities and art", a
   assert.equal(signature.getFlag("cardrpg", "catalogueId"), sigEntry.id);
 });
 
-test("lending resolves the named kind and puts same-named cards into the right decks", async t => {
+/* [2026-12-27] The Strength card *Heave* is *Shoulder the Load* now, so no card and skill share a
+ * name any more; each kind is lent by its own and lands in its own deck. */
+test("lending resolves the named kind and puts each card into the right deck", async t => {
   const { actor, cards, seedItem } = fixture(t, []);
   const lender = seedItem("Lender");
   const itemEntry = contentEntry("item", "The Kit");
@@ -917,13 +919,15 @@ test("lending resolves the named kind and puts same-named cards into the right d
   assert.equal(lendableDef({ kind: "feature", name: "The Kit", catalogueId: itemEntry.id }), null);
   assert.equal(await lendOne(actor, lender, { kind: "feature", name: "The Kit" }), null);
 
-  const action = await lendOne(actor, lender, { kind: "card", name: "Heave" });
+  assert.equal(contentEntry("card", "Heave"), null);
+  assert.equal(await lendOne(actor, lender, { kind: "card", name: "Heave" }), null);
+  const action = await lendOne(actor, lender, { kind: "card", name: "Shoulder the Load" });
   const skill = await lendOne(actor, lender, { kind: "skill", name: "Heave" });
   assert.equal(action.type, "action");
   assert.equal(skill.type, "skill");
-  assert.equal(action.getFlag("cardrpg", "catalogueId"), contentEntry("card", "Heave").id);
+  assert.equal(action.getFlag("cardrpg", "catalogueId"), contentEntry("card", "Shoulder the Load").id);
   assert.equal(skill.getFlag("cardrpg", "catalogueId"), contentEntry("skill", "Heave").id);
-  assert.deepEqual(cards("Heave", "action").map(card => card.id), [action.id]);
+  assert.deepEqual(cards("Shoulder the Load", "action").map(card => card.id), [action.id]);
   assert.deepEqual(cards("Heave", "skill").map(card => card.id), [skill.id]);
 });
 

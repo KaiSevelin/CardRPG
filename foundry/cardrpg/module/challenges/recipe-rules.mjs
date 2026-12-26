@@ -52,7 +52,7 @@ export function reserveMaterials(lines,stock,exclude=[]) {
     const names = line.toLowerCase().split("/").map(s=>s.trim());
     const item = stock.find(i=>!used.has(i.uuid) && names.includes(i.name.toLowerCase()));
     if (item) used.add(item.uuid);
-    return {line,uuid:item?.uuid ?? null};
+    return {line,uuid:item?.uuid ?? null,name:item?.name ?? null};
   });
 }
 export function ritualBonus(actor,run) {
@@ -63,7 +63,11 @@ export function ritualBonus(actor,run) {
 export function arrival(twist) {
   return twist==="It Answers" ? "intended" : twist==="Not Alone" ? "uninvited":null;
 }
+/* [BUILT 2026-12-27] A ward laid with Doubled Components guards the whole attempt: it cancels
+ * every card of its kinds and is not spent. Every other ward cancels the first and is gone. */
+export const WHOLE_WARD_SUPPLY = "Doubled Components";
 export function spendWard(list,twist) {
   const i = list.findIndex(w=>w.name===twist.ward);
-  return {blocked:i>=0,remaining:list.filter((w,index)=>index!==i)};
+  const whole = i>=0 && list[i].whole;
+  return {blocked:i>=0,whole,remaining:whole ? list : list.filter((w,index)=>index!==i)};
 }

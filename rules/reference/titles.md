@@ -78,7 +78,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A finisher, and a mover.** Wounds land a point of damage sooner for you than for anybody else, and *No Second Thought* turns every kill into a free step toward the next body, so a line of hurt enemies collapses in one turn. It spends **halves**, and it does nothing at all to a fresh target in armour.
 
-**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.
+**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Block. Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once.
 
 **A lightning rod that bites.** The Signature wants you hit: being struck buys you Block 2 and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 
@@ -155,7 +155,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
 | **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied this fight is difficult ground for your enemies. |
 | **Acrobat** | Position | weight | Over and Past | **Never Cornered.** When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack lands on the square you left. |
-| **Bard** | Reactions | someone else's turn | Heckle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
+| **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
 | **Half-mage** | Preparation | spell slots | One Trick | **One Hand Free.** Casting never needs a hand free. |
 
@@ -197,7 +197,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Never where the blow lands.** *Over and Past* moves three squares and through enemy ones, and *Never Cornered* steps you one square as a reaction after an attack is declared but before damage, so the hit arrives where you were. It spends **weight**: this is all Move, which means no armour worth the name.
 
-**Bard** -- ***Heckle*** (card): Applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. An enemy arriving next to you draws fate with disadvantage until the end of your next turn.
+**Bard** -- ***Needle*** (card): Applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. Heckled: the target draws fate with disadvantage.
 
 **Takes the enemy's luck away.** The Signature makes an arriving enemy draw with disadvantage and *The Running Commentary* strips advantage from everything within three squares, so nobody near you ever draws well. It spends **someone else's turn**, and the build deals no damage at all: it changes what other people's dice do.
 

@@ -350,7 +350,7 @@ function injuryMoveReductionOf(system) {
  * A monster can be Frozen and a monster can be Slowed, so this is `(system, printed)` like every
  * other shared answer in this file rather than a method on the character alone.
  */
-function moveAsPlayed(system, printed) {
+function moveAsPlayed(system, printed, { unladen = false } = {}) {
   /*
    * **[RULED 2026-12-13] From the saddle, the horse adds to the card**: the card's number and what
    * the horse carries on top of it (`carries`), and what is wrong with the horse is what slows
@@ -361,7 +361,7 @@ function moveAsPlayed(system, printed) {
   const horse = system.parent && isMounted(system.parent) ? mountOf(system.parent) : null;
   if (horse && printed > 0) {
     const bonus = horse.system.carries ?? 0;
-    const carried = moveAsPlayed(horse.system, printed + bonus);
+    const carried = moveAsPlayed(horse.system, printed + bonus, { unladen });
     return { ...carried, printed,
       why: [`${horse.name} carries you ${bonus} further`, ...carried.why] };
   }
@@ -393,13 +393,14 @@ function moveAsPlayed(system, printed) {
   }
 
   /* [RULED 2026-12-26] A Tower Shield in hand halves your Move, as Slowed does; two halvings are one. */
+  /* [BUILT 2026-12-27] An unladen Move (*Shoulder the Load*) is not halved by the load itself:
+   * Burdened and Overloaded are the weight you carry, and that card carries it. */
+  const halving = k => CARDRPG.conditions[k]?.halvesMove && !(unladen && CARDRPG.conditions[k]?.derived);
   const tower = inUse(system, "Tower Shield");
-  const halves = tower || (system.activeConditions ?? [])
-    .some(c => CARDRPG.conditions[c.key]?.halvesMove);
+  const halves = tower || (system.activeConditions ?? []).some(c => halving(c.key));
   const halved = halves ? Math.floor(injured / 2) : injured;
   if (halved !== injured) {
-    const key = (system.activeConditions ?? [])
-      .map(c => c.key).find(k => CARDRPG.conditions[k]?.halvesMove);
+    const key = (system.activeConditions ?? []).map(c => c.key).find(halving);
     why.push(key ? `${named(key)} halves your Move` : "The Tower Shield halves your Move");
   }
 
@@ -1136,13 +1137,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
    * which can take you to 0. A leg that healed wrong is not the same sentence as a leg frozen to
    * the ground, and before they were the same subtraction.
    */
-  movePlayed(printed) {
-    return moveAsPlayed(this, printed).played;
+  movePlayed(printed, options = {}) {
+    return moveAsPlayed(this, printed, options).played;
   }
 
   /** The same answer with its reasons, for a face that has to explain itself. */
-  moveAsPlayed(printed) {
-    return moveAsPlayed(this, printed);
+  moveAsPlayed(printed, options = {}) {
+    return moveAsPlayed(this, printed, options);
   }
 
   /* -------------------------------------------- */
@@ -1410,12 +1411,12 @@ export class NpcData extends foundry.abstract.TypeDataModel {
    */
 
   /** A Frozen monster moves as little as a Frozen hero (core-rules 7). */
-  movePlayed(printed) {
-    return moveAsPlayed(this, printed).played;
+  movePlayed(printed, options = {}) {
+    return moveAsPlayed(this, printed, options).played;
   }
 
-  moveAsPlayed(printed) {
-    return moveAsPlayed(this, printed);
+  moveAsPlayed(printed, options = {}) {
+    return moveAsPlayed(this, printed, options);
   }
 
   /** A monster loses its secondary to Dazed too. */

@@ -162,10 +162,10 @@ export function ritualRecipes(stage) {
     recipe(name, 1, "The Household Physic · Imperial · 1 hour. " + materials + " " + effect
       + " Each patient once between long rests.",
       "The ailment remains. Spent ingredients are lost.", stage(goal, deck, modifier));
-  const ward = (name, supply, goal, deck, covers) =>
+  const ward = (name, supply, goal, deck, covers, whole = "") =>
     recipe(name, 0, "The Warder's Primer · Imperial · 15 minutes. Spend " + supply
       + ". Name the attempt at this site. No protection during preparation. Cancel the first "
-      + covers + ". Expires at the maker's next long rest before starting or when the attempt ends.",
+      + covers + "." + whole + " Expires at the maker's next long rest before starting or when the attempt ends.",
       "The supply is spent and no ward forms.", stage(goal, deck));
   const infirmary = "The Infirmary of Last Resort · Imperial · ";
   const gate = "The Book of the Shut Gate · Demonic · ";
@@ -212,7 +212,8 @@ export function ritualRecipes(stage) {
       stage("Draw it into the water or steady the patient (Lore or Presence)", "Hazard")),
     ward("The Ashen Skin", "an Iron Stake", "Pattern the workers' hands (Agility or Lore)", "Delicacy", "Backlash or Deeper"),
     ward("The Hushed Bell", "a Ring of Salt", "End the refrain in silence (Presence or Wits)", "Vigilance", "It Answers or Not Alone"),
-    ward("The Silver Sieve", "a Clay Sump or Doubled Components", "Form a filter around the supplies (Agility or Lore)", "Workshop", "Residue or Spoiled"),
+    ward("The Silver Sieve", "a Clay Sump or Doubled Components", "Form a filter around the supplies (Agility or Lore)", "Workshop", "Residue or Spoiled",
+      " With Doubled Components, cancel every Residue or Spoiled in the attempt instead."),
     ward("The Last Knot", "a Knotted Thread", "Tie the closure and recite backwards (Wits or Lore)", "Delicacy", "The Long Way or It Sets"),
     recipe("Circle of Containment", 0, gate + "One hour. Bring cord and spend chalk and salt. Name one visitor and call. "
       + "Start before your next long rest. Only speech crosses the line. Ends on failed call, broken line, departure or one hour after arrival.",

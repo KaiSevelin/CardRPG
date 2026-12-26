@@ -803,7 +803,10 @@ export const ITEMS = [
   {
     name: "Doubled Components", slot: "pack", weight: 1, value: 120, kind: "Ward",
     blurb: "Everything the recipe asks for, twice, in two bundles that never travel together.",
-    text: "Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue."
+    /* [RULED 2026-12-27] It did what a Clay Sump does at more than twice the price. Now it guards
+     * the whole attempt: every Residue or Spoiled, not the first. */
+    text: "Spend in place of a Clay Sump during The Silver Sieve to guard the whole attempt against "
+      + "Residue or Spoiled, not only one card."
   },
   {
     /* [RULED 2026-12-25] The Last Knot's supply, which was the one ward supply with nothing to buy. */
@@ -925,7 +928,7 @@ export const ITEMS = [
     weight: 2, value: 12, kind: "Consumable", consumed: true,
     blurb: "A handful of iron, however it lands.",
     verbs: { use: verb(0, { range: 2, area: 1,
-      text: "a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)" }) },
+      text: "a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (save Agility 3 or Shadow 4)" }) },
     /*
      * **Twelve gold for a sentence nothing performed.**  **[FIXED 2026-12-03]** The use line has
      * printed *the area is difficult ground for the fight* since this was written, and scattering
@@ -957,7 +960,7 @@ export const ITEMS = [
         burst: 0, range: 2 },
       area: 1,
       text: "A three-by-three block, scattered up to two squares ahead of you: difficult ground "
-        + "for the fight, and anyone moving in it takes 1, resisted with Agility or Shadow."
+        + "for the fight, and anyone moving in it takes 1, save Agility 3 or Shadow 4."
     } }]
   },
 
@@ -996,7 +999,7 @@ export const ITEMS = [
         range: 2 },
       condition: "burning", intensity: 1, duration: 2,
       text: "Tread on it and it goes up: 3 to everyone in the three-by-three block around it, "
-        + "resisted with Agility or Shadow, and those squares burn for two rounds."
+        + "save Agility 3 or Shadow 4, and those squares burn for two rounds."
     } }]
   },
   {
@@ -1018,8 +1021,8 @@ export const ITEMS = [
        * stand and you cannot throw it anywhere. */
       ground: { shape: "underfoot", effects: ["trap"], damage: 4, once: true, burst: 0,
         range: 1 },
-      text: "Laid, or shoved one square ahead. It takes 4 off the first figure into it, resisted "
-        + "with Agility or Shadow, and the trap deck says what it did."
+      text: "Laid, or shoved one square ahead. It takes 4 off the first figure into it, save "
+        + "Agility 3 or Shadow 4, and the trap deck says what it did."
     } }]
   },
   {
@@ -1047,7 +1050,7 @@ export const ITEMS = [
       saves: { might: 3, agility: 4 },
       ground: { shape: "underfoot", effects: ["trap"], damage: 2, once: true,
         catches: "grappled", burst: 0 },
-      text: "The square takes 2 off the first figure into it and holds them, resisted with "
+      text: "The square takes 2 off the first figure into it and holds them, save "
         + "Might 3 or Agility 4."
     } }]
   },
@@ -1076,7 +1079,7 @@ export const ITEMS = [
         burst: 0 },
       area: 3,
       text: "Three squares in front of you. The first figure into any of them is Grappled unless "
-        + "they make an Agility or Shadow save. Turn to aim it."
+        + "they save with Agility 3 or Shadow 4. Turn to aim it."
     } }]
   },
   {
@@ -1161,7 +1164,7 @@ export const ITEMS = [
         range: 3 },
       condition: "poisoned", intensity: 1, duration: 3,
       text: "Tread on it and the wax breaks: 1 to everyone in the three-by-three block around it, "
-        + "resisted with Agility or Shadow, and those squares are Poisoned 1 for three rounds."
+        + "save Agility 3 or Shadow 4, and those squares are Poisoned 1 for three rounds."
     } }]
   },
 
@@ -1174,8 +1177,9 @@ export const ITEMS = [
     name: "Fine Longsword", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
     weight: 2, value: 90, kind: "Make", group: "make",
     blurb: "A smith's mark near the hilt, and worth asking after.",
-    verbs: { strike: verb(3), defend: verb(1) },
-    bonus: { verb: "strike", value: 1 }
+    /* [RULED 2026-12-27] Strike 4 printed on the blade. It was Strike 3 and a +1 Strike bonus,
+     * and a bonus is the bearer's: it sharpened the dagger in the other hand too. */
+    verbs: { strike: verb(4), defend: verb(1) }
   },
   {
     name: "Masterwork Crossbow", ammo: "crossbow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],

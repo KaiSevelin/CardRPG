@@ -96,7 +96,7 @@ export const CARD_BLURBS = {
   "Overbear": "Get hold of them while they are going down, and do not let go.",
   "Shield Wall": "Your shield covers the person beside you as well as yourself.",
   "Two-Hand It": "Both hands on the haft, and nothing kept back for defence.",
-  "Heave": "Lift what should not be liftable, and walk with it.",
+  "Shoulder the Load": "Lift what should not be liftable, and walk with it.",
   "Armoured Advance": "Come on through it. The plate is doing its job.",
   "Pull Them Down": "Somebody already down or held is somebody you can finish.",
   "Beat the Blade": "Knock the weapon aside hard enough that they lose it.",
@@ -170,7 +170,7 @@ export const CARD_BLURBS = {
   "Loose and Step": "Shoot, and be a square away by the time they look.",
   "Set": "Leave something on the ground for whoever comes next.",
   "Over and Past": "Their line is not a wall if you simply go through it.",
-  "Heckle": "Anybody who closes on you is rattled before they arrive.",
+  "Needle": "A word in the right ear, and every draw comes up short.",
   "Double or Nothing": "Two fate cards, both of them counting, which is weather and not advantage.",
 
   /* --- the Way cards --------------------------------------------------------- */

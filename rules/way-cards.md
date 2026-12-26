@@ -593,7 +593,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 | **Knight** | **The Lance** | Primary: **Move 3, then Strike**, with advantage if you moved at least 2. Needs the mount. |
 | **Berserker** | **Red Mist** | Primary: Strike — **Spent**. Then draw back up to your hand size at once. |
 | **Musketeer** | **Loaded Before the Bell** | Feature: your first Strike of each fight with a reload weapon is **+2**. |
-| **Gladiator** | **Play to the Crowd** | Reaction, when you are hit: gain Block 2, and the attacker is **Compelled (1)** — no save, because you have already been hit once. |
+| **Gladiator** | **Play to the Crowd** | Reaction, when you are hit: **Block 2**, and the attacker is **Compelled (1)** — no save, because you have already been hit once. |
 | **Street Fighter** | **Get a Grip** | Primary: **Grappled (2)**, save Might 3 or Agility 4 — and **no save at all** if both your hands are empty. |
 | **Bodyguard** | **Interpose** | Reaction: take a hit meant for an adjacent ally. Core-rules §3 already names this card in its redirection step. |
 
@@ -613,7 +613,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 > | | The Lance | advantage conditional on how far you moved |
 > | | Red Mist | drawing back up to hand size mid-turn |
 > | ✓ | Loaded Before the Bell | nothing — the Strike reads it, once per fight (2026-12-25) |
-> | | Play to the Crowd | a reaction that grants Block **and** applies a condition |
+> | ✓ | Play to the Crowd | nothing — a Block that prints its own number and Compels the attacker when it fires (2026-12-27) |
 > | | Get a Grip | waiving a save when both hands are empty |
 >
 > **The paragraph below claimed two of these cost the rules nothing. One does.**
@@ -660,7 +660,7 @@ it.
 | **Archer** | **Loose and Step** | Primary: ranged **Strike, then Move 1**. |
 | **Trapmaker** | **Set** | Secondary: place a trap on an adjacent square. The first enemy to enter is **Slowed (2)** and takes your Strike value. |
 | **Acrobat** | **Over and Past** | Primary: Move your full value, **through enemy squares**. The one §11 rule worth breaking. |
-| **Bard** | **Heckle** | Reaction, when an enemy acts: it draws fate with **disadvantage**. |
+| **Bard** | **Needle** | Primary: the target is **Heckled (1)**, save Presence 3 or Wits 4 — it draws fate with **disadvantage**. Its reaction is **Heckle**, which does the same to an enemy that arrives next to you. |
 | **Gambler** | **Double or Nothing** | Primary: Strike, and draw **two** fate cards — **both apply**, added together. Variance, not advantage. |
 | **Half-mage** | **One Trick** | Feature: **2 spell slots**, and formulas from more than one school: *The Long Step* (Shadow), *Slippery* (Elemental) and *The Shut Mouth* (Ward), learned along the way. |
 
@@ -718,7 +718,7 @@ it.
 > |---|---|---|
 > | ✓ | **The Opening** | nothing — it needed one new field, not a new mechanism (below) |
 > | ✓ | **The Kit** | nothing — an item slate with a sentence is how every item works |
-> | ✓ | **Heckle** | nothing, since **[FIXED]** below |
+> | ✓ | **Needle** (*Heckle* until 2026-12-27, the name of the reaction it carries) | nothing, since **[FIXED]** below |
 > | ✓ | **One Trick** | nothing — the slots and the formulas sit on the nodes, the sentence on the slate |
 > | | Point Man | the **extra** type, which needs to know who is furthest forward |
 > | | Named | a reaction that also Strikes |
@@ -1329,7 +1329,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Shield Wall** | 🛡 Defend | 🛡 Defend, and one adjacent ally gains Block 1 | Block | – |
 | **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy ending its move adjacent takes your Strike | – |
 | **Two-Hand It** | ⚔ Strike +2 — both hands | ⇄ Ready | – | – |
-| **Heave** | 👣 Move 2, carrying any weight without being Slowed | ⇄ Ready | – | – |
+| **Shoulder the Load** | 👣 Move 2 — your load does not halve this Move | ⇄ Ready | – | – |
 | **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Block | – |
 | **Pull Them Down** | ⚔ Strike | ⚔ Strike −1 vs a **Prone** or **Grappled** target | – | – |
 | **Beat the Blade** | ⚔ Strike · on a hit, **Disarmed (1)**, save Might 3 or Agility 4 | 👣 Move 1 | – | – |

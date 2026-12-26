@@ -1394,7 +1394,8 @@ export class CardConfigSheet extends HandlebarsApplicationMixin(
         key,
         label: key === "primary" ? "Primary" : "Secondary",
         spent: !!card.system.costs?.[key]?.spent,
-        strain: card.system.costs?.[key]?.strain ?? 0
+        strain: card.system.costs?.[key]?.strain ?? 0,
+        keepOne: !!card.system.costs?.[key]?.keepOne
       })),
       /* What it will look like once there is a picture, which is most of why a GM opens this. */
       art: artOf(card),

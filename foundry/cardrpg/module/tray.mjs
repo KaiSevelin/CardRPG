@@ -782,7 +782,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const card = hand?.cards?.get(cardId);
       for (const step of card?.system?.[half] ?? []) {
         if (step.verb !== "move" || isAllyMove(step) || step.param === null || step.param === undefined) continue;
-        const budget = this.actor.system.moveAsPlayed?.(step.param)?.played ?? step.param;
+        const budget = this.actor.system.moveAsPlayed?.(step.param, { unladen: step.unladen })?.played
+          ?? step.param;
         moves.push({ budget, passThrough: step.passThrough });
       }
     }
@@ -2379,7 +2380,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * say what took the squares, which `(was 1)` never could.
        */
       const moved = step.verb === "move" && !allyMove
-        ? (this.actor.system.moveAsPlayed?.(step.param) ?? { played: step.param, why: [] })
+        ? (this.actor.system.moveAsPlayed?.(step.param, { unladen: step.unladen })
+          ?? { played: step.param, why: [] })
         : { played: step.param, why: [] };
       text += ` ${moved.played}`;
       if (moved.played !== step.param) {
@@ -2544,7 +2546,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       // What the half costs is part of the half, printed with it wherever the half is shown.
       // Icons, like everything else on a face: card space is limited (core-rules 10). Burn takes
       // a bare number, so it reads as a parameter the way Move 3 does; Spent takes none.
-      const { spent, strain } = card.system.costFor?.(name) ?? {};
+      const { spent, strain, keepOne } = card.system.costFor?.(name) ?? {};
       const costs = [];
       if (spent) {
         costs.push({
@@ -2560,6 +2562,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           value: strain,
           tip: `Burn ${strain}: discard ${strain} other card${strain === 1 ? "" : "s"} from your `
             + "hand to play this half. They go to the discard and come back when the deck reshuffles."
+        });
+      }
+      if (keepOne) {
+        costs.push({
+          icon: CARDRPG.costIcons.strain.icon,
+          value: "all but 1",
+          tip: "Burn your hand but one: discard every other card except the one you keep, which must "
+            + "be played this turn. The Strike is +1 per card burned."
         });
       }
 
@@ -3580,6 +3590,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (!await this.#payStrain(hand, strain)) return;
     if (strain.thimble) await takeBurnRelief(this.actor);
+    /* *Nothing Held Back*: +1 per card burned on the Strike, and the kept card is owed this turn. */
+    const burnedAll = strain.keepOne ? strain.length : null;
+    if (strain.kept && combat) {
+      await this.actor.setFlag("cardrpg", "keptCard", { card: strain.kept, combat: combat.id });
+    }
 
     const { paid, spent } = ready.plays.length
       ? await payActionCards(this.actor, ready.plays) : { paid: [], spent: [] };
@@ -3632,8 +3647,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         this.#resolvingCards.set(cardId, card);
         if (CardRPGTray.#turnKey(game.combat) === turn) this.#recordPlayed([play]);
       } else if (!paidIds.has(cardId)) resolved.push(play);
+      const allIn = burnedAll !== null && card.system.costFor?.(half)?.keepOne;
       for (const step of steps) {
-        if (step !== sceneStep) await this.#resolveStep(step, half, targets);
+        if (step === sceneStep) continue;
+        await this.#resolveStep(allIn && step.verb === "strike"
+          ? { ...step, mod: (step.mod ?? 0) + burnedAll } : step, half, targets);
       }
     }
 
@@ -3821,6 +3839,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async #chooseStrain(plays, cards) {
+    if (plays.some(({ cardId, half }) => cards.get(cardId)?.system.costFor?.(half)?.keepOne)) {
+      return this.#chooseKept(plays);
+    }
     const printed = plays.reduce((n, { cardId, half }) =>
       n + (cards.get(cardId)?.system.costFor?.(half)?.strain ?? 0), 0);
     /* [RULED 2026-12-27] Tinker's Thimble: one card fewer, taken once the Burn is paid. */
@@ -3832,6 +3853,39 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       advice: "Stage something cheaper, or draw first."
     }) : [];
     if (picked && relief) picked.thimble = true;
+    return picked;
+  }
+
+  /**
+   * **Burn your hand but one** (*Nothing Held Back*).  **[BUILT 2026-12-27]**
+   *
+   * The player keeps one card of those not being played and burns the rest; the Strike is +1 per
+   * card burned, so a full hand buys a bomb and a bare one a plain Strike. The kept card must be
+   * played this turn, and the turn's end discards it if it was not (`dropKeptCard`). The Tinker's
+   * Thimble does not touch this Burn: it is priced by what it leaves, not by a count.
+   */
+  async #chooseKept(plays) {
+    const hand = deckOf(this.actor, "actionHand");
+    const staged = new Set(plays.map(play => play.cardId));
+    const others = (hand?.cards?.contents ?? []).filter(card => !staged.has(card.id));
+    let kept = others[0]?.id ?? null;
+    if (others.length > 1) {
+      kept = await foundry.applications.api.DialogV2.wait({
+        window: { title: "Nothing Held Back" },
+        content: `<div class="cardrpg"><p>Keep one card. The rest are burned, and the card you `
+          + "keep must be played this turn.</p></div>",
+        buttons: [
+          ...others.map(card => ({ action: card.id, label: foundry.utils.escapeHTML(cardName(card)) })),
+          { action: "cancel", label: "Don't play", callback: () => null }
+        ],
+        modal: true,
+        rejectClose: false
+      });
+      if (!kept) return null;
+    }
+    const picked = others.filter(card => card.id !== kept).map(card => card.id);
+    picked.keepOne = true;
+    picked.kept = kept;
     return picked;
   }
 
@@ -4705,7 +4759,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       default:
         const through = step.verb === "move" && step.passThrough
           ? game.i18n.localize(CARDRPG.conditions[step.passThrough].label) : "";
-        const amount = through ? actor.system.moveAsPlayed(step.param).played : step.param;
+        const amount = through || step.unladen
+          ? actor.system.moveAsPlayed(step.param, { unladen: step.unladen }).played : step.param;
         await ChatMessage.create({
           speaker: ChatMessage.getSpeaker({ actor }),
           content: `<div class="cardrpg"><p><strong>${actor.name}</strong>: `

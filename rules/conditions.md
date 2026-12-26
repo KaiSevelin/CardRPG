@@ -617,7 +617,7 @@ Every source in the content as it stands ([way-cards.md](way-cards.md),
 | **Immune** | an item with an `immune` list, while in use: *Helm of the Watchful* (Dazed) |
 | **Imbued** | *The Great Bargain* (Spiritualism) — and nothing else, because one god at a time is the whole point of a pact |
 | **Halted** | *The Grey Hour* (The Grey) |
-| **Heckled** | *Heckle* (Bard) — and nothing else, by design |
+| **Heckled** | *Needle* (Bard) · every **Heckle** reaction, on an enemy that arrives next to you |
 | **Invisible** | Smoke Bomb · *Not Here* (Glamour) · *Vanish*, *Smoke and Go* (Shade) |
 | **Burning** | *Scorch* (Elemental, **1**, or **2** against Burning) · *Boil* (Blood, **3**) · *Flesh of the Earth* (Elemental acid, **1**) |
 | **Poisoned** | *Wither* (Poison, **1**) · *The Quick Dose* (Poison, **2**) · *The Long Dose* (Poison, **0**) |

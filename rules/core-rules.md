@@ -1867,10 +1867,11 @@ reason §7 lets a setup be cheap. Which one is not a free choice:
   roster has any** (0 of 75), so a lesser opening pays through a payoff card rather than by itself.
 
 Ten cards were given one on 2026-12-01 — nine an opening, and *The Shut Mouth* a second round to
-halve, because nothing is a lesser Silenced. **Five saves still pay nothing on a Partial**: four of
-them (*Roar*, *Play to the Crowd*, *Grave Chill*, *The Driven Out*) are waiting on engine work they
-already name, and **Heckle** is deliberate — Heckled is itself the bottom rung, so there is no
-lesser version of it, and its text says *until your next turn*.
+halve, because nothing is a lesser Silenced. **Five saves still pay nothing on a Partial**: three of
+them (*Roar*, *Grave Chill*, *The Driven Out*) are waiting on engine work they already name, and two
+are deliberate. *Play to the Crowd*'s primary is a one-round Compelled with no lesser condition, and
+its reaction asks for no save at all. The Bard's *Needle* applies Heckled, which is itself the
+bottom rung, so there is no lesser version of it.
 
 **Which approach resists** is the author's choice and should follow what the thing actually does:
 
@@ -1910,7 +1911,7 @@ lesser version of it, and its text says *until your next turn*.
 | **Dazed** | You can't play a secondary. |
 | **Slowed** | All Move values are halved (round down). With **Frozen** as well: **halve first, then reduce**, floor 0. |
 | **Stunned** | You can't play reactions. |
-| **Heckled** | You draw fate with **disadvantage**. The only condition that touches the fate deck rather than the body or the board, and nobody but a Bard applies it. |
+| **Heckled** | You draw fate with **disadvantage**. The only condition that touches the fate deck rather than the body or the board. The Bard's *Needle* applies it, and so does every **Heckle** reaction. |
 | **Invisible** | Enemies can't target you. Ends early if you Strike or Cast at an enemy. |
 | **Burning** | **Burning N:** take N damage at the start of your turn. It meets neither armor nor Block. **Fire cancels water in either state:** neither Burning nor **Wet**, and neither Burning nor **Frozen**, lands on a target already carrying the other — whichever arrives second ends the first without itself landing. A wet target steams; a frozen one thaws. |
 | **Frozen** | **Frozen N:** all Move values are **reduced by N**, to a minimum of 0. You still play both halves and keep your reactions. Cancels with Burning. Frost and Frost-dipped Bolt double their printed intensity against a Frozen target. Gust doubles its printed push. Shatter adds +4 damage and ends Frozen on a hit. |
@@ -4326,14 +4327,13 @@ says which of the three a square is doing to you.
 
 A square may be a **trap**. Whoever enters it sets it off.
 
-- **A trap is resisted with Agility or Shadow**, whichever the figure is better at: you got out of
-  the way, or you saw the trick. It is a **Normal** save (5), and the chat line names which approach
-  answered it.
+- **A trap is a saving throw: Agility 3 or Shadow 4**, unless the trap prints its own numbers (the
+  Bear Trap's are *Might 3 or Agility 4*). You got out of the way, or you saw the trick. The figure
+  plays approach cards and draws Fate like any other save (§7), meeting either number saves, and
+  the chat line names which approach answered it.
   - *Why those two.* Agility is the obvious one. **Shadow** is there because the Way of Shadow is
     where traps are made — *Set* is the Trapmaker's card — and the people who set them are the
-    people who spot them. It is also the first saving throw in the game that **two** approaches can
-    answer, and the rule is the better of the two rather than a choice: a choice is a dialog in the
-    middle of somebody else's turn, and a sum would let two mediocre approaches beat one good one.
+    people who spot them.
 - **Partial halves the damage**, rounded down, through the same band every other save uses.
 - **It springs whether or not it catches you**, which is what *the first to enter* means: you set it
   off and jumped clear. A dodged one-time trap is still spent — otherwise a good save would leave

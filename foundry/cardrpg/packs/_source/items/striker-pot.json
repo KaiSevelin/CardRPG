@@ -47,7 +47,7 @@
           "condition": "burning",
           "intensity": 1,
           "duration": 2,
-          "text": "Tread on it and it goes up: 3 to everyone in the three-by-three block around it, resisted with Agility or Shadow, and those squares burn for two rounds."
+          "text": "Tread on it and it goes up: 3 to everyone in the three-by-three block around it, save Agility 3 or Shadow 4, and those squares burn for two rounds."
         }
       }
     ]

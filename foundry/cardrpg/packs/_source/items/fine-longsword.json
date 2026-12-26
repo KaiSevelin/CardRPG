@@ -24,16 +24,12 @@
     "blurb": "A smith's mark near the hilt, and worth asking after.",
     "verbs": {
       "strike": {
-        "value": 3
+        "value": 4
       },
       "defend": {
         "value": 1
       }
     },
-    "group": "make",
-    "bonus": {
-      "verb": "strike",
-      "value": 1
-    }
+    "group": "make"
   }
 }

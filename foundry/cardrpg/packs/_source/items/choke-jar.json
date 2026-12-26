@@ -47,7 +47,7 @@
           "condition": "poisoned",
           "intensity": 1,
           "duration": 3,
-          "text": "Tread on it and the wax breaks: 1 to everyone in the three-by-three block around it, resisted with Agility or Shadow, and those squares are Poisoned 1 for three rounds."
+          "text": "Tread on it and the wax breaks: 1 to everyone in the three-by-three block around it, save Agility 3 or Shadow 4, and those squares are Poisoned 1 for three rounds."
         }
       }
     ]

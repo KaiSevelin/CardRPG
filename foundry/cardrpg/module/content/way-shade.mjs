@@ -424,11 +424,13 @@ export const SHADE_SIGNATURES = [
     text: "You may move through enemy squares."
   },
   {
-    name: "Heckle", kind: "card", node: "shade.bard", needs: [],
+    /* [RULED 2026-12-27] Renamed from *Heckle*, the name of the reaction it carries, and its text
+     * says what the primary does rather than restating that reaction. */
+    name: "Needle", kind: "card", node: "shade.bard", needs: [],
     primary: [{ condition: "heckled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     reaction: "heckle",
-    text: "An enemy arriving next to you draws fate with disadvantage until the end of your next turn."
+    text: "Heckled: the target draws fate with disadvantage."
   },
   {
     name: "Double or Nothing", reaction: "heckle", kind: "card", node: "shade.gambler",

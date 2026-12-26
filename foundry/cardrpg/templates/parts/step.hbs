@@ -351,6 +351,10 @@
         {{selectOptions config.conditions selected=step.passThrough labelAttr="label" localize=true}}
       </select>
     </label>
+    <label>Load does not halve this Move
+      <input type="checkbox" name="{{path}}.unladen" {{#if step.unladen}}checked{{/if}}
+             data-tooltip="Burdened and Overloaded do not halve it. Slowed still does.">
+    </label>
     <label>Secondary Strike requires any of these target conditions
       <select name="{{path}}.requiresTarget" multiple size="3">
         {{selectOptions config.conditions selected=step.requiresTarget labelAttr="label" localize=true}}

@@ -488,6 +488,7 @@ export async function onTurnStart(combat, updateData = null) {
    * not to the one about to play. On the first turn of a fight there is nothing behind us. */
   const ended = turnJustEnded(combat, index, round);
   if (ended?.actor) await tickConditionsCreatedBy(combat, ended.actor, ended.round);
+  if (ended?.actor) await dropKeptCard(combat, ended.actor);
   await tickRecharges(actor);
   /* And anything this figure booked for a later turn, on the same beat as everything else that
    * waits: one of their turns has started, so one comes off the count. See `bookDelayed`. */
@@ -614,6 +615,28 @@ function turnJustEnded(combat, index = null, round = null) {
   if (wrapped && now <= 1) return null;
   const combatant = turns[(at - 1 + turns.length) % turns.length];
   return { actor: combatant?.actor ?? null, round: now - (wrapped ? 1 : 0) };
+}
+
+/**
+ * **The card *Nothing Held Back* kept, if it was not played.**  **[BUILT 2026-12-27]**
+ *
+ * *Burn your hand but one, and that card must be played this turn.* A turn that ended with it still
+ * in hand sends it to the discard, so the hand is empty either way. The marker is cleared at the
+ * end of the turn that set it, and one from another fight is ignored.
+ */
+async function dropKeptCard(combat, actor) {
+  const kept = actor.getFlag?.("cardrpg", "keptCard");
+  if (!kept) return;
+  await actor.unsetFlag("cardrpg", "keptCard");
+  const hand = deckOf(actor, "actionHand");
+  if (kept.combat !== combat.id || !hand?.cards?.has(kept.card)) return;
+  const name = hand.cards.get(kept.card)?.name ?? "the kept card";
+  await move(hand, deckOf(actor, "actionDiscard"), [kept.card]);
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> held <em>${name}</em> back `
+      + "after all: it goes to the discard.</p></div>"
+  });
 }
 
 /** Tick every condition whose creator is this actor, wherever the victim sits in the order. */

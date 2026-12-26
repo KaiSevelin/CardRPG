@@ -1245,7 +1245,8 @@ const stepKeys = new Set(
  * to inherit the greater's, which makes core-rules 7's own printed example -- *Grappled (2), or
  * Slowed (1) on a partial* -- impossible to express. */
 /* 38 to 39 on 2026-12-13: `pact`, a step whose caster names a minor god (pacts.mjs). */
-check("stepField keys read from source", stepKeys.size, 41); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+/* 41 to 42 on 2026-12-27: `unladen`, the Move *Shoulder the Load* plays under its load. */
+check("stepField keys read from source", stepKeys.size, 42); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -7162,8 +7163,9 @@ check("Signatures the engine does everything for", built.join(", "),
    * unaffordable to the caster it was written for, so all seven of Tattoo Magic name the gap and
    * wait for that arithmetic rather than having it decided here.
    */
-  "The Opening, The Kit, Loose and Step, Set, Heckle, One Trick, Shoulder to Shoulder, The Wall, "
-  + "Nothing Gets Through, Cleave to the Bone, Loaded Before the Bell, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
+  /* 2026-12-27: *Heckle* is *Needle* now, and *Play to the Crowd* is built (`reactionInflicts`). */
+  "The Opening, The Kit, Loose and Step, Set, Needle, One Trick, Shoulder to Shoulder, The Wall, "
+  + "Nothing Gets Through, Cleave to the Bone, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
   + "The Bargain, Hearth and Home, Unmake, The Reading, "
   + "Breath of the Spirit, The Outcast's Due, Out of Barren Ground, The Silent Hour, "
   /* *The Rumour* came OFF this list on 2026-11-22, which is the only direction it has ever gone
@@ -7174,7 +7176,8 @@ check("Signatures the engine does everything for", built.join(", "),
 const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.needs.join("; ")}`);
 /* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind.
  * 25 on 2026-12-25: The Wall and Loaded Before the Bell, both read by the resolver. */
-check("Signatures with a named gap", gaps.length, 25);
+/* 24 on 2026-12-27: Play to the Crowd, a Block that Compels the attacker when it fires. */
+check("Signatures with a named gap", gaps.length, 24);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -7577,9 +7580,10 @@ check("a reaction spell carries the flag that says where to look",
   Object.entries(CARDRPG.reactions).filter(([, r]) => r.spell).map(([k]) => k).join(", "),
   "unmake, mend, bargain, deflect, endure");
 check("Heckle fires on an arrival", CARDRPG.reactions.heckle?.trigger, "arrival");
-check("the card prints it", sigs.find(sg => sg.name === "Heckle")?.reaction, "heckle");
+/* The Bard's card is *Needle* since 2026-12-27: it shared the reaction's name. */
+check("the card prints it", sigs.find(sg => sg.name === "Needle")?.reaction, "heckle");
 check("and applies Heckled rather than something borrowed",
-  sigs.find(sg => sg.name === "Heckle")?.primary?.[0]?.condition, "heckled");
+  sigs.find(sg => sg.name === "Needle")?.primary?.[0]?.condition, "heckled");
 /*
  * **Every blocking flag, pinned to the condition that has it AND the getter that reads it.**
  *
@@ -7678,7 +7682,7 @@ check("nothing else applies it",
     ...sigs.filter(c => c.kind === "card")]
     .filter(c => [...(c.primary ?? []), ...(c.secondary ?? [])]
       .some(st => st.condition === "heckled")).map(c => c.name).join(", "),
-  "Heckle");
+  "Needle");
 check("the engine resolves a heckle",
   /export async function heckle\(actor, enemy, option\)/.test(resolveSource) ? "yes" : "no", "yes");
 check("it spends the card like any reaction",
@@ -9759,8 +9763,8 @@ check("pool cards in total", poolCards.length, 58);
 check("cards no node can hand over at all",
   unreachableCards.length ? unreachableCards.sort().join(", ") : "none",
   /* [2026-12-13] Off-Hand Blow left the list: the Duellist hands it over. And Blade and Word, Dig
-   * In and Press left it the same day, placed on named nodes. Nothing Held Back stays: it is
-   * unbuilt, waiting on a strain-the-hand mechanic. */
+   * In and Press left it the same day, placed on named nodes. Nothing Held Back stays: built on
+   * 2026-12-27 (`keepOne`), and still the top rung of the ladder, which no menu offers. */
   "Nothing Held Back");
 const verdictNode = nodes.find(n => n.grants?.card === "Follow the Verdict");
 check("Warrior can learn Follow the Verdict through A Just Cause",
@@ -9954,8 +9958,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
  */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
 /* 138 to 140 on 2026-12-13: Longer Shadow and The Borrowed Dark, whose one gap was the nightly Wild. */
-check("content the engine does everything for", workingCards, 155);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 109);
+/* 155 to 158 on 2026-12-27: Play to the Crowd, Nothing Held Back and Shoulder the Load. */
+check("content the engine does everything for", workingCards, 158);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 106);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -9976,7 +9981,8 @@ for (const card of audited) {
 /* 106 to 105: *a Health cost that is a fraction of what you have left* went with the price it
  * named, when *The Last Drop* took a flat 2 Health. [2026-12-13] */
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
-check("distinct gaps across all content", gapCounts.size, 97);
+/* 97 to 92 on 2026-12-27: Nothing Held Back's three, Play to the Crowd's and Heave's, all built. */
+check("distinct gaps across all content", gapCounts.size, 92);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10380,8 +10386,9 @@ check("the gap that would finish the most content",
  * now waits on *a whole turn taken again* alone -- which a miracle of faith already waited on, so
  * that gap finishes two pieces and leaves the one-piece bucket without anything being built.
  */
+/* 57 to 55 on 2026-12-27: Play to the Crowd's gap and Shoulder the Load's were one job each. */
 check("gaps that would finish exactly one piece of content",
-  [...finishes.values()].filter(n => n === 1).length, 57);
+  [...finishes.values()].filter(n => n === 1).length, 55);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -14555,8 +14562,11 @@ check("western ancestries among them, which had nearly vanished",
    * A cast is drawn by the piece's key, so seven new keys drew seven new people; the ratio held.
    *
    * 100 [2026-12-25]: the Strain twist became *Burn*, a new key, and its cast moved from Slavic to
-   * North African. The picture is a hand letting go of a card, so no face changes. */
-  castLines.filter(m => EURO.has(m[2])).length, 101);
+   * North African. The picture is a hand letting go of a card, so no face changes.
+   *
+   * 100 again [2026-12-27]: *Heave* became *Shoulder the Load*, a new key, and its cast moved from
+   * Germanic to Persian. The drawn picture is a load on a shoulder, read from behind. */
+  castLines.filter(m => EURO.has(m[2])).length, 100);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -15231,7 +15241,7 @@ check("saves whose Partial can land nothing", inertPartials.length, 13);
 /* Named as well as counted, so the design decision can be taken card by card rather than
  * from a total. Sorted, because the list order is the content's and would churn. */
 check("and which they are", inertPartials.sort().join("; "),
-  "Grave Chill: dazed; Heckle: heckled; Net Bolt: grappled; Play to the Crowd: compelled; "
+  "Grave Chill: dazed; Needle: heckled; Net Bolt: grappled; Play to the Crowd: compelled; "
   + "Roar: compelled; Scorch: burning; Screaming Shaft: dazed; Smoke in the Lungs: dazed; "
   + "The Driven Out: compelled; The Evil Eye: cursed; The Grey Hour: halted; "
   + "The Lesser Name: compelled; The Silent Hour: dazed");
@@ -16604,6 +16614,57 @@ check("Halted is the limit on turn removal, and its save is the source's",
   [conditionsDoc.includes("turn removal is limited to **Halted**"), coreDoc.includes("Halted comes from two places only")].join(","),
   "true,false");
 
+/* The eighteenth sweep: cards do what they print, and two cards stop sharing a name. */
+section("eighteenth sweep: cards that do what they print");
+{
+  const allCards = [...content.WARRIOR_DECK, ...content.SHADE_DECK, ...content.WAY_CARDS,
+    ...content.COMMON_POOL, ...content.SHADE_POOL, ...content.STRENGTH_POOL, ...sigs];
+  const crowd = sigs.find(c => c.name === "Play to the Crowd");
+  check("Play to the Crowd is a Block of its own 2 that Compels the attacker, built",
+    `${crowd?.reaction} ${crowd?.reactionParam} ${crowd?.reactionInflicts?.condition} `
+      + `${crowd?.reactionInflicts?.duration} ${crowd?.needs?.length}`, "block 2 compelled 1 0");
+  check("and the hit applies it to the attacker, with no save",
+    /for \(const reaction of spent\) \{[\s\S]{0,260}await resolveCondition\(taker, \{ step: \{ condition: reaction\.inflicts\.condition,/
+      .test(resolveSource) ? "yes" : "no", "yes");
+  const held = content.STRENGTH_POOL.find(c => c.name === "Nothing Held Back");
+  check("Nothing Held Back burns the hand but one, and is built",
+    `${held?.costs?.primary?.spent} ${held?.costs?.primary?.keepOne} ${held?.costs?.primary?.strain ?? 0} `
+      + `${held?.needs?.length} ${/per card burned/.test(held?.text ?? "")}`, "true true 0 0 true");
+  check("and the tray adds +1 per card burned to its Strike",
+    /\? \{ \.\.\.step, mod: \(step\.mod \?\? 0\) \+ burnedAll \} : step/.test(traySource) ? "yes" : "no", "yes");
+  check("and the turn's end discards the kept card if it was not played",
+    /if \(ended\?\.actor\) await dropKeptCard\(combat, ended\.actor\);/
+      .test(fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8")) ? "yes" : "no", "yes");
+  check("the Bard's card is Needle, and no card is named after the reaction it carries",
+    allCards.filter(c => (c.kind ?? "card") === "card" && CARDRPG.reactions[c.name?.toLowerCase()])
+      .map(c => c.name).join(", ") || "none",
+    "none");
+  const load = content.STRENGTH_POOL.find(c => c.name === "Shoulder the Load");
+  check("Shoulder the Load is a Move its load does not halve",
+    `${load?.primary?.[0]?.verb} ${load?.primary?.[0]?.unladen} ${load?.needs?.length}`, "move true 0");
+  check("and only the load is waived, not Slowed",
+    /const halving = k => CARDRPG\.conditions\[k\]\?\.halvesMove && !\(unladen && CARDRPG\.conditions\[k\]\?\.derived\);/
+      .test(actorsSource) ? "yes" : "no", "yes");
+  check("one action card per name: the approach card keeps Heave",
+    allCards.filter(c => c.name === "Heave").length, 0);
+  const trapTexts = content.ITEMS.filter(i => (i.triggers ?? []).some(t => t.step?.ground?.effects?.includes("trap")))
+    .map(i => `${i.name}: ${(i.triggers ?? []).map(t => t.step?.text ?? "").join(" ")}`);
+  check("trap items print a save's numbers",
+    trapTexts.filter(t => !/(?:save|they save with) (?:Agility 3 or Shadow 4|Might 3 or Agility 4|Lore 3 or Wits 2)/.test(t)
+      && !/Cairn Stone|Burst Skin/.test(t)).map(t => t.split(":")[0]).join(", ") || "none", "none");
+  check("the rule and the engine name the same trap save",
+    `${/\*\*A trap is a saving throw: Agility 3 or Shadow 4\*\*/.test(coreDoc)} `
+      + `${/const TRAP_SAVES = Object\.freeze\(\{ agility: 3, shadow: 4 \}\);/.test(resolveSource)}`, "true true");
+  check("Doubled Components guards the whole attempt",
+    /guard the whole attempt/.test(content.ITEMS.find(i => i.name === "Doubled Components")?.text ?? "") ? "yes" : "no", "yes");
+  check("and a whole ward is not spent by the twist it cancels",
+    /const whole = i>=0 && list\[i\]\.whole;\s*return \{blocked:i>=0,whole,remaining:whole \? list :/
+      .test(fs.readFileSync(path.join(root, "module/challenges/recipe-rules.mjs"), "utf8")) ? "yes" : "no", "yes");
+  const fine = content.ITEMS.find(i => i.name === "Fine Longsword");
+  check("the Fine Longsword's edge is on the blade, not on its bearer",
+    `${fine?.verbs?.strike?.value} ${fine?.bonus ? "bonus" : "none"}`, "4 none");
+}
+
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -17186,7 +17247,9 @@ for (const [table, list] of [
 check("names shared across two card or spell tables",
   [...nameUse].filter(([, t]) => t.length > 1).map(([n, t]) => `${n}: ${t.join("+")}`).sort()
     .join(" | "),
-  "Heave: POOL+WARRIOR_SKILLS | Hold the Line: POOL+INTENTS | Press: POOL+INTENTS | "
+  /* Heave left on 2026-12-27: the Strength card is *Shoulder the Load*, and *Heave* is the
+   * approach card the handbook's example names. */
+  "Hold the Line: POOL+INTENTS | Press: POOL+INTENTS | "
   + "The Long Step: SPELLS+WILD_MAGIC");
 
 /*
@@ -19162,7 +19225,7 @@ check("while a condition still can take you to none",
  * suite keeps catching: the floors would be right in whichever model was edited last.
  */
 check("and one function answers it for either kind of actor",
-  /function moveAsPlayed\(system, printed\)/.test(actorsSource) ? "yes" : "no", "yes");
+  /function moveAsPlayed\(system, printed, \{ unladen = false \} = \{\}\)/.test(actorsSource) ? "yes" : "no", "yes");
 check("and it says which condition took the squares",
   /why\.push\(key \? `\$\{named\(key\)\} halves your Move` : "The Tower Shield halves your Move"\)/.test(actorsSource) ? "yes" : "no", "yes");
 /* And the simulator agrees, or a measurement is of a different game. Its source is already read at the top of this suite. */
@@ -19529,7 +19592,8 @@ check("and the item sheet can set one too",
     ? "yes" : "no", "yes");
 /* 8 since 2026-12-02: `text`, the printed clause the schema had been dropping. 9 the same day:
  * `lentBy`, which a staff writes and nobody edits. */
-check("action-card fields checked", actionFields.length, 10);
+/* 11 on 2026-12-27: `reactionInflicts`, what *Play to the Crowd* does to the attacker. */
+check("action-card fields checked", actionFields.length, 11);
 /*
  * `costs` is one schema field holding a sub-schema per half, so the loop above cannot see inside
  * it: renaming the Strain box left `costs` looking settable because the Spent box still matched.
@@ -19540,7 +19604,8 @@ const costBlock = cardsSource.slice(cardsSource.indexOf("function costField()"),
 /* By key, for the reason written over `actionFields`: what makes the field is not the test. */
 const costLeaves = [...new Set([...costBlock.matchAll(/^    ([a-zA-Z]\w*): /gm)]
   .map(m => m[1]))];
-check("cost leaves in the schema", costLeaves.join(", "), "spent, strain");
+/* `keepOne` since 2026-12-27: *Nothing Held Back*'s Burn of the whole hand but one. */
+check("cost leaves in the schema", costLeaves.join(", "), "spent, strain, keepOne");
 /*
  * The closing quote is load-bearing: without it `strainx` contains `strain` and a renamed box
  * passed. Same prefix trap as `decks.skills` matching `decks.skill`, two commits ago -- an
@@ -23755,7 +23820,7 @@ check("and a GM's region carries the same dial",
 check("core-rules gives traps a section of their own",
   /#### Traps {2}\*\*\[BUILT 2026-12-01\]\*\*/.test(coreRules) ? "yes" : "no", "yes");
 check("and says which two approaches answer one",
-  /\*\*A trap is resisted with Agility or Shadow\*\*/.test(coreRules) ? "yes" : "no", "yes");
+  /\*\*A trap is a saving throw: Agility 3 or Shadow 4\*\*/.test(coreRules) ? "yes" : "no", "yes");
 
 
 /* -------------------------------------------- */
@@ -27751,7 +27816,7 @@ check("the two horses' numbers",
 /* 2026-12-13: a Move from the saddle was the horse's own Move; ruled after the simulation that the
  * horse adds `carries` to the card's number instead (sim/analysis-2026-12-13 11). */
 check("a Move from the saddle is the card's and the horse's",
-  /const horse = system\.parent && isMounted\(system\.parent\)[\s\S]{0,200}const bonus = horse\.system\.carries \?\? 0;\s*const carried = moveAsPlayed\(horse\.system, printed \+ bonus\)/
+  /const horse = system\.parent && isMounted\(system\.parent\)[\s\S]{0,200}const bonus = horse\.system\.carries \?\? 0;\s*const carried = moveAsPlayed\(horse\.system, printed \+ bonus, \{ unladen \}\)/
     .test(actorsModel), true);
 check("only a mount carries", everyCreature.filter(c => (c.system?.carries ?? 0) > 0 && !ridden(c))
   .map(c => c.name).join(", ") || "none", "none");

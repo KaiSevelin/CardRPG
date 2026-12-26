@@ -427,6 +427,9 @@ export function stepField() {
     doubleWhen: pick(CARDRPG.conditions),
     // This Move may cross one square occupied by an enemy carrying this condition.
     passThrough: pick(CARDRPG.conditions),
+    /* [BUILT 2026-12-27] This Move is not halved by your load (Burdened, Overloaded): *Shoulder
+     * the Load*. Slowed and the Tower Shield still halve it. */
+    unladen: new fields.BooleanField({ required: false, initial: false }),
 
     /*
      * What this step needs IN HAND before it can be played at all.
@@ -522,7 +525,13 @@ export function stepField() {
 function costField() {
   return new fields.SchemaField({
     spent: new fields.BooleanField({ initial: false }),
-    strain: new fields.NumberField({ integer: true, min: 0, initial: 0 })
+    strain: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
+    /*
+     * **Burn your hand but one.**  **[BUILT 2026-12-27]** *Nothing Held Back*: every other card in
+     * hand is burned but the one you keep, the half's Strike is +1 per card burned, and the kept
+     * card must be played this turn or it goes to the discard when the turn ends.
+     */
+    keepOne: new fields.BooleanField({ initial: false })
   });
 }
 
@@ -576,6 +585,17 @@ export class ActionCardData extends foundry.abstract.TypeDataModel {
       reactionWhen: new fields.SchemaField({
         needs: pick(CARDRPG.openings),
         reduce: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null })
+      }),
+      /*
+       * **What the reaction does to the attacker when it fires.**  **[BUILT 2026-12-27]**
+       *
+       * *Play to the Crowd* is a Block that also Compels whoever hit you, with no save: the blow
+       * already landed, so there is nothing left to dodge. Applied only when the card is spent
+       * on a hit, and only to the attacker.
+       */
+      reactionInflicts: new fields.SchemaField({
+        condition: pick(CARDRPG.conditions),
+        duration: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null })
       }),
       // Reserved and never written: a card's place in a Way is the node that grants it. Kept so
       // older documents still validate.

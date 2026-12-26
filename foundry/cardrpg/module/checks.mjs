@@ -747,9 +747,10 @@ export async function ritualMishap(work, label) {
   const name=cardName(card);
   const ward = card.system.ward || RITUAL_TWISTS.find(t=>t.name===name)?.ward;
   const {spendWard}=await import("./challenges/recipe-rules.mjs");
-  const {blocked,remaining}=spendWard(work.wards,{ward});
+  const {blocked,whole,remaining}=spendWard(work.wards,{ward});
   work.wards=remaining;
-  await sayTwist([{name,ward,cost:blocked ? "Ward spent. Consequence prevented." : card.system.cost}],label);
+  await sayTwist([{name,ward,cost:blocked ? (whole ? "Ward holds. Consequence prevented."
+    : "Ward spent. Consequence prevented.") : card.system.cost}],label);
   return {name,blocked};
 }
 

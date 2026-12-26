@@ -296,21 +296,21 @@
       }
     },
     {
-      "_id": "1dUBLbgmERcrBKR4",
-      "_key": "!cards.cards!DqkrIjHJLCtUsdZi.1dUBLbgmERcrBKR4",
+      "_id": "nlUA4ZrSQ4lrHs8B",
+      "_key": "!cards.cards!DqkrIjHJLCtUsdZi.nlUA4ZrSQ4lrHs8B",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 800,
-      "name": "Heckle",
+      "name": "Needle",
       "type": "action",
       "face": 0,
       "faces": [
         {
-          "name": "Heckle",
-          "img": "systems/cardrpg/art/signatures/shade/heckle.webp"
+          "name": "Needle",
+          "img": "systems/cardrpg/art/signatures/shade/needle.webp"
         }
       ],
       "back": {
@@ -335,7 +335,7 @@
         ],
         "reaction": "heckle",
         "costs": {},
-        "text": "An enemy arriving next to you draws fate with disadvantage until the end of your next turn."
+        "text": "Heckled: the target draws fate with disadvantage."
       }
     },
     {
@@ -623,9 +623,14 @@
             "param": 1
           }
         ],
-        "reaction": "heckle",
+        "reaction": "block",
+        "reactionParam": 2,
+        "reactionInflicts": {
+          "condition": "compelled",
+          "duration": 1
+        },
         "costs": {},
-        "text": "When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once."
+        "text": "Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once."
       }
     },
     {

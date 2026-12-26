@@ -263,8 +263,7 @@ The minor-node cards of a built Way.
 | ✓ | **Follow Through** | Move 1 · / Strike -1 · Secondary only, after a Strike: the same weapon, again. | `cards/strength/follow-through.webp` |
 | ✓ | **Get Them Clear** | Defend · / Move 1 range 1 | `cards/strength/get-them-clear.webp` |
 | ✓ | **Hammerblow** | Strike · / Move 1 | `cards/strength/hammerblow.webp` |
-| ✓ | **Heave** | Move 2 · / Ready · Carrying any weight without being Slowed. | `cards/strength/heave.webp` |
-| ✓ | **Nothing Held Back** | Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card strained. | `cards/strength/nothing-held-back.webp` |
+| ✓ | **Nothing Held Back** | Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card burned. | `cards/strength/nothing-held-back.webp` |
 | ✓ | **Off Their Feet** | Strike · / Strike -2 Off Balance (1) · Secondary only, after a Strike: the same weapon again, and they are Off-Balance. | `cards/strength/off-their-feet.webp` |
 | ✓ | **On the Rest** | Ready · / Move 1 · A firearm, levelled on its rest. The first enemy to walk into the ground you are watching takes it, armour and all, out to the b... | `cards/strength/on-the-rest.webp` |
 | ✓ | **Overbear** | Grappled (2) · / Move 1 | `cards/strength/overbear.webp` |
@@ -275,6 +274,7 @@ The minor-node cards of a built Way.
 | ✓ | **Shield Bash** | Strike · / Move 1 · No damage. On contact, push 2. Use a separate Move to take the vacated square. | `cards/strength/shield-bash.webp` |
 | ✓ | **Shield Wall** | Defend · / Defend, Block 1 area 1 | `cards/strength/shield-wall.webp` |
 | ✓ | **Shoulder Check** | Strike · / Off Balance (1) · Adjacent. | `cards/strength/shoulder-check.webp` |
+| ✓ | **Shoulder the Load** | Move 2 · / Ready · Your load does not halve this Move. | `cards/strength/shoulder-the-load.webp` |
 | ✓ | **Steady Your Partner** | Move 2 · / Shake 1 range 1 Dazed | `cards/strength/steady-your-partner.webp` |
 | ✓ | **Sweep the Leg** | Strike Prone (1) · / Move 1 | `cards/strength/sweep-the-leg.webp` |
 | ✓ | **Take the Blow** | Move 2 · / Ready | `cards/strength/take-the-blow.webp` |
@@ -611,9 +611,9 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Double or Nothing** | Strike · / Move 1 · Draw two fate cards -- both apply, added together. Variance, not advantage. | `signatures/shade/double-or-nothing.webp` |
-| ✓ | **Heckle** | Heckled (1) · / Move 1 · An enemy arriving next to you draws fate with disadvantage until the end of your next turn. | `signatures/shade/heckle.webp` |
 | ✓ | **Loose and Step** | Strike, Move 1 · / Move 1 | `signatures/shade/loose-and-step.webp` |
 | ✓ | **Named** | Strike · / Marked (1) · Name one enemy. Against it, your Parry also Strikes for 1. | `signatures/shade/named.webp` |
+| ✓ | **Needle** | Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage. | `signatures/shade/needle.webp` |
 | ✓ | **One Opening** | Strike · / Move 1 · Against a target that is unaware or carrying an opening, the damage is doubled. | `signatures/shade/one-opening.webp` |
 | ✓ | **One Trick** | Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked. | `signatures/shade/one-trick.webp` |
 | ✓ | **Over and Past** | Move 3 · / Move 1 · You may move through enemy squares. | `signatures/shade/over-and-past.webp` |
@@ -637,7 +637,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Loaded Before the Bell** | Your first Strike of each fight with a reload weapon is +2. | `signatures/strength/loaded-before-the-bell.webp` |
 | ✓ | **Nothing Gets Through** | While you are Overloaded, your armor counts double. | `signatures/strength/nothing-gets-through.webp` |
 | ✓ | **On My Call** | Ready · / Move 1 · On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary. | `signatures/strength/on-my-call.webp` |
-| ✓ | **Play to the Crowd** | Compelled (1) · / Move 1 · When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once. | `signatures/strength/play-to-the-crowd.webp` |
+| ✓ | **Play to the Crowd** | Compelled (1) · / Move 1 · Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit o... | `signatures/strength/play-to-the-crowd.webp` |
 | ✓ | **Ranging Shot** | Strike aimed 1 · / Ready · Blast instead of Aimed, if you did not Move this turn. | `signatures/strength/ranging-shot.webp` |
 | ✓ | **Red Mist** | Strike · / Move 1 · Then draw back up to your hand size at once. | `signatures/strength/red-mist.webp` |
 | ✓ | **Shoulder to Shoulder** | Strike, Block 1 area 1 · / Move 1 | `signatures/strength/shoulder-to-shoulder.webp` |
@@ -1040,7 +1040,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Dagger** | Weapon · Short, quick, and easy to hide. | `items/dagger.webp` |
 | ✓ | **Deep Pockets** | Wonder · More in them than went in, and never what you wanted. | `items/deep-pockets.webp` |
 | ✓ | **Discriminating Wand** | Wonder · Your Blasts count as Aimed. · It knows whose side everyone is on, which is more than most people do. | `items/discriminating-wand.webp` |
-| ✓ | **Doubled Components** | Ward · Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue. · Everything the recipe asks for, twice, in two b... | `items/doubled-components.webp` |
+| ✓ | **Doubled Components** | Ward · Spend in place of a Clay Sump during The Silver Sieve to guard the whole attempt against Residue or Spoiled, not only one card. · Everything... | `items/doubled-components.webp` |
 | ✓ | **Draught of Borrowed Dawn** | Potion · For a moment you remember how it felt to wake up rested. | `items/draught-of-borrowed-dawn.webp` |
 | ✓ | **Draught of Lead** | Potion · Heavier than it looks, and so are you now. | `items/draught-of-lead.webp` |
 | ✓ | **Draught of Second Breath** | Potion · One swallow and your lungs believe the fight has just started. | `items/draught-of-second-breath.webp` |

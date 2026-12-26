@@ -2266,24 +2266,12 @@ Draw a two-handed weapon at the very top of its arc, both arms locked out and th
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Heave
-
-File: `cards/strength/heave.webp`
-
-```text
-SUBJECT. "Heave" — Move 2 · / Ready · Carrying any weight without being Slowed.
-
-Draw somebody walking under a load that should not be walkable: a beam or a cask across one shoulder, the spine straight beneath it, the pace unbroken. Not the lift -- the carrying.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
 ### Nothing Held Back
 
 File: `cards/strength/nothing-held-back.webp`
 
 ```text
-SUBJECT. "Nothing Held Back" — Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card strained.
+SUBJECT. "Nothing Held Back" — Strike · Burn your hand but one, and that card must be played this turn. Strike +1 per card burned.
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -2408,6 +2396,18 @@ SUBJECT. "Shoulder Check" — Strike · / Off Balance (1) · Adjacent.
 Draw a shoulder arriving in somebody's chest at a run, the two bodies touching along one line and the further one's heels leaving the ground.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of South Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Shoulder the Load
+
+File: `cards/strength/shoulder-the-load.webp`
+
+```text
+SUBJECT. "Shoulder the Load" — Move 2 · / Ready · Your load does not halve this Move.
+
+Draw somebody walking under a load that should not be walkable: a beam or a cask across one shoulder, the spine straight beneath it, the pace unbroken. Not the lift -- the carrying.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Steady Your Partner
@@ -5891,18 +5891,6 @@ Draw the instant a blow lands, the weapon already through -- never wound up, nev
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Southeast Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Heckle
-
-File: `signatures/shade/heckle.webp`
-
-```text
-SUBJECT. "Heckle" — Heckled (1) · / Move 1 · An enemy arriving next to you draws fate with disadvantage until the end of your next turn.
-
-Draw attention pulled the wrong way.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
 ### Loose and Step
 
 File: `signatures/shade/loose-and-step.webp`
@@ -5925,6 +5913,18 @@ SUBJECT. "Named" — Strike · / Marked (1) · Name one enemy. Against it, your 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Needle
+
+File: `signatures/shade/needle.webp`
+
+```text
+SUBJECT. "Needle" — Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage.
+
+Draw attention pulled the wrong way.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Persian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### One Opening
@@ -6191,7 +6191,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `signatures/strength/play-to-the-crowd.webp`
 
 ```text
-SUBJECT. "Play to the Crowd" — Compelled (1) · / Move 1 · When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.
+SUBJECT. "Play to the Crowd" — Compelled (1) · / Move 1 · Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once.
 
 Draw pulled toward something against the will.
 
@@ -10686,7 +10686,7 @@ Draw held, or just set down, the grip polished by gripping.
 File: `items/doubled-components.webp`
 
 ```text
-SUBJECT. "Doubled Components" — Ward · Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue. · Everything the recipe asks for, twice, in two bundles that never travel together.
+SUBJECT. "Doubled Components" — Ward · Spend in place of a Clay Sump during The Silver Sieve to guard the whole attempt against Residue or Spoiled, not only one card. · Everything the recipe asks for, twice, in two bundles that never travel together.
 
 Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
 

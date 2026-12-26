@@ -64,7 +64,7 @@ Prepare wards as separate one-stage rituals. Name the protected attempt and site
 | The Silver Sieve | Clay Sump or Doubled Components | Residue, Spoiled |
 | The Last Knot | Knotted Thread | The Long Way, It Sets |
 
-Together the four wards cover every kind of Twist, and each cancels one card. Repeating a kind after its ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial. An invocation interrupted at any point after **Begin Ritual**, even before the first card, also draws once. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
+Together the four wards cover every kind of Twist, and each cancels one card. The exception is a Silver Sieve laid with Doubled Components: it guards the whole attempt and cancels every Residue or Spoiled. Repeating a kind after its ward is spent still hurts. The GM may draw for a Partial and applies the unblocked card. A failed invocation draws once even without a Partial. An invocation interrupted at any point after **Begin Ritual**, even before the first card, also draws once. It Sets blocks new rituals at the site until the GM's task is complete. It leaves the current result intact.
 
 ## From calling to release
 

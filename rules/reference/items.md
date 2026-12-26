@@ -66,7 +66,7 @@
 | **Flask of Oil** | belt (1h) | 0 | 10 | Use 0 (range 3, Off-Balance (1), no save) | Lamp oil, thrown low. |
 | **Firepot** | belt (1h) | 1 | 45 | Use 0 (range 3, Blast 1, Burning 1 (2)) | Pitch and naphtha in a clay shell. It keeps burning. |
 | **Cleansing Draught** | belt (1h) | 0 | 150 | Use 0 (remove 1 Taint that is not bound) | A temple brews it and does not sell it gladly. |
-| **Caltrops** | pack | 2 | 12 | Use 0 (range 2, area 1, a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (Agility or Shadow resists)) | A handful of iron, however it lands. |
+| **Caltrops** | pack | 2 | 12 | Use 0 (range 2, area 1, a 3×3 block up to 2 squares ahead: difficult ground for the fight, and anyone moving in it takes 1 (save Agility 3 or Shadow 4)) | A handful of iron, however it lands. |
 | **Striker Pot** | belt (1h) | 1 | 55 | Use 0 (range 2, area 1, set or thrown up to 2 squares; the first one in sets it off) | Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. |
 | **Spike Board** | pack | 3 | 30 | Use 0 (range 1, area 1, set or shoved 1 square; the first one in takes 4) | A plank, and the nails driven through it from the other side. |
 | **Bear Trap** | pack | 4 | 40 | Use 0 (set where you stand; it takes the first ankle into the square) | Sprung steel, two rows of teeth and a plate between them. It weighs what it does for a reason. |
@@ -114,7 +114,7 @@
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|---|
 | **Marching Boots** | feet | – | 1 | 12 | Difficult ground costs you no more than open ground | Nailed soles. Rubble and mud stop being a decision. |
-| **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 3 (reach 1), Defend 1, Strike +1 | A smith's mark near the hilt, and worth asking after. |
+| **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 4 (reach 1), Defend 1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armor; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (range 5 thrown) | Weighted at the tang. It goes where you looked. |
 | **Proofed Mail** | body | – | 9 | 320 | Armor 3 | Tested against a bodkin at ten paces and dented, not pierced. |
@@ -126,7 +126,7 @@
 | **Iron Stake** | pack | 2 | 30 | Spend during The Ashen Skin to guard one attempt against Backlash or Deeper | Cold-forged, a foot long, and driven through whatever floor you are working on. |
 | **Ring of Salt** | pack | 1 | 20 | Spend during The Hushed Bell to guard one attempt against It Answers or Not Alone | A sack of grey sea salt. Poured, not scattered: the line has to close. |
 | **Clay Sump** | pack | 2 | 45 | Spend during The Silver Sieve to guard one attempt against Residue or Spoiled | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
-| **Doubled Components** | pack | 1 | 120 | Spend in place of a Clay Sump during The Silver Sieve to guard against Spoiled or Residue | Everything the recipe asks for, twice, in two bundles that never travel together. |
+| **Doubled Components** | pack | 1 | 120 | Spend in place of a Clay Sump during The Silver Sieve to guard the whole attempt against Residue or Spoiled, not only one card | Everything the recipe asks for, twice, in two bundles that never travel together. |
 | **Knotted Thread** | pack | 0 | 25 | Spend during The Last Knot to guard one attempt against The Long Way or It Sets | Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards. |
 
 ### Standards

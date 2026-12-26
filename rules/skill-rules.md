@@ -1001,6 +1001,8 @@ Prepare one ward per named recipe and site before starting. The ward protects th
 | The Silver Sieve | **Clay Sump** or **Doubled Components** | Residue or Spoiled |
 | The Last Knot | **Knotted Thread** | The Long Way or It Sets |
 
+A Silver Sieve laid with **Doubled Components** guards the whole attempt: it cancels every Residue or Spoiled, not only the first, and is not spent.
+
 Foundry spends a matching ward when drawing a Ritual Twist. The GM settles the remaining consequences. See [Rituals and conjuration](rituals-v0.4.md).
 
 ---

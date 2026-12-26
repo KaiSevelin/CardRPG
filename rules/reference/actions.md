@@ -81,20 +81,20 @@
 | **Follow Through** | Let the swing finish and bring the same steel back through. *Secondary only, after a Strike: the same weapon, again.* | Move 1 | Strike (Followup) -1 | Parry | 1 |
 | **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value. Burn 1.* | Ready | Strike (Followup). Burn 1 | Counter | 1 |
 | **Off Their Feet** | The second blow is not for the wound. It is for the ground. *Secondary only, after a Strike: the same weapon again, and they are Off-Balance.* | Strike | Strike (Followup) -2 → Off-Balance (1) | Block | 1 |
-| **Heave** | Lift what should not be liftable, and walk with it. *Carrying any weight without being Slowed.* | Move 2 | Ready | Bodyguard | 1 |
+| **Shoulder the Load** | Lift what should not be liftable, and walk with it. *Your load does not halve this Move.* | Move 2 | Ready | Bodyguard | 1 |
 | **Armoured Advance** | Come on through it. The plate is doing its job. *Your armor counts +1 until your next turn.* | Move 3 | Move 1 | Block | 1 |
 | **Pull Them Down** | Somebody already down or held is somebody you can finish. | Strike | Strike -1 (only against Prone or Grappled targets) | Counter | 1 |
 | **Beat the Blade** | Knock the weapon aside hard enough that they lose it. | Strike → Disarmed (1) (save with Might 3 or Agility 4) (on a Partial, Off-Balance) | Move 1 | Parry | 1 |
 | **Roar** | Everything near you hears it, and the fight goes out of them. *Every adjacent enemy.* | Applies Compelled (1) (save with Wits 4 or Presence 3). Burn 1 | Move 1 | Heckle | 1 |
 | **Walk It Off** | Whatever is on you comes off, because you have decided it will. *On yourself.* | Heal 2, then Shake Off 2. Spent | Move 1 | Use | 1 |
-| **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Burn your hand but one, and that card must be played this turn. Strike +1 per card strained.* | Strike. Spent, Burn 1 | – | Counter | 1 |
+| **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Burn your hand but one, and that card must be played this turn. Strike +1 per card burned.* | Strike. Spent | – | Counter | 1 |
 | **Call It** | Name what you are facing, and your people know what to do about it. *The secondary names one NPC type.* | Strike | Forestall 1 | Heckle | 1 |
 | **Shoulder to Shoulder** | You swing, and every ally at your elbow is covered by it. | Strike, then Block 1 in an area of 1 | Move 1 | Bodyguard | 1 |
 | **Ranging Shot** | Stand still, and the shot spreads where it is wanted. *Blast instead of Aimed, if you did not Move this turn.* | Strike in Aimed 1 (needs a Ranged item) | Ready | Overwatch | 1 |
 | **On My Call** | An ally plays their card the wrong way round because you told them to. *On an ally's turn: they may play a card in their hand halves swapped, its secondary as a primary.* | Ready | Move 1 | Bodyguard | 1 |
 | **The Lance** | Weight, speed and a long point, which is the whole argument of cavalry. *Advantage if you moved at least 2. Needs the mount.* | Move 3, then Strike | Move 1 | Counter | 1 |
 | **Red Mist** | Spend everything and draw straight back up, because stopping is not in it. *Then draw back up to your hand size at once.* | Strike. Spent | Move 1 | Counter | 1 |
-| **Play to the Crowd** | Take the hit where they can see it, and make the man who gave it the villain. *When you are hit: gain Block 2, and the attacker is Compelled (1) -- no save, because you have already been hit once.* | Applies Compelled (1) (save with Wits 4 or Presence 3) | Move 1 | Heckle | 1 |
+| **Play to the Crowd** | Take the hit where they can see it, and make the man who gave it the villain. *Reaction, when you are hit: Block 2, and the attacker is Compelled (1) with no save, because you have already been hit once.* | Applies Compelled (1) (save with Wits 4 or Presence 3) | Move 1 | Block | 1 |
 | **Get a Grip** | Empty hands are no disadvantage once they are on somebody. *No save at all if both your hands are empty.* | Applies Grappled (2) (save with Might 3 or Agility 4) | Move 1 | Sidestep | 1 |
 | **Interpose** | The blow meant for your friend arrives at you instead. *Take a hit meant for an adjacent ally.* | Defend | Move 1 | Bodyguard | 1 |
 
@@ -134,7 +134,7 @@
 | **Loose and Step** | Shoot, and be a square away by the time they look. | Strike (needs a Ranged item), then Move 1 | Move 1 | Sidestep | 1 |
 | **Set** | Leave something on the ground for whoever comes next. *Place a trap on an adjacent square.* | Ready → Slowed (2) | Ready | Overwatch | 1 |
 | **Over and Past** | Their line is not a wall if you simply go through it. *You may move through enemy squares.* | Move 3 | Move 1 | Sidestep | 1 |
-| **Heckle** | Anybody who closes on you is rattled before they arrive. *An enemy arriving next to you draws fate with disadvantage until the end of your next turn.* | Applies Heckled (1) (save with Wits 4 or Presence 3) | Move 1 | Heckle | 1 |
+| **Needle** | A word in the right ear, and every draw comes up short. *Heckled: the target draws fate with disadvantage.* | Applies Heckled (1) (save with Wits 4 or Presence 3) | Move 1 | Heckle | 1 |
 | **Double or Nothing** | Two fate cards, both of them counting, which is weather and not advantage. *Draw two fate cards -- both apply, added together. Variance, not advantage.* | Strike | Move 1 | Heckle | 1 |
 
 ### Way of Mind

@@ -425,7 +425,7 @@ Keep **none**. Offer on success **none**.
 
 The Warder's Primer | Imperial | Failures allowed · 0
 
-The Warder's Primer · Imperial · 15 minutes. Spend a Clay Sump or Doubled Components. Name the attempt at this site. No protection during preparation. Cancel the first Residue or Spoiled. Expires at the maker's next long rest before starting or when the attempt ends.
+The Warder's Primer · Imperial · 15 minutes. Spend a Clay Sump or Doubled Components. Name the attempt at this site. No protection during preparation. Cancel the first Residue or Spoiled. With Doubled Components, cancel every Residue or Spoiled in the attempt instead. Expires at the maker's next long rest before starting or when the attempt ends.
 
 Keep **none**. Offer on success **none**.
 

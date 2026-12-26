@@ -117,7 +117,7 @@ export const CARD_SOURCES = {
  * own "once in a deck" read as a rule about who hands it over.
  */
 export const topRung = card => [card?.costs?.primary, card?.costs?.secondary]
-  .some(half => half?.spent && half?.strain);
+  .some(half => half?.spent && (half?.strain || half?.keepOne));
 
 export const CARDS_BY_SOURCE = (() => {
   const out = new Map();

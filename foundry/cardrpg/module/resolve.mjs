@@ -3041,6 +3041,11 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
 
     /* Nothing printed could answer -- wrong trigger, no shield, a drawback took it -- so the card
      * is kept. A failed save is answered by a prepared Endure ward and by nothing in the hand. */
+    /* [BUILT 2026-12-27] And what the card does to the attacker when it fires (*Play to the
+     * Crowd*), copied off now: the card is in the discard by the time the blow has landed. */
+    const inflicts = card.system.reactionInflicts;
+    if (printed && inflicts?.condition) printed.inflicts = { condition: inflicts.condition,
+      duration: inflicts.duration ?? 1 };
     if (printed) options.push(printed);
   }
 
@@ -5156,6 +5161,16 @@ export async function resolveAttack(actor, {
     if (!dropped && drink?.item) {
       await resolveUse(taker, { item: drink.item, target: taker, flat: true });
     }
+    /*
+     * **A reaction that answers the attacker as well.**  **[BUILT 2026-12-27]** *Play to the
+     * Crowd* Blocks and Compels whoever hit you, with no save: the blow has landed, so there is
+     * nothing left to dodge. The attacker, not a bodyguard's, and only while it is standing.
+     */
+    for (const reaction of spent) {
+      if (!reaction.inflicts?.condition || !actor || (actor.system.health?.value ?? 0) <= 0) continue;
+      await resolveCondition(taker, { step: { condition: reaction.inflicts.condition,
+        duration: reaction.inflicts.duration }, target: actor, creatorId: taker.id });
+    }
   }
 
   /*
@@ -6139,7 +6154,7 @@ export async function drawTrapEffect() {
  * It used to take the zone's damage off and delete the region, with no draw and nothing to resist.
  * Two rules were missing from that, and both of them were written on the cards:
  *
- * - **A trap is resisted**, with Agility or Shadow, whichever the figure is better at. A Partial
+ * - **A trap is resisted**, a save of Agility 3 or Shadow 4 unless it prints its own. A Partial
  *   halves the damage -- the same band and the same constants as every other save, because a
  *   fourth copy of the four results is what this file has notes about.
  * - **A trap does not always spring once.** *Set* is *the first enemy to enter* and *Spoil the

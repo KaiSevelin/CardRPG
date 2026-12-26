@@ -121,6 +121,17 @@
       <label class="cr-stat">Transferred damage reduction
         <input type="number" name="system.reactionWhen.reduce" value="{{system.reactionWhen.reduce}}" min="1">
       </label>
+      <label class="cr-stat">When it fires, the attacker is
+        <select name="system.reactionInflicts.condition"
+                data-tooltip="Applied to whoever hit you, with no save, when this reaction answers the hit.">
+          <option value="">&mdash; nothing</option>
+          {{selectOptions config.conditions selected=system.reactionInflicts.condition labelAttr="label" localize=true}}
+        </select>
+      </label>
+      <label class="cr-stat">for rounds
+        <input type="number" name="system.reactionInflicts.duration"
+               value="{{system.reactionInflicts.duration}}" min="1" placeholder="1">
+      </label>
     </section>
 
     <section class="cr-block">
@@ -145,6 +156,10 @@
             <label>Burn
               <input type="number" name="system.costs.{{this.key}}.strain" value="{{this.strain}}"
                      min="0">
+            </label>
+            <label data-tooltip="Burn every card in hand but one; the Strike is +1 per card burned, and the kept card must be played this turn.">
+              <input type="checkbox" name="system.costs.{{this.key}}.keepOne"
+                     {{#if this.keepOne}}checked{{/if}}> Burn all but one
             </label>
           </div>
         {{/each}}

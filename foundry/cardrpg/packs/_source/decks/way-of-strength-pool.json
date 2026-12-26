@@ -678,21 +678,21 @@
       }
     },
     {
-      "_id": "q9xPy3RHvZvV81tE",
-      "_key": "!cards.cards!nfIAB5yBnWRwobEb.q9xPy3RHvZvV81tE",
+      "_id": "05FsZg2L8Tt6BaT8",
+      "_key": "!cards.cards!nfIAB5yBnWRwobEb.05FsZg2L8Tt6BaT8",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1700,
-      "name": "Heave",
+      "name": "Shoulder the Load",
       "type": "action",
       "face": 0,
       "faces": [
         {
-          "name": "Heave",
-          "img": "systems/cardrpg/art/cards/strength/heave.webp"
+          "name": "Shoulder the Load",
+          "img": "systems/cardrpg/art/cards/strength/shoulder-the-load.webp"
         }
       ],
       "back": {
@@ -702,7 +702,8 @@
         "primary": [
           {
             "verb": "move",
-            "param": 2
+            "param": 2,
+            "unladen": true
           }
         ],
         "secondary": [
@@ -712,7 +713,7 @@
         ],
         "reaction": "bodyguard",
         "costs": {},
-        "text": "Carrying any weight without being Slowed."
+        "text": "Your load does not halve this Move."
       }
     },
     {
@@ -965,10 +966,10 @@
         "costs": {
           "primary": {
             "spent": true,
-            "strain": 1
+            "keepOne": true
           }
         },
-        "text": "Burn your hand but one, and that card must be played this turn. Strike +1 per card strained."
+        "text": "Burn your hand but one, and that card must be played this turn. Strike +1 per card burned."
       }
     },
     {
