@@ -21,9 +21,12 @@ import { requireRule } from "./rules.mjs";
 export const hand = actor => optionsFor(available(deckOf(actor,"skillHand")).filter(c=>c.type==="skill" && !isReserved(c)));
 /** The bonus group an item competes in. An item with none is a group of its own. */
 export const groupOf = item => item?.system?.group || "item:" + (item?.id ?? "");
+/** [RULED 2026-12-26] *Lost Fingers*: an injury that takes tools leaves the Tool group nothing to add. */
+export const toolless = actor => !!actor?.items?.some?.(s => s.type==="injury" && s.system.takes?.tools);
 /* In use (worn, held, on the belt), or carried in the pack it lives in: a rope is used out of a pack. */
 const usable = i => i?.type==="item" && !!i.system.bonus?.approach
-  && (usableEquipment(i) || i.system.slot==="pack" && !!i.parent);
+  && (usableEquipment(i) || i.system.slot==="pack" && !!i.parent)
+  && !(i.system.group==="tool" && toolless(i.parent));
 /** An item that can help a check or a save. */
 export const helpsCheck = usable;
 /** No situation on its line, so it applies wherever its approach does. */

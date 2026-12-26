@@ -166,13 +166,13 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Call the Storm** | Cast · Cast; against a Wet target, 2 more. | `cards/npc/call-the-storm.webp` |
 | ✓ | **Carry** | Move · A willing ally rides: it moves with you, and may still act when you stop. | `cards/npc/carry.webp` |
 | ✓ | **Carry It Off** | Move · Move your speed, take hold of a figure already down, and leave with it. The Horde eats what it wins. | `cards/npc/carry-it-off.webp` |
-| ✓ | **Charge** | Move, Strike +1 · Move double your speed in a straight line, then Strike. The distance is the damage. | `cards/npc/charge.webp` |
+| ✓ | **Charge** | Move, Strike +1 · Move double your speed in a straight line, then Strike at +1. | `cards/npc/charge.webp` |
 | ✓ | **Close In** | Move, Strike · Move your speed, then Strike. | `cards/npc/close-in.webp` |
 | ✓ | **Close on the Mark** | Move, Strike · Move your speed and Strike; against a Marked target, with advantage. | `cards/npc/close-on-the-mark.webp` |
 | ✓ | **Drag Down** | Strike Grappled (1) · Strike; on a hit the target is Grappled and goes nowhere. | `cards/npc/drag-down.webp` |
 | ✓ | **Drag Under** | Strike Wet (1) · Strike; on a hit the target is Wet. A Grappled target is pulled under: +2. | `cards/npc/drag-under.webp` |
 | ✓ | **Envenom** | Strike · Strike; on a hit it carries whatever you carry. | `cards/npc/envenom.webp` |
-| ✓ | **Fade** | Move, Strike Invisible (1) · Move your speed and become Hidden. You were never standing there. | `cards/npc/fade.webp` |
+| ✓ | **Fade** | Move, Invisible (1) · Move your speed and become Invisible until the end of your next turn. | `cards/npc/fade.webp` |
 | ✓ | **Feed** | Strike, Heal · Strike an adjacent figure and heal what you took out of it. | `cards/npc/feed.webp` |
 | ✓ | **Find the Joint** | Strike ignores 2 armor · Strike where the harness is buckled rather than where it is thickest: ignores 2 armour. | `cards/npc/find-the-joint.webp` |
 | ✓ | **Foul the Air** | No blow. Everything you can reach breathes what you breathe, and resists it or carries it. | `cards/npc/foul-the-air.webp` |
@@ -205,7 +205,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Strike and Step** | Strike, Move · Strike, then move your speed away. | `cards/npc/strike-and-step.webp` |
 | ✓ | **Strike the Sick** | Strike · Strike; against a Poisoned target, with advantage. | `cards/npc/strike-the-sick.webp` |
 | ✓ | **Submerge** | Move · Go under the water. Next round you surface anywhere along it. | `cards/npc/submerge.webp` |
-| ✓ | **Swarm** | Move, Strike +1 · Move, then Strike at +1 for each ally already adjacent to your target. | `cards/npc/swarm.webp` |
+| ✓ | **Swarm** | Move, Strike · Move, then Strike at +1 for each ally already adjacent to your target. | `cards/npc/swarm.webp` |
 | ✓ | **Take Stock** | Shake 1 · Nothing this round, and shake one condition off. | `cards/npc/take-stock.webp` |
 | ✓ | **Take the Legs** | Move, Strike Off Balance (1) · Move and Strike low; on a hit the target is Off Balance. | `cards/npc/take-the-legs.webp` |
 | ✓ | **The Hive Obeys** | Three allies within sight each move their speed, or one of them acts twice. She does nothing herself but decide. | `cards/npc/the-hive-obeys.webp` |
@@ -418,7 +418,7 @@ Turned face up in front of four people who have been working toward this for a s
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Full Force** | Double the damage, as a Critical always did. | `cards/crit/full-force.webp` |
+| ✓ | **Full Force** | Double the damage. | `cards/crit/full-force.webp` |
 | ✓ | **Stopped Cold** | Halted (1) · Halted: their next turn does not happen. Not doubled. | `cards/crit/stopped-cold.webp` |
 | ✓ | **The Armour Gives** | Corrode 1 · Their armour is 1 worse until it is repaired. Permanent, and not doubled. | `cards/crit/the-armour-gives.webp` |
 | ✓ | **The Weak Spot** | Exposed (1) · Exposed: their armour counts 0 until the end of your next turn. Not this hit, and not doubled. | `cards/crit/the-weak-spot.webp` |
@@ -440,7 +440,7 @@ Turned face up in front of four people who have been working toward this for a s
 |---|---|---|---|
 | ✓ | **A Strap Gone** | Exposed (1) · Exposed: your armour counts 0 until the end of your next turn. It went through a buckle. | `cards/trap/a-strap-gone.webp` |
 | ✓ | **Caught by the Ankle** | Grappled (2) · Grappled (2): you are held where you stand and cannot move until you are out of it. | `cards/trap/caught-by-the-ankle.webp` |
-| ✓ | **Clean Through** | The damage is the whole of it, which is all a trap did before this deck. | `cards/trap/clean-through.webp` |
+| ✓ | **Clean Through** | Only the damage. | `cards/trap/clean-through.webp` |
 | ✓ | **Fouled in the Line** | Slowed (1) · Slowed (1): you walk out of it, but not quickly. | `cards/trap/fouled-in-the-line.webp` |
 | ✓ | **It Keeps the Blade** | Disarmed (1) · Disarmed (1): you got your hands free and left something behind. | `cards/trap/it-keeps-the-blade.webp` |
 | ✓ | **Off the Lip** | Off Balance (1) · Off Balance: your Block counts 0 until the end of your next turn, and it is an opening. | `cards/trap/off-the-lip.webp` |
@@ -1256,7 +1256,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **The Pale Crown** | Relic · Obligation: you may never wear armour, and nobody but you may heal you. · Bone, and lighter than bone should be. | `items/the-pale-crown.webp` |
 | ✓ | **The Purple's Alembic** | Tool · Every long rest it brews one dose of Blade Venom, if you are not already carrying one. · Glass, lead and a very small fire. The residue at t... | `items/the-purples-alembic.webp` |
 | ✓ | **The Quenched Blade** | Wonder · Quenched in something that is still angry about it. | `items/the-quenched-blade.webp` |
-| ✓ | **The Questioning Sword** | Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a la... | `items/the-questioning-sword.webp` |
+| ✓ | **The Questioning Sword** | Wonder · While held, The Long Study is in your approach deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a... | `items/the-questioning-sword.webp` |
 | ✓ | **The Rotted Edge** | Relic · Every Strike that lands puts 1 Taint into what it hit. Obligation: the rot does not tell friend from foe — 1 Taint into your own deck at th... | `items/the-rotted-edge.webp` |
 | ✓ | **The Scrivener's Knife** | Wonder · For cutting out what should not have been written. · Prune one card from your action deck for the rest of the day. | `items/the-scriveners-knife.webp` |
 | ✓ | **The Sword of Saag et Haar** | Relic · Strike 4. Obligation: the necromancer king knows where it is, and has always known. · The notches are not kills. Somebody has been counting... | `items/the-sword-of-saag-et-haar.webp` |

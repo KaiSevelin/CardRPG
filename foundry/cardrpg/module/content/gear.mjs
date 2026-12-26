@@ -756,7 +756,7 @@ export const ITEMS = [
     kind: "Wonder", group: "wonder", tags: ["melee", "medium"],
     blurb: "It has a name etched the length of the fuller, in a language you do not read yet.",
     verbs: { strike: { value: 3 } },
-    text: "While held, The Long Study is in your skill deck. It asks, and you find you knew.",
+    text: "While held, The Long Study is in your approach deck. It asks, and you find you knew.",
     triggers: [{ at: "equip", give: { name: "The Long Study", kind: "skill" } }]
   },
 

@@ -1546,6 +1546,9 @@ export class InjurySlateData extends FeatureSlateData {
       takes: new fields.SchemaField({
         move: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
         handSlots: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+        /* [RULED 2026-12-26] *Lost Fingers*: no item of the Tool group helps your checks
+         * (challenges/selection.mjs `toolless`). */
+        tools: new fields.BooleanField({ required: true, initial: false }),
         /**
          * **Permanent Miss cards in your fate deck**, which is what a Hex is (core-rules 8).
          *

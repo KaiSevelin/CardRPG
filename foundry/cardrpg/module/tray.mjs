@@ -2395,6 +2395,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     if (step.shove) text += ` · ${step.shove > 0 ? "Push" : "Pull"} ${Math.abs(step.shove)}`;
+    if (step.perAdjacentAlly) {
+      text += ` · +${step.perAdjacentAlly} per ally beside the target`;
+      notes.push(`Adds ${step.perAdjacentAlly} for each of your allies adjacent to the target.`);
+    }
 
     if (allyMove) {
       text += " · one adjacent ally";
@@ -4714,6 +4718,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       case "":
         if (step.condition) {
+          /* [FIXED 2026-12-26] *Fade*: a step that says `self` lands on whoever plays it. */
+          if (step.targets === "self") targets = [actor];
           /* An area condition with nobody targeted is aimed at a square, as an attack's is. */
           let point = null;
           if (!targets.length) {

@@ -1225,7 +1225,7 @@ Draw two small workers leaving with somebody: a human arm trailing between them,
 File: `cards/npc/charge.webp`
 
 ```text
-SUBJECT. "Charge" — Move, Strike +1 · Move double your speed in a straight line, then Strike. The distance is the damage.
+SUBJECT. "Charge" — Move, Strike +1 · Move double your speed in a straight line, then Strike at +1.
 
 Draw a straight line of ruined ground running from the far distance to the bottom edge, dust still falling into it. The distance is the damage, so the distance is the subject.
 ```
@@ -1285,7 +1285,7 @@ Draw a hand that has stopped obeying: one small puncture at the knuckle, a dark 
 File: `cards/npc/fade.webp`
 
 ```text
-SUBJECT. "Fade" — Move, Strike Invisible (1) · Move your speed and become Hidden. You were never standing there.
+SUBJECT. "Fade" — Move, Invisible (1) · Move your speed and become Invisible until the end of your next turn.
 
 Draw the place something was standing, drawn as evidence: crushed grass, half a print, the air slightly wrong above it. Absence as the subject.
 ```
@@ -1621,7 +1621,7 @@ Draw a closing ring on water: the wake still spreading outward, flat light acros
 File: `cards/npc/swarm.webp`
 
 ```text
-SUBJECT. "Swarm" — Move, Strike +1 · Move, then Strike at +1 for each ally already adjacent to your target.
+SUBJECT. "Swarm" — Move, Strike · Move, then Strike at +1 for each ally already adjacent to your target.
 
 Draw too many at once: four or five dark edges converging on one small patch of ground from every side of the frame, not one of them whole and not one of them the subject.
 ```
@@ -3947,7 +3947,7 @@ Use the full range, both ends of it:
 File: `cards/crit/full-force.webp`
 
 ```text
-SUBJECT. "Full Force" — Double the damage, as a Critical always did.
+SUBJECT. "Full Force" — Double the damage.
 
 Draw the far side of the hit: a breastplate standing on its own with a hole punched clean through it, the steel peeled outward in a star round the hole and scorched at the rim, so it could as easily have been fire as a point. Drawn from BEHIND the plate, and nothing of whoever was wearing it. No weapon, no arm, no blood.
 
@@ -4143,7 +4143,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Eas
 File: `cards/trap/clean-through.webp`
 
 ```text
-SUBJECT. "Clean Through" — The damage is the whole of it, which is all a trap did before this deck.
+SUBJECT. "Clean Through" — Only the damage.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -13110,7 +13110,7 @@ Draw held, or just set down, the grip polished by gripping.
 File: `items/the-questioning-sword.webp`
 
 ```text
-SUBJECT. "The Questioning Sword" — Wonder · While held, The Long Study is in your skill deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a language you do not read yet.
+SUBJECT. "The Questioning Sword" — Wonder · While held, The Long Study is in your approach deck. It asks, and you find you knew. · It has a name etched the length of the fuller, in a language you do not read yet.
 
 Draw held, or just set down, the grip polished by gripping.
 ```
@@ -15253,6 +15253,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
+| **133** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+128 |
 | **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |
@@ -15266,7 +15267,6 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
 | **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
-| **133** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+128 |
 | **32** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/controlling` …+27 |
 | **20** | — | what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame | `features/vows/anchorites-obedience` `features/vows/brendans-obedience` `features/vows/fagars-obedience` `features/vows/flagellants-obedience` `features/vows/inquisitors-obedience` …+15 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |

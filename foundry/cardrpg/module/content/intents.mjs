@@ -182,7 +182,7 @@ export const INTENTS = [
   /* --- speed and weight ----------------------------------------------------------------------- */
   {
     name: "Charge", needs: ["fast", "move"],
-    text: "Move double your speed in a straight line, then Strike. The distance is the damage.",
+    text: "Move double your speed in a straight line, then Strike at +1.",
     sequence: [{ verb: "move" }, { verb: "strike", mod: 1 }]
   },
   {
@@ -440,7 +440,9 @@ export const INTENTS = [
   {
     name: "Swarm", needs: ["pack", "move"],
     text: "Move, then Strike at +1 for each ally already adjacent to your target.",
-    sequence: [{ verb: "move" }, { verb: "strike", mod: 1 }]
+    /* [RULED 2026-12-26] Counted per target when the blow lands (`perAdjacentAlly`, resolve.mjs):
+     * it was a flat +1, so a lone goblin swarmed as well as a crowd did. */
+    sequence: [{ verb: "move" }, { verb: "strike", perAdjacentAlly: 1 }]
   },
   {
     name: "Drag Down", needs: ["grapple"],
@@ -579,8 +581,10 @@ export const INTENTS = [
   },
   {
     name: "Fade", needs: ["stealth", "move"],
-    text: "Move your speed and become Hidden. You were never standing there.",
-    sequence: [{ verb: "move" }, { verb: "strike", condition: "invisible", duration: 1 }]
+    text: "Move your speed and become Invisible until the end of your next turn.",
+    /* [FIXED 2026-12-26] It was a Strike carrying Invisible, so the creature attacked and its
+     * target vanished. No blow: the condition is the creature's own (`targets: "self"`). */
+    sequence: [{ verb: "move" }, { condition: "invisible", duration: 1, targets: "self" }]
   },
   {
     name: "Lie Still", needs: ["dormant"],

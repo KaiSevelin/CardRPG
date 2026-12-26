@@ -405,7 +405,7 @@ recharge (see *Active abilities and recharge* in the core rules).
 |---|---|
 | Stab & Scurry | Strike, then Move 2 |
 | Rush | Move 3, then Strike |
-| Swarm | Move 2. Strike +1 if another goblin is next to the target |
+| Swarm | Move 2. Strike +1 for each other goblin next to the target |
 | Cower | Move 3 away from the nearest enemy |
 | Dirty Trick | Strike. Target is Dazed (1) |
 | Throw Rock | Strike at range 4 (1 dmg, ignores item) |

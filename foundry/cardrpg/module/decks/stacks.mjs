@@ -472,7 +472,8 @@ export function cardLine(card) {
   }
   const steps = list => (list ?? [])
     .map(s => `${s.verb ?? ""}${s.param ? ` ${s.param}` : ""}`
-      + `${s.mod ? ` ${s.mod > 0 ? "+" : ""}${s.mod}` : ""}`)
+      + `${s.mod ? ` ${s.mod > 0 ? "+" : ""}${s.mod}` : ""}`
+      + `${s.perAdjacentAlly ? ` +${s.perAdjacentAlly}/ally` : ""}`)
     .join(", ");
   /* An intent card is a sequence rather than two halves, so it has one side and says so. */
   if (card.type === "npc") return steps(card.system.sequence);

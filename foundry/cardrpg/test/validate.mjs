@@ -1246,7 +1246,8 @@ const stepKeys = new Set(
  * Slowed (1) on a partial* -- impossible to express. */
 /* 38 to 39 on 2026-12-13: `pact`, a step whose caster names a minor god (pacts.mjs). */
 /* 41 to 42 on 2026-12-27: `unladen`, the Move *Shoulder the Load* plays under its load. */
-check("stepField keys read from source", stepKeys.size, 42); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+/* 42 to 43 on 2026-12-26: `perAdjacentAlly`, Swarm's count of allies beside the target. */
+check("stepField keys read from source", stepKeys.size, 43); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -15369,7 +15370,8 @@ for (const [what, count, read] of [
   ["leave ground behind", 19, s => s.st.ground?.shape],
   /* 34 to 35: the Smoke Bomb's row says `targets: "self"`, which is the one value a trigger
    * row can mean on its own and the reason that field is read there at all. */
-  ["say who they are for", 39, s => s.st.targets],
+  /* 39 to 40 on 2026-12-26: Fade's Invisible is the creature's own. */
+  ["say who they are for", 40, s => s.st.targets],
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -17483,6 +17485,42 @@ check("Tactics no longer lean on words the rules do not define",
       ? "yes" : "no", "yes");
 }
 
+/*
+ * **[RULED 2026-12-26] The twenty-first sweep: creatures do what their intents print, and harm
+ * says what it does today.** Fade was a Strike that turned its target Invisible; Swarm and Charge
+ * printed numbers the engine did not use; Lost Fingers capped a training that items no longer
+ * read; and three printed texts talked about older rules.
+ */
+section("twenty-first sweep: intents that do what they print, and harm in today's words");
+{
+  const intent = name => content.INTENTS.find(i => i.name === name);
+  const fade = intent("Fade");
+  check("Fade makes the creature itself Invisible, with no blow",
+    fade?.sequence.map(s => s.verb || `${s.condition}:${s.targets}`).join(", "), "move, invisible:self");
+  check("and the tray lands a self condition step on whoever plays it",
+    /if \(step\.targets === "self"\) targets = \[actor\];/.test(traySource) ? "yes" : "no", "yes");
+  check("Swarm counts the allies beside its target",
+    intent("Swarm")?.sequence.find(s => s.verb === "strike")?.perAdjacentAlly, 1);
+  check("and the count is added per target",
+    /\+ \(step\.perAdjacentAlly \? step\.perAdjacentAlly \* alliesBeside\(actor, who\) : 0\)/.test(resolveSource)
+      ? "yes" : "no", "yes");
+  check("Charge prints the bonus it deals",
+    intent("Charge")?.text, "Move double your speed in a straight line, then Strike at +1.");
+  const fingers = content.INJURIES.find(i => i.name === "Lost Fingers");
+  check("Lost Fingers takes the Tool group",
+    `${fingers?.text} ${fingers?.takes?.tools}`, "Tools add nothing to your checks. true");
+  check("and a check offers no tool to a character who carries it",
+    /&& !\(i\.system\.group==="tool" && toolless\(i\.parent\)\);/
+      .test(fs.readFileSync(path.join(root, "module/challenges/selection.mjs"), "utf8")) ? "yes" : "no", "yes");
+  check("Hollow Eyes names the approach deck and the rest it survives",
+    content.INJURIES.find(i => i.name === "Hollow Eyes")?.text,
+    "Two Doubt cards in your approach deck. They clear when a scene ends and come back, and no rest takes them out.");
+  check("Full Force and Clean Through say what they do",
+    [content.CRIT_EFFECTS.find(c => c.name === "Full Force")?.text,
+      content.TRAP_FACES.find(c => c.name === "Clean Through")?.text].join(" | "),
+    "Double the damage. | Only the damage.");
+}
+
 /* ---- how a card and the graph look ---- */
 
 /*
@@ -18988,19 +19026,19 @@ check("injuries that put a permanent Miss in the fate deck",
   "Hexed Blood (curse)");
 
 /*
- * **Every injury does something the engine reads, or is one of the two that cannot.**
+ * **Every injury does something the engine reads, or is the one that cannot.**
  *
- * Twelve of fourteen carry a number. The two that do not are prose for a stated reason: *Scarred
- * Face* cuts both ways depending on who is looking at you, and *Lost Fingers* is a **cap** rather
- * than a penalty -- it makes a fine tool behave as if untrained, and nothing on a slate can reach
- * the untrained cap where skill-rules 2 applies it. Naming them here is what stops a third one
- * joining quietly, which is how a mechanic comes to be finished in seven places and do nothing.
+ * Thirteen of fourteen carry a number. The one that does not is prose for a stated reason: *Scarred
+ * Face* cuts both ways depending on who is looking at you. *Lost Fingers* was the second, a cap on
+ * tools for the untrained that capped nothing once training left items; it takes the Tool group
+ * now (2026-12-26). Naming the one here is what stops a second joining quietly, which is how a
+ * mechanic comes to be finished in seven places and do nothing.
  */
 const proseOnly = content.INJURIES.filter(i =>
   !i.bonus && !i.grants && !i.takes && !i.blocksReactions && !i.intruder).map(i => i.name);
 check("injuries the engine reads no number on", proseOnly.join(", "),
-  "Lost Fingers, Scarred Face");
-check("and the rest carry one", content.INJURIES.length - proseOnly.length, 12);
+  "Scarred Face");
+check("and the rest carry one", content.INJURIES.length - proseOnly.length, 13);
 check("every injury says what it does in its own text",
   content.INJURIES.filter(i => !i.text).map(i => i.name).join(", ") || "none", "none");
 
@@ -28658,8 +28696,9 @@ check("and no probe waits out a render on the clock",
   /render\([^)]*\);\s*\n\s*await new Promise\(r(es|esolve)? => setTimeout\(/.test(liveSource)
     ? "still there" : "gone", "gone");
 /* The journal test uses Playwright locators for the card, push and commitment controls. */
+/* 34 to 35 on 2026-12-26: *Fade hides the creature and strikes nobody* waits for its rows. */
 check("probes that wait for what they are about to read",
-  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 34);
+  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 35);
 /*
  * **One helper, widened, rather than a second one beside it.** The gap was never the mechanism --
  * it was that a predicate is four lines of ceremony to ask *is this on the screen yet* and a sleep

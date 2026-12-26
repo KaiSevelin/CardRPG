@@ -27,13 +27,14 @@
  * | `blocksReactions` | Plate taking your Parry | Shattered Nerves |
  * | `takes.fateMiss` | `resolveHex`, and Shadow Magic's own price | Hexed Blood |
  * | `intruder` | the whole intruder table (core-rules 8) | five of them |
- * | prose | the table adjudicating | Lost Fingers, Scarred Face |
+ * | `takes.tools` | the Tool group on a check (challenges/selection.mjs) | Lost Fingers |
+ * | prose | the table adjudicating | Scarred Face |
  *
- * **Twelve of the fourteen are a number the engine reads.** The two that are prose are prose for a
+ * **Thirteen of the fourteen are a number the engine reads.** The one that is prose is prose for a
  * stated reason rather than for want of trying: *Scarred Face* cuts both ways and the direction
- * depends on who is looking at you, and *Lost Fingers* is a **cap** rather than a penalty -- it
- * makes a fine tool behave as if untrained, and nothing on a slate can reach the untrained cap
- * where it is applied. That is the honest `[OPEN]` in this table, and it is one field away.
+ * depends on who is looking at you. *Lost Fingers* was a cap on tools for the untrained, and when
+ * training stopped mattering to items it capped nothing; it takes the Tool group now.
+ * [RULED 2026-12-26]
  *
  * **Five of them carry intruder cards, and that is where a permanent condition gets teeth.** A
  * flat -1 is the same every round and a card is not: *Night Fears* moves you when the deck
@@ -73,7 +74,8 @@ export const INJURIES = [
   },
   {
     name: "Lost Fingers", category: "maiming",
-    text: "Fine tools give at most +1, as if you were untrained with them.",
+    text: "Tools add nothing to your checks.",
+    takes: { tools: true },
     description: "<p>A lockpick needs three fingers and patience. You have the patience.</p>"
   },
   {
@@ -156,10 +158,10 @@ export const INJURIES = [
   },
   {
     name: "Hollow Eyes", category: "corruption",
-    text: "Two Doubt cards in your skill deck. They clear when a scene ends, and come back.",
+    text: "Two Doubt cards in your approach deck. They clear when a scene ends and come back, and no rest takes them out.",
     intruder: { kind: "doubt", amount: 2 },
-    description: "<p>The skill deck returns on a rest and not on a breath, which is why a Doubt "
-      + "costs more than a Wound (skill-rules 1). Two of them, for as long as this lasts.</p>"
+    description: "<p>A Doubt holds an approach slot for the whole scene. These two keep "
+      + "coming back until the injury is lifted.</p>"
   },
 
   /*
@@ -356,7 +358,7 @@ export const HARM_FACES = [
 export const CRIT_EFFECTS = [
   {
     name: "Full Force", copies: 4, doubles: true,
-    text: "Double the damage, as a Critical always did."
+    text: "Double the damage."
   },
   {
     name: "The Weak Spot", copies: 2,
@@ -435,7 +437,7 @@ export const CRIT_EFFECTS = [
 export const TRAP_FACES = [
   {
     name: "Clean Through", copies: 4,
-    text: "The damage is the whole of it, which is all a trap did before this deck."
+    text: "Only the damage."
   },
   {
     name: "Caught by the Ankle", copies: 2,

@@ -11,7 +11,10 @@
   "img": "systems/cardrpg/art/injuries/lost-fingers.webp",
   "system": {
     "category": "maiming",
+    "takes": {
+      "tools": true
+    },
     "description": "<p>A lockpick needs three fingers and patience. You have the patience.</p>",
-    "text": "Fine tools give at most +1, as if you were untrained with them."
+    "text": "Tools add nothing to your checks."
   }
 }

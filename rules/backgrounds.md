@@ -57,11 +57,11 @@ one in the world file, so none of them was given one to even the list up.
 
 | Part | What you get | Rule |
 |---|---|---|
-| **Skill cards** | 2 skill cards | Added to your skill deck. |
+| **Approach cards** | 2 approach cards | Added to your approach deck. |
 | **Feature** | 1 small feature | Like combat features, but usually about skills or the world. |
-| **Training** | 1 tool type | A reason to claim **advantage** on a check the training fits; the GM decides. Any item adds its printed bonus whoever uses it. |
-| **Know-how** | 1 situation | **Advantage** on skill checks in that situation. |
-| **Gear** | Starting items | Always includes the trained tool. |
+| **Training** | 1 practice | A tag: cite it to claim **advantage** on a check it fits; the GM decides. Any item adds its printed bonus whoever uses it. |
+| **Know-how** | 1 situation | A tag: cite it to claim **advantage** on a check in that situation; the GM decides. |
+| **Gear** | Starting items | What the trade works with. |
 
 Rules for writing **know-how**:
 - It should come up now and then, but not in every scene.

@@ -30,7 +30,7 @@
       "system": {
         "doubles": true,
         "draws": 0,
-        "text": "Double the damage, as a Critical always did."
+        "text": "Double the damage."
       }
     },
     {
@@ -54,7 +54,7 @@
       "system": {
         "doubles": true,
         "draws": 0,
-        "text": "Double the damage, as a Critical always did."
+        "text": "Double the damage."
       }
     },
     {
@@ -78,7 +78,7 @@
       "system": {
         "doubles": true,
         "draws": 0,
-        "text": "Double the damage, as a Critical always did."
+        "text": "Double the damage."
       }
     },
     {
@@ -102,7 +102,7 @@
       "system": {
         "doubles": true,
         "draws": 0,
-        "text": "Double the damage, as a Critical always did."
+        "text": "Double the damage."
       }
     },
     {

@@ -53,6 +53,9 @@ export function stepField() {
      * says so. This field is for movement along a fixed line, such as Shield Bash's push of two.
      */
     shove: new fields.NumberField({ integer: true, nullable: true, initial: null }),
+    /* [RULED 2026-12-26] +N damage for each of the attacker's allies adjacent to the target, the
+     * attacker not counted: *Swarm*. Read per target in `resolveAttack`. */
+    perAdjacentAlly: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     /*
      * **Rage N, dealt on contact.**  **[RULED 2026-12-13]** A creature with `enrage` plays *Goad*,
      * whose Strike puts Rage into the target's discard when it connects (core-rules 8). No save:

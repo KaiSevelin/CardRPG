@@ -114,7 +114,7 @@ NPCs decide what they'll do **before** anyone acts, and they decide it by type.
 
 **Why face down.** The intent cards are information worth fighting for. The moment the first goblin acts, the players learn what every other goblin is about to do — so killing it first keeps them guessing, and letting it act buys them foreknowledge. Abilities that **reveal** an intent card (a divination, a tactician's feature, a scout's trick) are strongest when the enemy acts late in the order, and worth nothing when they act first.
 
-This also means **the same goblin card plays differently depending on initiative**. *Swarm* ("Strike +1 if another goblin is next to the target") hits for less on the first goblin and more on the third, because the earlier ones have already moved into place.
+This also means **the same goblin card plays differently depending on initiative**. *Swarm* ("Strike at +1 for each ally already adjacent to your target") hits for less on the first goblin and more on the third, because the earlier ones have already moved into place.
 
 #### Foresee
 
@@ -1412,7 +1412,7 @@ Twelve cards, seven faces:
 
 | Face | Copies | What it does |
 |---|---|---|
-| **Full Force** | 4 | Double the damage, as a Critical always did. |
+| **Full Force** | 4 | Double the damage. |
 | **The Weak Spot** | 2 | **Exposed** &mdash; their armour counts **0** until the end of your next turn. Not doubled, and not this hit. |
 | **Thrown Off** | 2 | **Off-Balance** &mdash; their Block counts **0** until the end of your next turn, and it is an opening. Not doubled, and not this hit. |
 | **Stopped Cold** | 1 | **Halted** &mdash; their next turn does not happen. Not doubled. |
@@ -3418,8 +3418,9 @@ The Recipe Book grants Mending, which removes all Wounds from one patient. Quiet
 > simulator models **one hero**, so it would resolve as a free extra Strike and measure as a
 > *benefit* &mdash; worse than no number; what would fill it is a party. *Lost Eye* costs range and
 > the published hero carries a sword, so there is no range to lose; what would fill it is a ranged
-> career. *Shaken Faith* costs a spell slot, which a fight simulator has no model of. And *Lost
-> Fingers* and *Scarred Face* are prose, so there is nothing to dial.
+> career. *Shaken Faith* costs a spell slot, which a fight simulator has no model of. *Lost Fingers*
+> takes the Tool group, which a fight never uses, and *Scarred Face* is prose, so there is
+> nothing to dial.
 
 > **[ANSWERED 2026-11-08]** Whether one Maiming is too coarse: it was, and the fix was the **cap**
 > rather than the category. Splitting Maiming into limb and sense would have bought two rituals and
@@ -4394,7 +4395,7 @@ again would be a second trap in the same square.
 
 | Face | Copies | What it does |
 |---|---|---|
-| **Clean Through** | 4 | Nothing but the damage, which is all a trap did before this deck. |
+| **Clean Through** | 4 | Only the damage. |
 | **Caught by the Ankle** | 2 | **Grappled** — you are held where you stand until you are out of it. |
 | **Off the Lip** | 2 | **Off-Balance** — your Block counts **0** until the end of your next turn, and it is an opening. |
 | **Something on the Teeth** | 1 | **Poisoned 1** — whoever set it did not trust the drop to be enough. |

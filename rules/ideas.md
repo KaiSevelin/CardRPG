@@ -63,7 +63,7 @@ An injury is a **negative feature**: a permanent **slate** on the character shee
 | Injury | Effect | Uses | Built as |
 |---|---|---|---|
 | Lost eye | Range −2 on ranged attacks. Disadvantage on sight-based Wits checks. | Range, situational disadvantage | `bonus.range: -2` |
-| Lost fingers | Fine tools give at most +1 (as if untrained). | Tool training | **prose** — a cap, not a penalty |
+| Lost fingers | Tools add nothing to your checks. | Item groups | `takes.tools` |
 | Lost hand | Only 1 hand slot. | Item slots | `takes.handSlots` |
 | Bad leg | All Move values −1 (minimum 1). | Card values | `takes.move` |
 | Scarred face | Disadvantage on Presence with strangers, advantage on intimidation. | Advantage | **prose** — it cuts both ways |

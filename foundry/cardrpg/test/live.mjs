@@ -2711,7 +2711,7 @@ async function probes(page) {
         let refused = "";
         try { bonus([rope.id, tools.id]); } catch (e) { refused = e.message; }
         const helped = helperRequest({ items: [rope.id, token.id] }, new Set(["tool"]), hero).items;
-        return [
+        const rows = [
           ["a general item off the neck is not suggested", unworn.includes(token.id), false],
           ["worn, it is suggested", worn.includes(token.id), true],
           ["an item naming a situation is never suggested", worn.includes(rope.id), false],
@@ -2721,6 +2721,13 @@ async function probes(page) {
           ["a helper keeps only the groups the lead left empty", helped.join(","), token.id],
           ["and the lead's groups are read by name", [...groupsOf(hero, [rope.id, token.id])].sort().join(","), "tool,wonder"]
         ];
+        /* [RULED 2026-12-26] Lost Fingers: the Tool group adds nothing, and the rest still helps. */
+        await LIVE.applyInjury(hero, "Lost Fingers", { cause: "the harness" });
+        let fingers = "";
+        try { bonus([rope.id]); } catch (e) { fingers = e.message; }
+        return [...rows,
+          ["with Lost Fingers a tool cannot be offered", /Equipment unavailable/.test(fingers), true],
+          ["and another group still adds", bonus([token.id]) - bare, token.system.bonus.value]];
       } finally {
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
         await hero.delete();
@@ -10145,6 +10152,95 @@ async function probes(page) {
         ["and refuses no primary", keepsFirst, false],
         ["and the step comes back when it does", after.filter(r => r.playable).length, 2]
       ];
+    });
+  });
+
+  /* [FIXED 2026-12-26] Fade was a Strike that turned its target Invisible. The tray plays its
+   * condition row onto the creature itself, and nobody is struck. */
+  await probe("Fade hides the creature and strikes nobody", async () => {
+    return page.evaluate(async () => {
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const fade = LIVE.content.INTENTS.find(i => i.name === "Fade");
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc || !fade) return [["the world has a creature and Fade", false, true]];
+      const deck = LIVE.deckOf(npc, "action");
+      const intent = LIVE.deckOf(npc, "intent");
+      if (!deck || !intent) return [["and it has an action deck and an intent", false, true]];
+      const wasConditions = foundry.utils.duplicate(npc.system.conditions ?? []);
+      const since = new Set(game.messages.map(m => m.id));
+      for (const tray of [...CardRPGTray.openTrays]) await tray.close();
+      if (intent.cards.size) await LIVE.move(intent, deck, intent.cards.map(c => c.id));
+      const two = LIVE.available(deck).find(c => (c.system.sequence ?? []).length === 2);
+      if (!two) return [["its deck holds a two-step intent", false, true]];
+      const wasSequence = foundry.utils.duplicate(two.system.sequence);
+      for (const t of [...game.user.targets]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+      let invisible = false, struck = true, rows = 0;
+      try {
+        await two.update({ "system.sequence": fade.sequence });
+        await LIVE.move(deck, intent, [two.id]);
+        const tray = game.cardrpg.openTray(npc);
+        await tray.render();
+        await LIVE.drawn(".cr-card--intent .cr-half", tray);
+        const halves = [...(tray.element?.querySelectorAll(".cr-card--intent .cr-half") ?? [])];
+        rows = halves.length;
+        halves[1]?.querySelector("button.cr-half__play")?.click();
+        for (let i = 0; i < 40 && !LIVE.carries(npc, "invisible"); i++) await new Promise(r => setTimeout(r, 100));
+        invisible = LIVE.carries(npc, "invisible");
+        struck = game.messages.filter(m => !since.has(m.id))
+          .some(m => /Strike|Miss\b|Hit\b/.test(String(m.content).replace(/<[^>]*>/g, " ")));
+      } finally {
+        for (const tray of [...CardRPGTray.openTrays]) await tray.close();
+        if (intent.cards.size) await LIVE.move(intent, deck, intent.cards.map(c => c.id));
+        await two.update({ "system.sequence": wasSequence });
+        await npc.update({ "system.conditions": wasConditions });
+        const said = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (said.length) await ChatMessage.deleteDocuments(said);
+      }
+      return [
+        ["the card shows a move and a condition", rows, 2],
+        ["playing the condition makes the creature Invisible", invisible, true],
+        ["and strikes nobody", struck, false]
+      ];
+    });
+  });
+
+  /* [RULED 2026-12-26] Swarm counts the attacker's allies beside its target, by token. */
+  await probe("Swarm counts the allies beside its target", async () => {
+    return page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const g = canvas.grid.size;
+      /* Inside the scene: a token placed past its edge is clamped back onto it (2026-12-26). */
+      const { sceneX, sceneY } = canvas.scene.dimensions;
+      const at = async (actor, i, j) => (await actor.getTokenDocument({ x: sceneX + i * g, y: sceneY + j * g, actorLink: false })).toObject();
+      /* One token per call, so each comes back as itself: created documents return in any order. */
+      const named = [];
+      const place = async (actor, i, j) => {
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token", [await at(actor, i, j)]);
+        named.push(doc.id);
+        for (let k = 0; k < 40 && !canvas.tokens.get(doc.id); k++) await new Promise(r => setTimeout(r, 100));
+        return canvas.tokens.get(doc.id);
+      };
+      try {
+        const target = await place(LIVE.hero, 20, 10);
+        const attacker = await place(npc, 21, 10);
+        await place(npc, 20, 11);
+        await place(npc, 26, 15);
+        const alone = LIVE.alliesBeside(attacker.actor, target.actor);
+        /* A fresh goblin rather than a moved one: a moved token animates, and the probe is about
+         * counting, not movement. */
+        await place(npc, 19, 10);
+        const crowded = LIVE.alliesBeside(attacker.actor, target.actor);
+        return [
+          ["one ally beside the target, the attacker not counted", alone, 1],
+          ["a second goblin of the same actor counts too", crowded, 2],
+          ["and the hero has no goblin allies", LIVE.alliesBeside(target.actor, attacker.actor), 0],
+          ["Swarm's strike reads the count", LIVE.content.INTENTS.find(i => i.name === "Swarm")
+            ?.sequence.find(s => s.verb === "strike")?.perAdjacentAlly, 1]
+        ];
+      } finally {
+        await canvas.scene.deleteEmbeddedDocuments("Token", named.filter(id => canvas.scene.tokens.get(id)));
+      }
     });
   });
 

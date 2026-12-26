@@ -15,7 +15,7 @@
       "kind": "doubt",
       "amount": 2
     },
-    "description": "<p>The skill deck returns on a rest and not on a breath, which is why a Doubt costs more than a Wound (skill-rules 1). Two of them, for as long as this lasts.</p>",
-    "text": "Two Doubt cards in your skill deck. They clear when a scene ends, and come back."
+    "description": "<p>A Doubt holds an approach slot for the whole scene. These two keep coming back until the injury is lifted.</p>",
+    "text": "Two Doubt cards in your approach deck. They clear when a scene ends and come back, and no rest takes them out."
   }
 }

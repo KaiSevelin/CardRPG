@@ -679,7 +679,7 @@
           "move"
         ],
         "only": [],
-        "text": "Move double your speed in a straight line, then Strike. The distance is the damage.",
+        "text": "Move double your speed in a straight line, then Strike at +1.",
         "holdsReaction": 0
       }
     },
@@ -1456,7 +1456,7 @@
           },
           {
             "verb": "strike",
-            "mod": 1
+            "perAdjacentAlly": 1
           }
         ],
         "needs": [
@@ -1890,9 +1890,9 @@
             "verb": "move"
           },
           {
-            "verb": "strike",
             "condition": "invisible",
-            "duration": 1
+            "duration": 1,
+            "targets": "self"
           }
         ],
         "needs": [
@@ -1900,7 +1900,7 @@
           "move"
         ],
         "only": [],
-        "text": "Move your speed and become Hidden. You were never standing there.",
+        "text": "Move your speed and become Invisible until the end of your next turn.",
         "holdsReaction": 0
       }
     },

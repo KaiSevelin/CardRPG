@@ -365,6 +365,21 @@ export function elementStep(step, actor) {
   return { ...step, ground: { ...step.ground, condition }, intensity: step.intensity ?? 1 };
 }
 
+/**
+ * **How many of the attacker's side stand next to a target**, the attacker not counted: *Swarm*.
+ * [RULED 2026-12-26] By token rather than by actor, because a pack of goblins is several tokens of
+ * one actor. A defeated figure does not crowd anybody, and an unplaced fight counts nobody.
+ */
+export function alliesBeside(actor, target) {
+  if (!actor || !target || !globalThis.canvas?.ready) return 0;
+  return canvas.tokens.placeables.filter(t => {
+    const who = t.actor;
+    if (!who || who.type !== actor.type || who.uuid === actor.uuid || who.uuid === target.uuid) return false;
+    if ((who.system.health?.value ?? 1) <= 0) return false;
+    return isAdjacent(t, target);
+  }).length;
+}
+
 /** Does this actor carry that condition right now? The one test every combo clause runs. */
 export function carries(actor, key) {
   if (!key || !actor) return false;
@@ -5050,7 +5065,8 @@ export async function resolveAttack(actor, {
         : held;
       const { armor, block, pierced, rounded } =
         defencesAgainst({ armor: hadArmor, block: hadBlock, pierce, step, when, opening });
-      const combo = opening ? (when.mod ?? 0) : 0;
+      const combo = (opening ? (when.mod ?? 0) : 0)
+        + (step.perAdjacentAlly ? step.perAdjacentAlly * alliesBeside(actor, who) : 0);
       /*
        * **A Miss deals nothing, and the combo bonus was getting past it.**  **[FIXED 2026-12-06]**
        *
