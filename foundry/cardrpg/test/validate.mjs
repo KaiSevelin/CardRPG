@@ -12782,7 +12782,7 @@ check("the numbers the handbook's table takes from config",
   STAT_ROWS().map(([name, start]) => `${name} ${start}`).join(", "),
   `Health ${d.startingHealth}, Stamina ${d.stamina}, `
   + `Focus ${d.focus}, Hand size ${d.handSize} cards, `
-  + `Action deck At least ${d.actionDeckMin} cards, Approach deck 16 cards, Approach hand ${d.skillHandSize} cards, `
+  + `Action deck ${content.WARRIOR_DECK.reduce((n, c) => n + (c.copies ?? 1), 0)} cards, Approach deck 16 cards, Approach hand ${d.skillHandSize} cards, `
   + "Fate deck 20 cards, Block None, Armour What you wear, "
   + `Carrying limit ${d.carryLimit} kg, Spell slots None, Tokens ${d.restTokens}, `
   + "Gold What your origin and occupation give");
@@ -13943,8 +13943,10 @@ check("the rule is written down for the GM",
     ? "yes" : "no", "yes");
 check("and the full-obstacle line says which half is built",
   coreRules.includes("This is the one half of this section the engine does") ? "yes" : "no", "yes");
+/* 2026-12-28: the lane became a wedge ahead of the figure; the wall still stops it. */
 check("and the handbook tells a player a wall stops it",
-  handbook.includes("The lane is ground you can see") ? "yes" : "no", "yes");
+  handbook.includes("You watch a wedge ahead of you, out to your weapon's range. A wall stops it.")
+    ? "yes" : "no", "yes");
 check("and the reaction table says how far the lane reaches",
   handbookChapter("reactions").includes("no further than you can see") ? "yes" : "no", "yes");
 
@@ -17965,6 +17967,78 @@ section("twenty-seventh sweep: a Block goes where the card says");
   check("the features table shows the groups that decide what stacks",
     [featuresRef.includes("| Feature | Group | What it does |"), featuresRef.includes("| **Strong** | Body |"),
       featuresRef.includes("| **Might Mastery** | – |")].join(","), "true,true,true");
+}
+
+/*
+ * **[RULED 2026-12-28] The twenty-eighth sweep: body armour has a class, and a vow says what it
+ * keeps.**
+ *
+ * Body armour is light, medium or heavy, on the same tags the weapons use. The Eternal Spirit
+ * allows light only, and the engine reads the tag, falling back to the Armour value for an old
+ * item with none. The Shieldsworn's vow says where the ground is, the Yellow's says when the
+ * upkeep is paid and what it costs, the handbook gets a load table and says where Overwatch
+ * looks, and the stats table counts the deck a character starts with.
+ */
+section("twenty-eighth sweep: body armour has a class");
+{
+  const bodyArmour = content.ITEMS.filter(i => i.slot === "body" && (i.armor ?? 0) > 0);
+  const classes = ["light", "medium", "heavy"];
+  check("every piece of body armour has exactly one class",
+    bodyArmour.filter(i => classes.filter(k => (i.tags ?? []).includes(k)).length !== 1)
+      .map(i => i.name).join(", ") || "none", "none");
+  check("and the four the shop sells are classed as ruled",
+    ["Leather Armor", "Mail Shirt", "Brigandine", "Plate"].map(n =>
+      classes.find(k => (bodyArmour.find(i => i.name === n)?.tags ?? []).includes(k))).join(", "),
+    "light, medium, heavy, heavy");
+
+  const { lightBodyArmour } = await import("../module/obediences.mjs");
+  check("the Spirit's armour test reads the class first",
+    [lightBodyArmour({ system: { tags: ["armor", "light"], armor: 3 } }),
+      lightBodyArmour({ system: { tags: new Set(["armor", "medium"]), armor: 1 } }),
+      lightBodyArmour({ system: { armor: 1 } }), lightBodyArmour({ system: { armor: 2 } })].join(","),
+    "true,false,true,false");
+  const obedienceSource = fs.readFileSync(path.join(root, "module/obediences.mjs"), "utf8");
+  check("and the breach names the class, not Leather",
+    obedienceSource.includes("text: `wears ${heavy.name}, which is not light armour`") ? "yes" : "no", "yes");
+
+  const vow = id => nodes.find(n => n.id === id)?.obedience ?? "";
+  const spiritId = nodes.find(n => /stay Unburdened/.test(n.obedience ?? ""))?.id;
+  check("the Eternal Spirit's vow says light body armour",
+    vow(spiritId), "You must stay Unburdened, and wear only light body armour.");
+  check("the Shieldsworn's vow says where the ground is",
+    /^You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy\.$/
+      .test(vow("faith.shieldsworn")) ? "yes" : "no", "yes");
+  check("the Yellow's vow says when the upkeep is paid and what it costs",
+    /whichever of the three gods gave it, takes your secondary half on each of your turns after the one you cast it, at no card and no Stamina\. Play that secondary instead and the miracle ends\./
+      .test(nodes.map(n => n.obedience ?? "").join("\n")) ? "yes" : "no", "yes");
+  const wayCards = fs.readFileSync(path.join(root, "../../rules/way-cards.md"), "utf8");
+  check("and the Way chapter no longer says only the Yellow's own miracles",
+    wayCards.includes("Every miracle of The Yellow ends the moment") ? "stale" : "current", "current");
+
+  const d = CARDRPG.defaults;
+  check("the handbook's load table says the limit config holds",
+    handbook.includes(`Your limit is **${d.carryLimit} kg**.`) ? "yes" : "no", "yes");
+  /* The model needs Foundry to load, so the tier steps are read off its source. */
+  check("and its rows are the tiers the engine computes",
+    inOrder(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8"),
+      ['if (carried <= max) return "unburdened";', 'if (carried <= max * 1.5) return "burdened";',
+        'if (carried <= max * 2) return "overloaded";', 'return "immobile";']), "in order");
+  check("and the table says the same steps",
+    ["| Up to your limit | Unburdened |", "| Up to half as much again | **Burdened** |",
+      "| Up to double | **Overloaded** |", "| More than double | | You can't pick it up |"]
+      .every(row => handbook.includes(row)) ? "yes" : "no", "yes");
+  check("and it names the three armour classes",
+    handbook.includes("Body armour is **light**, **medium** or **heavy**.") ? "yes" : "no", "yes");
+
+  const itemsRef = fs.readFileSync(path.join(root, "../../rules/reference/items.md"), "utf8");
+  check("the items table shows a class for body armour",
+    ["| **Leather Armor** | body | Light |", "| **Mail Shirt** | body | Medium |",
+      "| **Plate** | body | Heavy |"].every(row => itemsRef.includes(row)) ? "yes" : "no", "yes");
+  check("Plate's line carries no number",
+    /\d/.test(content.ITEMS.find(i => i.name === "Plate")?.blurb ?? "0") ? "numbered" : "clean", "clean");
+  const { STAT_ROWS } = await import("./handbook.mjs");
+  check("the stats table's Block row says whose Block it is",
+    STAT_ROWS().find(([name]) => name === "Block")?.[2] ?? "", "A Defend or a Block half, yours or an ally's, for as long as the card says");
 }
 
 
@@ -29410,7 +29484,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
 /* 119 on 2026-12-27: the nineteenth sweep reads the pair guide and the spell reference. */
 /* 121 on 2026-12-27: the twenty-seventh sweep's `dyingSource` and `featuresRef`. */
-check("files this suite greps by name", readFiles.size, 121); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 124 on 2026-12-28: the twenty-eighth sweep's `obedienceSource`, `wayCards` and `itemsRef`. */
+check("files this suite greps by name", readFiles.size, 124); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -29930,6 +30005,8 @@ const absentGreps = [
   String.raw`while nothing applies one at grant time :: createItem[\s\S]{0,200}resolveCondition`,
   /* 2026-12-25: the tray suggests an item rather than picking a tool. */
   String.raw`no tool is picked for the check any more :: export function bestTool\(`,
+  /* 2026-12-28: the Yellow's upkeep is owed on every lasting miracle, whichever god gave it. */
+  String.raw`and the Way chapter no longer says only the Yellow's own miracles :: Every miracle of The Yellow ends the moment`,
 ].sort().join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
@@ -29958,7 +30035,8 @@ const absentGreps = [
 /* 138 the same day: the sixteenth sweep. The condition list no longer talks about its own code. */
 /* 144 the same day: the seventeenth sweep. One reaction rule, no Use chosen in place of a
  * reduction, examples rather than "the one thing", and Halted's sources no longer counted. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 147);
+/* 148 on 2026-12-28: the twenty-eighth sweep. The Yellow's upkeep is not only on its own miracles. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 148);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

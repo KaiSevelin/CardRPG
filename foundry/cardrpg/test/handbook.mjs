@@ -259,14 +259,16 @@ function itemChapter() {
   for (const kind of kinds) {
     const rows = ITEMS.filter(i => i.kind === kind && !(i.name in GM_ITEMS));
     out.push(`### ${kind}${rows.length === 1 ? "" : "s"}`, "");
-    /* **A Class column wherever a row can Strike** (rules review B11): Light, Medium or Heavy. */
-    const armed = rows.some(i => i.verbs?.strike);
+    /* **A Class column wherever a row can Strike** (rules review B11): Light, Medium or Heavy.
+     * [2026-12-28] And wherever a row is body armour, which has the same three classes now. */
+    const classed = i => i.verbs?.strike || (i.slot === "body" && i.armor > 0);
+    const armed = rows.some(classed);
     const classOf = i => cap(CARDRPG.weaponClasses.find(k => (i.tags ?? []).includes(k)) ?? "");
     out.push(`| Item | Slot |${armed ? " Class |" : ""} Weight | Gold | What it does | What it is |`,
       `|---|---|${armed ? "---|" : ""}---|---|---|---|`);
     for (const i of rows) {
       out.push(`| **${i.name}** | ${i.slot ?? ""}${i.hands ? ` (${i.hands}h)` : ""} `
-        + `${armed ? `| ${i.verbs?.strike ? classOf(i) : "–"} ` : ""}`
+        + `${armed ? `| ${classed(i) ? classOf(i) : "–"} ` : ""}`
         + `| ${i.weight ?? 0} | ${i.value ?? 0} | ${cell(does(i))} | ${cell(i.blurb)} |`);
     }
     out.push("");
@@ -860,15 +862,16 @@ export const STAT_ROWS = () => {
       `Levelling and some features, to a cap of ${d.handSizeMax}`, "A round"],
     /* A floor and no ceiling (2026-12-11): a bigger deck is a measured drawback, so nothing
      * needs to stop one growing, and Way of Oblivion is what takes cards out. */
-    ["Action deck", `At least ${d.actionDeckMin} cards`,
-      "Cards from levelling, and Way of Oblivion's prunes", "What you have"],
+    /* [2026-12-28] What a starter deck holds, not the floor: the floor is what Forgetting keeps. */
+    ["Action deck", `${CONTENT.WARRIOR_DECK.reduce((n, c) => n + (c.copies ?? 1), 0)} cards`,
+      `Cards from levelling. Forgetting leaves at least ${d.actionDeckMin}`, "What you have"],
     /* [2026-12-13] A base on the sheet now, so levelling can raise it, to a cap of its own. */
     ["Approach deck", `${CONTENT.WARRIOR_SKILLS.length + 3} cards`, `Levelling adds cards. Forgetting leaves at least ${d.actionDeckMin}.`, "Checks and challenges"],
     ["Approach hand", `${d.skillHandSize} cards`,
       `Levelling, to a cap of ${d.skillHandSizeMax}. Refill for free after each attempt`,
       "Checks, outside a fight"],
     ["Fate deck", `${fate} cards`, "Abilities can add Wilds or change how a face reads", "The fate deck"],
-    ["Block", "None", "A Defend, and only for as long as the card says",
+    ["Block", "None", "A Defend or a Block half, yours or an ally's, for as long as the card says",
       "Armour, Block and getting past them"],
     ["Armour", "What you wear", "Armour, and Corrode takes it off",
       "Armour, Block and getting past them"],

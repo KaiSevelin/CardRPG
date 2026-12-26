@@ -44,6 +44,19 @@ Start with a question. Who taught you to earn a living, and what made you leave?
 
 A **Furnace Stock Guild Apprentice** starts with a lantern, lockpicks and a reason to know every workshop in the district. You speak Valgar. *Break It* and *The Mender’s Hand* join your approach deck. Your Crafting tag can help you explain how you spot a fault. Wits Mastery adds one when you play Wits. What did you see in the workshop on your last night there?
 
+### What you can carry
+
+Everything on you counts towards your load: what you wear, hold, keep on your belt and carry in your pack. Your limit is **40 kg**.
+
+| Load | You are | What it does |
+|---|---|---|
+| Up to your limit | Unburdened | Nothing |
+| Up to half as much again | **Burdened** | You are Slowed, with disadvantage on Agility and Shadow checks |
+| Up to double | **Overloaded** | Burdened, and your maximum Stamina is 2 lower |
+| More than double | | You can't pick it up |
+
+Dropping things is never an action, so you can shed a load at any time. Body armour is **light**, **medium** or **heavy**. Heavy armour stops your Sidestep reactions, and some vows allow only light.
+
 ### Three decks to recognise
 
 Your **action deck** gives you options in battle. Your **approach deck** starts with the 13 shared cards. Your occupation adds two and your first Way one as you take them on the advancement graph. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
@@ -311,7 +324,7 @@ After entering Oblivion, **Forgetting** removes an eligible action or approach c
 
 Ask what a friend needs before choosing your secondary half. A Scout might need a clear route to the front. A Duellist wants just one adjacent foe. By stepping into a gap now, you can leave your friend both halves for their plan.
 
-For Overwatch, choose a lane. The lane is ground you can see. A wall stops it.
+For Overwatch, turn your figure to face the ground you want to cover. You watch a wedge ahead of you, out to your weapon's range. A wall stops it.
 
 ### Keep a reaction in hand
 

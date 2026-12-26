@@ -80,7 +80,8 @@
       "system": {
         "slot": "body",
         "tags": [
-          "armor"
+          "armor",
+          "medium"
         ],
         "weight": 9,
         "value": 70,

@@ -2085,7 +2085,9 @@ export const NODES = [
     title: "The Eternal Spirit", exclusive: "faith", creed: "eternal-spirit",
     axis: "Reactions", resource: "weight",
     signature: "Breath of the Spirit", tactic: "Where the Air Goes",
-    obedience: "You must stay Unburdened, and wear no armour heavier than Leather.",
+    /* [RULED 2026-12-28] Light body armour only, by the class body armour carries now; a helm is
+     * not body armour. */
+    obedience: "You must stay Unburdened, and wear only light body armour.",
     obedienceRule: "unburdenedVow",
     gift: "The spirit drifts through all the air: his miracles ignore range and cover.",
     grants: { slotLimit: 1, spell: "Breath of the Spirit" },
@@ -2375,8 +2377,11 @@ export const NODES = [
     /* [RULED 2026-12-27] Every miracle that outlasts your turn, whichever of the three gave it:
      * four of his own already print the upkeep, so the vow is what reaches the Grey's and the
      * Purple's. */
+    /* [RULED 2026-12-28] When the upkeep is paid and what it costs: your secondary half, on each
+     * of your turns after the casting, no card and no Stamina. The table collects it. */
     obedience: "A lie must be kept up: every miracle you cast that lasts past your turn, whichever "
-      + "of the three gods gave it, stands only while you spend a secondary on it each round.",
+      + "of the three gods gave it, takes your secondary half on each of your turns after the one "
+      + "you cast it, at no card and no Stamina. Play that secondary instead and the miracle ends.",
     grants: { slotLimit: 1, spell: "The Rumour" },
     lore:
       "Rumour as a sacrament. The Yellow is the third of the Grey's siblings and the one the other "
@@ -2565,8 +2570,9 @@ export const NODES = [
      */
     axis: "Support", resource: "ground",
     signature: "The Order's Shield", tactic: "Nobody Falls Beside You",
-    obedience: "You may not give ground: while an ally stands further forward than you, you may "
-      + "not move away from the enemy.",
+    /* [RULED 2026-12-28] *Forward* and *the enemy*, said: the Scout's own measure. */
+    obedience: "You may not give ground: while an ally is nearer the nearest enemy than you are, "
+      + "you may not end a move farther from that enemy.",
     grants: { slotLimit: 1, card: "The Order's Shield" },
     lore:
       "The order that stands in front. The Shieldsworn are hired by districts that cannot field "

@@ -384,8 +384,8 @@ on.
 
 | Item | Slot | Tags | kg | Value | Line |
 |---|---|---|---|---|---|
-| **Leather Armor** | Body | Armor | 5 | 20 g | Armor 1 |
-| **Mail Shirt** | Body | Armor | 9 | 70 g | Armor 2 |
+| **Leather Armor** | Body | Armor, Light | 5 | 20 g | Armor 1 |
+| **Mail Shirt** | Body | Armor, Medium | 9 | 70 g | Armor 2 |
 | **Brigandine** | Body | Armor, Heavy | 12 | 140 g | Armor 3 · blocks ⚡ Sidestep |
 | **Plate** | Body | Armor, Heavy | 20 | 400 g | Armor 4 · blocks ⚡ Sidestep |
 | **Buckler** | 1 hand, Belt | Shield | 1 | 6 g | Defend 1 |
@@ -394,6 +394,12 @@ on.
 | **Tower Shield** | 1 hand | Shield, Heavy | 8 | 45 g | Defend 3 · your Move is **halved** while it is in hand |
 | **Light Helm** | Head | Armor | 1 | 15 g | Armor 1 |
 | **Great Helm** | Head | Armor, Heavy | 3 | 40 g | Armor 1 · **disadvantage** on 👁 Wits checks |
+
+> **[RULED 2026-12-28] Body armour has a class: light, medium or heavy**, the three tags a weapon
+> already carries. Leather is light, Mail Shirt and Proofed Mail are medium, Brigandine and Plate
+> are heavy, and heavy is the class that blocks Sidestep. A helm carries no class, because the class
+> is the body's. The Eternal Spirit's vow allows light body armour only; a piece with no class, made
+> before there was one, is read by its Armour, as the vow was read before.
 
 > **[ENGINE] Armour now sums from every worn slot, not just the body.** Until this document the
 > actor summed `equippedSlot === "body"` only, so a helmet contributed nothing whatever it said. The

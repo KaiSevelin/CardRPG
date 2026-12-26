@@ -1007,16 +1007,16 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Flagellant's Obedience** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate ca... | `features/vows/flagellants-obedience.webp` |
 | ✓ | **Inquisitor's Obedience** | You hold one thing about every ally that the others do not know, and the order may ask you for it. · A small locked iron box with a closed ledger b... | `features/vows/inquisitors-obedience.webp` |
 | ✓ | **Sessyfyn's Obedience** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, o... | `features/vows/sessyfyns-obedience.webp` |
-| ✓ | **Shieldsworn's Obedience** | You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. · A round shield planted rim-down in ... | `features/vows/shieldsworns-obedience.webp` |
+| ✓ | **Shieldsworn's Obedience** | You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. · A round shield p... | `features/vows/shieldsworns-obedience.webp` |
 | ✓ | **Solidarity** | His miracles cast on a brother or sister in faith, another who holds Solidarity, keep their preparation: the miracle is not spent. · Two plain clay... | `features/vows/solidarity.webp` |
 | ✓ | **The Eternal God's Obedience** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. · A ... | `features/vows/the-eternal-gods-obedience.webp` |
 | ✓ | **The Eternal Spirit's Gift** | The spirit drifts through all the air: his miracles ignore range and cover. · Breath on cold air drifting through an arrow-slit and over a wall, go... | `features/vows/the-eternal-spirits-gift.webp` |
-| ✓ | **The Eternal Spirit's Obedience** | You must stay Unburdened, and wear no armour heavier than Leather. · A suit of plate armour left standing empty in a doorway, and beyond it a light... | `features/vows/the-eternal-spirits-obedience.webp` |
+| ✓ | **The Eternal Spirit's Obedience** | You must stay Unburdened, and wear only light body armour. · A suit of plate armour left standing empty in a doorway, and beyond it a light linen s... | `features/vows/the-eternal-spirits-obedience.webp` |
 | ✓ | **The First's Gift** | His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. · A shallow bronze bowl... | `features/vows/the-firsts-gift.webp` |
 | ✓ | **The First's Obedience** | Your spell slots are capped at 3, for ever. · Three iron rings on a peg and a fourth peg beside them, empty and worn smooth. | `features/vows/the-firsts-obedience.webp` |
 | ✓ | **The Grey's Obedience** | Adjacent only. Every miracle of The Grey reaches one square and no further. · A short knife laid in an open palm-sized box lined with grey felt, a ... | `features/vows/the-greys-obedience.webp` |
 | ✓ | **The Purple's Obedience** | The first miracle you cast each fight gives you 1 Body Taint. You are the first to taste it, always. · A shallow cup of dark purple wine with one s... | `features/vows/the-purples-obedience.webp` |
-| ✓ | **The Yellow's Obedience** | A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, stands only while you spend a seconda... | `features/vows/the-yellows-obedience.webp` |
+| ✓ | **The Yellow's Obedience** | A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, takes your secondary half on each of ... | `features/vows/the-yellows-obedience.webp` |
 | ✓ | **Valtor's Obedience** | Every miracle you cast costs Burn 1 more than it prints. · A taper burning at both ends on an iron stand, the wax dripping from each end into a dis... | `features/vows/valtors-obedience.webp` |
 | ✓ | **Vax's Gift** | His miracles need no free hand: the spiked club is the holy symbol. · A spiked club with a wrapped, worn grip, propped upright like an icon in a ni... | `features/vows/vaxs-gift.webp` |
 | ✓ | **Vax's Obedience** | Every miracle costs at least 1 Health, and the card may ask more. · A heavy spiked club laid across a wooden bowl, one bright red drop on the rim o... | `features/vows/vaxs-obedience.webp` |
@@ -1213,7 +1213,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Pike** | Weapon · Eighteen feet. Magnificent in a line and worthless on your own. | `items/pike.webp` |
 | ✓ | **Pilgrim's Shoes** | Wonder · While you wear them, you hold one more rest token, and a long rest restores it with the others. · Worn by somebody who got where they were... | `items/pilgrims-shoes.webp` |
 | ✓ | **Pilgrim's Token** | Power · Tin, stamped at a shrine. Worth nothing and proof of everything. | `items/pilgrims-token.webp` |
-| ✓ | **Plate** | Armor · Blocks Sidestep reactions. · Half your carry allowance, and nothing short of a ball goes through it. | `items/plate.webp` |
+| ✓ | **Plate** | Armor · Blocks Sidestep reactions. · Steel from the neck to the knee, and nothing short of a ball goes through it. | `items/plate.webp` |
 | ✓ | **Potion of Iron Skin** | Potion · It goes down like filings and sits there like a breastplate. | `items/potion-of-iron-skin.webp` |
 | ✓ | **Potion of Stone** | Potion · Grit in the bottom of the flask, and it settles in you the same way. | `items/potion-of-stone.webp` |
 | ✓ | **Potion of the Bear** | Potion · Thick as honey. You will want both hands to lift the bottle. | `items/potion-of-the-bear.webp` |

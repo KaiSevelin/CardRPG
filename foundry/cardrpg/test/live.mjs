@@ -7549,7 +7549,10 @@ async function probes(page) {
           const fate = deckOf(watcher.actor, "fate");
           // Give each cast the same Might 3 hand and neutral Fate. Only Marked changes.
           await watcher.actor.update({"system.approachProfile":"brute","system.skillHandSize.max":5,
-            "system.focus.value":5,"flags.cardrpg.-=approachPile":null});
+            "system.focus.value":5});
+          /* unsetFlag picks the deletion syntax this Foundry wants; `-=` is deprecated. */
+          if (watcher.actor.getFlag("cardrpg", "approachPile") !== undefined)
+            await watcher.actor.unsetFlag("cardrpg", "approachPile");
           const normal = available(fate).find(card => !card.system.special && card.system.value === 0);
           await normal.update({ sort: Math.min(...fate.cards.map(card => card.sort ?? 0)) - 100 });
           pick(watcher);
@@ -18250,7 +18253,7 @@ async function probes(page) {
         const [mail] = await spirit.createEmbeddedDocuments("Item", [contentDocument(
           contentEntry("item", "Mail Shirt"), { equipped: true, equippedTo: "body" })]);
         const announced = await LIVE.until(() => said().slice(before)
-          .some(line => /wears Mail Shirt, heavier than Leather: that breaks The Eternal Spirit's Obedience/.test(line)));
+          .some(line => /wears Mail Shirt, which is not light armour: that breaks The Eternal Spirit's Obedience/.test(line)));
         const worn = !!spirit.items.get(mail.id)?.system.equipped;
         const once = before + 0;
         await spirit.update({ "system.health.value": Math.max(1, spirit.system.health.value - 1) });
@@ -18278,6 +18281,59 @@ async function probes(page) {
           ["healing yourself is not help", selfLine, false],
           ["an ally's heal on Vulpet's priest lands", healed, true],
           ["and the table hears it", helped, true]
+        ];
+      } finally {
+        for (const actor of made) {
+          await Cards.deleteDocuments(LIVE.allStacks(actor).map(s => s.id));
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-28] Body armour has a class, and the Spirit allows light.** The shop's four
+   * pieces ship light, medium, heavy and heavy, Proofed Mail is medium, and the Spirit's priest
+   * wears Leather with nothing said. An old item with no class is read off its Armour value.
+   */
+  await probe("body armour ships a class, and the Spirit allows light", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { standingBreaches } = await import("/systems/cardrpg/module/obediences.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const said = () => game.messages.contents.map(m => (m.content ?? "").replace(/<[^>]+>/g, ""));
+      const gear = await game.packs.get("cardrpg.items").getDocuments();
+      const classOf = name => ["light", "medium", "heavy"]
+        .filter(k => gear.find(d => d.name === name)?.system.tags?.has?.(k)).join("+") || "none";
+      const made = [];
+      try {
+        const spirit = await Actor.create({ name: "Probe Light Spirit Priest", type: "character",
+          system: { nodes: reach("faith.eternalspirit") } });
+        made.push(spirit);
+        await graph.syncProjectedSlates(spirit);
+        const before = game.messages.size;
+        const [leather] = await spirit.createEmbeddedDocuments("Item", [contentDocument(
+          contentEntry("item", "Leather Armor"), { equipped: true, equippedTo: "body" })]);
+        await new Promise(r => setTimeout(r, 500));
+        const quietLeather = !said().slice(before).some(line => /Leather Armor/.test(line));
+        const leatherBreaches = standingBreaches(spirit).filter(b => b.key === "spirit.armour").length;
+        await leather.delete();
+        const [old] = await spirit.createEmbeddedDocuments("Item", [{ name: "Probe Old Jack", type: "item",
+          system: { slot: "body", armor: 1, tags: ["armor"], equipped: true, equippedTo: "body" } }]);
+        const oldLight = standingBreaches(spirit).filter(b => b.key === "spirit.armour").length;
+        await old.update({ "system.armor": 2 });
+        const oldHeavy = standingBreaches(spirit).filter(b => b.key === "spirit.armour").map(b => b.text).join("");
+        return [
+          ["Leather Armor is light", classOf("Leather Armor"), "light"],
+          ["Mail Shirt is medium", classOf("Mail Shirt"), "medium"],
+          ["Proofed Mail is medium", classOf("Proofed Mail"), "medium"],
+          ["Brigandine is heavy", classOf("Brigandine"), "heavy"],
+          ["Plate is heavy", classOf("Plate"), "heavy"],
+          ["the Spirit's priest wears Leather and nothing is said", quietLeather, true],
+          ["and Leather breaks nothing", leatherBreaches, 0],
+          ["an old Armour 1 piece with no class is light", oldLight, 0],
+          ["and at Armour 2 it is not", oldHeavy, "wears Probe Old Jack, which is not light armour"]
         ];
       } finally {
         for (const actor of made) {

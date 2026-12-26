@@ -9,7 +9,7 @@
  *
  * Two shapes, because the acts are two shapes:
  *
- * - **A standing breach** is a state: armour heavier than Leather, being Burdened, an action deck
+ * - **A standing breach** is a state: body armour that is not light, being Burdened, an action deck
  *   past twelve. It is announced **once, when it begins**, not on every update that leaves it true.
  * - **A breach at a moment** is an act by somebody else: an ally Healing, Interposing for or
  *   Shaking a condition off a priest of Vulpet. It is announced when it happens.
@@ -20,8 +20,22 @@
  */
 import { ruleSlate } from "./rule-slates.mjs";
 
-/** Leather's armour, the heaviest the Eternal Spirit allows. */
+/**
+ * **Light body armour, the only class the Eternal Spirit allows.**  **[RULED 2026-12-28]**
+ *
+ * The vow said *no armour heavier than Leather* and the engine read body armour above Armour 1, so
+ * a helm was allowed and *heavier* meant two things. Body armour has a class now. A piece made
+ * before it had one -- a world's own copy of Leather Armor, say -- is read by its Armour, the way
+ * the vow was read before, so no old priest wakes up in breach of a word that was not there.
+ */
 const LEATHER = 1;
+export const lightBodyArmour = item => {
+  const tags = item?.system?.tags;
+  const has = tag => !!(tags?.has?.(tag) ?? (Array.isArray(tags) && tags.includes(tag)));
+  if (has("light")) return true;
+  if (has("medium") || has("heavy")) return false;
+  return (item?.system?.armor ?? 0) <= LEATHER;
+};
 
 /** The most action cards the Eternal God allows in the deck. */
 const GOD_DECK = 12;
@@ -38,8 +52,8 @@ export function standingBreaches(actor) {
   if (spirit) {
     const god = spirit.name;
     const heavy = actor.items.find(i => i.type === "item" && i.system.equipped
-      && i.system.equippedSlot === "body" && (i.system.armor ?? 0) > LEATHER);
-    if (heavy) out.push({ key: "spirit.armour", god, text: `wears ${heavy.name}, heavier than Leather` });
+      && i.system.equippedSlot === "body" && (i.system.armor ?? 0) > 0 && !lightBodyArmour(i));
+    if (heavy) out.push({ key: "spirit.armour", god, text: `wears ${heavy.name}, which is not light armour` });
     const tier = actor.system.encumbrance;
     if (tier && tier !== "unburdened") out.push({ key: "spirit.burden", god, text: `is ${tier}` });
   }

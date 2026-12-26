@@ -12,7 +12,8 @@
   "system": {
     "slot": "body",
     "tags": [
-      "armor"
+      "armor",
+      "light"
     ],
     "weight": 5,
     "value": 20,

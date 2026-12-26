@@ -53,7 +53,10 @@ export const ITEMS = [
     verbs: { strike: verb(1), defend: verb(2) }
   },
   {
-    name: "Leather Armor", slot: "body", tags: ["armor"],
+    /* [RULED 2026-12-28] Body armour has a class, as a weapon does: light, medium or heavy, the
+     * same three tags. Heavy is the class that blocks Sidestep; light is what the Eternal Spirit
+     * allows. A helm has no class: the class is the body's. */
+    name: "Leather Armor", slot: "body", tags: ["armor", "light"],
     weight: 5, value: 20, armor: 1, kind: "Armor",
     blurb: "Boiled and riveted, and it still smells of the tannery."
   },
@@ -191,7 +194,7 @@ export const ITEMS = [
 
   /* ---- armour: four rungs, bought with kilograms, because armor is a cliff edge ---- */
   {
-    name: "Mail Shirt", slot: "body", tags: ["armor"],
+    name: "Mail Shirt", slot: "body", tags: ["armor", "medium"],
     weight: 9, value: 70, kind: "Armor", armor: 2,
     blurb: "Riveted rings to the hip. The soldier's compromise for eight hundred years."
   },
@@ -205,8 +208,9 @@ export const ITEMS = [
   {
     name: "Plate", slot: "body", tags: ["armor", "heavy"],
     weight: 20, value: 400, kind: "Armor", armor: 4,
-    // Half a 40 kg allowance: Plate is a bet that nothing will out-range you.
-    blurb: "Half your carry allowance, and nothing short of a ball goes through it.",
+    // Half a 40 kg allowance: Plate is a bet that nothing will out-range you. [2026-12-28] The
+    // blurb says it without the number, which Packhorse or a world's carry limit makes false.
+    blurb: "Steel from the neck to the knee, and nothing short of a ball goes through it.",
     blocksReactions: ["sidestep"],
     text: "Blocks Sidestep reactions."
   },
@@ -1249,7 +1253,7 @@ export const ITEMS = [
     verbs: { strike: verb(3, { range: 5, text: "range 5 thrown" }) }
   },
   {
-    name: "Proofed Mail", slot: "body", tags: ["armor"],
+    name: "Proofed Mail", slot: "body", tags: ["armor", "medium"],
     weight: 9, value: 320, kind: "Make", group: "make", armor: 3,
     // Brigandine's armour at mail's weight, and no Sidestep penalty: that is the whole craft.
     blurb: "Tested against a bodkin at ten paces and dented, not pierced."

@@ -921,7 +921,7 @@ title's, and your god's Obedience still stands beside the order's rule.
 | Order | Takes | Its rule |
 |---|---|---|
 | **Inquisitor** | a secret | You hold one thing about every ally that the others do not know, and the order may ask you for it. |
-| **Shieldsworn** | ground | You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. |
+| **Shieldsworn** | ground | You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. |
 | **Anchorite** | approach cards | Three approach cards are set aside each morning and are not yours until the next. |
 | **Flagellant** | a permanent Wild | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. |
 
@@ -2091,8 +2091,8 @@ have: go further than you were told and the god pays you back.
 
 #### The Eternal Spirit — Reactions, and the unseen
 
-> **Obedience: you must stay Unburdened** — never over your carry limit — and you may wear no armour
-> heavier than Leather. The spirit drifts through all the air and carries nothing that anchors it.
+> **Obedience: you must stay Unburdened** — never over your carry limit — and you may wear only
+> light body armour. The spirit drifts through all the air and carries nothing that anchors it.
 
 | Miracle | Str | Effect |
 |---|---|---|
@@ -2238,8 +2238,9 @@ next month.
 
 #### The Yellow — Preparation, and the lie
 
-> **Obedience: a lie must be kept up.** Every miracle of The Yellow ends the moment you fail to spend
-> a **secondary** on it, and a priest holding two lies has no secondaries left for anything else.
+> **Obedience: a lie must be kept up.** Every miracle you cast that lasts past your turn, whichever of
+> the three gods gave it, takes your **secondary** half on each of your turns after the one you cast
+> it, at no card and no Stamina. Play that secondary instead and the miracle ends.
 
 | Miracle | Str | Effect |
 |---|---|---|

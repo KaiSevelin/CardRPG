@@ -10304,7 +10304,7 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 File: `features/vows/shieldsworns-obedience.webp`
 
 ```text
-SUBJECT. "Shieldsworn's Obedience" — You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. · A round shield planted rim-down in churned earth, boot prints in front of it and none behind.
+SUBJECT. "Shieldsworn's Obedience" — You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. · A round shield planted rim-down in churned earth, boot prints in front of it and none behind.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -10344,7 +10344,7 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 File: `features/vows/the-eternal-spirits-obedience.webp`
 
 ```text
-SUBJECT. "The Eternal Spirit's Obedience" — You must stay Unburdened, and wear no armour heavier than Leather. · A suit of plate armour left standing empty in a doorway, and beyond it a light linen shirt lifting in the draught.
+SUBJECT. "The Eternal Spirit's Obedience" — You must stay Unburdened, and wear only light body armour. · A suit of plate armour left standing empty in a doorway, and beyond it a light linen shirt lifting in the draught.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -10394,7 +10394,7 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 File: `features/vows/the-yellows-obedience.webp`
 
 ```text
-SUBJECT. "The Yellow's Obedience" — A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, stands only while you spend a secondary on it each round. · A yellow scarf caught on a nail in an alley wall, the wind holding it out in a direction nobody walked.
+SUBJECT. "The Yellow's Obedience" — A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, takes your secondary half on each of your turns after the one you cast it, at no card and no Stamina. Play that secondary instead and the miracle ends. · A yellow scarf caught on a nail in an alley wall, the wind holding it out in a direction nobody walked.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -12308,7 +12308,7 @@ File: `items/leather-armor.webp`
 ```text
 SUBJECT. "Leather Armor" — Armor · Boiled and riveted, and it still smells of the tannery.
 
-Draw armour as worn metal and strap, not as a costume.
+Draw armour as worn metal and strap, not as a costume; quickness: the object is balanced on almost nothing.
 
 MADE OF. 20gp -- riveted iron and leather strap.
 ```
@@ -12638,7 +12638,7 @@ Draw an object with more inside it than its size allows.
 File: `items/plate.webp`
 
 ```text
-SUBJECT. "Plate" — Armor · Blocks Sidestep reactions. · Half your carry allowance, and nothing short of a ball goes through it.
+SUBJECT. "Plate" — Armor · Blocks Sidestep reactions. · Steel from the neck to the knee, and nothing short of a ball goes through it.
 
 Draw armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows.
 
@@ -15241,7 +15241,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**455 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**454 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15294,9 +15294,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | — | armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows | `items/brigandine` `items/great-helm` `items/plate` |
 | **3** | — | a shield, face on and slightly turned, its edge nicked from use | `items/buckler` `items/kite-shield` `items/wooden-shield` |
 | **3** | — | shaped to a skull, the hollow drawn most carefully | `items/crown-of-the-quiet-mind` `items/far-sight-monocle` `items/helm-of-the-watchful` |
-| **3** | — | armour as worn metal and strap, not as a costume | `items/leather-armor` `items/light-helm` `items/mail-shirt` |
 | **2** | — | a shape held in the air between the hands, half-finished and still forming; a weapon coming to hand, caught between carried and held | `cards/caster-starter/hand-and-word` `cards/faith/answer-the-call` |
 | **2** | — | scribed and calibrated, unreadable to anybody not taught it | `items/fire-wand` `items/staff-of-healing` |
+| **2** | — | armour as worn metal and strap, not as a costume | `items/light-helm` `items/mail-shirt` |
 
 ## Directions that match no piece
 
