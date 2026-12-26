@@ -2,6 +2,7 @@
 
 | Condition | Effect |
 |---|---|
+| **Anchored** | **Nothing can move you**, and you are **Immune to Prone and Compelled** while it lasts. |
 | **Blessed** | Shuffles a temporary **Critical** into the fate deck. Removed when drawn, or **Lifted**. |
 | **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. |
 | **Burning** | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen**. |
@@ -17,7 +18,7 @@
 | **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
 | **Heckled** | You draw fate with **disadvantage**. |
 | **Imbued** | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does — and then the god takes its price. |
-| **Immune** | Names one condition that an item, a potion or a Tactic keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
+| **Immune** | Names one condition that an item, a potion, a Tactic, a feature, a prepared spell or Anchored keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
 | **Invisible** | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Judged** | Nothing by itself. |
 | **Marked** | Nothing by itself. |

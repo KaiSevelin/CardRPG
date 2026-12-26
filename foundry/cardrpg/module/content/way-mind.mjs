@@ -68,7 +68,7 @@ export const MIND_CARDS = [
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "move", param: 1 }],
     costs: { primary: { strain: 1 } },
-    text: "Burn 1. The longer saying of the same formula, and it costs you the next card."
+    text: "The longer saying of the same formula, and it costs you the next card."
   },
   {
     /*
@@ -80,7 +80,7 @@ export const MIND_CARDS = [
     name: "Across the Room", reaction: "sidestep", copies: 1, pool: "mind", needs: [],
     primary: [{ verb: "cast", range: 6 }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "Out to 6, whatever the formula's own reach. It is not shortened, only lengthened."
+    text: "Further than the formula's own reach, and never shorter."
   },
   {
     /*
@@ -264,7 +264,7 @@ export const MIND_POOL = [
     name: "The Gathered Pact", strength: 4, pool: "mind", source: "Spiritualism",
     needs: [],
     description: "<p>Every pact at once, called in on the same turn. Each god does exactly what it "
-      + "promised and no more, which is why this is worth four slots and not five.</p>",
+      + "promised and no more.</p>",
     effect: { text: "every god you are pacted with grants its written favour, this turn" }
   },
 
@@ -448,9 +448,8 @@ export const MIND_POOL = [
      */
     name: "The Open Door", strength: 4, pool: "mind", source: "Demonology",
     needs: ["a debt that compounds, which no cost field holds"],
-    description: "<p>A hand's width of the Third Side, here, for three rounds. Lava under the "
-      + "flagstones and an air nothing breathes: what stands in it is burned and slowed, and "
-      + "nothing comes through, because nothing has been asked to.</p>",
+    description: "<p>A hand's width of the Third Side, here, for a while. Lava under the "
+      + "flagstones: the ground is hard going, and it burns whoever stands in it.</p>",
     effect: {
       verb: "cast", range: 2, area: 2, duration: 3,
       ground: { shape: "area", effects: ["difficult"], damage: 2 }
@@ -823,19 +822,19 @@ export const MIND_POOL = [
      * in the whole skin is a fighter with good armour and no book.
      */
     name: "The Whole Skin", kind: "feature", strength: 5, pool: "mind", source: "Tattoo Magic",
-    needs: ["immunity to a named condition, which nothing grants",
-      "a ban on preparing any further spell",
-      "a condition that can never land on you",
+    needs: ["a ban on preparing any further spell",
       "a spell slot spent for good"],
     description: "<p>There is no skin left to write on. It is the last thing you ever learn, and "
       + "afterwards you are something else wearing a mage's name.</p>",
     grants: { armor: 2, health: 4 },
+    /* [RULED 2026-12-27] Burning never lands: the Immune a feature keeps on you. */
+    immune: ["burning"],
     effect: {
       condition: "graven",
       bonus: { verb: "strike", value: 2 },
-      /* Two things no field holds: a condition that never lands on you, and a spell budget closed
-       * for good. Both are the price of the school's 5 and both are still prose. */
-      text: "Burning never lands. You may never prepare another spell"
+      /* The one thing no field holds: a spell budget closed for good. It is the price of the
+       * school's 5 and it is still prose. */
+      text: "You may never prepare another spell"
     }
   },
 
@@ -873,17 +872,18 @@ export const MIND_POOL = [
   },
   {
     name: "Nothing to Carry", strength: 1, pool: "mind", source: "Asceticism",
-    /* The state is read; the two things it switches on are not. The bonus is deliberately NOT
-     * written as a `bonus` field: a spell's bonus was made a condition on purpose (the Graven
-     * line, resolve.mjs), and a bonus a state turns on and off again is a third shape that
-     * neither a standing slate bonus nor a condition with a duration holds. */
-    needs: ["a standing bonus a state of your own switches on and off",
-      "immunity to a named condition, which nothing grants"],
+    /* The state is read, and so is the immunity it switches on (Immune, while the spell is
+     * prepared and both hands are empty). The bonus is deliberately NOT written as a `bonus`
+     * field: a spell's bonus was made a condition on purpose (the Graven line, resolve.mjs), and
+     * a bonus a state turns on and off again is a third shape that neither a standing slate bonus
+     * nor a condition with a duration holds. */
+    needs: ["a standing bonus a state of your own switches on and off"],
+    immune: ["disarmed"],
     description: "<p>Nothing in either hand, and nothing anybody can take out of them. The bonus "
       + "to Casts is incidental; the point is that Disarm stops being a word.</p>",
     effect: {
       whileState: "handsEmpty",
-      text: "+2 to all Casts, and you cannot be Disarmed"
+      text: "+2 to all Casts"
     }
   },
   {
@@ -1155,8 +1155,7 @@ export const MIND_POOL = [
     name: "The Door Home", strength: 0, nights: 3, pool: "mind", source: "Household Magic",
     needs: [],
     description: "<p>A door you have opened before becomes a door to any other door you have "
-      + "opened before. It is the school's thesis: a householder is never far from anywhere "
-      + "they have been.</p>",
+      + "opened before. A householder is never far from anywhere they have been.</p>",
     effect: {
       timing: "ritual",
       text: "Open a passage between two doors you have opened before. Recover after three long rests."
@@ -1267,7 +1266,7 @@ export const MIND_POOL = [
     reactionPriority: 62,  /* does nothing unless something is on them: the narrowest mend */
     needs: [],
     description: "<p>The last thing put on them, off, on the turn it happened rather than on "
-      + "yours. Three is enough for anything the game can print.</p>",
+      + "yours.</p>",
     effect: { verb: "shake", param: 3, range: 3 }
   },
   {

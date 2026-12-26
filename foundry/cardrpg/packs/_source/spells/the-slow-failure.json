@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "The Purple",
-    "description": "<p>Tainting 3 on them and two Taint on you &mdash; which with the first taste brings Signs of Corruption.</p>",
+    "description": "<p>Tainting on them and Taint on you &mdash; enough, with the first taste, to bring Signs of Corruption.</p>",
     "cost": {
       "taint": 2
     },

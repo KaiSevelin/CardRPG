@@ -6570,7 +6570,10 @@ export async function resolveCondition(actor, {
   const keeper = target.system?.immunities?.get?.(key);
   if (keeper) {
     const item = target.items?.get(keeper);
-    const by = item?.name ?? (/^(draught|tactic):/.test(String(keeper)) ? String(keeper).replace(/^\w+:/, "") : "an item");
+    const k = String(keeper);
+    const by = item?.name
+      ?? (k.startsWith("condition:") ? game.i18n.localize(CARDRPG.conditions[k.slice(10)]?.label ?? k.slice(10))
+        : /^(draught|tactic):/.test(k) ? k.replace(/^\w+:/, "") : "an item");
     if (announce) await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: target }),
       content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `

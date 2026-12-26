@@ -80,7 +80,7 @@
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
 | **Travelling Cloak** | cloak | 2 | 8 | shadow +1 (outdoors, and you stay dry) | Oiled wool. The difference between a wet night and an unbearable one. |
-| **Lockpicks** | belt | 0 | 25 | shadow +1 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
+| **Lockpicks** | belt | 0 | 25 | agility +1 (locks and mechanisms) | A roll of picks and a torsion wrench, in oiled cloth. |
 | **Smith's Tools** | pack | 8 | 30 | might +1 (smith-work) | Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. |
 | **Jeweller's Loupe** | belt | 0 | 40 | wits +1 (jewellery and settings) | A glass, a set of fine pliers and a burnisher, in a case the size of a hand. |
 | **Climbing Rope** | pack | 3 | 5 | might +1 (climbing) | Fifty feet of hemp. Nobody falls alone. |

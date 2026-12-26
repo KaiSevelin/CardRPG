@@ -16,7 +16,7 @@
     "blurb": "A roll of picks and a torsion wrench, in oiled cloth.",
     "group": "tool",
     "bonus": {
-      "approach": "shadow",
+      "approach": "agility",
       "value": 1,
       "situation": "locks and mechanisms"
     }

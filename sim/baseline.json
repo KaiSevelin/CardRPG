@@ -67,8 +67,7 @@
     "copies": 2,
     "primary": [
      {
-      "verb": "defend",
-      "text": "Block applies to every attack until your next turn"
+      "verb": "defend"
      }
     ],
     "secondary": [
@@ -980,6 +979,15 @@
    "label": "CARDRPG.Condition.Unbowed",
    "icon": "griffin-shield",
    "floorsHealth": 1
+  },
+  "anchored": {
+   "label": "CARDRPG.Condition.Anchored",
+   "icon": "anvil",
+   "immovable": true,
+   "keepsOff": [
+    "prone",
+    "compelled"
+   ]
   },
   "immune": {
    "label": "CARDRPG.Condition.Immune",

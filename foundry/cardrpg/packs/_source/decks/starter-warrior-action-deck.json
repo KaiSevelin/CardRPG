@@ -264,8 +264,7 @@
       "system": {
         "primary": [
           {
-            "verb": "defend",
-            "text": "Block applies to every attack until your next turn"
+            "verb": "defend"
           }
         ],
         "secondary": [
@@ -302,8 +301,7 @@
       "system": {
         "primary": [
           {
-            "verb": "defend",
-            "text": "Block applies to every attack until your next turn"
+            "verb": "defend"
           }
         ],
         "secondary": [

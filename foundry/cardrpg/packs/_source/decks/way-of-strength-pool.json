@@ -632,7 +632,7 @@
             "strain": 1
           }
         },
-        "text": "Secondary only, after a Strike: the same weapon at full value. Burn 1."
+        "text": "Secondary only, after a Strike: the same weapon at full value."
       }
     },
     {
@@ -885,8 +885,7 @@
           "primary": {
             "strain": 1
           }
-        },
-        "text": "Every adjacent enemy."
+        }
       }
     },
     {

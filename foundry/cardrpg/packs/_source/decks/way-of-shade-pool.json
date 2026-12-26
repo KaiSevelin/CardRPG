@@ -286,7 +286,7 @@
         ],
         "reaction": "parry",
         "costs": {},
-        "text": "Ignores 2 armour. Reversed grip, straight into the gap."
+        "text": "Reversed grip, straight into the gap."
       }
     },
     {
@@ -331,7 +331,7 @@
         ],
         "reaction": "overwatch",
         "costs": {},
-        "text": "A thrown knife that answers neither a raised shield nor cover. Range 3."
+        "text": "A thrown knife that answers neither a raised shield nor cover."
       }
     },
     {
@@ -929,8 +929,7 @@
           "primary": {
             "strain": 1
           }
-        },
-        "text": "On yourself."
+        }
       }
     },
     {
@@ -1054,8 +1053,7 @@
           "primary": {
             "spent": true
           }
-        },
-        "text": "On yourself."
+        }
       }
     }
   ]

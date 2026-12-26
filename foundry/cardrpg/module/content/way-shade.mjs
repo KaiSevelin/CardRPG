@@ -126,7 +126,7 @@ export const SHADE_POOL = [
     name: "Half-Hilt", reaction: "parry", copies: 1, pool: "shade", needs: [],
     primary: [{ verb: "strike", ignores: 2, requires: { tag: "light" } }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "Ignores 2 armour. Reversed grip, straight into the gap."
+    text: "Reversed grip, straight into the gap."
   },
   {
     name: "Round the Shield", reaction: "overwatch", copies: 1, pool: "shade", needs: [],
@@ -135,7 +135,7 @@ export const SHADE_POOL = [
       ignoresBlock: true, ignoresCover: true, requires: { tag: "light" }
     }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "A thrown knife that answers neither a raised shield nor cover. Range 3."
+    text: "A thrown knife that answers neither a raised shield nor cover."
   },
   {
     name: "Between the Plates", reaction: "sidestep", copies: 1, pool: "shade", needs: [],
@@ -259,8 +259,7 @@ export const SHADE_POOL = [
     /* [FIXED 2026-12-27] On yourself, whoever is targeted: it made a targeted enemy Invisible. */
     primary: [{ condition: "invisible", duration: 1, targets: "self" }],
     secondary: [{ verb: "move", param: 2 }],
-    costs: { primary: { strain: 1 } },
-    text: "On yourself."
+    costs: { primary: { strain: 1 } }
   },
   {
     /*
@@ -296,8 +295,7 @@ export const SHADE_POOL = [
     name: "Smoke and Go", reaction: "use", copies: 1, pool: "shade", needs: [],
     primary: [{ condition: "invisible", duration: 1, targets: "self" }, { verb: "move", param: 2 }],
     secondary: [{ verb: "use" }],
-    costs: { primary: { spent: true } },
-    text: "On yourself."
+    costs: { primary: { spent: true } }
   }
 ];
 

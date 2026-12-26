@@ -292,7 +292,8 @@ if (!fs.existsSync(specPath)) {
   for (const m of configSource.matchAll(/^  ([a-zA-Z]+): \{\s*\n\s*label: "CARDRPG\.Condition\./gm)) {
     conditions.add(m[1]);
   }
-  check("conditions found in config", conditions.size, 32);
+  /* 33 on 2026-12-27: Anchored, The Line Holds. */
+  check("conditions found in config", conditions.size, 33);
 
   /*
    * **And the name its picture is filed under is the name on the card.**  [BUILT 2026-11-13]
@@ -329,7 +330,8 @@ if (!fs.existsSync(specPath)) {
     const body = bodyOf(k);
     return !body.includes("opening:") && !body.includes("noDuration:");
   });
-  check("conditions that can be shaken off", shakeable.length, 18);
+  /* 19 on 2026-12-27: Anchored. */
+  check("conditions that can be shaken off", shakeable.length, 19);
 
   /*
    * How every condition is got rid of, as an EXHAUSTIVE partition -- which is the only honest answer
@@ -365,7 +367,7 @@ if (!fs.existsSync(specPath)) {
     else buckets[b] = (buckets[b] ?? 0) + 1;
   }
   check("conditions with no way out at all", homeless.length ? homeless.join(", ") : "none", "none");
-  check("removed by Shake Off", buckets.shake ?? 0, 18);
+  check("removed by Shake Off", buckets.shake ?? 0, 19); /* 19 on 2026-12-27: Anchored. */
   check("removed by Lift", buckets.lift ?? 0, 2);
   check("removed by dropping weight", buckets.weight ?? 0, 2);
   check("removed by the clock, by design", buckets.clock ?? 0, 4);
@@ -9979,8 +9981,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 138 to 140 on 2026-12-13: Longer Shadow and The Borrowed Dark, whose one gap was the nightly Wild. */
 /* 155 to 158 on 2026-12-27: Play to the Crowd, Nothing Held Back and Shoulder the Load. */
 /* 2026-12-27: 167 and 97, the six Signatures, Roar, Count the Odds and Scout Ahead. */
-check("content the engine does everything for", workingCards, 167);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 97);
+/* 169 and 95 on 2026-12-27: Taste of the Rot pays its god every time, and The Line Holds is Anchored. */
+check("content the engine does everything for", workingCards, 169);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 95);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -10003,7 +10006,8 @@ for (const card of audited) {
 /* 2026-12-13: Necromancy's five pay `bindsTaint` now, so *a spell that taints its caster* is closed. */
 /* 97 to 92 on 2026-12-27: Nothing Held Back's three, Play to the Crowd's and Heave's, all built. */
 /* 85 on 2026-12-27: seven gaps no card names any more. */
-check("distinct gaps across all content", gapCounts.size, 85);
+/* 82 on 2026-12-27: immunity, a conditional price and a condition that never lands are built. */
+check("distinct gaps across all content", gapCounts.size, 82);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10409,8 +10413,8 @@ check("the gap that would finish the most content",
  */
 /* 57 to 55 on 2026-12-27: Play to the Crowd's gap and Shoulder the Load's were one job each. */
 check("gaps that would finish exactly one piece of content",
-  /* 49 on 2026-12-27. */
-  [...finishes.values()].filter(n => n === 1).length, 49);
+  /* 49 on 2026-12-27. 48 the same day: Taste of the Rot's conditional price is gone. */
+  [...finishes.values()].filter(n => n === 1).length, 48);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -10772,8 +10776,8 @@ check("the staged step's own range is preferred to the weapon's",
     "rangeOnLine(line, item, step.verb)"]), "in order");
 check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
-    /* 17 on 2026-12-27: Roar's every enemy within 1. */
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 17);
+    /* 17 on 2026-12-27: Roar's every enemy within 1. 18 the same day: The Line Holds. */
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 18);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -11015,7 +11019,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 1009); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 1010); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11579,7 +11583,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 1020); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+  + backs.filter(([k]) => backOfLive(k)).length, 1021); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11605,7 +11609,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 1020); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 1021); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11964,7 +11968,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 1009); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("briefs the check actually read", briefs.length, 1010); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14902,7 +14906,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 1009); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("file paths in the brief", rows.length, 1010); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -15845,7 +15849,8 @@ const taintCreatures = monsters.expandRoster(content.ROSTER, content.VARIANTS)
   .filter(c => JSON.stringify(c).includes("tainting"));
 const taintGods = content.MINOR_GODS.filter(g => g.takes?.taint);
 check("things that deal Taint", [taintSpells.length, taintItems.length, taintCreatures.length,
-  taintGods.length].join(", "), "7, 4, 2, 2");
+  /* 8 spells on 2026-12-27: Taste of the Rot pays its god every time. */
+  taintGods.length].join(", "), "8, 4, 2, 2");
 check("and every one of them names an affliction",
   [...taintSpells.map(s => [s.name, afflictions.afflictionKeyFor(s.source, s.name)]),
     ...[...taintItems, ...taintCreatures, ...taintGods].map(x => [x.name, afflictions.afflictionKeyFor(x.name)])]
@@ -16180,7 +16185,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
  * is the category this block calls fine -- a step the engine resolves and the table reads. */
 /* 146 since 2026-12-27: the Cairn Stone's step, a ground block and the sentence a table reads. */
 /* 145 on 2026-12-27: Graven Sight's *seeing only* is the `lookOnly` field. */
-check("steps still carrying prose", proseLeft.length, 145);
+/* 142 on 2026-12-27: Taste of the Rot, The Line Holds and Shield Up print no prose. */
+check("steps still carrying prose", proseLeft.length, 142);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16239,7 +16245,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 34);
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 33); /* 33 on 2026-12-27: The Line Holds. */
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -16634,7 +16640,7 @@ check("the tray holds a Compelled or Disarmed character to the condition",
     /compelledBy: compellerOf\(this\.actor\)/.test(traySource),
     /\{\{#if npc\.compelledBy\}\}/.test(trayHbs)].join(","), "true,true,true");
 check("the condition list speaks to players, not to the code",
-  [/no depth to write/.test(conditionsDoc), /an item, a potion or a Tactic/.test(conditionsDoc)].join(","), "false,true");
+  [/no depth to write/.test(conditionsDoc), /an item, a potion, a Tactic, a feature, a prepared spell or Anchored/.test(conditionsDoc)].join(","), "false,true");
 check("core rules let a Disarmed fighter use the other hand",
   /Disarmed costs you that item's ⚔ and your ⇄ Ready, and you can still fight with what is left\s+in your other hand, or with your fists\./.test(coreDoc) ? "yes" : "no", "yes");
 check("the handbook says the hand stands up at each round",
@@ -16938,8 +16944,8 @@ check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-  /* Card/action 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. */
-})(), "Card/action:57 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:34 Item/injury:14 Item/item:91");
+  /* Card/action 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. 54 the same day: Roar, Vanish and Smoke and Go. */
+})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:34 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -17664,7 +17670,7 @@ section("twenty-third sweep: cards that do what they print");
       /if \(card\.system\.gmRules && card\.system\.text\)/.test(traySource)].join(","), "true,true");
   check("cards that say what they mean",
     [card("Red Mist")?.text ?? "", card("Play to the Crowd")?.text, card("Named")?.text, card("Point Man")?.text].join(" | "),
-    " | When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed."
+    " | When this Block fires, the attacker is Compelled with no save: the blow has already landed."
     + " | Against a Marked enemy, your Parry also Strikes for 1."
     + " | While no ally is nearer the nearest enemy than you, Foresee one extra type.");
   const handbook = fs.readFileSync(path.join(root, "..", "..", "rules", "players-handbook.md"), "utf8");
@@ -17675,6 +17681,81 @@ section("twenty-third sweep: cards that do what they print");
   check("the sheet and the tray say approach deck",
     [/Skill deck/.test(faces), /"Skill deck"/.test(traySource), /Approach deck/.test(faces)].join(","), "false,false,true");
   check("and the armour label is spelled as the Handbook spells it", lang["CARDRPG.Armor"], "Armour");
+}
+
+/*
+ * **[RULED 2026-12-27] The twenty-fourth sweep: what a spell says is what it does, and the table
+ * reads no design notes.** Taste of the Rot pays its god every time; Immune comes from a feature,
+ * a prepared spell and a condition as well as an item; The Line Holds is Anchored; Lockpicks help
+ * the approach a lock asks for; Block's two lifetimes are in the Handbook; and the descriptions
+ * stop citing the design documents and restating numbers the fields already hold.
+ */
+section("twenty-fourth sweep: spells that say what they do");
+{
+  const spells = [...graph.SPELLS.values()];
+  const spell = name => spells.find(s => s.name === name);
+  const every = [...content.COMMON_POOL, ...content.SHADE_POOL, ...content.STRENGTH_POOL,
+    ...content.SHADE_SIGNATURES, ...content.STRENGTH_SIGNATURES, ...content.MIND_POOL,
+    ...content.MIND_CARDS, ...content.MIND_SIGNATURES, ...content.FAITH_POOL,
+    ...content.FAITH_SIGNATURES, ...content.WARRIOR_DECK, ...content.SHADE_DECK, ...content.CASTER_DECK];
+  const card = name => every.find(c => c.name === name);
+  const said = c => String(c?.description ?? "").replace(/<[^>]*>/g, "");
+  check("The Slow Failure no longer counts on a Taste that missed",
+    /Tainting 3|two Taint/.test(said(spell("The Slow Failure"))) ? "counts" : "says it", "says it");
+  const notes = spells.filter(s => /way-cards|thesis|same mechanism|reaction policy|strength-\d|worth (a|four) slots?/.test(said(s)));
+  check("no description cites the design", notes.map(s => s.name).join(", ") || "none", "none");
+  check("no gap still says immunity is a thing nothing grants",
+    spells.concat(every).filter(c => (c.needs ?? []).some(n => /immunity to a named condition|can never land on you/.test(n)))
+      .map(c => c.name).join(", ") || "none", "none");
+  check("a feature and a spell can each keep a condition off",
+    (fs.readFileSync(path.join(root, "module/data/items.mjs"), "utf8").match(/immune: new fields\.ArrayField/g) ?? []).length, 3);
+  check("and the character reads both, the spell only while it stands",
+    [actorsSource.includes('if (!slate.system.prepared || !standsFor(this, slate.system.effect?.whileState ?? "")) continue;'),
+      actorsSource.includes('const STANDING_STATES = { "": () => true, handsEmpty: system => system.handsUsed === 0 };')].join(","),
+    "true,true");
+  check("The Whole Skin keeps Burning off and Nothing to Carry keeps Disarmed off",
+    [card("The Whole Skin")?.immune, card("Nothing to Carry")?.immune].map(k => (k ?? []).join("+")).join(","),
+    "burning,disarmed");
+  check("Anchored holds you in place and keeps Prone and Compelled off",
+    [!!CARDRPG.conditions.anchored?.immovable, (CARDRPG.conditions.anchored?.keepsOff ?? []).join("+")].join(","),
+    "true,prone+compelled");
+  check("and the character reads both of those off the condition",
+    [actorsSource.includes("|| (this.conditions ?? []).some(c => CARDRPG.conditions[c.key]?.immovable);"),
+      actorsSource.includes('this.immunities.set(key, "condition:" + c.key)')].join(","), "true,true");
+  check("and the refusal names the condition",
+    resolveSource.includes('k.startsWith("condition:") ? game.i18n.localize(CARDRPG.conditions[k.slice(10)]?.label') ? "yes" : "no", "yes");
+  check("The Line Holds lays Anchored on the allies beside you",
+    ["condition", "duration", "targets", "range"].map(k => spell("The Line Holds")?.effect?.[k]).join(","),
+    "anchored,1,adjacentAllies,1");
+  check("Anchored's picture is a stand-in marked for drawing",
+    JSON.parse(fs.readFileSync(path.join(root, "test/art-reshoot.json"), "utf8")).marks?.["conditions/anchored"] ? "marked" : "unmarked",
+    "marked");
+  check("no description claims what no rule backs",
+    [said(spell("Alone on the Road")).includes("The only healing"), said(spell("Shake It Off")).includes("Three is enough")].join(","),
+    "false,false");
+  const picks = content.ITEMS.find(i => i.name === "Lockpicks");
+  check("Lockpicks help the approach a lock asks for", picks?.bonus?.approach, "agility");
+  check("and the Handbook's example says so",
+    handbook.includes("such as *Agility +1 for locks and mechanisms*") ? "yes" : "no", "yes");
+  check("the two spells with an upkeep are named when cast",
+    ["The Planted Word", "The Lie That Held"].map(n => said(spell(n)).includes("when you cast it")).join(","), "true,true");
+  check("and Full Belly is out of combat in its timing, as it says",
+    spell("Full Belly")?.effect?.timing, "outOfCombat");
+  check("the Handbook says how long a Defend's Block lasts",
+    handbook.includes("As a primary it holds against every attack until your next turn; as a secondary or a reaction it covers one attack.") ? "yes" : "no", "yes");
+  check("and Shield Up no longer prints the general rule as its own",
+    card("Shield Up")?.primary?.[0]?.text ?? "none", "none");
+  check("the self and every-enemy lines the fields now say are gone",
+    ["Roar", "Vanish", "Smoke and Go"].map(n => card(n)?.text ?? "none").join(","), "none,none,none");
+  check("and no card text restates a number its fields hold",
+    every.filter(c => /Range \d|Out to \d|Ignores \d armour|Burn \d\.|\(\d\) with no save/.test(String(c.text ?? "")))
+      .map(c => c.name).join(", ") || "none", "none");
+  check("the Table Board offers no second way to treat a Wound",
+    (await import("../module/content/challenges.mjs")).COMMON_CHECKS.filter(c => /wound/i.test(c[1])).map(c => c[1]).join(", ") || "none", "none");
+  check("The Open Door promises only the ground it lays",
+    /slowed|nothing comes through/.test(said(spell("The Open Door"))) ? "promises" : "the ground", "the ground");
+  check("The Shield Line's Block lasts until each ally's own turn",
+    said(spell("The Shield Line")).includes("until their own next turn") ? "yes" : "no", "yes");
 }
 
 
@@ -20508,7 +20589,7 @@ check("the rule finds a timing the vocabulary does not have",
 check("and passes one it does", unknownTiming({ timing: "ritual" }) ? "found" : "no", "no");
 /* And over the steps that declare one, counted -- so the sweep cannot be pointed at nothing. */
 const timedSteps = everyStep.filter(s => s.st.timing);
-check("steps that say when they are played", timedSteps.length, 35);
+check("steps that say when they are played", timedSteps.length, 36); /* 36 on 2026-12-27: Full Belly, out of combat. */
 /* The sweep itself, named, so the planted list and the game go through the SAME expression: a
  * predicate tested on a planted value still leaves the sweep applying it switchable. */
 const strayIn = steps => steps.filter(s => unknownTiming(s.st))
@@ -26503,7 +26584,7 @@ const taintKinds = [...graph.SPELLS.values()].filter(sp => sp.cost?.taint)
   .map(sp => `${sp.name}: ${graph.spellKindOf(sp.pool ?? sp.node) === "miracle" ? "body" : "mind"}`)
   .sort();
 check("and where each of them lands", taintKinds.join(" | "),
-  "The Borrowed Hand: mind | The First Taste: body | The Slow Failure: body");
+  "Taste of the Rot: body | The Borrowed Hand: mind | The First Taste: body | The Slow Failure: body");
 
 /*
  * **The arithmetic, for real.** Two scales, and the shape of the table is the finding: `perAlly`
@@ -26632,7 +26713,7 @@ check("and where each of them lands", taintKinds.join(" | "),
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(sp => `${sp.name}: ${price.priceWords(price.spellPrice(caster(7), slateOf(sp))).join(" + ")}`);
   check("what the Taint and the Burn charge", flat.join(" | "),
-    "The Borrowed Hand: 1 mind Taint | The Charge: Burn 2 | The First Taste: 1 body Taint | "
+    "Taste of the Rot: 1 body Taint | The Borrowed Hand: 1 mind Taint | The Charge: Burn 2 | The First Taste: 1 body Taint | "
     + "The Slow Failure: 2 body Taint | The War Drum: Burn 3");
   /* Both prices on one spell, which no card writes and the engine must still be able to say. */
   check("two purses at once",
@@ -27683,7 +27764,7 @@ check("Poison preparations release spent slots",playSource.includes("slate.syste
 const taintCost = [...graph.SPELLS.values()].filter(s => s.cost?.taint);
 check("spells that cost Taint",
   taintCost.map(s => s.name).sort().join(", "),
-  "The Borrowed Hand, The First Taste, The Slow Failure");
+  "Taste of the Rot, The Borrowed Hand, The First Taste, The Slow Failure");
 /*
  * **And *Taste of the Rot* is not among them any more.**  [FIXED 2026-11-21]
  *
@@ -27696,12 +27777,14 @@ check("spells that cost Taint",
  * This is the shape of the whole increment in one card: a field nothing read could hold anything,
  * and the moment something read it, what it held had to be true.
  */
-check("the one whose Taint is conditional keeps it in words",
-  [...graph.SPELLS.values()].find(s => s.name === "Taste of the Rot")?.cost?.taint ?? "none",
+/* [RULED 2026-12-27] And then it was ruled the other way: the god is paid whether or not it
+ * worked, which is what the description had said all along. So the price is the field again, and
+ * `payToCast` bills it at every cast -- which is now the rule rather than the danger. */
+check("Taste of the Rot pays its god at every cast",
+  [...graph.SPELLS.values()].find(s => s.name === "Taste of the Rot")?.cost?.taint ?? "none", 1);
+check("and names no gap",
+  ([...graph.SPELLS.values()].find(s => s.name === "Taste of the Rot")?.needs ?? []).join(", ") || "none",
   "none");
-check("and names the gap instead",
-  ([...graph.SPELLS.values()].find(s => s.name === "Taste of the Rot")?.needs ?? []).join(", "),
-  "a price charged only when the action misses");
 const strainCost = [...graph.SPELLS.values()].filter(s => s.cost?.strain);
 check("spells that cost Burn",
   strainCost.map(s => s.name).sort().join(", "),

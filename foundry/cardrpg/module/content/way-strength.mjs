@@ -207,7 +207,7 @@ export const STRENGTH_POOL = [
     primary: [{ verb: "ready" }],
     secondary: [{ verb: "strike", followup: true }],
     costs: { secondary: { strain: 1 } },
-    text: "Secondary only, after a Strike: the same weapon at full value. Burn 1."
+    text: "Secondary only, after a Strike: the same weapon at full value."
   },
   {
     /*
@@ -285,8 +285,7 @@ export const STRENGTH_POOL = [
     primary: [{ condition: "compelled", duration: 1, targets: "enemiesInRange", range: 1,
       saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
-    costs: { primary: { strain: 1 } },
-    text: "Every adjacent enemy."
+    costs: { primary: { strain: 1 } }
   },
   {
     /* Brace by printing nothing, as above. */
@@ -453,7 +452,7 @@ export const STRENGTH_SIGNATURES = [
     reactionInflicts: { condition: "compelled", duration: 1 },
     primary: [{ condition: "compelled", duration: 1, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "When this Block fires, the attacker is Compelled (1) with no save: the blow has "
+    text: "When this Block fires, the attacker is Compelled with no save: the blow has "
       + "already landed."
   },
   {

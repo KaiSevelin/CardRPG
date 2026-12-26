@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Demonology",
-    "description": "<p>A hand's width of the Third Side, here, for three rounds. Lava under the flagstones and an air nothing breathes: what stands in it is burned and slowed, and nothing comes through, because nothing has been asked to.</p>",
+    "description": "<p>A hand's width of the Third Side, here, for a while. Lava under the flagstones: the ground is hard going, and it burns whoever stands in it.</p>",
     "effect": {
       "verb": "cast",
       "range": 2,

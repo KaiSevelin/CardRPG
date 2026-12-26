@@ -14,7 +14,7 @@
 | **Sever the Bond** | 3 | – | **At range 4.** Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent. |
 | **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5).** The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
 | **Banish** | 4 | – | **At range 4.** Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty. |
-| **The Open Door** | 4 | – | **Cast in an area of 2 at range 2.** A hand's width of the Third Side, here, for three rounds. Lava under the flagstones and an air nothing breathes: what stands in it is burned and slowed, and nothing comes through, because nothing has been asked to. |
+| **The Open Door** | 4 | – | **Cast in an area of 2 at range 2.** A hand's width of the Third Side, here, for a while. Lava under the flagstones: the ground is hard going, and it burns whoever stands in it. |
 | **Control Demon** | 5 | – | **At range 3.** A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6. |
 | **The Reckoning** | 5 | – | **Cast 6 base damage (ignores armour) (ignores Block) at range 6.** And the GM then collects the whole ledger. You call in the whole tab at once and something large enough to settle it attends to one thing. Six damage at six squares, past armour and past a shield. Then the ledger is settled, out of you, or out of whoever is standing nearest, and the GM chooses which. |
 
@@ -42,7 +42,7 @@
 | **Hold to the Bargain** | 2 | Reaction (a check fails) | **(one ally).** An ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails. It was going to fail. Something intervened, once, because it owes you. |
 | **The Borrowed Body** | 3 | – | **Shape.** A spirit lends you its shape. Your deck, your Health and whatever is wrong with you come along, a body is what you fight with, not who you are. |
 | **The Bargain** | 3 | – | **(yourself).** A minor god acts once, and the GM decides how. From wherever it is. That the GM decides is not a hole in the spell, it is the spell. |
-| **The Gathered Pact** | 4 | – | Every god you are pacted with grants its written favour, this turn. Every pact at once, called in on the same turn. Each god does exactly what it promised and no more, which is why this is worth four slots and not five. |
+| **The Gathered Pact** | 4 | – | Every god you are pacted with grants its written favour, this turn. Every pact at once, called in on the same turn. Each god does exactly what it promised and no more. |
 | **Possession** | 5 | – | **At range 3.** On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it. |
 | **The Great Bargain** | 5 | – | **(yourself) applies Imbued (3).** The god you name lends its bonus, and takes its price when it leaves. It does not come. It fills you, three rounds of a minor god's own power in your hands, and the price is not negotiable. |
 
@@ -119,7 +119,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Graven Shield** | 2 | **Armour +1.** Your armour counts more, and nothing takes this off. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
 | **Graven Heart** | 3 | **Health +6.** Your maximum Health is higher. A second heart, drawn over the first. |
 | **Graven Armour** | 4 | **Armour +3.** You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
-| **The Whole Skin** | 5 | **Armour +2, Health +4, Strike +2.** Burning never lands. You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
+| **The Whole Skin** | 5 | **Armour +2, Health +4, Strike +2.** You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
 
 ### Asceticism
 
@@ -128,7 +128,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Teaching | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Empty Hand** | 1 | – | You may Strike with no item, at your own Might. No weapon, and no need of one. It is not a better Strike than a sword; it is a Strike you cannot be parted from. |
-| **Nothing to Carry** | 1 | – | +2 to all Casts, and you cannot be Disarmed. Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word. |
+| **Nothing to Carry** | 1 | – | +2 to all Casts. Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word. |
 | **One Less Thing** | 1 | – | **Sift 1.** Once a fight. You look at what is coming and decide you do not want it. The card is not lost -- it is in the discard with everything else, and a breath brings it back -- but the draw pile is one shorter, which is the direction this school always walks. |
 | **Nothing Left to Take** | 1 | – | You cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first. |
 | **The Last Card** | 2 | – | You may play that card for both halves. One card left, and it does both jobs. A hand of one is the worst hand in the game and this is the formula that makes it the best. |
@@ -158,7 +158,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Locks too. Most doors were, which is the joke and also the spell. |
 | **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there. The party rests as though they had reached somewhere. |
 | **The Long Table** | 1 night (ritual) | – | Invited guests shed every Wound and recover all tokens. Participants cannot benefit. Prepare a meal through the night. The cooks keep the vigil while the invited guests recover. |
-| **The Door Home** | 3 nights (ritual) | – | Open a passage between two doors you have opened before. Recover after three long rests. A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been. |
+| **The Door Home** | 3 nights (ritual) | – | Open a passage between two doors you have opened before. Recover after three long rests. A door you have opened before becomes a door to any other door you have opened before. A householder is never far from anywhere they have been. |
 | **Hearth and Home** | 1 night (ritual) | – | A camp nobody unfriendly can find, through the night after the working. Out of combat. A ritual, so anyone literate could do it, but somebody has to know the words. |
 
 ### Ward Magic
@@ -170,7 +170,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Unbound Tongue** | 1 | – | **Shake Off 1 at range 3 (reduce Silenced duration).** The cheapest formula in the school and the one that beats the school: a warder with this prepared cannot be silenced out of the fight. |
 | **Turn Aside** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** One ally's Block counts double against this attack. You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes. |
 | **The Shut Mouth** | 2 | – | **Cast at range 3 → Silenced (2) (save with Lore 5 or Presence 6).** A caster who cannot speak is a man in a robe. Lore resists it, because the ones who understand the word are the ones who can get out from under it. |
-| **Shake It Off** | 2 | – | **Shake Off 3 at range 3.** The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print. |
+| **Shake It Off** | 2 | – | **Shake Off 3 at range 3.** The last thing put on them, off, on the turn it happened rather than on yours. |
 | **Unmake** | 2 | – | A Cast you have survived before does not resolve. You have felt this one before, and you know how it ends. A warder's book is a record of what the party has survived. |
 | **It Does Not Take** | 3 | Reaction (a saving throw you have failed) | One condition that would land on you does not. Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept. |
 | **The Mirror** | 3 | Reaction (a spell is cast) | Spent: a Cast aimed at you resolves against its own caster. Not stopped. Returned, in full, to the man who sent it, which is worse for him than for you and is the whole reason to prepare this instead of Unmake. |
@@ -196,11 +196,11 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Washing of the Dead** | 1 night (ritual) | – | One body laid properly: nothing of them walks or answers. A night's vigil, and the body washed and named. What was taken from them goes back into the ground with them, and nothing of them walks or answers. |
 | **Name the Guilty** | 1 | – | **At range 6 applies Judged (1).** No save. Being named is not something you resist. |
-| **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot. |
+| **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes Compelled off an ally, and accuses whoever put it there. |
 | **The Narrow Path** | 1 | – | Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
 | **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armour counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
 | **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0. Promises bind the faithful. This blessing costs one less for an ally who shares your faith. |
-| **The Clean Field** | 4 | – | Until your next turn no enemy may play a secondary. For one round nobody on the other side does anything but their main business. It is the same mechanism as Fagar's small trick, over the whole field. |
+| **The Clean Field** | 4 | – | Until your next turn no enemy may play a secondary. For one round nobody on the other side does anything but their main business, anywhere on the field. |
 | **The Body Made Clean** | 5 | – | **(every ally).** Every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day. Everybody whole, and nothing on anybody. You will play the rest of the day out of six cards, which is the god's point: the body is clean and the hand is empty. |
 
 ### The Eternal Spirit
@@ -212,7 +212,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **A Word Withdrawn** | 1 | – | **Lift at range 3 (remove Blessed).** Or Cursed. The marker and the card both: a blessing withdrawn is a Critical taken back out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the enemy you blessed by mistake. |
 | **Bear It for Them** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. |
 | **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally within reach) | **Heal 3 (ignores cover) at any range.** The spirit drifts through all the air, so distance is not a question for it. |
-| **The Air Between** | 4 | – | **(every ally).** Until your next turn every ally may take one extra reaction per trigger. For one round everybody answers twice. The reaction policy allows one per trigger, and this argues with it. |
+| **The Air Between** | 4 | – | **(every ally).** Until your next turn every ally may take one extra reaction per trigger. For one round everybody answers twice: one blow, and two answers to it. |
 | **Breath for the Dying** | 5 | – | **(every ally).** Every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day. Until tomorrow, which in a dungeon is a real price and not a flourish. |
 
 ### Sessyfyn
@@ -233,7 +233,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Drum** | 1 | – | Your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms. |
 | **No Step Back** | 2 | – | **Block 2 to each ally within 2.** Every ally within 2 gains Block 2 until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
 | **The Charge** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. Burn 2, and the whole line moves at once, the way one body would. |
-| **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood. |
+| **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn, and everybody near you goes again, bought with pain instead of blood. |
 | **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, burned, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain. |
 
 ### Fagar
@@ -244,14 +244,14 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Second Face** | 1 | – | Spent: read one enemy's intent card for this round before anyone acts. Spent: you know what one of them is going to do before anybody moves. Fagar's whole theology is that this is enough. |
 | **The Borrowed Face** | 3 | – | **At range 3 (one enemy).** Spent: one enemy spends this round attacking its own ally. It works once, which is the god. |
 | **The Mask of the Captain** | 4 | – | One enemy obeys you for a round -- you play its turn. With its cards, against its own side. The trick works once and everybody remembers your face afterwards. |
-| **Everyone Wears His Face** | 5 | – | **(every enemy in range).** Until your next turn every enemy attack targets another enemy. No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random. |
+| **Everyone Wears His Face** | 5 | – | **(every enemy in range).** Until your next turn every enemy attack targets another enemy. No enemy can tell friend from foe, and nobody is guessing: every blow they throw lands on their own. |
 
 ### Vulpet
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Outcast's Road** | 2 nights (ritual) | – | The party cannot be tracked or asked after while they keep walking. Two nights off the road, sleeping cold and leaving nothing. You and those with you cannot be tracked, named or asked after until you stop walking. |
-| **Alone on the Road** | 1 | – | **Heal 2.** While no ally is within 2 squares, heal 2 at the start of your turn. The only healing a priest of hers can ever receive. |
+| **Alone on the Road** | 1 | – | **Heal 2.** While no ally is near, you heal at the start of your turn. No ally may heal a priest of hers; this is healing that needs nobody. |
 | **Nobody's Friend** | 2 | – | **At range 3 (one enemy).** Until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy. One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside. |
 | **The Outcast's Due** | 3 | – | **Cast in Blast 1 → Compelled (2) (save with Wits 4 or Presence 3).** Every enemy next to you turns on you, because the outcast is who the crowd turns on. That is not a side effect; it is the prayer. |
 | **The Driven Out** | 4 | – | **In an area of 3 applies Compelled (1) (save with Wits 6 or Presence 5).** And you gain Block 3 for each enemy Compelled. Everything within three squares wants you and nothing else, and you are three Block better off for each one of them. It is a good trade and a terrible position. |
@@ -262,7 +262,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Blessed Furrow** | 1 night (ritual) | – | One barren field carries one crop. A night in a field nobody can farm. By morning it will carry one crop, and everyone within a day's walk will know who stood in it. |
-| **Full Belly** | 1 | – | Out of combat: the party's next rest returns one extra token. |
+| **Full Belly** | 1 | Out of combat | Out of combat: the party's next rest returns one extra token. |
 | **The Slow Mercy** | 2 | – | **At range 3 (one ally).** Healed to full. Name them now. At the start of your third turn they are whole, which is either too late or exactly right. |
 | **Out of Barren Ground** | 3 | – | **Heal 4 at range 2 (every ally in range).** Plant it. At the start of your second turn after, every ally within 2 heals 4. Nothing he gives arrives when you ask for it. |
 | **The Orchard** | 4 | – | **Heal 4 (every ally).** And sheds one condition. Two turns from now the whole party heals four and sheds something. Planting is the god's only verb. |
@@ -285,30 +285,30 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** The second dose is the one that was meant. |
-| **Taste of the Rot** | 1 | – | **Cast 1 base damage at range 1 → Off-Balance (1).** On a Miss, 1 Taint for the caster. One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked. |
+| **Taste of the Rot** | 1 | 1 body Taint | **Cast 1 base damage at range 1 → Off-Balance (1).** One adjacent enemy, hurt and thrown off balance, no save. The god is paid whether or not it worked. |
 | **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Still there next week, which is the distinction the whole cult is built on. |
 | **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always. |
 | **The Poisoned Well** | 4 | – | **Tainting 1 in Blast 3.** Three squares of it, fast. Everything standing in the water carries it away. |
-| **The Slow Failure** | 5 | 2 body Taint | **Tainting 3.** Tainting 3 on them and two Taint on you, which with the first taste brings Signs of Corruption. |
+| **The Slow Failure** | 5 | 2 body Taint | **Tainting 3.** Tainting on them and Taint on you, enough, with the first taste, to bring Signs of Corruption. |
 
 ### The Yellow
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **The Planted Word** | 1 | – | One enemy type cannot play reactions, for as long as you spend a secondary each round. Name the type before the fight. |
+| **The Planted Word** | 1 | – | One enemy type cannot play reactions, for as long as you spend a secondary each round. Name the type when you cast it. |
 | **Half a Truth** | 2 | – | **(every enemy in range).** Until your next turn enemies act as though one ally you name were not there. Name one of your own. That is as good as cover and better than armour. |
 | **The Rumour** | 2 | – | One enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it. Name the lie before the fight. |
 | **The Whole Cloth** | 4 | – | One enemy type believes the party are its own, for as long as you spend a secondary each round. While you keep paying a half every round, one whole kind of enemy believes the party are its own. Stop paying and the room remembers. |
-| **The Lie That Held** | 5 | – | A lie named before the fight is true, for as long as you spend a secondary each round. Name the lie before the fight, and the GM runs it as though it always had been. |
+| **The Lie That Held** | 5 | – | A lie named before the fight is true, for as long as you spend a secondary each round. Name the lie when you cast it, and the GM runs the fight as though it had always been true. |
 
 ### Vax
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Stand Where I Stand** | 1 | 2 Health | **At range 1 (adjacent allies) applies Unbowed (1).** Adjacent allies cannot be reduced below 1 Health. Until the end of your next turn. His miracles are paid in yours. |
-| **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armour as Block. Until your next turn. One Health per ally, so a long line is a dear one. |
+| **The Shield Line** | 2 | 1 Health per ally affected | **At range 1 (adjacent allies).** Adjacent allies gain your armour as Block. Each of them keeps it until their own next turn. Health for every ally, so a long line is a dear one. |
 | **The Club and the Line** | 2 | 2 Health | **Cast in Blast 1.** With the weapon in hand. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card. |
-| **The Line Holds** | 4 | 2 Health per ally affected | **(adjacent allies).** Allies adjacent to you cannot be moved, knocked Prone or Compelled. Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first. |
+| **The Line Holds** | 4 | 2 Health per ally affected | **At range 1 (adjacent allies) applies Anchored (1).** Nobody beside you is moved, knocked down or turned. It costs Health for every man, and Vax expects you to count them first. |
 | **The Amber District** | 5 | – | **(adjacent allies).** Until the fight ends every adjacent ally shares your armour and Block, and damage dealt to them is dealt to you instead. Your armour is theirs, your Block is theirs, and everything aimed at them arrives in you. It will cost enough, which is how Vax prices war plainly. |
 
 ### The First

@@ -75,7 +75,7 @@ A benefit belongs to the half you play. **Versatile** lets you name its approach
 
 Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on your tray and say why; the GM decides whether it stands.
 
-Any item with an approach line can help, through its **item group** (Tool, Make, Power, Station, Wonder and so on). The whole attempt can use **one item from each group**, however many cards are played and whoever helps, and each adds what it prints to a matching approach that was played. An item whose line names no situation, such as *Might +1*, is added for you; take it out if it does not belong. One that names a situation, such as *Shadow +1 for locks and mechanisms*, you add yourself from the Items deck, and the GM decides whether it fits. Worn, held and belt items help while in use; pack items help while you carry them.
+Any item with an approach line can help, through its **item group** (Tool, Make, Power, Station, Wonder and so on). The whole attempt can use **one item from each group**, however many cards are played and whoever helps, and each adds what it prints to a matching approach that was played. An item whose line names no situation, such as *Might +1*, is added for you; take it out if it does not belong. One that names a situation, such as *Agility +1 for locks and mechanisms*, you add yourself from the Items deck, and the GM decides whether it fits. Worn, held and belt items help while in use; pack items help while you carry them.
 
 To help, play one half and click **Assist** with the leader’s name. It waits in their stack until they take it.
 
@@ -136,7 +136,7 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 | Verb | What to look for |
 |---|---|
 | **Move** 👣 | Choose a destination within the distance shown. Check difficult ground. |
-| **Defend** 🛡 | Gain the stated Block. Check how long it lasts. |
+| **Defend** 🛡 | Gain the stated Block. As a primary it holds against every attack until your next turn; as a secondary or a reaction it covers one attack. |
 | **Strike** ⚔ | Choose a target in reach and an eligible equipped item. |
 | **Cast** ✦ | Choose a prepared spell or an implement with its own Cast line. |
 | **Use** 🧪 | Choose an accessible item, such as a potion on your belt. |

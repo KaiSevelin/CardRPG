@@ -1,6 +1,6 @@
 # Art prompts
 
-**1020 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1021 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1009 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1010 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -354,7 +354,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/starter/shield-up.webp`
 
 ```text
-SUBJECT. "Shield Up" — Defend Block applies to every attack until your next turn · / Move 1
+SUBJECT. "Shield Up" — Defend · / Move 1
 
 Draw a shield brought fully up and settled, the body behind it made small. This is cover meant to last a while rather than a parry -- nothing in the frame is moving.
 
@@ -1892,7 +1892,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/shade/half-hilt.webp`
 
 ```text
-SUBJECT. "Half-Hilt" — Strike ignores 2 armor · / Move 1 · Ignores 2 armour. Reversed grip, straight into the gap.
+SUBJECT. "Half-Hilt" — Strike ignores 2 armor · / Move 1 · Reversed grip, straight into the gap.
 
 Draw a knife held reversed and close, the pommel at the heel of the hand, driven short and straight where a long swing could not go.
 
@@ -1976,7 +1976,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Per
 File: `cards/shade/round-the-shield.webp`
 
 ```text
-SUBJECT. "Round the Shield" — Strike -1 range 3 ignores Block · / Move 1 · A thrown knife that answers neither a raised shield nor cover. Range 3.
+SUBJECT. "Round the Shield" — Strike -1 range 3 ignores Block · / Move 1 · A thrown knife that answers neither a raised shield nor cover.
 
 Draw a shield raised square and squarely useless: the knife already past its edge and behind it, and the shield still exactly where it was put.
 
@@ -2048,7 +2048,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of L
 File: `cards/shade/smoke-and-go.webp`
 
 ```text
-SUBJECT. "Smoke and Go" — Invisible (1), Move 2 · / Use · On yourself.
+SUBJECT. "Smoke and Go" — Invisible (1), Move 2 · / Use
 
 Draw a low cloud at ankle height with nobody in it, and the far side of it disturbed -- a hem, a heel, the edge of a hand leaving the frame. Whoever stood here is already not here.
 
@@ -2084,7 +2084,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `cards/shade/vanish.webp`
 
 ```text
-SUBJECT. "Vanish" — Invisible (1) · / Move 2 · On yourself.
+SUBJECT. "Vanish" — Invisible (1) · / Move 2
 
 Draw the outline of a person held open in the air by nothing -- dust and lamplight bending around a shape that is not there, the floor beneath it unpressed. No body, no cloak, no smoke.
 
@@ -2355,7 +2355,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `cards/strength/roar.webp`
 
 ```text
-SUBJECT. "Roar" — range 1 Compelled (1) · / Move 1 · Every adjacent enemy.
+SUBJECT. "Roar" — range 1 Compelled (1) · / Move 1
 
 Draw the roar at its source and far too close -- a jaw open to its limit and the throat working, the frame filled by the one head and nothing else in it. The cause is all there is; the effect is off-frame.
 
@@ -2451,7 +2451,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of P
 File: `cards/strength/the-whole-arc.webp`
 
 ```text
-SUBJECT. "The Whole Arc" — Ready · / Strike · Secondary only, after a Strike: the same weapon at full value. Burn 1.
+SUBJECT. "The Whole Arc" — Ready · / Strike · Secondary only, after a Strike: the same weapon at full value.
 
 Draw a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -2578,7 +2578,7 @@ Use the full range, both ends of it:
 File: `cards/mind/across-the-room.webp`
 
 ```text
-SUBJECT. "Across the Room" — Cast range 6 · / Move 1 · Out to 6, whatever the formula's own reach. It is not shortened, only lengthened.
+SUBJECT. "Across the Room" — Cast range 6 · / Move 1 · Further than the formula's own reach, and never shorter.
 
 Draw the shape forming between the hands, landing 6 squares from the one who threw it.
 
@@ -2626,7 +2626,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of P
 File: `cards/mind/the-long-formula.webp`
 
 ```text
-SUBJECT. "The Long Formula" — Cast +2 · / Move 1 · Burn 1. The longer saying of the same formula, and it costs you the next card.
+SUBJECT. "The Long Formula" — Cast +2 · / Move 1 · The longer saying of the same formula, and it costs you the next card.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back.
 
@@ -6191,7 +6191,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `signatures/strength/play-to-the-crowd.webp`
 
 ```text
-SUBJECT. "Play to the Crowd" — Compelled (1) · / Move 1 · When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed.
+SUBJECT. "Play to the Crowd" — Compelled (1) · / Move 1 · When this Block fires, the attacker is Compelled with no save: the blow has already landed.
 
 Draw pulled toward something against the will.
 
@@ -7535,7 +7535,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/nothing-to-carry.webp`
 
 ```text
-SUBJECT. "Nothing to Carry" — strength 1 · +2 to all Casts, and you cannot be Disarmed
+SUBJECT. "Nothing to Carry" — strength 1 · +2 to all Casts
 
 Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word.
 
@@ -7605,7 +7605,7 @@ File: `spells/mind/shake-it-off.webp`
 ```text
 SUBJECT. "Shake It Off" — strength 2 · Shake 3 range 3
 
-The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.
+The last thing put on them, off, on the turn it happened rather than on yours.
 
 Draw footing lost, landing 3 squares from the one who threw it.
 ```
@@ -7747,7 +7747,7 @@ File: `spells/mind/the-door-home.webp`
 ```text
 SUBJECT. "The Door Home" — Open a passage between two doors you have opened before. Recover after three long rests.
 
-A door you have opened before becomes a door to any other door you have opened before. It is the school's thesis: a householder is never far from anywhere they have been.
+A door you have opened before becomes a door to any other door you have opened before. A householder is never far from anywhere they have been.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7795,7 +7795,7 @@ File: `spells/mind/the-gathered-pact.webp`
 ```text
 SUBJECT. "The Gathered Pact" — strength 4 · every god you are pacted with grants its written favour, this turn
 
-Every pact at once, called in on the same turn. Each god does exactly what it promised and no more, which is why this is worth four slots and not five.
+Every pact at once, called in on the same turn. Each god does exactly what it promised and no more.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8071,7 +8071,7 @@ File: `spells/mind/the-open-door.webp`
 ```text
 SUBJECT. "The Open Door" — strength 4 · Cast range 2 area 2
 
-A hand's width of the Third Side, here, for three rounds. Lava under the flagstones and an air nothing breathes: what stands in it is burned and slowed, and nothing comes through, because nothing has been asked to.
+A hand's width of the Third Side, here, for a while. Lava under the flagstones: the ground is hard going, and it burns whoever stands in it.
 
 Draw the shape forming between the hands, landing 2 squares from the one who threw it.
 ```
@@ -8283,7 +8283,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-whole-skin.webp`
 
 ```text
-SUBJECT. "The Whole Skin" — strength 5 · Graven Burning never lands. You may never prepare another spell
+SUBJECT. "The Whole Skin" — strength 5 · Graven You may never prepare another spell
 
 There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name.
 
@@ -8484,7 +8484,7 @@ File: `spells/faith/alone-on-the-road.webp`
 ```text
 SUBJECT. "Alone on the Road" — strength 1 · Heal 2 at the start of your turn
 
-While no ally is within 2 squares, heal 2 at the start of your turn. The only healing a priest of hers can ever receive.
+While no ally is near, you heal at the start of your turn. No ally may heal a priest of hers; this is healing that needs nobody.
 
 Draw breath coming back -- a chest filling again, a hand steady that was not steady. No wound, no blood and no bandage in the frame.
 ```
@@ -8520,7 +8520,7 @@ File: `spells/faith/everyone-wears-his-face.webp`
 ```text
 SUBJECT. "Everyone Wears His Face" — strength 5 · until your next turn every enemy attack targets another enemy
 
-No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random.
+No enemy can tell friend from foe, and nobody is guessing: every blow they throw lands on their own.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8638,7 +8638,7 @@ File: `spells/faith/steady-the-hand.webp`
 ```text
 SUBJECT. "Steady the Hand" — strength 1 · Shake 1 range 3 Compelled
 
-Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, which is what a targeted counter has to do to be worth a slot (way-cards 3.6).
+Shakes Compelled off an ally, and accuses whoever put it there.
 
 Draw footing lost, landing 3 squares from the one who threw it; pulled toward something against the will.
 ```
@@ -8648,9 +8648,9 @@ Draw footing lost, landing 3 squares from the one who threw it; pulled toward so
 File: `spells/faith/taste-of-the-rot.webp`
 
 ```text
-SUBJECT. "Taste of the Rot" — strength 1 · Cast +1 range 1 Off Balance (1) on a Miss, 1 Taint for the caster
+SUBJECT. "Taste of the Rot" — strength 1 · Cast +1 range 1 Off Balance (1) · costs 1 Taint
 
-One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked.
+One adjacent enemy, hurt and thrown off balance, no save. The god is paid whether or not it worked.
 
 Draw the shape forming between the hands, the one that found its moment, landing 1 square from the one who threw it; weight in the wrong place.
 ```
@@ -8662,7 +8662,7 @@ File: `spells/faith/the-air-between.webp`
 ```text
 SUBJECT. "The Air Between" — strength 4 · until your next turn every ally may take one extra reaction per trigger
 
-For one round everybody answers twice. The reaction policy allows one per trigger, and this argues with it.
+For one round everybody answers twice: one blow, and two answers to it.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8734,7 +8734,7 @@ File: `spells/faith/the-clean-field.webp`
 ```text
 SUBJECT. "The Clean Field" — strength 4 · until your next turn no enemy may play a secondary
 
-For one round nobody on the other side does anything but their main business. It is the same mechanism as Fagar's small trick, over the whole field.
+For one round nobody on the other side does anything but their main business, anywhere on the field.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8802,11 +8802,11 @@ Draw a plank laid across a gap with nothing under its far end and nothing holdin
 File: `spells/faith/the-line-holds.webp`
 
 ```text
-SUBJECT. "The Line Holds" — strength 4 · allies adjacent to you cannot be moved, knocked Prone or Compelled · costs 2 Health
+SUBJECT. "The Line Holds" — strength 4 · range 1 Anchored (1) · costs 2 Health
 
-Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first.
+Nobody beside you is moved, knocked down or turned. It costs Health for every man, and Vax expects you to count them first.
 
-Draw that line literally: the one moment it describes, and nothing else in frame.
+Draw a thing that will not be shifted, and the ground around it that tried.
 ```
 
 ### The Mask of the Captain
@@ -8864,7 +8864,7 @@ File: `spells/faith/the-planted-word.webp`
 ```text
 SUBJECT. "The Planted Word" — strength 1 · one enemy type cannot play reactions, for as long as you spend a secondary each round
 
-Name the type before the fight.
+Name the type when you cast it.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8948,7 +8948,7 @@ File: `spells/faith/the-shield-line.webp`
 ```text
 SUBJECT. "The Shield Line" — strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health
 
-Until your next turn. One Health per ally, so a long line is a dear one.
+Each of them keeps it until their own next turn. Health for every ally, so a long line is a dear one.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8972,7 +8972,7 @@ File: `spells/faith/the-slow-failure.webp`
 ```text
 SUBJECT. "The Slow Failure" — strength 5 · Tainting 3 · costs 2 Taint
 
-Tainting 3 on them and two Taint on you — which with the first taste brings Signs of Corruption.
+Tainting on them and Taint on you — enough, with the first taste, to bring Signs of Corruption.
 
 Draw something going wrong under the skin.
 ```
@@ -9032,7 +9032,7 @@ File: `spells/faith/the-war-drum.webp`
 ```text
 SUBJECT. "The War Drum" — strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn
 
-Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood.
+Burn, and everybody near you goes again, bought with pain instead of blood.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9123,7 +9123,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 
 ## Conditions
 
-**32 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
+**33 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
 
 On the table all fight, face up under a duration that is counting down. Draw **the condition and never who has it**: one picture serves a goblin, a dragon and the player alike, so the body stays out of frame or is cropped to a limb. An object, a mark or a gesture -- the evidence, not the victim.
 
@@ -9210,6 +9210,16 @@ Use the full range, both ends of it:
 ```
 
 </details>
+
+### Anchored
+
+File: `conditions/anchored.webp`
+
+```text
+SUBJECT. "Anchored" — A ship's anchor sunk to its crown in a flagstone floor, the stones heaved and cracked in a ring around it and a severed rope lying slack beside it. No figure, no hand, nothing holding the rope.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
 
 ### Blessed
 
@@ -15231,7 +15241,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**453 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**454 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15267,7 +15277,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
 | **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
-| **32** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/controlling` …+27 |
+| **33** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/anchored` `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` …+28 |
 | **20** | — | what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame | `features/vows/anchorites-obedience` `features/vows/brendans-obedience` `features/vows/fagars-obedience` `features/vows/flagellants-obedience` `features/vows/inquisitors-obedience` …+15 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |

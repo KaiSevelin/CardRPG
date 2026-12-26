@@ -12,14 +12,16 @@
   "system": {
     "strength": 1,
     "source": "The Purple",
-    "description": "<p>One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked.</p>",
+    "description": "<p>One adjacent enemy, hurt and thrown off balance, no save. The god is paid whether or not it worked.</p>",
+    "cost": {
+      "taint": 1
+    },
     "effect": {
       "verb": "cast",
       "range": 1,
       "mod": 1,
       "condition": "offBalance",
-      "duration": 1,
-      "text": "on a Miss, 1 Taint for the caster"
+      "duration": 1
     },
     "kind": "miracle",
     "prepared": false

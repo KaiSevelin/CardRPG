@@ -12,15 +12,16 @@
   "system": {
     "strength": 4,
     "source": "Vax",
-    "description": "<p>Nobody beside you is moved, knocked down or turned. It costs two Health a man, and Vax expects you to count them first.</p>",
+    "description": "<p>Nobody beside you is moved, knocked down or turned. It costs Health for every man, and Vax expects you to count them first.</p>",
     "cost": {
       "health": 2,
       "scale": "perAlly"
     },
     "effect": {
-      "duration": 1,
+      "range": 1,
       "targets": "adjacentAllies",
-      "text": "allies adjacent to you cannot be moved, knocked Prone or Compelled"
+      "condition": "anchored",
+      "duration": 1
     },
     "kind": "miracle",
     "prepared": false

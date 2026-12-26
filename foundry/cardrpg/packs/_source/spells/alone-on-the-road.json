@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "Vulpet",
-    "description": "<p>While no ally is within 2 squares, heal 2 at the start of your turn. The only healing a priest of hers can ever receive.</p>",
+    "description": "<p>While no ally is near, you heal at the start of your turn. No ally may heal a priest of hers; this is healing that needs nobody.</p>",
     "effect": {
       "verb": "heal",
       "param": 2,

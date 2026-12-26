@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "The Eternal God",
-    "description": "<p>For one round nobody on the other side does anything but their main business. It is the same mechanism as Fagar's small trick, over the whole field.</p>",
+    "description": "<p>For one round nobody on the other side does anything but their main business, anywhere on the field.</p>",
     "effect": {
       "text": "until your next turn no enemy may play a secondary"
     },

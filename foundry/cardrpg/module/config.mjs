@@ -526,6 +526,17 @@ CARDRPG.conditions = {
    */
   unbowed: { label: "CARDRPG.Condition.Unbowed", icon: "griffin-shield", floorsHealth: 1 },
   /*
+   * **Anchored: nothing moves you, knocks you down or turns you.**  [BUILT 2026-12-27]
+   *
+   * *The Line Holds* (Vax) printed it and said the immunity was a thing nothing grants; the Immune
+   * condition had been granted by items, potions and Tactics for days. This is the timed form, put
+   * on by a god for a round: `immovable` is the flag `forceMove` already refuses on, and
+   * `keepsOff` puts Immune on you for Prone and Compelled while it lasts, so the refusal names
+   * Anchored in chat.
+   */
+  anchored: { label: "CARDRPG.Condition.Anchored", icon: "anvil", immovable: true,
+    keepsOff: ["prone", "compelled"] },
+  /*
    * **Immune: what an item keeps off you, for as long as you have the item.**  [RULED 2026-12-25]
    *
    * The *Helm of the Watchful* printed *you cannot be Dazed* and nothing read it. An item's `immune`

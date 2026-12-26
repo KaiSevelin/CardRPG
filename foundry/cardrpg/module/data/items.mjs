@@ -371,6 +371,9 @@ export class SpellSlateData extends SlateData {
 
       /** In your head, or in the book. Changed between fights, never during one. */
       prepared: new fields.BooleanField({ initial: false }),
+      /* [RULED 2026-12-27] Conditions this spell keeps off you while it is prepared and its
+       * `whileState` holds (Immune): *Nothing to Carry* and Disarmed. */
+      immune: new fields.ArrayField(new fields.StringField({ blank: false })),
       /*
        * **How many slots' worth of it is prepared.**  [RULED 2026-12-11, rules review C8]
        *
@@ -1387,6 +1390,9 @@ export class FeatureSlateData extends SlateData {
          */
         armor: new fields.NumberField({ required: true, integer: true, initial: 0 })
       }),
+      /* [RULED 2026-12-27] Conditions this feature keeps off you (Immune): *The Whole Skin* and
+       * Burning. A feature is simply true, so the immunity is too. */
+      immune: new fields.ArrayField(new fields.StringField({ blank: false })),
 
       /**
        * **What it does beyond a standing number**, in the one vocabulary the game has for that.

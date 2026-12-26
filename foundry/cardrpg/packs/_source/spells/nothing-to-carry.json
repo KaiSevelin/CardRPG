@@ -12,10 +12,13 @@
   "system": {
     "strength": 1,
     "source": "Asceticism",
+    "immune": [
+      "disarmed"
+    ],
     "description": "<p>Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word.</p>",
     "effect": {
       "whileState": "handsEmpty",
-      "text": "+2 to all Casts, and you cannot be Disarmed"
+      "text": "+2 to all Casts"
     },
     "kind": "formula",
     "prepared": false

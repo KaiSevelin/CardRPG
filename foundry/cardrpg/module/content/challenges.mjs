@@ -319,7 +319,6 @@ export const COMMON_CHECKS = [
   ["Mind", "Recall what you know", ["lore", "wits"], "You remember it wrongly."],
   ["Mind", "Find the way", ["lore", "wits"], "You lose time, or the way."],
   ["Mind", "Work out a mechanism", ["wits", "lore", "agility"], "It jams."],
-  ["Mind", "Patch up a wound", ["lore", "agility"], "The bleeding does not stop."],
   ["People", "Persuade", ["presence", "wits"], "They refuse, and will not be asked twice."],
   ["People", "Deceive", ["shadow", "presence"], "They see through it."],
   ["People", "Intimidate", ["presence", "might"], "They call your bluff."],

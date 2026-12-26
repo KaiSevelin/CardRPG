@@ -334,8 +334,7 @@ export const FAITH_POOL = [
   {
     name: "Steady the Hand", strength: 1, pool: "faith", source: "The Eternal God",
     needs: ["judging whoever applied a condition"],
-    description: "<p>Shakes 1 off Compelled on an ally, and accuses whoever did it. Answer and accuse, "
-      + "which is what a targeted counter has to do to be worth a slot (way-cards 3.6).</p>",
+    description: "<p>Shakes Compelled off an ally, and accuses whoever put it there.</p>",
     effect: { verb: "shake", param: 1, condition: "compelled", range: 3 }
   },
   {
@@ -396,8 +395,8 @@ export const FAITH_POOL = [
      * `delay` books ONE turn; nothing books every turn, and the gap says that instead. */
     name: "Alone on the Road", strength: 1, pool: "faith", source: "Vulpet",
     needs: ["an effect that repeats at the start of every turn"],
-    description: "<p>While no ally is within 2 squares, heal 2 at the start of your turn. The only "
-      + "healing a priest of hers can ever receive.</p>",
+    description: "<p>While no ally is near, you heal at the start of your turn. No ally may heal a "
+      + "priest of hers; this is healing that needs nobody.</p>",
     effect: {
       verb: "heal", param: 2, whileState: "noAllyNear", text: "at the start of your turn"
     }
@@ -406,7 +405,7 @@ export const FAITH_POOL = [
     name: "Full Belly", strength: 1, pool: "faith", source: "Brendan",
     needs: ["a one-off bonus to the next rest"],
     description: "<p>Out of combat: the party's next rest returns one extra token.</p>",
-    effect: { text: "the party's next rest returns one extra token" }
+    effect: { timing: "outOfCombat", text: "the party's next rest returns one extra token" }
   },
   {
     name: "Grey Judgement", strength: 2, pool: "faith", source: "The Grey",
@@ -465,12 +464,12 @@ export const FAITH_POOL = [
   },
   {
     name: "Taste of the Rot", strength: 1, pool: "faith", source: "The Purple",
-    needs: ["a price charged only when the action misses"],
-    description: "<p>One adjacent enemy: 1 damage and Off-Balance, no save. The god is paid whether or not it worked.</p>",
-    effect: {
-      verb: "cast", range: 1, mod: 1, condition: "offBalance", duration: 1,
-      text: "on a Miss, 1 Taint for the caster"
-    }
+    /* [RULED 2026-12-27] The god is paid every time, hit or miss: a plain Taint cost. */
+    needs: [],
+    description: "<p>One adjacent enemy, hurt and thrown off balance, no save. The god is paid "
+      + "whether or not it worked.</p>",
+    cost: { taint: 1 },
+    effect: { verb: "cast", range: 1, mod: 1, condition: "offBalance", duration: 1 }
   },
   {
     name: "The Planted Word", strength: 1, pool: "faith", source: "The Yellow",
@@ -478,7 +477,7 @@ export const FAITH_POOL = [
      * filter -- and it is the upkeep that nothing holds, which is why the gap names the price and
      * not the effect. [FIXED 2026-11-22] */
     needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
-    description: "<p>Name the type before the fight.</p>",
+    description: "<p>Name the type when you cast it.</p>",
     effect: {
       text: "one enemy type cannot play reactions, for as long as you spend a secondary each round"
     }
@@ -522,7 +521,8 @@ export const FAITH_POOL = [
      */
     name: "The Shield Line", strength: 2, pool: "faith", source: "Vax",
     needs: ["Block equal to the caster's own armour"],
-    description: "<p>Until your next turn. One Health per ally, so a long line is a dear one.</p>",
+    description: "<p>Each of them keeps it until their own next turn. Health for every ally, so a "
+      + "long line is a dear one.</p>",
     cost: { health: 1, scale: "perAlly" },
     effect: { range: 1, targets: "adjacentAllies",
     text: "adjacent allies gain your armour as Block" }
@@ -597,8 +597,8 @@ export const FAITH_POOL = [
   {
     name: "The Clean Field", strength: 4, pool: "faith", source: "The Eternal God",
     needs: ["an enemy that loses a half"],
-    description: "<p>For one round nobody on the other side does anything but their main business. "
-      + "It is the same mechanism as Fagar's small trick, over the whole field.</p>",
+    description: "<p>For one round nobody on the other side does anything but their main business, "
+      + "anywhere on the field.</p>",
     effect: { text: "until your next turn no enemy may play a secondary" }
   },
   {
@@ -648,8 +648,7 @@ export const FAITH_POOL = [
   {
     name: "The Air Between", strength: 4, pool: "faith", source: "The Eternal Spirit",
     needs: ["an extra reaction on one trigger"],
-    description: "<p>For one round everybody answers twice. The reaction policy allows one per "
-      + "trigger, and this argues with it.</p>",
+    description: "<p>For one round everybody answers twice: one blow, and two answers to it.</p>",
     effect: { targets: "everyAlly",
     text: "until your next turn every ally may take one extra reaction per trigger" }
   },
@@ -740,8 +739,7 @@ export const FAITH_POOL = [
   {
     name: "The War Drum", strength: 4, pool: "faith", source: "Valtor",
     needs: ["a whole turn taken again, now"],
-    description: "<p>Burn 3, and everybody near you goes again. The same mechanism Blood "
-      + "Magic's thesis wants, bought with pain instead of blood.</p>",
+    description: "<p>Burn, and everybody near you goes again, bought with pain instead of blood.</p>",
     cost: { strain: 3 },
     effect: { area: 2, targets: "alliesInRange",
     text: "every ally within 2 takes their whole turn again, now" }
@@ -780,7 +778,8 @@ export const FAITH_POOL = [
   {
     name: "Everyone Wears His Face", strength: 5, pool: "faith", source: "Fagar",
     needs: ["an enemy that attacks its own side"],
-    description: "<p>No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random.</p>",
+    description: "<p>No enemy can tell friend from foe, and nobody is guessing: every blow they "
+      + "throw lands on their own.</p>",
     effect: { targets: "enemiesInRange",
     text: "until your next turn every enemy attack targets another enemy" }
   },
@@ -984,8 +983,8 @@ export const FAITH_POOL = [
   {
     name: "The Slow Failure", strength: 5, pool: "faith", source: "The Purple",
     needs: [],
-    description: "<p>Tainting 3 on them and two Taint on you &mdash; which with the first taste "
-      + "brings Signs of Corruption.</p>",
+    description: "<p>Tainting on them and Taint on you &mdash; enough, with the first taste, to "
+      + "bring Signs of Corruption.</p>",
     cost: { taint: 2 },
     effect: { verb: "tainting", param: 3 }
   },
@@ -1029,7 +1028,8 @@ export const FAITH_POOL = [
      * state field nothing read, which is how a 5 that edits the fiction came to declare itself
      * finished. */
     needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
-    description: "<p>Name the lie before the fight, and the GM runs it as though it always had been.</p>",
+    description: "<p>Name the lie when you cast it, and the GM runs the fight as though it had "
+      + "always been true.</p>",
     effect: {
       text: "a lie named before the fight is true, for as long as you spend a secondary each round"
     }
@@ -1044,15 +1044,12 @@ export const FAITH_POOL = [
    */
   {
     name: "The Line Holds", strength: 4, pool: "faith", source: "Vax",
-    needs: ["immunity to a named condition, which nothing grants"],
-    description: "<p>Nobody beside you is moved, knocked down or turned. It costs two Health a "
-      + "man, and Vax expects you to count them first.</p>",
+    /* [RULED 2026-12-27] Anchored: cannot be moved, and Immune to Prone and Compelled. */
+    needs: [],
+    description: "<p>Nobody beside you is moved, knocked down or turned. It costs Health for "
+      + "every man, and Vax expects you to count them first.</p>",
     cost: { health: 2, scale: "perAlly" },
-    effect: {
-      duration: 1,
-      targets: "adjacentAllies",
-      text: "allies adjacent to you cannot be moved, knocked Prone or Compelled"
-    }
+    effect: { range: 1, targets: "adjacentAllies", condition: "anchored", duration: 1 }
   },
   {
     /*

@@ -35,9 +35,9 @@ Six kinds, and the kind is what tells you how to write for it.
 
 ### 1.1 Timed conditions
 
-Most of these take something away, and they are the fighter's vocabulary. Four give instead:
-**Graven**, **Imbued**, **Rallied** and **Unbowed** are what a tattoo, a god, a banner and a
-priest put on you, and they are timed and written the same way.
+Most of these take something away, and they are the fighter's vocabulary. Some give instead:
+**Graven**, **Imbued**, **Rallied**, **Unbowed** and **Anchored** are what a tattoo, a god, a
+banner and a priest put on you, and they are timed and written the same way.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
@@ -60,6 +60,7 @@ priest put on you, and they are timed and written the same way.
 | **Compelled** | `compelled` | puppet | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
+| **Anchored** | `anchored` | anvil | **Nothing can move you**, and you are **Immune to Prone and Compelled** while it lasts. |
 
 **Invisible is the odd one** — it works by taking something from everybody *else*.
 
@@ -253,7 +254,7 @@ stored, so there is nothing to clean up.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
-| **Immune** | `immune` | lamellar | Names one condition that an item, a potion or a Tactic keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
+| **Immune** | `immune` | lamellar | Names one condition that an item, a potion, a Tactic, a feature, a prepared spell or Anchored keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
 
 ---
 
@@ -583,7 +584,7 @@ the tray: the price and the effect are two separate steps.
 | **Exposed**, **Off-Balance** | **yes, on the sheet** | the derived `armor` and `blockNow` read **0**, so the number a player reads is the number the attack meets &mdash; the same decision Slowed makes about a printed Move |
 | **Burning**, **Poisoned** | **yes** | their value in damage at the start of the victim's turn, off the `damagePerTurn` flag, and they add |
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
-| **Immune** | **yes** | derived from the items in use, the potions drunk and the Tactic (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
+| **Immune** | **yes** | derived from the items in use, the potions drunk, the Tactic, the features, the prepared spells whose state holds and the conditions that keep one off (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
 | **Prone** | **yes** | melee advantage; *"standing up costs Move 1"* is not modelled, because Move is not |
 | **Invisible** | **yes** | `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
 | **Compelled** | **yes, for a character** **[2026-12-27]** | the tray refuses a primary that neither Strikes or Casts at the compeller nor moves; a creature's tray tells the GM whom its attack goes at |
@@ -628,7 +629,8 @@ cannot fall behind it. A step that Shakes a condition off is not a source of it.
 | **Imbued** | *The Great Bargain* (Spiritualism) |
 | **Rallied** | *Company Standard* (item) · *The Marshal's Line* (feature) |
 | **Unbowed** | *Stand Where I Stand* (Vax) |
-| **Immune** | *Helm of the Watchful* (item) · *Mantle of the Unburdened* (item) |
+| **Anchored** | *The Line Holds* (Vax) |
+| **Immune** | *Helm of the Watchful* (item) · *Mantle of the Unburdened* (item) · *Nothing to Carry* (Asceticism) · *The Whole Skin* (Tattoo Magic) |
 | **Blessed** | *A Word for You* (The Eternal Spirit) · *Aecht's Obol* (item) · *Second Sight* (Wild Magic) · *The Long Prayer* (Faith) |
 | **Cursed** | *Residue* (Wild Magic) · *The Evil Eye* (Glamour) · *The Mourning Blade* (item) |
 | **Signs of Corruption** | three Taint cards across your decks |
@@ -698,7 +700,8 @@ removal in the content, and the gaps are the point.
 | **Controlling** | Loss of concentration, release, expiry or combat ending |
 | **Toxicity** | **Long rest** |
 | **Graven** | **nothing** |
-| **Immune** | **Taking the item off**, or losing it |
+| **Immune** | **Taking the item off**, or losing it · for a feature, nothing · for a spell, emptying its state or its slot · for Anchored, the round running out |
+| **Anchored** | **the clock** — one round · **Shake Off** |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
 | **Rallied** | **walking out of reach** stops the renewal and lets the duration expire · **Shake Off**, if a man would rather not be led |
 | **Unbowed** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of · **Shake Off**, which is listed because every timed condition can be and not because anybody will |

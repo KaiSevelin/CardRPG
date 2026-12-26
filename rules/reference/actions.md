@@ -79,13 +79,13 @@
 | **Lock Shields** | Your shield covers the person beside you as well as yourself. | Defend | Defend, then Block 1 to each adjacent ally | Block | 1 |
 | **Two-Hand It** | Both hands on the haft, and nothing kept back for defence. | Strike +2 (needs both hands) | Ready | Counter | 1 |
 | **Follow Through** | Let the swing finish and bring the same steel back through. *Secondary only, after a Strike: the same weapon, again.* | Move 1 | Strike (Followup) -1 | Parry | 1 |
-| **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value. Burn 1.* | Ready | Strike (Followup). Burn 1 | Counter | 1 |
+| **The Whole Arc** | All the way round, nothing held back, and a card off your hand to pay for it. *Secondary only, after a Strike: the same weapon at full value.* | Ready | Strike (Followup). Burn 1 | Counter | 1 |
 | **Off Their Feet** | The second blow is not for the wound. It is for the ground. *Secondary only, after a Strike: the same weapon again, and they are Off-Balance.* | Strike | Strike (Followup) -2 → Off-Balance (1) | Block | 1 |
 | **Shoulder the Load** | Lift what should not be liftable, and walk with it. *Your load does not halve this Move.* | Move 2 | Ready | Bodyguard | 1 |
 | **Armoured Advance** | Come on through it. The plate is doing its job. *Your armour counts +1 until your next turn.* | Move 3 | Move 1 | Block | 1 |
 | **Pull Them Down** | Somebody already down or held is somebody you can finish. | Strike | Strike -1 (only against Prone or Grappled targets) | Counter | 1 |
 | **Beat the Blade** | Knock the weapon aside hard enough that they lose it. | Strike → Disarmed (1) (save with Might 3 or Agility 4) (on a Partial, Off-Balance) | Move 1 | Parry | 1 |
-| **Roar** | Everything near you hears it, and the fight goes out of them. *Every adjacent enemy.* | On every enemy within 1 applies Compelled (1) (save with Wits 4 or Presence 3). Burn 1 | Move 1 | Heckle | 1 |
+| **Roar** | Everything near you hears it, and the fight goes out of them. | On every enemy within 1 applies Compelled (1) (save with Wits 4 or Presence 3). Burn 1 | Move 1 | Heckle | 1 |
 | **Walk It Off** | Whatever is on you comes off, because you have decided it will. *On yourself.* | Heal 2, then Shake Off 2. Spent | Move 1 | Use | 1 |
 | **Nothing Held Back** | Commit the whole hand to one blow and have nothing left afterwards. *Burn your hand but one, and that card must be played this turn. Strike +1 per card burned.* | Strike. Spent | – | Counter | 1 |
 | **Call It** | Name what you are facing, and your people know what to do about it. *The secondary names one NPC type.* | Strike | Forestall 1 | Heckle | 1 |
@@ -94,7 +94,7 @@
 | **On My Call** | An ally plays their card the wrong way round because you told them to. *On an ally's turn you may spend this card from your hand: they may play one card with its halves swapped, its secondary as a primary.* | Ready | Move 1 | Bodyguard | 1 |
 | **The Lance** | Weight, speed and a long point, which is the whole argument of cavalry. | Move 3, then Strike (needs the mount) (advantage once you have Moved 2 this turn) | Move 1 | Counter | 1 |
 | **Red Mist** | Spend everything and draw straight back up, because stopping is not in it. | Strike (then draw back up to your action hand size). Spent | Move 1 | Counter | 1 |
-| **Play to the Crowd** | Take the hit where they can see it, and make the man who gave it the villain. *When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed.* | Applies Compelled (1) (save with Wits 4 or Presence 3) | Move 1 | Block | 1 |
+| **Play to the Crowd** | Take the hit where they can see it, and make the man who gave it the villain. *When this Block fires, the attacker is Compelled with no save: the blow has already landed.* | Applies Compelled (1) (save with Wits 4 or Presence 3) | Move 1 | Block | 1 |
 | **Get a Grip** | Empty hands are no disadvantage once they are on somebody. *No save at all if both your hands are empty.* | Applies Grappled (2) (save with Might 3 or Agility 4) | Move 1 | Sidestep | 1 |
 | **Interpose** | The blow meant for your friend arrives at you instead. *Take a hit meant for an adjacent ally.* | Defend | Move 1 | Bodyguard | 1 |
 
@@ -108,8 +108,8 @@
 | **Pass the Kit** | Get it into the hands that can use it. | Move 2 | Pass a belt consumable to one adjacent ally | Use | 1 |
 | **Call the Shot** | Pick your man out of the crowd, and keep him picked. *Marked on any enemy you can see, at any range.* | Strike | At any range applies Marked (1) | Overwatch | 1 |
 | **Find the Seam** | Not through the armour. Between it. *Armour does not apply. A point weaker than a plain Strike.* | Strike -1 (ignores armour) (needs a Light item) | Move 1 | Parry | 1 |
-| **Half-Hilt** | Hand on the blade, point driven into the gap by main force. *Ignores 2 armour. Reversed grip, straight into the gap.* | Strike (ignores 2 armour) (needs a Light item) | Move 1 | Parry | 1 |
-| **Round the Shield** | A knife thrown at the one angle a shield was never going to cover. *A thrown knife that answers neither a raised shield nor cover. Range 3.* | Strike -1 (ignores Block) (ignores cover) at range 3 (needs a Light item) | Move 1 | Overwatch | 1 |
+| **Half-Hilt** | Hand on the blade, point driven into the gap by main force. *Reversed grip, straight into the gap.* | Strike (ignores 2 armour) (needs a Light item) | Move 1 | Parry | 1 |
+| **Round the Shield** | A knife thrown at the one angle a shield was never going to cover. *A thrown knife that answers neither a raised shield nor cover.* | Strike -1 (ignores Block) (ignores cover) at range 3 (needs a Light item) | Move 1 | Overwatch | 1 |
 | **Between the Plates** | A gap you marked earlier, and a point that fits it. | Strike (against Marked targets, ignore armour) | Move 1 | Sidestep | 1 |
 | **Take the Shot** | You have been waiting for this, and the waiting is what makes it land. | Strike +1 (needs a Ranged item) (against Marked targets, gain advantage) | Move 2 | Overwatch | 1 |
 | **Held for the Knife** | Somebody else has their arms. The blade goes where the arms cannot. | Strike (against Grappled targets, gain advantage) | Move 1 | Parry | 1 |
@@ -123,10 +123,10 @@
 | **Inside the Guard** | They moved the shield to stop the first one. Put the second where it was. *Secondary only, after a Strike with the same light blade. Answers no raised shield.* | Move 2 | Strike (Followup) -2 (ignores Block) (needs a Light item) | Parry | 1 |
 | **Mock** | Say the one thing that makes them stop thinking. | At range 3 applies Dazed (1) (save with Wits 4 or Presence 3) (on a Partial, Marked) | Move 1 | Heckle | 1 |
 | **Sleight** | Your hands do two things and they only see one. | Use, then Strike | Ready | Use | 1 |
-| **Vanish** | Be somewhere the eye slides off. *On yourself.* | (yourself) applies Invisible (1). Burn 1 | Move 2 | Sidestep | 1 |
+| **Vanish** | Be somewhere the eye slides off. | (yourself) applies Invisible (1). Burn 1 | Move 2 | Sidestep | 1 |
 | **Count the Odds** | Look at what is coming before you commit to anything. | Strike | Sift 2 (seeing only) | Parry | 1 |
 | **Scout Ahead** | Go first, look further, and come back knowing. *One card deeper than most: you looked where you were going.* | Move 3 | Sift 3 (seeing only) | Sidestep | 1 |
-| **Smoke and Go** | Something hits the ground, and you are not where you were. *On yourself.* | (yourself) applies Invisible (1), then Move 2. Spent | Use | Use | 1 |
+| **Smoke and Go** | Something hits the ground, and you are not where you were. | (yourself) applies Invisible (1), then Move 2. Spent | Use | Use | 1 |
 | **Point Man** | Walking in front has its uses, and this is the one. *While no ally is nearer the nearest enemy than you, Foresee one extra type.* | Foresee | Move 1 | Sidestep | 1 |
 | **Named** | One enemy, named aloud, and from then on your parry cuts. *Against a Marked enemy, your Parry also Strikes for 1.* | Strike | Applies Marked (1) | Parry | 1 |
 | **One Opening** | Somebody who does not know you are there needs only the one. *Against a target that carries an opening or has not acted yet this fight, the damage is doubled.* | Strike (double damage against a target with an opening or that has not acted yet). Spent | Move 1 | Overwatch | 1 |
@@ -143,15 +143,15 @@
 |---|---|---|---|---|---|
 | **The Prepared Word** | Everything that makes this work was decided hours ago, somewhere quiet. *What was decided this morning, said well.* | Cast +1 | Ready | Overwatch | 1 |
 | **Step and Speak** | Walk out of the sword's reach first. The formula keeps. *Two squares first, and the words from where you end up.* | Move 2, then Cast -1 | Move 1 | Sidestep | 1 |
-| **The Long Formula** | The full version, every syllable of it, and your hand is lighter after. *Burn 1. The longer saying of the same formula, and it costs you the next card.* | Cast +2. Burn 1 | Move 1 | Use | 1 |
-| **Across the Room** | No closer. From here, across the whole floor, without raising your voice. *Out to 6, whatever the formula's own reach. It is not shortened, only lengthened.* | Cast at range 6 | Move 1 | Sidestep | 1 |
+| **The Long Formula** | The full version, every syllable of it, and your hand is lighter after. *The longer saying of the same formula, and it costs you the next card.* | Cast +2. Burn 1 | Move 1 | Use | 1 |
+| **Across the Room** | No closer. From here, across the whole floor, without raising your voice. *Further than the formula's own reach, and never shorter.* | Cast at range 6 | Move 1 | Sidestep | 1 |
 | **Past the Shield** | They have put a shield between you. It was never the thing in the way. *No shield was ever raised against a word. Answers no Block.* | Cast -1 (ignores Block) | Move 1 | Parry | 1 |
 | **The Last Word** | All of it at once, and nothing left of the card afterwards. *Spent. Everything the formula had, and the card does not come back this fight.* | Cast +3. Spent | Move 2 | Heckle | 1 |
 | **Hold to the Bargain** | Something that owes you intervenes, once. *It was going to fail. Something intervened, once, because it owes you.* | – | – | Hold to the Bargain | 1 |
 | **Turn Aside** | Their shield is suddenly worth twice what it was. *You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes.* | – | – | Mend | 1 |
 | **The Cold Word** | Fire is a decision, and this is said before it is made. *Reaction: fire does not take. One word said flatly while it is still deciding, and whatever was about to catch does not.* | – | – | Endure | 1 |
 | **It Does Not Take** | Whatever was settling on you finds nowhere to settle. *Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept.* | – | – | Endure | 1 |
-| **Shake It Off** | Whatever is on them comes off now, not on their turn. *The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print.* | – | – | Mend | 1 |
+| **Shake It Off** | Whatever is on them comes off now, not on their turn. *The last thing put on them, off, on the turn it happened rather than on yours.* | – | – | Mend | 1 |
 | **The Mirror** | The blow goes back the way it came, in full. *Not stopped. Returned, in full, to the man who sent it, which is worse for him than for you and is the whole reason to prepare this instead of Unmake.* | – | – | Unmake | 1 |
 | **Shim and Wedge** | Two fingers of iron and a mallet, and between them they will hold a door, a wheel or a man's harness together for exactly as long as you need. *Use an item on an adjacent ally instead of on yourself. The item is yours and is spent as normal.* | Use at range 1 (one ally) | Ready | Block | 1 |
 | **Unmake** | You have read this spell before, and that is why it stops. *You have felt this one before, and you know how it ends. A warder's book is a record of what the party has survived.* | – | – | Unmake | 1 |

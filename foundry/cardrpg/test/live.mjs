@@ -10507,6 +10507,58 @@ async function probes(page) {
   });
 
   /* [RULED 2026-12-26] The Surveyor's Chain reveals a stage's difficulties, once a scene, from the pack. */
+  /* [RULED 2026-12-27] The twenty-fourth sweep: Immune from a condition, a feature and a prepared
+   * spell, and Anchored, which The Line Holds lays on the allies beside its priest. */
+  await probe("Anchored, and what a feature and a prepared spell keep off you", async () => {
+    return page.evaluate(async () => {
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const since = new Set(game.messages.map(m => m.id));
+      const me = await LIVE.copyActor(LIVE.hero, "Probe Anchored");
+      try {
+        await me.update({ "system.conditions": [] });
+        const freeBefore = !me.system.immovable;
+        await LIVE.resolveCondition(me, { step: { condition: "anchored", duration: 1 }, target: me });
+        await LIVE.until(() => me.system.conditions.some(c => c.key === "anchored"));
+        const held = me.system.immovable;
+        const keeps = ["prone", "compelled"].map(k => me.system.immuneTo(k)).join(",");
+        await LIVE.resolveCondition(me, { step: { condition: "prone", duration: 1 }, target: me });
+        const prone = me.system.conditions.some(c => c.key === "prone");
+        const said = game.messages.filter(m => !since.has(m.id))
+          .some(m => /cannot be Prone: <em>Anchored<\/em> keeps it off/.test(String(m.content)));
+        await me.update({ "system.conditions": [] });
+        const lapsed = [me.system.immovable, me.system.immuneTo("prone")].join(",");
+
+        /* A feature is simply true; a spell only while prepared and its state holds. */
+        const [skin] = await me.createEmbeddedDocuments("Item",
+          [slateData({ name: "Probe Skin", immune: ["burning"] }, "feature")]);
+        const byFeature = me.system.immuneTo("burning");
+        await skin.delete();
+        const [carry] = await me.createEmbeddedDocuments("Item",
+          [slateData({ name: "Probe Carry", immune: ["disarmed"], prepared: false,
+            effect: { whileState: "handsEmpty", text: "+2 to all Casts" } }, "spell")]);
+        const unprepared = me.system.immuneTo("disarmed");
+        await carry.update({ "system.prepared": true });
+        const emptyHands = me.system.handsUsed === 0;
+        const prepared = me.system.immuneTo("disarmed");
+        return [
+          ["a figure starts free to be moved", freeBefore, true],
+          ["Anchored holds it in place", held, true],
+          ["and keeps Prone and Compelled off", keeps, "true,true"],
+          ["so a Prone does not land", prone, false],
+          ["and chat says Anchored kept it off", said, true],
+          ["and when Anchored goes, so do both", lapsed, "false,false"],
+          ["a feature's immunity is simply on", byFeature, true],
+          ["a spell's is off until it is prepared", unprepared, false],
+          ["and on once it is, with both hands empty", prepared, emptyHands]
+        ];
+      } finally {
+        await me.delete();
+        const said = game.messages.filter(m => !since.has(m.id)).map(m => m.id);
+        if (said.length) await ChatMessage.deleteDocuments(said);
+      }
+    });
+  });
+
   await probe("the Surveyor's Chain reveals a stage's difficulties", async () => {
     return page.evaluate(async () => {
       const api = game.cardrpg.challenges;
@@ -14587,7 +14639,8 @@ async function probes(page) {
         /* 63 since *Pull Them Down* traded its sentence for `requiresTarget` [2026-12-10]:
          * the Prone-or-Grappled limit is now a field the resolver enforces, not text. */
         /* 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. */
-        ["action cards that kept theirs", actions.length, 57],
+        /* 54 the same day: Roar, Vanish and Smoke and Go lost the line their fields now say. */
+        ["action cards that kept theirs", actions.length, 54],
         ["and the shield still says it does no damage",
           bash?.system?.text ?? "nothing",
           "No damage. On contact, push 2. Use a separate Move to take the vacated square."]

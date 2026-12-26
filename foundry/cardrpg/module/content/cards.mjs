@@ -98,7 +98,7 @@ export const WARRIOR_DECK = [
   },
   {
     name: "Shield Up", copies: 2, reaction: "block",
-    primary: [{ verb: "defend", text: "Block applies to every attack until your next turn" }],
+    primary: [{ verb: "defend" }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {

@@ -78,7 +78,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A finisher, and a mover.** Wounds land a point of damage sooner for you than for anybody else, and *No Second Thought* turns every kill into a free step toward the next body, so a line of hurt enemies collapses in one turn. It spends **halves**, and it does nothing at all to a fresh target in armour.
 
-**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Block. When this Block fires, the attacker is Compelled (1) with no save: the blow has already landed.
+**Gladiator** -- ***Play to the Crowd*** (card): Applies Compelled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Block. When this Block fires, the attacker is Compelled with no save: the blow has already landed.
 
 **A lightning rod that bites.** The Signature wants you hit: being struck buys you Block 2 and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 

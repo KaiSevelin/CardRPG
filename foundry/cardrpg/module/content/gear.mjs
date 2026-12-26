@@ -275,7 +275,8 @@ export const ITEMS = [
   {
     name: "Lockpicks", slot: "belt", weight: 0, value: 25, kind: "Tool", group: "tool",
     blurb: "A roll of picks and a torsion wrench, in oiled cloth.",
-    bonus: { approach: "shadow", value: 1,
+    /* [RULED 2026-12-27] Agility, the approach the lock challenges ask for; Shadow almost never was. */
+    bonus: { approach: "agility", value: 1,
       situation: "locks and mechanisms" }
   },
   /* **[RULED 2026-12-13] The two crafts' tools**, handed over with the training by *The Forge*

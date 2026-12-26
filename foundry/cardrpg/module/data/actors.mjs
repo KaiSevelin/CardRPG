@@ -18,6 +18,16 @@ import {
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
  * it rather than read it. */
 import { sumGrants, slateCounts, CHARACTER_GRANTS, NPC_GRANTS } from "../grants.mjs";
+
+/*
+ * **The states a standing spell's immunity waits on**, read off the sheet's own derived numbers.
+ * The tray's `stateHolds` (resolve.mjs) asks the same questions of hands and piles; this asks only
+ * what the data model already knows by the time immunities are derived. A state not listed here
+ * holds no immunity, which is the safe way round: a spell that keeps nothing off is a spell that
+ * says so on the GM's table.
+ */
+const STANDING_STATES = { "": () => true, handsEmpty: system => system.handsUsed === 0 };
+const standsFor = (system, which) => !!STANDING_STATES[which]?.(system);
 import { fields, pick, oneOf, bonusField, itemMeets } from "./fields.mjs";
 
 /* -------------------------------------------- */
@@ -826,7 +836,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     if (inUse(this, "Marching Boots") && !this.ignoresGround.includes("difficult")) this.ignoresGround.push("difficult");
     /* And whether a push moves them: read by `forceMove` in resolve.mjs, which is the only
      * thing in the game that moves a figure somebody else decided to move. */
-    this.immovable = !!fromNodes.immovable || draughtsOn(this.parent).some(d => d.immovable);
+    this.immovable = !!fromNodes.immovable || draughtsOn(this.parent).some(d => d.immovable)
+      /* [RULED 2026-12-27] And a condition that holds you in place (Anchored, *The Line Holds*). */
+      || (this.conditions ?? []).some(c => CARDRPG.conditions[c.key]?.immovable);
     /* The reactions a Tactic grants rather than a card prints: read by `reactionsFor`. */
     this.grantedReactions = [...(fromNodes.reactions ?? [])];
     const setAside = { castsSilenced: this.castsSilenced };
@@ -845,6 +857,24 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     /* And what a Tactic keeps off you (The Empty Cell): the keeper is the Tactic's name. */
     for (const key of fromNodes.immune ?? []) {
       if (!this.immunities.has(key)) this.immunities.set(key, "tactic:" + (this.tactic?.name ?? "a Tactic"));
+    }
+    /* [RULED 2026-12-27] And what a feature keeps off you (*The Whole Skin*), what a prepared
+     * spell keeps off you while its state holds (*Nothing to Carry*, both hands empty), and what
+     * a condition keeps off you (Anchored). The keeper is the slate's id, or the condition's key.
+     * A spell grants nothing standing (`slateCounts`), and this is the one thing it may: an
+     * immunity its own text says is standing, held while it is prepared and its state is true. */
+    for (const slate of slates) {
+      const keeps = slate.system?.immune ?? [];
+      if (!keeps.length) continue;
+      if (slate.type === "spell") {
+        if (!slate.system.prepared || !standsFor(this, slate.system.effect?.whileState ?? "")) continue;
+      } else if (slate.type !== "feature" || !slateCounts(slate)) continue;
+      for (const key of keeps) if (!this.immunities.has(key)) this.immunities.set(key, slate.id);
+    }
+    for (const c of this.conditions ?? []) {
+      for (const key of CARDRPG.conditions[c.key]?.keepsOff ?? []) {
+        if (!this.immunities.has(key)) this.immunities.set(key, "condition:" + c.key);
+      }
     }
     for (const key of this.immunities.keys()) this.exemptFrom.add(key);
 

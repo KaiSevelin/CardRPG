@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Fagar",
-    "description": "<p>No enemy can tell friend from foe. It is the same mechanism Glamour's strength-4 formula wants, done once and for certain rather than at random.</p>",
+    "description": "<p>No enemy can tell friend from foe, and nobody is guessing: every blow they throw lands on their own.</p>",
     "effect": {
       "targets": "enemiesInRange",
       "text": "until your next turn every enemy attack targets another enemy"

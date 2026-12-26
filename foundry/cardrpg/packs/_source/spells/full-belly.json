@@ -14,6 +14,7 @@
     "source": "Brendan",
     "description": "<p>Out of combat: the party's next rest returns one extra token.</p>",
     "effect": {
+      "timing": "outOfCombat",
       "text": "the party's next rest returns one extra token"
     },
     "kind": "miracle",
