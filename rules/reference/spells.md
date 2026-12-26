@@ -115,11 +115,11 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Graven Eye** | 1 | An eye on the back of your neck that is not decorative. You are never surprised again, and you never sleep quite as well. |
 | **Graven Sight** | 1 | Seeing only -- you may not reorder them. Two small eyes carved behind the ear, looking the way you came. You always know the next two cards you will draw. You may not change their order, and the knowing is worth exactly as much as what you do about it. |
 | **Graven Road** | 1 | Your Move is never halved. A road down the inside of both legs. Slowed, Burdened and Overloaded all still land on you; none of them slows you down. |
-| **Graven Strength** | 1 | It is on your arm. It does not need remembering, and it never comes off. |
-| **Graven Shield** | 2 | A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
-| **Graven Heart** | 3 | A second heart, drawn over the first. The GM writes down a secret worth six Health, and you will find out which one when it matters. |
-| **Graven Armour** | 4 | You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
-| **The Whole Skin** | 5 | Burning never lands. You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
+| **Graven Strength** | 1 | **Strike +2 with a heavy weapon.** Your Strikes with a heavy weapon hit harder. It is on your arm. It does not need remembering, and it never comes off. |
+| **Graven Shield** | 2 | **Armor +1.** Your armour counts more, and nothing takes this off. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
+| **Graven Heart** | 3 | **Health +6.** Your maximum Health is higher. A second heart, drawn over the first. |
+| **Graven Armour** | 4 | **Armor +3.** You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
+| **The Whole Skin** | 5 | **Armor +2, Health +4, Strike +2.** Burning never lands. You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
 
 ### Asceticism
 

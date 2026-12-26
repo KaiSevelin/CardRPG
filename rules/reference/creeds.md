@@ -22,7 +22,7 @@ Swear to one of these and the rest of this pantheon stays open to you. Take two 
 |---|---|
 | **The Grey** | Adjacent only. Every miracle of The Grey reaches one square and no further. |
 | **The Purple** | The first miracle you cast each fight gives you 1 Body Taint. You are the first to taste it, always. |
-| **The Yellow** | A lie must be kept up: every miracle ends the moment you fail to spend a secondary on it. |
+| **The Yellow** | A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, stands only while you spend a secondary on it each round. |
 
 #### The gods who stand alone
 

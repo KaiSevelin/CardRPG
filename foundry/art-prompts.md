@@ -6382,7 +6382,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `signatures/mind/graven-strength.webp`
 
 ```text
-SUBJECT. "Graven Strength" — strength 1 · Graven
+SUBJECT. "Graven Strength" — strength 1 · Graven · Your Strikes with a heavy weapon hit harder.
 
 It is on your arm. It does not need remembering, and it never comes off.
 
@@ -7419,9 +7419,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/graven-heart.webp`
 
 ```text
-SUBJECT. "Graven Heart" — strength 3
+SUBJECT. "Graven Heart" — strength 3 · Your maximum Health is higher.
 
-A second heart, drawn over the first. The GM writes down a secret worth six Health, and you will find out which one when it matters.
+A second heart, drawn over the first.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7443,7 +7443,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/graven-shield.webp`
 
 ```text
-SUBJECT. "Graven Shield" — strength 2
+SUBJECT. "Graven Shield" — strength 2 · Your armour counts more, and nothing takes this off.
 
 A shield you cannot put down, drawn across your back by somebody who knew what they were doing.
 

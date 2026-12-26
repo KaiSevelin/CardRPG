@@ -13047,7 +13047,7 @@ check("and the count comes back with the deal",
 /* Both documents, because a default nobody can read about is a default that surprises -- the same
  * reason the disarm is written in both, two bullets above this one. */
 check("core-rules states that a round stands the hand up",
-  /your whole hand comes upright when your/.test(coreRules) ? "yes" : "no", "yes");
+  /your whole hand comes upright when the round\s+begins and again when your own turn begins/.test(coreRules) ? "yes" : "no", "yes");
 check("and the handbook says it in the player's words",
   /Every card in it stands upright again/.test(handbook) ? "yes" : "no", "yes");
 /*
@@ -16665,6 +16665,42 @@ section("eighteenth sweep: cards that do what they print");
     `${fine?.verbs?.strike?.value} ${fine?.bonus ? "bonus" : "none"}`, "4 none");
 }
 
+/* The nineteenth sweep: the guides say what the cards print, and the vows say what they reach. */
+section("nineteenth sweep: guides and vows that say what the content does");
+{
+  const tacticsDoc = fs.readFileSync(path.join(root, "../../rules/reference/tactics.md"), "utf8");
+  const payoff = name => [...content.STRENGTH_POOL].find(c => c.name === name)?.primary?.[0]?.when?.mod;
+  check("the pair guide prints the payoffs the cards print",
+    [/\*\*Hammerblow\*\* strikes at \*\*\+(\d)\*\*/.exec(tacticsDoc)?.[1],
+      /\*\*Put Them Down\*\* strikes a Prone target for \*\*(\d)\*\* more/.exec(tacticsDoc)?.[1],
+      /\*\*Shatter\*\* adds \*\*(\d) damage\*\*/.exec(tacticsDoc)?.[1]].join(" "),
+    [payoff("Hammerblow"), payoff("Put Them Down"), payoff("Shatter")].join(" "));
+  check("The Yellow's vow reaches every lasting miracle, whichever god gave it",
+    /lasts past your turn, whichever of the three gods gave it/.test(content.NODES.find(n => n.id === "faith.yellow")?.obedience ?? "") ? "yes" : "no", "yes");
+  const tattoos = ["Graven Strength", "Graven Shield", "Graven Heart"]
+    .map(n => [...content.MIND_POOL, ...content.MIND_SIGNATURES].find(t => t.name === n));
+  check("each tattoo prints what it does",
+    tattoos.map(t => `${t?.name}: ${t?.text ? "rule" : "none"}`).join(", "),
+    "Graven Strength: rule, Graven Shield: rule, Graven Heart: rule");
+  check("and Graven Heart promises no secret it never keeps",
+    tattoos[2]?.description, "<p>A second heart, drawn over the first.</p>");
+  const spellsRef = fs.readFileSync(path.join(root, "../../rules/reference/spells.md"), "utf8");
+  check("the reference reads a tattoo's numbers off its grant",
+    [/\| \*\*Graven Shield\*\* \| 2 \| \*\*Armor \+1\.\*\*/.test(spellsRef),
+      /\| \*\*Graven Heart\*\* \| 3 \| \*\*Health \+6\.\*\*/.test(spellsRef),
+      /\| \*\*Graven Strength\*\* \| 1 \| \*\*Strike \+2 with a heavy weapon\.\*\*/.test(spellsRef)].join(","),
+    "true,true,true");
+  const { spliceConditionSources } = await import("./handbook.mjs");
+  check("what applies each condition is generated, and current",
+    spliceConditionSources(conditionsDoc) === conditionsDoc
+      && conditionsDoc.includes("<!-- generated: condition-sources -->") ? "yes" : "no", "yes");
+  check("and it names the sources the hand-written table left out",
+    ["*The Lesser Name* (Demonology)", "*A Strap Gone* (trap deck)", "*Steam Veil* (Elemental Magic)"]
+      .filter(s => conditionsDoc.includes(s)).length, 3);
+  check("core-rules' Grappled takes the Sidestep too",
+    /\| \*\*Grappled\*\* \| Blocks 👣 Move \(see section 10\), and the ⚡ Sidestep reaction/.test(coreDoc) ? "yes" : "no", "yes");
+}
+
 
 /*
  * **Every stored `text` reaches a model that declares one.**  **[BUILT 2026-12-02]**
@@ -16848,11 +16884,12 @@ for (const p of planned) {
 check("documents the text sweep read", storedDocs.length, 1309);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
+/* Item/feature 31 to 34 on 2026-12-27: the three tattoos print a rule line of their own. */
 check("and the stored texts among them", (() => {
   const by = {};
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
-})(), "Card/action:63 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:31 Item/injury:14 Item/item:91");
+})(), "Card/action:63 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:34 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -28778,7 +28815,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 109 to 110 on 2026-12-13: `pactsSource`, the minor gods' prices. */
 /* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
 /* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
-check("files this suite greps by name", readFiles.size, 117); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 119 on 2026-12-27: the nineteenth sweep reads the pair guide and the spell reference. */
+check("files this suite greps by name", readFiles.size, 119); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

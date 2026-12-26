@@ -12,9 +12,10 @@
   "system": {
     "strength": 3,
     "source": "Tattoo Magic",
-    "description": "<p>A second heart, drawn over the first. The GM writes down a secret worth six Health, and you will find out which one when it matters.</p>",
+    "description": "<p>A second heart, drawn over the first.</p>",
     "grants": {
       "health": 6
-    }
+    },
+    "text": "Your maximum Health is higher."
   }
 }

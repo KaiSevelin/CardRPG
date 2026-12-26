@@ -75,6 +75,14 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** A table cell may not contain the character that ends a table cell. */
 const cell = s => plain(s).replace(/\|/g, "/");
 const cap = word => word.charAt(0).toUpperCase() + word.slice(1);
+/* [BUILT 2026-12-27] A feature's numbers, read off what it grants, so the reference says what a
+ * tattoo does and cannot drift from it. */
+const featureRules = s => [
+  ...Object.entries(s.grants ?? {}).filter(([k, v]) => GRANT_WORDS[k] && typeof v === "number" && v)
+    .map(([k, v]) => `${say(GRANT_WORDS[k])} ${v > 0 ? "+" : ""}${v}`),
+  ...(s.effect?.bonus?.verb ? [`${cap(s.effect.bonus.verb)} ${s.effect.bonus.value > 0 ? "+" : ""}`
+    + `${s.effect.bonus.value}${s.effect.bonus.requiresTag ? ` with a ${s.effect.bonus.requiresTag} weapon` : ""}`] : [])
+].join(", ");
 const triggerLabel = trigger => say(CARDRPG.reactionTriggers[trigger]);
 
 function reachAndArea({ range, area, areaKind }) {
@@ -341,8 +349,8 @@ function spellChapter() {
       const time = ritualTime(s);
       const budget = time ? `${time} (ritual)` : s.strength ?? "";
       const details = s.kind === "feature" ? [] : [spellTiming(s), ...spellCosts(s)].filter(Boolean);
-      const rules = s.kind === "feature" ? "" : half([s.effect ?? {}], { spell: true });
-      const instruction = cell(s.effect?.text);
+      const rules = s.kind === "feature" ? featureRules(s) : half([s.effect ?? {}], { spell: true });
+      const instruction = cell(s.effect?.text ?? (s.kind === "feature" ? s.text : ""));
       const description = cell(s.description);
       const effect = [rules ? `**${cell(rules)}.**` : "",
         instruction && !description.toLowerCase().includes(instruction.toLowerCase())
@@ -1139,6 +1147,76 @@ export const CHAPTERS = {
   titles: titleChapter
 };
 
+/**
+ * **What applies each condition, read off the content.**  **[BUILT 2026-12-27]**
+ *
+ * conditions.md 9 was written by hand and claimed to be every source while missing most of them,
+ * and two of its rows said *nothing else* about conditions something else applied. So the table
+ * is derived now: every step, trigger, intent and face that lands a condition, by name, with
+ * where it comes from. A step that Shakes a condition off is not a source of it. A few conditions
+ * come from a rule rather than a piece of content, and those carry a sentence of their own.
+ */
+const SOURCE_TABLES = {
+  WARRIOR_DECK: "starter", SHADE_DECK: "starter", CASTER_DECK: "starter", COMMON_POOL: "common pool",
+  STRENGTH_POOL: "Strength", SHADE_POOL: "Shade", MIND_CARDS: "Mind", FAITH_CARDS: "Faith",
+  WAY_CARDS: "Way card", ITEM_CARDS: "item card", STRENGTH_SIGNATURES: null, SHADE_SIGNATURES: null,
+  MIND_SIGNATURES: null, FAITH_SIGNATURES: null, MIND_POOL: null, FAITH_POOL: null, FORMULAS: null,
+  SHADOW_FORMULAS: null, FEATURES: "feature", ITEMS: "item", NPC_GEAR: "creature gear",
+  INTENTS: "creature intent", MONSTERS: "creature", ROSTER: "creature", NATURAL_WEAPONS: "creature",
+  CRIT_EFFECTS: "critical deck", HARM_FACES: "harm deck", TRAP_FACES: "trap deck", TWISTS: "twist",
+  RITUAL_TWISTS: "ritual twist", WILD_MAGIC: "Wild Magic", INJURIES: "injury",
+  TRANSFORMATIONS: "transformation", MINOR_GODS: "minor god"
+};
+const RULE_SOURCES = {
+  unconscious: "0 Health", burdened: "carried weight", overloaded: "carried weight",
+  signsOfCorruption: "three Taint cards across your decks",
+  heckled: "every **Heckle** reaction, on an enemy that arrives next to you",
+  toxicity: "drinking Draughts of Borrowed Dawn", controlling: "battle control or a vessel release"
+};
+export function conditionSources() {
+  const found = new Map();
+  const add = (key, name, where) => {
+    if (!CARDRPG.conditions[key]) return;
+    if (!found.has(key)) found.set(key, new Map());
+    found.get(key).set(name, where);
+  };
+  const walk = (o, name, where, depth = 0) => {
+    if (!o || typeof o !== "object" || depth > 8) return;
+    if (Array.isArray(o)) return o.forEach(x => walk(x, name, where, depth + 1));
+    const removes = o.verb === "shake" || o.verb === "lift" || o.remove === true;
+    /* `opening` is a worn item's active that sets one (the Accuser's Ring), and an `immune` list
+     * is what makes its bearer Immune. */
+    for (const k of ["condition", "lesser", "catches", "opening"]) {
+      if (!removes && typeof o[k] === "string" && o[k]) add(o[k], name, where);
+    }
+    if (Array.isArray(o.immune) && o.immune.length) add("immune", name, where);
+    for (const [k, v] of Object.entries(o)) if (!["needs", "requiresTarget", "immune"].includes(k)) walk(v, name, where, depth + 1);
+  };
+  for (const [table, label] of Object.entries(SOURCE_TABLES)) {
+    for (const entry of CONTENT[table] ?? []) {
+      if (!entry?.name) continue;
+      const where = label ?? GRAPH.get(entry.node)?.title ?? entry.source ?? "Way";
+      walk(entry, entry.name, where);
+    }
+  }
+  const rows = ["| Condition | Applied by |", "|---|---|"];
+  for (const key of Object.keys(CARDRPG.conditions)) {
+    const named = [...(found.get(key) ?? new Map())]
+      .sort(([a], [b]) => a.localeCompare(b, "en")).map(([n, w]) => `*${n}* (${w})`);
+    const rule = RULE_SOURCES[key];
+    if (!named.length && !rule) continue;
+    const label = say(CARDRPG.conditions[key].label);
+    rows.push(`| **${label}** | ${[...(rule ? [rule] : []), ...named].join(" · ")} |`);
+  }
+  return rows;
+}
+export function spliceConditionSources(doc) {
+  const open = "<!-- generated: condition-sources -->", close = "<!-- /generated: condition-sources -->";
+  const at = doc.indexOf(open), end = doc.indexOf(close);
+  if (at < 0 || end < 0) return doc;
+  return doc.slice(0, at) + open + "\n\n" + conditionSources().join("\n") + "\n\n" + doc.slice(end);
+}
+
 // The narrative handbook is edited by hand. Only the type-specific catalogues
 // are derived from game content. Never route a GM catalogue into player navigation.
 export function references() {
@@ -1165,6 +1243,11 @@ if (process.argv[1] && process.argv[1].endsWith("handbook.mjs")) {
     fs.mkdirSync(path.dirname(dest),{recursive:true});
     if (!fs.existsSync(dest) || fs.readFileSync(dest,"utf8")!==body) fs.writeFileSync(dest,body,"utf8");
   }
+  /* conditions.md 9, spliced in place: the rest of that file is written by hand. */
+  const conditionsFile = path.join(path.dirname(OUT), "conditions.md");
+  const conditionsDoc = fs.readFileSync(conditionsFile, "utf8");
+  const spliced = spliceConditionSources(conditionsDoc);
+  if (spliced !== conditionsDoc) fs.writeFileSync(conditionsFile, spliced, "utf8");
   /* Counted off what was WRITTEN, not off the content: the item chapter leaves the magical gear
    * out, and a summary reading `ITEMS.length` would have claimed 150 rows while printing 57. */
   const rows = name => CHAPTERS[name]().filter(l => l.startsWith("| **")).length;

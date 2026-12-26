@@ -1583,6 +1583,9 @@ async function probes(page) {
         ["same ingredients consumed",resumed.work.spent.join(),beforePause.work.spent.join()],
         ["stale preparation revision rejected",resumed.revision>beforePause.revision,true]);
       await actor.update({"system.focus.value":0,"system.rest.tokens":0});
+      /* [FIXED 2026-12-27] A plain card on top of Fate: with no card played only a Critical saves,
+       * and one drawn by chance failed this row. */
+      await LIVE.plainFateFirst(actor);
       /* Nobody calls it since 2026-12-23: five Health lost in one hit asks for the save itself. */
       await actor.update({"system.health.value":actor.system.health.value-5});
       await api.concentrationSettled();

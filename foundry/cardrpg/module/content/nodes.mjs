@@ -2346,8 +2346,11 @@ export const NODES = [
     exclusive: "faith", creed: "grey",
     axis: "Preparation", resource: "halves",
     signature: "The Rumour", tactic: "Nobody Knows Where You Are",
-    obedience: "A lie must be kept up: every miracle ends the moment you fail to spend a "
-      + "secondary on it.",
+    /* [RULED 2026-12-27] Every miracle that outlasts your turn, whichever of the three gave it:
+     * four of his own already print the upkeep, so the vow is what reaches the Grey's and the
+     * Purple's. */
+    obedience: "A lie must be kept up: every miracle you cast that lasts past your turn, whichever "
+      + "of the three gods gave it, stands only while you spend a secondary on it each round.",
     grants: { slotLimit: 1, spell: "The Rumour" },
     lore:
       "Rumour as a sacrament. The Yellow is the third of the Grey's siblings and the one the other "

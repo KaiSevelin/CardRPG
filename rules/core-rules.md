@@ -372,8 +372,8 @@ rolls.
   card in hand.
 - **Both halves still play.** Sideways is about the ⚡ row and nothing else.
 - Turning a card is **free**, and legal at any time, including in the middle of someone else's turn.
-- It clears when the card **leaves your hand**, and **your whole hand comes upright when your
-  round begins.** **[RULED 2026-11-22]** Everything you draw arrives upright, and so does everything
+- It clears when the card **leaves your hand**, and **your whole hand comes upright when the round
+  begins and again when your own turn begins**, as the hand refills. **[RULED 2026-11-22]** Everything you draw arrives upright, and so does everything
   you kept: the declaration below is made for the round you are in, and a round that has ended
   takes its declarations with it. Otherwise the end-of-turn default compounds — a hand held at
   the end of one turn is still held through the next, and a player who never pressed anything
@@ -1918,7 +1918,7 @@ bottom rung, so there is no lesser version of it.
 | **Poisoned** | **Poisoned N:** you are **Dazed** — no secondary — **and** take N damage at the start of your turn, past armor and Block. **N may be 0**, which is the sickness with nothing behind it. Water does nothing for it. |
 | **Prone** | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
 | **Unconscious** | At 0 Health. You cannot act or react and are Prone. Characters keep their initiative place for dying draws (section 8). |
-| **Grappled** | Blocks 👣 Move (see section 10). |
+| **Grappled** | Blocks 👣 Move (see section 10), and the ⚡ Sidestep reaction: held, you cannot step out of reach. |
 | **Silenced** | Blocks ✦ Cast — you cannot speak, and casting needs speech (section 4). |
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You cannot simply draw another: Ready is the verb it takes away. You can still fight with what is left in your other hand, or with your fists. |
 | **Compelled** | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. Everything else about your turn is yours. |

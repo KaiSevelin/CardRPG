@@ -601,42 +601,47 @@ the tray: the price and the effect are two separate steps.
 
 ## 9. What applies each one
 
-Every source in the content as it stands ([way-cards.md](way-cards.md),
-[starter-cards.md](starter-cards.md)).
+Every source in the content as it stands, generated from the content by `npm run handbook`, so it
+cannot fall behind it. A step that Shakes a condition off is not a source of it.
+
+<!-- generated: condition-sources -->
 
 | Condition | Applied by |
 |---|---|
-| **Exposed** | **the critical deck**: *The Weak Spot*, 2 cards in 12, either side &middot; NPC: *Prise It Open* (`brute`). **Nothing else, and no player card** &mdash; decided 2026-11-08 and pinned both ways round |
-| **Dazed** | *Dirty Trick* (goblin) · *Mock* (Shade) · *Wrong Face* (Glamour) · *Grave Chill* (Necromancy) · *Smoke in the Lungs* (Elemental) |
-| **Slowed** | *Set* (Trapmaker) · *Pin the Shadow* (Shade) |
-| **Stunned** | *Lightning* (Elemental) |
-| **Signs of Corruption** | Accumulating three Taint cards across your decks |
-| **Controlling** | Battle control or a vessel release |
-| **Toxicity** | *Draught of Borrowed Dawn* |
+| **Dazed** | *Backlash* (Wild Magic) · *Drowsing Oil* (item) · *Grave Chill* (Necromancy) · *Jeer* (starter) · *Mock* (Shade) · *Screaming Shaft* (item) · *Smoke in the Lungs* (Elemental Magic) · *The Land Jelly* (minor god) · *The Second Thought* (Fagar) · *The Silent Hour* (The Grey) · *Wrong Face* (Glamour) |
+| **Slowed** | *Bear It Down* (creature intent) · *Fouled in the Line* (trap deck) · *Pin the Shadow* (Shade) · *Set* (Trapmaker) · *The Cat God* (minor god) · *Wolf Peak Censer* (item) |
+| **Stunned** | *Lightning* (Elemental Magic) |
+| **Halted** | *Stopped Cold* (critical deck) · *The Grey Hour* (The Grey) |
+| **Invisible** | *Fade* (creature intent) · *Not Here* (Glamour) · *Open Door* (Wild Magic) · *Smoke and Go* (Shade) · *Smoke Bomb* (item) · *Vanish* (Shade) · *Veil* (Wild Magic) |
+| **Heckled** | every **Heckle** reaction, on an enemy that arrives next to you · *Needle* (Bard) |
+| **Burning** | *Armored Slug* (creature) · *Baal Fagor* (creature) · *Boil* (Blood Magic) · *Djinn* (creature) · *Dragon* (creature) · *Firepot* (item) · *Flesh of the Earth* (Elemental Magic) · *Lindworm* (creature) · *Oil-wrapped Shaft* (item) · *Scorch* (Elemental Magic) · *Striker Pot* (item) · *Terror Fly* (creature) · *The Quenched Blade* (item) |
+| **Poisoned** | *Assassin's Tincture* (item) · *Black Lotus* (item) · *Blade Venom* (item) · *Choke Jar* (item) · *Grave-cap Extract* (item) · *Grey Assassin* (creature) · *Keres* (creature) · *Serpent's Milk* (item) · *Slitherer* (creature) · *Something on the Teeth* (trap deck) · *Stinger* (creature) · *The Cat God* (creature) · *The Kingmaker's Draught* (Poison) · *The Long Dose* (Poison) · *The Quick Dose* (Poison) · *The Second Dose* (The Purple) · *The Shared Cup* (Poison) · *Wither* (Poison) · *Wyvern* (creature) |
+| **Exposed** | *A Strap Gone* (trap deck) · *Prise It Open* (creature intent) · *The Weak Spot* (critical deck) |
+| **Frozen** | *Frost* (Elemental Magic) · *Frost-dipped Bolt* (item) · *The Winter Lady* (creature) |
+| **Prone** | *Knock It Down* (creature intent) · *Sweep the Leg* (Strength) · *The Long Step* (Wild Magic) |
+| **Unconscious** | 0 Health |
+| **Grappled** | *Bear It Down* (creature intent) · *Bear Trap* (item) · *Caught by the Ankle* (trap deck) · *Drag Down* (creature intent) · *Get a Grip* (Street Fighter) · *Mother Longhand* (minor god) · *Net Bolt* (item) · *Overbear* (Strength) · *Snare Line* (item) · *The Binding Circle* (Demonology) |
+| **Silenced** | *Hush Stone* (item) · *The Shut Mouth* (Ward Magic) · *The Winter Lady* (minor god) |
+| **Disarmed** | *Beat the Blade* (Strength) · *It Keeps the Blade* (trap deck) |
+| **Compelled** | *Play to the Crowd* (Gladiator) · *Roar* (Strength) · *Taunt* (starter) · *The Driven Out* (Vulpet) · *The Lesser Name* (Demonology) · *The Outcast's Due* (Vulpet) · *The True Name* (Demonology) · *Whistling Shaft* (item) |
 | **Graven** | *Graven Strength* (Tattoo Magic) · *The Whole Skin* (Tattoo Magic) |
-| **Immune** | an item with an `immune` list, while in use: *Helm of the Watchful* (Dazed) |
-| **Imbued** | *The Great Bargain* (Spiritualism) — and nothing else, because one god at a time is the whole point of a pact |
-| **Halted** | *The Grey Hour* (The Grey) |
-| **Heckled** | *Needle* (Bard) · every **Heckle** reaction, on an enemy that arrives next to you |
-| **Invisible** | Smoke Bomb · *Not Here* (Glamour) · *Vanish*, *Smoke and Go* (Shade) |
-| **Burning** | *Scorch* (Elemental, **1**, or **2** against Burning) · *Boil* (Blood, **3**) · *Flesh of the Earth* (Elemental acid, **1**) |
-| **Poisoned** | *Wither* (Poison, **1**) · *The Quick Dose* (Poison, **2**) · *The Long Dose* (Poison, **0**) |
-| **Frozen** | *Frost* (Elemental) · *Frost-dipped Bolt* (crossbow ammunition). Both apply **1**, or **2** against a Frozen target |
-| **Prone** | *Sweep the Leg* (Strength) |
-| **Grappled** | *Get a Grip* (Street Fighter) · *Overbear* (Strength) |
-| **Compelled** | *Taunt* (starter) · *Roar* (Strength) · *Play to the Crowd* (Gladiator) · *The Outcast's Due* (Vulpet) |
-| **Blessed** | *A Word for You* (The Eternal Spirit) |
-| **Cursed** | *The Evil Eye* (Glamour) |
-| **Wet** | *Rain* (Elemental) · *Undertow* (Sessyfyn) |
-| **Off-Balance** | *Shoulder Check* (Strength) · *Slick* (Poison) · *Taste of the Rot* (The Purple) |
-| **Marked** | *Call the Shot* (Shade) · *The Mark of Things to Come* (Divination) · *A Hand on the Shoulder* (The Grey) &middot; NPC: *Single It Out* (`commander`) |
-| **Judged** | *Name the Guilty* (The Eternal God) · *The Writ* (Inquisitor) · *Accuser's Ring* &middot; NPC: *Accuse* (`zealot` with `drilled`) |
-| **Unconscious** | 0 Health, and nothing else |
-| **Burdened** / **Overloaded** | carried weight |
-| **Silenced** | *The Shut Mouth* (Ward) |
-| **Disarmed** | *Beat the Blade* (Strength) |
-| **Rallied** | *Company Standard* &mdash; an **aura**, not a card: allies within 2, renewed at the start of each of their own turns. The first condition in the game applied by **standing near something** |
-| **Unbowed** | *Stand Where I Stand* (Vax) &mdash; `unbowed`, a condition that **adds a floor** rather than taking something away |
+| **Imbued** | *The Great Bargain* (Spiritualism) |
+| **Rallied** | *Company Standard* (item) · *The Marshal's Line* (feature) |
+| **Unbowed** | *Stand Where I Stand* (Vax) |
+| **Immune** | *Helm of the Watchful* (item) · *Mantle of the Unburdened* (item) |
+| **Blessed** | *A Word for You* (The Eternal Spirit) · *Aecht's Obol* (item) · *Second Sight* (Wild Magic) · *The Long Prayer* (Faith) |
+| **Cursed** | *Residue* (Wild Magic) · *The Evil Eye* (Glamour) · *The Mourning Blade* (item) |
+| **Signs of Corruption** | three Taint cards across your decks |
+| **Controlling** | battle control or a vessel release |
+| **Toxicity** | drinking Draughts of Borrowed Dawn |
+| **Burdened** | carried weight |
+| **Overloaded** | carried weight |
+| **Wet** | *Burst Skin* (item) · *Drag Under* (creature intent) · *Frost* (Elemental Magic) · *Rain* (Elemental Magic) · *Steam Veil* (Elemental Magic) · *The Standing Flood* (Elemental Magic) · *Undertow* (Sessyfyn) |
+| **Off-Balance** | *Beat the Blade* (Strength) · *Blunt Head* (item) · *Cloak of Nettles* (item) · *Flask of Oil* (item) · *Lightning* (Elemental Magic) · *Off the Lip* (trap deck) · *Off Their Feet* (Strength) · *Shoulder Check* (Strength) · *Slick* (Poison) · *Sweep the Leg* (Strength) · *Take the Legs* (creature intent) · *Taste of the Rot* (The Purple) · *The Crooked Word* (starter) · *Thrown Off* (critical deck) · *Wand of the Open Guard* (item) |
+| **Marked** | *A Hand on the Shoulder* (The Grey) · *Call the Shot* (Shade) · *Chalked Shaft* (item) · *Jeer* (starter) · *Marked Arrowhead* (item) · *Mock* (Shade) · *Named* (Duellist) · *Open Door* (Wild Magic) · *Pin the Shadow* (Shade) · *Single It Out* (creature intent) · *Taunt* (starter) · *The Club of Vax* (item) · *The Mark of Things to Come* (Divination) · *The Second Thought* (Fagar) |
+| **Judged** | *Accuse* (creature intent) · *Accuser's Ring* (item) · *Name the Guilty* (The Eternal God) · *The Writ* (Inquisitor) |
+
+<!-- /generated: condition-sources -->
 
 **Every condition can now be created and every condition has an answer**, which was not true until
 this was checked: *Silenced* and *Disarmed* were fully specified, had icons, were wired into blocked

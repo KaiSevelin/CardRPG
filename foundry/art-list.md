@@ -654,7 +654,7 @@ Eleven, not twelve: *Step Through* is in the Shadow formulas below.
 |---|---|---|---|
 | ✓ | **Blood Price** | strength 2 · Cast +4 range 3 ignores armour · costs 2 Health | `signatures/mind/blood-price.webp` |
 | ✓ | **Call the Unquiet** | strength 3 · Conjure range 2 a corpse rises and fights for you | `signatures/mind/call-the-unquiet.webp` |
-| ✓ | **Graven Strength** | strength 1 · Graven | `signatures/mind/graven-strength.webp` |
+| ✓ | **Graven Strength** | strength 1 · Graven · Your Strikes with a heavy weapon hit harder. | `signatures/mind/graven-strength.webp` |
 | ✓ | **Hearth and Home** | a camp nobody unfriendly can find, through the night after the working | `signatures/mind/hearth-and-home.webp` |
 | ✓ | **Not Here** | strength 2 · Invisible (1) until you Strike or Cast at someone | `signatures/mind/not-here.webp` |
 | ✓ | **Nothing Left to Take** | strength 1 · you cannot be reduced below 1 Health | `signatures/mind/nothing-left-to-take.webp` |
@@ -743,9 +743,9 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Grave Chill** | strength 2 · Cast aimed 2 Dazed (1) | `spells/mind/grave-chill.webp` |
 | ✓ | **Graven Armour** | strength 4 · you count as Burdened always, whatever you carry | `spells/mind/graven-armour.webp` |
 | ✓ | **Graven Eye** | strength 1 · you are never surprised | `spells/mind/graven-eye.webp` |
-| ✓ | **Graven Heart** | strength 3 | `spells/mind/graven-heart.webp` |
+| ✓ | **Graven Heart** | strength 3 · Your maximum Health is higher. | `spells/mind/graven-heart.webp` |
 | ✓ | **Graven Road** | strength 1 · your Move is never halved | `spells/mind/graven-road.webp` |
-| ✓ | **Graven Shield** | strength 2 | `spells/mind/graven-shield.webp` |
+| ✓ | **Graven Shield** | strength 2 · Your armour counts more, and nothing takes this off. | `spells/mind/graven-shield.webp` |
 | ✓ | **Graven Sight** | strength 1 · Sift 2 seeing only -- you may not reorder them | `spells/mind/graven-sight.webp` |
 | ✓ | **Hold to the Bargain** | strength 2 · an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails | `spells/mind/hold-to-the-bargain.webp` |
 | ✓ | **Illusory Servant** | strength 2 · range 2 A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. | `spells/mind/illusory-servant.webp` |

@@ -15,6 +15,7 @@
     "description": "<p>A shield you cannot put down, drawn across your back by somebody who knew what they were doing.</p>",
     "grants": {
       "armor": 1
-    }
+    },
+    "text": "Your armour counts more, and nothing takes this off."
   }
 }

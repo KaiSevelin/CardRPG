@@ -778,6 +778,8 @@ export const MIND_POOL = [
     needs: ["a spell slot spent for good"],
     description: "<p>A shield you cannot put down, drawn across your back by somebody who knew "
       + "what they were doing.</p>",
+    /* [RULED 2026-12-27] The rule line, without the number: the reference reads that off the grant. */
+    text: "Your armour counts more, and nothing takes this off.",
     /* No step at all: what it does is a grant, and a feature is permanent without saying so. */
     grants: { armor: 1 }
   },
@@ -811,8 +813,10 @@ export const MIND_POOL = [
   {
     name: "Graven Heart", kind: "feature", strength: 3, pool: "mind", source: "Tattoo Magic",
     needs: ["a spell slot spent for good"],
-    description: "<p>A second heart, drawn over the first. The GM writes down a secret worth six "
-      + "Health, and you will find out which one when it matters.</p>",
+    /* [RULED 2026-12-27] It promised a secret the GM writes down, which no rule ever read: what it
+     * does is the Health. */
+    description: "<p>A second heart, drawn over the first.</p>",
+    text: "Your maximum Health is higher.",
     grants: { health: 6 }
   },
   {
@@ -1543,6 +1547,8 @@ export const MIND_SIGNATURES = [
     source: "Tattoo Magic",
     needs: ["a spell slot spent for good"],
     description: "<p>It is on your arm. It does not need remembering, and it never comes off.</p>",
+    /* [RULED 2026-12-27] The rule line, without the number: the reference reads that off the bonus. */
+    text: "Your Strikes with a heavy weapon hit harder.",
     effect: {
       condition: "graven",
       /* The bonus rides on the condition, so the tattoo SHOWS on the token instead of being a

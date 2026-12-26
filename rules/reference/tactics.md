@@ -12,7 +12,7 @@ of them. Off-Balance also reduces Block to 0.
 
 | Set this | And these want it |
 |---|---|
-| **Off-Balance** | **Hammerblow** strikes at **+2**. **Sweep the Leg** now needs Agility 7 or Shadow 8. **Overbear** needs Might 5 or Agility 6. Goblins know it too: **Worry It** ignores armour against an off-balance target |
+| **Off-Balance** | **Hammerblow** strikes at **+4**. **Sweep the Leg** now needs Agility 7 or Shadow 8. **Overbear** needs Might 5 or Agility 6. Goblins know it too: **Worry It** ignores armour against an off-balance target |
 | **Marked** | **Between the Plates** ignores armour. **Take the Shot** draws with **advantage**. **Pin the Shadow** now needs Agility 5 or Shadow 6. **Trade Places** needs Might 5 or Agility 6. **Covering Shot** lets one ally next to the enemy immediately **Move 1** on a hit. **Watch the Mark** fires automatically when a Marked enemy enters the watched ground. The Horde knows it too: a commander's **Single It Out** Marks you, and its pack's **Close on the Mark** strikes a Marked target with **advantage** |
 | **Wet** | **Lightning** adds four damage and needs Lore 7 or Presence 8. **Frost** now needs Agility 7 or Shadow 8. **Sessyfyn**'s **The Sea Takes Back** hits for **2** more. Swimmers know it too: **Drag Under** leaves you Wet, and a Naga's **Call the Storm** hits a Wet target for **2** more |
 | **Judged** | **Follow the Verdict** gives a Strike **advantage**. **Take the Blow** reduces damage transferred by Bodyguard by **1** when the attacker is Judged. Faith also has miracles the GM resolves from their descriptions, including **The Weight of It** and **Grey Judgement**. The Church knows it too: a Holy Shield will **Accuse** you, and Flagellants **Scourge the Accused** with **advantage** |
@@ -80,7 +80,7 @@ one partner holds with **Get a Grip** or **Overbear**, and the other stabs. Mons
 will **Pile On** a Grappled character at **+1**, and a swimmer that has you held will **Drag Under**
 for **2** more.
 
-**Follow up on a fall.** **Put Them Down** strikes a Prone target for **2** more, on top of the
+**Follow up on a fall.** **Put Them Down** strikes a Prone target for **4** more, on top of the
 advantage every melee Strike already has against Prone. A brute will **Trample** a Prone
 character the same way.
 
@@ -91,7 +91,7 @@ doorway while you move through to support someone on the other side.
 **Follow up on cold.** **Frost** and **Frost-dipped Bolt** apply **Frozen 1**, or **Frozen 2** if
 the target is already Frozen. Each uses its printed value, so a second follow-up applies Frozen 2
 again. **Gust** pushes 1 square on a hit, or 2 against a Frozen target. Move 3 becomes Move 2 under
-Frozen 1 and Move 1 under Frozen 2. **Shatter** adds **2 damage** with a heavy weapon and ends
+Frozen 1 and Move 1 under Frozen 2. **Shatter** adds **4 damage** with a heavy weapon and ends
 Frozen if the Strike hits. Choose it when the damage matters more than keeping the target slow.
 
 **Follow up on poison.** **The Purple**'s **The Second Dose** applies **Poisoned 1**, or **Poisoned 2**
