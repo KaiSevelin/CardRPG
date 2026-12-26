@@ -5546,12 +5546,14 @@ check("minor nodes handing over another god's miracle",
 check("Faith minor nodes granting a miracle",
   nodes.filter(n => n.id.startsWith("faith.") && !n.title && n.grants?.spell).length, 29);
 
-/* Derived, and on the sheet: an obedience nobody can read is an obedience nobody keeps. */
-check("the actor derives every god's terms",
-  /this\.terms = termsOf\(owned\);/.test(actorsSource) ? "yes" : "no", "yes");
-check("and the sheet prints them",
-  /\{\{#each system\.terms\}\}/
-    .test(fs.readFileSync(path.join(root, "templates/actor-character.hbs"), "utf8"))
+/* On the sheet as slates: an obedience nobody can read is an obedience nobody keeps.
+ * [RULED 2026-12-27] Every Obedience, gift and the Tactic is a feature slate the nodes keep. */
+check("every god's terms become feature slates",
+  graph.projectedSlatesOf(sworn).map(s => s.name).join(", "),
+  "The Eternal God's Obedience, Solidarity, Flagellant's Obedience, Past Caring");
+check("and the slates are kept in step with the nodes",
+  /const wanted = new Map\(projectedSlatesOf\(ownedIds\(actor\)\)/.test(graphSource)
+    && /registerProjectionHooks\(\);/.test(fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8"))
     ? "yes" : "no", "yes");
 
 /* The three statements this Way rests on, checked where they are written. Two turns running the
@@ -6589,7 +6591,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields",
+const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -6633,11 +6635,14 @@ const NEEDS_FOUNDRY = ["combat", "launcher", "levelup", "sheets", "tray",
  * God's twelve cards, and Vulpet's help announced at the three places help is resolved.
  */
 const { standingBreaches } = await import("../module/obediences.mjs");
+/* [RULED 2026-12-27] The vow is read off its slate, so the stub carries the slates the node keeps. */
 const stubPriest = (node, { armor = 0, tier = "unburdened", deck = 10 } = {}) => ({
   type: "character",
   system: { nodes: ["root", node], encumbrance: tier, actionDeck: { size: deck } },
   items: [{ type: "item", name: armor > 1 ? "Mail Shirt" : "Leather Armor",
-    system: { equipped: true, equippedSlot: "body", armor } }]
+    system: { equipped: true, equippedSlot: "body", armor } },
+  ...graph.projectedSlatesOf(new Set([graph.ROOT, node]))
+    .map(s => ({ type: "feature", name: s.name, system: { rule: s.rule, grantedBy: s.key } }))]
 });
 check("the Eternal Spirit in Leather, unburdened, breaks nothing",
   standingBreaches(stubPriest("faith.eternalspirit", { armor: 1 })).length, 0);
@@ -16401,8 +16406,8 @@ check("the Use reaction picks a healing item, best first",
 check("the Eternal God's vow carries its size",
   byId.get("faith.eternalgod")?.grants?.pruneTo, 12);
 check("and the vow keeps the deck to it after every new action card",
-  /const VOW_NODE = "faith\.eternalgod";/.test(graphSource)
-    && /keepDeckTo\(actor, VOW_SIZE,/.test(graphSource) ? "yes" : "no", "yes");
+  /* [RULED 2026-12-27] Read off the vow's slate, not the node. */
+  /hasRule\(actor, "deckVow"\)\) \{\s*\n\s*await keepDeckTo\(actor, VOW_SIZE,/.test(graphSource) ? "yes" : "no", "yes");
 /* Two Signatures whose sentences nothing read. */
 check("The Wall is read by the Defend",
   /const wall = actor\.items\?\.some\?\.\(i => i\.type === "feature" && i\.name === "The Wall"[\s\S]{0,120}const block = wall \? current \+ value : Math\.max\(current, value\);/
@@ -16483,13 +16488,14 @@ check("and the graph delivers them as permanent fate cards",
     ? "yes" : "no", "yes");
 check("The Purple's first miracle of each fight deals Body Taint",
   /await purpleTaste\(actor, slate\);/.test(resolveSource)
-    && /resolveTaint\(actor, \{ amount: 1, target: actor, flavour: "body", source: "The Purple" \}\)/.test(resolveSource)
+    && /const vow = ruleSlate\(actor, "firstMiracleTaints"\);/.test(resolveSource)
+    && /resolveTaint\(actor, \{ amount: 1, target: actor, flavour: "body", source: vow\.name \}\)/.test(resolveSource)
     ? "yes" : "no", "yes");
 check("the Anchorite's cloister is kept at every long rest",
   /await cloister\(actor\);\s*\n\s*await dealSkillHand\(actor\);/.test(playSource)
     && /card\.type === "skill" && \(long \|\| !cloistered\(card\)\)/.test(playSource) ? "yes" : "no", "yes");
 check("the Eternal God's gift keeps a miracle cast on a fellow believer",
-  /if \(!solidarity\(actor, slate, targets\)\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+  /const kept = solidarity\(actor, slate, targets\);\s*\n\s*if \(!kept\) \{/.test(resolveSource) ? "yes" : "no", "yes");
 /* Tactics that said "costs nothing" meant "ignores difficult ground"; the words now say so. */
 check("tactics that make movement cost nothing",
   Object.entries(graph.ALL_TACTICS).filter(([, t]) => /costs you nothing/.test(t)).map(([n]) => n).join(", ")
@@ -17386,6 +17392,44 @@ check("which package.json really defines",
 check("LevelDB runtime files kept out of the repository",
   ["packs/*/LOCK", "packs/*/LOG", "packs/*/LOG.old"]
     .filter(p => !ignores.includes(p)).join(", ") || "none", "none");
+
+/*
+ * **[RULED 2026-12-27] What changes a card is a slate the player can read.** Every Obedience, every
+ * lone god's gift and the deepest title's Tactic is a feature slate the nodes keep, and the engine
+ * reads the rule off the slate rather than asking which node is owned.
+ */
+section("the slates the nodes keep");
+const slateRuleKeys = Object.keys(CARDRPG.slateRules);
+const nodeRuleKeys = nodes.flatMap(n => [n.obedienceRule, n.giftRule]).filter(Boolean);
+check("every rule a node puts on a slate is one the engine knows",
+  nodeRuleKeys.filter(k => !slateRuleKeys.includes(k)).join(", ") || "none", "none");
+check("and every rule the engine knows is put on a slate by some node",
+  slateRuleKeys.filter(k => !nodeRuleKeys.includes(k)).join(", ") || "none", "none");
+{
+  const engine = ["module/resolve.mjs", "module/obediences.mjs", "module/decks/play.mjs", "module/graph.mjs"]
+    .map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
+  check("and every rule has a reader",
+    slateRuleKeys.filter(k => !new RegExp(String.raw`(ruleSlate|hasRule)\([^,]+, "${k}"\)`).test(engine))
+      .join(", ") || "none", "none");
+}
+check("a god with a gift keeps two slates, and the Tactic is one more",
+  graph.projectedSlatesOf(new Set([graph.ROOT, ...(graph.REACH.get("faith.eternalgod") ?? []), "faith.eternalgod"]))
+    .map(s => `${s.name}=${s.rule || "text"}`).join(", "),
+  "The Eternal God's Obedience=deckVow, Solidarity=solidarity, No Shelter for the Guilty=text");
+check("a deeper title's Tactic replaces the shallower one's",
+  graph.projectedSlatesOf(sworn).filter(s => s.key.endsWith(":tactic")).map(s => s.name).join(", "),
+  "Past Caring");
+check("Solidarity says what it does: the miracle keeps its preparation",
+  /keep their preparation: the miracle is not spent/.test(byId.get("faith.eternalgod")?.gift ?? "")
+    ? "yes" : "no", "yes");
+check("an automatic Bodyguard or Mend passes over a vow that refuses help",
+  /if \(ruleSlate\(target, "refusesHelp"\)\) return null;/.test(bodyOf(resolveSource, "export async function redirectHit"))
+    ? "yes" : "no", "yes");
+check("the ritual bonus is read off the Ritual Magic slate alone",
+  /return Number\(actor\.items\.some\(i=>i\.type==="feature" && i\.name==="Ritual Magic" && !i\.system\.drained\)\);/
+    .test(fs.readFileSync(path.join(root, "module/challenges/recipe-rules.mjs"), "utf8")) ? "yes" : "no", "yes");
+check("a kept slate says on the sheet what keeps it",
+  /\{\{#if entry\.doc\.system\.grantedBy\}\} data-tooltip="Kept by your nodes/.test(charTemplate) ? "yes" : "no", "yes");
 
 /* ---- how a card and the graph look ---- */
 
@@ -20057,7 +20101,7 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
-check("derived values on the character", assigned.length, 31); /* +1 on 2026-12-27: pointBlank. */
+check("derived values on the character", assigned.length, 30); /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -24556,7 +24600,8 @@ check("chat messages the action and harm resolvers create",
   /* 2026-12-25: 48, the line an immunity says when it refuses a condition. */
   /* And 49 the same day: the line Steady says when it refuses a Dazed. */
   /* And 50 the same day: the line an attack says when it ends the attacker's Invisible. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "50, 3");
+  /* 2026-12-27: 51, the line Solidarity says when it keeps a miracle prepared. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "51, 3");
 
 /* -------------------------------------------- */
 
@@ -27471,12 +27516,14 @@ check("a spent one-night ritual uses the ordinary recovery count",
 /* The documents say the same things, so the content and the rules cannot drift apart. */
 check("way-cards records the audit",
   /All twelve exist as content now, and four of them work/.test(wayDoc) ? "yes" : "no", "yes");
-check("way-cards says a Tactic is derived, not granted",
-  /A Tactic is derived from your deepest title, never granted/.test(wayDoc) ? "yes" : "no", "yes");
+check("way-cards says a Tactic is derived, and kept as a slate",
+  /A Tactic is derived from your deepest title and kept as a\n> feature slate/.test(wayDoc) ? "yes" : "no", "yes");
 check("leveling says where a Signature's numbers live",
   /The same asymmetry decides where a Signature's numbers live/.test(levDoc) ? "yes" : "no", "yes");
-check("the sheet prints the live Tactic",
-  /\{\{system\.tactic\.name\}\}/.test(charTemplate) ? "yes" : "no", "yes");
+/* [RULED 2026-12-27] The live Tactic is a feature slate, kept by the deepest title. */
+check("the sheet lists the live Tactic as a feature slate",
+  /key: `\$\{best\.id\}:tactic`, name: best\.tactic/.test(graphSource)
+    && /\{\{#each features as \|entry\|\}\}/.test(charTemplate) ? "yes" : "no", "yes");
 
 check("purchase and repair share feature and item delivery",
   rewardPlanSource.includes('add("feature", grants.feature)')

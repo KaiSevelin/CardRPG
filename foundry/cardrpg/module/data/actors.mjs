@@ -12,7 +12,7 @@ import { available } from "../decks.mjs";
 import { isMounted, mountOf } from "../mount-link.mjs";
 import { draughtsOn, draughtSum } from "../draughts.mjs";
 import {
-  ownedIds, grantsOf, levelOf, titleOf, tacticOf, termsOf, waysOf, frontier, elementOf,
+  ownedIds, grantsOf, levelOf, titleOf, tacticOf, waysOf, frontier, elementOf,
   refusedTagsOf
 } from "../graph.mjs";
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
@@ -614,11 +614,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 
     this.level = levelOf(owned);
     this.title = titleOf(owned);
-    /* One Tactic, the deepest title's, derived rather than granted -- way-cards 2.5 says you only
-     * ever have that one, and a slate per title would accumulate them. */
+    /* One Tactic, the deepest title's -- way-cards 2.5 says you only ever have that one. Its slate,
+     * and every Obedience's, is kept on the sheet by `syncProjectedSlates` (ruled 2026-12-27). */
     this.tactic = tacticOf(owned);
-    /* And every god's standing terms, which unlike a Tactic accumulate: you pay all of them. */
-    this.terms = termsOf(owned);
     this.waysOwned = waysOf(owned);
     this.frontier = frontier(owned);
     /* Trainings and know-how are additive rather than overwritten: a background gives some and the

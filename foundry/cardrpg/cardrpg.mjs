@@ -57,7 +57,7 @@ import {
 } from "./module/resolve.mjs";
 /* The graph is assembled at runtime from core content plus whatever the world has added. */
 import {
-  rebuildGraph, registerAdvancementQueries, repairCharacters, repairCharactersMenu
+  rebuildGraph, registerAdvancementQueries, registerProjectionHooks, repairCharacters, repairCharactersMenu
 } from "./module/graph.mjs";
 import { clearAdvancementLock, registerAdvancementLockHooks } from "./module/advancement-lock.mjs";
 import { CharacterData, NpcData } from "./module/data/actors.mjs";
@@ -152,6 +152,8 @@ Hooks.once("init", () => {
   registerRitualConcentration();
   registerControl();
   registerObedienceHooks();
+  /* [RULED 2026-12-27] Obediences, gifts and the Tactic are feature slates the nodes keep. */
+  registerProjectionHooks();
   registerMountHooks();
   registerSceneUseQuery();
   registerAllySupportQuery();

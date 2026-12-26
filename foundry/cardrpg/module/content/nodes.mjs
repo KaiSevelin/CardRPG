@@ -2027,8 +2027,12 @@ export const NODES = [
      * since every starter deck holds more and twelve is also the floor. */
     obedience: "Your action deck holds no more than 12 cards. Swearing forgets action cards until "
       + "12 remain, and each new action card afterwards replaces one.",
-    gift: "Solidarity: his miracles cast on a brother or sister in faith cost one less -- no "
-      + "Burn, no Spent.",
+    /* [RULED 2026-12-27] The vow and the gift are slates the engine reads (`projectedSlatesOf`). */
+    obedienceRule: "deckVow",
+    giftName: "Solidarity",
+    giftRule: "solidarity",
+    gift: "His miracles cast on a brother or sister in faith, another who holds Solidarity, keep "
+      + "their preparation: the miracle is not spent.",
     grants: { slotLimit: 1, spell: "The Clean Hand", pruneTo: 12 },
     lore:
       "The Church of the Eternal God: the Core's official faith, a cathedral grown into a town of "
@@ -2070,6 +2074,7 @@ export const NODES = [
     axis: "Reactions", resource: "weight",
     signature: "Breath of the Spirit", tactic: "Where the Air Goes",
     obedience: "You must stay Unburdened, and wear no armour heavier than Leather.",
+    obedienceRule: "unburdenedVow",
     gift: "The spirit drifts through all the air: his miracles ignore range and cover.",
     grants: { slotLimit: 1, spell: "Breath of the Spirit" },
     lore:
@@ -2263,6 +2268,8 @@ export const NODES = [
     signature: "The Outcast's Due", tactic: "Alone and Unafraid",
     obedience: "You may not accept help: no ally may Heal you, take a hit for you, or Shake a "
       + "condition off you.",
+    /* [RULED 2026-12-27] An ally's automatic Bodyguard or Mend passes you over. */
+    obedienceRule: "refusesHelp",
     grants: { slotLimit: 1, spell: "The Outcast's Due" },
     lore:
       "The outcast's god. Vulpet is owed by the people nobody else is obliged to, and the "
@@ -2328,6 +2335,7 @@ export const NODES = [
     /* [RULED 2026-12-26] Paid by the engine on the first miracle of each fight (`purpleTaste`). */
     obedience: "The first miracle you cast each fight gives you 1 Body Taint. You are the first to "
       + "taste it, always.",
+    obedienceRule: "firstMiracleTaints",
     grants: { slotLimit: 1, spell: "The First Taste" },
     lore:
       "The Grey's sibling, and the one that drinks first. The Purple takes what is in the "
@@ -2556,6 +2564,7 @@ export const NODES = [
     /* [RULED 2026-12-26] Kept by the engine at every long rest (`cloister`, decks/play.mjs). */
     obedience: "Three approach cards are set aside each morning and are not yours until the next. "
       + "The cloister keeps them.",
+    obedienceRule: "cloister",
     grants: { slotLimit: 1, card: "The Long Silence" },
     /* [RULED 2026-12-27] The Empty Cell's load half, through the Immune condition. */
     tacticGrants: { immune: ["burdened", "overloaded"] },

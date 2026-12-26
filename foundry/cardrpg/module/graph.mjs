@@ -50,6 +50,7 @@ import {
   localAdvancement, registerAdvancementHandlers, requestAdvancement
 } from "./advancement.mjs";
 import { withAdvancementLock } from "./advancement-lock.mjs";
+import { hasRule } from "./rule-slates.mjs";
 
 export const ROOT = "root";
 
@@ -580,10 +581,9 @@ function deepestTitled(owned) {
 /**
  * Your Tactic: the one your deepest title carries, and only that one.
  *
- * way-cards 2.5 says *you only ever have your deepest title's*, so this is derived beside the title
- * rather than granted as a slate. Granting them would give a Cutpurse-Gambler both, which is
- * exactly the accumulation the rule exists to prevent -- and there is no un-granting a slate when a
- * deeper title arrives.
+ * way-cards 2.5 says *you only ever have your deepest title's*, so this is derived beside the title.
+ * Its slate is kept rather than granted (`projectedSlatesOf`): a deeper title takes the old one
+ * back as it puts its own down, so a Cutpurse-Gambler holds one Tactic and not both.
  */
 /**
  * **The element this character is sworn to**, or "" -- the `creed` of the one `element` node they
@@ -774,7 +774,8 @@ function setAside(out, g) {
  * **An Obedience is a Tactic's opposite number and the difference is the point.** A Tactic is your
  * *deepest* title's and you have exactly one (way-cards 2.5); an Obedience is **every** god's, and
  * a devotee of two of The Five pays both. So this returns a list where `tacticOf` returns one --
- * and both are derived rather than granted, for the same reason: nothing un-grants a slate.
+ * and both are derived from the owned nodes, which is what lets `projectedSlatesOf` keep their
+ * slates in step with them.
  *
  * `gift` is there only for the four gods who are alone in their religion. A religion of one must be
  * worth it (specializations.md), so each lone god bends a rule the other eleven obey, and the gift
@@ -788,6 +789,107 @@ export function termsOf(owned) {
     out.push({ god: node.title ?? node.name, obedience: node.obedience, gift: node.gift ?? "" });
   }
   return out;
+}
+
+/* -------------------------------------------- */
+/*  The slates a character's nodes keep         */
+/* -------------------------------------------- */
+
+/**
+ * **Every Obedience, every gift and the Tactic, as the feature slates that show them.**
+ * **[RULED 2026-12-27]**
+ *
+ * What changes a card should be something on the sheet, so these are slates and not a line in the
+ * header. The node stays the source: this is pure, and `syncProjectedSlates` makes the sheet match
+ * it. Each entry is `{ key, name, text, rule }`; `key` is the slate's `grantedBy` and names the
+ * node and the half of it, so a renounced vow or a superseded Tactic is found and taken back.
+ * `rule` is what the engine reads (`CARDRPG.slateRules`), and only the vows the engine keeps carry
+ * one; the rest are their text.
+ */
+export function projectedSlatesOf(owned) {
+  const out = [];
+  for (const id of owned ?? []) {
+    const node = GRAPH.get(id);
+    if (!node?.obedience) continue;
+    const who = node.title ?? node.name;
+    out.push({ key: `${id}:obedience`, name: `${who}'s Obedience`, text: node.obedience,
+      rule: node.obedienceRule ?? "" });
+    if (node.gift) {
+      out.push({ key: `${id}:gift`, name: node.giftName ?? `${who}'s Gift`, text: node.gift,
+        rule: node.giftRule ?? "" });
+    }
+  }
+  const best = deepestTitled(owned ?? []);
+  if (best?.tactic) {
+    out.push({ key: `${best.id}:tactic`, name: best.tactic, text: ALL_TACTICS[best.tactic] ?? "",
+      rule: "" });
+  }
+  return out;
+}
+
+/** One reconciliation at a time per actor, so the hook and an explicit call never both create. */
+const projecting = new Map();
+
+/**
+ * **Make the sheet's kept slates match the nodes.**  Creates what the nodes keep and the sheet
+ * lacks, rewrites one whose node now reads differently, and takes back one whose node is gone --
+ * and touches nothing else: a slate without `grantedBy` is somebody's own. Idempotent and
+ * serialised per actor, so calling it again is always safe; it resolves once the sheet matches.
+ */
+export function syncProjectedSlates(actor) {
+  if (actor?.type !== "character" || !actor.items) return Promise.resolve(false);
+  const key = actor.uuid ?? actor.id;
+  const run = (projecting.get(key) ?? Promise.resolve())
+    .catch(() => null)
+    .then(() => reconcileProjected(actor));
+  projecting.set(key, run);
+  return run.finally(() => { if (projecting.get(key) === run) projecting.delete(key); });
+}
+
+async function reconcileProjected(actor) {
+  const wanted = new Map(projectedSlatesOf(ownedIds(actor)).map(entry => [entry.key, entry]));
+  const held = actor.items.filter(item => item.type === "feature" && item.system?.grantedBy);
+  const seen = new Set();
+  const stale = [];
+  const updates = [];
+  for (const item of held) {
+    const want = wanted.get(item.system.grantedBy);
+    if (!want || seen.has(want.key)) { stale.push(item.id); continue; }
+    seen.add(want.key);
+    if (item.name !== want.name || item.system.text !== want.text || item.system.rule !== want.rule) {
+      updates.push({ _id: item.id, name: want.name, "system.text": want.text, "system.rule": want.rule });
+    }
+  }
+  const create = [...wanted.values()].filter(want => !seen.has(want.key)).map(want => ({
+    type: "feature", name: want.name,
+    system: { text: want.text, rule: want.rule, grantedBy: want.key }
+  }));
+  if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale);
+  if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
+  if (create.length) await actor.createEmbeddedDocuments("Item", create);
+  return !!(stale.length || updates.length || create.length);
+}
+
+/**
+ * **Who keeps the slates in step**: the active GM, or with none the user who made the change, so
+ * one client writes and two never race to create the same slate.
+ */
+function projects(userId) {
+  return !!(game.users?.activeGM ?? game.users?.get(userId))?.isSelf;
+}
+
+export function registerProjectionHooks() {
+  Hooks.on("updateActor", (actor, changes, options, userId) => {
+    if (foundry.utils.hasProperty(changes, "system.nodes") && projects(userId)) syncProjectedSlates(actor);
+  });
+  Hooks.on("createActor", (actor, options, userId) => {
+    if (projects(userId)) syncProjectedSlates(actor);
+  });
+  /* A world from before the slates, or a node edited while nobody was there to keep step. */
+  Hooks.once("ready", () => {
+    if (!game.users?.activeGM?.isSelf) return;
+    for (const actor of game.actors ?? []) syncProjectedSlates(actor);
+  });
 }
 
 /* -------------------------------------------- */
@@ -1007,7 +1109,7 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
   }
   if (given) await recordReward(actor, nodeId, key, given, context);
   /* [RULED 2026-12-25] Under the Eternal God's vow a new action card replaces one rather than adding. */
-  if (given && ["card", "cardChoice"].includes(kind) && (actor.system?.nodes ?? []).includes(VOW_NODE)) {
+  if (given && ["card", "cardChoice"].includes(kind) && hasRule(actor, "deckVow")) {
     await keepDeckTo(actor, VOW_SIZE, { ...receipt, kind: "prune", key: JSON.stringify(["vow", nodeId, key]) }, context);
   }
   return given;
@@ -1371,7 +1473,6 @@ function boundToItsSource(actor, card) {
  * of the action deck alone, recorded as any prune is; a declined choice leaves the breach for the
  * table, as every Obedience is warned of rather than blocked.
  */
-const VOW_NODE = "faith.eternalgod";
 const VOW_SIZE = 12;
 async function keepDeckTo(actor, size, receipt, context) {
   let forgot = false;

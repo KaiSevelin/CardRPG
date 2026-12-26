@@ -58,6 +58,7 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
 import { runMoment, runTriggers } from "./triggers.mjs";
 import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } from "./board.mjs";
 import { noteHelp } from "./obediences.mjs";
+import { ruleSlate } from "./rule-slates.mjs";
 import { isMounted } from "./mount-link.mjs";
 import { slateData } from "./setup.mjs";
 import { carriedBonus, itemMeets } from "./data/fields.mjs";
@@ -738,9 +739,16 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
    */
   const nights = slate.system.nightsOf;
   const consume = async () => {
-    /* [RULED 2026-12-26] The Eternal God's gift: his miracle cast on a fellow believer is not spent. */
-    if (!solidarity(actor, slate, targets)) {
+    /* [RULED 2026-12-26] The Eternal God's gift: his miracle cast on a fellow believer is not
+     * spent, and the chat names the slate that kept it (ruled 2026-12-27). */
+    const kept = solidarity(actor, slate, targets);
+    if (!kept) {
       await slate.update(spendPreparation(slate, nights > 1 ? { "system.nightsLeft": nights } : {}));
+    } else {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="cardrpg"><p><em>${kept.name}</em>: ${slate.name} stays prepared.</p></div>`
+      });
     }
     /*
      * **`cast` fires here, for the reason the note above gives about this being the door every
@@ -1619,17 +1627,16 @@ export function rangedGuard(item, ranged) {
   return ranged && item?.name === "Kite Shield" ? 1 : 0;
 }
 
-/** Sworn to this node. */
-const sworn = (actor, id) => (actor?.system?.nodes ?? []).includes(id);
-
 /**
  * **The Eternal God's gift.**  **[RULED 2026-12-26]** His miracles cast on a brother or sister in
- * faith -- another character sworn to him -- cost no Burn and are not spent. His miracles print no
- * Burn, so what the gift does in play is keep the preparation.
+ * faith -- another character who holds Solidarity -- keep their preparation. Read off the gift's
+ * slate rather than the node (ruled 2026-12-27), and it answers with that slate so the chat can
+ * name it; false when it does not apply.
  */
 export function solidarity(actor, slate, targets = []) {
-  if (!sworn(actor, "faith.eternalgod") || slate?.system?.source !== "The Eternal God") return false;
-  return targets.some(t => (t?.actor ?? t) !== actor && sworn(t?.actor ?? t, "faith.eternalgod"));
+  const gift = ruleSlate(actor, "solidarity");
+  if (!gift || slate?.system?.source !== "The Eternal God") return false;
+  return targets.some(t => (t?.actor ?? t) !== actor && ruleSlate(t?.actor ?? t, "solidarity")) ? gift : false;
 }
 
 /**
@@ -1638,10 +1645,11 @@ export function solidarity(actor, slate, targets = []) {
  */
 export async function purpleTaste(actor, slate) {
   const fight = globalThis.game?.combat;
-  if (!fight?.started || !sworn(actor, "faith.purple") || slate?.system?.kind !== "miracle") return false;
+  const vow = ruleSlate(actor, "firstMiracleTaints");
+  if (!fight?.started || !vow || slate?.system?.kind !== "miracle") return false;
   if (actor.getFlag?.("cardrpg", "purpleTaste") === fight.id) return false;
   await actor.setFlag("cardrpg", "purpleTaste", fight.id);
-  await resolveTaint(actor, { amount: 1, target: actor, flavour: "body", source: "The Purple" });
+  await resolveTaint(actor, { amount: 1, target: actor, flavour: "body", source: vow.name });
   return true;
 }
 
@@ -3392,6 +3400,10 @@ export async function redirectHit(attacker, target, incoming) {
    * Bodyguard holds an opinion about which part of it is worth a body. */
   if (worthAnswering({ incoming, reduce: incoming,
     health: target?.system?.health?.value ?? 0, floor: healthFloor(target) }) !== "stops the drop") return null;
+  /* [RULED 2026-12-27] Help a vow refuses is not given by itself: an ally's automatic Bodyguard or
+   * Mend passes over whoever holds Vulpet's Obedience. A card an ally chooses to play still lands,
+   * and `noteHelp` names the breach. */
+  if (ruleSlate(target, "refusesHelp")) return null;
 
   const order = game.combat?.turns ?? [];
   const place = who => {

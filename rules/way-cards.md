@@ -962,11 +962,11 @@ title's, and your god's Obedience still stands beside the order's rule.
 
 ### 2.5 Tactics — how each specialization fights  **[DRAFT]**
 
-> **[BUILT 2026-11-01] A Tactic is derived from your deepest title, never granted.** *You only
-> ever have your deepest title's* is a sentence a slate cannot keep: granting one per title
-> would accumulate them, and nothing un-grants a slate when a deeper title arrives. So a Tactic
-> is computed beside the title itself and printed on the sheet as a standing fact. A Cutpurse
-> who crossed to Gambler holds both titles' nodes and exactly one Tactic — *The Long Odds*.
+> **[BUILT 2026-11-01, RULED 2026-12-27] A Tactic is derived from your deepest title and kept as a
+> feature slate.** *You only ever have your deepest title's*: granting one per title would
+> accumulate them. So the Tactic is computed beside the title, and its feature slate is kept by
+> that title: when a deeper title arrives, its Tactic's slate replaces the old one. A Cutpurse
+> who crossed to Gambler holds both titles' nodes and exactly one Tactic slate — *The Long Odds*.
 
 A Signature says what a node lets you *do*. A **tactic** says how it makes you *stand*.
 

@@ -986,6 +986,24 @@ CARDRPG.recharges = {
   longRest: "CARDRPG.Recharge.LongRest"
 };
 
+/**
+ * **The rules a feature slate carries for the engine to read.**  **[RULED 2026-12-27]**
+ *
+ * A vow or a gift changes what a card does, and the player should see what changed it. So the
+ * engine never asks which node a character owns to settle a card: it asks for the slate that
+ * carries the rule, and the slate's text says the same thing on the sheet. `projectedSlatesOf` in
+ * graph.mjs puts these slates on a character while the node is owned and takes them off when it
+ * is not; `ruleSlate` in rule-slates.mjs is the one reader.
+ */
+CARDRPG.slateRules = {
+  deckVow: "The action deck stays small",
+  unburdenedVow: "No armour past Leather, never Burdened",
+  refusesHelp: "Accepts no help from allies",
+  firstMiracleTaints: "The first miracle each fight Taints",
+  cloister: "Approach cards are cloistered each morning",
+  solidarity: "Miracles on fellow believers stay prepared"
+};
+
 /* -------------------------------------------- */
 /*  Characters and NPCs                         */
 /* -------------------------------------------- */

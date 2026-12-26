@@ -714,7 +714,7 @@ body.
 > act, it lets it happen and the chat names the Obedience broken; the GM rules what it costs. The
 > ones it can see are the Eternal Spirit's armour and burden (announced once, when the breach
 > begins) and Vulpet's refusal of help (announced when an ally Heals, takes a hit for them or
-> Shakes). The rest, *you may not give ground* among them, stay text obligations printed on the sheet.
+> Shakes). The rest, *you may not give ground* among them, stay text obligations on their slate.
 >
 > **[RULED 2026-12-26] A price is paid, not warned of.** An obedience that is a cost rather than a
 > ban is charged by the engine: the Eternal God's deck is pruned to twelve as the vow is sworn and
@@ -725,6 +725,15 @@ body.
 > be spent. (`module/obediences.mjs`.) The question as it was put: how a prohibition is actually
 > blocked — "you may not wear armour" needs the HUD or the rules to stop it, or it is a text
 > obligation after all.
+>
+> **[RULED 2026-12-27] Every Obedience, every gift and the Tactic is a feature slate.** What changes
+> a card should be something the player can read, so each vow sworn puts its Obedience on the sheet
+> as a feature slate, a lone god's gift beside it, and the deepest title's Tactic as one more. The
+> node keeps them: renounce the vow and its slates go, take a deeper title and its Tactic replaces
+> the old one. The engine reads the slate and never the node, and the chat names the slate when it
+> acts: *Solidarity* keeps a miracle prepared, *The Purple's Obedience* deals the Taint. An ally's
+> Bodyguard or Mend that would fire by itself passes over a character holding *Vulpet's
+> Obedience*; a card an ally chooses to play on them still lands, and the breach is announced.
 
 > This is the price four of the Way of Mind schools already charge in the world document — Glamour,
 > Spiritualism, Household magic and all of Priest magic

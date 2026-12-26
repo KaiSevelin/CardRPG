@@ -1183,6 +1183,18 @@ export class FeatureSlateData extends SlateData {
   static defineSchema() {
     return {
       ...lentFields(),
+      /*
+       * **Which node keeps this slate on the sheet, if one does.**  **[RULED 2026-12-27]**
+       *
+       * An Obedience, a god's gift and the Tactic are slates, so what changes a card is something
+       * the player can read. They are kept rather than given: the node is the source and the
+       * slate its face, so `syncProjectedSlates` in graph.mjs makes it while the node is owned and
+       * takes it back when the node goes, the way `lentBy` takes back what an object lent. The value
+       * is `<node id>:<obedience|gift|tactic>`; a slate the GM made by hand has none and is left be.
+       */
+      grantedBy: new fields.StringField({ required: false, blank: true, initial: "" }),
+      /* **The rule the engine reads off this slate** (`CARDRPG.slateRules`, read by `ruleSlate`). */
+      rule: pick(CARDRPG.slateRules),
       text: new fields.StringField({ required: false, blank: true, initial: "" }),
       group: groupField(),
       /*

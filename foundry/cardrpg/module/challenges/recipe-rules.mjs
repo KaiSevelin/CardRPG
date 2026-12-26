@@ -57,8 +57,8 @@ export function reserveMaterials(lines,stock,exclude=[]) {
 }
 export function ritualBonus(actor,run) {
   if (!run?.ritual) return 0;
-  return Number(actor.items.some(i=>i.type==="feature" && i.name==="Ritual Magic" && !i.system.drained)
-    || actor.system.nodes?.includes("mind.ritual") || false);
+  /* [RULED 2026-12-27] The slate The Recipe Book grants, never the node: the sheet shows the cause. */
+  return Number(actor.items.some(i=>i.type==="feature" && i.name==="Ritual Magic" && !i.system.drained));
 }
 export function arrival(twist) {
   return twist==="It Answers" ? "intended" : twist==="Not Alone" ? "uninvited":null;

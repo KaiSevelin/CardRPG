@@ -30,7 +30,7 @@ One each, and swearing to any of them closes every other god for good. Each also
 
 | God | Obedience | What the god gives back |
 |---|---|---|
-| **The Eternal God** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. | Solidarity: his miracles cast on a brother or sister in faith cost one less -- no Burn, no Spent. |
+| **The Eternal God** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. | His miracles cast on a brother or sister in faith, another who holds Solidarity, keep their preparation: the miracle is not spent. |
 | **The Eternal Spirit** | You must stay Unburdened, and wear no armour heavier than Leather. | The spirit drifts through all the air: his miracles ignore range and cover. |
 | **Vax** | Every miracle costs at least 1 Health, and the card may ask more. | His miracles need no free hand: the spiked club is the holy symbol. |
 | **The First** | Your spell slots are capped at 3, for ever. | His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. |

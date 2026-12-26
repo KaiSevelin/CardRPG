@@ -3126,8 +3126,12 @@ async function probes(page) {
         const took = await graph.takeNode(hero, "faith.sessyfyn");
         await LIVE.until(() => fate("miss") && fate("crit"));
         const sessyfyn = [fate("miss"), fate("crit")].join(" ");
-        /* The Purple: Body Taint on the first miracle of a fight, and not the second. */
+        /* The Purple: Body Taint on the first miracle of a fight, and not the second. The vow is
+         * read off its slate, which the nodes keep (ruled 2026-12-27). */
         await hero.update({ "system.nodes": [...hero.system.nodes, "faith.purple"] });
+        await graph.syncProjectedSlates(hero);
+        const feature = name => hero.items.filter(i => i.type === "feature" && i.name === name);
+        const purpleSlate = feature("The Purple's Obedience").map(i => i.system.rule).join(" ");
         for (const old of [...game.combats]) await old.delete();
         combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
         await combat.createEmbeddedDocuments("Combatant", [{ actorId: hero.id }]);
@@ -3136,17 +3140,23 @@ async function probes(page) {
         const first = await purpleTaste(hero, miracle);
         const second = await purpleTaste(hero, miracle);
         const body = LIVE.allStacks(hero).flatMap(s => s.cards.contents)
-          .filter(c => c.type === "taint" && c.system.source === "The Purple").length;
+          .filter(c => c.type === "taint" && c.system.source === "The Purple's Obedience").length;
         await combat.delete();
         combat = null;
         /* The Eternal God's gift: a fellow believer keeps the caster's preparation. */
         await hero.update({ "system.nodes": [...hero.system.nodes, "faith.eternalgod"] });
+        await graph.syncProjectedSlates(hero);
         const his = { system: { source: "The Eternal God" } };
-        const before = solidarity(hero, his, [friend]);
+        const before = !!solidarity(hero, his, [friend]);
         await friend.update({ "system.nodes": ["faith.eternalgod"] });
-        const after = solidarity(hero, his, [friend]);
+        await graph.syncProjectedSlates(friend);
+        const after = solidarity(hero, his, [friend])?.name ?? "";
         /* The Anchorite's cloister. */
         await hero.update({ "system.nodes": [...hero.system.nodes, "faith.anchorite"] });
+        await graph.syncProjectedSlates(hero);
+        const tactic = hero.system.tactic?.name ?? "";
+        const tacticSlates = hero.items.filter(i => i.type === "feature"
+          && String(i.system.grantedBy).endsWith(":tactic")).map(i => i.name).join(" ");
         const kept = () => (LIVE.deckOf(hero, "actionSpent")?.cards.contents ?? [])
           .filter(c => c.getFlag("cardrpg", "cloister")).length;
         await cloister(hero);
@@ -3156,14 +3166,24 @@ async function probes(page) {
         const afterShort = kept();
         await rest(hero, { long: true });
         const nextMorning = kept();
+        /* Renounced, the vow's slate goes and the cloister keeps nothing more. */
+        await hero.update({ "system.nodes": hero.system.nodes.filter(id => id !== "faith.anchorite") });
+        await graph.syncProjectedSlates(hero);
+        const renounced = feature("Anchorite's Obedience").length;
+        await rest(hero, { long: true });
+        const unCloistered = kept();
         return [
+          ["The Purple's Obedience is a slate carrying its rule", purpleSlate, "firstMiracleTaints"],
           ["Sessyfyn is sworn", !!took, true],
           ["and a permanent Miss and Critical go into the fate deck", sessyfyn, "1 1"],
           ["The Purple charges the first miracle of the fight, not the second", [first, second, body].join(" "), "true false 1"],
-          ["the Eternal God's gift needs a fellow believer", [before, after].join(" "), "false true"],
+          ["the Eternal God's gift needs a fellow believer, and names Solidarity", [before, after].join(" "), "false Solidarity"],
+          ["the Tactic is one feature slate, the deepest title's", tacticSlates, tactic],
           ["the cloister sets three approach cards aside", morning, 3],
           ["a short rest leaves them there", afterShort, 3],
-          ["a long rest takes three again", nextMorning, 3]
+          ["a long rest takes three again", nextMorning, 3],
+          ["renouncing the vow takes its slate back", renounced, 0],
+          ["and the cloister keeps nothing after", unCloistered, 0]
         ];
       } finally {
         if (combat) await combat.delete();
@@ -11831,11 +11851,18 @@ async function probes(page) {
         const manualIntact = !manual && !aside.system.drained && hand.cards.size === 1;
 
         const breath = await prepare(healer, "Breath of the Spirit");
+        /* [RULED 2026-12-27] A vow that refuses help is passed over: a slate carrying the rule,
+         * here one the GM wrote by hand, and the Mend waits. */
+        const [vow] = await target.createEmbeddedDocuments("Item", [{ type: "feature",
+          name: "Probe Refusal", system: { rule: "refusesHelp", text: "You may not accept help." } }]);
+        const refused = await redirectHit(attacker, target, 5);
+        const refusedIntact = !refused && !breath.system.drained && hand.cards.size === 1;
+        await vow.delete();
         const fateBefore = LIVE.deckOf(healer, "fateDiscard").cards.size;
         const item = { name: "Probe Blade",
           system: { verbs: { strike: { value: 5 + target.system.armor } } } };
         const hit = await resolveAttack(attacker, { item, targets: [target] });
-        return { manualIntact, paid: breath.system.drained && hand.cards.size === 0,
+        return { manualIntact, refusedIntact, paid: breath.system.drained && hand.cards.size === 0,
           braced: (hit.rows[0]?.reactions ?? []).some(r => r.key === "parry") && targetHand.cards.size === 0,
           fateSpent: LIVE.deckOf(healer, "fateDiscard").cards.size - fateBefore,
           target: target.system.health.value, healer: healer.system.health.value,
@@ -11847,6 +11874,7 @@ async function probes(page) {
     });
     return [
       ["a manual reaction keeps its preparation and card", out.manualIntact, true],
+      ["a target whose vow refuses help is not Mended", out.refusedIntact, true],
       ["Mend spends the preparation and card", out.paid, true],
       ["the original target then Parries with its Strike", out.braced, true],
       ["Mend uses its printed heal without drawing Fate", out.fateSpent, 0],
@@ -17528,11 +17556,13 @@ async function probes(page) {
         const spirit = await Actor.create({ name: "Probe Spirit Priest", type: "character",
           system: { nodes: reach("faith.eternalspirit") } });
         made.push(spirit);
+        /* The vow is read off its slate (ruled 2026-12-27): wait until the nodes have put it there. */
+        await graph.syncProjectedSlates(spirit);
         const before = game.messages.size;
         const [mail] = await spirit.createEmbeddedDocuments("Item", [contentDocument(
           contentEntry("item", "Mail Shirt"), { equipped: true, equippedTo: "body" })]);
         const announced = await LIVE.until(() => said().slice(before)
-          .some(line => /wears Mail Shirt, heavier than Leather: that breaks the Obedience of The Eternal Spirit/.test(line)));
+          .some(line => /wears Mail Shirt, heavier than Leather: that breaks The Eternal Spirit's Obedience/.test(line)));
         const worn = !!spirit.items.get(mail.id)?.system.equipped;
         const once = before + 0;
         await spirit.update({ "system.health.value": Math.max(1, spirit.system.health.value - 1) });
@@ -17543,6 +17573,7 @@ async function probes(page) {
           system: { nodes: reach("faith.vulpet") } });
         const ally = await Actor.create({ name: "Probe Helpful Ally", type: "character" });
         made.push(vulpet, ally);
+        await graph.syncProjectedSlates(vulpet);
         await vulpet.update({ "system.health.value": vulpet.system.health.max - 2 });
         const mark = game.messages.size;
         await resolveHeal(vulpet, { amount: 1, target: vulpet, flat: true });
@@ -17550,7 +17581,7 @@ async function probes(page) {
         const hp = vulpet.system.health.value;
         await resolveHeal(ally, { amount: 1, target: vulpet, flat: true });
         const helped = await LIVE.until(() => said().slice(mark)
-          .some(line => /Probe Vulpet Priest accepts a Heal from Probe Helpful Ally: that breaks the Obedience of Vulpet/.test(line)));
+          .some(line => /Probe Vulpet Priest accepts a Heal from Probe Helpful Ally: that breaks Vulpet's Obedience/.test(line)));
         const healed = vulpet.system.health.value > hp;
         return [
           ["the Mail goes on", worn, true],

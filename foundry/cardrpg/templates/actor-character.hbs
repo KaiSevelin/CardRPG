@@ -85,28 +85,8 @@
           </ul>
         </details>
       {{/if}}
-      {{#if system.terms}}
-        {{!-- What each god asks, and what the lone ones give back. A priest who cannot see their
-              obedience cannot keep it, and unlike a Tactic these accumulate. --}}
-        {{#each system.terms}}
-          <div class="cr-obedience">
-            <span class="cr-obedience__god">{{this.god}}</span>
-            <span class="cr-obedience__text">{{this.obedience}}</span>
-            {{#if this.gift}}<span class="cr-obedience__gift">{{this.gift}}</span>{{/if}}
-          </div>
-        {{/each}}
-      {{/if}}
-      {{#if system.tactic}}
-        {{!--
-          Your Tactic is derived from your deepest title and you only ever have one (way-cards 2.5),
-          so it belongs on the sheet as a standing fact rather than in the feature list where it
-          would look like something you could drop.
-        --}}
-        <span class="cr-tactic" data-tooltip="{{system.tactic.text}}">
-          <strong>{{system.tactic.name}}</strong>
-          <span class="cr-tactic__text">{{system.tactic.text}}</span>
-        </span>
-      {{/if}}
+      {{!-- [RULED 2026-12-27] Each Obedience, gift and the Tactic is a feature slate the nodes keep
+            (graph.mjs, `projectedSlatesOf`), listed with the other features. --}}
     </div>
   </header>
 
@@ -602,7 +582,7 @@
         <ul class="cr-slates">
           {{#each features as |entry|}}
             <li class="cr-slate-row{{#if entry.drain.drained}} cr-slate-row--drained{{/if}}" data-group="{{entry.doc.system.group}}">
-              <span class="cr-slate-row__name">{{entry.doc.name}}</span>
+              <span class="cr-slate-row__name"{{#if entry.doc.system.grantedBy}} data-tooltip="Kept by your nodes: it stays while the node is yours."{{/if}}>{{entry.doc.name}}</span>
               <span class="cr-note">{{entry.doc.system.text}}</span>
               {{#if entry.drain}}
                 <span class="cr-recharge" data-tooltip="Recharges: {{entry.drain.label}}">

@@ -13,6 +13,7 @@ import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import { shedNightlyFate } from "./fate.mjs";
 import { endDraughts } from "../draughts.mjs";
 import { clearOnce } from "../once.mjs";
+import { hasRule } from "../rule-slates.mjs";
 import {
   allStacks, available, deckOf, move, moveRandom, moveTop, normalizeDeck, reserveHand
 } from "./stacks.mjs";
@@ -709,7 +710,8 @@ export async function cloister(actor) {
   for (const stack of allStacks(actor)) {
     for (const card of stack.cards.filter(cloistered)) await card.unsetFlag("cardrpg", "cloister");
   }
-  if (!(actor.system?.nodes ?? []).includes("faith.anchorite")) return 0;
+  /* [RULED 2026-12-27] Read off the Anchorite's Obedience, the slate the vow keeps on the sheet. */
+  if (!hasRule(actor, "cloister")) return 0;
   const pool = available(skill).filter(card => card.type === "skill");
   const kept = [];
   while (kept.length < CLOISTER && pool.length) kept.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);

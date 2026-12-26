@@ -13,7 +13,12 @@
  *   past twelve. It is announced **once, when it begins**, not on every update that leaves it true.
  * - **A breach at a moment** is an act by somebody else: an ally Healing, Interposing for or
  *   Shaking a condition off a priest of Vulpet. It is announced when it happens.
+ *
+ * **Each is read off the vow's slate, not the node.**  **[RULED 2026-12-27]** The Obedience is a
+ * feature slate carrying a `rule` (`projectedSlatesOf`), so the warning names the slate the player
+ * can read on their sheet.
  */
+import { ruleSlate } from "./rule-slates.mjs";
 
 /** Leather's armour, the heaviest the Eternal Spirit allows. */
 const LEATHER = 1;
@@ -21,7 +26,6 @@ const LEATHER = 1;
 /** The most action cards the Eternal God allows in the deck. */
 const GOD_DECK = 12;
 
-const owns = (actor, id) => (actor?.system?.nodes ?? []).includes(id);
 
 /**
  * Every standing Obedience this character is breaking right now, as `{ key, god, text }`.
@@ -30,18 +34,20 @@ const owns = (actor, id) => (actor?.system?.nodes ?? []).includes(id);
 export function standingBreaches(actor) {
   if (actor?.type !== "character") return [];
   const out = [];
-  if (owns(actor, "faith.eternalspirit")) {
-    const god = "The Eternal Spirit";
+  const spirit = ruleSlate(actor, "unburdenedVow");
+  if (spirit) {
+    const god = spirit.name;
     const heavy = actor.items.find(i => i.type === "item" && i.system.equipped
       && i.system.equippedSlot === "body" && (i.system.armor ?? 0) > LEATHER);
     if (heavy) out.push({ key: "spirit.armour", god, text: `wears ${heavy.name}, heavier than Leather` });
     const tier = actor.system.encumbrance;
     if (tier && tier !== "unburdened") out.push({ key: "spirit.burden", god, text: `is ${tier}` });
   }
-  if (owns(actor, "faith.eternalgod")) {
+  const vow = ruleSlate(actor, "deckVow");
+  if (vow) {
     const size = actor.system.actionDeck?.size ?? 0;
     if (size > GOD_DECK) {
-      out.push({ key: "god.deck", god: "The Eternal God",
+      out.push({ key: "god.deck", god: vow.name,
         text: `carries ${size} action cards, more than ${GOD_DECK}` });
     }
   }
@@ -56,7 +62,7 @@ async function say(actor, breach) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${name}</strong> ${foundry.utils.escapeHTML(breach.text)}: `
-      + `that breaks the Obedience of <em>${foundry.utils.escapeHTML(breach.god)}</em>.</p></div>`
+      + `that breaks <em>${foundry.utils.escapeHTML(breach.god)}</em>.</p></div>`
   });
 }
 
@@ -77,9 +83,10 @@ export async function watchObediences(actor) {
  */
 export async function noteHelp(helper, target, what) {
   if (!helper || !target || helper.id === target.id) return;
-  if (!owns(target, "faith.vulpet")) return;
+  const vow = ruleSlate(target, "refusesHelp");
+  if (!vow) return;
   if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
-  await say(target, { god: "Vulpet", text: `accepts ${what} from ${helper.name}` });
+  await say(target, { god: vow.name, text: `accepts ${what} from ${helper.name}` });
 }
 
 export function registerObedienceHooks() {

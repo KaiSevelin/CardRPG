@@ -2797,12 +2797,6 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-level-button__open { opacity: 0.75; font-size: 0.85em; margin-left: 0.25rem; }
 /* Derived, so it is a list and not a field: correcting it means correcting the node. */
 .cr-learned { margin: 0.2rem 0 0.4rem 1rem; padding: 0; font-size: 0.9em; opacity: 0.85; }
-.cr-obedience { display: block; font-size: 0.9em; margin-bottom: 0.15rem; }
-.cr-obedience__god { font-weight: bold; margin-right: 0.3rem; }
-.cr-obedience__text { opacity: 0.8; }
-.cr-obedience__gift { display: block; opacity: 0.8; font-style: italic; }
-.cr-tactic { display: block; font-size: 0.9em; }
-.cr-tactic__text { opacity: 0.8; }
 .cr-level-button--ready { box-shadow: 0 0 0 1px #7fb2ef inset; font-weight: bold; }
 
 /* --- the stamina readout: the cards you have left to play (core-rules 8) --------------------- */
