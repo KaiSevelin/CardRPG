@@ -25,7 +25,7 @@ export const ITEMS = [
     name: "Dagger", ammo: "blade", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "melee", "thrown"],
     weight: 0, value: 2, kind: "Weapon",
     blurb: "Short, quick, and easy to hide.",
-    verbs: { strike: verb(2, { range: 3, text: "range 3 thrown" }) }
+    verbs: { strike: verb(2, { range: 3, text: "adjacent, or range 3 thrown" }) }
   },
   {
     name: "Shortbow", ammo: "bow", slot: "hands", fits: ["back"], hands: 2, tags: ["ranged", "medium"],
@@ -115,7 +115,7 @@ export const ITEMS = [
     name: "Spear", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "thrown", "medium"],
     weight: 2, value: 8, kind: "Weapon",
     blurb: "The cheapest thing that keeps a man at arm's length.",
-    verbs: { strike: verb(3, { range: 3, text: "range 3 thrown" }) }
+    verbs: { strike: verb(3, { range: 3, text: "adjacent, or range 3 thrown" }) }
   },
   {
     name: "Halberd", ammo: "blade", slot: "hands", hands: 2, tags: ["heavy", "melee"],
@@ -168,7 +168,7 @@ export const ITEMS = [
   {
     name: "Heavy Crossbow", reload: true, ammo: "crossbow", slot: "hands", hands: 2, tags: ["heavy", "ranged"],
     weight: 5, value: 120, kind: "Weapon",
-    blurb: "Cranked with a windlass. It goes through a shield and the arm behind it.",
+    blurb: "Cranked with a windlass. It goes through mail and the man inside it.",
     verbs: { strike: verb(5, { ignores: 1, range: 10, text: "ignores 1 armour; Ready to reload" }) }
   },
 
@@ -1250,7 +1250,7 @@ export const ITEMS = [
     tags: ["light", "melee", "thrown"],
     weight: 0, value: 70, kind: "Make", group: "make",
     blurb: "Weighted at the tang. It goes where you looked.",
-    verbs: { strike: verb(3, { range: 5, text: "range 5 thrown" }) }
+    verbs: { strike: verb(3, { range: 5, text: "adjacent, or range 5 thrown" }) }
   },
   {
     name: "Proofed Mail", slot: "body", tags: ["armor", "medium"],

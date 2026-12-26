@@ -117,7 +117,7 @@ the card that reads it, never here ([core-rules.md](core-rules.md) §7,
 
 | Condition | Key | Icon | Effect | Set most easily by |
 |---|---|---|---|---|
-| **Wet** | `wet` | droplets | Nothing by itself. | Mind — Elemental |
+| **Wet** | `wet` | droplets | Nothing by itself. **Cancels with Burning** (§6). | Mind — Elemental |
 | **Off-Balance** | `offBalance` | foot-trip | Your **Block counts 0**. | Strength |
 | **Marked** | `marked` | crosshair | Nothing by itself. | Shade |
 | **Judged** | `judged` | scales | Nothing by itself. | Faith |

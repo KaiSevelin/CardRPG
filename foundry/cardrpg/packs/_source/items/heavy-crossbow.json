@@ -20,7 +20,7 @@
     ],
     "weight": 5,
     "value": 120,
-    "blurb": "Cranked with a windlass. It goes through a shield and the arm behind it.",
+    "blurb": "Cranked with a windlass. It goes through mail and the man inside it.",
     "verbs": {
       "strike": {
         "value": 5,

@@ -736,7 +736,7 @@ CARDRPG.fateValueOf = card =>
  * **`step` is the facing as one grid move**, which the angle could not be used for.
  * **[BUILT 2026-12-04]**
  *
- * The angle is for arcs -- `watchArc` is sixty degrees either side of it -- and a footprint laid
+ * The angle is for arcs -- `watchArc` is sixty degrees, thirty either side of it -- and a footprint laid
  * along a facing wants whole squares instead: *north* is one square up, *north-east* is one up and
  * one across. Trigonometry would give the same eight answers with a rounding step in the middle,
  * and the rounding is what this table removes. Screen coordinates, so `y` grows downward and
@@ -1143,7 +1143,10 @@ CARDRPG.reactions = {
    * the enemy walks into reach and attacks on the same turn, with its draw already spoiled.
    */
   heckle: { label: "CARDRPG.Reaction.Heckle", kind: "other", trigger: "arrival" },
-  bodyguard: { label: "CARDRPG.Reaction.Bodyguard", kind: "redirect", trigger: "allyHit" },
+  /* [RULED 2026-12-29] `when` words the trigger for one reaction where the shared one is too
+   * loose: a bodyguard is adjacent, and a mend reaches as far as its spell. */
+  bodyguard: { label: "CARDRPG.Reaction.Bodyguard", kind: "redirect", trigger: "allyHit",
+    when: "CARDRPG.Trigger.AllyAdjacent" },
 
   /*
    * The two that live on a **spell** rather than on a card, which is the first time a reaction has
@@ -1161,7 +1164,8 @@ CARDRPG.reactions = {
     label: "CARDRPG.Reaction.Unmake", kind: "other", trigger: "cast", spell: true
   },
   mend: {
-    label: "CARDRPG.Reaction.Mend", kind: "other", trigger: "allyHit", spell: true
+    label: "CARDRPG.Reaction.Mend", kind: "other", trigger: "allyHit", spell: true,
+    when: "CARDRPG.Trigger.AllySpell"
   },
   /*
    * Spiritualism's, and the third reaction that lives on a prepared spell. It answers a FAILED
@@ -1461,6 +1465,15 @@ CARDRPG.readDecks = {
  * in a dropdown and nothing else, which is the lesson `timing` taught from the other side; here it
  * was worse, because the audit counted the field as the gap being closed.
  */
+/**
+ * **When a step comes round again after it resolves.**  **[RULED 2026-12-29]** *Alone on the Road*
+ * heals again at the start of each of the caster's turns until the fight ends; `repeats.mjs` books
+ * it at the cast and collects it at each turn start, and the fight's end clears it.
+ */
+CARDRPG.repeats = {
+  turnStart: "CARDRPG.Repeat.TurnStart"
+};
+
 CARDRPG.whileStates = {
   handEmpty: "CARDRPG.While.HandEmpty",
   handsEmpty: "CARDRPG.While.HandsEmpty",

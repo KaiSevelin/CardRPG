@@ -89,6 +89,7 @@ import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unl
 import { commitEquipment } from "./triggers.mjs";
 import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
+import { bookRepeat } from "./repeats.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
   chooseTwist, forgiveTwist,
@@ -2738,15 +2739,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     // A reaction a drawback has taken away is greyed in place like a blocked half, never hidden:
     // Plate takes the Sidestep, and a player who cannot see what it took will think it took nothing.
     const gone = !!key && off.has(key);
-    const trigger = game.i18n.localize(
-      CARDRPG.reactionTriggers[rule?.trigger ?? "hit"] ?? CARDRPG.reactionTriggers.hit);
+    const trigger = game.i18n.localize(rule?.when
+      ?? CARDRPG.reactionTriggers[rule?.trigger ?? "hit"] ?? CARDRPG.reactionTriggers.hit);
     const when = card.system.reactionWhen;
     const opening = when?.needs && game.i18n.localize(CARDRPG.conditions[when.needs].label);
     const reduction = key === "bodyguard" && opening && when.reduce ? ` · ${opening} −${when.reduce}` : "";
     const watch = key === "overwatch";
     const watchLimit = watch && opening ? ` · ${opening} only` : "";
     const fires = watch ? `an enemy${opening ? ` carrying ${opening}` : ""} enters the watched ground.`
-      : `${trigger}, if the hit would ${key === "bodyguard" ? "drop that adjacent ally." : "Wound you or drop you."}`;
+      : key === "bodyguard" ? `${trigger}.` : `${trigger}, if the hit would Wound you or drop you.`;
 
     return {
       label: `${label}${reduction}${watchLimit}`,
@@ -4217,6 +4218,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     await this.#resolveStep(effect, half, targets, slate, swap);
+    /* And a step that comes round again is booked for the rest of the fight. */
+    await bookRepeat(this.actor, slate, effect);
     /* A square the step never reached for is not left for the next play to find. */
     this.aimAt = null;
     return true;

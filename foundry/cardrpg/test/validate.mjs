@@ -1251,7 +1251,7 @@ const stepKeys = new Set(
 /* 42 to 43 on 2026-12-26: `perAdjacentAlly`, Swarm's count of allies beside the target. */
 /* 50 on 2026-12-27: the seven fields of the twenty-third sweep (lookOnly, aimedIfStill,
  * advantageAfterMove, onlyIfStill, doubleOnOpening, steals, drawUp). */
-check("stepField keys read from source", stepKeys.size, 50); /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("stepField keys read from source", stepKeys.size, 51); /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -6606,6 +6606,8 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
   "once",
+  /* [RULED 2026-12-29] A spell that comes round each turn of a fight: flags and chat, when called. */
+  "repeats",
   /* [BUILT 2026-12-27] This turn's Moves: a flag read and written only when called. */
   "moved",
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
@@ -9987,8 +9989,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 155 to 158 on 2026-12-27: Play to the Crowd, Nothing Held Back and Shoulder the Load. */
 /* 2026-12-27: 167 and 97, the six Signatures, Roar, Count the Odds and Scout Ahead. */
 /* 169 and 95 on 2026-12-27: Taste of the Rot pays its god every time, and The Line Holds is Anchored. */
-check("content the engine does everything for", workingCards, 169);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 95);
+/* 170 on 2026-12-29: Alone on the Road repeats its heal, so its gap is closed. */
+check("content the engine does everything for", workingCards, 170);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 94);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -10012,7 +10015,8 @@ for (const card of audited) {
 /* 97 to 92 on 2026-12-27: Nothing Held Back's three, Play to the Crowd's and Heave's, all built. */
 /* 85 on 2026-12-27: seven gaps no card names any more. */
 /* 82 on 2026-12-27: immunity, a conditional price and a condition that never lands are built. */
-check("distinct gaps across all content", gapCounts.size, 82);
+/* 81 on 2026-12-29: nothing else asked for an effect that repeats at the start of every turn. */
+check("distinct gaps across all content", gapCounts.size, 81);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10419,7 +10423,8 @@ check("the gap that would finish the most content",
 /* 57 to 55 on 2026-12-27: Play to the Crowd's gap and Shoulder the Load's were one job each. */
 check("gaps that would finish exactly one piece of content",
   /* 49 on 2026-12-27. 48 the same day: Taste of the Rot's conditional price is gone. */
-  [...finishes.values()].filter(n => n === 1).length, 48);
+  /* 47 on 2026-12-29: the repeating heal is built. */
+  [...finishes.values()].filter(n => n === 1).length, 47);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -16196,7 +16201,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 145 on 2026-12-27: Graven Sight's *seeing only* is the `lookOnly` field. */
 /* 142 on 2026-12-27: Taste of the Rot, The Line Holds and Shield Up print no prose. */
 /* 141 the same day: The Long Night's drain is the god's gift, said on the node. */
-check("steps still carrying prose", proseLeft.length, 141);
+/* 140 on 2026-12-29: Alone on the Road's "at the start of your turn" is the `repeats` field. */
+check("steps still carrying prose", proseLeft.length, 140);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16616,9 +16622,10 @@ check("the Gorget lends The Turned Blade, Block 3 printed on the card",
   '{"name":"The Turned Blade","kind":"card"} 3');
 check("and a Block card's own number blocks without a shield",
   /const own = key === "block" \? \(card\.system\.reactionParam \?\? 0\) : 0;/.test(resolveSource) ? "yes" : "no", "yes");
+/* [RULED 2026-12-29] Each in its own words: a bodyguard is adjacent, a mend reaches as its spell does. */
 check("Bodyguard and Mend say they answer a drop",
-  [lang["CARDRPG.Trigger.AllyHit"], lang["CARDRPG.Trigger.Hit"]].join(" | "),
-  "a blow would drop an ally within reach | a serious hit lands on you");
+  [CARDRPG.reactions.bodyguard.when, CARDRPG.reactions.mend.when].map(k => lang[k]).join(" | "),
+  "a blow would drop an adjacent ally | a blow would drop an ally within the spell's reach");
 check("The Firing Step sets the ranged-in-melee penalty aside",
   [nodes.find(n => n.id === "strength.musketeer")?.tacticGrants?.pointBlank,
     /!\(ranged && actor\?\.system\?\.pointBlank\)/.test(resolveSource)].join(","), "true,true");
@@ -18039,6 +18046,64 @@ section("twenty-eighth sweep: body armour has a class");
   const { STAT_ROWS } = await import("./handbook.mjs");
   check("the stats table's Block row says whose Block it is",
     STAT_ROWS().find(([name]) => name === "Block")?.[2] ?? "", "A Defend or a Block half, yours or an ally's, for as long as the card says");
+}
+
+/*
+ * **[RULED 2026-12-29] The twenty-ninth sweep: a trigger says how far, and a heal says how long.**
+ *
+ * Bodyguard says adjacent and Mend says the spell's reach. A thrown knife says it stabs too.
+ * *Alone on the Road* heals at each turn start until the fight ends, on a field the engine books
+ * and collects. The Anchorite's vow says when and how its cards are chosen, Watch the Mark fires
+ * beside ordinary Overwatch, the Read the Save advice says what Take the Shot does, the Heavy
+ * Crossbow no longer claims a shield, the Shade's level claim is gone, and Wet says it cancels.
+ */
+section("twenty-ninth sweep: a trigger says how far, and a heal says how long");
+{
+  check("each ally answer words its own reach",
+    [CARDRPG.reactions.bodyguard.when, CARDRPG.reactions.mend.when, CARDRPG.reactions.bodyguard.trigger,
+      CARDRPG.reactions.mend.trigger].join(","),
+    "CARDRPG.Trigger.AllyAdjacent,CARDRPG.Trigger.AllySpell,allyHit,allyHit");
+  check("and the tray prints the reaction's own words",
+    traySource.includes("const trigger = game.i18n.localize(rule?.when") ? "yes" : "no", "yes");
+
+  const twoModes = content.ITEMS.filter(i => (i.tags ?? []).includes("melee") && (i.tags ?? []).includes("thrown"));
+  check("a weapon that stabs and throws says both",
+    twoModes.filter(i => !/^adjacent, or range \d+ thrown$/.test(i.verbs?.strike?.text ?? "")).map(i => i.name).join(", ") || "none", "none");
+  check("the Heavy Crossbow no longer goes through a shield",
+    /shield/.test(content.ITEMS.find(i => i.name === "Heavy Crossbow")?.blurb ?? "") ? "claims" : "clean", "clean");
+
+  const road = graph.SPELLS.get("Alone on the Road") ?? [...graph.SPELLS.values()].find(sp => sp.name === "Alone on the Road");
+  check("Alone on the Road repeats until the fight ends, and names no gap",
+    [road?.effect?.repeats, road?.effect?.whileState, (road?.needs ?? []).length].join(","), "turnStart,noAllyNear,0");
+  check("and the repeat is the fight's",
+    lang["CARDRPG.Repeat.TurnStart"], "Again at the start of each of your turns until the fight ends");
+  const repeatsSource = fs.readFileSync(path.join(root, "module/repeats.mjs"), "utf8");
+  check("the cast books it, the turn start collects it, the fight's end clears it",
+    [/await bookRepeat\(this\.actor, slate, effect\);/.test(traySource),
+      /if \(!dyingState\(actor\)\) await runRepeats\(actor, combat\);/.test(combatSource),
+      /await endRepeats\(actor\);/.test(combatSource),
+      /stateHolds\(actor, r\.whileState\) === false/.test(repeatsSource)].join(","), "true,true,true,true");
+
+  const anchorite = nodes.find(n => n.id === "faith.anchorite");
+  check("the Anchorite's vow says when and how",
+    anchorite?.obedience, "At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them.");
+  check("and The Empty Cell leaves room for the vow",
+    /What your own cloister keeps, you gave\.$/.test(content.FAITH_TACTICS["The Empty Cell"] ?? "") ? "yes" : "no", "yes");
+
+  const pairDoc = fs.readFileSync(path.join(root, "../../rules/reference/tactics.md"), "utf8");
+  check("Watch the Mark fires beside Overwatch rather than instead",
+    pairDoc.includes("both fire, and **Watch the Mark** goes first") ? "yes" : "no", "yes");
+  check("and Take the Shot is the shot that asks for no save",
+    [/\*\*Take the Shot\*\* strikes a Marked target with\s+\*\*advantage\*\* and asks for none/.test(pairDoc),
+      pairDoc.includes("gives your partner advantage on their own Fate draw")].join(","), "true,false");
+  check("the pair tactics name no level",
+    /\blevel \d/.test(pairDoc) ? "named" : "none", "none");
+
+  check("Wet says what it cancels",
+    fs.readFileSync(path.join(root, "../../rules/conditions.md"), "utf8")
+      .includes("| **Wet** | `wet` | droplets | Nothing by itself. **Cancels with Burning** (§6). |") ? "yes" : "no", "yes");
+  check("and the facings comment agrees with the arc",
+    /`watchArc` is sixty degrees, thirty either side of it/.test(fs.readFileSync(path.join(root, "module/config.mjs"), "utf8")) ? "yes" : "no", "yes");
 }
 
 
@@ -20120,7 +20185,8 @@ const stepLoops = [...stepPart.matchAll(
   /\{\{#each config\.(\w+)\}\}([\s\S]{0,400}?)\{\{\/each\}\}/g)]
   .map(m => ({ table: m[1], body: m[2] }));
 /* 13 since 2026-11-24: `config.limits` left with the `oncePer` field it offered choices for. */
-check("tables the step editor loops", new Set(stepLoops.map(l => l.table)).size, 12);
+/* 13 on 2026-12-29: `repeats`. */
+check("tables the step editor loops", new Set(stepLoops.map(l => l.table)).size, 13);
 const badLabels = stepLoops.filter(({ table, body }) => {
   const values = Object.values(CARDRPG[table] ?? {});
   if (!values.length) return true;
@@ -29485,7 +29551,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 119 on 2026-12-27: the nineteenth sweep reads the pair guide and the spell reference. */
 /* 121 on 2026-12-27: the twenty-seventh sweep's `dyingSource` and `featuresRef`. */
 /* 124 on 2026-12-28: the twenty-eighth sweep's `obedienceSource`, `wayCards` and `itemsRef`. */
-check("files this suite greps by name", readFiles.size, 124); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 126 on 2026-12-29: the twenty-ninth sweep's `repeatsSource` and `pairDoc`. */
+check("files this suite greps by name", readFiles.size, 126); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30007,6 +30074,9 @@ const absentGreps = [
   String.raw`no tool is picked for the check any more :: export function bestTool\(`,
   /* 2026-12-28: the Yellow's upkeep is owed on every lasting miracle, whichever god gave it. */
   String.raw`and the Way chapter no longer says only the Yellow's own miracles :: Every miracle of The Yellow ends the moment`,
+  /* 2026-12-29: the twenty-ninth sweep. Take the Shot gives nobody else a draw, and no level is named. */
+  String.raw`and Take the Shot is the shot that asks for no save :: gives your partner advantage on their own Fate draw`,
+  String.raw`the pair tactics name no level :: \blevel \d`,
 ].sort().join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
@@ -30036,7 +30106,8 @@ const absentGreps = [
 /* 144 the same day: the seventeenth sweep. One reaction rule, no Use chosen in place of a
  * reduction, examples rather than "the one thing", and Halted's sources no longer counted. */
 /* 148 on 2026-12-28: the twenty-eighth sweep. The Yellow's upkeep is not only on its own miracles. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 148);
+/* 150 on 2026-12-29: the twenty-ninth sweep's two. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 150);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

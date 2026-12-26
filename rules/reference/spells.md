@@ -127,13 +127,13 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Teaching | Strength | Timing and costs | What it does |
 |---|---|---|---|
-| **Empty Hand** | 1 | – | You may Strike with no item, at your own Might. No weapon, and no need of one. It is not a better Strike than a sword; it is a Strike you cannot be parted from. |
-| **Nothing to Carry** | 1 | – | +2 to all Casts. Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word. |
+| **Empty Hand** | 1 | – | **(while both hands are empty).** You may Strike with no item, at your own Might. No weapon, and no need of one. It is not a better Strike than a sword; it is a Strike you cannot be parted from. |
+| **Nothing to Carry** | 1 | – | **(while both hands are empty).** +2 to all Casts. Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word. |
 | **One Less Thing** | 1 | – | **Sift 1.** Once a fight. You look at what is coming and decide you do not want it. The card is not lost -- it is in the discard with everything else, and a breath brings it back -- but the draw pile is one shorter, which is the direction this school always walks. |
-| **Nothing Left to Take** | 1 | – | You cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first. |
-| **The Last Card** | 2 | – | You may play that card for both halves. One card left, and it does both jobs. A hand of one is the worst hand in the game and this is the formula that makes it the best. |
+| **Nothing Left to Take** | 1 | – | **(while your hand is empty).** You cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first. |
+| **The Last Card** | 2 | – | **(while your hand is exactly one card).** You may play that card for both halves. One card left, and it does both jobs. A hand of one is the worst hand in the game and this is the formula that makes it the best. |
 | **The Hand Given** | 3 | – | And it costs a hand: your bare Strike is a Heavy weapon at Strike 4. For ever, and you will never hold a shield again. |
-| **The Empty Deck** | 4 | – | You cannot be harmed at all. Nothing in your hand, nothing left to draw, and nothing anybody can do to you. It is the shortest window in the game and it is absolute. |
+| **The Empty Deck** | 4 | – | **(while hand and draw pile are both empty).** You cannot be harmed at all. Nothing in your hand, nothing left to draw, and nothing anybody can do to you. It is the shortest window in the game and it is absolute. |
 | **Nothing At All** | 5 | – | Your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
 
 ### Shadow Magic
@@ -168,7 +168,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Threshold** | 1 night (ritual) | – | One threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes. A night marking a door, a gate or the edge of a camp. Nothing hostile crosses the line unfelt, and whoever laid it wakes when something does, which is the whole of what it does. It does not stop anybody. |
 | **The Cold Word** | 1 | Reaction (a saving throw you have failed) | A Burning that would land on you does not. Reaction: fire does not take. One word said flatly while it is still deciding, and whatever was about to catch does not. |
 | **The Unbound Tongue** | 1 | – | **Shake Off 1 at range 3 (reduce Silenced duration).** The cheapest formula in the school and the one that beats the school: a warder with this prepared cannot be silenced out of the fight. |
-| **Turn Aside** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** One ally's Block counts double against this attack. You do not stop the blow; you make their shield worth more than it was for exactly as long as it takes. |
+| **Turn Aside** | 2 | Reaction (a blow would drop an ally) | **At range 3 (one ally).** One ally's Block counts double against this attack. You do not stop the blow; you make their shield worth more than it was for exactly as long as it takes. |
 | **The Shut Mouth** | 2 | – | **Cast at range 3 → Silenced (2) (save with Lore 5 or Presence 6).** A caster who cannot speak is a man in a robe. Lore resists it, because the ones who understand the word are the ones who can get out from under it. |
 | **Shake It Off** | 2 | – | **Shake Off 3 at range 3.** The last thing put on them, off, on the turn it happened rather than on yours. |
 | **Unmake** | 2 | – | A Cast you have survived before does not resolve. You have felt this one before, and you know how it ends. A warder's book is a record of what the party has survived. |
@@ -197,7 +197,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Washing of the Dead** | 1 night (ritual) | – | One body laid properly: nothing of them walks or answers. A night's vigil, and the body washed and named. What was taken from them goes back into the ground with them, and nothing of them walks or answers. |
 | **Name the Guilty** | 1 | – | **At range 6 applies Judged (1).** No save. Being named is not something you resist. |
 | **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes Compelled off an ally, and accuses whoever put it there. |
-| **The Narrow Path** | 1 | – | Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
+| **The Narrow Path** | 1 | – | **(while your action deck is at its minimum).** Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
 | **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armour counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
 | **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0. Promises bind the faithful. This blessing costs one less for an ally who shares your faith. |
 | **The Clean Field** | 4 | – | Until your next turn no enemy may play a secondary. For one round nobody on the other side does anything but their main business, anywhere on the field. |
@@ -210,8 +210,8 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Lay On** | 1 | – | **Heal 2 at range 3.** Hands, without the touch: the air between you carries it. |
 | **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right. |
 | **A Word Withdrawn** | 1 | – | **Lift at range 3 (remove Blessed).** Or Cursed. The marker and the card both: a blessing withdrawn is a Critical taken back out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the enemy you blessed by mistake. |
-| **Bear It for Them** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. |
-| **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally within reach) | **Heal 3 (ignores cover) at any range.** The spirit drifts through all the air, so distance is not a question for it. |
+| **Bear It for Them** | 2 | Reaction (a blow would drop an ally) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. |
+| **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally) | **Heal 3 (ignores cover) at any range.** The spirit drifts through all the air, so distance is not a question for it. |
 | **The Air Between** | 4 | – | **(every ally).** Until your next turn every ally may take one extra reaction per trigger. For a round everybody answers more than once: one blow, and more than one answer to it. |
 | **Breath for the Dying** | 5 | – | **(every ally).** Every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day. Until tomorrow, which in a dungeon is a real price and not a flourish. |
 
@@ -221,7 +221,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +4 damage).** A Cast that lands far harder on a Wet target: the water already on them remembers where it came from. |
 | **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet as well. The water takes them where it was going anyway. |
-| **The Turning Tide** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. |
+| **The Turning Tide** | 2 | Reaction (a blow would drop an ally) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. |
 | **The Tide Knows** | 2 | – | **At range 3 (one ally).** An ally draws fate twice on their next action and keeps both. An ally draws fate again on their next action and keeps both draws. The sea is not fair. |
 | **The Spring Tide** | 4 | – | **(every ally).** Until your next turn every ally draws fate twice and keeps both. For a round the whole party has the tide with them: every draw doubled, and all of it counts. |
 | **The Sea Decides** | 5 | – | Shuffle every fate deck on the field into one; everyone draws from it. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done. |
@@ -251,7 +251,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Outcast's Road** | 2 nights (ritual) | – | The party cannot be tracked or asked after while they keep walking. Nights off the road, sleeping cold and leaving nothing. You and those with you cannot be tracked, named or asked after until you stop walking. |
-| **Alone on the Road** | 1 | – | **Heal 2.** While no ally is near, you heal at the start of your turn. No ally may heal a priest of hers; this is healing that needs nobody. |
+| **Alone on the Road** | 1 | – | **Heal 2 (while no ally is within 2) (again at the start of each of your turns until the fight ends).** The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody. |
 | **Nobody's Friend** | 2 | – | **At range 3 (one enemy).** Until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy. One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside. |
 | **The Outcast's Due** | 3 | – | **Cast in Blast 1 → Compelled (2) (save with Wits 4 or Presence 3).** Every enemy next to you turns on you, because the outcast is who the crowd turns on. That is not a side effect; it is the prayer. |
 | **The Driven Out** | 4 | – | **In an area of 3 applies Compelled (1) (save with Wits 6 or Presence 5).** And you gain Block 3 for each enemy Compelled. Everything near you wants you and nothing else, and you are better shielded for each one of them. It is a good trade and a terrible position. |

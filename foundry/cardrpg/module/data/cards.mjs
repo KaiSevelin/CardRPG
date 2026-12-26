@@ -313,6 +313,9 @@ export function stepField() {
      * hand should say so on its face rather than in a sentence underneath.
      */
     whileState: pick(CARDRPG.whileStates),
+    /* **When the step comes round again**: `turnStart` is the start of each of your turns until the
+     * fight ends. Booked and collected by `repeats.mjs`. [RULED 2026-12-29] */
+    repeats: pick(CARDRPG.repeats),
 
     /*
      * **What a `conjure` step calls up, and what it costs to keep.**

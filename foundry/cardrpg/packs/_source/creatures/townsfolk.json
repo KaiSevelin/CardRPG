@@ -59,7 +59,7 @@
           "strike": {
             "value": 2,
             "range": 3,
-            "text": "range 3 thrown"
+            "text": "adjacent, or range 3 thrown"
           }
         },
         "equipped": true

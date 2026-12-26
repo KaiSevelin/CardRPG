@@ -922,7 +922,7 @@ title's, and your god's Obedience still stands beside the order's rule.
 |---|---|---|
 | **Inquisitor** | a secret | You hold one thing about every ally that the others do not know, and the order may ask you for it. |
 | **Shieldsworn** | ground | You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. |
-| **Anchorite** | approach cards | Three approach cards are set aside each morning and are not yours until the next. |
+| **Anchorite** | approach cards | At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them. |
 | **Flagellant** | a permanent Wild | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. |
 
 > **The Shieldsworn's vow was a kept-free spell slot until it was written down beside §1.4.** The
@@ -1175,7 +1175,7 @@ same bargain one layer down.
 |---|---|---|
 | **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. |
-| **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. |
+| **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
 | **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
 
 <!-- /generated: tactics-orders -->
@@ -2171,7 +2171,7 @@ that works once grants miracles that work once, so the price and the fiction are
 |---|---|---|
 | ✦ **The Outcast's Due** | 3 | Every enemy adjacent to you is **Compelled (2)**, save Presence 3 or Wits 4. The outcast is who the crowd turns on. |
 | **Nobody's Friend** | 2 | Until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy. |
-| **Alone on the Road** | 1 | While **no ally is within 2 squares**, heal **2** at the start of your turn. |
+| **Alone on the Road** | 1 | While **no ally is within 2 squares**, heal **2** now and again at the start of each of your turns until the fight ends. |
 | **The Driven Out** | 4 | Every enemy within 3 is **Compelled (1)** to attack you — and you gain **Block 3** for each one that is. |
 | **The Land Beneath** | 5 | The ground opens. Every enemy within 2 is **gone from the fight** until the start of your third turn. You are **Prone**, and alone, when they come back. |
 | **The Outcast's Road** | ritual | **Two nights.** You and those with you cannot be tracked, named or asked after until you stop walking. |

@@ -134,6 +134,7 @@ prevent.
 | `read` | How many cards a Read looks at. Four steps, two of which are the whole action and two of which ride on one |
 | `readDeck` | Whose fate deck a Read looks at: `other`, `target`, `all`. Read by `resolveRead`, and `other` is where *a Divinator may never read their own* lives |
 | `whileState` | A state of your own the step waits on: hand empty, both hands empty, exactly one card, hand and deck both empty, a thin deck, no ally near. **Seven steps, and whole builds rest on them.** Read by `stateHolds`, gated by `refusesState`, printed on the card |
+| `repeats` | When the step comes round again: `turnStart` is the start of each of your turns until the fight ends. Booked at the cast and collected at each turn start by `repeats.mjs`, and the fight's end clears it. One step, *Alone on the Road* |
 | `conjure` | `creature`, the roster creature a conjuration fixes (blank = the GM decides), and `upkeep`, what it costs per round it stands |
 | `shape` | `transformation`: the transformation by name (content.mjs) |
 
@@ -217,7 +218,7 @@ varied half stays prose.**
 > condition. Seven of the nine carry prose, because what Demonology spends is a debt that
 > compounds and no `cost` field holds an obligation with an opinion.
 
-**141 steps still carry prose, 32 of them prose alone** `-` one fewer on 2026-12-27, when *The Long Night*'s drain moved to the god's gift and *The Silent Knife* gained a range and a save; three fewer the same day, when *Taste of the Rot*, *The Line Holds* and *Shield Up* became fields or lost a line the rules already say; one fewer the same day, when *Graven Sight*'s *seeing only* became the `lookOnly` field; two more on 2026-12-06, and both are
+**140 steps still carry prose, 32 of them prose alone** `-` one fewer on 2026-12-29, when *Alone on the Road*'s turn-start heal became the `repeats` field; one fewer on 2026-12-27, when *The Long Night*'s drain moved to the god's gift and *The Silent Knife* gained a range and a save; three fewer the same day, when *Taste of the Rot*, *The Line Holds* and *Shield Up* became fields or lost a line the rules already say; one fewer the same day, when *Graven Sight*'s *seeing only* became the `lookOnly` field; two more on 2026-12-06, and both are
 the same thing: the two Ward Magic formulas on the new `save` trigger are **reactions whose whole
 effect is that something does not happen**, which is a sentence and cannot be anything else -- the
 step says when it is played and the engine reads the trigger, not the step. Before them, ten more

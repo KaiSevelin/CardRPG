@@ -10726,6 +10726,89 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **[RULED 2026-12-29] Alone on the Road heals until the fight ends.** The cast books it, each of
+   * the caster's turn starts collects it while no ally is within 2, a turn with an ally beside them
+   * says it healed nobody, and the fight's end clears the booking.
+   */
+  await probe("Alone on the Road heals at each turn start until the fight ends", async () => {
+    return page.evaluate(async () => {
+      for (const old of [...game.combats]) await old.delete();
+      const { applyHarm } = await import("/systems/cardrpg/module/harm.mjs");
+      const { bookRepeat, repeatsOn, REPEATS_FLAG } = await import("/systems/cardrpg/module/repeats.mjs");
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const said = () => game.messages.contents.map(m => (m.content ?? "").replace(/<[^>]+>/g, ""));
+      const hero = await LIVE.copyActor(LIVE.hero, "Lone Road probe");
+      const friend = await Actor.create({ name: "Lone Road friend", type: "character" });
+      const spells = await game.packs.get("cardrpg.spells").getDocuments();
+      const road = spells.find(d => d.name === "Alone on the Road").toObject();
+      delete road._id;
+      const [slate] = await hero.createEmbeddedDocuments("Item", [road]);
+      const [mine] = await LIVE.createInOrder("actorId", scene, "Token",
+        [(await hero.getTokenDocument({ x: 35 * size, y: 2 * size, actorLink: true })).toObject()]);
+      const tokens = [mine];
+      let combat;
+      const turnBegun = () => LIVE.until(() => {
+        const at = `${combat.round}:${combat.turn}`;
+        return combat.getFlag("cardrpg", "turnDone") === at && hero.getFlag("cardrpg", "dealtAt") === at;
+      }, { tries: 200 });
+      try {
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ tokenId: mine.id, actorId: hero.id, sceneId: scene.id, initiative: 20 }]);
+        await combat.startCombat();
+        await combat.activate();
+        if (!await turnBegun()) throw new Error("the priest's turn did not begin");
+        await applyHarm(hero, 6);
+        await new Promise(r => setTimeout(r, 300));
+        const before = game.messages.size;
+        const booked = await bookRepeat(hero, slate, slate.system.effect);
+        const told = said().slice(before).some(l => /Alone on the Road keeps working/.test(l));
+        const field = slate.system.effect.repeats;
+
+        const mark = game.messages.size;
+        await combat.nextRound();
+        await turnBegun();
+        const healed = await LIVE.until(() => said().slice(mark)
+          .some(l => /heals themselves with Alone on the Road/.test(l)), { tries: 200 });
+
+        const [beside] = await LIVE.createInOrder("actorId", scene, "Token",
+          [(await friend.getTokenDocument({ x: 36 * size, y: 2 * size })).toObject()]);
+        tokens.push(beside);
+        const mark2 = game.messages.size;
+        await combat.nextRound();
+        await turnBegun();
+        const refused = await LIVE.until(() => said().slice(mark2)
+          .some(l => /Alone on the Road heals nobody this turn: it works only while no ally is within 2/.test(l)), { tries: 200 });
+        const noHealBeside = !said().slice(mark2).some(l => /heals themselves with Alone on the Road/.test(l));
+
+        const still = repeatsOn(hero, combat).length;
+        await combat.delete();
+        combat = null;
+        const cleared = await LIVE.until(() => hero.getFlag("cardrpg", REPEATS_FLAG) === undefined, { tries: 200 });
+        return [
+          ["the spell carries the repeat", field, "turnStart"],
+          ["the cast books it in a fight", booked, true],
+          ["and chat says it keeps working", told, true],
+          ["the next turn start heals the priest", healed, true],
+          ["with an ally beside them it heals nobody, and says so", refused, true],
+          ["and no heal lands that turn", noHealBeside, true],
+          ["the booking lasts the fight", still, 1],
+          ["and the fight's end clears it", cleared, true]
+        ];
+      } finally {
+        await combat?.delete();
+        await LIVE.settled([hero]);
+        const gone = tokens.filter(t => scene.tokens.has(t.id)).map(t => t.id);
+        if (gone.length) await scene.deleteEmbeddedDocuments("Token", gone);
+        for (const st of LIVE.allStacks(hero)) await st.delete();
+        await hero.delete();
+        for (const st of LIVE.allStacks(friend)) await st.delete();
+        await friend.delete();
+      }
+    });
+  });
+
   /* [RENAMED 2026-12-27] Palm It and All at Once, as the packs ship them and as an old world keeps them. */
   await probe("Palm It and All at Once replace the names the Tactics keep", async () => {
     return page.evaluate(async () => {

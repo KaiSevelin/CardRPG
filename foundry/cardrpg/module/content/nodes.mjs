@@ -2586,8 +2586,8 @@ export const NODES = [
     axis: "Deck shape", resource: "approach cards",
     signature: "The Long Silence", tactic: "The Empty Cell",
     /* [RULED 2026-12-26] Kept by the engine at every long rest (`cloister`, decks/play.mjs). */
-    obedience: "Three approach cards are set aside each morning and are not yours until the next. "
-      + "The cloister keeps them.",
+    obedience: "At each long rest, three approach cards chosen at random are set aside until the "
+      + "next one. The cloister keeps them.",
     obedienceRule: "cloister",
     grants: { slotLimit: 1, card: "The Long Silence" },
     /* [RULED 2026-12-27] The Empty Cell's load half, through the Immune condition. */

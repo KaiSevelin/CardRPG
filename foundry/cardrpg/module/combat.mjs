@@ -29,6 +29,7 @@ import { applyHarm } from "./harm.mjs";
 import { DYING_FLAG, STANDING_FLAG, drawForDying, dyingState, recoverStabilized, standingAtZero } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
+import { endRepeats, runRepeats } from "./repeats.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { squaresBetween } from "./board.mjs";
 import { inUseItem } from "./once.mjs";
@@ -513,6 +514,8 @@ export async function onTurnStart(combat, updateData = null) {
    * the auras, because those two are where it is standing and a trigger is what it owns -- so a
    * ring that heals you reads the Health the zone has already taken. */
   if (!dyingState(actor)) await runMoment(actor, "turnStart");
+  /* And a spell still working for the fight, after the same ground and auras. */
+  if (!dyingState(actor)) await runRepeats(actor, combat);
 
   /*
    * Conditions that bite at the start of your turn -- Burning and Poisoned -- each for their own
@@ -911,6 +914,8 @@ export async function onCombatEnd(combat) {
 
     /* [RULED 2026-12-25] Nor does a potion drunk for the fight. */
     await endDraughts(actor, ["fight"]);
+    /* Nor a spell that came round every turn of it. */
+    await endRepeats(actor);
 
     // Conditions with a duration don't survive the fight.
     const swept = actor.system.toObject().conditions ?? [];

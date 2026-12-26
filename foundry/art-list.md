@@ -835,7 +835,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **A Word for You** | strength 1 · range 3 Blessed | `spells/faith/a-word-for-you.webp` |
 | ✓ | **A Word Withdrawn** | strength 1 · Lift range 3 Blessed or Cursed | `spells/faith/a-word-withdrawn.webp` |
 | ✓ | **All at Once** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn | `spells/faith/all-at-once.webp` |
-| ✓ | **Alone on the Road** | strength 1 · Heal 2 at the start of your turn | `spells/faith/alone-on-the-road.webp` |
+| ✓ | **Alone on the Road** | strength 1 · Heal 2 | `spells/faith/alone-on-the-road.webp` |
 | ✓ | **Bear It for Them** | strength 2 · range 3 move one condition off an ally and onto yourself | `spells/faith/bear-it-for-them.webp` |
 | ✓ | **Breath for the Dying** | strength 5 · every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day | `spells/faith/breath-for-the-dying.webp` |
 | ✓ | **Everyone Wears His Face** | strength 5 · until your next turn every enemy attack targets another enemy | `spells/faith/everyone-wears-his-face.webp` |
@@ -1001,7 +1001,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Anchorite's Obedience** | Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. · A narrow cell window onto a church nav... | `features/vows/anchorites-obedience.webp` |
+| ✓ | **Anchorite's Obedience** | At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them. · A narrow cell window onto a c... | `features/vows/anchorites-obedience.webp` |
 | ✓ | **Brendan's Obedience** | Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. · A sealed letter propp... | `features/vows/brendans-obedience.webp` |
 | ✓ | **Fagar's Obedience** | Each miracle may be cast once per fight. A trick works once. · A carnival mask left on a stone ledge after the show, the ribbon cut, a scatter of t... | `features/vows/fagars-obedience.webp` |
 | ✓ | **Flagellant's Obedience** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate ca... | `features/vows/flagellants-obedience.webp` |
@@ -1066,7 +1066,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Dead Are Furniture** | Corpses are cover for you and difficult ground for your enemies. · The Tactic of Necromancy. A necromancer crouched behind a heap of fallen bodies ... | `features/tactics/the-dead-are-furniture.webp` |
 | ✓ | **The Door** | An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. · Th... | `features/tactics/the-door.webp` |
 | ✓ | **The Drum Does Not Stop** | You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. · The Tactic of Valtor. A priest ... | `features/tactics/the-drum-does-not-stop.webp` |
-| ✓ | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. · The Tactic of Anchorite. An ancho... | `features/tactics/the-empty-cell.webp` |
+| ✓ | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you g... | `features/tactics/the-empty-cell.webp` |
 | ✓ | **The Firing Step** | You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A muskete... | `features/tactics/the-firing-step.webp` |
 | ✓ | **The Ground You Chose** | Every square you have occupied this fight is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a p... | `features/tactics/the-ground-you-chose.webp` |
 | ✓ | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. · The Tactic of Household Magic. A household mage striding... | `features/tactics/the-house-helps.webp` |
@@ -1169,7 +1169,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Halberd** | Weapon · Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. | `items/halberd.webp` |
 | ✓ | **Healer's Kit** | Tool · Needle, gut, lint and spirit. | `items/healers-kit.webp` |
 | ✓ | **Healing Potion** | Consumable · Thick, red, and tastes of iron. | `items/healing-potion.webp` |
-| ✓ | **Heavy Crossbow** | Weapon · Cranked with a windlass. It goes through a shield and the arm behind it. | `items/heavy-crossbow.webp` |
+| ✓ | **Heavy Crossbow** | Weapon · Cranked with a windlass. It goes through mail and the man inside it. | `items/heavy-crossbow.webp` |
 | ✓ | **Helm of the Watchful** | Wonder · You are never surprised, and you are Immune to Dazed while you wear it: Poisoned does not Daze you either. · Nothing comes at you from a s... | `items/helm-of-the-watchful.webp` |
 | ✓ | **Hollow Bolt** | Ammunition · Crossbow. Carries one potion; whatever you hit drinks it. · The shaft unscrews. A fiddly, brilliant, disreputable idea. | `items/hollow-bolt.webp` |
 | ✓ | **Hollow Boots** | Wonder · They sound like a far larger man coming. · Shove an adjacent enemy 2 squares. | `items/hollow-boots.webp` |

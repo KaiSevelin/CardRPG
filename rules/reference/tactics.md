@@ -26,17 +26,19 @@ decline it. It costs them no card or Stamina and follows their normal movement r
 
 With **Watch the Mark**, face the approach and keep the card upright. An enemy carrying Marked
 triggers the shot when they enter your watched ground. The shot spends the card and 1 Stamina.
-If you also have ordinary Overwatch armed, use **Watch the Mark** first against a Marked enemy.
+If you also have ordinary Overwatch upright, both fire, and **Watch the Mark** goes first against
+a Marked enemy.
 Either partner can set this up by draining a worn **Marked Arrowhead** to give one visible enemy
 **Marked (1)** without spending a card half or Stamina. It recharges when combat ends. The
 **Accuser's Ring** does the same for Judged, on an enemy within 3 squares.
 
 **Read the Save.** **The Mark of Things to Come** applies Marked and lets you look at the
-target's next Fate card. Tell your partner what you saw. **Pin the Shadow** slows a Marked target
-if it fails to save with Agility 5 or Shadow 6. If the read points to a pass,
-**Take the Shot** gives your partner advantage on their own Fate draw, or they can move toward
-the objective. The target still gets to play an approach card. Another draw or a reshuffle
-can make the read stale.
+target's next Fate card. Tell your partner what you saw. If the read points to a failure,
+**Pin the Shadow** is the play: it slows a Marked target that fails to save with Agility 5 or
+Shadow 6. If it points to a pass, skip the save: **Take the Shot** strikes a Marked target with
+**advantage** and asks for none, or your partner can move toward the objective instead. The
+target still gets to play an approach card on a save. Another draw or a reshuffle can make the
+read stale.
 
 **The Grey's touch.** A priest of The Grey can set it too: **A Hand on the Shoulder** Marks an
 adjacent enemy for two rounds, with no save. It costs the walk up to the enemy, and it gives the
@@ -44,7 +46,7 @@ party a second round to use it.
 
 Shade can learn both shots. **What You Favour** and **What You Practise** each cost one level
 and teach one Shade card you do not already have. Both open after **Shade**, and you can take
-them in either order. The earliest you can have both shots is level 3.
+them in either order.
 
 ### Move or supply a partner
 

@@ -296,7 +296,7 @@ used to list, its value-3 Way card and its passive senses are retired.
 | Item | Fits | Tags | kg | Value | Strike | Cast | Defend | Use |
 |---|---|---|---|---|---|---|---|---|
 | Longsword | 1 hand, Back | Heavy, Melee | 2 | 15 g | 3 dmg | – | 1 | – |
-| Dagger | 1 hand, Belt | Light, Melee, Thrown | 0 | 2 g | 2 dmg (range 3 thrown) | – | – | – |
+| Dagger | 1 hand, Belt | Light, Melee, Thrown | 0 | 2 g | 2 dmg (adjacent, or range 3 thrown) | – | – | – |
 | Shortbow | 2 hands, Back | Ranged | 1 | 25 g | 2 dmg, range 6 | – | – | – |
 | Staff of Healing | 2 hands, Back | Arcane, Melee | 2 | – | 1 dmg | ✚ Heal 3, range 2 | 1 | – |
 | Fire Wand | 1 hand, Belt | Arcane | 0 | – | – | 2 dmg, ✸ Blast 1, range 4 | – | – |

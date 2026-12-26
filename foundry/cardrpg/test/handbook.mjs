@@ -455,6 +455,10 @@ function half(steps, { spell = false } = {}) {
     if (s.steals) bits.push("(on a hit, take one item the target carries and is not wearing)");
     if (s.drawUp) bits.push("(then draw back up to your action hand size)");
     if (s.lookOnly) bits.push("(seeing only)");
+    /* [2026-12-29] The gate and the repeat are the step's own words, so a description need not
+     * say them with a number: *Alone on the Road* printed "near" for a gate of 2. */
+    if (s.whileState) bits.push(`(${say(CARDRPG.whileStates[s.whileState]).toLowerCase()})`);
+    if (s.repeats) bits.push(`(${say(CARDRPG.repeats[s.repeats]).toLowerCase()})`);
     if (s.requiresTarget?.length) {
       const targets = s.requiresTarget.map(key => say(CARDRPG.conditions[key].label));
       bits.push(`(only against ${targets.join(" or ")} targets)`);
@@ -696,7 +700,7 @@ function reactionRows() {
   return rows.map(([key, rule]) => ({
     key,
     label: say(rule.label),
-    when: triggerLabel(rule?.trigger ?? "hit"),
+    when: rule?.when ? say(rule.when) : triggerLabel(rule?.trigger ?? "hit"),
     text: REACTION_TEXT[key] ?? "",
     on: rule?.spell ? "a prepared spell" : plural(carriers.get(key) ?? 0, "card")
   }));

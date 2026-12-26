@@ -12,12 +12,12 @@
   "system": {
     "strength": 1,
     "source": "Vulpet",
-    "description": "<p>While no ally is near, you heal at the start of your turn. No ally may heal a priest of hers; this is healing that needs nobody.</p>",
+    "description": "<p>The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody.</p>",
     "effect": {
       "verb": "heal",
       "param": 2,
       "whileState": "noAllyNear",
-      "text": "at the start of your turn"
+      "repeats": "turnStart"
     },
     "kind": "miracle",
     "prepared": false

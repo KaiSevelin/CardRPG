@@ -400,11 +400,13 @@ export const FAITH_POOL = [
      * is a heal that comes round at the start of every turn for as long as the state holds.
      * `delay` books ONE turn; nothing books every turn, and the gap says that instead. */
     name: "Alone on the Road", strength: 1, pool: "faith", source: "Vulpet",
-    needs: ["an effect that repeats at the start of every turn"],
-    description: "<p>While no ally is near, you heal at the start of your turn. No ally may heal a "
+    /* [RULED 2026-12-29] It lasts until the fight ends: `repeats` books the heal again at the
+     * start of each of the caster's turns, and each one waits on the same state as the cast. */
+    needs: [],
+    description: "<p>The road heals you while you walk it alone. No ally may heal a "
       + "priest of hers; this is healing that needs nobody.</p>",
     effect: {
-      verb: "heal", param: 2, whileState: "noAllyNear", text: "at the start of your turn"
+      verb: "heal", param: 2, whileState: "noAllyNear", repeats: "turnStart"
     }
   },
   {
@@ -1146,7 +1148,7 @@ export const FAITH_TACTICS = {
     + "you does not exist.",
   "The Empty Cell":
     "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "
-    + "against your will.",
+    + "against your will. What your own cloister keeps, you gave.",
   "Past Caring":
     "While your Health is half or less you cannot be Compelled or Heckled, and leaving a square "
     + "adjacent to an enemy never sets off a reaction."

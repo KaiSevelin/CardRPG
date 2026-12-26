@@ -204,6 +204,18 @@
     </label>
   </div>
 
+  {{!-- When the step comes round again after it resolves, until the fight ends. --}}
+  <div class="cr-step__row">
+    <label>Repeats
+      <select name="{{path}}.repeats">
+        <option value="">&mdash;</option>
+        {{#each config.repeats}}
+          <option value="{{@key}}" {{#if (crEq @key ../step.repeats)}}selected{{/if}}>{{localize this}}</option>
+        {{/each}}
+      </select>
+    </label>
+  </div>
+
   {{!-- Conjuration: what arrives, on whose side, how many, and what it costs per round it stands.
         The step's own range says how far and its duration how long. --}}
   <div class="cr-step__row">

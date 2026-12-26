@@ -27,7 +27,7 @@
       "strike": {
         "value": 3,
         "range": 5,
-        "text": "range 5 thrown"
+        "text": "adjacent, or range 5 thrown"
       }
     },
     "group": "make"

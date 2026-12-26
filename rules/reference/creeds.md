@@ -43,7 +43,7 @@ An order is sworn separately and carries a rule of its own, so a priest in an or
 |---|---|
 | **Inquisitor** | You hold one thing about every ally that the others do not know, and the order may ask you for it. |
 | **Shieldsworn** | You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. |
-| **Anchorite** | Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. |
+| **Anchorite** | At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them. |
 | **Flagellant** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. |
 
 <!-- /generated: creeds -->

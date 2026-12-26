@@ -34,4 +34,4 @@
 | **Toxicity** | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. |
 | **Unbowed** | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
 | **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
-| **Wet** | Nothing by itself. |
+| **Wet** | Nothing by itself. **Cancels with Burning**. |

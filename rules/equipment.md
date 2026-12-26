@@ -283,14 +283,14 @@ discipline the magic schools' prices got.
 
 | Weapon | Fits | Tags | Hands | kg | Value | Strike | For |
 |---|---|---|---|---|---|---|---|
-| **Dagger** | 1 hand, Belt | Light, Melee, Thrown | 1 | 0 | 2 g | 2 (range 3 thrown) | dagger specialists |
+| **Dagger** | 1 hand, Belt | Light, Melee, Thrown | 1 | 0 | 2 g | 2 (adjacent, or range 3 thrown) | dagger specialists |
 | **Arming Sword** | 1 hand, Back | Melee | 1 | 1 | 12 g | 3 | sword specialists |
 | **Longsword** | 1 hand, Back | Heavy, Melee | 1 | 2 | 15 g | 3 | sword specialists |
 | **Greatsword** | 2 hands, Back | Heavy, Melee | 2 | 3 | 40 g | **5** | two-handed specialists |
 | **Great Axe** | 2 hands, Back | Heavy, Melee | 2 | 4 | 30 g | **5** | berserkers |
 | **Mace** | 1 hand, Belt | Heavy, Melee | 1 | 2 | 10 g | 3, **ignores 1 armor** | blunt-weapon specialists |
 | **Warhammer** | 1 hand, Back | Heavy, Melee | 1 | 3 | 25 g | 4, **ignores 1 armor** | blunt-weapon specialists |
-| **Spear** | 1 hand, Back | Melee, Thrown | 1 | 2 | 8 g | 3 (range 3 thrown) | formation |
+| **Spear** | 1 hand, Back | Melee, Thrown | 1 | 2 | 8 g | 3 (adjacent, or range 3 thrown) | formation |
 | **Halberd** | 2 hands, Back | Heavy, Melee | 2 | 3 | 35 g | 4, **reach 2** | polearm specialists |
 | **Pike** | 2 hands | Heavy, Melee | 2 | 4 | 20 g | 3, **reach 3** from **2** — useless adjacent | formation specialists |
 | **Lance** | 1 hand | Heavy, Melee | 1 | 3 | 30 g | **5** — **needs a mount** | cavalry |
@@ -771,7 +771,7 @@ stack with each other on the same roll, and a Wonder never competes with a Tool.
 | **Fine Longsword** | 1 hand, Back | 2 | 90 g | **Strike 4**, Defend 1 — the smith's edge is on the blade, not on whoever holds it |
 | **Smith-forged Plate** | Body | 18 | 1200 g | Armor 4 — and **2 kg lighter** than plate, which is the whole craft |
 | **Masterwork Crossbow** | 2 hands, Back | 3 | 300 g | Strike 4, range 8, ignores 1 armor · **reloads on a free hand**, not a Ready |
-| **Balanced Dagger** | 1 hand, Belt | 0 | 70 g | Strike 3, **range 5 thrown** — a smith's dagger throws further than anyone's arm |
+| **Balanced Dagger** | 1 hand, Belt | 0 | 70 g | Strike 3, **adjacent, or range 5 thrown** — a smith's dagger throws further than anyone's arm |
 | **Proofed Mail** | Body | 9 | 320 g | **Armor 3 at 9 kg** — brigandine's protection at mail's weight, and no Sidestep penalty |
 
 **The masterwork crossbow is the best thing on this page and it is not magic**, which is the point of

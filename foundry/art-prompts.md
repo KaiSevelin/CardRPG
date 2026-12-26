@@ -8494,9 +8494,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/alone-on-the-road.webp`
 
 ```text
-SUBJECT. "Alone on the Road" — strength 1 · Heal 2 at the start of your turn
+SUBJECT. "Alone on the Road" — strength 1 · Heal 2
 
-While no ally is near, you heal at the start of your turn. No ally may heal a priest of hers; this is healing that needs nobody.
+The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody.
 
 Draw breath coming back -- a chest filling again, a hand steady that was not steady. No wound, no blood and no bandage in the frame.
 ```
@@ -10244,7 +10244,7 @@ Use the full range, both ends of it:
 File: `features/vows/anchorites-obedience.webp`
 
 ```text
-SUBJECT. "Anchorite's Obedience" — Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. · A narrow cell window onto a church nave, three folded papers set on its sill where the light falls, and the door-wall bricked up.
+SUBJECT. "Anchorite's Obedience" — At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them. · A narrow cell window onto a church nave, three folded papers set on its sill where the light falls, and the door-wall bricked up.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -10966,7 +10966,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `features/tactics/the-empty-cell.webp`
 
 ```text
-SUBJECT. "The Empty Cell" — You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. · The Tactic of Anchorite. An anchorite sitting on the floor of a bare stone cell, nothing on the floor and nothing in the hands, light from one small window.
+SUBJECT. "The Empty Cell" — You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. · The Tactic of Anchorite. An anchorite sitting on the floor of a bare stone cell, nothing on the floor and nothing in the hands, light from one small window.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -12138,7 +12138,7 @@ MADE OF. 50gp -- green glass, cork and sealing wax.
 File: `items/heavy-crossbow.webp`
 
 ```text
-SUBJECT. "Heavy Crossbow" — Weapon · Cranked with a windlass. It goes through a shield and the arm behind it.
+SUBJECT. "Heavy Crossbow" — Weapon · Cranked with a windlass. It goes through mail and the man inside it.
 
 Draw weight: the object sits, and the surface under it knows; the weapon drawn and held at tension.
 

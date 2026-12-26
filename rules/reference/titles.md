@@ -278,7 +278,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A second body, out of a dead one.** *Call the Unquiet* raises a corpse that fights until the fight ends, and *The Dead Are Furniture* makes every body on the floor cover for you and difficult ground for them, so the battlefield improves as it fills. It spends **a bound Taint**, and bound means no cure lifts it.
 
-**Asceticism** -- ***Nothing Left to Take*** (spell): strength 1 · you cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first.
+**Asceticism** -- ***Nothing Left to Take*** (spell): strength 1 · (while your hand is empty) · you cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first.
 
 **Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your last point of Health while your hand is empty, and *The Still Point* makes a turn in which you did not move one where forced movement never moves you and attacks against you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is strongest when it can do least.
 
@@ -352,7 +352,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. |
-| **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. |
+| **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
 | **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
 
 #### What each Signature does, and what the build is for
