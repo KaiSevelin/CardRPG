@@ -60,7 +60,7 @@ banner and a priest put on you, and they are timed and written the same way.
 | **Compelled** | `compelled` | puppet | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Unbowed** | `unbowed` | griffin-shield | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
-| **Anchored** | `anchored` | anvil | **Nothing can move you**, and you are **Immune to Prone and Compelled** while it lasts. |
+| **Anchored** | `anchored` | anvil | **Forced movement never moves you**, and you are **Immune to Prone and Compelled** while it lasts. |
 
 **Invisible is the odd one** — it works by taking something from everybody *else*.
 

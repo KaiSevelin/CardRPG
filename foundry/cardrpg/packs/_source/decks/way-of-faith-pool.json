@@ -77,7 +77,7 @@
           {
             "verb": "block",
             "param": 1,
-            "range": 1
+            "area": 1
           }
         ],
         "secondary": [
@@ -88,7 +88,7 @@
         ],
         "reaction": "bodyguard",
         "costs": {},
-        "text": "The Block goes to an adjacent ally. You are busy."
+        "text": "The Block goes to each adjacent ally. You are busy."
       }
     },
     {

@@ -71,7 +71,7 @@ same sentence: *the difference between those two readings is a simulator that mo
 | 4 | Shed the Blow | **Block 2** | Move 2 | Sidestep | 2 |
 | 5 | Quick Step | Move 3 | Move 2 | Sidestep | 2 |
 | 6 | Draw the Knife | Strike | Ready | – | 2 |
-| 7 | Light Fingers | Use | Ready | Use | 1 |
+| 7 | Palm It | Use | Ready | Use | 1 |
 | 8 | Bind the Wound | Heal yourself 2 — **Spent** | Use | – | 1 |
 | 9 | Jeer | Target enemy is **Dazed (1)**, save Presence 3 or Wits 4 | Move 1 | – | 1 |
 | 10 | Off Hand | Ready | Strike | – | 1 |
@@ -111,7 +111,8 @@ the thing a Way is.
 > **Block** on one design instead of Sidestep recovers 2.5 of the 3.4.
 >
 > So a Shade starts behind by one reaction, and **the reaction is the shield**: Block is *your
-> shield's Defend value +1*, and a Shade carries no shield. That sharpens a published figure rather
+> shield's Defend value*, and a Shade carries no shield. *(It read "+1" until the rules review
+> dropped that on 2026-12-11.)* That sharpens a published figure rather
 > than repeating it — [specializations.md](specializations.md) measured *the shield* at **0.4 to
 > 1.8** by taking its Defend value away and leaving the deck alone, and what that could not see is
 > that a shield's worth is in the **reaction it unlocks**, not in the number printed on it.

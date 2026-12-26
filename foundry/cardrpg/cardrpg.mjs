@@ -10,7 +10,7 @@ import { registerControl, controlAPI } from "./module/challenges/control.mjs";
 import { registerStaged, startStaged, stageAction, staged } from "./module/challenges/runtime.mjs";
 import { openStagedBoard, buildDeck, editChallenge, registerRitualConcentration, concentrationSettled } from "./module/challenges/gm.mjs";
 import { ChallengeData, ChallengeCardData } from "./module/challenges/models.mjs";
-import { renameRetiredCards, reprintSkillCards, registerCharacterLinks, linkCharacters } from "./module/renames.mjs";
+import { renameRetiredCards, renameRetiredItems, reprintSkillCards, registerCharacterLinks, linkCharacters } from "./module/renames.mjs";
 import { CARDRPG } from "./module/config.mjs";
 import { registerSheets } from "./module/sheets.mjs";
 import {
@@ -399,6 +399,8 @@ Hooks.once("ready", async () => {
   trackEditors();
   /* Cards the game has renamed since this world was built (renames.mjs). The active GM only. */
   renameRetiredCards().catch(err => console.error("cardrpg | renaming retired cards failed", err));
+  /* And items, which today is one spell (renames.mjs). */
+  renameRetiredItems().catch(err => console.error("cardrpg | renaming retired items failed", err));
   /* And approach cards printed before they had two halves (renames.mjs). */
   reprintSkillCards().catch(err => console.error("cardrpg | reprinting approach cards failed", err));
   /* And characters whose tokens were placed unlinked (renames.mjs). */

@@ -196,12 +196,16 @@ export const FAITH_SIGNATURES = [
   },
   {
     /* Block given away rather than kept: the effect `block` already is, pointed at the ally and
-     * never at the holder, which is the order's rule written as a card. */
+     * never at the holder, which is the order's rule written as a card.
+     * [RULED 2026-12-27] It printed a Defend first, which raised the holder's own shield, and a
+     * Block reaction, which answered a hit on the holder: two halves of a card that says *never to
+     * you* defending you. Both went. The Block reaches every adjacent ally, as `area` says, and
+     * the reaction answers for one of them. */
     name: "The Order's Shield", kind: "card", node: "faith.shieldsworn", needs: [],
-    primary: [{ verb: "defend" }, { verb: "block", param: 2, range: 1 }],
-    secondary: [{ verb: "block", param: 1, range: 1 }],
-    reaction: "block",
-    text: "The Block goes to an adjacent ally and never to you. The order does not defend itself."
+    primary: [{ verb: "block", param: 2, area: 1 }],
+    secondary: [{ verb: "block", param: 1, area: 1 }],
+    reaction: "bodyguard",
+    text: "The Block goes to each adjacent ally and never to you. The order does not defend itself."
   },
   {
     /*
@@ -260,9 +264,10 @@ export const FAITH_CARDS = [
      * and never to the holder; this is that sentence with a cast in front of it.
      */
     name: "The Arm Across", reaction: "bodyguard", copies: 1, pool: "faith", needs: [],
-    primary: [{ verb: "cast" }, { verb: "block", param: 1, range: 1 }],
+    /* [RULED 2026-12-27] `area`, not `range`: the Block reaches every adjacent ally, and says so. */
+    primary: [{ verb: "cast" }, { verb: "block", param: 1, area: 1 }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "The Block goes to an adjacent ally. You are busy."
+    text: "The Block goes to each adjacent ally. You are busy."
   },
   {
     /*
@@ -731,7 +736,8 @@ export const FAITH_POOL = [
    * is not asked to do the counting.
    */
   {
-    name: "The Charge", strength: 2, pool: "faith", source: "Valtor",
+    /* [RENAMED 2026-12-27] Was *The Charge*, the Knight's Tactic's name (renames.mjs). */
+    name: "All at Once", strength: 2, pool: "faith", source: "Valtor",
     needs: [],
     description: "<p>A Burn, and the whole line moves at once, the way one body would.</p>",
     cost: { strain: 2 },
@@ -1118,10 +1124,14 @@ export const FAITH_TACTICS = {
   "Nobody Knows Where You Are":
     "Ranged attacks and Casts against you have disadvantage if you have moved since the round began.",
   "The Line of Vax":
-    "While two or more allies are adjacent to you, none of you can be moved, and each of you is in "
-    + "cover against ranged attacks.",
+    "While two or more allies are adjacent to you, forced movement never moves any of you, and each "
+    + "of you is in cover against ranged attacks.",
   "What Is Left":
-    "At 0 Health you keep acting as though at 1 until the end of the round in which you fell.",
+    /* [RULED 2026-12-27] What the round at 0 is: the Wound is taken when you fall, and the dying
+     * waits for the round to end (dying.mjs, standingAtZero). */
+    "At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of "
+    + "that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then "
+    + "you start dying, unless you have been healed.",
 
   /* --- the four orders ---
    *
@@ -1132,7 +1142,7 @@ export const FAITH_TACTICS = {
   "Nobody Lies Twice":
     "An enemy carrying an opening you put there may not take a reaction against you.",
   "Nobody Falls Beside You":
-    "An ally adjacent to you may not be moved against their will, and cover between the two of "
+    "Forced movement never moves an ally adjacent to you, and cover between the two of "
     + "you does not exist.",
   "The Empty Cell":
     "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "

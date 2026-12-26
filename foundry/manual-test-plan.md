@@ -291,7 +291,7 @@ does not, that is exactly the bug this split was expected to produce.
 
 **Why manual:** the probe only drives the two cases with nothing to choose.
 
-**Setup.** Prepare *The Charge* (Burn 2). Have **four or more** cards in hand.
+**Setup.** Prepare *All at Once* (Burn 2). Have **four or more** cards in hand.
 
 **Do.** Cast it.
 
@@ -340,7 +340,7 @@ automation**, including some things that look very well covered.
 
 ## 2.1 A price you can see before you pay it
 
-**Setup.** Prepare *The Shield Line*, *The Charge* and *The First Taste*. Open the tray, action
+**Setup.** Prepare *The Shield Line*, *All at Once* and *The First Taste*. Open the tray, action
 side, spells pile.
 
 **Expect on the card face, before clicking anything:**
@@ -348,7 +348,7 @@ side, spells pile.
 | Card              | Should read something like                           |
 | ----------------- | ---------------------------------------------------- |
 | *The Shield Line* | `Vax · 2 slots · costs 1 Health (per ally affected)` |
-| *The Charge*      | `Valtor · 2 slots · costs Burn 2`                  |
+| *All at Once*     | `Valtor · 2 slots · costs Burn 2`                  |
 | *The First Taste* | `The Purple · 2 slots · costs 1 body Taint`          |
 
 **The judgement part:** read those three and decide whether you could tell, from the card alone,

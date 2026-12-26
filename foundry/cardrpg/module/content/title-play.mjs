@@ -189,7 +189,7 @@ export const TITLE_PLAY = [
   { title: "Asceticism",
     text: "**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your "
       + "last point of Health while your hand is empty, and *The Still Point* makes a turn in "
-      + "which you did not move one where you cannot be moved and attacks against you have "
+      + "which you did not move one where forced movement never moves you and attacks against you have "
       + "disadvantage. It spends **an empty hand**: no cards is no actions, so the build is "
       + "strongest when it can do least." },
   { title: "Demonology",
@@ -303,9 +303,9 @@ export const TITLE_PLAY = [
       + "enemy carrying an opening you made from reacting to you. It spends **a secret**, and "
       + "Judged does nothing by itself: it is worth what your party does with it." },
   { title: "Shieldsworn",
-    text: "**Somebody else's armour.** *The Order's Shield* Defends and hands Block to an "
-      + "adjacent ally and **never to you**, and *Nobody Falls Beside You* makes that ally "
-      + "immovable and removes cover between the pair. It spends **ground**, and the order does "
+    text: "**Somebody else's armour.** *The Order's Shield* hands Block to each "
+      + "adjacent ally and **never to you**, and *Nobody Falls Beside You* keeps forced "
+      + "movement off them and removes cover between you. It spends **ground**, and the order does "
       + "not defend itself: every point of this title lands on the person next to you." },
   { title: "Anchorite",
     text: "**Stillness as a resource.** *The Long Silence* gets items Ready and sheds a condition "

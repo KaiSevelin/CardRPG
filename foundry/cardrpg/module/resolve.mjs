@@ -5705,6 +5705,37 @@ export async function resolveDefend(actor, { item, half = "primary" }) {
  *
  * @returns {object[]} who got it and what they ended up holding, for the chat line
  */
+/**
+ * **A printed Block with no reach is your own.**  **[FIXED 2026-12-27]**
+ *
+ * *Shed the Blow* and *Turn the Blow* print **Block 2** and nothing else, and the case that read
+ * them sent every Block step to `grantBlock`, which covers allies and never the holder: a Shade
+ * with nobody beside them played their defensive primary and was told nobody was close enough to
+ * cover. The design note on the card says what it is for -- *the soak a shield gives without the
+ * shield* -- so a Block step with no `area` goes on whoever plays it, and one with an `area` goes
+ * on the allies within it, as before.
+ *
+ * **One attack, as the card's note says**: *one-shot where Shield Up is persistent.* Against a
+ * Block already held the larger wins and keeps its own duration, as `resolveDefend` does.
+ */
+export async function raiseOwnBlock(actor, amount = 0) {
+  if (!actor || amount <= 0) return null;
+  const current = actor.system.block ?? 0;
+  const held = !!actor.system.blockPersists;
+  const raised = Math.max(current, amount);
+  const persists = amount > current ? false : held;
+  if (raised !== current || persists !== held) {
+    await actor.update({ "system.block": raised, "system.blockPersists": persists });
+  }
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> raises Block `
+      + `<strong>${raised}</strong>${persists ? " against every attack until the start of their next turn."
+        : " against the next attack."}</p></div>`
+  });
+  return { block: raised, persists };
+}
+
 export async function grantBlock(actor, { amount = 0, radius = 1, includeSelf = false } = {}) {
   if (!actor || amount <= 0) return [];
   const token = actor.getActiveTokens?.()[0];

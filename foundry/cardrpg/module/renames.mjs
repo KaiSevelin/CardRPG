@@ -13,6 +13,9 @@
  *
  * - **Lift -> Up the Sleeve** (rules review B12): the Cutpurse's Signature, renamed so that *Lift*
  *   is only the keyword that removes a condition.
+ * - **Light Fingers -> Palm It** and the spell **The Charge -> All at Once** (2026-12-27): each
+ *   shared its name with a Tactic, which keeps it. A spell is an Item rather than a Card, so it has
+ *   its own table and walker below.
  */
 import { ALL_SKILLS } from "./content/cards.mjs";
 
@@ -88,8 +91,44 @@ export const CARD_RENAMES = Object.freeze({
   /* [RENAMED 2026-12-25] The approach card, which shared its name with a Warrior action card. The
    * `type` keeps the action card of the old name where it is. */
   "Quick Hands": { name: "Nimble Fingers", type: "skill",
-    art: ["/skill/quick-hands.webp", "/skill/nimble-fingers.webp"] }
+    art: ["/skill/quick-hands.webp", "/skill/nimble-fingers.webp"] },
+  /* [RENAMED 2026-12-27] The Shade starter card, which shared its name with the Cutpurse's Tactic.
+   * Only the card's art moves: the Tactic's picture is under features/tactics and keeps its name. */
+  "Light Fingers": { name: "Palm It", art: ["/shade-starter/light-fingers.webp", "/shade-starter/palm-it.webp"] }
 });
+
+/** Items the game has renamed, by type. **[BUILT 2026-12-27]** */
+export const ITEM_RENAMES = Object.freeze({
+  /* Valtor's miracle, which shared its name with the Knight's Tactic. */
+  "The Charge": { name: "All at Once", type: "spell", art: ["/faith/the-charge.webp", "/faith/all-at-once.webp"] }
+});
+
+/**
+ * Rename every item the table lists, of the type it names: in the world's Items and on every
+ * actor, the placed unlinked tokens' copies included. The active GM only; idempotent.
+ */
+export async function renameRetiredItems() {
+  if (!game.users?.activeGM?.isSelf) return 0;
+  const change = item => {
+    const to = ITEM_RENAMES[item.name];
+    if (!to || item.type !== to.type) return null;
+    return { _id: item.id, name: to.name,
+      img: typeof item.img === "string" ? item.img.replace(to.art[0], to.art[1]) : item.img };
+  };
+  let renamed = 0;
+  const world = (game.items?.contents ?? []).map(change).filter(Boolean);
+  if (world.length) { await Item.updateDocuments(world); renamed += world.length; }
+  const actors = new Set([...(game.actors ?? []),
+    ...(game.scenes?.contents ?? []).flatMap(s => s.tokens.contents.filter(t => !t.actorLink).map(t => t.actor))]);
+  for (const actor of actors) {
+    const updates = (actor?.items?.contents ?? []).map(change).filter(Boolean);
+    if (!updates.length) continue;
+    await actor.updateEmbeddedDocuments("Item", updates);
+    renamed += updates.length;
+  }
+  if (renamed) console.log(`cardrpg | renamed ${renamed} item(s) the game has since renamed`);
+  return renamed;
+}
 
 /** Rename every card the table lists, of the type it names, in every card stack of the world. */
 export async function renameRetiredCards() {

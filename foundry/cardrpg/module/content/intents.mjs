@@ -104,8 +104,9 @@ export const INTENTS = [
   },
   {
     name: "Hold the Line", needs: ["drilled"],
-    text: "Defend, and an ally adjacent to you gains Block 1.",
-    sequence: [{ verb: "defend" }, { verb: "block", param: 1, range: 1 }]
+    text: "Defend, and each ally adjacent to you gains Block 1.",
+    /* [RULED 2026-12-27] `area`: a Block step with no reach is the holder's own now. */
+    sequence: [{ verb: "defend" }, { verb: "block", param: 1, area: 1 }]
   },
 
   /* --- feral: no plan beyond the body, and the body is enough --------------------------------- */

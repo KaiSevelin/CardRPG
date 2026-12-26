@@ -26,7 +26,7 @@ import {
 } from "./resolve.mjs";
 import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
-import { DYING_FLAG, drawForDying, dyingState, recoverStabilized } from "./dying.mjs";
+import { DYING_FLAG, STANDING_FLAG, drawForDying, dyingState, recoverStabilized, standingAtZero } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { rechargeTriggers } from "./charges.mjs";
@@ -164,6 +164,11 @@ export async function onRoundStart(combat, updateData = null) {
    * round at all is *all fight*, and what takes those is the fight ending.
    */
   await expireGround(combat.scene ?? canvas?.scene, combat.round ?? 0);
+
+  /* What Is Left runs out with the round it was bought in (dying.mjs): down, and dying, now. The
+   * round that is starting, from the update: this hook fires before the combat document has it. */
+  const roundStarting = updateData?.round ?? combat.round;
+  for (const combatant of combat.combatants) await whatIsLeftRunsOut(combatant.actor, { round: roundStarting });
 
   /* Step 1, for everyone, before the monsters decide anything. The key is the turn that is
    * STARTING, which is also the key the acting figure's own refill will compare against, so the
@@ -788,6 +793,7 @@ export async function standUp(actor) {
     stood = true;
   }
   if (actor.getFlag("cardrpg", DYING_FLAG)) await actor.unsetFlag("cardrpg", DYING_FLAG);
+  if (actor.getFlag("cardrpg", STANDING_FLAG)) await actor.unsetFlag("cardrpg", STANDING_FLAG);
   return await restoreInitiative(actor) || stood;
 }
 
@@ -823,8 +829,33 @@ export async function onHealthChanged(actor, changed = {}) {
   if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
   if (!foundry.utils.hasProperty(changed, "system.health.value")
       && !foundry.utils.hasProperty(changed, `flags.cardrpg.${DYING_FLAG}`)) return;
-  if ((actor.system.health?.value ?? 1) <= 0) await markDown(actor);
+  if ((actor.system.health?.value ?? 1) <= 0) {
+    if (!standingAtZero(actor)) await markDown(actor);
+  }
   else await standUp(actor);
+}
+
+/**
+ * **What Is Left, run out.**  **[RULED 2026-12-27]** A figure still marked from a round that is
+ * over -- or from a fight that is ending -- loses the mark, and if they are still at 0 they go
+ * down and start dying, as they would have when they fell. Healed above 0 meanwhile, `standUp`
+ * already took the mark away.
+ */
+export async function whatIsLeftRunsOut(actor, { fightOver = false, round = null } = {}) {
+  const mark = actor?.getFlag?.("cardrpg", STANDING_FLAG);
+  if (!mark) return false;
+  if (!fightOver && game.combats?.get(mark.combat)?.started && (round ?? game.combats.get(mark.combat).round) === mark.round) {
+    return false;
+  }
+  await actor.unsetFlag("cardrpg", STANDING_FLAG);
+  if ((actor.system.health?.value ?? 1) > 0) return false;
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p>The round is over, and <strong>${foundry.utils.escapeHTML(actor.name)}</strong> `
+      + "falls: <em>What Is Left</em> has run out.</p></div>"
+  });
+  await markDown(actor);
+  return true;
 }
 
 /* -------------------------------------------- */
@@ -842,6 +873,8 @@ export async function onCombatEnd(combat) {
   for (const combatant of combat.combatants) {
     const actor = combatant.actor;
     if (!actor) continue;
+    /* And a fight that ends is the end of the round What Is Left was holding up. */
+    await whatIsLeftRunsOut(actor, { fightOver: true });
     if (actor.type==="npc" && !restored.has(actor.uuid)) {
       restored.add(actor.uuid);
       await actor.update({"system.focus.value":actor.system.focus.max,"system.rest.tokens":actor.system.rest.max});

@@ -106,9 +106,9 @@ The other half of a first session, and the half that was on no shelf at all unti
 | ✓ | **Draw the Knife** | Strike · / Ready | `cards/shade-starter/draw-the-knife.webp` |
 | ✓ | **Jeer** | range 3 Dazed (1) · / Move 1 | `cards/shade-starter/jeer.webp` |
 | ✓ | **Knife Work** | Strike · / Move 1 | `cards/shade-starter/knife-work.webp` |
-| ✓ | **Light Fingers** | Use · / Ready | `cards/shade-starter/light-fingers.webp` |
 | ✓ | **Off Hand** | Ready · / Strike | `cards/shade-starter/off-hand.webp` |
 | ✓ | **Open Vein** | Strike +1 · / Move 1 | `cards/shade-starter/open-vein.webp` |
+| ✓ | **Palm It** | Use · / Ready | `cards/shade-starter/palm-it.webp` |
 | ✓ | **Quick Step** | Move 3 · / Move 2 | `cards/shade-starter/quick-step.webp` |
 | ✓ | **Shed the Blow** | Block 2 · / Move 2 | `cards/shade-starter/shed-the-blow.webp` |
 | ✓ | **Slip In** | Move 2, Strike · / Move 1 | `cards/shade-starter/slip-in.webp` |
@@ -180,7 +180,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Go Under** | Move · Leave the map. Next round you arrive anywhere you could have walked to. | `cards/npc/go-under.webp` |
 | ✓ | **Goad** | Strike · Strike, and the target gains Rage 1 in their discard. | `cards/npc/goad.webp` |
 | ✓ | **Gorge** | Strike, Shake 1 · Strike, and eat what comes away: shake one condition off yourself. | `cards/npc/gorge.webp` |
-| ✓ | **Hold the Line** | Defend, Block 1 range 1 · Defend, and an ally adjacent to you gains Block 1. | `cards/npc/hold-the-line.webp` |
+| ✓ | **Hold the Line** | Defend, Block 1 area 1 · Defend, and each ally adjacent to you gains Block 1. | `cards/npc/hold-the-line.webp` |
 | ✓ | **Knock It Down** | Strike Prone (1) · Strike with the whole weight of you; on a hit the target is Prone. | `cards/npc/knock-it-down.webp` |
 | ✓ | **Lash Out** | Strike blast 1 · Strike every figure adjacent to you, friend or not. | `cards/npc/lash-out.webp` |
 | ✓ | **Lay It On** | range 6 · No blow: what you carry, laid on one figure within 6, who saves with Presence 3 or Wits 4. | `cards/npc/lay-it-on.webp` |
@@ -307,7 +307,7 @@ The minor-node cards of a built Way: the office kept, the vow spoken, the arm pu
 |---|---|---|---|
 | ✓ | **Answer the Call** | Cast · / Ready · Somebody is owed, and the Way is what they ask. | `cards/faith/answer-the-call.webp` |
 | ✓ | **Nothing Between** | Cast -1 · / Move 1 · Cover is a fact about the field, not about the god. Answers none of it. | `cards/faith/nothing-between.webp` |
-| ✓ | **The Arm Across** | Cast, Block 1 range 1 · / Move 1 · The Block goes to an adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
+| ✓ | **The Arm Across** | Cast, Block 1 area 1 · / Move 1 · The Block goes to each adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
 | ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being... | `cards/faith/the-long-prayer.webp` |
 | ✓ | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
 | ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Burn 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
@@ -683,7 +683,7 @@ A god's first and defining miracle.
 | ✓ | **The First Taste** | strength 2 · Tainting 2 range 1 · costs 1 Taint | `signatures/faith/the-first-taste.webp` |
 | ✓ | **The Long Night** | strength 3 · Cast +3 range 1 | `signatures/faith/the-long-night.webp` |
 | ✓ | **The Long Silence** | Ready 2 · / Shake 1 | `signatures/faith/the-long-silence.webp` |
-| ✓ | **The Order's Shield** | Defend, Block 2 range 1 · / Block 1 range 1 · The Block goes to an adjacent ally and never to you. The order does not defend itself. | `signatures/faith/the-orders-shield.webp` |
+| ✓ | **The Order's Shield** | Block 2 area 1 · / Block 1 area 1 · The Block goes to each adjacent ally and never to you. The order does not defend itself. | `signatures/faith/the-orders-shield.webp` |
 | ✓ | **The Outcast's Due** | strength 3 · Cast blast 1 Compelled (2) | `signatures/faith/the-outcasts-due.webp` |
 | ✓ | **The Rumour** | strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it | `signatures/faith/the-rumour.webp` |
 | ✓ | **The Scourge** | Strike +2 · / Move 2 · Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder. | `signatures/faith/the-scourge.webp` |
@@ -834,6 +834,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **A Hand on the Shoulder** | strength 1 · range 1 Marked (2) | `spells/faith/a-hand-on-the-shoulder.webp` |
 | ✓ | **A Word for You** | strength 1 · range 3 Blessed | `spells/faith/a-word-for-you.webp` |
 | ✓ | **A Word Withdrawn** | strength 1 · Lift range 3 Blessed or Cursed | `spells/faith/a-word-withdrawn.webp` |
+| ✓ | **All at Once** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn | `spells/faith/all-at-once.webp` |
 | ✓ | **Alone on the Road** | strength 1 · Heal 2 at the start of your turn | `spells/faith/alone-on-the-road.webp` |
 | ✓ | **Bear It for Them** | strength 2 · range 3 move one condition off an ally and onto yourself | `spells/faith/bear-it-for-them.webp` |
 | ✓ | **Breath for the Dying** | strength 5 · every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day | `spells/faith/breath-for-the-dying.webp` |
@@ -854,7 +855,6 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Blessed Furrow** | one barren field carries one crop | `spells/faith/the-blessed-furrow.webp` |
 | ✓ | **The Body Made Clean** | strength 5 · every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day | `spells/faith/the-body-made-clean.webp` |
 | ✓ | **The Brewer's Tithe** | strength 2 · Tainting 2 slow: a disease, not a poison | `spells/faith/the-brewers-tithe.webp` |
-| ✓ | **The Charge** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn | `spells/faith/the-charge.webp` |
 | ✓ | **The Clean Field** | strength 4 · until your next turn no enemy may play a secondary | `spells/faith/the-clean-field.webp` |
 | ✓ | **The Close Work** | strength 2 · adjacent: an enemy's Strike hits the nearest other enemy instead | `spells/faith/the-close-work.webp` |
 | ✓ | **The Driven Out** | strength 4 · area 3 Compelled (1) and you gain Block 3 for each enemy Compelled | `spells/faith/the-driven-out.webp` |
@@ -1045,7 +1045,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Never Where You Looked** | An enemy that attacks you and misses may not attack you again this round. · The Tactic of Thief. A blade passing through a swirl of cloak where a b... | `features/tactics/never-where-you-looked.webp` |
 | ✓ | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. · The Tactic of Executioner. An executioner already stepping over a fallen foe, a... | `features/tactics/no-second-thought.webp` |
 | ✓ | **No Shelter for the Guilty** | Enemies get no cover from figures against you. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling str... | `features/tactics/no-shelter-for-the-guilty.webp` |
-| ✓ | **Nobody Falls Beside You** | An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shield... | `features/tactics/nobody-falls-beside-you.webp` |
+| ✓ | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shieldsworn's ... | `features/tactics/nobody-falls-beside-you.webp` |
 | ✓ | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. · The Tactic of The Yellow. A yellow-scarfed figure... | `features/tactics/nobody-knows-where-you-are.webp` |
 | ✓ | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. · The Tactic of Inquisitor. An inquisitor's level stare across a ta... | `features/tactics/nobody-lies-twice.webp` |
 | ✓ | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd... | `features/tactics/nobody-remembers-your-face.webp` |
@@ -1070,18 +1070,18 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Firing Step** | You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A muskete... | `features/tactics/the-firing-step.webp` |
 | ✓ | **The Ground You Chose** | Every square you have occupied this fight is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a p... | `features/tactics/the-ground-you-chose.webp` |
 | ✓ | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. · The Tactic of Household Magic. A household mage striding... | `features/tactics/the-house-helps.webp` |
-| ✓ | **The Line** | While an ally is adjacent to you, neither of you can be moved against your will. · The Tactic of Infantry. Two soldiers shoulder to shoulder with s... | `features/tactics/the-line.webp` |
-| ✓ | **The Line of Vax** | While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. · The Tactic of Vax. Th... | `features/tactics/the-line-of-vax.webp` |
+| ✓ | **The Line** | While an ally is adjacent to you, forced movement never moves either of you. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shiel... | `features/tactics/the-line.webp` |
+| ✓ | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. · The Tac... | `features/tactics/the-line-of-vax.webp` |
 | ✓ | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemie... | `features/tactics/the-long-odds.webp` |
 | ✓ | **The Patient Hand** | An enemy you have put a condition on this fight has disadvantage against you. · The Tactic of Poison. A poisoner stepping back with a stained needl... | `features/tactics/the-patient-hand.webp` |
 | ✓ | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
 | ✓ | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, ... | `features/tactics/the-sphere-holds.webp` |
 | ✓ | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage hol... | `features/tactics/the-standing-guard.webp` |
-| ✓ | **The Still Point** | If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing baref... | `features/tactics/the-still-point.webp` |
+| ✓ | **The Still Point** | If you did not Move this turn, forced movement never moves you and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic st... | `features/tactics/the-still-point.webp` |
 | ✓ | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. · The Tactic of Demonology. A demonologist's hand pressing a glo... | `features/tactics/the-terms-are-binding.webp` |
 | ✓ | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. · The Tactic of Sessyfyn. A priest with an open hand sweeping sideways like a wave,... | `features/tactics/the-tide-comes-in.webp` |
 | ✓ | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. · The Tactic of Burglar. A burglar going feet-fi... | `features/tactics/through-the-window.webp` |
-| ✓ | **What Is Left** | At 0 Health you keep acting as though at 1 until the end of the round in which you fell. · The Tactic of The First. A wounded fighter on one knee w... | `features/tactics/what-is-left.webp` |
+| ✓ | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dyin... | `features/tactics/what-is-left.webp` |
 | ✓ | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. · The Tactic of The Eternal Spirit. A priest brea... | `features/tactics/where-the-air-goes.webp` |
 | ✓ | **Your Own Blood Is Nearest** | You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. · The Tactic of Blood Magic. A blood mage pressing ... | `features/tactics/your-own-blood-is-nearest.webp` |
 

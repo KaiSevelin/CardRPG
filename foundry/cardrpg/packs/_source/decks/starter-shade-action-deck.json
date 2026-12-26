@@ -469,21 +469,21 @@
       }
     },
     {
-      "_id": "4uePmmhaBzWgO9B0",
-      "_key": "!cards.cards!VhqVLJyPwDGUE5jJ.4uePmmhaBzWgO9B0",
+      "_id": "vV530LdKpWRVotaN",
+      "_key": "!cards.cards!VhqVLJyPwDGUE5jJ.vV530LdKpWRVotaN",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1300,
-      "name": "Light Fingers",
+      "name": "Palm It",
       "type": "action",
       "face": 0,
       "faces": [
         {
-          "name": "Light Fingers",
-          "img": "systems/cardrpg/art/cards/shade-starter/light-fingers.webp"
+          "name": "Palm It",
+          "img": "systems/cardrpg/art/cards/shade-starter/palm-it.webp"
         }
       ],
       "back": {

@@ -6230,18 +6230,21 @@ async function probes(page) {
         const actor = game.actors.get(f.actorId);
         const region = canvas.scene.regions.get(f.regionId);
         const discard = LIVE.deckOf(actor, "actionDiscard");
-        const paid = first.ids.filter(id => discard.cards.has(id)).length;
-        const stamina = actor.system.stamina.value;
-        const receipts = region.behaviors.size;
         /*
          * **Wait for this tab to see the ring finished.**  **[FOUND 2026-12-12]** The winning Use
          * was recorded by whichever GM tab answered the query, and a reset refuses while the
          * receipt still reads unfinished -- correctly, since a half-finished Use is not one to
          * wipe. Read straight after the race, this tab sometimes still held the unfinished copy,
          * the reset refused, and the close that follows found a receipt and refused too.
+         * **[FIXED 2026-12-27] And before the count, not after it**: the spent card is the same
+         * news arriving at the same tab, and read first it was sometimes not here yet (0, want 1).
          */
         await LIVE.until(() => region.behaviors.get("CardRPGUseDone00")
           ?.getFlag("cardrpg", "sceneUseReceipt")?.finished === true, { tries: 200 });
+        await LIVE.until(() => first.ids.some(id => discard.cards.has(id)), { tries: 200 });
+        const paid = first.ids.filter(id => discard.cards.has(id)).length;
+        const stamina = actor.system.stamina.value;
+        const receipts = region.behaviors.size;
         await game.cardrpg.sceneUse.reset(region);
         const closed = await game.cardrpg.sceneUse.close(region);
         return { paid, stamina, receipts, closed };
@@ -10600,6 +10603,163 @@ async function probes(page) {
         ["The Long Night prints no drain of its own", night?.system?.effect?.text ?? "", ""],
         ["the Common shelf has no Wound treatment", shelf.some(d => d.name === "Treat a Serious Wound"), false]
       ];
+    });
+  });
+
+  /*
+   * [FIXED 2026-12-27] The twenty-seventh sweep: a printed Block with no reach is the player's own,
+   * and one given away goes to the allies beside them and never to the holder. Played through the
+   * tray, because the bug was in the tray's case and nowhere a resolver call would reach.
+   */
+  await probe("a Block with no reach is yours, and The Order's Shield's is theirs", async () => {
+    return page.evaluate(async () => {
+      for (const old of [...game.combats]) await old.delete();
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const hero = await LIVE.copyActor(LIVE.hero, "Block probe hero");
+      const ally = await LIVE.copyActor(LIVE.hero, "Block probe ally");
+      const [mine, theirs] = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+        hero.getTokenDocument({ x: 6 * size, y: 15 * size, actorLink: true }),
+        ally.getTokenDocument({ x: 12 * size, y: 15 * size, actorLink: true })].map(async t => (await t).toObject())));
+      let combat;
+      try {
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [mine, theirs].map((t, i) => ({
+          tokenId: t.id, actorId: t.actor.id, sceneId: scene.id, initiative: 20 - i })));
+        await combat.startCombat();
+        await combat.activate();
+        /* The turn has begun when its start has finished, not when the hand is dealt: a play made
+         * between the two can be refused by a turn start still running (the steam trial's wait). */
+        const turn = () => LIVE.until(() => {
+          const at = `${combat.round}:${combat.turn}`;
+          return combat.getFlag("cardrpg", "turnDone") === at && hero.getFlag("cardrpg", "dealtAt") === at;
+        }, { tries: 200 });
+        if (!await turn()) throw new Error("The hero's turn did not begin");
+        const hand = LIVE.deckOf(hero, "actionHand");
+        const all = [...LIVE.content.SHADE_DECK, ...LIVE.content.FAITH_SIGNATURES];
+        const play = async name => {
+          const [card] = await hand.createEmbeddedDocuments("Card", [LIVE.actionCardData(all.find(c => c.name === name))]);
+          const tray = game.cardrpg.openTray(hero);
+          tray.side = "action";
+          tray.staged = [{ cardId: card.id, half: "primary" }];
+          await tray.options.actions.play.call(tray);
+        };
+        /* Alone: Shed the Blow raises the hero's own Block, for one attack. */
+        await play("Shed the Blow");
+        await LIVE.until(() => hero.system.block === 2);
+        const shed = [hero.system.block, hero.system.blockPersists, ally.system.block].join(" ");
+        /* Beside an ally, next round: The Order's Shield covers the ally and not the hero. */
+        await theirs.update({ x: 7 * size, y: 15 * size }, { animate: false });
+        await combat.nextRound();
+        if (!await turn()) throw new Error("The hero's second turn did not begin");
+        await hero.update({ "system.block": 0, "system.blockPersists": false });
+        await ally.update({ "system.block": 0, "system.blockPersists": false });
+        await play("The Order's Shield");
+        await LIVE.until(() => ally.system.block === 2);
+        return [
+          ["Shed the Blow with nobody near gives the hero Block 2, for one attack", shed, "2 false 0"],
+          ["The Order's Shield gives the ally beside you Block 2", ally.system.block, 2],
+          ["and never the holder", hero.system.block, 0]
+        ];
+      } finally {
+        await combat?.delete();
+        await LIVE.settled([hero, ally]);
+        await scene.deleteEmbeddedDocuments("Token", [mine.id, theirs.id].filter(id => scene.tokens.has(id)));
+        for (const a of [hero, ally]) { for (const st of LIVE.allStacks(a)) await st.delete(); await a.delete(); }
+      }
+    });
+  });
+
+  /* [RULED 2026-12-27] What Is Left: the Wound as you fall, then up until the round ends. */
+  await probe("What Is Left holds the First up until the round ends", async () => {
+    return page.evaluate(async () => {
+      for (const old of [...game.combats]) await old.delete();
+      const { applyHarm } = await import("/systems/cardrpg/module/harm.mjs");
+      const { dyingState, standingAtZero } = await import("/systems/cardrpg/module/dying.mjs");
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const hero = await LIVE.copyActor(LIVE.hero, "What Is Left probe");
+      const reach = [...(LIVE.graph.REACH.get("faith.first") ?? [])].filter(id => id !== "faith.first");
+      await hero.update({ "system.nodes": [LIVE.graph.ROOT, ...reach, "faith.first"] });
+      const [mine] = await LIVE.createInOrder("actorId", scene, "Token",
+        [(await hero.getTokenDocument({ x: 9 * size, y: 15 * size, actorLink: true })).toObject()]);
+      let combat;
+      try {
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ tokenId: mine.id, actorId: hero.id, sceneId: scene.id, initiative: 20 }]);
+        await combat.startCombat();
+        await combat.activate();
+        if (!await LIVE.until(() => {
+          const at = `${combat.round}:${combat.turn}`;
+          return combat.getFlag("cardrpg", "turnDone") === at && hero.getFlag("cardrpg", "dealtAt") === at;
+        }, { tries: 200 })) {
+          throw new Error("The First's turn did not begin");
+        }
+        const tactic = hero.system.tactic?.name ?? "none";
+        const fall = await applyHarm(hero, hero.system.health.value + 2);
+        await new Promise(r => setTimeout(r, 300));
+        const up = [standingAtZero(hero), dyingState(hero) ?? "up", hero.statuses.has("unconscious")].join(" ");
+        await applyHarm(hero, 4);
+        await new Promise(r => setTimeout(r, 300));
+        const struck = dyingState(hero) ?? "up";
+        await combat.nextRound();
+        const down = await LIVE.until(() => hero.statuses.has("unconscious") || hero.statuses.has("dead"), { tries: 200 });
+        return [
+          ["the copy holds the First's Tactic", tactic, "What Is Left"],
+          ["the fall takes its Wound", fall.wounded, true],
+          ["and leaves them up, not dying, not unconscious", up, "true up false"],
+          ["damage in that round does not kill them", struck, "up"],
+          ["when the round ends they go down", down, true],
+          ["and start dying, the mark gone", [["dying", "dead", "stable"].includes(dyingState(hero)),
+            hero.getFlag("cardrpg", "standingAtZero") ?? null].join(" "), "true "]
+        ];
+      } finally {
+        await combat?.delete();
+        await LIVE.settled([hero]);
+        if (scene.tokens.has(mine.id)) await scene.deleteEmbeddedDocuments("Token", [mine.id]);
+        for (const st of LIVE.allStacks(hero)) await st.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RENAMED 2026-12-27] Palm It and All at Once, as the packs ship them and as an old world keeps them. */
+  await probe("Palm It and All at Once replace the names the Tactics keep", async () => {
+    return page.evaluate(async () => {
+      const { renameRetiredCards, renameRetiredItems } = await import("/systems/cardrpg/module/renames.mjs");
+      const decks = await game.packs.get("cardrpg.decks").getDocuments();
+      const shade = decks.find(d => d.name === "Starter Shade Action Deck") ?? decks.find(d => /shade/i.test(d.name) && /starter/i.test(d.name));
+      const spells = await game.packs.get("cardrpg.spells").getDocuments();
+      const once = spells.find(d => d.name === "All at Once");
+      const hero = await LIVE.copyActor(LIVE.hero, "Rename probe");
+      try {
+        const old = once.toObject();
+        delete old._id;
+        old.name = "The Charge";
+        old.img = old.img.replace("/faith/all-at-once.webp", "/faith/the-charge.webp");
+        const [spell] = await hero.createEmbeddedDocuments("Item", [old]);
+        const palm = LIVE.actionCardData(LIVE.content.SHADE_DECK.find(c => c.name === "Palm It"));
+        palm.name = "Light Fingers";
+        palm.faces = (palm.faces ?? []).map(f => ({ ...f, name: "Light Fingers",
+          img: typeof f.img === "string" ? f.img.replace("/palm-it.webp", "/light-fingers.webp") : f.img }));
+        const [card] = await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card", [palm]);
+        await renameRetiredCards();
+        await renameRetiredItems();
+        const renamedCard = LIVE.deckOf(hero, "actionHand").cards.get(card.id);
+        const renamedSpell = hero.items.get(spell.id);
+        return [
+          ["the starter Shade deck ships Palm It", shade?.cards?.some?.(c => c.name === "Palm It") ?? "no deck", true],
+          ["and no card called Light Fingers", shade?.cards?.some?.(c => c.name === "Light Fingers") ?? "no deck", false],
+          ["the spells pack ships All at Once and no The Charge",
+            [!!once, spells.some(d => d.name === "The Charge")].join(" "), "true false"],
+          ["an old world's card is renamed, art and all",
+            [renamedCard?.name, /palm-it\.webp$/.test(renamedCard?.faces?.[0]?.img ?? "")].join(" "), "Palm It true"],
+          ["and its spell too", [renamedSpell?.name, /all-at-once\.webp$/.test(renamedSpell?.img ?? "")].join(" "), "All at Once true"]
+        ];
+      } finally {
+        for (const st of LIVE.allStacks(hero)) await st.delete();
+        await hero.delete();
+      }
     });
   });
 

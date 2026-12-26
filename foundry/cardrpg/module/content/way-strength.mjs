@@ -486,7 +486,7 @@ export const STRENGTH_SIGNATURES = [
  */
 export const STRENGTH_TACTICS = {
   "The Line":
-    "While an ally is adjacent to you, neither of you can be moved against your will.",
+    "While an ally is adjacent to you, forced movement never moves either of you.",
   "The Door":
     "An enemy adjacent to you that would move to another square adjacent to you must stop instead. "
     + "You do not pin them; you stop them getting past.",

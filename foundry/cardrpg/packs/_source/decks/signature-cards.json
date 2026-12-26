@@ -827,24 +827,21 @@
       "system": {
         "primary": [
           {
-            "verb": "defend"
-          },
-          {
             "verb": "block",
             "param": 2,
-            "range": 1
+            "area": 1
           }
         ],
         "secondary": [
           {
             "verb": "block",
             "param": 1,
-            "range": 1
+            "area": 1
           }
         ],
-        "reaction": "block",
+        "reaction": "bodyguard",
         "costs": {},
-        "text": "The Block goes to an adjacent ally and never to you. The order does not defend itself."
+        "text": "The Block goes to each adjacent ally and never to you. The order does not defend itself."
       }
     },
     {

@@ -35,7 +35,7 @@ export const CARD_BLURBS = {
   "Shed the Blow": "Turn with it rather than against it, and be elsewhere afterwards.",
   "Quick Step": "Three squares before anybody has decided you were worth watching.",
   "Draw the Knife": "Something sharp is out before the other hand has found the next one.",
-  "Light Fingers": "Use it without being seen to use it.",
+  "Palm It": "Use it without being seen to use it.",
   "Bind the Wound": "Press the cloth hard and keep moving.",
   "Jeer": "A word in the right place, and they lose the thread of what they were doing.",
 
@@ -166,7 +166,7 @@ export const CARD_BLURBS = {
   "Point Man": "Walking in front has its uses, and this is the one.",
   "Named": "One enemy, named aloud, and from then on your parry cuts.",
   "One Opening": "Somebody who does not know you are there needs only the one.",
-  "Up the Sleeve": "Take a card out of their deck, and keep it.",
+  "Up the Sleeve": "Lift what they carry, and keep it.",
   "Loose and Step": "Shoot, and be a square away by the time they look.",
   "Set": "Leave something on the ground for whoever comes next.",
   "Over and Past": "Their line is not a wall if you simply go through it.",

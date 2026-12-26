@@ -291,8 +291,9 @@ export const SHADE_DECK = [
   },
   {
     // *Quick Hands*, down to the reaction: the Use trigger answers the hit after this one, and a
-    // thief with a belt is the character it was written for.
-    name: "Light Fingers", copies: 1, reaction: "use",
+    // thief with a belt is the character it was written for. [RENAMED 2026-12-27] Was *Light
+    // Fingers*, the Cutpurse's Tactic's name (renames.mjs).
+    name: "Palm It", copies: 1, reaction: "use",
     primary: [{ verb: "use" }],
     secondary: [{ verb: "ready" }]
   },
@@ -450,7 +451,7 @@ export const CASTER_DECK = [
   },
   {
     /*
-     * *Quick Hands* and *Light Fingers*, unchanged in everything but the name: the Use card, and
+     * *Quick Hands* and *Palm It*, unchanged in everything but the name: the Use card, and
      * the one that carries Use as its own reaction.
      */
     name: "Wand Work", copies: 1, reaction: "use",

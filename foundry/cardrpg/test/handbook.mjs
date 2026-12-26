@@ -278,9 +278,19 @@ function itemChapter() {
 /*  Features and spells                         */
 /* -------------------------------------------- */
 
+/*
+ * **[BUILT 2026-12-27] The group is a column**, because the rule it carries is one a player needs
+ * at the moment of choosing: features that share a group do not add together, and nothing on this
+ * page said which ones do. A dash is a feature in no group, which stacks with everything.
+ */
 function featureChapter() {
-  const out = ["| Feature | What it does |", "|---|---|"];
-  for (const f of FEATURES) out.push(`| **${f.name}** | ${cell(f.text || f.description)} |`);
+  const out = ["Features that share a group do not add together: on any one play only the best of "
+    + "them counts. A feature marked – is in no group and stacks with everything.", "",
+    "| Feature | Group | What it does |", "|---|---|---|"];
+  for (const f of FEATURES) {
+    const group = CARDRPG.bonusGroups[f.group] ? say(CARDRPG.bonusGroups[f.group].label) : "–";
+    out.push(`| **${f.name}** | ${group} | ${cell(f.text || f.description)} |`);
+  }
   out.push("");
   return out;
 }

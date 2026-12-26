@@ -1070,7 +1070,7 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 
 | Node | Tactic | |
 |---|---|---|
-| **Infantry** | **The Line** | While an ally is adjacent to you, neither of you can be moved against your will. |
+| **Infantry** | **The Line** | While an ally is adjacent to you, forced movement never moves either of you. |
 | **Executioner** | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. |
 | **Gladiator** | **The Crowd Wants Blood** | While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. |
 | **Guardian** | **The Door** | An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. |
@@ -1126,7 +1126,7 @@ sight, and their own Blast. Every tactic here is about that.
 | **Elemental Magic** | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. |
 | **Necromancy** | **The Dead Are Furniture** | Corpses are cover for you and difficult ground for your enemies. |
-| **Asceticism** | **The Still Point** | If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. |
+| **Asceticism** | **The Still Point** | If you did not Move this turn, forced movement never moves you and attacks against you have disadvantage. |
 | **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | **The Patient Hand** | An enemy you have put a condition on this fight has disadvantage against you. |
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
@@ -1153,8 +1153,8 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 |---|---|---|
 | **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover from figures against you. |
 | **The Eternal Spirit** | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
-| **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. |
-| **The First** | **What Is Left** | At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
+| **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
+| **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |
 | **Valtor** | **The Drum Does Not Stop** | You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
 | **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. |
@@ -1174,7 +1174,7 @@ same bargain one layer down.
 | Node | Tactic | |
 |---|---|---|
 | **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
-| **Shieldsworn** | **Nobody Falls Beside You** | An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. |
+| **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. |
 | **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. |
 | **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
 
@@ -2137,12 +2137,12 @@ reshuffle cards are hers by standing order.
 |---|---|---|
 | ✦ **The Drum** | 1 | Your next Strike this turn is **+3**. |
 | **No Step Back** | 2 | Every ally within 2 gains **Block 2** until your next turn. |
-| **The Charge** | 2 | ⤵ **Burn 2**: every ally within 2 may **Move their full value**, at once, now. |
+| **All at Once** | 2 | ⤵ **Burn 2**: every ally within 2 may **Move their full value**, at once, now. |
 | **The War Drum** | 4 | ⤵ **Burn 3**: every ally within 2 takes their **whole turn again**, now. |
 | **Valtor's Own** | 5 | ⤵ **Burn your entire hand**: for the rest of the fight you play a primary **and two secondaries** each turn. |
 
 **Valtor is the Tempo god and Burn is the Tempo coin** — it takes cards out of your hand *now*,
-which is a tax on the turn rather than the fight (§1.3). *The Charge* pays double because moving the
+which is a tax on the turn rather than the fight (§1.3). *All at Once* pays double because moving the
 whole party out of turn is the largest tempo swing in the Way.
 
 #### Fagar — Control, and the trick that works once

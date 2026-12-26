@@ -535,18 +535,6 @@ Draw the instant a blow lands, the weapon already through -- never wound up, nev
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Caribbean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Light Fingers
-
-File: `cards/shade-starter/light-fingers.webp`
-
-```text
-SUBJECT. "Light Fingers" — Use · / Ready
-
-Draw a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
 ### Off Hand
 
 File: `cards/shade-starter/off-hand.webp`
@@ -569,6 +557,18 @@ SUBJECT. "Open Vein" — Strike +1 · / Move 1
 Draw the blow landing, the one that found its moment, a short blade, held close and low.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of East Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Palm It
+
+File: `cards/shade-starter/palm-it.webp`
+
+```text
+SUBJECT. "Palm It" — Use · / Ready
+
+Draw a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Quick Step
@@ -1365,7 +1365,7 @@ Draw a feeding posture, low and entirely still, over something already down -- t
 File: `cards/npc/hold-the-line.webp`
 
 ```text
-SUBJECT. "Hold the Line" — Defend, Block 1 range 1 · Defend, and an ally adjacent to you gains Block 1.
+SUBJECT. "Hold the Line" — Defend, Block 1 area 1 · Defend, and each ally adjacent to you gains Block 1.
 
 Draw cover put somewhere else: a dark edge angled out across the human figure standing alongside rather than over whatever is holding it, that figure's own guard lowered and resting.
 ```
@@ -2765,9 +2765,9 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Per
 File: `cards/faith/the-arm-across.webp`
 
 ```text
-SUBJECT. "The Arm Across" — Cast, Block 1 range 1 · / Move 1 · The Block goes to an adjacent ally. You are busy.
+SUBJECT. "The Arm Across" — Cast, Block 1 area 1 · / Move 1 · The Block goes to each adjacent ally. You are busy.
 
-Draw a shape held in the air between the hands, half-finished and still forming; the blow stopped flat, landing 1 square from the one who threw it.
+Draw a shape held in the air between the hands, half-finished and still forming; a blow stopped flat, its force going sideways.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Southeast Asian appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -6747,9 +6747,9 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `signatures/faith/the-orders-shield.webp`
 
 ```text
-SUBJECT. "The Order's Shield" — Defend, Block 2 range 1 · / Block 1 range 1 · The Block goes to an adjacent ally and never to you. The order does not defend itself.
+SUBJECT. "The Order's Shield" — Block 2 area 1 · / Block 1 area 1 · The Block goes to each adjacent ally and never to you. The order does not defend itself.
 
-Draw a guard closing: shield, forearm or shoulder set against something off-frame; the blow stopped flat, landing 1 square from the one who threw it.
+Draw a blow stopped flat, its force going sideways.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -8477,6 +8477,18 @@ The marker and the card both: a blessing withdrawn is a Critical taken back out 
 Draw the weight taken off, landing 3 squares from the one who threw it; light that chose someone.
 ```
 
+### All at Once
+
+File: `spells/faith/all-at-once.webp`
+
+```text
+SUBJECT. "All at Once" — strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn
+
+A Burn, and the whole line moves at once, the way one body would.
+
+Draw that line literally: the one moment it describes, and nothing else in frame.
+```
+
 ### Alone on the Road
 
 File: `spells/faith/alone-on-the-road.webp`
@@ -8713,18 +8725,6 @@ SUBJECT. "The Brewer's Tithe" — strength 2 · Tainting 2 slow: a disease, not 
 Still there next week, which is the distinction the whole cult is built on.
 
 Draw something going wrong under the skin.
-```
-
-### The Charge
-
-File: `spells/faith/the-charge.webp`
-
-```text
-SUBJECT. "The Charge" — strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn
-
-A Burn, and the whole line moves at once, the way one body would.
-
-Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
 
 ### The Clean Field
@@ -10714,7 +10714,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `features/tactics/nobody-falls-beside-you.webp`
 
 ```text
-SUBJECT. "Nobody Falls Beside You" — An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
+SUBJECT. "Nobody Falls Beside You" — Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11014,7 +11014,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-line.webp`
 
 ```text
-SUBJECT. "The Line" — While an ally is adjacent to you, neither of you can be moved against your will. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shields locked, boots braced in the mud as something heavy shoves against them.
+SUBJECT. "The Line" — While an ally is adjacent to you, forced movement never moves either of you. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shields locked, boots braced in the mud as something heavy shoves against them.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11026,7 +11026,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-line-of-vax.webp`
 
 ```text
-SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
+SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11098,7 +11098,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `features/tactics/the-still-point.webp`
 
 ```text
-SUBJECT. "The Still Point" — If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
+SUBJECT. "The Still Point" — If you did not Move this turn, forced movement never moves you and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11146,7 +11146,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of L
 File: `features/tactics/what-is-left.webp`
 
 ```text
-SUBJECT. "What Is Left" — At 0 Health you keep acting as though at 1 until the end of the round in which you fell. · The Tactic of The First. A wounded fighter on one knee with a cracked shield, still raising a sword against the next blow.
+SUBJECT. "What Is Left" — At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. · The Tactic of The First. A wounded fighter on one knee with a cracked shield, still raising a sword against the next blow.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -15241,7 +15241,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**454 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**455 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15254,12 +15254,12 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **8** | 3 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
-| **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/light-fingers` `cards/caster-starter/wand-work` |
+| **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/palm-it` `cards/caster-starter/wand-work` |
 | **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **9** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+4 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
-| **2** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` |
+| **3** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` `signatures/faith/the-orders-shield` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |

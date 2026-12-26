@@ -232,7 +232,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Drum** | 1 | – | Your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms. |
 | **No Step Back** | 2 | – | **Block 2 to each ally within 2.** Every ally around you gains Block until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
-| **The Charge** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. A Burn, and the whole line moves at once, the way one body would. |
+| **All at Once** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. A Burn, and the whole line moves at once, the way one body would. |
 | **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn, and everybody near you goes again, bought with pain instead of blood. |
 | **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, burned, and for the rest of the fight you act like a small army. There is nothing left to play it with, which is the god's idea of a bargain. |
 

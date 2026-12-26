@@ -2,7 +2,7 @@
 
 | Condition | Effect |
 |---|---|
-| **Anchored** | **Nothing can move you**, and you are **Immune to Prone and Compelled** while it lasts. |
+| **Anchored** | **Forced movement never moves you**, and you are **Immune to Prone and Compelled** while it lasts. |
 | **Blessed** | Shuffles a temporary **Critical** into the fate deck. Removed when drawn, or **Lifted**. |
 | **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. |
 | **Burning** | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen**. |

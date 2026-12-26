@@ -1662,7 +1662,8 @@ export const MIND_TACTICS = {
     "You may Cast with both hands full, and Silenced does not stop you -- your spells are on your "
     + "skin, not in your mouth.",
   "The Still Point":
-    "If you did not Move this turn, you cannot be moved and attacks against you have disadvantage.",
+    "If you did not Move this turn, forced movement never moves you and attacks against you have "
+    + "disadvantage.",
   "At Home in the Dark":
     "While you stand in a shadowed square, enemies more than 2 squares away cannot target you "
     + "at all.",

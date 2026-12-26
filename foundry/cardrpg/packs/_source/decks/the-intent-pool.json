@@ -271,14 +271,14 @@
           {
             "verb": "block",
             "param": 1,
-            "range": 1
+            "area": 1
           }
         ],
         "needs": [
           "drilled"
         ],
         "only": [],
-        "text": "Defend, and an ally adjacent to you gains Block 1.",
+        "text": "Defend, and each ally adjacent to you gains Block 1.",
         "holdsReaction": 0
       }
     },

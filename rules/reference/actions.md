@@ -27,7 +27,7 @@
 | **Shed the Blow** | Turn with it rather than against it, and be elsewhere afterwards. | Block 2 | Move 2 | Sidestep | 2 |
 | **Quick Step** | Three squares before anybody has decided you were worth watching. | Move 3 | Move 2 | Sidestep | 2 |
 | **Draw the Knife** | Something sharp is out before the other hand has found the next one. | Strike | Ready | Overwatch | 2 |
-| **Light Fingers** | Use it without being seen to use it. | Use | Ready | Use | 1 |
+| **Palm It** | Use it without being seen to use it. | Use | Ready | Use | 1 |
 | **Bind the Wound** | Press the cloth hard and keep moving. | Heal 2. Spent | Use | Use | 1 |
 | **Jeer** | A word in the right place, and they lose the thread of what they were doing. | At range 3 applies Dazed (1) (save with Wits 4 or Presence 3) (on a Partial, Marked) | Move 1 | Heckle | 1 |
 | **Off Hand** | The second blade comes out and goes to work. | Ready | Strike (needs a Light item) (off-hand: not with a Heavy weapon in hand) | Use | 1 |
@@ -130,7 +130,7 @@
 | **Point Man** | Walking in front has its uses, and this is the one. *While no ally is nearer the nearest enemy than you, Foresee one extra type.* | Foresee | Move 1 | Sidestep | 1 |
 | **Named** | One enemy, named aloud, and from then on your parry cuts. *Against a Marked enemy, your Parry also Strikes for 1.* | Strike | Applies Marked (1) | Parry | 1 |
 | **One Opening** | Somebody who does not know you are there needs only the one. *Against a target that carries an opening or has not acted yet this fight, the damage is doubled.* | Strike (double damage against a target with an opening or that has not acted yet). Spent | Move 1 | Overwatch | 1 |
-| **Up the Sleeve** | Take a card out of their deck, and keep it. *On a hit, take one item the target carries and is not wearing. It is yours now.* | Strike (on a hit, take one item the target carries and is not wearing) | Move 1 | Use | 1 |
+| **Up the Sleeve** | Lift what they carry, and keep it. *On a hit, take one item the target carries and is not wearing. It is yours now.* | Strike (on a hit, take one item the target carries and is not wearing) | Move 1 | Use | 1 |
 | **Loose and Step** | Shoot, and be a square away by the time they look. | Strike (needs a Ranged item), then Move 1 | Move 1 | Sidestep | 1 |
 | **Set** | Leave something on the ground for whoever comes next. *Place a trap on an adjacent square.* | Ready → Slowed (2) | Ready | Overwatch | 1 |
 | **Over and Past** | Their line is not a wall if you simply go through it. *You may move through enemy squares.* | Move 3 | Move 1 | Sidestep | 1 |
@@ -161,7 +161,7 @@
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
 | **The Office** | The hours are kept whether or not anybody is listening. *The hours are kept whether or not anything is asked of them.* | Cast +1 | Defend | Parry | 1 |
-| **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to an adjacent ally. You are busy.* | Cast, then Block 1 at range 1 | Move 1 | Bodyguard | 1 |
+| **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to each adjacent ally. You are busy.* | Cast, then Block 1 to each adjacent ally | Move 1 | Bodyguard | 1 |
 | **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Burn 1 on the vow, or nothing at all on the mending. Not both.* | Cast +2. Burn 1 | Heal 2 | Heckle | 1 |
 | **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | Bodyguard | 1 |
 | **Nothing Between** | They are behind the wall. The wall is not in the conversation. *Cover is a fact about the field, not about the god. Answers none of it.* | Cast -1 (ignores cover) | Move 1 | Block | 1 |
@@ -171,7 +171,7 @@
 | **The Close Work** | You move his arm, and the man behind him takes it. *You move his arm. The man behind him takes it, and neither of them understands what happened.* | – | – | Deflect | 1 |
 | **Breath of the Spirit** | Help arrives through the air, from anywhere you can be heard. *The spirit drifts through all the air, so distance is not a question for it.* | – | – | Mend | 1 |
 | **The Writ** | Named at range, with no appeal, and the whole field may act on it. *No save, at range 6. Being named is not something you resist, and the whole field may act on it.* | At range 6 applies Judged (2) | Move 1 | Heckle | 1 |
-| **The Order's Shield** | The guard goes to somebody else, and never to you. *The Block goes to an adjacent ally and never to you. The order does not defend itself.* | Defend, then Block 2 at range 1 | Block 1 at range 1 | Block | 1 |
+| **The Order's Shield** | The guard goes to somebody else, and never to you. *The Block goes to each adjacent ally and never to you. The order does not defend itself.* | Block 2 to each adjacent ally | Block 1 to each adjacent ally | Bodyguard | 1 |
 | **The Long Silence** | Stand entirely still, because the stillness is the method. | Ready 2 (not once you have Moved this turn) | Shake Off 1 (not once you have Moved this turn) | Block | 1 |
 | **The Scourge** | Pay in your own skin first, and the blow lands harder for it. *Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.* | Strike +2. Burn 1 | Move 2 | Parry | 1 |
 

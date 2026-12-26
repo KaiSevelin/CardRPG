@@ -53,7 +53,7 @@ import {
   liftCondition, resolveForesee, collectBonuses,
   resolveConjure, resolveShape,
   BARE_HANDS,
-  itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock,
+  itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
   refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead, compellerOf, disarmedOf,
   planTradePlaces, resolveTradePlaces,
   effectMagnitude, meetsTargetRequirement, targetRequirementText,
@@ -4448,6 +4448,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * statement as *everything within 2* and should not need a second vocabulary.
        */
       case "block": {
+        /* [FIXED 2026-12-27] No reach printed: the Block is the player's own (raiseOwnBlock). */
+        if (step.area === undefined || step.area === null) {
+          await raiseOwnBlock(actor, step.param ?? 0);
+          return;
+        }
         const given = await grantBlock(actor, {
           amount: step.param ?? 0,
           radius: step.area ?? 1

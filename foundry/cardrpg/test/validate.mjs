@@ -10782,7 +10782,8 @@ check("the staged step's own range is preferred to the weapon's",
 check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
     /* 17 on 2026-12-27: Roar's every enemy within 1. 18 the same day: The Line Holds. 19: The Silent Knife. */
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 19);
+    /* 17 on 2026-12-27: The Order's Shield's two Blocks read `area` now, as every Block given away does. */
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 17);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -15199,7 +15200,8 @@ for (const entry of everyEntry) {
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
 /* 526 to 528 on 2026-12-26: The Quenched Blade and The Hungry Blade print their riders as rows. */
-check("steps the timing audit read", everyStep.length, 529);
+/* 528 on 2026-12-27: The Order's Shield printed a Defend that defended its holder, and lost it. */
+check("steps the timing audit read", everyStep.length, 528);
 check("condition counts supply base damage on single-target attacks",
   everyStep.filter(({ st }) => st.damageFromConditions
     && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
@@ -17889,6 +17891,80 @@ section("twenty-sixth sweep: one rule said once");
       String(sp.description ?? "").replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " "))).map(sp => sp.name))].join(", ") || "none", "none");
   check("and The Whole Thread no longer promises prophecies its effect does not deal",
     /prophec/.test(spellsAll.find(sp => sp.name === "The Whole Thread")?.description ?? "") ? "promises" : "matches", "matches");
+}
+
+/*
+ * **[RULED 2026-12-27] The twenty-seventh sweep: a Block goes where the card says, and one name
+ * means one thing.**
+ *
+ * A Block step with no reach is the player's own -- *Shed the Blow* and *Turn the Blow* covered
+ * the neighbours and never the Shade -- and a Block given away reads `area`, which is the field
+ * the case reads. *The Order's Shield* stops defending its holder. *Up the Sleeve* says it takes an
+ * item. *Palm It* and *All at Once* give the Cutpurse's and the Knight's Tactics their names back.
+ * Forced movement is said one way, *What Is Left* says what the round at 0 is, and the features
+ * table shows the groups that decide what stacks.
+ */
+section("twenty-seventh sweep: a Block goes where the card says");
+{
+  /* Every list of halves the content exports, whatever it is called: FAITH_CARDS is not a pool. */
+  const allCards = [...new Set(Object.values(content).filter(Array.isArray).flat()
+    .filter(c => c?.name && (c.primary || c.secondary)))];
+  const card = n => allCards.find(c => c.name === n);
+  const blocks = c => [...(c.primary ?? []), ...(c.secondary ?? [])].filter(st => st.verb === "block");
+  check("Shed the Blow and Turn the Blow print a Block with no reach",
+    ["Shed the Blow", "Turn the Blow"].map(n => blocks(card(n)).map(st => st.area ?? "self").join("")).join(","), "self,self");
+  check("and a Block with no reach goes on the player",
+    inOrder(traySource, ['case "block": {', "if (step.area === undefined || step.area === null) {",
+      "await raiseOwnBlock(actor, step.param ?? 0);", "const given = await grantBlock(actor, {"]), "in order");
+  check("every Block given away reads area, never range",
+    [...allCards.flatMap(blocks), ...content.INTENTS.flatMap(i => (i.sequence ?? []).filter(st => st.verb === "block"))]
+      .filter(st => st.range !== undefined).length, 0);
+  const shield = card("The Order's Shield");
+  check("The Order's Shield defends nobody but the allies beside you",
+    [shield?.primary.map(st => st.verb).join("+"), shield?.reaction].join(" / "), "block / bodyguard");
+  check("and both Block-giving Faith cards say each adjacent ally",
+    ["The Order's Shield", "The Arm Across"].every(n => /each adjacent ally/.test(card(n)?.text ?? "")) ? "yes" : "no", "yes");
+
+  check("Up the Sleeve's line takes what they carry",
+    fs.readFileSync(path.join(root, "module/content/card-blurbs.mjs"), "utf8")
+      .includes('"Up the Sleeve": "Lift what they carry, and keep it."') ? "yes" : "no", "yes");
+
+  const tacticNames = new Set(Object.keys({ ...content.STRENGTH_TACTICS, ...content.TACTICS,
+    ...content.MIND_TACTICS, ...content.FAITH_TACTICS }));
+  check("no Tactic shares its name with a card or a spell",
+    [...new Set([...allCards.map(c => c.name), ...[...graph.SPELLS.values()].map(sp => sp.name)])]
+      .filter(n => tacticNames.has(n)).sort().join(", ") || "none", "none");
+  const { CARD_RENAMES, ITEM_RENAMES } = await import("../module/renames.mjs");
+  check("and a world that holds the old names is carried across",
+    [CARD_RENAMES["Light Fingers"]?.name, ITEM_RENAMES?.["The Charge"]?.name,
+      /renameRetiredItems\(\)/.test(fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8"))].join(" / "),
+    "Palm It / All at Once / true");
+
+  check("the starter notes no longer add one to a shield's Block",
+    /shield's Defend value \+1\*/.test(fs.readFileSync(path.join(root, "../../rules/starter-cards.md"), "utf8")) ? "stale" : "current", "current");
+
+  const tacticTexts = Object.entries({ ...content.STRENGTH_TACTICS, ...content.TACTICS,
+    ...content.MIND_TACTICS, ...content.FAITH_TACTICS });
+  check("forced movement is said one way",
+    tacticTexts.filter(([, t]) => /can(not| not) be moved|may not be moved|be moved against/.test(t)).map(([n]) => n).join(", ") || "none", "none");
+  check("and Anchored says it too",
+    fs.readFileSync(path.join(root, "../../rules/conditions.md"), "utf8")
+      .includes("| **Anchored** | `anchored` | anvil | **Forced movement never moves you**") ? "yes" : "no", "yes");
+
+  check("What Is Left says what the round at 0 is",
+    /take your Wound as you fall.*no dying draw and damage cannot kill you.*start dying, unless you have been healed/
+      .test(content.FAITH_TACTICS["What Is Left"]) ? "yes" : "no", "yes");
+  const dyingSource = fs.readFileSync(path.join(root, "module/dying.mjs"), "utf8");
+  check("and the engine holds the figure up for that round",
+    [/if \(flag !== "dead" && standingAtZero\(actor\)\) return null;/.test(dyingSource),
+      /if \(standing\) changes\[`flags\.cardrpg\.\$\{STANDING_FLAG\}`\]/.test(fs.readFileSync(path.join(root, "module/health.mjs"), "utf8")),
+      /if \(!standingAtZero\(actor\)\) await markDown\(actor\);/.test(combatSource),
+      (combatSource.match(/await whatIsLeftRunsOut\(/g) ?? []).length].join(","), "true,true,true,2");
+
+  const featuresRef = fs.readFileSync(path.join(root, "../../rules/reference/features.md"), "utf8");
+  check("the features table shows the groups that decide what stacks",
+    [featuresRef.includes("| Feature | Group | What it does |"), featuresRef.includes("| **Strong** | Body |"),
+      featuresRef.includes("| **Might Mastery** | – |")].join(","), "true,true,true");
 }
 
 
@@ -25066,7 +25142,8 @@ check("chat messages the action and harm resolvers create",
   /* And 50 the same day: the line an attack says when it ends the attacker's Invisible. */
   /* 2026-12-27: 51, the line Solidarity says when it keeps a miracle prepared. */
   /* And 52 the same day: what *Up the Sleeve* takes, or that there was nothing to take. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "52, 3");
+  /* And 53 the same day: the Block a card with no reach raises on its own player (raiseOwnBlock). */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "53, 3");
 
 /* -------------------------------------------- */
 
@@ -26848,7 +26925,7 @@ check("and where each of them lands", taintKinds.join(" | "),
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(sp => `${sp.name}: ${price.priceWords(price.spellPrice(caster(7), slateOf(sp))).join(" + ")}`);
   check("what the Taint and the Burn charge", flat.join(" | "),
-    "Taste of the Rot: 1 body Taint | The Borrowed Hand: 1 mind Taint | The Charge: Burn 2 | The First Taste: 1 body Taint | "
+    "All at Once: Burn 2 | Taste of the Rot: 1 body Taint | The Borrowed Hand: 1 mind Taint | The First Taste: 1 body Taint | "
     + "The Slow Failure: 2 body Taint | The War Drum: Burn 3");
   /* Both prices on one spell, which no card writes and the engine must still be able to say. */
   check("two purses at once",
@@ -27923,7 +28000,7 @@ check("and names no gap",
 const strainCost = [...graph.SPELLS.values()].filter(s => s.cost?.strain);
 check("spells that cost Burn",
   strainCost.map(s => s.name).sort().join(", "),
-  "The Charge, The War Drum, Valtor's Own");
+  "All at Once, The War Drum, Valtor's Own");
 check("and none of the three currencies is still printed in words",
   [...graph.SPELLS.values()]
     .filter(s => /^Strain \d|you gain \d+ Taint yourself/i.test(s.effect?.text ?? ""))
@@ -29332,7 +29409,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
 /* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
 /* 119 on 2026-12-27: the nineteenth sweep reads the pair guide and the spell reference. */
-check("files this suite greps by name", readFiles.size, 119); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 121 on 2026-12-27: the twenty-seventh sweep's `dyingSource` and `featuresRef`. */
+check("files this suite greps by name", readFiles.size, 121); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

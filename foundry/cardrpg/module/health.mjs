@@ -1,5 +1,5 @@
 import { CARDRPG } from "./config.mjs";
-import { DYING_FLAG, dyingState } from "./dying.mjs";
+import { DYING_FLAG, STANDING_FLAG, dyingState, keepsActingAtZero } from "./dying.mjs";
 import { usableEquipment } from "./equipment.mjs";
 import { squaresBetween } from "./board.mjs";
 
@@ -51,9 +51,21 @@ export async function hurt(target, amount, { update = {} } = {}) {
   if (state === "stable" || state === "dying") {
     changes[`flags.cardrpg.${DYING_FLAG}`] = state === "stable" ? "dying" : "dead";
   }
+  /* What Is Left (dying.mjs): a fall in a fight is marked with its round, in the same write. */
+  const fight = globalThis.game?.combats?.find?.(c => c.started
+    && c.combatants.some(cb => cb.actor?.id === target?.id));
+  const standing = loss.dropped && fight && keepsActingAtZero(target);
+  if (standing) changes[`flags.cardrpg.${STANDING_FLAG}`] = { combat: fight.id, round: fight.round };
   await target.update(changes);
   if (thread) await threadHolds(target, thread);
-  return loss;
+  if (standing) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: target }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> falls to 0 and keeps `
+        + "fighting: <em>What Is Left</em> holds them up until the end of the round.</p></div>"
+    });
+  }
+  return { ...loss, standing: !!standing };
 }
 
 /** Say so, and the Fed Thread's curse: the nearest ally pays out the length (3 damage). */
