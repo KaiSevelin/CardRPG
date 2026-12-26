@@ -768,7 +768,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Borrowed Dark** | strength 3 | `spells/mind/the-borrowed-dark.webp` |
 | ✓ | **The Borrowed Hand** | strength 2 · Cast +4 range 4 ignores Block · costs 1 Taint | `spells/mind/the-borrowed-hand.webp` |
 | ✓ | **The Broken Word** | strength 5 · Spent: one spell or miracle is unlearned by its caster for the rest of the day | `spells/mind/the-broken-word.webp` |
-| ✓ | **The Clean Pot** | a day's rations for the party, every day | `spells/mind/the-clean-pot.webp` |
+| ✓ | **The Clean Pot** | one day's rations for the party | `spells/mind/the-clean-pot.webp` |
 | ✓ | **The Cold Word** | strength 1 · a Burning that would land on you does not | `spells/mind/the-cold-word.webp` |
 | ✓ | **The Crowded Room** | strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a fate draw | `spells/mind/the-crowded-room.webp` |
 | ✓ | **The Door Home** | Open a passage between two doors you have opened before. Recover after three long rests. | `spells/mind/the-door-home.webp` |
@@ -980,7 +980,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **No Worse Than That** | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. | `features/no-worse-than-that.webp` |
 | ✓ | **Packhorse** | +20 kg carry allowance. | `features/packhorse.webp` |
 | ✓ | **Presence Mastery** | +1 on Presence checks and saves. You have said this before, to a worse room. | `features/well-spoken.webp` |
-| ✓ | **Quick** | Hand size +1, max Stamina -1. | `features/quick.webp` |
+| ✓ | **Quick** | Action hand size +1, max Stamina -1. | `features/quick.webp` |
 | ✓ | **Ritual Magic** | +1 to every ritual check you lead, including mundane stages. | `features/ritual-magic.webp` |
 | ✓ | **Seen Worse** | You take one less Fear card. Whatever this is, you have stood in front of worse. | `features/seen-worse.webp` |
 | ✓ | **Shadow Mastery** | +1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it. | `features/quiet-worker.webp` |
@@ -1117,7 +1117,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Cairn Stone** | Wonder · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
 | ✓ | **Caltrops** | Consumable · A handful of iron, however it lands. | `items/caltrops.webp` |
 | ✓ | **Chalked Shaft** | Ammunition · Bow or crossbow. The target is Marked (1). No save. · It leaves a smear that everyone can see and nobody can wipe off. | `items/chalked-shaft.webp` |
-| ✓ | **Chitin Gorget** | Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells fa... | `items/chitin-gorget.webp` |
+| ✓ | **Chitin Gorget** | Wonder · When somebody attacks you, their weapon strikes for 1 less until it is repaired. Twice a fight. · A beetle's shoulder plate, cut down and ... | `items/chitin-gorget.webp` |
 | ✓ | **Choke Jar** | Consumable · Sealed with wax, with a pin on a thread. The Purple's recipe, three copies down. | `items/choke-jar.webp` |
 | ✓ | **Clay Sump** | Ward · Spend during The Silver Sieve to guard one attempt against Residue or Spoiled. · An unglazed bowl, thrown badly on purpose. Good clay does n... | `items/clay-sump.webp` |
 | ✓ | **Cleansing Draught** | Consumable · A temple brews it and does not sell it gladly. | `items/cleansing-draught.webp` |
@@ -1244,7 +1244,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Staff of the Spoken Word** | Wonder · While held: Scorch is in your book, unprepared, and The Long Formula is in your deck. Put the staff down and both go. · Ash, iron-shod, an... | `items/staff-of-the-spoken-word.webp` |
 | ✓ | **Striker Pot** | Consumable · Naphtha, a flint wheel and a spring. Furnace work, and some of the last of it. | `items/striker-pot.webp` |
 | ✓ | **Surgeon's Pin** | Wonder · Silver, and it has closed worse than this. · Remove one Wound from an ally. | `items/surgeons-pin.webp` |
-| ✓ | **Surveyor's Chain** | Wonder · In a challenge, the first time each scene you make Progress, you make one more. · Sixty-six feet of brass links that measure what matters ... | `items/surveyors-chain.webp` |
+| ✓ | **Surveyor's Chain** | Wonder · In a challenge, once a scene, you may reveal a stage's difficulties before anyone commits. · Sixty-six feet of brass links that measure wh... | `items/surveyors-chain.webp` |
 | ✓ | **Sword of the Closed Hand** | Wonder · The wrapping is somebody else's hand, and it has been there a long time. | `items/sword-of-the-closed-hand.webp` |
 | ✓ | **Sword of the Crowned** | Wonder · Equip it and the Crown of the Quiet Mind is on your head, displacing whatever was there. Sheathe the sword and the crown goes with it. · A... | `items/sword-of-the-crowned.webp` |
 | ✓ | **The Black Lantern** | Relic · Every square within 3 is shadowed, your enemies' included. Obligation: you may never carry any other light. · It is lit. You can tell becau... | `items/the-black-lantern.webp` |

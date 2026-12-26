@@ -657,9 +657,8 @@ export const MIND_POOL = [
   {
     name: "The Evil Eye", strength: 2, pool: "mind", source: "Glamour",
     needs: [],
-    description: "<p>A temporary Miss in their fate deck, until it is drawn. The condition "
-      + "shuffles the card in by itself (core-rules 6), which is why the pair of these needed no "
-      + "mechanism of their own.</p>",
+    description: "<p>A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, "
+      + "is wishing them ill, and the cards agree.</p>",
     effect: { range: 3, condition: "cursed", saves: { wits: 3, lore: 4 } }
   },
   {
@@ -990,8 +989,7 @@ export const MIND_POOL = [
     wilds: 1,
     needs: ["shadow as a state a square is in"],
     description: "<p>Four squares, through whatever is in between, so long as both ends are "
-      + "dark. Movement is a sentence the table applies (core-rules 11), so the only thing the "
-      + "engine would have to know is which squares are shadowed.</p>",
+      + "dark. The shadow you leave and the shadow you arrive in are the same shadow.</p>",
     effect: { verb: "move", mod: 4, text: "through anything, if you begin and end in shadow" }
   },
   {
@@ -1105,10 +1103,11 @@ export const MIND_POOL = [
   {
     name: "The Clean Pot", strength: 0, nights: 1, pool: "mind", source: "Household Magic",
     needs: [],
-    description: "<p>Food never spoils and water is always safe. A day's rations for the party, "
-      + "every day, for ever &mdash; which quietly deletes a whole column of the equipment "
-      + "list.</p>",
-    effect: { timing: "ritual", text: "a day's rations for the party, every day" }
+    /* [RULED 2026-12-26] One day's food a working. It read *every day*, and its description said
+     * *for ever*, which made the night it takes to recover mean nothing. */
+    description: "<p>Food never spoils and water is always safe, for one day. Tomorrow you work "
+      + "it again.</p>",
+    effect: { timing: "ritual", text: "one day's rations for the party" }
   },
   {
     /*
@@ -1613,9 +1612,8 @@ export const MIND_SIGNATURES = [
      */
     reaction: "unmake",
     reactionPriority: 92,  /* a Cast you have survived before -- the narrowest gate on the list */
-    description: "<p>You have felt this one before. That is why you can stop it: a "
-      + "warder's book is a record of what the party has survived &mdash; which is a condition on "
-      + "LEARNING it, held by the GM, not something the engine tests.</p>",
+    description: "<p>You have felt this one before, and you know how it ends. A warder's book is "
+      + "a record of what the party has survived.</p>",
     effect: { text: "a Cast you have survived before does not resolve" }
   },
   {

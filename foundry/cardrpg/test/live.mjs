@@ -7232,6 +7232,12 @@ async function probes(page) {
         const mind = scene.tokens.find(token => token.actorLink && token.actor.items.getName(mark));
         const shade = scene.tokens.find(token => token.actorLink && token.id !== mind.id);
         const watcher = scene.tokens.find(token => token.actor.system.kind === "scrip-watcher");
+        /* [2026-12-26] The Flat Bug runs beside the Watcher, and its Shield Wall covers it from a
+         * shot now. This probe measures Marked's advantage on the draw, so the bug fights without
+         * its tactics here; *Pack Tactics and Shield Wall are applied to the draw* covers the wall. */
+        for (const bug of scene.tokens.filter(t => t.actor?.system.tactics?.includes("shieldWall"))) {
+          await bug.actor.update({ "system.tactics": bug.actor.system.tactics.filter(t => t !== "shieldWall") });
+        }
         let combat;
         const trays = [];
         try {
@@ -10240,6 +10246,96 @@ async function probes(page) {
         ];
       } finally {
         await canvas.scene.deleteEmbeddedDocuments("Token", named.filter(id => canvas.scene.tokens.get(id)));
+      }
+    });
+  });
+
+  /* [RULED 2026-12-26] Two of the tactics the engine applies now, read where advantage is decided. */
+  await probe("Pack Tactics and Shield Wall are applied to the draw", async () => {
+    return page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const g = canvas.grid.size;
+      const { sceneX, sceneY } = canvas.scene.dimensions;
+      const at = async (actor, i, j) => (await actor.getTokenDocument({ x: sceneX + i * g, y: sceneY + j * g, actorLink: false })).toObject();
+      const named = [];
+      const place = async (actor, i, j) => {
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token", [await at(actor, i, j)]);
+        named.push(doc.id);
+        for (let k = 0; k < 40 && !canvas.tokens.get(doc.id); k++) await new Promise(r => setTimeout(r, 100));
+        return canvas.tokens.get(doc.id);
+      };
+      const has = (out, word) => out.reasons.some(r => r.includes(word));
+      try {
+        const hero = await place(LIVE.hero, 20, 10);
+        const wolf = await place(npc, 21, 10);
+        await wolf.actor.update({ "system.tactics": ["packTactics"] });
+        const alone = LIVE.advantageFor(wolf.actor, hero.actor);
+        await place(npc, 20, 11);
+        const packed = LIVE.advantageFor(wolf.actor, hero.actor);
+        const castPacked = LIVE.advantageFor(wolf.actor, hero.actor, { cast: true });
+        const shielded = await place(npc, 26, 10);
+        const bare = LIVE.advantageFor(hero.actor, shielded.actor, { ranged: true });
+        const wall = await place(npc, 27, 10);
+        await wall.actor.update({ "system.tactics": ["shieldWall"] });
+        const walled = LIVE.advantageFor(hero.actor, shielded.actor, { ranged: true });
+        const melee = LIVE.advantageFor(hero.actor, shielded.actor);
+        const own = LIVE.advantageFor(hero.actor, wall.actor, { ranged: true });
+        return [
+          ["no Pack Tactics with nobody beside the target", has(alone, "Pack Tactics"), false],
+          ["Pack Tactics with an ally beside the target", has(packed, "Pack Tactics") && packed.mode === 1, true],
+          ["but not on a Cast", has(castPacked, "Pack Tactics"), false],
+          ["no cover before the Shield Wall stands beside it", has(bare, "Shield Wall"), false],
+          ["a Shield Wall beside it covers it at range", has(walled, "Shield Wall") && walled.mode === -1, true],
+          ["not against a melee Strike", has(melee, "Shield Wall"), false],
+          ["and the wall does not cover itself", has(own, "Shield Wall"), false]
+        ];
+      } finally {
+        await canvas.scene.deleteEmbeddedDocuments("Token", named.filter(id => canvas.scene.tokens.get(id)));
+      }
+    });
+  });
+
+  /* [RULED 2026-12-26] The Surveyor's Chain reveals a stage's difficulties, once a scene, from the pack. */
+  await probe("the Surveyor's Chain reveals a stage's difficulties", async () => {
+    return page.evaluate(async () => {
+      const api = game.cardrpg.challenges;
+      const { stageContext } = await import("/systems/cardrpg/module/challenges/player.mjs");
+      const { readObstacle } = await import("/systems/cardrpg/module/checks.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Surveyor probe");
+      const label = () => {
+        const run = readObstacle(canvas.scene).challenge;
+        return run?.stages?.[run.stage]?.label ?? "";
+      };
+      try {
+        for (const combat of [...game.combats]) await combat.delete();
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name === "Escape the Flooded Prison").toObject().system;
+        await api.startStaged(def, [hero.id]);
+        const without = stageContext(hero, api.staged()).canSurvey;
+        let refused = "";
+        try { await api.stageAction(api.staged(), "survey", hero); } catch (e) { refused = e.message; }
+        const gear = await game.packs.get("cardrpg.items").getDocuments();
+        const chain = gear.find(i => i.name === "Surveyor's Chain").toObject();
+        delete chain._id;
+        await hero.createEmbeddedDocuments("Item", [chain]);
+        const hidden = label();
+        const offered = stageContext(hero, api.staged()).canSurvey;
+        await api.stageAction(api.staged(), "survey", hero);
+        const shown = label();
+        const again = stageContext(hero, api.staged()).canSurvey;
+        return [
+          ["without the Chain there is nothing to survey", without, false],
+          ["and the request is refused", /Surveyor's Chain/.test(refused), true],
+          ["the difficulties start hidden", hidden, ""],
+          ["carried in the pack, the Chain offers a survey", offered, true],
+          ["surveying shows the stage's difficulties", shown.length > 0, true],
+          ["and it is spent for the scene", again, false]
+        ];
+      } finally {
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
       }
     });
   });

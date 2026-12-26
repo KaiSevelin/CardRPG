@@ -28,6 +28,6 @@
       }
     ],
     "group": "wonder",
-    "text": "When somebody attacks you, their weapon loses 1 Strike. Twice a fight."
+    "text": "When somebody attacks you, their weapon strikes for 1 less until it is repaired. Twice a fight."
   }
 }

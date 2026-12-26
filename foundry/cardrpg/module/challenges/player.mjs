@@ -1,5 +1,6 @@
 import { available, isReserved, deckOf } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
+import { carriesItem, onceReady } from "../once.mjs";
 import { canAct, requireRule } from "./rules.mjs";
 import { toxicity, doseWarning } from "./toxicity.mjs";
 import { ritualBonus, dues } from "./recipe-rules.mjs";
@@ -55,6 +56,10 @@ export function stageContext(actor, run) {
     face: gm?.face ?? stage?.face ?? "",
     difficulties: gm?.difficulties || stage?.label || "",
     revealed: !!(gm?.difficulties || stage?.label),
+    /* [RULED 2026-12-26] The Surveyor's Chain, before anybody has committed to this stage. */
+    /* The GM's copy of the run says `revealed`; the players' view says it by printing a label. */
+    canSurvey: !(run.targets ? run.revealed : stage?.label) && !run.pending && !run.won && !run.lost && run.who.includes(actor.id)
+      && carriesItem(actor, "Surveyor's Chain") && onceReady(actor, "surveyor"),
     assist: assistTargets(run,actor.id).map(id=>({id,name:nameOf(id)})),
     ritualBonus: ritualBonus(actor,run), requiredItem: run.treatment?.kit ?? "",
     fits: run.treatment ? TREATMENT : run.repair ? REPAIR : [],

@@ -6494,7 +6494,7 @@ File: `signatures/mind/unmake.webp`
 ```text
 SUBJECT. "Unmake" — strength 2 · a Cast you have survived before does not resolve
 
-You have felt this one before. That is why you can stop it: a warder's book is a record of what the party has survived — which is a condition on LEARNING it, held by the GM, not something the engine tests.
+You have felt this one before, and you know how it ends. A warder's book is a record of what the party has survived.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -7711,9 +7711,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-clean-pot.webp`
 
 ```text
-SUBJECT. "The Clean Pot" — a day's rations for the party, every day
+SUBJECT. "The Clean Pot" — one day's rations for the party
 
-Food never spoils and water is always safe. A day's rations for the party, every day, for ever — which quietly deletes a whole column of the equipment list.
+Food never spoils and water is always safe, for one day. Tomorrow you work it again.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7771,7 +7771,7 @@ File: `spells/mind/the-evil-eye.webp`
 ```text
 SUBJECT. "The Evil Eye" — strength 2 · range 3 Cursed
 
-A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself (core-rules 6), which is why the pair of these needed no mechanism of their own.
+A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree.
 
 Draw a shadow that chose someone.
 ```
@@ -7975,7 +7975,7 @@ File: `spells/mind/the-long-step.webp`
 ```text
 SUBJECT. "The Long Step" — strength 1 · Move +4 through anything, if you begin and end in shadow
 
-Four squares, through whatever is in between, so long as both ends are dark. Movement is a sentence the table applies (core-rules 11), so the only thing the engine would have to know is which squares are shadowed.
+Four squares, through whatever is in between, so long as both ends are dark. The shadow you leave and the shadow you arrive in are the same shadow.
 
 Draw the ground covered, thrown with the whole body, nothing held back.
 ```
@@ -8460,7 +8460,7 @@ File: `spells/faith/a-word-for-you.webp`
 ```text
 SUBJECT. "A Word for You" — strength 1 · range 3 Blessed
 
-Blessed: a temporary Critical in their fate deck, until it is drawn. The condition shuffles the card in by itself (core-rules 6).
+Blessed: a temporary Critical in their fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right.
 
 Draw light that chose someone.
 ```
@@ -8722,7 +8722,7 @@ File: `spells/faith/the-charge.webp`
 ```text
 SUBJECT. "The Charge" — strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn
 
-Burn 2, and the whole line moves at once. Movement is a sentence the table applies (core-rules 11), so this miracle is finished as written.
+Burn 2, and the whole line moves at once, the way one body would.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9080,7 +9080,7 @@ File: `spells/faith/undertow.webp`
 ```text
 SUBJECT. "Undertow" — strength 2 · Cast range 3 blast 2 Wet (1) every target is moved 1 square you choose
 
-Wet as well. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.
+Wet as well. The water takes them where it was going anyway.
 
 Draw the shape forming between the hands, landing 3 squares from the one who threw it, reaching everything around at once; soaked through.
 ```
@@ -10012,7 +10012,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/quick.webp`
 
 ```text
-SUBJECT. "Quick" — Hand size +1, max Stamina -1.
+SUBJECT. "Quick" — Action hand size +1, max Stamina -1.
 
 Draw two things done in the time for one: a hand finishing one motion while the body has already committed to the next.
 
@@ -11550,7 +11550,7 @@ MADE OF. 40gp -- true ash, goose fletching and a forged head.
 File: `items/chitin-gorget.webp`
 
 ```text
-SUBJECT. "Chitin Gorget" — Wonder · When somebody attacks you, their weapon loses 1 Strike. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells faintly of the hive.
+SUBJECT. "Chitin Gorget" — Wonder · When somebody attacks you, their weapon strikes for 1 less until it is repaired. Twice a fight. · A beetle's shoulder plate, cut down and lined. It still smells faintly of the hive.
 
 Draw hung on a cord and drawn hanging, turned off square.
 ```
@@ -12986,7 +12986,7 @@ Draw hung on a cord and drawn hanging, turned off square.
 File: `items/surveyors-chain.webp`
 
 ```text
-SUBJECT. "Surveyor's Chain" — Wonder · In a challenge, the first time each scene you make Progress, you make one more. · Sixty-six feet of brass links that measure what matters rather than what is there.
+SUBJECT. "Surveyor's Chain" — Wonder · In a challenge, once a scene, you may reveal a stage's difficulties before anyone commits. · Sixty-six feet of brass links that measure what matters rather than what is there.
 
 Draw set down on nothing, carried a long way among other things.
 ```

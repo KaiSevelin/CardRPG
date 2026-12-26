@@ -63,7 +63,7 @@ Keep **none**. Offer on success **none**.
 
 Household Magic | Imperial | Failures allowed · 1 | Recovery · 1 long rest
 
-Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. a day's rations for the party, every day
+Household Magic · 1 missed sleep(s). Keep the spell's printed prerequisites. one day's rations for the party
 
 Keep **none**. Offer on success **none**.
 

@@ -130,16 +130,16 @@ export const INJURIES = [
     name: "Hexed Blood", category: "curse",
     text: "A permanent Miss in your fate deck. It survives every reshuffle.",
     takes: { fateMiss: 1 },
-    description: "<p>Measured at &minus;3.5 against the published encounters &mdash; five Wounds, "
-      + "in one card that is drawn for every action you take. Shadow Magic buys the gentler "
-      + "version of this willingly, one Wild per formula.</p>"
+    /* Measured at -3.5 win rate against the published encounters: five Wounds' worth. */
+    description: "<p>Somewhere in every draw of yours, a card that was never on your side. "
+      + "Shadow mages buy a gentler version of this on purpose.</p>"
   },
   {
     name: "The Eager Hand", category: "curse",
     text: "Two Rage cards in your action deck. Each strikes the nearest ally within reach.",
     intruder: { kind: "rage", amount: 2 },
-    description: "<p>The curse the Blade of the Eager Hand has carried in prose since equipment.md "
-      + "11.4 was written, in the cards that do what the prose says. Put the blade down and the "
+    description: "<p>The Blade of the Eager Hand's curse, and it does not care whose blood. "
+      + "Put the blade down and the "
       + "hand still wants it.</p>"
   },
   {
@@ -175,8 +175,8 @@ export const INJURIES = [
     name: "The Debt", category: "obligation",
     text: "A Compulsion card in your action deck. No ritual lifts it. The one who is owed says what does.",
     intruder: { kind: "compulsion", amount: 1 },
-    description: "<p>You agreed to this, which is the whole difference between it and a curse "
-      + "&mdash; and the reason no amount of Lore will undo it (leveling.md 4).</p>"
+    description: "<p>You agreed to this, which is the whole difference between it and a curse, "
+      + "and the reason no amount of Lore will undo it.</p>"
   }
 ];
 

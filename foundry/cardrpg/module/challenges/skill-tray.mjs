@@ -416,6 +416,7 @@ export function challengeCard(actor, call) {
       } else notes.push("Waiting for a decision.");
     } else if (c.acting) {
       if (c.offered) steps.push({ step: "withdraw", label: "Withdraw help" });
+      if (c.canSurvey) steps.push({ step: "survey", label: "Survey · Surveyor's Chain" });
       steps.push({ step: "refresh", label: "Refresh · 1 token", disabled: !c.canRefresh });
       if (c.offerNames) notes.push("Help offered by " + c.offerNames + ". It is in your stacks.");
     } else notes.push("Waiting for the other participants.");

@@ -10,9 +10,11 @@ import { resolveUse, answerCheck, resolveRepair, resolveFateCheck, refusesAction
 import { runMoment } from "../triggers.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
 import { usableEquipment } from "../equipment.mjs";
+import { carriesItem, onceReady, takeOnce } from "../once.mjs";
 import { APPROACHES, bestApproach, beginRun, canAct, drawOpposition, requireRule, resistance, sameTurn, settle } from "./rules.mjs";
 
 const QUERY = "cardrpg.stageAction";
+export const SURVEYOR = "Surveyor's Chain";
 const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const actorFor = id => game.actors.get(id);
 const handOf = a => deckOf(a, "skillHand");
@@ -494,6 +496,17 @@ async function execute(request, user) {
     return publish(scene, run);
   }
   requireRule(canAct(run, actor.id), "This attempt is closed.");
+  /* [RULED 2026-12-26] The Surveyor's Chain: once a scene, the stage's difficulties before anyone
+   * commits. Revealed to the whole table, the way an attempt reveals them. */
+  if (action === "survey") {
+    requireRule(!run.revealed, "The difficulties are already showing.");
+    requireRule(carriesItem(actor, SURVEYOR) && onceReady(actor, "surveyor"),
+      "The Surveyor's Chain shows them once a scene, to the one carrying it.");
+    run.revealed = true;
+    await takeOnce(actor, "surveyor");
+    announce(esc(actor.name) + " surveys the stage: " + esc(totals(run.targets)) + ".");
+    return publish(scene, run);
+  }
   if (action === "noCard") {
     requireRule(!actor.system.focus.value || !available(handOf(actor)).some(c=>c.type==="skill" && !isReserved(c)),"Use a card in hand.");
     requireRule(run.work?.recipe.effect!=="Copy Recipe" || run.work.reader===actor.id,"Only the scribe can lead.");

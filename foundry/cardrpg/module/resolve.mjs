@@ -380,6 +380,33 @@ export function alliesBeside(actor, target) {
   }).length;
 }
 
+/**
+ * **Who covers this figure with a Shield Wall**: the name of a creature on its side, beside it,
+ * that carries the tactic, or null. [RULED 2026-12-26] Never the figure itself.
+ */
+export function shieldWalled(target) {
+  if (!target || !globalThis.canvas?.ready) return null;
+  const wall = canvas.tokens.placeables.find(t => {
+    const who = t.actor;
+    return who && who.uuid !== target.uuid && who.type === target.type
+      && (who.system.tactics ?? []).includes("shieldWall") && (who.system.health?.value ?? 1) > 0
+      && isAdjacent(t, target);
+  });
+  return wall?.actor?.name ?? null;
+}
+
+/**
+ * **Whether this figure has yet to act in the fight**: the first round, later in the order than
+ * whoever is acting now. [RULED 2026-12-26] What an Ambusher reads.
+ */
+export function notYetActed(target) {
+  const combat = globalThis.game?.combat;
+  if (!combat?.started || combat.round !== 1 || !target) return false;
+  const tokenId = target.token?.id ?? target.getActiveTokens?.()[0]?.id ?? null;
+  const index = combat.turns.findIndex(c => c.actor?.uuid === target.uuid || (tokenId && c.tokenId === tokenId));
+  return index > (combat.turn ?? 0);
+}
+
 /** Does this actor carry that condition right now? The one test every combo clause runs. */
 export function carries(actor, key) {
   if (!key || !actor) return false;
@@ -1136,13 +1163,30 @@ export function advantageFor(actor, target, {
    * kind of result a table stops trusting.
    */
   const covered = groundFor(target).effects.has("cover");
-  const inCover = !!target?.system?.cover || covered;
+  /* [RULED 2026-12-26] Shield Wall: a creature with the tactic covers the allies beside it. */
+  const walled = !covered && !target?.system?.cover && shieldWalled(target);
+  const inCover = !!target?.system?.cover || covered || walled;
   if ((ranged || area) && inCover && !ignoresCover) {
     disadvantage = true;
-    reasons.push(covered && !target?.system?.cover
-      ? "target is standing in cover" : "target is in cover");
+    reasons.push(walled ? `target is behind ${walled}'s Shield Wall`
+      : covered && !target?.system?.cover ? "target is standing in cover" : "target is in cover");
   }
   if (inCover && ignoresCover) reasons.push("cover ignored");
+
+  /*
+   * **[RULED 2026-12-26] A creature's tactics that are a draw**, core-rules 9: Pack Tactics on a
+   * Strike with an ally beside the target, and an Ambusher against a figure that has not acted
+   * yet this fight. The rest of the table's tactics are the GM's.
+   */
+  const tactics = actor?.system?.tactics ?? [];
+  if (target && !cast && tactics.includes("packTactics") && alliesBeside(actor, target) > 0) {
+    advantage = true;
+    reasons.push("Pack Tactics: an ally is beside the target");
+  }
+  if (target && tactics.includes("ambusher") && notYetActed(target)) {
+    advantage = true;
+    reasons.push("Ambusher: the target has not acted yet");
+  }
 
   /*
    * **And what somebody said out loud**, which is the only source here that the engine cannot

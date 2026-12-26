@@ -75,7 +75,7 @@
 | **A Clear Head** | 1 | – | **Shake Off 1 at range 3 (reduce Dazed duration).** And they may play a secondary this turn even if they already have. You say the thing they needed to hear, and they come back to themselves in time to do something about it. |
 | **Illusory Servant** | 2 | – | **At range 2.** A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. |
 | **Wrong Face** | 2 | – | **Cast → Dazed (2) (save with Wits 5 or Lore 6).** Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at. |
-| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (save with Wits 3 or Lore 4).** A temporary Miss in their fate deck, until it is drawn. The condition shuffles the card in by itself, which is why the pair of these needed no mechanism of their own. |
+| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (save with Wits 3 or Lore 4).** A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree. |
 | **Not Here** | 2 | – | **Applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. |
 | **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. And when you do attack it, it will remember everything. |
 | **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. |
@@ -141,7 +141,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Longer Shadow** | 1 | 1 Wild card into your Fate deck | The dark you are standing in reaches one square further, all the way round, which is enough to make the next formula work. |
-| **The Long Step** | 1 | 1 Wild card into your Fate deck | **Move +4.** Through anything, if you begin and end in shadow. Four squares, through whatever is in between, so long as both ends are dark. Movement is a sentence the table applies, so the only thing the engine would have to know is which squares are shadowed. |
+| **The Long Step** | 1 | 1 Wild card into your Fate deck | **Move +4.** Through anything, if you begin and end in shadow. Four squares, through whatever is in between, so long as both ends are dark. The shadow you leave and the shadow you arrive in are the same shadow. |
 | **Cast No Shadow** | 2 | 1 Wild card into your Fate deck | Until your next turn nothing further than 1 square away can target you. For one round you are only there if they are standing next to you. Archers and casters are simply out of the conversation. |
 | **Step Through** | 2 | 1 Wild card into your Fate deck | Teleport to any shadowed square you can see. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept. |
 | **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep. |
@@ -153,7 +153,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
-| **The Clean Pot** | 1 night (ritual) | – | Food never spoils and water is always safe. A day's rations for the party, every day, for ever, which quietly deletes a whole column of the equipment list. |
+| **The Clean Pot** | 1 night (ritual) | – | One day's rations for the party. Food never spoils and water is always safe, for one day. Tomorrow you work it again. |
 | **The Mended Seam** | 1 night (ritual) | – | **Repair 1.** Repair one item overnight, including corroded armour. No repair check to fail once the working succeeds. |
 | **The Unlatched Door** | 1 night (ritual) | – | A door ever opened by one who lived there opens for you. Locks too. Most doors were, which is the joke and also the spell. |
 | **The House That Was** | 1 night (ritual) | – | Overnight a ruin becomes a warm, defensible house that stands until the party leaves it, and they can take their long rests there. The party rests as though they had reached somewhere. |
@@ -171,7 +171,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Turn Aside** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** One ally's Block counts double against this attack. You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes. |
 | **The Shut Mouth** | 2 | – | **Cast at range 3 → Silenced (2) (save with Lore 5 or Presence 6).** A caster who cannot speak is a man in a robe. Lore resists it, because the ones who understand the word are the ones who can get out from under it. |
 | **Shake It Off** | 2 | – | **Shake Off 3 at range 3.** The last thing put on them, off, on the turn it happened rather than on yours. Three is enough for anything the game can print. |
-| **Unmake** | 2 | – | A Cast you have survived before does not resolve. You have felt this one before. That is why you can stop it: a warder's book is a record of what the party has survived, which is a condition on LEARNING it, held by the GM, not something the engine tests. |
+| **Unmake** | 2 | – | A Cast you have survived before does not resolve. You have felt this one before, and you know how it ends. A warder's book is a record of what the party has survived. |
 | **It Does Not Take** | 3 | Reaction (a saving throw you have failed) | One condition that would land on you does not. Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept. |
 | **The Mirror** | 3 | Reaction (a spell is cast) | Spent: a Cast aimed at you resolves against its own caster. Not stopped. Returned, in full, to the man who sent it, which is worse for him than for you and is the whole reason to prepare this instead of Unmake. |
 | **The Standing Ward** | 4 | – | Spent: until your next turn no Cast resolves at all, anywhere -- yours too. Spent: for one round there is no magic on the field. Yours included, which is what makes this a ward and not an attack. |
@@ -208,7 +208,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Lay On** | 1 | – | **Heal 2 at range 3.** Hands, and three squares of air between you. |
-| **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their fate deck, until it is drawn. The condition shuffles the card in by itself. |
+| **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right. |
 | **A Word Withdrawn** | 1 | – | **Lift at range 3 (remove Blessed).** Or Cursed. The marker and the card both: a blessing withdrawn is a Critical taken back out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the enemy you blessed by mistake. |
 | **Bear It for Them** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. |
 | **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally within reach) | **Heal 3 (ignores cover) at range 99.** The spirit drifts through all the air, so distance is not a question for it. |
@@ -220,7 +220,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +4 damage).** Cast 1 at range 3, and 5 against a Wet target: the water already on them remembers where it came from. |
-| **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet as well. Moving figures is a sentence the table applies, so this card is complete. |
+| **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet as well. The water takes them where it was going anyway. |
 | **The Turning Tide** | 2 | Reaction (a blow would drop an ally within reach) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. |
 | **The Tide Knows** | 2 | – | **At range 3 (one ally).** An ally draws fate twice on their next action and keeps both. The sea is not fair. |
 | **The Spring Tide** | 4 | – | **(every ally).** Until your next turn every ally draws fate twice and keeps both. For one round the whole party has the tide with them: two cards each, and both of them count. |
@@ -232,7 +232,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Drum** | 1 | – | Your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms. |
 | **No Step Back** | 2 | – | **Block 2 in an area of 2.** Every ally within 2 gains Block 2 until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
-| **The Charge** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. Burn 2, and the whole line moves at once. Movement is a sentence the table applies, so this miracle is finished as written. |
+| **The Charge** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. Burn 2, and the whole line moves at once, the way one body would. |
 | **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn 3, and everybody near you goes again. The same mechanism Blood Magic's thesis wants, bought with pain instead of blood. |
 | **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, burned, and for the rest of the fight you act like three men. There is nothing left to play it with, which is the god's idea of a bargain. |
 

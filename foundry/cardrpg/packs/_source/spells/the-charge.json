@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Valtor",
-    "description": "<p>Burn 2, and the whole line moves at once. Movement is a sentence the table applies (core-rules 11), so this miracle is finished as written.</p>",
+    "description": "<p>Burn 2, and the whole line moves at once, the way one body would.</p>",
     "cost": {
       "strain": 2
     },

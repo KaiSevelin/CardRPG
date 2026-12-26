@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Shadow Magic",
     "wilds": 1,
-    "description": "<p>Four squares, through whatever is in between, so long as both ends are dark. Movement is a sentence the table applies (core-rules 11), so the only thing the engine would have to know is which squares are shadowed.</p>",
+    "description": "<p>Four squares, through whatever is in between, so long as both ends are dark. The shadow you leave and the shadow you arrive in are the same shadow.</p>",
     "effect": {
       "verb": "move",
       "mod": 4,

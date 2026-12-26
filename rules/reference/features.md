@@ -20,7 +20,7 @@
 | **Strong** | +1 damage on Strike with Heavy items. |
 | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. |
 | **Good Aim** | +2 range on Ranged and Thrown items. |
-| **Quick** | Hand size +1, max Stamina -1. |
+| **Quick** | Action hand size +1, max Stamina -1. |
 | **Tough** | +4 max Health. |
 | **Arcane Focus** | +1 to all Cast values. |
 | **Steady** | Once per fight, when you would become Dazed, you don't. |

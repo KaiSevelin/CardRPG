@@ -4,7 +4,7 @@ import { usableEquipment } from "./equipment.mjs";
  * **Once a fight, or once a scene.**  **[RULED 2026-12-27]**
  *
  * Two items print a benefit that is spent for the rest of a fight or a scene -- *Tinker's Thimble*
- * on a Burn and the *Surveyor's Chain* on a challenge's Progress -- and both are one question:
+ * on a Burn and the *Surveyor's Chain* revealing a stage's difficulties -- and both are one question:
  * *has this been used here yet?* "Here" is the fight while one is running and the scene
  * otherwise, so a fight is its own boundary and a scene ends where the rest of the scene rules
  * end it: when the GM starts a new one (`fillApproachHand`'s `newScene`) or at a rest.
@@ -15,6 +15,15 @@ const marker = () => (globalThis.game?.combat?.started ? `fight:${game.combat.id
 export function inUseItem(actor, name) {
   return (actor?.items?.contents ?? [...(actor?.items ?? [])])
     .some(i => i.type === "item" && i.name === name && usableEquipment(i));
+}
+
+/**
+ * Whether this figure carries an item of this name at all, pack included. [RULED 2026-12-26] The
+ * Surveyor's Chain is a pack item, and a pack never counts as *in use*, so asking `inUseItem`
+ * meant it never worked.
+ */
+export function carriesItem(actor, name) {
+  return (actor?.items?.contents ?? [...(actor?.items ?? [])]).some(i => i.type === "item" && i.name === name);
 }
 
 /** Whether `key` is still unspent for this fight or scene. */

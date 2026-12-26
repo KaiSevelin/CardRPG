@@ -4372,6 +4372,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           await Promise.all(targets.map(target=>resolveCondition(actor,{step,target})));
         }
         if (step.shove && contact) await this.#shove(step, targets);
+        /* [RULED 2026-12-26] A creature's tactics that ride a hit (core-rules 9): a Grappler holds
+         * what it hits, and a Brute's hits push 1 square. A Strike only, and only on contact. */
+        const tactics = actor.system.tactics ?? [];
+        if (contact && step.verb === "strike" && tactics.includes("grappler")) {
+          await Promise.all(targets.map(target => resolveCondition(actor,
+            { step: { condition: "grappled", duration: 1 }, target })));
+        }
+        if (contact && step.verb === "strike" && tactics.includes("brute") && !step.shove) {
+          await this.#shove({ shove: 1 }, targets);
+        }
         /* A Goad's Rage, on the same contact rule as a condition (core-rules 8). */
         if (step.rage && contact) {
           for (const target of targets) {

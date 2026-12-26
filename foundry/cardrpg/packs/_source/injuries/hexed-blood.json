@@ -14,7 +14,7 @@
     "takes": {
       "fateMiss": 1
     },
-    "description": "<p>Measured at &minus;3.5 against the published encounters &mdash; five Wounds, in one card that is drawn for every action you take. Shadow Magic buys the gentler version of this willingly, one Wild per formula.</p>",
+    "description": "<p>Somewhere in every draw of yours, a card that was never on your side. Shadow mages buy a gentler version of this on purpose.</p>",
     "text": "A permanent Miss in your fate deck. It survives every reshuffle."
   }
 }

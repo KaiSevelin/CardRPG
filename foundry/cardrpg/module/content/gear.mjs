@@ -684,7 +684,7 @@ export const ITEMS = [
     name: "Chitin Gorget", slot: "neck", weight: 2, value: 650,
     kind: "Wonder", group: "wonder",
     blurb: "A beetle's shoulder plate, cut down and lined. It still smells faintly of the hive.",
-    text: "When somebody attacks you, their weapon loses 1 Strike. Twice a fight.",
+    text: "When somebody attacks you, their weapon strikes for 1 less until it is repaired. Twice a fight.",
     triggers: [{ at: "defend", step: { verb: "blunt", param: 1 },
       charges: { max: 2, per: "combat" } }]
   },
@@ -1775,7 +1775,9 @@ export const ITEMS = [
     name: "Surveyor's Chain", slot: "pack", weight: 2, value: 600,
     kind: "Wonder", group: "wonder",
     blurb: "Sixty-six feet of brass links that measure what matters rather than what is there.",
-    text: "In a challenge, the first time each scene you make Progress, you make one more."
+    /* [RULED 2026-12-26] It added Progress, which staged challenges do not have. It shows the
+     * difficulties now (challenges/runtime.mjs, `survey`). */
+    text: "In a challenge, once a scene, you may reveal a stage's difficulties before anyone commits."
   },
   {
     name: "Far-sight Monocle", slot: "head", weight: 0, value: 700,
@@ -1948,7 +1950,7 @@ export const ITEMS = [
     weight: 0, value: 25, kind: "Potion", consumed: true,
     identified: false, unidentifiedName: "a dark bottle",
     blurb: "It empties something you were not keeping track of.",
-    verbs: { use: verb(0, { text: "for the fight your hand size is 1 lower" }) }
+    verbs: { use: verb(0, { text: "for the fight your action hand size is 1 lower" }) }
   },
   {
     name: "Bottle of Borrowed Pain", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],

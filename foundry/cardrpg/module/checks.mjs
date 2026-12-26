@@ -21,7 +21,7 @@
 
 import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
-import { burnRelief, takeBurnRelief, inUseItem, onceReady, takeOnce } from "./once.mjs";
+import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { cardName, deckOf, move, moveTop, available, dealSkillHand, discardSkillCards } from "./decks.mjs";
 
 const OBSTACLE = "obstacle";
@@ -978,15 +978,9 @@ export function registerCheckHooks() {
       if (!actor || !sameScope(scope, scene) || !canAnswerCheck({ id: actor }, scene)) return;
       if (!scene) return;
       const obstacle = readObstacle(scene);
-      /* [RULED 2026-12-27] The Surveyor's Chain: the first time each scene you make Progress, you
-       * make one more. */
-      const leader = game.actors?.get(actor);
-      let stride = trackMove;
-      if (stride.progress > 0 && leader && inUseItem(leader, "Surveyor's Chain") && onceReady(leader, "surveyor")
-        && challengeView(obstacle) && challengeView(obstacle).mode !== "staged") {
-        stride = { ...stride, progress: stride.progress + 1 };
-        await takeOnce(leader, "surveyor");
-      }
+      /* The Surveyor's Chain added Progress here until 2026-12-26; it reveals a staged
+       * challenge's difficulties now (challenges/runtime.mjs, `survey`). */
+      const stride = trackMove;
       let next = moveTracks(obstacle, stride);
       if (stride.twist) {
         next = addDebt(next, { actor, name: flag("whoName"), kind: outcome });

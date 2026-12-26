@@ -3787,6 +3787,12 @@ Starter list of tactic keywords (to grow over time):
 | **Tainting X** | On hit: the target gains X Taint — disease or corruption (section 8). | Avoid its hits, carry a cure. |
 | **Venomous X** | On hit: **Poisoned X** (section 7) — Dazed, and X a turn past armor. | Kill it first, or carry an antidote. |
 
+**[RULED 2026-12-26] Foundry applies the tactics that are a draw, a condition or a push**:
+*Pack Tactics*, *Ambusher* (both halves), *Shield Wall*, *Grappler* and *Brute*, and the chat line
+names the tactic. *Skirmisher*, *Sniper*, *Bodyguard*, *Commander* and *Cowardly* are about where a
+creature goes and what it decides, so the GM plays them. *Tainting* and *Venomous* ride the
+creature's own intent cards.
+
 Target priorities: **Nearest**, **Weakest** (lowest Health), **Caster** (anyone who Cast last round), **Last attacker**, **Leader** (GM's choice).
 
 **A target priority is a rule, and that is why the GM may not see a hand.** Hand *contents* are

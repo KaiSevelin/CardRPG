@@ -2866,8 +2866,9 @@ check("the piece is spent before anything depends on the hit",
 check("cover is read where advantage is decided",
   resolveSource.includes("if ((ranged || area) && inCover && !ignoresCover)") ? "yes" : "no",
   "yes");
-check("and both things that can put a target in it",
-  resolveSource.includes("const inCover = !!target?.system?.cover || covered;") ? "yes" : "no",
+/* [2026-12-26] And a third: a creature with Shield Wall beside the target (core-rules 9). */
+check("and the three things that can put a target in it",
+  resolveSource.includes("const inCover = !!target?.system?.cover || covered || walled;") ? "yes" : "no",
   "yes");
 /* The chat line says WHICH, because *target is in cover* with nothing visible on the token is the
  * kind of result a table stops trusting. */
@@ -13897,10 +13898,15 @@ check("and each asks the backend its own question answers",
  * SQUARE say it gives cover, which is the same kind of statement as a checkbox on a token: a
  * person put the wall there and a person walked behind it. What would break this is cover worked
  * out from where the figures happen to be standing, and that is still nowhere in the resolver.
+ *
+ * **[2026-12-26] Shield Wall is a third, and it is not a trace either.** The creature's sheet
+ * declares the tactic and it covers whoever stands beside it -- adjacency, never a line drawn
+ * between an archer and a target through whoever is in the way.
  */
 check("cover from figures is still declared rather than computed",
-  ['const inCover = !!target?.system?.cover || covered;',
-    'const covered = groundFor(target).effects.has("cover");']
+  ['const inCover = !!target?.system?.cover || covered || walled;',
+    'const covered = groundFor(target).effects.has("cover");',
+    '&& isAdjacent(t, target);']
     .every(line => resolveSource.includes(line)) ? "declared" : "computed",
   "declared");
 
@@ -16539,8 +16545,10 @@ check("Tinker's Thimble is asked at every Burn",
 check("and once a fight or scene, cleared with the scene and at a rest",
   [/fight:\$\{game\.combat\.id\}/.test(onceSource), /if \(newScene\) await clearOnce\(actor\);/.test(playSource),
     (playSource.match(/await clearOnce\(actor\);/g) ?? []).length].join(","), "true,true,2");
-check("the Surveyor's Chain adds one Progress, once a scene",
-  /stride = \{ \.\.\.stride, progress: stride\.progress \+ 1 \};/.test(checksSrc15) ? "yes" : "no", "yes");
+/* [RULED 2026-12-26] It added Progress, which staged challenges do not have. */
+check("the Surveyor's Chain reveals a stage's difficulties, once a scene",
+  /if \(action === "survey"\) \{[\s\S]{0,400}run\.revealed = true;\s*\n\s*await takeOnce\(actor, "surveyor"\);/
+    .test(fs.readFileSync(path.join(root, "module/challenges/runtime.mjs"), "utf8")) ? "yes" : "no", "yes");
 check("the Cracked Spyglass foresees at the start of a fight",
   [/if \(combat\.round === 1\) await spyglassForesee\(combat\);/.test(combatSource),
     /Foresee the enemy type nearest you/.test(content.ITEMS.find(i => i.name === "Cracked Spyglass")?.text ?? "")].join(","),
@@ -17519,6 +17527,54 @@ section("twenty-first sweep: intents that do what they print, and harm in today'
     [content.CRIT_EFFECTS.find(c => c.name === "Full Force")?.text,
       content.TRAP_FACES.find(c => c.name === "Clean Through")?.text].join(" | "),
     "Double the damage. | Only the damage.");
+}
+
+/*
+ * **[RULED 2026-12-26] The twenty-second sweep: what a creature's tactics and a wonder promise is
+ * done, and descriptions speak to the table.** Five tactics are applied by the engine; the
+ * Surveyor's Chain reveals a stage's difficulties instead of adding a Progress nothing has; and
+ * ten descriptions stopped citing the design documents.
+ */
+section("twenty-second sweep: tactics the engine applies, and words for the table");
+{
+  check("Pack Tactics and Ambusher are read where advantage is decided",
+    [/tactics\.includes\("packTactics"\) && alliesBeside\(actor, target\) > 0/.test(resolveSource),
+      /tactics\.includes\("ambusher"\) && notYetActed\(target\)/.test(resolveSource)].join(","), "true,true");
+  check("Shield Wall covers the allies beside the creature",
+    /\(who\.system\.tactics \?\? \[\]\)\.includes\("shieldWall"\)/.test(resolveSource) ? "yes" : "no", "yes");
+  check("Grappler and Brute ride a Strike that connects",
+    [/contact && step\.verb === "strike" && tactics\.includes\("grappler"\)/.test(traySource),
+      /contact && step\.verb === "strike" && tactics\.includes\("brute"\) && !step\.shove/.test(traySource)].join(","),
+    "true,true");
+  const coreRules = fs.readFileSync(path.join(root, "..", "..", "rules", "core-rules.md"), "utf8");
+  check("core-rules says which tactics Foundry applies and which are the GM's",
+    /Foundry applies the tactics that are a draw, a condition or a push/.test(coreRules) ? "yes" : "no", "yes");
+  check("the Surveyor's Chain speaks of difficulties, not Progress",
+    content.ITEMS.find(i => i.name === "Surveyor's Chain")?.text,
+    "In a challenge, once a scene, you may reveal a stage's difficulties before anyone commits.");
+  check("and it works from the pack it lives in",
+    /carriesItem\(actor, SURVEYOR\)/.test(fs.readFileSync(path.join(root, "module/challenges/runtime.mjs"), "utf8"))
+      ? "yes" : "no", "yes");
+  check("Chitin Gorget says the dulling lasts",
+    content.ITEMS.find(i => i.name === "Chitin Gorget")?.text,
+    "When somebody attacks you, their weapon strikes for 1 less until it is repaired. Twice a fight.");
+  check("The Clean Pot makes one day's food",
+    content.MIND_POOL.concat(content.MIND_SIGNATURES ?? []).find(sp => sp.name === "The Clean Pot")?.effect?.text,
+    "one day's rations for the party");
+  check("hand sizes say which hand",
+    [content.FEATURES.find(f => f.name === "Quick")?.text, lang["CARDRPG.SkillHandSize"], lang["CARDRPG.HandSize"]].join(" | "),
+    "Action hand size +1, max Stamina -1. | Approach hand size | Action hand size");
+  const seen = new Set(), cites = [];
+  const walk = x => {
+    if (!x || typeof x !== "object" || seen.has(x)) return;
+    seen.add(x);
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (typeof x.description === "string" && x.name
+      && /core-rules|skill-rules|leveling\.md|equipment\.md|the engine|this card is complete|finished as written/.test(x.description)) cites.push(x.name);
+    Object.values(x).forEach(walk);
+  };
+  Object.values(content).forEach(walk);
+  check("no description a player reads cites the design documents", cites.join(", ") || "none", "none");
 }
 
 /* ---- how a card and the graph look ---- */

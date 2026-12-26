@@ -346,7 +346,7 @@ export const FAITH_POOL = [
   {
     name: "A Word for You", strength: 1, pool: "faith", source: "The Eternal Spirit", needs: [],
     description: "<p>Blessed: a temporary Critical in their fate deck, until it is drawn. The "
-      + "condition shuffles the card in by itself (core-rules 6).</p>",
+      + "spirit says one word, and the next thing they try goes right.</p>",
     effect: { range: 3, condition: "blessed" }
   },
   {
@@ -362,7 +362,7 @@ export const FAITH_POOL = [
   },
   {
     name: "Undertow", strength: 2, pool: "faith", source: "Sessyfyn", needs: [],
-    description: "<p>Wet as well. Moving figures is a sentence the table applies (core-rules 11), so this card is complete.</p>",
+    description: "<p>Wet as well. The water takes them where it was going anyway.</p>",
     effect: {
       verb: "cast", range: 3, area: 2, areaKind: "blast", condition: "wet", duration: 1,
       text: "every target is moved 1 square you choose"
@@ -732,8 +732,7 @@ export const FAITH_POOL = [
   {
     name: "The Charge", strength: 2, pool: "faith", source: "Valtor",
     needs: [],
-    description: "<p>Burn 2, and the whole line moves at once. Movement is a sentence the table "
-      + "applies (core-rules 11), so this miracle is finished as written.</p>",
+    description: "<p>Burn 2, and the whole line moves at once, the way one body would.</p>",
     cost: { strain: 2 },
     effect: { area: 2, targets: "alliesInRange",
     text: "every ally within 2 may Move their full value, at once, now" }
