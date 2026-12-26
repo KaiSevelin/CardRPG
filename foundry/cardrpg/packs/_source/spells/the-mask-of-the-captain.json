@@ -14,7 +14,9 @@
     "source": "Fagar",
     "description": "<p>With its cards, against its own side. The trick works once and everybody remembers your face afterwards.</p>",
     "effect": {
-      "text": "one enemy obeys you for a round -- you play its turn"
+      "range": 3,
+      "targets": "oneEnemy",
+      "text": "on a failed save with Presence 5 or Wits 6, the enemy obeys you for a round -- you play its turn"
     },
     "kind": "miracle",
     "prepared": false

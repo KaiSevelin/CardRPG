@@ -14,8 +14,9 @@
     "source": "Fagar",
     "description": "<p>No enemy can tell friend from foe, and nobody is guessing: every blow they throw lands on their own.</p>",
     "effect": {
+      "range": 3,
       "targets": "enemiesInRange",
-      "text": "until your next turn every enemy attack targets another enemy"
+      "text": "until your next turn each attack they make targets another enemy"
     },
     "kind": "miracle",
     "prepared": false

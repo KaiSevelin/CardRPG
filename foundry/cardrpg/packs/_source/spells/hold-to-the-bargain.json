@@ -17,7 +17,8 @@
     "description": "<p>It was going to fail. Something intervened, once, because it owes you.</p>",
     "effect": {
       "timing": "reaction",
-      "targets": "oneAlly",
+      "targets": "selfOrAlly",
+      "range": 99,
       "text": "an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails"
     },
     "kind": "formula",

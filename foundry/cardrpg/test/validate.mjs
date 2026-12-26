@@ -15419,7 +15419,7 @@ for (const [what, count, read] of [
    * row can mean on its own and the reason that field is read there at all. */
   /* 39 to 40 on 2026-12-26: Fade's Invisible is the creature's own. */
   /* 44 on 2026-12-27: Vanish, Smoke and Go and Not Here on yourself, Roar on every enemy within 1. */
-  ["say who they are for", 44, s => s.st.targets],
+  ["say who they are for", 45, s => s.st.targets], /* 45 on 2026-12-30: The Mask of the Captain picks one enemy. */
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -16208,7 +16208,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 142 on 2026-12-27: Taste of the Rot, The Line Holds and Shield Up print no prose. */
 /* 141 the same day: The Long Night's drain is the god's gift, said on the node. */
 /* 140 on 2026-12-29: Alone on the Road's "at the start of your turn" is the `repeats` field. */
-check("steps still carrying prose", proseLeft.length, 140);
+/* 139 on 2026-12-30: Unmake the Ground's "all fight" is a ground with no duration, printed. */
+check("steps still carrying prose", proseLeft.length, 139);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16267,7 +16268,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 32); /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. */
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 31); /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. 31 on 2026-12-30: the Mask of the Captain has one. */
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -18171,6 +18172,83 @@ section("thirtieth sweep: one bonus a group, and three Tactics the engine plays"
   check("an occupation's cards are second copies of shared ones",
     [handbook.includes("It adds a second copy of two shared approach cards"),
       handbook.includes("Your occupation adds a second copy of two of them")].join(","), "true,true");
+}
+
+/*
+ * **[RULED 2026-12-30] The thirty-first sweep: a spell says when, where and on whom.**
+ *
+ * A delayed step prints when it comes due, so no description says *some turns from now*. The
+ * ground a spell lays prints its shape, what it is, what it costs to stand in and how long it
+ * stays; a line is a line and *Unmake the Ground* runs to the map's edge. *Hold to the Bargain*
+ * answers you or an ally anywhere; the two masks reach 3, the Captain's on a save. Two fate draws
+ * add together. No spell says *Spent*, and no spell says the same five words twice.
+ */
+section("thirty-first sweep: a spell says when, where and on whom");
+{
+  const spellsReference = fs.readFileSync(path.join(root, "../../rules/reference/spells.md"), "utf8");
+  const teaching = name => graph.TEACHINGS.find(t => t.name === name) ?? {};
+  const row = name => spellsReference.split("\n").find(line => line.startsWith(`| **${name}** |`)) ?? "";
+  check("a delayed step prints when it comes due",
+    ["The Orchard", "Out of Barren Ground", "What Grows Out of Us", "The Land Beneath", "The Slow Mercy"]
+      .map(name => (row(name).match(/\(at the start of your (\w+) turn after this\)/) ?? [])[1] ?? "none").join(", "),
+    "second, second, fourth, third, third");
+  check("and the generator counts it in the caster's own turns",
+    inOrder(handbookSource, ['return turns === 1 ? "at the start of your next turn"',
+      "if (s.delay) bits.push(`(${delayed(s.delay)})`);"]), "in order");
+  check("no description of a delayed spell guesses at the wait",
+    graph.TEACHINGS.filter(t => t.effect?.delay
+      && /some turns from now|turns pass|a later turn|third turn|second turn|fourth turn/i.test(t.description ?? ""))
+      .map(t => t.name).join(", ") || "none", "none");
+
+  check("a line of ground prints as a line, with what it leaves",
+    row("Wall of the Sphere").includes("**In a line of 3 at range 3 leaving cover and difficult ground made of "
+      + "your element (until the end of the round).**") ? "yes" : "no", "yes");
+  check("and the Sphere Entire says what standing in it costs",
+    row("The Sphere Entire").includes("leaving difficult ground and cover made of your element that deals 2 "
+      + "damage at the start of a turn in it (until the fight ends)") ? "yes" : "no", "yes");
+  check("Unmake the Ground runs across the field, and stops at its edge",
+    [teaching("Unmake the Ground").effect?.area, row("Unmake the Ground").includes("**In a line across the field "
+      + "(everyone on the field) leaving impassable ground (until the fight ends).**"),
+      inOrder(fs.readFileSync(path.join(root, "module/ground.mjs"), "utf8"),
+        ["if (!onMap(x, y)) break;", "answer.placed = answer.rects.length > 0;"])].join(", "), "99, true, in order");
+  check("a ground's text no longer says what the print does",
+    ["Wall of the Sphere", "The Sphere Entire"].map(n => teaching(n).effect?.text).join(" / "),
+    "whoever enters it or starts a turn in it takes your element's condition / "
+      + "whoever enters it or starts a turn in it takes your element's condition");
+
+  check("Hold to the Bargain answers you or an ally, anywhere",
+    [teaching("Hold to the Bargain").effect?.targets, teaching("Hold to the Bargain").effect?.range,
+      lang["CARDRPG.Target.SelfOrAlly"]].join(", "), "selfOrAlly, 99, You or one ally");
+  check("the two masks reach 3, and the Captain's asks a save",
+    [teaching("The Mask of the Captain").effect?.range, teaching("The Mask of the Captain").effect?.targets,
+      /^on a failed save with Presence 5 or Wits 6, /.test(teaching("The Mask of the Captain").effect?.text ?? ""),
+      teaching("Everyone Wears His Face").effect?.range].join(", "), "3, oneEnemy, true, 3");
+  check("two fate draws add together, and either card's Miss or Critical counts",
+    ["The Tide Knows", "The Spring Tide"].filter(n => (teaching(n).effect?.text ?? "")
+      .endsWith("both cards' values add together, and a Miss or a Critical on either counts")).length, 2);
+  check("Valtor's Own stops apologising",
+    teaching("Valtor's Own").description, "<p>Your whole hand, burned, and from then on you act like a small army.</p>");
+  check("no spell says Spent in its own words",
+    graph.TEACHINGS.filter(t => /\bSpent:/.test(`${t.effect?.text ?? ""} ${t.description ?? ""}`))
+      .map(t => t.name).join(", ") || "none", "none");
+  check("Nobody's Friend says whose allies",
+    teaching("Nobody's Friend").effect?.text,
+    "until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it");
+
+  /* Five words in a row, twice, in one row of the reference: a description that repeats its own
+   * rule, which twelve spells did. The rules line's numbers are words like any other. */
+  const repeats = spellsReference.split("\n").filter(line => /^\| \*\*/.test(line)).flatMap(line => {
+    const cells = line.split("|");
+    const words = cells[cells.length - 2].replace(/\*\*/g, "").toLowerCase().match(/[a-z0-9']+/g) ?? [];
+    const seen = new Map();
+    for (let i = 0; i + 5 <= words.length; i++) {
+      const gram = words.slice(i, i + 5).join(" ");
+      if (seen.has(gram) && i - seen.get(gram) >= 5) return [cells[1].replace(/\*\*/g, "").trim()];
+      if (!seen.has(gram)) seen.set(gram, i);
+    }
+    return [];
+  });
+  check("no spell says the same five words twice", repeats.join(", ") || "none", "none");
 }
 
 
@@ -29623,7 +29701,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 124 on 2026-12-28: the twenty-eighth sweep's `obedienceSource`, `wayCards` and `itemsRef`. */
 /* 126 on 2026-12-29: the twenty-ninth sweep's `repeatsSource` and `pairDoc`. */
 /* 127 on 2026-12-29: the thirtieth sweep's `selectionCode`. */
-check("files this suite greps by name", readFiles.size, 127); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 128 on 2026-12-30: the thirty-first sweep's `spellsReference`. */
+check("files this suite greps by name", readFiles.size, 128); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

@@ -15,7 +15,7 @@
     "description": "<p>A demon kneels as its shadow is pinned, and for a while it is yours.</p>",
     "effect": {
       "range": 3,
-      "text": "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6."
+      "text": "Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6."
     },
     "kind": "formula",
     "prepared": false

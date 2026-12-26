@@ -25,7 +25,7 @@
         "damage": 2,
         "ofElement": true
       },
-      "text": "of your element: whoever enters it or starts a turn in it takes your element's condition"
+      "text": "whoever enters it or starts a turn in it takes your element's condition"
     },
     "kind": "formula",
     "prepared": false

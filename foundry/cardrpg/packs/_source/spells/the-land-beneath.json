@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Vulpet",
-    "description": "<p>The ground opens and takes them. They are back at the start of your third turn, and you are Prone, and alone, and it is entirely your own doing.</p>",
+    "description": "<p>The ground opens and takes them, and gives them back when it is ready. You are left lying there, alone, and it is entirely your own doing.</p>",
     "effect": {
       "area": 2,
       "targets": "enemiesInRange",

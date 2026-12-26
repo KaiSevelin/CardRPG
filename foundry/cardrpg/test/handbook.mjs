@@ -390,6 +390,37 @@ const article = tag => {
   return `${/^[aeiou]/i.test(named) ? "an" : "a"} ${named} item`;
 };
 
+const ORDINALS = ["", "next", "second", "third", "fourth", "fifth", "sixth"];
+/** When a step with a `delay` happens: `2` is the start of your second turn after this. */
+function delayed(turns) {
+  return turns === 1 ? "at the start of your next turn"
+    : `at the start of your ${ORDINALS[turns] ?? `${turns}th`} turn after this`;
+}
+
+/**
+ * **What a spell leaves on the map**, in the order the region carries it: what the squares are,
+ * what they are made of, what they cost to stand in, and how long they stay -- the clock
+ * `layStepGround` reads, where a step's `duration` is the number of rounds, a trap's is what it
+ * releases, and no number is the rest of the fight.
+ */
+function groundLaid(s) {
+  const g = s.ground;
+  const names = (g.effects ?? []).map(key => {
+    const label = say(CARDRPG.groundEffects[key]) || key;
+    if (key === "trap") return "a trap";
+    return key === "cover" || /ground/.test(label) ? label : `${label} ground`;
+  });
+  const where = { adjacent: "on the squares next to you", wholeMap: "over the whole map",
+    square: "on one square", underfoot: "underfoot" }[g.shape] ?? "";
+  const lasts = (g.effects ?? []).includes("trap") ? ""
+    : Number.isInteger(s.duration) ? (s.duration <= 1 ? "until the end of the round" : `for ${s.duration} rounds`)
+    : "until the fight ends";
+  return `leaving ${names.join(" and ")}${g.ofElement ? " made of your element" : ""}`
+    + `${where ? ` ${where}` : ""}`
+    + `${g.damage ? ` that deals ${g.damage} damage at the start of a turn in it` : ""}`
+    + `${lasts ? ` (${lasts})` : ""}`;
+}
+
 function half(steps, { spell = false } = {}) {
   if (!steps?.length) return "";
   return steps.map(s => {
@@ -414,7 +445,12 @@ function half(steps, { spell = false } = {}) {
      * the line read *in an area of 1*. */
     const allyShake = s.verb === "shake" && s.condition && s.targets === "oneAlly" && s.range === 1;
     const everyEnemy = s.targets === "enemiesInRange" && s.range && !s.area;
-    if (s.area && s.verb === "block" && !s.areaKind) {
+    /* [2026-12-30] The ground a step lays is printed with it: *Wall of the Sphere* read *in an
+     * area of 3* for a three-square line, and *The Sphere Entire* never said its 2 damage. */
+    const ground = s.ground?.shape && !s.ground.onCancel ? s.ground : null;
+    if (ground?.shape === "line") {
+      bits.push(!s.area ? "in a line" : s.area >= 99 ? "in a line across the field" : `in a line of ${s.area}`);
+    } else if (s.area && s.verb === "block" && !s.areaKind) {
       bits.push(s.area === 1 ? "to each adjacent ally" : `to each ally within ${s.area}`);
     } else if (s.area) bits.push(`in ${s.areaKind ? cap(s.areaKind) : "an area of"} ${s.area}`);
     if (everyEnemy) bits.push(`on every enemy within ${s.range}`);
@@ -435,6 +471,7 @@ function half(steps, { spell = false } = {}) {
       bits.push("(save with "+targets+")");
     }
     if (s.lesser) bits.push(`(on a Partial, ${say(CARDRPG.conditions[s.lesser]?.label) || s.lesser})`);
+    if (ground && spell) bits.push(groundLaid(s));
     if (s.read) bits.push(`Read ${s.read}`);
     /*
       * **What the half cannot be played without.**  **[BUILT 2026-11-27]**
@@ -460,6 +497,9 @@ function half(steps, { spell = false } = {}) {
      * say them with a number: *Alone on the Road* printed "near" for a gate of 2. */
     if (s.whileState) bits.push(`(${say(CARDRPG.whileStates[s.whileState]).toLowerCase()})`);
     if (s.repeats) bits.push(`(${say(CARDRPG.repeats[s.repeats]).toLowerCase()})`);
+    /* [2026-12-30] And when a delayed step comes due, so its prose need not say *some turns from
+     * now*: the field counts the caster's own turns, as the engine's booking does. */
+    if (s.delay) bits.push(`(${delayed(s.delay)})`);
     if (s.requiresTarget?.length) {
       const targets = s.requiresTarget.map(key => say(CARDRPG.conditions[key].label));
       bits.push(`(only against ${targets.join(" or ")} targets)`);

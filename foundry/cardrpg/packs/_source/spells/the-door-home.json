@@ -13,7 +13,7 @@
     "strength": 0,
     "nights": 3,
     "source": "Household Magic",
-    "description": "<p>A door you have opened before becomes a door to any other door you have opened before. A householder is never far from anywhere they have been.</p>",
+    "description": "<p>Any door you have used is a way home. A householder is never far from anywhere they have been.</p>",
     "effect": {
       "timing": "ritual",
       "text": "Open a passage between two doors you have opened before. Recover after three long rests."

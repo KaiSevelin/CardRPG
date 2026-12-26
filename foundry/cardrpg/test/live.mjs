@@ -10925,6 +10925,9 @@ async function probes(page) {
 
         const knife = await kit(brute, "Dagger");
         await thief.update({ "system.block": 20 });
+        /* A plain card on top: a Critical always lets one point through, so a brute that drew one
+         * dealt the Thief 1 and the opening never came -- which a full run did, once in a while. */
+        await LIVE.plainFateFirst(brute);
         const before = game.messages.size;
         await resolveAttack(brute, { verb: "strike", item: brute.items.get(knife.id), targets: [thief] });
         const open = brute.system.conditions.find(c => c.key === "offBalance");
@@ -10946,6 +10949,48 @@ async function probes(page) {
           for (const stack of LIVE.allStacks(who)) await stack.delete();
           await who.delete();
         }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-30] A spell says when, where and on whom.** The packs carry *Hold to the
+   * Bargain*'s new reach and the two masks' range, and *Unmake the Ground* is a line that runs from
+   * the caster to the edge of the map and no further.
+   */
+  await probe("the packs ship who a spell is for, and Unmake the Ground stops at the edge", async () => {
+    return page.evaluate(async () => {
+      const { layStepGround } = await import("/systems/cardrpg/module/ground.mjs");
+      const spells = await game.packs.get("cardrpg.spells").getDocuments();
+      const effect = name => spells.find(i => i.name === name)?.system.effect ?? {};
+      const unmake = LIVE.content.MIND_POOL.find(sp => sp.name === "Unmake the Ground");
+      const size = canvas.grid.size;
+      const regions = [];
+      const caster = await Actor.create({ name: "Probe Unmaker", type: "character" });
+      const [token] = await canvas.scene.createEmbeddedDocuments("Token", [
+        (await caster.getTokenDocument({ x: 30 * size, y: 5 * size, actorLink: true })).toObject()]);
+      try {
+        const { region } = await layStepGround(caster, unmake.effect, { facing: "e" });
+        if (region) regions.push(region);
+        const edge = canvas.dimensions.rect;
+        const shapes = region?.shapes ?? [];
+        const right = Math.max(...shapes.map(s => s.x + s.width));
+        return [
+          ["Hold to the Bargain answers you or an ally, anywhere",
+            `${effect("Hold to the Bargain").targets} ${effect("Hold to the Bargain").range}`, "selfOrAlly 99"],
+          ["the Captain's mask reaches one enemy within 3",
+            `${effect("The Mask of the Captain").targets} ${effect("The Mask of the Captain").range}`, "oneEnemy 3"],
+          ["and Everyone Wears His Face every enemy within 3",
+            `${effect("Everyone Wears His Face").targets} ${effect("Everyone Wears His Face").range}`, "enemiesInRange 3"],
+          ["Unmake the Ground lays a line", shapes.length > 3, true],
+          ["that ends at the map's edge", right <= edge.x + edge.width && right > edge.x + edge.width - size, true],
+          ["and lasts the fight", region?.getFlag("cardrpg", "ground")?.until ?? null, null]
+        ];
+      } finally {
+        for (const r of regions) await r.delete();
+        await canvas.scene.deleteEmbeddedDocuments("Token", [token.id]);
+        await Cards.deleteDocuments(LIVE.allStacks(caster).map(st => st.id));
+        await caster.delete();
       }
     });
   });
@@ -18762,8 +18807,10 @@ async function probes(page) {
           system: { nodes: reach("mind.elemental") } });
         made.push(earth, plain);
         const shut = graph.closedIds(new Set(reach("mind.elem.sworn-earth")));
+        /* Inside the scene, which is 19 squares tall: a line now stops at the map's edge, and a
+         * token at row 22 laid its wall off the canvas. */
         const [token] = await canvas.scene.createEmbeddedDocuments("Token", [
-          (await earth.getTokenDocument({ x: 4 * size, y: 22 * size, actorLink: true })).toObject()]);
+          (await earth.getTokenDocument({ x: 4 * size, y: 14 * size, actorLink: true })).toObject()]);
         const step = elementStep(wall.effect, earth);
         const { region } = await layStepGround(earth, step, { facing: "e" });
         if (region) regions.push(region);

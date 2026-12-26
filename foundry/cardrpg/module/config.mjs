@@ -1402,6 +1402,9 @@ CARDRPG.targets = {
   adjacentAllies: "CARDRPG.Target.AdjacentAllies",
   everyAlly: "CARDRPG.Target.EveryAlly",
   selfAndAllies: "CARDRPG.Target.SelfAndAllies",
+  /* [2026-12-30] One figure on your side, and it may be you: *Hold to the Bargain* answers a
+   * failed check of the caster's as readily as an ally's, and printed *(one ally)*. */
+  selfOrAlly: "CARDRPG.Target.SelfOrAlly",
   everyone: "CARDRPG.Target.Everyone"
 };
 

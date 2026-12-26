@@ -12,11 +12,11 @@
   "system": {
     "strength": 2,
     "source": "Vulpet",
-    "description": "<p>One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside.</p>",
+    "description": "<p>One of them is alone now, and none of its own will come near it. Vulpet's priests understand this condition from the inside.</p>",
     "effect": {
       "range": 3,
       "targets": "oneEnemy",
-      "text": "until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy"
+      "text": "until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it"
     },
     "kind": "miracle",
     "prepared": false

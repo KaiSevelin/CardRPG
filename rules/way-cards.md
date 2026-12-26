@@ -861,7 +861,7 @@ they belong to the node, not to a miracle.
 |---|---|---|
 | **The Eternal God** | **The Clean Hand** (2) | An ally's next check or attack **cannot fail**: a check's worst result is a **Partial**, and an attack's Miss counts as **+0**. One cheaper on a brother or sister in faith. |
 | **The Eternal Spirit** | **Breath of the Spirit** (2) | Reaction: heal an ally **3**, at any range, ignoring cover. |
-| **Sessyfyn** | **The Tide Knows** (2) | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
+| **Sessyfyn** | **The Tide Knows** (2) | An ally draws fate **twice** on their next action: both cards' values **add together**, and a Miss or a Critical on either counts. The sea is not fair. |
 | **Valtor** | **The Drum** (1) | **Burn 1**: your next Strike this turn is **+3**. |
 | **Fagar** | **The Borrowed Face** (3) | **Spent**: one enemy spends this round attacking **its own ally**. |
 | **Vulpet** | **The Outcast's Due** (3) | Every enemy adjacent to you is **Compelled (2)**, save Presence 3 or Wits 4. The outcast is who the crowd turns on. |
@@ -1841,7 +1841,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 |---|---|---|
 | ✦ **The Bargain** | 3 | A minor god acts once this fight, **from wherever it is**. **The GM decides how**, and that is the point. |
 | **The Small Pact** | 1 | Name one god you are pacted with. It grants **the favour written on the pact** — the same favour every time. |
-| **Hold to the Bargain** | 2 | ⚡ Reaction: an ally's failed check becomes a **Partial**. Once per pact per fight. |
+| **Hold to the Bargain** | 2 | ⚡ Reaction: your own or an ally's failed check, anywhere, becomes a **Partial**. |
 | **The Nine Names** | 1 | Out of combat: a minor god names **who in this place it is angry with**, and will not say why. |
 | **The Gathered Pact** | 4 | **Every** god you are pacted with grants its written favour, this turn. |
 | **The Great Bargain** | 5 | **It does not come. It fills you.** **Imbued (3)** on yourself: **name the god**, which lends its own bonus for three rounds and takes its own price when it leaves (the table below). |
@@ -2115,11 +2115,11 @@ and the heaviest to keep, because a healer who may not wear armour stands where 
 
 | Miracle | Str | Effect |
 |---|---|---|
-| ✦ **The Tide Knows** | 2 | An ally draws fate **twice** on their next action and keeps **both**. The sea is not fair. |
+| ✦ **The Tide Knows** | 2 | An ally within 3 draws fate **twice** on their next action: both cards' values **add together**, and a Miss or a Critical on either counts. The sea is not fair. |
 | **The Sea Takes Back** | 1 | ◎3: Cast **1**, or **5** against a **Wet** target. |
 | **Undertow** | 2 | ✸ Blast 2, ◎3: **Wet (1)**, and every target is moved 1 square you choose. |
 | **The Turning Tide** | 2 | ⚡ Reaction: an ally redraws a fate card and must keep the second. **A temporary Miss joins your own fate deck.** |
-| **The Spring Tide** | 4 | Until your next turn, **every ally** draws fate twice and keeps both. |
+| **The Spring Tide** | 4 | Until your next turn, **every ally** draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts. |
 | **The Sea Decides** | 5 | Shuffle every fate deck on the field into **one**. For the rest of the fight, everyone draws from it. |
 
 **Sessyfyn is the only god who pays in luck**, and *The Turning Tide* charges it where it is felt: you
@@ -2156,8 +2156,8 @@ whole party out of turn is the largest tempo swing in the Way.
 | ✦ **The Borrowed Face** | 3 | 🔥 **Spent**: one enemy spends this round attacking **its own ally**. |
 | **The Second Thought** | 1 | One enemy spends its secondary this round doing nothing, save Presence 5 or Wits 6. |
 | **The Second Face** | 1 | 🔥 **Spent**: read one enemy **type's intent card** for this round before anyone acts. |
-| **The Mask of the Captain** | 4 | One enemy obeys you for a round — **you play its turn**. |
-| **Everyone Wears His Face** | 5 | Until your next turn no enemy can tell friend from foe: **every enemy attack targets another enemy**. |
+| **The Mask of the Captain** | 4 | One enemy within 3 that fails a save with Presence 5 or Wits 6 obeys you for a round — **you play its turn**. |
+| **Everyone Wears His Face** | 5 | Until your next turn no enemy within 3 can tell friend from foe: **each attack they make targets another enemy**. |
 
 **Fagar's obedience is the only one that is also a flavour of its own effects** — the god of the trick
 that works once grants miracles that work once, so the price and the fiction are the same sentence.
@@ -2170,7 +2170,7 @@ that works once grants miracles that work once, so the price and the fiction are
 | Miracle | Str | Effect |
 |---|---|---|
 | ✦ **The Outcast's Due** | 3 | Every enemy adjacent to you is **Compelled (2)**, save Presence 3 or Wits 4. The outcast is who the crowd turns on. |
-| **Nobody's Friend** | 2 | Until your next turn no ally may Heal, Interpose for, or redirect a hit from one enemy. |
+| **Nobody's Friend** | 2 | Until your next turn none of one enemy's allies may Heal it, Interpose for it, or redirect a hit from it. |
 | **Alone on the Road** | 1 | While **no ally is within 2 squares**, heal **2** now and again at the start of each of your turns until the fight ends. |
 | **The Driven Out** | 4 | Every enemy within 3 is **Compelled (1)** to attack you — and you gain **Block 3** for each one that is. |
 | **The Land Beneath** | 5 | The ground opens. Every enemy within 2 is **gone from the fight** until the start of your third turn. You are **Prone**, and alone, when they come back. |

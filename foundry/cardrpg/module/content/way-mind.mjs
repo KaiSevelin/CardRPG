@@ -136,24 +136,23 @@ export const MIND_POOL = [
   { name: "Banish", strength: 4, pool: "mind", source: "Demonology", needs: [],
     description: "<p>Back where it came from, and the vessel it wore left empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty." } },
   { name: "Control Demon", strength: 5, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>A demon kneels as its shadow is pinned, and for a while it is yours.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6." } },
+    description: "<p>A demon kneels as its shadow is pinned, and for a while it is yours.</p>", effect: { range: 3, text: "Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6." } },
   { name: "Command Undead", strength: 3, pool: "mind", source: "Necromancy", needs: [],
-    description: "<p>Point a bone baton at the dead, and for a while they answer to it.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds." } },
+    description: "<p>Point a bone baton at the dead, and for a while they answer to it.</p>", effect: { range: 3, text: "Choose one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds." } },
   { name: "Dominate Beast", strength: 2, pool: "mind", source: "Spiritualism", needs: [],
     description: "<p>Meet the gaze of a snarling beast and hold it until it looks away. Then it "
-      + "obeys, for a while.</p>", effect: { range: 3, text: "Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds." } },
+      + "obeys, for a while.</p>", effect: { range: 3, text: "Choose a beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds." } },
   { name: "Possession", strength: 5, pool: "mind", source: "Spiritualism", needs: [],
     description: "<p>You leave your body where it stands and wear somebody else's for a while. "
       + "Your own does nothing until you come back.</p>", effect: { range: 3, text: "On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it." } },
   { name: "Animate Object", strength: 3, pool: "mind", source: "Elemental Magic", needs: [],
-    description: "<p>An unattended object unfolds into a walking figure, and it is yours until the "
-      + "fight ends.</p>", effect: { range: 3, text: "An unattended object within 3 unfolds into a walking figure under your control until the fight ends." } },
+    description: "<p>A chair, a cart, a suit of armour on its stand: it gets up, and it is "
+      + "yours.</p>", effect: { range: 3, text: "An unattended object within 3 unfolds into a walking figure under your control until the fight ends." } },
   { name: "Elemental Servant", strength: 4, pool: "mind", source: "Elemental Magic", needs: [],
-    description: "<p>A whorl of earth or water stands up and takes orders until the fight "
-      + "ends.</p>", effect: { range: 3, text: "A whorl of earth or water within 3 becomes a controlled elemental until the fight ends." } },
+    description: "<p>The floor or the river stands up and takes orders.</p>", effect: { range: 3, text: "A whorl of earth or water within 3 becomes a controlled elemental until the fight ends." } },
   { name: "Illusory Servant", strength: 2, pool: "mind", source: "Glamour", needs: [],
-    description: "<p>A pale duplicate steps out of your shadow. A touch ends it, and it does not "
-      + "stay long.</p>", effect: { range: 2, text: "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds." } },
+    description: "<p>Another you, a little paler. A touch ends it, and it does not stay "
+      + "long.</p>", effect: { range: 2, text: "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds." } },
   {
     name: "Open the Vein", strength: 1, pool: "mind", source: "Blood Magic",
     /*
@@ -189,7 +188,7 @@ export const MIND_POOL = [
     needs: ["a second primary in one turn"],
     cost: { health: 4 },
     description: "<p>A second heart for a single turn, and it is paid for.</p>",
-    effect: { text: "Spent: play a second primary this turn" }
+    effect: { text: "play a second primary this turn" }
   },
   {
     name: "The Red Hour", strength: 4, pool: "mind", source: "Blood Magic",
@@ -221,7 +220,9 @@ export const MIND_POOL = [
     description: "<p>It was going to fail. Something intervened, once, because it owes you.</p>",
     effect: {
       timing: "reaction",
-      targets: "oneAlly",
+      /* [2026-12-30] Yourself or an ally, anywhere: `answerCheck` asks every figure on your
+       * side, the caster included, and measures nothing. It printed *(one ally)*. */
+      targets: "selfOrAlly", range: 99,
       /* No *once per fight* on it any more: casting a prepared spell spends it and a long rest is
        * what brings it back, which is the only rule a spell has (core-rules, *Casting spends the
        * preparation*). A reaction spends the same way. */
@@ -537,7 +538,7 @@ export const MIND_POOL = [
       range: 3, area: 5,
       ground: { shape: "area", effects: ["difficult", "cover"], damage: 2, ofElement: true },
       /* **[RULED 2026-12-13]** Your element's condition rides the ground, as the wall's does. */
-      text: "of your element: whoever enters it or starts a turn in it takes your element's condition"
+      text: "whoever enters it or starts a turn in it takes your element's condition"
     }
   },
   {
@@ -566,13 +567,14 @@ export const MIND_POOL = [
      */
     name: "Unmake the Ground", strength: 5, pool: "mind", source: "Elemental Magic",
     needs: [],
-    description: "<p>A line across the battlefield that is no longer there. For the rest of the "
+    description: "<p>Ground that is simply no longer there. For the rest of the "
       + "fight, nobody crosses it &mdash; you included, which is the half of this that gets "
       + "casters killed.</p>",
     effect: {
-      targets: "everyone",
-      ground: { shape: "line", effects: ["impassable"] },
-      text: "all fight"
+      /* [2026-12-30] Across the field: a line runs from you along your facing and stops at the
+       * scene's edge, so 99 is *as far as the map goes*. No duration is the rest of the fight. */
+      targets: "everyone", area: 99,
+      ground: { shape: "line", effects: ["impassable"] }
     }
   },
 
@@ -1164,8 +1166,8 @@ export const MIND_POOL = [
   {
     name: "The Door Home", strength: 0, nights: 3, pool: "mind", source: "Household Magic",
     needs: [],
-    description: "<p>A door you have opened before becomes a door to any other door you have "
-      + "opened before. A householder is never far from anywhere they have been.</p>",
+    description: "<p>Any door you have used is a way home. A householder is never far from "
+      + "anywhere they have been.</p>",
     effect: {
       timing: "ritual",
       text: "Open a passage between two doors you have opened before. Recover after three long rests."
@@ -1302,9 +1304,9 @@ export const MIND_POOL = [
   {
     name: "The Standing Ward", strength: 4, pool: "mind", source: "Ward Magic",
     needs: ["no Cast resolving at all, for a round"],
-    description: "<p>Spent: for one round there is no magic on the field. Yours included, which "
+    description: "<p>For one round there is no magic on the field. Yours included, which "
       + "is what makes this a ward and not an attack.</p>",
-    effect: { text: "Spent: until your next turn no Cast resolves at all, anywhere -- yours too" }
+    effect: { text: "until your next turn no Cast resolves at all, anywhere -- yours too" }
   },
   {
     name: "The Mirror", strength: 3, pool: "mind", source: "Ward Magic",
@@ -1313,7 +1315,7 @@ export const MIND_POOL = [
     needs: ["a Cast that resolves against its own caster"],
     description: "<p>Not stopped. Returned, in full, to the man who sent it &mdash; which is "
       + "worse for him than for you and is the whole reason to prepare this instead of Unmake.</p>",
-    effect: { timing: "reaction", text: "Spent: a Cast aimed at you resolves against its own caster" }
+    effect: { timing: "reaction", text: "a Cast aimed at you resolves against its own caster" }
   },
   {
     /*
@@ -1326,7 +1328,7 @@ export const MIND_POOL = [
     description: "<p>They still have the slot. They no longer have the words, and will not until "
       + "tomorrow &mdash; which to a caster is worse than a wound.</p>",
     effect: {
-      text: "Spent: one spell or miracle is unlearned by its caster for the rest of the day"
+      text: "one spell or miracle is unlearned by its caster for the rest of the day"
     }
   },
 
@@ -1519,7 +1521,7 @@ export const MIND_SIGNATURES = [
     effect: {
       range: 3, area: 3, duration: 1,
       ground: { shape: "line", effects: ["cover", "difficult"], ofElement: true },
-      text: "of your element: whoever enters it or starts a turn in it takes your element's condition"
+      text: "whoever enters it or starts a turn in it takes your element's condition"
     }
   },
   {

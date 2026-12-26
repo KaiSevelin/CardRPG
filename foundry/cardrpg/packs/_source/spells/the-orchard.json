@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Brendan",
-    "description": "<p>Some turns from now the whole party heals and sheds something. Planting is the god's only verb.</p>",
+    "description": "<p>What you plant now feeds the whole party later. Planting is the god's only verb.</p>",
     "effect": {
       "verb": "heal",
       "param": 4,

@@ -6506,7 +6506,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `signatures/mind/wall-of-the-sphere.webp`
 
 ```text
-SUBJECT. "Wall of the Sphere" — strength 2 · range 3 area 3 of your element: whoever enters it or starts a turn in it takes your element's condition
+SUBJECT. "Wall of the Sphere" — strength 2 · range 3 area 3 whoever enters it or starts a turn in it takes your element's condition
 
 A line of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
@@ -6641,7 +6641,7 @@ File: `signatures/faith/out-of-barren-ground.webp`
 ```text
 SUBJECT. "Out of Barren Ground" — strength 3 · Heal 4 range 2
 
-Plant it. At the start of a later turn of yours, every ally around you heals. Nothing he gives arrives when you ask for it.
+Plant it, and wait. Nothing he gives arrives when you ask for it.
 
 Draw breath coming back, landing 2 squares from the one who threw it.
 
@@ -6653,9 +6653,9 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `signatures/faith/the-borrowed-face.webp`
 
 ```text
-SUBJECT. "The Borrowed Face" — strength 3 · range 3 Spent: one enemy spends this round attacking its own ally
+SUBJECT. "The Borrowed Face" — strength 3 · range 3 one enemy spends this round attacking its own ally
 
-Spent: one enemy spends this round attacking its own ally. It works once, which is the god.
+It works once, which is the god.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -6811,9 +6811,9 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `signatures/faith/the-tide-knows.webp`
 
 ```text
-SUBJECT. "The Tide Knows" — strength 2 · range 3 an ally draws fate twice on their next action and keeps both
+SUBJECT. "The Tide Knows" — strength 2 · range 3 the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts
 
-An ally draws fate again on their next action and keeps both draws. The sea is not fair.
+The sea is not fair, and today it is on your side.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 
@@ -7243,7 +7243,7 @@ File: `spells/mind/animate-object.webp`
 ```text
 SUBJECT. "Animate Object" — strength 3 · range 3 An unattended object within 3 unfolds into a walking figure under your control until the fight ends.
 
-An unattended object unfolds into a walking figure, and it is yours until the fight ends.
+A chair, a cart, a suit of armour on its stand: it gets up, and it is yours.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7313,7 +7313,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/command-undead.webp`
 
 ```text
-SUBJECT. "Command Undead" — strength 3 · range 3 Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.
+SUBJECT. "Command Undead" — strength 3 · range 3 Choose one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.
 
 Point a bone baton at the dead, and for a while they answer to it.
 
@@ -7325,7 +7325,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/control-demon.webp`
 
 ```text
-SUBJECT. "Control Demon" — strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6.
+SUBJECT. "Control Demon" — strength 5 · range 3 Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6.
 
 A demon kneels as its shadow is pinned, and for a while it is yours.
 
@@ -7337,7 +7337,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/dominate-beast.webp`
 
 ```text
-SUBJECT. "Dominate Beast" — strength 2 · range 3 Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.
+SUBJECT. "Dominate Beast" — strength 2 · range 3 Choose a beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.
 
 Meet the gaze of a snarling beast and hold it until it looks away. Then it obeys, for a while.
 
@@ -7351,7 +7351,7 @@ File: `spells/mind/elemental-servant.webp`
 ```text
 SUBJECT. "Elemental Servant" — strength 4 · range 3 A whorl of earth or water within 3 becomes a controlled elemental until the fight ends.
 
-A whorl of earth or water stands up and takes orders until the fight ends.
+The floor or the river stands up and takes orders.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7467,7 +7467,7 @@ Draw a hand turning one thing over and letting it drop.
 File: `spells/mind/hold-to-the-bargain.webp`
 
 ```text
-SUBJECT. "Hold to the Bargain" — strength 2 · an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails
+SUBJECT. "Hold to the Bargain" — strength 2 · range 99 an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails
 
 It was going to fail. Something intervened, once, because it owes you.
 
@@ -7699,7 +7699,7 @@ Draw the shape forming between the hands, thrown with the whole body, nothing he
 File: `spells/mind/the-broken-word.webp`
 
 ```text
-SUBJECT. "The Broken Word" — strength 5 · Spent: one spell or miracle is unlearned by its caster for the rest of the day
+SUBJECT. "The Broken Word" — strength 5 · one spell or miracle is unlearned by its caster for the rest of the day
 
 They still have the slot. They no longer have the words, and will not until tomorrow — which to a caster is worse than a wound.
 
@@ -7747,7 +7747,7 @@ File: `spells/mind/the-door-home.webp`
 ```text
 SUBJECT. "The Door Home" — Open a passage between two doors you have opened before. Recover after three long rests.
 
-A door you have opened before becomes a door to any other door you have opened before. A householder is never far from anywhere they have been.
+Any door you have used is a way home. A householder is never far from anywhere they have been.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8021,7 +8021,7 @@ Draw metal continuous again across a place that had given way, and the mend stil
 File: `spells/mind/the-mirror.webp`
 
 ```text
-SUBJECT. "The Mirror" — strength 3 · Spent: a Cast aimed at you resolves against its own caster
+SUBJECT. "The Mirror" — strength 3 · a Cast aimed at you resolves against its own caster
 
 Not stopped. Returned, in full, to the man who sent it — which is worse for him than for you and is the whole reason to prepare this instead of Unmake.
 
@@ -8139,7 +8139,7 @@ Draw the arrival, landing 3 squares from the one who threw it.
 File: `spells/mind/the-second-heartbeat.webp`
 
 ```text
-SUBJECT. "The Second Heartbeat" — strength 3 · Spent: play a second primary this turn · costs 4 Health
+SUBJECT. "The Second Heartbeat" — strength 3 · play a second primary this turn · costs 4 Health
 
 A second heart for a single turn, and it is paid for.
 
@@ -8199,7 +8199,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-sphere-entire.webp`
 
 ```text
-SUBJECT. "The Sphere Entire" — strength 4 · range 3 area 5 of your element: whoever enters it or starts a turn in it takes your element's condition
+SUBJECT. "The Sphere Entire" — strength 4 · range 3 area 5 whoever enters it or starts a turn in it takes your element's condition
 
 A whole field of whichever sphere is yours, and standing in it costs you something every turn you stay.
 
@@ -8235,9 +8235,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-standing-ward.webp`
 
 ```text
-SUBJECT. "The Standing Ward" — strength 4 · Spent: until your next turn no Cast resolves at all, anywhere -- yours too
+SUBJECT. "The Standing Ward" — strength 4 · until your next turn no Cast resolves at all, anywhere -- yours too
 
-Spent: for one round there is no magic on the field. Yours included, which is what makes this a ward and not an attack.
+For one round there is no magic on the field. Yours included, which is what makes this a ward and not an attack.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8319,9 +8319,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/unmake-the-ground.webp`
 
 ```text
-SUBJECT. "Unmake the Ground" — strength 5 · all fight
+SUBJECT. "Unmake the Ground" — strength 5 · area 99
 
-A line across the battlefield that is no longer there. For the rest of the fight, nobody crosses it — you included, which is the half of this that gets casters killed.
+Ground that is simply no longer there. For the rest of the fight, nobody crosses it — you included, which is the half of this that gets casters killed.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8530,7 +8530,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/everyone-wears-his-face.webp`
 
 ```text
-SUBJECT. "Everyone Wears His Face" — strength 5 · until your next turn every enemy attack targets another enemy
+SUBJECT. "Everyone Wears His Face" — strength 5 · range 3 until your next turn each attack they make targets another enemy
 
 No enemy can tell friend from foe, and nobody is guessing: every blow they throw lands on their own.
 
@@ -8624,9 +8624,9 @@ Draw a blow stopped flat, its force going sideways.
 File: `spells/faith/nobodys-friend.webp`
 
 ```text
-SUBJECT. "Nobody's Friend" — strength 2 · range 3 until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy
+SUBJECT. "Nobody's Friend" — strength 2 · range 3 until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it
 
-One of them is alone now: nobody will heal it, step in front of it or take a hit for it. Vulpet's priests understand this condition from the inside.
+One of them is alone now, and none of its own will come near it. Vulpet's priests understand this condition from the inside.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8710,7 +8710,7 @@ File: `spells/faith/the-body-made-clean.webp`
 ```text
 SUBJECT. "The Body Made Clean" — strength 5 · every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day
 
-Everybody whole, and nothing on anybody. You will play the rest of the day out of a handful of cards, which is the god's point: the body is clean and the hand is empty.
+Everybody whole, and nothing on anybody. You will play out the day from a handful of cards, which is the god's point: the body is clean and the hand is empty.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8782,7 +8782,7 @@ File: `spells/faith/the-land-beneath.webp`
 ```text
 SUBJECT. "The Land Beneath" — strength 5 · area 2 every enemy within 2 is gone until then. You are Prone
 
-The ground opens and takes them. They are back at the start of your third turn, and you are Prone, and alone, and it is entirely your own doing.
+The ground opens and takes them, and gives them back when it is ready. You are left lying there, alone, and it is entirely your own doing.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8814,7 +8814,7 @@ Draw a thing that will not be shifted, and the ground around it that tried.
 File: `spells/faith/the-mask-of-the-captain.webp`
 
 ```text
-SUBJECT. "The Mask of the Captain" — strength 4 · one enemy obeys you for a round -- you play its turn
+SUBJECT. "The Mask of the Captain" — strength 4 · range 3 on a failed save with Presence 5 or Wits 6, the enemy obeys you for a round -- you play its turn
 
 With its cards, against its own side. The trick works once and everybody remembers your face afterwards.
 
@@ -8840,7 +8840,7 @@ File: `spells/faith/the-orchard.webp`
 ```text
 SUBJECT. "The Orchard" — strength 4 · Heal 4 and sheds one condition
 
-Some turns from now the whole party heals and sheds something. Planting is the god's only verb.
+What you plant now feeds the whole party later. Planting is the god's only verb.
 
 Draw breath coming back -- a chest filling again, a hand steady that was not steady. No wound, no blood and no bandage in the frame.
 ```
@@ -8922,9 +8922,9 @@ Draw colour draining out.
 File: `spells/faith/the-second-face.webp`
 
 ```text
-SUBJECT. "The Second Face" — strength 1 · Spent: read one enemy's intent card for this round before anyone acts
+SUBJECT. "The Second Face" — strength 1 · read one enemy's intent card for this round before anyone acts
 
-Spent: you know what one of them is going to do before anybody moves. Fagar's whole theology is that this is enough.
+You know what one of them is going to do before anybody moves. Fagar's whole theology is that this is enough.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8984,7 +8984,7 @@ File: `spells/faith/the-slow-mercy.webp`
 ```text
 SUBJECT. "The Slow Mercy" — strength 2 · range 3 healed to full
 
-Name them now. At the start of your third turn they are whole, which is either too late or exactly right.
+Name them now. They are whole when it comes due, which is either too late or exactly right.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -8994,7 +8994,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-spring-tide.webp`
 
 ```text
-SUBJECT. "The Spring Tide" — strength 4 · until your next turn every ally draws fate twice and keeps both
+SUBJECT. "The Spring Tide" — strength 4 · until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts
 
 For a round the whole party has the tide with them: every draw doubled, and all of it counts.
 
@@ -9044,7 +9044,7 @@ File: `spells/faith/the-washing-of-the-dead.webp`
 ```text
 SUBJECT. "The Washing of the Dead" — one body laid properly: nothing of them walks or answers
 
-A night's vigil, and the body washed and named. What was taken from them goes back into the ground with them, and nothing of them walks or answers.
+A night's vigil, and the body washed and named. What was taken from them goes back into the ground with them.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9068,7 +9068,7 @@ File: `spells/faith/the-whole-cloth.webp`
 ```text
 SUBJECT. "The Whole Cloth" — strength 4 · one enemy type believes the party are its own, for as long as you spend a secondary each round
 
-While you keep paying a half every round, one whole kind of enemy believes the party are its own. Stop paying and the room remembers.
+A whole kind of enemy takes you for its own, for exactly as long as you keep paying. Stop paying and the room remembers.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9092,7 +9092,7 @@ File: `spells/faith/valtors-own.webp`
 ```text
 SUBJECT. "Valtor's Own" — strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Burn
 
-Your whole hand, burned, and for the rest of the fight you act like a small army. There is nothing left to play it with, which is the god's idea of a bargain.
+Your whole hand, burned, and from then on you act like a small army.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9116,7 +9116,7 @@ File: `spells/faith/what-grows-out-of-us.webp`
 ```text
 SUBJECT. "What Grows Out of Us" — strength 5 · every ally including the dead stands at full Health
 
-Turns pass. Then everybody stands up, including the ones who had stopped being people and started being ground.
+Everybody stands up, the ones who had stopped being people and started being ground among them.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```

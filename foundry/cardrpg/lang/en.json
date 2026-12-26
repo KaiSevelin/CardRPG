@@ -415,6 +415,7 @@
   "CARDRPG.Target.AdjacentAllies": "Adjacent allies",
   "CARDRPG.Target.EveryAlly": "Every ally",
   "CARDRPG.Target.SelfAndAllies": "You and allies in range",
+  "CARDRPG.Target.SelfOrAlly": "You or one ally",
   "CARDRPG.Target.Everyone": "Everyone on the field",
   "CARDRPG.Read.Title": "Read",
   "CARDRPG.Read.Other": "Any one deck but your own",

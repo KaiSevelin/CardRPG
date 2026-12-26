@@ -12,9 +12,9 @@
   "system": {
     "strength": 4,
     "source": "Ward Magic",
-    "description": "<p>Spent: for one round there is no magic on the field. Yours included, which is what makes this a ward and not an attack.</p>",
+    "description": "<p>For one round there is no magic on the field. Yours included, which is what makes this a ward and not an attack.</p>",
     "effect": {
-      "text": "Spent: until your next turn no Cast resolves at all, anywhere -- yours too"
+      "text": "until your next turn no Cast resolves at all, anywhere -- yours too"
     },
     "kind": "formula",
     "prepared": false

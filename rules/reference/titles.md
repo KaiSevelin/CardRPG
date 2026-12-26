@@ -266,7 +266,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Damage that armour does not stop.** *Blood Price* is damage at range that **ignores armour**, which answers the problem armour sets every other caster, and *Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It spends **your own Health**, which no slot or token pays back.
 
-**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In an area of 3 at range 3 · of your element: whoever enters it or starts a turn in it takes your element's condition. A line of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
+**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In a line of 3 at range 3 leaving cover and difficult ground made of your element (until the end of the round) · whoever enters it or starts a turn in it takes your element's condition. A line of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
 **Terrain, made on the spot.** *Wall of the Sphere* lays a line of cover and difficult ground where there was none, and *The Sphere Holds* means your own Blast spares you. It spends **reagents**, and the wall does not stay up for long.
 
@@ -373,7 +373,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Lives off other people.** *The Long Night* drains Health from an adjacent living target and gives it to you, Health you take rather than buy, and *What Is Left* lets you keep acting after you fall, until the round ends. It spends **spell slots**, and it only works with something alive within reach.
 
-**Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · an ally draws fate twice on their next action and keeps both. An ally draws fate again on their next action and keeps both draws. The sea is not fair.
+**Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts. The sea is not fair, and today it is on your side.
 
 **Other people's luck, and other people's feet.** *The Tide Knows* has an ally draw fate twice and keep both, and *The Tide Comes In* moves a willing ally a square at the start of every round for free. It spends **the fate deck**: the sea is not fair, and what you hand out comes off your own draws.
 
@@ -381,7 +381,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this turn, and *The Drum Does Not Stop* makes a Strike after a step toward the enemy unanswerable by any reaction. It spends **Burn**, and the Tactic forbids you to **Defend at all**: there is no version of this build that holds ground.
 
-**Fagar** -- ***The Borrowed Face*** (spell): strength 3 · At range 3 (one enemy) · Spent: one enemy spends this round attacking its own ally. Spent: one enemy spends this round attacking its own ally. It works once, which is the god.
+**Fagar** -- ***The Borrowed Face*** (spell): strength 3 · At range 3 (one enemy) · one enemy spends this round attacking its own ally. It works once, which is the god.
 
 **One turn, stolen.** *The Borrowed Face* spends the card to make an enemy use its whole round attacking its own ally, and *Nobody Remembers Your Face* gives the first enemy to attack you each fight disadvantage. It spends **Spent**: it works once, which is the god rather than a limitation of the spell.
 
@@ -389,7 +389,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The taunt that actually works.** *The Outcast's Due* Compels every adjacent enemy onto you, and *Alone and Unafraid* makes you un-Compellable and hard to hit precisely while no ally is near you. It spends **an ally** -- the build is strongest with nobody near you, and everything on the field is hitting you.
 
-**Brendan** -- ***Out of Barren Ground*** (spell): strength 3 · Heal 4 at range 2 (every ally in range). Plant it. At the start of a later turn of yours, every ally around you heals. Nothing he gives arrives when you ask for it.
+**Brendan** -- ***Out of Barren Ground*** (spell): strength 3 · Heal 4 at range 2 (every ally in range) (at the start of your second turn after this). Plant it, and wait. Nothing he gives arrives when you ask for it.
 
 **Patience, paid in advance.** *Out of Barren Ground* is planted now and heals every ally around you at the start of a later turn, a large heal for the whole party, and *Roots* turns a square you have held for a round into high ground. It spends **a turn spent early**: nothing he gives arrives when you ask for it.
 

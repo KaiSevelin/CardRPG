@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Elemental Magic",
-    "description": "<p>An unattended object unfolds into a walking figure, and it is yours until the fight ends.</p>",
+    "description": "<p>A chair, a cart, a suit of armour on its stand: it gets up, and it is yours.</p>",
     "effect": {
       "range": 3,
       "text": "An unattended object within 3 unfolds into a walking figure under your control until the fight ends."

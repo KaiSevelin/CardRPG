@@ -15,7 +15,7 @@
     "description": "<p>Point a bone baton at the dead, and for a while they answer to it.</p>",
     "effect": {
       "range": 3,
-      "text": "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds."
+      "text": "Choose one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds."
     },
     "kind": "formula",
     "prepared": false

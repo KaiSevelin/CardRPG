@@ -663,7 +663,7 @@ Eleven, not twelve: *Step Through* is in the Shadow formulas below.
 | ✓ | **The Reading** | strength 2 | `signatures/mind/the-reading.webp` |
 | ✓ | **The True Name** | strength 3 · range 4 Compelled (3) | `signatures/mind/the-true-name.webp` |
 | ✓ | **Unmake** | strength 2 · a Cast you have survived before does not resolve | `signatures/mind/unmake.webp` |
-| ✓ | **Wall of the Sphere** | strength 2 · range 3 area 3 of your element: whoever enters it or starts a turn in it takes your element's condition | `signatures/mind/wall-of-the-sphere.webp` |
+| ✓ | **Wall of the Sphere** | strength 2 · range 3 area 3 whoever enters it or starts a turn in it takes your element's condition | `signatures/mind/wall-of-the-sphere.webp` |
 | ✓ | **Wither** | strength 2 · Cast Poisoned 1 (2) | `signatures/mind/wither.webp` |
 
 ## Signatures — Way of Faith
@@ -676,7 +676,7 @@ A god's first and defining miracle.
 |---|---|---|---|
 | ✓ | **Breath of the Spirit** | strength 2 · Heal 3 range 99 | `signatures/faith/breath-of-the-spirit.webp` |
 | ✓ | **Out of Barren Ground** | strength 3 · Heal 4 range 2 | `signatures/faith/out-of-barren-ground.webp` |
-| ✓ | **The Borrowed Face** | strength 3 · range 3 Spent: one enemy spends this round attacking its own ally | `signatures/faith/the-borrowed-face.webp` |
+| ✓ | **The Borrowed Face** | strength 3 · range 3 one enemy spends this round attacking its own ally | `signatures/faith/the-borrowed-face.webp` |
 | ✓ | **The Clean Hand** | strength 2 · range 3 an ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a... | `signatures/faith/the-clean-hand.webp` |
 | ✓ | **The Club and the Line** | strength 2 · Cast blast 1 with the weapon in hand · costs 2 Health | `signatures/faith/the-club-and-the-line.webp` |
 | ✓ | **The Drum** | strength 1 · your next Strike this turn is +3 | `signatures/faith/the-drum.webp` |
@@ -688,7 +688,7 @@ A god's first and defining miracle.
 | ✓ | **The Rumour** | strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it | `signatures/faith/the-rumour.webp` |
 | ✓ | **The Scourge** | Strike +2 · / Move 2 · Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder. | `signatures/faith/the-scourge.webp` |
 | ✓ | **The Silent Hour** | strength 2 · range 1 Dazed (1) | `signatures/faith/the-silent-hour.webp` |
-| ✓ | **The Tide Knows** | strength 2 · range 3 an ally draws fate twice on their next action and keeps both | `signatures/faith/the-tide-knows.webp` |
+| ✓ | **The Tide Knows** | strength 2 · range 3 the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts | `signatures/faith/the-tide-knows.webp` |
 | ✓ | **The Writ** | range 6 Judged (2) · / Move 1 · No save, at range 6. Being named is not something you resist, and the whole field may act on it. | `signatures/faith/the-writ.webp` |
 
 ## Formulas — Elemental
@@ -734,9 +734,9 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Become the Shadow** | strength 5 · until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you | `spells/mind/become-the-shadow.webp` |
 | ✓ | **Boil** | strength 3 · Cast Burning 3 (2) · costs 2 Health | `spells/mind/boil.webp` |
 | ✓ | **Cast No Shadow** | strength 2 · until your next turn nothing further than 1 square away can target you | `spells/mind/cast-no-shadow.webp` |
-| ✓ | **Command Undead** | strength 3 · range 3 Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for t... | `spells/mind/command-undead.webp` |
-| ✓ | **Control Demon** | strength 5 · range 3 A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a sa... | `spells/mind/control-demon.webp` |
-| ✓ | **Dominate Beast** | strength 2 · range 3 Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds. | `spells/mind/dominate-beast.webp` |
+| ✓ | **Command Undead** | strength 3 · range 3 Choose one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds. | `spells/mind/command-undead.webp` |
+| ✓ | **Control Demon** | strength 5 · range 3 Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6. | `spells/mind/control-demon.webp` |
+| ✓ | **Dominate Beast** | strength 2 · range 3 Choose a beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds. | `spells/mind/dominate-beast.webp` |
 | ✓ | **Elemental Servant** | strength 4 · range 3 A whorl of earth or water within 3 becomes a controlled elemental until the fight ends. | `spells/mind/elemental-servant.webp` |
 | ✓ | **Empty Hand** | strength 1 · you may Strike with no item, at your own Might | `spells/mind/empty-hand.webp` |
 | ✓ | **Flesh of the Earth** | strength 2 · Cast range 3 Burning 1 (2) and Corrode 1: it eats the armour as well as the man | `spells/mind/flesh-of-the-earth.webp` |
@@ -747,7 +747,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Graven Road** | strength 1 · your Move is never halved | `spells/mind/graven-road.webp` |
 | ✓ | **Graven Shield** | strength 2 · Your armour counts more, and nothing takes this off. | `spells/mind/graven-shield.webp` |
 | ✓ | **Graven Sight** | strength 1 · Sift 2 | `spells/mind/graven-sight.webp` |
-| ✓ | **Hold to the Bargain** | strength 2 · an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails | `spells/mind/hold-to-the-bargain.webp` |
+| ✓ | **Hold to the Bargain** | strength 2 · range 99 an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails | `spells/mind/hold-to-the-bargain.webp` |
 | ✓ | **Illusory Servant** | strength 2 · range 2 A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. | `spells/mind/illusory-servant.webp` |
 | ✓ | **Ink Spray** | strength 1 · Blast area 2 end Invisible in the area, and nothing in it may become Invisible until your next turn | `spells/mind/ink-spray.webp` |
 | ✓ | **It Does Not Take** | strength 3 · one condition that would land on you does not | `spells/mind/it-does-not-take.webp` |
@@ -767,7 +767,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Borrowed Body** | strength 3 · Shape | `spells/mind/the-borrowed-body.webp` |
 | ✓ | **The Borrowed Dark** | strength 3 | `spells/mind/the-borrowed-dark.webp` |
 | ✓ | **The Borrowed Hand** | strength 2 · Cast +4 range 4 ignores Block · costs 1 Taint | `spells/mind/the-borrowed-hand.webp` |
-| ✓ | **The Broken Word** | strength 5 · Spent: one spell or miracle is unlearned by its caster for the rest of the day | `spells/mind/the-broken-word.webp` |
+| ✓ | **The Broken Word** | strength 5 · one spell or miracle is unlearned by its caster for the rest of the day | `spells/mind/the-broken-word.webp` |
 | ✓ | **The Clean Pot** | one day's rations for the party | `spells/mind/the-clean-pot.webp` |
 | ✓ | **The Cold Word** | strength 1 · a Burning that would land on you does not | `spells/mind/the-cold-word.webp` |
 | ✓ | **The Crowded Room** | strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a fate draw | `spells/mind/the-crowded-room.webp` |
@@ -794,7 +794,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Long Table** | Invited guests shed every Wound and recover all tokens. Participants cannot benefit. | `spells/mind/the-long-table.webp` |
 | ✓ | **The Mark of Things to Come** | strength 2 · range 99 Marked (1) | `spells/mind/the-mark-of-things-to-come.webp` |
 | ✓ | **The Mended Seam** | Repair 1 repair one item overnight, including corroded armour | `spells/mind/the-mended-seam.webp` |
-| ✓ | **The Mirror** | strength 3 · Spent: a Cast aimed at you resolves against its own caster | `spells/mind/the-mirror.webp` |
+| ✓ | **The Mirror** | strength 3 · a Cast aimed at you resolves against its own caster | `spells/mind/the-mirror.webp` |
 | ✓ | **The Night Chart** | one question about the days ahead, answered as far as it is settled | `spells/mind/the-night-chart.webp` |
 | ✓ | **The Nine Names** | strength 1 · a minor god names who here it is angry with | `spells/mind/the-nine-names.webp` |
 | ✓ | **The Open Book** | strength 4 · every ally draws fate with advantage | `spells/mind/the-open-book.webp` |
@@ -804,22 +804,22 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Reckoning** | strength 5 · Cast +6 range 6 ignores armour ignores Block and the GM then collects the whole ledger | `spells/mind/the-reckoning.webp` |
 | ✓ | **The Red Hour** | strength 4 · range 2 every ally within 2 may play a second secondary on their next turn · costs 1 Health | `spells/mind/the-red-hour.webp` |
 | ✓ | **The Risen Rank** | strength 4 · Conjure range 3 one formation of corpses rises, and falls again when the round ends | `spells/mind/the-risen-rank.webp` |
-| ✓ | **The Second Heartbeat** | strength 3 · Spent: play a second primary this turn · costs 4 Health | `spells/mind/the-second-heartbeat.webp` |
+| ✓ | **The Second Heartbeat** | strength 3 · play a second primary this turn · costs 4 Health | `spells/mind/the-second-heartbeat.webp` |
 | ✓ | **The Shadow Road** | strength 4 · area 1 you and every ally within 1 teleport to any shadowed square on the map | `spells/mind/the-shadow-road.webp` |
 | ✓ | **The Shared Cup** | strength 4 · Cast aimed 3 Poisoned 1 (3) | `spells/mind/the-shared-cup.webp` |
 | ✓ | **The Shut Mouth** | strength 2 · Cast range 3 Silenced (2) | `spells/mind/the-shut-mouth.webp` |
 | ✓ | **The Small Pact** | strength 1 · the god grants the favour written on your pact | `spells/mind/the-small-pact.webp` |
-| ✓ | **The Sphere Entire** | strength 4 · range 3 area 5 of your element: whoever enters it or starts a turn in it takes your element's condition | `spells/mind/the-sphere-entire.webp` |
+| ✓ | **The Sphere Entire** | strength 4 · range 3 area 5 whoever enters it or starts a turn in it takes your element's condition | `spells/mind/the-sphere-entire.webp` |
 | ✓ | **The Standing Flood** | strength 3 · range 3 area 3 Wet (2) deep water: and its Move is halved | `spells/mind/the-standing-flood.webp` |
 | ✓ | **The Standing Offer** | one of the Nine attends the party while they stay | `spells/mind/the-standing-offer.webp` |
-| ✓ | **The Standing Ward** | strength 4 · Spent: until your next turn no Cast resolves at all, anywhere -- yours too | `spells/mind/the-standing-ward.webp` |
+| ✓ | **The Standing Ward** | strength 4 · until your next turn no Cast resolves at all, anywhere -- yours too | `spells/mind/the-standing-ward.webp` |
 | ✓ | **The Threshold** | one threshold, through the night after the working: nothing hostile crosses it unfelt, and the warder wakes | `spells/mind/the-threshold.webp` |
 | ✓ | **The Unbound Tongue** | strength 1 · Shake 1 range 3 Silenced | `spells/mind/the-unbound-tongue.webp` |
 | ✓ | **The Unlatched Door** | a door ever opened by one who lived there opens for you | `spells/mind/the-unlatched-door.webp` |
 | ✓ | **The Whole Skin** | strength 5 · Graven You may never prepare another spell | `spells/mind/the-whole-skin.webp` |
 | ✓ | **The Whole Thread** | strength 5 · the GM shows the enemy's intent cards for the whole fight, in order | `spells/mind/the-whole-thread.webp` |
 | ✓ | **Turn Aside** | strength 2 · range 3 one ally's Block counts double against this attack | `spells/mind/turn-aside.webp` |
-| ✓ | **Unmake the Ground** | strength 5 · all fight | `spells/mind/unmake-the-ground.webp` |
+| ✓ | **Unmake the Ground** | strength 5 · area 99 | `spells/mind/unmake-the-ground.webp` |
 | ✓ | **Where It Will Land** | strength 1 | `spells/mind/where-it-will-land.webp` |
 | ✓ | **Wrong Face** | strength 2 · Cast Dazed (2) | `spells/mind/wrong-face.webp` |
 
@@ -838,7 +838,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Alone on the Road** | strength 1 · Heal 2 | `spells/faith/alone-on-the-road.webp` |
 | ✓ | **Bear It for Them** | strength 2 · range 3 move one condition off an ally and onto yourself | `spells/faith/bear-it-for-them.webp` |
 | ✓ | **Breath for the Dying** | strength 5 · every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day | `spells/faith/breath-for-the-dying.webp` |
-| ✓ | **Everyone Wears His Face** | strength 5 · until your next turn every enemy attack targets another enemy | `spells/faith/everyone-wears-his-face.webp` |
+| ✓ | **Everyone Wears His Face** | strength 5 · range 3 until your next turn each attack they make targets another enemy | `spells/faith/everyone-wears-his-face.webp` |
 | ✓ | **Full Belly** | strength 1 · the party's next rest returns one extra token | `spells/faith/full-belly.webp` |
 | ✓ | **Grey Judgement** | strength 2 · range 1 a Judged adjacent enemy acts last this round | `spells/faith/grey-judgement.webp` |
 | ✓ | **Half a Truth** | strength 2 · until your next turn enemies act as though one ally you name were not there | `spells/faith/half-a-truth.webp` |
@@ -846,7 +846,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Measure of the Debt** | strength 2 · a Judged enemy that dies this round: you gain 3 Health | `spells/faith/measure-of-the-debt.webp` |
 | ✓ | **Name the Guilty** | strength 1 · range 6 Judged (1) | `spells/faith/name-the-guilty.webp` |
 | ✓ | **No Step Back** | strength 2 · Block 2 area 2 | `spells/faith/no-step-back.webp` |
-| ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy | `spells/faith/nobodys-friend.webp` |
+| ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it | `spells/faith/nobodys-friend.webp` |
 | ✓ | **Stand Where I Stand** | strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
 | ✓ | **Steady the Hand** | strength 1 · Shake 1 range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) · costs 1 Taint | `spells/faith/taste-of-the-rot.webp` |
@@ -862,7 +862,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Land Beneath** | strength 5 · area 2 every enemy within 2 is gone until then. You are Prone | `spells/faith/the-land-beneath.webp` |
 | ✓ | **The Lie That Held** | strength 5 · a lie named before the fight is true, for as long as you spend a secondary each round | `spells/faith/the-lie-that-held.webp` |
 | ✓ | **The Line Holds** | strength 4 · range 1 Anchored (1) · costs 2 Health | `spells/faith/the-line-holds.webp` |
-| ✓ | **The Mask of the Captain** | strength 4 · one enemy obeys you for a round -- you play its turn | `spells/faith/the-mask-of-the-captain.webp` |
+| ✓ | **The Mask of the Captain** | strength 4 · range 3 on a failed save with Presence 5 or Wits 6, the enemy obeys you for a round -- you play its turn | `spells/faith/the-mask-of-the-captain.webp` |
 | ✓ | **The Narrow Path** | strength 1 · your miracles cost 1 slot less (min 1) | `spells/faith/the-narrow-path.webp` |
 | ✓ | **The Orchard** | strength 4 · Heal 4 and sheds one condition | `spells/faith/the-orchard.webp` |
 | ✓ | **The Outcast's Road** | the party cannot be tracked or asked after while they keep walking | `spells/faith/the-outcasts-road.webp` |
@@ -871,13 +871,13 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Sea Decides** | strength 5 · shuffle every fate deck on the field into one; everyone draws from it | `spells/faith/the-sea-decides.webp` |
 | ✓ | **The Sea Takes Back** | strength 1 · Cast +1 range 3 | `spells/faith/the-sea-takes-back.webp` |
 | ✓ | **The Second Dose** | strength 1 · range 1 Poisoned 1 (2) | `spells/faith/the-second-dose.webp` |
-| ✓ | **The Second Face** | strength 1 · Spent: read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
+| ✓ | **The Second Face** | strength 1 · read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
 | ✓ | **The Second Thought** | strength 1 · range 3 Dazed (1) | `spells/faith/the-second-thought.webp` |
 | ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |
 | ✓ | **The Silent Knife** | strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw | `spells/faith/the-silent-knife.webp` |
 | ✓ | **The Slow Failure** | strength 5 · Tainting 3 · costs 2 Taint | `spells/faith/the-slow-failure.webp` |
 | ✓ | **The Slow Mercy** | strength 2 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
-| ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice and keeps both | `spells/faith/the-spring-tide.webp` |
+| ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either c... | `spells/faith/the-spring-tide.webp` |
 | ✓ | **The Turning Tide** | strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
 | ✓ | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
 | ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn | `spells/faith/the-war-drum.webp` |

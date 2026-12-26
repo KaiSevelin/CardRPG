@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Brendan",
-    "description": "<p>Name them now. At the start of your third turn they are whole, which is either too late or exactly right.</p>",
+    "description": "<p>Name them now. They are whole when it comes due, which is either too late or exactly right.</p>",
     "effect": {
       "range": 3,
       "targets": "oneAlly",

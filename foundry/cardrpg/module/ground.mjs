@@ -202,11 +202,19 @@ export function squaresFor(scene, { shape, origin, radius = 1, facing = "" }) {
       const [dx, dy] = step;
       const ox = Math.floor(origin.x / grid) * grid;
       const oy = Math.floor(origin.y / grid) * grid;
+      /* [2026-12-30] **And it stops at the edge.** *Unmake the Ground* is a line across the field,
+       * which is a length of 99 that means *as far as the map goes*: a square off the canvas is no
+       * square, and ninety of them would be a region nobody can see the end of. */
+      const d = scene?.dimensions ?? canvas?.dimensions;
+      const edge = d?.rect ?? (d && { x: 0, y: 0, width: d.width ?? 0, height: d.height ?? 0 });
+      const onMap = (x, y) => !(edge?.width > 0) || (x >= (edge.x ?? 0) && y >= (edge.y ?? 0)
+        && x + grid <= (edge.x ?? 0) + edge.width && y + grid <= (edge.y ?? 0) + edge.height);
       for (let n = 1; n <= Math.max(1, radius); n++) {
-        answer.rects.push({ type: "rectangle",
-          x: ox + dx * n * grid, y: oy + dy * n * grid, width: grid, height: grid });
+        const x = ox + dx * n * grid, y = oy + dy * n * grid;
+        if (!onMap(x, y)) break;
+        answer.rects.push({ type: "rectangle", x, y, width: grid, height: grid });
       }
-      answer.placed = true;
+      answer.placed = answer.rects.length > 0;
     }
   } else if (shape === "adjacent" && origin) {
     const r = Math.max(1, radius);

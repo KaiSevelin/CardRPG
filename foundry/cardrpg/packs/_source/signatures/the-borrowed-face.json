@@ -12,11 +12,11 @@
   "system": {
     "strength": 3,
     "source": "Fagar",
-    "description": "<p>Spent: one enemy spends this round attacking its own ally. It works once, which is the god.</p>",
+    "description": "<p>It works once, which is the god.</p>",
     "effect": {
       "range": 3,
       "targets": "oneEnemy",
-      "text": "Spent: one enemy spends this round attacking its own ally"
+      "text": "one enemy spends this round attacking its own ally"
     },
     "kind": "miracle",
     "prepared": false

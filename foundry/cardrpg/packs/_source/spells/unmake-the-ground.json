@@ -12,16 +12,16 @@
   "system": {
     "strength": 5,
     "source": "Elemental Magic",
-    "description": "<p>A line across the battlefield that is no longer there. For the rest of the fight, nobody crosses it &mdash; you included, which is the half of this that gets casters killed.</p>",
+    "description": "<p>Ground that is simply no longer there. For the rest of the fight, nobody crosses it &mdash; you included, which is the half of this that gets casters killed.</p>",
     "effect": {
       "targets": "everyone",
+      "area": 99,
       "ground": {
         "shape": "line",
         "effects": [
           "impassable"
         ]
-      },
-      "text": "all fight"
+      }
     },
     "kind": "formula",
     "prepared": false

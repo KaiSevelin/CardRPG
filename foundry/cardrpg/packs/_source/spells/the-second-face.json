@@ -12,9 +12,9 @@
   "system": {
     "strength": 1,
     "source": "Fagar",
-    "description": "<p>Spent: you know what one of them is going to do before anybody moves. Fagar's whole theology is that this is enough.</p>",
+    "description": "<p>You know what one of them is going to do before anybody moves. Fagar's whole theology is that this is enough.</p>",
     "effect": {
-      "text": "Spent: read one enemy's intent card for this round before anyone acts"
+      "text": "read one enemy's intent card for this round before anyone acts"
     },
     "kind": "miracle",
     "prepared": false

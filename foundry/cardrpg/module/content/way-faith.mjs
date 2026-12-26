@@ -63,10 +63,12 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Tide Knows", kind: "spell", node: "faith.sessyfyn", strength: 2, source: "Sessyfyn",
     needs: ["two fate draws that both apply"],
-    description: "<p>An ally draws fate again on their next action and keeps both draws. The sea "
-      + "is not fair.</p>",
+    description: "<p>The sea is not fair, and today it is on your side.</p>",
+    /* [2026-12-30] *Keeps both* said nothing about what two cards come to: their values add,
+     * and a Miss or a Critical on either is the draw's. */
     effect: { range: 3, targets: "oneAlly",
-    text: "an ally draws fate twice on their next action and keeps both" }
+    text: "the ally draws fate twice on their next action: both cards' values add together, "
+      + "and a Miss or a Critical on either counts" }
   },
   {
     name: "The Drum", kind: "spell", node: "faith.valtor", strength: 1, source: "Valtor",
@@ -77,10 +79,9 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Borrowed Face", kind: "spell", node: "faith.fagar", strength: 3, source: "Fagar",
     needs: ["an enemy that attacks its own side"],
-    description: "<p>Spent: one enemy spends this round attacking its own ally. It works once, "
-      + "which is the god.</p>",
+    description: "<p>It works once, which is the god.</p>",
     effect: { range: 3, targets: "oneEnemy",
-    text: "Spent: one enemy spends this round attacking its own ally" }
+    text: "one enemy spends this round attacking its own ally" }
   },
   {
     /*
@@ -101,8 +102,7 @@ export const FAITH_SIGNATURES = [
     name: "Out of Barren Ground", kind: "spell", node: "faith.brendan", strength: 3,
     source: "Brendan",
     needs: [],
-    description: "<p>Plant it. At the start of a later turn of yours, every ally around you "
-      + "heals. Nothing he gives arrives when you ask for it.</p>",
+    description: "<p>Plant it, and wait. Nothing he gives arrives when you ask for it.</p>",
     effect: {
       verb: "heal", param: 4, range: 2, targets: "alliesInRange", delay: 2
     }
@@ -599,7 +599,7 @@ export const FAITH_POOL = [
     source: "The Eternal God",
     needs: [],
     description: "<p>A night's vigil, and the body washed and named. What was taken from them "
-      + "goes back into the ground with them, and nothing of them walks or answers.</p>",
+      + "goes back into the ground with them.</p>",
     effect: { timing: "ritual", text: "one body laid properly: nothing of them walks or answers" }
   },
   {
@@ -613,8 +613,8 @@ export const FAITH_POOL = [
     name: "The Body Made Clean", strength: 5, pool: "faith", source: "The Eternal God",
     needs: ["healing and lifting over every ally at once",
       "a deck size an effect sets until the day ends"],
-    description: "<p>Everybody whole, and nothing on anybody. You will play the rest of the day "
-      + "out of a handful of cards, which is the god's point: the body is clean and the "
+    description: "<p>Everybody whole, and nothing on anybody. You will play out the day from a "
+      + "handful of cards, which is the god's point: the body is clean and the "
       + "hand is empty.</p>",
     effect: {
       targets: "everyAlly",
@@ -715,7 +715,8 @@ export const FAITH_POOL = [
     description: "<p>For a round the whole party has the tide with them: every draw doubled, and "
       + "all of it counts.</p>",
     effect: { targets: "everyAlly",
-    text: "until your next turn every ally draws fate twice and keeps both" }
+    text: "until your next turn every ally draws fate twice on each action: both cards' values "
+      + "add together, and a Miss or a Critical on either counts" }
   },
   {
     /*
@@ -757,9 +758,7 @@ export const FAITH_POOL = [
   {
     name: "Valtor's Own", strength: 5, pool: "faith", source: "Valtor",
     needs: ["two secondaries every turn until the fight ends"],
-    description: "<p>Your whole hand, burned, and for the rest of the fight you act like a small "
-      + "army. There is nothing left to play it with, which is the god's idea of a "
-      + "bargain.</p>",
+    description: "<p>Your whole hand, burned, and from then on you act like a small army.</p>",
     cost: { strain: 1, scale: "wholeHand" },
     effect: {
       text: "for the rest of the fight you play a primary and two secondaries each turn"
@@ -776,23 +775,26 @@ export const FAITH_POOL = [
   {
     name: "The Second Face", strength: 1, pool: "faith", source: "Fagar",
     needs: ["an enemy's intent cards, shown in order"],
-    description: "<p>Spent: you know what one of them is going to do before anybody moves. "
+    description: "<p>You know what one of them is going to do before anybody moves. "
       + "Fagar's whole theology is that this is enough.</p>",
-    effect: { text: "Spent: read one enemy's intent card for this round before anyone acts" }
+    effect: { text: "read one enemy's intent card for this round before anyone acts" }
   },
   {
     name: "The Mask of the Captain", strength: 4, pool: "faith", source: "Fagar",
     needs: ["playing an enemy's turn for them"],
     description: "<p>With its cards, against its own side. The trick works once and everybody remembers your face afterwards.</p>",
-    effect: { text: "one enemy obeys you for a round -- you play its turn" }
+    /* [2026-12-30] Within 3 and on a failed save, as Possession is: it said neither. */
+    effect: { range: 3, targets: "oneEnemy",
+      text: "on a failed save with Presence 5 or Wits 6, the enemy obeys you for a round -- you "
+        + "play its turn" }
   },
   {
     name: "Everyone Wears His Face", strength: 5, pool: "faith", source: "Fagar",
     needs: ["an enemy that attacks its own side"],
     description: "<p>No enemy can tell friend from foe, and nobody is guessing: every blow they "
       + "throw lands on their own.</p>",
-    effect: { targets: "enemiesInRange",
-    text: "until your next turn every enemy attack targets another enemy" }
+    effect: { range: 3, targets: "enemiesInRange",
+    text: "until your next turn each attack they make targets another enemy" }
   },
 
   /*
@@ -801,12 +803,13 @@ export const FAITH_POOL = [
   {
     name: "Nobody's Friend", strength: 2, pool: "faith", source: "Vulpet",
     needs: ["an ally forbidden to heal or shield one figure"],
-    description: "<p>One of them is alone now: nobody will heal it, step in front of it or take a "
-      + "hit for it. Vulpet's priests understand this condition from the inside.</p>",
+    description: "<p>One of them is alone now, and none of its own will come near it. Vulpet's "
+      + "priests understand this condition from the inside.</p>",
     effect: {
       range: 3,
       targets: "oneEnemy",
-      text: "until your next turn no ally may Heal, take a hit for, or redirect a hit from one enemy"
+      text: "until your next turn none of its allies may Heal it, take a hit for it, or redirect "
+        + "a hit from it"
     }
   },
   {
@@ -839,8 +842,8 @@ export const FAITH_POOL = [
      */
     name: "The Land Beneath", strength: 5, pool: "faith", source: "Vulpet",
     needs: ["a figure taken off the board and put back later"],
-    description: "<p>The ground opens and takes them. They are back at the start of your third "
-      + "turn, and you are Prone, and alone, and it is entirely your own doing.</p>",
+    description: "<p>The ground opens and takes them, and gives them back when it is ready. "
+      + "You are left lying there, alone, and it is entirely your own doing.</p>",
     effect: {
       area: 2,
       targets: "enemiesInRange",
@@ -861,8 +864,8 @@ export const FAITH_POOL = [
   {
     name: "The Slow Mercy", strength: 2, pool: "faith", source: "Brendan",
     needs: [],
-    description: "<p>Name them now. At the start of your third turn they are whole, which is "
-      + "either too late or exactly right.</p>",
+    description: "<p>Name them now. They are whole when it comes due, which is either too late "
+      + "or exactly right.</p>",
     effect: {
       range: 3, targets: "oneAlly",
       delay: 3,
@@ -884,8 +887,8 @@ export const FAITH_POOL = [
   {
     name: "The Orchard", strength: 4, pool: "faith", source: "Brendan",
     needs: [],
-    description: "<p>Some turns from now the whole party heals and sheds something. Planting is "
-      + "the god's only verb.</p>",
+    description: "<p>What you plant now feeds the whole party later. Planting is the god's only "
+      + "verb.</p>",
     effect: {
       verb: "heal", param: 4, targets: "everyAlly", delay: 2,
       text: "and sheds one condition"
@@ -898,8 +901,8 @@ export const FAITH_POOL = [
      */
     name: "What Grows Out of Us", strength: 5, pool: "faith", source: "Brendan",
     needs: ["a figure a spell puts on the map"],
-    description: "<p>Turns pass. Then everybody stands up, including the ones who had stopped "
-      + "being people and started being ground.</p>",
+    description: "<p>Everybody stands up, the ones who had stopped being people and started "
+      + "being ground among them.</p>",
     effect: {
       targets: "everyAlly", delay: 4,
       text: "every ally including the dead stands at full Health"
@@ -1021,8 +1024,8 @@ export const FAITH_POOL = [
   {
     name: "The Whole Cloth", strength: 4, pool: "faith", source: "The Yellow",
     needs: ["an enemy that counts you as an ally", "an upkeep: a secondary spent each round to keep an effect standing"],
-    description: "<p>While you keep paying a half every round, one whole kind of enemy believes "
-      + "the party are its own. Stop paying and the room remembers.</p>",
+    description: "<p>A whole kind of enemy takes you for its own, for exactly as long as you keep "
+      + "paying. Stop paying and the room remembers.</p>",
     effect: {
       text: "one enemy type believes the party are its own, for as long as you spend a secondary "
         + "each round"

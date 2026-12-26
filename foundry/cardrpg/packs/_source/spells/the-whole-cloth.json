@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "The Yellow",
-    "description": "<p>While you keep paying a half every round, one whole kind of enemy believes the party are its own. Stop paying and the room remembers.</p>",
+    "description": "<p>A whole kind of enemy takes you for its own, for exactly as long as you keep paying. Stop paying and the room remembers.</p>",
     "effect": {
       "text": "one enemy type believes the party are its own, for as long as you spend a secondary each round"
     },

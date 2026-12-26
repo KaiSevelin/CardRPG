@@ -12,11 +12,11 @@
   "system": {
     "strength": 2,
     "source": "Sessyfyn",
-    "description": "<p>An ally draws fate again on their next action and keeps both draws. The sea is not fair.</p>",
+    "description": "<p>The sea is not fair, and today it is on your side.</p>",
     "effect": {
       "range": 3,
       "targets": "oneAlly",
-      "text": "an ally draws fate twice on their next action and keeps both"
+      "text": "the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts"
     },
     "kind": "miracle",
     "prepared": false

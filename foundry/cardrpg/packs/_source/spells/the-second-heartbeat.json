@@ -17,7 +17,7 @@
     },
     "description": "<p>A second heart for a single turn, and it is paid for.</p>",
     "effect": {
-      "text": "Spent: play a second primary this turn"
+      "text": "play a second primary this turn"
     },
     "kind": "formula",
     "prepared": false
