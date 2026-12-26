@@ -1,6 +1,6 @@
 # Art list
 
-**1020 pieces**, of which **946** are drawn and **74** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1020 pieces**, of which **966** are drawn and **54** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -996,30 +996,30 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 **Every vow is a slate on the sheet** (ruled 2026-12-27), so what a god asks and what a lone god gives back is something the player can see and the chat can name. Draw what the vow costs or gives, never the god: one object, one place or one mark.
 
-**20 pieces**. Suggested path: `cardrpg/art/features/vows/`
+**20 pieces**, 20 wired up. Suggested path: `cardrpg/art/features/vows/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **Anchorite's Obedience** | Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. · A narrow cell window onto a church nav... | `features/vows/anchorites-obedience.webp` |
-|   | **Brendan's Obedience** | Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. · A sealed letter propp... | `features/vows/brendans-obedience.webp` |
-|   | **Fagar's Obedience** | Each miracle may be cast once per fight. A trick works once. · A carnival mask left on a stone ledge after the show, the ribbon cut, a scatter of t... | `features/vows/fagars-obedience.webp` |
-|   | **Flagellant's Obedience** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate ca... | `features/vows/flagellants-obedience.webp` |
-|   | **Inquisitor's Obedience** | You hold one thing about every ally that the others do not know, and the order may ask you for it. · A small locked iron box with a closed ledger b... | `features/vows/inquisitors-obedience.webp` |
-|   | **Sessyfyn's Obedience** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, o... | `features/vows/sessyfyns-obedience.webp` |
-|   | **Shieldsworn's Obedience** | You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. · A round shield planted rim-down in ... | `features/vows/shieldsworns-obedience.webp` |
-|   | **Solidarity** | His miracles cast on a brother or sister in faith, another who holds Solidarity, keep their preparation: the miracle is not spent. · Two plain clay... | `features/vows/solidarity.webp` |
-|   | **The Eternal God's Obedience** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. · A ... | `features/vows/the-eternal-gods-obedience.webp` |
-|   | **The Eternal Spirit's Gift** | The spirit drifts through all the air: his miracles ignore range and cover. · Breath on cold air drifting through an arrow-slit and over a wall, go... | `features/vows/the-eternal-spirits-gift.webp` |
-|   | **The Eternal Spirit's Obedience** | You must stay Unburdened, and wear no armour heavier than Leather. · A suit of plate armour left standing empty in a doorway, and beyond it a light... | `features/vows/the-eternal-spirits-obedience.webp` |
-|   | **The First's Gift** | His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. · A shallow bronze bowl... | `features/vows/the-firsts-gift.webp` |
-|   | **The First's Obedience** | Your spell slots are capped at 3, for ever. · Three iron rings on a peg and a fourth peg beside them, empty and worn smooth. | `features/vows/the-firsts-obedience.webp` |
-|   | **The Grey's Obedience** | Adjacent only. Every miracle of The Grey reaches one square and no further. · A short knife laid in an open palm-sized box lined with grey felt, a ... | `features/vows/the-greys-obedience.webp` |
-|   | **The Purple's Obedience** | The first miracle you cast each fight gives you 1 Body Taint. You are the first to taste it, always. · A shallow cup of dark purple wine with one s... | `features/vows/the-purples-obedience.webp` |
-|   | **The Yellow's Obedience** | A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, stands only while you spend a seconda... | `features/vows/the-yellows-obedience.webp` |
-|   | **Valtor's Obedience** | Every miracle you cast costs Burn 1 more than it prints. · A taper burning at both ends on an iron stand, the wax dripping from each end into a dis... | `features/vows/valtors-obedience.webp` |
-|   | **Vax's Gift** | His miracles need no free hand: the spiked club is the holy symbol. · A spiked club with a wrapped, worn grip, propped upright like an icon in a ni... | `features/vows/vaxs-gift.webp` |
-|   | **Vax's Obedience** | Every miracle costs at least 1 Health, and the card may ask more. · A heavy spiked club laid across a wooden bowl, one bright red drop on the rim o... | `features/vows/vaxs-obedience.webp` |
-|   | **Vulpet's Obedience** | You may not accept help: no ally may Heal you, take a hit for you, or Shake a condition off you. · A single bedroll unrolled by a small fire at the... | `features/vows/vulpets-obedience.webp` |
+| ✓ | **Anchorite's Obedience** | Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. · A narrow cell window onto a church nav... | `features/vows/anchorites-obedience.webp` |
+| ✓ | **Brendan's Obedience** | Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. · A sealed letter propp... | `features/vows/brendans-obedience.webp` |
+| ✓ | **Fagar's Obedience** | Each miracle may be cast once per fight. A trick works once. · A carnival mask left on a stone ledge after the show, the ribbon cut, a scatter of t... | `features/vows/fagars-obedience.webp` |
+| ✓ | **Flagellant's Obedience** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate ca... | `features/vows/flagellants-obedience.webp` |
+| ✓ | **Inquisitor's Obedience** | You hold one thing about every ally that the others do not know, and the order may ask you for it. · A small locked iron box with a closed ledger b... | `features/vows/inquisitors-obedience.webp` |
+| ✓ | **Sessyfyn's Obedience** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, o... | `features/vows/sessyfyns-obedience.webp` |
+| ✓ | **Shieldsworn's Obedience** | You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. · A round shield planted rim-down in ... | `features/vows/shieldsworns-obedience.webp` |
+| ✓ | **Solidarity** | His miracles cast on a brother or sister in faith, another who holds Solidarity, keep their preparation: the miracle is not spent. · Two plain clay... | `features/vows/solidarity.webp` |
+| ✓ | **The Eternal God's Obedience** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. · A ... | `features/vows/the-eternal-gods-obedience.webp` |
+| ✓ | **The Eternal Spirit's Gift** | The spirit drifts through all the air: his miracles ignore range and cover. · Breath on cold air drifting through an arrow-slit and over a wall, go... | `features/vows/the-eternal-spirits-gift.webp` |
+| ✓ | **The Eternal Spirit's Obedience** | You must stay Unburdened, and wear no armour heavier than Leather. · A suit of plate armour left standing empty in a doorway, and beyond it a light... | `features/vows/the-eternal-spirits-obedience.webp` |
+| ✓ | **The First's Gift** | His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. · A shallow bronze bowl... | `features/vows/the-firsts-gift.webp` |
+| ✓ | **The First's Obedience** | Your spell slots are capped at 3, for ever. · Three iron rings on a peg and a fourth peg beside them, empty and worn smooth. | `features/vows/the-firsts-obedience.webp` |
+| ✓ | **The Grey's Obedience** | Adjacent only. Every miracle of The Grey reaches one square and no further. · A short knife laid in an open palm-sized box lined with grey felt, a ... | `features/vows/the-greys-obedience.webp` |
+| ✓ | **The Purple's Obedience** | The first miracle you cast each fight gives you 1 Body Taint. You are the first to taste it, always. · A shallow cup of dark purple wine with one s... | `features/vows/the-purples-obedience.webp` |
+| ✓ | **The Yellow's Obedience** | A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, stands only while you spend a seconda... | `features/vows/the-yellows-obedience.webp` |
+| ✓ | **Valtor's Obedience** | Every miracle you cast costs Burn 1 more than it prints. · A taper burning at both ends on an iron stand, the wax dripping from each end into a dis... | `features/vows/valtors-obedience.webp` |
+| ✓ | **Vax's Gift** | His miracles need no free hand: the spiked club is the holy symbol. · A spiked club with a wrapped, worn grip, propped upright like an icon in a ni... | `features/vows/vaxs-gift.webp` |
+| ✓ | **Vax's Obedience** | Every miracle costs at least 1 Health, and the card may ask more. · A heavy spiked club laid across a wooden bowl, one bright red drop on the rim o... | `features/vows/vaxs-obedience.webp` |
+| ✓ | **Vulpet's Obedience** | You may not accept help: no ally may Heal you, take a hit for you, or Shake a condition off you. · A single bedroll unrolled by a small fire at the... | `features/vows/vulpets-obedience.webp` |
 
 ## Tactics
 
