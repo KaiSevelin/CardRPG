@@ -145,7 +145,8 @@ const WAY_OF_DIR = {
  * and a cast on a boot is noise. A condition the artist can evaluate costs nothing when it is
  * false, where an unconditional one invites a face into a frame that did not want one.
  */
-const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|nodes\/title$)/;
+/* [2026-12-27] Tactics draw a person standing a way, so they are cast like a feature; vows draw no one. */
+const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|features\/tactics$|nodes\/title$)/;
 
 /**
  * **The pieces whose own direction rules a body out, and which therefore get no cast line.**
@@ -2612,6 +2613,9 @@ function motifsFor(entry, group) {
              * were handed *the person it describes, caught in the second that proves it* and
              * drew exactly that.
              */
+            : group.dir === "features/vows"
+              ? "what the vow costs or gives and never the god or the priest -- one object, one "
+                + "place or one mark, with no figure, no face and no deity in frame"
             : group.dir === "injuries"
               ? "what is left behind and never the person -- the thing that compensates, the "
                 + "thing that no longer works, or the record of it. No body, no limb, no face "
@@ -2722,6 +2726,12 @@ export const FRAME = {
     + "the frame.",
   features: "Always on, so this picture sits on a character's sheet for their whole life. A "
     + "quality rather than an action.",
+  "features/vows": "A vow a priest lives under, on their sheet for as long as they keep it. **Draw "
+    + "what the vow costs or gives, never the god and never the priest**: one object, one place or "
+    + "one mark, lit from outside the frame. No deity, no halo, no face.",
+  "features/tactics": "How a title stands in a fight, on the sheet for as long as it is the "
+    + "deepest title held. **Draw the stance in one moment** -- the footing, the guard, the "
+    + "choice being made -- rather than a blow landing or a portrait posing as the title.",
   items: "An object, drawn as a plate from a catalogue of things: one item, one light, no hand.",
   "items/npc": "A monster's kit -- cruder than a player's, made or scavenged rather than bought.",
   "items/natural": "Grown rather than carried: a mandible, a sting, a tail club. It cannot be "

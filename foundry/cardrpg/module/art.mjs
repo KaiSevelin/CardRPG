@@ -23,6 +23,7 @@
 import * as content from "./content.mjs";
 import { expandRoster } from "./monsters.mjs";
 import { CARDRPG } from "./config.mjs";
+import { obedienceSlateName, giftSlateName } from "./rule-slates.mjs";
 
 /**
  * The one delivery format. Both tables in the brief print it, the shoot writes it and every path
@@ -415,6 +416,112 @@ export const ORIGIN_PIECES = content.NODES.filter(n => n.exclusive === "origin")
 export const BACKGROUND_PIECES = content.NODES.filter(n => n.exclusive === "background");
 export const TITLE_PIECES = titled;
 
+/**
+ * **What a vow's picture is of.**  **[BUILT 2026-12-27]**
+ *
+ * Every Obedience and every lone god's gift is a feature slate on the sheet (`projectedSlatesOf`),
+ * so each wants a picture. **Draw what the vow costs or gives, never the god**: a god in the frame
+ * is a theology nobody wrote, and the priest is somebody else's character. One object, one place
+ * or one mark, the way the condition and injury shelves draw.
+ */
+export const VOW_LOOKS = {
+  "The Eternal God's Obedience": "A thin bundle of cards bound with a plain white ribbon on a bare altar cloth, and a larger pile pushed away to the edge, out of the light.",
+  "Solidarity": "Two plain clay lamps set wick to wick on a stone step, one lit from the other, a single flame passing between them.",
+  "The Eternal Spirit's Obedience": "A suit of plate armour left standing empty in a doorway, and beyond it a light linen shirt lifting in the draught.",
+  "The Eternal Spirit's Gift": "Breath on cold air drifting through an arrow-slit and over a wall, going where no arrow could.",
+  "Vax's Obedience": "A heavy spiked club laid across a wooden bowl, one bright red drop on the rim of the bowl.",
+  "Vax's Gift": "A spiked club with a wrapped, worn grip, propped upright like an icon in a niche, candle wax run down the stone beside it.",
+  "The First's Obedience": "Three iron rings on a peg and a fourth peg beside them, empty and worn smooth.",
+  "The First's Gift": "A shallow bronze bowl filling from a thin stream poured from a cupped clay vessel, the stream running back the way a draught was taken.",
+  "Sessyfyn's Obedience": "A gambler's tray holding exactly two cards turned face down, one edged in black and one edged in gold, a coin balanced on its rim between them.",
+  "Valtor's Obedience": "A taper burning at both ends on an iron stand, the wax dripping from each end into a dish below.",
+  "Fagar's Obedience": "A carnival mask left on a stone ledge after the show, the ribbon cut, a scatter of trampled confetti around it.",
+  "Vulpet's Obedience": "A single bedroll unrolled by a small fire at the edge of a wood, a second bedroll still tied and set well apart, untouched.",
+  "Brendan's Obedience": "A sealed letter propped against a candle that has not yet been lit, the seal unbroken, dawn grey in the window behind it.",
+  "The Grey's Obedience": "A short knife laid in an open palm-sized box lined with grey felt, a length of cord coiled around it no longer than an arm.",
+  "The Purple's Obedience": "A shallow cup of dark purple wine with one swallow already gone from it, the lip of the cup still wet.",
+  "The Yellow's Obedience": "A yellow scarf caught on a nail in an alley wall, the wind holding it out in a direction nobody walked.",
+  "Inquisitor's Obedience": "A small locked iron box with a closed ledger beside it, the ledger tied shut with cord and sealed in red wax.",
+  "Shieldsworn's Obedience": "A round shield planted rim-down in churned earth, boot prints in front of it and none behind.",
+  "Anchorite's Obedience": "A narrow cell window onto a church nave, three folded papers set on its sill where the light falls, and the door-wall bricked up.",
+  "Flagellant's Obedience": "A knotted scourge hanging from a peg, and below it one fate card stitched to the wall with red thread, face hidden."
+};
+
+export const VOW_PIECES = content.NODES.filter(n => n.obedience).flatMap(n => [
+  { name: obedienceSlateName(n), text: n.obedience, blurb: VOW_LOOKS[obedienceSlateName(n)] ?? "" },
+  ...(n.gift ? [{ name: giftSlateName(n), text: n.gift, blurb: VOW_LOOKS[giftSlateName(n)] ?? "" }] : [])
+]);
+
+/**
+ * **The Tactics, one picture each.**  **[BUILT 2026-12-27]** The deepest title's Tactic is a
+ * feature slate on the sheet, so it is commissioned like any feature: by its name, with its rule
+ * and the title that holds it as the subject.
+ */
+const ALL_TACTIC_TEXT = { ...content.TACTICS, ...content.STRENGTH_TACTICS, ...content.MIND_TACTICS,
+  ...content.FAITH_TACTICS };
+/* One moment per Tactic, written by hand: a Tactic's rule is geometry, and two rules about squares
+ * and moving read alike to a model unless the picture is named. */
+export const TACTIC_LOOKS = {
+  "Never Where You Looked": "A blade passing through a swirl of cloak where a body was a heartbeat ago, the thief already half a step to the side, eyes on the attacker.",
+  "Furthest Forward": "A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.",
+  "One at a Time": "A duellist side-on in a narrow passage, sword point level at a single opponent, the passage too tight for a second.",
+  "From Behind": "A hand on a dagger hilt at the edge of a melee, the assassin's eyes on the back of a fighter already busy with somebody else.",
+  "Light Fingers": "Two fingers lifting a pouch off an enemy's belt in the press of a crowd, the owner's attention turned the other way.",
+  "Through the Window": "A burglar going feet-first through a narrow shutter, one hand on the sill, rubble and a toppled cart behind.",
+  "Overwatch": "An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.",
+  "The Ground You Chose": "A trapmaker's boot stepping back off a patch of loose earth where a thin wire glints, the ground ahead already laid with snares.",
+  "Never Cornered": "An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.",
+  "The Running Commentary": "A bard leaning on a post with a lute, mouth open in a jeer, an enemy archer's aim faltering as he glances over.",
+  "The Long Odds": "A gambler grinning between two closing enemies, coin flicked high in the air between them.",
+  "One Hand Free": "A half-mage with a sword in one hand and a shield in the other, sparks of a spell flaring off the sword's edge anyway.",
+  "The Line": "Two soldiers shoulder to shoulder with shields locked, boots braced in the mud as something heavy shoves against them.",
+  "No Second Thought": "An executioner already stepping over a fallen foe, axe low, eyes on the next one.",
+  "The Crowd Wants Blood": "A gladiator in the sand with arms spread wide, inviting the blow, the arena wall a blur of raised fists behind.",
+  "The Door": "A guardian planted across a doorway with a shield, an enemy's shoulder stopped dead against its rim.",
+  "Immovable": "An armoured figure with heels dug into the ground, a charging beast's horns broken against a braced shield.",
+  "Ranging": "An artillerist sighting down a long barrel from behind a still tripod, perfectly motionless, a low wall in front of the target meaning nothing.",
+  "The Call": "A tactician's arm thrust out, pointing at one marked square on a battlefield, allies' heads turning to follow the finger.",
+  "The Charge": "A knight on foot in full stride down a straight line, lance-like spear level, the ground churned behind in a single track.",
+  "Forward Only": "A berserker wading forward between two enemies, chest to the blades, no step back in him.",
+  "The Firing Step": "A musketeer stepping back from a lunging blade to put a barrel's length between them, gun already coming up.",
+  "The Alley": "A street fighter with bare raised fists in a narrow alley, a cornered thug's back against the wall.",
+  "Never Leave Them": "A bodyguard moving in step a half-pace behind an ally, one hand on the ally's shoulder, the other on a sword hilt.",
+  "Nothing Is Scrap": "An engineer at a camp fire hammering a dent out of a breastplate, a rusted blade waiting on the anvil beside it.",
+  "Your Own Blood Is Nearest": "A blood mage pressing a palm to their own chest, a faint red glow spreading under the hand.",
+  "The Sphere Holds": "A mage standing untouched in the eye of their own blast, a perfect ring of scorched ground around their feet.",
+  "Something Is Always Listening": "A spiritualist with eyes closed and head tilted, faint pale wisps tracing the shapes of the ground around them.",
+  "The Dead Are Furniture": "A necromancer crouched behind a heap of fallen bodies as if behind a wall, arrows sticking out of the dead.",
+  "The Still Point": "An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.",
+  "The Terms Are Binding": "A demonologist's hand pressing a glowing sigil onto a struggling enemy's wrist, the mark refusing to be scratched off.",
+  "The Patient Hand": "A poisoner stepping back with a stained needle between two fingers, watching a sweating enemy sway.",
+  "At Home in the Dark": "A shadow mage half merged into a wall's shadow, only one eye and a hand catching the light, arrows striking the lit stone far away.",
+  "The Standing Guard": "A ward mage holding up a glowing ward with one open palm, a hostile spell shattering against it.",
+  "The House Helps": "A household mage striding through a cluttered kitchen in the dark without looking, a door swinging open for them on its own.",
+  "Never Quite There": "A glamoured figure blurring into three faint copies, a distant arrow passing through the wrong one.",
+  "Nothing to Prepare": "A tattooed mage with both hands gripping a haft, the ink on their forearms lit up and casting on its own.",
+  "Already Seen": "A diviner sidestepping a blow before it falls, eyes calm, a faint afterimage of the strike still in the air.",
+  "No Shelter for the Guilty": "A priest's pointing finger, and a bright shaft of light falling straight through the shield a guilty man hides behind.",
+  "Where the Air Goes": "A priest breathing out across a wide hall, the breath a silver drift reaching a wounded ally far away behind pillars.",
+  "The Line of Vax": "Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.",
+  "What Is Left": "A wounded fighter on one knee with a cracked shield, still raising a sword against the next blow.",
+  "The Tide Comes In": "A priest with an open hand sweeping sideways like a wave, an ally's feet carried one step along with the motion.",
+  "The Drum Does Not Stop": "A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.",
+  "Nobody Remembers Your Face": "A cloaked figure turning away under a hood in a crowd, the first enemy to find them squinting as if at a stranger.",
+  "Alone and Unafraid": "A lone priest standing on a windswept rise with no one near, staff planted, facing a line of enemies without fear.",
+  "Roots": "A priest's boots sunk ankle-deep in earth that has grown up around them, roots coiling over the toes.",
+  "Close Enough to Touch": "A grey-robed priest gliding through tangled brambles to an enemy's elbow, a short knife held low.",
+  "The Cup Passes": "A priest offering a dark cup toward an enemy who has just stepped close, the enemy faltering mid-step.",
+  "Nobody Knows Where You Are": "A yellow-scarfed figure already elsewhere, the blade of an enemy striking an empty patch of ground where they stood a moment ago.",
+  "Nobody Lies Twice": "An inquisitor's level stare across a table at a bound captive, one hand flat on a closed ledger.",
+  "Nobody Falls Beside You": "A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.",
+  "The Empty Cell": "An anchorite sitting on the floor of a bare stone cell, nothing on the floor and nothing in the hands, light from one small window.",
+  "Past Caring": "A bloodied flagellant walking straight through a ring of jeering enemies, eyes half-closed, untouched by any of it."
+};
+export const TACTIC_PIECES = [...new Map(titled.filter(n => n.tactic).map(n => [n.tactic, {
+  name: n.tactic, text: ALL_TACTIC_TEXT[n.tactic] ?? "",
+  blurb: `The Tactic of ${n.title}. ${TACTIC_LOOKS[n.tactic] ?? ""}`.trim()
+}])).values()];
+
 export const SHELVES = [
   { key: "cards/starter", list: content.WARRIOR_DECK },
   /*
@@ -523,6 +630,8 @@ export const SHELVES = [
    */
   { key: "injuries", list: INJURY_PIECES },
   { key: "features", list: content.FEATURES },
+  { key: "features/vows", list: VOW_PIECES },
+  { key: "features/tactics", list: TACTIC_PIECES },
   /* A counterfeit is not a piece: it wears the picture of the item it forges, resolved below. */
   { key: "items", list: content.ITEMS.filter(i => !i.npc && !content.forges(i.name)) },
   { key: "items/npc", list: content.NPC_GEAR ?? [] },
@@ -637,6 +746,8 @@ const SLATE_SHELVES = {
   "items/npc": "item",
   "items/natural": "item",
   features: "feature",
+  "features/vows": "feature",
+  "features/tactics": "feature",
   injuries: "injury",
   "spells/elemental": "spell",
   "spells/shadow": "spell",

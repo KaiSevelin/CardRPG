@@ -7,6 +7,14 @@
  * it asks here. No imports, so every module can.
  */
 
+/**
+ * **What a vow's slates are called**, said once because the sheet and the art shelf both need it:
+ * `projectedSlatesOf` names the slate it keeps and `art.mjs` commissions its picture by the same
+ * name, so the two cannot drift.
+ */
+export const obedienceSlateName = node => `${node.title ?? node.name}'s Obedience`;
+export const giftSlateName = node => node.giftName ?? `${node.title ?? node.name}'s Gift`;
+
 /** The feature slate on this actor that carries `rule`, or null. */
 export function ruleSlate(actor, rule) {
   for (const item of actor?.items ?? []) {

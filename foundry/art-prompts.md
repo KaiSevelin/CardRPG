@@ -1,6 +1,6 @@
 # Art prompts
 
-**946 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1020 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 935 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1009 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -10139,6 +10139,1034 @@ Draw a watchful courier notices the warm glow of a lamp beneath a closed shutter
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+## Obediences and gifts
+
+**20 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/vows/`.
+
+A vow a priest lives under, on their sheet for as long as they keep it. **Draw what the vow costs or gives, never the god and never the priest**: one object, one place or one mark, lit from outside the frame. No deity, no halo, no face.
+
+<details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
+
+```text
+A single illustration for a playing card in a tabletop fantasy RPG.
+
+THIS GROUP. A vow a priest lives under, on their sheet for as long as they keep it. **Draw what the vow costs or gives, never the god and never the priest**: one object, one place or one mark, lit from outside the frame. No deity, no halo, no face.
+
+FORMAT.
+- Portrait, aspect ratio exactly 2:3, 1024 x 1536.
+- Full bleed, edge to edge. No border, no frame, no card template, no rounded corners, no drop
+  shadow, no mat, no margin.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a shield, not on a banner, not in the background.
+
+COMPOSITION. The card prints its own name and rules text over this image in opaque panels, so the
+layout is fixed and has been measured:
+- Crop in **close**: one subject, filling the frame from side to side.
+  Never a whole figure standing in a landscape, never an object laid out on a table.
+- **A strip of bare paper across the very top, between an eighth and a sixth of the height, and
+  no more than that.** No head, no helmet, no horns, no weapon, no hand, no banner enters it, and
+  it is a narrow strip rather than an empty upper third.
+- **All of the dark lives in the band from an eighth of the height down to just under halfway**,
+  and it begins immediately under the bare strip with nothing empty between the two. The
+  near-black contour, the deepest wash and the point of the action -- a face, a blade's edge, the point of the gesture -- are all in that band, which is where
+  the picture actually happens.
+- **Below the halfway line the picture goes pale** and stays pale: the wash thins out, the ground
+  falls away to bare paper, and there is no dark mass down there at all. The card prints its rules
+  across that half, so that half has to be the quiet one.
+- Together those two make the test: **the picture must still read with its bottom half covered.**
+  Cover it in your head and check before you call it done.
+- **If the subject is taller than that band, CROP it rather than shrink it.** A bow, a raised
+  arm, a spear, a standing figure: the frame cuts through it and the part that matters stays in
+  the band. Never fit a tall thing in by making it small, and never let its top reach into the
+  bare strip to get all of it in.
+- ONE subject. A silhouette that still reads at **128 pixels wide**, which is the smallest size a
+  card is drawn at in this game.
+
+PALETTE.
+- Line and darks: **#1b1714**
+- Paper and lights: **#f4efe6**
+- Mid tone: **#c9bda8**
+- One chromatic accent only: **#a3655d**, a warm brick red. Use it on the
+  one thing the picture is about, and nowhere else.
+  **The accent is one small object's worth of colour and no more** -- a single
+  ribbon, a single flame, one stone set in a ring. Never the light, never the wash, never
+  the ground, never the sky, never a glow and never a whole figure: those are all the warm
+  neutral of the paper and the ink.
+- Desaturated and earthy. Warm throughout. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
+  Every hue in the picture is between red and amber -- **and that includes the ground.** Earth
+  here is bare and brown; there is no grass, no moss and no foliage anywhere in this set.
+
+PEOPLE.
+- **Where a person is drawn, decide who they are rather than defaulting.** This is a port city on
+  a trade road: the people in the set are Black, brown, Levantine, Persian, South and East Asian,
+  Mediterranean and northern-pale in roughly the proportions a crowd there would be, and women
+  are as common in it as men. A sepia palette is not a statement about skin -- warm ink renders
+  every complexion, and a deck in which every figure is the same pale man is a failure of the
+  drawing and not of the paper.
+- Nothing here asks for a particular face unless the subject says so in words, and where it does
+  say so -- a named sex, an ancestry, an age -- that is binding.
+
+STYLE.
+Brush and ink wash on rough rag paper. A confident, almost-black contour laid in
+with a loaded brush; then large soft washes for the mass; then generous untouched paper where the
+light falls. Loose and economical -- a few strokes doing the work of many. Visible bleed and
+granulation where a wash pools, dry-brush where it runs out.
+
+Three things this style does wrong at card size, and must not do here:
+- **Never neutral grey.** Every wash is warm: sepia, bistre, burnt earth. If a passage reads as
+  grey it is wrong.
+- **Never soft all over.** The contour is near-black #1b1714 and holds a hard edge. Only the
+  washes are soft. A picture with no true black in it has failed.
+- **Never evenly toned.** The darkest mass must sit directly against untouched paper, so the
+  subject separates from the ground in one glance at thumbnail size.
+
+Use the full range, both ends of it:
+- The lightest passage is **bare #f4efe6 paper, near white**, and there is a lot of it.
+- The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
+- A picture whose every value sits between those ends is the failure above, however warm and
+  however well drawn. Mid tone is the background, not the picture.
+```
+
+</details>
+
+### Anchorite's Obedience
+
+File: `features/vows/anchorites-obedience.webp`
+
+```text
+SUBJECT. "Anchorite's Obedience" — Three approach cards are set aside each morning and are not yours until the next. The cloister keeps them. · A narrow cell window onto a church nave, three folded papers set on its sill where the light falls, and the door-wall bricked up.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Brendan's Obedience
+
+File: `features/vows/brendans-obedience.webp`
+
+```text
+SUBJECT. "Brendan's Obedience" — Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. · A sealed letter propped against a candle that has not yet been lit, the seal unbroken, dawn grey in the window behind it.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Fagar's Obedience
+
+File: `features/vows/fagars-obedience.webp`
+
+```text
+SUBJECT. "Fagar's Obedience" — Each miracle may be cast once per fight. A trick works once. · A carnival mask left on a stone ledge after the show, the ribbon cut, a scatter of trampled confetti around it.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Flagellant's Obedience
+
+File: `features/vows/flagellants-obedience.webp`
+
+```text
+SUBJECT. "Flagellant's Obedience" — One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate card stitched to the wall with red thread, face hidden.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Inquisitor's Obedience
+
+File: `features/vows/inquisitors-obedience.webp`
+
+```text
+SUBJECT. "Inquisitor's Obedience" — You hold one thing about every ally that the others do not know, and the order may ask you for it. · A small locked iron box with a closed ledger beside it, the ledger tied shut with cord and sealed in red wax.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Sessyfyn's Obedience
+
+File: `features/vows/sessyfyns-obedience.webp`
+
+```text
+SUBJECT. "Sessyfyn's Obedience" — A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, one edged in black and one edged in gold, a coin balanced on its rim between them.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Shieldsworn's Obedience
+
+File: `features/vows/shieldsworns-obedience.webp`
+
+```text
+SUBJECT. "Shieldsworn's Obedience" — You may not give ground: while an ally stands further forward than you, you may not move away from the enemy. · A round shield planted rim-down in churned earth, boot prints in front of it and none behind.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Solidarity
+
+File: `features/vows/solidarity.webp`
+
+```text
+SUBJECT. "Solidarity" — His miracles cast on a brother or sister in faith, another who holds Solidarity, keep their preparation: the miracle is not spent. · Two plain clay lamps set wick to wick on a stone step, one lit from the other, a single flame passing between them.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The Eternal God's Obedience
+
+File: `features/vows/the-eternal-gods-obedience.webp`
+
+```text
+SUBJECT. "The Eternal God's Obedience" — Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. · A thin bundle of cards bound with a plain white ribbon on a bare altar cloth, and a larger pile pushed away to the edge, out of the light.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The Eternal Spirit's Gift
+
+File: `features/vows/the-eternal-spirits-gift.webp`
+
+```text
+SUBJECT. "The Eternal Spirit's Gift" — The spirit drifts through all the air: his miracles ignore range and cover. · Breath on cold air drifting through an arrow-slit and over a wall, going where no arrow could.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The Eternal Spirit's Obedience
+
+File: `features/vows/the-eternal-spirits-obedience.webp`
+
+```text
+SUBJECT. "The Eternal Spirit's Obedience" — You must stay Unburdened, and wear no armour heavier than Leather. · A suit of plate armour left standing empty in a doorway, and beyond it a light linen shirt lifting in the draught.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The First's Gift
+
+File: `features/vows/the-firsts-gift.webp`
+
+```text
+SUBJECT. "The First's Gift" — His miracles return what they take: Health drained from a living target comes back to you, Health you take rather than buy. · A shallow bronze bowl filling from a thin stream poured from a cupped clay vessel, the stream running back the way a draught was taken.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The First's Obedience
+
+File: `features/vows/the-firsts-obedience.webp`
+
+```text
+SUBJECT. "The First's Obedience" — Your spell slots are capped at 3, for ever. · Three iron rings on a peg and a fourth peg beside them, empty and worn smooth.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The Grey's Obedience
+
+File: `features/vows/the-greys-obedience.webp`
+
+```text
+SUBJECT. "The Grey's Obedience" — Adjacent only. Every miracle of The Grey reaches one square and no further. · A short knife laid in an open palm-sized box lined with grey felt, a length of cord coiled around it no longer than an arm.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The Purple's Obedience
+
+File: `features/vows/the-purples-obedience.webp`
+
+```text
+SUBJECT. "The Purple's Obedience" — The first miracle you cast each fight gives you 1 Body Taint. You are the first to taste it, always. · A shallow cup of dark purple wine with one swallow already gone from it, the lip of the cup still wet.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### The Yellow's Obedience
+
+File: `features/vows/the-yellows-obedience.webp`
+
+```text
+SUBJECT. "The Yellow's Obedience" — A lie must be kept up: every miracle you cast that lasts past your turn, whichever of the three gods gave it, stands only while you spend a secondary on it each round. · A yellow scarf caught on a nail in an alley wall, the wind holding it out in a direction nobody walked.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Valtor's Obedience
+
+File: `features/vows/valtors-obedience.webp`
+
+```text
+SUBJECT. "Valtor's Obedience" — Every miracle costs Burn 1 on top of its slots. · A taper burning at both ends on an iron stand, the wax dripping from each end into a dish below.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Vax's Gift
+
+File: `features/vows/vaxs-gift.webp`
+
+```text
+SUBJECT. "Vax's Gift" — His miracles need no free hand: the spiked club is the holy symbol. · A spiked club with a wrapped, worn grip, propped upright like an icon in a niche, candle wax run down the stone beside it.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Vax's Obedience
+
+File: `features/vows/vaxs-obedience.webp`
+
+```text
+SUBJECT. "Vax's Obedience" — Every miracle costs at least 1 Health, and the card may ask more. · A heavy spiked club laid across a wooden bowl, one bright red drop on the rim of the bowl.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+### Vulpet's Obedience
+
+File: `features/vows/vulpets-obedience.webp`
+
+```text
+SUBJECT. "Vulpet's Obedience" — You may not accept help: no ally may Heal you, take a hit for you, or Shake a condition off you. · A single bedroll unrolled by a small fire at the edge of a wood, a second bedroll still tied and set well apart, untouched.
+
+Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
+```
+
+## Tactics
+
+**54 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/tactics/`.
+
+How a title stands in a fight, on the sheet for as long as it is the deepest title held. **Draw the stance in one moment** -- the footing, the guard, the choice being made -- rather than a blow landing or a portrait posing as the title.
+
+<details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
+
+```text
+A single illustration for a playing card in a tabletop fantasy RPG.
+
+THIS GROUP. How a title stands in a fight, on the sheet for as long as it is the deepest title held. **Draw the stance in one moment** -- the footing, the guard, the choice being made -- rather than a blow landing or a portrait posing as the title.
+
+FORMAT.
+- Portrait, aspect ratio exactly 2:3, 1024 x 1536.
+- Full bleed, edge to edge. No border, no frame, no card template, no rounded corners, no drop
+  shadow, no mat, no margin.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a shield, not on a banner, not in the background.
+
+COMPOSITION. The card prints its own name and rules text over this image in opaque panels, so the
+layout is fixed and has been measured:
+- Crop in **close**: one subject, filling the frame from side to side.
+  Never a whole figure standing in a landscape, never an object laid out on a table.
+- **A strip of bare paper across the very top, between an eighth and a sixth of the height, and
+  no more than that.** No head, no helmet, no horns, no weapon, no hand, no banner enters it, and
+  it is a narrow strip rather than an empty upper third.
+- **All of the dark lives in the band from an eighth of the height down to just under halfway**,
+  and it begins immediately under the bare strip with nothing empty between the two. The
+  near-black contour, the deepest wash and the point of the action -- a face, a blade's edge, the point of the gesture -- are all in that band, which is where
+  the picture actually happens.
+- **Below the halfway line the picture goes pale** and stays pale: the wash thins out, the ground
+  falls away to bare paper, and there is no dark mass down there at all. The card prints its rules
+  across that half, so that half has to be the quiet one.
+- Together those two make the test: **the picture must still read with its bottom half covered.**
+  Cover it in your head and check before you call it done.
+- **If the subject is taller than that band, CROP it rather than shrink it.** A bow, a raised
+  arm, a spear, a standing figure: the frame cuts through it and the part that matters stays in
+  the band. Never fit a tall thing in by making it small, and never let its top reach into the
+  bare strip to get all of it in.
+- ONE subject. A silhouette that still reads at **128 pixels wide**, which is the smallest size a
+  card is drawn at in this game.
+
+PALETTE.
+- Line and darks: **#1b1714**
+- Paper and lights: **#f4efe6**
+- Mid tone: **#c9bda8**
+- One chromatic accent only: **#a3655d**, a warm brick red. Use it on the
+  one thing the picture is about, and nowhere else.
+  **The accent is one small object's worth of colour and no more** -- a single
+  ribbon, a single flame, one stone set in a ring. Never the light, never the wash, never
+  the ground, never the sky, never a glow and never a whole figure: those are all the warm
+  neutral of the paper and the ink.
+- Desaturated and earthy. Warm throughout. **No cyan, no teal, no blue, no green, no purple, no magenta, no neon.**
+  Every hue in the picture is between red and amber -- **and that includes the ground.** Earth
+  here is bare and brown; there is no grass, no moss and no foliage anywhere in this set.
+
+PEOPLE.
+- **Where a person is drawn, decide who they are rather than defaulting.** This is a port city on
+  a trade road: the people in the set are Black, brown, Levantine, Persian, South and East Asian,
+  Mediterranean and northern-pale in roughly the proportions a crowd there would be, and women
+  are as common in it as men. A sepia palette is not a statement about skin -- warm ink renders
+  every complexion, and a deck in which every figure is the same pale man is a failure of the
+  drawing and not of the paper.
+- Nothing here asks for a particular face unless the subject says so in words, and where it does
+  say so -- a named sex, an ancestry, an age -- that is binding.
+
+STYLE.
+Brush and ink wash on rough rag paper. A confident, almost-black contour laid in
+with a loaded brush; then large soft washes for the mass; then generous untouched paper where the
+light falls. Loose and economical -- a few strokes doing the work of many. Visible bleed and
+granulation where a wash pools, dry-brush where it runs out.
+
+Three things this style does wrong at card size, and must not do here:
+- **Never neutral grey.** Every wash is warm: sepia, bistre, burnt earth. If a passage reads as
+  grey it is wrong.
+- **Never soft all over.** The contour is near-black #1b1714 and holds a hard edge. Only the
+  washes are soft. A picture with no true black in it has failed.
+- **Never evenly toned.** The darkest mass must sit directly against untouched paper, so the
+  subject separates from the ground in one glance at thumbnail size.
+
+Use the full range, both ends of it:
+- The lightest passage is **bare #f4efe6 paper, near white**, and there is a lot of it.
+- The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
+- A picture whose every value sits between those ends is the failure above, however warm and
+  however well drawn. Mid tone is the background, not the picture.
+```
+
+</details>
+
+### Alone and Unafraid
+
+File: `features/tactics/alone-and-unafraid.webp`
+
+```text
+SUBJECT. "Alone and Unafraid" — While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. · The Tactic of Vulpet. A lone priest standing on a windswept rise with no one near, staff planted, facing a line of enemies without fear.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Already Seen
+
+File: `features/tactics/already-seen.webp`
+
+```text
+SUBJECT. "Already Seen" — You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. · The Tactic of Divination. A diviner sidestepping a blow before it falls, eyes calm, a faint afterimage of the strike still in the air.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Northwest European appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### At Home in the Dark
+
+File: `features/tactics/at-home-in-the-dark.webp`
+
+```text
+SUBJECT. "At Home in the Dark" — While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. · The Tactic of Shadow Magic. A shadow mage half merged into a wall's shadow, only one eye and a hand catching the light, arrows striking the lit stone far away.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Close Enough to Touch
+
+File: `features/tactics/close-enough-to-touch.webp`
+
+```text
+SUBJECT. "Close Enough to Touch" — Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. · The Tactic of The Grey. A grey-robed priest gliding through tangled brambles to an enemy's elbow, a short knife held low.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Forward Only
+
+File: `features/tactics/forward-only.webp`
+
+```text
+SUBJECT. "Forward Only" — You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. · The Tactic of Berserker. A berserker wading forward between two enemies, chest to the blades, no step back in him.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Southeast Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### From Behind
+
+File: `features/tactics/from-behind.webp`
+
+```text
+SUBJECT. "From Behind" — You have advantage against any enemy that is adjacent to one of your allies. · The Tactic of Assassin. A hand on a dagger hilt at the edge of a melee, the assassin's eyes on the back of a fighter already busy with somebody else.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Furthest Forward
+
+File: `features/tactics/furthest-forward.webp`
+
+```text
+SUBJECT. "Furthest Forward" — While no ally is nearer the enemy than you, you have cover from every figure on the field, not only those in the line. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Immovable
+
+File: `features/tactics/immovable.webp`
+
+```text
+SUBJECT. "Immovable" — Forced movement never moves you, and you ignore difficult ground. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken against a braced shield.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Light Fingers
+
+File: `features/tactics/light-fingers.webp`
+
+```text
+SUBJECT. "Light Fingers" — The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. · The Tactic of Cutpurse. Two fingers lifting a pouch off an enemy's belt in the press of a crowd, the owner's attention turned the other way.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Never Cornered
+
+File: `features/tactics/never-cornered.webp`
+
+```text
+SUBJECT. "Never Cornered" — When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack lands on the square you left. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Levantine appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Never Leave Them
+
+File: `features/tactics/never-leave-them.webp`
+
+```text
+SUBJECT. "Never Leave Them" — When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. · The Tactic of Bodyguard. A bodyguard moving in step a half-pace behind an ally, one hand on the ally's shoulder, the other on a sword hilt.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Never Quite There
+
+File: `features/tactics/never-quite-there.webp`
+
+```text
+SUBJECT. "Never Quite There" — Ranged attacks against you from more than 3 squares always have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint copies, a distant arrow passing through the wrong one.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of South Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Never Where You Looked
+
+File: `features/tactics/never-where-you-looked.webp`
+
+```text
+SUBJECT. "Never Where You Looked" — An enemy that attacks you and misses may not attack you again this round. · The Tactic of Thief. A blade passing through a swirl of cloak where a body was a heartbeat ago, the thief already half a step to the side, eyes on the attacker.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### No Second Thought
+
+File: `features/tactics/no-second-thought.webp`
+
+```text
+SUBJECT. "No Second Thought" — When an enemy drops to 0 Health from your Strike, Move 1 at once. · The Tactic of Executioner. An executioner already stepping over a fallen foe, axe low, eyes on the next one.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Horn of Africa appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### No Shelter for the Guilty
+
+File: `features/tactics/no-shelter-for-the-guilty.webp`
+
+```text
+SUBJECT. "No Shelter for the Guilty" — Enemies get no cover from figures against you. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight through the shield a guilty man hides behind.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Nobody Falls Beside You
+
+File: `features/tactics/nobody-falls-beside-you.webp`
+
+```text
+SUBJECT. "Nobody Falls Beside You" — An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Nobody Knows Where You Are
+
+File: `features/tactics/nobody-knows-where-you-are.webp`
+
+```text
+SUBJECT. "Nobody Knows Where You Are" — Enemies treat you as standing where you were at the start of the round. · The Tactic of The Yellow. A yellow-scarfed figure already elsewhere, the blade of an enemy striking an empty patch of ground where they stood a moment ago.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of East Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Nobody Lies Twice
+
+File: `features/tactics/nobody-lies-twice.webp`
+
+```text
+SUBJECT. "Nobody Lies Twice" — An enemy carrying an opening you put there may not take a reaction against you. · The Tactic of Inquisitor. An inquisitor's level stare across a table at a bound captive, one hand flat on a closed ledger.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Nobody Remembers Your Face
+
+File: `features/tactics/nobody-remembers-your-face.webp`
+
+```text
+SUBJECT. "Nobody Remembers Your Face" — The first enemy to attack you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd, the first enemy to find them squinting as if at a stranger.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Germanic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Nothing Is Scrap
+
+File: `features/tactics/nothing-is-scrap.webp`
+
+```text
+SUBJECT. "Nothing Is Scrap" — Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no kit. · The Tactic of Engineer. An engineer at a camp fire hammering a dent out of a breastplate, a rusted blade waiting on the anvil beside it.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Nothing to Prepare
+
+File: `features/tactics/nothing-to-prepare.webp`
+
+```text
+SUBJECT. "Nothing to Prepare" — You may Cast with both hands full, and Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands gripping a haft, the ink on their forearms lit up and casting on its own.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### One at a Time
+
+File: `features/tactics/one-at-a-time.webp`
+
+```text
+SUBJECT. "One at a Time" — While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. · The Tactic of Duellist. A duellist side-on in a narrow passage, sword point level at a single opponent, the passage too tight for a second.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Horn of Africa appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### One Hand Free
+
+File: `features/tactics/one-hand-free.webp`
+
+```text
+SUBJECT. "One Hand Free" — Casting never needs a hand free. · The Tactic of Half-mage. A half-mage with a sword in one hand and a shield in the other, sparks of a spell flaring off the sword's edge anyway.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Overwatch
+
+File: `features/tactics/overwatch.webp`
+
+```text
+SUBJECT. "Overwatch" — An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. · The Tactic of Archer. An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Past Caring
+
+File: `features/tactics/past-caring.webp`
+
+```text
+SUBJECT. "Past Caring" — While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. · The Tactic of Flagellant. A bloodied flagellant walking straight through a ring of jeering enemies, eyes half-closed, untouched by any of it.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Caribbean appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Ranging
+
+File: `features/tactics/ranging.webp`
+
+```text
+SUBJECT. "Ranging" — If you did not Move this turn, your ranged attacks ignore cover. · The Tactic of Artillerist. An artillerist sighting down a long barrel from behind a still tripod, perfectly motionless, a low wall in front of the target meaning nothing.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Germanic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Roots
+
+File: `features/tactics/roots.webp`
+
+```text
+SUBJECT. "Roots" — A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. · The Tactic of Brendan. A priest's boots sunk ankle-deep in earth that has grown up around them, roots coiling over the toes.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Persian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Something Is Always Listening
+
+File: `features/tactics/something-is-always-listening.webp`
+
+```text
+SUBJECT. "Something Is Always Listening" — You know whether any square within 6 is shadowed, high ground or difficult ground before anyone steps on it. · The Tactic of Spiritualism. A spiritualist with eyes closed and head tilted, faint pale wisps tracing the shapes of the ground around them.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Alley
+
+File: `features/tactics/the-alley.webp`
+
+```text
+SUBJECT. "The Alley" — While both your hands are empty, an enemy adjacent to you may not Move away except by forced movement. · The Tactic of Street Fighter. A street fighter with bare raised fists in a narrow alley, a cornered thug's back against the wall.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Call
+
+File: `features/tactics/the-call.webp`
+
+```text
+SUBJECT. "The Call" — At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. · The Tactic of Tactician. A tactician's arm thrust out, pointing at one marked square on a battlefield, allies' heads turning to follow the finger.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Central Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Charge
+
+File: `features/tactics/the-charge.webp`
+
+```text
+SUBJECT. "The Charge" — If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. · The Tactic of Knight. A knight on foot in full stride down a straight line, lance-like spear level, the ground churned behind in a single track.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of East Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Crowd Wants Blood
+
+File: `features/tactics/the-crowd-wants-blood.webp`
+
+```text
+SUBJECT. "The Crowd Wants Blood" — While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. · The Tactic of Gladiator. A gladiator in the sand with arms spread wide, inviting the blow, the arena wall a blur of raised fists behind.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Southeast Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Cup Passes
+
+File: `features/tactics/the-cup-passes.webp`
+
+```text
+SUBJECT. "The Cup Passes" — An enemy that ends its own movement adjacent to you loses a half. · The Tactic of The Purple. A priest offering a dark cup toward an enemy who has just stepped close, the enemy faltering mid-step.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Dead Are Furniture
+
+File: `features/tactics/the-dead-are-furniture.webp`
+
+```text
+SUBJECT. "The Dead Are Furniture" — Corpses are cover for you and difficult ground for your enemies. · The Tactic of Necromancy. A necromancer crouched behind a heap of fallen bodies as if behind a wall, arrows sticking out of the dead.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Levantine appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Door
+
+File: `features/tactics/the-door.webp`
+
+```text
+SUBJECT. "The Door" — An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. · The Tactic of Guardian. A guardian planted across a doorway with a shield, an enemy's shoulder stopped dead against its rim.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Drum Does Not Stop
+
+File: `features/tactics/the-drum-does-not-stop.webp`
+
+```text
+SUBJECT. "The Drum Does Not Stop" — You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Empty Cell
+
+File: `features/tactics/the-empty-cell.webp`
+
+```text
+SUBJECT. "The Empty Cell" — You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. · The Tactic of Anchorite. An anchorite sitting on the floor of a bare stone cell, nothing on the floor and nothing in the hands, light from one small window.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Firing Step
+
+File: `features/tactics/the-firing-step.webp`
+
+```text
+SUBJECT. "The Firing Step" — You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A musketeer stepping back from a lunging blade to put a barrel's length between them, gun already coming up.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Ground You Chose
+
+File: `features/tactics/the-ground-you-chose.webp`
+
+```text
+SUBJECT. "The Ground You Chose" — Every square you have occupied this fight is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a patch of loose earth where a thin wire glints, the ground ahead already laid with snares.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The House Helps
+
+File: `features/tactics/the-house-helps.webp`
+
+```text
+SUBJECT. "The House Helps" — Indoors you ignore difficult ground, and you know where every door is before you see it. · The Tactic of Household Magic. A household mage striding through a cluttered kitchen in the dark without looking, a door swinging open for them on its own.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Line
+
+File: `features/tactics/the-line.webp`
+
+```text
+SUBJECT. "The Line" — While an ally is adjacent to you, neither of you can be moved against your will. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shields locked, boots braced in the mud as something heavy shoves against them.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Caribbean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Line of Vax
+
+File: `features/tactics/the-line-of-vax.webp`
+
+```text
+SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, none of you can be moved and none of you is blocked by cover. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Horn of Africa appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Long Odds
+
+File: `features/tactics/the-long-odds.webp`
+
+```text
+SUBJECT. "The Long Odds" — While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemies, coin flicked high in the air between them.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Patient Hand
+
+File: `features/tactics/the-patient-hand.webp`
+
+```text
+SUBJECT. "The Patient Hand" — An enemy you have put a condition on this fight has disadvantage against you. · The Tactic of Poison. A poisoner stepping back with a stained needle between two fingers, watching a sweating enemy sway.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Running Commentary
+
+File: `features/tactics/the-running-commentary.webp`
+
+```text
+SUBJECT. "The Running Commentary" — An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mouth open in a jeer, an enemy archer's aim faltering as he glances over.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Sphere Holds
+
+File: `features/tactics/the-sphere-holds.webp`
+
+```text
+SUBJECT. "The Sphere Holds" — Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, a perfect ring of scorched ground around their feet.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Levantine appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Standing Guard
+
+File: `features/tactics/the-standing-guard.webp`
+
+```text
+SUBJECT. "The Standing Guard" — Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage holding up a glowing ward with one open palm, a hostile spell shattering against it.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Still Point
+
+File: `features/tactics/the-still-point.webp`
+
+```text
+SUBJECT. "The Still Point" — If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Terms Are Binding
+
+File: `features/tactics/the-terms-are-binding.webp`
+
+```text
+SUBJECT. "The Terms Are Binding" — A condition you have put on an enemy cannot be removed by that enemy's own action. · The Tactic of Demonology. A demonologist's hand pressing a glowing sigil onto a struggling enemy's wrist, the mark refusing to be scratched off.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Germanic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Tide Comes In
+
+File: `features/tactics/the-tide-comes-in.webp`
+
+```text
+SUBJECT. "The Tide Comes In" — At the start of each round, move any one willing ally 1 square. · The Tactic of Sessyfyn. A priest with an open hand sweeping sideways like a wave, an ally's feet carried one step along with the motion.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of West African appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Through the Window
+
+File: `features/tactics/through-the-window.webp`
+
+```text
+SUBJECT. "Through the Window" — You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. · The Tactic of Burglar. A burglar going feet-first through a narrow shutter, one hand on the sill, rubble and a toppled cart behind.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Levantine appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### What Is Left
+
+File: `features/tactics/what-is-left.webp`
+
+```text
+SUBJECT. "What Is Left" — At 0 Health you keep acting as though at 1 until the end of the round in which you fell. · The Tactic of The First. A wounded fighter on one knee with a cracked shield, still raising a sword against the next blow.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Caribbean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Where the Air Goes
+
+File: `features/tactics/where-the-air-goes.webp`
+
+```text
+SUBJECT. "Where the Air Goes" — You may reach any ally you can see, ignoring cover and range, for anything that heals or helps. · The Tactic of The Eternal Spirit. A priest breathing out across a wide hall, the breath a silver drift reaching a wounded ally far away behind pillars.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Northwest European appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Your Own Blood Is Nearest
+
+File: `features/tactics/your-own-blood-is-nearest.webp`
+
+```text
+SUBJECT. "Your Own Blood Is Nearest" — You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. · The Tactic of Blood Magic. A blood mage pressing a palm to their own chest, a faint red glow spreading under the hand.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ## Items
 
 **187 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
@@ -14203,7 +15231,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**379 prompts in 47 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**453 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -14238,8 +15266,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
 | **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
-| **79** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+74 |
+| **133** | — | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+128 |
 | **32** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` `conditions/controlling` …+27 |
+| **20** | — | what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame | `features/vows/anchorites-obedience` `features/vows/brendans-obedience` `features/vows/fagars-obedience` `features/vows/flagellants-obedience` `features/vows/inquisitors-obedience` …+15 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |
 | **13** | — | held, or just set down, the grip polished by gripping | `items/blade-of-the-eager-hand` `items/discriminating-wand` `items/gauntlet-of-the-open-palm` `items/hooked-gauntlet` `items/reavers-edge` …+8 |

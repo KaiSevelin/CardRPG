@@ -18,7 +18,7 @@
  *      *never again*, and only the second is worth a confirmation.
  */
 
-import { masteryNames } from "./art.mjs";
+import { masteryNames, slatePath } from "./art.mjs";
 import { treasure } from "./challenges/recipe-rules.mjs";
 import {
   NODES, LANGUAGES, SHADE_POOL, STRENGTH_POOL, MIND_CARDS, FAITH_CARDS, WARRIOR_SKILLS,
@@ -50,7 +50,7 @@ import {
   localAdvancement, registerAdvancementHandlers, requestAdvancement
 } from "./advancement.mjs";
 import { withAdvancementLock } from "./advancement-lock.mjs";
-import { hasRule } from "./rule-slates.mjs";
+import { hasRule, obedienceSlateName, giftSlateName } from "./rule-slates.mjs";
 
 export const ROOT = "root";
 
@@ -811,11 +811,10 @@ export function projectedSlatesOf(owned) {
   for (const id of owned ?? []) {
     const node = GRAPH.get(id);
     if (!node?.obedience) continue;
-    const who = node.title ?? node.name;
-    out.push({ key: `${id}:obedience`, name: `${who}'s Obedience`, text: node.obedience,
+    out.push({ key: `${id}:obedience`, name: obedienceSlateName(node), text: node.obedience,
       rule: node.obedienceRule ?? "" });
     if (node.gift) {
-      out.push({ key: `${id}:gift`, name: node.giftName ?? `${who}'s Gift`, text: node.gift,
+      out.push({ key: `${id}:gift`, name: giftSlateName(node), text: node.gift,
         rule: node.giftRule ?? "" });
     }
   }
@@ -856,14 +855,19 @@ async function reconcileProjected(actor) {
     const want = wanted.get(item.system.grantedBy);
     if (!want || seen.has(want.key)) { stale.push(item.id); continue; }
     seen.add(want.key);
-    if (item.name !== want.name || item.system.text !== want.text || item.system.rule !== want.rule) {
-      updates.push({ _id: item.id, name: want.name, "system.text": want.text, "system.rule": want.rule });
+    /* The picture is the art shelf's, by name (`features/vows`, `features/tactics`). */
+    const img = slatePath("feature", want.name);
+    if (item.name !== want.name || item.system.text !== want.text || item.system.rule !== want.rule
+      || (img && item.img !== img)) {
+      updates.push({ _id: item.id, name: want.name, "system.text": want.text, "system.rule": want.rule,
+        ...(img ? { img } : {}) });
     }
   }
-  const create = [...wanted.values()].filter(want => !seen.has(want.key)).map(want => ({
-    type: "feature", name: want.name,
-    system: { text: want.text, rule: want.rule, grantedBy: want.key }
-  }));
+  const create = [...wanted.values()].filter(want => !seen.has(want.key)).map(want => {
+    const img = slatePath("feature", want.name);
+    return { type: "feature", name: want.name, ...(img ? { img } : {}),
+      system: { text: want.text, rule: want.rule, grantedBy: want.key } };
+  });
   if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale);
   if (updates.length) await actor.updateEmbeddedDocuments("Item", updates);
   if (create.length) await actor.createEmbeddedDocuments("Item", create);

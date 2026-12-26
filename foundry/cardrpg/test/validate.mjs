@@ -10994,7 +10994,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 935); /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 1009); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11558,7 +11558,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 946);
+  + backs.filter(([k]) => backOfLive(k)).length, 1020); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11584,7 +11584,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 946);
+check("art paths the game would hand Foundry", artable.length + backs.length, 1020); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11726,12 +11726,16 @@ const ART_SLOTS = {
   "nodes/origin": "graph", "nodes/background": "graph", "nodes/title": "graph",
   /* An injury is a slate like a feature, so its picture lands in the Item's `img` the same way
    * -- which is also what puts it on the compendium entry that had none. */
-  injuries: "img"
+  injuries: "img",
+  /* [2026-12-27] A slate the nodes keep is made by `syncProjectedSlates`, not from a definition,
+   * so its picture is asked for by name as it is made. */
+  "features/vows": "kept", "features/tactics": "kept"
 };
 const briefDirs = [...new Set([...artList.matchAll(/Suggested path: `cardrpg\/art\/(.+?)\/`/g)]
   .map(m => m[1]))];
 /* 37 since 2026-12-27: cards/item, the card a worn item lends (the Gorget's). */
-check("directories the brief commissions into", briefDirs.length, 37);
+/* 39 since 2026-12-27: features/vows and features/tactics, the slates the nodes keep. */
+check("directories the brief commissions into", briefDirs.length, 39);
 /*
  * **Three shelves have no brief at all, and the brief says `## undefined` over each of them.**
  * **[FOUND 2026-12-03]**
@@ -11783,7 +11787,9 @@ const SLOT_WRITERS = {
     /CONDITION_ART\.get\(key\)/]],
   /* Its own piece first, the reward's only as a fallback -- so the grep is the first line and not
    * merely the word `artIn`, which the fallback also uses. */
-  graph: [["a graph node", levelup, "function artFor(node)", "\n}", /const own = node \? artIn\(node\) : "";/]]
+  graph: [["a graph node", levelup, "function artFor(node)", "\n}", /const own = node \? artIn\(node\) : "";/]],
+  kept: [["a slate the nodes keep", graphSource, "async function reconcileProjected", "\n}",
+    /const img = slatePath\("feature", want\.name\);/]]
 };
 const slotFaults = [];
 for (const [slot, writers] of Object.entries(SLOT_WRITERS)) {
@@ -11816,8 +11822,9 @@ check("the critical deck is given no back",
 check("while its face carries the art",
   /faces: \[\{ name: def\.name, \.\.\.\(artIn\(def\)/.test(critBody) ? "yes" : "no", "yes");
 
+/* 8 since 2026-12-27: the slates the nodes keep, named as they are made. */
 check("writers the rule actually read",
-  Object.values(SLOT_WRITERS).flat().length, 7);
+  Object.values(SLOT_WRITERS).flat().length, 8);
 
 /*
  * **A token is a different shape, and the brief says so twice on purpose.** Once in its own spec
@@ -11936,7 +11943,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 935);
+check("briefs the check actually read", briefs.length, 1009); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14505,7 +14512,8 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
  * the frame and nobody at all, and a line opening *if any bare skin shows* under a direction
  * saying there is no skin is the contradiction the refusal was made of. */
 /* 297 since 2026-12-27: The Turned Blade. */
-check("cards, signatures and features given an assigned person", castLines.length, 297);
+/* 351 since 2026-12-27: the fifty-four Tactics, each a person standing a way. */
+check("cards, signatures and features given an assigned person", castLines.length, 351);
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -14571,7 +14579,8 @@ check("western ancestries among them, which had nearly vanished",
    *
    * 100 again [2026-12-27]: *Heave* became *Shoulder the Load*, a new key, and its cast moved from
    * Germanic to Persian. The drawn picture is a load on a shoulder, read from behind. */
-  castLines.filter(m => EURO.has(m[2])).length, 100);
+  /* 119 of 351 [2026-12-27]: 33.9% against 100 of 297, 33.7% -- the fifty-four Tactics held the ratio. */
+  castLines.filter(m => EURO.has(m[2])).length, 119);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -14864,7 +14873,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 935);
+check("file paths in the brief", rows.length, 1009); /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
